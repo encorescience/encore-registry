@@ -1,0 +1,1516 @@
+# Claims for Dominguez-Alvaro et al. (2019), "3D Electron Microscopy Study of Synaptic Organization of
+# the Normal Human Transentorhinal Cortex and Its Possible Alterations in Alzheimer's Disease",
+# eNeuro, doi:10.1523/eneuro.0140-19.2019. Dataset: EBRAINS 10.25493/QDQJ-V0Z.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-27,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the article as served by PubMed Central (PMC6620390, open access JATS, flattened to
+# text): main text, Methods, legends, Tables 1 to 6 and the review synthesis. Supplement read: the
+# four extended data tables (2-1, 2-2, 2-3, 4-1; DOCX). No PDF was supplied, so the figures were not
+# seen; their legends were read. Movie 1 was not seen.
+#
+# Code: the paper links no analysis code. It names EspINA 2.1.9
+# (http://cajalbbp.cesvima.upm.es/espina/) for segmentation and measurement, and GraphPad Prism 5.00
+# and SPSS v24 for the tests. No code was read.
+#
+# Data the paper used (as it reports them). Neuropil of Layer II of the human transentorhinal cortex
+# (TEC), autopsy tissue, postmortem delay under 4 h. Five control cases: AB1 (male, 45), AB2
+# (female, 53), IF10 (male, 66), M16 (male, 40), M17 (male, 36). Five Alzheimer's disease (AD)
+# cases: IF1 (female, 80), IF2 (female, 94), IF6 (male, 85), VK11 (female, 87), VK22 (female, 86).
+# Three FIB/SEM stacks per case, 30 in all; 5 nm/pixel in xy, 20 nm sections, 2048 x 1536 pixels, 149
+# to 472 sections. 4722 synapses inside the counting frames. Per synapse: type (asymmetric AS,
+# symmetric SS), shape (macular, perforated, horseshoe-shaped, fragmented), postsynaptic target
+# (spine head, spine neck, aspiny dendritic shaft, spiny dendritic shaft, or unknown), and the area,
+# perimeter and curvature of the synaptic apposition surface (SAS).
+# The dataset's title and description on EBRAINS name the five control cases only (15 stacks), with
+# numbers, sizes, spatial distribution and postsynaptic targets of AS and SS. The claims below are the
+# paper's, on both groups; which of them the dataset can test is the author's to find.
+#
+# Methods shared by many claims, with their sources.
+#
+# Synapses counted. Methods, Synaptic 3D analysis, last paragraph: those inside an unbiased 3D
+# counting frame or touching an acceptance plane, not those outside or touching an exclusion plane.
+# Shape claims use all of them (2561 AS and 127 SS in controls, 1915 and 119 in AD, 4722 in all).
+# Target claims use the subset whose target was identified unambiguously (1396 and 112, 1153 and 102);
+# targets labelled "unknown" are left out (same section, and Results, Control, paragraph 1).
+#
+# Pooling. Percentages are of synapses pooled over cases: the counts of Tables 2 and 4 are the sums of
+# the case counts of Tables 2-1 and 4-1. Tables 3 and 5 do not say what the SEM is over. It is read as
+# over synapses, because the Kruskal-Wallis P values (< 0.0001) cannot be reached with five case
+# values per group.
+#
+# Chi-square (X2). Methods, Statistical analysis: an omnibus test on a 2 x 4 table, then 2 x 2 tables.
+# Table 2-3 shows the form of the 2 x 2 tables: one category against all others, by the two groups.
+# Continuity correction is not mentioned. The paper's printed values settle it: from its own counts,
+# the omnibus test without correction gives the printed 117.06, and the 2 x 2 tests with Yates'
+# correction give the printed P = 0.7099 (AS on spine necks), 0.024 (horseshoe-shaped AS) and 0.039
+# (macular AS), where without it they give 0.527, 0.020 and 0.036. So 2 x 2 tests use Yates'
+# correction, and the uncorrected test is shown as a variant.
+# Significance level: not stated. The paper calls X2 P values of 0.024 and 0.039 not significant and
+# writes "p > 0.01" for them, so 0.01 is its level for X2; it writes p > 0.05 for Mann-Whitney tests
+# and p > 0.01 for Kolmogorov-Smirnov tests.
+#
+# Kruskal-Wallis (KW). Methods, Statistical analysis: KW for SAS size within a group, by shape or by
+# target. The paper gives one bound per result and names no post hoc test, so how it compared two
+# categories is open. Readings: (a) KW over all the categories, then Dunn's multiple comparisons
+# (not named in the paper; the usual companion of KW in Prism), (b) KW on the two categories alone.
+#
+# Shrinkage. Methods, Tissue preparation: area factor 0.933 (area after over area before processing).
+# Tables 3 and 5 are "corrected for shrinkage factor". Corrected area = measured area / 0.933; the
+# direction agrees with the printed corrected volumes (149 sections of 2048 x 1536 pixels are 234.4
+# um3 measured, 260.2 printed). The factor for the perimeter is not given. Open; readings (a) measured
+# / sqrt(0.933), the linear factor the area factor implies, (b) no correction. Curvature is a ratio
+# and needs none. The correction cannot change a rank test within these data. Values that the data
+# files may already hold corrected are to be recognised from the files' own labels.
+#
+# Curvature. The paper calls it "curvature (ratio)" and takes it from EspINA (Morales et al., 2013)
+# without a formula. EspINA's value is used as given, larger being more curved.
+#
+# Tolerances: the SEM where the paper prints one, but never less than the printed rounding (0.005 for
+# curvature); otherwise 10% of the value.
+#
+# Slips and conflicts in the paper that affect the values below.
+# - Table 3 prints 14,5013 nm2 for AS on spine heads in controls; 145,013 is meant.
+# - KW for curvature by target is p < 0.001 in the Results and p < 0.0001 in the Figure 6 legend.
+# - AS on spine necks in AD are printed as 0.7% of all synapses; the counts give 8 / 1255 = 0.64%.
+#   0.7% is their share of AS.
+# - SS on dendritic shafts in controls are 6.8% in the Results and 6.7% in Table 6.
+# - The Discussion says the human TEC had the lowest percentage of AS on spines; Table 6 prints 55.2%
+#   for it and 54.9% and 53.0% for the monkey striate cortex.
+# - The Discussion calls VK11 (46.9% of AS on spine heads) similar to controls, whose range in Table
+#   2-1 is 48.7 to 74.5%.
+# - Both SS groups are said to show smaller macular than perforated and horseshoe-shaped synapses. This
+#   holds for area and perimeter; mean curvature in AD is 0.06 macular and 0.03 perforated.
+schema_version: 2
+paper: doi:10.1523/eneuro.0140-19.2019
+claims:
+- id: table2-control-as-targets
+  statement: In control cases 59.1% of asymmetric synapses (AS) are on spine heads and 0.5% on spine
+    necks; 40.4% are on dendritic shafts (19.9% aspiny, 20.5% spiny).
+  source: Results, Distribution of postsynaptic targets, Control, paragraphs 1 and 2; Table 2
+  quote: 'we observed that 59.1% of AS were established on spine heads and 0.5% on spine necks. The
+    remaining AS were established on dendritic shafts: 40.4% (19.9% on aspiny dendritic shafts and 20.5%
+    on spiny shafts'
+  expected:
+  - quantity: control AS on spine heads
+    value: 59.1
+    tolerance: 5.91
+    unit: '%'
+  - quantity: control AS on spine necks
+    value: 0.5
+    tolerance: 0.05
+    unit: '%'
+  - quantity: control AS on dendritic shafts
+    value: 40.4
+    tolerance: 4.04
+    unit: '%'
+  - quantity: control AS on aspiny dendritic shafts
+    value: 19.9
+    tolerance: 1.99
+    unit: '%'
+  - quantity: control AS on spiny dendritic shafts
+    value: 20.5
+    tolerance: 2.05
+    unit: '%'
+  - quantity: control AS with an identified target
+    value: 1396
+    tolerance: 139.6
+    unit: synapses
+  criterion: Percentages of the pooled synapses with an identified target (Table 2; the counts are the
+    sums of the case counts in Table 2-1). Reproduced when every expected value is within tolerance.
+- id: table2-control-ss-targets
+  statement: In control cases 92% of symmetric synapses (SS) are on dendritic shafts (53.6% spiny, 38.4%
+    aspiny), 7.1% on spine heads and 0.9% on spine necks.
+  source: Results, Distribution of postsynaptic targets, Control, paragraph 2; Table 2
+  quote: 92% were established on dendritic shafts (53.6% on spiny dendritic shafts and 38.4% on aspiny
+    shafts). That is, the majority of SS target dendritic shafts, and a small percentage of SS were
+    established on spine heads (7.1%) and spine necks (0.9%
+  expected:
+  - quantity: control SS on dendritic shafts
+    value: 92
+    tolerance: 9.2
+    unit: '%'
+  - quantity: control SS on spiny dendritic shafts
+    value: 53.6
+    tolerance: 5.36
+    unit: '%'
+  - quantity: control SS on aspiny dendritic shafts
+    value: 38.4
+    tolerance: 3.84
+    unit: '%'
+  - quantity: control SS on spine heads
+    value: 7.1
+    tolerance: 0.71
+    unit: '%'
+  - quantity: control SS on spine necks
+    value: 0.9
+    tolerance: 0.09
+    unit: '%'
+  - quantity: control SS with an identified target
+    value: 112
+    tolerance: 11.2
+    unit: synapses
+  criterion: Percentages of the pooled synapses with an identified target (Table 2; the counts are the
+    sums of the case counts in Table 2-1). Reproduced when every expected value is within tolerance.
+- id: table2-1-control-cases
+  statement: In each control case the most frequent single target of AS is the spine head (48.7 to 74.5%
+    of the case's AS), and most SS are on dendritic shafts.
+  source: Extended Data Table 2-1
+  inferred: Read from the rows for AB1, AB2, IF10, M16 and M17 of Extended Data Table 2-1. No sentence
+    states the values of the control cases; the Discussion cites the table for interindividual variability.
+  expected:
+  - quantity: AB1 AS on spine heads
+    value: 60.7
+    tolerance: 6.07
+    unit: '%'
+  - quantity: AB2 AS on spine heads
+    value: 53.2
+    tolerance: 5.32
+    unit: '%'
+  - quantity: IF10 AS on spine heads
+    value: 48.7
+    tolerance: 4.87
+    unit: '%'
+  - quantity: M16 AS on spine heads
+    value: 58.6
+    tolerance: 5.86
+    unit: '%'
+  - quantity: M17 AS on spine heads
+    value: 74.5
+    tolerance: 7.45
+    unit: '%'
+  criterion: For each case, synapses with an identified target pooled over its three stacks, as in Table
+    2-1. Reproduced when every expected value is within tolerance and, in each case, spine heads are
+    the largest of the four target categories for AS and more than half of the SS are on dendritic shafts.
+- id: table2-2-control-type-target-association
+  statement: In control cases the type of synapse (AS or SS) and the type of postsynaptic target are
+    associated.
+  source: Results, Distribution of postsynaptic targets, Control, paragraph 3; Extended Data Table 2-2
+  quote: showing that there is an association between the type of synapses and the type of postsynaptic
+    target
+  statistics:
+  - test: χ2 test, 2 × 4 contingency table
+    statistic: Pearson-χ2 = 117.06; df = 3
+    p: 0.0001
+    p_relation: <
+    n: 1396 AS and 112 SS
+  expected:
+  - quantity: Pearson chi-square, df = 3
+    value: 117.06
+    tolerance: 11.706
+  criterion: Pearson chi-square without correction on the 2 x 4 table of synapse type by spine head,
+    spine neck, aspiny shaft and spiny shaft (Table 2-2). Reproduced when p < 0.0001 and the statistic
+    is within tolerance; partially reproduced when p < 0.0001 only.
+- id: control-as-prefer-spine-heads
+  statement: In control cases AS have a significant preference for spine heads, where 99.0% of the synapses
+    are AS and 1.0% SS.
+  source: Results, Distribution of postsynaptic targets, Control, paragraph 3; Extended Data Table 2-3
+  quote: 'We found that AS had a significant preference for spine heads: 99.0% of AS and only 1.0% of
+    SS were established on spine heads'
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.0001
+    p_relation: <
+    n: 1396 AS and 112 SS
+  expected:
+  - quantity: AS share of control synapses on spine heads
+    value: 99.0
+    tolerance: 9.9
+    unit: '%'
+  - quantity: SS share of control synapses on spine heads
+    value: 1.0
+    tolerance: 0.1
+    unit: '%'
+  criterion: Chi-square on synapse type by spine head against all other targets (Table 2-3), with Yates'
+    correction, which the paper's printed P values imply (opening comment); without it as a variant.
+    Reproduced when p < 0.0001, AS on spine heads exceed the count expected from the marginal totals,
+    and both shares are within tolerance; partially reproduced when the test and direction hold but
+    a share does not.
+- id: control-ss-prefer-shafts
+  statement: In control cases SS have a significant preference for dendritic shafts, both aspiny (86.6%
+    AS and 13.4% SS) and spiny (82.7% AS and 17.3% SS).
+  source: Results, Distribution of postsynaptic targets, Control, paragraph 3; Extended Data Table 2-3
+  quote: By contrast, the SS showed a significant preference for dendritic shafts ... both in aspiny
+    dendritic shafts (receiving 86.6% AS and 13.4% SS) and spiny dendritic shafts (receiving 82.7% AS
+    and 17.3% SS)
+  statistics:
+  - test: χ2 test, 2 × 2 contingency tables
+    p: 0.0001
+    p_relation: <
+    n: 1396 AS and 112 SS
+  expected:
+  - quantity: AS share of control synapses on aspiny shafts
+    value: 86.6
+    tolerance: 8.66
+    unit: '%'
+  - quantity: SS share of control synapses on aspiny shafts
+    value: 13.4
+    tolerance: 1.34
+    unit: '%'
+  - quantity: AS share of control synapses on spiny shafts
+    value: 82.7
+    tolerance: 8.27
+    unit: '%'
+  - quantity: SS share of control synapses on spiny shafts
+    value: 17.3
+    tolerance: 1.73
+    unit: '%'
+  criterion: Two chi-square tests, synapse type by aspiny shaft against all other targets and by spiny
+    shaft against all other targets (Table 2-3), with Yates' correction, which the paper's printed P
+    values imply (opening comment); without it as a variant. Reproduced when both have p < 0.0001 with
+    more SS than expected from the marginal totals, and the shares are within tolerance; partially reproduced
+    when that holds for one kind of shaft, or when the tests hold but a share does not.
+- id: fig4-control-type-by-target
+  statement: Of all control synapses with an identified target, 54.7% are AS on spine heads, 37.4% AS
+    on dendritic shafts, 6.8% SS on dendritic shafts and 0.5% SS on spine heads; spine necks receive
+    few (0.5% AS, 0.1% SS). Overall about 56% are on spines and 44% on shafts.
+  source: Results, Distribution of postsynaptic targets, Control, paragraphs 3 and 4; Figure 4
+  quote: we found that 54.7% were AS targeting spine heads, 37.4% were AS on dendritic shafts, 6.8%
+    corresponded to SS on dendritic shafts, and 0.5% were SS on spine heads ( Fig. 4 ). However, few
+    synapses targeted spine necks (0.5% of AS and 0.1% of SS
+  expected:
+  - quantity: control AS on spine heads, of all synapses
+    value: 54.7
+    tolerance: 5.47
+    unit: '%'
+  - quantity: control AS on dendritic shafts, of all synapses
+    value: 37.4
+    tolerance: 3.74
+    unit: '%'
+  - quantity: control SS on dendritic shafts, of all synapses
+    value: 6.8
+    tolerance: 0.68
+    unit: '%'
+  - quantity: control SS on spine heads, of all synapses
+    value: 0.5
+    tolerance: 0.05
+    unit: '%'
+  - quantity: control AS on spine necks, of all synapses
+    value: 0.5
+    tolerance: 0.05
+    unit: '%'
+  - quantity: control SS on spine necks, of all synapses
+    value: 0.1
+    tolerance: 0.05
+    unit: '%'
+  - quantity: control synapses on spines, of all synapses
+    value: 56
+    tolerance: 5.6
+    unit: '%'
+  - quantity: control synapses on dendritic shafts, of all synapses
+    value: 44
+    tolerance: 4.4
+    unit: '%'
+  criterion: The denominator is all AS and SS with an identified target together (1508 in Table 2-2).
+    Reproduced when every expected value is within tolerance (for 0.1%, the printed rounding).
+- id: fig5-control-single-multiple
+  statement: On control spine heads most synapses are single AS (94.5%); 5.5% are multiple synapses,
+    3.6% as two AS and 1.9% as one AS and one SS.
+  source: Results, Distribution of postsynaptic targets, Control, paragraph 5; Figure 5
+  quote: 'the majority of synapses were single AS (94.5%). The remaining 5.5% were multiple synapses,
+    which were found on the spine heads in different combinations as follows: 3.6% comprised two AS,
+    with 1.9% comprising one AS and one SS'
+  expected:
+  - quantity: control single AS on spine heads
+    value: 94.5
+    tolerance: 9.45
+    unit: '%'
+  - quantity: control multiple synapses on spine heads
+    value: 5.5
+    tolerance: 0.55
+    unit: '%'
+  - quantity: control two AS on one spine head
+    value: 3.6
+    tolerance: 0.36
+    unit: '%'
+  - quantity: control one AS and one SS on one spine head
+    value: 1.9
+    tolerance: 0.19
+    unit: '%'
+  criterion: 'The text does not say whether the percentages are of synapses on spine heads or of spine
+    heads. Readings: (a) of synapses, a head with two synapses counting twice; (b) of spine heads. The
+    printed values fit whole numbers of synapses under (a): 787, 30 and 16 of the 833 synapses on control
+    spine heads. Reproduced when all four values are within tolerance under one reading. It needs to
+    be known which synapses share a spine head. The Figure 5 legend leaves out combinations under 1%.'
+- id: fig6-control-curvature-by-target
+  statement: In control cases the mean SAS curvature of AS is significantly higher on spine heads than
+    on dendritic shafts.
+  source: Results, Distribution of postsynaptic targets, Control, paragraph 6; Table 3; Figure 6
+  quote: In the case of the AS, the mean SAS curvature of synapses targeting spine heads was significantly
+    higher than in synapses targeting dendritic shafts
+  statistics:
+  - about: as given in the Results
+    test: Kruskal-Wallis test
+    p: 0.001
+    p_relation: <
+    n: 825 AS on spine heads and 564 on dendritic shafts (Table 2)
+  - about: as given in the Figure 6 legend
+    test: Kruskal-Wallis test
+    p: 0.0001
+    p_relation: <
+    n: 825 AS on spine heads and 564 on dendritic shafts (Table 2)
+  expected:
+  - quantity: mean SAS curvature, control AS on spine heads
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean SAS curvature, control AS on dendritic shafts
+    value: 0.04
+    tolerance: 0.005
+  criterion: 'Kruskal-Wallis test on the AS curvature values of single synapses (Methods, Statistical
+    analysis). Which groups were compared is open. Readings: (a) KW over spine heads, spine necks and
+    dendritic shafts, the groups of Table 3 and Figure 6, then Dunn''s comparison of heads with shafts;
+    (b) KW on spine heads and dendritic shafts alone. Dendritic shafts are aspiny and spiny together,
+    as in Table 3. Reproduced when the mean is higher on spine heads and p < 0.001 (the weaker of the
+    two bounds the paper prints) for heads against shafts under both readings; partially reproduced
+    when the direction holds with p < 0.05 only. The two means are also to be within tolerance of the
+    expected values; if they are not, the claim is at most partially reproduced.'
+- id: table3-control-sas-by-target
+  statement: Mean area, perimeter and curvature of the SAS of control AS and SS on spine heads, spine
+    necks and dendritic shafts are those of Table 3; for example, AS on spine heads measure 145,013
+    nm2 and AS on dendritic shafts 115,703 nm2.
+  source: Table 3, control rows
+  inferred: Numbers from Table 3. The text states only the curvature result for AS and gives no sentence
+    for the other values.
+  expected:
+  - quantity: mean SAS area, control AS on spine heads
+    value: 145013
+    tolerance: 4103
+    unit: nm2
+  - quantity: mean SAS perimeter, control AS on spine heads
+    value: 1877
+    tolerance: 38
+    unit: nm
+  - quantity: mean SAS curvature, control AS on spine heads
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean SAS area, control SS on spine heads
+    value: 81295
+    tolerance: 12011
+    unit: nm2
+  - quantity: mean SAS perimeter, control SS on spine heads
+    value: 1380
+    tolerance: 138
+    unit: nm
+  - quantity: mean SAS curvature, control SS on spine heads
+    value: 0.05
+    tolerance: 0.01
+  - quantity: mean SAS area, control AS on spine necks
+    value: 82219
+    tolerance: 23461
+    unit: nm2
+  - quantity: mean SAS perimeter, control AS on spine necks
+    value: 1413
+    tolerance: 255
+    unit: nm
+  - quantity: mean SAS curvature, control AS on spine necks
+    value: 0.04
+    tolerance: 0.005
+  - quantity: mean SAS area, control SS on spine necks
+    value: 19199
+    tolerance: 1919.9
+    unit: nm2
+  - quantity: mean SAS perimeter, control SS on spine necks
+    value: 627.7
+    tolerance: 62.77
+    unit: nm
+  - quantity: mean SAS curvature, control SS on spine necks
+    value: 0.04
+    tolerance: 0.005
+  - quantity: mean SAS area, control AS on dendritic shafts
+    value: 115703
+    tolerance: 2845
+    unit: nm2
+  - quantity: mean SAS perimeter, control AS on dendritic shafts
+    value: 1613
+    tolerance: 24
+    unit: nm
+  - quantity: mean SAS curvature, control AS on dendritic shafts
+    value: 0.04
+    tolerance: 0.005
+  - quantity: mean SAS area, control SS on dendritic shafts
+    value: 76129
+    tolerance: 4299
+    unit: nm2
+  - quantity: mean SAS perimeter, control SS on dendritic shafts
+    value: 1442
+    tolerance: 51
+    unit: nm
+  - quantity: mean SAS curvature, control SS on dendritic shafts
+    value: 0.06
+    tolerance: 0.005
+  criterion: Means over synapses, shrinkage corrected as in the opening comment; for the perimeter,
+    readings (a) divided by sqrt(0.933) and (b) uncorrected. Tolerance is the printed SEM, or 10% where
+    one synapse gives an SEM of 0, and at least 0.005 for curvature. Reproduced when every expected
+    value is within tolerance, the perimeters under one reading; partially reproduced when at least
+    half are.
+- id: table2-ad-as-targets
+  statement: In AD cases 50.2% of AS are on spine heads and 0.7% on spine necks; 49.1% are on dendritic
+    shafts (28.0% aspiny, 21.1% spiny).
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 1; Table 2
+  quote: '50.2% of AS were established on spine heads and 0.7% on spine necks. The remaining AS (49.1%)
+    were established on dendritic shafts: 28.0% on aspiny dendritic shafts and 21.1% on spiny shafts'
+  expected:
+  - quantity: AD AS on spine heads
+    value: 50.2
+    tolerance: 5.02
+    unit: '%'
+  - quantity: AD AS on spine necks
+    value: 0.7
+    tolerance: 0.07
+    unit: '%'
+  - quantity: AD AS on dendritic shafts
+    value: 49.1
+    tolerance: 4.91
+    unit: '%'
+  - quantity: AD AS on aspiny dendritic shafts
+    value: 28.0
+    tolerance: 2.8
+    unit: '%'
+  - quantity: AD AS on spiny dendritic shafts
+    value: 21.1
+    tolerance: 2.11
+    unit: '%'
+  - quantity: AD AS with an identified target
+    value: 1153
+    tolerance: 115.3
+    unit: synapses
+  criterion: Percentages of the pooled synapses with an identified target (Table 2; the counts are the
+    sums of the case counts in Table 2-1). Reproduced when every expected value is within tolerance.
+- id: table2-ad-ss-targets
+  statement: In AD cases 90.2% of SS are on dendritic shafts (49.0% spiny, 41.2% aspiny), 8.8% on spine
+    heads and 1.0% on spine necks.
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 1; Table 2
+  quote: 90.2% of SS targeted dendritic shafts (49.0% on spiny dendritic shafts and 41.2% on aspiny
+    shafts). A small percentage of SS were established on spine heads (8.8%) and spine necks (1.0%
+  expected:
+  - quantity: AD SS on dendritic shafts
+    value: 90.2
+    tolerance: 9.02
+    unit: '%'
+  - quantity: AD SS on spiny dendritic shafts
+    value: 49.0
+    tolerance: 4.9
+    unit: '%'
+  - quantity: AD SS on aspiny dendritic shafts
+    value: 41.2
+    tolerance: 4.12
+    unit: '%'
+  - quantity: AD SS on spine heads
+    value: 8.8
+    tolerance: 0.88
+    unit: '%'
+  - quantity: AD SS on spine necks
+    value: 1.0
+    tolerance: 0.1
+    unit: '%'
+  - quantity: AD SS with an identified target
+    value: 102
+    tolerance: 10.2
+    unit: synapses
+  criterion: Percentages of the pooled synapses with an identified target (Table 2; the counts are the
+    sums of the case counts in Table 2-1). Reproduced when every expected value is within tolerance.
+- id: ad-as-prefer-spine-heads
+  statement: In AD cases AS have a significant preference for spine heads, where 98.5% of the synapses
+    are AS and 1.5% SS.
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 2
+  quote: 'We found that AS had a significant preference for spine heads: 98.5% of AS versus only 1.5%
+    of SS'
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.0001
+    p_relation: <
+    n: 1153 AS and 102 SS
+  expected:
+  - quantity: AS share of AD synapses on spine heads
+    value: 98.5
+    tolerance: 9.85
+    unit: '%'
+  - quantity: SS share of AD synapses on spine heads
+    value: 1.5
+    tolerance: 0.15
+    unit: '%'
+  criterion: As for control-as-prefer-spine-heads (the paper says the same analysis was used). Chi-square
+    on synapse type by spine head against all other targets, with Yates' correction, which the paper's
+    printed P values imply (opening comment); without it as a variant. Reproduced when p < 0.0001, AS
+    on spine heads exceed the count expected from the marginal totals, and both shares are within tolerance;
+    partially reproduced when the test and direction hold but a share does not.
+- id: ad-ss-prefer-shafts
+  statement: In AD cases SS have a significant preference for dendritic shafts (spiny 82.9% AS and 17.1%
+    SS; aspiny 88.5% AS and 11.5% SS).
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 2
+  quote: By contrast, the SS showed a significant preference for dendritic shafts ... with 82.9% of
+    AS and 17.1% of SS on dendritic spiny shafts, and 88.5% of AS and 11.5% of SS on aspiny dendritic
+    shafts
+  statistics:
+  - test: χ2 test, 2 × 2 contingency tables
+    p: 0.0001
+    p_relation: <
+    n: 1153 AS and 102 SS
+  expected:
+  - quantity: AS share of AD synapses on spiny shafts
+    value: 82.9
+    tolerance: 8.29
+    unit: '%'
+  - quantity: SS share of AD synapses on spiny shafts
+    value: 17.1
+    tolerance: 1.71
+    unit: '%'
+  - quantity: AS share of AD synapses on aspiny shafts
+    value: 88.5
+    tolerance: 8.85
+    unit: '%'
+  - quantity: SS share of AD synapses on aspiny shafts
+    value: 11.5
+    tolerance: 1.15
+    unit: '%'
+  criterion: 'The single P value does not say which table it is for. Readings: (a) synapse type by all
+    dendritic shafts against spines; (b) aspiny shafts and spiny shafts each against all other targets,
+    as in Table 2-3. Chi-square with Yates'' correction, which the paper''s printed P values imply (opening
+    comment); without it as a variant. Reproduced when p < 0.0001 with more SS than expected from the
+    marginal totals under one reading, and the shares are within tolerance. From the counts of Table
+    2, (b) gives p = 0.007 for aspiny shafts, so the printed bound fits (a), or spiny shafts alone.'
+- id: fig4-ad-type-by-target
+  statement: Of all AD synapses with an identified target, 46.1% are AS on spine heads, 45.1% AS on
+    dendritic shafts, 7.3% SS on dendritic shafts and 0.7% SS on spines; spine necks receive few (0.7%
+    AS, 0.1% SS).
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 3; Figure 4
+  quote: in AD samples, 46.1% of the synapses were AS targeting spine heads, 45.1% were AS on dendritic
+    shafts, 7.3% corresponded to SS located on dendritic shafts and 0.7% to SS on spines ( Fig. 4 ).
+    Similar to observations with the control cases, there were few synapses targeting spine necks (0.7%
+    for AS and 0.1% for SS
+  expected:
+  - quantity: AD AS on spine heads, of all synapses
+    value: 46.1
+    tolerance: 4.61
+    unit: '%'
+  - quantity: AD AS on dendritic shafts, of all synapses
+    value: 45.1
+    tolerance: 4.51
+    unit: '%'
+  - quantity: AD SS on dendritic shafts, of all synapses
+    value: 7.3
+    tolerance: 0.73
+    unit: '%'
+  - quantity: AD SS on spines, of all synapses
+    value: 0.7
+    tolerance: 0.07
+    unit: '%'
+  - quantity: AD AS on spine necks, of all synapses
+    value: 0.7
+    tolerance: 0.07
+    unit: '%'
+  - quantity: AD SS on spine necks, of all synapses
+    value: 0.1
+    tolerance: 0.05
+    unit: '%'
+  criterion: The denominator is all AS and SS with an identified target together (1153 + 102). "SS on
+    spines" is read as (a) spine heads, as in the control sentence, or (b) heads and necks. Reproduced
+    when every expected value is within tolerance (for 0.1%, the printed rounding), the SS on spines
+    under one reading.
+- id: fig5-ad-single-multiple
+  statement: On AD spine heads most synapses are single AS (90.6%) and 0.2% single SS; 9.2% are multiple,
+    6.5% as two AS, 1.7% as one AS and one SS and 1.0% as two AS and one SS.
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 4; Figure 5
+  quote: The majority of synapses established on spine heads were single AS (90.6%) and the least frequent
+    type was single SS (0.2%) on a spine head. The remaining 9.2% were multiple synapses ... 6.5% comprised
+    two AS, with 1.7% comprising one AS and one SS, and 1.0% comprising two AS and one SS
+  expected:
+  - quantity: AD single AS on spine heads
+    value: 90.6
+    tolerance: 9.06
+    unit: '%'
+  - quantity: AD single SS on spine heads
+    value: 0.2
+    tolerance: 0.05
+    unit: '%'
+  - quantity: AD multiple synapses on spine heads
+    value: 9.2
+    tolerance: 0.92
+    unit: '%'
+  - quantity: AD two AS on one spine head
+    value: 6.5
+    tolerance: 0.65
+    unit: '%'
+  - quantity: AD one AS and one SS on one spine head
+    value: 1.7
+    tolerance: 0.17
+    unit: '%'
+  - quantity: AD two AS and one SS on one spine head
+    value: 1.0
+    tolerance: 0.1
+    unit: '%'
+  criterion: 'The text does not say whether the percentages are of synapses on spine heads or of spine
+    heads. Readings: (a) of synapses, a head with two synapses counting twice; (b) of spine heads. The
+    printed values fit whole numbers of synapses under (a): 533, 1, 38, 10 and 6 of the 588 synapses
+    on AD spine heads. Reproduced when all values are within tolerance (for 0.2%, the printed rounding)
+    under one reading. It needs to be known which synapses share a spine head.'
+- id: fig6-ad-curvature-by-target
+  statement: In AD cases the mean SAS curvature of AS is significantly higher on spine heads than on
+    dendritic shafts.
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 5; Table 3; Figure 6
+  quote: In the case of the AS, the mean SAS curvature ratio of synapses targeting spine heads was significantly
+    higher than that found in synapses targeting dendritic shafts
+  statistics:
+  - about: as given in the Results
+    test: Kruskal-Wallis test
+    p: 0.001
+    p_relation: <
+    n: 579 AS on spine heads and 566 on dendritic shafts (Table 2)
+  - about: as given in the Figure 6 legend
+    test: Kruskal-Wallis test
+    p: 0.0001
+    p_relation: <
+    n: 579 AS on spine heads and 566 on dendritic shafts (Table 2)
+  expected:
+  - quantity: mean SAS curvature, ad AS on spine heads
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean SAS curvature, ad AS on dendritic shafts
+    value: 0.04
+    tolerance: 0.005
+  criterion: 'Kruskal-Wallis test on the AS curvature values of single synapses (Methods, Statistical
+    analysis). Which groups were compared is open. Readings: (a) KW over spine heads, spine necks and
+    dendritic shafts, the groups of Table 3 and Figure 6, then Dunn''s comparison of heads with shafts;
+    (b) KW on spine heads and dendritic shafts alone. Dendritic shafts are aspiny and spiny together,
+    as in Table 3. Reproduced when the mean is higher on spine heads and p < 0.001 (the weaker of the
+    two bounds the paper prints) for heads against shafts under both readings; partially reproduced
+    when the direction holds with p < 0.05 only. The two means are also to be within tolerance of the
+    expected values; if they are not, the claim is at most partially reproduced.'
+- id: table3-ad-sas-by-target
+  statement: Mean area, perimeter and curvature of the SAS of AD AS and SS on spine heads, spine necks
+    and dendritic shafts are those of Table 3; for example, AS on spine heads measure 135,310 nm2 and
+    AS on dendritic shafts 119,272 nm2.
+  source: Table 3, Alzheimer rows
+  inferred: Numbers from Table 3. The text states only the curvature result for AS and gives no sentence
+    for the other values.
+  expected:
+  - quantity: mean SAS area, AD AS on spine heads
+    value: 135310
+    tolerance: 4762
+    unit: nm2
+  - quantity: mean SAS perimeter, AD AS on spine heads
+    value: 1815
+    tolerance: 47
+    unit: nm
+  - quantity: mean SAS curvature, AD AS on spine heads
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean SAS area, AD SS on spine heads
+    value: 50292
+    tolerance: 12137
+    unit: nm2
+  - quantity: mean SAS perimeter, AD SS on spine heads
+    value: 1014
+    tolerance: 128
+    unit: nm
+  - quantity: mean SAS curvature, AD SS on spine heads
+    value: 0.06
+    tolerance: 0.01
+  - quantity: mean SAS area, AD AS on spine necks
+    value: 61658
+    tolerance: 13211
+    unit: nm2
+  - quantity: mean SAS perimeter, AD AS on spine necks
+    value: 1150
+    tolerance: 119
+    unit: nm
+  - quantity: mean SAS curvature, AD AS on spine necks
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean SAS area, AD SS on spine necks
+    value: 55339
+    tolerance: 5533.9
+    unit: nm2
+  - quantity: mean SAS perimeter, AD SS on spine necks
+    value: 1269
+    tolerance: 126.9
+    unit: nm
+  - quantity: mean SAS curvature, AD SS on spine necks
+    value: 0.11
+    tolerance: 0.011
+  - quantity: mean SAS area, AD AS on dendritic shafts
+    value: 119272
+    tolerance: 3335
+    unit: nm2
+  - quantity: mean SAS perimeter, AD AS on dendritic shafts
+    value: 1638
+    tolerance: 32
+    unit: nm
+  - quantity: mean SAS curvature, AD AS on dendritic shafts
+    value: 0.04
+    tolerance: 0.005
+  - quantity: mean SAS area, AD SS on dendritic shafts
+    value: 78687
+    tolerance: 5885
+    unit: nm2
+  - quantity: mean SAS perimeter, AD SS on dendritic shafts
+    value: 1280
+    tolerance: 50
+    unit: nm
+  - quantity: mean SAS curvature, AD SS on dendritic shafts
+    value: 0.06
+    tolerance: 0.005
+  criterion: Means over synapses, shrinkage corrected as in the opening comment; for the perimeter,
+    readings (a) divided by sqrt(0.933) and (b) uncorrected. Tolerance is the printed SEM, or 10% where
+    one synapse gives an SEM of 0, and at least 0.005 for curvature. Reproduced when every expected
+    value is within tolerance, the perimeters under one reading; partially reproduced when at least
+    half are.
+- id: fig7-ad-fewer-as-on-spine-heads
+  statement: In AD patients significantly fewer AS target spine heads than in control cases (50.2% against
+    59.1%).
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 7; Figure 7
+  quote: For AS, in AD patients there were significantly less synapses targeting spine heads compared
+    to control cases
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.001
+    p_relation: <
+    n: 1396 control and 1153 AD AS
+  expected:
+  - quantity: control AS on spine heads
+    value: 59.1
+    tolerance: 5.91
+    unit: '%'
+  - quantity: AD AS on spine heads
+    value: 50.2
+    tolerance: 5.02
+    unit: '%'
+  criterion: Chi-square on group (control, AD) by spine head against all other targets, AS only, with
+    Yates' correction, which the paper's printed P values imply (opening comment); without it as a variant.
+    The omnibus 2 x 4 test is reported first, as the Methods say. Reproduced when p < 0.001 with a lower
+    share in AD.
+- id: fig7-ad-more-as-on-shafts
+  statement: In AD patients significantly more AS target dendritic shafts than in control cases (49.1%
+    against 40.4%).
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 7; Figure 7
+  quote: By contrast, we observed that significantly more synapses targeted dendritic shafts in AD patients
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.001
+    p_relation: <
+    n: 1396 control and 1153 AD AS
+  expected:
+  - quantity: control AS on dendritic shafts
+    value: 40.4
+    tolerance: 4.04
+    unit: '%'
+  - quantity: AD AS on dendritic shafts
+    value: 49.1
+    tolerance: 4.91
+    unit: '%'
+  criterion: Chi-square on group by dendritic shaft (aspiny and spiny together, as the text and the
+    Figure 7 legend put it) against spines, AS only, with Yates' correction, which the paper's printed
+    P values imply (opening comment); without it as a variant. Reproduced when p < 0.001 with a higher
+    share in AD. The tests for aspiny and for spiny shafts alone are shown as variants.
+- id: fig7-spine-necks-no-difference
+  statement: The proportion of AS targeting spine necks does not differ between AD patients and control
+    cases.
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 7; Figure 7
+  quote: No differences were found regarding synapses targeting spine necks
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.7099
+    n: 1396 control and 1153 AD AS
+  criterion: A claim of absence, judged on the paper's test, chi-square with Yates' correction (the
+    form that gives the printed 0.7099 from the counts of Table 2) on group by spine neck against all
+    other targets, AS only, at the level 0.01 the paper uses for chi-square. Reproduced when p > 0.01;
+    the two percentages are reported.
+- id: fig7-ss-targets-similar
+  statement: The distribution of SS over postsynaptic targets shows no apparent difference between AD
+    patients and control cases.
+  source: Figure 7 legend; Table 2
+  quote: Data from SS shows no apparent differences between groups
+  expected:
+  - quantity: control SS on spine heads
+    value: 7.1
+    tolerance: 0.71
+    unit: '%'
+  - quantity: AD SS on spine heads
+    value: 8.8
+    tolerance: 0.88
+    unit: '%'
+  - quantity: control SS on dendritic shafts
+    value: 92
+    tolerance: 9.2
+    unit: '%'
+  - quantity: AD SS on dendritic shafts
+    value: 90.2
+    tolerance: 9.02
+    unit: '%'
+  criterion: The paper ran no test, as it judged the SS too few (AD, paragraph 7), so the claim is descriptive.
+    Reproduced when the four percentages are within tolerance. The chi-square test the paper used for
+    AS is shown for information and does not decide.
+- id: sas-size-by-target-control-vs-ad
+  statement: SAS area, perimeter and curvature do not differ between control and AD samples, in value
+    or in frequency distribution.
+  source: Results, Distribution of postsynaptic targets, AD, paragraph 6; Figure 6
+  quote: The analysis of SAS features to compare between control and AD samples showed no differences
+    between groups (MW, p > 0.05). Likewise, frequency distribution analysis of SAS did not reveal significant
+    differences
+  statistics:
+  - about: SAS features, control against AD
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: '>'
+  - about: SAS frequency distributions, control against AD
+    test: Kolmogorov-Smirnov test
+    p: 0.01
+    p_relation: '>'
+  criterion: A claim of absence, judged on the paper's tests. Unpaired Mann-Whitney at 0.05 and Kolmogorov-Smirnov
+    at 0.01, for area, perimeter and curvature. Two-sided, as the paper states no direction (its sidedness
+    is not given). Two details are open. Synapses compared, readings (a) AS of each target of Figure
+    6 and Table 3 (spine heads, necks, dendritic shafts) separately, (b) all AS with an identified target
+    together. Unit, readings (i) the synapse, which the frequency distributions of Figure 6 imply for
+    the KS test, (ii) the mean of each case, for the MW test only. Reproduced when no test finds a difference
+    under any reading, not reproduced when one does under all; when readings disagree the adopted one
+    is an assumption. Group means are reported.
+- id: ad-interindividual-variability
+  statement: Among AD patients the share of AS on spine heads varies widely. IF6, VK11 and IF1 are similar
+    to control cases, and VK22, with the highest Braak/CERAD stage (V/C), has the lowest share.
+  source: Discussion, Synaptic targets in AD, paragraph 3; Extended Data Table 2-1
+  quote: it is important to note that there was a high interindividual variability (Extended Data Table
+    2-1 ). Two AD patients (IF6, VK11) ... showed values of synapses targeting spine heads similar to
+    control cases. By contrast, one AD patient (VK22) classified with the highest Braak/CERAD stage
+    (V/C) presented the lowest number of synapses targeting spine heads ... one AD patient (IF1), classified
+    as Braak/CERAD stage IV/B, showed values of synapses targeting spine heads similar to control cases
+  expected:
+  - quantity: IF1 AS on spine heads
+    value: 59.9
+    tolerance: 5.99
+    unit: '%'
+  - quantity: IF2 AS on spine heads
+    value: 45.7
+    tolerance: 4.57
+    unit: '%'
+  - quantity: IF6 AS on spine heads
+    value: 56.8
+    tolerance: 5.68
+    unit: '%'
+  - quantity: VK11 AS on spine heads
+    value: 46.9
+    tolerance: 4.69
+    unit: '%'
+  - quantity: VK22 AS on spine heads
+    value: 25.8
+    tolerance: 2.58
+    unit: '%'
+  criterion: For each case, AS with an identified target pooled over its stacks, as in Table 2-1. The
+    paper gives no measure of similarity. Reproduced when the five percentages are within tolerance
+    and VK22 is the lowest of all ten cases. "Number" is read as (a) the percentage or (b) the count;
+    VK22 is lowest in both in Table 2-1.
+- id: table6-cross-species-pattern
+  statement: In the human TEC, as in monkey striate, cat visual and rat somatosensory cortex, AS on
+    spines are the most frequent, followed by AS on dendritic shafts, SS on dendritic shafts and SS
+    on spines. The human TEC has the largest share of AS on shafts and the smallest of SS on spines.
+  source: Discussion, Synaptic targets in control cases, paragraph 2; Table 6
+  quote: 'there is a general pattern in all cortical areas and species: AS located on spines predominate,
+    followed by AS located on dendritic shafts, SS located on dendritic shafts, and, finally, SS located
+    on spines ... the proportions of AS on shafts and SS on spines were largest and lowest, respectively,
+    in the human TEC'
+  expected:
+  - quantity: human TEC AS on spines
+    value: 55.2
+    tolerance: 5.52
+    unit: '%'
+  - quantity: human TEC AS on dendritic shafts
+    value: 37.4
+    tolerance: 3.74
+    unit: '%'
+  - quantity: human TEC SS on dendritic shafts
+    value: 6.7
+    tolerance: 0.67
+    unit: '%'
+  - quantity: human TEC SS on spines
+    value: 0.61
+    tolerance: 0.061
+    unit: '%'
+  criterion: 'Human percentages are of all control synapses with an identified target, spines being
+    heads and necks together (Table 6). The other species come from published tables, as Table 6 prints
+    them (AS on spines, AS on shafts, SS on shafts, SS on spines): monkey layer II-III 54.9, 27.7, 11.4,
+    6.0 and all layers 53.0, 30.0, 11.9, 5.1 (Beaulieu et al., 1992); cat layer II 71.2, 13.3, 10.8,
+    4.7 and all layers 66.4, 17.6, 10.6, 5.3 (Beaulieu and Colonnier, 1985); rat all layers 73.0, 12.9,
+    9.3, 4.8 (Micheva and Beaulieu, 1996). Reproduced when the human values are within tolerance, follow
+    the order stated, and are the largest for AS on shafts and the smallest for SS on spines. The sentence
+    that the TEC had the lowest AS on spines disagrees with Table 6 and is not part of the claim.'
+  data: with_inputs
+- id: table4-control-as-shapes
+  statement: Most control AS are macular (83.8%), followed by perforated (11.8%), horseshoe-shaped (3.8%)
+    and fragmented (0.6%).
+  source: Results, The shape and size of the synaptic junctions, Control, paragraph 1; Table 4
+  quote: In control cases, 2561 AS were identified and fully reconstructed in 3D. The majority of these
+    were macular (83.8%), followed by perforated synapses (11.8%). Relatively few were horseshoe-shaped
+    (3.8%), and much fewer still were fragmented synapses (0.6%
+  expected:
+  - quantity: control AS macular
+    value: 83.8
+    tolerance: 8.38
+    unit: '%'
+  - quantity: control AS perforated
+    value: 11.8
+    tolerance: 1.18
+    unit: '%'
+  - quantity: control AS horseshoe-shaped
+    value: 3.8
+    tolerance: 0.38
+    unit: '%'
+  - quantity: control AS fragmented
+    value: 0.6
+    tolerance: 0.06
+    unit: '%'
+  - quantity: control AS reconstructed
+    value: 2561
+    tolerance: 256.1
+    unit: synapses
+  criterion: Percentages of the pooled synapses inside the counting frames (Table 4; the counts are
+    the sums of the case counts in Table 4-1). Reproduced when every expected value is within tolerance.
+- id: table4-control-ss-shapes
+  statement: Most control SS are macular (83.5%), followed by horseshoe-shaped (12.6%) and perforated
+    (3.9%); none is fragmented.
+  source: Results, The shape and size of the synaptic junctions, Control, paragraph 1; Table 4
+  quote: The majority were macular-shaped (83.5%), followed by horseshoe-shaped (12.6%). The least frequent
+    type was the perforated (3.9%) and no fragmented SS were found
+  expected:
+  - quantity: control SS macular
+    value: 83.5
+    tolerance: 8.35
+    unit: '%'
+  - quantity: control SS perforated
+    value: 3.9
+    tolerance: 0.39
+    unit: '%'
+  - quantity: control SS horseshoe-shaped
+    value: 12.6
+    tolerance: 1.26
+    unit: '%'
+  - quantity: control SS fragmented
+    value: 0.0
+    tolerance: 0.05
+    unit: '%'
+  - quantity: control SS reconstructed
+    value: 127
+    tolerance: 12.7
+    unit: synapses
+  criterion: Percentages of the pooled synapses inside the counting frames (Table 4; the counts are
+    the sums of the case counts in Table 4-1). Reproduced when every expected value is within tolerance
+    (for fragmented, 0.0% as printed).
+- id: table4-1-control-cases
+  statement: In each control case most AS are macular (79.0 to 88.8%), and perforated AS are the second
+    most frequent shape (7.4 to 15.6%).
+  source: Extended Data Table 4-1
+  inferred: Read from the rows for AB1, AB2, IF10, M16 and M17 of Extended Data Table 4-1. No sentence
+    states the values of single cases.
+  expected:
+  - quantity: AB1 AS macular
+    value: 79.3
+    tolerance: 7.93
+    unit: '%'
+  - quantity: AB1 AS perforated
+    value: 13.9
+    tolerance: 1.39
+    unit: '%'
+  - quantity: AB2 AS macular
+    value: 88.5
+    tolerance: 8.85
+    unit: '%'
+  - quantity: AB2 AS perforated
+    value: 7.4
+    tolerance: 0.74
+    unit: '%'
+  - quantity: IF10 AS macular
+    value: 84.3
+    tolerance: 8.43
+    unit: '%'
+  - quantity: IF10 AS perforated
+    value: 13.3
+    tolerance: 1.33
+    unit: '%'
+  - quantity: M16 AS macular
+    value: 88.8
+    tolerance: 8.88
+    unit: '%'
+  - quantity: M16 AS perforated
+    value: 7.8
+    tolerance: 0.78
+    unit: '%'
+  - quantity: M17 AS macular
+    value: 79.0
+    tolerance: 7.9
+    unit: '%'
+  - quantity: M17 AS perforated
+    value: 15.6
+    tolerance: 1.56
+    unit: '%'
+  criterion: For each case, AS inside the counting frames pooled over its three stacks, as in Table
+    4-1. Reproduced when every expected value is within tolerance and perforated is the second most
+    frequent shape in every case.
+- id: fig1c-control-horseshoe-more-in-ss
+  statement: In control cases horseshoe-shaped synapses are significantly more frequent among SS than
+    among AS (86.0% of them are AS and 14% SS, against 95.3% and 4.7% of macular synapses).
+  source: Results, The shape and size of the synaptic junctions, Control, paragraph 2; Figure 1C
+  quote: in the case of horseshoe-shaped synapses, the proportion of AS was significantly lower (86.0%
+    were AS and 14% SS ... indicating that the horseshoe-shaped synapses were more frequent among SS
+    than AS
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.0001
+    p_relation: <
+    n: 2561 AS and 127 SS
+  expected:
+  - quantity: AS share of control horseshoe-shaped synapses
+    value: 86.0
+    tolerance: 8.6
+    unit: '%'
+  - quantity: SS share of control horseshoe-shaped synapses
+    value: 14
+    tolerance: 1.4
+    unit: '%'
+  criterion: Chi-square on synapse type by horseshoe-shaped against all other shapes, with Yates' correction,
+    which the paper's printed P values imply (opening comment); without it as a variant. The 2 x 2 form
+    is that of Table 2-3, which the paper says it used again for shape. The omnibus 2 x 4 test is reported
+    first. Reproduced when p < 0.0001 with a higher share of horseshoe-shaped synapses among SS and
+    both shares within tolerance; partially reproduced when the test and direction hold but a share
+    does not.
+- id: fig1c-control-type-share-by-shape
+  statement: In control cases AS make up 95.3% of macular, 98.4% of perforated and 100% of fragmented
+    synapses.
+  source: Results, The shape and size of the synaptic junctions, Control, paragraph 2; Figure 1C
+  quote: We found that 95.3% of macular synapses were AS and 4.7% were SS. This proportion was slightly
+    different in perforated synapses (98.4% AS and 1.6% SS) ... Regarding the fragmented synapses, 100%
+    were AS
+  expected:
+  - quantity: AS share of control macular synapses
+    value: 95.3
+    tolerance: 9.53
+    unit: '%'
+  - quantity: SS share of control macular synapses
+    value: 4.7
+    tolerance: 0.47
+    unit: '%'
+  - quantity: AS share of control perforated synapses
+    value: 98.4
+    tolerance: 9.84
+    unit: '%'
+  - quantity: SS share of control perforated synapses
+    value: 1.6
+    tolerance: 0.16
+    unit: '%'
+  - quantity: AS share of control fragmented synapses
+    value: 100
+    tolerance: 0
+    unit: '%'
+  criterion: Shares of the pooled synapses of each shape (Table 4). The paper reports no test for these.
+    Reproduced when every expected value is within tolerance and no fragmented synapse is SS.
+- id: fig8-control-macular-as-smaller
+  statement: In control cases the mean SAS area, perimeter and curvature of macular AS are all significantly
+    smaller than those of perforated, horseshoe-shaped and fragmented AS.
+  source: Results, The shape and size of the synaptic junctions, Control, paragraph 3; Table 5; Figure
+    8
+  quote: In the case of the AS, the mean SAS area, perimeter and curvature ratio of macular synapses
+    were all significantly smaller than in perforated, horseshoe-shaped and fragmented synapses
+  statistics:
+  - test: Kruskal-Wallis test
+    p: 0.0001
+    p_relation: <
+    n: 2145 macular, 302 perforated, 98 horseshoe-shaped and 16 fragmented AS (Table 4)
+  criterion: 'Kruskal-Wallis tests on the values of single AS, for area, perimeter and curvature, over
+    the four shapes of Table 5 and Figure 8 (Methods, Statistical analysis). How macular was compared
+    with each other shape is open. Readings: (a) Dunn''s comparisons after the four-group test; (b)
+    a KW test on macular and the other shape alone. Reproduced when, for all three measures, the four-group
+    test has p < 0.0001, macular has the smallest mean, and macular differs from each other shape at
+    p < 0.05 under both readings; partially reproduced when this holds for one or two measures. The
+    paper states no level for pairs; 0.05 is the level it prints for Mann-Whitney tests. The means themselves
+    are judged in the Table 5 claims.'
+- id: table5-control-macular-ss-smaller
+  statement: In control cases macular SS tend to be smaller than perforated and horseshoe-shaped SS,
+    as for AS; the paper did not test this.
+  source: Results, The shape and size of the synaptic junctions, Control, paragraph 3; Table 5
+  quote: Although we observed the same tendency in the case of SS (smaller macular synapses than perforated
+    and horseshoe-shaped synapses), only five perforated synapses and 16 horseshoe-shaped ones were
+    found, and therefore, statistical analysis was not applied
+  criterion: The paper ran no test, as the SS were too few. Judged on means over synapses for area and
+    perimeter, the measures of size; the text does not say whether curvature is meant, so it is reported
+    and does not decide. Reproduced when the macular mean is below the perforated and the horseshoe-shaped
+    means for both measures; partially reproduced when it holds for one measure. The means themselves
+    are judged in the Table 5 claims.
+- id: table5-control-sas-by-shape
+  statement: Mean area, perimeter and curvature of the SAS of control AS and SS of each shape are those
+    of Table 5; for example, the area is 88,272 nm2 for macular and 264,960 nm2 for perforated AS.
+  source: Table 5, control rows
+  inferred: Numbers from Table 5. The text states only which shapes are smaller and gives no sentence
+    for the values.
+  expected:
+  - quantity: mean SAS area, control macular AS
+    value: 88272
+    tolerance: 1283
+    unit: nm2
+  - quantity: mean SAS perimeter, control macular AS
+    value: 1352
+    tolerance: 11
+    unit: nm
+  - quantity: mean SAS curvature, control macular AS
+    value: 0.04
+    tolerance: 0.005
+  - quantity: mean SAS area, control perforated AS
+    value: 264960
+    tolerance: 6606
+    unit: nm2
+  - quantity: mean SAS perimeter, control perforated AS
+    value: 2914
+    tolerance: 58
+    unit: nm
+  - quantity: mean SAS curvature, control perforated AS
+    value: 0.07
+    tolerance: 0.005
+  - quantity: mean SAS area, control horseshoe-shaped AS
+    value: 262251
+    tolerance: 13757
+    unit: nm2
+  - quantity: mean SAS perimeter, control horseshoe-shaped AS
+    value: 3725
+    tolerance: 163
+    unit: nm
+  - quantity: mean SAS curvature, control horseshoe-shaped AS
+    value: 0.09
+    tolerance: 0.007
+  - quantity: mean SAS area, control fragmented AS
+    value: 360245
+    tolerance: 34068
+    unit: nm2
+  - quantity: mean SAS perimeter, control fragmented AS
+    value: 3735
+    tolerance: 435
+    unit: nm
+  - quantity: mean SAS curvature, control fragmented AS
+    value: 0.14
+    tolerance: 0.025
+  - quantity: mean SAS area, control macular SS
+    value: 70960
+    tolerance: 3764
+    unit: nm2
+  - quantity: mean SAS perimeter, control macular SS
+    value: 1306
+    tolerance: 40
+    unit: nm
+  - quantity: mean SAS curvature, control macular SS
+    value: 0.05
+    tolerance: 0.005
+  - quantity: mean SAS area, control perforated SS
+    value: 108320
+    tolerance: 22066
+    unit: nm2
+  - quantity: mean SAS perimeter, control perforated SS
+    value: 2080
+    tolerance: 279
+    unit: nm
+  - quantity: mean SAS curvature, control perforated SS
+    value: 0.07
+    tolerance: 0.016
+  - quantity: mean SAS area, control horseshoe-shaped SS
+    value: 88466
+    tolerance: 13204
+    unit: nm2
+  - quantity: mean SAS perimeter, control horseshoe-shaped SS
+    value: 1876
+    tolerance: 153
+    unit: nm
+  - quantity: mean SAS curvature, control horseshoe-shaped SS
+    value: 0.06
+    tolerance: 0.011
+  criterion: Means over synapses, shrinkage corrected as in the opening comment; for the perimeter,
+    readings (a) divided by sqrt(0.933) and (b) uncorrected. Tolerance is the printed SEM, or 10% where
+    one synapse gives an SEM of 0, and at least 0.005 for curvature. Reproduced when every expected
+    value is within tolerance, the perimeters under one reading; partially reproduced when at least
+    half are.
+- id: table4-ad-as-shapes
+  statement: Most AD AS are macular (81.4%), followed by perforated (11.5%), horseshoe-shaped (5.3%)
+    and fragmented (1.8%).
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 1; Table 4
+  quote: The majority of these synapses were macular-shaped (81.4%), followed by perforated synapses
+    (11.5%), horseshoe-shaped (5.3%), and only 1.8% were fragmented synapses
+  expected:
+  - quantity: AD AS macular
+    value: 81.4
+    tolerance: 8.14
+    unit: '%'
+  - quantity: AD AS perforated
+    value: 11.5
+    tolerance: 1.15
+    unit: '%'
+  - quantity: AD AS horseshoe-shaped
+    value: 5.3
+    tolerance: 0.53
+    unit: '%'
+  - quantity: AD AS fragmented
+    value: 1.8
+    tolerance: 0.18
+    unit: '%'
+  - quantity: AD AS reconstructed
+    value: 1915
+    tolerance: 191.5
+    unit: synapses
+  criterion: Percentages of the pooled synapses inside the counting frames (Table 4; the counts are
+    the sums of the case counts in Table 4-1). Reproduced when every expected value is within tolerance.
+- id: table4-ad-ss-shapes
+  statement: Most AD SS are macular (92.5%), followed by perforated (6.7%) and horseshoe-shaped (0.8%);
+    none is fragmented.
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 1; Table 4
+  quote: The majority were macular (92.5%), followed by perforated (6.7%). The least frequent type was
+    the horseshoe-shaped (0.8%), and similar to the observations with control cases, fragmented SS were
+    not found in AD patients
+  expected:
+  - quantity: AD SS macular
+    value: 92.5
+    tolerance: 9.25
+    unit: '%'
+  - quantity: AD SS perforated
+    value: 6.7
+    tolerance: 0.67
+    unit: '%'
+  - quantity: AD SS horseshoe-shaped
+    value: 0.8
+    tolerance: 0.08
+    unit: '%'
+  - quantity: AD SS fragmented
+    value: 0.0
+    tolerance: 0.05
+    unit: '%'
+  - quantity: AD SS reconstructed
+    value: 119
+    tolerance: 11.9
+    unit: synapses
+  criterion: Percentages of the pooled synapses inside the counting frames (Table 4; the counts are
+    the sums of the case counts in Table 4-1). Reproduced when every expected value is within tolerance
+    (for fragmented, 0.0% as printed).
+- id: fig1d-ad-type-share-by-shape
+  statement: In AD cases AS make up 93.4% of macular, 96.5% of perforated, 99.0% of horseshoe-shaped
+    and 100% of fragmented synapses.
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 2; Figure 1D
+  quote: we found that 93.4% of macular synapses were AS and 6.6% were SS. This proportion was slightly
+    different in perforated synapses (96.5% AS and 3.5% SS) and horseshoe-shaped synapses (99.0% AS
+    and 1.0% SS). Regarding the fragmented synapses, 100% were AS
+  expected:
+  - quantity: AS share of AD macular synapses
+    value: 93.4
+    tolerance: 9.34
+    unit: '%'
+  - quantity: SS share of AD macular synapses
+    value: 6.6
+    tolerance: 0.66
+    unit: '%'
+  - quantity: AS share of AD perforated synapses
+    value: 96.5
+    tolerance: 9.65
+    unit: '%'
+  - quantity: SS share of AD perforated synapses
+    value: 3.5
+    tolerance: 0.35
+    unit: '%'
+  - quantity: AS share of AD horseshoe-shaped synapses
+    value: 99.0
+    tolerance: 9.9
+    unit: '%'
+  - quantity: SS share of AD horseshoe-shaped synapses
+    value: 1.0
+    tolerance: 0.1
+    unit: '%'
+  - quantity: AS share of AD fragmented synapses
+    value: 100
+    tolerance: 0
+    unit: '%'
+  criterion: Shares of the pooled synapses of each shape (Table 4). The paper reports no test for these.
+    Reproduced when every expected value is within tolerance and no fragmented synapse is SS.
+- id: fig1b-ad-more-fragmented-as
+  statement: Fragmented AS are significantly more frequent in AD patients than in control cases (1.8%
+    against 0.6%).
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 3; Figure 1B
+  quote: For AS the results indicated that, in AD patients, fragmented synapses were more frequent than
+    in control cases
+  statistics:
+  - test: χ2 test, 2 × 2 contingency table
+    p: 0.001
+    p_relation: <
+    n: 2561 control and 1915 AD AS
+  expected:
+  - quantity: control AS fragmented
+    value: 0.6
+    tolerance: 0.06
+    unit: '%'
+  - quantity: AD AS fragmented
+    value: 1.8
+    tolerance: 0.18
+    unit: '%'
+  criterion: Chi-square on group by fragmented against all other shapes, AS only, with Yates' correction,
+    which the paper's printed P values imply (opening comment); without it as a variant. The omnibus
+    2 x 4 test is reported first. Reproduced when p < 0.001 with a higher share in AD.
+- id: fig1b-other-shapes-not-different
+  statement: The proportions of macular, perforated and horseshoe-shaped AS do not differ significantly
+    between AD patients and control cases, though horseshoe-shaped are slightly more and macular slightly
+    less frequent in AD.
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 3; Figure 1B
+  quote: This difference was not significant regarding macular, perforated and horseshoe synapses ...
+    but we observed a slightly higher number in horseshoe synapses ... and slightly fewer number in
+    macular synapses
+  statistics:
+  - about: macular, perforated and horseshoe-shaped AS, control against AD
+    test: χ2 test, 2 × 2 contingency tables
+    p: 0.01
+    p_relation: '>'
+    n: 2561 control and 1915 AD AS
+  - about: horseshoe-shaped AS, control against AD
+    test: χ2 test, 2 × 2 contingency table
+    p: 0.024
+    n: 2561 control and 1915 AD AS
+  - about: macular AS, control against AD
+    test: χ2 test, 2 × 2 contingency table
+    p: 0.039
+    n: 2561 control and 1915 AD AS
+  criterion: A claim of absence, judged on the paper's test and level. Chi-square with Yates' correction
+    (the form that gives the printed 0.024 and 0.039 from the counts of Table 4) on group by each shape
+    against all others, AS only, at 0.01. Reproduced when p > 0.01 for all three shapes, with the share
+    of horseshoe-shaped AS higher and of macular AS lower in AD; partially reproduced when the tests
+    hold but a direction does not. At 0.05 two of the three would be significant; this is reported.
+- id: fig8-ad-macular-as-smaller
+  statement: In AD cases the mean SAS area, perimeter and curvature of macular AS are all significantly
+    smaller than those of perforated, horseshoe-shaped and fragmented AS.
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 4; Table 5; Figure 8
+  quote: In the case of the AS, the mean SAS area, perimeter and curvature of macular synapses were,
+    as occurred in control cases, significantly smaller than in perforated, horseshoe-shaped and fragmented
+    synapses
+  statistics:
+  - test: Kruskal-Wallis test
+    p: 0.0001
+    p_relation: <
+    n: 1558 macular, 221 perforated, 101 horseshoe-shaped and 35 fragmented AS (Table 4)
+  criterion: 'Kruskal-Wallis tests on the values of single AS, for area, perimeter and curvature, over
+    the four shapes of Table 5 and Figure 8 (Methods, Statistical analysis). How macular was compared
+    with each other shape is open. Readings: (a) Dunn''s comparisons after the four-group test; (b)
+    a KW test on macular and the other shape alone. Reproduced when, for all three measures, the four-group
+    test has p < 0.0001, macular has the smallest mean, and macular differs from each other shape at
+    p < 0.05 under both readings; partially reproduced when this holds for one or two measures. The
+    paper states no level for pairs; 0.05 is the level it prints for Mann-Whitney tests. The means themselves
+    are judged in the Table 5 claims.'
+- id: table5-ad-macular-ss-smaller
+  statement: In AD cases macular SS tend to be smaller than perforated and horseshoe-shaped SS, as for
+    AS; the paper did not test this.
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 4; Table 5
+  quote: Although we observed the same tendency in the case of SS (smaller macular synapses than perforated
+    and horseshoe-shaped synapses), the number of these synapses was not sufficient to perform a robust
+    statistical analysis
+  criterion: The paper ran no test, as the SS were too few. Judged on means over synapses for area and
+    perimeter, the measures of size; the text does not say whether curvature is meant, so it is reported
+    and does not decide. Reproduced when the macular mean is below the perforated and the horseshoe-shaped
+    means for both measures; partially reproduced when it holds for one measure. The means themselves
+    are judged in the Table 5 claims.
+- id: table5-ad-sas-by-shape
+  statement: Mean area, perimeter and curvature of the SAS of AD AS and SS of each shape are those of
+    Table 5; for example, the area is 91,162 nm2 for macular and 259,540 nm2 for perforated AS.
+  source: Table 5, Alzheimer rows
+  inferred: Numbers from Table 5. The text states only which shapes are smaller and gives no sentence
+    for the values.
+  expected:
+  - quantity: mean SAS area, AD macular AS
+    value: 91162
+    tolerance: 1689
+    unit: nm2
+  - quantity: mean SAS perimeter, AD macular AS
+    value: 1367
+    tolerance: 14
+    unit: nm
+  - quantity: mean SAS curvature, AD macular AS
+    value: 0.04
+    tolerance: 0.005
+  - quantity: mean SAS area, AD perforated AS
+    value: 259540
+    tolerance: 7942
+    unit: nm2
+  - quantity: mean SAS perimeter, AD perforated AS
+    value: 2879
+    tolerance: 73
+    unit: nm
+  - quantity: mean SAS curvature, AD perforated AS
+    value: 0.07
+    tolerance: 0.005
+  - quantity: mean SAS area, AD horseshoe-shaped AS
+    value: 237778
+    tolerance: 9524
+    unit: nm2
+  - quantity: mean SAS perimeter, AD horseshoe-shaped AS
+    value: 3568
+    tolerance: 127
+    unit: nm
+  - quantity: mean SAS curvature, AD horseshoe-shaped AS
+    value: 0.08
+    tolerance: 0.006
+  - quantity: mean SAS area, AD fragmented AS
+    value: 303922
+    tolerance: 21783
+    unit: nm2
+  - quantity: mean SAS perimeter, AD fragmented AS
+    value: 2985
+    tolerance: 210
+    unit: nm
+  - quantity: mean SAS curvature, AD fragmented AS
+    value: 0.13
+    tolerance: 0.014
+  - quantity: mean SAS area, AD macular SS
+    value: 59436
+    tolerance: 3156
+    unit: nm2
+  - quantity: mean SAS perimeter, AD macular SS
+    value: 1224
+    tolerance: 42
+    unit: nm
+  - quantity: mean SAS curvature, AD macular SS
+    value: 0.06
+    tolerance: 0.005
+  - quantity: mean SAS area, AD perforated SS
+    value: 123147
+    tolerance: 14857
+    unit: nm2
+  - quantity: mean SAS perimeter, AD perforated SS
+    value: 1776
+    tolerance: 129
+    unit: nm
+  - quantity: mean SAS curvature, AD perforated SS
+    value: 0.03
+    tolerance: 0.006
+  - quantity: mean SAS area, AD horseshoe-shaped SS
+    value: 115312
+    tolerance: 11531.2
+    unit: nm2
+  - quantity: mean SAS perimeter, AD horseshoe-shaped SS
+    value: 2431
+    tolerance: 243.1
+    unit: nm
+  - quantity: mean SAS curvature, AD horseshoe-shaped SS
+    value: 0.07
+    tolerance: 0.007
+  criterion: Means over synapses, shrinkage corrected as in the opening comment; for the perimeter,
+    readings (a) divided by sqrt(0.933) and (b) uncorrected. Tolerance is the printed SEM, or 10% where
+    one synapse gives an SEM of 0, and at least 0.005 for curvature. Reproduced when every expected
+    value is within tolerance, the perimeters under one reading; partially reproduced when at least
+    half are.
+- id: fig8-as-size-control-vs-ad
+  statement: The SAS area, perimeter and curvature of AS do not differ between control cases and AD
+    patients, in value or in frequency distribution.
+  source: Results, The shape and size of the synaptic junctions, AD, paragraph 4; Table 5; Figure 8
+  quote: SAS features of AS such as the area, perimeter and the curvature were compared between the
+    two groups, with no significant differences observed between control cases and AD patients (MW,
+    p > 0.05). Likewise, frequency distribution analysis did not reveal significant differences
+  statistics:
+  - about: SAS area, perimeter and curvature of AS, control against AD
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: '>'
+  - about: SAS frequency distributions of AS, control against AD
+    test: Kolmogorov-Smirnov test
+    p: 0.01
+    p_relation: '>'
+  criterion: A claim of absence, judged on the paper's tests. Unpaired Mann-Whitney at 0.05 and Kolmogorov-Smirnov
+    at 0.01, for area, perimeter and curvature of AS. Two-sided, as the paper states no direction (its
+    sidedness is not given). Two details are open. Synapses compared, readings (a) all AS together,
+    as the sentence puts it, (b) the AS of each shape of Figure 8 and Table 5 separately. Unit, readings
+    (i) the synapse, which the frequency distributions of Figure 8 imply for the KS test, (ii) the mean
+    of each case, for the MW test only. Reproduced when no test finds a difference under any reading,
+    not reproduced when one does under all; when readings disagree the adopted one is an assumption.
+    Group means are reported.
