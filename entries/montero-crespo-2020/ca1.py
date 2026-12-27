@@ -6,7 +6,7 @@ Where the parameters come from. "Claims" is claims/montero-crespo-2020.yaml, who
 
 - AREA, LINEAR, ZFAC: shrinkage factors 0.933, 0.966 and 0.901 (Methods, FIB/SEM technology; claims, C).
 - P_SUBJECT 0.05, P_SYNAPSE 0.001: Methods, Statistical analysis (claims, U).
-- PRINTED: rows of Supplementary files 1P to 1T, for comparison and for reading (b) of the volume.
+- PRINTED, PRINTED_AREA: rows of Supplementary files 1P to 1T, for comparison and for reading (b) of the volume.
 - Shape and target names: the Spanish tags of the files, read as the paper's categories (Methods,
   Classification of synapses): macular, herradura (horseshoe-shaped), perforada (perforated), fragmentada
   (fragmented); head and neck (spine), "shaft espinoso" (spiny shaft), shaft (aspiny shaft). That a plain
@@ -68,6 +68,17 @@ PRINTED = pd.DataFrame([(l, c, *r) for l, v in _P.items() for c, r in zip(CASES,
                        columns=["layer", "case", "AS", "SS", "volume", "density", "density_sd", "distance"]
                        ).set_index(["layer", "case"])
 
+# Mean SAS area (square nm, corrected) of AS and of SS per case, Supplementary files 1P to 1T, for comparison only.
+_A = {
+    "SO": [(93342.82, 70229.23), (73718.73, 61411.26), (94969.69, 139459.24), (107520.65, 88163.18), (84635.58, 68925.38)],
+    "dSP": [(92722.75, 67643.28), (81061.60, 72582.05), (97161.24, 91389.02), (101859.21, 69230.11), (94678.63, 77574.95)],
+    "sSP": [(70955.73, 42279.64), (78494.59, 44082.07), (81458.42, 73446.84), (120382.77, 76579.79), (103428.73, 64714.08)],
+    "SR": [(76444.31, 52100.88), (72546.21, 41303.20), (72385.57, 53992.48), (105184.59, 64738.80), (100176.82, 86398.68)],
+    "SLM": [(88303.06, 47017.73), (98697.11, 72916.74), (76680.19, 61925.95), (112152.43, 53253.73), (89394.31, 59848.75)],
+}
+PRINTED_AREA = pd.DataFrame([(l, c, *r) for l, v in _A.items() for c, r in zip(CASES, v)],
+                            columns=["layer", "case", "AS", "SS"]).set_index(["layer", "case"])
+
 
 # ---- reading -------------------------------------------------------------------------------------------
 def listing(base):
@@ -111,9 +122,11 @@ def _numbers(d, names):
 
 
 def _qvariant(s):
-    """A value EspINA stores as a base64 Qt variant: type 6 is a double, type 2 an integer."""
+    """A value EspINA stores as a base64 Qt variant: type 6 is a double, type 2 an integer, type 10 a text (the tags)."""
     raw = base64.b64decode(s)
     kind = struct.unpack(">I", raw[:4])[0]
+    if kind == 10:
+        return raw[9:].decode("utf-16-be", "replace")
     return struct.unpack(">d", raw[5:13])[0] if kind == 6 else struct.unpack(">i", raw[5:9])[0] if kind == 2 else np.nan
 
 
@@ -222,7 +235,7 @@ def _from_seg(seg):
     syn = seg[seg["category"].isin(["Synapse/Asymmetric", "Synapse/Symmetric"])].reset_index(drop=True)
     # with two or three frames (AB1 S2, AB3 S1), the spreadsheet's flag is the frame called "Global (1)"
     flag = "Inc. Global (1) CF" if "Inc. Global (1) CF" in syn else "Inc. Global CF"
-    t = pd.DataFrame({"number": _number(syn["Name"]), "tags": None,
+    t = pd.DataFrame({"number": _number(syn["Name"]), "tags": syn["Tags"] if "Tags" in syn else None,
                       "type": np.where(syn["category"].str.endswith("/Asymmetric"), "AS", "SS")})
     n = _numbers(syn, [flag, "Touch Edge", "Physical Size", "Surface Area", "Centroid X", "Centroid Y", "Centroid Z"])
     t = pd.concat([t, n.set_axis(["cf", "edge", "junction_volume", "junction_surface", "x", "y", "z"], axis=1), edge_distances(syn)], axis=1)
@@ -242,7 +255,8 @@ def synapses(books, segs):
     (the files hold uncorrected values, checked in the notebook). `x`, `y`, `z` are uncorrected nm.
 
     The superficial pyramidal layer is read from the .seg files: its spreadsheets hold only the synapses inside
-    the counting frame, five of the nine without perimeter and curvature. The centroids of SO AB2 S2 come from its
+    the counting frame, five of the nine without perimeter and curvature. The .seg of AB1 S1 holds most SAS twice, under
+    one number; the first is kept (the notebook compares the areas with the spreadsheets). The centroids of SO AB2 S2 come from its
     .seg too, as its -Spatial.xls is a copy of S1's.
     """
     out, by_key = [], {key(n): s for n, (s, _) in segs.items()}
@@ -379,16 +393,22 @@ def geometries(workers=8):
         return dict(zip([key(n) for _, n in names], pool.map(lambda t: geometry(*t), names)))
 
 
-def in_frame(d, depth, margins):
+def in_frame(d, depth, margins, corners=("far", "far", "far")):
     """Unbiased counting frame applied to distances `d` (nm): True for synapses it keeps.
 
-    A synapse is kept when its far corner on the right, bottom and back lies inside the frame: it then touches none of
-    those faces (exclusion), and may cross the left, top and front ones (inclusion). The orientation is the one that
-    agrees best with the files' own flags, of the 64 tried (the notebook shows the agreement)."""
+    `corners` says, for the left-right, top-bottom and front-back axes, what has to lie inside the frame: the synapse's
+    "far" side (right, bottom, back), its "near" side, the "whole" synapse, or any part of it ("touch"). With "far" on all
+    three axes a synapse touches none of the right, bottom and back faces (exclusion) and may cross the left, top and
+    front ones (inclusion). Of the 4 x 4 x 4 = 64 rules this one agrees best with the files' own flags (the notebook
+    prints the agreement of all 64)."""
     size = {"left": IMAGE[0], "top": IMAGE[1], "front": depth}
     keep = np.ones(len(d), bool)
-    for near, far in (("left", "right"), ("top", "bottom"), ("front", "back")):
-        keep &= ((d[far] >= margins[far]) & (d[far] <= size[near] - margins[near])).to_numpy()
+    for (near, far), corner in zip((("left", "right"), ("top", "bottom"), ("front", "back")), corners):
+        n, f, whole = d[near].to_numpy(), d[far].to_numpy(), size[near]
+        far_in = (f >= margins[far]) & (f <= whole - margins[near])
+        near_in = (n >= margins[near]) & (n <= whole - margins[far])
+        keep &= {"far": far_in, "near": near_in, "whole": (f >= margins[far]) & (n >= margins[near]),
+                 "touch": (f <= whole - margins[near]) & (n <= whole - margins[far])}[corner]
     return keep
 
 
@@ -459,7 +479,7 @@ def spines(t):
 
     "comparte espina asym 157" (also "comparte cabeza", "comparte asym", "compate") says that a synapse shares its spine
     with another; "dos cabezas 45" and "tres cabezas 45, 46" that the spine has more heads, with synapses 45 and 46 on
-    them; "fuera cf" that the partner is outside the counting frame. As in Supplementary file 1I, the heads of one
+    them; "fuera cf" that the partner is outside the counting frame. One spine has "dos sinapsis fuera cf" (two synapses). As in Supplementary file 1I, the heads of one
     spine count apart for the number of synapses and together for the number of heads."""
     on = t[t["spine"] == "spine"]
     kind, tags = dict(zip(on["number"], on["type"])), dict(zip(on["number"], on["tags"]))
@@ -482,8 +502,8 @@ def spines(t):
         for n in kind:
             out.setdefault(root(n), []).append(n)
         return list(out.values()), flagged
-    shared, flag_s = groups(r"compa")
-    whole, _ = groups(r"compa|cabezas")
+    shared, flag_s = groups(r"compa|sinapsis")
+    whole, _ = groups(r"compa|sinapsis|cabezas")
     _, flag_h = groups(r"cabezas")
     multi = [g for g in shared if len(g) > 1 or flag_s & set(g)]
     single = [g for g in shared if g not in multi]

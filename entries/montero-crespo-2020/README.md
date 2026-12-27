@@ -6,7 +6,7 @@ cases) and [NRFB-7N5](https://doi.org/10.25493/NRFB-7N5) (stratum oriens, deep p
 lacunosum-moleculare of five cases), both in version v1. They hold the synapses segmented in 63 of the paper's 75
 FIB/SEM stacks. Targets and shapes are held for the three layers of NRFB-7N5 only, and light microscopy not at all.
 
-Of 59 claims 13 are reproduced, 29 partially reproduced, 7 not reproduced and 10 blocked. Many of the partial
+Of 59 claims 12 are reproduced, 30 partially reproduced, 7 not reproduced and 10 blocked. Many of the partial
 outcomes are partial because layers are missing from the datasets, not because the layers held disagree.
 
 | Claim | Outcome |
@@ -17,7 +17,7 @@ outcomes are partial because layers are missing from the datasets, not because t
 | sup1a-neuropil-neurons-by-layer | Blocked: data missing |
 | synapse-counts | Blocked: data missing |
 | density-overall | Reproduced |
-| fig2a-density-by-layer | Reproduced |
+| fig2a-density-by-layer | Partially reproduced |
 | figs2-1-random-distribution | Not reproduced |
 | fig2b-intersynaptic-distance | Reproduced |
 | density-distance-correlation | Reproduced |
@@ -76,10 +76,12 @@ and the differences from the paper's method.
 
 Checks made, all shown in the notebook: the synapse counts of the 15 case and layer pairs of NRFB-7N5 equal the
 paper's; its frame volumes sum to Table 1's uncorrected totals; SAS measures match the paper's per case after the
-paper's shrinkage correction; the counting frame rule agrees with the files' own flags; and the test of spatial
-randomness keeps about two thirds of random patterns inside its envelope.
+paper's shrinkage correction; the counting frame rule agrees with 95% of the files' own flags; synapse numbers are unique
+within each stack, and the SAS areas joined by them equal the spreadsheets'; every tag of 6HRE-F2Y was listed, and none names a
+target; and the test of spatial randomness keeps about two thirds of random patterns inside its envelope.
 
-The files of stratum radiatum have no counting frame, so one was assumed from the other layers. The reasons, the
+The files of stratum radiatum have no counting frame, so one was assumed from the other layers. The
+files hold uncorrected volumes, so densities rest on the volumes the paper prints. The reasons, the
 assumptions and the problems found in the data are in
 [`attempts/montero-crespo-2020-01.yaml`](../../attempts/montero-crespo-2020-01.yaml).
 
