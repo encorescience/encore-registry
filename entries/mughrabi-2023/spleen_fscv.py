@@ -21,10 +21,16 @@ Methods and the authors' code; the code files are also in the dataset under file
     TRAIN, the sweeps the stimulus covers: the files do not hold it. The authors' own table of
         results (data_table.mat, column StimBounds) has 101 to 200 for splenic and splanchnic nerve
         stimulation of 10 s, 101 to 500 for NE injection and 61 to 140 for vagus nerve stimulation
-        of 8 s. A 20 s train is taken as 101 to 300 by the same rule.
+        of 8 s. A 20 s train is taken as 101 to 300 by the same rule. The table has no optogenetic
+        recording; those trains are taken as the other vagus nerve ones (an assumption, with sweep
+        101 as a variant).
 Assumptions (the paper and its code leave these open)
     Segments are joined without a gap, as in the authors' stored io traces, which this reproduces
         to 0.002 nA. readFCSV.m as deposited puts 5 empty sweeps between segments; `gap=5`.
+    A recording shorter than SEGMENT is padded with NaN, as in main.m. The step from a positive value
+        to NaN then counts as a return to zero (rho > 0 is false for NaN in bounddetect_v2.m), so a
+        signal that had not returned gets a window if its recording is short and none if it is long.
+        The code does this and the paper does not mention it; the notebook shows its effect.
     When several oxidation peaks fall in the accepted band, the highest is taken.
     When the mean voltammogram of a session has no peak in the band, Eo and the trough are the mean
         NE positions of NEID.mat (the code stops with an error there).
@@ -174,6 +180,25 @@ def load_github(folder, stem, segments=9):
     """A recording among the example recordings of the authors' repository, first segments only."""
     base = GITHUB + urllib.parse.quote(f"raw data examples/{folder}/{stem}")
     return _load((stem, [(f"{base}_SEGMENT_{i}.tsv", None, None) for i in range(1, segments + 1)]))[1]
+
+
+def _load_example(job):
+    return job, load_github(*job)
+
+
+def load_examples(jobs, workers=4):
+    """Several (folder, stem) recordings of the authors' repository, up to 1800 sweeps of each. A
+    recording of 1600 sweeps has 8 segments and is given as (folder, stem, 8)."""
+    with ProcessPoolExecutor(workers) as ex:
+        return {job[:2]: rec for job, rec in ex.map(_load_example, jobs)}
+
+
+def example_start(folder, stem):
+    """Start of a recording of the authors' repository, from its .db3 file."""
+    c = sqlite3.connect(":memory:")
+    c.deserialize(read_url(GITHUB + urllib.parse.quote(f"raw data examples/{folder}/{stem}.db3")))
+    t = c.execute("select start_time_seconds, timezone from experiment_information_table").fetchone()
+    return pd.Timestamp(t[0] + t[1] * 3600, unit="s")
 
 
 def acquisition(arc):
@@ -354,6 +379,20 @@ def analyse(perf, recs, ref, total=SEGMENT, gap=0, io_span=SPAN_IO, eo_from="lar
             out["signal"] = win[p] is not None
             rows[p] = out
     return perf.drop(columns="subject").join(pd.DataFrame(rows).T.infer_objects())
+
+
+def fixed_window(m, recs, ref, last=1600):
+    """NOT in the paper: Qo and peak io of every recording of a table of results `m` over one window,
+    from the stimulus onset to sweep `last` (the length of the shortest recordings), at the animal's Eo
+    or, where it has none, at the reference positions. It shows what the window rule decides."""
+    rows = {}
+    for p, r in m.iterrows():
+        eo, trough = (r.eo, r.trough) if pd.notna(r.eo) else (round(ref.peak), round(ref.trough))
+        c = sweeps(recs[p], None)
+        t = np.arange(int(r.start), last + 1)
+        y = smooth(c[int(eo) - 1] - c[int(trough) - 1], SPAN_IO)[t - 1]
+        rows[p] = dict(Qo_fixed=np.trapezoid(y, DT * t) / 1000, peak_io_fixed=y.max())
+    return m.join(pd.DataFrame(rows).T)
 
 
 VARIANTS = {
