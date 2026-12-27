@@ -10,6 +10,7 @@ import hashlib
 import io
 import logging
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -17,7 +18,7 @@ import scipy.io
 from pypdf import PdfReader
 from scipy.optimize import least_squares, nnls
 
-PATH = "/tmp/dryad/b2t22/2614/cells.mat"  # version 2614, staged from Dryad (docs/archives/dryad.md)
+PATH = str(Path("/tmp") / "dryad" / "b2t22" / "2614" / "cells.mat")  # version 2614, staged from Dryad (docs/archives/dryad.md)
 MD5 = "097ca093b6b4ec21489cb21e2212769b"  # the digest Dryad's file list gives
 TEXTS = {"README_for_cells.pdf": "5a22d591e5447b49fbeab4a0b947f9f4", "samplePlots.m": "a069755d50a4d69c3afe5123e4904e28"}
 SETS = {"sf": 7.0, "tf": 14.0, "c": 7.0, "d": 7.0}  # grating duration in s (Table 1)
