@@ -117,8 +117,11 @@ ATLAS_REGION = {"Hipp": "hippocampus", "PhG": "entorhinal", "Amyg": "amygdala"}
 # updated after visual inspection of MRI", data descriptor, Data Records). The server does not
 # serve byte ranges, so a whole file is read into memory; the smallest session of each subject
 # is used, since the electrodes of a subject are the same in all its sessions.
-GIN = ("https://gin.g-node.org/USZ_NCH/Human_MTL_units_scalp_EEG_and_iEEG_verbal_WM/raw/"
-       "0b27b34ecd0da217e4403bdd080b4a0d78f155fd/data_nix/")
+# The server answers 404 for any path that names a commit (seen 2026-12-27), so the files are
+# read from `master`, after a check that `master` is still at the pinned commit (_gin_check).
+GIN_REPO = "https://gin.g-node.org/USZ_NCH/Human_MTL_units_scalp_EEG_and_iEEG_verbal_WM"
+GIN_COMMIT = "0b27b34ecd0da217e4403bdd080b4a0d78f155fd"
+GIN = GIN_REPO + "/raw/master/data_nix/"
 GIN_SESSIONS = {1: 4, 2: 7, 3: 3, 4: 2, 5: 3, 6: 7, 7: 4, 8: 5, 9: 2}
 
 
@@ -132,6 +135,15 @@ def _gin_request(method, url, timeout):
         time.sleep(10 * (attempt + 1))
     r.raise_for_status()
     return r
+
+
+def _gin_check():
+    """Stop unless the deposit's `master` is at the pinned commit, read from the repository's list of refs."""
+    r = _gin_request("GET", GIN_REPO + "/info/refs?service=git-upload-pack", 60)
+    found = re.search(r"([0-9a-f]{40}) refs/heads/master\b", r.text)
+    if not found or found.group(1) != GIN_COMMIT:
+        raise RuntimeError(f"the G-Node deposit is at {found.group(1) if found else 'an unknown commit'}, "
+                           f"not at {GIN_COMMIT}")
 
 
 def _gin_subject(s):
@@ -164,6 +176,7 @@ def gin_electrodes(workers=3):
     """Contacts of the G-Node deposit, one row per subject and contact: the contact label
     without the deposit's leading "m", the anatomical label, the manual-entry flag and the MNI
     coordinates."""
+    _gin_check()
     with ThreadPoolExecutor(workers) as ex:
         return pd.concat(ex.map(_gin_subject, sorted(GIN_SESSIONS)), ignore_index=True)
 
