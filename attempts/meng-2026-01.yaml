@@ -1,0 +1,1275 @@
+schema_version: 3
+id: meng-2026-01
+datasets:
+- archive: dandi
+  id: '000020'
+  version: 0.210913.1639
+  doi: 10.48324/dandi.000020/0.210913.1639
+  relation: reuses
+- archive: dandi
+  id: 000008
+  version: 0.211014.0809
+  doi: 10.48324/dandi.000008/0.211014.0809
+  relation: reuses
+paper: doi:10.1016/j.isci.2026.117712
+date: '2026-12-27'
+entry: meng-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52116653139
+inputs:
+- what: Metadata (T-type, layer, sample) and exon and intron counts of the V1 Patch-seq cells, NeMO, AIBS_patchseq,
+    release 20200611
+  source: https://data.nemoarchive.org/other/AIBS/AIBS_patchseq/transcriptome/scell/SMARTseq/processed/analysis/20200611/
+- what: Metadata and exon counts of the M1 Patch-seq cells (m1_patchseq_meta_data, m1_patchseq_exon_counts)
+  source: https://github.com/berenslab/mini-atlas at commit 3bf98a524b8e48aa8647e1b9ae8f2351d9c712c9
+- what: Smart-seq counts and labels of dissociated cells of Yao et al., the reference of the contamination
+    score
+  source: GEO GSE185862 (NeMO nemo:dat-jb2f34y), file of the Allen Institute with ETag 83673b58802c92172ddd927abdc79385-209
+- what: Marker genes of the contamination score, class_markers.csv
+  source: https://github.com/AllenInstitute/patchseqtools at commit 3c841b9fe8616cc0d88e4dc44b3048e8861c1687
+- what: Gene ontology and mouse annotation
+  source: https://release.geneontology.org/2026-05-19/
+- what: The paper's code, for method details, the parameters and printed values of the model, and the
+    values of Tables S1 and S5 used for comparison (from the paper's supplement)
+  source: https://github.com/johnhongyumeng/Patchseq at commit ca91850bfbd0ca4b4c764a761e537883a707823a;
+    doi:10.1016/j.isci.2026.117712
+- what: Names of the long square stimuli and the limits of sweep quality of ipfx
+  source: https://github.com/AllenInstitute/ipfx at commit 9f76cda0913a5dc207dd51e2527f6897fd0f8657
+outcomes:
+- claim: v1-nemo-link
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:v1-nemo-link
+  notes: All 4435 files match one row of the NeMO metadata by session number, and all 4221 cells of the
+    five classes have counts. The labels give 888 PV and 1824 SST cells; the paper's code names 888 and
+    1823. For the nine T-types compared with Table S1, half-width differs by at most 0.005 ms, dAdap by
+    at most 0.034 and the number of cells by at most 3. Pvalb, Sst and Vip are the expected markers of
+    the classes so named.
+- claim: m1-mini-atlas-link
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:m1-mini-atlas-link
+  notes: All 1328 cells of the dandiset are found in the metadata of mini-atlas by cell_id and have counts.
+    The family and the RNA type stored in the files agree for all of them, once PT is read as ET (49 cells).
+    Pvalb, Sst and Slc17a7 are expressed in the families they should mark. One cell of mini-atlas, 20190211_sample_10,
+    is not in the dandiset.
+- claim: fig1a-sst-adapt-more-than-pv
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig1a-sst-adapt-more-than-pv
+  notes: Mean dAdap is 0.258 in PV (n 242) and 0.657 in SST cells (n 1193), p = 1.9e-111. Without onset-bursting
+    cells it is 0.258 and 0.647, p = 3.1e-96. With one mean per mouse, 0.264 (150 mice) and 0.671 (387
+    mice), p = 4.7e-70. The rules of the scripts (0.231 and 0.649) and the sweeps within the limits of
+    ipfx (0.248 and 0.636) agree.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: fig1a-sst-wider-spikes-than-pv
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig1a-sst-wider-spikes-than-pv
+  notes: Mean half-width is 0.332 ms in PV and 0.560 ms in SST cells, p = 9.2e-111. Without onset-bursting
+    cells it is 0.330 and 0.562 ms. With one mean per mouse, 0.340 and 0.571 ms, p = 3.4e-70. The other
+    readings agree.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: fig1a-dadap-stable-above-1p5-rheobase
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig1a-dadap-stable-above-1p5-rheobase
+  notes: In the 115 cells with two fitted sweeps on each side, the median standard deviation of dAdap
+    over sweeps is 0.084 below and 0.031 above 1.5 times rheobase, and it is lower above in 74% of cells
+    (Wilcoxon p = 5.4e-9). It holds in PV (60 cells) and SST cells (55) alone and in the other readings.
+    Sweeps nearer to rheobase have fewer spikes, so part of the difference can come from the fit.
+  deviations:
+  - The paper shows two example cells and names no measure. The standard deviation over sweeps, compared
+    by a Wilcoxon signed-rank test, is assumed, as the claims file sets it.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  assumed: true
+- claim: discussion-pv-higher-rheobase
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:discussion-pv-higher-rheobase
+  notes: The median rheobase is 240 pA in PV (n 888) and 80 pA in SST cells (n 1824), a ratio of 3.0.
+    The t-test p is below the smallest number the software can print. Among the cells that pass the electrophysiological
+    criteria it is 200 and 70 pA. With one mean per mouse, 234 and 90 pA, p = 1.7e-141.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: fig1b-hw-dadap-classifier
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig1b-hw-dadap-classifier
+  measured:
+  - 96.1
+  notes: Accuracy is 96.10% on the 1435 training cells (242 PV, 1193 SST) and 95.95 to 96.26% on held-out
+    cells over five seeds; with standardized features 96.31%. All readings lie within 92.5 to 98.1%. SST
+    cells are 83.1% of the cells, the accuracy of calling every cell SST.
+  deviations:
+  - A linear support vector machine of scikit-learn stands in for MATLAB's.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: figs1a-marker-gene-agreement
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs1a-marker-gene-agreement
+  measured:
+  - 86.8
+  - 1025
+  - 1602
+  - 188
+  notes: With the printed thresholds, over all 2712 cells, 1025 cells are Pvalb+ (paper 1025), 1602 Sst+
+    (1604) and 188 both (189), all within tolerance. Agreement is 79.87% when double-positive cells count
+    as errors and 86.80% when they do not, 0.02 below the lower limit of 86.82. The paper's 89.6% is met
+    when the 273 cells negative for both are not counted as errors and the double-positive ones are (89.93%),
+    a scoring the criterion does not list. With the 20th percentile recomputed, both thresholds are 0,
+    since more than a fifth of all cells have no count of the gene, so the printed thresholds are not
+    that percentile of these cells.
+  deviations:
+  - None of the scorings the criterion lists gives the printed agreement. The one that comes nearest is
+    shown as a variant.
+- claim: fig1b-classifier-better-than-markers
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig1b-classifier-better-than-markers
+  notes: The classifier reaches 96.10% against 86.80% or 79.87% for the marker genes; on the same 1435
+    cells the markers reach 85.51% or 77.56%. With thresholds at the recomputed percentile, which are
+    0, counting double-positive cells as correct gives the markers 97.46% and reverses the order; that
+    rule calls 602 cells positive for both.
+  deviations:
+  - The marker agreement is that of the printed thresholds.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: figs1b-no-laminar-difference
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs1b-no-laminar-difference
+  measured:
+  - 90.24
+  - 96.97
+  notes: Trained per layer, accuracy is 90.24% in layer 2/3 (34 PV, 171 SST) and 96.97% in layer 5 (90
+    PV, 571 SST), both within tolerance, and they differ (chi-squared p = 1.3e-4). The paper's own numbers
+    differ too under this test (p = 7.1e-5). With standardized features the accuracies are 96.59 and 96.52%
+    (p = 1.0), and one classifier trained on all cells shows no difference (96.10 and 97.13%, p = 0.61).
+    On held-out cells the two layers reach 86.68 to 87.76% and 96.57 to 96.90%.
+  deviations:
+  - The paper names no test. The chi-squared test of correct against incorrect cells, set by the claims
+    file, is assumed.
+  - Features are not standardized, the default of MATLAB's fitcsvm; the outcome would be reproduced with
+    standardized ones.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  assumed: true
+- claim: figs1c-classifier-transfers-to-s1
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The recordings of mouse S1 (16 PV and 21 SST cells) have the identifier N/A in the key resources
+    table and no archive. They are not in DANDI:000020 or DANDI:000008, and the paper gives no other address.
+- claim: fig2ab-quality-control-yield
+  outcome: not_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2ab-quality-control-yield
+  measured:
+  - 28.7
+  notes: Of the 2712 recordings of PV and SST cells, all with a transcriptome, 779 (28.7%) pass every
+    step; the paper says 35%. Of the 1435 that pass the electrophysiological criteria, 54.3% do. Table
+    S1 lists 144 PV and 625 SST cells, which the claims file puts at 28% of the recordings, so the count
+    of cells agrees with the table and the 35% of the text is unexplained. With the scripts' rules 773
+    cells pass (144 PV, 629 SST).
+  deviations:
+  - The denominator of the 35% is open; both denominators are shown.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig2b-dissociated-cells-uncontaminated
+  outcome: not_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2b-dissociated-cells-uncontaminated
+  notes: Not all scores are below 0.08. Of 1499 PV and 1870 SST dissociated cells, 9 (0.60%) and 5 (0.27%)
+    lie at 0.08 or above, up to 0.421 and 0.287. The 99th percentiles are 0.032 and 0.026, so nearly all
+    cells are as clean as the paper says, against medians of 0.106 and 0.124 in the Patch-seq cells.
+  deviations:
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - The reference cells are those of the published Smart-seq matrix (VISp); the paper does not say whether
+    it left any out.
+- claim: fig2c-kcnc1-hw-single-cell
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2c-kcnc1-hw-single-cell
+  notes: Over 779 cells the slope is -0.0521 ms per log2 unit, R2 0.261 and -log10 p 52.3 (Figure S6A
+    prints 50.28). It is negative within PV (p = 5e-8) and within SST cells (p = 1.2e-18), so the difference
+    between the classes does not explain it alone.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig2d-kcnc1-hw-ttype
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2d-kcnc1-hw-ttype
+  measured:
+  - 0.767
+  notes: Over 30 T-types the slope is -0.121, R2 0.767 and p = 2.3e-10 (paper R2 0.76). The scripts' rules
+    give R2 0.774 and the sweeps within the limits of ipfx 0.742.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs2e-qc-threshold-robust
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs2e-qc-threshold-robust
+  notes: R2 is 0.793 without quality control, 0.767 with the default and 0.791 with the strict thresholds,
+    all with negative slopes and p below 1e-9 (paper 0.79, 0.76, 0.77). The other readings give 0.736
+    to 0.801.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig2e-kcnn2-dadap-none
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2e-kcnn2-dadap-none
+  notes: The slope of dAdap on Kcnn2 is -0.046, R2 0.073, p = 0.148 over 30 T-types, so it is not significant
+    at 0.01 or at 0.05 (paper R2 0.06). The other readings give p of 0.25 and 0.065.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig2g-kv3-manipulation
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The claim rests on values taken from other laboratories' papers. The paper does not say which
+    values it took or how it derived dAdap from published recordings or rates (Results, Figure 2G and
+    its legend), its code holds no such table, and any choice would be arbitrary. Open for the authors,
+    the source figures or tables and the calculation.
+- claim: fig2h-hw-dadap-ttype
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2h-hw-dadap-ttype
+  measured:
+  - 0.282
+  notes: The slope is +0.888 (paper 0.89) with p = 2.5e-3, and R2 is 0.282, just below the lower limit
+    of 0.288. The scripts' rules give 0.330 and the sweeps within the limits of ipfx 0.332, both within
+    tolerance. Over all cells passing the electrophysiological criteria R2 is 0.306.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: fig2i-kcnc1-dadap
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2i-kcnc1-dadap
+  measured:
+  - 0.385
+  notes: The slope is -0.143, R2 0.385, p = 2.5e-4 (Table S3 R2 0.370). The scripts' rules give the same
+    R2; the sweeps within the limits of ipfx give 0.422, outside the tolerance with the sign and p holding.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: fig2i-cacna1b-dadap
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2i-cacna1b-dadap
+  measured:
+  - 0.343
+  notes: The slope is +0.283, R2 0.343, p = 6.7e-4 (paper R2 0.33). The scripts' rules give 0.377, outside
+    the tolerance, and the sweeps within the limits of ipfx 0.353.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig2l-onset-bursting-abundance
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2l-onset-bursting-abundance
+  measured:
+  - 16.3
+  - 1.2
+  notes: SST cells burst at onset more often than PV cells, 195 of 1193 (16.3%) against 3 of 242 (1.2%),
+    chi-squared p = 9.9e-10. The PV value is within tolerance (1.1%), the SST value is above the paper's
+    10%. The rules of the scripts give 30.2% and 8.6%. Of the other variants, leaving out fits that stopped
+    at the bound of the amplitude gives 13.7% and 0.4%, using only the sweep that gives dAdap 4.9% and
+    0%, and the sweeps within the limits of ipfx 23.2% and 1.1%. None gives both of the paper's values.
+  deviations:
+  - The upper bound of the fast amplitude (2000 Hz) is from the paper's script; the Methods give none.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: figs3e-onset-bursting-ttypes
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs3e-onset-bursting-ttypes
+  notes: Among 20 SST T-types with at least 10 cells, the three highest fractions are those of Sst Nr2f2
+    Necab1 (20 of 32), Sst Myh8 Etv1 (28 of 48) and Sst Nts (13 of 25), and no other is above one third
+    (the next is 0.312). The sweeps within the limits of ipfx give the same three at the top. With the
+    rules of the scripts eight types are above one third and Sst Nr2f2 Necab1 is sixth.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+- claim: fig2m-cacna1g-dadap
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2m-cacna1g-dadap
+  measured:
+  - 0.519
+  - 1.99
+  notes: The slope is +0.104, R2 0.519, p = 7.2e-6. Cacna1g is higher in SST cells, log2 fold change 1.99,
+    adjusted p = 2.4e-60 (paper 0.53 and 1.99). The other readings give R2 0.570 and 0.479.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+- claim: fig2-chandelier-v1
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2-chandelier-v1
+  notes: Two of the three parts hold. Among the cells passing the electrophysiological criteria, Pvalb
+    Vipr2 (11 cells) has the highest trimmed-mean dAdap of the ten PV types, 0.337 against 0.332 for the
+    next, and the highest Cacna1g (6.93 against 4.14). None of its cells is onset-bursting under the Methods;
+    under the rules of the scripts 5 of 12 are. With the sweeps within the limits of ipfx, dAdap is second
+    (0.331 against 0.349). No Pvalb Vipr2 cell passes the electrophysiological and the transcriptomic
+    criteria together here, where Table S1 has one; three pass the transcriptomic thresholds, and none
+    of them has a dAdap.
+  deviations:
+  - Because no cell of the type passes all quality control, all three parts are judged on the cells passing
+    the electrophysiological criteria, which the criterion names as the second view.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  assumed: true
+- claim: figs4a-f-four-subtypes
+  outcome: not_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs4a-f-four-subtypes
+  measured:
+  - 0.349
+  - 0.319
+  - 0.249
+  - 0.064
+  - 0.292
+  notes: Under the Methods, over 49 T-types, four of the five relations hold at p < 0.05 and Cacna1c does
+    not (slope +0.080, p = 0.081). R2 is 0.349 for half-width, 0.319 for Kcnc1 on half-width, 0.249 for
+    Cacna1b, 0.064 for Cacna1c and 0.292 for Cacna1g. With the scripts' rules (R2 0.471, 0.375, 0.172,
+    0.131, 0.469) and with the sweeps within the limits of ipfx (0.470, 0.474, 0.207, 0.123, 0.315) all
+    five are significant with their signs, and R2 values miss, which would be partly reproduced. When
+    onset-bursting cells are kept, Cacna1c has p = 0.028. So calcium channel genes correlate with dAdap
+    here too, with Cacna1c the weakest and dependent on the choices.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: figs4c-kcnn2-four-subtypes-none
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs4c-kcnn2-four-subtypes-none
+  notes: The slope is +0.030, R2 0.066, p = 0.074, not significant (paper R2 below 0.001). The other readings
+    give p of 0.12 and 0.37.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs4i-cge-higher-kcnn2
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs4i-cge-higher-kcnn2
+  notes: Kcnn2 is higher in the 489 VIP and SNCG cells than in PV cells (log2 fold change +2.22, adjusted
+    p = 5.8e-101) and than in SST cells (+2.91, 1.6e-128).
+  deviations:
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs4g-cge-stronger-dadap
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs4g-cge-stronger-dadap
+  notes: Mean dAdap of VIP and SNCG cells is 0.766, against 0.256 in PV (p = 1.2e-67) and 0.646 in SST
+    cells (p = 3.4e-10), for cells that also pass the transcriptomic quality control. Over all cells it
+    is 0.766, 0.258 and 0.647. With one mean per mouse the difference from SST cells is 0.757 against
+    0.659, p = 5.9e-5.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs4-lamp5-exception
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs4-lamp5-exception
+  notes: LAMP5 cells have wider spikes than SST cells (0.954 against 0.562 ms) and than VIP and SNCG cells
+    (0.796 ms), and lower dAdap (0.309 against 0.647 and 0.766), all with p below 1e-20; the differences
+    hold with one mean per mouse (p below 1e-14). The gene part fails. Four of the five genes differ from
+    VIP and SNCG cells, Kcnc1 (+0.33, adjusted p 9.6e-4), Kcnn2 (+0.62, 7.4e-10), Cacna1b (-0.45, 2.1e-5)
+    and Cacna1g (+0.58, 6.7e-4); Cacna1c does not (0.81). All differences are below 1 in log2, the paper's
+    limit for a DEG.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig3a-nav-kv3-hw
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3a-nav-kv3-hw
+  notes: The five genes with the lowest p are Kcnc1, Kcnc3, Scn1a, Scn2a1 and Scn1b, the same five as
+    in Table S3, with p from 2.3e-10 to 1.6e-8. The first five are of the Nav and Kv3 families in the
+    other readings too.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig3b-dadap-genes
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3b-dadap-genes
+  notes: All 12 genes of Table S3 are significant at p < 0.01 with the same sign, four of them calcium
+    channel genes, and none of the other nine genes tested is. All 12 stay below 0.01 after Benjamini-Hochberg
+    correction. The other readings also give 12 of 12.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig3-hva-genes-higher-in-sst
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3-hva-genes-higher-in-sst
+  measured:
+  - 0.607
+  - 0.874
+  - 3.2
+  notes: Log2 fold changes are 0.607 (Cacna1b), 0.874 (Cacna1c) and 3.20 (Cacna1e), with adjusted p of
+    8.2e-21, 1.9e-51 and 1.6e-128, equal to the values of Table S3.
+  deviations:
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig3b-no-sk-gene
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3b-no-sk-gene
+  notes: None is significant at 0.01 or 0.05. Kcnn1 has slope -0.192, R2 0.056, p = 0.21; Kcnn2 -0.046,
+    0.073, 0.15; Kcnn3 +0.021, 0.022, 0.44. The other readings agree.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig3b-cacna1a-expressed-not-correlated
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3b-cacna1a-expressed-not-correlated
+  notes: The regression of dAdap on Cacna1a has R2 0.010 and p = 0.60. Its mean log2 expression is 9.19
+    in PV and 8.79 in SST types, third of the 21 ion channel genes in both, above their medians of 6.40
+    and 5.85.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs5b-two-gene-groups
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs5b-two-gene-groups
+  notes: The mean pairwise r is 0.68 within each group and -0.65 between them, all 55 pairs have the expected
+    sign, and Kcnn2 with Kcnn3 has r = -0.13. With the sweeps within the limits of ipfx 50 of 55 pairs
+    (91%) do.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs6-robust-to-onset-bursting
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs6-robust-to-onset-bursting
+  notes: All seven genes keep their sign and significance over 779 single cells, over T-types without
+    onset-bursting cells, and without the T-types that have one third or more of them. Cacna1g has R2
+    0.47 (p = 2.6e-5) without the cells and 0.55 without the types. Dropping types at 20%, as the Methods
+    say, makes Cacna1c fail. With the sweeps within the limits of ipfx, Scn1b fails without onset-bursting
+    cells. Over single cells Kcnn2 has p = 0.045 and Kcnn3 p = 0.0023, neither below 0.001.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: fig3c-multigene-models-four-subtypes
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3c-multigene-models-four-subtypes
+  measured:
+  - 73.4
+  - 67.4
+  - 75.7
+  - 72.9
+  notes: Adjusted R2 is 73.4% (full) and 75.7% (selected) for half-width, 67.4% and 72.9% for dAdap, all
+    within tolerance, over 49 T-types. The selected model exceeds the full one for both, as backward selection
+    by AIC tends to give. With the scripts' rules the full half-width model has 70.2%, below the tolerance,
+    and the genes selected differ between the readings.
+  deviations:
+  - R's lm and step are written out in Python; step without a scope goes backward from the full model.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs7a-multigene-models-pv-sst
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs7a-multigene-models-pv-sst
+  measured:
+  - 93.7
+  - 81.5
+  - 94.7
+  - 88.5
+  notes: Adjusted R2 is 93.7% (full) and 94.7% (selected) for half-width, 81.5% and 88.5% for dAdap, over
+    30 T-types, and the class variable is dropped from both selected models. With the sweeps within the
+    limits of ipfx the full dAdap model has 69.7%, below the tolerance.
+  deviations:
+  - R's lm and step are written out in Python; step without a scope goes backward from the full model.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: tables2-over-90-percent
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:tables2-over-90-percent
+  notes: R2 of the full models is 0.961 (half-width, 11 terms) and 0.943 (dAdap, 20 terms) over 30 T-types.
+    With 20 terms for 30 points a high R2 is expected. When expression is shuffled over T-types the dAdap
+    model still reaches a median of 0.75 and 0.88 at the 95th percentile, 0.86 to 0.90 over five seeds
+    (half-width 0.47 and 0.67).
+  deviations:
+  - R's lm and step are written out in Python; step without a scope goes backward from the full model.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig3d-all-families-contribute
+  outcome: not_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3d-all-families-contribute
+  measured:
+  - 0.317
+  - 0.503
+  - 0.441
+  - 0.387
+  - 0.356
+  - 0.187
+  - 0.0
+  notes: The SK term is dropped from the selected dAdap model, so not every family contributes. Adjusted
+    partial R2 is 0.317 (Kv3) and 0.503 (Nav) for half-width, 0.441 (Kv3), 0.387 (Nav), 0.356 (HVA) and
+    0.187 (LVA) for dAdap. LVA is the lowest of the families kept. With the scripts' rules all families
+    are kept and LVA is the lowest (0.137 against 0.146 for SK), which would be partly reproduced. The
+    selection by AIC among 22 terms on 49 points changes with small changes in the data.
+  deviations:
+  - R's lm and step are written out in Python; step without a scope goes backward from the full model.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - The value of SK, dropped, is given as 0.
+- claim: figs7-cacna1h-only-lva-gene
+  outcome: not_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs7-cacna1h-only-lva-gene
+  measured:
+  - 0.108
+  notes: In the four-subtype model Cacna1g is kept as well as Cacna1h (adjusted partial R2 0.108). In
+    the PV and SST model Cacna1h is the only one kept, with 0.377, far above 0.1. With the scripts' rules
+    it is the only one in the four-subtype model (0.137) and none is kept for PV and SST.
+  deviations:
+  - R's lm and step are written out in Python; step without a scope goes backward from the full model.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs7-sk-coefficient-negative
+  outcome: not_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs7-sk-coefficient-negative
+  notes: The SK term is dropped from both selected models. In the full models its coefficient is near
+    0 (-0.016, p = 0.51 and -0.001, p = 0.98). With the scripts' rules it is kept with a negative coefficient
+    in both (-0.029, p = 0.024 and -0.037, p = 0.0055), as in the paper. The Methods and the scripts differ
+    in the outcome, and the claims file takes the Methods.
+  deviations:
+  - R's lm and step are written out in Python; step without a scope goes backward from the full model.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig4a-gene-counts
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig4a-gene-counts
+  measured:
+  - 273
+  - 216
+  - 57
+  notes: 273 DEGs correlate with dAdap, 216 of them also with half-width and 57 not (paper 322, 269 and
+    53). Only the last is within tolerance. The scripts' rules give 371, 307 and 64, on the other side.
+    The limit on R2 changes nothing, as every gene below the FDR limit exceeds it. The DEGs agree (2304
+    against 2306 in Table S3), so the difference comes from the half-width and dAdap of the T-types.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+- claim: fig4b-hypothesized-genes-recovered
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig4b-hypothesized-genes-recovered
+  notes: All four genes are DEGs (log2 fold change -1.71, -1.52, -1.01 and +1.99) and correlate with dAdap
+    by the rule of the code, with FDR from 0.0028 to 0.019. The other readings agree.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+- claim: fig4c-ryr3
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig4c-ryr3
+  measured:
+  - 0.57
+  - 3.68
+  notes: Ryr3 is higher in SST cells (log2 fold change 3.68) and rises with dAdap (R2 0.570, FDR 0.0013).
+    Its regression on half-width does not meet the rule (R2 0.181, FDR 0.125). With the sweeps within
+    the limits of ipfx R2 is 0.516, just outside the tolerance.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  assumed: true
+- claim: figs8a-grm1-syt17
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs8a-grm1-syt17
+  measured:
+  - 0.437
+  - 0.542
+  notes: Grm1 rises with dAdap (R2 0.437, p = 7.1e-5) and Syt17 falls (R2 0.542, p = 3.6e-6).
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig4d-potassium-genes
+  outcome: partially_reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig4d-potassium-genes
+  measured:
+  - 0.662
+  - 0.553
+  - 0.313
+  notes: All three genes are DEGs higher in PV cells and fall with half-width and dAdap by the rule. R2
+    with dAdap is 0.662 (Kcnh7), 0.553 (Kcnq5) and 0.352 (Kcnip2); with half-width it is 0.390, 0.256
+    and 0.313. The third expected value is that of Kcnip2 with half-width, and 0.313 is below its lower
+    limit of 0.324. With the scripts' rules Kcnq5 misses the rule for half-width (FDR 0.052) and with
+    the sweeps within the limits of ipfx Kcnq5 and Kcnip2 do.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  assumed: true
+- claim: figs8de-bk-genes
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:figs8de-bk-genes
+  notes: Kcnma1 falls weakly with dAdap (R2 0.171, p = 0.023) and half-width (0.134, p = 0.047). Kcnmb4
+    correlates with half-width (p = 4.8e-5) and Kcnmb2 does not (p = 0.93). None of the Kcnma1 results
+    survives correction over all genes (FDR 0.20 and 0.22). With the sweeps within the limits of ipfx
+    the R2 of Kcnma1 with dAdap is 0.302, just above the limit of 0.3.
+  deviations:
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits). The outcome differs between the two, so it rests on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: results-hcn1-differs
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:results-hcn1-differs
+  measured:
+  - -1.18
+  notes: Hcn1 has a log2 fold change of -1.18 with adjusted p = 3.8e-71, higher in PV cells. That is a
+    ratio of about 2.3 and meets the paper's rule for a DEG, so it is not a fold change close to one.
+  deviations:
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: results-sk-accessory-genes-not-degs
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:results-sk-accessory-genes-not-degs
+  notes: None of the ten genes is a DEG. The largest change is Ppp2r1b, 0.61 with adjusted p = 0.0013;
+    the others lie between -0.10 and 0.18.
+  deviations:
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig4e-go-ion-channels
+  outcome: reproduced
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig4e-go-ion-channels
+  notes: For the 273 genes, monoatomic ion channel activity (adjusted p = 1.5e-13), voltage-gated potassium
+    channel activity (3.6e-6) and calcium channel activity (2.0e-7) are enriched, and 14 of the 15 top
+    terms are channel or ion transporter terms. The other readings give 13 of 15.
+  deviations:
+  - The hypergeometric test of enrichGO is written out in Python. The ontology is release 2026-05-19,
+    the newest that could be used, as the two later ones found have no mouse annotation file.
+  - The term that was ion channel activity is called monoatomic ion channel activity in this release.
+  - Sweeps that ipfx marks as noisy or drifting are kept, where the opening comment of the claims file
+    (E) has them dropped. Keeping them gives counts near those of Table S1 (242 PV and 1193 SST cells
+    against 277 and 1145), dropping them does not (187 and 604). The notebook shows the result without
+    them (reading limits).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  - DESeq2 in its Python version, pydeseq2, with R's default steps.
+- claim: fig5a-m1-hw-dadap
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5a-m1-hw-dadap
+  measured:
+  - 0.366
+  notes: Over 51 RNA types the slope is +0.185, R2 0.366, p = 2.6e-6 (paper 0.17, 0.38, 1.1e-6). Over
+    PV and SST types alone R2 is 0.715. Without transcriptomic quality control it is 0.429 over 52 types.
+    Reading M-b has R2 0.231 (p = 3.1e-4), outside the tolerance.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s). M-b gives another outcome, so the outcome rests
+    on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: fig5c-m1-no-sk-gene
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5c-m1-no-sk-gene
+  notes: None is significant at 0.01 or 0.05. Kcnn1 has p = 0.24, Kcnn2 0.12 (slope -0.023, R2 0.050)
+    and Kcnn3 0.28. With M-b Kcnn2 has p = 0.032, near the paper's 0.0195, still above 0.01.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig5d-m1-cacna1g-dadap
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5d-m1-cacna1g-dadap
+  measured:
+  - 0.333
+  notes: The slope is +0.046, R2 0.333, p = 9.3e-6 (paper 0.31 and 2.1e-5). M-b has R2 0.194 (p = 1.1e-3),
+    outside the tolerance.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s). M-b gives another outcome, so the outcome rests
+    on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: fig5g-m1-dadap-genes
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5g-m1-dadap-genes
+  notes: dAdap falls with Kcnc1 (p = 1.4e-5), Kcnc2 (2.0e-3) and Scn1a (3.8e-3) and rises with Cacna1e
+    (8.0e-10). With M-b Scn1a has p = 0.013, so three of the four hold.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s). M-b gives another outcome, so the outcome rests
+    on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: figs9b-m1-hw-genes
+  outcome: partially_reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:figs9b-m1-hw-genes
+  measured:
+  - 0.395
+  - 0.397
+  notes: Half-width falls with Kcnc1, Kcnc2 and Scn1a and rises with Cacna1e, all with p below 1e-6. R2
+    for Scn1a is 0.397, within tolerance; for Kcnc1 it is 0.395, below the lower limit of 0.432. With
+    M-b, which selects other cells, both are within tolerance (0.443 and 0.428).
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s). M-b gives another outcome, so the outcome rests
+    on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: fig5e-m1-onset-bursting
+  outcome: partially_reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5e-m1-onset-bursting
+  measured:
+  - 51.4
+  - 42.2
+  - 30.0
+  notes: Onset bursting is found in 146 of 284 PV (51.4%), 109 of 258 SST (42.2%) and 115 of 383 pyramidal
+    cells (30.0%). PV cells burst more often than in V1 (3 of 242, 1.2%; p = 1.4e-36). The fractions are
+    far above the paper's 18.7, 12.4 and 13.0%, also with the scripts' rules (37.5, 39.8 and 28.6%), though
+    the number of PV cells is that of Table S5 (284). The bursting PV cells come from 82 of 115 mice.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+  - The rule for onset bursting is that of the Methods, over all sweeps with at least 10 spikes.
+- claim: fig5f-m1-pv-ob-rate-small
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5f-m1-pv-ob-rate-small
+  notes: The median rate of the fast component is 56 Hz in M1 PV cells, below M1 SST (75 Hz) and pyramidal
+    cells (163 Hz), reading (a), and below V1 SST cells (112 Hz), reading (b). It rests on how the rate
+    is taken. With the scripts' measure (first rate minus the slow component) M1 PV cells have 56 Hz,
+    close to M1 SST cells (52 Hz, p = 0.12) and above V1 SST cells (36 Hz).
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+- claim: results-m1-higher-currents
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:results-m1-higher-currents
+  notes: The largest current reaches four times rheobase in 956 of 972 M1 cells (98.4%) and in 265 of
+    2712 V1 cells (9.8%), and in PV cells alone in 287 of 287 and 8 of 888. The median largest ratio is
+    17.2 in M1 and 1.9 in V1.
+  deviations:
+  - The largest current is that of the depolarizing long steps with a complete recording.
+- claim: fig5-m1-chandelier
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:fig5-m1-chandelier
+  notes: Pvalb Vipr2_2 has onset bursting in 12 of 16 cells (75.0%) against 146 of 284 for all PV cells
+    (51.4%), and the highest Cacna1g of the nine PV types (6.21, next 5.03). Four other PV types have
+    fractions of 0.69 to 0.90 with Cacna1g below 0.5, so the feature does not follow Cacna1g across PV
+    types.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs9e-kcnc1-class-effect
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:figs9e-kcnc1-class-effect
+  notes: The interaction of Kcnc1 with class has p = 5.9e-7 (1.4e-5 corrected). The slope is -0.180 (p
+    = 2.3e-6) in interneurons and +0.147 (p = 3.3e-3) in pyramidal types. M-b agrees.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs9f-scn1a-class-effect
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:figs9f-scn1a-class-effect
+  notes: The interaction of Scn1a with class has p = 4.1e-4 (3.1e-3 corrected). The slope is -0.316 (p
+    = 3.0e-7) in interneurons and +0.059 (p = 0.40) in pyramidal types. M-b agrees.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: figs9gh-dadap-class-effects
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:figs9gh-dadap-class-effects
+  notes: The interaction with class has p = 0.025 for Kcnn2 and 0.032 for Cacna1g. After correction over
+    the 23 ion channel genes they are 0.064 and 0.075. Within interneurons dAdap falls with Kcnn2 (p =
+    1.9e-4) and rises with Cacna1g (p = 1.9e-6); within pyramidal types neither is significant. With M-b
+    neither interaction is significant (p = 0.28 and 0.077).
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s). M-b gives another outcome, so the outcome rests
+    on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: figs10a-kv3-not-within-pyramidal
+  outcome: not_reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:figs10a-kv3-not-within-pyramidal
+  notes: Over 227 pyramidal cells half-width rises with Kcnc1 (p = 0.012, 0.047 corrected) and Kcnc2 (p
+    = 0.032). The slopes are positive and small (R2 0.028 and 0.020), opposite to the effect of Kv3 channels,
+    so the paper's point, that Kv3 genes do not account for wide spikes in these cells, is not contradicted.
+    With one mean per mouse no slope is significant (p from 0.49 to 0.96), and with M-b none is over cells.
+    Over 25 pyramidal types Kcnc1, Kcnc2 and Kcnc3 are significant with positive slopes, as in Table S6.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s). M-b gives another outcome, so the outcome rests
+    on this assumption.
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+  assumed: true
+- claim: figs10bc-bk-genes-not-negative
+  outcome: reproduced
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: claim:figs10bc-bk-genes-not-negative
+  notes: Over 25 pyramidal types no BK gene has a significant slope (Kcnma1 p = 0.15, Kcnmb2 0.76, Kcnmb3
+    0.30, Kcnmb4 0.71). Over all types Kcnmb2 has a negative one (p = 2.9e-8), as in the paper's panel.
+    Kcnmb2 and Kcnmb3 are above 0 in only 2 and 3 pyramidal types.
+  deviations:
+  - The recordings of M1 are measured by reading M-a, the paper's M1 script (last spike after 0.5 s, 6
+    spikes, f(0.6 s)), with the spike detection of the Methods. The Methods alone cannot be applied to
+    a 0.6 s step (their last spike comes after 0.8 s).
+  - The marker list class_markers.csv is not in the paper's repository. The file of that name in AllenInstitute/patchseqtools
+    is used.
+- claim: fig6a-macaque-hw-dadap
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The macaque recordings have the identifier N/A in the key resources table and no archive. They
+    are not among the dandisets, and the paper gives no other address.
+- claim: fig6b-macaque-interneurons-lower
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The macaque recordings have the identifier N/A in the key resources table and no archive. They
+    are not among the dandisets, and the paper gives no other address.
+- claim: fig6b-macaque-pfc-against-v1
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The macaque recordings have the identifier N/A in the key resources table and no archive. They
+    are not among the dandisets, and the paper gives no other address.
+- claim: figs11c-macaque-onset-bursting
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The macaque recordings have the identifier N/A in the key resources table and no archive. They
+    are not among the dandisets, and the paper gives no other address.
+- claim: fig6cd-macaque-expression-pattern
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The macaque recordings have the identifier N/A in the key resources table and no archive. They
+    are not among the dandisets, and the paper gives no other address. The transcriptome, the other half
+    of this claim, could not be read either (see fig6e-macaque-pyramidal-pfc).
+- claim: fig6e-macaque-pyramidal-pfc
+  outcome: blocked
+  blocked_by: other
+  notes: The files of CNP0002035 at CNGB could not be read here. The library folders that were looked
+    at on its public server list checksum files only, and the sequence files they name answer 404. The
+    processed matrices are behind a portal (braindatacenter.cn) whose interface asks for an appId and
+    accessId, which this attempt was not given, so it stopped there. Table S7 holds the paper's results,
+    not the counts.
+- claim: fig6e-macaque-pv-pfc
+  outcome: blocked
+  blocked_by: other
+  notes: The files of CNP0002035 at CNGB could not be read here. The library folders that were looked
+    at on its public server list checksum files only, and the sequence files they name answer 404. The
+    processed matrices are behind a portal (braindatacenter.cn) whose interface asks for an appId and
+    accessId, which this attempt was not given, so it stopped there. Table S7 holds the paper's results,
+    not the counts.
+- claim: fig7bcf-fast-adaptation-holding
+  outcome: reproduced
+  notebook: 03-model.ipynb
+  output: claim:fig7bcf-fast-adaptation-holding
+  notes: At the low holding voltage (-64.5 mV) the fast amplitude is 364 Hz with p = 6.9e-14. At the high
+    one (-58.4 mV) it is about 0 with p = 1, and the two fits differ by 0.000% of the mean rate. A total
+    current of 2 gives the same.
+  deviations:
+  - The step is added to the holding current (a total of 1 uA/cm2), as in the paper's notebook; a total
+    of 2, the other reading of the Methods, is shown.
+- claim: fig7d-gt-raises-dadap
+  outcome: reproduced
+  notebook: 03-model.ipynb
+  output: claim:fig7d-gt-raises-dadap
+  notes: At the low holding voltage dAdap rises from 0.525 to 0.807 as g_CaT goes from 0 to 0.1 mS/cm2
+    (Spearman r 0.94); at the high one its range is 0.0000. Without the first spike, as the Methods have
+    it, dAdap first dips from 0.525 to 0.519 before it rises; with it, as in the paper's notebook, it
+    rises at every step (r = 1.00).
+  deviations:
+  - The step is added to the holding current (a total of 1 uA/cm2), as in the paper's notebook; a total
+    of 2, the other reading of the Methods, is shown.
+- claim: fig7g-nav-block
+  outcome: reproduced
+  notebook: 03-model.ipynb
+  output: claim:fig7g-nav-block
+  measured:
+  - 0.42
+  - 0.48
+  - 0.474
+  - 0.434
+  - 0.615
+  - 0.405
+  notes: Half-width is 0.420, 0.480 and 0.474 ms and dAdap 0.434, 0.615 and 0.405, all six within tolerance.
+    With a total current of 2 the three dAdap values are not (0.300, 0.406, 0.264).
+  deviations:
+  - The step is added to the holding current (a total of 1 uA/cm2), as in the paper's notebook; a total
+    of 2, the other reading of the Methods, is shown.
+- claim: fig7h-kv3-block
+  outcome: reproduced
+  notebook: 03-model.ipynb
+  output: claim:fig7h-kv3-block
+  measured:
+  - 0.42
+  - 0.604
+  - 0.603
+  - 0.434
+  - 0.716
+  - 0.533
+  notes: Half-width is 0.420, 0.604 and 0.603 ms and dAdap 0.434, 0.716 and 0.533, all six within tolerance.
+    With a total current of 2 the three dAdap values are not (0.300, 0.548, 0.393).
+  deviations:
+  - The step is added to the holding current (a total of 1 uA/cm2), as in the paper's notebook; a total
+    of 2, the other reading of the Methods, is shown.
+- claim: figs12-gca-moves-dadap-only
+  outcome: reproduced
+  notebook: 03-model.ipynb
+  output: claim:figs12-gca-moves-dadap-only
+  notes: Across g_CaL half-width changes by 0.0015 ms on average, 0.8% of its change across g_K (0.1844
+    ms). dAdap rises with g_CaL at all 11 values of g_K and falls with g_K at all 11 values of g_CaL.
+  deviations:
+  - The step is added to the holding current (a total of 1 uA/cm2), as in the paper's notebook; a total
+    of 2, the other reading of the Methods, is shown.
+findings:
+- kind: metadata_error
+  statement: One recording is deposited as two cells. The files of sessions 680563483 (mouse 673135474)
+    and 680897463 (mouse 673135516) hold the same 24 sweeps, identical sample by sample. The NeMO metadata
+    give the cells different T-types (Vip Lmo1 Myl1 and Lamp5 Lsp1) and layers (L2/3 and L4), so one of
+    the two has the recording of another cell. The files do not show which. The search covered the 4221
+    PV, SST, VIP, SNCG and LAMP5 cells, not the other 214 files.
+  datasets:
+  - '000020'
+  severity: critical
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: finding-duplicate-recording
+- kind: metadata_error
+  statement: Three recordings are each deposited as two cells of one mouse, with all 80 sweeps identical
+    sample by sample. The pairs are 20190829_sample_2 and 20190829_sample_6, 20181116_sample_2 and 20181116_sample_4,
+    and 20190731_sample_5 and 20190731_sample_8. The second pair has two RNA types (Pvalb Il1rapl2 and
+    Pvalb Gpr149). The files do not show which cell of a pair the recording belongs to. The search covered
+    all 1328 files.
+  datasets:
+  - 000008
+  severity: critical
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: finding-duplicate-recordings-m1
+- kind: metadata_insufficient
+  statement: The files hold no transcriptomic type and no reference to the transcriptome of the cell,
+    and session_description is the text PLACEHOLDER. The types and counts have to be fetched from NeMO
+    and matched by the session number in the file name.
+  datasets:
+  - '000020'
+  severity: major
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: finding-no-type-labels
+- kind: metadata_error
+  statement: The traces are declared in volts and amperes with a conversion of 1, and their values are
+    in millivolts and picoamperes. The starting_time of the series is NaN, so sweeps cannot be ordered
+    in time from it, and stimulus_description is NA. Seen in the files opened by the cell; the reader
+    of the entry applies the same scale to all.
+  datasets:
+  - 000008
+  severity: minor
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: finding-units-and-times
+- kind: data_missing
+  statement: The study has 1,329 cells and the dandiset 1,328. The file of cell 20190211_sample_10 is
+    missing.
+  datasets:
+  - 000008
+  severity: minor
+  notebook: 02-mouse-motor-cortex.ipynb
+  output: finding-missing-cell
+- kind: paper_inconsistency
+  statement: The paper states 4,284 cells for the mouse visual cortex data. The dandiset has 4,435 files
+    and the NeMO metadata of the same release 4,435 cells.
+- kind: code_mismatch
+  statement: The paper's code reads sweeps through ipfx, and the claims file takes from it that failed
+    sweeps are dropped. When the sweeps that ipfx marks as noisy or drifting are dropped, 187 PV and 604
+    SST cells of DANDI:000020 meet the electrophysiological criteria, against 277 and 1145 in Table S1;
+    when they are kept, 242 and 1193 do. Only 35% of the long square steps of these cells pass. Question
+    for the authors, were these sweeps kept, and which rule removed sweeps? Outcomes that change with
+    it are marked as resting on an assumption.
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: finding-failed-sweeps-kept
+- kind: code_mismatch
+  statement: The V1 script differs from the Methods. It keeps the first spike in the fit of dAdap, has
+    no upper limit of 4 times rheobase, takes half-width from sweeps with at most 50 spikes (Methods,
+    fewer than 40), and takes the onset-bursting rate as the first instantaneous rate minus the slow component,
+    with no correction over sweeps. The notebooks show the results under both.
+- kind: methods_unavailable
+  statement: How M1 recordings were measured is not stated. Their step lasts 0.6 s, so the rule that the
+    last spike comes after 0.8 s cannot be met, and the repository has no half-width script for M1. Question
+    for the authors, is the script Allen_M1_getrheo_no1stAP_06062025.py (last spike after 0.5 s, 6 spikes,
+    dAdap from f(0.6 s)) the one used for Figure 5, and with which detection threshold? Six of the M1
+    outcomes differ between this reading and the Methods applied as far as they can be.
+- kind: methods_unavailable
+  statement: The fraction of onset-bursting cells depends strongly on choices the paper leaves open. In
+    V1 SST cells it is 16.3% with the Methods, 30.2% with the published script and 4.9% when only the
+    sweep that gives dAdap is used, against about 10% in the paper; in M1 PV cells it is 51.4% and 37.5%
+    against 18.7% in Table S5. Question for the authors, which sweeps, which bounds for the fast amplitude
+    and which correction gave the printed values?
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig2l-onset-bursting-abundance
+- kind: methods_unavailable
+  statement: The code of the classifier of Figure 1B and Figure S1 is not in the repository. Questions
+    for the authors, were the features standardized, which test supports the absence of a difference between
+    layers (the printed accuracies differ by a chi-squared test, p = 7.1e-5), and how was the agreement
+    of the marker genes scored? The 89.6% is met when cells positive for both genes are errors and cells
+    negative for both are not.
+- kind: methods_unavailable
+  statement: The paper says that dAdap varies little above 1.5 times rheobase and gives no measure of
+    it. Question for the authors, how was this judged? The standard deviation over sweeps is assumed here.
+- kind: methods_unavailable
+  statement: The marker list class_markers.csv and the tables the scripts read are not in the repository.
+    The file of that name in AllenInstitute/patchseqtools gives 2304 differentially expressed genes against
+    2306 in Table S3, so it is likely the same list. Question for the authors, is it?
+- kind: methods_unavailable
+  statement: Figure 2G is based on values of two earlier papers, and neither the values nor the way dAdap
+    was derived from them is given. Question for the authors, which figures or tables were used, and with
+    what calculation?
+- kind: paper_inconsistency
+  statement: The text says that 35% of the cells pass quality control. Table S1 lists 144 PV and 625 SST
+    cells, which is 28% of the 888 and 1823 recordings named in the code.
+- kind: paper_inconsistency
+  statement: The formula for the adjusted partial R2 in the Methods is the inverse of the usual adjustment,
+    and raises the value where the usual one lowers it. The values of Table S2 follow from the formula
+    as printed. In the four-subtype model the Kv3 value for half-width is 0.317 by it and 0.249 by the
+    usual form.
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:fig3d-all-families-contribute
+- kind: paper_inconsistency
+  statement: Hcn1 is said to have a fold change close to one. Its log2 fold change is -1.18, a ratio of
+    about 2.3, and it meets the paper's own rule for a differentially expressed gene.
+  notebook: 01-mouse-visual-cortex.ipynb
+  output: claim:results-hcn1-differs
+- kind: paper_inconsistency
+  statement: Several printed values disagree with each other. Text and legend of Figure 2I name different
+    genes; the p-values of Figure S4D and S4E do not fit their R2; Figure S9G prints the values of Kcnc2
+    for Kcnn2; text and legend of Figure 6B disagree on dAdap in macaque PFC interneurons; two sheets
+    of Table S1 give Pvalb Vipr2 0 of 37 and 2 of 13 onset-bursting cells.
+- kind: other
+  statement: The mouse S1 and macaque recordings are listed with the identifier N/A and are in no archive,
+    so six claims cannot be tested.
+  about: paper
+- kind: other
+  statement: The macaque transcriptome (CNGB CNP0002035) could not be read. The folders of its public
+    server that were looked at hold checksum files without the sequence files, and the processed matrices
+    are behind an interface that needs credentials.
+  about: paper

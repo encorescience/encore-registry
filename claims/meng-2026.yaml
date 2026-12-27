@@ -107,6 +107,33 @@
 schema_version: 2
 paper: doi:10.1016/j.isci.2026.117712
 claims:
+- id: v1-nemo-link
+  kind: link
+  statement: The recordings of DANDI:000020 can be matched cell by cell with the T-type labels and transcriptomes
+    of the same cells at NeMO, and the T-type means computed through the match agree with Table S1.
+  source: Key resources table; STAR Methods, Quality control; Table S1; README of the paper's code (count
+    matrix 20200513_Mouse_PatchSeq_Release_count.v2)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: The session number in the path of a file is matched with ephys_session_id of the NeMO metadata.
+    The link holds (reproduced) when every PV, SST, VIP, SNCG and LAMP5 cell of the metadata has one file
+    and one column of counts, the numbers of PV and SST cells are within 1% of the 888 and 1823 of the
+    paper's code, and, for the T-types of at least 20 cells that Table S1 gives, the trimmed means of
+    half-width and dAdap by the rules of the scripts are within 10% of the table's values for at least
+    90% of them. It is partially reproduced when only the counts hold.
+- id: m1-mini-atlas-link
+  kind: link
+  statement: The recordings of DANDI:000008 can be matched cell by cell with the transcriptomes and metadata
+    of the same cells in berenslab/mini-atlas, and the labels of the two agree.
+  source: Key resources table; the paper's code (m1_patchseq_exon_counts, m1_patchseq_meta_data)
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: cell_id of a file is matched with Cell in the metadata of mini-atlas. The link holds (reproduced)
+    when at least 99% of the files find one cell with counts and the family and RNA type stored in the
+    files equal those of the metadata for at least 99% of them. It is partially reproduced when the
+    cells match and the labels agree for 90 to 99%.
 - id: fig1a-sst-adapt-more-than-pv
   statement: PV cells show little spike rate adaptation over a 1 s current step, while SST cells show
     strong adaptation.
@@ -122,6 +149,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: dAdap per cell (opening comment, E), PV and SST cells by the T-type labels of Gouwens et
     al. Figure 1A shows examples; the test is that of Figure S4G, a two-sided t-test between PV and SST
     cells. Reproduced when mean dAdap is higher in SST with p < 0.0001, the level of the figure's four
@@ -143,6 +172,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Half-width per cell (opening comment, E), compared between PV and SST cells with the two-sided
     t-test of Figure S4G. Reproduced when mean HW is larger in SST with p < 0.0001. Readings on onset-bursting
     cells as in fig1a-sst-adapt-more-than-pv.
@@ -156,6 +187,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: The paper shows this for two example cells and gives no measure. The Methods motivate the
     rule by the "large variance of dAdap around the rheobase". The measure here is a standard choice and
     the outcome rests on it. For PV and SST cells with at least two fitted sweeps on each side of 1.5
@@ -170,6 +203,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Rheobase is the minimum current that triggers an action potential in the experiment (Methods,
     Electrophysiological measurements). The paper gives no numbers or test for this statement. Reproduced
     when the median rheobase of PV cells exceeds that of SST cells with p < 0.05 in a two-sided t-test,
@@ -184,6 +219,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: accuracy of the classifier on HW and dAdap
     value: 95.3
@@ -249,6 +286,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig1b-hw-dadap-classifier
   - figs1a-marker-gene-agreement
   criterion: The paper compares the two percentages and reports no test. Reproduced when the accuracy
@@ -265,6 +303,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig1b-hw-dadap-classifier
   expected:
   - quantity: accuracy of the classifier trained in layer 2/3
@@ -317,6 +356,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: fraction of cells remaining after all quality control
     value: 35
@@ -346,6 +387,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Unweighted linear regression of HW on log2(CPM + 1) of Kcnc1 over the cells passing quality
     control (func_sc_ggplot in Figure_2.Rmd). Reproduced when the slope is negative with p < 0.001, the
     level of Figure S6B for single-cell fits. Figure S6A prints -log10(p) = 50.28 for this gene, reported
@@ -363,6 +406,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of HW on Kcnc1 across V1 PV and SST T-types
     value: 0.76
@@ -389,6 +434,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: The regression of fig2d-kcnc1-hw-ttype with (i) raw data, (ii) more than 6600 genes, more
     than 6e5 counts and CS below 0.2, (iii) more than 8000 genes, more than 8e5 counts and CS below 0.1
     (Figure S2E). The panel prints R2 of 0.79, 0.76 and 0.77. Reproduced when all three have a negative
@@ -406,6 +453,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: A claim of absence, judged on the paper's test, the weighted linear regression over T-types
     (opening comment, W), at the p < 0.01 line of Figure 3. Reproduced when p is 0.01 or more. The slope,
     R2 (0.06 in the paper) and the result at p < 0.05 are reported.
@@ -430,6 +479,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on HW across V1 PV and SST T-types
     value: 0.32
@@ -452,6 +503,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on Kcnc1 across V1 PV and SST T-types
     value: 0.37
@@ -472,6 +525,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on Cacna1b across V1 PV and SST T-types
     value: 0.33
@@ -487,6 +542,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: SST cells with onset bursting
     value: 10
@@ -512,6 +569,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig2l-onset-bursting-abundance
   criterion: Fraction of onset-bursting cells per SST T-type, corrected within each T-type (Methods; PieChartforAbundancy.py).
     Table S1 gives 21 of 46 cells for Sst Myh8 Etv1, 13 of 30 for Sst Nr2f2 Necab1 and 10 of 24 for Sst
@@ -537,6 +595,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on Cacna1g across V1 PV and SST T-types
     value: 0.53
@@ -558,6 +618,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Reproduced when Pvalb Vipr2 has the highest trimmed-mean dAdap and the highest Cacna1g of
     the ten PV T-types and at least one onset-bursting cell. Partially reproduced when two of the three
     hold. Only one Pvalb Vipr2 cell passes all quality control in Table S1 (dAdap 0.468), so the dAdap
@@ -595,6 +657,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on HW, four subtypes
     value: 0.35
@@ -630,6 +694,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: A claim of absence, judged on the regression of figs4a-f-four-subtypes at p < 0.05. Reproduced
     when the slope of dAdap on Kcnn2 is not significant. Slope and R2 (below 0.001 in the paper) are reported.
 - id: figs4i-cge-higher-kcnn2
@@ -663,6 +729,8 @@ claims:
   data: with_labels
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Two-sided t-test of dAdap per cell, pooled VIP and SNCG against PV and against SST, without
     onset-bursting cells (Figure S4 legend; Results, paragraph 8). Reproduced when the pooled group is
     higher in both at p < 0.0001. Partially reproduced when it is higher in both at p < 0.05. The cells
@@ -680,6 +748,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: The sentence can be read as dAdap reduced against, or comparable to, the other types; the
     paper's conclusion that the profile fits none of its hypotheses, and the four asterisks of Figure
     S4G, support the first. Two-sided t-tests per cell without onset-bursting cells, LAMP5 against SST
@@ -718,6 +788,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Weighted regressions of HW on each ion channel gene (list in V1_Patchseq_analysis_pipeline.Rmd;
     opening comment, W), ranked by p. In Table S3 the five lowest are Kcnc3, Kcnc1, Scn1a, Scn2a1 and
     Scn1b. Reproduced when the five genes with the lowest p are all of the Nav or Kv3 families and each
@@ -753,6 +825,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Weighted regressions of dAdap on each ion channel gene (opening comment, W), significant
     at p < 0.01, the line of Figure 3. In Table S3 the significant genes are Kcnc1, Kcnc2, Kcnc3, Scn1a,
     Scn2a1, Scn3a, Scn9a, Scn1b, Cacna1b, Cacna1c, Cacna1e and Cacna1g. Reproduced when at least 10 of
@@ -818,6 +892,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: A claim of absence, judged on the weighted regression over T-types (opening comment, W) at
     p < 0.01, the line of Figure 3. Reproduced when none of the three genes reaches it. Slopes, R2 and
     the result at p < 0.05 are reported.
@@ -835,6 +911,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Absence is judged on the weighted regression (opening comment, W) at p < 0.01. "Strongly
     expressed" has no definition in the paper; the choice here is that mean log2(CPM + 1) of Cacna1a over
     T-types is above the median of the ion channel genes tested, in PV and in SST. Reproduced when both
@@ -849,6 +927,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Pearson correlations across V1 PV and SST T-types of the trimmed-mean expression (Figure
     S5B, "T-type level Pearson Correlation"). Group 1 is Cacna1c, Cacna1e, Cacna1g, Scn2a1 and Scn3a;
     group 2 is Kcnc1 to Kcnc3, Scn1a, Scn1b and Scn9a (Figure S5 legend). Reproduced when the mean pairwise
@@ -866,6 +946,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig3b-dadap-genes
   criterion: Three repeats of fig3b-dadap-genes, (i) unweighted regression over single cells at p < 0.001,
     (ii) T-type regression without onset-bursting cells at p < 0.01, (iii) T-type regression without T-types
@@ -896,6 +977,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: adjusted R2, HW, all genes
     value: 80.9
@@ -945,6 +1028,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: adjusted R2, HW, all genes and class
     value: 94.1
@@ -982,6 +1067,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - figs7a-multigene-models-pv-sst
   criterion: Unadjusted R2 of the full models. The sentence does not say which T-types. Table S2 gives
     0.9648 (HW) and 0.9386 (dAdap) for PV and SST, and 0.8566 and 0.8527 for the four subtypes, so only
@@ -999,6 +1085,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig3c-multigene-models-four-subtypes
   expected:
   - quantity: adjusted partial R2, HW, Kv3
@@ -1041,6 +1128,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig3c-multigene-models-four-subtypes
   - figs7a-multigene-models-pv-sst
   expected:
@@ -1070,6 +1158,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig3c-multigene-models-four-subtypes
   - figs7a-multigene-models-pv-sst
   criterion: Reproduced when the SK term is kept with a negative coefficient in both selected dAdap
@@ -1084,6 +1173,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: DEGs correlated with dAdap
     value: 322
@@ -1112,6 +1203,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig4a-gene-counts
   criterion: Reproduced when all four are among the genes selected in fig4a-gene-counts. Partially reproduced
     when three are.
@@ -1133,6 +1225,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on Ryr3 across V1 PV and SST T-types
     value: 0.58
@@ -1161,6 +1255,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on Grm1
     value: 0.46
@@ -1193,6 +1289,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   expected:
   - quantity: R2 of dAdap on Kcnh7
     value: 0.64
@@ -1226,6 +1324,8 @@ claims:
   data: with_inputs
   datasets:
   - "000020"
+  depends_on:
+  - v1-nemo-link
   criterion: Weighted regressions (opening comment, W). The panels print p of 0.012 and 0.024 for Kcnma1
     (Table S3 assigns the first to dAdap and the second to HW), and Table S3 gives p = 0.858 for Kcnmb2
     and 7.17e-6 for Kcnmb4 on HW. Reproduced when Kcnma1 has p < 0.05 with R2 below 0.3 for both features,
@@ -1287,6 +1387,7 @@ claims:
   datasets:
   - "000020"
   depends_on:
+  - v1-nemo-link
   - fig4a-gene-counts
   criterion: Over-representation analysis of the genes of fig4a-gene-counts with clusterProfiler enrichGO,
     molecular function ontology, Benjamini-Hochberg, p cutoff 0.01, q cutoff 0.05 (Methods; Figure_4.Rmd,
@@ -1302,6 +1403,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   expected:
   - quantity: R2 of dAdap on HW across M1 RNA types
     value: 0.38
@@ -1333,6 +1436,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: A claim of absence, judged on the weighted regression over RNA types (opening comment, W
     and M) at p < 0.01, the line of Figure 5G. Reproduced when none of Kcnn1, Kcnn2 and Kcnn3 reaches
     it. Slopes and R2 are reported, and the result at p < 0.05, where the paper's own Kcnn2 value would
@@ -1348,6 +1453,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   expected:
   - quantity: R2 of dAdap on Cacna1g across M1 RNA types
     value: 0.31
@@ -1381,6 +1488,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: Weighted regressions over RNA types (opening comment, W and M) at p < 0.01, the line of Figure
     5G. Reproduced when Kcnc1, Kcnc2 and Scn1a (the genes the sentence names for HW) have negative slopes
     and Cacna1e a positive one, all significant. Partially reproduced when three of the four do.
@@ -1409,6 +1518,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   expected:
   - quantity: R2 of HW on Kcnc1 across M1 RNA types
     value: 0.48
@@ -1429,6 +1540,8 @@ claims:
   - "000020"
   - "000008"
   depends_on:
+  - v1-nemo-link
+  - m1-mini-atlas-link
   - fig2l-onset-bursting-abundance
   expected:
   - quantity: PV cells with onset bursting, M1
@@ -1458,6 +1571,8 @@ claims:
   - "000020"
   - "000008"
   depends_on:
+  - v1-nemo-link
+  - m1-mini-atlas-link
   - fig5e-m1-onset-bursting
   criterion: What it is small against is open. Readings (a) the other M1 cell types, as plotted in Figure
     5F, (b) onset-bursting cells of V1, as the sentence compares the datasets. Onset-bursting rate as
@@ -1474,6 +1589,9 @@ claims:
   datasets:
   - "000020"
   - "000008"
+  depends_on:
+  - v1-nemo-link
+  - m1-mini-atlas-link
   criterion: The paper offers this as a possible reason and shows no numbers. For each cell, the largest
     injected step current over the rheobase. Reproduced when the fraction of cells reaching four times
     rheobase is higher in M1 than in V1 by a chi-squared test at p < 0.05 (a standard choice). Readings
@@ -1489,6 +1607,7 @@ claims:
   datasets:
   - "000008"
   depends_on:
+  - m1-mini-atlas-link
   - fig5e-m1-onset-bursting
   criterion: Table S5 lists the type as Pvalb Vipr2_2 with 5 of 16 onset-bursting cells, against 53 of
     284 for all PV cells, and the highest Cacna1g of the nine PV types. Reproduced when its onset-bursting
@@ -1512,6 +1631,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: Weighted linear models over M1 RNA types with class E (pyramidal) or I (PV and SST) (Methods,
     Regression with respect to cell class). The class-driven effect is the ANOVA of the models with and
     without the gene by class interaction (p_int in the notes of Table S6). The Methods call the p-value
@@ -1539,6 +1660,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: Weighted linear models over M1 RNA types with class E (pyramidal) or I (PV and SST) (Methods,
     Regression with respect to cell class). The class-driven effect is the ANOVA of the models with and
     without the gene by class interaction (p_int in the notes of Table S6). The Methods call the p-value
@@ -1559,6 +1682,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: Weighted linear models over M1 RNA types with class E (pyramidal) or I (PV and SST) (Methods,
     Regression with respect to cell class). The class-driven effect is the ANOVA of the models with and
     without the gene by class interaction (p_int in the notes of Table S6). The Methods call the p-value
@@ -1575,6 +1700,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: A claim of absence, judged on the linear regression of HW on log2(CPM + 1) of Kcnc1 to Kcnc4
     over single pyramidal cells (Figure S10A legend) at p < 0.05 (Methods, Quantification). Reproduced
     when no slope is significant. No values are printed, and whether they were corrected for four tests
@@ -1603,6 +1730,8 @@ claims:
   data: with_inputs
   datasets:
   - "000008"
+  depends_on:
+  - m1-mini-atlas-link
   criterion: A claim of absence. The panels test Kcnma1 and Kcnmb2 to Kcnmb4 by weighted regression
     over all RNA types and mark cell types by color. Read as printed, over all types, Kcnmb2 has a
     negative slope with p = 3.3e-9, which the paper does not discuss; the legend limits the
