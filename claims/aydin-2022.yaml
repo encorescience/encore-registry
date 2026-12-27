@@ -54,14 +54,26 @@
 #   The code differs from the Methods in two ways, kept together as the variant "code bootstrap":
 #   the baseline is 1 to 10 s, not the first 10 s, and each of the 10,000 averages takes one value
 #   per 100 ms time point, from a randomly chosen row (trial or mouse), so about 90 values, not 40.
-#   The random seed cannot matter beyond the last digit; MATLAB's default in the code.
+#   The Methods count 40 points per baseline, which is 10 s at one point per 250 ms, but the traces
+#   they say are tested were upsampled to 100 ms. The code draws from the 100 ms traces, so this is
+#   followed; drawing from 250 ms points is a variant.
+#   The baseline is the first 10 s (Methods). The code's awake traces start at 1 s (Fig5.m, t30), so
+#   for them it is 1 to 10 s.
+#   The code uses MATLAB's default seed. The seed can matter only where a dip value is close to the
+#   limit, as for a single mouse in Fig. 2B.
 # - Onset (Methods, Vascular Onset Computation; getThreshold_fitSig.m). Sigmoid
 #   a + b/(1 + exp((c - x)/d)) fitted by nonlinear least squares to the average Delta trace; onset =
 #   time where the fit reaches 20% of the way from its value at time 0 to its upper limit, minus
 #   10 s. Fit windows are set by hand per trace (written in the code: mostly 8 to 18 s or 5 to 15 s)
 #   and starting values come from the trace. The Methods add that each fit was checked by hand.
 #
-# Findings without a claim of their own: the wide variability of nonspecific responses (Fig. 3B,
+# - Velocity in Fig. 4. The Methods (Linescan Data Analysis) say Fig. 4 shows velocity changes in
+#   percent of the baseline; Fig4.m draws them in mm/s (field Delta), and it is Fig3.m that draws
+#   percent (field Relative times 100). The figure was not seen. The Methods are followed, and the
+#   code's mm/s is a variant.
+#
+# Findings without a claim of their own: the steady red channel during point acquisitions (Fig. 1C,
+# one example, a check of the method), the wide variability of nonspecific responses (Fig. 3B,
 # no measure given), stabilization within about 15 min after oxygen removal (Fig. 4A, one mouse),
 # and the comparison with acutely operated animals (Discussion, from other papers).
 schema_version: 2
@@ -113,11 +125,13 @@ claims:
     tolerance: 0.097
   criterion: As in the Methods and Fig1.m. Green channel of the four point acquisitions of session
     M1804_220221, keeping in each 30 ms chunk the samples below 30% of the range between that chunk's
-    minimum and maximum (the Methods say below 30% of the maximum; the code measures from the
-    minimum), smoothed (Savitzky-Golay, order 3, 599 samples), shifted by the alignment times written
+    minimum and maximum, smoothed (Savitzky-Golay, order 3, 599 samples), shifted by the alignment times written
     in the code, interpolated to 50 ms, baseline subtracted, divided by the maximum and averaged. The
     linescan average is divided by its maximum. R2 = 1 - SSresidual/SStotal with the linescan as
-    reference, from 5 to 15 s (Fig1.m). Settled by the expected value.
+    reference, from 5 to 15 s (Fig1.m). The Methods say "below 30% of the maximum value", of a
+    fluorescence they describe as running from a minimum at the RBC center to a maximum between two
+    RBCs; the code takes this as 30% of that range, and it is the code that prints R2, so the range
+    is used. Samples below 30% of the maximum itself are a variant. Settled by the expected value.
 - id: fig1ef-no-obvious-dip
   statement: Averaged over all anesthetized mice, the capillary pO2 responses (in mmHg) to 0.1%, 1%
     and 6% ethyl tiglate show no obvious dip before the increase, including in the first 0.5 s bins
@@ -206,7 +220,8 @@ claims:
     three others with flow (M1511, M1804, M1952). The tolerance is 0.5 s because the value is
     printed as about 1 s, to the whole second. Reproduced when the mean difference is within
     tolerance and the one-sided Wilcoxon signed rank test (signrank, flow before pO2) has p < 0.05,
-    the level of the figure's star. Partially reproduced when only the test holds.
+    the lowest level the legend marks. With six mice the smallest possible p is 0.016, which fits
+    the printed P < 0.02. Partially reproduced when only the test holds.
 - id: fig2d-dip-when-flow-delayed
   statement: Mice with an initial dip have a longer delay between the calcium and flow onsets (1.2
     to 1.6 s) than mice without one.
@@ -234,7 +249,7 @@ claims:
     recorded together (Figure 2 legend; in Fig2.m the six named there and M1511, M1804, M1952). The
     groups are the paper's own, with a dip M1854, M1873 and M1512, the other six without (Fig2.m).
     One-sided two-sample t test with equal variances (ttest2 default). Reproduced when p < 0.05,
-    the level of the figure's star, with longer delays in mice with a dip, and all three delays with
+    the lowest level the legend marks (the printed P < 0.001 is reported against), with longer delays in mice with a dip, and all three delays with
     a dip lie from 1.08 to 1.76 s, the reported range widened by 10%. Partially reproduced when only
     the test holds. The result with the groups found in fig2b-half-of-mice, if different, is shown.
 - id: figs1c-dip-in-inter-rbc
@@ -271,23 +286,23 @@ claims:
   depends_on:
   - fig2b-half-of-mice
   criterion: A claim of absence. Resting pO2 is the mean before 10 s of each mouse's average absolute
-    trace at 6% (SuppFig1.m), compared between mice with and without a dip by a two-sided two-sample
+    trace at 6% (SuppFig1.m, which starts at 1 s), compared between mice with and without a dip by a two-sided two-sample
     t test with equal variances (ttest2 default). Reproduced when both tests have p >= 0.05, not
     reproduced when either is below. The groups are the mice with and without a dip in Figure 2B
     (the list in fig2b-half-of-mice). SuppFig1.m appears to group them wrongly. It applies the index
     lists of Fig2.m, which follow the order of the variable all, to mice listed in another order, so
     M1511, M1514 and M1804 count as with a dip and M1397, M1594 and M1875 as without; for pO2 Inter
     RBC it groups six and three mice (M1511, M1512, M1514, M1804, M1854, M1873 against M1393, M1952,
-    M1954), while the legend prints five and three. With the Figure 2B groups pO2 Inter RBC has three
+    M1954), while the legend prints five and three, the code's groups without M1804. With the Figure 2B groups pO2 Inter RBC has three
     mice with a dip (M1512, M1854, M1873) and six without. The code's groups, with and without M1804
     (whose Inter RBC values a code comment calls out of line), are shown as a variant with the
     printed p values.
 - id: fig3c-no-dip-nonspecific
   statement: In 22 other responding glomeruli of four anesthetized mice, the average capillary pO2
-    response to 6% ethyl tiglate shows no initial dip, so the dip is exclusive to the most sensitive
-    glomerulus.
+    response to 6% ethyl tiglate shows no initial dip, suggesting that the dip is exclusive to the
+    most sensitive glomerulus.
   source: Figure 3C; Results, pO2 Responses in Capillaries of Anesthetized Mice Supplemented with
-    Oxygen, paragraph 3
+    Oxygen, paragraph 3; Discussion, paragraph 2
   quote: the average pO 2 response did not show any indication of an initial dip in vascular pO 2 (
     Fig. 3 C ), suggesting that the initial pO 2 dip detected is exclusive to capillaries in the
     glomerulus most sensitive to the odor used (ET)
@@ -321,12 +336,17 @@ claims:
     test: one-sided Wilcoxon signed rank test
     p: 0.002
   criterion: Resting value = mean of the absolute trace up to 10 s, per trial, then averaged per
-    session and per mouse (Fig4.m). One-sided Wilcoxon signed rank test, with above without oxygen.
-    The paper gives no n. The readings are (a) the points of Fig4.m, 12 for pO2 Mean and 9 for the
-    other two, where three resting-state sessions (M1594_161220, M1594_211220, M1514_181220) count
-    apart from the odor sessions of the same mice; (b) one value per mouse, all its sessions
-    averaged. Reproduced when all three tests have p < 0.05 under both readings, or under (a), which
-    the figure's code supports, with (b) reported.
+    session and per mouse (Fig4.m). In three resting-state sessions (M1594_161220, M1594_211220,
+    M1514_181220) it is the mean of the whole recording (in Fig4.m, fields Mean, RBC and Inter of
+    Raw.Oxygen_CapStart.EAT and Raw.NoOxy_CapStart.EAT). One-sided Wilcoxon signed rank test, with
+    above without oxygen. The paper gives no n. Fig4.m tests 12 points for pO2 Mean and 9 for the
+    other two, the three resting-state sessions counting apart from the odor sessions of the same
+    mice. The printed values agree with this. The smallest possible p is 0.0002 with 12 points and
+    0.002 with 9, so P < 0.001 for pO2 Mean cannot come from its nine mice. Reproduced when all
+    three tests have p < 0.05 on the points of Fig4.m, partially reproduced when one or two do. The
+    test with one value per mouse, all its sessions averaged (nine mice for pO2 Mean, seven for the
+    others), is a variant. M1875 has pO2 Mean in both conditions (Figure 4G) but is not among the
+    points of Fig4.m; the result with it added is a variant.
 - id: fig4b-inter-rbc-halves
   statement: Resting pO2 Inter RBC falls by about 50% when the oxygen supplementation is removed.
   source: Discussion, paragraph 2; Results, Removal of Oxygen Supplementation, paragraph 1
@@ -379,23 +399,27 @@ claims:
     p: 0.02
   criterion: Resting values as in fig4b-resting-po2-falls, one-sided Wilcoxon signed rank test,
     without above with oxygen (Fig4.m). In the three resting-state sessions Fig4.m takes velocity and
-    flow from fields KPtSpeed and KPtDensity, flow being their product. The readings of n are (a) the
-    12 velocity and 9 flow points of Fig4.m; (b) one value per mouse. Reproduced when both tests
-    have p < 0.05 under (a), which the figure's code supports, with (b) reported; partially
-    reproduced when one does.
+    flow from fields KPtSpeed and KPtDensity (whole recording), flow being their product. The paper
+    gives no n. Fig4.m tests 12 points for velocity and 9 for flow, and the printed P = 0.005 for
+    velocity is a value the test can take with 12 points (0.0046) and not with nine mice (0.004 or
+    0.006, without ties). Reproduced when both tests have p < 0.05 on the points of Fig4.m,
+    partially reproduced when one does. The test with one value per mouse is a variant.
 - id: fig4af-odor-responses-reduced
   statement: Without oxygen supplementation the odor-evoked increases in red blood cell velocity and
     flow are smaller and the pO2 increase is canceled or suppressed.
   source: Figure 4A and 4F; Results, Removal of Oxygen Supplementation, paragraph 1
   quote: it reduced functional hyperemia and canceled or suppressed odor-evoked increase in pO 2 ,
     without changing the neuronal response
-  criterion: Delta traces at 6% with and without oxygen, averaged over the paired mice of Figure 4F
-    (in Fig4.m, 9 mice for velocity, 6 for flow, 10 for pO2 Mean), and over the acquisitions of the
-    mouse of Figure 4A (M1954, two sessions). The paper reports no test and names no measure of
-    response size. The readings are (a) the maximum after 10 s; (b) the area under the curve after
-    10 s, as in Figure 1F. Reproduced when, in the averages of Figure 4F, velocity, flow and pO2
-    are all smaller without oxygen under both. The share of the pO2 response that remains is
-    reported, as "canceled or suppressed" has no threshold in the paper.
+  criterion: The quoted sentence describes the mouse of Figure 4A (M1954, two sessions, all
+    acquisitions averaged, Fig4.m); Figure 4F shows the paired mice averaged (in Fig4.m, 9 mice for
+    velocity, 6 for flow, 10 for pO2 Mean). Baseline-subtracted traces at 6% with and without
+    oxygen, velocity in percent of its baseline (Methods, Linescan Data Analysis), with the mm/s of
+    Fig4.m as a variant. The paper reports no test and names no measure of response size. The
+    readings are (a) the maximum after 10 s; (b) the area under the curve after 10 s, as in Figure
+    1F. Reproduced when velocity, flow and pO2 responses are all smaller without oxygen under both
+    readings, in the mouse of Figure 4A and in the averages of Figure 4F. Partially reproduced when
+    this holds in only one of the two, or for only some of the three measures. The share of the pO2
+    response that remains is reported, as "canceled or suppressed" has no threshold in the paper.
 - id: fig4d-calcium-unchanged
   statement: Removing the oxygen supplementation does not change the time to peak or the amplitude of
     the odor-evoked calcium response.
@@ -421,10 +445,10 @@ claims:
   quote: Oxygen reduction did not affect flow and velocity onsets (two-sided Wilcoxon signed rank
     test, P = 0.4, P = 0.11, Top to Bottom )
   statistics:
-  - about: top panel (velocity in Fig4.m; the legend's word order would make it flow)
+  - about: velocity onset (top panel in Fig4.m; the legend's word order would make it flow)
     test: two-sided Wilcoxon signed rank test
     p: 0.4
-  - about: bottom panel (flow in Fig4.m; the legend's word order would make it velocity)
+  - about: flow onset (bottom panel in Fig4.m; the legend's word order would make it velocity)
     test: two-sided Wilcoxon signed rank test
     p: 0.11
   criterion: A claim of absence, on the paper's test. Onsets at 20% of the sigmoid fit (Methods,
@@ -433,18 +457,23 @@ claims:
     when both have p >= 0.05, not reproduced when either is below. For the condition without oxygen
     of mouse M1514, Fig4.m averages the session M1514_051120 without oxygen with M1514_191120 with
     oxygen, for both velocity and flow, which looks like a slip; the main result uses both sessions
-    without oxygen, as the text describes, and the code's version is shown as a variant. Which p
-    value belongs to which measure is reported.
+    without oxygen, as the text describes, and the code's version is shown as a variant. The legend
+    names flow before velocity, but P = 0.11 is a value the test can take with the seven flow pairs
+    (0.109) and not with the nine velocity pairs (0.098 or 0.129, without ties), so the order of the
+    code is taken, velocity 0.4 and flow 0.11.
 - id: fig4f-vascular-responses-slower
   statement: Averaged over mice, red blood cell velocity and flow responses are slightly slower without
     oxygen supplementation, while the time course of the neuronal response is not affected.
   source: Figure 4F; Results, Removal of Oxygen Supplementation, paragraph 1
   quote: whereas neuronal response dynamics were not sensitive to the drop of resting pO 2 , RBC
     velocity and flow responses slowed down slightly
-  criterion: The mean Delta traces over mice of Figure 4F, with and without oxygen. The paper shows
+  criterion: The mean baseline-subtracted traces over the mice of Figure 4F, with and without oxygen,
+    velocity in percent of its baseline (Methods, Linescan Data Analysis), with the mm/s of Fig4.m
+    as a variant. The paper shows
     them without a test or a measure of speed, which could change the outcome. The readings are (a)
     the time from 10 s to the maximum of the mean trace, as Figure 4D measures calcium; (b) the
-    onset at 20% of a sigmoid fit to the mean trace, as the Methods measure vascular onsets. For
+    onset at 20% of a sigmoid fit to the mean trace, as the Methods measure vascular onsets, fitted
+    from 8 to 18 s, the window Fig4.m uses most for single mice, as none is given for the mean. For
     calcium the paper's test is that of fig4d-calcium-unchanged (time to peak). Reproduced when
     velocity and flow are both later without oxygen under both readings and the calcium test has p
     >= 0.05; not reproduced when neither velocity nor flow is later under either.
@@ -522,7 +551,8 @@ claims:
     an increase, which could change the outcome. The readings are (a) the mean from 10 s to the end
     of the trace (29 s) is above zero, the baseline mean; (b) the maximum after 10 s is above the
     highest value before 10 s. Reproduced when all nine glomeruli increase under both, partially
-    reproduced when most do.
+    reproduced when most do. Figure 5B, top, itself averages four glomeruli of two mice (legend);
+    the nine are all those the paper measured in tissue.
 - id: fig5b-calcium-unchanged-by-lesion
   statement: The calcium response in awake mice is the same before and after the thermal lesion of the
     blood brain barrier.
@@ -536,7 +566,9 @@ claims:
     as an assumption. Reproduced when R2 is at least 0.873, the 0.97 of Figure 1C less 10%. The
     legend says four glomeruli, two mice. The code does not match it. It overwrites one vessel
     glomerulus (M1951 of 20 May 2021) with another, leaving two, and loads the same tissue recordings
-    (M1951 of 6 May 2021) twice, among five. The readings are (a) the sets as Fig5.m averages them;
+    (M1951 of 6 May 2021) twice, among five. For the tissue of M1952 of 11 May 2021 it skips the
+    first acquisition but leaves a column of zeros in its place, which lowers that glomerulus's
+    weight in the average. The readings are (a) the sets as Fig5.m averages them;
     (b) only glomeruli with calcium both before and after. Reproduced when both hold.
 - id: fig5b-tissue-delayed
   statement: In awake mice the pO2 increase starts later in the tissue than in the capillaries.
@@ -557,3 +589,28 @@ claims:
     One-sided paired t test on the pairs and one-sided two-sample t test with equal variances (ttest2
     default), capillary before tissue. Reproduced when both have p < 0.05, partially reproduced when
     one does.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header, bootstrap test. Added that the Methods' 40 points per baseline means 250 ms points while the tested traces are at 100 ms, which the file did not mention; the code's 100 ms traces are followed. Added that the awake traces in the code start at 1 s.
+  - Header, bootstrap test. It said the seed cannot matter beyond the last digit. A single mouse near the limit can change side, so this was corrected.
+  - Header, velocity in Fig. 4. Added that the Methods say percent of baseline and Fig4.m draws mm/s. The Methods are followed.
+  - Header, findings without a claim. Added the steady red channel of Fig. 1C.
+  - fig1c-point-scan-calcium. The code's 30% rule was used against the Methods' wording without a reason. The reason is now given (the Methods describe a fluorescence between a minimum and a maximum, and the code prints the R2), and the literal rule is a variant.
+  - fig2d-flow-precedes-po2 and fig2d-dip-when-flow-delayed. The threshold 0.05 was called the level of the figure's star, but the figure was not seen and the second test is printed as P < 0.001. It is now the lowest level the legend marks.
+  - figs1d-independent-of-resting-po2. Added that the legend's five and three mice are the code's groups without M1804, and that the code's baseline starts at 1 s.
+  - fig3c-no-dip-nonspecific. The statement said "so the dip is exclusive"; the Results say "suggesting", so this wording is used. The Discussion, which states it outright, was added to the source.
+  - fig4b-resting-po2-falls. The three resting-state sessions have no window up to 10 s; their fields and whole-recording means (Fig4.m) are now given. The number of points was left as two readings, but P < 0.001 is out of reach with nine mice, so the points of Fig4.m decide and one value per mouse is a variant. Added a partial outcome, and that M1875 is missing from the points.
+  - fig4c-resting-velocity-flow-rise. The number of points is settled in the same way, by P = 0.005 for velocity.
+  - fig4af-odor-responses-reduced. The quoted sentence describes the mouse of Fig. 4A, but only the averages of Fig. 4F decided the outcome. Both now count, a partial outcome was added, and velocity is in percent as the Methods say.
+  - fig4e-onsets-unchanged. Which p value belongs to which measure was left open. P = 0.11 can come from seven pairs (flow) and not from nine (velocity), so the order of the code is taken.
+  - fig4f-vascular-responses-slower. Velocity is in percent as the Methods say. The fit window for the mean trace was missing; it is now named, as a choice the paper does not make.
+  - fig5b-tissue-po2-increases. Added that the panel averages four glomeruli, while the claim is tested on all nine.
+  - fig5b-calcium-unchanged-by-lesion. Added a further slip of Fig5.m, a column of zeros in one tissue average.
+  - Not settled. Figures 1 to 5 could not be seen (no PDF or image of the main text was supplied, and Europe PMC and PMC refused automated download), so the units of velocity in Fig. 4F and which panel carries which star are not confirmed.
+  - Not settled. The paper gives no measure or threshold for fig1a, fig1bd, fig1ef, fig4af, fig4f, fig5b-tissue-po2-increases and fig5b-calcium-unchanged-by-lesion; the readings in their criteria are assumptions, and named as such.
+  - Not settled. The conversion from pO2 RBC to hemoglobin saturation (fig4-hemoglobin-saturation) is in neither the paper nor its code, only by reference to ref. 38, which was not read.
+  - Not settled. The printed p values of SI Appendix Fig. 1D appear to come from groups that do not match Fig. 2B; only the authors can confirm it.
