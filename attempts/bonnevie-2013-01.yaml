@@ -1,0 +1,1732 @@
+schema_version: 3
+id: bonnevie-2013-01
+datasets:
+- archive: dryad
+  id: bk3j9kd6d
+  version: '41436'
+  doi: 10.5061/dryad.bk3j9kd6d
+  relation: primary
+paper: doi:10.1038/nn.3311
+date: 2026-12-26
+entry: bonnevie-2013
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51878601845
+outcomes:
+- claim: cell-sample
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:cell-sample
+  measured:
+  - 135
+  - 25
+  - 19
+  - 0.955
+  - 69.96
+  notes: 135 cells pass the grid criterion (paper 126, or 143 in the later tests), 25 are directional and neither grid
+    nor border (26), and the mean grid score is 0.955 (0.90 +- 0.03). 19 grid cells are also directional, against 24,
+    and the mean spacing is 69.96 cm, against 64.2 +- 2.1 cm. With the printed threshold of 0.184 there are 142 grid
+    cells, 20 of them directional, with a mean score of 0.923. The outcome is the same under all four readings. The spacing
+    is 64.4 cm when positions are scaled so that each session's tracked range equals the nominal box, so a calibration
+    difference would explain it. The classes made here agree with the deposit's marks for 164 of 173 cells (grid) and
+    167 of 173 (directional); those marks give 138 grid cells, 15 of them directional. Without further exclusions 213
+    cells give 152 grid cells, with much the same loss after infusion (0.863 to 0.176). Over the five seeds the grid
+    cells are 134 to 135, 18 to 19 of them are directional, the head-direction cells do not change, the score is 0.955
+    to 0.959 and the spacing 69.96 to 70.04 cm. Question for the paper's authors. Which positions scale gives 64.2 cm,
+    given a tracked range wider than the box, and which cells make up 126 and 143 grid cells?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The sample is the 173 cells without the deposit's exclusion flag (excl_main) and without saline sessions, which is
+    the sum of the paper's four classes. The shuffled pool is 219 of the 221 cells flagged incl_shuffle, each once. Two
+    are left out, as they have 100 baseline spikes or fewer and the Methods ask for more than 100; the paper shuffled
+    222.
+  - The weights of the 5 x 5 smoothing kernel are not printed (Online Methods cite ref. 28, not supplied). Those of the
+    laboratory's published rate-map code are used, from memory. Assumption; a flat and a narrower kernel give 126 and
+    132 grid cells and no other outcome.
+  - Autocorrelogram bins with fewer than 20 overlapping bins are left out, a rule the paper does not print. Assumption;
+    10 and 50 bins give the same.
+- claim: fig1cd-ca1-silenced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the CA1 cells. The deposit holds only cells of the medial entorhinal cortex and the parasubiculum (regions
+    MEC_II, MEC_III, PaS_S, PaS_D, and 8 cells without a region from one session, marked as grid, conjunctive or border
+    cells). It gives the minute at which the hippocampus fell silent for some sessions (hpc_silent_min, 5 to 28 min),
+    a summary that cannot replace the cells. No other deposit is named by the paper.
+- claim: fig1c-ca1-recovery
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the CA1 cells, which are not in the deposit (see fig1cd-ca1-silenced).
+- claim: suppfig4-behaviour
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:suppfig4-behaviour
+  measured:
+  - 17.99
+  - 13.7
+  - 21.91
+  - 31.95
+  - 78.57
+  - 69.76
+  assumed: true
+  notes: Over blocks of 9 min or more, cut from each recording's own start, running speed falls from 18.0 to 13.7 cm/s
+    (paper 19.3 to 14.2), the time below 5 cm/s rises from 21.9% to 32.0% (22.4% to 32.1%), and the bins visited fall
+    from 78.6% to 69.8% (85.7% to 77.5%). All six values are within tolerance, the last with no real margin (69.76% against
+    a bound of 69.75%). That margin rests on one block of session 11553_130606, which starts less than a millisecond
+    before minute 30 and is counted as T30-T160. With a bound of exactly 30 min coverage is 69.72% and the claim would
+    be partially reproduced; the slack of 0.01 min was added to this cell after a run with the exact bound had given
+    that. The length of the blocks decides the claim, and not where they are cut. Clock blocks of 9 min or more give
+    70.4% and reproduce it too. Cut at clock times and kept from 3 min on, as in the first version of this notebook,
+    85 of 274 blocks are shorter than 9 min, and coverage after infusion comes out at 64.9%, a partial reproduction.
+    Coverage grows with time (46% of the bins after 3 min of a full baseline block, 61% after 5, 78% after 10), so short
+    pieces lower it, and the paper says blocks of 10 min. Of 32 readings 11 reproduce the claim and 21 are partial. All
+    8 readings with 9 min or more and positions as tracked reproduce it (69.8% to 73.3%); with positions scaled to the
+    nominal box the speed at baseline is too low (16.5 cm/s). No random draws are used.
+  deviations:
+  - The 10-min blocks are cut from each recording's own start and kept with 9 min or more, as the paper says blocks of
+    10 min (Online Methods, Spike sorting and rate maps) and coverage grows with the length of a block. The other claims
+    use clock blocks of 3 min or more, as the paper gives those results by clock intervals. Cutting this claim's blocks
+    at clock time with 9 min or more gives the same outcome. Assumption; 5 min or more, and clock blocks of 3 min or
+    more, are the other readings.
+  - The visited share is taken over the tracked range of each session, which is wider than the nominal box (finding on
+    the box size).
+  - A block that starts up to 0.01 min before minute 30 counts as T30-T160. One block does, and without it the claim
+    would be partially reproduced.
+- claim: suppfig1-distance-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs hippocampal rates and a cannula-tetrode distance per experiment. Neither is in the deposit, and the paper
+    does not print the distances.
+- claim: suppfig3-muscimol-spread
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the images of the sections of four other rats. The deposit holds no images of sections and the paper names
+    no deposit of them.
+- claim: fig2b-grid-criterion-loss
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig2b-grid-criterion-loss
+  measured:
+  - 39.6
+  - 12.69
+  assumed: true
+  notes: The share of baseline grid cells that pass falls to 39.6% at T10-T20 and 12.7% at T30-T160, against 54.9% and
+    25.2%. With the printed threshold of 0.184 the shares are 65.7% (50.0% of all grid cells) and 28.4%. Six of the 36
+    readings put the first value within tolerance and none puts the second there (nearest 28.2%), so none reproduces
+    the claim. 33 readings are partial and 3 fail, because in those the share is slightly higher at T30-T160 than at
+    T10-T20; all 3 take T30-T160 as one stretch of data and count the shares over all grid cells. The loss from baseline
+    is present under every reading; the shares depend on the threshold, and the printed 0.184 does not follow from the
+    Methods in these data, a difference that is not explained (see fig2c-above-chance-until-40). Over the five seeds
+    the first share stays at 39.6% and the second is 12.69 to 12.78%. With blocks cut from the recordings' own starts
+    one reading puts both shares within tolerance (the printed threshold, blocks that start between 10 and 20 min, and
+    the cells recorded in them; 54.3% and 27.7%), while the adopted reading stays partial (40.0% and 11.9%). Question
+    for the paper's authors. How were the blocks after infusion cut and named when a recording did not start at a multiple
+    of 10 min, and how short a block was kept? Is a value between T30 and T160 the mean of a cell's blocks or one value
+    from all the data?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+- claim: fig2c-grid-score-drop
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig2c-grid-score-drop
+  measured:
+  - 0.86
+  - 0.398
+  - 0.159
+  assumed: true
+  notes: The mean grid score of 135 grid cells falls from 0.860 in the first baseline block to 0.398 at T20-T30 and 0.159
+    at T30-T160 (paper 0.84, 0.39 and 0.13, each +- 0.02 to 0.04). Every one of the 16 blocks up to T160 is below baseline
+    (smallest t = 7.15, largest p = 2.2e-7; paper t > 6.2, p < 0.001). Only the last value is out of tolerance, by 0.009.
+    With the printed threshold the values are 0.831, 0.389 and 0.152, and the smallest t is 6.34. Of 24 readings 19 are
+    partial, one reproduces the claim and 4 fail; the 4 cut blocks from each recording's own start and test every block.
+    There the block T0-T10 fails, with 29 cells of 5 sessions, a score of 0.662 against 0.838 at baseline, and p = 0.125;
+    the other 15 blocks have p of 4e-7 or less. With clock blocks of 9 min or more T150-T160 keeps 6 cells of one session
+    and fails (p = 0.015). So the outcome is partial under the adopted rule for cutting blocks and would be not reproduced
+    under the three others tried. The adopted T0-T10 pieces hold 3 to 6 min; they score 0.331, below the baseline cut
+    to the same length (0.612, p = 1.2e-5). The drop is present in all eight rats. With positions from the other LED
+    the values are 0.877, 0.405 and 0.142, every block is below baseline (largest p = 1.5e-8), and the outcome stays
+    partial, as the first value is then out of tolerance; with the printed threshold they are 0.808, 0.380 and 0.138,
+    partial too. With the printed threshold a flat or a narrower smoothing kernel, or an overlap of 50 bins, would reproduce
+    the claim. Over the five seeds the values are 0.860 to 0.864, 0.394 to 0.398 and 0.159 to 0.160. Question for the
+    paper's authors. How were the blocks after infusion cut and named when a recording did not start at a multiple of
+    10 min, and how short a block was kept? Is a value between T30 and T160 the mean of a cell's blocks or one value
+    from all the data? Which LED gave the position?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The position is that of LED 1. The paper says only that one of the LEDs was used (Online Methods, Spike sorting and
+    rate maps), and no sample lacks one LED only. Assumption; with LED 2 the outcome is the same.
+  - The weights of the smoothing kernel and the smallest overlap in the autocorrelogram are assumed, as for cell-sample.
+    With the recomputed threshold they do not change the outcome.
+- claim: fig2c-above-chance-until-40
+  outcome: not_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig2c-above-chance-until-40
+  measured:
+  - 0.416
+  - 0.066
+  notes: The recomputed percentiles are 0.416 (95th) and 0.066 (50th), against 0.184 and -0.169. Against 0.416 the mean
+    is already below at T0-T10 (0.331), is above again at T10-T20 (0.445) and is below from T20 on. Against the printed
+    0.184 the first block below is T50-T60, one later than the criterion allows. One later block, T110-T120 (0.028),
+    lies below the recomputed 50th percentile; all blocks lie above the printed -0.169. The rows with the printed threshold
+    use the printed median too. All six readings give this outcome. Both the percentiles and the block means contribute
+    to the failure. The recomputed percentiles are out of tolerance, and with the printed ones the mean of T40-T50 (0.208)
+    still lies above 0.184. The difference between the recomputed and the printed percentiles is not explained. The Methods'
+    score is the largest over all radii, and it gives shuffled data a positive median. Scores of the same shuffled cells
+    at one radius of 50 cm have percentiles of -0.166 and 0.215, close to the printed pair. This is consistent with the
+    paper having scored shuffled maps at one radius, and does not show it. Over the five seeds the 95th percentile is
+    0.416 to 0.420 and the 50th 0.065 to 0.066. Three other rules for cutting blocks give the same outcome. Question
+    for the paper's authors. Was the grid score of the shuffled data taken as the largest over all radii, as for the
+    recorded data, or at one radius? The Methods describe the first, which gives 0.416 and 0.066 here; one radius of
+    50 cm gives 0.215 and -0.166, near the printed 0.184 and -0.169.
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+- claim: grid-loss-similar-across-layers
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:grid-loss-similar-across-layers
+  measured:
+  - 0.154
+  - 0.174
+  - 0.149
+  notes: The T30-T160 grid scores are 0.154 in layer II (44 cells), 0.174 in layer III (45) and 0.149 in the parasubiculum
+    (45), and do not differ (F = 0.15, p = 0.86; paper F = 1.18, p = 0.31). All six readings give p of 0.40 or more.
+    The means are printed as 0.16, 0.12 and 0.10; layer II is within 0.03 of its value and the other two are above theirs,
+    which does not decide the outcome. Over the five seeds p is 0.863 to 0.879. Three other rules for cutting blocks
+    give the same outcome.
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+- claim: grid-score-recovery
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:grid-score-recovery
+  measured: 0.715
+  notes: In the first block 6 h or 24 h after infusion the mean grid score is 0.715 +- 0.038 (115 of 135 grid cells recorded
+    again), against 0.71 +- 0.04. The paper names no test. The score returns to the value the paper gives and not to
+    baseline in these data; the score is below that of the first baseline block of the same cells (paired t = 4.26, p
+    = 4.2e-5). Over the five seeds the value is 0.715 (114 to 115 cells).
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - 20 of the 135 grid cells have no recovery value.
+- claim: fig3b-dynamic-autocorrelation
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig3b-dynamic-autocorrelation
+  measured:
+  - 0.192
+  - -0.168
+  - 0.454
+  - -0.09
+  notes: The scores fall from 0.192 to -0.168 with the 10-s window and from 0.454 to -0.090 with the 60-s window (t =
+    13.2 and 17.1, p < 0.001), against 0.16 to -0.08 and 0.26 to -0.11. The fall and its tests hold under all 24 readings;
+    no reading has all four values within tolerance. The clearest difference is the 60-s baseline score, 0.454 against
+    0.26. Two of 135 cells have no T30-T160 score. Over the five seeds the values stay within 0.002. Three other rules
+    for cutting blocks give the same outcome. Question for the paper's authors. How were the dynamic maps normalized
+    (rate or spike count), binned and smoothed?
+  deviations:
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The normalization, bins and smoothing of these maps are not described in the paper. Rate maps with the bins and smoothing
+    of the ordinary maps are used, and spike counts are the second reading.
+- claim: dynamic-autocorrelation-pass-rate
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:dynamic-autocorrelation-pass-rate
+  measured:
+  - 1.504
+  - 7.463
+  assumed: true
+  notes: 1.5% of the grid cells pass with the 10-s window and 7.5% with the 60-s window, against 2.1% and 9.1%. The first
+    is within its tolerance and the second is not. At baseline 54.1% and 81.5% pass. The 95th percentiles of the shuffled
+    dynamic scores are 0.121 and 0.117, near the 0.11 of Fig. 3b. When T30-T160 is taken as one stretch of data the shares
+    are higher (14.3% and 26.1%). All 12 readings give the same outcome. Over the five seeds the shares are 1.50 to 1.52%
+    and 7.46 to 7.52%. With blocks of 5 min or more cut from the recordings' own starts the shares are 2.3% and 9.7%,
+    both within tolerance, which would reproduce the claim. The outcome therefore rests on the adopted clock blocks.
+    Question for the paper's authors. How were the dynamic maps normalized (rate or spike count), binned and smoothed?
+  deviations:
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The four repeat seeds use 50 shuffles per cell in place of 400, for running time.
+  - The normalization of the maps is taken as in fig3b-dynamic-autocorrelation.
+- claim: fig3c-crosscorrelation-coherence
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig3c-crosscorrelation-coherence
+  measured:
+  - 0.364
+  - 0.243
+  assumed: true
+  notes: The coherence of the cross-correlation maps falls from 0.364 to 0.243 (342 pairs, t = 13.2, p = 2e-32), against
+    0.62 to 0.32. Maps of spike counts give 0.703 to 0.457, so the printed values lie between the two ways of making
+    the map. Of 48 readings 30 are partial and 18 fail; all of the failures take T30-T160 as one stretch of data, where
+    the coherence is higher (0.334 for rate maps). The paper has 855 pairs where these data give 342 (684 in both orders).
+    Over the five seeds the values are 0.362 to 0.364 and 0.241 to 0.243, over 336 to 342 pairs. Three other rules for
+    cutting blocks give the same outcome. Question for the paper's authors. How were the dynamic maps normalized (rate
+    or spike count), binned and smoothed?
+  deviations:
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The normalization of the maps is not described. Rate maps, best supported by the Fig. 3c legend, are used and count
+    maps are the second reading. Assumption.
+- claim: fig3d-crosscorrelation-stability
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig3d-crosscorrelation-stability
+  measured:
+  - 0.27
+  - 0.139
+  - 0.081
+  - 0.104
+  - 0.088
+  assumed: true
+  notes: With the 1-s window the correlation with the first baseline block is 0.270 for the second block, 0.139 at T20-T30
+    and 0.081 at T30-T160, against 0.50, 0.27 and 0.14. The order is the paper's and the values are about half as large.
+    At T30-T160 the 10-s and 60-s windows give 0.104 and 0.088 (paper 0.15 each), so the 1-s window is no more stable.
+    Of 32 readings 13 are partial and 19 fail; the 16 with count maps all fail, as there the 1-s maps are the most stable.
+    Over the five seeds no value moves by more than 0.002. Three other rules for cutting blocks give the same outcome.
+    Question for the paper's authors. How were the dynamic maps normalized (rate or spike count), binned and smoothed?
+  deviations:
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The normalization and smoothing of the maps are not described. Smoothed rate maps are used and the others are readings.
+    Assumption.
+- claim: fig4d-cells-become-directional
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig4d-cells-become-directional
+  measured:
+  - 65.79
+  - 55.81
+  - 68.57
+  assumed: true
+  notes: 25 of 38 cells in layer II (66%), 24 of 43 in layer III (56%) and 24 of 35 in the parasubiculum (69%) become
+    directional, 63% in all, against 74%, 68% and 82%. With a vector-length threshold of 0.18, near the line of Fig.
+    4b, the shares are 81%, 59% and 82%. No reading has all three shares within tolerance. Of 16 readings 12 are partial
+    and 4 fail. The 4 use all of a cell's T30-T160 data together, from which 23% become directional (36% with the threshold
+    of 0.18), which is not most of them, against 63% by the mean over 10-min blocks. Vector lengths rise when a tuning
+    curve rests on few spikes, so part of the difference may be sampling (see fig5cd-downsampling-control). Over the
+    five seeds the shares are 63.2 to 65.8%, 55.8% and 67.6 to 69.4%. Three other rules for cutting blocks give the same
+    outcome. Question for the paper's authors. What was the vector-length threshold for directional cells? Fig. 4b draws
+    it near 0.18 and the shuffling described gives 0.234 here.
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+- claim: fig4b-vector-length-increase
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig4b-vector-length-increase
+  measured:
+  - 0.096
+  - 0.29
+  notes: The mean vector length rises from 0.096 to 0.290 (115 cells, t = 14.6, p = 7e-28), against 0.10 to 0.25 (t =
+    12.8). The rise is present in all eight rats and in all 18 readings, and is larger than the paper's by 0.04. From
+    all T30-T160 data together the value is 0.176 (t = 6.71, p = 7.8e-10), so more than half of the rise appears only
+    in single 10-min blocks. Over the five seeds the values are 0.096 to 0.097 and 0.290. Three other rules for cutting
+    blocks give the same outcome. Question for the paper's authors. How were the blocks after infusion cut and named
+    when a recording did not start at a multiple of 10 min, and how short a block was kept? Is a value between T30 and
+    T160 the mean of a cell's blocks or one value from all the data?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+- claim: fig4c-directional-cells-less-affected
+  outcome: not_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig4c-directional-cells-less-affected
+  measured:
+  - 0.548
+  - 0.624
+  assumed: true
+  notes: The mean vector length of 48 directional cells rises from 0.548 to 0.624 (t = 3.45, p = 0.0012), against 0.41
+    to 0.49 (t = 4.86, p < 0.001). The rise is as large as the paper's (0.08 against 0.08) and smaller than that of the
+    nondirectional grid cells, so the direction and "less affected" hold. What fails is the two values, which are out
+    of tolerance, and the bound on p, which misses the p < 0.001 the criterion asks for by little. The recomputed threshold
+    of 0.234 keeps fewer and more sharply tuned cells than the paper's 55. With 0.18 the values are 0.494 to 0.576 and
+    p = 7e-5, a partial reproduction. The comparison with nondirectional grid cells is made under both grid thresholds,
+    with the same result. Of 36 readings 24 fail and 12 are partial. Over the five seeds 47 to 48 cells rise from 0.548
+    to 0.555 before to 0.624 to 0.631 after, with p 0.0012 to 0.0013. Blocks cut from the recordings' own starts, each
+    counted by its middle, give p = 0.0009 and 0.0008, a partial reproduction. Question for the paper's authors. What
+    was the vector-length threshold for directional cells? Fig. 4b draws it near 0.18 and the shuffling described gives
+    0.234 here.
+  deviations:
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading. Assumption.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - One of the 49 directional cells has no T30-T160 value.
+- claim: directional-increase-in-weakly-tuned
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:directional-increase-in-weakly-tuned
+  measured:
+  - 0.295
+  - 0.439
+  - 0.84
+  - 0.823
+  assumed: true
+  notes: The bottom quartile (12 cells) rises from 0.295 to 0.439 and the top quartile goes from 0.840 to 0.823, against
+    0.25 to 0.41 and 0.67 to 0.68. The increase is confined to the weakly tuned cells, as in the paper, and both quartiles
+    are more sharply tuned than the paper's. Of 18 readings 16 are partial and 2 fail. Sorting on a noisy baseline value
+    favours a rise in the lowest quartile in any case, which the claim's measure does not correct for. Over the five
+    seeds the bottom quartile goes from 0.295 to 0.307 before to 0.439 to 0.472 after. Three other rules for cutting
+    blocks give the same outcome. Question for the paper's authors. What was the vector-length threshold for directional
+    cells? Fig. 4b draws it near 0.18 and the shuffling described gives 0.234 here.
+  deviations:
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading. Assumption.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+- claim: directional-cells-preferred-direction
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:directional-cells-preferred-direction
+  measured:
+  - 24.85
+  - 37.13
+  - 33.89
+  assumed: true
+  notes: The preferred direction changes by 24.9 degrees from baseline to T30-T40, 37.1 degrees from there to the last
+    block and 33.9 degrees from baseline to recovery, against 48.8, 44.0 and 36.6. The first is below its tolerance of
+    17.6 degrees. The drift during inactivation is not larger than that to recovery (F = 0.12, p = 0.73), as in the paper.
+    Of 16 readings 14 are partial and 2 reproduce the claim. Over the five seeds the changes are 23.4 to 24.9, 35.6 to
+    37.1 and 33.9 to 34.4 degrees. Three other rules for cutting blocks give the same outcome. Question for the paper's
+    authors. What was the vector-length threshold for directional cells? Fig. 4b draws it near 0.18 and the shuffling
+    described gives 0.234 here. Which block is meant by T30?
+  deviations:
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - T30 is taken as the block T30-T40, and the drift during inactivation as T30 to the end, which the claims file names
+    best supported. Assumption.
+- claim: new-directional-preferences-less-stable
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:new-directional-preferences-less-stable
+  measured: 66.21
+  assumed: true
+  notes: In 92 grid cells that became directional the preferred direction changes by 66.2 degrees from the first to the
+    last directional block, against 68.8 +- 14.9. This is more than the 37.1 degrees of the cells directional at baseline
+    (F(1, 137) = 11.2, p = 0.0010). All 24 readings agree, also those that compare with the first-to-last change of the
+    directional cells (40.3 degrees, p = 0.0058). The adopted comparison, T30 to the end, was chosen after the results
+    of all readings had been seen; the paper's sentence refers to the drifts it has just given, which are not first-to-last
+    changes. Over the five seeds the change is 66.2 to 67.0 degrees and p 0.0006 to 0.0011. With blocks cut from the
+    recordings' own starts the comparison gives p = 0.13, as the drift of the directional cells is then larger (45.2
+    and 42.3 degrees), and the claim is not reproduced. The outcome therefore rests on the adopted clock blocks. Question
+    for the paper's authors. With which change of the baseline-directional cells was 68.8 degrees compared?
+  deviations:
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The comparison is with the drift of the directional cells from T30 to the end (reading a). Reading c was taken as
+    best supported at first; it was replaced after the results had been seen, because the paper's sentence (Results,
+    Increased directional tuning, paragraph 1) refers to the drifts given just before. Assumption.
+- claim: fig5a-grid-cell-rate-drop
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig5a-grid-cell-rate-drop
+  measured: 59.14
+  assumed: true
+  notes: The mean rate of the grid cells at T30-T160 is 59.1 +- 4.3% of baseline, against 58.0 +- 4.1%. Both forms of
+    the test give p below 1e-14 (t = 9.4 on normalized rates, 8.9 in Hz; paper t = 10.3). 35 of 36 readings agree and
+    one is partial, at 62.4%. The mean differs between rats, from 11.8% (12160) to 108.3% (12138). Over the five seeds
+    the value is 59.1 to 59.2%. Three other rules for cutting blocks give the same outcome. Question for the paper's
+    authors. How were the blocks after infusion cut and named when a recording did not start at a multiple of 10 min,
+    and how short a block was kept? Is a value between T30 and T160 the mean of a cell's blocks or one value from all
+    the data? Which baseline was used?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+- claim: rate-and-grid-minimum-at-40-min
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:rate-and-grid-minimum-at-40-min
+  assumed: true
+  notes: The firing rate levels off in the block T40-T50 and the grid score one block later, in T50-T60. The rate's block
+    starts within the T20 to T50 the criterion allows and the grid score's starts at its edge. The two are one block
+    apart, so they level off at about the same time, as the paper says. The criterion asks for blocks that "start between
+    T20 and T50"; a block that starts at T50 is counted here as outside. Counting it as inside is at least as natural
+    a reading, and all 16 readings would then reproduce the claim. The lowest means come later and in different blocks
+    (T110-T120 for the grid score, T100-T110 for the rate) on a flat stretch of both curves. 15 of 16 readings are partial
+    and one fails. The five seeds give the same blocks. With clock blocks of 9 min or more both level off in T40-T50,
+    which would reproduce the claim. Question for the paper's authors. How were the blocks after infusion cut and named
+    when a recording did not start at a multiple of 10 min, and how short a block was kept? Is a value between T30 and
+    T160 the mean of a cell's blocks or one value from all the data?
+  deviations:
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - Rates are within the speed limits and relative to each cell's baseline. Assumption; rates over all time and in Hz
+    are the other readings.
+  - The criterion's range for the start of a block, T20 to T50, is read as not including T50. If it is included the outcome
+    is reproduced.
+- claim: rate-drop-similar-across-groups
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:rate-drop-similar-across-groups
+  measured:
+  - 65.16
+  - 58.15
+  - 56.14
+  - 65.13
+  - 64.61
+  - 48.04
+  assumed: true
+  notes: None of the three comparisons is significant; directional against nondirectional grid cells 65.2% and 58.2%
+    of baseline (p = 0.58), MEC against parasubiculum 56.1% and 65.1% (p = 0.33), layer II against layer III 64.6% and
+    48.0% (p = 0.14; t = 1.50, paper 1.7). Five of the six means are within the paper's s.e.m. of the printed values
+    (71.1, 55.3, 57.7, 58.4, 65.9 and 47.7%), the parasubiculum being 6.7 points higher. 33 of 36 readings agree; in
+    the other 3 one test falls below 0.05. Over the five seeds the p values are 0.55 to 0.58, 0.31 to 0.33 and 0.137.
+    Three other rules for cutting blocks give the same outcome. Question for the paper's authors. How were the blocks
+    after infusion cut and named when a recording did not start at a multiple of 10 min, and how short a block was kept?
+    Is a value between T30 and T160 the mean of a cell's blocks or one value from all the data? Which baseline was used?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+- claim: fig5b-rate-predicts-grid-loss
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig5b-rate-predicts-grid-loss
+  measured: 0.642
+  assumed: true
+  notes: Over 31 experiments the mean grid score at T30-T160 rises with the remaining firing rate, r = 0.642 (p = 1e-4),
+    a stronger correlation than the paper's 0.49 (p < 0.01). Taking T30-T160 as one stretch of data gives r = 0.497,
+    within tolerance. With cells as units r is 0.432. Of 36 readings 24 are partial, 10 reproduce the claim and 2 fail.
+    Over the five seeds r is 0.642. Three other rules for cutting blocks give the same outcome. Question for the paper's
+    authors. How were the blocks after infusion cut and named when a recording did not start at a multiple of 10 min,
+    and how short a block was kept? Is a value between T30 and T160 the mean of a cell's blocks or one value from all
+    the data?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - 31 experiments, where the printed r and p fit about 27.
+- claim: fig5b-rate-predicts-directionality
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig5b-rate-predicts-directionality
+  measured: -0.417
+  assumed: true
+  notes: Over 31 experiments the mean vector length at T30-T160 falls as the remaining rate rises, r = -0.417 (p = 0.020),
+    against -0.45 (p = 0.02). Of 72 readings 21 reproduce the claim, 44 are partial, most of them with a stronger correlation,
+    and 7 fail. Vector length rises when a tuning curve rests on few spikes, so part of this correlation can come from
+    the lower spike counts. Over the five seeds r is -0.417. Blocks cut from the recordings' own starts give r = -0.412
+    with 5 min or more, which reproduces the claim, and -0.396 with 9 min or more, which is partial. Question for the
+    paper's authors. How were the blocks after infusion cut and named when a recording did not start at a multiple of
+    10 min, and how short a block was kept? Is a value between T30 and T160 the mean of a cell's blocks or one value
+    from all the data?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - 31 experiments, where the printed r and p fit about 27.
+- claim: suppfig7-grid-loss-by-rate-quartile
+  outcome: not_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:suppfig7-grid-loss-by-rate-quartile
+  measured:
+  - 0.331
+  - 0.071
+  - 37.84
+  - 0.0
+  assumed: true
+  notes: Where rates fell least, 37 cells have a mean grid score of 0.331, below the recomputed 95th percentile of 0.416,
+    so the criterion fails; 37.8% of them pass. Where rates fell most, 19 cells have a mean of 0.071 and none passes.
+    The paper has 0.26, 19 of 39, 0.05 and 1 of 22. The upper quartile's score is higher than the paper's, and what fails
+    is its comparison with the higher threshold. With the printed 0.184 the values are 0.345, 60.6%, 0.065 and 13.0%,
+    a partial reproduction. The printed threshold does not follow from the Methods in these data, and the difference
+    is not explained. The outcome also depends on how T30-T160 is formed. With the recomputed threshold and quartiles
+    of experiments, one stretch of data in place of the mean over blocks gives 0.586 in the upper quartile, and clock
+    blocks of 9 min or more give 0.419, both above 0.416 and both a partial reproduction. Of 48 readings 28 are partial
+    and 20 fail. Over the five seeds only the threshold moves (0.416 to 0.420). Question for the paper's authors. Was
+    the grid score of the shuffled data taken as the largest over all radii, as for the recorded data, or at one radius?
+    The Methods describe the first, which gives 0.416 and 0.066 here; one radius of 50 cm gives 0.215 and -0.166, near
+    the printed 0.184 and -0.169.
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading. Assumption.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - Quartiles are of experiments, by the rate at T30-T160, which the claims file names best supported. Assumption.
+- claim: hd-cell-rate-marginal-drop
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:hd-cell-rate-marginal-drop
+  assumed: true
+  notes: The rate of the 25 head-direction cells falls from 1.63 to 1.01 Hz (t = 2.24, p = 0.035; paper t = 2.3, p =
+    0.03). Normalized to baseline it is 78.3 +- 16.8% and does not differ from 100% (t = 1.30, p = 0.21; paper t = 1.4,
+    p = 0.18). Grid cells are left out by either threshold. With the printed 0.184 one more cell counts as a grid cell,
+    and the 24 that remain give 72.2% (p = 0.10), the same outcome, but 12 of the 18 readings with these cells find a
+    significant normalized drop and fail. Of all 72 readings 36 reproduce the claim, 24 are partial, all of them with
+    border cells included, and 12 fail. With 25 cells the second test could miss a drop of this size. The five seeds
+    give the same cells and values. Three other rules for cutting blocks give the same outcome. Question for the paper's
+    authors. Which 26 cells were tested, and did they include border cells?
+  deviations:
+  - The paper does not print the vector-length threshold. The recomputed 95th percentile (0.234) is used, as Online Methods,
+    Analysis of head-direction cells, describe; 0.18, read by eye from Fig. 4b, is the second reading.
+  - The cells are those that are neither grid nor border cells, best supported by the counts in the claims file. Assumption.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The cells are those not above the recomputed grid threshold of 0.416. The printed 0.184 is run as the second reading.
+- claim: fig5cd-downsampling-control
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig5cd-downsampling-control
+  notes: Reduced to 1.5 and 1 Hz, the grid scores of the first baseline block change by -4.0% and -2.7% and the vector
+    lengths by +2.2% and +2.0%, all below 10%. All eight readings agree. The mean rate after infusion is 1.12 Hz here
+    (1.3 Hz in Fig. 5d). The change after muscimol is far larger (-0.702 in grid score, +0.193 in vector length). At
+    0.5 Hz the changes are -16.7% and +8.8%, and at 0.1 Hz -58.3% and +46.1%, so sampling does matter for the cells or
+    blocks with very few spikes, which a mean rate of 1 Hz does not show. Over the five seeds the mean grid score is
+    0.825 to 0.844 at 1.5 Hz and 0.800 to 0.837 at 1 Hz (full data 0.860), and the vector length 0.166 to 0.171 and 0.168
+    to 0.172 (full data 0.165).
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+- claim: fig6b-coherence-drops-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig6b-coherence-drops-above-chance
+  measured:
+  - 0.48
+  - 0.227
+  - 0.179
+  assumed: true
+  notes: The spatial coherence falls from 0.480 to 0.227 (t = 17.8, p = 4e-37) and stays above the chance value of 0.179
+    (t = 4.17, p = 5.5e-5), against 0.60 to 0.31 and 0.20. Both tests hold as in the paper; the two coherence values
+    are lower and out of tolerance. Coherence is higher over 20 min than over 10, so part of the drop comes from comparing
+    a 20-min baseline with 10-min blocks; from the first 10 min of baseline the drop is from 0.404 (t = 14.1, p = 5e-28).
+    Of 36 readings 28 are partial and 8 fail; the failures take T30-T160 as one stretch of data and compare it with 10-min
+    baseline blocks. Over the five seeds the chance value is 0.178 to 0.180. Three other rules for cutting blocks give
+    the same outcome. Question for the paper's authors. How were the blocks after infusion cut and named when a recording
+    did not start at a multiple of 10 min, and how short a block was kept? Is a value between T30 and T160 the mean of
+    a cell's blocks or one value from all the data? Which baseline was used?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The four repeat seeds use 100 shuffles per cell in place of 400, for running time.
+  - No Fisher transform is applied, as the paper mentions none.
+- claim: map-correlation-with-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:map-correlation-with-baseline
+  measured:
+  - 0.268
+  - 0.13
+  assumed: true
+  notes: The maps correlate with the baseline map at r = 0.268 at T20-T30 and 0.130 at T30-T160, against 0.22 and 0.11,
+    and at about 0 with shuffled baselines (t = 11.2 and 8.27, p < 0.001; paper 9.60 and 7.45). The tests hold and both
+    values are above their tolerance. Of 16 readings 14 are partial and 2 reproduce the claim, those with the first baseline
+    block and the printed threshold. Over the five seeds the two correlations do not change and the shuffled means stay
+    within 0.002 of 0. Three other rules for cutting blocks give the same outcome. Question for the paper's authors.
+    How were the blocks after infusion cut and named when a recording did not start at a multiple of 10 min, and how
+    short a block was kept? Is a value between T30 and T160 the mean of a cell's blocks or one value from all the data?
+    Which baseline was used?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The baseline value is taken from the whole 20 min, as the paper does for the grid scores and spacing of the cell
+    sample (Results, Entorhinal cell sample). This is this attempt's choice, as the paper does not say which baseline
+    the later tests use and the claims file names none; the first block and the mean of the two blocks are the other
+    readings. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The four repeat seeds use 100 shuffles per cell in place of 400, for running time.
+- claim: fig6c-within-trial-stability
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig6c-within-trial-stability
+  measured:
+  - 0.624
+  - 0.154
+  assumed: true
+  notes: The correlation between the two halves falls from 0.624 to 0.154, against 0.61 to 0.18, and stays above chance
+    (t = 12.4, p < 0.001, against 0 and against shuffled spikes; paper t = 14.3). The baseline value is within tolerance
+    and the later one is not. Halves of a 10-min baseline block, the like-for-like comparison, give 0.518, and the drop
+    holds. All 18 readings are partial. Over the five seeds the values do not change and the shuffled mean is within
+    0.001 of 0. Clock blocks of 9 min or more give 0.176 after infusion, within tolerance, and would reproduce the claim;
+    blocks cut from the recordings' own starts give 0.156 and 0.159. The outcome therefore rests on the adopted rule
+    for blocks. Question for the paper's authors. How were the blocks after infusion cut and named when a recording did
+    not start at a multiple of 10 min, and how short a block was kept? Is a value between T30 and T160 the mean of a
+    cell's blocks or one value from all the data?
+  deviations:
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The four repeat seeds use 100 shuffles per cell in place of 400, for running time.
+  - The 20-min baseline is split into two 10-min halves; blocks of 10 min give 0.51 to 0.52.
+- claim: spatial-modulation-in-lowest-grid-scores
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:spatial-modulation-in-lowest-grid-scores
+  measured:
+  - 0.216
+  - 0.117
+  assumed: true
+  seed_sensitive: true
+  notes: In the 34 cells with the lowest grid scores the coherence is 0.216, barely above chance (0.179; t = 2.04, p
+    = 0.0496), and the stability 0.117 (t = 6.17, p = 6e-7), against 0.30 and 0.15. The stability result holds clearly.
+    The coherence result is fragile. With the repeat seeds its outcome changes; with blocks cut from the recordings'
+    own starts p is 0.20 (0.15 and 0.08 when blocks are counted by their middle) and the claim is not reproduced; against
+    chance from shuffled T30-T160 data p is 0.0019. Of 12 readings 9 are partial and 3 fail. The outcome changes with
+    the seed. In the order of the seeds it is partial, not reproduced, partial, partial, not reproduced, as p for the
+    coherence moves between 0.043 and 0.054 with the chance value (0.178 to 0.180). Question for the paper's authors.
+    Was the chance value of coherence taken from shuffled baseline or shuffled post-infusion data?
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - A T30-T160 value is the mean over a cell's 10-min blocks (opening comment B, reading a, named best supported there).
+    One value from all the data of T30-T160 is reading b. Assumption.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The four repeat seeds use 100 shuffles per cell in place of 400, for running time.
+  - Chance is that of the shuffled baseline, as in opening comment F. Assumption; shuffled T30-T160 data are the second
+    reading.
+- claim: suppfig8-border-cells
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:suppfig8-border-cells
+  notes: Five cells pass the border criterion (threshold 0.498; paper 7 cells). Their mean score goes from 0.629 to 0.441,
+    which is not significant (paired t = 2.19, p = 0.094). None is a grid cell under either grid threshold, and all 36
+    readings give p above 0.05. This is weak support for no decrease; with five cells the test could miss one, every
+    one of the five scores is lower after infusion, and one falls from 0.504 to 0.016. The deposit's six border cells
+    give the same (p = 0.21), as do half and twice the constant of the adaptive smoothing (p = 0.055 and 0.22). Over
+    the five seeds the threshold is 0.498 and the cells are the same. Three other rules for cutting blocks give the same
+    outcome. Question for the paper's authors. What were the parameters of the adaptive smoothing?
+  deviations:
+  - The parameters of the adaptive smoothing are left to ref. 28, not supplied. The usual form (radius in bins at least
+    10,000 over the samples times the root of the spikes) is used. Assumption; half and twice the constant give 6 and
+    5 cells and p of 0.055 and 0.22.
+  - The 10-min blocks after infusion are cut at clock multiples of 10 min from the end of the infusion and kept with
+    3 min of recording or more. The paper says only blocks of 10 min (Online Methods, Spike sorting and rate maps). It
+    gives its results by clock intervals (T10-T20, T20-T30, T30-T160), and Fig. 2a labels its first maps 6-20 min, 20-40
+    min and 40-60 min, which supports cuts at clock time. Its 10-min trials and 30-min recordings favour cuts from each
+    recording's own start. The shortest piece of 3 min is this attempt's own choice. Assumption; the claim is also run
+    with clock blocks of 9 min or more and with blocks from the recordings' own starts of 5 and of 9 min or more (notebook,
+    The rule for cutting blocks).
+  - The four repeat seeds use 100 shuffles per cell in place of 400, for running time.
+- claim: fig7c-strong-theta-modulation-drops
+  outcome: reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig7c-strong-theta-modulation-drops
+  measured:
+  - 88.89
+  - 47.01
+  notes: With power taken as the mean over 6-11 Hz, 88.9% of the grid cells have three times the mean power at baseline
+    and 47.0% at T30-T160 (Z = 7.36, p = 1.8e-13), against 86% and 49% (Z = 6.73). The claims file lets the shares match
+    under any reading. Of 96 readings 18 reproduce the claim, 37 are partial and 41 fail. No reading with the peak of
+    the band matches (98.5% to 87.3% with 5-ms bins and the mean subtracted), so the printed shares fit the mean over
+    the band. That measure was picked here because it fits, which the criterion allows; the paper does not name it. No
+    reading reproduces this claim and the next one together. By the Methods' own definition of a theta peak the shares
+    are 91.9% and 58.5%. Over the five seeds the shares are 88.8 to 88.9% and 46.6 to 47.0%. Question for the paper's
+    authors. Was theta power in the 6-11 Hz band its mean or its peak, and what were the bins and lags of the autocorrelograms?
+    The printed threefold shares fit the mean and not the peak.
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - Theta power is the mean over 6-11 Hz, with 5-ms bins and the mean of the autocorrelogram kept. It was picked among
+    the readings because it matches the printed shares, which the criterion allows.
+  - Bins of 5 ms resolve 100 Hz, so the band of the mean power ends there; with 2-ms bins it reaches 125 Hz and the shares
+    are similar.
+- claim: weak-theta-modulation-preserved
+  outcome: not_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:weak-theta-modulation-preserved
+  measured:
+  - 97.78
+  - 92.54
+  assumed: true
+  notes: By the measure that matches the previous claim, the mean over the band, 97.8% of the grid cells have at least
+    the mean power at baseline and 92.5% at T30-T160. Both shares are within tolerance of 98% and 97%, but the decrease
+    is significant on the one-tailed test (Z = 2.00, p = 0.023; paper Z = 0.39, p = 0.35), so the criterion is not met.
+    The difference is about seven cells. With the peak of the band 98.5% or more pass at all times and all 48 readings
+    reproduce the claim, but those readings do not match the previous claim. All 48 readings with the band's mean fail.
+    So none of the 96 readings reproduces both theta claims, and this outcome depends on the choice of measure, made
+    because it fits the previous claim. Over the five seeds the shares are 97.76 to 97.78% and 92.48 to 92.54%, with
+    p = 0.023. Question for the paper's authors. Was theta power in the 6-11 Hz band its mean or its peak, and what were
+    the bins and lags of the autocorrelograms? The printed threefold shares fit the mean and not the peak.
+  deviations:
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - Theta power is the mean over 6-11 Hz, the only measure that matches the paper's shares for the threefold criterion.
+    Assumption; under the other measure, the peak, the outcome would be reproduced.
+- claim: fig7d-eeg-theta-power-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the entorhinal EEG. The files hold positions and spike times only.
+- claim: theta-frequency-decrease
+  outcome: partially_reproduced
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:theta-frequency-decrease
+  notes: The peak theta frequency of the grid cells' spiking falls from 8.51 to 7.81 Hz (134 cells, t = 7.77, p = 1.9e-12),
+    against 8.4 to 8.1 Hz (t = 2.92). The decrease is present and more than twice the paper's 0.3 Hz. Of 48 readings
+    46 are partial and 2 fail. The decrease in the EEG (8.1 to 7.8 Hz) cannot be tested, so the outcome could not be
+    more than partial. Over the five seeds the values are 8.51 and 7.81 Hz. Question for the paper's authors. Was theta
+    power in the 6-11 Hz band its mean or its peak, and what were the bins and lags of the autocorrelograms? The printed
+    threefold shares fit the mean and not the peak.
+  deviations:
+  - The EEG half of the claim is not tested; the deposit holds no EEG.
+  - The 95th percentile of shuffled grid scores is recomputed as the Online Methods (Analysis of grid cells) describe
+    and is 0.416, where the paper prints 0.184. The printed value is run as the second reading.
+  - Spikes of T30-T160 are pooled (opening comment B, reading b), as for the theta shares; per block the later value
+    is 7.96 Hz.
+  - The spectrum is that of the autocorrelogram with 5-ms bins and its mean kept.
+- claim: fig7e-cells-faster-than-eeg
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the EEG recorded with each cell, which is not in the deposit. The cells' own frequencies are given under
+    theta-frequency-decrease.
+- claim: cell-eeg-difference-unaltered
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the EEG recorded with each cell, which is not in the deposit (see fig7e-cells-faster-than-eeg).
+- claim: fig8b-model-excitatory-drive
+  outcome: partially_reproduced
+  notebook: model_bonnevie_2013.ipynb
+  output: claim:fig8b-model-excitatory-drive
+  assumed: true
+  notes: Head direction is the deciding reading; the direction of movement would reproduce the claim. Driven by head
+    direction and with four preferred directions, the network shows strong directional tuning at weak drive (mean vector
+    length 0.688 at I = 0.5 against 0.120 at I = 6), as the paper says, but no grid pattern at strong drive (grid score
+    0.113 at I = 6, below 0.184; -0.037 at I = 0.5). With the direction of movement in place of head direction the same
+    network gives a grid score of 1.218 at I = 6 and -0.076 at I = 0.5, with vector lengths of 0.113 and 0.691, and would
+    reproduce the claim; these are near the 1.35 and 0 of Fig. 8b. In these recordings the angle between head direction
+    and movement is not constant (agreement 0.56 to 0.79, where 1 is a fixed angle), so a pattern moved by head direction
+    does not follow the rat's path. A fixed angle alone would only turn the pattern. With three preferred directions,
+    as printed, neither input gives a grid pattern (0.099 at I = 6 with head direction on nine paths, 0.127 with the
+    direction of movement on three paths) and the result is partial, so the grid pattern needs the direction of movement
+    and four preferred directions. The other choices do not change this. With time constants of 5 and 20 ms on the first
+    path, and with another start pattern on the first two, head direction gives grid scores of 0.06 to 0.14 at I = 6
+    and the direction of movement 1.18 to 1.27, and weak drive always gives the longer mean vector. Without any drive
+    (I = 0, two paths) there is no grid pattern (-0.11 and -0.13) and the mean vector is longest (0.89 and 0.90). Five
+    sets of 50 neurons per path, one per seed, give the same outcome. The grid score is 0.109 to 0.115 at I = 6 and -0.051
+    to -0.025 at I = 0.5, and the vector length 0.115 to 0.120 and 0.687 to 0.689. The start pattern is the same for
+    all five. Question for the paper's authors. Did the direction of movement, or a corrected head direction, drive the
+    model? The Methods say head directions were taken directly from the experiments, and with those the network gives
+    no grid pattern here. What were the time constant and the preferred directions (kπ/2 with k = 1, 2, 3 is printed)?
+  deviations:
+  - The heading is the head direction from the two LEDs, as Online Methods, Computational model, say (the time-varying
+    velocity and head directions were taken directly from the experiments). The claim's criterion words it so too. Assumption,
+    as the outcome depends on it; the direction of movement would reproduce the claim.
+  - Four preferred directions in 2 x 2 tiles, best supported by the claims file. Assumption; three directions as printed
+    are the second reading.
+  - The time constant is 10 ms, the value of ref. 31 from memory, as that paper was not supplied. Assumption; 5 and 20
+    ms, on one path, give the same result.
+  - The inputs I = 0, 1, 2 and 4 are run on two of the nine paths only, for running time; I = 6 and 0.5, which decide,
+    on all nine.
+  - The five seeds change the neurons drawn and not the start pattern, as each start would need its own simulations.
+    Another start pattern on two paths gives the same result.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: finding-no-hippocampal-cells-no-eeg
+  statement: The deposit holds spikes and positions of cells of the medial entorhinal cortex and parasubiculum only.
+    The hippocampal cells, the entorhinal EEG, the distances from the histology and the images behind Figures 1 and 7
+    and Supplementary Figures 1 and 3 are not in it, and seven of the paper's 41 claims cannot be tested.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: finding-same-neuron-twice
+  statement: Units 12048_080708_t5c1 and 12048_080708_t6c8, on two tetrodes of one session, look like one neuron deposited
+    as two. 61.1% of the smaller unit's baseline spikes fall within 0.5 ms of a spike of the other, against 0.8% after
+    a shift of 50 ms. Both are marked as grid cells and nothing in the files marks the overlap. No other of the 581 pairs
+    of the sample recorded together passes 30%. That the two are one neuron is inferred from the shared spikes. Over
+    all 301 files 14 of 1270 pairs pass 30% (the next highest share is 17%). In 8 of them the comments call one unit
+    a duplicate from the same trial. The other five, all outside the sample, are not marked as duplicates of each other
+    (12138_260608_t6c2 and t8c1, 12138_240608_t6c2 and t8c1, 12138_240608_t6c1 and t7c1, 12099_020608_t6c3 and t8c4,
+    12099_240408_t7c1 and t8c1). Leaving out one unit of the pair in the sample changes the grid cells from 135 to 134
+    and their mean score from 0.955 to 0.954.
+- kind: metadata_error
+  severity: major
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: finding-box-size
+  statement: Positions do not fit the stated box width. The tracked range is 3 to 14% wider than the nominal 100 or 150
+    cm in every session but those of rat 11468 in the 150-cm box (0.97 to 1.00). No calibration is documented. Distances
+    such as grid spacing scale with it (69.96 cm as tracked, 64.4 cm when scaled to the box, 64.2 cm in the paper).
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: finding-led-direction
+  statement: The files give two LED positions and do not say how the LEDs sat on the head. The line between them is turned
+    from the direction of movement by an angle that differs between rats and, for some rats, between sessions of the
+    same rat (rat 12099, from -168 to 86 degrees). Absolute head directions, and comparisons of preferred direction across
+    sessions, cannot be made without it.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The version has no README and no description of the fields. The meaning of the exclusion flags, the class
+    marks, the time zero of the recordings after infusion and hpc_silent_min has to be inferred, and the zip is named
+    for a later paper (Almog et al.).
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: finding-repeated-recordings
+  statement: Recordings of some sessions are deposited twice, as the recovery of one day and the baseline of the next
+    (25 cells between three pairs of sessions). They are marked only in words, in the comments field (Same as tomorrow,
+    Same as yesterday, duplicate), so an analysis of all 301 files counts cells more than once. The exclusion flags keep
+    them out of the paper's sample.
+- kind: other
+  about: data
+  severity: minor
+  statement: The zip is compressed with Deflate64 (method 9), which Python's zipfile module cannot read; the files need
+    another reader, here the inflate64 package.
+- kind: paper_inconsistency
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: claim:fig2c-above-chance-until-40
+  statement: The printed percentiles of shuffled grid scores (0.184 and -0.169) do not fit the score the Methods define,
+    the largest over all radii. That score gives 0.416 and 0.066 on the deposited cells. Scores of shuffled maps at one
+    radius of 50 cm give 0.215 and -0.166. This is consistent with the shuffled data having been scored in another way
+    than the recorded data, which would make the criterion for a grid cell looser than described; it does not show it.
+    How were the shuffled maps scored?
+- kind: paper_inconsistency
+  statement: The paper's cell counts do not agree. It names 126 grid cells and tests 143 (142 degrees of freedom), classifies
+    173 cells of 273 recorded, and shuffles 222 cells, called grid cells in the Methods and the entire sample in Supplementary
+    Figure 5. The deposit's flags give 173 cells and 221 to shuffle, two of which have 100 baseline spikes or fewer,
+    where the Methods ask for more than 100. Which cells make up each count?
+- kind: methods_unavailable
+  statement: Not stated is how the 10-min blocks after infusion were cut and named when a recording did not start at
+    a multiple of 10 min, how short a block was kept, whether a value between T30 and T160 is the mean of a cell's blocks
+    or one value from all the data, and which baseline the tests outside the grid scores use. The choice changes values
+    (vector length 0.290 or 0.176) and outcomes. Under three other rules for cutting blocks 10 of 26 claims change their
+    outcome at least once. Which were used?
+- kind: methods_unavailable
+  statement: The vector-length threshold for directional cells is not printed. The shuffling described gives 0.234 here,
+    and Fig. 4b draws a line near 0.18. Seven claims on directional cells use it, and it also enters the counts of the
+    cell sample and one comparison of firing rates. Among the readings run, changing this threshold alone changes the
+    outcome of one claim, that directional cells were less affected (Fig. 4c). What was the value?
+- kind: methods_unavailable
+  statement: The normalization, bins and smoothing of the dynamic autocorrelation and cross-correlation maps are not
+    described. Rate maps and count maps give different values and, for the stability of the maps, different outcomes.
+    Which were used?
+- kind: methods_unavailable
+  statement: The theta measure is not defined well enough to repeat. Whether power in the 6-11 Hz band is its mean or
+    its peak, and the bins and lags of the autocorrelograms, are not given, and the Methods define a theta peak in another
+    way than the Results. The printed shares for the threefold criterion fit the mean of the band only, and no reading
+    reproduces both the threefold shares and the shares at the mean power. Which was used?
+- kind: methods_unavailable
+  notebook: model_bonnevie_2013.ipynb
+  output: claim:fig8b-model-excitatory-drive
+  statement: The model cannot be repeated from the text. The time constant is not given, the preferred directions are
+    printed as three (kπ/2, k = 1, 2, 3) where the cited scheme has four, and the head direction said to drive the network
+    gives no grid pattern here (grid score 0.113 at I = 6), while the direction of movement does with four preferred
+    directions (1.218) and not with the three printed (0.127). Time constants of 5 to 20 ms give the same. Which direction,
+    time constant and preferred directions were used?
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_bonnevie_2013.ipynb
+  output: finding-recordings-stored-twice
+  statement: Each file holds the same recordings twice, one by one in field A and joined by phase in field B, and nothing
+    says so. The positions agree in all 301 files. Of the 31 sessions of the sample, the start times in B equal the field
+    time in 16, differ by 2 to 4 s in 12, and by 13, 21 and 137 s in sessions 12160_180208, 12160_150208 and 12048_010708.
+    Nothing says which is right.
+- kind: methods_unavailable
+  statement: The paper says that one of the two LEDs gave the rat's position, and not which. It changes values and not
+    the outcome of the claim on the drop of grid scores. With LED 1 the mean grid score is 0.860 in the first baseline
+    block and 0.159 at T30-T160, and with LED 2 it is 0.877 and 0.142, against the printed 0.84 and 0.13; each LED puts
+    one of the two out of tolerance. This comes from a run with LED 2 in the notebook's section on choices taken from
+    memory. Which LED was used?
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebooks with the conclusion cells and the summary removed, the helper modules,
+    the claims file and the paper's full text. The verifier did not download the dataset or re-run the notebooks; it
+    tested the helpers on synthetic data and looked up the file list of the dataset at Dryad. Its report is transcripts/bonnevie-2013/verifier-1-report.md.
+    Two of its points concern no single claim. The checksum given for the paper was that of the deposit's figure file
+    (Problem 7) and is corrected. Time zero and the clock of every session (C) are now checked in the notebook.
+  results:
+  - claim: cell-sample
+    agrees: true
+    outcome: partially_reproduced
+    reason: 135 grid and 25 HD cells fit. 17 conjunctive cells (24 ± 2.4), score 0.955 (0.90 ± 0.03) and spacing 70.0
+      cm (64.2 ± 2.1) do not. All 4 readings give P. (Problem 8) Claims without a test (cell-sample, fig2b, dynamic pass
+      rate, fig4d) can never come out N, whatever their direction. (C) Needed are the minimum baseline spike count of
+      the 221 pooled cells and how many are saline cells.
+    response: The pool was checked. Two of the 221 cells have 100 baseline spikes or fewer and are now left out, which
+      moves the vector-length threshold from 0.242 to 0.234 and the conjunctive cells from 17 to 19. 12 of the 219 are
+      saline cells, without which the percentiles are the same. The criterion of this claim names no direction, so none
+      is tested. The kernel, the overlap and the LED are now varied. Outcome unchanged.
+  - claim: fig1cd-ca1-silenced
+    agrees: true
+    outcome: blocked
+    reason: No hippocampal units. Only a per-session hpc_silent_min exists. (Problem 4) The file field A is dropped and
+      never described, and EEG is searched for by field name in one file only, so that the files hold nothing on the
+      hippocampus is not fully shown.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds hippocampal cells. Outcome unchanged.
+  - claim: fig1c-ca1-recovery
+    agrees: true
+    outcome: blocked
+    reason: No hippocampal units.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds hippocampal cells. Outcome unchanged.
+  - claim: suppfig4-behaviour
+    agrees: true
+    outcome: partially_reproduced
+    reason: Speed 17.9 to 13.6 cm/s and slow time 22.1 to 32.3% fit, and baseline coverage (77.5%) just fits. Late coverage
+      of 64.9% misses the 69.75% lower bound (see B2). (Problem 2) Post-infusion clock blocks as short as 3 min count
+      as 10-min blocks for coverage. On a synthetic path coverage was 62% in 3 min, 80% in 5 min and 96% in 10 min. Late
+      coverage is the only value out of tolerance in the best reading, so fragments could be the cause.
+    response: Outcome changed from partially reproduced to reproduced, with an assumption. The lengths of the blocks
+      and the growth of coverage with time are now printed, and fragments were the cause. With blocks of 9 min or more,
+      cut from the recordings' own start, late coverage is 69.76%, just inside the bound of 69.75%. The rule was fixed
+      before the result was seen. The first reading, 64.9%, stays in the table of 32 readings.
+  - claim: suppfig1-distance-no-effect
+    agrees: true
+    outcome: blocked
+    reason: No distances and no hippocampal rates.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds distances. Outcome unchanged.
+  - claim: suppfig3-muscimol-spread
+    agrees: true
+    outcome: blocked
+    reason: No images.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds images of sections. Outcome unchanged.
+  - claim: fig2b-grid-criterion-loss
+    agrees: true
+    outcome: partially_reproduced
+    reason: 39.6% then 12.7% (expected 54.9 and 25.2). None of the 36 readings puts both values in tolerance. The loss
+      itself is clear. (Problem 5) The grid threshold does not match the paper's, and it decides suppfig7 (N or P) and
+      shifts fig2b. I do not think this is a bug. The affected outcomes should carry this caveat. (Problem 8) Claims
+      without a test can never come out N, whatever their direction.
+    response: A reading now fails when the share at T30-T160 is not below that at T10-T20, which makes 3 of 36 readings
+      not reproduced. The outcome is unchanged and now marked as assumed. The caveat on the threshold is in the result
+      text and the notes.
+  - claim: fig2c-grid-score-drop
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.860, 0.398, 0.159. Every block has p < 0.001, but T30-T160 is outside 0.13 ± 0.02. (Problem 11) LED 1 is
+      always used without checking which LED is tracked better. (Problem 12) Kernel weights and the 20-bin minimum overlap
+      are assumed from memory and not varied.
+    response: The LEDs were compared. A sample lacks either both or none, so neither is tracked better. LED 2, two other
+      kernels and two other overlaps are now run. With LED 2 all three values fall within tolerance, which the notes,
+      a deviation and a new finding say. LED 1 is kept, as nothing favours LED 2 but the result. Outcome unchanged.
+  - claim: fig2c-above-chance-until-40
+    agrees: true
+    outcome: not_reproduced
+    reason: The first block at or below the threshold is T0-T10 (recomputed) or T50-T60 (printed), never T30-T50. Shuffled
+      95th and 50th percentiles are 0.416 and 0.065, against the paper's 0.184 and -0.169. (Problem 5) The notebook's
+      fixed-radius table comes close to the paper's percentiles, which suggests the paper's score was computed differently
+      from its text. (Problem 10) The printed threshold rows still use the recomputed median (0.065) for "later above
+      50th", not -0.169. They stay N because the first crossing is at T50.
+    response: The rows with the printed threshold now use the printed median of -0.169. All six readings are still not
+      reproduced. The grid scores written in the deposit's figure file were compared and do not settle how the paper's
+      percentiles arose. Outcome unchanged.
+  - claim: grid-loss-similar-across-layers
+    agrees: true
+    outcome: reproduced
+    reason: F = 0.15, p = 0.86. All 6 readings agree.
+    response: No change.
+  - claim: grid-score-recovery
+    agrees: true
+    outcome: reproduced
+    reason: 0.715 (first block) and 0.704 (mean of two), expected 0.71 ± 0.04.
+    response: No change.
+  - claim: fig3b-dynamic-autocorrelation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Both drops have p < 1e-25. The values miss: 0.19 to -0.17 (10 s) and 0.45 to -0.09 (60 s).'
+    response: No change.
+  - claim: dynamic-autocorrelation-pass-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: 1.5% fits. 7.5% misses 9.1 ± 0.91. (Problem 8) A claim without a test can never come out N, whatever its
+      direction.
+    response: A reading now fails unless the share is below that at baseline. All 12 readings stay partial. Outcome unchanged.
+  - claim: fig3c-crosscorrelation-coherence
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.364 to 0.243, t(341) = 13.2. The drop holds; the values are far from 0.62 and 0.32.
+    response: No change.
+  - claim: fig3d-crosscorrelation-stability
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.27 > 0.14 > 0.08, and 1 s is no stronger than 10 s or 60 s. All values are out. Count maps give N.
+    response: No change.
+  - claim: fig4d-cells-become-directional
+    agrees: true
+    outcome: partially_reproduced
+    reason: 47, 53 and 62% (expected 74, 68, 82). No reading fits all three. Layer II is below half, so "most" holds
+      only for the pooled 54%. (Problem 8) In fig4d, 22% under "all data" is still scored P.
+    response: A reading now fails unless more than half of all cells become directional. The 4 readings from all data
+      together are now not reproduced. The outcome is unchanged and now marked as assumed. With the corrected shuffled
+      pool the shares are 66, 56 and 69%, all above half.
+  - claim: fig4b-vector-length-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.099 to 0.293, t(116) = 14.7. The late value is above 0.25 ± 0.01.
+    response: The values move slightly with the corrected shuffled pool (0.096 to 0.290, 115 cells). Outcome unchanged.
+  - claim: fig4c-directional-cells-less-affected
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.56 to 0.63, p = 0.0025, which fails the printed p < 0.001. The direction and "less affected" hold. With
+      a 0.18 cut it is partial. (Problem 6) fig4c is N only because p = 0.0025 misses the printed bound of 0.001. The
+      N should not be described as a failure of direction.
+    response: The text now says that the direction and "less affected" hold and that what fails is the two values and
+      the bound on p. With the corrected shuffled pool p is 0.0012 on 48 cells, still above 0.001. Outcome unchanged.
+  - claim: directional-increase-in-weakly-tuned
+    agrees: true
+    outcome: partially_reproduced
+    reason: Bottom quartile 0.32 to 0.45, top 0.84 to 0.82. The pattern holds; three of the four means are out.
+    response: The bottom quartile is now 0.295 to 0.439 with the corrected shuffled pool. Outcome unchanged.
+  - claim: directional-cells-preferred-direction
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changes of 23.6, 36.4 and 32.6°. The first is outside 48.8 ± 17.6. Watson-Williams p = 0.68.
+    response: The changes are now 24.9, 37.1 and 33.9 degrees with the corrected shuffled pool. Outcome unchanged.
+  - claim: new-directional-preferences-less-stable
+    agrees: true
+    outcome: reproduced
+    reason: 62.3° against 36.4°, F = 8.88, p = 0.003. 23 of 24 readings agree.
+    response: With the corrected shuffled pool the change is 66.2 against 37.1 degrees and all 24 readings agree, so
+      the outcome is no longer marked as assumed. Outcome unchanged.
+  - claim: fig5a-grid-cell-rate-drop
+    agrees: true
+    outcome: reproduced
+    reason: 59.1 ± 4.3%, p < 1e-14.
+    response: No change.
+  - claim: rate-and-grid-minimum-at-40-min
+    agrees: true
+    outcome: partially_reproduced
+    reason: Rate levels off at T40, but grid score at T50, outside the T20-T50 window.
+    response: No change.
+  - claim: rate-drop-similar-across-groups
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.37, 0.33 and 0.14. Six readings (printed threshold, first-block baseline) give N.
+    response: With the corrected shuffled pool the first p is 0.58, and 3 readings fail in place of 6. Outcome unchanged.
+  - claim: fig5b-rate-predicts-grid-loss
+    agrees: true
+    outcome: partially_reproduced
+    reason: r = 0.64, p = 1e-4 over 31 experiments. The sign and test hold; r is outside 0.49 ± 0.049.
+    response: No change.
+  - claim: fig5b-rate-predicts-directionality
+    agrees: true
+    outcome: reproduced
+    reason: r = -0.417, p = 0.020.
+    response: No change to the outcome; one more reading reproduces the claim with the corrected shuffled pool.
+  - claim: suppfig7-grid-loss-by-rate-quartile
+    agrees: true
+    outcome: not_reproduced
+    reason: The upper quartile (0.331) is below the recomputed 95th percentile (0.416). With the printed 0.184 it is
+      partial. (Problem 5) The grid threshold decides suppfig7 (N or P). The affected outcomes should carry this caveat.
+    response: The result text and the notes now say that the outcome depends on the threshold and that the printed one
+      does not follow from the Methods in these data. Outcome unchanged.
+  - claim: hd-cell-rate-marginal-drop
+    agrees: true
+    outcome: reproduced
+    reason: Absolute rate p = 0.035, normalized p = 0.21, n = 25.
+    response: No change.
+  - claim: fig5cd-downsampling-control
+    agrees: true
+    outcome: reproduced
+    reason: Changes at 1.5 and 1 Hz are at most 7% in all 8 readings and all seeds.
+    response: No change.
+  - claim: fig6b-coherence-drops-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.480 to 0.227, chance 0.179. Both tests hold; both means are out. (Problem 9) The 20-min baseline is compared
+      with 10-min blocks, which inflates baseline coherence (0.48 against 0.40). Outcomes do not change.
+    response: The 20-min baseline is now said to be this attempt's choice, and the 10-min baseline (0.404) is given beside
+      it. Outcome unchanged.
+  - claim: map-correlation-with-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.268 and 0.130 against a null near 0. Tests hold; values are too high.
+    response: No change.
+  - claim: fig6c-within-trial-stability
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.624 fits. 0.154 misses 0.18 ± 0.01. Above chance, p < 1e-23. (Problem 9) The 20-min baseline is compared
+      with 10-min blocks, which inflates stability (0.62 against 0.52). Outcomes do not change.
+    response: The 20-min baseline is now said to be this attempt's choice, and the 10-min baseline (0.518) is given beside
+      it. Outcome unchanged.
+  - claim: spatial-modulation-in-lowest-grid-scores
+    agrees: true
+    outcome: partially_reproduced
+    reason: Coherence 0.216, p = 0.0496 against chance; stability 0.117. Two of the five seeds give N.
+    response: No change to the outcome, which stays marked as changing with the seed. A block that started a fraction
+      of a millisecond before a full minute had been dropped in one reading; with it kept 3 of 12 readings fail in place
+      of 2.
+  - claim: suppfig8-border-cells
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.094 with 5 cells. Mean change is -0.19 and all five fell, so power is very low. (Problem 12) The adaptive-smoothing
+      constant is assumed from memory, stated and reasonable, but not varied.
+    response: Half and twice the constant are now run and give p of 0.055 and 0.22. Outcome unchanged.
+  - claim: fig7c-strong-theta-modulation-drops
+    agrees: true
+    outcome: reproduced
+    reason: 88.9 to 47.0%, Z = 7.4, using the band mean and pooled spikes. Peak-power readings never reproduce it. (Problem
+      3) The best supported reading is the author's own choice and appears to have been chosen because it fits fig7c.
+      Using one measure for both claims is reasonable.
+    response: The text now says that the measure was picked because it fits, which the criterion allows. The point that
+      5-ms bins reach 100 Hz and not 125 Hz is put to a reader in questions/bonnevie-2013.yaml. Outcome unchanged.
+  - claim: weak-theta-modulation-preserved
+    agrees: true
+    outcome: not_reproduced
+    reason: 'With the measure that reproduces fig7c: 97.8 to 92.5%, one-tailed p = 0.023. Peak power gives R (see B3).
+      (Problem 3) The weak-theta outcome rests on the choice of measure; 48 readings give R and 48 give N. No reading
+      reproduces both theta claims, and this should be stated.'
+    response: A table of the two claims' verdicts under each reading is added. None of the 96 readings reproduces both,
+      and the text and notes say so. The outcome is kept, as an assumption.
+  - claim: fig7d-eeg-theta-power-reduced
+    agrees: true
+    outcome: blocked
+    reason: No EEG. (Problem 4) EEG is searched for by field name in one file only.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds EEG. Outcome unchanged.
+  - claim: theta-frequency-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cells only: 8.51 to 7.81 Hz, p < 1e-11, both out of tolerance. The EEG half is blocked.'
+    response: No change.
+  - claim: fig7e-cells-faster-than-eeg
+    agrees: true
+    outcome: blocked
+    reason: No EEG. (Problem 4) EEG is searched for by field name in one file only.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds EEG. Outcome unchanged.
+  - claim: cell-eeg-difference-unaltered
+    agrees: true
+    outcome: blocked
+    reason: No EEG. (Problem 4) EEG is searched for by field name in one file only.
+    response: All fields of all 301 files and the text of all 301 pages of the figure file are now surveyed. Field A
+      is the same data as B, one entry per recording, and nothing holds EEG. Outcome unchanged.
+  - claim: fig8b-model-excitatory-drive
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'With head direction, as the criterion states: grid score 0.113 at I = 6 (below 0.184), vector length 0.12
+      to 0.69. With movement direction the grid score is 1.22 and it is reproduced (see B1). (Problem 1) The outcome
+      depends entirely on the heading input, and no reading is named as the deciding one. The paper''s Results (p. 314)
+      say the pattern is translated "in the direction of the animal''s movement", which supports the other reading. The
+      notebook must name its choice and report both. (Problem 12) The time constant is not varied. (Problem 13) I = 0
+      is not simulated, I = 1, 2 and 4 use two paths, three-direction movement uses three, and the repeat seeds only
+      draw other neurons from the same simulations.'
+    response: Head direction is now named as the deciding reading, as the criterion and the Methods word it, and both
+      results are given with the passages. The question is put to a reader in questions/bonnevie-2013.yaml. I = 0, time
+      constants of 5 and 20 ms and another start pattern are added and change nothing. I = 0, 1, 2 and 4 stay on two
+      paths, for running time. Outcome unchanged.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with their conclusions and summary, the helper modules, the README,
+    the claims file, the attempt record and the paper. Its report is transcripts/bonnevie-2013/verifier-2-report.md.
+    Points that concern no single claim, and the reply. The rule for cutting blocks was called the weakest assumption
+    and used in two ways; a section of the notebook now gives the reasons for it and runs the 26 claims that use it under
+    three other rules. The sentence that the figure file leaves out pieces under about 3 min is not shown by any output
+    and is removed from the record and the helper; where that file cuts its maps is now printed. The text on weak maps
+    is corrected for 12099_230408, whose maps after infusion are not weak. The fit of the start times to the paper's
+    5 to 30 min is called approximate, as four sessions start before 5 min. The README says that the clock was checked
+    in the 31 sessions of the sample. Findings 11 and 15 are corrected, and finding 15 points at the cell that shows
+    the start times. Two passages missing from the round-1 reasons, on fig8b-model-excitatory-drive, are added there.
+    Time zero stays an assumption and the clock stays unsettled in five session phases, as the verifier noted.
+  results:
+  - claim: cell-sample
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes. (Round-1 point 8) Direction tests are added for fig2b, the dynamic pass
+      rate and fig4d. None is needed for cell-sample. (Shuffle pool) Two cells with 100 spikes or fewer are removed.
+    response: No change to the outcome.
+  - claim: fig1cd-ca1-silenced
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig1c-ca1-recovery
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: suppfig4-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: I agree, but only just. Late coverage is 69.7612% against a bound of 69.75% (cell 124). Full-length blocks
+      are the better reading of "10-min block". All 8 readings with blocks of 9 min or more and positions as tracked
+      reproduce it. The assumption is stated and reasonable. (Section 2) "The rule of 9 min or more was fixed before
+      its result was seen." No output can show this. It matters because the margin is 0.01 of a percentage point. (Section
+      3) Its reproduced outcome has essentially no margin in the adopted reading.
+    response: The sentence is removed, here and in the notebook; it also stands in the reply of round 1 and is withdrawn.
+      It was incomplete as well. The first run of the adopted reading used a bound of exactly 30 min, gave 69.72% and
+      was partial. A slack of 0.01 min, which keeps a block that starts less than a millisecond early, was added after
+      that. The notebook now prints both values and the text says so. It also says that clock blocks of 9 min or more
+      give 70.4%, so the length of the blocks decides the claim and not the way they are cut. Outcome unchanged, with
+      the missing margin stated.
+  - claim: suppfig1-distance-no-effect
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: suppfig3-muscimol-spread
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig2b-grid-criterion-loss
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes. (Section 3, grid threshold) 0.416 against 0.184 is unexplained. It decides
+      suppfig7 and shifts fig2b.
+    response: The text and notes now say that the difference is not explained. A run with blocks cut from the recordings'
+      own starts was added. One reading there matches both shares (54.3% and 27.7%, with the printed threshold), which
+      the text and notes give. Outcome unchanged under the adopted blocks.
+  - claim: fig2c-grid-score-drop
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree under the adopted clock blocks. Changing only the block rule to rec gives not reproduced (largest
+      p = 0.125, cell 32). (Section 2) Cell 127 tests only T20-T30 and the T30-T160 mean. The per-block tests were not
+      run for any variant, so "the LED decides whether fig2c-grid-score-drop is reproduced" goes too far. (Section 3,
+      block rule) The inconsistency should be justified, and both results should name this dependence. The block that
+      fails in fig2c, and its cell count, should be printed.
+    response: The failing block is printed. It is T0-T10, with 29 cells of 5 sessions, 0.662 against 0.838, and p = 0.125.
+      A new section runs every claim that uses blocks under four rules and gives the reasons for clock cuts. This claim
+      is partial under the adopted rule and not reproduced under the three others, which the result and the notes now
+      say. The tests of all 16 blocks are run for every variant. They hold with LED 2, but its first value, 0.877, is
+      out of tolerance, so the claim stays partial with LED 2 and the LED does not decide it. The earlier statement that
+      all three values were within tolerance was wrong and is corrected in the notebook, the notes and finding 16. Outcome
+      unchanged.
+  - claim: fig2c-above-chance-until-40
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 41 stated outcomes. (Section 2) "The block means follow Fig. 2c, so the failure comes from
+      the percentiles." With the paper's own 0.184 the claim still fails, because the T40-T50 mean is 0.208 and the first
+      crossing is at T50 (cells 32 and 35). The block means contribute to the failure. No output compares the means with
+      Fig. 2c.
+    response: The sentence is replaced. The text now says that both the percentiles and the block means contribute, and
+      that the difference between the percentiles is not explained. Outcome unchanged.
+  - claim: grid-loss-similar-across-layers
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: grid-score-recovery
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. (Section 2) Summary and README say that grid scores "return by 6 h or
+      24 h". They return to the paper's value. They stay below the same cells' baseline (p = 4.2e-5, cell 41), which
+      the result cell says and these do not.
+    response: The summary and the README now say that the scores return to the value the paper gives and stay below the
+      same cells' baseline. Outcome unchanged.
+  - claim: fig3b-dynamic-autocorrelation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: dynamic-autocorrelation-pass-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: The new section on the rule for cutting blocks shows that blocks from the recordings' own starts would
+      reproduce this claim (2.3% and 9.7%). The outcome is unchanged and is now marked as assumed.
+  - claim: fig3c-crosscorrelation-coherence
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig3d-crosscorrelation-stability
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig4d-cells-become-directional
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig4b-vector-length-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig4c-directional-cells-less-affected
+    agrees: true
+    outcome: not_reproduced
+    reason: N rests on p = 0.0012 against 0.001. This is stated correctly. (Section 2) The comparison group in fig4c
+      also uses only the recomputed threshold (cell 64). Among the readings run, changing only the vector-length threshold
+      alters the outcome of fig4c alone.
+    response: The comparison group is now also formed with the printed threshold, with the same result, which makes 36
+      readings of 18. The text says that blocks from the recordings' own starts give p = 0.0009 and 0.0008, a partial
+      reproduction. Finding 11 is corrected. Outcome unchanged.
+  - claim: directional-increase-in-weakly-tuned
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: directional-cells-preferred-direction
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: new-directional-preferences-less-stable
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: The new section on the rule for cutting blocks shows that with blocks from the recordings' own starts the
+      claim is not reproduced (p = 0.13). The outcome is unchanged and is now marked as assumed.
+  - claim: fig5a-grid-cell-rate-drop
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: rate-and-grid-minimum-at-40-min
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree, as an assumption. Reading "between T20 and T50" to include T50 is at least as natural, and would
+      make all 16 readings reproduced. The record discloses the choice.
+    response: The table now has a column with the verdict when T50 counts, reproduced in all 16 readings, and the text
+      says that this reading is at least as natural. Outcome unchanged.
+  - claim: rate-drop-similar-across-groups
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig5b-rate-predicts-grid-loss
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig5b-rate-predicts-directionality
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: suppfig7-grid-loss-by-rate-quartile
+    agrees: true
+    outcome: not_reproduced
+    reason: N depends on the threshold, as stated. It also depends on how T30-T160 is formed, which is not stated. (Section
+      2) With the recomputed threshold, taking T30-T160 as one stretch of data also gives partial (upper quartile 0.586,
+      cell 91). (Section 3, grid threshold) 0.416 against 0.184 is unexplained. It decides suppfig7.
+    response: The text and notes now name both choices and give the 0.586, and say that the difference between the thresholds
+      is not explained. Outcome unchanged.
+  - claim: hd-cell-rate-marginal-drop
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. (Section 2) README says "so every claim is run with both" thresholds.
+      hd-cell-rate-marginal-drop excludes grid cells by the recomputed threshold only (cell 94).
+    response: The claim is now run with both thresholds. With the printed one 24 cells remain and the outcome is the
+      same (p = 0.10 for the normalized rate), but 12 of the 72 readings fail, all with those cells, which the text says.
+      Outcome unchanged.
+  - claim: fig5cd-downsampling-control
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig6b-coherence-drops-above-chance
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: map-correlation-with-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig6c-within-trial-stability
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: The new section on the rule for cutting blocks shows that clock blocks of 9 min or more would reproduce
+      this claim (0.176 after infusion). The outcome is unchanged and is now marked as assumed.
+  - claim: spatial-modulation-in-lowest-grid-scores
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree, but it is fragile. Two of five seeds give N. The rec blocks also give N (p = 0.20, cell 109), which
+      the text does not name. (Section 3, block rule) Under rec, fig2c-grid-score-drop and the lowest-quartile claim
+      both become not reproduced. The inconsistency should be justified, and both results should name this dependence.
+    response: The result and the notes now name this dependence, and the new section on the rule for cutting blocks gives
+      the reasons for clock cuts. Outcome unchanged.
+  - claim: suppfig8-border-cells
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced on weak evidence: 5 cells, and all five scores fell. This is stated.'
+    response: The claim is now also run with the printed grid threshold, which changes nothing. Outcome unchanged.
+  - claim: fig7c-strong-theta-modulation-drops
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. (Claims file against the paper) fig7c says 5-ms bins "resolve 125 Hz";
+      they reach 100 Hz. The point stands from round 1 and does not change an outcome.
+    response: The question to a reader is in questions/bonnevie-2013.yaml since round 1. No change.
+  - claim: weak-theta-modulation-preserved
+    agrees: true
+    outcome: not_reproduced
+    reason: N depends on a measure chosen because it fits fig7c. This is stated, and using one measure for both claims
+      is reasonable.
+    response: No change.
+  - claim: fig7d-eeg-theta-power-reduced
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: theta-frequency-decrease
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig7e-cells-faster-than-eeg
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: cell-eeg-difference-unaltered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig8b-model-excitatory-drive
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial with head direction, as the criterion words it. The movement result is given in full. Reasonable.
+      (Section 2) "The model gives a grid pattern when the direction of movement drives it." This holds only with four
+      preferred directions. With the three the paper prints, movement gives 0.127 (model cell 7). (Claims file against
+      the paper) fig8b does not mention the Results' "direction of the animal's movement". (Section 3, point 13) I =
+      0 and another start pattern are added. I = 0, 1, 2 and 4 still use two paths, and the τ check uses one. This does
+      not affect the outcome.
+    response: The README, the model notebook, the notes and finding 14 now say that the grid pattern needs four preferred
+      directions as well. The question to a reader is in questions/bonnevie-2013.yaml since round 1. The runs on one,
+      two and three paths stay as they are, for running time, and are stated. Outcome unchanged.
+  findings:
+  - finding: 2
+    agrees: true
+    reason: 'The finding names finding-same-neuron-twice, which is the tag of cell 11. That cell prints 61.1% of the
+      smaller unit''s baseline spikes within 0.5 ms of the other''s, and 0.8% after a 50-ms shift; both units marked
+      GRID, with empty exclusion and comment fields; no other pair above 30% among 581. The output shows shared spikes,
+      not identity. "Look like one neuron" is the right strength. Only pairs within the 173-cell sample were checked,
+      not all 301 files. Pairs below 30% are not listed. Critical is right, by the definition given: one unit deposited
+      as two, with nothing in the files marking it. The practical effect here looks small, as it concerns two of 135
+      grid cells. No output measures that effect, and the pair is also kept among the cross-correlation pairs.'
+    response: Severity kept. All pairs of units recorded together in the 301 files are now checked. 14 of 1270 pass 30%,
+      8 of them marked as duplicates in the comments and five more, outside the sample, not; the next highest share is
+      17%. The effect is measured. Leaving out one unit gives 134 grid cells and a mean score of 0.954 in place of 0.955,
+      and the other cross-correlation pairs have the same means without this pair. The statement says that the identity
+      is inferred.

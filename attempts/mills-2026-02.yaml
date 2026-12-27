@@ -1,0 +1,1476 @@
+schema_version: 3
+id: mills-2026-02
+datasets:
+- archive: dandi
+  id: "001203"
+  version: 0.261103.1719
+  doi: 10.48324/dandi.001203/0.261103.1719
+  relation: primary
+paper: doi:10.1016/j.neuron.2026.08.012
+date: 2026-12-11
+entry: mills-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48842516300
+outcomes:
+- claim: fig1b-ast-distinct-subclusters
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The snRNA-seq data are on GEO (GSE211437), not in the dandiset. The claim's method is R software
+    (Seurat with SCTransform v2, graph-based subclustering). The runner has no R installation, and the entry
+    runs in a pip-locked Python environment. The GEO files were not fetched, since the method could not be run.
+- claim: fig1j-ast-drd2-enriched
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: As fig1b-ast-distinct-subclusters. The proportions rest on the Seurat clusters, which cannot be built
+    here.
+- claim: fig1l-rnascope-drd2-enriched
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds no RNAscope images or counts (imaging notebook, cell finding-missing-experiments),
+    and the paper names no other deposit for them; it states that raw and processed data are on DANDI:001203.
+- claim: figs4-cdh6-slit2-gradient
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig1l-rnascope-drd2-enriched.
+- claim: figs5-ephys-mice-discriminate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The unpaired electrophysiology mice are the four Neuropixels mice NPX-06, 07, 10 and 11, whose files
+    hold no behavior or events, so the unpaired half cannot be tested. Of the 21 paired mice only the 12 Open
+    Ephys mice have port entries and pose, and their pose is not on the clock of their trials (cell
+    finding-pose-clock), so defensive behavior during the cues cannot be measured either
+    (metadata_insufficient). The port entry part was run on the 12 paired Open Ephys mice (cell
+    claim:figs5-ephys-mice-discriminate). Over 20 s from onset, CS-reward brings more port entries (2.89 against
+    1.48 per trial, t(11) = 4.42, p = 0.0010) and more time in the port (9.03 against 2.05 s, t(11) = 8.31,
+    p = 4.6e-6). Over the tones as recorded, which for CS-reward end at collection, p = 0.26 and 0.065. This is
+    the paired port entry part only; it does not decide the claim.
+- claim: fig2-recorded-neurons
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_mills_2026.ipynb
+  output: claim:fig2-recorded-neurons
+  notes: The criterion counts units labeled with each region. The files give a region per probe (Neuropixels) or
+    per file (Open Ephys), not per unit, and no TS label. Taking each unit's file label, units below 50 Hz are 1515
+    paired ASt units in 15 mice (112 Open Ephys, 1403 Neuropixels), 885 paired CeA units in 6 mice, no TS units, and
+    633 unpaired ASt units in 4 mice, against the paper's 193 in 15, 145 in 8, 212 in 7 and 71 in 4. With only the
+    Neuropixels units labeled 'good' (the files' curation label), 686, 177, 0 and 410. The ASt mouse counts match;
+    the paired ASt, paired CeA and unpaired ASt unit counts are 6.1 to 8.9 times the paper's, and 1.2 to 5.8 times
+    with the 'good' label. The paper's per-unit regions and unit selection are not in the files, so its counts
+    cannot be formed. The first attempt compared the units with trial events (112 ASt in 10 mice, 22 CeA in 2) with
+    the paper's counts, which is not what the criterion counts. The 12 Open Ephys mice are taken as paired; their
+    events show it (in 11 sessions every shock co-terminates with a CS-shock tone, and in 3012 28 of the 30 shocks
+    do, the other two having no logged tone; data check cells).
+  deviations:
+  - Each unit takes the region of its probe or file, since the files have no per-unit region.
+- claim: fig2e-ast-sustained-clusters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The clustering covers ASt, TS and CeA neurons. No TS unit has events or a region label, and 4 of the
+    paper's 8 CeA mice and 5 of its 15 ASt mice are Neuropixels mice without events. Not run on the Open Ephys
+    subset, as the shares by region would compare ASt with 2 CeA mice and no TS.
+- claim: fig2o-ast-greater-cs-shock-responses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs TS units, which cannot be identified or aligned to the cues (fig2-recorded-neurons). The ASt
+    against CeA part was run on the Open Ephys units (112 ASt, 22 CeA in 2 mice; cell
+    claim:fig2o-ast-greater-cs-shock-responses). ASt is not above CeA for CS-shock (phasic 5.94 against 5.15 with
+    100 ms bins, p = 0.72; sustained 2.38 against 2.45, p = 0.95; with 10 ms bins p = 0.68 and 0.84). This does
+    not decide the claim, which compares three regions on the paper's units.
+- claim: fig2o-region-differs-cs-reward
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2o-ast-greater-cs-shock-responses for the ANOVAs. The part that needs no other region was run (cell
+    claim:fig2o-region-differs-cs-reward). The ASt CS-reward phasic z is above 0 (7.09, t(111) = 7.79,
+    p = 3.9e-12 with 100 ms bins; 2.56, p = 7.4e-12 with 10 ms bins). ASt against CeA, CS-reward phasic p = 0.061
+    (100 ms) and 0.039 (10 ms), sustained p = 0.20 and 0.27.
+- claim: fig2p-ast-more-responsive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2o-ast-greater-cs-shock-responses. The ASt against CeA part was run with astz.signed_rank_class
+    under both readings of the signed-rank inputs and both bin sizes (cell claim:fig2p-ast-more-responsive). The
+    ASt share of responsive units is larger only for CS-reward phasic (0.286 to 0.455 against 0.091 to 0.364,
+    chi-square p 0.049 to 0.68). For CS-shock phasic the CeA share is as large or larger (0.250 to 0.295 against
+    0.273 to 0.364). For CS-shock sustained it is larger with 100 ms bins (0.268 against 0.318) and smaller with
+    10 ms bins (0.152 against 0.091). For CS-shock p is 0.077 to 1.0. No reading reaches p < 0.01.
+- claim: fig2q-trajectories-diverge
+  outcome: reproduced
+  notebook: reproduce_mills_2026.ipynb
+  output: claim:fig2q-trajectories-diverge
+  measured: 7.36
+  notes: On the 112 paired ASt units of the 10 Open Ephys mice, the mean CS-shock to CS-reward distance over 0 to
+    18 s in the complete PC space is 7.36, against a baseline maximum of 2.87 (baseline mean 2.05). With the 41
+    components that explain 90% of the variance (the code's variant) it is 7.16 against 1.94. The first second
+    after onset gives 8.27. By mouse, the cue distance exceeds the baseline maximum in 3 of 10 mice (3016, 3024,
+    7008). The fig2-recorded-neurons link holds only for these 10 of the paper's 15 paired ASt mice.
+  deviations:
+  - The PCA is fitted on paired mice only, as no unpaired mouse has events. The Methods fit it on paired and
+    unpaired mice; the code fits it on paired mice.
+  - 10 of the paper's 15 paired ASt mice, 112 of its 193 neurons.
+- claim: figs7-paired-greater-than-unpaired
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The four unpaired mice are Neuropixels mice whose files hold no trial events (cell
+    finding-npx-no-events). Not run.
+- claim: figs7-cs-reward-sustained-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As figs7-paired-greater-than-unpaired.
+- claim: figs7d-paired-more-responsive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As figs7-paired-greater-than-unpaired.
+- claim: figs7f-baseline-rate-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As figs7-paired-greater-than-unpaired. The baseline windows are defined by the cue onsets, which the
+    unpaired files lack.
+- claim: figs8-single-trial-divergence
+  outcome: partially_reproduced
+  notebook: reproduce_mills_2026.ipynb
+  output: claim:figs8-single-trial-divergence
+  measured: -0.0785
+  notes: Five paired Open Ephys mice meet the selection (at least 10 ASt units and 30 trials per CS; 3024 has 29
+    CS-shock trials). In 4 of 5, the shock-reward cosine similarity over 0 to 18 s is below the mean of the two
+    same-CS similarities; 3026 is the exception (0.020 against 0.018). The mean difference is -0.0785.
+    Reading (a), per-animal means, gives one-sided p = 0.0625, and reading (b) gives 0.031 and 0.0625. With 5
+    animals the one-sided signed-rank test cannot go below 0.031, so (a) and (b) cannot reach the criterion's
+    p < 0.01. Reading (c), the 500 iterations pooled, gives p = 4.0e-53 (at most 9.2e-49 under the five seeds;
+    reading (a) ranges from 0.031 to 0.0625). With 0.5 s and 1 s bins, (c) gives p = 2.3e-57 and 3.9e-57. The
+    paired part holds under reading (c) only. The unpaired part cannot be tested, since no unpaired mouse has
+    events, and under reading (c) it is not covered by the criterion's note that the unpaired part cannot fail.
+    Hence partially reproduced. The notebook now prints the floor of the per-animal test with the result.
+  deviations:
+  - Only the paired half is tested, on 5 animals; the paper's code lists 8 paired and 3 unpaired animals.
+  - The bin size is not given for this analysis. 100 ms bins as in the trajectory code, with 0.5 s and 1 s shown;
+    all give the same outcome. Vectors are raw spike counts per bin over units, minus each trial's baseline mean.
+- claim: figs9-sustained-only-cs-shock
+  outcome: partially_reproduced
+  notebook: reproduce_mills_2026.ipynb
+  output: claim:figs9-sustained-only-cs-shock
+  measured:
+  - 10
+  - 112
+  notes: On the 112 ASt units of the 10 Open Ephys mice, the criterion holds under 7 of 8 readings (bins of 10 or
+    100 ms; latency as tone duration or first port entry; timepoint as the bin or the mean from 0.1 s). The
+    phasic ANOVA is not significant (p 0.23 to 0.38), both sustained ANOVAs give p < 0.001, and Tukey puts
+    CS-shock above both CS-reward groups (p < 0.01). The reading that fails (10 ms, tone duration, bin at 2 s)
+    has 2 s p = 0.0013. With 100 ms bins and reading (b) the mean z from 0.1 to 1 s is 2.27 for CS-shock, 0.28
+    for CS-reward and 0.19 for long-latency trials. All 10 mice have CS-reward trials with latency over 2 s (26
+    to 86 by tone duration), so the third group has 10 mice and 112 units, against the paper's 9 and 96. The
+    mouse count is within tolerance and the neuron count is not, so the expected values are not all met and the
+    long-latency selection is not the paper's (in the paper only 9 of 15 mice had such trials); the paper's rule
+    for which mice and trials enter that group is not stated. Hence partially reproduced. By mouse, the
+    sustained CS-shock response is large in 3 of 10 mice (1.91 to 7.88) and below 1 in the other 7.
+  deviations:
+  - 10 of the paper's 15 paired ASt mice; the five Neuropixels ASt mice have no events.
+  - The latency to reward collection is read from the reward tone's duration (the tone ends at collection) and,
+    as a variant, from the first port entry after onset; both give the same outcome.
+- claim: figs10b-paired-more-defensive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The unpaired mice have no behavior in the dandiset, and the paired Open Ephys pose is off the trial
+    clock (cell finding-pose-clock). Not run.
+- claim: figs10-high-defensive-mice-greater-responses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on figs10b-paired-more-defensive, and its ANOVA includes the unpaired mice.
+- claim: figs10lm-defensive-trials-greater-responses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The unpaired half has no events or behavior. The paired half needs per-trial defensive behavior, which
+    the off-clock pose of the Open Ephys sessions cannot give (cell finding-pose-clock). Not run.
+- claim: figs10-no-reward-relationship
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The one-way ANOVA includes the unpaired mice, which have no events. The repeated measures ANOVA over
+    latency quartiles was run on the 10 Open Ephys ASt mice (cell claim:figs10-no-reward-relationship; 111 units
+    with a finite z in every quartile, against the paper's 191). It is not significant with 100 ms bins (p = 0.14
+    and 0.19 for latency from the tone duration and from the first port entry) or with 10 ms bins and latency from
+    the first port entry (p = 0.18). With 10 ms bins and latency from the tone duration it is (F(3, 330) = 2.68,
+    p = 0.047). A claim of absence on two tests is not judged on one.
+- claim: fig3b-ast-activation-freezing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No optogenetic sessions in the dandiset (imaging notebook, cell finding-missing-experiments); the paper
+    names no other deposit.
+- claim: fig3c-ast-activation-avoidance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: fig3fg-no-motor-onset-response
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Freezing and darting bout onsets come from the pose, and the pose of the Open Ephys sessions is not on
+    the clock of their spikes and trials (cell finding-pose-clock). In no session does body speed peak at the
+    recorded shock (2.9 to 9.0 cm/s at lag 0). The largest speed is 7 to 27.5 s before it in four 2018 sessions,
+    7 and 39 s after it in two, and 34.5 to 112.5 s after it in the six 2019 sessions. The files give no offset.
+    Per shock, the lag of the largest speed falls within 1 s of the session's best lag in 24 of 30 trials in
+    3012 (-7 s), 19 of 29 in 3024 (-10 s) and 19 of 30 in 3026 (39 s), and in 4 to 14 trials elsewhere, so a few
+    sessions may each be off by one offset, but the files do not give it. The freezing and darting measures run
+    (frozen 0.033 to 0.136 of scored frames); the alignment to spikes is not attempted.
+- claim: fig3h-cs-decoded-paired-only
+  outcome: partially_reproduced
+  seed_sensitive: true
+  notebook: reproduce_mills_2026.ipynb
+  output: claim:fig3h-cs-decoded-paired-only
+  measured: 0.0087
+  notes: In the 6 paired Open Ephys mice with more than 10 ASt units (the code's printout has 9 paired mice), the
+    accuracy over 0 to 18 s is 0.495 to 0.890 (median 0.686), against chance values of 0.474 to 0.502 (median
+    0.493). The two-sided Mann-Whitney U test of accuracies against chance gives U = 34.0, p = 0.0087 under the
+    claim's seed. Under the seed plus 1000, 2000, 3000 and 4000, p is 0.065, 0.026, 0.065 and 0.065, with 5 of 6
+    mice above chance; so the outcome holds only under the claim's seed. The code's Wilcoxon variant gives
+    p = 0.031, the smallest 6 mice allow; U = 34 of 36 is close to the smallest p that 6 against 6 allows.
+    Accuracy before the cue is 0.479 to 0.509. No unpaired mouse has events, so the unpaired half of the claim is
+    not tested at all (the criterion's note that it cannot fail is about 3 unpaired mice, not none). The paired
+    part holds under the claim's seed and fails under 4 of the 5 seeds, and the unpaired part is untested, as in
+    figs8-single-trial-divergence. Hence partially reproduced.
+  deviations:
+  - 6 paired mice, where the code's printout has 9 paired and 3 unpaired; the unpaired mice and three paired
+    Neuropixels mice have no events.
+- claim: fig3h-behavior-not-decoded
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Freezing and darting labels come from the pose, which is off the trial clock in the Open Ephys sessions
+    (cell finding-pose-clock); the unpaired mice have no behavior or events (data_missing). Not run.
+- claim: fig3j-cs-encoding-glm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 66 unpaired neurons come from Neuropixels mice without events, and the behavioral covariates of the
+    paired mice come from the off-clock pose. Not run.
+- claim: fig3k-cs-improves-prediction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3j-cs-encoding-glm.
+- claim: fig3l-behavior-encoding-low
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3j-cs-encoding-glm.
+- claim: fig3m-behavior-no-prediction-gain
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3j-cs-encoding-glm.
+- claim: fig4eg-drd2-activation-freezing-avoidance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: fig4df-drd1-activation-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: fig4hi-rotarod-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: figs13-imaging-mice-discriminate
+  outcome: reproduced
+  assumed: true
+  notebook: imaging_mills_2026.ipynb
+  output: claim:figs13-imaging-mice-discriminate
+  notes: Groups from each file's session description, which gives the paper's 10, 8, 9 and 6 mice. Under the adopted
+    reading, paired Drd1a-Cre mice show more defensive behavior to CS-shock than to CS-reward (0.258 against 0.206 of
+    CS time, t(9) = 3.64, p = 0.0054), and so do paired Drd2-Cre mice (0.241 against 0.185, t(8) = 2.43, p = 0.042);
+    neither unpaired group differs (p = 0.495 and 0.090). Over the 18 readings run (freezing as every point, summed
+    displacement or the first attempt's lenient reading; the window to 9.9 s or 10 s; the scale times 0.8, 1 and
+    1.2), Drd1a paired gives p 0.0017 to 0.0069, Drd2 paired p 0.030 to 0.085 and the unpaired groups p 0.068 or
+    more; the criterion holds in 8 of 18 (every point or summed displacement, either window, scale times 1 or 1.2)
+    and fails with the scale times 0.8 (Drd2 p 0.051 to 0.077) and under the lenient reading (0.062 to 0.085). The
+    lenient reading counts missing points as still. The assumed scale divides 40 cm by the extent of the body points,
+    which cannot exceed the chamber, so the assumed cm per pixel is an upper bound and the true scale factor is at or
+    below 1, the direction in which Drd2 paired moves toward failure; it reaches p 0.051 only at times 0.8, where the
+    body points would span about 32 of the 40 cm. J933 is deposited twice (cell finding-duplicate-imaging). The two
+    copies hold the same pose; the cue events of one are 19 to 72 s off it (body speed 1.7 cm/s after the shock),
+    while those of the other, used here, fall on the movement at the shock (23.4 cm/s after it, 2.0 before the tone).
+    The outcome was partially reproduced until round 3, on the copy whose events are off its pose, with which the
+    adopted reading gives Drd2 paired 0.239 against 0.186, t(8) = 2.25, p = 0.055. Without the three paired Drd2
+    sessions that show no shock-locked speed peak (C1-J642, C6-J588, C6-J650), which no stated rule excludes, Drd2
+    paired gives 0.334 against 0.275, t(5) = 1.70, p = 0.15, so the Drd2 result rests on all 9 mice. Few frames
+    repeat exactly (at most 1.9% of a session). The scale variants move the freezing threshold through about 1.3 to
+    2.0 px, and 0.03 to 7.7% of scored frames have their largest point step in that band. Freezing follows the share
+    of single-point steps below 0.2 px across sessions (Spearman rho 0.91, 33 sessions), which a still mouse and a
+    steadier tracking would both raise; the CS-shock minus CS-reward difference that the test uses does not (rho
+    0.04), as both CS types are scored in the same video. Four of the 19 paired sessions show no speed peak of 20 cm/s
+    or more at the shock (cell finding-imaging-shock-motion). The first attempt read the groups from the subject names
+    and put 7 unpaired mice with the paired ones.
+  deviations:
+  - Assumed pixel scale (no scale in the files), 40 cm over the extent of the body points along the longer image
+    axis; 0.0474 to 0.0526 cm per pixel. Scale times 0.8 and 1.2 shown.
+  - Freezing, "total displacement of ALL mouse body points was less than 0.08 cm per frame" (STAR Methods,
+    Behavioral analysis of two-tone discrimination task), is read as every one of the 14 points moving less than
+    0.08 cm, with frames that miss a point left unscored (assumed; the paper does not say how missing points are
+    treated). The summed displacement and the first attempt's reading, which counted missing points as still,
+    are shown.
+  - The CS window ends at 9.9 s, before the 0.1 s shock that co-terminates with the CS-shock tone (STAR Methods,
+    "a 0.1 sec shock ... co-terminated with the predicting tone"), for both CS types; 10 s is shown.
+  - Paired and unpaired from the session description ("CS-tone paired with US delivery" or "CS-tone an US
+    delivery are unpaired").
+  - J933 is deposited twice. Since round 2 the copy without "_ses-" in its name is used, as its cue events fall on
+    the movement at the shock; the other copy, used until round 2, is shown as a variant.
+- claim: fig5j-drd2-cs-shock-responses
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: imaging_mills_2026.ipynb
+  output: claim:fig5j-drd2-cs-shock-responses
+  notes: The paper analyses the neurons kept after manual curation in a Neuron Deletion GUI (STAR Methods). The
+    files hold all CNMF-E ROIs, and the ROI table has no column that marks the curated ones (roi_name and
+    image_mask only; cell finding-imaging-counts), so the paper's neurons and its count criterion cannot be formed.
+    On all ROIs of the 9 paired and 6 unpaired Drd2-Cre mice (1189 and 625, against 296 and 257), the CS-shock
+    response is higher in paired mice over the short window (0.267 against -0.422, t(1812) = 6.44, p = 1.5e-10)
+    and the long window (-0.237 against -0.800, t(1812) = 4.98, p = 6.9e-7). A mouse-level t-test gives p = 0.16
+    and 0.13. The first attempt read the groups from the subject names, which put 7 unpaired mice with the paired
+    ones, and called the claim not reproduced on those groups.
+  deviations:
+  - Shown on all deposited ROIs, 4.0 and 2.4 times the paper's neuron counts.
+  - Paired and unpaired from the session description, as figs13-imaging-mice-discriminate.
+  - Only trials whose imaging timing was corrected to the behavior clock; for Drd2 this is every imaged trial.
+  - The J933 copy as figs13-imaging-mice-discriminate. The two copies place 35 of the 60 cue events at the same
+    imaging frame and the others 1 to 16 frames apart.
+- claim: fig5h-drd1-no-difference
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: imaging_mills_2026.ipynb
+  output: claim:fig5h-drd1-no-difference
+  notes: As fig5j-drd2-cs-shock-responses. On all ROIs of the 10 paired and 7 unpaired Drd1a-Cre mice with
+    corrected trials (847 and 572; the paper has 320 and 237), all four tests are significant, with paired ROIs
+    above unpaired (CS-shock short p = 0.00011, long p = 2.8e-5; CS-reward short p = 0.00022, long p = 0.0091).
+    With the uncorrected session added (608 unpaired ROIs), p is 0.00088 to 0.011.
+  deviations:
+  - As fig5j-drd2-cs-shock-responses.
+  - The unpaired session G4B2-C8-6860 has no trial with corrected timing and is used only in the variant.
+- claim: fig5k-drd2-cs-reward-no-difference
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: imaging_mills_2026.ipynb
+  output: claim:fig5k-drd2-cs-reward-no-difference
+  notes: As fig5j-drd2-cs-shock-responses. On all Drd2 ROIs, CS-reward short differs (-0.256 against -0.401,
+    t(1812) = 2.41, p = 0.016) and CS-reward long does not (-0.556 against -0.523, p = 0.671).
+  deviations:
+  - As fig5j-drd2-cs-shock-responses.
+- claim: fig5m-drd2-rich-clusters-cs-shock
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: imaging_mills_2026.ipynb
+  output: claim:fig5m-drd2-rich-clusters-cs-shock
+  notes: As fig5j-drd2-cs-shock-responses, on which it depends. On all 2036 ROIs of the paired mice (847 Drd1a,
+    1189 Drd2), the adopted normalization (an ROI scaled down so that its largest |z| is 10) with the cue span and
+    average linkage gives rho 0.536, p = 0.137. That tree puts 1926 ROIs in one cluster and 1 to 38 in each of the
+    other eight. No reading of the twelve reaches p < 0.05 (rho -0.150 to 0.593, p 0.092 to 0.700). With the J933
+    copy used before round 2, the adopted reading gave rho 0.669, p = 0.049. Average linkage puts 1660 to 1970 ROIs
+    in one cluster under every normalization. The STAR
+    Methods' "soft normalization of neurons to a maximum z-score of 10" has no formula; scaling, clipping and
+    division by the largest |z| plus 10 are shown (question to the authors in the findings).
+  deviations:
+  - As fig5j-drd2-cs-shock-responses.
+- claim: figs14-us-shock-scaling
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No US session is in the dandiset. The 35 discrimination sessions hold only CS-reward (1575) and CS-shock
+    (525) events, and no file holds unpredicted shocks or rewards (cell finding-missing-experiments).
+- claim: figs14q-few-salience-neurons
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The criterion takes the Drd2 neurons of the US session (5 mice, 348 neurons), which is not in the
+    dandiset. The discrimination sessions could give a similar count on other mice, but not the claim's set.
+- claim: figs15-no-context-encoding
+  outcome: not_reproduced
+  assumed: true
+  notebook: imaging_mills_2026.ipynb
+  output: claim:figs15-no-context-encoding
+  notes: Six Drd1a and five Drd2 mice imaged in a conditioned and an unconditioned context, as the paper. No
+    activity measure differs between contexts under the adopted count of the claims file's "peaks above 2 SD"
+    (each excursion counted once; Drd1a p = 0.853, Drd2 p = 0.735), with 3 SD, raw fluorescence or the two deconvolved
+    measures (p 0.286 to 0.810). Counting every local maximum above 2 SD, the first attempt's count, gives Drd2
+    p = 0.042. Freezing is higher in the conditioned context for Drd1a mice (0.244 against 0.111 of scored frames,
+    t(5) = 5.04, p = 0.0040) and not for Drd2 mice (0.147 against 0.085, t(4) = 1.14, p = 0.319). Drd2 freezing is
+    not significant under any reading run (p 0.062 to 0.319 over three freezing readings and the scale times 0.8,
+    1 and 1.2; the lenient reading gives 0.062). The claim fails on the Drd2 freezing. In one Drd2 session (J895,
+    conditioned) only 29% of frames have all 14 points. ROIs are 382 and 437 for Drd1a and 422 and 443 for Drd2, against the paper's 157,
+    165, 136 and 137; the activity measures are per-mouse means over all ROIs. The test compares two sessions per
+    mouse, so differences in tracking between them enter it. Per mouse, the conditioned minus unconditioned
+    freezing follows the conditioned minus unconditioned share of single-point steps below 0.2 px (Spearman rho
+    0.88, 11 mice), and that share is higher in the conditioned session in all 11 mice, which more freezing would
+    also produce; the outputs do not say whether the freezing difference is behavior or tracking.
+  deviations:
+  - Transient detection and spike estimation are not given. Transients are excursions of the raw trace above its
+    mean plus 2 SD, each counted once (one reading of the claims file's "peaks above 2 SD"; astz.transient_count),
+    with 3 SD and every local maximum above 2 SD (scipy find_peaks) as variants. Spike rate is the mean of the
+    deposited deconvolved trace, and the rate of frames with a non-zero deconvolved value.
+  - Assumed pixel scale and freezing reading, as figs13-imaging-mice-discriminate.
+  - Context from the file names, which agree with the session descriptions (Context A conditioned, Context B
+    unconditioned); the room in the file names does not always match (the conditioned context is room B for J907,
+    J908, K010, K029 and K047; cell claim:figs15-no-context-encoding).
+  - All deposited ROIs; the curation is not in the files.
+- claim: fig6e-drd2-inhibition-reduces-defense
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: figs16-drd2-inhibition-freezing-darting
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: fig6f-drd2-inhibition-no-reward-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: fig6g-j-drd2-inhibition-no-other-effects
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: figs17-drd1-inhibition-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+- claim: figs2-ast-many-degs
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: As fig1b-ast-distinct-subclusters; the method is R (Libra with edgeR) and depends on that claim.
+- claim: figs12gh-activation-no-epm-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig3b-ast-activation-freezing.
+verifications:
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summary removed, the helper module astz.py
+    and the claims file, with the paper's full text. The verifier tested bin_counts, z_trace, window_mean,
+    first_entry_latency, ca_traces, ca_z and freeze_dart on synthetic data and checked the DANDI asset list and
+    asset metadata. It had no attempt record. Its report is transcripts/mills-2026/verifier-1-report.md; cell
+    numbers in the reasons are those of the handover notebooks.
+  results:
+  - claim: fig1b-ast-distinct-subclusters
+    agrees: true
+    outcome: blocked
+    reason: Blocked (other). The data are at GEO GSE211437, outside the dandiset, and the notebook did not attempt
+      them.
+    response: Outcome kept as blocked with not_runnable. The claim's method is R (Seurat, Libra with edgeR), and the
+      runner has no R installation; the notes now say the GEO files were not fetched because the method cannot
+      run here.
+  - claim: fig1j-ast-drd2-enriched
+    agrees: true
+    outcome: blocked
+    reason: Blocked (other). The data are at GEO GSE211437, outside the dandiset, and the notebook did not attempt
+      them.
+    response: Outcome kept as blocked with not_runnable. The claim's method is R (Seurat, Libra with edgeR), and the
+      runner has no R installation; the notes now say the GEO files were not fetched because the method cannot
+      run here.
+  - claim: fig1l-rnascope-drd2-enriched
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: figs4-cdh6-slit2-gradient
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: figs5-ephys-mice-discriminate
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing), with testable parts not run. The TS and unpaired parts are missing, but some parts
+      could have been tested from the Open Ephys files (problem 5). Port entry from the port_entry events of 12
+      mice.
+    response: Outcome kept. The paired port entry test was run on the 12 Open Ephys mice and is in the notes (p = 0.0010
+      and 4.6e-6 over 20 s from onset); defensive behavior and the unpaired mice still cannot be tested.
+  - claim: fig2-recorded-neurons
+    agrees: false
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). The Neuropixels units carry no per-unit region and no curation label.
+      Using the file-level location gives 1515 paired ASt, 885 CeA, 0 TS and 633 unpaired units, far above the
+      paper's 193/145/212/71 (cell 17). Mouse counts, ASt paired 10+5=15 and unpaired 4 match; CeA is 6 against
+      8; TS has no labels. (Problem 9) Cell 17 compares analysable-here counts with the paper's, while the
+      criterion asks for units labeled per region.
+    response: Changed to blocked (metadata_insufficient). The cell now counts units by their file's region label as the
+      criterion asks (1515, 0, 885 and 633), with the 'good' curation label as a variant (686, 0, 177 and 410),
+      and prints the unit columns. The units do carry a curation label (good, mua) but no region.
+  - claim: fig2e-ast-sustained-clusters
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: fig2o-ast-greater-cs-shock-responses
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing), with testable parts not run. The TS and unpaired parts are missing, but some parts
+      could have been tested from the Open Ephys files (problem 5). ASt against CeA (22 CeA units, 2 mice).
+    response: Outcome kept. ASt against CeA run and reported in the notes; ASt is not above CeA (p 0.68 to 0.95).
+  - claim: fig2o-region-differs-cs-reward
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing), with testable parts not run. The TS and unpaired parts are missing, but some parts
+      could have been tested from the Open Ephys files (problem 5). The one-sample t-test of ASt CS-reward
+      phasic z; the values are already computed in cell 15, and the cell 19 means are 2.56 and 7.09.
+    response: Outcome kept, since the ANOVAs need TS units. The one-sample t-test was run (p = 3.9e-12 and 7.4e-12) and
+      ASt against CeA is shown; both are in the notes.
+  - claim: fig2p-ast-more-responsive
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing), with testable parts not run. The TS and unpaired parts are missing, but some parts
+      could have been tested from the Open Ephys files (problem 5). ASt against CeA. astz.signed_rank_class is
+      defined but never called.
+    response: Outcome kept. ASt against CeA run with astz.signed_rank_class under both signed-rank readings and both bin
+      sizes; no reading reaches p < 0.01 (notes).
+  - claim: fig2q-trajectories-diverge
+    agrees: true
+    outcome: reproduced
+    reason: Mean cue distance 7.36 against a baseline maximum of 2.87 (all PCs), and 7.16 against 1.94 at 90% variance
+      (cell 22), on 10 of 15 paired mice. With the full PC space the missing unpaired mice cannot change the
+      distance. Per mouse it holds in only 3 of 10.
+    response: No change.
+  - claim: figs7-paired-greater-than-unpaired
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs7-cs-reward-sustained-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs7d-paired-more-responsive
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs7f-baseline-rate-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs8-single-trial-divergence
+    agrees: true
+    outcome: partially_reproduced
+    reason: Only reading (c), pooled iterations, gives p < 0.01 (4e-53). Readings (a) and (b) give 0.031 to 0.0625
+      with 5 animals (cell 27). The unpaired part cannot be tested. (Problem 4) With 5 animals a one-sided
+      signed-rank test cannot go below p = 1/32, so readings (a) and (b) can never meet p < 0.01; only reading
+      (c), which treats 500 draws from the same 5 animals as independent, passes. The notebook does not say
+      this.
+    response: Outcome kept. The cell now prints the floor of the per-animal test (1/2^5 = 0.031) and that reading (c)
+      treats the draws as independent.
+  - claim: figs9-sustained-only-cs-shock
+    agrees: false
+    outcome: partially_reproduced
+    reason: The ANOVA and Tukey pattern holds in 7 of 8 readings (cell 19), but only on 112 of 193 neurons. The >2 s
+      latency group has 112 neurons in 10 mice against the paper's 96 +/- 10 in 9, so the neuron count is
+      outside tolerance and the selection differs from the paper's. (Problem 8) Every Open Ephys mouse has 26 to
+      86 trials with latency over 2 s, while the paper has such trials in only 9 of 15 mice.
+    response: Changed to partially reproduced, since the expected neuron count is not met and the long-latency selection
+      is not the paper's. The rule for that group stays a question to the authors (methods_unavailable finding).
+  - claim: figs10b-paired-more-defensive
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs10-high-defensive-mice-greater-responses
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs10lm-defensive-trials-greater-responses
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: figs10-no-reward-relationship
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing), with testable parts not run. The TS and unpaired parts are missing, but some parts
+      could have been tested from the Open Ephys files (problem 5). The paired latency-quartile
+      repeated-measures ANOVA.
+    response: Outcome kept, since the first test is on unpaired mice. The quartile ANOVA was run (p 0.047 to 0.19 over
+      four readings) and is in the notes.
+  - claim: fig3b-ast-activation-freezing
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: fig3c-ast-activation-avoidance
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: fig3fg-no-motor-onset-response
+    agrees: true
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). The Open Ephys pose shows no shock-locked speed and the files give no
+      clock offset (cell 12). (Problem 11) The best lag is the argmax of a noisy speed profile; for the 2019
+      sessions those lags are noise, and for the 2018 sessions with clear peaks (3012, 3016, 3024) nobody
+      checked whether one offset per session fits all trials.
+    response: Outcome kept. The pose-clock cell now gives, per session, how many shocks have their speed peak within 1 s
+      of the best lag (24 of 30 in 3012, 19 of 29 in 3024, 14 of 30 in 3016, 4 to 19 elsewhere) and the peak
+      against the median speed; the text and finding 1 say which lags may be noise.
+  - claim: fig3h-cs-decoded-paired-only
+    agrees: false
+    outcome: partially_reproduced
+    reason: Mann-Whitney p = 0.0087 at the declared seed, but p = 0.026 to 0.065 at 4 of 5 other seeds (cell 25). 6
+      paired mice against the paper's 9. The unpaired part cannot be tested because no unpaired mouse has
+      events. (Problem 3) U = 34 of 36 is close to the smallest attainable p for 6 against 6, and the p < 0.01
+      criterion fails at 4 of 5 other seeds.
+    response: Changed to partially reproduced, seed_sensitive kept. The paired part holds only under the claim's seed
+      and the unpaired part is untested, as for figs8-single-trial-divergence.
+  - claim: fig3h-behavior-not-decoded
+    agrees: true
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). The Open Ephys pose shows no shock-locked speed and the files give no
+      clock offset (cell 12).
+    response: No change.
+  - claim: fig3j-cs-encoding-glm
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: fig3k-cs-improves-prediction
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: fig3l-behavior-encoding-low
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: fig3m-behavior-no-prediction-gain
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, the Neuropixels assets list only ElectricalSeries, Units and ElectrodeGroup,
+      with no processing module and no videos. So there are no events for the unpaired or TS units, and no
+      behavior.
+    response: No change.
+  - claim: fig4eg-drd2-activation-freezing-avoidance
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: fig4df-drd1-activation-no-effect
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: fig4hi-rotarod-no-effect
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: figs13-imaging-mice-discriminate
+    agrees: false
+    outcome: partially_reproduced
+    reason: Recomputed from cell 22's per-mouse values with the archive's own group labels (problem 1), Drd1a paired t
+      = 4.39, p = 0.0018 (n = 10); Drd2 paired t = 1.95, p = 0.087 (n = 9); unpaired p = 0.55 and 0.48. The Drd2
+      paired test fails. Freezing rests on an assumed pixel scale. (Problem 1) Paired or unpaired is taken from
+      the subject name, while the session description says unpaired for 7 mice the notebook labels paired.
+      (Problem 7) In freeze_dart missing points count as still, a frame identical to the previous one counts as
+      freezing at any scale, Drd2 context freezing does not change under a +/-20% scale, and the sum reading of
+      total displacement was not run. (Problem 12) The CS-shock window includes the shock in its last 0.1 s.
+    response: Changed to partially reproduced, assumed. Groups now come from the session description (10, 8, 9 and 6
+      mice). Freezing now leaves out frames with a missing point (adopted), with the sum and the old reading as
+      variants; the window ends at 9.9 s, with 10 s as a variant; 18 readings are shown. Drd1a paired p =
+      0.0054, Drd2 paired p = 0.055 (0.041 to 0.101 over readings), unpaired p = 0.495 and 0.090. The cell now
+      prints the share of exactly repeated frames (at most 1.9%) and of single-point steps below 0.2 px and
+      between 0.2 and 1.5 px (1 to 11%), which show that freezing comes from frames in which no point moves beyond SLEAP's
+      jitter, not from repeated frames.
+  - claim: fig5j-drd2-cs-shock-responses
+    agrees: false
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). The ROIs are not curated (1679 and 135 here against the paper's 296 and
+      257; still 1189 and 625 after regrouping), so the count criterion cannot be met. The notebook's t-tests
+      also use the wrong groups (problem 1). (Problem 2) All ROIs are used, while the paper removed neurons by
+      hand in a Neuron Deletion GUI; this is not stated as an assumption in the test cells, and it inflates the
+      neuron-level t-tests.
+    response: Changed to blocked (metadata_insufficient). Groups now from the session description; the test on all ROIs
+      is shown (p = 4.5e-10 and 6.8e-7, mouse-level p = 0.17 and 0.13), and the cell prints the ROI table's
+      columns, which hold no curation mark.
+  - claim: fig5h-drd1-no-difference
+    agrees: false
+    outcome: blocked
+    reason: Blocked (metadata_insufficient), as fig5j. The significant results in cell 16 (p = 0.003 and 0.0003) come
+      from wrong groups and uncurated ROIs.
+    response: Changed to blocked (metadata_insufficient). With the right groups, all four tests on all ROIs are
+      significant (p 0.00011 to 0.0091); shown, not judged.
+  - claim: fig5k-drd2-cs-reward-no-difference
+    agrees: false
+    outcome: blocked
+    reason: Blocked (metadata_insufficient), as fig5j (cell 18).
+    response: Changed to blocked (metadata_insufficient). With the right groups, CS-reward short p = 0.026 and long p =
+      0.617 on all ROIs; shown, not judged.
+  - claim: fig5m-drd2-rich-clusters-cs-shock
+    agrees: false
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). The paired ROIs include 7 unpaired mice, and none of the claims file's 4
+      readings passes with the notebook's main normalization. The only passes are under the notebook's own clip
+      variant, with a degenerate tree (one cluster holds 2923 of 2977 ROIs; cell 20).
+    response: Changed to blocked (metadata_insufficient). With the right groups (2036 paired ROIs), the adopted
+      normalization with the cue span and average linkage gives rho 0.669, p = 0.049, on a tree with 1866 ROIs
+      in one cluster; shown, not judged.
+  - claim: figs14-us-shock-scaling
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, no US-session assets, and the only stimulus events are Reward and Shock (cell
+      10). Whether the extra undefined trial in the +TONES sessions holds US or tone events was not shown.
+    response: No change. The cell now prints the undefined trial of one +TONES session; it is a clip after the last
+      imaged trial holding four CS-reward events and no US event.
+  - claim: figs14q-few-salience-neurons
+    agrees: true
+    outcome: blocked
+    reason: Confirmed in the archive, no US-session assets, and the only stimulus events are Reward and Shock (cell
+      10).
+    response: No change.
+  - claim: figs15-no-context-encoding
+    agrees: true
+    outcome: not_reproduced
+    reason: Drd2 freezing, conditioned against unconditioned, p = 0.062 (n = 5). Drd2 peak rate p = 0.042 under the
+      claims file's 2 SD reading (cell 26). Both break the criterion. (Problem 6) find_peaks uses only a height
+      threshold, so every local maximum within one transient is counted; the 3 SD variant gives p = 0.31.
+      (Problem 7) The freezing measure counts missing points as still and may mostly pick up zero-displacement
+      frames.
+    response: Outcome kept, assumed. Transients are now counted once per excursion above 2 SD (Drd2 p = 0.735), with the
+      local-maximum count as a variant (p = 0.042). Freezing now leaves out frames with a missing point; Drd2
+      freezing p = 0.319, and 0.062 to 0.319 over all readings, so the claim fails on the Drd2 freezing under
+      every reading. Exactly repeated frames are at most 0.01% in these sessions (cell output).
+  - claim: fig6e-drd2-inhibition-reduces-defense
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: figs16-drd2-inhibition-freezing-darting
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: fig6f-drd2-inhibition-no-reward-effect
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: fig6g-j-drd2-inhibition-no-other-effects
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: figs17-drd1-inhibition-no-effect
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+  - claim: figs2-ast-many-degs
+    agrees: true
+    outcome: blocked
+    reason: Blocked (other). The data are at GEO GSE211437, outside the dandiset, and the notebook did not attempt
+      them.
+    response: Outcome kept as blocked with not_runnable. The claim's method is R (Seurat, Libra with edgeR), and the
+      runner has no R installation; the notes now say the GEO files were not fetched because the method cannot
+      run here.
+  - claim: figs12gh-activation-no-epm-effect
+    agrees: true
+    outcome: blocked
+    reason: No RNAscope, optogenetics, rotarod, EPM or RTPP assets (cell 10, confirmed in the asset list and dandiset
+      description).
+    response: No change.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with their conclusions and summaries, the helper module astz.py, the claims
+    file, the attempt record and the paper. The verifier re-tested transient_count and freeze_dart on synthetic input. Its
+    report is transcripts/mills-2026/verifier-2-report.md; cell numbers in the reasons are those of the executed notebooks
+    it reviewed, which this revision keeps.
+  results:
+  - claim: fig1b-ast-distinct-subclusters
+    agrees: true
+    outcome: blocked
+    reason: Agree; the reason (R methods, no R on the runner) is stated.
+    response: No change.
+  - claim: fig1j-ast-drd2-enriched
+    agrees: true
+    outcome: blocked
+    reason: Agree; the reason (R methods, no R on the runner) is stated.
+    response: No change.
+  - claim: fig1l-rnascope-drd2-enriched
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs4-cdh6-slit2-gradient
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs5-ephys-mice-discriminate
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig2-recorded-neurons
+    agrees: true
+    outcome: blocked
+    reason: 'Agree (metadata_insufficient). The notes'' "the unit counts are 3 to 9 times the paper''s" is not supported:
+      cell 18 gives 6.1 to 8.9 times (1515/193, 885/145, 633/71), and 1.2 to 5.8 times with the ''good'' label. "Every shock
+      co-terminates with a CS-shock tone": in cell 10, mouse 3012 has 2 of 30 shocks with no logged tone. Reproduce cell
+      11, "28 and 29 in two mice, where 30 shocks are logged": cells 9 and 10 show mouse 3024 logs 29 shocks, not 30. README,
+      "The 13 Neuropixels files, which hold all TS units, 9 of the paper''s mice and all unpaired...": cell 4 shows 13 subjects
+      (9 paired, 4 unpaired), and no output identifies any TS unit (cell 18, TS = 0).'
+    response: Outcome kept. The notes now give 6.1 to 8.9 times (1.2 to 5.8 with the 'good' label) and the 3012 exception,
+      as do reproduce cell 11 and finding 11. Cell 11 now gives 28 tones in 3012 with 30 shocks logged and 29 in 3024 with
+      29 logged. The README, the reproduce notebook's first cell and summary, and finding 4 now say the Neuropixels files
+      are from 9 paired and 4 unpaired mice and that no unit is labeled TS.
+  - claim: fig2e-ast-sustained-clusters
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig2o-ast-greater-cs-shock-responses
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig2o-region-differs-cs-reward
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig2p-ast-more-responsive
+    agrees: true
+    outcome: blocked
+    reason: 'Agree. The parts that can be run are now run and kept separate from the outcomes. "for CS-shock phasic and
+      sustained the CeA share is as large or larger" (reproduce cell 39, and the record''s notes): cell 36 shows otherwise
+      for CS-shock sustained with 10 ms bins, ASt 0.152 against CeA 0.091 under both readings.'
+    response: Outcome kept. Cell 39 and the notes now say the CeA share is as large or larger for CS-shock phasic, larger
+      for CS-shock sustained with 100 ms bins (0.318 against 0.268) and smaller with 10 ms bins (0.091 against 0.152).
+  - claim: fig2q-trajectories-diverge
+    agrees: true
+    outcome: reproduced
+    reason: Agree.
+    response: No change.
+  - claim: figs7-paired-greater-than-unpaired
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs7-cs-reward-sustained-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs7d-paired-more-responsive
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs7f-baseline-rate-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs8-single-trial-divergence
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Each has the reason I gave in round 1, and the printed values support it (reproduce notebook, cells 21,
+      28 to 29 and 32).
+    response: No change.
+  - claim: figs9-sustained-only-cs-shock
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Each has the reason I gave in round 1, and the printed values support it (reproduce notebook, cells 21,
+      28 to 29 and 32).
+    response: No change.
+  - claim: figs10b-paired-more-defensive
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs10-high-defensive-mice-greater-responses
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs10lm-defensive-trials-greater-responses
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs10-no-reward-relationship
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig3b-ast-activation-freezing
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig3c-ast-activation-avoidance
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig3fg-no-motor-onset-response
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48.
+    response: No change.
+  - claim: fig3h-cs-decoded-paired-only
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Each has the reason I gave in round 1, and the printed values support it (reproduce notebook, cells 21,
+      28 to 29 and 32).
+    response: No change.
+  - claim: fig3h-behavior-not-decoded
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 48.
+    response: No change.
+  - claim: fig3j-cs-encoding-glm
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig3k-cs-improves-prediction
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig3l-behavior-encoding-low
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig3m-behavior-no-prediction-gain
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig4eg-drd2-activation-freezing-avoidance
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig4df-drd1-activation-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig4hi-rotarod-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs13-imaging-mice-discriminate
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. It assumes the pixel scale, the every-point freezing rule with incomplete frames left unscored, the
+      9.9 s window, and groups taken from the session description; these are reasonable. "which is why freezing changes
+      little with the scale" (imaging cell 28, the notes and the response) is an inference: the 0.2 to 1.5 px bin does not
+      cover the 1.3 to 2.0 px range that a 20% change of scale moves the threshold through. "5 paired sessions with no movement
+      at the shock" (imaging summary, cell 33): cell 9 shows C6-J588 at 8.3 cm/s after the shock against 2.3 before the
+      tone; the finding''s narrower wording is what the output supports. Remaining point: whether the freezing measure tracks
+      behaviour or the tracking of each video. The share of single-point steps below 0.2 px ranges from 11% to 89% across
+      sessions (cell 26); the every-point and summed readings give almost identical freezing (cell 27), so freezing is mostly
+      frames in which every point barely moves. Removing from the Drd2 paired test the 4 sessions with no shock-locked movement
+      (C1-J642, C6-J588, C6-J650, J933) gives p of about 0.25; the test still fails.'
+    response: 'Verified outcome kept (partially reproduced); a change to reproduced is proposed. Asked for in finding 3,
+      the comparison of the J933 copies shows that the copy used had its cue events 19 to 72 s off its pose, while the other
+      copy''s events fall on the movement at the shock. That copy is now used: Drd2 paired p = 0.042 under the adopted reading,
+      and the criterion holds in 8 of 18 readings (fails with the scale times 0.8 and the lenient reading); the other copy''s
+      result (p = 0.055) is printed beside it. With the copy now used, J933 has a speed peak at the shock
+      and is no longer among the sessions without one. Cell 26 now prints the share of scored frames whose largest point
+      step lies in the band that the scale variants move the threshold through (0.03 to 7.7%), and the inference is replaced
+      by that number. Cell 27 now prints that freezing follows the sub-0.2 px step share across sessions (Spearman rho 0.91)
+      and that the CS-shock minus CS-reward difference tested does not (rho 0.04); cell 28 and the notes say the outputs
+      cannot separate behavior from tracking in the level of freezing. The summary uses the finding''s wording (4 sessions
+      without a speed peak of 20 cm/s or more).'
+  - claim: fig5j-drd2-cs-shock-responses
+    agrees: true
+    outcome: blocked
+    reason: 'Agree (metadata_insufficient). Imaging cell 11 and finding 10, "Each session has 60 CS events and 30 imaged
+      trials": cell 6 shows 27 for K035, 22 for G4B2-C8-6860 and 0 for C3-J670-Disc7Unp.'
+    response: Outcome kept. Cell 11 and finding 10 now give those exceptions. With the J933 copy now used (figs13), the
+      tests on all ROIs give short p = 1.5e-10 and long p = 6.9e-7 (mouse-level 0.16 and 0.13); the notes are updated.
+  - claim: fig5h-drd1-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree (metadata_insufficient).
+    response: No change; no Drd1a session is affected by the J933 copy.
+  - claim: fig5k-drd2-cs-reward-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Agree (metadata_insufficient).
+    response: Outcome kept. With the J933 copy now used, CS-reward short p = 0.016 and long p = 0.671 on all ROIs; notes
+      updated.
+  - claim: fig5m-drd2-rich-clusters-cs-shock
+    agrees: true
+    outcome: blocked
+    reason: Agree (metadata_insufficient).
+    response: Outcome kept. With the J933 copy now used, the adopted reading gives rho 0.536, p = 0.137, and no reading
+      of the twelve reaches p < 0.05; notes and cell 24 updated.
+  - claim: figs14-us-shock-scaling
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs14q-few-salience-neurons
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs15-no-context-encoding
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree. It assumes the transient count, the spike estimate and the freezing measure; these are reasonable. The
+      outcome rests on Drd2 freezing (p = 0.319, n = 5; imaging cell 31); dropping J895 still gives p of about 0.23. The
+      deviation calls the count-each-excursion-once rule "the claims file''s reading", but the claims file only says "peaks
+      above 2 SD"; either reading leaves the outcome unchanged. "Room A is unconditioned for J907, J908, K010, K029, K047":
+      no printed output shows rooms; cell 31 drops the description column. figs15 compares two different sessions per mouse,
+      so differences in tracking between sessions enter the test directly.'
+    response: Outcome kept. The deviation, notes and cell 32 now call it the adopted count of the claims file's "peaks above
+      2 SD". Cell 31 now prints the room read from each file name and the session descriptions; the conditioned context
+      is room B for J907, J908, K010, K029 and K047. It also prints, per mouse, the conditioned minus unconditioned share
+      of sub-0.2 px steps against the freezing difference (Spearman rho 0.88 over 11 mice; the share is higher in the conditioned
+      session in all 11); the notes say the outputs do not separate behavior from tracking in this test.
+  - claim: fig6e-drd2-inhibition-reduces-defense
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs16-drd2-inhibition-freezing-darting
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig6f-drd2-inhibition-no-reward-effect
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: fig6g-j-drd2-inhibition-no-other-effects
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs17-drd1-inhibition-no-effect
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  - claim: figs2-ast-many-degs
+    agrees: true
+    outcome: blocked
+    reason: Agree; the reason (R methods, no R on the runner) is stated.
+    response: No change.
+  - claim: figs12gh-activation-no-epm-effect
+    agrees: true
+    outcome: blocked
+    reason: Agree. The parts that can be run are now run and kept separate from the outcomes.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'The output (cell finding-pose-clock, reproduce cell 13) shows what the finding states: speed at the shock is
+      2.9 to 9.0 cm/s, the best lags are -27.5 to 112.5 s, the last pose time differs from the end of the ephys recording
+      by -63 to 183 s, and 24 of 30 shocks in 3012 and 19 of 29 in 3024 sit within 1 s of the best lag. critical is right:
+      the signals are on different clocks and no file says so. The finding''s sentence on the spike clock should say 8 of
+      12 sessions: cell 12 shows this in 8 of 12, and for the other 4 cell 15 says the clock is not established.'
+    response: Severity kept. The spike clock sentence now says 8 of the 12 sessions, with the other 4 not established.
+  - finding: 2
+    agrees: true
+    reason: 'The output (cell finding-duplicate-session, reproduce cell 8) shows the same identifier and identical spike
+      trains (11 units), trials and pose. critical is right: one session is deposited as two.'
+    response: No change.
+  - finding: 3
+    agrees: true
+    reason: The output (cell finding-duplicate-imaging, imaging cell 5) shows identical fluorescence (13278 x 331), timestamps
+      that differ by 19.9 to 69.3 s, and 30 corrected trials in each copy. That supports a duplicate deposit, which is critical
+      by definition. The output does not compare the two copies' CS event or trial times, so "at least one copy aligns the
+      imaging wrongly to the cues" is inferred, not shown. The rating stays critical; the cell should print that comparison.
+    response: Severity kept. The cell now prints the comparison. Cue event and trial times differ between the copies by
+      19.5 to 71.9 s; 35 of the 60 cue events fall on the same imaging frame in both and the others 1 to 16 frames apart;
+      pose and pose timestamps are identical; body speed in the second after the shock is 23.4 cm/s in the first copy (2.0
+      before the tone) and 1.7 in the second (1.1). The statement now says what this shows, that the second copy's cue events
+      are off its pose, and the first copy is now used.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one proposed change of outcome, figs13-imaging-mice-discriminate, and the analysis behind it in
+    the executed imaging notebook, with the helper module astz.py, the claims file, the attempt record and the paper.
+    Its report is transcripts/mills-2026/verifier-3-report.md; cell numbers in the reason are those of the executed
+    imaging notebook.
+  results:
+  - claim: figs13-imaging-mice-discriminate
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, reproduced (assumed). The numbers come from the data: cell 26 gives Drd1a paired 0.258 against 0.206,
+      t(9) = 3.64, p = 0.0054, Drd2 paired 0.241 against 0.185, t(8) = 2.43, p = 0.042, unpaired p = 0.495 and 0.090, and
+      the paired t-tests recomputed by hand from the per-mouse values match; every range in the proposed reason matches
+      cell 27. The choice was not made to reach the result: the only change is which J933 copy is used, which rests on a
+      check that does not depend on the outcome (cell 5, cue onsets 19.5 to 71.9 s apart, body speed 23.4 against 1.7
+      cm/s after the shock; cell 9, peak speed at lag 0 as in the aligned sessions of the same cohort). The criterion is
+      applied as written, and the lenient reading, which fails, counts missing points as still, as faulted in round 1.
+      Caveats for the notes: the assumed cm per pixel is an upper bound, so the true scale factor is at or below 1, the
+      direction in which Drd2 paired moves toward failure, though it reaches p 0.051 only at times 0.8 (body points
+      spanning about 32 of 40 cm, unlikely); "the criterion held in 2 of 18 readings" with the other J933 copy has no
+      output behind it; leaving out C1-J642, C6-J588 and C6-J650 gives Drd2 paired p of about 0.15 with n = 6, so the
+      result rests on all 9 mice, though no stated rule excludes them; the outcome should stay assumed.'
+    response: 'Outcome set to reproduced, assumed, and the proposal removed. The notes and imaging cell 28 now state the
+      direction of the scale error. The "2 of 18" sentence is removed from the notes and cell 28. Cell 27 now prints the
+      Drd2 paired test without the three sessions (6 mice, 0.334 against 0.275, t(5) = 1.70, p = 0.15), and the notes and
+      cell 28 give it. The imaging summary, the summary of the main notebook and the README give the new outcome.'
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: In the 12 Open Ephys sessions the pose is not on the clock of the trials table and the spikes, and
+    nothing in the files says so. Body speed does not peak at any recorded shock (2.9 to 9.0 cm/s at the shock
+    times). It peaks 7 to 27.5 s before them in four 2018 sessions and 7 and 39 s after them in two, and has no
+    clear peak in the 2019 sessions (largest 8.6 to 11.9 cm/s, 34.5 to 112.5 s away). The last pose time differs
+    from the end of the ephys recording by -63 to 183 s. Per shock, the speed peak falls within 1 s of the
+    session's best lag in 24 of 30 trials in 3012 and 19 of 29 in 3024, so some sessions may be off by one
+    fixed offset, which the files do not give. Spikes share the trial clock in 8 of the 12 sessions (strong onset
+    responses at the true onsets only); in the other 4 no onset response is seen, so their spike clock is not
+    established. Any analysis of freezing or darting against spikes or cues in these sessions comes out
+    wrong.
+  notebook: reproduce_mills_2026.ipynb
+  output: finding-pose-clock
+- kind: other
+  about: data
+  severity: critical
+  statement: The Open Ephys session of mouse 6197 is deposited twice, as sub-6197-20190718-daijobuDiscD4_ecephys+image.nwb
+    and sub-6197-20190718-daijobuDiscD4_ses-6197-2019-07-18-16-31-26-daijobuDiscD4_ecephys+image.nwb. The two
+    have the same identifier and identical spike trains (11 units), trials and pose. A user who takes every file
+    as a session counts this mouse twice.
+  notebook: reproduce_mills_2026.ipynb
+  output: finding-duplicate-session
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The imaging session of J933 is deposited twice (sub-J933-Disc4_image+ophys.nwb and
+    sub-J933-Disc4_ses-J933-Disc4_image+ophys.nwb) with identical fluorescence (331 ROIs) and identical pose with
+    identical pose timestamps, but imaging timestamps, trial times and cue event times that differ between the
+    copies by 19.5 to 71.9 s, both with all 30 trials marked as corrected to the behavior clock. The two copies
+    place 35 of the 60 cue events at the same imaging frame and the others 1 to 16 frames apart. Against the pose
+    they differ. Body speed in the second after the shock is 23.4 cm/s in the first copy (2.0 cm/s before the
+    tone) and 1.7 cm/s in the second (1.1 cm/s), so the second copy's cue events are off the clock of its pose.
+    Nothing in the files says which copy is right; an analysis of behavior against the cues on the second copy
+    comes out wrong.
+  notebook: imaging_mills_2026.ipynb
+  output: finding-duplicate-imaging
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The 13 Neuropixels files hold units, raw voltage and histology, but no trials table, cue or shock
+    events, port entries or pose. These are 5 of the paper's 15 paired ASt mice, 4 of its 8 CeA mice and all 4
+    unpaired electrophysiology mice; no unit in the files is labeled TS, while the paper's Neuropixels tracks also
+    target TS (Figure 2B). Their units cannot be aligned to the task, which blocks
+    the region comparisons, the paired against unpaired comparisons and the GLM.
+  notebook: reproduce_mills_2026.ipynb
+  output: finding-npx-no-events
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: Neuropixels units carry no brain region, and every electrode of a probe is labeled with one region (ASt
+    on the nine ASt probes, CeA on the four CeA probes), while the paper reports TS and CeA units recorded on these
+    probes. TS units cannot be identified; units carry a probe_depth with no regional boundaries.
+  notebook: reproduce_mills_2026.ipynb
+  output: finding-npx-no-events
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The imaging files hold all CNMF-E ROIs with no mark of the manually curated neurons the paper
+    analyses (the ROI table has only roi_name and image_mask). There are 847, 608, 1189 and 625 ROIs in paired and
+    unpaired Drd1a and Drd2 mice against the paper's 320, 237, 296 and 257 neurons, 2.4 to 4 times as many. The mice
+    match the paper's groups (10, 8, 9 and 6) when the group is read from the session description. Six Drd1a
+    sessions hold 1 to 7 ROIs.
+  notebook: imaging_mills_2026.ipynb
+  output: finding-imaging-counts
+- kind: other
+  about: data
+  severity: major
+  statement: In 4 of the 19 paired imaging discrimination sessions (C1-J642, C6-J588, C6-J650 and K008), body
+    speed shows no peak of 20 cm/s or more within 1 s of the shock at the end of the CS-shock tone (largest 10.2 to
+    25.2 cm/s, at lags of -8.5 to 0.5 s). In the other 15 it peaks there at 22.6 to 55.3 cm/s (J933 taken from the
+    copy whose cue events match its pose; finding 3). Either no
+    shock was given in those sessions, or their stimulus events or pose are off the clock; the data do not settle
+    which.
+  notebook: imaging_mills_2026.ipynb
+  output: finding-imaging-shock-motion
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The paper states that raw and processed data are on DANDI:001203, but the dandiset holds no RNAscope
+    data, no optogenetic sessions (open field, place preference, plus maze, rotarod, discrimination with
+    inhibition) and no unpredicted-US imaging sessions. Thirteen RNAscope and optogenetic claims and the two US
+    claims cannot be tested.
+  notebook: imaging_mills_2026.ipynb
+  output: finding-missing-experiments
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Pose is given in pixels with no scale, so freezing (0.08 cm per frame) and darting (45 cm/s) cannot be
+    computed as defined without an assumed scale. The extent of the body points (about 800 by 610 pixels, aspect
+    1.29 to 1.41) fits the 30 by 40 cm floor at about 0.05 cm per pixel.
+- kind: other
+  about: data
+  severity: minor
+  statement: The imaging timestamps of the unpaired session G4B2-C8-6860 are not corrected to the behavior clock
+    (all 22 trials fallback_uncorrected; every other file with imaging has 27 or 30 imaged trials, all corrected). Seven sessions hold an extra trial
+    typed 'undefined' outside the LED session, and sub-C3-J670-Disc7Unp holds no imaging.
+  notebook: imaging_mills_2026.ipynb
+  output: finding-imaging-timing
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The Open Ephys files do not say whether a mouse was in the paired or the unpaired group (no subject
+    description). The Neuropixels files do. The event times show it (in 11 sessions every shock co-terminates with
+    a CS-shock tone, as in paired mice, and in 3012 28 of the 30 shocks do, the other two having no logged tone), and the count of unpaired Neuropixels mice agrees.
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors. (1) Figure 5M, what is the "soft normalization of neurons to a maximum
+    z-score of 10"? Scaling down to a maximum of 10 was assumed; clipping at 10 and a soft division are shown. (2) Figure S15, how were calcium transient peaks detected and spikes estimated? Counting every local
+    maximum above 2 SD gives a context difference for Drd2 (p = 0.042); counting each excursion above 2 SD or 3 SD
+    once does not. (5) Freezing, how are body points that SLEAP did not find treated? Counting them as still or
+    leaving such frames out changes the Drd2 tests of Figures S13 and S15. (3) Figure S8E-F, what is the unit
+    of the Wilcoxon test (animals or iterations) and the bin size? Per animal the test cannot reach the reported
+    p < 0.01 with the animals available. (4) Figure S9, which mice and trials enter the over-2-s latency group?
+    All 10 Open Ephys ASt mice here have such trials, where the paper has 9 of 15 mice and 96 neurons.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: In the imaging files, paired or unpaired is given only in the free-text session description ("CS-tone
+    paired with US delivery" or "CS-tone an US delivery are unpaired"). The subject names mark it for some
+    unpaired mice ('Unp', 'UNP') and not for seven others (G2B1-J915, G2B2-J917, G2B3-K036, G2B4-K054, G4B1-K010,
+    G4B2-J919, G4B3-K029), and the subject has no group field. A user who reads the group from the names puts 7
+    unpaired mice with the paired ones.
+  notebook: imaging_mills_2026.ipynb
+  output: finding-imaging-counts
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: >-
+    The imaging traces are at 15 frames/s (frames 0.0667 to 0.0673 s apart in all 34 files with imaging), where
+    the STAR Methods say the recordings, acquired at 15 frames per second, were temporally downsampled by a factor
+    of two. Each discrimination session has 45 CS-reward events and 15 imaged CS-reward trials (13 in K035, 10 in
+    G4B2-C8-6860), where the Methods say every other reward trial was imaged; counting every CS-reward event that a
+    clip covers to 10 s after onset gives 17 to 19 in seven sessions. The clips start a median 9.87 s before the
+    cue, later than 10 s before it in 97.9% of the 987 imaged trials, so the 10 s baseline of the Methods is not
+    complete.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-9
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: >-
+    In the pose of the imaging sessions, the largest frame-to-frame step over the 14 body points is below 0.5 px
+    in 19.47% of the 3686026 discrimination-session frame pairs with all points present and 1.6 px or more in
+    80.53%, with 126 frame pairs between; in the context sessions it is 14.69% and 85.30%, with 38 between. The
+    near-still frames repeat the previous pose almost exactly, and the files do not say whether they are still
+    frames or repeated video frames. The paper's freezing rule (every point below 0.08 cm per frame, about 1.6 px at
+    the scale the chamber suggests) counts only these frames for any scale that puts the threshold between 0.5 and
+    1.6 px.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-12
+reconciliation:
+  earlier: mills-2026-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: >-
+      Finding 1 of mills-2026-02 reports the same pose clock problem in the 12 Open Ephys sessions, shown from the
+      body speed at the shocks (peaks 7 to 27.5 s off in four 2018 sessions, no clear peak in the 2019 sessions)
+      where the earlier record used the nose at port entries. The earlier record's imaging lags of 0.2 to 4 s are not
+      restated; findings 3 and 7 report imaging sessions whose events or shocks are off the pose.
+  - finding: 2
+    status: still_present
+    now: 4
+    note: >-
+      Finding 4 reports the same 13 Neuropixels files with units but no trials table, events, port entries or pose,
+      which hold all 4 unpaired mice, 5 paired ASt mice and 4 CeA mice.
+  - finding: 3
+    status: still_present
+    now: 5
+    note: >-
+      Finding 5 reports the same single region label per probe, with no TS unit and a probe_depth with no regional
+      boundaries. The counts 1515, 885 and 633 below 50 Hz (686, 177 and 410 with the Neuropixels units labeled good)
+      are in its fig2-recorded-neurons notes, the same as the earlier record's.
+  - finding: 4
+    status: still_present
+    now: 6
+    note: >-
+      Finding 6 reports the same uncurated CNMF-E ROIs with no column marking the curated neurons, 847, 608, 1189 and
+      625 ROIs against the paper's 320, 237, 296 and 257 neurons.
+  - finding: 5
+    status: still_present
+    now: 8
+    note: >-
+      Finding 8 reports the same missing RNAscope, optogenetic and unpredicted-US imaging data; it counts thirteen
+      RNAscope and optogenetic claims and two US claims, where the earlier record counted fifteen claims.
+  - finding: 6
+    status: still_present
+    now: 3
+    note: >-
+      Both duplicates are reported again, the 6197 Open Ephys session in finding 2 and the J933 imaging session in
+      finding 3, where the copy sub-J933-Disc4_ses-J933-Disc4 has cue events 19.5 to 71.9 s from the other copy's and
+      off its own pose. The earlier record's port entry count in that copy (55 against 193) is not restated.
+  - finding: 7
+    status: still_present
+    now: 11
+    note: >-
+      Finding 11 reports the same missing group in the Open Ephys files and also takes the 12 mice as paired, from
+      the shocks that co-terminate with CS-shock tones.
+  - finding: 8
+    status: still_present
+    now: 9
+    note: >-
+      Finding 9 reports the same pose in pixels with no scale and infers about 0.05 cm per pixel from the chamber,
+      the earlier record's about 20 px/cm in discrimination sessions.
+  - finding: 9
+    status: still_present
+    now: 14
+    note: >-
+      Frames are 0.0667 to 0.0673 s apart in all 34 files with imaging, 32 sessions have 15 imaged CS-reward trials
+      of 45 (17 to 19 covered CS-reward events in seven), and clips start a median 9.87 s before the cue
+      (earlier_findings.ipynb, finding-earlier-9).
+  - finding: 10
+    status: not_checked
+    note: >-
+      This finding records checks that passed, not a problem, and protocol pilot-20 records no passed check as a
+      finding, so there is nothing to carry over. Repeated in earlier_findings.ipynb (finding-earlier-10), CS-shock
+      tones last 20 s, CS-reward tones end a median 0.40 s after the first port entry and the imaging mice are 10, 8,
+      9 and 6, but at the true onsets no unit of session 3026 passes the response test (finding 1 of mills-2026-02
+      reports 4 of 12 sessions with no onset response).
+  - finding: 11
+    status: still_present
+    now: 12
+    note: >-
+      Finding 12 asks again the earlier questions on the Figure S9 over-2-s latency group and on the Figure 5M soft
+      normalization; the earlier question on a record of curated neurons and Neuropixels regions is the subject of
+      its findings 5 and 6.
+  - finding: 12
+    status: still_present
+    now: 15
+    note: >-
+      The largest step over the 14 points is below 0.5 px in 19.47% of the discrimination-session frame pairs and
+      14.69% of the context ones, and only 126 and 38 frame pairs lie between 0.5 and 1.6 px
+      (earlier_findings.ipynb, finding-earlier-12).
+  outcomes:
+  - claim: fig2-recorded-neurons
+    earlier: not_reproduced
+    cause: label
+    note: >-
+      Both count the same units below 50 Hz by each probe's or file's region label, 1515 paired ASt, 0 TS, 885 CeA
+      and 633 unpaired ASt against the paper's 193, 212, 145 and 71. The earlier attempt judged these counts against
+      the criterion as not reproduced; this attempt blocked the claim (metadata_insufficient), since the files have
+      no per-unit region and the units the criterion counts cannot be formed.
+    confidence: high
+  - claim: fig3h-cs-decoded-paired-only
+    earlier: not_reproduced
+    cause: random
+    note: >-
+      Both run the code's decoder on the same 6 paired Open Ephys mice from the claim's seed, but they use the
+      generator differently (the earlier notebook sorts the drawn onsets before the fold split, cell
+      claim:fig3h-cs-decoded-paired-only), so the claim's seed gives U = 32, p = 0.026 earlier and U = 34, p = 0.0087
+      here. Under the four other seeds p is 0.015 to 0.065 earlier and 0.026 to 0.065 here, so p < 0.01 is reached in
+      1 of 10 runs.
+    supports: not_reproduced
+    confidence: high
+  - claim: fig5j-drd2-cs-shock-responses
+    earlier: partially_reproduced
+    cause: label
+    note: >-
+      Both test all CNMF-E ROIs of the same 9 paired and 6 unpaired Drd2-Cre mice (1189 and 625) and find paired
+      higher in both windows (earlier t(1812) = 6.23 and 5.03, here 6.44 and 4.98), with counts outside tolerance.
+      The earlier attempt called this partially reproduced with all ROIs as a deviation; this attempt blocked the
+      claim (metadata_insufficient), since the curated neurons the criterion counts are not marked in the files.
+    confidence: high
+  - claim: fig5h-drd1-no-difference
+    earlier: not_reproduced
+    cause: label
+    note: >-
+      Both find all four t-tests significant on all ROIs of the Drd1a-Cre mice, paired above unpaired (earlier 847
+      and 608 ROIs, p 3.5e-5 to 0.0032; here 847 and 572 with corrected trials, p 2.8e-5 to 0.0091). The earlier
+      attempt judged the claim of no difference on these ROIs as not reproduced; this attempt blocked it, as
+      fig5j-drd2-cs-shock-responses.
+    confidence: high
+  - claim: fig5k-drd2-cs-reward-no-difference
+    earlier: not_reproduced
+    cause: label
+    note: >-
+      On the same 1189 and 625 Drd2 ROIs both find the short window higher in paired ROIs (p = 0.034 earlier, p =
+      0.016 here) and the long window not different (p = 0.61 and 0.671). The earlier attempt judged this as not
+      reproduced; this attempt blocked the claim, as fig5j-drd2-cs-shock-responses.
+    confidence: high
+  - claim: fig5m-drd2-rich-clusters-cs-shock
+    earlier: not_reproduced
+    cause: label
+    note: >-
+      On the same 2036 paired ROIs neither attempt finds a reading with a positive Spearman correlation at p < 0.05
+      (rho -0.12 to 0.47 over eight readings earlier, -0.150 to 0.593 over twelve here). The earlier attempt called
+      this not reproduced; this attempt blocked the claim with fig5j-drd2-cs-shock-responses, on which it depends.
+    confidence: high
+  - claim: fig2o-region-differs-cs-reward
+    earlier: partially_reproduced
+    cause: label
+    note: >-
+      Both find the ASt CS-reward phasic z above 0 (7.09, t(111) = 7.79, p = 3.9e-12) and neither can run the
+      three-region ANOVAs (no TS unit, 22 CeA units in 2 mice; ASt against CeA p = 0.061). The earlier attempt called
+      the claim partially reproduced on the ASt part; this attempt blocked it (data_missing), as the region
+      difference the criterion tests cannot be run.
+    confidence: high
+  - claim: figs10-no-reward-relationship
+    earlier: partially_reproduced
+    cause: label
+    note: >-
+      Both run only the repeated measures ANOVA over latency quartiles, on the same 111 units of 10 Open Ephys mice,
+      with the same results (p = 0.14 with 100 ms bins and tone-duration latency, p = 0.047 with 10 ms bins); the
+      one-way ANOVA needs unpaired mice with events, which no file holds. The earlier attempt called the claim
+      partially reproduced; this attempt blocked it (data_missing), as a claim of absence on two tests is not judged
+      on one.
+    confidence: high
+  protocol: >-
+    docs/pilot-notes.md has no section after pilot-14, so the changes are taken from docs/protocol.md. Pilot-19 asked
+    each finding for the code that shows it (notebook and output) and the versions it was seen in, which the
+    findings of mills-2026-02 give and those of mills-2026-01 do not. Pilot-20 stopped recording checks that passed
+    as findings rated none; mills-2026-01 recorded one (finding 10) and mills-2026-02 records none. Neither change
+    bears on an outcome that differs between the two attempts.

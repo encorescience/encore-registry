@@ -1,0 +1,284 @@
+# Claims for Dent et al. (2021), PLOS ONE, doi:10.1371/journal.pone.0258000, "The effect of
+# music on body sway when standing in a moving virtual environment", on PhysioNet
+# body-sway-music-vr.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC8478188, JATS
+# flattened to paper/10.1371-journal.pone.0258000.txt). Introduction, Methods, Results,
+# Discussion, Conclusion and the legends of Figures 1 to 3. The paper has no supplement. No
+# PDF was supplied, so Figures 2 (AP COP coherence at 0.1 and 0.25 Hz per condition) and 3
+# (AP COP RMS and AP average COP velocity per music condition) were not seen; the paper
+# prints no condition means, only F statistics and p-values, so no claim needs a figure value.
+# The text holds no data availability statement and no reference list.
+#
+# Code read: the paper links no code. The analysis was a custom Matlab program (not
+# published), the sway area used the "adapted code" of Duarte and Zatsiorsky (reference 15,
+# not named further in the text), and the statistics were run in SAS 9.4.
+#
+# Data the paper used: 28 healthy college students (13 men, 15 women, 18 to 35 years), each
+# standing barefoot on a Bertec balance plate wearing an Oculus Rift headset, feet shoulder
+# width apart, hands by the sides. 12 trials of 60 s per subject, in random order, one per
+# combination of 3 visual conditions (eyes closed; eyes open on a static VR street scene;
+# the scene translating sinusoidally, +/- 5 m, in the anterior-posterior (AP) direction at
+# 0.1 Hz) and 4 music conditions (no music; Mozart's Jupiter symphony at constant volume;
+# the same with volume shifting low to high at 0.1 Hz; and at 0.25 Hz). With both 0.1 Hz
+# translation and 0.1 Hz volume shifting, the two started together, volume rising with
+# forward scene motion. Measured: center of pressure (COP) in AP and medial-lateral (ML)
+# directions at 1000 Hz. Derived: AP and ML average COP velocity, AP and ML COP RMS, sway
+# area, and AP and ML coherence with the 0.1 Hz and 0.25 Hz stimuli.
+#
+# Method fixed by the paper (Methods, Data collection and analysis, and statistics paragraph):
+# COP low-pass filtered at 4 Hz with a 4th order Butterworth filter; RMS computed in six 10 s
+# intervals of each trial and averaged over them; sway area by the method of Duarte and
+# Zatsiorsky; a 3x4 (visual by music) repeated-measures ANOVA per measure, p < 0.05, with
+# Bonferroni post hoc comparisons "when appropriate". The reported degrees of freedom,
+# F(2,54) and F(3,81), are those of an uncorrected univariate repeated-measures ANOVA on all
+# 28 subjects, so no sphericity correction is applied and no subject is excluded. The
+# printed p-values agree with this: the upper tails of F(2,54) = 3.91, F(3,81) = 5.08, 5.64
+# and 2.79 are 0.026, 0.0028, 0.0015 and 0.0457 (0.0455 printed).
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Filter direction (single pass or zero phase). A standard choice, zero phase (filtfilt);
+#     it cannot change velocity or RMS materially after a 4 Hz low pass.
+#   - Average COP velocity. Read as the mean absolute sample-to-sample velocity (path length
+#     in that direction over the trial duration), the standard measure; a signed mean would
+#     be near zero and is not a plausible reading.
+#   - RMS. (a) each 10 s interval taken about its own mean; (b) about the whole-trial mean.
+#   - Sway area. (a) the 95% prediction ellipse area from the principal components of the AP
+#     and ML COP, as in Duarte's code; (b) the 95% confidence ellipse area.
+#   - Coherence. The reference signal is the stimulus at 0.1 or 0.25 Hz; the text does not
+#     say whether the recorded stimulus or a sinusoid at that frequency was used, nor what
+#     reference was used in trials without that stimulus. Read as (a) a sinusoid at the
+#     frequency from trial onset, in every trial; (b) the recorded stimulus signal where the
+#     dataset holds one. The estimator is not given; readings (i) magnitude-squared coherence
+#     by Welch's method with Matlab mscohere defaults (8 Hamming segments, 50% overlap);
+#     (ii) 20 s Hamming segments with 50% overlap. The value is taken at the frequency bin
+#     nearest the stimulus frequency.
+#   - Bonferroni post hoc. (a) paired t-tests on each subject's marginal means (averaged over
+#     the other factor), p multiplied by the number of pairs; (b) Bonferroni-adjusted
+#     comparisons of least-squares means using the ANOVA's pooled error term, as SAS LSMEANS
+#     gives them.
+#   - The F statistics are given 10% tolerance (protocol default); the p-values are recorded
+#     under statistics.
+schema_version: 2
+dataset:
+  archive: physionet
+  id: body-sway-music-vr
+paper: doi:10.1371/journal.pone.0258000
+claims:
+- id: visual-ap-rms
+  statement: Translation of the VR scene at 0.1 Hz increased AP COP RMS compared with eyes
+    closed and with the static scene, a main effect of visual condition F(2,54) = 42.55, p <
+    0.0001.
+  source: Results, paragraph 1
+  quote: Translation of the VR scene also led to increased levels of sway compared to the eyes
+    closed and no scene translation conditions AP COP RMS [F(2,54) = 42.55, p <.0001)]
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of visual stimulus
+    statistic: F(2,54) = 42.55
+    p: 0.0001
+    p_relation: "<"
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of visual stimulus on AP COP RMS
+    value: 42.55
+    tolerance: 4.26
+  criterion: Per trial, AP COP filtered as the Methods state, RMS in six 10 s intervals
+    averaged (readings (a) and (b) of the opening comment). A 3x4 repeated-measures ANOVA
+    (uncorrected, as the degrees of freedom show) over the 28 subjects. Reproduced when the
+    visual main effect has p < 0.05, F is within tolerance, and Bonferroni post hoc
+    comparisons (readings (a) and (b)) show translation above both eyes closed and the static
+    scene. Partially reproduced when the main effect is significant with translation highest
+    but F is outside tolerance or a post hoc comparison fails.
+- id: visual-ap-velocity
+  statement: Translation of the VR scene increased AP average COP velocity compared with eyes
+    closed and with the static scene, F(2,54) = 89.26, p < 0.0001.
+  source: Results, paragraph 1
+  quote: Translation of the VR scene also led to increased levels of sway compared to the eyes
+    closed and no scene translation conditions ... AP COP velocity [F(2,54) = 89.26, p <.0001)]
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of visual stimulus
+    statistic: F(2,54) = 89.26
+    p: 0.0001
+    p_relation: "<"
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of visual stimulus on AP average COP velocity
+    value: 89.26
+    tolerance: 8.93
+  criterion: Average velocity as read in the opening comment, per trial over the 60 s. The
+    same ANOVA and judgement as visual-ap-rms.
+- id: visual-ml-velocity
+  statement: Translation of the VR scene increased ML average COP velocity compared with eyes
+    closed and with the static scene, F(2,54) = 3.91, p = 0.026.
+  source: Results, paragraph 1
+  quote: Translation of the VR scene also led to increased levels of sway compared to the eyes
+    closed and no scene translation conditions ... average ML COP velocity [F(2,54) = 3.91, p =
+    0.0260)]
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of visual stimulus
+    statistic: F(2,54) = 3.91
+    p: 0.026
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of visual stimulus on ML average COP velocity
+    value: 3.91
+    tolerance: 0.39
+  criterion: As visual-ap-velocity, on the ML COP.
+- id: visual-ap-coherence
+  statement: AP COP coherence at 0.1 Hz, the frequency of the scene translation, was
+    significantly elevated when the moving VR scene was viewed, F(2,54) = 59.35, p < 0.0001,
+    and was highest under 0.1 Hz VR motion.
+  source: Results, paragraph 1; Figure 2 and its legend
+  quote: Further AP COP coherence at 0.1 Hz, the frequency of the scene translation was
+    significantly elevated [F(2,54) = 59.35, p <.0001)] when the moving VR scene was viewed
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of visual stimulus
+    statistic: F(2,54) = 59.35
+    p: 0.0001
+    p_relation: "<"
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of visual stimulus on AP COP coherence at 0.1 Hz
+    value: 59.35
+    tolerance: 5.94
+  criterion: Coherence of the AP COP with the 0.1 Hz reference at 0.1 Hz, under the readings
+    of the opening comment (reference (a) or (b), estimator (i) or (ii)). The same ANOVA and
+    judgement as visual-ap-rms, with translation required above eyes closed and the static
+    scene. Reproduced when this holds under at least one reading; every reading is shown.
+- id: music-ap-rms
+  statement: Music with volume shifting at 0.1 Hz increased AP COP RMS compared with the other
+    auditory conditions, a main effect of music F(3,81) = 5.08, p = 0.0028.
+  source: Results, paragraph 2; Figure 3, left
+  quote: Listening to music with the volume shifting at 0.1 Hz increased body sway compared to
+    the other auditory conditions ( Fig 3 ). Significant main effects for music showed
+    increased AP COP RMS [F(3,81) = 5.08, p = 0.0028)]
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of music
+    statistic: F(3,81) = 5.08
+    p: 0.0028
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of music on AP COP RMS
+    value: 5.08
+    tolerance: 0.51
+  criterion: AP COP RMS as in visual-ap-rms; the same ANOVA. The paper reports no post hoc
+    result for music, so "compared to the other auditory conditions" is read as (a) the
+    0.1 Hz music condition has the highest marginal mean of the four, or (b) it is
+    significantly above each of the other three by Bonferroni post hoc comparisons
+    (readings (a) and (b) of the opening comment). Reproduced when the music main effect has
+    p < 0.05, F is within tolerance and reading (a) holds; the post hoc results are reported.
+    Partially reproduced when the main effect is significant with 0.1 Hz music highest but F
+    is outside tolerance.
+- id: music-ap-velocity
+  statement: Music with volume shifting at 0.1 Hz increased AP average COP velocity compared
+    with the other auditory conditions, F(3,81) = 5.64, p = 0.0015.
+  source: Results, paragraph 2; Figure 3, right
+  quote: Significant main effects for music showed increased AP COP RMS [F(3,81) = 5.08, p =
+    0.0028)], and average velocity [F(3,81) = 5.64, p = 0.0015)]
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of music
+    statistic: F(3,81) = 5.64
+    p: 0.0015
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of music on AP average COP velocity
+    value: 5.64
+    tolerance: 0.56
+  criterion: AP average COP velocity as in visual-ap-velocity; the same test and judgement as
+    music-ap-rms.
+- id: music-ml-velocity
+  statement: ML average COP velocity was also significantly increased in the 0.1 Hz music
+    condition, F(3,81) = 2.79, p = 0.0455.
+  source: Results, paragraph 2
+  quote: Average COP velocity in the ML direction was also significantly increased in the 0.1 Hz
+    music condition [F(3,81) = 2.79, p = 0.0455)]
+  statistics:
+  - test: 3x4 repeated-measures ANOVA, main effect of music
+    statistic: F(3,81) = 2.79
+    p: 0.0455
+    n: 28 subjects
+  expected:
+  - quantity: F, main effect of music on ML average COP velocity
+    value: 2.79
+    tolerance: 0.28
+  criterion: As music-ap-velocity, on the ML COP.
+- id: no-other-ml-or-area-effects
+  statement: Apart from the visual and music main effects on ML average COP velocity, no main
+    effect or interaction was significant for any ML COP measure or for the sway area.
+  source: Results, paragraph 3
+  quote: With the exception of the effects of music and visual stimulus on average ML COP
+    velocity, no other significant main effects or interactions were observed for any of the ML
+    COP measures or on the area of the body sway
+  criterion: A claim of absence, judged on the paper's test, the 3x4 repeated-measures ANOVA at
+    p < 0.05, applied to ML COP RMS (visual, music, interaction), the interaction for ML
+    average velocity, ML coherence at 0.1 Hz and at 0.25 Hz (visual, music, interaction
+    each), and sway area (visual, music, interaction), 13 tests in all, with the measures
+    defined as in the opening comment. Reproduced when none is significant; not reproduced
+    when any is. Each F and p is reported, with the measure and effect of any significant
+    test. For RMS, coherence and area, each reading of the measure is shown; when the
+    readings give different outcomes, the author proceeds as the protocol says for readings
+    (author, step 1.6).
+- id: no-matching-enhancement
+  statement: Matching 0.1 Hz music volume shifts to the 0.1 Hz VR translation did not increase
+    body sway beyond unmodified music and music shifting at 0.25 Hz under translation; the
+    hypothesis was not supported.
+  source: Discussion, paragraphs 1 and 2
+  quote: Matching a 0.1 Hz auditory stimulus with a translating VR scene did not appear to
+    enhance the effect of the visual stimulation as sway was no different in these sound
+    conditions compared to the unmodified music and music shifting volume at 0.25 Hz
+  criterion: A claim of absence. The paper names no test for it and reports no interaction for
+    the AP measures, so the test is read as the visual by music interaction of the 3x4
+    repeated-measures ANOVA at p < 0.05, for AP COP RMS, AP average COP velocity and AP
+    coherence at 0.1 Hz. Reproduced when no interaction is significant, or when a significant
+    interaction does not have 0.1 Hz music raising sway above unmodified music and 0.25 Hz
+    music under translation; not reproduced when an interaction is significant with 0.1 Hz
+    music raising sway above both under translation. The choice of test is open (the paper
+    names none); the comparison below is the other reading the Discussion allows. As a
+    variant, within the translation condition, Bonferroni post hoc comparisons of 0.1 Hz
+    music against unmodified music and 0.25 Hz music (the Discussion's comparison) and
+    against no music (the abstract's) are shown with the effect sizes.
+- id: music-025-no-effect
+  statement: Music shifting at 0.25 Hz produced body sway at the same levels as unmodified
+    music and no music.
+  source: Discussion, paragraph 3
+  quote: More surprising was that listening to music shifting at 0.25 Hz produced body sway at
+    the same levels observed with the unmodified music and no music conditions
+  depends_on:
+  - music-ap-rms
+  - music-ap-velocity
+  criterion: A claim of absence, judged on the paper's post hoc test, Bonferroni comparisons
+    after the music main effect (Methods, statistics paragraph), among 0.25 Hz music,
+    unmodified music and no music, for AP COP RMS and AP average COP velocity (the measures
+    of Figure 3), at adjusted p < 0.05. The Bonferroni family is not stated; it is read as
+    all six pairs of the four music conditions, under post hoc readings (a) and (b) of the
+    opening comment. Reproduced when no comparison of 0.25 Hz music with unmodified music or
+    with no music is significant for either measure; not reproduced when any is. The mean
+    differences are reported.
+- id: music-no-coherence-effect
+  statement: Music volume shifting at 0.1 Hz and 0.25 Hz had no more effect on AP COP
+    coherence than unmodified music and no music.
+  source: Figure 2 legend
+  quote: Music volume shifting at 0.1 Hz and 0.25 Hz appeared to have no more effect on
+    coherence than the unmodified music and no music conditions
+  criterion: A claim of absence. The paper reports no test for it; read as its 3x4
+    repeated-measures ANOVA at p < 0.05, the music main effect on AP COP coherence at 0.1 Hz
+    and at 0.25 Hz, coherence as in the opening comment. Reproduced when neither is
+    significant, or when a significant effect does not have 0.1 Hz or 0.25 Hz music above
+    both unmodified music and no music; not reproduced when either is significant with 0.1 Hz
+    or 0.25 Hz music above both. The condition means are reported.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Opening comment, added that the printed p-values equal the uncorrected F(2,54) and F(3,81) tails (0.026, 0.0028, 0.0015, 0.0457), which supports the uncorrected ANOVA reading.
+  - no-other-ml-or-area-effects, removed the partial (one to four) and not reproduced (five or more) counts, which the paper does not give; a claim of absence is now not reproduced when any of the 13 tests is significant, as the protocol says, and readings that disagree follow the protocol rule.
+  - no-matching-enhancement, statement named the comparison conditions as the Discussion does (unmodified music and 0.25 Hz music); the earlier wording did not settle whether no music was included.
+  - no-matching-enhancement, criterion left a significant interaction in another direction undecided; it now counts as reproduced, since only a 0.1 Hz music increase under translation contradicts the claim. Noted that the paper names no test, so the interaction is a reading and the within-translation post hoc comparison is the other.
+  - music-no-coherence-effect, criterion left a significant music effect in another direction undecided; it now fails the claim only when 0.1 Hz or 0.25 Hz music is above unmodified and no music, which is what the legend denies.
+  - Open, no-matching-enhancement, the paper names no test for this claim; the interaction (decisive here) and the within-translation Bonferroni comparisons (shown as a variant) can disagree.
+  - Open, music-ap-rms and music-ap-velocity, the paper reports no post hoc result for "compared to the other auditory conditions"; the file judges on 0.1 Hz music having the highest mean and reports the post hoc tests.
+  - Open, coherence reference signal and estimator, and the RMS, sway area and post hoc readings, as the opening comment lists them; no code was published to settle them.

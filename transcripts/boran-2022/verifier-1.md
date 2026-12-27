@@ -1,42 +1,42 @@
-# 000575 · verifier-1 · run 41132554087
+# boran-2022 · verifier-1 · run 48924720904
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null; wc -c *
+cd  ls -la; ls paper docs docs/* 2>/dev/null | head -50
 ```
 
 ```
-Exit code 1
-total 308
-drwxr-xr-x 6 runner runner    4096 Oct 30 21:58 .
-drwxr-xr-x 7 runner runner    4096 Oct 30 21:58 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .bashrc
-drwxr-xr-x 5 runner runner    4096 Oct 30 21:58 .claude
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.development
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.development.local
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.local
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.production
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.production.local
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.test
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .env.test.local
-drwx------ 2 runner runner    4096 Oct 30 21:58 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .github
--rw-r--r-- 1 runner runner       0 Oct 30 21:58 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .idea
-[... 37 more lines not kept]
+total 324
+drwxr-xr-x 6 runner runner    4096 Dec 12 04:01 .
+drwxr-xr-x 8 runner runner    4096 Dec 12 04:01 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 03:19 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 03:19 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 12 04:01 .claude
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .env.test.local
+drwx------ 2 runner runner    4096 Dec 12 04:01 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 03:19 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 03:19 .github
+-rw-r--r-- 1 runner runner       0 Dec 12 04:01 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 03:19 .idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 03:19 .mcp.json
+[... 22 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "10.1016-j.neuroimage.2022.119123.yaml"
+ "file_path": "boran-2022.yaml"
 }
 ```
 
@@ -68,32 +68,32 @@ crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .idea
 
 ```json
 {
- "file_path": "mtl_wm.py"
+ "file_path": "mtlwm.py"
 }
 ```
 
 ```
-1	"""Loading and per-neuron measures for dandiset 000575 (human MTL neurons, visual working memory).
+1	"""Loading and measures for dandiset 000575 (Boran et al. 2022, visual working memory in the human MTL).
 2	
-3	Boran, Hilfiker, Stieglitz, Sarnthein & Klaver (2022), NeuroImage 254, 119123,
-4	doi:10.1016/j.neuroimage.2022.119123.
+3	Everything is streamed from the DANDI archive at the pinned version (remfile + h5py); nothing is
+4	written to disk. Where a parameter comes from is said next to it:
 5	
-6	Each NWB file holds one session: a trial table (start and stop, set size, the correct answer), the
-7	participant's answer per trial (`processing/behavior/BehavioralEvents.response`), the task epochs,
-8	and a Units table of sorted units with spike times, the electrode (microwire label) of each unit,
-9	and the mean and standard deviation of its waveform. Files are streamed from the archive at the
-10	pinned version with remfile and h5py; nothing is written to disk. The LFP is not read.
-11	
-12	Where the parameters come from:
-13	
-14	- Periods, relative to trial start (the onset of the 900 ms fixation period): fixation 0 to 0.9 s,
-15	  encoding 0.9 to 1.7 s, maintenance 1.7 to 2.6 s, test 2.6 to 4.6 s. These are the durations of
-16	  the claims file's opening comment (Methods 2.2 and 2.3); the notebook checks them against the
-17	  epochs table of every file.
-18	- Region of a unit: the claims file (neurons-recorded) names two readings. `region_of` gives
-19	  reading (b), the electrode name of the unit's microwire bundle, AH and PH hippocampus, EC
-20	  entorhinal cortex, A amygdala (Table 1 legend). Reading (a), the anatomical location of the
-[... 363 more lines not kept]
+6	- "claim" means the criterion of the claim in claims/boran-2022.yaml (which cites the paper);
+7	- "paper" cites the passage of the paper (author, step 1.6);
+8	- "assumption" is a choice the paper leaves open, stated as such in the attempt record;
+9	- "standard" is a choice that cannot change an outcome.
+10	
+11	Trial layout in the files (checked in the notebook's sanity cell): each trial row starts at the
+12	fixation epoch; fixation 0.9 s, memory array (encoding) 0.8 s, retention (maintenance) 0.9 s, test
+13	array 2 s, so the trial row lasts 4.6 s and ends at test array offset. Spike times are stored only
+14	inside the trial rows (units/obs_intervals equal the trial rows).
+15	"""
+16	from __future__ import annotations
+17	
+18	import zlib
+19	from dataclasses import dataclass, field
+20	
+[... 582 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -102,24 +102,18 @@ crw-rw-rw- 1 nobody nogroup   1, 3 Oct 30 21:38 .idea
 cd  python3 -c "
 import json
 nb=json.load(open('reproduce_boran_2022.ipynb'))
-print(len(nb['cells']))
 for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(f'=== [{i}] {c[\"cell_type\"]} ===')
-    print(src)
-    if c['cell_type']=='code':
-        for o in c.get('outputs',[]):
-            if 'text' in o: print('--OUT--'); print(''.join(o['text'])[:6000])
-            elif 'data' in o:
-                d=o['data']
-                if 'text/plain' in d: print('--OUT(data)--'); print(''.join(d['text/plain'])[:6000])
-                if 'image/png' in d: print('[image]')
-            elif o.get('output_type')=='error': print('--ERR--', o.get('ename'), o.get('evalue'))
+    print('='*20,i,c['cell_type'])
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print('--OUT--'); print(''.join(o['text'])[:6000])
+        elif 'data' in o and 'text/plain' in o['data']: print('--OUT--'); print(''.join(o['data']['text/plain'])[:4000])
+        elif o.get('output_type')=='error': print('--ERR--', o['ename'], o['evalue'])
 " > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
 ```
 
 ```
-1774 /tmp/claude-1001/nb.txt
+1632 /tmp/claude-1001/nb.txt
 ```
 
 **Agent calls Read**
@@ -132,26 +126,26 @@ for i,c in enumerate(nb['cells']):
 ```
 
 ```
-1	57
-2	=== [0] markdown ===
-3	# Reproducing Boran et al. (2022) from dandiset 000575
-4	
-5	**Paper.** Boran E, Hilfiker P, Stieglitz L, Sarnthein J, Klaver P (2022). Persistent neuronal firing
-6	in the medial temporal lobe supports performance and workload of visual working memory in humans.
-7	*NeuroImage* 254, 119123. [doi:10.1016/j.neuroimage.2022.119123](https://doi.org/10.1016/j.neuroimage.2022.119123).
-8	The claims file was written from the version of record (Methods, Results, figure legends and
-9	Table 1; the paper has no supplement) and is `claims/000575/10.1016-j.neuroimage.2022.119123.yaml`.
+1	==================== 0 markdown
+2	# Reproducing Boran et al. (2022) on DANDI:000575
+3	
+4	Paper. Boran E, Hilfiker P, Stieglitz L, Sarnthein J, Klaver P (2022). Persistent neuronal firing
+5	in the medial temporal lobe supports performance and workload of visual working memory in humans.
+6	*NeuroImage* 254, 119123.
+7	[doi:10.1016/j.neuroimage.2022.119123](https://doi.org/10.1016/j.neuroimage.2022.119123). The
+8	claims file (`claims/boran-2022.yaml`) was written from the version of record, with its Methods,
+9	figure legends and Table 1; the paper has no supplement and publishes no analysis code.
 10	
-11	**Dandiset.** [DANDI:000575](https://dandiarchive.org/dandiset/000575/0.231010.1811), version
-12	0.231010.1811 (doi:10.48324/dandi.000575/0.231010.1811). The paper cites no version of the
-13	dandiset (its data statement names the GIN repository USZ_NCH/Human_MTL_units_visual_WM, of which
-14	the dandiset is a converted form). 0.231010.1811 is the only published version; the draft lists the
-15	same 18 assets with the same total size. The files are streamed; nothing is downloaded.
-16	
-17	**What it holds.** 18 NWB files for 16 sessions of 13 participants (two pairs of files of
-18	participant 12 are copies): trial tables with set size and the correct answer, the answer per
-19	trial, task epochs, 809 sorted units with spike times inside the trial windows and their mean
-20	waveforms, and, in 12 files, LFP (not used).
+11	Dataset. [DANDI:000575](https://dandiarchive.org/dandiset/000575/0.231010.1811), version
+12	0.231010.1811 (doi:10.48324/dandi.000575/0.231010.1811), "Dataset of human medial temporal lobe
+13	neurons during a visual working memory task". This version was asked for by the attempt's prompt;
+14	it is also the only published version and the newest, so no other version needs comparing. The 18
+15	NWB files are streamed with remfile and h5py; nothing is downloaded. The files hold, per session,
+16	the trial table (set size, correct answer), the epochs, the participant's answers with their
+17	timestamps, and the sorted units (spike times inside trials only, mean and SD waveforms, the
+18	electrode each unit points to), with the macro-contact table and its atlas labels. The large files
+19	add LFP, which is not used.
+20	
 [... 580 more lines not kept]
 ```
 
@@ -161,32 +155,32 @@ for i,c in enumerate(nb['cells']):
 {
  "file_path": "/tmp/claude-1001/nb.txt",
  "offset": 600,
- "limit": 600
+ "limit": 520
 }
 ```
 
 ```
-600	        x = t[t.set_size == n_items]
-601	        H = (~x[~x.solution_same].answer_same).mean()      # change trials answered "different"
-602	        FA = (~x[x.solution_same].answer_same).mean()      # no-change trials answered "different"
-603	        rows.append({"key": s["key"], "participant": int(s["subject"]), "N": n_items, "H": H, "FA": FA,
-604	                     "KP": (H - FA) * n_items / (1 - FA), "KC": (H - FA) * n_items})
-605	K_tab = pd.DataFrame(rows)
-606	print(K_tab.pivot(index="key", columns="N", values="KP").round(2).to_string())
-607	sess = K_tab.groupby(["key", "participant"]).agg(Kmax=("KP", "max"), KC_max=("KC", "max")).reset_index()
-608	sess["KC_6"] = K_tab[K_tab.N == 6].set_index("key").KC.reindex(sess.key).values
-609	part = sess.groupby("participant")[["Kmax", "KC_max", "KC_6"]].mean()
-610	def summ(x):
-611	    return f"median {np.median(x):.2f}, range {np.min(x):.2f} to {np.max(x):.2f}"
-612	for name, tab in [("(a) per participant (13)", part), ("(b) per session (16)", sess)]:
-613	    print(f"\n{name}: KP (Kmax) {summ(tab.Kmax)}; KC (i) max over set sizes {summ(tab.KC_max)}; KC (ii) set size 6 {summ(tab.KC_6)}")
-614	print("\nFalse alarm rates, range over sessions and set sizes:", K_tab.FA.min().round(3), "to", K_tab.FA.max().round(3))
-615	--OUT--
-616	N         1     2     4     6
-617	key                          
-618	P01S1  0.96  1.81  2.41  1.64
-619	P02S1  0.95  1.91  2.18  2.25
-[... 580 more lines not kept]
+600	> plus or minus 25 (range 11 to 96) per session.
+601	==================== 25 code
+602	n = np.array([s.n_units for s in S])
+603	print(f"neurons {n.sum()}; per session mean {n.mean():.1f}, SD {n.std(ddof=1):.1f} (n-1) / {n.std():.1f} (n), range {n.min()} to {n.max()}")
+604	for name, reg in (("(a) atlas, deepest contact", REG_A), ("(b) shaft name", REG_B)):
+605	    c = collections.Counter(reg)
+606	    print(f"{name:28s}: Hipp {c['Hipp']}, Ent {c['Ent']}, Amg {c['Amg']}, unassigned {c['other']}")
+607	print("by participant and region, reading (b):")
+608	print(pd.crosstab(SUBJ, REG_B).to_string())
+609	print("by participant and region, reading (a):")
+610	print(pd.crosstab(SUBJ, REG_A).to_string())
+611	--OUT--
+612	neurons 809; per session mean 50.6, SD 25.4 (n-1) / 24.6 (n), range 11 to 96
+613	(a) atlas, deepest contact  : Hipp 362, Ent 168, Amg 146, unassigned 133
+614	(b) shaft name              : Hipp 364, Ent 217, Amg 226, unassigned 2
+615	by participant and region, reading (b):
+616	col_0  Amg  Ent  Hipp  other
+617	row_0                       
+618	01       4    5    24      0
+619	02       0   30     6      0
+[... 500 more lines not kept]
 ```
 
 **Agent calls Read**
@@ -194,253 +188,312 @@ for i,c in enumerate(nb['cells']):
 ```json
 {
  "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 1200,
- "limit": 600
+ "offset": 1119,
+ "limit": 520
 }
 ```
 
 ```
-1200	        sub.append(hipp_counts(paired, masks, rng, col))
-1201	    print(f"{name}: hippocampal maintenance neurons, correct {n_c}, incorrect {n_i}; difference {n_c - n_i}, "
-1202	          f"null (correct/incorrect labels shuffled within session, {N_REP}) median {np.median(null):.0f}, "
-1203	          f"95th pct {np.percentile(null, 95):.0f}, p = {p:.4f} ({time.time() - started:.0f} s)")
-1204	    print(f"   reading (b) of the claim, correct trials subsampled to the incorrect count (100 subsamples): "
-1205	          f"mean {np.mean(sub):.1f}, range {min(sub)} to {max(sub)}")
-1206	print("Incorrect trials per session:", [int((~c).sum()) for c in cor])
-1207	--OUT--
-1208	(a) paired, regions (b) electrode name: hippocampal maintenance neurons, correct 47, incorrect 13; difference 34, null (correct/incorrect labels shuffled within session, 499) median 31, 95th pct 39, p = 0.3280 (9 s)
-1209	   reading (b) of the claim, correct trials subsampled to the incorrect count (100 subsamples): mean 12.6, range 5 to 25
-1210	
-1211	--OUT--
-1212	(b) unpaired, regions (b) electrode name: hippocampal maintenance neurons, correct 42, incorrect 13; difference 29, null (correct/incorrect labels shuffled within session, 499) median 28, 95th pct 35, p = 0.4980 (24 s)
-1213	   reading (b) of the claim, correct trials subsampled to the incorrect count (100 subsamples): mean 11.5, range 5 to 22
-1214	
-1215	--OUT--
-1216	(a) paired, regions (a) tip location: hippocampal maintenance neurons, correct 57, incorrect 19; difference 38, null (correct/incorrect labels shuffled within session, 499) median 41, 95th pct 51, p = 0.7120 (10 s)
-1217	   reading (b) of the claim, correct trials subsampled to the incorrect count (100 subsamples): mean 16.9, range 7 to 29
-1218	
-1219	--OUT--
-[... 556 more lines not kept]
+1119	trials, the kernel is truncated at the trial edges; the main analysis divides by the kernel mass
+1120	inside the trial (an assumption), and the uncorrected rates are shown. Permutation test: set-size
+1121	labels shuffled across correct trials within each session, dPCA refit, 499 repetitions, on the
+1122	variance of dPCs 2 to 4 and on the total variance of the set-size components.
+1123	==================== 39 code
+1124	cid = "fig4a-dpca-separates-set-sizes"
+1125	t_d = time.time()
+1126	SM = {}
+1127	for sd in (0.2, 1 / 6):
+1128	    for ec in (True, False):
+1129	        Rs = [mtlwm.smoothed_rates(s, sd, edge_correct=ec, trials=np.flatnonzero(s.correct)) for s in S]
+1130	        SM[(sd, ec)] = [r for r, _ in Rs]
+1131	GRID = Rs[0][1]
+1132	FIXI = GRID < mtlwm.FIX[1]
+1133	SSc = [s.set_size[s.correct] for s in S]
+1134	def cond_means(R_list, ss_list):
+1135	    return np.concatenate([np.stack([R[:, ss == n].mean(1) for n in (1, 2, 4, 6)], 1) for R, ss in zip(R_list, ss_list)], 0)
+1136	print(f"smoothing {time.time() - t_d:.0f} s; peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6:.2f} GB")
+1137	DP = {}
+1138	for (sd, ec), R_list in SM.items():
+[... 495 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000575/versions/" | python3 -m json.tool | head -60; curl -s "https://api.dandiarchive.org/api/dandisets/000575/versions/0.231010.1811/assets/?page_size=200" | python3 -c "
-import json,sys; d=json.load(sys.stdin); print(d['count'])
-for a in d['results']: print(a['path'], a['size'], a['asset_id'])"
+cd paper; grep -n -i -E "table 1|AH|PH[LR ,]|amygdala \(|electrode|response time|ms/item|SNR|kernel|gauss|dPC|speed|1000 ms|pseudo|libsvm|max_corr|resampl" *.txt | head -80
 ```
 
-Result: the fetched text is not kept.
-
-**Agent calls Grep**
-
-```json
-{
- "pattern": "192|exclud|118 ms|ms/item|SNR|signal-to-noise|anatomical|atlas|Fig. 1 d|decod",
- "path": "paper/10.1016-j.neuroimage.2022.119123.txt",
- "output_mode": "content"
-}
 ```
-
-Result: not kept, because it reads the paper's text.
+106:croelectrode recording of neuronal firing in the human MTL (e.g. see 
+116:torhinal cortex, amygdala, and parahippocampal cortex, where partic- 
+180:monitoring with implanted electrodes in the MTL (13 participants, age 
+181:18–56 years, 7 male, Table 1 ). All participants had normal or corrected- 
+224:Each dotted line connects an individual session. A total of 16 sessions were performed by 13 participants. (c) Median response time (relative to onset of the test 
+225:array) as a function of workload. The jitter reflects the rank order of the response time in trials with array size 6. Each dotted line connects an individual session. (d) 
+226:Location of the microelectrodes at the tip of the depth electrodes in MNI152 space. Recording locations are projected on the parasagittal plane x = − 25.2 mm and 
+228:session, the average memory capacity was used (see Table 1 for details). 
+239:available depth electrodes (1.3 mm diameter, 8 contacts of 1.6 mm 
+242:macroelectrodes implanted. Each macroelectrode had a bushel of nine 
+243:microelectrodes protruding 4 mm from its tip, one of which had low 
+245:croelectrodes. Recordings were done at 32 kHz via the ATLAS record- 
+248:these microelectrodes. 
+253:twice on the same day ( Table 1 ). We are aware that one hypotheti- 
+257:pseudo-population, which may affect the statistical significance of a test. 
+259:( Table 1 ) and their double counting does not affect the conclusions of 
+283:demixed principal component analysis (dPCA) as a dimensionality re- 
+289:Table 1 
+296:Implanted electrodes 
+297:SOZ electrodes 
+[... 60 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 440,475p paper/*.txt; sed -n 520,535p paper/*.txt; grep -n "Fig. 1\b\|Figure 1\|(c) Response\|response time" paper/*.txt | head
+cd paper; sed -n 286,430p *.txt | tr '\n' '|' | head -c 4000; echo; sed -n 430,475p *.txt
 ```
 
-Result: not kept, because it reads the paper's text.
+```
+=== page 4 ===|E. Boran, P. Hilfiker, L. Stieglitz et al. |NeuroImage 254 (2022) 119123 |Table 1 |Participant characteristics. |Participant |Age |Sex |Pathology |Handedness |Implanted electrodes |SOZ electrodes |Number of Sessions |Memory capacity ( K max ) |Number of neurons |1 |31 |M |Hippocampal sclerosis |Right |AHL,AHR,AL,AR,ECL,ECR,PHL,PHR |AHL,PHL,ECL,AL |1 |2.41 |33 |2 |31 |F |Hippocampal sclerosis |Right |AHR,ECR,PHR |PHR, AHR |1 |2.25 |36 |3 |56 |F |Hippocampal sclerosis |Right |AHL,AHR,AL,AR,ECL,ECR,PHL,PHR |ECR |2 |3.04 (2.50, 3.58) |106 |4 |28 |M |Brain contusion |Right |AHL,AHR,AL,AR,ECL,ECR,PHL,PHR |AHL,AHR,PHL,PHR |1 |3.00 |85 |5 |20 |F |FCD |Right |AHL,AHR,PHL,PHR |1 |2.87 |29 |6 |35 |M |Unknown |Right |AHL,AHR,AL,AR,ECL,ECR,PHR |AHL |1 |3.88 |96 |7 |19 |M |Unknown |Right |AHR,PHL,PHR |PHL |1 |3.00 |48 |8 |51 |F |Hippocampal sclerosis |Right |AHL,AHR,AL,AR,ECL,ECR,PHL,PHR |AHL,PHL |2 |3.23 (3.33, 3.13) |150 |9 |18 |F |Hippocampal sclerosis |Right |AHL,AHR,AL,ECL,PHL |AHL,PHL |1 |3.58 |23 |10 |47 |M |Hippocampal sclerosis |Right |AHL,AHR,AL,AR,ECL,ECR,PHL,PHR |AHR,PHR |1 |3.81 |62 |11 |37 |M |FCD |Right |AHL,AHR,AL,AR |1 |5.00 |11 |12 |24 |F |Xanthoastrocytoma WHO II |Right |AHL,AL,LR,ECL,PHL,PHR |AHR |2 |3.83 (4.00, 3.67) |57 |13 |39 |M |Gliosis |Right |AHL,AHR,AL,AR,ECL,ECR,PHL,PHR |AHR,PHR |1 |4.50 |73 |M: male; F: female; AH: hippocampal head; PH: hippocampal body; EC: entorhinal cortex; A: amygdala; L: left; R: right; SOZ: seizure onset zone; K max: max ( K P). |duction method ( Kobak et al., 2016 ). Multidimensional speed describes |
+duction method ( Kobak et al., 2016 ). Multidimensional speed describes 
+whether a system is stable or rapidly changing in the state space, i.e., a 
+stable system shows low speed, a system changing from one state to an- 
+other shows high speed. Multidimensional speed is thus an ideal marker 
+to indicate stages of neural processing during phases within a trial (e.g. 
+see Kami ń ski et al. (2017) for an example). In 
+[... 40 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "
-import numpy as np
-med=[783.8,875.4,1005.1,1134.1]; mean=[812.4,900.8,1075.8,1187.1]
-for n,v in [('median',med),('mean',mean)]:
-  print(n,'slope per condition step',np.polyfit([1,2,3,4],v,1)[0],'per item',np.polyfit([1,2,4,6],v,1)[0])
-import mtl_wm as m
-rng=np.random.default_rng(0)
-# perm_ttest calibration under null
-fp=[]
-for paired in [True,False]:
-  x=rng.poisson(2,(150,400)).astype(float); y=rng.poisson(2,(150,400)).astype(float)
-  t,p=m.perm_ttest(x,y,paired,1000,rng); print('paired' if paired else 'unpaired','FPR',np.mean(p<.05),'one-sided',np.mean((p<.05)&(t>0)))
-  y2=y.copy(); y2[:, :50]+=1
-  t,p=m.perm_ttest(y2,x,paired,1000,rng); print('  power on shifted units',np.mean((p[:50]<.05)&(t[:50]>0)), 'FPR rest',np.mean(p[50:]<.05))
-"
+cd  cat > $TMPDIR/t.py <<'EOF'
+import numpy as np, mtlwm
+from scipy import stats
+g=np.random.default_rng(0)
+# perm t-tests vs scipy
+a=g.normal(0.3,1,(5,40)); b=g.normal(0,1,(5,40))
+t,p,d=mtlwm.perm_ttest_paired(a,b,5000,g); print("paired", np.round(p,3), np.round(stats.ttest_rel(a,b,axis=1).pvalue,3), np.allclose(t,stats.ttest_rel(a,b,axis=1).statistic))
+a2=g.normal(0.5,1,(5,30))
+t,p,d=mtlwm.perm_ttest_unpaired(a2,b,5000,g); print("unpaired", np.round(p,3), np.round(stats.ttest_ind(a2,b,axis=1).pvalue,3), np.allclose(t,stats.ttest_ind(a2,b,axis=1).statistic))
+# rm anova vs pingouin-like manual check using statsmodels
+try:
+    import pandas as pd
+    from statsmodels.stats.anova import AnovaRM
+    Y=g.normal(0,1,(16,4))+np.array([0,.1,.5,1])
+    df=pd.DataFrame([(i,j,Y[i,j]) for i in range(16) for j in range(4)],columns=['s','c','y'])
+    print("F", mtlwm.rm_anova_F(Y), AnovaRM(df,'y','s',within=['c']).fit().anova_table['F Value'].iloc[0])
+except Exception as e: print(e)
+# decoder: null data and signal data
+def sess(nu,nt,sig):
+    lab=np.r_[np.zeros(nt//2,int),np.ones(nt-nt//2,int)]; g.shuffle(lab)
+    c=g.poisson(5,(nu,nt)).astype(float)+sig*lab[None]*g.normal(0,1,(nu,1))
+    return c,lab
+for sig in (0,1.0):
+    accs=[]
+    data=[sess(50,160,sig) for _ in range(5)]
+    for r in range(40):
+        sp=mtlwm.make_splits([l for _,l in data],60,20,g)
+        accs.append(mtlwm.decode_run([c for c,_ in data],sp,True))
+    print("sig",sig,"median acc",np.median(accs))
+EOF
+python3 $TMPDIR/t.py
 ```
 
 ```
 Exit code 1
 Traceback (most recent call last):
-  File "<string>", line 2, in <module>
-    import numpy as np
+  File "/tmp/claude-1001/t.py", line 1, in <module>
+    import numpy as np, mtlwm
 ModuleNotFoundError: No module named 'numpy'
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls executed/000575-boran-2022/.venv/bin/python 2>&1; which python3 uv pip 2>&1; ls ~/.local/bin 2>/dev/null
+ls /home/runner/work/_temp/ ; which -a python python3; ls ~/.venv* /opt 2>/dev/null | head; pip --version 2>&1 | head -2
 ```
 
 ```
-ls: cannot access 'executed/000575-boran-2022/.venv/bin/python': No such file or directory
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/python3
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/uv
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/pip
+027a6f33-22e8-4822-aaa9-3cc4e2eb2a92.sh
+048478bd-5f5e-487c-bcb5-ce94ce4e939e.sh
+06c4b259-0947-41a5-aa08-62cbff2f5985.sh
+2520ef77-2280-489b-b6dc-3caeda5f013f.sh
+28454fb7-0f27-4c54-97aa-96b114bbf33b.sh
+57c5e8d9-4f4b-4022-92db-1e8276d7d26a.sh
+5c3da7c0-93b5-49ab-980e-a5bc9cf0b624.sh
+6607c1fe-5b74-4a33-8f02-cdead583fa2e.sh
+660c0481-b929-4f2d-9307-935dfec0690c.sh
+775aaa56-adf2-4e43-9fba-6cdaf0e663c3.sh
+9030db06-dfd3-40f7-88a4-e173384c6782.sh
+_github_workflow
+_runner_file_commands
+bc2bc670-b122-4f35-acaa-e7dd8d86b86d.sh
+blind.sh
+bunfig.toml
+d44606cf-05b2-4281-99a0-34abb4ee9161.sh
+dcaaf30e-109a-40d6-b4d0-0a6be4b25a9a
+e0288672-622c-4633-9719-cee6d6728f75.sh
+e917dcb6-01f7-4ca1-a5c1-70323e763a73.sh
+[... 35 more lines not kept]
+```
+
+**Agent**
+
+Installing numpy/scipy/sklearn in a scratch venv to test the helpers on synthetic data.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python3 -m venv v && v/bin/pip -q install numpy scipy scikit-learn pandas statsmodels h5py remfile requests 2>&1 | tail -2; cd  && $TMPDIR/v/bin/python $TMPDIR/t.py
+```
+
+```
+Exit code 1
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t.py", line 1, in <module>
+    import numpy as np, mtlwm
+ModuleNotFoundError: No module named 'mtlwm'
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && uv venv -q v && . v/bin/activate && uv pip install -q numpy pandas scipy scikit-learn joblib h5py remfile requests 2>&1 | tail -2; python -c "import numpy, sklearn; print('ok')"
+cd  && PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/t.py
 ```
 
 ```
-ok
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd  $TMPDIR/v/bin/python -c "
-import numpy as np
-med=[783.8,875.4,1005.1,1134.1]; mean=[812.4,900.8,1075.8,1187.1]
-for n,v in [('median',med),('mean',mean)]:
-  print(n,'slope per condition step',round(np.polyfit([1,2,3,4],v,1)[0],1),'per item',round(np.polyfit([1,2,4,6],v,1)[0],1))
-import mtl_wm as m
-rng=np.random.default_rng(0)
-for paired in [True,False]:
-  x=rng.poisson(2,(150,400)).astype(float); y=rng.poisson(2,(150,400)).astype(float)
-  t,p=m.perm_ttest(x,y,paired,1000,rng); print('paired' if paired else 'unpaired','FPR',np.mean(p<.05),'one-sided',np.mean((p<.05)&(t>0)))
-  y2=y.copy(); y2[:, :50]+=1
-  t,p=m.perm_ttest(y2,x,paired,1000,rng); print('  power',np.mean((p[:50]<.05)&(t[:50]>0)), 'FPR rest',np.mean(p[50:]<.05))
-"
-```
-
-```
-median slope per condition step 118.1 per item 68.8
-mean slope per condition step 129.9 per item 75.8
-paired FPR 0.0325 one-sided 0.0175
-  power 1.0 FPR rest 0.03142857142857143
-unpaired FPR 0.06 one-sided 0.0325
-  power 1.0 FPR rest 0.07714285714285714
+paired [0.067 0.032 0.01  0.675 0.097] [0.072 0.033 0.01  0.68  0.096] True
+unpaired [0.007 0.004 0.036 0.009 0.062] [0.007 0.004 0.035 0.006 0.064] True
+F 2.6623466498503645 2.662346649850364
+sig 0 median acc 0.47916666666666663
+sig 1.0 median acc 1.0
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/dec.py <<'EOF'
-import numpy as np, mtl_wm as m
-rng=np.random.default_rng(1)
-def make(effect):
-    feats,groups=[],[]
-    for s in range(8):
-        nlo,nhi=rng.integers(85,100),rng.integers(60,80); n=nlo+nhi; nu=rng.integers(10,60)
-        lab=rng.permutation(np.r_[np.zeros(nlo),np.ones(nhi)])
-        base=rng.gamma(2,1,nu)*1.0; eff=rng.normal(0,effect,nu)
-        lam=np.clip(base[None,:]+lab[:,None]*eff[None,:],0.01,None)
-        X=rng.poisson(lam[:,:,None]*np.ones((1,1,3)))
-        feats.append(X); groups.append([np.where(lab==0)[0],np.where(lab==1)[0]])
-    return feats,groups
-for eff in [0,0.5]:
-    f,g=make(eff)
-    for rd in ['c','d']:
-        r,n=m.decode(f,g,20,20,20,rd,True,seed=3,n_jobs=1)
-        print('effect',eff,'reading',rd,'acc',np.median(r).round(3),'null',np.median(n).round(3))
+cat > $TMPDIR/t2.py <<'EOF'
+import numpy as np, mtlwm
+g=np.random.default_rng(1)
+def sess(nu,nt):
+    lab=np.r_[np.zeros(nt//2,int),np.ones(nt-nt//2,int)]; g.shuffle(lab)
+    return g.poisson(5,(nu,nt)).astype(float),lab
+for npool in (70,90,160):
+    data=[sess(50,npool) for _ in range(5)]
+    fixed,shuf=[],[]
+    for r in range(60):
+        sp=mtlwm.make_splits([l for _,l in data],60,20,g); fixed.append(mtlwm.decode_run([c for c,_ in data],sp,True))
+        L=[g.permutation(l) for _,l in data]
+        sp=mtlwm.make_splits(L,60,20,g); shuf.append(mtlwm.decode_run([c for c,_ in data],sp,True))
+    print(npool, "fixed-label median",np.median(fixed),"shuffled median",np.median(shuf), "mean", np.mean(fixed), np.mean(shuf))
 EOF
-$TMPDIR/v/bin/python $TMPDIR/dec.py
+PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/t2.py
 ```
 
 ```
 Exit code 1
 Traceback (most recent call last):
-  File "/tmp/claude-1001/dec.py", line 1, in <module>
-    import numpy as np, mtl_wm as m
-ModuleNotFoundError: No module named 'mtl_wm'
+  File "/tmp/claude-1001/t2.py", line 10, in <module>
+    sp=mtlwm.make_splits([l for _,l in data],60,20,g); fixed.append(mtlwm.decode_run([c for c,_ in data],sp,True))
+  File "mtlwm.py", line 570, in make_splits
+    arr[:, c] = pick.reshape(n_splits, m)
+                ~~~~~~~~~~~~^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 35 into shape (20,3)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/dec.py
+sed -i 's/for npool in (70,90,160)/for npool in (130,160,240)/' $TMPDIR/t2.py; PYTHONPATH= $TMPDIR/v/bin/python $TMPDIR/t2.py
 ```
 
 ```
-effect 0 reading c acc 0.5 null 0.508
-effect 0 reading d acc 0.5 null 0.512
-effect 0.5 reading c acc 1.0 null 0.492
-effect 0.5 reading d acc 1.0 null 0.485
+130 fixed-label median 0.4833333333333333 shuffled median 0.49166666666666664 mean 0.48500000000000004 0.4962499999999999
+160 fixed-label median 0.5416666666666667 shuffled median 0.4833333333333333 mean 0.5448611111111111 0.49000000000000005
+240 fixed-label median 0.5083333333333333 shuffled median 0.5 mean 0.5031944444444444 0.5084722222222221
 ```
 
 **Agent**
 
-**Verifier report, round 1: Boran et al. (2022), DANDI:000575 version 0.231010.1811**
+Helpers check out (permutation tests match scipy, RM-ANOVA F matches statsmodels, the SVM decoder hits 100% on signal and ~50% on noise). Now querying the DANDI API for the metadata.
 
-The claims file has 17 claims and the notebook tests all 17. None is treated as blocked.
+**Agent calls Bash**
 
-**A. Outcomes**
+```bash
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000575/versions/0.231010.1811/" | python3 -c "
+import json,sys; d=json.load(sys.stdin)
+for k in ('name','description','variableMeasured','assetsSummary','relatedResource','wasGeneratedBy'):
+    print(k, json.dumps(d.get(k), indent=0)[:1500])
+"; curl -s "https://api.dandiarchive.org/api/dandisets/000575/versions/0.231010.1811/assets/?page_size=50" | python3 -c "
+import json,sys; d=json.load(sys.stdin); print(d['count']); [print(a['path'], a['size']) for a in d['results']]"
+```
 
-| Claim | My outcome | Reason |
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+curl -s "https://api.dandiarchive.org/api/dandisets/000575/versions/0.231010.1811/" | python3 -c "
+import json,sys; d=json.load(sys.stdin); print(d['description'][1400:])"
+```
+
+Result: the fetched text is not kept.
+
+**Agent**
+
+**A. Outcomes** (17 claims in the claims file, all run by the notebook)
+
+| Claim | Outcome | Reason |
 |---|---|---|
-| behavior-accuracy-by-set-size | reproduced | Cell 17: pooled 97.8/97.9/84.3/72.6%, all 88.2%, all within tolerance; order holds. F(3,45) = 89.78 against the paper's 89.79, permutation p = .0002. |
-| behavior-capacity | reproduced | Cell 19, reading (a)(i): KP median 3.23 (range 2.25–5.00), KC median 3.00 (range 2.11–4.50). Per session (b)(i) also passes, and its KC range 1.92–4.50 matches the paper's. |
-| table1-capacity-and-neurons | reproduced | Cell 21: all 13 Kmax values and all 13 neuron counts equal Table 1 exactly. |
-| behavior-rt-set-size | partially_reproduced | Cell 23: 2678 correct trials; RT rises in 16 of 16 sessions; median-RT F = 48.47 (exact), p = .0002. No slope reading in the criterion reaches 118±11.8 (68.8–76.2 ms/item). The slope of the median RTs per set-size step gives exactly 118.1 ms (problem 2). The criterion has no partial clause. |
-| neurons-recorded | partially_reproduced | Cell 25: total 809, per session 50.6 ± 25.4, range 11–96, all within tolerance. Region counts fail under both readings: (a) Ent 168 against 209, (b) Hipp 361 and Amg 226. No partial clause in the criterion. |
-| spike-sorting-quality | not_reproduced | Cell 27: ISI < 3 ms is 0.79 ± 1.77% (SD outside 1.54 ± 0.154), majority below 0.5% holds (62.5%). SNR 5.93 ± 2.31 against 3.81 ± 0.82. ISI reading (i) and SNR reading (b) cannot be tested: the data hold spikes only inside trials and no sorter noise level. |
-| firing-rates-by-period | reproduced | Cell 29: all five medians and ten quartiles are within 10% under both trial readings (a) and (b), with trial extent (i). |
-| fig2c-maintenance-neurons | partially_reproduced | Cell 31: all regions p = .002. Counts by tip location are 62/20/16 paired (Hipp out of tolerance) and 55/19/13 unpaired (Amg out). Electrode-name counts are all off. No single reading puts all three counts in tolerance. |
-| fig2d-workload-modulated-maintenance-neurons | not_reproduced | Cells 33–35: under every reading, increase and decrease counts are 0–3 per region and at null level (p = .04–1). The cluster reading gives 1/1/0. The paper reports 10, 5 and 6. |
-| maintenance-neurons-correct-vs-incorrect | not_reproduced | Cell 37: correct 42–57 and incorrect 13–19 (paper 30). The difference is at null level, p = .33–.71, under all four readings; subsampling gives 11.5–16.9. |
-| fig3b-test-neurons | partially_reproduced | Cell 39: main reading (a) gives 86 or 79 against 46. Reading (b) paired gives 42 in total (within tolerance) but region counts 23/10/9 or 20/18/4 are off. Every region is significant. No partial clause in the criterion. |
-| fig4a-dpca-separates-set-sizes | not_reproduced | Cells 42–43: kernel (a) without regularization gives 32.9% for dPCs 2–4 and 81.4% for the first 15, both within tolerance. The shuffled-label test fails: p = .27 for dPCs 2–4, .35 for set-size variance, .53 for maintenance distance. |
-| fig4b-speed-lowest-in-maintenance | reproduced | Cell 47: encoding is highest; maintenance is below encoding and test, p = .001, under both subsampling readings. Fixation is lowest, which the criterion excludes from the claim. |
-| fig4c-distance-largest-in-maintenance | partially_reproduced | Cell 49: maintenance exceeds encoding (p = .001), but fixation is the largest period, so only the first condition holds. See problem 4 on what this measure reflects. |
-| fig4d-decode-workload-all | not_reproduced | Cells 51–52: accuracy 0.44–0.49 under every reading combination, p ≥ .53. Leave-one-out quartiles are 0.44–0.47 against the paper's 85.7–87.6%. |
-| fig4d-decode-workload-regions | not_reproduced | Cell 54: Hipp, Ent and Amg give 0.45–0.53, p ≥ .30, under both region readings. |
-| decode-performance-not-significant | reproduced | Cell 56: no group reaches p < .0125 (p = .27–.77). Accuracies (0.46–0.54) are within tolerance. See problem 10 on how much weight this carries. |
-
-Chance level: the paper's decoding chance is 50% (scrambled labels), and the notebook's scrambled medians are 0.47–0.51, so they agree.
+| behavior-accuracy-by-set-size | reproduced | Cell 17, reading (a): 97.8 / 97.9 / 84.3 / 72.6 %, overall 88.2 %. The order holds, F(3,45) = 89.78 (paper 89.79) and p = .0002 at all 5 seeds. |
+| behavior-capacity | reproduced | Cell 19, reading (a): median KP 3.23, range 2.25–5.00. Median KC (max) 3.00, range 2.11–4.50. Both ranges fall inside the reported ranges widened by 10 %. |
+| table1-capacity-and-neurons | reproduced | Cell 21: all 13 neuron counts and all 13 Kmax values equal Table 1 exactly, including the per-session values. |
+| behavior-rt-set-size | partially_reproduced | Cell 23: 2678 correct trials (exact). Median-RT ANOVA gives F = 48.47 (exact), p = .0002, and RT rises with set size. But the slope under readings (i)–(iii) is 68.8–76.2 ms/item, outside 106–130, so the full criterion fails. (Problem 1 explains the 118.) |
+| neurons-recorded | partially_reproduced | Cell 25: 809 neurons, 50.6 ± 25.4 per session, range 11–96, all within tolerance. Region counts are out under both readings: (a) Hipp 362 and Ent 168; (b) Hipp 364 and Amg 226. |
+| spike-sorting-quality | not_reproduced | Cell 27: ISI 0.79 ± 1.77 %; the SD is outside 1.39–1.69. 62.5 % of neurons are below 0.5 %. SNR is 5.93 ± 2.31 against 3.81 ± 0.82. The "ISI values only" partial condition also fails because of the SD. |
+| firing-rates-by-period | reproduced | Cell 29: under both trial readings all five medians are within tolerance (for example correct trials: 1.08, 1.11, 1.09, 1.09, 1.03), and every quartile is within 10 %. |
+| fig2c-maintenance-neurons | partially_reproduced | Cell 31: total 94 (paired) against the paper's 92, and every region's count has p = .002. Per-region counts are outside tolerance under every reading (by name 47/27/20; by atlas 46/20/15; unpaired by atlas 45/18/14). |
+| fig2d-workload-modulated-maintenance-neurons | not_reproduced | Cell 33: Hipp+ 2, Ent+ 1, Hipp− 2 (paper 10/5/6). None is significant (p ≥ .26) under either reading or any seed. |
+| maintenance-neurons-correct-vs-incorrect | not_reproduced | Cell 35: 48 against 12; the difference has p = .21–.50 (the null median difference is 32). Subsampled reading: 12.5 against 12. Both counts are out of tolerance. |
+| fig3b-test-neurons | partially_reproduced | Cell 37: reading (b), paired, gives total 44 (within 41.4–50.6), significant in every region. Region counts are never all within tolerance (by name 20/20/4; by atlas 17/12/10). Reading (a), the Methods reading, gives 88. |
+| fig4a-dpca-separates-set-sizes | not_reproduced | Cells 39–40: 33.1 % and 82.1 % are within tolerance, but set-size variance is at chance (dPCs 2–4 p = .28; set-size components 20.1 % against a null median of 20.0 %, p = .41). In this fit dPCs 2–4 are time components (margins "TTTTS…"). |
+| fig4b-speed-lowest-in-maintenance | reproduced | Cell 42, readings (a) and (b) with edge correction: maintenance speed is below encoding and below test (p = .001). Encoding is highest by median (18.2 against 15.7). This depends on the edge correction (problem 5). |
+| fig4c-distance-largest-in-maintenance | partially_reproduced | Cell 45: maintenance is larger than encoding (p ≤ .003 at all seeds). It is not the largest period: fixation is 5.78 against 5.39 (maintenance largest in 21 % of runs). Only the uncorrected-edge variant meets the full criterion. |
+| fig4d-decode-workload-all | not_reproduced | Cells 47–48: median 44.2 %, p = .85. Every reading combination gives 44–49 %. Leave-one-participant-out IQR is 44.2–45.0 %. Chance (null median 50 %) matches the paper's chance level. |
+| fig4d-decode-workload-regions | not_reproduced | Cell 50: Hipp 48.3 %, Ent 45.4 %, Amg 46.7 % (by name), all p > .64; the atlas reading gives the same. Only the amygdala non-significance matches, so the partial condition (two of three regions) fails. |
+| decode-performance-not-significant | reproduced | Cell 52: no group reaches p < .0125 (p = .56–.71). Accuracies are 46–50 %. Caveat: this decoder detects nothing anywhere (problem 7). |
 
 **B. Problems**
 
-1. [affects a conclusion] Cell 8 assigns regions by reading (a), the tip contact's atlas label. 133 units sit on tips labelled "unspecific" or "FuG", and the author's own fallback puts all of them in Hipp by electrode name. Reading (a) gives 495/168/146 and the paper gives 454/209/146. The excess and the deficit are both 41 (495 − 454 = 209 − 168), so moving 41 of the fallback units to Ent would reproduce the paper's region counts exactly. No other assignment of those units was tried. This affects neurons-recorded, fig2c, fig3b and the region decoding.
-2. [affects a conclusion] Claims file, behavior-rt-set-size: all three of its slope readings regress RT on the set-size value (1, 2, 4, 6). Regressing the median RTs printed in cell 23 on the condition step (1, 2, 3, 4) gives 118.1 ms, the paper's number. The mean RTs give 129.9 ms that way. This is a misreading in the claims file; I report it and have not corrected it.
-3. [affects a conclusion] Cells 13–15 test the alignment of spikes with trial labels. Every analysis that depends on per-trial labels fails, while within-trial contrasts (firing rates, maintenance and test neurons) roughly hold. Workload decoding at k = 0 is consistently below chance: 0.44–0.46 in every leave-one-out run, against a null of 0.50. On synthetic data the decoder gives 0.50 with no signal and 1.0 with signal (I tested `decode` under both readings c and d), so the decoder is sound. The label-dependent not_reproduced outcomes may therefore reflect a defect in the deposited data. The notebook leaves this open: k = 3 was chosen from the same data, the best k per session ranges from −9 to 9, and the scan has no per-session null.
-4. [affects a conclusion] Cells 46 and 49, fig4c: the largest distance is in fixation, before any stimulus. Cell 43 shows the maintenance distance equals the shuffled-label null (p = .53). The "maintenance > encoding" result that earns the partial outcome therefore reflects period-dependent noise, not separation by set size.
-5. [does not affect a conclusion] Cell 42: dPCs 1–4 are all time components, so the claims file's test of dPCs 2–4 against shuffled set-size labels cannot detect set-size information. The notebook's added set-size variance test covers this. Cell 41 also uses 10 ms bins where the paper uses 1 ms, which is negligible after 167–200 ms smoothing.
-6. [does not affect a conclusion] Repetitions are below what the criteria specify:
-   - decoding uses 50–100 runs and 100–200 nulls instead of 500 and 1000 (cells 51, 54, 56);
-   - fig3b(b) uses 99 repetitions × 200 permutations (cell 39);
-   - the cluster reading uses 99 shuffles (cell 34);
-   - fig4b(b) uses 100 runs (cell 46).
-   
-   In the regional k = 3 variant (cell 54), 60 nulls make the minimum possible p .016, which is above .0125, so that variant cannot reach significance. It is a variant only.
-7. [does not affect a conclusion] Cell 31: the claims file promises a check of fig2c at 5000 permutations, and the notebook does not show it.
-8. [does not affect a conclusion] `welch_t` uses unequal variances. statcond's unpaired t may pool variances, which changes little in a permutation test. My synthetic test of `perm_ttest` gave false-positive rates of 0.03–0.08 and full power.
-9. [does not affect a conclusion] Cells 51 and 56: the paper's 145–169 training trials equal 95% of each session's correct trials (153–178 in cell 3). That points to decoding on each session's whole unbalanced correct-trial set. Neither reading (c) nor (d) does that, and the notebook does not print the training-set size it used. Accuracy is below chance under both readings, so this is unlikely to change the outcome.
-10. [does not affect a conclusion] Cell 56: the claim of absence is reproduced by a pipeline that also fails to detect workload, which the paper decodes at 87.5%. With 13 folds of one trial per label, the test has little demonstrated sensitivity, so the reproduced outcome carries little weight.
-11. [does not affect a conclusion] behavior-rt-set-size, neurons-recorded, fig2c and fig3b: the criteria define no partial outcome. Partial is my judgment there, based on the parts that hold.
+1. [affects a conclusion] `behavior-rt-set-size`, claims file and cell 23. The paper's "118 ms/item" fits a line of the mean-over-sessions median RTs on the set-size *step* (1, 2, 3, 4), not on the number of items. From the printed means (−116, −25, 105, 234 ms), the slope is 590 / 5 = 118.0. The claims file lists no such reading, so the claim lands partial instead of reproduced. This is a claims-file misreading; I have reported it, not corrected it.
+2. [affects a conclusion] Region assignment (`region_by_name`, `region_by_atlas`, cell 15). Neither reading gives 454 / 209 / 146, and every per-region count (fig2c, fig3b, fig4d) inherits the mismatch. An untested mixed reading looks promising: by name, but with participant 8's A-named units (the atlas places none of them in amygdala) counted as hippocampus. That gives 439 / 217 / 151, all within tolerance (computed from the cell 25 crosstab).
+3. [affects a conclusion] Cell 3 (Data check) and cell 13. Set size leaves almost no trace in the neural data: per-unit workload effects sit at or below the 5 % chance rate in every period, including encoding (3.3 %). The dPCA set-size variance equals its shuffled null, and decoding is at chance. At the same time, 45.6 % of response timestamps fall before test onset (cell 7). These suggest a possible trial or timing problem in the DANDI conversion, which the notebook does not rule out. Its clock check only shows that spikes are roughly aligned with events, and its label-shift check covers only ±2 trials. The behavioural columns are internally consistent: accuracy, RT F and Kmax all match exactly.
+4. [affects a conclusion] `spike-sorting-quality`, cell 27. SNR reading (a) divides by the spread of spikes around their mean (`waveform_sd`), not by the noise SD the paper describes, so 5.93 is not the paper's quantity. Reading (b) is not available in the files. The SNR half of the claim is effectively blocked (metadata_insufficient), not refuted.
+5. [affects a conclusion] `smoothed_rates(edge_correct=True)`, cells 39, 42 and 45. Dividing by the kernel mass inside the trial is an assumption of the notebook's author, and the fig4b/fig4c period rankings flip with it. Under truncation, fixation becomes the fastest period; under correction, fixation becomes the most distant. Neither treatment is neutral at the 0 s and 4.6 s edges. Also, the 167 ms kernel reading was never run for fig4b/fig4c.
+6. [does not affect a conclusion] `make_splits(mode="own")`, cell 48. Reading (d) still resamples to 60 trials per label (3 per split), so it is not "the session's own trial count". The paper's 145–169 training trials equal 95 % of each session's 153–178 correct trials (cell 3), so the paper probably used all correct trials, unbalanced. Every variant here, including per-session decoding, stays at 44–55 %, so this cannot reach 87.5 %.
+7. [does not affect a conclusion] `main_decode`, cells 47 and 50. The median over 500 real-label runs is compared with a null of single shuffled runs, which makes the null too wide (conservative). The observed values are below 50 %, so the outcome does not change. The same lack of power makes the absence result in decode-performance-not-significant weak evidence.
+8. [does not affect a conclusion] Cell 40. The fig4a permutation test on "dPCs 2–4" tests time components, because the main fit orders T components first. The set-size-components test in the same cell is the meaningful one, and it is also non-significant.
+9. [does not affect a conclusion] Cell 52. Only 13 splits are used instead of 20 (stated as a deviation). Cell 47 uses 60 trials per label rather than the 65 available.
+10. [does not affect a conclusion] Helpers tested on synthetic data:
+    - `perm_ttest_paired` and `perm_ttest_unpaired` agree with scipy's t and p.
+    - `rm_anova_F` equals statsmodels' AnovaRM.
+    - `decode_run` gives 100 % on signal and about 50 % on noise.
+    - With fixed labels on noise data, the median accuracy over runs wanders between 48 % and 54 %, so a below-50 % median alone is not a bug.
 
-**C. What I could not check, and the output that would settle it**
+**C. Not checked**
 
-- Whether a natural group of 41 among the 133 fallback units recovers 454/209/146. A crosstab of those units by bundle, participant and the atlas labels of their contacts 2–3 (cell 8) would show it.
-- Whether spikes and labels are displaced, and from which trial on. Three outputs would settle this:
-  - a per-session alignment scan with a label-permutation null;
-  - the scan split by sessions with 192 trials against sessions with fewer;
-  - the source's trial numbering, if the files hold it.
-- The pseudo-trials per fold and the training-set size in each decoding run (cells 51, 54, 56).
-- The fig2c counts at 5000 permutations (cell 31).
-- The marginalization of dPCs 2–4 in the shuffled fits (cell 43).
-- I did not view the plotted images; I relied on the printed ranges.
-- On the archive side, version 0.231010.1811 lists 18 assets, including two pairs of identical-size sub-12 files, which agrees with the notebook. I did not stream any file.
+- **Trial alignment of the DANDI files.** I could not check whether trial-table rows match the spike data and the GIN originals. These outputs would settle it:
+  - a population PSTH at 10 ms resolution around memory-array onset (expected latency about 300 ms in the MTL);
+  - per-unit set-size effects on encoding-period counts with labels circularly shifted by many offsets;
+  - a per-trial comparison of set size and spike counts against the GIN NIX files.
+- **Origin of the RT offset.** I could not tell whether the response-timestamp offset is constant per session. The exact F = 48.47 suggests it is. A histogram of (response timestamp − probe start) per session, compared with the GIN behavioural data, would settle it.
+- **Region mapping.** I could not check the per-shaft microwire locations behind the region mapping. A per-session table of shaft label × atlas label × unit count, with the MNI tip coordinates, would let the mixed reading in problem 2 be tested.
+- **ISI over the whole recording (reading i) and the sorter noise level (SNR reading b).** Neither is in the files: spikes are stored only inside trials. The API metadata (variableMeasured: Units, LFP, ElectricalSeries) does not change this. The large files hold LFP, so the raw-signal noise might be estimable from the ElectricalSeries, but that would need data the round does not allow downloading.
+- **fig4b/fig4c with edge-free time ranges or the 167 ms kernel.** Speed and distance computed only on bins at least 3 SD from the trial edges would remove the dependence in problem 5.
 
 ## End of run
 
-17 turns, 5 minutes, result: success.
+18 turns, 5 minutes, $1.72 at API prices, result: success.

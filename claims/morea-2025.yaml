@@ -1,0 +1,773 @@
+# Claims for Morea, Francis, Herzog & Manassi (2025), "Dynamics of vision: Grouping takes longer
+# than crowding", Journal of Vision 25(12):16, doi:10.1167/jov.25.12.16, tested on OSF 4rn7p.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC12517361, JATS
+# flattened to text): main text with General methods, the Methods of each experiment, figure
+# legends and Table 1. The paper cites no supplement. It links no analysis code; its Data
+# availability statement points to OSF 4rn7p for the data "together with the model
+# simulations". The OSF project ("Preview crowding") describes itself as holding the simulation
+# code (NEST, Python) and results. That code sits inside the dataset and was not read here.
+#
+# Data the paper used (General methods, Observers; Procedure; each experiment's Methods).
+# Human observers, paid EPFL students, one experiment each. Analysed observers, as the
+# reported degrees of freedom confirm: Experiment 1, 14 (t(13)); Experiment 2, 10 (t(9));
+# Experiment 3, 10; Experiment 4, 12 (t(11), F(6, 66)). Further observers were excluded for
+# "exceptionally unstable performance or excessive ceiling/floor effects" (3, 3, 2 and 3);
+# the paper gives no numeric rule. Sixteen observers were tested at 6 degrees eccentricity
+# instead of 9 (1, 4, 5 and 6 per experiment) and are pooled with the rest.
+# Task: left or right offset of the bottom line of a vernier. Measured variable: the vernier
+# offset discrimination threshold (75% correct), in arcsec, one per observer and condition.
+# Thresholds come from a cumulative Gaussian fitted post hoc to the log-scaled data of the
+# PEST staircase (start 800 arcsec, capped at 1,600 arcsec); each condition was run in two
+# blocks of 80 trials (160 trials).
+# Conditions. Experiment 1: vernier alone (20 ms), and vernier flanked by Lines, Rectangles or
+# Cubes for 20 or 160 ms. Experiment 2: vernier alone (20 ms); vernier flanked by Lines or Cubes
+# for 20 ms, alone (baseline), preceded (preview) or followed (postview) by a 120 ms ISI and a
+# 20 ms flankers-only display. Experiment 3: vernier alone; Cubes and vernier for 20 ms
+# (baseline); Cubes preview, ISI of 20, 120, 260, 600, 1,000, 1,500 or 2,000 ms, then Cubes and
+# vernier. Experiment 4: vernier alone; Cubes and vernier for 20 ms (Cub20); Cubes preview, 120
+# ms ISI, an intermediate frame (Cubes, Rectangles, Triangles, Central-Rectangle, Scrambled
+# Cubes or Lines) for 20 ms, 120 ms ISI, then Cubes and vernier for 20 ms.
+# Model: LAMINART (Kon & Francis, 2022 version) run on the same stimuli; its output is "model
+# evidence", the sum of the contrast score C = (SR - SL)/(100 + SR + SL) over 20 ms time steps,
+# summed over the steps that maximised performance ("generally" 20 to 100 ms after vernier
+# onset), one value per condition (Model simulations, General methods).
+#
+# Details the paper leaves open, used by several criteria below.
+# (T) The threshold fit. If the dataset holds per-observer thresholds, they are used. If
+#     thresholds must be fitted from trials, the paper fixes the function (cumulative
+#     Gaussian), the 75% criterion and the log scale, but not the fitting method, the lapse
+#     rate, or whether the two 80-trial blocks are pooled. Readings: (a) one maximum-likelihood
+#     fit to the pooled 160 trials, guess rate 0.5 and no lapse; (b) one fit per block,
+#     thresholds averaged. Statistics are run on thresholds in arcsec (the unit of Figures 2,
+#     5, 6, 7); log thresholds are a variant.
+# (X) Exclusions. If the dataset holds more observers than the analysed counts above, the
+#     dataset's own exclusion marks are used; with none, the claim notes the observer counts
+#     used and the analysed counts are matched where the excluded observers can be
+#     identified; otherwise all observers are analysed and this is recorded as a deviation.
+# (E) Effect sizes. The paper does not define d. Every reported d equals |t| divided by the
+#     square root of the number of observers (for example 8.22/sqrt(14) = 2.20; 7.44/sqrt(10)
+#     = 2.35); this is read from the numbers, not stated.
+# (P) Post hoc tests. Experiments 1 and 2 report post hoc contrasts with fractional degrees of
+#     freedom (t(51.8), t(37.2), t(35.9)), which are not paired t-tests; their figure legends
+#     call them "post hoc paired t-tests". Readings: (b) contrasts from the two-way
+#     repeated-measures ANOVA's univariate model, error strata pooled with Satterthwaite
+#     degrees of freedom (as emmeans gives for such a model), the main reading, since only it
+#     fits the printed df: a flanker contrast within a duration in Experiment 1 combines two
+#     26-df strata (at most 52; printed 51.8), a duration contrast within a flanker combines
+#     13- and 26-df strata (at most 39; printed 37.2), and a design contrast within a flanker
+#     in Experiment 2 combines two 18-df strata (at most 36; printed 35.9); (a) a linear mixed
+#     model with random intercepts for observer and for observer by each factor, which gives
+#     the same contrasts; (a') a model with an observer random intercept alone is a variant
+#     only, as it gives integer df (65 in Experiment 1, 45 in Experiment 2) and cannot
+#     produce the printed values; (c) paired t-tests, a variant. The Bonferroni family
+#     is not stated: (i) all pairwise contrasts among the six cells of the 2 by 3 design (15),
+#     or (ii) only the contrasts the paper reports.
+schema_version: 2
+paper: doi:10.1167/jov.25.12.16
+claims:
+- id: exp1-crowding-160ms
+  statement: In Experiment 1, with a 160 ms stimulus duration, thresholds for the vernier
+    flanked by Lines, Rectangles or Cubes are higher than for the unflanked vernier.
+  source: Results, Experiment 1, Behavioral results, paragraph 1; Figure 2a
+  quote: When vernier and flankers were presented for 160 ms, vernier discrimination thresholds
+    increased compared to the unflanked condition
+  statistics:
+  - about: vernier alone against Lines, 160 ms
+    test: pairwise one-tailed t test, Bonferroni correction
+    statistic: t(13) = -8.22, d = 2.20
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  - about: vernier alone against Rectangles, 160 ms
+    test: pairwise one-tailed t test, Bonferroni correction
+    statistic: t(13) = -3.96, d = 1.06
+    p: 0.01
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  - about: vernier alone against Cubes, 160 ms
+    test: pairwise one-tailed t test, Bonferroni correction
+    statistic: t(13) = -4.59, d = 1.23
+    p: 0.01
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  expected:
+  - quantity: Cohen's d, vernier alone against Lines 160 ms
+    value: 2.2
+    tolerance: 0.22
+  - quantity: Cohen's d, vernier alone against Rectangles 160 ms
+    value: 1.06
+    tolerance: 0.106
+  - quantity: Cohen's d, vernier alone against Cubes 160 ms
+    value: 1.23
+    tolerance: 0.123
+  criterion: Thresholds per observer as in the header, (T) and (X). Paired one-tailed t-tests
+    (flanked higher than alone) of the unflanked vernier against each 160 ms flanked
+    condition, Bonferroni corrected, as the Results state. The unflanked vernier is the 20 ms
+    one, the only unflanked condition the paper shows (Figure 2 legend); the Methods ("alone
+    or flanked ... for 20 or 160 ms") leave open whether an unflanked vernier was also run
+    for 160 ms, and if the dataset holds one, the test against it is a variant. The family is
+    not stated; readings are (a) the three tests at 160 ms, (b) the six tests of both
+    durations (this claim and exp1-crowding-20ms). d as in (E). Reproduced when, under one
+    reading, flanked thresholds are higher with adjusted p below the printed bounds (0.001
+    for Lines, 0.01 for Rectangles and Cubes) and the d values are within tolerance;
+    partially reproduced when all three adjusted p are below 0.05 but a bound or a d is not
+    met.
+- id: exp1-interaction
+  statement: In Experiment 1, stimulus duration and flanker type interact on thresholds.
+  source: Results, Experiment 1, Behavioral results, paragraph 1
+  quote: We found a significant interaction between stimulus duration and flanker type
+  statistics:
+  - test: two-way repeated-measures ANOVA, interaction
+    statistic: F(2, 26) = 12.0, partial eta squared = 0.48
+    p: 0.001
+    p_relation: "<"
+    n: 14 observers
+  expected:
+  - quantity: F for the duration by flanker interaction
+    value: 12.0
+    tolerance: 1.2
+  - quantity: partial eta squared of the interaction
+    value: 0.48
+    tolerance: 0.048
+  criterion: Thresholds as in the header, (T) and (X). A two-way repeated-measures ANOVA with
+    duration (20, 160 ms) and flanker (Lines, Rectangles, Cubes) as within-observer factors;
+    the degrees of freedom F(2, 26) show that the unflanked vernier is not a level. The paper
+    names no sphericity correction; the uncorrected test is the main reading and the
+    Greenhouse-Geisser corrected test a variant. Reproduced when the interaction has p < 0.001
+    and F and partial eta squared are within tolerance; partially reproduced when p < 0.05 but
+    the values or the p bound are not met.
+- id: exp1-uncrowding-160ms
+  statement: At 160 ms, crowding is lower with Cubes or Rectangles than with Lines, and Cubes
+    and Rectangles do not differ.
+  source: Results, Experiment 1, Behavioral results, paragraph 1; Figure 2a
+  quote: Crowding was lower for the Cubes or Rectangles conditions compared to Lines
+  statistics:
+  - about: Lines 160 ms against Cubes 160 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(51.8) = 4.81, d = 1.28
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  - about: Lines 160 ms against Rectangles 160 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(51.8) = 4.04, d = 1.08
+    p: 0.01
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  - about: Cubes 160 ms against Rectangles 160 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(51.8) = -0.79, d = 0.21
+    p: 1.0
+    corrected: Bonferroni
+    n: 14 observers
+  expected:
+  - quantity: d, Lines against Cubes at 160 ms
+    value: 1.28
+    tolerance: 0.128
+  - quantity: d, Lines against Rectangles at 160 ms
+    value: 1.08
+    tolerance: 0.108
+  criterion: Thresholds as in the header, (T) and (X); post hoc contrasts under readings (P)
+    (a) to (c) with families (i) and (ii); d as in (E). Reproduced when, under one reading,
+    Lines is higher than Cubes and than Rectangles with adjusted p below the printed bounds
+    (0.001 and 0.01), Cubes against Rectangles has adjusted p of 0.05 or more under the
+    paper's test (reading (P)(b), family (i), since absence is judged on that test alone),
+    and both d values are within tolerance; partially reproduced when the two differences
+    have adjusted p < 0.05 and the absence holds, but a bound or a d is not met.
+- id: exp1-crowding-20ms
+  statement: With a 20 ms stimulus duration, Lines, Rectangles and Cubes all strongly crowd
+    the vernier.
+  source: Results, Experiment 1, Behavioral results, paragraph 3; Figure 2a
+  quote: Interestingly, when vernier and flankers were presented for 20 ms, strong crowding
+    occurred in all conditions
+  statistics:
+  - about: vernier alone against Lines, 20 ms
+    test: pairwise one-tailed t test, Bonferroni correction
+    statistic: t(13) = -9.71, d = 2.59
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  - about: vernier alone against Rectangles, 20 ms
+    test: pairwise one-tailed t test, Bonferroni correction
+    statistic: t(13) = -8.77, d = 2.34
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  - about: vernier alone against Cubes, 20 ms
+    test: pairwise one-tailed t test, Bonferroni correction
+    statistic: t(13) = -10.47, d = 2.80
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 14 observers
+  expected:
+  - quantity: d, vernier alone against Lines 20 ms
+    value: 2.59
+    tolerance: 0.259
+  - quantity: d, vernier alone against Rectangles 20 ms
+    value: 2.34
+    tolerance: 0.234
+  - quantity: d, vernier alone against Cubes 20 ms
+    value: 2.8
+    tolerance: 0.28
+  criterion: As exp1-crowding-160ms, for the three 20 ms conditions (the test is the one named
+    in paragraph 1 of the Behavioral results). Reproduced when all three adjusted p are below
+    0.001 with flanked thresholds higher, under one family reading, and the d values are within
+    tolerance; partially reproduced when all three are below 0.05 but a bound or a d is not met.
+- id: exp1-no-difference-20ms
+  statement: At 20 ms, crowding strength does not differ between Lines, Rectangles and Cubes.
+  source: Results, Experiment 1, Behavioral results, paragraph 3; Figure 2a
+  quote: We found no significant difference in crowding strength between Lines, Rectangles, and
+    Cubes configurations when presented for 20 ms
+  statistics:
+  - about: Lines 20 ms against Cubes 20 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(51.8) = -1.02, d = 0.27
+    p: 1.0
+    corrected: Bonferroni
+  - about: Lines 20 ms against Rectangles 20 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(51.8) = -1.72, d = 0.46
+    p: 1.0
+    corrected: Bonferroni
+  - about: Cubes 20 ms against Rectangles 20 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(51.8) = -0.69, d = 0.18
+    p: 1.0
+    corrected: Bonferroni
+  criterion: A claim of absence, judged on the paper's test, the Bonferroni-corrected post hoc
+    pairwise contrasts of the two-way repeated-measures ANOVA at alpha 0.05 (Results, paragraph
+    1). The paper's printed t(51.8) fixes the test as a model-based contrast; reading (P)(b)
+    (or the equivalent (a)) is that test, with family (i) as the main reading since every
+    printed p is the capped 1.0; (P)(a') and paired t-tests (P)(c) are variants. Reproduced when none of the three 20 ms
+    contrasts has adjusted p < 0.05; not reproduced when any does. The three t and d values
+    are reported either way.
+- id: exp1-duration-effect
+  statement: Thresholds drop from 20 to 160 ms for Cubes and Rectangles (uncrowding), while
+    for Lines they stay at a high, constant level.
+  source: Results, Experiment 1, Behavioral results, paragraph 3; Figure 2a and its legend
+  quote: For longer stimulus durations, there is enough time to initiate grouping of the
+    flankers away from the target, and thus uncrowding occurs (20 ms vs. 160 ms; Cubes, t (37.2) =
+    5.95, d = 1.59, p < 0.001; Rectangles, t (37.2) = 5.86, d = 1.57, p < 0.001; Lines, t (37.2) =
+    0.40, d = 0.10, p = 1.0
+  statistics:
+  - about: Cubes, 20 against 160 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(37.2) = 5.95, d = 1.59
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: Rectangles, 20 against 160 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(37.2) = 5.86, d = 1.57
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: Lines, 20 against 160 ms
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(37.2) = 0.40, d = 0.10
+    p: 1.0
+    corrected: Bonferroni
+  expected:
+  - quantity: d, Cubes 20 against 160 ms
+    value: 1.59
+    tolerance: 0.159
+  - quantity: d, Rectangles 20 against 160 ms
+    value: 1.57
+    tolerance: 0.157
+  criterion: Thresholds as in the header, (T) and (X); contrasts under readings (P) with
+    families (i) and (ii); d as in (E). Reproduced when, under one reading, the 160 ms
+    threshold is lower than the 20 ms threshold for Cubes and for Rectangles with adjusted
+    p < 0.001, the Lines contrast has adjusted p of 0.05 or more under the paper's test
+    (reading (P)(b), family (i); absence is judged on it alone), and the Cubes and Rectangles
+    d values are within tolerance; partially reproduced when both drops have adjusted
+    p < 0.05 and Lines is not significant but a bound or a d is not met.
+- id: exp1-model
+  statement: LAMINART model evidence follows the behavioural pattern of Experiment 1, with
+    better performance at 160 than 20 ms for Rectangles and Cubes, which overlap, and poor
+    performance for Lines at both durations.
+  source: Results, Experiment 1, Model simulations, paragraph 1; Figure 2b and its legend
+  quote: The LAMINART model qualitatively reproduces our results
+  criterion: From the deposited simulation results, model evidence per condition (General
+    methods, Model simulations); if only contrast scores per 20 ms step are deposited, model
+    evidence is their sum from 20 to 100 ms after vernier onset, the window the paper says it
+    "generally" used, and the deposited summary values take precedence where present. The
+    legend fixes the pattern but no measure of "overlap"; reproduced when model evidence for
+    Cubes and for Rectangles is higher at 160 than at 20 ms, both exceed Lines at 160 ms, and
+    the change for Lines from 20 to 160 ms is smaller than the change for either Cubes or
+    Rectangles. Partially reproduced when the first two hold and the third does not.
+- id: exp1-model-segmentation
+  statement: In the model, top-down selection signals spread along the connected contours of
+    the Cubes and move them to segmentation Layer 1 by about 160 ms, leaving the vernier in
+    Layer 0, while for Lines the selection signals miss the flankers and no segmentation
+    occurs.
+  source: Results, Experiment 1, Model simulations, paragraphs 1 and 3; Figures 3 and 4
+  quote: by around 160 ms, the contours corresponding to the vernier are almost isolated in Layer
+    0, while the contours corresponding to the flanker are almost entirely represented in Layer 1
+    ... In the simulation shown in Figure 4 , the flanking Lines are not segmented
+  criterion: The paper shows single example simulations (Figures 3 and 4) and no measure. If
+    the deposited results hold layer activity over time for the Cubes and Lines 160 ms runs,
+    reproduced when at 160 ms the fraction of flanker-contour activity in Layer 1 exceeds 0.5
+    for Cubes and the vernier contours remain mostly in Layer 0 for Cubes, while for Lines
+    the flankers are not separated from the vernier, either with the flanker fraction in
+    Layer 1 below 0.5 or with vernier and flankers both moved to Layer 1, the second case
+    the paper also describes ("In other simulations, the selection signals might cover both
+    the target and the flankers", paragraph 3); the 0.5 split is a choice made here for "almost entirely" and "not
+    segmented", which the paper does not quantify. If the deposited results hold only model
+    evidence, the claim cannot be tested without running the model.
+- id: exp2-crowding-20ms
+  statement: In Experiment 2, the vernier flanked by Lines or Cubes for 20 ms is strongly
+    crowded relative to the unflanked vernier.
+  source: Results, Experiment 2, Behavioral results, paragraph 1; Figure 5a
+  quote: displaying the vernier flanked by Lines or Cubes for 20 ms led to strong crowding
+  statistics:
+  - about: vernier alone against Lines, 20 ms
+    test: pairwise one-tailed t-test, Bonferroni correction
+    statistic: t(9) = -12.13, d = 3.83
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 10 observers
+  - about: vernier alone against Cubes, 20 ms
+    test: pairwise one-tailed t-test, Bonferroni correction
+    statistic: t(9) = -9.98, d = 3.15
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 10 observers
+  expected:
+  - quantity: d, vernier alone against Lines 20 ms
+    value: 3.83
+    tolerance: 0.383
+  - quantity: d, vernier alone against Cubes 20 ms
+    value: 3.15
+    tolerance: 0.315
+  criterion: Thresholds as in the header, (T) and (X). Paired one-tailed t-tests (flanked
+    higher), Bonferroni corrected, as the Results state; d as in (E). The family is not
+    stated; readings are (a) the two reported tests, (b) the unflanked vernier against all
+    six flanked conditions of Experiment 2.
+    Reproduced when both adjusted p are below 0.001 and both d values are within tolerance;
+    partially reproduced when both are below 0.05 but a bound or a d is not met.
+- id: exp2-interaction
+  statement: In Experiment 2, flanker type (Lines, Cubes) and design condition (20 ms
+    baseline, preview, postview) interact on thresholds.
+  source: Results, Experiment 2, Behavioral results, paragraph 1
+  quote: we found a significant interaction between flanker type and design condition
+  statistics:
+  - test: two-way repeated-measures ANOVA, interaction
+    statistic: F(2, 18) = 25.26, partial eta squared = 0.63
+    p: 0.001
+    p_relation: "<"
+    n: 10 observers
+  expected:
+  - quantity: F for the flanker by design interaction
+    value: 25.26
+    tolerance: 2.526
+  - quantity: partial eta squared of the interaction
+    value: 0.63
+    tolerance: 0.063
+  criterion: Thresholds as in the header, (T) and (X). A two-way repeated-measures ANOVA with
+    flanker (Lines, Cubes) and design (20 ms, preview, postview) as within-observer factors,
+    as the degrees of freedom F(2, 18) imply; the unflanked vernier is not a level.
+    Uncorrected test as main reading, Greenhouse-Geisser as a variant. Reproduced when the
+    interaction has p < 0.001 and F and partial eta squared are within tolerance; partially
+    reproduced when p < 0.05 but a value or the bound is not met.
+- id: exp2-cubes-preview-uncrowding
+  statement: A 20 ms preview of the Cubes, 120 ms before the flanked vernier, reduces crowding
+    compared with the vernier flanked by Cubes for 20 ms.
+  source: Results, Experiment 2, Behavioral results, paragraph 1; Figure 5a
+  quote: Giving a preview of the flanking Cubes reduced crowding compared to displaying the
+    vernier flanked by Cubes for 20 ms
+  statistics:
+  - about: Cubes 20 ms against Cubes preview
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(35.9) = 7.44, d = 2.35
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 10 observers
+  expected:
+  - quantity: d, Cubes 20 ms against Cubes preview
+    value: 2.35
+    tolerance: 0.235
+  criterion: Thresholds as in the header, (T) and (X); contrast under readings (P) (a) to (c)
+    on the 2 by 3 design of exp2-interaction, families (i) all 15 pairs or (ii) the four
+    reported contrasts; d as in (E). Reproduced when, under one reading, the preview threshold
+    is lower with adjusted p < 0.001 and d is within tolerance; partially reproduced when
+    adjusted p < 0.05 but the bound or d is not met.
+- id: exp2-lines-preview-no-effect
+  statement: A preview of the Lines does not reduce crowding.
+  source: Results, Experiment 2, Behavioral results, paragraph 1; Figure 5a
+  quote: The preview of the Lines did not reduce crowding strength
+  statistics:
+  - about: Lines 20 ms against Lines preview
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(35.9) = 1.62, d = 0.51
+    p: 1.0
+    corrected: Bonferroni
+  criterion: A claim of absence, judged on the paper's test, the Bonferroni-corrected post hoc
+    contrast with fractional degrees of freedom (reading (P)(b) or the equivalent (a), family
+    (i) as main reading since the printed p is the capped 1.0) at alpha 0.05; (P)(a') and
+    paired t-tests are variants. Reproduced when the Lines 20 ms against Lines preview contrast has adjusted
+    p of 0.05 or more; not reproduced when it is significant. t and d reported either way.
+- id: exp2-postview-no-effect
+  statement: Showing the flankers after the flanked vernier (postview) does not change
+    crowding, for Cubes or for Lines.
+  source: Results, Experiment 2, Behavioral results, paragraph 1; Figure 5a
+  quote: Displaying the flankers after the flanked target (postview condition) also did not affect
+    crowding strength
+  statistics:
+  - about: Cubes 20 ms against Cubes postview
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(35.9) = -0.37, d = 0.12
+    p: 1.0
+    corrected: Bonferroni
+  - about: Lines 20 ms against Lines postview
+    test: post hoc pairwise comparison, Bonferroni corrected
+    statistic: t(35.9) = -1.09, d = 0.34
+    p: 1.0
+    corrected: Bonferroni
+  criterion: A claim of absence, judged on the paper's test as in exp2-lines-preview-no-effect.
+    Reproduced when neither postview contrast has adjusted p < 0.05; not reproduced when
+    either does. t and d reported either way.
+- id: exp2-preview-comparable-to-160ms
+  statement: The improvement from the Cubes preview is comparable to that from showing vernier
+    and Cubes for 160 ms in Experiment 1, although the target is shown for only 20 ms.
+  source: Results, Experiment 2, Behavioral results, paragraph 1
+  quote: Notably, the improvement in performance is comparable to displaying the vernier and the
+    flankers for longer durations (see Figure 2 a in Experiment 1), despite the target being on
+    the screen for only 20 ms
+  criterion: The paper reports no test or measure of "comparable", and the two experiments
+    have different observers and, for Experiment 1, a different display. Readings, named
+    here because the paper gives none; (a) the mean per-observer reduction relative to the 20
+    ms Cubes baseline (baseline minus condition, over baseline) for Experiment 2 Cubes preview
+    and for Experiment 1 Cubes 160 ms differ by less than a factor of 1.5; (b) a two-sided
+    Welch test of these per-observer relative reductions between the two experiments is not
+    significant at 0.05. Reproduced when both readings agree that they are comparable; not
+    reproduced when both disagree; otherwise the outcome rests on the reading adopted.
+- id: exp2-model
+  statement: LAMINART model evidence follows the behavioural pattern of Experiment 2, with a
+    preview advantage for Cubes only and no postview advantage.
+  source: Results, Experiment 2, Model simulations, paragraph 1; Figure 5b
+  quote: The simulations from the LAMINART model align with the behavioral data
+  criterion: Model evidence from the deposited simulation results as in exp1-model. Reproduced
+    when model evidence for Cubes preview exceeds that for Cubes 20 ms by more than the Lines
+    preview exceeds Lines 20 ms, and neither postview condition exceeds its 20 ms baseline by
+    more than the Cubes preview does. The paper gives no measure; this ordering is read from
+    the Figure 5 legend and the Model simulations paragraph.
+- id: exp3-isi-effect
+  statement: In Experiment 3 thresholds depend on the ISI between the Cubes preview and the
+    flanked vernier.
+  source: Results, Experiment 3, Behavioral results, paragraph 1; Figure 6a
+  quote: There was a significant effect of ISI
+  statistics:
+  - test: one-way repeated measures ANOVA
+    statistic: F(7, 64) = 4.03, partial eta squared = 0.31
+    p: 0.001
+    n: 10 observers
+  expected:
+  - quantity: F for the ISI effect
+    value: 4.03
+    tolerance: 0.403
+  - quantity: partial eta squared
+    value: 0.31
+    tolerance: 0.031
+  criterion: Thresholds as in the header, (T) and (X). Eight levels, as F(7, ...) implies; the
+    seven ISIs and the 20 ms Cubes baseline without preview; the unflanked vernier is not a
+    level. The error degrees of freedom (64) do not match a full repeated-measures design of
+    10 observers by 8 levels (63), so the model is open. Readings; (a) a repeated-measures ANOVA
+    on complete data; (b) a linear mixed model with observer as random intercept, F test with
+    Satterthwaite or Kenward-Roger degrees of freedom. Reproduced when, under one reading,
+    p is at most 0.0015 (0.001 as printed, to rounding) and F and partial eta squared are
+    within tolerance; partially reproduced when p < 0.05 but a value is not met.
+- id: exp3-preview-up-to-1000ms
+  statement: The Cubes preview reduces crowding for ISIs of 20, 120, 260, 600 and 1,000 ms but
+    not for 1,500 or 2,000 ms.
+  source: Results, Experiment 3, Behavioral results, paragraph 1; Figure 6a and its legend
+  quote: Providing a preview of the flanking Cubes led to uncrowding for some ISIs up to 1,000 ms
+  statistics:
+  - about: 20 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 2.6, d = 0.82
+    p: 0.03
+    corrected: FDR
+  - about: 120 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 6.8, d = 2.15
+    p: 0.001
+    p_relation: "<"
+    corrected: FDR
+  - about: 260 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 2.3, d = 0.73
+    p: 0.04
+    corrected: FDR
+  - about: 600 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 2.0, d = 0.63
+    p: 0.05
+    corrected: FDR
+  - about: 1,000 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 3.8, d = 1.20
+    p: 0.01
+    p_relation: "<"
+    corrected: FDR
+  - about: 1,500 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 1.4, d = 0.44
+    p: 0.12
+    corrected: FDR
+  - about: 2,000 ms ISI against baseline
+    test: post hoc one-tailed pairwise t-test, FDR corrected
+    statistic: t(64) = 0.3, d = 0.09
+    p: 0.39
+    corrected: FDR
+  expected:
+  - quantity: d, 120 ms ISI against baseline
+    value: 2.15
+    tolerance: 0.215
+  - quantity: d, 1,000 ms ISI against baseline
+    value: 1.2
+    tolerance: 0.12
+  criterion: Thresholds as in the header, (T) and (X). Each ISI against the 20 ms Cubes
+    baseline, one-tailed (preview lower), Benjamini-Hochberg FDR over the seven comparisons,
+    as the Results and Figure 6 legend state. The t(64) shows a model-based contrast;
+    readings are (a) contrasts from the model of exp3-isi-effect with pooled error, (b) paired
+    one-tailed t-tests (df 9). The paper counts 600 ms (adjusted p = 0.05 as printed) as
+    uncrowding, so the cut is adjusted p rounding to 0.05 or below. Reproduced when, under one
+    reading, the five ISIs from 20 to 1,000 ms are significant with preview lower, 1,500
+    and 2,000 ms are not, and the d values for 120 and 1,000 ms (as in (E)) are within
+    tolerance; partially reproduced when a d is outside tolerance, or when 120 and 1,000 ms are significant, 2,000
+    ms is not, and at most two of the others differ from the paper.
+- id: exp3-model
+  statement: Model evidence correlates with behavioural thresholds across the conditions of
+    Experiment 3 (Pearson r = -0.83), but the model shows a preview advantage only up to a 120
+    ms ISI and not for 260, 600 or 1,000 ms.
+  source: Results, Experiment 3, Model simulations, paragraph 1; Figure 6b
+  quote: The model shows similar behavior (Pearson correlation coefficient between model evidence
+    and behavioral thresholds is –0.83; Figure 6 b), with the preview effect giving small
+    improvements in performance for up to a 120-ms ISI. However, the model does not account for
+    uncrowding for longer ISIs
+  expected:
+  - quantity: Pearson r, model evidence against mean behavioural threshold
+    value: -0.83
+    tolerance: 0.083
+  criterion: Model evidence from the deposited results as in exp1-model; behavioural values
+    are the mean thresholds per condition across observers (Figure 6a plots means). Which
+    conditions enter is not stated; readings are (a) the seven ISIs and the 20 ms Cubes
+    baseline (eight points), (b) the seven ISIs only, (c) (a) plus the unflanked vernier.
+    Reproduced when r is within tolerance under one reading and model evidence for ISIs of
+    20 and 120 ms exceeds the baseline while that for 260, 600 and 1,000 ms does not exceed
+    it by more than the 120 ms advantage; partially reproduced when only the correlation
+    holds.
+  depends_on:
+  - exp3-preview-up-to-1000ms
+- id: exp4-flanker-effect
+  statement: In Experiment 4, thresholds depend on the type of flanker shown in the
+    intermediate frame.
+  source: Results, Experiment 4, Behavioral results, paragraph 1; Figure 7a
+  quote: there was a significant effect of flanker type
+  statistics:
+  - test: one-way repeated-measures ANOVA
+    statistic: F(6, 66) = 11.33, partial eta squared = 0.51
+    p: 0.001
+    p_relation: "<"
+    n: 12 observers
+  expected:
+  - quantity: F for the flanker effect
+    value: 11.33
+    tolerance: 1.133
+  - quantity: partial eta squared
+    value: 0.51
+    tolerance: 0.051
+  criterion: Thresholds as in the header, (T) and (X). A one-way repeated-measures ANOVA on
+    seven levels (Cub20 and the six intermediate frames, as Table 1 lists them and F(6, 66)
+    implies); the unflanked vernier is not a level. Uncorrected test as main reading,
+    Greenhouse-Geisser as a variant. Reproduced when p < 0.001 and F and partial eta squared
+    are within tolerance; partially reproduced when p < 0.05 but a value or the bound is not met.
+- id: exp4-cubes-rectangles-uncrowd
+  statement: Cubes or Rectangles as intermediate frames leave the preview effect intact;
+    crowding is lower than in the Cub20 baseline.
+  source: Results, Experiment 4, Behavioral results, paragraph 1; Figure 7a; Table 1
+  quote: As expected, crowding decreased when presenting Cubes (post hoc pairwise comparisons with
+    FDR correction ... Cubes t (11) = 6.43, d = 1.86, p < 0.001) or Rectangles t (11) = 11.46, d =
+    3.31, p < 0.001) as intermediate frames
+  statistics:
+  - about: Cub20 against intermediate Cubes
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 6.43, d = 1.86
+    p: 0.001
+    p_relation: "<"
+    corrected: FDR
+    n: 12 observers
+  - about: Cub20 against intermediate Rectangles
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 11.46, d = 3.31
+    p: 0.001
+    p_relation: "<"
+    corrected: FDR
+    n: 12 observers
+  expected:
+  - quantity: d, Cub20 against intermediate Cubes
+    value: 1.86
+    tolerance: 0.186
+  - quantity: d, Cub20 against intermediate Rectangles
+    value: 3.31
+    tolerance: 0.331
+  criterion: Thresholds as in the header, (T) and (X). Paired t-tests (df 11), FDR corrected
+    (Benjamini-Hochberg), d as in (E). The family and the sidedness are not stated; readings
+    are (a) all 21 pairs of Table 1, two-tailed; (b) all 21 pairs, one-tailed in the direction
+    of the difference; (c) the six intermediate frames against Cub20, two-tailed; (d) the six,
+    one-tailed. Reproduced when, under one reading, both intermediate frames give lower
+    thresholds than Cub20 with adjusted p < 0.001 and d within tolerance; partially reproduced
+    when adjusted p < 0.05 but the bound or a d is not met.
+- id: exp4-gestalt-uncrowd
+  statement: Triangles and a Central-Rectangle as intermediate frames also leave the preview
+    effect intact; thresholds are lower than in the Cub20 baseline.
+  source: Results, Experiment 4, Behavioral results, paragraph 1; Figure 7a; Table 1
+  quote: Following the introduction of intermediate presentations of good Gestalt configurations,
+    such as Triangles ( t (11) = 3.46, d = 1.0, p = 0.02) and a Central-Rectangle ( t (11) = 3.11, d
+    = 0.89, p = 0.02), we still found uncrowding
+  statistics:
+  - about: Cub20 against intermediate Triangles
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 3.46, d = 1.0
+    p: 0.02
+    corrected: FDR
+    n: 12 observers
+  - about: Cub20 against intermediate Central-Rectangle
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 3.11, d = 0.89
+    p: 0.02
+    corrected: FDR
+    n: 12 observers
+  expected:
+  - quantity: d, Cub20 against intermediate Triangles
+    value: 1.0
+    tolerance: 0.1
+  - quantity: d, Cub20 against intermediate Central-Rectangle
+    value: 0.89
+    tolerance: 0.089
+  criterion: As exp4-cubes-rectangles-uncrowd, readings (a) to (d). Reproduced when, under one
+    reading, both intermediate frames give lower thresholds than Cub20 with adjusted p < 0.05
+    and both d values are within tolerance; partially reproduced when one of the two holds.
+- id: exp4-scrambled-lines-no-uncrowd
+  statement: Scrambled Cubes or Lines as intermediate frames abolish the preview effect;
+    thresholds do not differ significantly from the Cub20 baseline.
+  source: Results, Experiment 4, Behavioral results, paragraph 1; Figure 7a; Table 1
+  quote: Importantly, uncrowding did not occur with Scrambled Cubes ( t (11) = 2.60, d = 0.75, p =
+    0.05) or Lines ( t (11) = 1.60, d = 0.46, p = 0.18) as intermediate frames
+  statistics:
+  - about: Cub20 against intermediate Scrambled Cubes
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 2.60, d = 0.75
+    p: 0.05
+    corrected: FDR
+    n: 12 observers
+  - about: Cub20 against intermediate Lines
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 1.60, d = 0.46
+    p: 0.18
+    corrected: FDR
+    n: 12 observers
+  criterion: A claim of absence, judged on the paper's test, the FDR-corrected paired t-tests
+    of Table 1 at alpha 0.05; the paper treats Scrambled Cubes at adjusted p = 0.05 (as
+    printed) as not significant, so absence holds when adjusted p is 0.05 or more, and an
+    adjusted p within 0.045 to 0.05 is reported as agreeing with the printed value. The
+    family and sidedness are not stated, readings (a) to (d) of
+    exp4-cubes-rectangles-uncrowd; Table 1 lists all 21 pairs FDR corrected, so (a) is the
+    main reading. Reproduced when neither contrast is significant under the main reading; not
+    reproduced when either is. t, d and adjusted p reported under every reading.
+- id: exp4-table1-pairwise
+  statement: Table 1 gives FDR-corrected paired comparisons of all seven conditions of
+    Experiment 4; among them, Triangles differ from Rectangles but not from Cubes, and
+    Lines differ from Cubes and Rectangles.
+  source: Table 1; Results, Experiment 4, Model simulations, paragraph 3
+  quote: In the behavioral data ( Figure 7 a, Table 1 ), Triangles are significantly different from
+    Rectangles ( t (11) = 3.13, d = 0.90, p = 0.02) but not from Cubes ( t (11) = 1.85, d = 0.53, p =
+    0.14)
+  statistics:
+  - about: Triangles against Rectangles
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 3.13, d = 0.90
+    p: 0.02
+    corrected: FDR
+  - about: Triangles against Cubes
+    test: post hoc pairwise comparison, FDR corrected
+    statistic: t(11) = 1.85, d = 0.53
+    p: 0.14
+    corrected: FDR
+  criterion: Paired t-tests (df 11) on all 21 pairs of the seven conditions, FDR corrected over
+    the 21 (Table 1 legend), two-tailed as main reading and one-tailed as a variant.
+    Significance is adjusted p < 0.05, with an adjusted p printed as 0.05 counted as not
+    significant (as the Results treat Scrambled Cubes). Reproduced when at least 19 of the 21
+    pairs fall on the same side of 0.05 as Table 1's printed values and the Triangles pairs
+    match; partially reproduced for 15 to 18 pairs. These counts are a choice made here; the
+    paper gives no rule for agreement across the table. The t values are compared with Table 1
+    (10% tolerance each) and reported.
+- id: exp4-model
+  statement: Model evidence correlates with behavioural thresholds across the conditions of
+    Experiment 4 (Pearson r = -0.81); the main discrepancy is the Central-Rectangle, for which
+    the model predicts performance a bit worse than for Lines while observers show a modest
+    preview effect.
+  source: Results, Experiment 4, Model simulations, paragraphs 1 and 2; Figure 7b
+  quote: Figure 7 b shows that the model simulations explain most of the empirical data (Pearson
+    correlation coefficient between model evidence and behavioral thresholds is –0.81) ... the top
+    and bottom of the central rectangle cause some additional crowding that makes the model's
+    predicted performance a bit worse than the Lines condition
+  expected:
+  - quantity: Pearson r, model evidence against mean behavioural threshold
+    value: -0.81
+    tolerance: 0.081
+  criterion: Model evidence from the deposited results as in exp1-model; behavioural values
+    are mean thresholds per condition. Readings for the conditions; (a) Cub20 and the six
+    intermediate frames (seven points); (b) the six intermediate frames only; (c) (a) plus the
+    unflanked vernier. Reproduced when r is within tolerance under one reading and model
+    evidence for the Central-Rectangle is below that for Lines; partially reproduced when
+    only one of the two holds.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header (P) post hoc readings. The printed fractional df (51.8, 37.2, 35.9) match only
+    the repeated-measures ANOVA contrasts with error strata pooled (upper bounds 52, 39, 36);
+    a model with an observer random intercept alone gives integer df (65, 45). That pooled
+    reading is now the main one, the random-intercept-only model is a variant (a').
+  - exp1-crowding-160ms, reproduction now uses the printed p bounds (0.001, 0.01, 0.01) as the
+    other claims do, with p < 0.05 as partial; added the open question of whether an
+    unflanked 160 ms vernier was run (Methods, "alone or flanked ... for 20 or 160 ms").
+  - exp1-uncrowding-160ms, uses the printed p bounds; the Cubes against Rectangles absence is
+    judged on the paper's test alone (reading (P)(b), family (i)), as the protocol requires
+    for absence.
+  - exp1-duration-effect, the Lines absence is judged on the paper's test alone, same reason.
+  - exp1-no-difference-20ms and exp2-lines-preview-no-effect, reading letters updated to the
+    revised (P).
+  - exp2-crowding-20ms, the Bonferroni family was given as the two tests; the paper does not
+    state it, so it is now named open with two readings.
+  - exp1-model-segmentation, for Lines the criterion now also accepts vernier and flankers
+    both moved to Layer 1, a case the paper describes (Model simulations, paragraph 3).
+  - exp3-preview-up-to-1000ms, the criterion did not use its expected d values; it now does.
+  - exp4-table1-pairwise, the 19 and 15 to 18 pair counts are marked as a choice made here.
+  - Open. exp2-preview-comparable-to-160ms rests on measures the paper does not give (the
+    factor 1.5 and a Welch test are named as choices); its outcome rests on an assumption.
+  - Open. exp1-model-segmentation uses a 0.5 split for "almost entirely", a choice the paper
+    does not make; testable only if layer activity is deposited.
+  - Open. Experiment 3's error df (64) fits no full repeated-measures design of 10 observers
+    by 8 levels (63); the model behind F(7, 64) and t(64) is unsettled.
+  - Open. Experiment 3 counts 600 ms (printed p = 0.05) as uncrowding while Experiment 4
+    counts Scrambled Cubes (printed p = 0.05) as none; the claims follow each passage.
+  - Open. No PDF is available, so Figure asterisks and Figure 2b, 5b, 6b, 7b values could
+    not be read; the model criteria rest on the text and legends.

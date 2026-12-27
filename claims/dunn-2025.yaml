@@ -1,0 +1,1011 @@
+# Claims for Dunn, Costello, Borchardt, Sprague, Chiu, Miller, L'Etoile & Kato (2025), Current
+# Biology 35, "Short-term memory by distributed neural network oscillators in a simple nervous
+# system" (doi:10.1016/j.cub.2025.10.018), tested on dandiset 001623.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read. The accepted author manuscript as served by PubMed Central (PMC12829590, JATS),
+# under paper/: Summary, Results, Discussion, STAR Methods and the figure legends. The
+# Supplemental Information (mmc2.pdf from the publisher, pages 18 to 28) was read from its
+# extracted text: Figures S1 to S6 with their legends, Table S1 (strains) and Table S2 (every
+# statistical comparison, with exact p-values and n). Figure-internal text that the extraction
+# kept (S1B "84 worms, 945 turns", S1C "worms 124, total V 927, total D 403", the S6A counts
+# 38, 24, 30 and 65 with p=0.35) is used; the S6A table layout was lost in extraction (no PDF
+# renderer was available) and is settled below from the counts. Table S1 numbers the figures as
+# an earlier draft did (FC121 "Figure 4" is the SMD/RIV stimulation of Figure 5, FC128 "Figure
+# 3" the RIA stimulation of Figure 5, FC134 "Figure 1b, Figure 2" the AWA strain of Figures 1B
+# and 3). Table S2 likewise labels the Figure 5I regression "4 I" and the Figure 4J/K tests "4 J",
+# "4 K".
+#
+# Code read. github.com/focolab/2025-dunn-et-al-curr-biol at commit
+# 98016334b89ef087bdf39de938dad52a2cc8a47a (2025-10-14). It holds one notebook per figure
+# (20250915_paper_submission/figure_1.ipynb to figure_6.ipynb, figure_supplemental.ipynb), the
+# shared globals (recording lists per strain, the manual halt/continue and stimulus-target
+# dictionaries), analysislib/ (decoder for Figure 5, oscillation helpers) and lib/ (the
+# recording class, PCA wrappers in lib/useful_scripts/analysis_utils.py, TV-regularized
+# derivative). Its README says the raw data on DANDI are "not used in these analyses": the
+# notebooks load the lab's processed recordings, and many panels read intermediate tables from
+# Zenodo record 17353307 (intermediate_datafiles.zip). Those tables hold per-trial features
+# (20241129_rev_df_fastsmooth.csv, 20241203_rev_df_butterlp.csv), the manual trial curation and
+# decoder outcomes (20241108_rev_code_labeling.csv, columns "Possibly rejectable" and
+# "COMBINED"), the sine fits of Figure 4 (20241215_sine_fits_all_fastsmooth.csv,
+# 20250131_all_sine_fits_fastsmooth_rescaled.csv), the projections (20250201_projections_df.csv)
+# and the Figure 5I decoder results (embedding_accuracy.csv). The code that made the sine fits,
+# the phase features of the trial tables and the exponential fit of Figure 5K ("ramping see CMC
+# code") is not in the repository. Figure 1B's turn counts and the Figure 5I, 5J and 5M decoder
+# accuracies are typed into the notebooks as numbers.
+#
+# Where Methods and code disagree, the Methods are the main reading and the code a variant.
+# Disagreements found. (1) Headswing projection. The Methods fit the PCA on residuals during
+# FWD states, dropping FWD states under 4 s; piecewise_pca_wrapper (analysis_utils.py) keeps,
+# through a loop variable, only REV plateau ("high") states longer than 10 s, clips their first
+# 10 s and drops stimulation frames plus 10 s. (2) Figure 3E-F control. The Methods build it
+# from unstimulated FWD states of control worms; figure_3.ipynb loads the AWA recordings
+# themselves (its FC111 load passes rec_list). (3) Figure 5 decoders. The Methods give 20-fold
+# cross-validation over 100 seeds; the SVM in linear_modeling_haltcont_dv.py uses 5 folds over
+# 10 seeds. (4) Figure 1B permutation. The code permutes the dorsal bin counts with the ventral
+# angles (np.concatenate((d_counts, v_vec))). (5) Figure 3I/3J feature-set names. In
+# figure_3.ipynb the names of feature sets 3 and 4 are swapped with their features, so the
+# Table S2 entry "proj(headswing) at REV onset(4)" is the set of headswing features taken
+# before stimulation onset, the bar labelled proj(headswing) in Figure 3I.
+#
+# Data the paper used. C. elegans day-1 adults on NeuroPAL backgrounds (Table S1). Freely
+# crawling behaviour (Figure 1B): AWA::WOrMsChRmine worms (FC134) on unseeded NGM agar, tracked
+# by a motorized stage on a stereo microscope, 1-2 recordings of 12 minutes each, widefield
+# optogenetic light triggered on dorsal or ventral head bends; 148 ventral- and 159
+# dorsal-triggered trials (Table S2, 30 worms). Whole-brain imaging (all other data figures):
+# worms paralyzed with 5 mM tetramisole in two-layer PDMS microfluidic chips, pan-neuronal
+# nuclear GCaMP6s with NeuroPAL, spinning disk, 10-12 z-planes (4 z-planes in some
+# half-brain recordings), about 1 volume/s (the code's example has 1.04 Hz), 16-24 minutes,
+# 45-140 neurons per recording, NeuroPAL identities assigned by hand (ambiguous ones in
+# parentheses), one NeuroPAL reference image per worm. Strains and recordings in the code:
+# FC111 (NeuroPAL, unstimulated controls; 10 recordings in the Figure 2 list, 13 in the
+# Figure 5 control list), FC134 (odr-10p::WOrMsChRmine, AWA; about 50 recordings, 25 of them
+# used for the sine fits and phase nesting), FC121 (flp-22p::Chrimson, SMDV, SMDD and RIV by
+# 5x5 um light; 15 recordings), FC128 (glr-3p::WOrMsChRmine, RIA nrV and nrD subcompartments;
+# 15 recordings). Measured variables. Per neuron dF/F0 time series with identities; command
+# states from the AVA trace by fictive behavioural decoding as in Kato et al. 2015, stored per
+# recording as five codes (FWD = "low"; REV = "rise" + "high"; ventral TURN = "fall1 (V)";
+# dorsal TURN = "fall2 (D)"); optogenetic stimulation onset and offset frames and their target.
+# The dandiset is titled "C. elegans whole-brain imaging datasets (NeuroPAL and timeseries)",
+# described as "Data accompanying publication 2025 Dunn et al curr biol", 95 subjects; whether
+# it also holds the freely crawling recordings of Figure 1B is for the author to find.
+#
+# Outside data (step 4). The paper's intermediate tables (Zenodo 17353307, above) hold the
+# trial curation, decoder outcomes, phase features and sine fits several panels were computed
+# from. The claims below are written to be computed from the recordings; where a claim needs a
+# label only those tables hold (the curation "Possibly rejectable", the decoder outcome
+# "COMBINED"), its criterion says so and names a reading without it. The model of Figure 6 is
+# code only (figure_6.ipynb).
+#
+# Details left open by the paper and its code, and the readings named for each, are in the
+# criteria. The main ones: how the command projection is formed for correlations (PC1 of
+# derivatives, integrated, or PC1 of dF/F); the phase estimate behind Figure 3H (phase of
+# proj(headswing) or of its derivative); the sine-fit windows, smoothing width and parameter
+# bounds of Figure 4; the form of the exponential and the time scaling of Figure 5K; the test
+# of Figure S6A; the Figure 1B statistic (77.32 in the legend, 124.14 in Table S2); and the
+# Figure 2J construction (legend against code).
+schema_version: 2
+paper: doi:10.1016/j.cub.2025.10.018
+claims:
+- id: awa-recording-sample
+  statement: The closed-loop AWA stimulation experiments under whole-brain imaging comprise 39
+    worms, each recording 16-24 minutes long with 10-30 FWD-REV-TURN sequences, and 45-140
+    neurons are detected per recording.
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 1;
+    STAR Methods, Identification of neuron identities
+  quote: Each 16–24 minute recording (39 worms) captured 10–30 FWD-REV-TURN sequences ... In each
+    recording, we detected 45–140 neurons
+  expected:
+  - quantity: worms with AWA stimulation under whole-brain imaging
+    value: 39
+    tolerance: 3.9
+  criterion: Count the AWA (FC134) stimulation recordings, their durations, their neurons, and
+    per recording the FWD-REV-TURN sequences (a "low" state followed by "rise", "high" and a
+    "fall1 (V)" or "fall2 (D)" state in the stored command states). Reproduced when the worm
+    count is within tolerance and at least 90% of recordings fall inside each reported range
+    widened by 10% of each bound (14.4 to 26.4 minutes, 9 to 33 sequences, 40.5 to 154
+    neurons, the last over all whole-brain recordings); the 90% share is a choice, since the
+    paper states the ranges without saying whether every recording lies inside them. The
+    39 worms may be the worms of Figure 3E-F (39) or all FC134 recordings (the code's
+    FC134_recs_all); both are counted.
+- id: fig1b-directed-turns
+  statement: In freely crawling worms, AWA stimulation timed to dorsal or ventral head bends
+    during forward crawling biases the post-reversal turn toward the stimulation-biased side
+    (148 ventral- and 159 dorsal-triggered trials, permutation test p < 0.0001).
+  source: Results, C. elegans executes directed, sensory-guided reorientations while foraging,
+    paragraph 2; Figure 1B
+  quote: After posture-timed optogenetic stimulation during bouts of forward crawling, individuals
+    showed a strong preference for finishing the following reversal bout with a turn in the
+    stimulation-biased direction before resuming forward locomotion ... (N=148(V) 159(D), shuffle
+    (mean) = 77.32, p<0.0001)
+  statistics:
+  - test: shuffle (permutation of trial labels), difference of mean turn angle
+    statistic: shuffle (mean) = 77.32
+    p: 0.0001
+    p_relation: "<"
+    n: 148 ventral-triggered and 159 dorsal-triggered trials, 30 worms (Table S2)
+  expected:
+  - quantity: ventral-triggered trials
+    value: 148
+    tolerance: 14.8
+  - quantity: dorsal-triggered trials
+    value: 159
+    tolerance: 15.9
+  - quantity: absolute difference of mean post-reversal turn angle, dorsal- against ventral-triggered
+    value: 77.32
+    tolerance: 7.73
+    unit: degrees
+  criterion: As in figure_1.ipynb, the statistic is the absolute difference between the mean
+    turn angle of dorsal-triggered and of ventral-triggered trials, with a permutation p from
+    100000 shuffles of the trial labels (p = share of shuffles at least as large, plus
+    1/100000). The paper does not say how the turn angle is measured from the tracking (the
+    code holds only binned counts over -180 to 180 degrees); the reading is the change in
+    heading across the post-reversal turn, signed so that dorsal is positive. The legend gives
+    77.32 and Table S2 "Mean; 124.14"; the claim holds on either value. Reproduced when the
+    permutation p < 0.05, the dorsal-triggered trials turn more dorsally than the
+    ventral-triggered ones, and the statistic is within tolerance of either reported value.
+    The code permutes the dorsal bin counts with the ventral angles; that version is shown as a
+    variant only. Uses the freely crawling recordings, which may not be in the dandiset.
+- id: figs1-ventral-turn-bias
+  statement: Unstimulated worms under whole-brain imaging make more fictive ventral than dorsal
+    post-reversal turns, and the per-worm ventral turn ratio deviates from the binomial
+    distribution expected if turns were independent.
+  source: Figure S1B and S1C, legends and panel labels
+  quote: Deviation from the expected distribution of turn ratios if all turns were independent,
+    computational control, which we interpret as a hint that turning selection may be under
+    regulation ... Worms produced more fictive ventral turns on average
+  expected:
+  - quantity: fictive ventral turns before REV termination, Figure S1C (124 worms)
+    value: 927
+    tolerance: 92.7
+  - quantity: fictive dorsal turns, Figure S1C (124 worms)
+    value: 403
+    tolerance: 40.3
+  - quantity: worms in the turn-ratio distribution, Figure S1B
+    value: 84
+    tolerance: 8.4
+  - quantity: turns in the turn-ratio distribution, Figure S1B
+    value: 945
+    tolerance: 94.5
+  criterion: Turns are the "fall1 (V)" and "fall2 (D)" states of the stored command states. As
+    in figure_supplemental.ipynb (cell 4), Figure S1B counts per worm the turns not preceded by
+    stimulation in the REV ("high") state, keeping worms with more than 2 such turns; the
+    control draws, for each worm, 1000 binomial samples of its turn count at the pooled ventral
+    share. The paper reports no test for either part. Ventral majority is reproduced when the
+    pooled ventral share exceeds 0.5 by a two-sided binomial test at p < 0.05 (a standard
+    choice). For the deviation the readings are (a) a chi-square test of homogeneity of the
+    ventral share across worms at p < 0.05, (b) the variance of the per-worm ventral ratio above
+    the 95th percentile of the variance in the code's binomial simulation; reproduced when
+    either shows more spread than the binomial control. The counts depend on which recordings
+    the dandiset holds (the code's S1C list includes recordings from 2020 to 2024); they are
+    reported, and judged within tolerance only when the dandiset holds 124 (S1C) or 84 (S1B)
+    such worms.
+- id: fig2c-command-projection
+  statement: The first principal component of whole-brain activity (the command state
+    projection) reliably encodes the command state sequence of forward, reversal and turn.
+  source: Results, Distributed dynamical complexes encode motor command state and head bending,
+    paragraph 3; Figure 2C; Figure S2
+  quote: As reported previously, principal component analysis (PCA) reveals that the first principal
+    component of whole brain recordings reliably encodes the command state sequence
+  criterion: PCA as the Methods give it (Neural time series derivatives and embeddings) and
+    analysis_utils.pca_wrapper does it, on TV-regularized derivatives (20 iterations, alpha
+    0.01) of every neuron, smoothed over 5 s, detrended, with the sign set so that AVA loads
+    positive. The command projection is read as (a) the cumulative sum of the PC1 projection
+    of the derivatives (as in Kato et al. 2015, which the Methods follow) or (b) PC1 of the
+    detrended dF/F, as figure_2.ipynb uses for its correlations. The paper reports no test.
+    Reading, per recording, a two-sided Mann-Whitney test of the projection on REV frames
+    ("rise" and "high") against FWD frames ("low") at p < 0.05, REV higher. Recordings are the
+    50 of Figure 2D (code lists FC111_20240628, FC134_recs_osc_fit_20241103 and FC128_recs).
+    Reproduced when this holds in at least 90% of recordings under either reading (the paper
+    says "In all trials"; 90% allows for recordings the paper's own lists drop); partially
+    reproduced when it holds in at least half.
+- id: fig2d-command-complex
+  statement: Many neurons correlate with the command state projection; 10 neuron classes exceed
+    a mean correlation magnitude of 0.77 over 50 worms, mostly classes known to modulate forward
+    or reverse locomotion (RIM, RIB, AIB, RID, AVA, AVE, AVB, RME), with OLQ and URY strongly
+    positive as well.
+  source: Results, Distributed dynamical complexes encode motor command state and head bending,
+    paragraph 4; Figure 2D legend
+  quote: Most neurons exhibiting strong correlations with the command state projection have
+    previously been implicated in modulating forward or reverse locomotion ... the OLQ and URY
+    neuron classes were found to have strong positive correlation to the command state projection
+    ... 10 neuron classes exceed a mean correlation magnitude threshold of 0.77. Data aggregated
+    from 50 worms
+  expected:
+  - quantity: neuron classes with mean absolute correlation above 0.77
+    value: 10
+    tolerance: 1
+  - quantity: worms aggregated
+    value: 50
+    tolerance: 5
+  depends_on:
+  - fig2c-command-projection
+  criterion: As in the Methods (Correlation to linear projection analysis) and figure_2.ipynb
+    cells 12 and 13. Per recording and labelled neuron, the Pearson r between the neuron's dF/F
+    (smoothed with a 5 s box, linearly detrended, min-max scaled) and the detrended, min-max
+    scaled command projection (both readings of fig2c-command-projection), sign set so AVA is
+    positive; a class is the identity without its L/R suffix or "?"; classes with mean |r| <
+    0.1 are dropped; class value = mean r over its neurons. Tolerance of one class stands for
+    10% of 10. Reproduced when, under one reading, the count of classes with |mean r| > 0.77
+    is 9 to 11, at least 6 of the 8 locomotion classes named are among the 12 classes of
+    largest |mean r| (6 of 8 and the top 12 are choices standing for "most"), and OLQ and URY classes (OLQD, OLQV, URYD, URYV) have positive mean r.
+- id: fig2f-headswing-complex
+  statement: PCA of the residuals of the command projection during forward states gives a second,
+    faster oscillation (the headswing projection) distributed over 12 or more head neurons; SMDD
+    correlates most positively with it, SMDV strongly negatively, and 6 neuron classes exceed a
+    correlation magnitude of 0.45 over 50 worms.
+  source: Results, Distributed dynamical complexes encode motor command state and head bending,
+    paragraph 5; Figure 2E and 2F
+  quote: We found this faster oscillating component to be distributed across 12+ neurons in the head
+    of the animal ... The neuron class we observed with highest correlation to this faster
+    oscillating component was SMDD ... The corresponding contralateral sensorimotor neuron class
+    SMDV showed a large negative correlation ... 6 neuron classes exceeded a correlation magnitude
+    threshold of 0.45. Data aggregated from 50 worms
+  expected:
+  - quantity: neuron classes with correlation magnitude above 0.45
+    value: 6
+    tolerance: 1
+  criterion: Headswing projection as in the Methods (Neural time series derivatives and
+    embeddings), main reading. Subtract the PC1 reconstruction from the derivative time series,
+    keep FWD ("low") segments of at least 4 s, detrend, concatenate, PCA, project the full
+    series on the first component, sign set so SMDV loads negative. Variant, the code's
+    piecewise_pca_wrapper (REV plateau segments over 10 s, first 10 s clipped, stimulation
+    frames plus 10 s removed). Correlations as in figure_2.ipynb cells 12 and 14. Residual
+    derivative traces smoothed over 5 s, detrended, positive and negative ranges scaled to +1
+    and -1; Pearson r with the same-normalized projection over FWD frames only; neurons on the
+    side near the objective (or with D/V identities); classes with more than 3 neurons and mean
+    |r| of at least 0.05 kept. Tolerance of one class stands for 10% of 6. Reproduced when,
+    under one reading, 5 to 7 classes have |mean r| > 0.45, SMDD has the largest positive mean
+    r, SMDV is negative and among the three largest |mean r| (the top three is a choice for
+    "large"), and at least 12 pass the 0.05 filter. The paper says "12+ neurons", which may
+    count classes (as Figure 2F plots them) or identified neurons with their L/R suffix; both
+    are counted and either suffices.
+- id: fig2h-turn-split
+  statement: TURN trajectories of the two directions are mixed in command projection space but
+    split in joint command and headswing state space, so that activity at TURN onset delineates
+    the future turn direction.
+  source: Results, Distributed dynamical complexes encode motor command state and head bending,
+    paragraph 6; Figure 2H and 2I; Figure S2A
+  quote: While TURN trajectories of different directions are mixed together in a single bundle when
+    plotted in command state projection phase space ... they strongly split when plotted in joint
+    command/headswing state space
+  depends_on:
+  - fig2c-command-projection
+  - fig2f-headswing-complex
+  criterion: The paper shows phase plots of one worm and names no test. Reading, over all turns
+    of the 50 recordings of Figure 2D, at the first frame of each "fall1 (V)" or "fall2 (D)"
+    state, a two-sided Mann-Whitney test of ventral against dorsal turns on (a) the headswing
+    projection (Figure 2H axis) or (b) its derivative (Figure 2I axis), and the same test on
+    the command projection and its derivative. Reproduced when the headswing measure separates
+    the turns at p < 0.05 under a reading and its AUROC lies further from 0.5 than that of the
+    command measure of the same kind.
+- id: fig2j-period-nesting
+  statement: Durations of command state cycles are enriched at integer multiples of the headswing
+    projection period, unlike a shuffled control (KS D = 0.15, p < 0.0001).
+  source: Results, Distributed dynamical complexes encode motor command state and head bending,
+    paragraph 7; Figure 2J; Table S2
+  quote: we found that distribution of the duration of FWD/REV epochs of the command state projection
+    was enriched at integer multiples of the headswing projection periods ... (N=353 (FWD/REV), 1060
+    (DOR/VEN), KS D = 0.15, p < 0.0001)
+  statistics:
+  - test: KS test
+    statistic: D = 0.15
+    p: 5.33e-07
+    n: 353 command (FWD/REV) intervals and 1060 headswing (DOR/VEN) peaks, 25 worms (Table S2)
+  expected:
+  - quantity: KS D, data against control
+    value: 0.15
+    tolerance: 0.015
+  - quantity: command intervals
+    value: 353
+    tolerance: 35.3
+  - quantity: headswing peaks
+    value: 1060
+    tolerance: 106
+  depends_on:
+  - fig2c-command-projection
+  - fig2f-headswing-complex
+  criterion: Reading (a), the code (figure_2.ipynb cell 11) on the 25 AWA recordings of its
+    sin_fit_recs list, with the Methods (Proj(command) ramping and phase analysis). The dF/F
+    command and headswing projections are smoothed with Gaussian filters of sigma 20 and 8
+    frames at the fastest frame rate (divided by the rounded frame-rate ratio for slower
+    recordings); peaks by scipy find_peaks with prominence 0.05, first and last peaks dropped;
+    for each pair of consecutive command peaks, the interval divided by the mean interval of
+    the headswing peaks inside it plus the one before. Control, the command and headswing
+    intervals shuffled against each other 1000 times (seed 0); KS of data against the pooled
+    list (the code pools data and shuffles; data against shuffles alone is a variant). Reading
+    (b), the legend, the duration of each FWD and REV state divided by the worm's mean
+    headswing period, against a control with mean periods drawn at random from other worms.
+    Reproduced when, under a reading, KS p < 0.05 with D within tolerance and the share of
+    ratios within 0.25 of an integer from 1 to 5 is higher in the data than in the control (the
+    0.25 window is a choice; the paper shows the enrichment as a histogram).
+- id: figs1d-nesting-correct-trials
+  statement: Period nesting of the command and headswing projections is still present when the
+    analysis is restricted to trials whose turn direction the Figure 3J decoder predicted
+    correctly.
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 5;
+    Figure S1D
+  quote: by repeating the analysis from Figure 2J using only trials correctly predicted ... nesting
+    was still observed
+  depends_on:
+  - fig2j-period-nesting
+  - fig3j-decode-with-rev-onset
+  criterion: The analysis of fig2j-period-nesting, reading (a), keeping command peaks that fall
+    inside a REV whose trial the decoder classified correctly. The code takes the outcome from
+    the paper's table (20241108_rev_code_labeling.csv, column COMBINED, Zenodo 17353307); the
+    reading without it uses the cross-validated predictions of fig3j-decode-with-rev-onset
+    (feature set 7). The paper prints no numbers for S1D (the notebook printed KS D 0.188, p
+    0.0186, 65 intervals, 23 worms). Reproduced when the KS test gives p < 0.05 under a
+    reading.
+- id: fig3c-awa-response
+  statement: Optogenetic AWA stimulation of about 4-8 s during whole-brain imaging evokes a
+    reliable AWA calcium response (189 trials, 35 worms, paired t-test, t = -8.12, p < 0.0001).
+  source: Figure 3C legend; Table S2
+  quote: Heatmap of sorted individual AWA ~4–8s stimulations during whole-brain imaging ... (N=189
+    trials, 35 worms, paired ttest (mean) = −8.12, p<0.0001)
+  statistics:
+  - test: paired t-test, two-sided
+    statistic: t = -8.12
+    p: 1.82e-09
+    n: 189 trials, 35 worms
+  expected:
+  - quantity: paired t statistic, baseline against stimulation window
+    value: -8.12
+    tolerance: 0.81
+  - quantity: stimulation trials
+    value: 189
+    tolerance: 18.9
+  - quantity: worms
+    value: 35
+    tolerance: 3.5
+  criterion: As in figure_3.ipynb cell 4. AWA neurons on the side near the objective; widefield
+    stimulations with 40 s of recording on either side; dF/F minus its value one frame before
+    onset, interpolated at 20 Hz from -10 to 30 s; per neuron the first third of its trials,
+    averaged; a two-sided paired t-test of the mean before onset (-10 to 0 s) against the mean
+    in the window at stimulation offset (mean duration plus 1 s, plus and minus 20 times the
+    SEM of durations, as coded). Reading (b), the same test with each trial as a row. Reproduced
+    when, under a reading, p < 0.05 with the response above baseline and t within tolerance.
+- id: fig3ef-awa-shifts-rev-timing
+  statement: AWA stimulation during fictive forward crawling shifts the distribution of times to
+    the next reversal relative to spontaneous transitions, sometimes eliciting immediate
+    reversals (KS D = 0.29, p < 0.0001, 213 trials, 39 worms).
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 2;
+    Figure 3E and 3F
+  quote: Stimulation of AWA shifted the distribution of times until the next REV ... sometimes
+    eliciting immediate reversals
+  statistics:
+  - test: KS test against a computational control
+    statistic: D = 0.29
+    p: 8.84e-17
+    n: 213 trials, 39 worms
+  expected:
+  - quantity: KS D, stimulated against control
+    value: 0.29
+    tolerance: 0.029
+  - quantity: trials
+    value: 213
+    tolerance: 21.3
+  criterion: The Methods (Evaluating the effect of neuron stimulation on global state
+    transition) and figure_3.ipynb cells 6 to 8. Trials, every stimulation onset inside the FWD
+    ("low") state before a REV; the stimulated value is the time from onset to REV onset. The
+    control, for each such onset at time t into its FWD state, every spontaneous FWD duration
+    of at least t, minus t, pooled. Control durations from the unstimulated FC111 recordings
+    (Methods, main) or from the AWA recordings themselves (the code, variant). The code keeps
+    REVs passing the paper's manual curation ("Possibly rejectable" = 0, Zenodo 17353307); the
+    reading without it keeps all REVs. Which onsets count is open; (a) every onset in the FWD
+    state (code), (b) the last onset only (the axis reads "Last AWA stim to REV"). Reproduced
+    when, under a reading, the two-sample KS test gives p < 0.05, D is within tolerance and the
+    stimulated distribution has more mass in the first 5 s than the control. The secondary
+    bump near 20 s the Results describe is reported, not judged.
+- id: fig3g-turn-delay
+  statement: The turn whose direction is evaluated follows the last AWA stimulation by about 30
+    to 90 s, after the intervening reversal.
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 3;
+    Figure 3G
+  quote: We evaluated the direction of the TURN produced after the intervening REV state, about 30
+    to 90 seconds in the future
+  criterion: As in figure_3.ipynb cell 10, per curated trial the time from the onset of the last
+    stimulation in the preceding FWD state to REV onset plus the REV duration. Reproduced when
+    the median lies within 27 to 99 s (the reported range widened by 10% of each bound) and at
+    least half of the trials fall in that interval (the half is a choice). Curation as in
+    fig3ef-awa-shifts-rev-timing, with and without it.
+- id: fig3h-phase-biases-turn
+  statement: The direction of the turn after the reversal depends on the headswing projection
+    phase at the last stimulation onset; a logistic regression on the sine of phase is
+    significant (n = 132, LLR p = 0.018), with dorsal turns more likely near 3pi/2 and ventral
+    near pi/2 (beta = -0.724, z = -2.294, p = 0.022).
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 3;
+    Figure 3H legend; Table S2
+  quote: found that our stimulations could bias the DOR/VEN ratio in both directions, depending on
+    the value of the estimated headswing phase at the time of last stimulation before a reversal
+    ... A circular logistic regression model predicting turn direction based on the sine of phase
+    was significant (N=132, LLR p=0.018). The fitted model showed that dorsal turns were more
+    likely near 3π/2 and ventral turns were more likely near π/2 (β = −0.724, z = −2.294, p =
+    0.022)
+  statistics:
+  - about: model against null (likelihood ratio)
+    test: circular logistic regression, LLR test
+    statistic: log-likelihood -74.55 against null -77.35, pseudo R2 0.036
+    p: 0.018
+    n: 132 trials, 39 worms
+  - about: coefficient of sin(phase)
+    test: Wald z
+    statistic: beta = -0.724, z = -2.294
+    p: 0.022
+  expected:
+  - quantity: coefficient of sin(phase) for P(dorsal)
+    value: -0.724
+    tolerance: 0.072
+  - quantity: trials
+    value: 132
+    tolerance: 13.2
+  depends_on:
+  - fig2f-headswing-complex
+  criterion: As in figure_3.ipynb cell 9, logistic regression (statsmodels Logit) of dorsal turn
+    (1) against ventral (0) on a constant and sin(phase), phase at the onset of the last
+    stimulation before the REV, over trials with a stimulation in the preceding FWD state. The
+    code reads the phase from the paper's table (column PC_DV_phase_deriv_at_stim_onset, Zenodo
+    17353307), whose computation is not in the repository. Readings, the Methods' phase
+    estimate (Gaussian smoothing, peaks and valleys by find_peaks, linear interpolation, peak =
+    0, valley = pi; sigma 8 frames as in fig2j-period-nesting) applied to (a) the derivative of
+    the headswing projection, as the column name says, or (b) the projection itself. The cell
+    reads that column from 20241203_rev_df_butterlp.csv, whose name points to the second-order
+    Butterworth low-pass smoothing in lib/wbliveDataClass.py (cutoff 0.1 Hz by default), where
+    the decoders of fig3i-decode-at-stim use the box-smoothed table (fastsmooth); both
+    smoothings are run under each reading. Curation
+    as in fig3ef-awa-shifts-rev-timing, with and without it. Reproduced when, under a reading,
+    the LLR p < 0.05 and the coefficient is negative and within tolerance.
+- id: fig3i-decode-at-stim
+  statement: The direction of the turn after the reversal can be decoded from activity at
+    stimulation onset; AWA features beat shuffled labels, and adding headswing projection
+    features improves on AWA alone, while AVA is barely above chance.
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 4;
+    Figure 3I; Table S2, multiple comparisons in Figure 3I/J
+  quote: We found that the dorsal/ventral identity of fictive post-reversal turns could be predicted
+    by evoked AWA neural responses when combined with phase information of headswing projection at
+    the time of stimulation
+  statistics:
+  - about: AWA at stimulation against shuffled labels
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.088
+    p: 1.0e-05
+  - about: AWA plus proj(headswing) at stimulation against shuffled labels
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.153
+    p: 1.0e-05
+  - about: AWA plus proj(headswing) against AWA alone
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.0737
+    p: 2.0e-05
+  - about: AVA at stimulation against shuffled labels
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.0086
+    p: 0.0376
+  expected:
+  - quantity: balanced accuracy gain over shuffled labels, AWA at stimulation
+    value: 0.088
+    tolerance: 0.0088
+  - quantity: balanced accuracy gain over shuffled labels, AWA plus proj(headswing)
+    value: 0.153
+    tolerance: 0.0153
+  - quantity: balanced accuracy gain over shuffled labels, proj(headswing) at stimulation (Table S2
+      set 4)
+    value: 0.135
+    tolerance: 0.0135
+  depends_on:
+  - fig2f-headswing-complex
+  criterion: The Methods (Linear predictive modeling framework) and figure_3.ipynb cells 13 to
+    15. K-nearest neighbours (k = 5), 20-fold stratified cross-validation, balanced accuracy,
+    100 iterations with random seeds, the same with shuffled turn labels as control; p by a
+    permutation test (100000 resamples) of the difference in mean of the per-fold accuracies,
+    one-sided against shuffle, two-sided between feature sets. Feature sets as coded. Set 0
+    AWA z-score at stimulation onset; set 2 AWA minimum derivative during stimulation, AWA
+    derivative 2 s before onset, proj(headswing) derivative 7 s after onset and its phase 2 s
+    before onset; set 4 proj(headswing) phase 5 s and 6 s before onset and z-score 1 s and 7 s
+    before onset; set 8 AVA z-score at onset. Table S2 names set 4 "proj(headswing) at REV
+    onset", but figure_3.ipynb cell 13 gives it the features before stimulation onset listed
+    here and names set 3 (features before REV onset) "PC_DV at stim"; the expected gain 0.135
+    belongs to the set of features listed here, whatever its name. As coded, the scaler is
+    applied only in the full-data fit, not inside cross_val_score, so the cross-validated
+    accuracies are of the unscaled k-nearest-neighbour model. The code takes these from the paper's trial table
+    (Zenodo 17353307); the reading without it computes them from the recordings by their names
+    (z-score over the recording, TV-regularized derivative, phase as in fig3h-phase-biases-turn),
+    curation as in fig3ef-awa-shifts-rev-timing with and without it. Reproduced when, under a
+    reading, sets 0, 2 and 4 beat shuffle at p < 0.05 with gains within tolerance and set 2
+    beats set 0 at p < 0.05. The AVA result is reported, not judged.
+- id: fig3j-decode-with-rev-onset
+  statement: Adding headswing state at reversal onset to features at stimulation improves turn
+    prediction, and adding individual headswing complex neurons (SMD, RIA) with the command
+    projection improves it further, while AVA does not predict the turn.
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 4;
+    Figure 3J; Table S2, multiple comparisons in Figure 3I/J
+  quote: Prediction improved by including headswing state at REV onset ... Including features of
+    individual headswing complex neuronal activity alongside the headswing projection further
+    increased prediction performance
+  statistics:
+  - about: proj(headswing) at stimulation and REV onset against shuffled labels
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.190
+    p: 1.0e-05
+  - about: proj(headswing), proj(command), SMD and RIA against shuffled labels
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.274
+    p: 1.0e-05
+  - about: proj(headswing), proj(command), SMD and RIA against proj(headswing) at stimulation and REV
+      onset
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference 0.0817
+    p: 2.0e-05
+  - about: AVA at stimulation and REV onset against shuffled labels
+    test: permutation test on cross-validated balanced accuracy
+    statistic: difference -0.00566
+    p: 0.886
+  expected:
+  - quantity: balanced accuracy gain over shuffled labels, proj(headswing) at stimulation and REV
+      onset (set 5)
+    value: 0.19
+    tolerance: 0.019
+  - quantity: balanced accuracy gain over shuffled labels, proj(headswing) with proj(command), SMD
+      and RIA (set 7)
+    value: 0.274
+    tolerance: 0.0274
+  - quantity: gain of set 7 over set 5
+    value: 0.0817
+    tolerance: 0.0082
+  depends_on:
+  - fig3i-decode-at-stim
+  criterion: Decoder, tests and trials as in fig3i-decode-at-stim. Feature sets as coded. Set 5,
+    proj(headswing) maximum derivative during stimulation, derivative at and 1 s before onset,
+    derivative 5 s before REV onset. Set 7, proj(headswing) maximum derivative during
+    stimulation, proj(command) derivative at stimulation offset, SMDD z-score at offset, RIA
+    z-score 5 s before onset and derivative 7 s after onset. Set 9, AVA z-score at
+    stimulation onset and derivative at REV onset. "Improved by including headswing state at
+    REV onset" is read as set 5 above set 2 of fig3i-decode-at-stim (the paper lists no direct
+    test; the two-sided permutation test is run and reported). Reproduced when, under a
+    reading, sets 5 and 7 beat shuffle at p < 0.05 with gains within tolerance, set 7 beats set
+    5 at p < 0.05, and set 5's accuracy exceeds set 2's; AVA (set 9) not above shuffle at p <
+    0.05 is reported.
+- id: figs4a-reversal-delay
+  statement: Among trials with a successful deferred turn, the delay from stimulation to reversal
+    onset is broad; only 19% of reversals start within 5 s of stimulation and 44% after more than
+    20 s.
+  source: Results, Decoding deferred, sensory-driven action in immobilized worms, paragraph 5;
+    Figure S4A
+  quote: We found the distribution of reversal initiation delay following stimulation to be broad,
+    with only 19% of reversals occurring within 5 s of stimulation, and 44% of reversals >20 s
+  expected:
+  - quantity: share of reversals starting within 5 s of the last stimulation
+    value: 0.19
+    tolerance: 0.019
+  - quantity: share of reversals starting more than 20 s after the last stimulation
+    value: 0.44
+    tolerance: 0.044
+  depends_on:
+  - fig3ef-awa-shifts-rev-timing
+  - fig3j-decode-with-rev-onset
+  criterion: Time from the onset of the last stimulation to REV onset, as in Figure 3E-F. The
+    trials are (a) those whose turn the decoder predicted correctly (Results; COMBINED column
+    of the paper's table, or the cross-validated predictions of fig3j-decode-with-rev-onset),
+    or (b) those that turned toward the stimulated side (S4A legend, "turns in the direction of
+    the incepted stimulus", with the side read from the stimulation's head-swing phase as in
+    fig3h-phase-biases-turn). The S4A code is not in the repository. Reproduced when both
+    shares are within tolerance under a reading.
+- id: fig4bc-fwd-rev-amplitude-frequency
+  statement: The amplitude and frequency of sinusoids fit to headswing activity during forward
+    crawling correlate with those fit during the following reversal (amplitude r = 0.47, n = 78,
+    p < 0.0001; frequency r = 0.26, n = 70, p = 0.029).
+  source: Results, Internalized headswing oscillation phase is set after REV onset, paragraph 2;
+    Figure 4B and 4C; Table S2
+  quote: We observed statistically significant correlations between amplitude and frequency between
+    headswing during FWD and REV ... (B, N=78, worms=16, r=0.47, p<0.0001), frequency (C, N=70,
+    worms=15, r=0.26, p=0.029)
+  statistics:
+  - about: amplitude, FWD against REV
+    test: linear regression
+    statistic: r = 0.47, slope 0.38
+    p: 1.75e-05
+    n: 78 FWD-REV pairs, 16 worms
+  - about: frequency, FWD against REV
+    test: linear regression
+    statistic: r = 0.26, slope 0.21
+    p: 0.029
+    n: 70 FWD-REV pairs, 15 worms
+  expected:
+  - quantity: Pearson r, amplitude FWD against REV
+    value: 0.47
+    tolerance: 0.047
+  - quantity: Pearson r, frequency FWD against REV
+    value: 0.26
+    tolerance: 0.026
+  criterion: Sine fits as the Methods give them (Sinusoid fitting). A sin(wt + phi) fit jointly,
+    with one amplitude per trace, to the TV-regularized derivatives, box-smoothed, of SMDVL,
+    SMDVR, SMDDL, SMDDR, RIVL, RIVR and proj(headswing), by Nelder-Mead (lmfit); initial w =
+    0.18, phi = pi, amplitudes 1 (proj(headswing), SMDD), -1 (SMDV), -0.5 (RIV); fit separately
+    on each FWD segment and the REV segment that follows, on continuous time. The fitting code
+    is not in the repository, so these are open. The box width (reading, 9 s as in the code's
+    diagram), the FWD window (the whole FWD state before the REV, with the last 10 frames of
+    the preceding turn counted as FWD, as the diagram does), and the bounds on w (fits stuck
+    at 0.5 or 2.5 times the initial w are dropped, as figure_4.ipynb does). Amplitude is the
+    mean absolute amplitude over the fitted traces. Trial filters as in figure_4.ipynb cells 4
+    and 10 (variance explained by the sine above that of a linear fit, REV duration bounds,
+    the curated "bad activity" recordings removed); the reading without the paper's curation
+    keeps all recordings. Reproduced when, under a reading, each Pearson r is within tolerance
+    with p < 0.05 by linear regression; partially reproduced when one of the two holds.
+- id: rev-headswing-internalized
+  statement: In paralyzed worms the headswing projection keeps oscillating during fictive
+    reversals, with a magnitude typically attenuated relative to forward crawling, and toward
+    the end of a reversal its magnitude typically increases over 1-2 oscillations.
+  source: Results, Internalized headswing oscillation phase is set after REV onset, paragraphs 1
+    and 2; Figures 2E, 3D, 4A, S2D and S2E
+  quote: We found that during REV epochs in paralyzed worms, headswing projection dynamics continue
+    to display oscillatory behavior; however, the magnitude is typically attenuated ... Toward the
+    end of a reversal epoch, the magnitude of the headswing projection oscillation typically
+    increases over the course of 1–2 oscillations
+  depends_on:
+  - fig4bc-fwd-rev-amplitude-frequency
+  - fig4fgh-early-late-rev
+  criterion: The paper reports no test or number for these observations; the measures are the
+    sine-fit amplitudes the paper fits (Sinusoid fitting; figure_4.ipynb cell 10 builds the
+    per-trial mean absolute amplitudes A_fit_fwd, A_fit_rev, A_fit_rev_front and
+    A_fit_rev_back), from the fits and trial filters of fig4bc-fwd-rev-amplitude-frequency and
+    fig4fgh-early-late-rev. (1) Persists, the REV sine fit to the proj(headswing) derivative
+    explains more variance than a linear fit (the comparison Figure S5A shows) in at least half
+    of REVs, a choice for "continue to display oscillatory behavior". (2) Attenuated, REV
+    amplitude below FWD amplitude over FWD-REV pairs by a two-sided Wilcoxon signed-rank test
+    at p < 0.05, and in more than half of pairs. (3) Late increase, late-half REV amplitude
+    above early-half amplitude by the same test. The tests and the half shares are choices,
+    standing for "typically". The reduced regularity the Results also describe is not judged.
+    Reproduced when all three hold; partially reproduced when two hold.
+- id: fig4d-fwd-rev-phase-uncorrelated
+  statement: The phase of the headswing sine fit during forward crawling does not correlate with
+    its phase in the following reversal (r = -0.18, n = 86, p = 0.103), suggesting the phase is
+    reset.
+  source: Results, Internalized headswing oscillation phase is set after REV onset, paragraph 2;
+    Figure 4D; Table S2
+  quote: but we found no correlation between phase from FWD to the subsequent REV, suggesting a
+    change of phase ... phase (D, N=86, worms=15, r=−0.18, p=0.103)
+  statistics:
+  - test: linear regression
+    statistic: r = -0.18, slope -0.15
+    p: 0.103
+    n: 86 FWD-REV pairs, 15 worms
+  depends_on:
+  - fig4bc-fwd-rev-amplitude-frequency
+  criterion: A claim of absence, judged on the paper's test as figure_4.ipynb cell 5 runs it.
+    Phases from the fits of fig4bc-fwd-rev-amplitude-frequency, trials filtered as in that
+    cell, both phases rotated by 3.427 rad modulo 2 pi (the rotation taken from Figure 4K),
+    linear regression of REV phase on FWD phase. Reproduced when p >= 0.05; not reproduced when
+    p < 0.05. The r is reported either way, with the circular correlation as a variant.
+- id: fig4fgh-early-late-rev
+  statement: Within a reversal, the amplitude, frequency and phase of sine fits to the first and
+    second halves correlate (amplitude r = 0.43, frequency r = 0.45, phase r = 0.52, all p <
+    0.001), so the internalized headswing oscillation is somewhat stable over a reversal.
+  source: Results, Internalized headswing oscillation phase is set after REV onset, paragraph 3;
+    Figure 4F, 4G and 4H; Table S2
+  quote: We found small but statistically significant correlations in amplitude, frequency, and
+    phase between early and late REV
+  statistics:
+  - about: amplitude, early against late REV
+    test: linear regression
+    statistic: r = 0.43, slope 0.48
+    p: 0.000102
+    n: 78 REVs, 16 worms
+  - about: frequency, early against late REV
+    test: linear regression
+    statistic: r = 0.45, slope 0.22
+    p: 0.000789
+    n: 57 REVs, 15 worms
+  - about: phase, early against late REV
+    test: linear regression
+    statistic: r = 0.52, slope 0.63
+    p: 0.0001
+    p_relation: "<"
+    n: 57 REVs, 16 worms
+  expected:
+  - quantity: Pearson r, amplitude early against late REV
+    value: 0.43
+    tolerance: 0.043
+  - quantity: Pearson r, frequency early against late REV
+    value: 0.45
+    tolerance: 0.045
+  - quantity: Pearson r, phase early against late REV
+    value: 0.52
+    tolerance: 0.052
+  depends_on:
+  - fig4bc-fwd-rev-amplitude-frequency
+  criterion: Sines fit separately to the first and second halves of each REV, otherwise as in
+    fig4bc-fwd-rev-amplitude-frequency (early-half fits stuck at 0.25 or 3 times the initial w
+    dropped for frequency, as coded); trial filters as in figure_4.ipynb cells 8, 9 and 10. For
+    phase the code rotates both phases by the pair of shifts (100 by 100 grid over 0 to 2 pi)
+    that maximizes Pearson r before the regression; that is the paper's test, and a test
+    without the rotation search (circular correlation, which the notebook printed as 0.05) is
+    a variant. Reproduced when, under a reading, all three r are within tolerance with p < 0.05;
+    partially reproduced when two are.
+- id: fig4jk-phase-stratifies-turn
+  statement: The phase of the headswing sine fit stratifies the direction of the next turn,
+    more strongly in the reversal (shuffle statistic 2.11, p < 0.0001) than in the preceding
+    forward state (1.77, p = 0.00323), with phases clustered into [0, pi] or [pi, 2pi] by turn
+    direction.
+  source: Results, Internalized headswing oscillation phase is set after REV onset, paragraph 4;
+    Figure 4J and 4K; Table S2
+  quote: we found that the phase of our sinusoid fits stratified turn choice, particularly during REV
+    ... (J,K N=66, worms=16, shuffle (mean) =1.77(J) 2.11(K), p=0.00323(J), p<0.0001(K))
+  statistics:
+  - about: REV phase, dorsal against ventral turns (Figure 4K)
+    test: shuffle (permutation of turn labels)
+    statistic: absolute difference of mean phase = 2.11
+    p: 0.0001
+    p_relation: "<"
+    n: 66 REVs, 16 worms
+  - about: FWD phase, dorsal against ventral turns (Figure 4J)
+    test: shuffle (permutation of turn labels)
+    statistic: absolute difference of mean phase = 1.77
+    p: 0.00323
+    n: 66 trials, 16 worms
+  expected:
+  - quantity: absolute difference of mean REV phase, ventral against dorsal
+    value: 2.11
+    tolerance: 0.211
+    unit: rad
+  - quantity: absolute difference of mean FWD phase, ventral against dorsal
+    value: 1.77
+    tolerance: 0.177
+    unit: rad
+  depends_on:
+  - fig4bc-fwd-rev-amplitude-frequency
+  criterion: As in figure_4.ipynb cells 6 and 11. Phases from the sine fits (REV fits for K,
+    FWD fits for J), trials filtered as coded there; phases rotated by the shift (100 steps over
+    0 to 2 pi) that maximizes the absolute difference of mean phase between ventral and dorsal
+    turns; that difference is the statistic; p from 100000 permutations of the turn labels at
+    the chosen rotation (seed 0). A variant repeats the rotation search inside each
+    permutation. Reproduced when, under a reading, both p < 0.05, both statistics are within
+    tolerance and the REV statistic exceeds the FWD one; partially reproduced when the REV test
+    alone holds.
+- id: fig5cg-stimulation-terminates-rev
+  statement: Selective stimulation of headswing complex neurons SMDV, SMDD, and the RIA nrV and
+    nrD subcompartments during fictive reversals often terminates the reversal immediately,
+    shifting the time to reversal termination relative to spontaneous reversals.
+  source: Results, Headswing complex neurons terminate the REV command state; Figure 5C to 5F and
+    5H; Table S2
+  quote: Unexpectedly, despite the inability to bias turn direction, stimulation of either SMD neuron
+    class often elicited immediate reversal terminations ... We found that spatially localized
+    optogenetic stimulations of ventral or dorsal subcompartments of RIA nerve ring neurite (nrV,
+    nrD), as well as RIV, also often immediately terminated reversals
+  statistics:
+  - about: SMDV
+    test: KS test against a computational control
+    statistic: D = 0.43
+    p: 5.24e-22
+    n: 131 stimulations, 14 worms
+  - about: SMDD
+    test: KS test against a computational control
+    statistic: D = 0.21
+    p: 0.0296
+    n: 45 stimulations, 7 worms
+  - about: RIA nrV
+    test: KS test against a computational control
+    statistic: D = 0.25
+    p: 0.000193
+    n: 74 stimulations, 10 worms
+  - about: RIA nrD
+    test: KS test against a computational control
+    statistic: D = 0.1474
+    p: 0.0144
+    n: 112 stimulations, 14 worms
+  expected:
+  - quantity: KS D, SMDV
+    value: 0.43
+    tolerance: 0.043
+  - quantity: KS D, SMDD
+    value: 0.21
+    tolerance: 0.021
+  - quantity: KS D, RIA nrV
+    value: 0.25
+    tolerance: 0.025
+  - quantity: KS D, RIA nrD
+    value: 0.1474
+    tolerance: 0.0147
+  criterion: The Methods (Evaluating the effect of neuron stimulation on global state
+    transition) and figure_5.ipynb cell 3. Control, spontaneous REVs ("rise" followed by
+    "high") of the unstimulated FC111 recordings; for each stimulation at time t after its REV
+    onset, every control REV duration of at least t, minus t, pooled. Stimulated value, time
+    from stimulation onset to the next turn ("fall1 (V)" or "fall2 (D)"), kept below 80 s.
+    Stimulations by target (SMDV, SMDD in FC121; nrV, nrD in FC128) from the recordings'
+    stimulus metadata; the code keeps those listed in its manual halt/continue dictionary
+    (shared globals), and the reading without it keeps every REV-timed stimulation of that
+    target. Reproduced when, for each of the four targets, the two-sample KS test gives p <
+    0.05, D is within tolerance, and the stimulated distribution has more mass in the first 5 s
+    than the control; partially reproduced for two or three targets.
+- id: fig5g-riv-terminates-rev
+  statement: RIV stimulation during fictive reversals is also reported to terminate reversals,
+    though its shift against the control does not reach significance (KS D = 0.248, p = 0.078,
+    11 stimulations in 4 worms).
+  source: Results, Headswing complex neurons terminate the REV command state; Figure 5G; Table S2
+  quote: as well as RIV, also often immediately terminated reversals ... RIV N=11, worms=4, KS
+    D=0.248, p=0.078
+  statistics:
+  - test: KS test against a computational control
+    statistic: D = 0.248
+    p: 0.078
+    n: 11 stimulations, 4 worms
+  expected:
+  - quantity: KS D, RIV
+    value: 0.248
+    tolerance: 0.0248
+  - quantity: RIV stimulations
+    value: 11
+    tolerance: 1.1
+  criterion: As fig5cg-stimulation-terminates-rev for RIV (FC121). The paper's own test is not
+    significant; the claim is judged on the reported values. Reproduced when D is within
+    tolerance with p above 0.05 as reported; the notebook printed D 0.368 for the same p, which
+    is reported. Whether the stimulated distribution has more mass in the first 5 s than the
+    control is reported.
+- id: fig5l-no-turn-bias
+  statement: Selective stimulation of headswing complex neurons during reversals, though it
+    depolarizes them, does not bias the direction of the following turn (p = 0.35).
+  source: Results, Headswing complex neurons terminate the REV command state; Figure 5L legend;
+    Figure S6A
+  quote: did not bias the subsequent TURN direction ... Phase-timed stimulation had no effect on
+    biasing future turn identity
+  statistics:
+  - test: not named (contingency of stimulated neuron class against turn direction)
+    p: 0.35
+    n: 157 stimulations (counts 38, 24, 30, 65 in Figure S6A)
+  depends_on:
+  - fig5cg-stimulation-terminates-rev
+  criterion: A claim of absence. Figure S6A tabulates stimulations by the class of the neuron
+    stimulated (VEN or DOR, by whether its activity correlates with ventral or dorsal head
+    curvature) against the next turn's direction. The test is not named; an uncorrected
+    chi-square test of independence on a 2x2 table where one class has 38 and 24 and the other
+    65 and 30 gives p = 0.358, matching the printed 0.35, so that is the paper's test (Fisher's
+    exact test is a variant). Classes, ventral (SMDV, RIA nrV, RIV) and dorsal (SMDD, RIA nrD);
+    which of the two the printed counts belong to is not settled by the text. Stimulations as in
+    fig5cg-stimulation-terminates-rev followed by a turn. Reproduced when p >= 0.05; not
+    reproduced when p < 0.05. The ventral share of turns after each class is reported either way.
+- id: fig5i-termination-loading
+  statement: After RIA subcompartment stimulation, how well a neuron's activity at stimulation
+    predicts whether the reversal terminates correlates with the neuron's command projection
+    loading (23 neurons, r = 0.517, p = 0.0113).
+  source: Results, Command state dynamics serve as a reference clock for headswing oscillations,
+    paragraph 1; Figure 5I legend; Table S2
+  quote: Furthermore, individual neuron predictivity was positively correlated with command state
+    projection loading ... (Avg N=45 (halt), 40 (cont.), 23 neurons, r=0.517, p=0.0113)
+  statistics:
+  - test: linear regression
+    statistic: r = 0.517, slope 0.981
+    p: 0.0113
+    n: 23 neurons, on average 45 halt and 40 continue trials each
+  expected:
+  - quantity: Pearson r, balanced accuracy against command projection loading
+    value: 0.517
+    tolerance: 0.052
+  - quantity: neurons
+    value: 23
+    tolerance: 2.3
+  depends_on:
+  - fig2c-command-projection
+  - fig5cg-stimulation-terminates-rev
+  criterion: Trials, RIA nrV and nrD stimulations during REV, labelled halt (REV terminated
+    right after stimulation) or continue; the code takes the labels from its manual
+    halt/continue dictionary, and the reading without it labels halt when the turn begins
+    within the stimulation or the 5 s after it (a choice). Per neuron class with enough trials,
+    a linear SVM (balanced accuracy, stratified cross-validation, shuffled-label control) on
+    dF/F and its derivative at the stimulation frame; 20 folds over 100 seeds (Methods, main)
+    or 5 folds over 10 seeds (linear_modeling_haltcont_dv.py, variant). Loading, the neuron's
+    mean command projection loading over recordings. Reproduced when, under a reading, the
+    Pearson r is positive with p < 0.05 and within tolerance.
+- id: fig5ij-command-neurons-predict-halt
+  statement: Command state complex neurons OLQV, RMEV and URX individually predict immediate
+    reversal termination after RIA stimulation with high accuracy, while AVA is not strongly
+    predictive.
+  source: Results, Command state dynamics serve as a reference clock for headswing oscillations,
+    paragraph 2; Figure 5I and 5J
+  quote: Command state complex neurons OLQV and RME, and URX, individually show high accuracy for
+    predicting immediate reversal terminations ... Notably, AVA, the command state complex neuron
+    that signals body motor neurons to execute sinusoidal reversal crawling motor patterns, was not
+    strongly predictive of the reversal termination
+  depends_on:
+  - fig5i-termination-loading
+  criterion: Decoders as in fig5i-termination-loading, fit per neuron at each second from 0 to
+    9 s before stimulation onset (figure_5.ipynb cell 8 plots these, with a chance band of 0.5
+    plus or minus 0.02; its typed values at onset are RMEV 0.78, proj(command) 0.74, URX 0.721,
+    OLQV 0.712, AVA 0.536). Reproduced when, at stimulation onset, OLQV, RMEV and URX each have
+    balanced accuracy above 0.54 (the top of the chance band) and above AVA, and AVA is below
+    0.6 (a choice for "not strongly"); partially reproduced when two of the three hold.
+- id: fig5k-ramp-time-constant
+  statement: The time constant of the command projection's ramp during a reversal correlates with
+    the reversal's duration (r = 0.62, n = 167 reversals, 25 worms, p < 0.0001).
+  source: Results, Command state dynamics serve as a reference clock for headswing oscillations,
+    paragraph 2; Figure 5K; Table S2
+  quote: We fit an exponential to the command state projection during REV ... and found that the
+    time constant of command state projection ramping is correlated with reversal duration
+  statistics:
+  - test: linear regression
+    statistic: r = 0.62
+    p: 0.0001
+    p_relation: "<"
+    n: 167 reversals, 25 worms
+  expected:
+  - quantity: Pearson r, ramp time constant against reversal duration
+    value: 0.62
+    tolerance: 0.062
+  - quantity: reversals
+    value: 167
+    tolerance: 16.7
+  depends_on:
+  - fig2c-command-projection
+  criterion: The Methods say a single exponential is fit to proj(command) traces "scaled to each
+    reversal"; the fitting code is not in the repository. Open, and read as (a) y = a(1 -
+    exp(-t/tau)) + c fit by least squares from REV onset to termination, t in seconds,
+    amplitude min-max scaled per reversal, or (b) the same with time also scaled to the
+    reversal (Figure S6B normalizes both), tau then converted to seconds by the reversal's
+    duration. REVs are "rise" plus "high" states; the 25 worms read as the AWA recordings of the
+    sine fits. Reproduced when, under a reading, Pearson r is positive with p < 0.05 and within
+    tolerance.
+- id: fig5m-headswing-predicts-turn
+  statement: For RIA stimulations that terminated the reversal, the headswing projection and
+    individual headswing neurons before stimulation predict the direction of the evoked turn.
+  source: Results, Command state dynamics serve as a reference clock for headswing oscillations,
+    paragraph 3; Figure 5M
+  quote: Focusing next on stimulations that elicited a TURN by terminating REV, we found that the
+    activity level of the headswing projection, as well as the activity of individual neurons with
+    high headswing loadings, was predictive of the TURN direction
+  depends_on:
+  - fig2f-headswing-complex
+  - fig5i-termination-loading
+  criterion: Decoders as in fig5i-termination-loading with the turn direction as label, on RIA
+    nrV and nrD stimulations labelled halt, per feature (proj(headswing), SMDV, RMDV, SMDD,
+    RIV) at each second from 0 to 9 s before stimulation onset (figure_5.ipynb cell 7 plots
+    these; its typed proj(headswing) values fall from 0.693 at onset to chance by 4 s).
+    Reproduced when proj(headswing) at onset and at least one individual neuron at some
+    timepoint have balanced accuracy above 0.54 (the top of the plotted chance band).
+- id: fig6c-model-nesting
+  statement: A model of two coupled half-center oscillators with noise produces a nested
+    distribution of slow-oscillator state durations at integer multiples of the fast period,
+    unlike the uncoupled model (KS D = 0.36, p < 0.0001, n = 635).
+  source: Results, A dual half-center oscillator model reproduces nested projection dynamics;
+    Figure 6C; Table S2
+  quote: When we injected random current into a unit, representing fluctuations from sensory input
+    and other internal processes, the model produced a nested distribution of state durations
+    resembling the experimental distribution ... (N=635, KS D=0.36, p<0.0001)
+  statistics:
+  - test: KS test, coupled (k > 0) against uncoupled (k = 0) model
+    statistic: D = 0.36
+    p: 0.0001
+    p_relation: "<"
+    n: 635 state durations
+  expected:
+  - quantity: KS D, coupled against uncoupled model
+    value: 0.36
+    tolerance: 0.036
+  data: elsewhere
+  where: GitHub focolab/2025-dunn-et-al-curr-biol, commit 98016334b89ef087bdf39de938dad52a2cc8a47a,
+    20250915_paper_submission/figure_6.ipynb (model and parameters; no recorded data)
+  criterion: Run the paper's model as figure_6.ipynb gives it (two Morris-Lecar half-center
+    oscillators, Ornstein-Uhlenbeck input current, coupling from the fast to the slow
+    oscillator), with its parameters, at its k and at k = 0. Positive-state durations of the
+    slow unit divided by the fast period, KS test between the two. As coded (figure_6.ipynb
+    cell 7) the k = 0 ratios are shifted by +0.5 before the test (nesting_k0 = intervals /
+    period + 0.5), which the paper does not describe; the test is run with the shift (code)
+    and without it (the paper's text), and both are reported. The random seed is not
+    fixed; it is a standard choice that cannot change whether nesting appears but can move D
+    (the notebook printed 0.329 in one run and 0.361 in another). Reproduced when KS p < 0.05,
+    D is within tolerance or the run's D is reported beside it, and the k > 0 durations peak
+    near integers.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - rev-headswing-internalized. Added. The Results finding that the headswing oscillation persists, attenuated, during reversals and grows toward reversal end (Internalized headswing oscillation phase is set after REV onset, paragraphs 1 and 2), on which the memory mechanism rests, had no claim; the paper gives no test, so the criterion names its measures and marks its tests as choices.
+  - fig2d-command-complex. The rule that 6 of the 8 named locomotion classes lie among the 12 largest was not from the paper and was not marked; it is now marked as a choice standing for "most".
+  - fig2f-headswing-complex. The criterion counted 12 classes where the paper says "12+ neurons"; it now counts classes and identified neurons, either sufficing. The top-three rule for SMDV is marked as a choice.
+  - fig3h-phase-biases-turn. Code check (figure_3.ipynb cell 9) showed the phase column is read from 20241203_rev_df_butterlp.csv (Butterworth low-pass smoothing in lib/wbliveDataClass.py), unlike the box-smoothed table of the decoders; both smoothings are now run.
+  - fig3i-decode-at-stim. Said in the criterion that Table S2 names set 4 "proj(headswing) at REV onset" while the code gives it features before stimulation onset (figure_3.ipynb cell 13, confirmed), so the expected 0.135 belongs to the listed features. Added that the coded cross-validation fits the unscaled k-nearest-neighbour model.
+  - fig6c-model-nesting. Code check (figure_6.ipynb cell 7) showed the k = 0 ratios are shifted by +0.5 before the KS test, which the paper does not describe; the criterion now runs the test with and without the shift.
+  - Checked and kept. The fig5l-no-turn-bias table reading ([38, 24] against [65, 30], uncorrected chi-square p = 0.358) reproduces the printed p = 0.35, and the reading [38, 24] against [30, 65] gives p = 0.0002, so the file's reading stands. The Figure 3I/3J set names, the Figure 3H logistic regression and the mean absolute amplitude of Figure 4 match the code at commit 98016334.
+  - Open. fig1b-directed-turns. The legend (77.32) and Table S2 (124.14) give different statistics for Figure 1B; the claim accepts either, and the turn-angle measure is not given by the paper.
+  - Open. Several method details the paper and code leave open (the sine-fit windows and bounds, the Figure 5K exponential, the Figure 3H phase estimate, the halt label without the manual dictionary, the Figure S4A trial set) are named as readings in the criteria; the outcome of those claims rests on them.
+  - Open. Many criteria depend on manual curation tables (Zenodo 17353307) or the paper's halt/continue dictionary; each names a reading without them, which may give a different trial set.
