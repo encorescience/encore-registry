@@ -51,12 +51,16 @@
 #     values from the plotted traces.
 #   RM one-way ANOVA: the effect of time over trials. The paper does not give the window, the
 #     time bin or a sphericity correction. The printed degrees of freedom are read as error
-#     degrees of freedom: they equal 70 x (trials - 1) in Figures 2B and S2L (71 time points) and
-#     51 x (trials - 1) in Figure S2C (52 time points). The printed p-values are far larger than
+#     degrees of freedom: they equal 70 x (trials - 1) in Figures 2B and S2L (71 time points),
+#     51 x (trials - 1) in Figure S2C (52 time points) and 50 x (trials - 1) for the frontal
+#     looming of Figure S2E (51 time points). The printed p-values are far larger than
 #     uncorrected F tests with those degrees of freedom would give, so a Greenhouse-Geisser
 #     correction, which Prism offers, is used. Window readings are (a) the whole plotted window
 #     and (b) from the event to its end. The bins are the ones that give the printed number of
-#     time points in the window.
+#     time points in the window. The counts favour (b): 0 to 7 s in steps of 0.1 s has 71 points,
+#     where -3 to 7 s would need steps of 1/7 s; 0 to 0.5 s at the photometry's 100 Hz has 51
+#     points, though -0.5 to 0.5 s in steps of 0.02 s has 51 too. Where one window must decide a
+#     claim of absence, (b) is used, as an assumption, and (a) is shown.
 #
 # Tolerances: the printed SEM where the paper gives one, otherwise 10%. Counts of clusters are
 # exact.
@@ -70,6 +74,11 @@
 #     45 cells. For all clusters but cluster 6 after the action, the printed p-values of Figure
 #     4D follow from the printed t with 2n - 2 degrees of freedom, n the cells of the cluster
 #     (two-sample test, two-sided, Benjamini-Hochberg over 24 tests), as the Methods describe.
+#     The printed p-values of Figure 4C are twice those that the printed t give with 494 degrees
+#     of freedom (two-sample test on 248 cells, two-sided, Benjamini-Hochberg over 3 tests), and
+#     do not follow from 247.
+#   - Figure 3B: 46 neurons "imaged within a single mouse", while the legend of Figure S4F gives 52,
+#     74, 27 and 95 cells per mouse.
 #   - Figure S2E: 2250 is not a multiple of 24, so the overhead ANOVA's printed degrees of freedom
 #     do not fit its 25 trials. Figure S2L: F = 3.347 with 12 trials gives a p below the printed
 #     0.269 under any sphericity correction.
@@ -459,8 +468,9 @@ claims:
     with both positions. Reproduced when the overhead ANOVA has p < 0.05 with a rise over 0 to 0.5 s
     and the frontal ANOVA does not; partially reproduced when the overhead one holds and the frontal
     one is significant too. The absence in the frontal trials is judged on the paper's ANOVA; its
-    window is open (shared methods), and the verdict uses (a), the plotted -0.5 to 0.5 s, as an
-    assumption, with (b) 0 to 0.5 s shown.
+    window is open (shared methods), and the verdict uses (b), 0 to 0.5 s, which the printed degrees
+    of freedom fit at the 100 Hz of the recordings, as an assumption, with (a) the plotted -0.5 to
+    0.5 s shown.
 - id: figs2e-overhead-auc-larger
   statement: The looming-evoked LHb signal is larger for overhead than for frontal looming (AUC 1.97
     against 0.53).
@@ -601,8 +611,10 @@ claims:
   criterion: A claim of absence, judged on the paper's RM one-way ANOVA over time for each behaviour and
     the unpaired t test of the AUC, on traces aligned to the behavioural onset, at p < 0.05.
     Reproduced when none of the three is significant; partially reproduced when one is; not
-    reproduced when more are. The window is open (shared methods); the verdict uses (a) the plotted
-    -3 to 7 s, as an assumption, and (b) 0 to 7 s is shown. The printed AUC means are 4.87 (SEM
+    reproduced when more are. The windows are open (shared methods). For the ANOVA the verdict uses
+    (b) 0 to 7 s, which the printed degrees of freedom fit in steps of 0.1 s, and (a) the plotted -3
+    to 7 s is shown. For the AUC it uses (a), as the Methods take "all the curve" of the figure, and
+    (b) is shown. Both choices are assumptions. The printed AUC means are 4.87 (SEM
     2.12) and 0.191 (SEM 2.96).
 - id: fig2d-silencing-impairs-defense
   statement: Silencing the LHb with Jaws during looming reduces defensive responses; mice fail to
@@ -806,7 +818,7 @@ claims:
     is within tolerance and p < 0.05 under one reading; partially reproduced when r is negative with
     p < 0.05 and out of tolerance.
 - id: figs4c-single-trial-reliability
-  statement: Single cells respond unreliably across trials; on average a cell is excited in 38% of
+  statement: The responses of single cells vary across trials of the same behaviour; on average a cell is excited in 38% of
     runaway trials and inhibited in 33% of action-locking trials.
   source: Results, Heterogeneity of Habenular Neuronal Activity Emerges during Defensive Behaviors,
     paragraph 2; Figure S4C
@@ -845,12 +857,13 @@ claims:
     scores; the number of clusters that maximises the silhouette score (Clustering and decoding,
     paragraph 1). Seven components are kept, as Figure S4E shows seven (the Methods say only the
     bend of the scree plot). Reproduced when the silhouette score is highest at 8 clusters.
-    The paper does not state the affinity of the spectral clustering, its parameters, the range of
-    cluster numbers tried, or whether the silhouette is taken on the component scores. It cites
+    The paper does not state the affinity of the spectral clustering, its parameters or the range of
+    cluster numbers tried. It cites
     Namboodiri et al. (2019) for the procedure. Readings for the affinity are the two usual graphs,
     (a) nearest neighbours and (b) a Gaussian kernel, with their parameters chosen by the same
-    silhouette score. The range is 2 to at least 12, and the silhouette is on the component scores;
-    both are assumptions. The seed is fixed and the result shown for several. The printed cluster
+    silhouette score. The range is 2 to at least 12. The affinities, the choice of their parameters
+    and the range are assumptions. The silhouette is taken on the component scores, on which the
+    Methods say the clustering and the selection by silhouette were run. The seed is fixed and the result shown for several. The printed cluster
     sizes (26, 30, 22, 33, 28, 35, 29 and 45) are compared with the ones found. Cluster numbers are
     arbitrary. The claims that use them take the paper's labels if the dataset has them. If not,
     the 8-cluster solution is computed and each cluster matched one to one to a cluster of Figure
@@ -963,8 +976,8 @@ claims:
     in one or two. The accuracies above chance are plotted, near 0.04, 0.11 and 0.08, and not
     printed; they are reported against that reading of the figure.
     The printed 247 degrees of freedom would fit a test of the per-neuron differences against zero,
-    which the Results also describe; the Methods' two-sample test gives the verdict and the paired
-    test is a variant. Four details are open. The likelihood is taken as Gaussian, the usual one for
+    which the Results also describe, but the printed p-values are twice those of a two-sample test
+    with 494. The Methods' two-sample test gives the verdict and the paired test is a variant. Four details are open. The likelihood is taken as Gaussian, the usual one for
     continuous features, with class priors from the training trials; both are assumptions. The
     y-intercept has readings (a) at the action onset and (b) at the start of the epoch. Samples
     before the looming onset are missing in the first epoch, and trials with some missing are either
@@ -1139,3 +1152,20 @@ claims:
     between rostral and caudal is not given. Readings are (a) the middle of the rostrocaudal extent
     of all cells pooled, as in the map of Figure S4G, and (b) the middle of the extent in each
     mouse. A split at the median is excluded, as 92 cells are rostral and 156 caudal.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, RM one-way ANOVA. Added the degrees of freedom of the frontal looming in Figure S2E (50 x 25, 51 time points), and that the printed counts of time points favour the window from the event on (0 to 7 s in steps of 0.1 s has 71 points; -3 to 7 s would need steps of 1/7 s). The file called the window open without this evidence.
+  - figs2l-gfp-no-transients. The verdict of the ANOVA used -3 to 7 s; it now uses 0 to 7 s, which the printed degrees of freedom fit, with the other shown. The AUC keeps the whole plotted curve (Statistics, "all the curve reported in the relative figure").
+  - figs2e-frontal-looming-no-response. The verdict used -0.5 to 0.5 s; it now uses 0 to 0.5 s for the same reason (51 points at 100 Hz), with the other shown. The evidence is weaker here, as 51 points also fit -0.5 to 0.5 s in steps of 0.02 s.
+  - fig4c-decoding-all-neurons and header. Added that the printed p-values are twice those of a two-sample test with 494 degrees of freedom and do not follow from 247, which supports the two-sample test the criterion uses.
+  - figs4c-single-trial-reliability. The statement said that cells respond "unreliably"; the paper says the activity is "variable" across trials.
+  - fig3c-eight-clusters. The criterion called it open whether the silhouette is taken on the component scores; the Methods say the clustering and the selection by silhouette scores were used on them (Clustering and decoding, paragraph 1). The affinities and the choice of their parameters are now named as assumptions too.
+  - Header, inconsistencies. Added that Figure 3B shows 46 neurons from one mouse, a count that matches none of the four mice of Figure S4F.
+  - Open. The windows of the RM ANOVAs and of the AUCs, and the sphericity correction, are not stated; they are read from the printed numbers.
+  - Open. The affinity, its parameters and the range of cluster numbers are not stated, and Namboodiri et al. (2019), cited for the procedure, was not under paper/. The claims on clusters rest on them unless the dataset has the paper's cluster labels.
+  - Open. The paper gives no measure or test for clusters 1 to 5 following the bulk signal, clusters 7 and 8 being weak, the pre-action difference of clusters 3 and 6, and the absence of a response to locomotion; these criteria are the file's operational choices and say so.
+  - Open. The line between rostral and caudal, the borders of the shadow zones, the time at which the distance is taken and the rule for choosing off-looming episodes are not given; the criteria name readings or an assumption.
