@@ -11,7 +11,7 @@ paper's Methods, its Supplementary Data 3 and the 2020 LEAPD code):
   the centred vectors, as in Supplementary Data 3.
 - `own_mean=True`: reading (b) of open detail O4.
 - Search grid, tie rule: open details O3 and O7.
-- `other_filter`: other readings of the filter's order and direction, run as a check only.
+- `reflections(order=, both=)`: other readings of the filter's order and direction, run as a check only.
 - Channels are taken by their place in the recording, so that the two electrode layouts of the
   dataset line up. In 86 of the 94 files the places of PO3 and PO4 are named I1 and I2, and that of
   FT9 is named Iz. The paper reports one set of 59 channels, with PO3 and PO4, for all patients. This
@@ -38,7 +38,7 @@ import numba as nb
 import numpy as np
 import pandas as pd
 import requests
-from scipy.signal import butter, sosfilt, sosfilt_zi, sosfiltfilt, sosfreqz, welch
+from scipy.signal import butter, sosfilt_zi, sosfreqz, welch
 
 DATASET, TAG = "ds007020", "1.0.0"
 FS = 500.0
@@ -214,44 +214,57 @@ def _burg_reflections(x, p, work):
     return k
 
 
+@nb.njit(cache=False)
+def _forwards(sos, zi, x, work):
+    """The filter run forwards only, from rest, for x (time, channels). Arguments as _filtfilt."""
+    e = work[:x.shape[0]]
+    e[:] = x
+    _sosfilt(sos, zi * 0.0, e, False)
+    return e
+
+
 WIDTH = 16  # channels filtered together, for speed only
 
 
 @nb.njit(parallel=True, cache=False)
-def _reflections(x, sos, zi, cuts, p, C):
+def _reflections(x, sos, zi, cuts, p, C, width, both):
     T, B, E = x.shape[0], sos.shape[0], cuts.shape[0]
     out = np.empty((B, E, C, p))
     # working arrays, one set per thread, reused
     N = nb.get_num_threads()
-    works = np.empty((N, T + 6 * (2 * sos.shape[1] + 1), WIDTH))
-    Ys = np.empty((N, WIDTH, T))
+    works = np.empty((N, T + 6 * (2 * sos.shape[1] + 1), width))
+    Ys = np.empty((N, width, T))
     fbs = np.empty((N, 2, T))
     for j in nb.prange(B * E):
         b, e = j // E, j % E
         n = cuts[e, 1]
         i = nb.get_thread_id()
         work, Y, fb = works[i], Ys[i], fbs[i]
-        for c0 in range(0, x.shape[1], WIDTH):
-            y = _filtfilt(sos[b], zi[b], x[:cuts[e, 0], c0:c0 + WIDTH], work)
+        for c0 in range(0, x.shape[1], width):
+            part = x[:cuts[e, 0], c0:c0 + width]
+            y = _filtfilt(sos[b], zi[b], part, work) if both else _forwards(sos[b], zi[b], part, work)
             for t0 in range(0, n, 64):
-                for c in range(WIDTH):
+                for c in range(width):
                     for t in range(t0, min(n, t0 + 64)):
                         Y[c, t] = y[t, c]
-            for c in range(min(WIDTH, C - c0)):
+            for c in range(min(width, C - c0)):
                 out[b, e, c0 + c] = _burg_reflections(Y[c, :n], p, fb)
     return out
 
 
-def reflections(x, bands, cuts, p=MAX_ORDER):
+def reflections(x, bands, cuts, p=MAX_ORDER, order=6, both=True):
     """Burg reflection coefficients (bands, cuts, channels, p) of a recording x (time, channels).
 
     A cut (i, j) filters the first i samples and codes the first j <= i of the result, so (i, i)
-    shortens the recording before filtering and (len(x), j) after it."""
-    d = [make_sos(b) for b in bands]
+    shortens the recording before filtering and (len(x), j) after it. order and both: other readings
+    of "6th-order Butterworth", run as a check only, butter(order, band), forwards and backwards or
+    forwards only from rest."""
+    d = [make_sos(b, order) for b in bands]
     C = x.shape[1]
-    full = np.ascontiguousarray(np.hstack([x, x[:, :1].repeat(-C % WIDTH, axis=1)]))
+    width = min(C, WIDTH)
+    full = np.ascontiguousarray(np.hstack([x, x[:, :1].repeat(-C % width, axis=1)]))
     return _reflections(full, np.stack([a for a, _ in d]), np.stack([z for _, z in d]),
-                        np.asarray(cuts, dtype=np.int64).reshape(-1, 2), p, C)
+                        np.asarray(cuts, dtype=np.int64).reshape(-1, 2), p, C, width, both)
 
 
 def welch_power(x):
@@ -263,20 +276,6 @@ def welch_power(x):
 def spectral_weights(bands, f, order=6, both=True):
     """Power gain of the filter applied both ways, (bands, bins), or forwards only (both=False)."""
     return np.stack([np.abs(sosfreqz(make_sos(b, order)[0], worN=f, fs=FS)[1]) ** (4 if both else 2) for b in bands])
-
-
-def other_filter(x, bands, cuts, order=6, both=True, p=MAX_ORDER):
-    """As reflections with cuts (n, n), for another reading of "6th-order Butterworth": butter(order,
-    band), forwards and backwards or forwards only from rest. Slower; for a few bands."""
-    out = np.empty((len(bands), len(cuts), x.shape[1], p))
-    work = np.empty((2, len(x)))
-    for b, band in enumerate(bands):
-        sos = make_sos(band, order)[0]
-        for e, n in enumerate(cuts):
-            y = sosfiltfilt(sos, x[:n], axis=0) if both else sosfilt(sos, x[:n], axis=0)
-            for c in range(x.shape[1]):
-                out[b, e, c] = _burg_reflections(np.ascontiguousarray(y[:, c]), p, work)
-    return out
 
 
 def spectral_reflections(P, W, f, p=MAX_ORDER):

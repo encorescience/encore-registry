@@ -54,20 +54,23 @@ outcomes:
     tuples on the same 44 patients, and groups drawn without regard to the label reach as much (median
     channel 79.5%, mean over channels 79.5% against 80.7% for the true labels). On the wide grid such
     groups also have their lowest channel at 81.8%, with a mean over channels of 85.1% against 85.4% for
-    the true labels, so a lowest channel at the bound could not have been told from chance. The lowest
-    channel of the whole wide grid with exact filtering was not computed. With nobody left out, which
-    is not the paper's method and does not count, the median channel is at 93.2% and the lowest at 88.6%.
-    The 22 living patients recorded first give a lowest channel of 72.7%. The classifier separates simulated
-    groups at 100%, and electrodes at different sites at 88.6 to 97.7%. Drawing the living patients without
-    the two recordings with large artefacts on several channels also gives a lowest channel of 75.0%.
-    Questions for the paper's authors are in the findings.
+    the true labels, so a lowest channel at the bound could not have been told from chance. With exact
+    filtering of 8 channels in every band of the wide grid (wide_grid_exact.ipynb), the lowest of the
+    8 is at 81.8% (79.5 to 84.1), so the lowest of all 59 is at most 81.8% in the median draw, and this
+    half fails on that grid too. In 5 of the 20 draws all 8 are at 83.9% or more; the other 51 channels
+    were not filtered exactly. With nobody left out, which is not the paper's method and does not count,
+    the median channel is at 93.2% and the lowest at 88.6%. The 22 living patients recorded first give
+    a lowest channel of 72.7%. The classifier separates simulated groups at 100%, and electrodes at different
+    sites at 88.6 to 97.7%. Drawing the living patients without the two recordings with large artefacts
+    on several channels also gives a lowest channel of 75.0%. Questions for the paper's authors are in
+    the findings.
   deviations:
   - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
     of 22 are used (O1, reading b), and results are medians over draws.
   - The search grid's steps are not in the paper. Both grids of O3 are run; the wide grid uses the filter's
-    gain on the Welch spectrum in place of filtering, which would take over three hours. On 821 bands
-    and 16 channels the two ways give the same lowest channel (77.3%), and a channel's best accuracy is
-    on average 0.6 points higher with the shortcut (wide_grid.ipynb).
+    gain on the Welch spectrum in place of filtering, which would take over three hours. On 8 channels
+    filtered exactly in all 5,040 bands (wide_grid_exact.ipynb), a channel's best accuracy by the shortcut
+    differs from the exact one by -0.04 points on average (SD 2.8).
   - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
     and preprocessing) name FASTER and pop_rejchan without settings (O6).
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
@@ -75,8 +78,8 @@ outcomes:
     This touches 2 of 59 channels and cannot change the outcome.
   - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
     it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
-    forwards only. With each, no channel reaches 100% in the median draw and the lowest is at 70.5 to
-    75.0%.'
+    forwards only, on whole recordings with group means. With each, by the shortcut, no channel reaches
+    100% in the median draw and the lowest is at 70.5 to 75.0%.'
 - claim: fig1f-truncation-top5
   outcome: not_reproduced
   notebook: reproduce_jamshidi_2025.ipynb
@@ -104,8 +107,8 @@ outcomes:
     T2, T3 and both orders of cutting and filtering are run.
   - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
     it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
-    forwards only. With each, the lowest of the four median accuracies is at most 59.1% for every top
-    5 channel.'
+    forwards only, on whole recordings with group means. With each, no channel stays at 65.4% or more
+    at every length under T1, T2 or T3 (highest of the lowest accuracies 61.4%).'
 - claim: fig1f-fcz-truncation
   outcome: not_reproduced
   notebook: reproduce_jamshidi_2025.ipynb
@@ -130,8 +133,8 @@ outcomes:
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
   - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
     it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
-    forwards only. With each, the lowest of the four median accuracies is at most 59.1% for every top
-    5 channel.'
+    forwards only, on whole recordings with group means. With each, the full-length accuracy is 50.0 to
+    59.1% under T1 to T3, where 90% is needed for full or partial reproduction.'
 - claim: fig1f-p5-truncation
   outcome: not_reproduced
   notebook: reproduce_jamshidi_2025.ipynb
@@ -155,8 +158,8 @@ outcomes:
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
   - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
     it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
-    forwards only. With each, the lowest of the four median accuracies is at most 59.1% for every top
-    5 channel.'
+    forwards only, on whole recordings with group means. With each, the full-length accuracy is 50.0 to
+    61.4% under T1 to T3, where 90% is needed for full or partial reproduction.'
 - claim: fig2ab-p5-truncation-auc
   outcome: not_reproduced
   notebook: reproduce_jamshidi_2025.ipynb
@@ -178,6 +181,10 @@ outcomes:
   - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
     and preprocessing) name FASTER and pop_rejchan without settings (O6).
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+  - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
+    it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
+    forwards only, on whole recordings with group means. With each, the full-length area is 0.48 to 0.63
+    under T1 to T3, where 0.90 is needed for full or partial reproduction.'
 - claim: oos-five-channel-accuracy
   outcome: not_reproduced
   notebook: reproduce_jamshidi_2025.ipynb
@@ -187,16 +194,18 @@ outcomes:
   notes: P2, tuples searched on each training set, gives a mean accuracy of 52.7% (35.0 to 65.4 over 20
     splits), with an SD over the 10,000 comparisons of 7.7 points, sensitivity 28.6% and specificity 75.4%.
     The five seeds give 52.7, 53.9, 48.1, 52.7 and 52.2%. Accuracy is above 50% in 35 to 70% of splits
-    (95% is needed for partial reproduction) and no split of 100 reaches 83%, though training accuracy
-    is 86.7%. Drawing among tied tuples gives 53.0% (34.3 to 69.0). Without PO4 the other four channels
-    give 49.4% (P2) and 48.7% (P1), so the outcome does not depend on the assumption about PO4. P1, the
-    tuples of Table A2, gives 49.0% (30.1 to 68.9 over 1,000 splits; 48.8 to 49.4 over seeds), with no
-    split at 83% under the claim's seed. P1 is not strictly out of sample, as its tuples were chosen on
-    patients who may be in the test set. The tuples of PO4 and CP4 in Table A2 equal those of the 44-patient
-    analysis, so they may have been chosen on all 44. Other readings (own means, first 120 s, wide grid)
-    and the 2020 code's way to combine channels give 46.2 to 54.2%. In narrow low bands rounding can decide
-    which tuple is best; searching only bands that end at 10 Hz or above gives 49.8%. Choosing the five
-    channels again on each training set was not run. Questions for the paper's authors are in the findings.
+    (95% is needed for partial reproduction) and no split of 100 reaches 83% (highest 72.3%), though training
+    accuracy is 86.7%. Drawing among tied tuples gives 53.0% (34.3 to 69.0). Without PO4 the other four
+    channels give 49.4% (P2) and 48.7% (P1), so the outcome does not depend on the assumption about PO4;
+    one of 100 P2 splits without PO4 reaches 84.3%. P1, the tuples of Table A2, gives 49.0% (30.1 to 68.9
+    over 1,000 splits; 48.8 to 49.4 over seeds), with no split at 83% under any of the five seeds (highest
+    80.8%); with own means on the first 120 s 1 of 1,000 is at 83% or more. P1 is not strictly out of
+    sample, as its tuples were chosen on patients who may be in the test set. The tuples of PO4 and CP4
+    in Table A2 equal those of the 44-patient analysis, so they may have been chosen on all 44. Other
+    readings (own means, first 120 s, wide grid) and the 2020 code's way to combine channels give 46.2
+    to 54.2%. In narrow low bands rounding can decide which tuple is best; searching only bands that end
+    at 10 Hz or above gives 49.8%. Choosing the five channels again on each training set was not run.
+    Questions for the paper's authors are in the findings.
   deviations:
   - Which 30 patients form the training set is not in the paper or the dataset, so random splits of 15
     and 15 are used (O2, reading b).
@@ -206,8 +215,8 @@ outcomes:
     PO4, so no other choice gives the paper's 44 patients.
   - The search grid's steps are not in the paper. Both grids of O3 are run; the extra bands of the wide
     grid use the filter's gain on the Welch spectrum in place of filtering, which would take over three
-    hours. On 821 bands and 16 channels the two ways give the same lowest channel (77.3%), and a channel's
-    best accuracy is on average 0.6 points higher with the shortcut (wide_grid.ipynb).
+    hours. On 8 channels filtered exactly in all 5,040 bands (wide_grid_exact.ipynb), a channel's best
+    accuracy by the shortcut differs from the exact one by -0.04 points on average (SD 2.8).
   - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
     and preprocessing) name FASTER and pop_rejchan without settings (O6).
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
@@ -217,7 +226,8 @@ outcomes:
     four channels.
   - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
     it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
-    forwards only. With each, P1 gives an accuracy of 46.7 to 53.8% and an area of 0.46 to 0.55.'
+    forwards only, on whole recordings with group means. With each, P1 gives an accuracy of 46.6 to 53.8%
+    and P2, searched with exact filtering, 47.2 to 53.9%, above 50% in 45 to 65% of splits.'
 - claim: fig2cd-oos-five-channel-auc
   outcome: not_reproduced
   notebook: reproduce_jamshidi_2025.ipynb
@@ -226,11 +236,15 @@ outcomes:
   assumed: true
   notes: The area over the 7 deceased and 57 living test patients is 0.57 (0.31 to 0.69) with searched
     tuples, and 0.57, 0.53, 0.45, 0.52 and 0.54 over the five seeds; the mean over the comparisons agrees
-    to 0.01. It is above 0.5 in 45 to 70% of splits, where 95% is needed for partial reproduction. The
-    reported tuples give 0.49. Drawing among tied tuples gives 0.57 (0.29 to 0.74), and without PO4 the
-    area is 0.57 with searched tuples and 0.48 with the reported ones. Other readings give 0.44 to 0.60.
-    The median indices are 0.41 (deceased) and 0.42 (living). Questions for the paper's authors are in
-    the findings.
+    to 0.01. It is above 0.5 in 45 to 70% of splits, where 95% is needed for partial reproduction. Single
+    splits do reach the paper's value. With searched tuples 2 of the 100 splits over the five seeds have
+    an area of 0.80 or more (highest 0.82; none under the claim's seed), and with the reported ones 1
+    to 3 of 1,000 per seed (highest 0.84), or up to 7 of 1,000 in the other P1 readings. One particular
+    selection of patients that gives 0.80 therefore cannot be excluded; the outcome rests on the median
+    and on the share of splits above 0.5. The reported tuples give a median of 0.49. Drawing among tied
+    tuples gives 0.57 (0.29 to 0.74), and without PO4 the area is 0.57 with searched tuples and 0.48 with
+    the reported ones. Other readings give 0.44 to 0.60. The median indices are 0.41 (deceased) and 0.42
+    (living). Questions for the paper's authors are in the findings.
   deviations:
   - Which 30 patients form the training set is not in the paper or the dataset, so random splits of 15
     and 15 are used (O2, reading b).
@@ -240,14 +254,15 @@ outcomes:
     PO4, so no other choice gives the paper's 44 patients.
   - The search grid's steps are not in the paper. Both grids of O3 are run; the extra bands of the wide
     grid use the filter's gain on the Welch spectrum in place of filtering, which would take over three
-    hours. On 821 bands and 16 channels the two ways give the same lowest channel (77.3%), and a channel's
-    best accuracy is on average 0.6 points higher with the shortcut (wide_grid.ipynb).
+    hours. On 8 channels filtered exactly in all 5,040 bands (wide_grid_exact.ipynb), a channel's best
+    accuracy by the shortcut differs from the exact one by -0.04 points on average (SD 2.8).
   - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
     and preprocessing) name FASTER and pop_rejchan without settings (O6).
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
   - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
     it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
-    forwards only. With each, P1 gives an accuracy of 46.7 to 53.8% and an area of 0.46 to 0.55.'
+    forwards only, on whole recordings with group means. With each, P1 gives an area of 0.46 to 0.55 and
+    P2, searched with exact filtering, 0.43 to 0.55, above 0.5 in 35 to 60% of splits.'
 - claim: corr-top5-time-to-death
   outcome: blocked
   blocked_by: data_missing
@@ -281,12 +296,16 @@ outcomes:
   - Which 22 living patients form the balanced 44 is not in the paper or the dataset, so random draws
     of 22 are used (O1, reading b), and results are medians over draws.
   - The search grid's steps are not in the paper. Both grids of O3 are run; the wide grid uses the filter's
-    gain on the Welch spectrum in place of filtering, which would take over three hours. On 821 bands
-    and 16 channels the two ways give the same lowest channel (77.3%), and a channel's best accuracy is
-    on average 0.6 points higher with the shortcut (wide_grid.ipynb).
+    gain on the Welch spectrum in place of filtering, which would take over three hours. On 8 channels
+    filtered exactly in all 5,040 bands (wide_grid_exact.ipynb), a channel's best accuracy by the shortcut
+    differs from the exact one by -0.04 points on average (SD 2.8).
   - Signals are used as deposited, without the four channels the paper drops. The Methods (EEG data collection
     and preprocessing) name FASTER and pop_rejchan without settings (O6).
   - The filter's edge padding (that of scipy's sosfiltfilt) is a standard choice.
+  - '"6th-order Butterworth" is run as butter(6, band), forwards and backwards, as the claims file gives
+    it. As a check, wide_grid.ipynb also runs butter(3, band), which is of order 6 in all, and filtering
+    forwards only, on whole recordings with group means. With each, by the shortcut, the seven channels
+    are at 73.9 to 81.8%, none within 10% of the paper.'
 - claim: corr-adjusted-for-covariates
   outcome: blocked
   blocked_by: data_missing
@@ -310,9 +329,10 @@ findings:
   about: data
   severity: major
   statement: 86 of the 94 recordings, 17 of the 22 deceased among them, have electrodes I1, I2 and Iz
-    at the places where the other 8 have PO3, PO4 and FT9. The signals fit these names (Iz follows Oz
-    with r 0.91, FT9 with 0.23). The paper reports results for PO3 and PO4 as part of one set of 59 channels
-    in all patients, and PO4 is in its five-channel classifier, but only 8 recordings have these electrodes.
+    at the places where the other 8 have PO3, PO4 and FT9. The signals fit these names (median correlation
+    with Oz 0.91 for Iz and 0.23 for FT9). The paper reports results for PO3 and PO4 as part of one set
+    of 59 channels in all patients, and PO4 is in its five-channel classifier, but only 8 recordings have
+    these electrodes.
   notebook: reproduce_jamshidi_2025.ipynb
   output: finding-electrode-layout
 - kind: selection_undocumented
@@ -322,7 +342,7 @@ findings:
     30 patients form its training set, or which two minutes of recordings of 121 to 343 s were analysed.
     Every classification result of the paper rests on these choices.
   notebook: reproduce_jamshidi_2025.ipynb
-  output: finding-no-clinical-data
+  output: finding-selection
 - kind: other
   about: data
   severity: minor
@@ -340,8 +360,11 @@ findings:
   output: finding-readme-controls
 - kind: metadata_insufficient
   severity: minor
-  statement: Channels with large artefacts are marked good in channels.tsv. In sub-PD1391 FC5 and FC3
-    range over more than 300 mV. The paper calls some channels noisy, but the files do not mark any.
+  statement: No channel is marked bad. All 63 EEG channels of all 94 channels.tsv files have the status
+    good, though four recordings have channels with a standard deviation above 1 mV (57 of the 59 channels
+    the paper keeps in sub-PD1861, 9 in sub-PD1391, one each in sub-PD1421 and sub-PD1471). In sub-PD1391
+    FC5 and FC3 range over more than 300 mV. The paper calls some channels noisy, but the files do not
+    say which.
   notebook: reproduce_jamshidi_2025.ipynb
   output: finding-artefacts
 - kind: methods_unavailable
@@ -486,4 +509,136 @@ verifications:
     agrees: true
     outcome: blocked
     reason: No time to death.
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks with their conclusions, the attempt record and the README,
+    against the claims file and the paper's text. The verifier agreed with all 16 outcomes and found the
+    assumption about PO4 stated and reasonable. It found no misreading in the claims file. It asked for
+    a correction of one sentence of the Summary, that no draw came near the paper's values, and for smaller
+    changes of wording and outputs. No finding is rated critical, and it would raise none to it. It noted
+    that findings 2 and 3 named cells that show only part of what they state, and that finding 6 was broader
+    than its cell showed. Those cells now print the correlations, the recording lengths and the status
+    of every channel.
+  results:
+  - claim: table1-deceased-older-more-severe
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: participants.tsv holds only the ID and the survival label.'
+    response: No change.
+  - claim: table1-deceased-lower-moca
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: participants.tsv holds only the ID and the survival label.'
+    response: No change.
+  - claim: table1-no-difference-duration-ledd-sex
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: participants.tsv holds only the ID and the survival label.'
+    response: No change.
+  - claim: fig1e-single-channel-loocv
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 19: lowest channel 75.0%, 0 of 59 channels at 100%. The other readings also fail both
+      parts. The exact lowest channel of the whole wide grid is still not computed, and the record says
+      so. If exact filtering put the lowest channel at 83.9% or more, that reading would become partial;
+      the chance run suggests such a pass would carry no label information. The 0.6 points quoted for
+      the shortcut come from the 521 best bands only; they were chosen by the shortcut, so part of the
+      0.6 may be selection. My round-1 remarks that the shortcut showed no mean bias and that the main
+      reading fails clearly, and my problem on the filter reading, were left out of the round-1 reason.'
+    response: Added wide_grid_exact.ipynb, which filters 8 channels exactly in all 5,040 bands. The lowest
+      of the 8 is at 81.8% in the median draw, and the lowest of 59 channels cannot be above it, so the
+      wide-grid reading stays below 83.9%. It replaces the comparison on 821 bands, whose band choice
+      favoured the shortcut; over all bands the shortcut differs from exact filtering by -0.04 points
+      on average. The omitted round-1 remarks are acknowledged here, and the round-1 entry is left as
+      it was. The code of wide_grid_exact.ipynb was run once in full, as a script in the entry's environment,
+      and its numbers come from that run. The notebook itself has not yet been executed by the entry's
+      runner, because the time of this session ran out. The outcome rests on the main reading and does
+      not depend on it. Outcome unchanged.
+  - claim: fig1f-truncation-top5
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 23: 0 channels pass in all 24 readings and all five seeds. The other four channels fail
+      in cell 23, so the outcome does not depend on the assumption about PO4, which is stated and reasonable.'
+    response: The check of other filters now also runs T2 and T3 and prints all four lengths. No channel
+      passes. Outcome unchanged.
+  - claim: fig1f-fcz-truncation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 26: 47.7% at full length, 0 of 24 readings within tolerance. For the other filters only
+      the lowest of the four lengths is printed, which rules out "reproduced" but not "partially reproduced",
+      which depends on the full-length value.'
+    response: wide_grid.ipynb now prints the medians at every length. With the other filters the full-length
+      value is at most 59.1%, so partial reproduction is ruled out too. Outcome unchanged.
+  - claim: fig1f-p5-truncation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 29: 50.0% at full length, 0 of 24 readings within tolerance. For the other filters only
+      the lowest of the four lengths is printed, which rules out "reproduced" but not "partially reproduced",
+      which depends on the full-length value.'
+    response: wide_grid.ipynb now prints the medians at every length. With the other filters the full-length
+      value is at most 61.4%, so partial reproduction is ruled out too. Outcome unchanged.
+  - claim: fig2ab-p5-truncation-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 32: 0.47 at full length, at most 0.61 in any reading. The record does not mention the
+      filter reading at all.'
+    response: Added the areas under the other filters (at most 0.63 at full length) and a deviation. Outcome
+      unchanged.
+  - claim: oos-five-channel-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 35: P2 gives 52.7%, and 35 to 70% of splits exceed 50% where 95% is needed. The assumption
+      about PO4 is stated and reasonable, and the outcome does not depend on it. "None of the draws came
+      near the paper''s values" is false for the out-of-sample claims. Cell 35 prints 1.0% of the 100
+      P2 splits without PO4 at 83% or more, and cell 36 prints 0.1% for P1 with own means on the first
+      120 s. P2 was not run with the other filters. The round-1 response mentions an earlier value of
+      55.1%, which I cannot check.'
+    response: Corrected the Summary, the conclusion and the notes, which now give the splits that reach
+      83%. Added P2 with the three other filters, each searched with exact filtering (47.2 to 53.9%).
+      The 55.1% was a value in the text of the round-1 version, not an output of the current one, and
+      nothing rests on it. Outcome unchanged.
+  - claim: fig2cd-oos-five-channel-auc
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cells 35 and 39: P2 gives 0.57, and 45 to 70% of splits exceed 0.5. The assumption about
+      PO4 is stated and reasonable, and the outcome does not depend on it. Cell 39 prints an AUC of 0.80
+      or more in 5.0% of P2 splits under seeds +1000 and +4000, one split of 20 in each, and in 0.1% of
+      P1 splits. Cell 40 and the notes should also report the splits that reach 0.80. The outcome does
+      not change, because it is judged on the median and on the 95% rule.'
+    response: The conclusion, the Summary and the notes now report the splits that reach 0.80, for every
+      seed and reading, and say that one particular selection cannot be excluded. Added P2 with the three
+      other filters (0.43 to 0.55). Outcome unchanged.
+  - claim: corr-top5-time-to-death
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: no time to death and no covariates.'
+    response: No change.
+  - claim: corr-all-channels
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: no time to death and no covariates.'
+    response: No change.
+  - claim: corr-out-of-sample
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: no time to death and no covariates.'
+    response: No change.
+  - claim: corr-channels-loocv-accuracy
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 42: 0 of 7 channels within tolerance under every seed. The companion notebooks agree.
+      The record does not mention the filter reading at all.'
+    response: Added the seven channels under the other filters (73.9 to 81.8%, none within tolerance)
+      and a deviation. Outcome unchanged.
+  - claim: corr-adjusted-for-covariates
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: no time to death and no covariates.'
+    response: No change.
+  - claim: corr-five-channel-set
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: no time to death and no covariates.'
     response: No change.

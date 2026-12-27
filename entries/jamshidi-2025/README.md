@@ -31,7 +31,8 @@ differences that are there (simulated groups, and electrodes at different sites)
 
 - `reproduce_jamshidi_2025.ipynb`: the analysis, about 45 minutes.
 - `first_120_s.ipynb`: the searches again on the first 120 s of each recording, about 35 minutes.
-- `wide_grid.ipynb`: the single-channel search on a wider grid of filters, with its chance level and a check against exact
-  filtering, other readings of the filter, and the effect of rounding, about 35 minutes.
+- `wide_grid.ipynb`: the single-channel search on a wider grid of filters, with its chance level, other readings of the filter for
+  every tested claim, and the effect of rounding, about 40 minutes.
+- `wide_grid_exact.ipynb`: eight channels filtered exactly on the whole wide grid, which bounds the lowest channel, about 50 minutes.
 - `leapd.py`: loading, the linear prediction features, the classifier and its exhaustive search. Other notebooks on
   this dataset can import it.
