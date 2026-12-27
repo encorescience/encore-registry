@@ -59,6 +59,7 @@ TIMES = np.arange(-50, 401) * 2  # ms, -100 to 800
 WINDOWS = {"N100": (90, 120), "P200": (170, 240), "P300": (320, 380), "N450": (450, 530)}
 POLARITY = {"N100": -1, "P200": 1, "P300": 1, "N450": -1}
 REJECT = "mad3"
+DAMPED = {(121, "Simon"), (126, "Simon")}  # recordings whose ICA takes damped steps, see _fastica
 
 
 def open_zip():
@@ -152,12 +153,14 @@ def test_trials(markers):
 
 # ---------------------------------------------------------------- preprocessing
 
-def _fastica(x, max_iter=3000, tol=1e-5):
+def _fastica(x, damped=False, max_iter=3000, tol=1e-5):
     """Symmetric FastICA (tanh) from the identity matrix. x: channels by samples, centred.
 
-    One recording (126, Simon) cycles without settling. After 500 iterations the step is therefore
-    damped: the new matrix is averaged with the last one, a usual remedy. Recordings that converge
-    before that are not affected.
+    Two recordings (121 and 126, Simon) wander before they settle. Rounding errors then grow, and the
+    fit ends in a different solution on each kind of processor. For these two every step is damped (the
+    new matrix is averaged with the last one, a usual remedy), which gives one solution. The other
+    recordings settle on one solution without it, and are left alone: damped, a few of them depend on
+    rounding in their turn. preprocess measures this for every recording (rounding_uV).
     """
     d, e = np.linalg.eigh(np.cov(x))
     K = (e / np.sqrt(np.maximum(d, d.max() * 1e-10))).T
@@ -169,9 +172,10 @@ def _fastica(x, max_iter=3000, tol=1e-5):
         W1 = g @ X.T / n - (1 - g**2).mean(1)[:, None] * W
         u, _, vt = np.linalg.svd(W1)
         W1 = u @ vt
-        lim = np.max(np.abs(np.abs(np.einsum("ij,ij->i", W1, W)) - 1))  # of the full step
-        if it >= 500:
-            u, _, vt = np.linalg.svd(W + 0.1 * np.sign(np.einsum("ij,ij->i", W1, W))[:, None] * W1)
+        same = np.einsum("ij,ij->i", W1, W)
+        lim = np.max(np.abs(np.abs(same) - 1))  # of the full step
+        if damped:
+            u, _, vt = np.linalg.svd(W + np.sign(same)[:, None] * W1)
             W1 = u @ vt
         W = W1
         if lim < tol:
@@ -213,13 +217,25 @@ def preprocess(rec):
     gross = np.ptp(seg, axis=2).max(1) > 500
     fit = seg[inside & ~gross][:, :, ::5]
     fit = np.concatenate(list(fit - fit.mean(2, keepdims=True)), axis=1)
-    U, n_iter = _fastica(fit)
-    A = np.linalg.pinv(U)
     fp = fit[[scalp.index("Fp1"), scalp.index("Fp2")]].mean(0)
-    r = np.array([abs(np.corrcoef(s, fp)[0, 1]) for s in U @ fit])
-    bad = sorted(set(np.flatnonzero(r > 0.5)) | {int(r.argmax())})
-    M = np.eye(len(scalp)) - A[:, bad] @ U[bad]
     si = [scalp.index(c) for c in SITES]
+
+    def solve(x, damped):
+        """Unmixing and mixing matrix, correlations with Fp1 and Fp2, blink components, iterations."""
+        U, n = _fastica(x, damped)
+        r = np.array([abs(np.corrcoef(s, fp)[0, 1]) for s in U @ fit])
+        return U, np.linalg.pinv(U), r, sorted(set(np.flatnonzero(r > 0.5)) | {int(r.argmax())}), n
+
+    def rounding(damped, first=None):
+        """Does rounding decide the solution? The fit again with the samples in reverse order, which
+        changes only the rounding: RMS difference of the corrected signal at SITES, in uV."""
+        (U, A, _, k, _), (U2, A2, _, k2, _) = first or solve(fit, damped), solve(fit[:, ::-1], damped)
+        return float(np.sqrt((((A[:, k] @ U[k] - A2[:, k2] @ U2[k2])[si] @ fit)**2).mean()))
+    damped = (rec["subject"], rec["task"]) in DAMPED
+    U, A, r, bad, n_iter = first = solve(fit, damped)
+    rounding_uV = rounding(damped, first)
+    rounding_undamped_uV = rounding(False) if damped else rounding_uV
+    M = np.eye(len(scalp)) - A[:, bad] @ U[bad]
     clean = np.einsum("ij,tjk->tik", M[si], seg)
     wide = sorted(set(np.flatnonzero(r > 0.3)) | {int(r.argmax())})
     M_wide = np.eye(len(scalp)) - A[:, wide] @ U[wide]
@@ -250,7 +266,8 @@ def preprocess(rec):
         t["range_" + k] = np.ptp(v, axis=2).max(1)
     t["inside"] = inside
     out.update(trials=t, subject=rec["subject"], task=rec["task"], blink_r=r[bad], n_blink=len(bad),
-               n_iter=n_iter, gross=int(gross.sum()), blink=blink, trace=trace)
+               n_iter=n_iter, rounding_uV=rounding_uV,
+               rounding_undamped_uV=rounding_undamped_uV, gross=int(gross.sum()), blink=blink, trace=trace)
     return out
 
 
