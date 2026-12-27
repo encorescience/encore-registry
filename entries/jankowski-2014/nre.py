@@ -672,6 +672,10 @@ def load_neurochat():
 
 
 def load_polar():
-    """Axona polar plots of the HD cells' chosen sessions: {folder: plot}."""
+    """Axona polar plots of the HD cells, one per folder: {folder: plot}.
+
+    Of the 92 files named "polar plot", 13 are left out, all in the folders of Rat_1_11 HD cell 6:
+    the eight "polar plot day<n>.bmp", which are one folder's second set (the notebook compares each
+    with the session of its day), and five "polar plot R11 44 <condition>.bmp", which hold firing maps."""
     return {f.rsplit("/", 1)[0]: polar(f) for f in files()
             if f.endswith(".bmp") and "polar plot" in f and "day" not in f and "plot R11 44" not in f}
