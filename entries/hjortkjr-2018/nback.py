@@ -11,8 +11,13 @@ From the paper (EEG data pre-processing, and M1 to M9 of the claims file)
 - HP_HZ, ICA_HP_HZ, BANDS, the 5 s windows with 0.5 s steps, LAGS (0 to 51 samples), LAMBDA, the
   electrodes FRONTAL, the 100 to 300 ms peak window, the 40 mm neighbourhood, P < 0.01.
 - One subject re-referenced to the mean of the scalp electrodes for noisy mastoids.
-- PENALTY: FindTRF.m of the toolbox the Methods link (telluride-decoding-toolbox, commit
-  4d64f96b), 'Ridge' with its default order 1: tridiagonal 2, -1 with 1 at the two corners.
+- The form of the fit: FindTRF.m of the toolbox the Methods link (telluride-decoding-toolbox, commit
+  4d64f96b), 'Ridge': lambda times the penalty matrix is added to X'X, not divided by the samples.
+
+Assumption on the penalty (O4a, `penalty`): the first derivative, tridiagonal 2, -1 with 1 at the
+two corners. The Methods say "a quadratic penalty term (Lalor & Foxe, 2010)" and give one number for
+lambda. FindTRF.m refers this penalty to Lalor et al. 2006 and uses it when K is one number. It is
+not the toolbox's default, which is K = [10, 0], the identity. The identity (O4b) is run beside it.
 
 Assumptions (O1a: automatic rules in place of cleaning by eye, set to give the paper's counts,
 before any claim was tested)
@@ -39,6 +44,10 @@ Standard choices that the paper does not give
 - ICA: Picard with ortho=False and extended=False, which maximises the likelihood of logistic
   infomax, from an identity start (no random draw), fitted on every second sample.
 - Electrode positions: MNE's biosemi64 template (sphere of 95 mm).
+- Processor path: OpenBLAS and numpy choose their code by the processor, and the ICA then stops at a
+  slightly different solution in some subjects. The path is fixed here (Sandybridge kernels, no
+  AVX-512 in numpy) so that x86-64 machines should give the same digits. It has to be set before numpy
+  is first imported, so import this module first.
 """
 
 from __future__ import annotations
@@ -47,12 +56,18 @@ import functools
 import hashlib
 import io
 import multiprocessing as mp
+import os
+import platform
 import struct
 import time
 import urllib.request
 import zipfile
 import zlib
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
+
+if platform.machine().lower() in ("x86_64", "amd64"):      # before numpy loads; workers inherit it
+    os.environ["OPENBLAS_CORETYPE"] = "Sandybridge"
+    os.environ["NPY_DISABLE_CPU_FEATURES"] = "X86_V4 AVX512_ICL AVX512_SPR"
 
 import fsspec
 import numpy as np
@@ -195,6 +210,12 @@ def reduce_subject(raw, crc, name):
         return _reduce_subject(raw, crc, name)
 
 
+def blas_kernels():
+    """The OpenBLAS kernels in use in this process."""
+    from threadpoolctl import threadpool_info
+    return sorted({str(x["architecture"]) for x in threadpool_info() if x.get("internal_api") == "openblas"})
+
+
 def _reduce_subject(raw, crc, name):
     d = parse(raw, crc, name)
     del raw
@@ -236,6 +257,7 @@ def _reduce_subject(raw, crc, name):
     ya, out["n_eog"], out["n_muscle"], out["ica_iter"], out["ica"] = ica_clean(
         interp, [x[66:69] for x in hp], len(good) - noisy_mastoid)
     out["n_comp"] = len(good) - noisy_mastoid
+    out["blas"] = blas_kernels()
     versions = {"a": ya, "b": [reref(x, x[:64]) for x in hp]}
     seg = slice(SPEECH_ON, SPEECH_ON + N45)
     out["psd"] = {}                       # mean spectrum per channel before and after the ICA step

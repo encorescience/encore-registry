@@ -40,9 +40,10 @@ reasoning and the differences from the paper's method.
 
 The paper cleaned the EEG by eye and does not list what it removed. Here the cleaning is automatic, with thresholds set to
 give the paper's counts before any claim was tested. "On an assumption" means that another reading of the paper's methods
-gives a different outcome, or that the outcome depends on which three subjects are excluded, which the paper does not say.
-Three effects on entrainment are not robust: n-back on delta (p = 0.040), noise on theta (p = 0.043) and, through the choice of
-excluded subjects, n-back on theta (p = 0.017, or 0.10 with all 22 subjects). The notebook shows what the cleaning removed, the
+gives a different outcome, that the outcome depends on which three subjects are excluded, which the paper does not say, or that
+the paper names no test for the claim (the decline specific to the 2-back task, where every reading gives the same outcome).
+Three effects on entrainment are not robust: n-back on delta (p = 0.039), noise on theta (p = 0.045) and, through the choice of
+excluded subjects, n-back on theta (p = 0.016, or 0.094 with all 22 subjects). The notebook shows what the cleaning removed, the
 prediction accuracy over the penalty's weight, and each test with subjects left out.
 
 Checks made on the data: the file's MD5, channel names, sampling rate, trial and condition counts, repeated trials, the
@@ -52,4 +53,5 @@ its own trial. The record of the attempt, with reasons and findings, is
 
 - `reproduce_hjortkjr_2018.ipynb`: the analysis. Most of its run time is streaming and cleaning the EEG.
 - `nback.py`: streams the zip, cleans each subject, and computes band power, TRFs, prediction accuracy, the noise floor and
-  the statistics. Other notebooks on this record can import it.
+  the statistics. Other notebooks on this record can import it, before numpy, as it fixes the processor code
+  that numpy and OpenBLAS use so that the numbers should not depend on the machine.
