@@ -118,6 +118,15 @@ def mi(d, p, state, epoch, centre, half, edges="open"):
     return out
 
 
+def ranksum(a, b):
+    """Two-sided p of the Wilcoxon rank-sum test as Matlab's ranksum gives it (Methods, Statistics: "Matlab
+    Statistics Toolbox"): the normal approximation with tie and continuity corrections, exact for small samples
+    without ties (fewer than 10 in one group and 20 in all)."""
+    pooled = np.concatenate([a, b])
+    exact = min(len(a), len(b)) < 10 and len(pooled) < 20 and len(np.unique(pooled)) == len(pooled)
+    return stats.mannwhitneyu(a, b, alternative="two-sided", method="exact" if exact else "asymptotic").pvalue
+
+
 def units(m, reading):
     """O1: "a" every trial and electrode pair, "b" electrodes (mean over trials), "c" trials."""
     return m[~np.isnan(m)] if reading == "a" else np.nanmean(m, axis=0 if reading == "b" else 1)
@@ -130,6 +139,21 @@ def compare(ec, eo):
             "p_diff": stats.ttest_ind(ec, eo).pvalue,
             "p_paired": stats.ttest_rel(ec, eo).pvalue if len(ec) == len(eo) else np.nan,
             "n_ec": len(ec), "n_eo": len(eo)}
+
+
+def pair_blocks(d, p):
+    """The distinct distance rows of a participant (one per stimulated pair) and how many rows each has."""
+    r = d["distance_rows"][p]
+    r = r[~np.isnan(r).all(axis=1)]
+    cuts = np.flatnonzero(np.abs(np.diff(r, axis=0)).max(axis=1) > 0) + 1
+    blocks = np.split(r, cuts)
+    return np.array([b[0] for b in blocks]), [len(b) for b in blocks]
+
+
+def beside(d, p, state, hz, gap=2.0):
+    """Power at hz over the mean of the bins `gap` Hz below and above it: trial x electrode x epoch."""
+    x, near = d["spectra"][state][p], [int(np.argmin(np.abs(d["f"] - v))) for v in (hz - gap, hz, hz + gap)]
+    return x[:, near[1]] / (0.5 * (x[:, near[0]] + x[:, near[2]]))
 
 
 def distances(d):
@@ -178,7 +202,7 @@ def summation(amplitude, strength, k=0.2, lead=0.015, length=0.030, fs=20000, se
 
 # --- network model -------------------------------------------------------------------------------
 
-def simulate(seed, conditions, n=100, reps=8, dt=1.0, width=None, burn=2000):
+def simulate(seed, conditions, n=100, reps=8, dt=1.0, width=None, burn=2000, second=True, by_tau=True):
     """Network model of the Methods (Computational Model) with the values of Table 2.
 
     conditions: list of (g1, g2, input). Returns the "synthetic ECoG", mean of Ve + Vi, at 1 ms, as time x
@@ -186,6 +210,9 @@ def simulate(seed, conditions, n=100, reps=8, dt=1.0, width=None, burn=2000):
     tau dV/dt = a V + recurrent + F1 + F2 + bias + input + sqrt(2D) noise + S(t), Euler-Maruyama.
     Weights are 1/(rho N) with connection probability rho. Pulse, S then -S: `width` steps each; one step at
     dt = 1 ms (reading (a) of the claims file), 0.2 ms at dt = 0.1 ms (reading (b)).
+    second=False leaves out the -S phase: S(t) sampled at whole milliseconds has its 200 us phase of +S at the
+    first sample of a cycle and is 0 at the next, so -S is never seen (not in the claims file, shown).
+    by_tau=False adds S(t) to dV/dt without dividing it by tau, which departs from the printed equation (shown).
     """
     rng = np.random.default_rng(seed)
     te, ti, a, rho, bias, amp, noise = 10.0, 6.6, -1.5, 0.8, -0.23, 0.20, np.sqrt(2 * 0.01)
@@ -209,11 +236,11 @@ def simulate(seed, conditions, n=100, reps=8, dt=1.0, width=None, burn=2000):
         s = 0.0
         if on <= k < off:
             r = (k - on) % period
-            s = amp if r < width else -amp if r < 2 * width else 0.0
+            s = amp if r < width else -amp if second and r < 2 * width else 0.0
         fe, fi = f(ve, h0), f(vi, h0)
         de = (a * ve + fe @ w[0] - fi @ w[1] + g1 * (f(past[(k - d1) % length], h1) @ w[2])
-              + g2 * (f(past[(k - d2) % length], h2) @ w[3]) + bias + drive + s)
-        di = a * vi + fe @ w[4] - fi @ w[5] + s
+              + g2 * (f(past[(k - d2) % length], h2) @ w[3]) + bias + drive + (s if by_tau else s * te))
+        di = a * vi + fe @ w[4] - fi @ w[5] + (s if by_tau else s * ti)
         ve = ve + dt / te * de + sq / te * rng.standard_normal((b, n))
         vi = vi + dt / ti * di + sq / ti * rng.standard_normal((b, n))
         past[(k + 1) % length] = ve
