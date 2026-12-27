@@ -27,6 +27,7 @@ Where each choice comes from (M and O numbers are those of the claims file's hea
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import io
 import itertools
@@ -133,6 +134,7 @@ def event_table(periods) -> pd.DataFrame:
 
 # --- detection -----------------------------------------------------------------------------------------------------
 
+@functools.lru_cache
 def bandpass(fs: float) -> np.ndarray:
     """The filter of bp.m: firpmord's order for its bands and ripples, then the equiripple design."""
     bands, dev = (140, 150, 800, 810), (0.00056234132519, 0.028774368332, 0.00056234132519)

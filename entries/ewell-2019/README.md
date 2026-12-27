@@ -17,7 +17,7 @@ Of 38 claims, 21 are reproduced, 2 partially reproduced, 1 not reproduced and 14
 | Ripple-like events overlap control ripples (Figure 2C, 2E) | Partially reproduced (envelope median 279.4 μV, bound 279.2) |
 | Values of pHFOs, both ROC analyses, both types in each rat (Figure 2, four claims) | Reproduced |
 | pHFOs at all running speeds; speed unchanged around them (Figure 3A, 3D) | Reproduced |
-| Ripple-like events at the same speed as control ripples (Figure 3A) | Not reproduced on the deposited events (0.3 against 0.8 cm/s, p = 0.0006); the 54 missing events could explain it |
+| Ripple-like events at the same speed as control ripples (Figure 3A) | Not reproduced on the deposited events (0.3 against 0.8 cm/s, p = 0.0006); the 54 missing events could explain it. 189 of the 239 events are from one rat, and in the other three the difference is reversed |
 | Shares of neurons modulated by each event type (Figures 4C to 4E, 5D) | Reproduced |
 | Fewer active neurons in epileptic rats (Figure 6C) | Reproduced |
 | Lower spatial information in active neurons (Figure 6D) | Partially reproduced, on an assumed choice of map |
@@ -29,8 +29,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 Problems found in the files: one rest period of session 6 is a copy of the other; some LFP layers are copies of another
-layer (sessions 1, 4, 14 and 16); many radiatum traces of sessions 14 and 15 are clipped; the events of a CA3 session that the paper's counts include are not deposited; and the fields
-described as significance flags hold p-values.
+layer (sessions 1, 4, 14 and 16); many radiatum traces of sessions 14 and 15 are clipped; the events of a CA3 session that the paper's counts include are not deposited; the fields
+described as significance flags hold p-values; and the speeds at control ripples have a lower quartile of 0.36 cm/s where
+the paper prints 0.6.
 
 Checks made: counts of events, neurons and maps against the paper and between the files; stored peak frequency, inclusion,
 modulation p-values, peak rates and within-session correlations against the stored traces, rates and maps; the detection
