@@ -38,7 +38,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 paper's method.
 
 The paper gives no threshold or measure for some statements, and nine outcomes rest on an assumption. The calcium
-response after the lesion fails its criterion, but shuffling the recordings shows that no result at this noise could have passed it. The attempt record,
+response after the lesion fails its criterion, but none of 10,000 random shuffles of the recordings
+before and after the lesion passed it either, so this is no evidence that the lesion changed the response. The attempt record,
 with the reasons, the differences from the paper's method and the problems found in the dataset, is
 [`attempts/aydin-2022-01.yaml`](../../attempts/aydin-2022-01.yaml).
 
@@ -46,6 +47,7 @@ Checks that passed: the numbers of mice (14, 4 and 6) and of glomeruli (22, 16 a
 of the acquisitions; calcium first rises at 10.05 to 10.15 s in all but two conditions, as the alignment requires; and the stored
 hemoglobin saturations follow the curve of the paper's ref. 38.
 
-- `reproduce_aydin_2022.ipynb`: the analysis. It takes about three minutes, much of it reading the files.
+- `reproduce_aydin_2022.ipynb`: the analysis. It took 106 s in one run and 315 s in another, as much of
+  the time goes to reading the files from Zenodo.
 - `initial_dip.py`: reading files inside the zip, the lists of sessions, the bootstrap test, the onset fits and the exact signed
   rank test.
