@@ -379,6 +379,19 @@ def results_summary():
     return out
 
 
+def results_summary_text():
+    """Every text cell of ResultsSummary.xls, all sheets."""
+    book = xlrd.open_workbook(os.path.join(ROOT, "ResultsSummary.xls"))
+    return [str(c.value) for sheet in book.sheets() for r in range(sheet.nrows) for c in sheet.row(r)
+            if c.ctype == xlrd.XL_CELL_TEXT and str(c.value).strip()]
+
+
+def dataset_readme():
+    """The dataset's README.md."""
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+        return f.read()
+
+
 # ---------------------------------------------------------------- tests over sessions
 
 def roc(C):
