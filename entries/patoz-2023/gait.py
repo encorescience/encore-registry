@@ -82,7 +82,7 @@ def demographics():
     d["raw_id"] = d["ID"]
     d["ID"] = d["ID"].replace({"Juc010": "JuCo10"})  # misspelled in the file
     d["group"] = np.where(d["Group"] == 1, "PD", "CO")  # 1 for every ..Pt.., 2 for every ..Co..
-    d["sex"] = d["Gender"].map({1: "M", 2: "F"})  # as demographics.xls has them
+    d["sex"] = d["Gender"].map({1: "M", 2: "F"})  # as demographics.html has them
     d["height_cm"] = np.where(d["Height"] > 3, d["Height"], 100 * d["Height"])  # Ju in cm, others in m
     return d.set_index("ID")
 
@@ -269,9 +269,16 @@ def stride_table(left, right, mass, speed, filt="zero", turns="a", clean=False, 
                 analysed_s=end - SKIP, window_s=covered(windows, SKIP, end),
                 kept=len(t), bad_events=removed_events)
     if curves:
-        info["curves"] = {q: np.array([np.mean([c for c, r in zip(cc, rows) if r["foot"] == side], axis=0)
-                                       for side in "LR"]).mean(axis=0) for q, cc in (("Fz", cf), ("Ftot", ct))}
+        each = {"Fz": np.array(cf), "Ftot": np.array(ct)}  # one row per stride of t
+        info["curves"] = mean_curves(each, t.foot.values)
+        if curves == "each":
+            info["each_curve"] = each
     return t, info
+
+
+def mean_curves(each, foot):
+    """Mean over the stances of each foot, then over the feet (P6 of the claims file)."""
+    return {q: np.array([c[foot == side].mean(axis=0) for side in "LR"]).mean(axis=0) for q, c in each.items()}
 
 
 def summarise(t):
@@ -313,23 +320,24 @@ def analyse(walks, people, curves=False, **options):
 
 
 def sweep(walk, person, detectors):
-    """summarise() and the number of turns of one recording under each set of find_turns options.
+    """summarise() with the number of turns, and the mean force curves, of one recording under each set of find_turns options.
 
     The turns only decide which strides are kept, so the strides are measured once and then selected.
     """
     left, right = walk
-    t, _ = stride_table(left, right, person["Weight"], person["speed"], turns="keep")
+    t, info = stride_table(left, right, person["Weight"], person["speed"], turns="keep", curves="each")
     events = [contacts(lowpass(x), True) for x in (left, right)]
     a = np.round(t.start.values * FS)
     b = a + np.round(t.stride.values * FS / 1000)
-    out = {}
+    out, curves = {}, {}
     for name, options in detectors.items():
         windows, centres = find_turns(events, person["speed"], **options)
         hit = np.zeros(len(t), bool)
         for lo, hi in windows:
             hit |= (a / FS < hi) & (b / FS > lo)
         out[name] = summarise(t[~hit].reset_index(drop=True)) | {("n", "turns"): len(centres)}
-    return out
+        curves[name] = mean_curves({q: c[~hit] for q, c in info["each_curve"].items()}, t.foot.values[~hit])
+    return out, curves
 
 
 def ttest(m, group):
