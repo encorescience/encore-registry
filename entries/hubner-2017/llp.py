@@ -11,11 +11,12 @@ Where the parameters come from ("claims header" is the opening comment of claims
 - Filter: third order Chebyshev Type II band-pass, 0.5 to 8 Hz [Methods, Preprocessing]. Attenuation
   and direction are open; FILTERS i, ii and iii are the claims header's readings, in which 0.5 and
   8 Hz are the stop-band edges, as the toolbox's cheby2 call takes them. Readings iv (forward) and v
-  (forward and backward) take "between 0.5 and 8 Hz" as the pass band (-3 dB points of one pass, 20 dB).
-  OFFLINE (v) and ONLINE (iv) are the readings adopted, as an assumption. The authors' own epochs of
-  this study (Zenodo 192684, which the paper cites as its data) are zero phase and have about 6% of their
-  power (1 to 13 Hz) above 8 Hz, which a filter with its stop band from 8 Hz would remove, so the offline analysis filtered
-  both ways and 8 Hz is not the stop-band edge. Online only a forward filter is possible. FILTERS "dep" is
+  (forward and backward) take "between 0.5 and 8 Hz" as the pass band (-3 dB points of one pass, 20 dB),
+  so v is -6 dB there. OFFLINE (v) and ONLINE (iv) are the readings adopted, as an assumption. The authors'
+  own epochs of this study (Zenodo 192684, which the paper cites as its data) are zero phase and keep power
+  above 8 Hz that a filter with its stop band from 8 Hz would remove (notebook, The authors' own epochs
+  beside Table 1), so the offline analysis filtered both ways and 8 Hz is not the stop-band edge. v also
+  keeps less than they do. Online only a forward filter is possible. FILTERS "dep" is
   not a reading of the paper: it is a third order Chebyshev II band-pass whose parameters were fitted
   here to the authors' own epoched data (Zenodo 192684, S1), which are zero phase and pass about 0.5
   to 13 Hz. It is shown as a variant only.

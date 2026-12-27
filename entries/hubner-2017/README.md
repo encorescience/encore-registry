@@ -15,7 +15,7 @@ The simulations of Figure 2 use the paper's other deposit, [ZENODO:192684](https
 | fig3-n150 | Reproduced, assumed filter |
 | fig3-p300 | Reproduced, assumed filter |
 | table1-supervised-auc | Reproduced |
-| homogeneity-bootstrap | Partially reproduced, assumed test |
+| homogeneity-bootstrap | Partially reproduced, assumed test and filter |
 | fig4-s11-sequences-similar | Reproduced, assumed filter |
 | fig5ab-reconstructed-means | Reproduced, assumed filter |
 | fig5c-mean-convergence | Reproduced, assumed filter |
