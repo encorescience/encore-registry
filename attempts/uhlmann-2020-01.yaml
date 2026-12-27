@@ -1,0 +1,416 @@
+schema_version: 3
+id: uhlmann-2020-01
+datasets:
+- archive: zenodo
+  id: '2621302'
+  version: '2621302'
+  doi: 10.5281/zenodo.2621302
+  relation: primary
+paper: doi:10.1002/hbm.24958
+date: 2026-12-27
+entry: uhlmann-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52030358029
+inputs:
+- what: The AAL atlas, releases ROI_MNI_V4 (the one in "AAL for SPM12", used for the outcomes) and ROI_MNI_V5
+    (AAL2, run as a variant), as images and region names. The paper labels its clusters with AAL.
+  source: https://github.com/muschellij2/aal at commit 6611840216c2ef5358bf856852357265687a12a5
+outcomes:
+- claim: fig3b-threshold-agency
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:fig3b-threshold-agency
+  measured:
+  - 228.8
+  - 183.1
+  - 20.762
+  notes: p = .0002, partial omega squared 0.452. Refits, reading (a), 228.5 and 184.1 ms, F = 19.98, p
+    = .0002; reading (b), 230.3 and 182.6 ms, F = 24.06, p = .0001, which is outside the tolerance on
+    F. With the sigmoid midpoint in place of the .50 point, reading (a) gives F = 19.63. Without the one
+    participant with a threshold above the longest delay, F(1, 21) = 23.44.
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: fig3b-threshold-agency-self
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:fig3b-threshold-agency-self
+  measured:
+  - 222.9
+  - 184.6
+  - 7.524
+  notes: p = .012; the active threshold is higher in 16 of 23 participants. Refits, F = 7.10 (a) and 8.25
+    (b), both with p < .05 and within tolerance.
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: fig3b-threshold-agency-other
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:fig3b-threshold-agency-other
+  measured:
+  - 234.7
+  - 181.6
+  - 23.599
+  notes: p = .0001; the active threshold is higher in 20 of 23 participants. Refits, F = 22.37 (a), within
+    tolerance, and 28.17 (b), outside it, both with p < .001.
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: threshold-no-hand-identity-effect
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:threshold-no-hand-identity-effect
+  notes: F(1, 22) = 0.185, p = .671, partial omega squared -0.035; self minus other -4.4 ms. Refits, p
+    = .618 (a) and .599 (b).
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: threshold-no-interaction
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:threshold-no-interaction
+  notes: F(1, 22) = 0.986, p = .332, partial omega squared -0.0006; interaction (active minus passive,
+    self minus other) -14.9 ms. Refits, p = .319 (a) and .205 (b).
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: slope-no-effects
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:slope-no-effects
+  notes: Deposited slopes, agency F = 0.744, p = .398, partial omega squared -0.011; hand identity F =
+    2.541, p = .125, 0.060; interaction F = 1.036, p = .320, 0.001. These slopes are derivatives at the
+    threshold. Converted to standard deviations they give p = .724, .134 and .217. For hand identity the
+    standard deviations of the refits give p = .086 under reading (a) and F = 4.39, p = .048 under reading
+    (b), so with both asymptotes fixed at 0 the refit would find an effect. The deposited fits decide
+    the outcome, as the claims file directs. Question for the authors, how were the asymptotes treated
+    in Psignifit4, and with which options.
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+  - The deposited slopes are the derivative of the function at the threshold (readme), and not the standard
+    deviation the Methods name. The conversion, 1 / (slope x sqrt(2 pi)), is exact only when both asymptotes
+    are 0. Both forms are tested and neither shows an effect.
+- claim: movement-duration-no-difference
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:movement-duration-no-difference
+  notes: Valid trials, active 1,229 ms (SEM 29), passive 1,240 ms (SEM 45), t(22) = -0.230, p = .820,
+    d = -0.048. With every logged duration of the 23 participants, excluded trials included, active 1,228
+    and passive 1,239 ms, t(22) = -0.214, p = .833, d = -0.045, which are the printed values. 120 of 2,208
+    trials have no logged duration.
+  deviations:
+  - Durations are deposited for the fMRI session only, so reading (b) is tested and reading (a), the preparatory
+    session, cannot be. The readme says the fMRI file is the one behind the durations of the paper's section
+    2.4.
+- claim: ownership-rating-self-higher
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:ownership-rating-self-higher
+  measured:
+  - 7.61
+  - 4.83
+  - 3.959
+  notes: p = .0007, d = 0.83; the self rating is higher in 14 participants, equal in 4 and lower in 5.
+- claim: tables1-hands-distinguishable
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:tables1-hands-distinguishable
+  measured:
+  - 2.74
+  - 1.7
+  notes: SEM 0.42 and 0.25; medians 2 and 1.
+- claim: prep-threshold-no-effects
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:prep-threshold-no-effects
+  notes: Agency F = 1.737, p = .201, partial omega squared 0.030; hand identity F = 0.769, p = .390, -0.010;
+    interaction F = 1.941, p = .177, 0.038. Neither refit reading finds an effect. One deposited fit (participant
+    4, passive other) includes a trial marked as excluded.
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: prep-slope-no-effects
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:prep-slope-no-effects
+  notes: Agency F = 0.868, p = .362, partial omega squared -0.006; hand identity F = 2.142, p = .157,
+    0.045; interaction F = 1.880, p = .184, 0.035. As standard deviations p = .517, .102 and .228. The
+    standard deviations of the refits find no effect (smallest p = .093, reading (a), hand identity).
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+  - The deposited slopes are the derivative at the threshold (readme), and not the standard deviation
+    the Methods name. Both forms are tested.
+- claim: figs1-prep-threshold-direction
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:figs1-prep-threshold-direction
+  measured:
+  - 201.3
+  - 184.1
+  notes: SEM 17.4 and 15.2. The paper prints 200 for the active mean. Refits, 201.4 and 184.1 ms (a),
+    201.4 and 185.3 ms (b).
+  deviations:
+  - Run on the thresholds and slopes the authors deposited, as the claims file directs. The refits from
+    the raw answers use the Python version of Psignifit 4, where the paper used the MATLAB one.
+- claim: table1-passive-over-active
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:table1-passive-over-active
+  measured:
+  - 6.79
+  - 29552
+  - 6.57
+  - 6.41
+  - 5.51
+  - 321
+  - 4.07
+  - 124
+  - 3.78
+  - 178
+  notes: The map has these four clusters and no other. Every peak is at the printed voxel, and the large
+    cluster holds the three printed maxima.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+- claim: passive-over-active-visual-areas
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:passive-over-active-visual-areas
+  notes: All 14 regions have voxels in the cluster, from 1 (left cuneus), 7 (left superior occipital)
+    and 9 (left inferior occipital) to 487 (right lingual). 11 regions have at least 10. The later AAL2
+    release gives the same counts. In the right superior and middle temporal regions the cluster has 754
+    and 887 voxels.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - AAL labels come from the "AAL for SPM12" release (ROI_MNI_V4). The paper cites Tzourio-Mazoyer et
+    al. (2002) and does not state the release (Methods, Functional and anatomical data preprocessing and
+    analysis, last paragraph).
+- claim: table1-active-over-passive-none
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: finding-thresholded-maps
+  notes: All values below T = 3.185 are blank in the passive over active map, so its negative side is
+    not in the file, and no map of the reverse contrast is deposited. The images needed to compute it
+    are not deposited either.
+- claim: table1-other-over-self
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:table1-other-over-self
+  measured:
+  - 4.4
+  - 140
+  - 3.98
+  - 179
+  - 3.73
+  - 87
+  notes: The map has these three clusters and no other, with the peaks at the printed voxels. The first
+    has 52 voxels in the left hippocampus, 12 in the amygdala and 7 in the parahippocampal region; 69
+    of its 140 voxels have no AAL label.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+  - AAL labels come from the "AAL for SPM12" release (ROI_MNI_V4). The paper cites Tzourio-Mazoyer et
+    al. (2002) and does not state the release (Methods, Functional and anatomical data preprocessing and
+    analysis, last paragraph).
+- claim: table1-self-over-other
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: finding-thresholded-maps
+  notes: All values below T = 3.185 are blank in the other over self map, so its negative side is not
+    in the file, and no map of the reverse contrast is deposited. The images needed to compute it are
+    not deposited either.
+- claim: table2-interaction-parietal
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:table2-interaction-parietal
+  measured:
+  - 3.95
+  - 367
+  - 3.82
+  - 173
+  - 3.75
+  - 155
+  notes: The peaks are at the printed voxels. The map has the eight clusters of Table 2 and no other.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+- claim: table2-interaction-frontal
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:table2-interaction-frontal
+  measured:
+  - 4.71
+  - 243
+  - 4.38
+  - 269
+  - 3.98
+  - 106
+  - 3.71
+  - 98
+  notes: The peaks are at the printed voxels.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+- claim: table2-interaction-temporal
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:table2-interaction-temporal
+  measured:
+  - 4.17
+  - 89
+  notes: The peak is at the printed voxel.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+- claim: interaction-not-in-sensory-areas
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:interaction-not-in-sensory-areas
+  notes: None of the 39 local maxima of the eight clusters lies in the 16 sensory regions. Two voxels
+    of one cluster reach into the right middle occipital region, with a largest T of 3.298. The largest
+    T elsewhere in the sensory regions is below 3.185 and not in the file. One local maximum is in the
+    right superior temporal gyrus (64, -4, -10, T = 3.34), as Table 2 lists.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+  - AAL labels come from the "AAL for SPM12" release (ROI_MNI_V4). The paper cites Tzourio-Mazoyer et
+    al. (2002) and does not state the release (Methods, Functional and anatomical data preprocessing and
+    analysis, last paragraph).
+- claim: fig5b-interaction-pattern
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:fig5b-interaction-pattern
+  notes: Passive minus active for the own hand is 0.46 to 1.41 across the eight clusters (p = .010 or
+    lower in each), and for the other hand -0.29 to 0.12. In the right middle temporal cluster the other
+    hand shows the reverse, more signal for active movements (p = .026).
+  deviations:
+  - The eigenvariates are the authors' own, as deposited. The record does not say which images they were
+    extracted from or whether they were adjusted, so the two assumptions of the claims file are not needed
+    and not tested.
+- claim: figs2-overlap-with-agency
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:figs2-overlap-with-agency
+  measured:
+  - 89.96
+  - 86.45
+  - 66.76
+  - 35.71
+  - 28.9
+  - 8.64
+  - 2.83
+  notes: The right middle temporal cluster, which the supplement does not list, shares no voxel with the
+    passive over active map.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+- claim: figs2-no-overlap-with-other-over-self
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:figs2-no-overlap-with-other-over-self
+  notes: 0 voxels in both maps, of 1,500 (interaction) and 406 (other over self).
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+- claim: tables2-precentral-over-baseline
+  outcome: reproduced
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:tables2-precentral-over-baseline
+  measured:
+  - 12.77
+  - 12.95
+  notes: Both maxima are at the printed voxels. The left precentral region has 978 suprathreshold voxels
+    for active and 1,868 for passive movements, of 3,526.
+  deviations:
+  - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
+    is not rerun, because the record holds no image of any participant.
+  - Reading (b), a group model with a subject factor, cannot be run without the participants' images.
+    The map headers give a threshold of T = 3.185, which is p = .001 for 88 degrees of freedom, reading
+    (a).
+  - AAL labels come from the "AAL for SPM12" release (ROI_MNI_V4). The paper cites Tzourio-Mazoyer et
+    al. (2002) and does not state the release (Methods, Functional and anatomical data preprocessing and
+    analysis, last paragraph).
+findings:
+- kind: data_missing
+  severity: major
+  statement: The record holds five group T maps, thresholded at T = 3.185 and 83 voxels with every other
+    value blank, and no image of any participant (neither the contrast images that enter the group model
+    nor the functional data). The maps of the two reverse contrasts of Table 1 (active over passive, self
+    over other) are not deposited. The group analysis cannot be repeated, and two of the paper's findings
+    cannot be tested.
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: finding-thresholded-maps
+- kind: metadata_error
+  severity: minor
+  statement: The eigenvariate file MedFG_left.txt is named for the left hemisphere. The one medial frontal
+    cluster of the interaction map peaks on the right (4, 54, -14) and has 82 voxels right of the midline,
+    3 left and 13 on it, and Table 2 lists it as right.
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: finding-medfg-side
+- kind: other
+  about: data
+  severity: minor
+  statement: The deposited preparatory fit of participant 4, passive other, counts trial 1, which the
+    raw file marks as excluded, as a no answer. The deposited threshold is 255.2 ms; a refit gives 255.1
+    with the trial and 246.5 without it.
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: finding-excluded-trial-fitted
+- kind: methods_unavailable
+  statement: The paper does not say how the asymptotes of the psychometric functions were treated in Psignifit4,
+    or with which options and version it was run. With both asymptotes free, 87 of the 92 thresholds of
+    the fMRI session are within 2 ms of the deposited ones, and with both fixed at 0, 86 are; each deposited
+    threshold is within 1.4 ms of one of the two, and neither gives them all. The test of hand identity
+    on the standard deviations of the refits gives p = .086 or .048 by this choice. Question for the authors,
+    which options were used, and did they differ between fits.
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: refits
+- kind: paper_inconsistency
+  statement: The Methods call the slopes standard deviations of the fitted functions. The deposited slopes,
+    whose ANOVAs give the printed F values, are the derivative of the function at the threshold, in 1/ms,
+    as the record's readme says.
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:slope-no-effects
+- kind: paper_inconsistency
+  statement: The supplement prints a partial omega squared of 0.089 for hand identity on the preparatory
+    slopes. The F it prints with it gives 0.045; 0.089 is the partial eta squared.
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: claim:prep-slope-no-effects
+- kind: paper_inconsistency
+  statement: Supplementary Table 2 gives the same coordinate (48, -22, 20) for the right Rolandic operculum
+    (T = 6.36) and the right postcentral gyrus (T = 6.28). In the deposited map the maximum with T = 6.28
+    is at (54, -22, 48).
+  notebook: reproduce_uhlmann_2020.ipynb
+  output: finding-duplicate-coordinate
