@@ -49,7 +49,8 @@
 #   of the summed variances; the code divides by the square root of their mean, which makes every
 #   value 2.83 times larger.
 # - D4. For the units per week of Rat #2 the code slices the lifetime matrix of Rat #1
-#   (unit_lifetime_matrix_35 in place of _37), and it counts all clusters, single and multi.
+#   (unit_lifetime_matrix_35 in place of _37), it leaves out the last hippocampal cluster of each
+#   slice, and it counts all clusters, single and multi.
 # - D5. The SNR's noise is the RMS after a 300 to 5000 Hz filter by the Methods, 500 to 5000 Hz over
 #   one minute from minute 10 of each excerpt in the code.
 # - D6. The Results describe the Fig. 5f groups by one threshold each (lifetime 18.9 days, activation
@@ -57,12 +58,14 @@
 #
 # Details the paper leaves open, used in the criteria.
 # - O1. No significance level is stated for the electrophysiology tests. Every reported p is below
-#   0.005, so 0.05, the usual level, is used and cannot be told apart from a stricter one here.
+#   0.005, so 0.05, the usual level, is used and cannot be told apart from 0.01 here.
 # - O2. "Stable" (impedance, SNR, yield) has no test or threshold. The change the paper prints or draws
 #   and itself calls stable is used as the bound.
 # - O3. Months are not defined in days. The code's Fig. 4e bins are 7 days wide.
 # - O4. "Primarily" and "predominantly" (ensemble composition) have no stated share.
 # - O5. The samples and rings of the Kolmogorov-Smirnov tests of Fig. 4g are not stated.
+# - O6. "First week" (Fig. 4d) is week index 1 (days 7 to 13) in the code and the legend's "Week 1", but
+#   the words also allow days 1 to 6, which hold one session, day 3 of Rat #2.
 schema_version: 2
 paper: doi:10.1038/s41467-024-49226-9
 claims:
@@ -188,9 +191,11 @@ claims:
     unit: uV
   criterion: >-
     The amplitude is within 10%, the waveform's main peak is positive, and around down- to up-state
-    transitions the low-frequency signal on this contact has the opposite sign to that on neighbouring
-    RSC contacts. The tolerance is 10% because the stated s.e.m. covers spikes within one sorting, not a
-    new one. The paper gives no measure for the polarity, which it shows as raw traces (Figure 3a).
+    transitions the low-frequency signal on this contact has the opposite sign to that on neighbouring RSC
+    contacts. The tolerance is 10% because the stated s.e.m. covers spikes within one sorting, not a new
+    one. The paper gives no measure for the polarity, which it shows as raw traces (Figure 3a). The
+    Discussion, paragraph 8, adds an impedance of 7.88 MOhm at 1 kHz for this contact, reported if the
+    data hold it.
 - id: fig3a-laminar-order
   statement: >-
     The hippocampal bundles record laminar profiles of the LFP during sharp-wave ripples like those of
@@ -202,11 +207,13 @@ claims:
     Laminar profiles of the LFPs recorded by the hippocampal UFTE bundles during SWRs were similar to the
     spatial LFP patterns recorded previously by stiff probes
   criterion: >-
-    Judged by the profile the Methods describe (Sharp-wave ripple detection and alignment, paragraph 1).
-    With contacts in their dorsoventral order and the LFP averaged over ripples aligned on peak ripple
-    power, a negative sharp wave appears in stratum radiatum, the ripple is largest at the pyramidal
-    layer, and the deflection is positive in stratum oriens, as one ordered sequence. The paper gives no
-    similarity measure and compares by eye with its ref 18, so the outcome rests on this reading.
+    Judged by the profile the Methods describe (Sharp-wave ripple detection and alignment, paragraphs 1
+    and 2). With contacts in their dorsoventral order and the LFP averaged over ripples aligned on peak
+    ripple power, a negative sharp wave appears in stratum radiatum, the ripple is largest at the
+    pyramidal layer, and the deflection is positive in stratum oriens, as one ordered sequence. The paper
+    gives no similarity measure and compares by eye with its ref 18, so the outcome rests on this reading.
+    The same paragraph reports a similar order in the mPFC bundle during slow oscillations of NREM sleep,
+    with no figure or measure; it is not tested.
 - id: fig3a-rsc-tuning
   statement: >-
     Retrosplenial bundles recorded units with intrinsic theta rhythm and units tuned to head direction.
@@ -308,17 +315,19 @@ claims:
     values started higher than the in vitro values, slightly increased during the first month after
     implantation and stabilized afterwards
   depends_on:
+  - fig2b-impedance-in-vitro
   - fig4c-impedance-rat1
   - fig4c-impedance-rat2
   criterion: >-
     Per rat, on session medians with the same contacts. (1) The first in vivo median is above the in vitro
     value, read as (a) the same array's pre-implantation median, the first row in Figure4C.py, or (b) the
     54 kOhm of Figure 2b. (2) The last median within 30 days of implantation is above the first in vivo
-    median. (3) Stable afterwards. The paper gives no test or threshold (O2), so the bound is the change it
-    prints and calls stable, a day 95 over day 27 ratio of 1.22 in Rat 1 and a day 90 over day 24 ratio of
-    1.64 in Rat 2; every later median over the last one of the first month stays at or below that rat's
-    ratio widened by 10% (1.34 and 1.81). Reproduced when all three hold in both rats, partially when they
-    hold in one. The outcome rests on the bound in (3), which is an assumption.
+    median. (3) Stable afterwards. The paper gives no test or threshold (O2), so the bound is the change
+    it prints and calls stable, a day 95 over day 27 ratio of 1.22 in Rat 1 and a day 90 over day 24 ratio
+    of 1.64 in Rat 2; every later median over that of the same printed day (27 in Rat 1, 24 in Rat 2)
+    stays at or below that rat's ratio widened by 10% (1.34 and 1.81). Reproduced when all three hold in
+    both rats, partially when they hold in one. The outcome rests on the bound in (3), which is an
+    assumption.
 - id: suppfig7b-impedance-phase
   statement: >-
     The median impedance phase at 1 kHz stayed between about -9 and -17 degrees in both rats over 3.5
@@ -352,16 +361,18 @@ claims:
     tolerance: 0.61
   - quantity: mean SNR, single units
     value: 14.6
-    tolerance: 1.46
+    tolerance: 1.0
   - quantity: mean SNR, multi-units
     value: 6.8
-    tolerance: 0.68
+    tolerance: 0.2
   criterion: >-
     One value per cluster of the two rats, its mean SNR over the sessions where it appears
     (figure4DE_and_related_supplementaries.py), SNR as in Methods, Analysis of the electrophysiology data,
     paragraph 2; the code's noise band is a variant (D5). Single units are those so labelled in curation
-    with at most 2% of intervals under 2 ms. Reproduced when the medians are within 10% and the two-sided
-    rank-sum test has p < 0.001, the level marked in the figure, with single units higher.
+    with at most 2% of intervals under 2 ms; all other clusters are multi-units, and the code leaves three
+    clusters (index 28 of Rat 1, 48 and 98 of Rat 2) out of both. Reproduced when the medians are within
+    10% and the two-sided rank-sum test has p < 0.001, the level marked in the figure, with single units
+    higher. The means are reported beside them, with a tolerance of twice the stated s.e.m.
 - id: suppfig4b-isi-single-vs-multi
   statement: >-
     Single units have fewer interspike-interval violations than multi-units (median 0.2% against 1.4%).
@@ -446,12 +457,17 @@ claims:
   criterion: >-
     Per single unit and session, the mean waveform over the bundle's 64 contacts and 41 samples; Pearson
     correlation between pairs (Methods, equation 1). Same-unit pairs are pairs of time blocks of a unit;
-    the text does not say which, and the readings are (a) consecutive sessions in which the unit is present,
-    as the code takes them, and (b) all pairs of its sessions. The printed 5225 pairs decide between them.
-    Neighbouring means within 3 contacts. Reproduced when the medians agree and both two-sided rank-sum
-    tests have p < 0.0001 (figure legend) with same-unit pairs higher; the text's word "lower" is an error
-    for this measure (D2). Tolerances other than 10% are 0.02 for 0.98, as a correlation is bounded by 1,
-    and 0.01 for -0.0002, half its printed IQR, as 10% of a value near zero has no meaning.
+    the text does not say which, and the readings are (a) consecutive sessions in which the unit is
+    present, as the code takes them, and (b) all pairs of its sessions. The printed 5225 pairs decide
+    between them. Different-unit pairs are pairs of single units of the same bundle, over all their
+    sessions, each pair once (code). Neighbouring means within 3 contacts; the code takes the 7 functional
+    contacts nearest the unit's main contact, itself included. The code also fills a unit's mean waveform
+    on those 7 contacts only and leaves the other contacts at zero, and drops pairs whose correlation is
+    exactly zero. The text does not mention this, and it bears on the values near zero, so waveforms
+    measured on all 64 contacts are a variant. Reproduced when the medians agree and both two-sided
+    rank-sum tests have p < 0.0001 (figure legend) with same-unit pairs higher; the text's word "lower" is
+    an error for this measure (D2). Tolerances other than 10% are 0.02 for 0.98, as a correlation is
+    bounded by 1, and 0.01 for -0.0002, half its printed IQR, as 10% of a value near zero has no meaning.
 - id: suppfig5b-smd
   statement: >-
     Spike clusters of the same unit in different sessions are closer in principal-component space
@@ -506,8 +522,8 @@ claims:
     neighbouring unit cannot be tested; they are counted and left out.
 - id: fig4d-snr-over-weeks
   statement: >-
-    The mean SNR of single units held between 11.1 and 13.5 over three months, with 11.1 in the first
-    week, 13.5 at one month, 12.7 at two months and 11.2 at three months.
+    The mean SNR of single units was 11.1 in the first week, 13.5 at one month, 12.7 at two months and 11.2 at
+    three months after implantation.
   source: Results, Long-term stability and biocompatibility of UFTE recordings, paragraph 6; Figure 4d
   quote: >-
     The SNR of all single units was 11.1 ± 0.6 ( n = 95 SU) during the first week, 13.5 ± 0.4 ( n = 377 SU)
@@ -527,11 +543,13 @@ claims:
     value: 11.2
     tolerance: 0.6
   criterion: >-
-    Weeks 1, 4, 8 and 12 (Figure 4d legend), a week being the whole part of day over 7, so week 1 is days 7
-    to 13 (figure4DE_and_related_supplementaries.py). The code pools both rats and takes one value per
-    single unit and session, so a unit counts once for each session of the week; one value per unit and
-    week is a variant, and the printed n show which was used. SNR as in suppfig4a-snr-single-vs-multi. The
-    tolerance is twice the stated s.e.m., about a 95% interval.
+    Weeks 1, 4, 8 and 12 (Figure 4d legend), a week being the whole part of day over 7, so week 1 is days
+    7 to 13 (figure4DE_and_related_supplementaries.py). The first week has two readings (O6), (a) days 7
+    to 13, as the code and legend index it, and (b) days 1 to 6, the single session on day 3 of Rat 2; the
+    printed n = 95, against 377 to 486 in the other weeks, helps to tell them apart. The code pools both
+    rats and takes one value per single unit and session, so a unit counts once for each session of the
+    week. The paper's n agree with this, since 486 in week 8 exceeds the 445 single units there are. SNR
+    as in suppfig4a-snr-single-vs-multi. The tolerance is twice the stated s.e.m., about a 95% interval.
 - id: fig4d-yield-cortex
   statement: >-
     Cortical bundles yielded 1.41 units per contact in the first week, 1.62 at one month, 1.76 at two
@@ -556,11 +574,13 @@ claims:
     tolerance: 0.15
   criterion: >-
     Units present in any session of the week, both rats, over 178 functional cortical contacts (61 and
-    117). A unit is present in a session with at least 10 spikes. Weeks as in fig4d-snr-over-weeks. The
-    text does not say whether "unit" includes multi-units. The readings are (a) all clusters, as the code
-    counts them, and (b) single units only. The code takes Rat 2's counts from Rat 1's matrix (D4); that
-    computation is a variant, shown if it alone gives the printed counts, and does not make the claim
-    reproduced.
+    117). A unit is present in a session with at least 10 spikes. Weeks as in fig4d-snr-over-weeks,
+    the first by reading (a) only, since both rats' contacts are in the 178. The text does not say
+    whether "unit" includes multi-units, but its counts settle it. With the hippocampal bundles they
+    add to 483 units in the first week and 530 at one month, more than the 445 single units of the
+    whole recording, so all clusters are counted, as in the code. The yield of single units alone is
+    reported beside it. The code takes Rat 2's counts from Rat 1's matrix (D4); that computation is a
+    variant, shown if it alone gives the printed counts, and does not make the claim reproduced.
 - id: fig4d-yield-hippocampus
   statement: >-
     Hippocampal bundles yielded 0.93 units per contact in the first week, 0.97 at one month, 0.85 at two
@@ -585,7 +605,7 @@ claims:
     tolerance: 0.08
   criterion: >-
     As for fig4d-yield-cortex, with the first two bundles of each rat and 249 functional contacts (125 and
-    124), and the same two readings and variant.
+    124), all clusters counted, and the same variant.
 - id: fig4e-tracking-durations
   statement: >-
     Of 445 single units in two rats, 19.1% could be tracked for three months, 39.8% for more than two
@@ -627,6 +647,7 @@ claims:
     state-of-the-art flexible electrode arrays
   data: with_inputs
   depends_on:
+  - suppfig4a-snr-single-vs-multi
   - fig4d-snr-over-weeks
   criterion: >-
     Mean single-unit SNR here over the mean SNR reported in the paper's refs 15 and 16, the arrays it cites
@@ -652,8 +673,10 @@ claims:
     unit: days
   criterion: >-
     Per unit, last minus first post-implantation day on which it was found (supplementary_figure9.py).
-    Reproduced when one unit has each duration. The tolerance is 1 day because these are differences of
-    session dates, and the rat code adds 1 day where the mouse code does not.
+    Days are taken from the session labels. The script pairs its 24 sorted sessions with a list of 30
+    impedance days by position, which allows at most 272 days and so cannot give 277; the dates in its
+    file names can. Reproduced when one unit has each duration. The tolerance is 1 day because these are
+    differences of session dates, and the rat code adds 1 day where the mouse code does not.
 - id: suppfig9d-mouse-tracking-durations
   statement: >-
     About 25% of mouse single units were tracked for a month or more, 15.5% for three, 10% for five, 5.5%
@@ -702,7 +725,7 @@ claims:
     Per day, the median over contacts at or below 5 MOhm that day, leaving out the first measurement, as
     supplementary_figure9.py plots it. The contacts kept on days 29, 50, 147, 268 and 301 should number 61,
     63, 62, 63 and 63 (legend). "Stable" has no test (O2) and the figure shows an early fall, so the readings
-    are (a) stable from day 134 on, with every median between 225 and 405 kOhm, the 250 to 370 kOhm read off
+    are (a) stable from day 134 on, with every median between 225 and 407 kOhm, the 250 to 370 kOhm read off
     the figure widened by 10%, and (b) no rise over the 10 months, with no median after day 50 above the
     first plotted one. Reproduced when the counts match and one reading holds; both are shown.
 - id: suppfig9c-mouse-snr
@@ -712,12 +735,12 @@ claims:
     Figure 9c
   quote: The mean single-unit SNRs and electrode impedances at 1 kHz were also stable
   criterion: >-
-    Per session, the mean over single units with a non-zero SNR (supplementary_figure9.py). "Stable" has no
-    test (O2); the bound is the range the figure shows, session means of 5.2 to 13.8, widened by 10% of each
-    bound to 4.7 to 15.2. Reproduced when every session mean lies in it and the mean of the sessions in the
-    last month is no lower than the lowest of the first month. The slope of session mean on day is reported.
-    The script lists 30 impedance days but 24 sorted sessions and pairs them by position; days are taken
-    from the session labels where the data give them, with the script's pairing as a variant.
+    Per session, the mean over single units with a non-zero SNR (supplementary_figure9.py). "Stable" has
+    no test (O2); the bound is the range the figure shows, session means of 5.2 to 13.8, widened by 10% of
+    each bound to 4.7 to 15.2. Reproduced when every session mean lies in it. The slope of session mean on
+    day is reported. The script lists 30 impedance days but 24 sorted sessions and pairs them by position;
+    days are taken from the session labels where the data give them, with the script's pairing as a
+    variant.
 - id: fig4g-neuron-density
   statement: >-
     In the quantified mPFC slice, 3.5 months after implantation, the density of neurons (Nissl
@@ -768,13 +791,13 @@ claims:
   - fig4g-neuron-density
   criterion: >-
     A claim of absence, judged on the paper's test, a two-sample Kolmogorov-Smirnov test of pixel
-    intensities (Statistics and reproducibility, paragraph 1), at 0.05 as no level is stated. Rings, line and
-    sampling as in fig4g-neuron-density. The compared samples are not stated and no script holds the test
-    (O5); the test as written is taken to be the 1000 pixels of the first ring against the 1000 of the ring at
-    500 um. Reproduced when neither marker differs at p < 0.05, not reproduced when either does. With pixels as
-    samples the result depends on their number, so p with the code's 40000 pixels, and with the two rings'
-    normalised values in place of raw ones, are shown as variants. The increases are reported either way;
-    tolerances are twice the stated s.e.m.
+    intensities (Statistics and reproducibility, paragraph 1), at 0.05 as no level is stated. Rings, line
+    and sampling as in fig4g-neuron-density. The compared samples are not stated and no script holds the
+    test (O5); the test as written is taken to be the 1000 pixels of the first ring against the 1000 of
+    the ring at 500 um. Reproduced when neither marker differs at p < 0.05, not reproduced when either
+    does. With pixels as samples the result depends on their number, so p with the code's 40000 pixels,
+    and with the two rings' normalised values in place of raw ones, are shown as variants. The increases
+    are reported either way; tolerances are twice the stated s.e.m.
 - id: fig5a-ensemble-counts
   statement: >-
     34 neuronal ensembles were detected in Rat #1 and 45 in Rat #2 from co-firing in 25 ms bins over 3.5
@@ -818,16 +841,16 @@ claims:
     value: 3
     tolerance: 0.3
   criterion: >-
-    Members of an ensemble are the neurons in the higher class when Otsu's method splits the absolute weights
-    in two (Methods, Identification of neuron ensembles, paragraph 2). An ensemble's hippocampal share is its
-    dHPC and iHPC members over all members (Figure5DF.py). The share meant by "primarily" and
-    "predominantly" is not stated (O4). The readings are (a) all members, as Figure 5f speaks of purely HPC and
-    purely PrL ensembles, and (b) more than half. Counted over all 79 ensembles. Reproduced when both counts
-    agree under one reading.
+    Members of an ensemble are the neurons in the higher class when Otsu's method splits the absolute
+    weights in two (Methods, Identification of neuron ensembles, paragraph 2). An ensemble's hippocampal
+    share is its dHPC and iHPC members over all members (Figure5DF.py). The share meant by "primarily" and
+    "predominantly" is not stated (O4). The readings are (a) all members, as Results, paragraph 3 of the
+    same section, speaks of purely HPC and purely PrL ensembles, and (b) more than half. Counted over all
+    79 ensembles. Reproduced when both counts agree under one reading.
 - id: fig5b-member-firing
   statement: >-
-    When Ensemble #12 of Rat #2 is active, its member neurons fire above non-members of the same region, in PrL
-    (z 0.25 against 0.01), IL (0.10 against 0.04) and intermediate hippocampus (0.14 against 0.01).
+    When Ensemble #12 of Rat #2 is active, its member neurons fire above non-members of the same region,
+    in PrL (z 0.25 against 0.01), IL (0.10 against 0.04) and intermediate hippocampus (0.14 against 0.01).
   source: >-
     Results, Hippocampal ensembles with low SWR-tuning remained detectable longer across months, paragraph 1;
     Figure 5b
@@ -869,15 +892,19 @@ claims:
   depends_on:
   - fig5a-ensemble-composition
   criterion: >-
-    Events are the 25 ms bins in which the ensemble's activation strength (Methods, equation 3) exceeds 2 s.d.
+    The rat is not named in the text or legend; the code's Figure 5b is made from rTBY37, Rat 2. Events
+    are the 25 ms bins in which the ensemble's activation strength (Methods, equation 3) exceeds 2 s.d.
     (Figure 5b legend), taken in the code as twice the s.d. of the whole trace; 20028 are expected. The
-    Methods do not describe the rest, which follows Concataneted_Analysis_NatCom.m. Per neuron with more than
-    100 spikes, spikes from -0.5 to 0.5 s around each event in 15 ms bins, smoothed with a Gaussian kernel of
-    5 ms s.d.; the mean over events, less the mean of bins 4 to 16, over the s.d. across events; then the mean
-    of bins 32 to 38 (about -35 to 70 ms). The code's t-test compares the 7 bin means of members with those of
-    non-members, so its n is 7 bins and not the 20028 events the legend gives. Reproduced when members exceed
-    non-members in all three regions at p < 0.05 and the means are within the stated s.d.; partially when the
-    test holds and the means do not. A t-test with neurons as samples is shown as a variant.
+    Methods do not describe the rest, which follows Concataneted_Analysis_NatCom.m. Per neuron with more
+    than 100 spikes, spikes from -0.5 to 0.5 s around each event in 15 ms bins, smoothed by convolution
+    with the code's 6-point kernel. The kernel is a 5 ms Gaussian sampled every 1 ms from -2.5 to 2.5 ms,
+    but it is applied to 15 ms bins, so it acts as a nearly flat average over 6 bins (90 ms); a true 5 ms
+    Gaussian is a variant. Then the mean over events, less the mean of bins 4 to 16, over the s.d. across
+    events; then the mean of bins 32 to 38 (about -35 to 70 ms). The code's t-test compares the 7 bin
+    means of members with those of non-members, so its n is 7 bins and not the 20028 events the legend
+    gives. Reproduced when members exceed non-members in all three regions at p < 0.05 and the means are
+    within the stated s.d.; partially when the test holds and the means do not. A t-test with neurons as
+    samples is shown as a variant.
 - id: fig5c-silent-then-reactivated
   statement: >-
     Some ensembles showed no activation above threshold for several days, although all their neurons were
@@ -891,14 +918,33 @@ claims:
   depends_on:
   - fig5a-ensemble-composition
   criterion: >-
-    Activation strength averaged in 60 s bins and smoothed over 4 points; an ensemble is active in a session if
-    any bin exceeds 2 s.d. of that smoothed trace (Concataneted_Analysis_NatCom.m and Figure5DF.py; Methods,
-    Identification of neuron ensembles, paragraph 3). A neuron is detectable in a session with at least 10
-    spikes. The gap counted lies between two active sessions and holds only sessions with every member
-    detectable and no activation. "Several days" is not defined; with two sessions a week the readings are (a)
-    at least one such session and (b) at least two in a row. Reproduced when at least two ensembles show it
-    under (b), partially when only under (a). The number of ensembles with silent gaps of 14 days or more
-    is reported, as the abstract speaks of weeks for inter-areal ensembles.
+    Activation strength averaged in 60 s bins and smoothed with MATLAB's smooth at a span of 4, a moving
+    average that MATLAB cuts to 3 points because the span must be odd; an ensemble is active in a session
+    if any bin exceeds 2 s.d. of that smoothed trace (Concataneted_Analysis_NatCom.m and Figure5DF.py;
+    Methods, Identification of neuron ensembles, paragraph 3). A neuron is detectable in a session with at
+    least 10 spikes. The gap counted lies between two active sessions and holds only sessions with every
+    member detectable and no activation. "Several days" is not defined; with two sessions a week the
+    readings are (a) at least one such session and (b) at least two in a row. Reproduced when at least two
+    ensembles show it under (b), partially when only under (a). Gaps of weeks are the subject of
+    interareal-ensembles-silent-for-weeks.
+- id: interareal-ensembles-silent-for-weeks
+  statement: >-
+    Some ensembles with members in both hippocampus and cortex stay inactive for weeks and then become active
+    again.
+  source: Abstract; Figure 5c
+  quote: Such inter-areal ensembles occasionally remain inactive for weeks before re-emerging
+  depends_on:
+  - fig5a-ensemble-composition
+  - fig5c-silent-then-reactivated
+  criterion: >-
+    Inter-areal ensembles have at least one hippocampal (dHPC or iHPC) and one cortical member (Abstract),
+    with members as in fig5a-ensemble-composition. Active sessions as in fig5c-silent-then-reactivated.
+    The silent time is the number of days between two successive active sessions. "Weeks" is not defined
+    and is read as at least 14 days, the shortest length the plural allows. The Abstract does not say
+    whether the members must be detectable meanwhile. The readings are (a) no condition and (b) every
+    member detectable in the silent sessions, the condition of Results, paragraph 2 of the ensemble
+    section. Reproduced when at least two inter-areal ensembles show such a gap, as the sentence is in the
+    plural; the number that do is reported.
 - id: fig5d-ensemble-vs-neuron-lifetime
   statement: >-
     Ensembles lived for a median of 4 days, much shorter than the 24 days over which their neurons could be
@@ -926,12 +972,12 @@ claims:
   depends_on:
   - fig5a-ensemble-composition
   criterion: >-
-    From Figure5DF.py. Ensemble lifetime is the last minus the first day of the sessions with activation above
-    2 s.d. (as in fig5c-silent-then-reactivated), and 0 when active in fewer than two sessions. Neuron lifetime
-    is, per ensemble, the last minus the first day of the sessions in which more than 0.66 of its members are
-    detectable. All 79 ensembles of both rats. Reproduced when both medians agree and the two-sided rank-sum
-    test of the 79 against the 79 values has p < 0.05 with ensembles shorter; partially when the test holds and
-    a median does not agree.
+    From Figure5DF.py. Ensemble lifetime is the last minus the first day of the sessions with activation
+    above 2 s.d. (as in fig5c-silent-then-reactivated), and 0 when active in fewer than two sessions.
+    Neuron lifetime is, per ensemble, the last minus the first day of the sessions in which more than 0.66
+    of its members are detectable. All 79 ensembles of both rats. Reproduced when both medians agree and
+    the two-sided rank-sum test of the 79 against the 79 values has p < 0.05 with ensembles shorter;
+    partially when the test holds and a median does not agree.
 - id: fig5e-swr-activation
   statement: Some ensembles were significantly activated during sharp-wave ripples.
   source: >-
@@ -977,16 +1023,17 @@ claims:
   - fig5d-ensemble-vs-neuron-lifetime
   - fig5e-swr-activation
   criterion: >-
-    From Figure5DF.py. Lifetimes as in fig5d-ensemble-vs-neuron-lifetime. Activation is the mean over ripples of
-    the value within 25 ms of the centre, using, per rat, only ripples in which some ensemble exceeds the mean
-    plus 2 s.d. of all values; the paper does not mention this selection, so all ripples is a variant.
-    Thresholds are the mean plus the population s.d. over the 79 ensembles. The groups are read as (a) the
-    legend's and the code's, long-lived above the lifetime threshold (n = 9) against short-lived below it and
-    above the activation threshold (n = 5), and (b) the text's words, all ensembles above against all below 18.9
-    days (D6). Reproduced when, under one reading, the medians and threshold agree and the two-sided rank-sum
-    test has p < 0.05. The printed p is the normal approximation's value for two fully separated groups of 5
-    and 9; the exact test is a variant. Under (a) the short-lived group is chosen for high activation, so its
-    difference is partly built in; the notes say so.
+    From Figure5DF.py. Lifetimes as in fig5d-ensemble-vs-neuron-lifetime. Activation is the mean over
+    ripples of the value within 25 ms of the centre, using, per rat, only ripples in which some ensemble
+    exceeds the mean plus 2 s.d. of all values; the paper does not mention this selection, so all ripples
+    is a variant. Thresholds are the mean plus the population s.d. over the 79 ensembles. The groups are
+    read as (a) the legend's and the code's, long-lived above the lifetime threshold (n = 9) against
+    short-lived below it and above the activation threshold (n = 5), and (b) the text's words, all
+    ensembles above against all below 18.9 days (D6). Reproduced when, under one reading, the medians and
+    threshold agree and the two-sided rank-sum test has p < 0.05. The printed p is the normal
+    approximation's value for two fully separated groups of 5 and 9; the exact test is a variant. Under
+    (a) the short-lived group is chosen for high activation, so its difference is partly built in; the
+    notes say so.
 - id: fig5f-lifetime-high-vs-low
   statement: >-
     Ensembles strongly activated during sharp-wave ripples live for less time than weakly activated long-lived
@@ -1016,16 +1063,16 @@ claims:
   depends_on:
   - fig5f-activation-short-vs-long
   criterion: >-
-    Measures, thresholds, ripple selection and test as in fig5f-activation-short-vs-long. The groups are read as
-    (a) the legend's and the code's, all ensembles above the activation threshold (n = 6) against those below it
-    and above the lifetime threshold (n = 8), and (b) the text's words, all ensembles above against all below 2.9
-    (D6). Reproduced when, under one reading, the medians and threshold agree and the two-sided rank-sum test
-    has p < 0.05 with high activation shorter. Under (a) the low group is chosen for long lifetime, so its
-    difference is partly built in; the notes say so.
+    Measures, thresholds, ripple selection and test as in fig5f-activation-short-vs-long. The groups are
+    read as (a) the legend's and the code's, all ensembles above the activation threshold (n = 6) against
+    those below it and above the lifetime threshold (n = 8), and (b) the text's words, all ensembles above
+    against all below 2.9 (D6). Reproduced when, under one reading, the medians and threshold agree and
+    the two-sided rank-sum test has p < 0.05 with high activation shorter. Under (a) the low group is
+    chosen for long lifetime, so its difference is partly built in; the notes say so.
 - id: fig5f-composition
   statement: >-
-    Ensembles strongly activated during ripples were mostly short-lived (83.3%) and purely hippocampal, while the
-    nine long-lived ensembles were mostly mixed (5 mixed, 3 purely hippocampal, 1 purely PrL).
+    Ensembles strongly activated during ripples were mostly short-lived (83.3%) and purely hippocampal,
+    while the nine long-lived ensembles were mostly mixed (5 mixed, 3 purely hippocampal, 1 purely PrL).
   source: >-
     Results, Hippocampal ensembles with low SWR-tuning remained detectable longer across months, paragraph 3;
     Figure 5f
@@ -1052,16 +1099,17 @@ claims:
     value: 1
     tolerance: 0.1
   criterion: >-
-    Groups by the thresholds of the two claims above; members and regions as in fig5a-ensemble-composition, pure
-    meaning that all members are from hippocampus (dHPC or iHPC) or from PrL. By the legend's counts 83.3% is 5
-    of 6. Reproduced when the share and the three counts agree and the 5 short-lived, high-activation ensembles
-    are all purely hippocampal. The wording also allows that all 6 high-activation ensembles are purely
-    hippocampal; that is reported. The paper counts 9 long-lived ensembles here and 8 in the right inset, since one
-    long-lived ensemble is also strongly activated.
+    Groups by the thresholds of the two claims above; members and regions as in
+    fig5a-ensemble-composition, pure meaning that all members are from hippocampus (dHPC or iHPC) or from
+    PrL. By the legend's counts 83.3% is 5 of 6. Reproduced when the share and the three counts agree and
+    the 5 short-lived, high-activation ensembles are all purely hippocampal. The wording also allows that
+    all 6 high-activation ensembles are purely hippocampal; that is reported. The paper counts 9
+    long-lived ensembles here and 8 in the right inset, since one long-lived ensemble is also strongly
+    activated.
 - id: supptable1-insertion-success
   statement: >-
-    In agar, UFTE bundles tethered mechanically to a 25 um shuttle reached the 5 mm target in every trial (6 of 6
-    at each of two speeds), while chemically tethered bundles succeeded in 7 to 11 of 12.
+    In agar, UFTE bundles tethered mechanically to a 25 um shuttle reached the 5 mm target in every trial
+    (6 of 6 at each of two speeds), while chemically tethered bundles succeeded in 7 to 11 of 12.
   source: Supplementary Table 1; cited in Discussion, paragraph 5
   inferred: >-
     Numbers from Supplementary Table 1; no sentence of the paper states them.
@@ -1087,6 +1135,36 @@ claims:
     tolerance: 8.33
     unit: percent
   criterion: >-
-    Success counts per tethering method over trials, 6 or 12 per row, as the table lists them. The table does not
-    define success; it gives 2 to 3 mm as the depth reached with gelatin alone and 5 mm for the other rows. No
-    test is reported.
+    Success counts per tethering method over trials, 6 or 12 per row, as the table lists them. The table
+    does not define success; it gives 2 to 3 mm as the depth reached with gelatin alone and 5 mm for the
+    other rows. No test is reported.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read for this check. The full text, both supplementary PDFs with the figures of Supplementary Figs. 7 and 9 as images, and the code at the commit the header names. The main figures are not under paper/ and were not seen.
+  - Header D4. Added that the code's slices also leave out the last hippocampal cluster (hpc_end used as an exclusive bound).
+  - Header O1. It said 0.05 cannot be told apart from a stricter level. The largest p is 0.0045, so this holds for 0.01 and not for 0.001; reworded.
+  - Header O6, fig4d-snr-over-weeks. Added the second reading of "first week", days 1 to 6. The printed n of 95 is far below that of the other weeks although days 7 to 13 hold four sessions, as many as week 8 with 486.
+  - fig4d-snr-over-weeks. The statement said the SNR held between two values over three months; the paper gives four time points, and the statement now gives those. One value per unit and week is removed as a variant, since the paper's n of 486 exceeds its 445 single units.
+  - fig4d-yield-cortex, fig4d-yield-hippocampus. Removed the reading that counts single units only. The printed counts add to 483 and 530 units in one week, more than the 445 single units in all, so the paper's own numbers exclude it. The first week is days 7 to 13 here only, since the 178 contacts are of both rats.
+  - fig4c-impedance-course. The bound came from ratios to days 27 and 24 but was applied to ratios to the last session of the first month, which can be a different day in Rat 2 (day 28). Both now use the printed day. Added the dependence on fig2b-impedance-in-vitro, which reading (b) uses.
+  - suppfig4a-snr-single-vs-multi. The means had 10% tolerances although the paper prints their s.e.m.; now twice the s.e.m., as in fig4d-snr-over-weeks. The criterion now says the means are reported and that the medians and test decide, and names the multi-units and the three clusters the code leaves out.
+  - suppfig5a-waveform-correlation (and suppfig5b-smd, which uses its pairs). Added from the code that different-unit pairs are within a bundle, that mean waveforms are filled on 7 contacts only with zeros elsewhere, and that zero correlations are dropped. These bear on the printed values and were missing.
+  - snr-vs-state-of-the-art. Added the dependence on suppfig4a-snr-single-vs-multi, the source of the 14.6 of reading (a).
+  - fig4f-mouse-units-tracked. Added that days come from the session labels. Pairing sessions and days by position, as the script does, allows at most 272 days and cannot give the printed 277.
+  - suppfig9a-mouse-impedance. Upper bound corrected from 405 to 407 kOhm, which is 370 widened by 10%.
+  - suppfig9c-mouse-snr. Removed the condition comparing the last month with the first; neither the paper nor the code has it.
+  - fig5b-member-firing. The smoothing was described as a 5 ms Gaussian. The code applies a kernel sampled at 1 ms to 15 ms bins, which averages about 90 ms; corrected, with the 5 ms Gaussian as a variant. Added that the rat is known from the code only.
+  - fig5c-silent-then-reactivated. The smoothing span of 4 is cut to 3 by MATLAB's smooth; stated.
+  - interareal-ensembles-silent-for-weeks. Added. The Abstract states this finding and it had no claim, only a number to report under fig5c-silent-then-reactivated.
+  - fig5a-ensemble-composition. The phrase on purely HPC and purely PrL ensembles is in the Results, not in Figure 5f; citation corrected.
+  - fig3a-laminar-order. The alignment on ripple power is in paragraph 2 of the Methods section, now cited. Added that the paper's remark on a similar order in mPFC is not tested.
+  - fig3a-cell-attached. Added the impedance the Discussion gives for this contact, reported only.
+  - Open. The paper gives no measure for "stable" (O2). The bounds in fig4c-impedance-course, suppfig7b-impedance-phase, suppfig9a-mouse-impedance and suppfig9c-mouse-snr come from the values the paper prints or draws, so outcomes there rest on an assumption.
+  - Open. The samples of the Kolmogorov-Smirnov tests of Fig. 4g are not stated and no script holds the test (O5). The outcome of fig4g-no-glial-reaction rests on the reading chosen.
+  - Open. The paper has no measure for the laminar similarity, the theta rhythm, the head-direction tuning, "primarily" (O4), "several days" or "weeks". The readings are listed in the criteria.
+  - Open. The script behind the Mahalanobis distances is not in the repository, so the covariance used cannot be settled.
+  - Open. The text says the correlation of same-unit pairs is lower, against its own medians (D2). The claims follow the medians.
