@@ -1,0 +1,517 @@
+schema_version: 3
+id: racz-2025-01
+datasets:
+- archive: zenodo
+  id: '14808296'
+  version: '14808296'
+  doi: 10.5281/zenodo.14808296
+  relation: primary
+paper: doi:10.1038/s41537-025-00568-3
+date: '2026-12-27'
+entry: racz-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52076048736
+inputs:
+- what: From the paper's code, the list of the 61 participants and their 30 s epochs (miscellaneous/fnames_times_ec.mat),
+    the authors' preprocessed EEG (data_ec_mara_avg_256Hz), used only for variants and checks, and their demographics
+    table (miscellaneous/demographics_table.xlsx), used only for variants.
+  source: https://github.com/samuelracz/schizophrenia_EI_variability at commit c8acc84f7ae4f00ec48b9f9df54ae05dbd317e3e
+- what: The training data and head model of MARA (fv_training_MARA.mat, inv_matrix_icbm152.mat), the artifact classifier
+    the Methods name.
+  source: https://github.com/irenne/MARA at commit 24e36719362bf24c7bb09f063bbca7523fb5f404
+outcomes:
+- claim: table1-groups-matched
+  outcome: reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:table1-groups-matched
+  measured:
+  - 11
+  - 13
+  - 33.07
+  - 33.06
+  - 16
+  - 16
+  notes: None of the three differs. Sex is 11 F and 19 M against 13 F and 18 M (p = 0.6737), mean age 33.07 against
+    33.06 years (p = 0.9993), and median education 16 against 16 years (p = 0.2643 on the 29 patients with a value).
+    With the 17 years the authors' table has for sch_046 the paper's z = 1.0439 and p = 0.2965 come out.
+  deviations:
+  - Participants are from the list in the paper's code, as the claims file says.
+  - sch_046 has no years in education in the dataset, so education is tested on 29 patients. The authors' table
+    with a value for it is a variant.
+- claim: table1-clinical-characteristics
+  outcome: reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:table1-clinical-characteristics
+  measured:
+  - 8.17
+  - 410.52
+  - 60.63
+  - 30.1
+  - 15.9
+  - 14.63
+  notes: All six means are within 10%. Duration and the four PANSS scores equal the paper's to its last digit. The
+    CPZ dose is 410.5 over the 29 patients with a value, against 394.16; the authors' table has five doses that
+    differ (see the findings). Standard deviations are 8.57, 404.27, 17.74, 9.05, 5.70 and 5.12 (paper 8.57, 346.01,
+    17.74, 9.05, 5.70 and 5.12).
+  deviations:
+  - Participants are from the list in the paper's code, as the claims file says.
+  - sch_050 has no CPZ dose in the dataset, so its mean is over 29 patients. The authors' table fills it with the
+    mean of the others.
+- claim: methods-rejected-components
+  outcome: partially_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:methods-rejected-components
+  measured:
+  - 18.82
+  - 19.61
+  - 18.0
+  notes: The groups do not differ (t-test p = 0.51 with filter (a) and 0.71 with (b), and 0.51 or more under all
+    five seeds), but MARA removes fewer components than the paper says, 18.8 on average with either filter (HC 19.6
+    and SZ 18.0 with (a)) against 26.55, and all three means are out of tolerance. With the authors' filters the
+    same port removes 28.1 (HC 26.9, SZ 29.3), so the gap goes with the filter; in that variant 33 of 61 ICA runs
+    reached the step limit. The authors' preprocessed files show 27.59 removed (HC 26.68, SZ 28.53, p = 0.349),
+    which is not the printed 26.55, 24.94 and 28.37 either. Range of the mean over the five seeds, all participants,
+    18.64 to 18.84 with (a) and 18.62 to 18.84 with (b). The port's counts correlate with those read from the authors'
+    files (r = 0.87 with (a)). Question for the authors, which filters and ICA run gave the printed counts.
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig1-representative-slopes
+  outcome: not_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig1-representative-slopes
+  measured:
+  - 0.747
+  - 1.502
+  - 0.406
+  - 2.531
+  - 0.704
+  - 1.696
+  - 0.334
+  - 2.173
+  notes: The high range is significantly steeper at F5 as well as at P3 in both groups (all adjusted p below 0.0001)
+    under both filter readings and all seeds, so the pattern does not hold, and none of the eight slopes is within
+    10%. With filter (a), F5 in HC has 0.747 and 1.502 where the figure prints 1.26 and 1.32. The authors' preprocessed
+    EEG gives the pattern and all eight slopes, and the raw EEG with the authors' filters and components gives the
+    pattern and seven of eight. Question for the authors, what makes two slopes roughly equal.
+  assumed: true
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+  - Assumed, as the criterion says, that roughly equal means not significant by the test of Figure 3. The paper
+    gives no threshold for the phrase.
+- claim: fig3-bimodality-hc
+  outcome: partially_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig3-bimodality-hc
+  measured: 55
+  notes: HC. The high range is steeper than the low range, but at all 55 channels under both filter readings and
+    all seeds, not at 36, so the count is out of tolerance. The authors' preprocessed EEG gives 36. The filter makes
+    the difference, with the authors' component removal kept, the Butterworth filter gives 55 and the authors' filters
+    give 34. With the authors' filters and a new ICA no channel is significant, so the count also depends on the
+    components removed. Question for the authors, which filters the published result used (see the findings).
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig3-bimodality-sz
+  outcome: partially_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig3-bimodality-sz
+  measured: 55
+  notes: SZ. As in HC, all 55 channels are significant under both filter readings and all seeds, not 35. The authors'
+    preprocessed EEG gives 35, and 29 without the duplicated recording of sch_021. With the authors' component removal
+    the Butterworth filter gives 55 and the authors' filters give 31. Question for the authors, which filters the
+    published result used (see the findings).
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig3-bimodality-topography
+  outcome: not_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig3-bimodality-topography
+  notes: Every channel is significant, so the fraction of significant channels is 1.00 in every region and cannot
+    be higher in one. The size of the difference does follow the paper in both groups and under both readings of
+    the regions, with filter (a) it is 1.36 parieto-occipital and 1.33 central against 1.11 and 1.16 temporal-frontal
+    in HC, and 1.30 and 1.20 against 0.97 and 1.03 in SZ. The authors' preprocessed EEG meets the whole criterion.
+    Question for the authors, which channels form each region. The outcome is the same under both readings.
+  assumed: true
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+  - Assumed, as the criterion says, that the regions are those of the 10-10 electrode names, compared by their fraction
+    of significant channels and their average difference. The paper reads the maps by eye. Both readings of the
+    temporal-frontal region are run.
+- claim: mean-slopes-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:mean-slopes-no-group-difference
+  notes: No network differs in mu(beta_lo) or mu(beta_hi). The smallest adjusted p is 0.377 with filter (a) and
+    0.396 with filter (b), and it is 0.36 or more under all seeds. No single channel differs after FDR either. The
+    authors' preprocessed EEG agrees (smallest adjusted p 0.239), and so does the sample without sch_021.
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: broadband-no-group-difference
+  outcome: reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:broadband-no-group-difference
+  notes: No network differs in mu(beta_bb) or sigma(beta_bb). The smallest adjusted p is 0.925 with filter (a) and
+    0.823 with (b), and the smallest unadjusted p is 0.549 and 0.546. Over all seeds the smallest unadjusted p is
+    0.223. No channel differs after FDR.
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig4-da-variability-reduced
+  outcome: partially_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-da-variability-reduced
+  measured:
+  - 0.13
+  - 0.1008
+  notes: sigma(beta_hi) in DA is lower in SZ, and both means are within tolerance (0.1300 against 0.1008 with filter
+    (a), 0.1287 against 0.1010 with (b)), but only the unadjusted p is below 0.05 (0.0260 and 0.0305; adjusted 0.0865
+    and 0.0914). The outcome depends on the ICA seed, the unadjusted p is 0.026 to 0.096 over the five seeds with
+    (a) and 0.031 to 0.114 with (b), and above 0.05 in three of the ten runs, which would be not reproduced; the
+    adjusted p is never below 0.05. The means stay within tolerance in all ten. The authors' preprocessed EEG gives
+    the paper's result exactly (0.1264 against 0.0955, t = 2.7353, adjusted p = 0.0493), and the raw EEG gives it
+    with the authors' component removal under either filter (adjusted p 0.0261 and 0.0476). Dropping one of the
+    two patients who share a recording strengthens the difference in the authors' data (adjusted p 0.0321 and 0.0242).
+    DA is also the only network the paper's data have as significant; with the raw EEG no network is significant
+    after adjustment.
+  seed_sensitive: true
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig4-vn-tendency
+  outcome: reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-vn-tendency
+  measured:
+  - 0.1368
+  - 0.1074
+  notes: In VN sigma(beta_hi) is lower in SZ with an unadjusted p of 0.0288 with filter (a) and 0.0221 with (b),
+    adjusted 0.0865 and 0.0914, and both means are within tolerance (0.1368 against 0.1074, 0.1386 against 0.1069).
+    With (a) the normality test selects the Mann-Whitney test, where the paper reports a t-test. One of the ten
+    seed runs (filter (a), plus 2000) has p = 0.0772, which would be not reproduced. Range over the ten seed runs,
+    mean HC 0.1341 to 0.1386 and SZ 0.1063 to 0.1089.
+  seed_sensitive: true
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+  - The normality test selects the Mann-Whitney test with reading (a), where the paper reports a t-test. The means
+    are compared with the paper's means.
+- claim: fig4-sm-tendency
+  outcome: not_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-sm-tendency
+  measured:
+  - 0.109
+  - 0.0846
+  notes: In SM the median of sigma(beta_hi) is lower in SZ (0.1090 against 0.0846 with filter (a), 0.1038 against
+    0.0849 with (b)), but the unadjusted p is 0.0957 and 0.1683, and it is above 0.05 in all ten seed runs. The
+    authors' preprocessed EEG gives the paper's medians and p = 0.0398. Range over the seeds, median HC 0.1017 to
+    0.1105 and SZ 0.0805 to 0.0860, Mann-Whitney p 0.0957 to 0.1917. In one run (filter (b), plus 2000) the normality
+    test selects a t-test (p = 0.0734).
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig4-val-fp-dmn-not-significant
+  outcome: partially_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-val-fp-dmn-not-significant
+  measured:
+  - 0.1177
+  - 0.0904
+  - 0.1383
+  - 0.1194
+  - 0.1481
+  - 0.1341
+  notes: SZ is lower and not significant in VAL, FP and DMN under both filter readings and all seeds (smallest unadjusted
+    p 0.1175). Not all values are within tolerance, the DMN mean in SZ is 0.1341 with (a) and 0.1277 with (b) against
+    0.1134, and it is out in all ten runs; with (a) the VAL median in HC (0.1177) and the FP mean in SZ (0.1194)
+    are out too. Range over the ten seed runs, DMN mean in SZ 0.1270 to 0.1350.
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig4-topography
+  outcome: partially_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-topography
+  notes: With filter (a), sigma(beta_hi) is higher in HC at 51 of 55 channels, and the difference is largest over
+    the parieto-occipital channels (0.0296 against 0.0204 and 0.0200 over the channels in neither region). The left
+    frontal channels do not stand out (0.0176 without the FC channels, 0.0200 with them). With filter (b) they do,
+    narrowly (0.0174 against 0.0162, 0.0190 against 0.0156), which would be reproduced. Reading (a) is adopted.
+    The left frontal part is not stable, over the seeds it holds in two of five runs with (a) and three of five
+    with (b), while the majority of channels and the parieto-occipital part hold in all ten. The authors' preprocessed
+    EEG shows both regions. Questions for the authors, which channels form the left frontal cluster, and which filter
+    order is meant.
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+  - Assumed, as the criterion says, that the regions are those of the 10-10 electrode names, compared by their average
+    difference with the channels in neither region, and that generally reduced means at more than half of the channels.
+  - Assumed reading (a) of the filter order, as the two readings give different outcomes. The Methods say '4th order
+    zero-phase Butterworth filter', and the order given to a Butterworth design that is then run forward and backward
+    is the usual meaning in MATLAB practice. With (b) the outcome would be reproduced.
+- claim: figs1-low-range-variability-no-difference
+  outcome: reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:figs1-low-range-variability-no-difference
+  notes: No network differs in sigma(beta_lo). The smallest adjusted p is 0.563 with filter (a) and 0.903 with (b),
+    and 0.449 or more under all seeds. No channel differs after FDR. The authors' preprocessed EEG agrees (smallest
+    adjusted p 0.891).
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+- claim: fig5-da-variability-panss-positive
+  outcome: not_reproduced
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig5-da-variability-panss-positive
+  measured: -0.2445
+  notes: The correlation is negative but weaker and not significant, Spearman r = -0.2445 (p = 0.1929) with filter
+    (a) and -0.1933 (p = 0.3060) with (b), and -0.1933 to -0.2445 over all ten seed runs. Complete cases and the
+    authors' table of confounders give the same outcome. The authors' preprocessed EEG with their table gives the
+    paper's r = -0.3989 (p = 0.0290); with the dataset's CPZ doses in place of the shifted ones it is -0.4154 (p
+    = 0.0225), so the row shift does not carry the finding. The raw EEG with the authors' component removal gives
+    -0.3851 and -0.4305. The choice of components decides this result.
+  deviations:
+  - The Methods' 4th order zero-phase Butterworth filter has two readings, and both are run, (a) a 4th order design
+    forward and backward and (b) a 2nd order design forward and backward. Measured values are those of (a).
+  - Python port of the MATLAB analysis. ICA is a port of EEGLAB's extended Infomax with its default constants. MARA
+    is a port of MARA.m that uses the plugin's own training data and head model. The IRASA port gives the paper's
+    network statistics to the printed digits on the authors' preprocessed EEG.
+  - The paper gives no ICA seed. One seed, that of the claim methods-rejected-components, serves all claims, with
+    four more as the protocol asks.
+  - Resampling to 256 Hz, notch length and edge padding follow the defaults of the EEGLAB functions that script_00_preproc_ec_mara.m
+    calls (pop_resample, pop_eegfiltnew).
+  - Participants and 30 s epochs are from miscellaneous/fnames_times_ec.mat of the paper's code, as the claims file
+    says; the dataset does not give them.
+  - The 30 patients include sch_002 and sch_021, whose files hold one recording. The result without either is shown.
+  - The dataset lacks years in education for sch_046 and the CPZ dose of sch_050. They are filled with the mean
+    of the other patients, as the authors' table does (sheet SZ_correlation_analysis of miscellaneous/demographics_table.xlsx).
+    Complete cases and the authors' table are variants with the same outcome.
+  - CPZ doses are the dataset's, not those of the authors' table, which are shifted by one row for sch_026 to sch_031.
+findings:
+- kind: metadata_error
+  statement: Two recordings are each deposited under two participants. sch_002_ec.dat and sch_021_ec.dat are byte-identical,
+    with the same start time in the header (2016-12-02 14:25:01), and so are sch_108_ec.dat and sch_110_ec.dat (2017-01-24
+    18:41:04), while the workbook describes four different people. The record therefore holds 75 distinct recordings
+    and not 77, and one participant of each pair has another person's EEG. Both sch_002 and sch_021 are in the paper's
+    final sample, with 30 s epochs that overlap by 29 s, so its 30 patients have 29 distinct recordings.
+  severity: critical
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-duplicate-recordings
+- kind: metadata_error
+  statement: In the sheet pharmacotheraphy the doses of sch_027 are those of sch_001 plus one (Risperidon 7 and
+    6, Xeplion 151 and 150, Valproate 901 and 900), the pattern of a spreadsheet cell dragged down. Its CPZ equivalent
+    of 1606 follows from them. The current medication sheet lists only Rivotril for sch_027. That the doses are
+    a fill error is consistent with the data, not proven.
+  severity: major
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-sch027-medication
+- kind: data_missing
+  statement: Two values are missing for patients of the paper's final sample, the years in education of sch_046
+    and the CPZ equivalent dose of sch_050.
+  severity: minor
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-missing-values
+- kind: metadata_error
+  statement: Six entries of coffee and cigarette use in the sheet current_medication are calendar dates (such as
+    2016-01-02), apparently ranges such as 1-2 that the spreadsheet converted.
+  severity: minor
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-missing-values
+- kind: metadata_error
+  statement: The Methods name AF7, AF8 and AFz among the electrodes removed as noisy, but no recording has them.
+    The electrode files list FCZ, CB1 and CB2, which the paper does not mention. The 55 analyzed channels are all
+    present.
+  severity: minor
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-channel-labels
+- kind: metadata_insufficient
+  statement: The record has no README or data dictionary. Nothing in it says which code numbers are patients, which
+    61 participants the paper analyzed, or which 30 s of each recording were used. These are only in the paper's
+    code repository. Five recordings last 227 to 304 s, where the Methods say two minutes, without a note.
+  severity: minor
+- kind: code_mismatch
+  statement: The authors' preprocessed EEG, from which the paper's statistics follow to the printed digits, did
+    not go through the 0.5 to 100 Hz 4th order Butterworth filter of the Methods. Its power gain is 0.95 at 0.2
+    Hz and 1.0 at 0.5 Hz, and it stays near 1 to 99 Hz and falls to half near 110 Hz, as with the FIR low-pass of
+    script_00_preproc_ec_mara.m, whose comments say the article used the Butterworth filter in its place. The filter
+    changes the results. With the same component removal, 55 channels are bimodal in each group with the Butterworth
+    filter, and 34 and 31 with the filters of the files.
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-authors-filter
+- kind: code_mismatch
+  statement: The CPZ doses in the table the paper's analysis code reads (miscellaneous/demographics_table.xlsx)
+    are shifted by one row against the dataset for sch_026 to sch_031. Each patient of the sample in that range
+    has the previous participant's dose (sch_026 has the 1019 of sch_025). The table is used for Table 1 and as
+    a confounder in Figure 5. With the dataset's doses the correlation of Figure 5 from the authors' preprocessed
+    EEG is -0.4154 (p = 0.0225) in place of -0.3989.
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-cpz-shift
+- kind: code_mismatch
+  statement: The same table has values the dataset lacks. The CPZ dose of sch_050 is the mean of the other 29, and
+    the years in education of sch_046 are 17 in one sheet and 14.91 in another. The paper mentions neither.
+  notebook: reproduce_racz_2025.ipynb
+  output: finding-cpz-shift
+- kind: code_mismatch
+  statement: The rank of the authors' preprocessed epochs shows how many components were removed from each, 27.59
+    on average (SD 7.66), 26.68 in HC and 28.53 in SZ. The Methods give 26.55 (SD 10.16), 24.94 and 28.37.
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:methods-rejected-components
+- kind: methods_unavailable
+  statement: Questions for the authors. Which filters produced the published results, the Butterworth filter of
+    the Methods or the FIR filters the preprocessed files show, and was any high-pass applied. If the Butterworth
+    filter, is 4th order the order of the design or of the forward and backward passes together. The ICA seed is
+    not given, and the significance of the DA result and its correlation with PANSS depend on which components are
+    removed.
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-da-variability-reduced
+- kind: methods_unavailable
+  statement: Questions for the authors. Which channels form the parieto-occipital, central, temporal-frontal and
+    left frontal regions of the Results, and by what measure is a difference most prominent there. When are two
+    slopes roughly equal (Figure 1). The outcomes of three claims rest on assumptions about these.
+  notebook: reproduce_racz_2025.ipynb
+  output: claim:fig4-topography
