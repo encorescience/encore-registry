@@ -1,0 +1,41 @@
+# Forger, Paydarfar & Clay (2011) from PhysioNet sgamp
+
+Tests the findings of [Forger et al. (2011)](https://doi.org/10.1371/journal.pcbi.1002089) that can be tested on
+[PHYSIONET:sgamp](https://physionet.org/content/sgamp/1.0.0/), version 1.0.0, which holds the membrane potential and stimulus
+current of 8 squid giant axons in 170 trials. The paper's claims on the Hodgkin and Huxley model are computed from its equations.
+
+| Claim | Outcome |
+|---|---|
+| Optimized stimulus has about 40% less RMS current than a 4 msec pulse | Not reproduced (11 or 60%) |
+| It has an oscillatory component before the final depolarization | Reproduced |
+| Optimized stimulus has about 22% less RMS current than a 10 msec hyperpolarizing pulse | Not reproduced (5 or 33%) |
+| Stimuli made of synaptic conductances are similar | Reproduced |
+| The similarity index is near Gaussian | Reproduced |
+| Every spike follows a segment above 2 SD | Reproduced, on an assumption (six spikes, two axons) |
+| Two phases, hyperpolarizing then depolarizing | Reproduced, on an assumption (two axons) |
+| The maximum comes within a few msec of the spike | Reproduced, on an assumption (two axons) |
+| Early depolarization in some axons only | Reproduced, on an assumption (two axons) |
+| The results of Figure 3 hold in all seven axons | Partially reproduced (two axons, two of four parts) |
+| Two local minima, the depolarizing one with 38% less RMS current | Partially reproduced (51 to 55%) |
+| The model's optimum matches the recorded average | Partially reproduced |
+| The revised model lacks the early phase and matches an axon | Partially reproduced |
+| The 100 sec example trial, the replayed average, equal-RMS pulses, model waveforms (four claims) | Blocked: data missing |
+| Inhibitory currents only, and the ratio of phases compared with it (three claims) | Blocked: data missing |
+| 20 msec currents and raised internal pH (four claims) | Blocked: data missing |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
+paper's method.
+
+Most axons in the dataset fire on their own, and only nine noise trials have the paper's rate of 0.05 to 1 Hz. The averages rest on
+the six spikes in them that followed a silence in axons with at least two. The notebook also shows a wider selection of 143 spikes
+in all eight axons.
+
+Checks made: the SHA-256 of every file; sampling rates, units and ranges; the decay constants against the autocorrelation of the
+current; the balance of the current; the listed RMS currents against the traces; repeated stimuli.
+
+The attempt record is [`attempts/forger-2011-01.yaml`](../../attempts/forger-2011-01.yaml).
+
+- `reproduce_forger_2011.ipynb`: the analysis, about three minutes.
+- `squid.py`: loads the trials in mV and uA/cm2, finds spikes and takes spike-triggered averages. Other notebooks on this dataset can
+  import it.
+- `hhopt.py`: the Hodgkin and Huxley model and its minimum-RMS stimuli.

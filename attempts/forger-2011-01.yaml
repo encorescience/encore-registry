@@ -1,0 +1,429 @@
+schema_version: 3
+id: forger-2011-01
+datasets:
+- archive: physionet
+  id: sgamp
+  version: 1.0.0
+  doi: 10.13026/c25c73
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1002089
+date: '2026-12-27'
+entry: forger-2011
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52176529906
+inputs:
+- what: The Hodgkin and Huxley model, equations and constants, for the claims computed on the model. No
+    recordings or other data. The rates and Nernst potentials are those printed in the paper (Methods,
+    Hodgkin & Huxley model); the conductances (120, 36 and 0.3 mS/cm2) are those of the 1952 model it
+    cites, as the claims file gives them.
+  source: https://doi.org/10.1371/journal.pcbi.1002089 and https://doi.org/10.1113/jphysiol.1952.sp004764
+outcomes:
+- claim: fig2b-depolarizing-rms
+  outcome: not_reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig2b-depolarizing-rms
+  measured: 11.5
+  notes: 'Over the same 20 msec the optimized stimulus has 11.5% (phi 1.5) or 11.2% (phi 1) less RMS current,
+    and with each RMS over its own duration 60.4 or 60.3% less, against 40 +/- 4%. A reduction is certain,
+    since the pulse is itself one way to the end state, so its size is what is tested. For the printed
+    end state (h 0.5954) the solver got 52% (phi 1.5) and 43% (phi 1) of the way, where the stimulus already
+    needs 3.4 and 3.8 times the RMS of the pulse. As mean square, which does not decide, the reduction
+    is 21.7 or 21.1%. Questions for the authors: is the 40% of RMS current or of another measure, over
+    which time is the RMS of the pulse taken, and is the printed h a misprint?'
+  deviations:
+  - The optimum is found by repeated minimum-norm solutions of the linearised problem, in place of bvp4c;
+    solve_bvp on the Euler equations gives the same RMS to 0.1%.
+  - '"Slightly suprathreshold" (Methods, Calculus of variations) is taken as 2% above threshold, which
+    with phi 1 gives the printed V, m and n. From 0.1 to 3% the reduction changes by about one percentage
+    point.'
+  - The measured value is that of the first reading (phi 1.5, the model's own end state, both RMS over
+    20 msec).
+  - The end state E1 could not be solved to the end.
+- claim: fig2b-oscillatory-component
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig2b-oscillatory-component
+  notes: With phi 1 the current rises to 0.58, falls to -0.65 and rises to 2.57 uA/cm2, and V goes 0.93
+    mV above and 1.30 mV below rest before the final depolarization. With phi 1.5 the sequence is the
+    same (0.78, -0.66, 3.47 uA/cm2; 1.07 and 1.25 mV).
+  deviations:
+  - The optimum is found by repeated minimum-norm solutions of the linearised problem, in place of bvp4c;
+    solve_bvp on the Euler equations gives the same RMS to 0.1%.
+  - '"Slightly suprathreshold" (Methods, Calculus of variations) is taken as 2% above threshold, which
+    with phi 1 gives the printed V, m and n. From 0.1 to 3% the reduction changes by about one percentage
+    point.'
+  - Shown for the model's own end state (E2) only.
+- claim: fig2c-rebound-rms
+  outcome: not_reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig2c-rebound-rms
+  measured: 4.5
+  notes: The reduction is 4.5% (phi 1.5) or 5.9% (phi 1) over the same 20 msec, and 32.5 or 33.4% with
+    each RMS over its own duration, against 22 +/- 2.2%. As mean square it is 8.8 or 11.4%. The question
+    to the authors on fig2b-depolarizing-rms applies.
+  deviations:
+  - The optimum is found by repeated minimum-norm solutions of the linearised problem, in place of bvp4c;
+    solve_bvp on the Euler equations gives the same RMS to 0.1%.
+  - The amplitude is 2% above threshold, as for the depolarizing pulse.
+  - The measured value is that of the first reading (phi 1.5, both RMS over 20 msec).
+- claim: figs1-endogenous-similar
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:figs1-endogenous-similar
+  notes: With phi 1 the cosine between the constrained and the free optimum to the same end state is 0.988
+    (E_syn +25 mV) and 0.999 (-25 mV), and 0.874 and 0.973 against the optima of Figure 2. With phi 1.5
+    the constrained problem was not solved, and the end states of Text S1 do not give a spike (peaks 8
+    and 3 mV above rest).
+  deviations:
+  - Equation S2 as extracted lacks the factor 2 that S1 implies; S1 is followed.
+  - The problem is solved by the minimum-norm iteration on the conductance, in place of the paper's Newton
+    solution of S2 with the Euler equations.
+  - Tested with phi 1 only, as the problem was not solved with phi 1.5.
+- claim: fig3b-twenty-one-spikes
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: blocked-checks
+  notes: The example trial is not in the dataset. No noise stimulus lasts longer than 38.1 sec. One stimulus
+    setting adds up to 90 sec or more (axon 5, RMS 0.87, 12 trials, 115 sec), with 9,503 spikes at 83
+    Hz. The settings with 0.05 to 1 Hz add up to 30 sec (9 spikes) and 11 sec (4 spikes).
+- claim: fig3c-optimal-elicits-spike
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: No trial applies an average as a stimulus. The 170 trials are 163 of noise and 7 of square pulses.
+- claim: fig3c-rectangular-pulses-fail
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: No optimal stimulus was applied to any axon, so no pulse matches its RMS. The seven pulse trials
+    hold pulses of about 1 or 5 msec at 5 or 10 uA/cm2, each followed by a spike within 10 msec.
+- claim: fig3d-index-gaussian
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig3d-index-gaussian
+  notes: Between 67.5 and 69.5% of time points lie within 1 SD and 94.8 to 95.9% within 2 SD, for every
+    spike rule, window and pooling, in every axon with an average (two axons under the main rule, eight
+    under the widest). Skewness and excess kurtosis are within 0.04 of zero under the main rule. The input
+    is a sum of many small currents, so any fixed template gives this.
+  deviations:
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+  - The example axon cannot be identified; all axons with an average are used.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+- claim: fig3d-spikes-above-2sd
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig3d-spikes-above-2sd
+  assumed: true
+  measured: 100
+  notes: 'Six spikes in two axons. All four of axon 2 (lowest 3.73 SD) and both of axon 6 (lowest 2.86)
+    exceed 2 SD, with W1 and W2. Left out of the average, the four of axon 2 still do and the two of axon
+    6 do not. As many random times all pass in 1 to 2% of repeats for axon 2 and 49 to 58% for axon 6,
+    over five seeds, so axon 6 is no real test. With every spike of the same trials, 2 of 4, 4 of 4, 2
+    of 8 and 3 of 11 pass in axons 1, 2, 3 and 6 (W1). With the rate applied to elicited spikes only,
+    87 of 143 pass (W1), and all of them in axon 1 alone. Question for the authors: which spikes enter
+    an average when an axon also fires on its own?'
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+- claim: seven-axons-confirmed
+  outcome: partially_reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:seven-axons-confirmed
+  assumed: true
+  measured: 2
+  notes: The near-Gaussian index and the spikes above 2 SD hold in the two axons that can be tested (2
+    and 6). The replayed average and the equal-RMS pulses are in no axon. The claim depends on two blocked
+    claims; its criterion provides for axons in which only some parts can be tested, and is followed.
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - Two of the four parts can be tested.
+- claim: fig4-two-phases
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig4-two-phases
+  assumed: true
+  notes: Axon 2 (4 spikes) has a minimum 2.83 SEM below zero and then a maximum 9.13 SEM above it, and
+    axon 6 (2 spikes) 10.14 and 2.41 SEM. Averages of as many random times pass in 18 to 26% and 25 to
+    33% of repeats, over five seeds, so the test is weak at these counts. With the rate applied to elicited
+    spikes only, 7 of 8 axons pass (5 to 42 spikes each), all but axon 3, against 10 to 17% by chance.
+    With every spike of the rare-spike trials, 2 of 4 pass.
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+- claim: fig4-peak-few-msec
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig4-peak-few-msec
+  assumed: true
+  notes: The maximum is 2.2 msec before the peak voltage in axon 2 and 1.7 msec in axon 6. With the rate
+    applied to elicited spikes only it is within 5 msec in 7 of 8 axons (W1) or 8 of 8 (W2); with every
+    spike of the rare-spike trials in 2 of 4.
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+- claim: fig4-early-depolarization-varies
+  outcome: reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig4-early-depolarization-varies
+  assumed: true
+  notes: 'Axon 2 has an early maximum of 0.48 of the late one, 12.6 msec before the peak, and axon 6 has
+    none (-0.07 of it, an average of two spikes). Under reading (a), 2 SEM, neither axon has it (axon
+    2 at 1.8 SEM). With the rate applied to elicited spikes only, reading (a) finds it in 6 (W1) or 7
+    (W2) of 8 axons and reading (b) in all eight. Question for the authors: when is the phase counted
+    as apparent?'
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+  - Reading (b), more than 0.1 of the late maximum, is assumed, because Figure 4 shows curves scaled to
+    their maximum and no SEM.
+- claim: results-model-waveforms-fail
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: No trial applies a waveform of the model.
+- claim: fig5a-two-minima-rms
+  outcome: partially_reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig5a-two-minima-rms
+  measured: 55.2
+  notes: 'There are two distinct minima, one mainly depolarizing and one mainly hyperpolarizing (cosine
+    -0.61 and -0.55). The first has 55.2% (phi 1.5) or 51.2% (phi 1) less RMS current, against 38 +/-
+    3.8%. Searches with two step sizes, changing one variable or several at a time, agree to 0.22%. Perturbed,
+    the depolarizing search returns to within 0.2% of the RMS and the hyperpolarizing one to within 2%.
+    Question for the authors: which phi and which refined end states gave Figure 5A?'
+  deviations:
+  - The optimum is found by repeated minimum-norm solutions of the linearised problem, in place of bvp4c;
+    solve_bvp on the Euler equations gives the same RMS to 0.1%.
+  - The search runs with one variable changed at a time (Methods, Calculus of variations) and with "one
+    or more" (Results, Comparison of the noise and calculus of variations methods, paragraph 1).
+  - A spike is a peak above 0 mV, 60 mV above rest, within 25 msec of the end of the stimulus.
+  - No search starts from the printed end state (E1), whose stimulus could not be solved.
+- claim: fig5b-model-matches-noise
+  outcome: partially_reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig5b-model-matches-noise
+  assumed: true
+  notes: One of two axons matches, which is not more than half. With the maxima aligned axon 2 has a cosine
+    of 0.86 (phi 1.5) or 0.73 (phi 1), higher than with the hyperpolarizing optimum (0.65 and 0.53 to
+    0.54), and axon 6 (two spikes) 0.32 to 0.44. With the ends aligned axon 2 has 0.72 (W1, phi 1.5) and
+    otherwise 0.44 to 0.58, and axon 6 is below zero. With the rate applied to elicited spikes only, 5
+    to 8 of 8 axons match with the maxima aligned and none with the ends aligned.
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+  - The outcome takes the maxima as aligned, as Figures 4 and 5 scale the curves to their maxima; with
+    the ends aligned axon 2 matches in one of four combinations of window and phi.
+- claim: fig5c-revised-model-matches
+  outcome: partially_reproduced
+  notebook: reproduce_forger_2011.ipynb
+  output: claim:fig5c-revised-model-matches
+  notes: The match holds and the loss of the early phase does not. With phi 1.5 axon 2 has a cosine of
+    0.91 to 0.93 with either alignment and window, against 0.58 to 0.86 with the original model. With
+    phi 1 it is 0.84 to 0.85 with the maxima aligned (original 0.73) and 0.35 to 0.50 with the ends aligned.
+    At least one axon also matches under the two other spike rules. The early maximum is 0.107 of the
+    late one with both phi, just above the 0.1 allowed, and larger than in the original model (0.058).
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown. The outcome is the same under all three rules, so it does not rest on this assumption.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+  - With phi 1.5 no 4 msec pulse of the revised model ends before its spike. The search there starts from
+    the original model's optimum, carried over in small steps of the changed parameter.
+- claim: fig6a-inhibitory-ratio
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: No trial has inhibitory currents only. In all 163 noise trials the mean current is below 0.13
+    of the RMS, and the trial table lists "EPSP/IPSP" for each.
+- claim: fig4-balanced-ratio
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: blocked-checks
+  notes: The claim compares with inhibitory currents, which are not in the dataset. For balanced currents
+    alone the ratio has a median of 0.71 (0.58 and 0.85, axons 2 and 6), inside the accepted 0.4 to 1.1;
+    with the rate applied to elicited spikes only the median over eight axons is 1.11 (W1) or 1.10 (W2).
+- claim: fig6b-inhibitory-matches-second-optimum
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: No trial has inhibitory currents only. The hyperpolarizing optimum of the model is computed under
+    fig5a-two-minima-rms.
+- claim: fig7a-short-excite-long-inhibit
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: No trial has 20 msec currents. The longer currents, in axon 6 only, decay in 10 msec, by their
+    labels and their autocorrelation, and none of those trials has an elicited spike at 0.05 to 1 Hz.
+    As a substitute that decides nothing, 20 spikes from faster-firing 10 msec trials have a mean current
+    of -1.89 uA/cm2 from 10 to 5 msec before the peak, against 0.00 for 1 msec currents.
+- claim: fig7b-correlations
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: As fig7a-short-excite-long-inhibit, no trial has 20 msec currents.
+- claim: fig7c-high-ph-shapes
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: Nothing in the files or on the project page says that any trial had a raised internal pH, and
+    there are no 20 msec currents.
+- claim: fig7c-difference-more-pronounced
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+  notes: As fig7c-high-ph-shapes.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The dataset holds the conditions of the 2006 paper that the archive names as its source,
+    not those of most of this paper, which the archive lists as also using it. There are no trials with
+    inhibitory currents only, with 20 msec currents, with a replayed spike-triggered average or model
+    waveform, with rectangular pulses of equal RMS current, or with a stated raised pH, and no 100 sec
+    trial. Eleven of the 24 claims read from the paper cannot be tested.
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-conditions-missing
+- kind: metadata_insufficient
+  severity: major
+  statement: Most trials replay the same noise. Of 160 noise trials longer than 2.1 sec, 56 share one
+    stimulus and 53 another, scaled in amplitude and across several axons, and the 160 hold only 15 different
+    stimuli. Neither the trial table nor the project page says so. Trials and axons are not independent
+    samples of the noise, and pooling them as if they were understates the error of an average.
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-repeated-noise
+- kind: data_missing
+  severity: major
+  statement: The voltage channel of trial 1.10 does not follow the axon. It stays between -42.0 and -39.7
+    mV (SD 0.47 mV), with no spike, under a stimulus that gives over 1,100 spikes and an SD of 17 mV in
+    trials 1.08 and 1.09. The current channel shifts by -0.34 uA/cm2 after the stimulus. Nothing marks
+    the trial as unusable.
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-trial-1-10
+- kind: metadata_error
+  severity: minor
+  statement: The RMS currents in Irms.txt differ from the traces by more than 3% in seven trials. Trial
+    2.07 is listed as 2.450 uA/cm2 and measures 2.161. In 6.02, 6.22, 6.36, 7.01, 7.02 and 7.03 the listed
+    value is close to the RMS taken with the recording offset, which the page says is not applied current
+    (7.01 is listed as 0.061 and measures 0.044).
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-irms
+- kind: metadata_error
+  severity: major
+  statement: The trial table labels the pulse trials as 5 V = 25 uA/cm2 pulses. The stimulus channel holds
+    pulses of 1 V (5 uA/cm2) in five of the seven trials and 2 V (10 uA/cm2) in two. The files do not
+    say whether the label or the scale of these trials is wrong.
+  notebook: reproduce_forger_2011.ipynb
+  output: finding-pulse-amplitude
+- kind: methods_unavailable
+  statement: Which spikes enter a spike-triggered average, and how the rate of 0.05 to 1 Hz is counted,
+    is not stated for axons that also fire on their own, as the axons of the dataset do. Did the authors
+    use such axons, and did they leave out spikes that continue a train? This attempt takes spikes after
+    50 msec of silence in trials with 0.05 to 1 Hz counting every spike. The outcomes of fig3d-spikes-above-2sd,
+    fig4-two-phases, fig4-peak-few-msec, fig4-early-depolarization-varies, fig5b-model-matches-noise and
+    seven-axons-confirmed rest on it.
+- kind: methods_unavailable
+  statement: Is an early depolarizing phase counted as apparent by its size against the late maximum or
+    by its SEM? fig4-early-depolarization-varies takes the first, more than 0.1 of the maximum. How were
+    the model and the recorded waveforms aligned in Figure 5B? fig5b-model-matches-noise takes the maxima
+    as aligned.
+- kind: methods_unavailable
+  statement: What do the reductions of about 40% and 22% measure? The paper says RMS current. From its
+    equations the reductions are 11 and 5 to 6% over the same 20 msec, 60 and 33% with each RMS over its
+    own duration, and 21 to 22 and 9 to 11% as mean square.
+- kind: paper_inconsistency
+  statement: The Methods set phi to 1.5, but the printed end of the 4 msec pulse (V 7.91, m 0.1173, n
+    0.3548) is what the equations give with phi 1 and a pulse 2% above threshold (7.925, 0.1174, 0.3548).
+    The end states of Text S1 give a spike with phi 1 and not with 1.5. The printed h (0.5954) is close
+    to its resting value, where the equations give 0.535. Which phi was used for Figures 2, 5, S1 and
+    S2?
+- kind: paper_inconsistency
+  statement: The mean Poisson rate of each current type is 1 per msec in the legend of Figure 3 and 10
+    per msec in the Methods. The dataset's trial table gives 0.1 msec between currents for all 1 msec
+    trials, which agrees with the Methods. The Methods give 10 sec periods and the Results a 100 sec trial;
+    the dataset has periods of about 10 sec.
