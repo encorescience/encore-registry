@@ -27,8 +27,8 @@ from scipy import stats
 RECORD = "11236154"  # Zenodo record id; a record id pins a version
 API = f"https://zenodo.org/api/records/{RECORD}"
 SAMPLE_RATE = 20000
-DAYS = {1: np.array([11, 13, 14, 18, 20, 25, 27, 33, 35, 41, 43, 47, 49, 54, 57, 61, 64, 68, 71, 75, 77, 82, 84, 89, 92, 95]),
-        2: np.array([3, 7, 9, 14, 17, 21, 24, 28, 31, 35, 37, 42, 44, 49, 52, 56, 59, 63, 66, 70, 76, 80, 84, 87, 90])}
+DAYS = {1: np.r_[[11, 13, 14, 18, 20, 25, 27, 33, 35], [41, 43, 47, 49, 54, 57, 61, 64, 68], [71, 75, 77, 82, 84, 89, 92, 95]],
+        2: np.r_[[3, 7, 9, 14, 17, 21, 24, 28, 31], [35, 37, 42, 44, 49, 52, 56, 59, 63], [66, 70, 76, 80, 84, 87, 90]]}
 FIRST_SESSION_S, SESSION_S = 984.9152, 1200.0
 EDGES_RAT2 = np.r_[0, FIRST_SESSION_S + SESSION_S * np.arange(25)]
 N_SAMPLES_RAT2 = 595698304  # default length of the joined recording in Concataneted_Analysis_NatCom.m
@@ -193,10 +193,21 @@ def lowess_matrix(x, span=4):
     return out
 
 
-def active_sessions(smoothed, bin_starts, edges, n_sessions):
-    """Ensembles by sessions: any 60 s bin above 2 s.d. of the smoothed trace (Figure5DF.py)."""
-    session = np.searchsorted(edges[1:], bin_starts[:smoothed.shape[1]])
+def straddling_bins(bin_starts, edges):
+    """Indices of the 60 s bins that begin in one session and end in the next."""
+    inner = edges[1:-1]
+    return np.array([i for i, (a, b) in enumerate(zip(bin_starts[:-1], bin_starts[1:])) if ((inner > a) & (inner < b)).any()])
+
+
+def active_sessions(smoothed, bin_starts, edges, n_sessions, by="start", skip=()):
+    """Ensembles by sessions: any 60 s bin above 2 s.d. of the smoothed trace (Figure5DF.py). As there, a bin belongs
+    to the session it starts in, so one that straddles a boundary counts for the earlier session. Variants that the
+    code does not have: by="middle" uses the bin's middle, and the bins in `skip` are not counted."""
+    n = smoothed.shape[1]
+    point = bin_starts[:n] if by == "start" else (bin_starts[:n] + bin_starts[1:n + 1]) / 2
+    session = np.searchsorted(edges[1:], point)
     above = smoothed > 2 * smoothed.std(1, keepdims=True)
+    above[:, np.asarray(skip, int)] = False
     return np.array([[row[session == k].any() for k in range(n_sessions)] for row in above])
 
 
@@ -215,6 +226,13 @@ def silent_gaps(active, detectable, days):
         gaps = [(q - p - 1, days[q] - days[p]) for p, q in zip(i[:-1], i[1:]) if q - p > 1 and d[p + 1:q].all()]
         out.append((max([g[0] for g in gaps], default=0), max([g[1] for g in gaps], default=0)))
     return np.array(out)
+
+
+def distinct_events(centre, within):
+    """Indices of the events left when each run of events, successive centres less than `within` s apart, is reduced to
+    its first. The paper and its code do not do this; it is a variant."""
+    order = np.argsort(centre, kind="stable")
+    return np.sort(order[np.r_[True, np.diff(centre[order]) >= within]])
 
 
 PSTH_EDGES = np.arange(67) * 0.015 - 0.5
