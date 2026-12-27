@@ -37,12 +37,17 @@ directions and compares the 10 min before and after each seizure.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The paper's code is no longer at the address it gives, and several steps are open, so each claim is run under the
-readings the claims file names. The outcomes marked as resting on an assumption change with the version of the model or
-with how the power series are computed. They follow the 2019 version of the authors' model, with Wigner-Ville power of
-each window and MATLAB's default smoothing. With the 2025 version, brain-to-heart interplay gives opposite answers on
-alpha and beta to HF, on brain to LF and on whether postictal values are lower. Heart-to-brain differences from LF
-appear, at a few channels, only with 2 s EEG power and lightly smoothed HRV power. Computing the power on whole
-recordings before cutting the windows would reproduce three more of the Figure 3 claims and lose one.
+readings the claims file names. Most of the outcomes marked as resting on an assumption change with the version of the
+model or with how the power series are computed. Two do not: the one on the right hemisphere rests on which maps the
+sentence describes, and the one on windows shorter than 5 min on running the model anew for each window. The outcomes
+follow the 2019 version of the authors' model, with Wigner-Ville power of each window and MATLAB's default smoothing.
+With the 2025 version, brain-to-heart interplay gives opposite answers on alpha and beta to HF, on brain to LF and on
+whether postictal values are lower. In 10-min windows, heart-to-brain differences from LF to delta, theta or alpha
+appear only in the 2019 version with 2 s EEG power and HRV power smoothed over 30 s or less, at up to 16 of 29
+channels (alpha). LF to beta also differs at 2 or 6 channels in the 2025 version. Computing the power on whole
+recordings before cutting the windows would reproduce three more of the Figure 3 claims and the central brain-to-HF
+claim in full, and lose one Figure 3 claim. Its smoothing window (12 min for a 2 h recording) reaches across the
+seizure, so it mixes the two periods being compared.
 
 Checks made on the data: seizure times against the EEG and the heart rate, list times against the EDF headers, sampling
 rate and units, channel names and flat or shared channels, readable heartbeats in every window, recordings deposited
