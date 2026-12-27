@@ -22,34 +22,34 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/51953469994
 outcomes:
 - claim: fig2a-fifteen-networks
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig2a-fifteen-networks
   assumed: true
-  notes: ACC and PCC-RSC-IC-Hpc are found and have the two highest peaks of the 15 components, on the midline, in
-    reversed order (15.56 for PCC-RSC-IC-Hpc, 12.71 for ACC). ACC is within tolerance of 11.7, PCC-RSC-IC-Hpc is above
-    11. Nine of the 15 labels find a component. MidCC-Amy, IC-SC, Te-OC-IC, BG-Hpc-LAC, RAPC and CG-CN-LL do not,
-    so there is no peak value for MidCC-Amy. As the mean of the bats' Z maps the two peaks are 8.49 and 10.82. All
-    five seeds give the same labels. The posterior component may be a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks
-    1.4 mm from the paper's position for the first and 1.3 mm from the second, and its time course resembles both
-    of the components that N1 finds for them (r 0.69 and 0.52). The variants find 7 to 10 labels, and only ACC, BG
-    and LAPC are found in every one. Of the seven runs 2 give partial and 5 not reproduced. In every one the highest
-    peak lies at (2, -36, 40), with Z 15.07 to 15.56, and ACC has the second highest, 12.64 to 13.10. In five the
-    label rule gives PCC-RSC-IC-Hpc to a weaker component. The runs find 7 to 10 labels, and only ACC, BG and L-Hpc-MGB
+  notes: The condition for a partial result, that ACC and PCC-RSC-IC-Hpc are found with the two highest peaks, holds
+    in 2 of seven runs of the same route and fails in 5. The main run is one of the two. In it they have the two highest
+    peaks of the 15 components, on the midline, in reversed order (15.56 for PCC-RSC-IC-Hpc, 12.71 for ACC). ACC is
+    within tolerance of 11.7, PCC-RSC-IC-Hpc is above 11. Nine of the 15 labels find a component. MidCC-Amy, IC-SC,
+    Te-OC-IC, BG-Hpc-LAC, RAPC and CG-CN-LL do not, so there is no peak value for MidCC-Amy. As the mean of the bats'
+    Z maps the two peaks are 8.49 and 10.82. All five seeds give the same labels. The posterior component may be a
+    blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from the paper's position for the first and 1.3 mm from
+    the second, and its time course resembles both of the components that N1 finds for them (r 0.69 and 0.52). The
+    variants find 7 to 10 labels, and only ACC, BG and LAPC are found in every one. Of the seven runs 2 give partial
+    and 5 not reproduced. In every one the highest peak lies at (2, -36, 40), with Z 15.07 to 15.56, and ACC has the
+    second highest, 12.64 to 13.10. In five the label rule gives PCC-RSC-IC-Hpc to a weaker component, with a peak
+    of 4.15 to 6.55. What fails is therefore the identity of the posterior component, not the presence of two dominant
+    midline components. In repeats 1 and 2 the strong one gets PCC-PPC-RAC or SC-CG-Hpc, neither counted as found,
+    which follows from the least total distance over all labels. To relabel it because it is the strongest would be
+    circular, since the rank of the peaks is what the claim tests. Where the weaker component counts as found it lies
+    0.73 to 0.97 mm from the paper's position. To give the label to the strong one would add 0.61, 1.64 and 1.25 mm
+    to the total distance of the 15 labels in repeats 1, 3 and 6, but only 0.11 mm in repeats 2 and 5. If both of
+    those went the other way, 4 of 7 runs would give partial, so the outcome rests on the label rule. N1 in both forms
+    and N2 without voxelwise detrending would give partial. The runs find 7 to 10 labels, and only ACC, BG and L-Hpc-MGB
     are found in all. The five ICA seeds of the main run agree. The outcome is marked seed-sensitive because the repeats,
     which start from random draws, do not. For the paper's authors, which GIFT version and settings were used, what
     the peak Z is the maximum of, and what rule gave a component its label?
   seed_sensitive: true
-  proposed:
-    outcome: not_reproduced
-    reason: The condition for a partial result, that ACC and PCC-RSC-IC-Hpc have the two highest peaks, holds in 2
-      of seven runs of the same route and fails in 5, where the component labelled PCC-RSC-IC-Hpc peaks at 4.15 to
-      6.55. The rule, set before any repeat was seen, is that an outcome must hold in more than half of the seven
-      runs. The change depends on the label rule. In all seven runs the highest peak lies at (2, -36, 40), 1.4 mm
-      from the paper's PCC-RSC-IC-Hpc and 1.3 mm from its MidCC-Amy, and if that component were called PCC-RSC-IC-Hpc
-      each time, the two networks would have the two highest peaks in all seven. Shown in the outputs repeats and
-      repeat-outcomes.
-  deviations: &id001
+  deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
   - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
     the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
@@ -66,7 +66,10 @@ outcomes:
     not give. Realignment is written in Python, not run in SPM12.
   - The nonlinear registration enlarges rounding errors, and which networks the ICA finds changes with them. The arithmetic
     is held to AVX2 instructions so that the run repeats. The route was run seven times, the main run and six repeats
-    from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the main run's.
+    from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the one most of the seven runs give, not
+    the main run's. The rule that an outcome must hold in more than half of the seven runs is this attempt's own.
+    It was written before any of the six repeats was looked at, but after two earlier executions of the main analysis
+    had been seen, and one trial repeat was printed after it was written.
 - claim: results-top-three-midline-bilateral
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
@@ -190,7 +193,24 @@ outcomes:
     pairs number 22 to 28 and negative 3 or 4, and after FDR 0 to 9 and 0 or 1. The five ICA seeds of the main run
     agree. The outcome is marked seed-sensitive because the repeats, which start from random draws, do not.
   seed_sensitive: true
-  deviations: *id001
+  deviations: &id001
+  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
+  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. In the six repeats 1.0 mm leaves 4 to 6, and in the run the
+    round 2 verifier reviewed it left 1. A mirrored peak is allowed for BG and Te-OC-IC, which Figures S4 and S10
+    show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
+  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
+    not give. Realignment is written in Python, not run in SPM12.
+  - The nonlinear registration enlarges rounding errors, and which networks the ICA finds changes with them. The arithmetic
+    is held to AVX2 instructions so that the run repeats. The route was run seven times, the main run and six repeats
+    from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the main run's.
 - claim: fig3-acc-pcc-rsc-connectivity
   outcome: reproduced
   notebook: reproduce_washington_2024.ipynb
@@ -207,8 +227,10 @@ outcomes:
     the other two variants do not find PCC-RSC-IC-Hpc. The other label rule, by map value, picks another component
     for it, with Z 0.049. Leaving out one more bat gives P below 0.05 in about half of the eight runs. Of the seven
     runs 4 give reproduced (Z 0.350, 0.109, 0.349 and 0.127), 2 not reproduced (0.067 and 0.084, outside tolerance),
-    and 1 does not find PCC-RSC-IC-Hpc. The five ICA seeds of the main run agree. The outcome is marked seed-sensitive
-    because the repeats, which start from random draws, do not.
+    and 1 does not find PCC-RSC-IC-Hpc. The four do not all use the same component. The main run and repeat 4 use
+    the strong posterior one, and repeats 1 and 6 the weaker one, the ambiguity on which fig2a-fifteen-networks fails.
+    The five ICA seeds of the main run agree. The outcome is marked seed-sensitive because the repeats, which start
+    from random draws, do not.
   seed_sensitive: true
   deviations: *id001
 - claim: fig3-acc-lapc-connectivity
@@ -222,18 +244,26 @@ outcomes:
     The paper's run on the same eight bats gives 0.238 and P = 0.002 (Table S3). Five seeds agree. Both networks are
     found in all five variants, with P of 0.015 or below in each, and in three of them the pair survives FDR, which
     would be reproduced. LAPC is found in 4 of the seven runs, with Z 0.248, 0.255, 0.239 and 0.261 and P 0.0036 to
-    0.0048. The pair survives FDR in one of them. So 3 runs give partial, 1 reproduced and 3 blocked. The five ICA
-    seeds of the main run agree. The outcome is marked seed-sensitive because the repeats, which start from random
-    draws, do not.
+    0.0048. The pair survives FDR in one of them. So 3 runs give partial, 1 reproduced and 3 blocked. Partial or better
+    has 4 of 7, and partial is the lower of the two outcomes still possible. LAPC is found in only 4 of 7 runs, and
+    whether the pair survives FDR is unsettled. The five ICA seeds of the main run agree. The outcome is marked seed-sensitive
+    because the repeats, which start from random draws, do not.
   seed_sensitive: true
   proposed:
     outcome: blocked
     blocked_by: other
     reason: No outcome holds in more than half of seven runs of the same route. Three give partial, one reproduced,
-      and three do not find LAPC. The variants cannot fill the gap, since they give partial and reproduced. The rule,
-      set before any repeat was seen, is that an outcome must hold in more than half of the seven runs. In every run
-      and variant that finds both networks the pair is positive with P of 0.015 or below, so nothing here speaks against
-      the claim. Shown in the outputs repeats and repeat-outcomes.
+      and three do not find LAPC. The variants cannot fill the gap, since they give partial and reproduced. The attempt's
+      own rule is that an outcome must hold in more than half of the seven runs. In every run and variant that finds
+      both networks the pair is positive with P of 0.015 or below, so nothing here speaks against the claim. Shown
+      in the outputs repeats and repeat-outcomes. The rule was written before any of the six repeats was looked at,
+      but after two earlier executions had been seen. The round 3 verifier did not agree and keeps partially_reproduced,
+      still marked seed-sensitive. The main run meets the partial criterion, and 4 of 7 runs give partial or better.
+      All five variants find both networks and meet it too. The three runs that cannot read the pair are blocked only
+      because the variants split between partial and reproduced, and not reproduced is not among the possible outcomes
+      in any of them. The rule treats partial and reproduced as unrelated outcomes, but they are ordered. The open
+      question is partial or reproduced, not whether the claim can be tested. The author finds this argument sound
+      and does not press the proposal.
   deviations: *id001
 - claim: fig3-rapc-no-connectivity
   outcome: blocked
@@ -319,30 +349,47 @@ outcomes:
     is held to AVX2 instructions so that the run repeats. The route was run seven times, the main run and six repeats
     from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the main run's.
 - claim: fig3-pcc-rsc-lapc
-  outcome: reproduced
+  outcome: blocked
+  blocked_by: other
   notebook: reproduce_washington_2024.ipynb
   output: claim:fig3-pcc-rsc-lapc
   measured: 0.1393
-  assumed: true
-  notes: Mean Fisher Z 0.139 (95% half width 0.131), P = 0.0403, against 0.1296 (tolerance 0.12) and P = 0.039. The
-    criterion is met, with P just below the threshold. Five seeds give P 0.0399 to 0.0404. No variant agrees. N1 gives
-    Z 0.045 and 0.101 with P = 0.53 and 0.34, which would be partial, and N2 without voxelwise detrending Z 0.280
-    with P = 0.027, above the tolerance. The other two do not find PCC-RSC-IC-Hpc. The posterior component may be
-    a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from the paper's position for the first and 1.3 mm from
-    the second, and its time course resembles both of the components that N1 finds for them (r 0.69 and 0.52). Both
-    networks are found in 3 of the seven runs, the main run and two repeats with Z -0.120 (P = 0.086) and -0.146 (P
-    = 0.0495). So 1 run gives reproduced, 2 not reproduced and 4 blocked. The five ICA seeds of the main run agree.
-    The outcome is marked seed-sensitive because the repeats, which start from random draws, do not.
+  notes: Four of seven runs of the same route do not find both networks, and the runs and variants that do find them
+    disagree. In the main run mean Fisher Z is 0.139 (95% half width 0.131) and P = 0.0403, against 0.1296 (tolerance
+    0.12) and P = 0.039. The criterion is met there and nowhere else, with P just below the threshold. Five seeds
+    give P 0.0399 to 0.0404. No variant agrees. N1 gives Z 0.045 and 0.101 with P = 0.53 and 0.34, which would be
+    partial, and N2 without voxelwise detrending Z 0.280 with P = 0.027, above the tolerance. The other two do not
+    find PCC-RSC-IC-Hpc. The posterior component may be a blend of PCC-RSC-IC-Hpc and MidCC-Amy. It peaks 1.4 mm from
+    the paper's position for the first and 1.3 mm from the second, and its time course resembles both of the components
+    that N1 finds for them (r 0.69 and 0.52). Both networks are found in 3 of the seven runs, the main run and two
+    repeats with Z -0.120 (P = 0.086) and -0.146 (P = 0.0495). So 1 run gives reproduced, 2 not reproduced and 4 blocked.
+    The change of sign follows the label. In those two repeats PCC-RSC-IC-Hpc is the weaker posterior component and
+    the strong one is called MidCC-Amy. The strong component's correlation with LAPC is positive in all four runs
+    that find LAPC (0.139, 0.143, 0.154 and 0.161). The claim is undecided because the posterior component cannot
+    be identified. The five ICA seeds of the main run agree. The outcome is marked seed-sensitive because the repeats,
+    which start from random draws, do not.
   seed_sensitive: true
-  proposed:
-    outcome: blocked
-    blocked_by: other
-    reason: The criterion is met in the main run only. Four of seven runs of the same route do not find both networks,
-      and the variants disagree about what would follow. The two repeats that find both give -0.120 and -0.146, which
-      would be not reproduced, as the round 2 verifier gave it on another execution. The rule, set before any repeat
-      was seen, is that an outcome must hold in more than half of the seven runs. Shown in the outputs repeats and
-      repeat-outcomes.
-  deviations: *id001
+  deviations:
+  - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
+  - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
+    the paper used, and the paper's route is followed (N3), mean EPI to the bat's T2 scan and T2 scan to the template
+    (Methods, Preprocessing and Registration), with ANTs SyN in place of SPM's geodesic shooting. The template is
+    put in the authors' coordinates by fitting it to the average mean EPI. The first version of this attempt placed
+    the runs by their headers alone (N1). N3 replaced it on the verifier's objection, before any network from N3 had
+    been seen. N1 and a nonlinear step to the group mean EPI (N2) are variants, each with and without voxelwise detrending.
+  - Assumption. Labels follow reading I-b, by peak position. A label counts as found when the component's peak lies
+    within 1.5 mm of the paper's and its map is 1 or more at the paper's peak. The paper gives no such rule. Limits
+    of 1.0 and 2.0 mm give 7 and 9 labels in place of 9. In the six repeats 1.0 mm leaves 4 to 6, and in the run the
+    round 2 verifier reviewed it left 1. A mirrored peak is allowed for BG and Te-OC-IC, which Figures S4 and S10
+    show with two lateral peaks. Reading I-a needs the authors' region delineations, which are not deposited.
+  - Group ICA is written in Python with GIFT's documented defaults, not run in GIFT, whose version the paper does
+    not give. Realignment is written in Python, not run in SPM12.
+  - The nonlinear registration enlarges rounding errors, and which networks the ICA finds changes with them. The arithmetic
+    is held to AVX2 instructions so that the run repeats. The route was run seven times, the main run and six repeats
+    from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the one most of the seven runs give, not
+    the main run's. The rule that an outcome must hold in more than half of the seven runs is this attempt's own.
+    It was written before any of the six repeats was looked at, but after two earlier executions of the main analysis
+    had been seen, and one trial repeat was printed after it was written.
 - claim: fig3-midcc-amy-correlations
   outcome: not_reproduced
   notebook: reproduce_washington_2024.ipynb
@@ -417,29 +464,29 @@ outcomes:
   notes: Neither IC-SC nor BG-Hpc-LAC finds a component in the main analysis. N1 finds the first and N2 the second,
     and no variant finds both. Five of the six repeats find both, with Z 0.195 to 0.296 and P 0.0006 to 0.014, all
     within tolerance of 0.2305. The pair survives FDR in three of them, which would be reproduced, and not in two,
-    which would be partial. No outcome has more than half of the seven runs, so the claim stays blocked. The paper
-    says BG-Hpc-LAC survives without Bat 4, so its absence is this attempt's and not shown to be the dataset's. The
-    five ICA seeds of the main run agree that it is blocked.
+    which would be partial. No outcome has more than half of the seven runs. Partial or better has 5, the argument
+    that kept fig3-acc-lapc-connectivity from being blocked. Here the main run cannot read the pair, no variant can
+    supply it, and not reproduced stays possible where it is not read, which the variants exclude for ACC with LAPC.
+    No change was proposed or reviewed, so the claim stays blocked. The paper says BG-Hpc-LAC survives without Bat
+    4, so its absence is this attempt's and not shown to be the dataset's. The five ICA seeds of the main run agree
+    that it is blocked.
   seed_sensitive: true
 - claim: fig3-cgcn-mgb-negative
-  outcome: not_reproduced
+  outcome: blocked
+  blocked_by: other
   notebook: reproduce_washington_2024.ipynb
   output: pairs-without-a-network
-  assumed: true
-  notes: MGB-Dien is found, with a mean of 0.051 over its 14 pairs and 0.144 over its three pairs with P < 0.05, neither
-    negative. CG-CN-LL was not found here. In the four variants that find it its mean is positive under both readings
-    (0.043 to 0.108 over all pairs, 0.189 to 0.268 over the significant ones). N1 alone has a negative mean for MGB-Dien,
-    and judged by itself would be partial. MGB-Dien is found in 2 of the seven runs, with positive means in both.
-    Those give not reproduced and the other 5 cannot be decided. The five ICA seeds of the main run agree. The outcome
-    is marked seed-sensitive because the repeats, which start from random draws, do not.
+  notes: Five of seven runs of the same route do not find MGB-Dien, and the variants disagree about its sign, so partial
+    and not reproduced both stay possible. In the main run MGB-Dien is found, with a mean of 0.051 over its 14 pairs
+    and 0.144 over its three pairs with P < 0.05, neither negative. CG-CN-LL was not found here. In the four variants
+    that find it its mean is positive under both readings (0.043 to 0.108 over all pairs, 0.189 to 0.268 over the
+    significant ones). Full reproduction is excluded, since CG-CN-LL has a positive mean in every run and variant
+    that finds it. N1 alone has a negative mean for MGB-Dien, -0.152 from a single pair and -0.007 over all 14, close
+    to zero, and judged by itself would be partial. N1 has no normalization. The evidence leans towards not reproduced
+    and does not settle it. MGB-Dien is found in 2 of the seven runs, with positive means in both. Those give not
+    reproduced and the other 5 cannot be decided. The five ICA seeds of the main run agree. The outcome is marked
+    seed-sensitive because the repeats, which start from random draws, do not.
   seed_sensitive: true
-  proposed:
-    outcome: blocked
-    blocked_by: other
-    reason: Five of seven runs of the same route do not find MGB-Dien, and the variants disagree about its sign, so
-      not reproduced and partial both stay possible. The round 2 verifier gave the same outcome on another execution.
-      The rule, set before any repeat was seen, is that an outcome must hold in more than half of the seven runs.
-      Shown in the outputs repeats and repeat-outcomes.
   deviations:
   - Eight of nine bats. Bat 4 (sub-10) has no resting-state run in the dataset.
   - Assumption. The study template is not deposited. It is made again here from the deposited T2 scans of the 13 bats
@@ -460,7 +507,10 @@ outcomes:
     seen, and this way of applying it afterwards.
   - The nonlinear registration enlarges rounding errors, and which networks the ICA finds changes with them. The arithmetic
     is held to AVX2 instructions so that the run repeats. The route was run seven times, the main run and six repeats
-    from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the main run's.
+    from T2 poses shifted at random by about 1e-7 mm. The outcome stated is the one most of the seven runs give, not
+    the main run's. The rule that an outcome must hold in more than half of the seven runs is this attempt's own.
+    It was written before any of the six repeats was looked at, but after two earlier executions of the main analysis
+    had been seen, and one trial repeat was printed after it was written.
 - claim: figs23a-seed-pcc-rsc
   outcome: partially_reproduced
   notebook: reproduce_washington_2024.ipynb
@@ -1561,3 +1611,70 @@ verifications:
     outcome: blocked
     reason: I agree without reservation. The notes for some of the blocked claims are stale.
     response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The four proposed changes of outcome and the analysis behind them in the executed notebook. Nothing
+    else was reviewed. The verifier read the code and did not run it. It agreed with three and disagreed with one.
+    It asked that the record say what had been seen when the majority rule was set, which the deviations of the changed
+    claims now do. It also asked for notes on two claims not under review, fig3-icsc-bghpclac-connectivity and fig3-acc-pcc-rsc-connectivity,
+    which were added without a change of outcome. Its report is transcripts/washington-2024/verifier-3-report.md.
+    After the round the entry was re-run in full with this table added. The helper now frees memory earlier in the
+    noise fit, after one run was stopped there, and this changes no number.
+  results:
+  - claim: fig2a-fifteen-networks
+    agrees: true
+    outcome: not_reproduced
+    reason: Partial needs ACC and PCC-RSC-IC-Hpc to be found with the two highest peaks. That holds in 2 of 7 runs
+      and fails in 5 (cells 28, 29). In those five, the component labelled PCC-RSC-IC-Hpc peaks at 4.15 to 6.55. The
+      dependence on labels is real, and the author discloses it. I would not relabel the strong component PCC-RSC-IC-Hpc.
+      Doing so because it is the strongest would be circular, since peak rank is what the claim tests. Position does
+      not favour it either. The record should state the limits of this outcome. What fails is the identity of the
+      posterior component, not the presence of two dominant midline components. The variants N1 (both forms) and N2
+      without voxelwise detrending would give partial (cell 32). One gap. The position of the weaker component in
+      each repeat is not printed, so I could not check how close those assignments were.
+    response: Changed from partially reproduced to not reproduced, and the proposal removed. The notes and the notebook
+      now state the limits the verifier names. The place of the component labelled PCC-RSC-IC-Hpc is now printed for
+      every run, with the total distance added if the strong component had the label. The weaker one lies 0.73 to
+      0.97 mm from the paper's position in the four repeats where it counts as found. The label is clear in repeats
+      1, 3 and 6 (0.61, 1.64 and 1.25 mm added) and close to a tie in repeats 2 and 5 (0.11 mm each). If both went
+      the other way, 4 of 7 runs would give partial. The verifier had not seen these numbers when it agreed. The rule
+      is applied as written, the outcome follows it, and the text says how close it is.
+  - claim: fig3-acc-lapc-connectivity
+    agrees: false
+    outcome: partially_reproduced
+    reason: The main run meets the partial criterion, and 4 of 7 runs give partial or better (cells 28, 29, 53). The
+      open question is partial or reproduced, not whether the claim can be tested. All five variants also find both
+      networks and meet it. The three "blocked" runs are blocked only because the variants split between partial and
+      reproduced (cells 29, 45). Not reproduced is not among the possible outcomes in any of them. The author's rule
+      treats partial and reproduced as unrelated outcomes. They are ordered, and "partial or better" has the majority
+      the rule asks for. Partial is the lower of the two outcomes still possible. The note should say that LAPC is
+      found in only 4 of 7 runs and that FDR survival is unsettled.
+    response: Outcome kept as partially reproduced, marked seed-sensitive. The proposal stays on record with this
+      view added to its reason, and the author does not press it. The notes now say that LAPC is found in only 4 of
+      7 runs and that FDR survival is unsettled. The same argument is now addressed for fig3-icsc-bghpclac-connectivity,
+      which stays blocked, since its main run and variants never find both networks and not reproduced stays possible
+      there.
+  - claim: fig3-pcc-rsc-lapc
+    agrees: true
+    outcome: blocked
+    reason: The criterion is met in the main run only (cells 28, 59). Four of 7 runs lack one of the networks, and
+      the other two give negative means. The variants give partial, partial and not reproduced (cell 45). The reason
+      should add that the sign change follows the label. In repeats 3 and 6, PCC-RSC-IC-Hpc is the weaker component
+      and the strong one is called MidCC-Amy. The strong component's correlation with LAPC is positive in all four
+      runs that find LAPC, 0.139, 0.143, 0.154 and 0.161 (cell 28). The claim is therefore undecided because the posterior
+      component cannot be identified. My round 2 outcome of not reproduced applied to that execution alone (Z -0.0097).
+    response: Changed from reproduced to blocked (other), and the proposal removed. The mark for resting on an assumption
+      is dropped, since a blocked outcome may not carry it. The notes and the notebook now say that the change of
+      sign follows the label. The measured value kept is the main run's.
+  - claim: fig3-cgcn-mgb-negative
+    agrees: true
+    outcome: blocked
+    reason: MGB-Dien is found in 2 of 7 runs (cell 28). The variants disagree on its sign, so partial and not reproduced
+      both stay possible in the other five (cells 29, 45, 95). Full reproduction is excluded. CG-CN-LL has a positive
+      mean, under both readings, in every run and variant that finds it (cells 28, 95). The evidence leans towards
+      not reproduced, but does not settle it. The only negative value comes from N1, which has no normalization, and
+      over all pairs it is close to zero. The note should say so.
+    response: Changed from not reproduced to blocked (other), and the proposal removed. The mark for resting on an
+      assumption is dropped, since a blocked outcome may not carry it. The notes and the notebook now say which way
+      the evidence leans and where the negative value comes from.

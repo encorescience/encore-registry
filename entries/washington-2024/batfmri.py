@@ -766,18 +766,20 @@ def first_level(url, brain, first_onsets=(0.0, 16.0, 32.0), n_vols=816):
         pin = np.linalg.pinv(d)
         res = y - (y @ pin.T) @ d.T
         rho = float((res[ok, 1:] * res[ok, :-1]).sum() / (res[ok] ** 2).sum())
+        del res                                       # arrays of voxels x time are freed as soon as they are used
         wh = lambda a: np.concatenate([a[..., :1] * np.sqrt(1 - rho ** 2), a[..., 1:] - rho * a[..., :-1]], -1)
         dw = wh(d.T).T
         yw = wh(y)
         pin = np.linalg.pinv(dw)
         b = yw @ pin.T
         res = yw - b @ dw.T
+        del yw
         df = n - np.linalg.matrix_rank(dw)
         s2 = (res ** 2).sum(1) / df
         out[f0] = dict(con=b[:, 0], s2=s2, c=float((pin @ pin.T)[0, 0]), df=df, rho=rho,
                        smooth=_lambda(res[ok] / np.sqrt(np.maximum(s2[ok], 1e-12) * df)[:, None], _unmask(ok, brain)))
+        del res
         if f0 == first_onsets[0]:
-            del yw, res
             tc = y - b[:, 2:] @ d[:, 2:].T            # drift removed, for the block averages
             lag = np.arange(-1, 16)
             avg = np.zeros((len(y), len(lag)), "f4")
@@ -786,6 +788,7 @@ def first_level(url, brain, first_onsets=(0.0, 16.0, 32.0), n_vols=816):
             for k in on:
                 avg += tc[:, k - 1:k + 16]
             out["avg"], out["n_blocks_avg"] = avg / len(on), len(on)
+            del tc
     return out
 
 
