@@ -54,7 +54,7 @@ import tifffile
 from isal import isal_zlib
 from numba import njit
 from scipy import signal, stats
-from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
+from scipy.ndimage import gaussian_filter, label, map_coordinates, maximum_filter
 
 DATASET_ID = "3372782"        # Zenodo record; the only version of concept 3372781
 DATASET_VERSION = "3372782"
@@ -309,14 +309,113 @@ def _anatomy(name, member, tar, store):
             image = t.asarray()
         store.setdefault("mips", {})[int(base[1:-4])] = image if image.ndim == 2 else image[0]
         return hashlib.md5(data).hexdigest()
-    if base == "c189 pSam inj islet 69.lsm":   # the one image of the Intensities table whose raw stack is here
-        stack = np.squeeze(tifffile.TiffFile(io.BytesIO(tar.extractfile(member).read())).series[0].asarray())
-        store["raw189"] = {"shape": stack.shape, "sum": stack[29:65, 2].sum(0, dtype=np.int64), "max": stack[29:65, 2].max(0)}
-        return ""
+    if base in RAW_STACKS:
+        data = tar.extractfile(member).read()
+        stack = np.squeeze(tifffile.TiffFile(io.BytesIO(data)).series[0].asarray())
+        if base == "c189 pSam inj islet 69.lsm":   # the one image of the Intensities table whose raw stack is here
+            store["raw189"] = {"shape": stack.shape, "sum": stack[29:65, 2].sum(0, dtype=np.int64), "max": stack[29:65, 2].max(0),
+                               # rows 120 to 420, columns 380 to 768: the process that crosses the axon of cell 26 in projection
+                               "upper": stack[15:46, 2, 120:420, 380:].max(0), "lower": stack[48:76, 2, 120:420, 380:].max(0),
+                               "profile": stack[:, 2, 279:293, 500:530].max(1)}
+        channel, um, dz, views = RAW_STACKS[base]
+        for label, _, elbow in views:
+            store.setdefault("crossings", {})[label] = _crossing(stack[:, channel], um, dz, elbow) | {"file": base}
+        return hashlib.md5(data).hexdigest()
     if base.endswith(".traces"):
-        store.setdefault("traces", {})[name] = _trace_paths(tar.extractfile(member).read())
+        data = tar.extractfile(member).read()
+        store.setdefault("traces", {})[name] = _trace_paths(data)
+        store.setdefault("voxels", {})[base] = _trace_paths(data, "xyz")
         return ""
     return None
+
+
+# The raw stack each neuron was traced in: channel of the traced fluorescence, um per pixel, um per slice, and for each
+# neuron its label (cell, or cell and age in dpf), its .traces file and the voxel (x, y, z) at which its axon turns
+# rostrally after the midline. Where a stack is there twice (.lsm and .tif) this is the copy the trace lies on: the one
+# in which the traced voxels are bright (shown in the notebook). Cells 24 (c099) and 25 (c101) have no raw stack.
+RAW_STACKS = {
+    "c013 pSam-gal4 inj chr2 Med dendrite.lsm": (0, 0.621, 0.974, [("1", "c013a dendrite.traces.traces", (425, 283, 40))]),
+    "c043 psam-gal4 uas-chr2 islet-gfp 2x1 multiple cells 5dpf bilat 3.lsm": (0, 0.621, 1.0, [("2", "c043.traces.traces", (555, 228, 40))]),
+    "c045 corrected.tif": (1, 0.621, 1.0, [("3", "c045.traces.traces", (500, 248, 38))]),
+    "c046 shifted.tif": (1, 0.621, 1.0, [("4", "c046.traces.traces", (510, 259, 90))]),
+    "c047 psam 3 color 1.tif": (1, 0.554, 1.009, [("5", "c047a.traces.traces", (546, 383, 80))]),
+    "c049 psam 3 color 3.tif": (1, 0.615, 1.009, [("6", "c049a.traces.traces", (496, 364, 143))]),
+    "c050 psam 2x1 c.lsm": (0, 0.621, 1.0, [("7", "c050.traces.traces.traces", (630, 228, 73))]),
+    "c051 psam 3 color 4.tif": (1, 0.692, 1.009, [("8", "c051.traces.traces.traces", (430, 391, 81))]),
+    "c052 psam 1x1 dim tan.lsm": (0, 0.621, 1.0, [("9", "c052.traces.traces", (411, 233, 38))]),
+    "c053 psam 3 color 5 great tan.tif": (1, 0.692, 0.988, [("10", "c053a.traces.traces", (557, 354, 109))]),
+    "c063 same good tan fish 10dpf full.tif": (1, 0.346, 0.994, [("10, 11 dpf", "c063.traces.traces", (803, 520, 111))]),
+    "c057 psam-gal4 inj uas chr2 isl many cells.lsm": (0, 0.414, 1.0, [("11", "c057.traces.traces.traces", (716, 312, 84))]),
+    "c065 psam gal4 inj uas cyt islet gret tan.lsm": (0, 0.621, 0.751, [
+        ("12", "c065a.traces.traces", (674, 246, 84)), ("13", "c065b.traces.traces", (651, 264, 84)), ("14", "c065c.traces.traces", (768, 262, 89))]),
+    "c075 islet and psam 3.tif": (0, 0.621, 1.494, [("15", "c075a.traces.traces", (421, 255, 57))]),
+    "c075 islet and psam 3 8dpf.lsm": (1, 0.519, 1.49, [("15, 8 dpf", "c075a 8dpf.traces.traces", (714, 515, 59))]),
+    "c076 islet and psam 4.lsm": (2, 0.554, 0.669, [("16", "c076a.traces.traces", (645, 345, 158)), ("17", "c076b.traces.traces", (570, 335, 135))]),
+    "c081 islet and psam 8.lsm": (2, 0.461, 0.827, [("18 and 19", "c081.traces.traces", (609, 315, 100))]),
+    "c081 islet and psam 8 8dpf.lsm": (2, 0.395, 1.49, [("18 and 19, 8 dpf", "c081 8dpf.traces.traces", (862, 395, 48))]),
+    "c081 islet and psam 8 11dpf.lsm": (2, 0.519, 0.988, [("18 and 19, 11 dpf", "c081 11dpf.traces.traces.traces", (695, 480, 132))]),
+    "c084 islet and psam 11.lsm": (2, 0.554, 1.5, [("20", "c084.traces.traces", (605, 370, 70))]),
+    "c085 psam cytobow inj.lsm": (1, 0.692, 1.0, [("21", "c085.traces.traces", (492, 358, 133))]),
+    "c086 psam cytobow inj.lsm": (1, 0.692, 1.0, [("22", "c086.traces.traces", (487, 265, 57))]),
+    "c088 psam-gal4 and cyt inj islet.lsm": (1, 0.615, 1.0, [("23", "c088.traces.traces", (523, 243, 75))]),
+    "c189 pSam inj islet 69.lsm": (2, 0.692, 0.988, [("26", "c189.traces", (493, 357, 57))]),
+    "c272 PSAM INJ ISLET ATH5MRFP.tif": (1, 0.830, 1.068, [("27", "c272.traces", (375, 231, 62))]),
+}
+
+
+def _crossing(stack, um, dz, elbow, reach=((40, 110), (40, 40), (36, 36))):
+    """The part of a raw stack (z, y, x) around the elbow: 40 um rostral to 110 um caudal, 40 um to each side, 36 um up and down."""
+    box = []
+    for at, size, (less, more), n in zip(elbow, (um, um, dz), reach, stack.shape[::-1]):
+        box.append((max(0, round(at - less / size)), min(n, round(at + more / size) + 1)))
+    (x0, x1), (y0, y1), (z0, z1) = box
+    return {"stack": stack[z0:z1, y0:y1, x0:x1].copy(), "origin": np.array([x0, y0, z0]), "elbow": np.array(elbow),
+            "size": np.array([um, um, dz]), "mean": float(stack.mean())}
+
+
+def trace_in_crossing(crossing, paths):
+    """The traced voxels (x, y, z) that fall in the cut-out, counted from its corner."""
+    q = (np.vstack(paths) - crossing["origin"]).astype(int)
+    return q[((q >= 0) & (q < crossing["stack"].shape[::-1])).all(1)]
+
+
+def joined_level(crossing, paths, caudal=30, depth=8, side=15):
+    """How bright the dimmest point is on the brightest way from the traced axon at the elbow to a plane `caudal` um behind it.
+
+    Only voxels within `depth` um above or below and `side` um beside the elbow count. In units of the noise (scaled median
+    absolute deviation) over the median of that box, after a light blur. Also the median level of the trace itself.
+    """
+    x, y, z = crossing["elbow"] - crossing["origin"]
+    um, _, dz = crossing["size"]
+    x0, x1 = max(0, round(x - 10 / um)), round(x + caudal / um) + 1
+    y0, y1 = max(0, round(y - side / um)), round(y + side / um) + 1
+    z0, z1 = max(0, round(z - depth / dz)), round(z + depth / dz) + 1
+    v = gaussian_filter(crossing["stack"][z0:z1, y0:y1, x0:x1].astype(np.float32), (0.6, 0.8, 0.8))
+    centre = np.median(v)
+    v = (v - centre) / (1.4826 * np.median(np.abs(v - centre)) + 0.3)
+    q = trace_in_crossing(crossing, paths) - [x0, y0, z0]
+    q = q[((q >= 0) & (q < v.shape[::-1])).all(1) & (np.abs(q[:, 0] + x0 - x) * um < 10)]
+    low, high = 0.0, 300.0
+    for _ in range(14):
+        middle = (low + high) / 2
+        labels, _n = label(v > middle)
+        joined = set(labels[q[:, 2], q[:, 1], q[:, 0]]) & set(np.unique(labels[:, :, -1])) - {0}
+        low, high = (middle, high) if joined else (low, middle)
+    return low, float(np.median(v[q[:, 2], q[:, 1], q[:, 0]]))
+
+
+def slab(crossing, paths, above, below):
+    """Largest value over a range of depth (um from the elbow, negative is a lower slice number), scaled for display, and the trace in it."""
+    um, _, dz = crossing["size"]
+    z = crossing["elbow"][2] - crossing["origin"][2]
+    a, b = max(0, round(z + above / dz)), max(1, round(z + below / dz) + 1)
+    v = gaussian_filter(crossing["stack"][a:b].astype(np.float32), (0.6, 0.7, 0.7)).max(0)
+    low, high = np.percentile(v, [25, 99.3])
+    q = trace_in_crossing(crossing, paths)
+    q = q[(q[:, 2] >= a) & (q[:, 2] < b)]
+    x, y = crossing["elbow"][:2] - crossing["origin"][:2]
+    n, m = v.shape
+    return np.clip((v - low) / (high - low + 1e-6), 0, 1) ** 0.6, (-x * um, (m - x) * um, (n - y) * um, -y * um), (q[:, :2] - [x, y]) * um
 
 
 TRIAL_SECONDS = 5.02   # interval between trials, from the raw trial counter
@@ -350,10 +449,10 @@ def _cells(buffer):
     return out
 
 
-def _trace_paths(data):
+def _trace_paths(data, names=("xd", "yd", "zd")):
     text = gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data
     root = ET.fromstring(re.sub(rb"<!DOCTYPE.*?\]>", b"", text, flags=re.S))
-    return [np.array([[float(p.get(c)) for c in ("xd", "yd", "zd")] for p in path.findall("point")])
+    return [np.array([[float(p.get(c)) for c in names] for p in path.findall("point")])
             for path in root.findall("path") if path.find("point") is not None and path.find("point").get("xd")]
 
 
