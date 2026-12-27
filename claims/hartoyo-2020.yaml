@@ -1,0 +1,425 @@
+# Claims for Hartoyo, Cadusch, Liley and Hicks (2020), PLOS Computational Biology,
+# doi:10.1371/journal.pcbi.1007662, on PhysioNet eegmmidb.
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-27, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by PubMed Central (PMC7217488, JATS
+# flattened to paper/10.1371-journal.pcbi.1007662.txt), with S1 Appendix (Figs A to D) and the
+# response to reviewers (S2). The article PDF was not supplied, and the text does not hold the
+# numbers printed inside Figures 1 to 5, so those figures were read from the journal's own page
+# (journals.plos.org, figure images g001 to g005). Eq 7 was checked in the journal's XML, because
+# the flattened text drops the square root over the 2.
+#
+# Code read: github.com/cds-swinburne/Hartoyo-et-al-2020-DATA-n-CODE, commit
+# 49c4f5bdbeed7697ce507177e29ad7c86cba12a8 (2020-01-21). It holds the Matlab code of the fits and
+# of every figure, and the Fig 3 notebook. It does not hold the code that turns EEG into spectra.
+# Its data files (the 82 pairs of spectra, the subject indices and the fitted parameter sets) were
+# seen by name only and not opened.
+#
+# Cited methods read: ref 33 (Hartoyo et al. 2019, doi:10.1371/journal.pcbi.1006694), Methods, to
+# which this paper defers for the data and the fitting scheme ("as in our previous study").
+#
+# Data the paper used: EEG of 82 of the 109 subjects of eegmmidb, one eyes-closed (EC) and one
+# eyes-open (EO) recording each, one occipital electrode. The archive's description lists two
+# one-minute baseline runs per subject, one with eyes open and one with eyes closed, 64 channels,
+# 160 Hz. Ref 33 names the electrode (Oz) and the selection (a clear alpha peak in the eyes-closed
+# task). The 82 subjects, from the panel labels of Fig A, are 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14,
+# 15, 16, 17, 18, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 34, 35, 38, 40, 41, 42, 43, 44, 47,
+# 48, 50, 52, 54, 55, 56, 57, 59, 60, 61, 62, 64, 65, 66, 70, 71, 72, 74, 75, 76, 77, 78, 79, 80,
+# 81, 82, 84, 85, 86, 87, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 100, 104, 105, 106, 107, 108,
+# 109.
+#
+# Methods common to the claims (criteria refer to them by letter):
+#   [S] Spectra. Oz, one minute at 160 Hz, Welch with a 4 s Hamming window and 50% overlap (ref 33,
+#       Methods, Spectral analysis of EEG data), so 0.25 Hz bins. Bins from 2 to 20 Hz, 73 of them
+#       (EEG data; ForwardMap.m). Each spectrum is normalized to a total of 1 (EEG data). The text
+#       calls this an integral of 1; the code (ShowAlphaRhythmSensitivityToParameters.m) and the
+#       PSD axis of Fig 5 show a sum over the 73 bins of 1. The sum is followed, as it sets the
+#       scale of the squared error against lambda.
+#   [J] D_JS. Eqs 10 and 11, natural logarithm, on the 73 bins, each spectrum scaled to sum 1
+#       (ComputeSpectraJSDs.m, KLDiv.m).
+#   [F] Fits. The model of Eqs 1 to 7 linearized about a stable fixed point, driven by noise with
+#       spectrum 1/f^eta on the excitatory input; 23 parameters, 9 state-distinct and 14
+#       state-common, so 32 fitted, uniform starts within the ranges of Table 1. Cost of Eq 12
+#       with lambda = 0.1 (0 for the unregularized fits); the model spectrum is scaled to the data
+#       by least squares. Particle swarm optimization with 1000 seeds per subject, the 100 with
+#       the lowest cost kept (Model fitting strategy). Swarm of 111, inertia 1.2, individual and
+#       social factors 2.8 and 1.3, step of velocity/1.3, stop after more than 100 iterations in
+#       a row that improve the best cost by less than 1/500 of it (RunPSOJointFitting.m).
+#   [R] Responses. EO minus EC of each state-distinct parameter in coordinates normalized to -1
+#       to 1 over its Table 1 range (Fig 3 legend; NormalizeParamsets.m), per fit (Eq 8), and
+#       averaged over a subject's 100 fits (Eq 9).
+#   [G] Slope on D_JS. Straight line through the origin (Fig C legend; ComputeGradient.m). In
+#       each of many draws, one value per subject is drawn from a normal distribution with the
+#       mean and SD of that subject's 100 fits, and the slope fitted; the slope is the mean over
+#       draws and its error their SD (ComputeGradientStatistics.m). The code uses 1000 draws, the
+#       Fig C legend says 10^5; the legend is followed and the difference is only Monte Carlo
+#       noise.
+#
+# Where the paper and its code disagree:
+#   - Penalty. Eq 12 normalizes parameters to -1 to 1; the code divides each difference by the full
+#     range, which makes its penalty half of Eq 12's at the same lambda. Eq 12 is the main result.
+#     The code's penalty is run as a variant and named beside every regularized number, since the
+#     printed figures come from that code.
+#
+# Details the paper leaves open, with the readings named here and in the criteria:
+#   - Preprocessing before Welch (reference, filtering, artifact rejection). None is mentioned in
+#     the paper or ref 33. Reading: none was done and the signal is used as recorded.
+#   - Detrending of Welch segments. Not stated. Readings: (a) none, the default of Matlab, the
+#     language of the code; (b) the mean of each segment removed. Bins start at 2 Hz, so little
+#     change is expected.
+#   - Length used if a run is longer than one minute. Readings: (a) the first 60 s; (b) the
+#     whole run.
+#   - Subject labels. Taken to be the dataset's subject numbers, which the paper implies but does
+#     not say.
+#   - Limits for words such as "essentially zero", "weak", "monotonic" and "generally". See the
+#     criteria.
+# No claim has a statistics entry: the paper reports no p-value or confidence interval, only slopes
+# with an error, which are recorded under expected.
+schema_version: 2
+paper: doi:10.1371/journal.pcbi.1007662
+claims:
+- id: link-spectra
+  kind: link
+  statement: The eyes-closed and eyes-open spectra computed from the dataset for the 82 subjects of
+    Fig A are the spectra the authors deposited with their code and fitted.
+  source: EEG data, paragraph 1; code repository README (82x2x73_alpha_blocking_spectra.mat and
+    82_subject_indices.mat); S1 Appendix, Fig A
+  data: with_inputs
+  criterion: A check added by the registry, not a finding. Spectra by [S], under each open reading of
+    detrending and length, are matched to the deposited spectra by the deposited subject indices.
+    D_JS by [J] is computed from both. The link holds when, under one reading, D_JS agrees within
+    10% for at least 74 of the 82 subjects (90%, a limit set here). The reading that agrees best is
+    reported.
+- id: fig1-djs-values
+  statement: The Jensen-Shannon divergence between the eyes-closed and eyes-open spectra is 0.0136,
+    0.0432, 0.0813, 0.1914 and 0.2583 for subjects 34, 25, 66, 80 and 54, in order of increasing
+    alpha blocking.
+  source: Figure 1, panel titles (also Figure 3, row titles)
+  inferred: The numbers are printed only in the titles of the figure panels; the text says that the
+    panels are ordered by increasing D_JS.
+  expected:
+  - quantity: D_JS, subject 34
+    value: 0.0136
+    tolerance: 0.00136
+  - quantity: D_JS, subject 25
+    value: 0.0432
+    tolerance: 0.00432
+  - quantity: D_JS, subject 66
+    value: 0.0813
+    tolerance: 0.00813
+  - quantity: D_JS, subject 80
+    value: 0.1914
+    tolerance: 0.01914
+  - quantity: D_JS, subject 54
+    value: 0.2583
+    tolerance: 0.02583
+  criterion: Spectra by [S] and D_JS by [J]. Reproduced when all five values are within tolerance under
+    one of the open readings of detrending and length; partially reproduced when the order of the
+    five subjects holds and at least three values are within tolerance.
+- id: fig1-degrees-of-blocking
+  statement: Alpha blocking ranges from none to total. Subject 34 shows no reduction in alpha power on
+    opening the eyes, subject 25 a partial reduction with alpha still pronounced, and in subject 80
+    the alpha activity disappears.
+  source: Figure 1 and its legend
+  quote: Some subjects do not show any reduction in alpha power between EC and EO states (e.g. Subject
+    34); others exhibit partial blocking where the alpha activity in EO state is weaker than that of
+    EC but is still pronounced (e.g. Subject 25); while some show total blocking where the alpha
+    activity in the EO spectra completely disappears (e.g. Subject 80).
+  criterion: Normalized spectra by [S]; alpha is 8 to 13 Hz (Introduction, paragraph 1). The paper
+    judges this by eye and names no measure. Readings are the EO to EC ratio of (a) the power summed
+    over 8 to 13 Hz and (b) the largest PSD in 8 to 13 Hz. Reproduced when, under one reading, the
+    ratio is at least 0.9 for subject 34 (no reduction, with the 10% margin of the protocol), below
+    0.9 for subject 25, and lower for subject 80 than for subject 25. The limits are not the
+    paper's. The three pairs of spectra are plotted so that the EO alpha peak of subject 25 and its
+    absence in subject 80 can be seen.
+- id: figa-variability
+  statement: The degree of alpha blocking varies substantially across the 82 subjects; D_JS runs from
+    about 0.009 to about 0.31.
+  source: Introduction, EEG data variability across individuals, paragraph 1; S1 Appendix, Fig A; range
+    read from the horizontal axis of S1 Appendix, Fig C
+  quote: Inspection of the spectra we use from the 82 subjects shows that there is substantial
+    variability in the degree of alpha blocking across individuals used in this study
+  expected:
+  - quantity: smallest D_JS over the 82 subjects (read off the axis of Fig C)
+    value: 0.009
+    tolerance: 0.002
+  - quantity: largest D_JS over the 82 subjects (read off the axis of Fig C)
+    value: 0.312
+    tolerance: 0.031
+  criterion: Spectra by [S] and D_JS by [J] for the 82 subjects listed in the opening comment. Settled
+    by the two expected values, under one of the open readings of detrending and length. The
+    tolerance of the smallest value is the precision with which it can be read off the axis, which
+    is coarser than 10%.
+- id: djs-tracks-alpha-blocking
+  statement: D_JS measures the degree of alpha blocking, being larger for subjects with a greater loss
+    of alpha on opening the eyes.
+  source: Methods, Jensen-Shannon divergence as a measure of the degree of alpha blocking, paragraph
+    3; Figure 1; S1 Appendix, Fig A
+  quote: We have chosen the Jensen-Shannon divergence based on the postulate that the greater the degree
+    of alpha blocking, the larger the D JS . This is qualitatively confirmed by examination of the
+    spectra from different subjects
+  criterion: The paper confirms this by eye. The one other measure it mentions is the change in relative
+    strength of the alpha band component (Introduction, EEG data variability across individuals,
+    paragraph 2), used here. With [S] and [J], the measure is the share of 2 to 20 Hz power in 8 to
+    13 Hz, EC minus EO. Reproduced when its Spearman correlation with D_JS over the 82 subjects is
+    positive with p < 0.05. The test and its level are a standard choice made here, not the
+    paper's.
+- id: fig2-good-fits
+  statement: The model fits both spectra of a subject well, and the regularized best fits deviate only
+    slightly from the unregularized ones, staying in general within their 16% and 84% uncertainty
+    quantiles.
+  source: Results, paragraph 1; Figure 2 and its legend
+  quote: Regularized best fits deviate only slightly from the unregularized ones and generally stay
+    within these uncertainty quantiles.
+  criterion: Fits by [F], lambda 0.1 and 0, the lowest-cost fit of each for subjects 34, 25, 66, 80
+    and 54, EC and EO. The quantiles are the 16% and 84% points of a gamma distribution with shape
+    28 and scale equal to the unregularized model spectrum over 28
+    (ShowReguralizedVSUnegularizedBestFits.m). "Generally" has no stated limit; it is read as most.
+    Reproduced when the regularized spectrum lies between the quantiles in more than half of the
+    frequency bins, under both readings of the count, (a) pooled over the ten spectra and (b) in
+    each of the ten spectra. If only (a) holds, the paper best supports (a), as the legend speaks of
+    the fits as a group.
+- id: fig3-pei-distributions
+  statement: Among all parameters p_ei shows the most noticeable difference between its eyes-closed and
+    eyes-open posterior distributions, with the eyes-open distribution moving further above the
+    eyes-closed one as alpha blocking grows.
+  source: Results, paragraph 2; Figure 3
+  quote: p ei shows the most noticeable difference between its EC and EO distributions, with EO
+    distributions drifting increasingly higher than their corresponding EC distributions as alpha
+    blocking gets larger.
+  criterion: Regularized fits by [F] for subjects 34, 25, 66, 80 and 54, in normalized coordinates
+    [R], shown as Gaussian kernel densities with bandwidth 1.06 SD n^(-1/5) (Fig 3 notebook). The
+    paper compares the distributions by eye; the shift is measured by the mean response of Eq 9.
+    Reproduced when the p_ei response rises at each step in the order of D_JS over the five
+    subjects, and its mean size over the five is the largest of the nine state-distinct parameters.
+    Partially reproduced when only one of the two holds.
+- id: fig3-other-distributions
+  statement: Differences between the eyes-closed and eyes-open distributions are weakly visible for
+    p_ee and mostly negligible for the other state-distinct parameters.
+  source: Results, paragraph 2; Figure 3
+  quote: Differences between distributions for EC and EO states are weakly visible for p ee and mostly
+    negligible for other parameters.
+  criterion: The same fits and measure as fig3-pei-distributions. The paper gives no limit for weak or
+    negligible, so the claim is judged on order. Reproduced when the mean absolute response (Eq 9)
+    over the five subjects is smaller for p_ee than for p_ei, and smaller than for p_ee in each of
+    the other seven parameters. Partially reproduced when that holds for at least four of the seven
+    ("mostly"). The sizes are reported.
+- id: fig4-pei-slope
+  statement: The change in p_ei on opening the eyes increases with the degree of alpha blocking, with a
+    slope on D_JS of 0.58 +/- 0.077.
+  source: Results, paragraph 5; Figure 4, p_ei panel
+  quote: The major exception is Δ p ei which increases monotonically with increasing D JS .
+  expected:
+  - quantity: slope of the p_ei response on D_JS
+    value: 0.58
+    tolerance: 0.077
+  criterion: Regularized fits of the 82 subjects by [F], responses by [R], slope by [G]; the tolerance
+    is the error the paper prints. The paper shows the increase by the fitted line and names no test
+    of monotonicity. Readings of "increases monotonically" are (a) a positive slope larger than its
+    error, and (b) a positive Spearman correlation of the mean responses with D_JS. Reproduced when
+    the slope is within tolerance and the increase holds under both readings; partially reproduced
+    when the increase holds under both and the slope is outside tolerance.
+- id: fig4-no-response
+  statement: The parameters tau_e, tau_i, Gamma_e and eta show essentially no response to alpha
+    blocking (slopes 0.00056 +/- 0.0008, -0.0015 +/- 0.0019, 0.0095 +/- 0.022 and 0.0015 +/-
+    0.00087).
+  source: Figure 4 legend; Figure 4, tau_e, tau_i, Gamma_e and eta panels
+  quote: Several of the parameters ( τ e , τ i , Γ e , η ) show essentially zero response to alpha
+    blocking.
+  criterion: A claim of absence, judged on the paper's own measure, the slope and its error by [G] on
+    the regularized fits by [F] and [R]. The paper gives no limit. Two errors is used, a standard
+    choice, and the paper's numbers support it, since its eta slope is 1.7 errors from zero and is
+    called zero. Reproduced when all four slopes are within two of their errors of zero, and not
+    reproduced when any is not. The four slopes, and their size relative to the p_ei slope (at most
+    2% in the paper), are given either way.
+- id: fig4-pee-weak-trend
+  statement: p_ee shows a non-zero response (slope -0.24 +/- 0.051), but its trend with D_JS is weaker
+    than that of p_ei, is not monotonic, and is restricted to low values.
+  source: Results, paragraph 5; Figure 4 legend; Figure 4, p_ee panel
+  quote: p ee also shows a non-zero parameter response, although its trend with D JS is weak and
+    restricted to low values.
+  expected:
+  - quantity: slope of the p_ee response on D_JS
+    value: -0.24
+    tolerance: 0.051
+  criterion: Fits, responses and slope by [F], [R] and [G]; the tolerance is the error the paper prints.
+    "Low values" has no stated limit and can mean (a) low values of D_JS or (b) small values of the
+    response. For (a), the Spearman correlation of the mean response with D_JS is negative in the 41
+    subjects with the lower D_JS and closer to zero in the 41 with the higher; the split at the
+    median is a choice made here. For (b), the p_ee slope is smaller in size than the p_ei slope.
+    Reproduced when the slope is within tolerance and (a) or (b) holds; partially reproduced when
+    the slope is negative by more than its error and (a) or (b) holds. Both readings are shown.
+- id: fig4-pei-dominant
+  statement: Of the nine state-distinct parameters only p_ei shows a clear trend with alpha blocking, so
+    that alpha blocking can largely be attributed to an increase in the tonic excitatory input to
+    the inhibitory population; the slopes of gamma_e, gamma_i and Gamma_i are -0.063 +/- 0.037, 0.13
+    +/- 0.046 and 0.065 +/- 0.031.
+  source: Figure 4 and its legend; Results, paragraph 5; Discussion, paragraph 1
+  quote: This result suggests that alpha blocking by visual stimulus can largely be attributed to an
+    increase in a tonic afferent signal p ei to the inhibitory cortical population, with weak or
+    negligible contributions from the other parameters.
+  expected:
+  - quantity: slope of the gamma_e response on D_JS
+    value: -0.063
+    tolerance: 0.037
+  - quantity: slope of the gamma_i response on D_JS
+    value: 0.13
+    tolerance: 0.046
+  - quantity: slope of the Gamma_i response on D_JS
+    value: 0.065
+    tolerance: 0.031
+  criterion: Fits, responses and slopes by [F], [R] and [G]; the tolerances are the errors the paper
+    prints. Dominance is judged on the paper's measure, the slope in normalized units. Reproduced
+    when the p_ei slope is positive and larger in size than each of the other eight by more than the
+    two errors added, and the three expected slopes are within tolerance. Partially reproduced when
+    the dominance holds and one or more of the three slopes does not match. The margin is a choice
+    made here; the paper's slopes pass it.
+- id: figb-unregularized
+  statement: Without regularization the parameter responses are much more uncertain and show little
+    systematic scaling with the degree of alpha blocking, so that regularization is needed to see
+    which parameters matter.
+  source: Methods, Regularization of parameter differences, paragraph 1; S1 Appendix, Fig B
+  quote: A straightforward least-squares fit of EC/EO pairs resulted in parameter differences between
+    states that showed little systematic scaling with the degree of alpha blocking
+  criterion: Fits by [F] with lambda 0 and 0.1, responses by [R], slopes by [G]. The uncertainty is the
+    one the paper plots, the 25% to 75% interquartile range of a subject's 100 responses, and the
+    slope error. Reproduced when, for all nine parameters, the median over subjects of the
+    interquartile range and the slope error are both larger without regularization; partially
+    reproduced when that holds for five to eight. "Little systematic scaling" has no stated limit
+    and is not decisive, as the paper's own Fig B prints slopes several errors from zero for p_ei
+    and eta; the Spearman correlation of each mean response with D_JS is reported for both cases.
+- id: figb-slopes
+  statement: In the unregularized fits the slopes of the responses on D_JS are -1.3 +/- 0.49 (tau_e),
+    -0.57 +/- 0.51 (tau_i), 0.0038 +/- 0.48 (gamma_e), 0.47 +/- 0.5 (gamma_i), 0.88 +/- 0.5
+    (Gamma_e), 0.49 +/- 0.4 (Gamma_i), -1 +/- 0.48 (p_ee), 1.8 +/- 0.43 (p_ei) and 2.5 +/- 0.29
+    (eta).
+  source: S1 Appendix, Fig B, slope printed in each panel
+  inferred: The numbers are printed only inside the panels of Fig B; no sentence states them.
+  expected:
+  - quantity: unregularized slope, tau_e
+    value: -1.3
+    tolerance: 0.49
+  - quantity: unregularized slope, tau_i
+    value: -0.57
+    tolerance: 0.51
+  - quantity: unregularized slope, gamma_e
+    value: 0.0038
+    tolerance: 0.48
+  - quantity: unregularized slope, gamma_i
+    value: 0.47
+    tolerance: 0.5
+  - quantity: unregularized slope, Gamma_e
+    value: 0.88
+    tolerance: 0.5
+  - quantity: unregularized slope, Gamma_i
+    value: 0.49
+    tolerance: 0.4
+  - quantity: unregularized slope, p_ee
+    value: -1.0
+    tolerance: 0.48
+  - quantity: unregularized slope, p_ei
+    value: 1.8
+    tolerance: 0.43
+  - quantity: unregularized slope, eta
+    value: 2.5
+    tolerance: 0.29
+  criterion: Fits by [F] with lambda 0, responses by [R], slopes by [G]; tolerances are the printed
+    errors. Reproduced when all nine are within tolerance, partially reproduced when five to eight
+    are. The penalty plays no part here, so the difference between Eq 12 and the code does not
+    matter.
+- id: figc-manhattan-distance
+  statement: The total parameter response, the Manhattan distance between the eyes-closed and eyes-open
+    parameter sets, increases with D_JS, with a slope of 1.2 +/- 0.04.
+  source: Methods, Jensen-Shannon divergence as a measure of the degree of alpha blocking, paragraph
+    3; S1 Appendix, Fig C
+  quote: shows how the total parameter response (given by the Manhattan distance in parameter space, ∑ m
+    |Δ θ m |, where m indexes state-distinct parameters) increases monotonically with D JS .
+  expected:
+  - quantity: slope of the summed absolute responses on D_JS
+    value: 1.2
+    tolerance: 0.09
+  criterion: Regularized fits by [F]. Per fit, the sum over the nine state-distinct parameters of the
+    absolute normalized responses [R]; per subject, mean and SD over the 100 fits; slope by [G]
+    (Fig C legend; ComputeParameterManhattanDistancesStatistics.m). The tolerance is the printed
+    error of 0.04 plus 0.05 for the rounding of 1.2 to two figures. "Monotonically" is read as in
+    fig4-pei-slope, (a) a positive slope larger than its error and (b) a positive Spearman
+    correlation. Reproduced when the slope is within tolerance and both hold; partially reproduced
+    when both hold and the slope is outside tolerance.
+- id: figd-optimal-lambda
+  statement: The fitting error rises with the regularization parameter in an S shape, and the largest
+    lambda whose median error does not exceed the 84% quantile of the unregularized errors is 0.1.
+  source: Methods, Regularization of parameter differences, paragraph 5; S1 Appendix, Fig D
+  quote: Our optimal regularization parameter is taken to be the largest value of λ where the median
+    regularised fitting error does not exceed the 84% quantile of unregularized fitting errors. This
+    corresponds to a value λ = 0.1.
+  expected:
+  - quantity: optimal lambda on the grid of 19 values
+    value: 0.1
+    tolerance: 0
+  criterion: Fits by [F] at lambda 1e-5, 5e-5, 1e-4, 5e-4, 1e-3, 5e-3, 1e-2, 5e-2, 0.1, 0.5, 1, 5, 10,
+    50, 100, 500, 1000, 5000 and 1e4 (README). The error is the first two terms of Eq 12. The
+    regularized value at each lambda is the median over the 82 subjects of the error of the
+    lowest-cost fit (ComputeRegularizedFittingErrors.m). The unregularized quantile is taken over
+    all 82 x 100 kept fits (ComputeErrorStatistics.m); the Fig D legend can be read as the best fit
+    per subject only, which is shown as a variant. The number of seeds per lambda is not stated; the
+    deposited file keeps 10 sets per lambda, so the readings are (a) 100 seeds with the best 10%
+    kept and (b) 1000 seeds as in the main fits. Reproduced when the rule gives 0.1 and the median
+    error at the largest lambda exceeds that at the smallest; partially reproduced when the rule
+    gives a neighbouring grid value (0.05 or 0.5). As the penalty of the code is half that of Eq
+    12, the code's variant is shown for this claim as well.
+- id: fig5-pei-most-sensitive
+  statement: In forward calculations from the best fit of subject 25, the alpha rhythm is most sensitive
+    to p_ei, and increasing p_ei gives less alpha-band power.
+  source: Discussion, paragraph 2; Figure 5
+  quote: Results show that the magnitude of the alpha rhythm is most sensitive to perturbations of p ei
+    , with increasing p ei resulting in less alpha-band power.
+  criterion: The lowest-cost regularized fit [F] of subject 25. Each EO state-distinct parameter in turn
+    is moved by +3% and -3% of its Table 1 range, limited to the range, with the others held; the
+    model spectrum is computed on a 0.025 Hz grid, and each perturbed spectrum is rescaled so that
+    its values at the 73 data frequencies sum to 1 (ShowAlphaRhythmSensitivityToParameters.m). The
+    paper judges the magnitude by eye. Readings are (a) the peak PSD in 8 to 13 Hz, the band the
+    figure shows, and (b) the power summed over 8 to 13 Hz. Sensitivity is the difference in
+    magnitude between the two perturbations. Reproduced when, under both readings, it is largest in
+    size for p_ei and the +3% change lowers the magnitude; if they differ, (a) is the better
+    supported, as the legend speaks of the amplitude. Because the best fit is one of many, the
+    share of the 100 kept fits that give the same result is reported.
+- id: fig5-pee-reversed
+  statement: Perturbing p_ee has a similar type of effect on the alpha peak to perturbing p_ei, but
+    reversed in sign and smaller.
+  source: Figure 5 legend; Discussion, paragraph 2
+  quote: The same perturbations applied to p ee had a similar type of effect, though reversed and to a
+    smaller extent.
+  criterion: The calculation and the two readings of fig5-pei-most-sensitive. Reproduced when raising
+    p_ee raises the alpha magnitude and lowering it lowers the magnitude, and the difference between
+    the two perturbations is smaller in size than for p_ei.
+- id: fig5-gamma-frequency
+  statement: The rate constants gamma_e and gamma_i control the frequency of the alpha rhythm but affect
+    alpha-band power only weakly.
+  source: Figure 5 legend
+  quote: Alpha band power is only weakly affected by γ e or γ i though they both control the frequency.
+  criterion: The calculation of fig5-pei-most-sensitive. Frequency is that of the largest PSD in 8 to 13
+    Hz; power is summed over 8 to 13 Hz, as the sentence speaks of band power, and the peak PSD is
+    shown as a variant. The paper gives no limits, so p_ei is the comparison, as it is the
+    parameter the legend sets the others against and is said to have a comparatively small effect on
+    the peak frequency. Reproduced when, for both gamma_e and gamma_i, the difference between the
+    two perturbations is larger than that of p_ei in frequency and smaller in power. Partially
+    reproduced when that holds for one of the two.
+- id: gamma-i-identifiable-eyes-open
+  statement: As in the eyes-closed data of the earlier study, the inhibitory rate constant gamma_i has a
+    sharply peaked posterior in the eyes-open data when the EEG has a detectable alpha peak, and a
+    posterior like the prior when it has none.
+  source: Introduction, Neural population model, last paragraph (after Table 1)
+  quote: This was reproduced here in the eyes-open data when the EEG had a detectable peak in the alpha
+    band; if no peak was observed, the posterior distribution resembled the assumed prior
+    distribution.
+  criterion: No figure or number supports this sentence. The range of gamma_i in ref 33 is 0.01 to 0.5
+    per ms (ref 33, Table 1), before the narrowing of Table 1 here, and the measure there is the
+    Kullback-Leibler divergence of the posterior, a kernel density of the best 100 of 1000 fits,
+    from the uniform prior. The fits are read as fits of each EO spectrum alone, as in ref 33. Open
+    points are whether eta was fitted, with readings (a) no, the 22-parameter model of ref 33, and
+    (b) yes, the 23-parameter model; and how a detectable peak was defined, which neither paper
+    says, with subjects 25 (alpha still pronounced) and 80 (alpha absent), so described in the Fig 1
+    legend, as the only cases the paper names. Reproduced when, under both (a) and (b), the
+    divergence for gamma_i is larger in subject 25 than in subject 80, and in subject 25 is the
+    largest of all the fitted parameters.
