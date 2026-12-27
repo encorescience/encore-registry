@@ -1,0 +1,6 @@
+**`10.1038/s41467-026-75826-8` (Zheng et al., Nat Commun 2026) is `partial`.** The match file is written and passes validation.
+
+- **Deciding evidence:** the dataset's README says "The data support the following publication" and cites this paper. The dataset has the same 12 names as its authors, and its contents fit the paper's electrophysiology. That is 32-channel recordings from the right thalamic VPL of two macaques, with ultrasound aimed at the VPL or insular cortex, plus tactile stimulation.
+- **Why not `primary`:** the dataset holds only electrophysiology. The paper also reports fMRI from four monkeys, so its BOLD findings, and the comparison of BOLD with spiking and LFP, cannot be tested on it.
+- **Where the rest is:** the paper's Data availability section does not name this dataset. It points to figshare `10.6084/m9.figshare.32329938`, which I listed in `data_in`. That record holds only per-figure source spreadsheets, and I found no deposit of the raw fMRI. My one OpenNeuro search for a companion fMRI dataset returned nothing usable, so one could still exist.
+- **For the claims reader:** the README lists insular-cortex ultrasound only for sub-02, and labels that session as spikes. The paper's LFP findings for insular stimulation may therefore not be testable. I did not open any data files to check, and this point is not in the match file.
