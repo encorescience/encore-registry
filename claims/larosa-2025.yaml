@@ -13,7 +13,9 @@
 # them; each such entry is marked "mmc2" with its sheet. From mmc2 the reader read the column
 # titles and the summary and test rows (mean, N, SEM, ANOVA, post hoc). Its per-animal values were
 # not displayed; for Figure 5 only, scripts tested which arithmetic links the raw columns to the
-# index columns and printed match counts (used in the fig5 claims). The bioRxiv preprint
+# index columns and printed match counts (used in the fig5 claims). The checker (see checks) also
+# ran the paper's tests on the summary rows and ratio columns of mmc2, to learn which form of each
+# test the paper used and to find misplaced entries. The bioRxiv preprint
 # (doi:10.1101/2024.08.06.606823) was not read. On the archive only the title and description of
 # the dataset were read.
 #
@@ -67,29 +69,37 @@
 #      its subscripts are garbled in the text; it can be read as (a) twice the cosine, which
 #      changes no comparison between groups, or (b) 2 B.C / (|B|^2 |C|^2). The paper names the
 #      index a cosine similarity, and mmc2's means (0.13 to 0.23) are to be compared with the
-#      code's form, which is the main result; (b) is shown as a variant.
+#      code's form, which is the main result; (b) is shown as a variant. In ensemble.m, B holds
+#      every interaction frame left after the edges are cleared, runs shorter than 5 frames
+#      included. The Methods call B "binary logical values of social interaction frames", as the
+#      code has it, but also say that only interactions of at least 5 frames were used. B with all
+#      interaction frames is the main result; B with only the frames of bouts is a second reading,
+#      shown in every claim that uses the CSI.
 #   F. Two-way ANOVA of group and session (Def2, Def5, Def8, or SIT1, SIT2) with their interaction,
 #      every recording an independent observation: the residual degrees of freedom in mmc2 (63 for
 #      72 recordings, 60 for 69, 40 for 46) fix this. "Effect test of group" (legends) is JMP's
-#      term for the marginal (type III) test, so type III sums of squares are used. The means that
-#      Tukey's test compares are not stated; the readings are (a) least-squares means of the
-#      model, (b) group means pooled over sessions, both with the model's residual variance.
-#      One-way ANOVA is followed by Tukey's HSD. Alpha is 0.05, two-sided.
+#      term for the marginal (type III) test, so type III sums of squares are used. Tukey's test
+#      compares the least-squares means of the groups (the unweighted mean of the three session
+#      means) with the model's residual variance. The text does not say so, but the means, SDs and
+#      N printed in mmc2 give its F and Tukey p-values this way (Fig 1C distance, F = 8.0264 and
+#      p = 0.0005, 0.1693, 0.1252) and not with group means pooled over sessions (p = 0.0005,
+#      0.1781, 0.1167). One-way ANOVA is followed by Tukey's HSD. Alpha is 0.05, two-sided.
 #   The length of the cohousing recording is not stated; the whole analysed recording is used, as
 #   the mlx does. Thresholds at equality (the mlx has <= 10, <= 50, >= 25; the text <, <, >) cannot
 #   matter for continuous values; the text is followed.
 #
-# Details the paper leaves open, with the readings named at the claims: the means in Tukey's test
-# (F); the printed CSI formula (E); the definition of reactivation and its denominator (fig3d,
+# Details the paper leaves open, with the readings named at the claims: the printed CSI
+# formula and the frames in B (E); the definition of reactivation and its denominator (fig3d,
 # fig3e); how approaches and escapes were scored (fig4b); the recordings pooled in Fig 2D (fig2d);
 # how the ensemble's CSI was compared with that of other vectors (ensemble-csi-other-vectors);
 # the time window of spatial information in the SIT (fig4c-sit); the measure behind "more time in
 # the corner zones" (figs1c); how cup exploration was scored (fig5b, fig5d).
 #
-# Places where the paper disagrees with itself, noted at the claims: Fig S1C (text against
-# mmc2), Fig 3D (approximately 50% against means of 54 to 62%), Fig S4C (Discussion against the
-# test), Fig 5B social novelty in resilient mice, Fig 5D (column labels). Also in mmc2, the Def5 test of
-# Fig 3A prints F(2, 42) = 0.0663 with P = 0.8070, which do not agree; no claim uses it.
+# Places where the paper disagrees with itself, noted at the claims: Fig S1C (text against the
+# printed p), Fig S3B (tests in mmc2 that belong to Fig S1C), Fig S3A (figure against mmc2), Fig
+# 3D (approximately 50% against means of 54 to 62%), Fig S4C (Discussion against the test), Fig 5B
+# social novelty in resilient mice, Fig 5D (column labels). Also in mmc2, the Def5 test of Fig 3A
+# prints F(2, 42) = 0.0663 with P = 0.8070, which do not agree; no claim uses it.
 schema_version: 2
 paper: doi:10.1016/j.bpsgos.2025.100455
 claims:
@@ -127,8 +137,9 @@ claims:
     the north wall of a 44 x 44 cm field) in each 150 s session, and the ratio is session 2 over
     session 1 (Methods, Chronic Social Defeat Stress). TopScan made the original estimate; from
     tracking, the head position is used, a choice the paper does not make. The paper's test is on
-    the ratio, Kruskal-Wallis then pairwise Wilcoxon rank-sum tests (Figure S1 legend, mmc2).
-    Reproduced when the Kruskal-Wallis p < 0.05 and both con and res exceed sus with p < 0.05;
+    the ratio, Kruskal-Wallis then pairwise Wilcoxon rank-sum tests (Figure S1 legend, mmc2),
+    by the normal approximation with continuity correction, which gives mmc2's p-values from its
+    ratios. Reproduced when the Kruskal-Wallis p < 0.05 and both con and res exceed sus with p < 0.05;
     partially reproduced when one pair does. The res against sus part is circular, as the ratio
     defines the groups, and the notes say so. Mean session 2 times (mmc2: con 99.8, res 88.2,
     sus 50.9 s) are shown beside the result.
@@ -138,8 +149,8 @@ claims:
   quote: Susceptible mice spent more time in the corner zones
   statistics:
   - about: >-
-      corner ratio, three groups (mmc2, sheet Fig S1; the same H is printed for Fig S3B with
-      p = 0.0345, so one of the two entries is a copy)
+      corner ratio, three groups (mmc2, sheet Fig S1, as printed; H = 6.7323 with 2 degrees of
+      freedom gives p = 0.0345, not 0.073, see the criterion)
     test: Kruskal-Wallis test
     statistic: H(2) = 6.7323
     p: 0.073
@@ -148,7 +159,11 @@ claims:
     test: paired t-test
     p: 0.2487
   criterion: >-
-    The text says more time; Figure S1C shows no significant difference and mmc2 gives p = 0.073.
+    The text says more time; Figure S1C marks no significant difference and mmc2 prints p = 0.073.
+    That p does not fit its own H. The corner ratios on mmc2's sheet Fig S1 give H = 6.7323, p =
+    0.0345, and Wilcoxon p = 0.0237 (con against sus) and 0.0456 (res against sus), the values
+    that mmc2 prints on sheet Fig S3 for the second cohort. The paper's data therefore support the
+    text, and the printed 0.073 is not a result to match.
     Corner zones are the two corners opposite the enclosure (Figure S1A); their size is not
     printed and is read from the drawing. The measure has two readings, (a) the corner ratio
     (session 2 over session 1), the one the paper tests, and (b) corner time in session 2.
@@ -943,7 +958,9 @@ claims:
     test: Wilcoxon test
     p: 0.0001
     p_relation: "<"
-  - about: corner ratio, three groups (mmc2, sheet Fig S3)
+  - about: >-
+      corner ratio, three groups (mmc2, sheet Fig S3, as printed; this and the next two entries are
+      the tests of the Fig S1C ratios, see the criterion)
     test: Kruskal-Wallis test
     statistic: H(2) = 6.7323
     p: 0.0345
@@ -960,7 +977,13 @@ claims:
     rank-sum tests (Figure S3 legend). Reproduced when both ratios have a Kruskal-Wallis p < 0.05 and
     sus differs from con and from res, lower for interaction and higher for corner, with p < 0.05;
     partially reproduced when this holds for one ratio. The ratio of res against sus is circular, as
-    it defines the groups.
+    it defines the groups. The corner tests printed on sheet Fig S3 are those of the first cohort
+    (figs1c-susceptible-more-corner). The second cohort's own corner ratios on that sheet give H =
+    10.04, p = 0.0066, con against sus p = 0.018 and res against sus p = 0.006, so the finding
+    stands but the printed values are not to be matched. Mean interaction ratios in mmc2 are con
+    2.37, res 1.54, sus 0.48, while Figure S3A draws about 3.0, 1.9 and 0.6; mean corner ratios in
+    mmc2 are con 0.43, res 0.58, sus 2.00. The legend's "similar CSDS experience" is not claimed
+    here, as mmc2 finds a group difference in weight change (Kruskal-Wallis p = 0.0195).
 - id: figs4-avoidance-specific-to-cd1
   statement: >-
     Avoidance in susceptible mice is specific to the CD1 strain. They interacted less than resilient
@@ -998,6 +1021,21 @@ claims:
     CD1 (p < 0.05); partially reproduced when the first and one other hold. Corner ratios are shown.
     The Discussion says that both groups differentiated CD1 from C57BL/6 mice (Figure S4), but the
     paper's test in res has p = 0.0949; that part is not claimed here and is shown.
+- id: fig5b-controls-explore-familiar-less
+  statement: >-
+    In all three social memory measures, control mice spent less time with the social target when it
+    was less novel.
+  source: Results, CSDS Impairs Social Memory With a Greater Effect in Susceptible Mice, paragraph 1; Figure 5B
+  quote: >-
+    In all cases, control mice displayed a decrease in interaction time when the social target was
+    less novel
+  criterion: >-
+    The three indices of fig5b-short-term-social-memory, fig5b-social-novelty-preference and
+    fig5b-long-term-social-memory in control mice (n = 8). The paper reports no test within
+    controls, so the direction of the mean decides. Reproduced when the control mean is below zero
+    for short-term and long-term memory (familiar minus novel) and above zero for social novelty
+    (novel minus familiar); partially reproduced when two of the three hold. The number of mice in
+    that direction is given for each. Means in mmc2 are -80.5, 32.0 and -87.8 s.
 - id: fig5b-short-term-social-memory
   statement: >-
     Short-term social memory (2 hours) was impaired in both stressed groups compared with controls,
@@ -1109,10 +1147,32 @@ claims:
     novelty test, SN- mice the reverse (Figure 5 legend). mmc2 lists a preference ratio, all SN+
     above 0.5 and all SN- below. By mmc2's own column titles, though, that ratio is time with the
     familiar mouse over the total, not the novel one, so either the titles or the groups are
-    swapped. The readings are (a) groups by the legend's definition, (b) groups as mmc2 assigns them
+    swapped. The titles of that block are unreliable, since its two session 2 time columns carry
+    each other's group (the interaction ratios of all 17 mice follow only when they are exchanged),
+    which favors swapped titles. The readings are (a) groups by the legend's definition, (b) groups as mmc2 assigns them
     by mouse ID. The interaction ratio is SIT session 2 over session 1 time (legend). Two-sided
     Mann-Whitney test. Reproduced when SN+ has the higher ratio with p < 0.05 under (a), or under (b)
     if the dataset's own labels show that mmc2's titles are swapped; partially reproduced when SN+
     is higher on average without p < 0.05. If (a) and (b) disagree and nothing in the dataset
     settles the labels, both are shown and the outcome rests on an assumption. Cup exploration as in
     fig5b-short-term-social-memory. Mean interaction ratios in mmc2 are SN+ 1.14, SN- 0.43.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header F. The means in Tukey's test were left open with two readings. The means, SDs and N in mmc2 reproduce its printed F and Tukey p-values with type III sums of squares and least-squares means, and not with pooled means (Fig 1C, 2A, 3B, 3C, 4B, 4C, S2C), so that reading is now fixed.
+  - Header E. Added the open choice of frames in the interaction vector B. ensemble.m keeps runs shorter than 5 frames, while the Methods (Social Ensembles, paragraph 1) say only interactions of at least 5 frames were used. All frames is the main result, bouts only a second reading.
+  - Header, opening and lists of open details and disagreements. Updated to match the changes here.
+  - figs1b-susceptible-less-interaction. Added the form of the Wilcoxon test (normal approximation, continuity correction), which gives mmc2's p-values from its ratios.
+  - figs1c-susceptible-more-corner. The file took the finding as unsupported by the paper's test (p = 0.073). The printed H = 6.7323 means p = 0.0345, and mmc2's Fig S1C ratios give that H, that p and the pairwise p-values printed on sheet Fig S3. The criterion and the statistics entry now say so; the printed value is kept as printed.
+  - figs3-avoidance-second-cohort. The corner tests printed on sheet Fig S3 are those of Fig S1C. The criterion now says so and gives what the cohort's own ratios yield (H = 10.04, p = 0.0066). Also added the mmc2 means, their mismatch with Figure S3A, and the weight change difference that contradicts the legend's title.
+  - fig5b-controls-explore-familiar-less. Added. The Results state this finding for all three measures (paragraph 1 of the social memory section) and no claim covered it.
+  - fig5d-novelty-preference-predicts-interaction. Added evidence on the swapped titles. In the same raw block of mmc2 the session 2 columns of SN+ and SN- are exchanged, as the interaction ratios show.
+  - Checked without change. All quotes are word for word. The p-values the checker does not find in the main text were read in mmc2 and agree with it. The code descriptions were compared with commit f428913.
+  - Open. Reactivation (fig3d, fig3e) is defined nowhere in the paper, supplement or code; the readings listed are the file's own.
+  - Open. How approaches, escapes and cup exploration were scored (fig4b, fig5b, fig5d) is not stated; the fallback rules are assumptions, as the criteria say.
+  - Open. Figure S3A and mmc2 give different interaction ratios for the second cohort, and nothing in the paper says which is right.
+  - Open. Whether the novel and familiar titles or the SN groups are swapped in mmc2 for Fig 5D is not settled by the paper.
+  - Open. No PDF of the main text was supplied, so Figures 1 to 5 were not seen by this check either.
