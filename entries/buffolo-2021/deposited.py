@@ -17,8 +17,14 @@ Where the choices come from:
   ANOVA's residual variance, as Bonferroni's tests after an ANOVA do (standard form). The three
   families are those of the criteria. The uncorrected p is a lower bound for any family.
 - The exact Mann-Whitney p is conditional on the observed ties (midranks), computed by counting.
-- `STEPS`: the smallest nonzero value in each block of the VGLUT sheet, as an exact fraction. They
-  were found by looking at the data, and the notebook checks them on every value.
+- Four groups that are not normal: the Methods call for Kruskal-Wallis and Dunn's tests ("For datasets
+  of non-normal distribution, Mann-Whitney U test or Kruskal-Wallis/Dunn's tests were used"). They are
+  run beside the ANOVA that the legend and the criteria name.
+- `compare(..., block=True)` adds the normalisation block as a factor. The paper has no such term; it is
+  a variant that shows how much the result depends on the differences between blocks.
+- `STEPS` and `BCAT_STEPS`: the steps of the VGLUT and nuclear beta-catenin values in each block, as
+  exact fractions. They are not in the record or the paper. They were found by looking at the data, and
+  the notebook checks them on every value. They feed variants and findings, and decide no outcome.
 """
 
 from __future__ import annotations
@@ -58,6 +64,7 @@ FAMILIES = {   # the readings of the criteria
     "(c) two within the factor": 2,
 }
 STEPS = {1: Fraction(8, 23), 2: Fraction(1, 11), 3: Fraction(9, 19)}
+BCAT_STEPS = {1: Fraction(6, 551), 2: Fraction(20, 2234)}   # controls per block / sum of their whole numbers
 
 
 def load() -> dict[str, pd.DataFrame]:
@@ -137,16 +144,15 @@ def two_way(table: pd.DataFrame, block: bool = False):
     return fit, sm.stats.anova_lm(fit, typ=3)
 
 
-def compare(table: pd.DataFrame, a: str, b: str) -> dict[str, float]:
+def compare(table: pd.DataFrame, a: str, b: str, block: bool = False) -> dict[str, float]:
     """Group b minus group a on the ANOVA's residual variance: difference, 95% CI, uncorrected p, and the
-    Bonferroni p of each family."""
-    fit, _ = two_way(table)
+    Bonferroni p of each family. With `block`, the difference is adjusted for the block of the sheet."""
+    fit = smf.ols("y ~ 0 + C(group)" + (" + C(block, Sum)" if block else ""), table).fit()   # two_way's fit, by group
     x, y = table.y[table.group == a], table.y[table.group == b]
-    d = y.mean() - x.mean()
-    se = np.sqrt(fit.mse_resid * (1 / len(x) + 1 / len(y)))
-    p = 2 * stats.t.sf(abs(d / se), fit.df_resid)
-    half = stats.t.ppf(0.975, fit.df_resid) * se
-    return {"mean a": x.mean(), "mean b": y.mean(), "difference": d, "CI low": d - half, "CI high": d + half,
+    test = fit.t_test(f"C(group)[{b}] - C(group)[{a}] = 0")
+    low, high = test.conf_int()[0]
+    p = float(test.pvalue)
+    return {"mean a": x.mean(), "mean b": y.mean(), "difference": test.effect.item(), "CI low": low, "CI high": high,
             "uncorrected p": p, **{k: min(1.0, m * p) for k, m in FAMILIES.items()}}
 
 
