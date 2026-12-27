@@ -9,6 +9,8 @@ Where the choices come from:
 
 - Which column is which panel is not in the paper. `COLUMNS` gives the mapping used, from the
   sheets' titles and headings (the notebook's data check says why for each).
+- That the values headed only "VGLUT puncta" are the VGLUT1/Homer1 double-positive boutons of Figure 6b is an
+  assumption: no other panel has these four groups and this marker.
 - Two groups: the Student's t test and the Mann-Whitney test, exact and by normal approximation, are
   the readings the claims' criteria name. The rule that picks one (t when the Kolmogorov-Smirnov test
   finds both groups normal) is in the paper's Methods, "Statistical analysis". Its form is open, so

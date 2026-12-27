@@ -17,16 +17,21 @@ differences from the paper's method.
 
 REST protein is higher with supernatant, as in the paper, with p = 0.054 by the paper's test. Excitatory
 synapse density is lower with IL-1β in ΔCre neurons, as in the paper, and not significantly so by the
-paper's test (uncorrected p = 0.157). The assumption is that each deposited value is one data point; the
-record does not say what a value is.
+paper's test (uncorrected p = 0.157). The main assumption is that each deposited value is one data point; the
+record does not say what a value is. For Figure 6b the values, headed only "VGLUT puncta", are also taken to be
+VGLUT1/Homer1 double-positive boutons.
 
 Nuclear β-catenin is higher over 26 and 30 deposited values, which may not be independent; with one mean per
-normalisation block (2 against 2) p = 0.19. The missing effect of IL-1β in REST-knockout neurons is weak support
-for occlusion, because the effect in ΔCre neurons is not significant either (interaction p = 0.754).
+normalisation block (2 against 2) p = 0.19, by a test with almost no power. The missing effect of IL-1β in
+REST-knockout neurons is weak support for occlusion, because the effect in ΔCre neurons is not significant either
+(interaction p = 0.754). The relative decrease is larger in ΔCre neurons (-57% against -24%), the direction the
+paper reports.
 
 Checks made: the file's MD5; the groups, counts and ranges of every measure; that values are relative to
-control (the control means are 1, except for VGLUT); that every nonzero VGLUT and β-catenin value is a whole
-number divided by the control mean of one block. The attempt record is
+control (the control means are 1, except for VGLUT); that every β-catenin value is a whole number divided by the
+control mean of one of two blocks; that every nonzero VGLUT value is a whole number divided by the divisor of one
+of three blocks. In VGLUT blocks 1 and 3 the divisor is not the mean of the deposited controls, and would be the
+control mean only with four missing counts, which are inferred, added. The attempt record is
 [`attempts/buffolo-2021-01.yaml`](../../attempts/buffolo-2021-01.yaml).
 
 - `reproduce_buffolo_2021.ipynb`: the analysis. It takes less than a minute.
