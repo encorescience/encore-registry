@@ -18,6 +18,10 @@ github.com/samuelracz/schizophrenia_EI_variability at CODE_COMMIT.
 - MARA: features and linear discriminant written after MARA.m at MARA_COMMIT, trained on the plugin's own
   files fv_training_MARA.mat and inv_matrix_icbm152.mat, which are read from its repository. The curve
   fit uses SciPy's least squares in place of MATLAB's lsqcurvefit.
+- Controls on the preprocessing, not in the paper: noise with one known slope through each filter
+  (`synthetic_slopes`), component removal found with one filter and applied to the epoch filtered with
+  another ("open_a", "open_b" in `participant`), and `participant_controls` (filtering the whole recording
+  before the epoch is cut, more ICA seeds and more ICA steps with the authors' filters).
 """
 
 import os
@@ -156,6 +160,11 @@ class Archive:
         x = np.frombuffer(self.member(f"{pid}_ec.dat", stop * fs * n_channels * 4), "<f4").reshape(-1, n_channels)
         return x[start * fs :, [labels.index(c) for c in CH]].T.astype(float)
 
+    def recording(self, pid, labels, n_channels=69):
+        """The 55 analyzed channels of the whole recording (checked against its CRC-32), channels x samples."""
+        x = np.frombuffer(self.member(f"{pid}_ec.dat"), "<f4").reshape(-1, n_channels)
+        return x[:, [labels.index(c) for c in CH]].T
+
 
 def read_epoch_list():
     m = sio.loadmat(io.BytesIO(fetch(CODE + "miscellaneous/fnames_times_ec.mat")), squeeze_me=True)["fnames_ec"]
@@ -211,8 +220,10 @@ def _notch_fir(lo, hi, fs):
 def filter_epoch(x, reading="a"):
     """1000 Hz epoch to the filtered 256 Hz epoch that goes into the ICA. Readings a and b are the paper's
     Butterworth filter (claims P). "fir" is a variant with the filters found in the authors' output (see the
-    notebook): the FIR low-pass of script_00 (pop_eegfiltnew, hicutoff 100), its notches, no high-pass."""
+    notebook): the FIR low-pass of script_00 (pop_eegfiltnew, hicutoff 100), its notches, no high-pass. "none" only resamples."""
     y = _pad_fir(x, _resample_fir(32, 125), 32, 125)
+    if reading == "none":
+        return y
     if reading == "fir":
         for f in (50, 100):
             y = _pad_fir(y, _notch_fir(f - 0.5, f + 0.5, FS))
@@ -237,7 +248,7 @@ def _moments(P):
 
 
 @nb.njit(nogil=True)
-def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsize):
+def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsize, snap):
     np.random.seed(seed)
     T, n = X.shape
     lr0, X4, R = lrate, X.astype(np.float32), np.empty((pdfsize, n), np.float32)
@@ -246,7 +257,7 @@ def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsi
         signs[0] = -1.0
         oldk, oldsigns, oldW, olddelta = np.zeros(n), np.zeros(n), W.copy(), np.zeros(n * n)
         ext, cnt, blockno, oldchange, blow, step = 1, 0, 1, 0.0, False, 0
-        B = np.empty((block, n))
+        B, early = np.empty((block, n)), W.copy()
         while step < maxsteps:
             perm = np.random.permutation(T)
             for t in range(0, T - block + 1, block):
@@ -281,6 +292,8 @@ def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsi
             change = (d * d).sum()
             oldW = W.copy()
             step += 1
+            if step <= snap:
+                early = oldW  # the weights had the run stopped at snap steps
             ang = 0.0
             if step > 2:
                 c = (d * olddelta).sum() / np.sqrt(change * oldchange)
@@ -295,19 +308,20 @@ def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsi
             elif change > 1e9:
                 lrate *= 0.8
         if not blow:
-            return W, step
+            return W, step, early
         lr0 *= 0.8
         lrate = lr0
 
 
-def runica(y, seed):
-    """Extended Infomax. Returns the unmixing matrix (weights x sphere) and the number of steps."""
+def runica(y, seed, maxsteps=512):
+    """Extended Infomax. Returns the unmixing matrix (weights x sphere) and the number of steps. With maxsteps
+    above EEGLAB's 512 it returns a third value, the matrix the same run had at 512 steps."""
     n, T = y.shape
     d = y - y.mean(1, keepdims=True)
     S = 2 * np.linalg.inv(sl.sqrtm(np.cov(d)).real)
     block = int(np.ceil(min(5 * np.log(T), 0.3 * T)))
-    W, steps = _infomax(np.ascontiguousarray((S @ d).T), seed % 2**32, 0.00065 / np.log(n), block, 1e-7, 512, 60.0, 0.98, min(6000, T))
-    return W @ S, steps
+    W, steps, early = _infomax(np.ascontiguousarray((S @ d).T), seed % 2**32, 0.00065 / np.log(n), block, 1e-7, maxsteps, 60.0, 0.98, min(6000, T), 512)
+    return (W @ S, steps) if maxsteps == 512 else (W @ S, steps, early @ S)
 
 
 class Mara:
@@ -380,9 +394,14 @@ def cleaner(y, seed, mara):
     """ICA and MARA on a filtered epoch. Returns the 55 x 55 matrix that removes the rejected components and
     applies the common average reference, the number of removed components, and the ICA steps."""
     W, steps = runica(y, seed)
+    return *remover(W, y, mara), steps
+
+
+def remover(W, y, mara):
+    """The matrix that removes the components MARA rejects and re-references, and their number."""
     bad = mara.artifacts(W, y)
     P = np.eye(len(y)) - np.linalg.pinv(W)[:, bad] @ W[bad]
-    return P - P.mean(0), int(bad.sum()), steps
+    return P - P.mean(0), int(bad.sum())
 
 
 # ---------------------------------------------------------------- IRASA and slopes
@@ -494,6 +513,13 @@ def mixture(a, y):
     return np.linalg.lstsq(Y.T, A.T, rcond=None)[0].T
 
 
+def agreement(a, y):
+    """Median over channels of the correlation between two cleaned epochs, 1 to 45 Hz."""
+    q = butter(4, (1, 45), "band", fs=FS, output="sos")
+    a, y = (sosfiltfilt(q, v, axis=1)[:, FS:-FS] for v in (a, y))
+    return float(np.median([np.corrcoef(p, r)[0, 1] for p, r in zip(a, y)]))
+
+
 def gain(a, y0):
     """Power gain of the authors' filters by frequency (0.1 Hz steps): spectrum of their epoch over that of
     the same mixture of the unfiltered epoch y0."""
@@ -519,21 +545,76 @@ def participant(pid, x, a, seeds):
     r["removed_authors"], r["rank_gap"] = removed_from_rank(a)
     r["authors"] = window_slopes(a)
     r["r2_band"] = explained(a, y0, (1, 45))
+    first = {}
     for reading, sd in seeds.items():
         y = filter_epoch(x, reading)
         r["r2_" + reading] = explained(a, y)
         C = [cleaner(y, s, _mara) for s in sd]
         r["removed_" + reading] = [c[1] for c in C]
         r["steps_" + reading] = [c[2] for c in C]
-        proj = [c[0] for c in C] + [mixture(a, y)]
-        for name, o in zip([f"{reading}{i}" for i in range(len(C))] + ["mix_" + reading], window_slopes(y, proj)):
-            r[name] = o  # one per seed, and one with the authors' own component removal
+        r["agree_" + reading] = [agreement(a, c[0] @ y) for c in C]
+        r["agree_none_" + reading] = agreement(a, y - y.mean(0))  # nothing removed, only re-referenced
+        if len(C) > 1:  # what another random start changes, as a reference
+            r["agree_seeds_" + reading] = agreement(C[0][0] @ y, C[1][0] @ y)
+        proj = {f"{reading}{i}": c[0] for i, c in enumerate(C)}
+        proj["mix_" + reading] = mixture(a, y)  # the authors' own component removal
+        if reading == "fir":  # components found with the Butterworth filter, slopes on an epoch it did not touch
+            proj.update({"open_" + k: P for k, P in first.items()})
+        first[reading] = C[0][0]
+        r.update(zip(proj, window_slopes(y, list(proj.values()))))
     r["seconds"] = time.time() - t1
     return r
 
 
-def run_all(archive, labels, epochs, seeds, train, inv, workers=4, readers=3, log=print):
-    """Stream every participant's epoch (threads) and analyze it (processes). Raw epochs are not kept."""
+def participant_controls(pid, x, start, stop, seeds, long_steps=2048):
+    """Controls of one participant. x: the whole recording (55 channels, 1000 Hz). "full_a" and "full_b": the
+    recording is filtered whole and the epoch cut from it afterwards. "fir0" and so on: the authors' filters
+    on the cut epoch, one ICA per seed. "fir_long": the first of them continued to long_steps."""
+    t1 = time.time()
+    r = {"pid": pid}
+    for k in ("a", "b"):
+        y = filter_epoch(x, k)[:, start * FS : stop * FS]
+        P, n, steps = cleaner(y, seeds[0], _mara)
+        r["full_" + k], r["removed_full_" + k] = window_slopes(y, [P])[0], n
+    y = filter_epoch(x[:, start * 1000 : stop * 1000].astype(float), "fir")
+    W, steps, early = runica(y, seeds[0], long_steps)
+    C = [remover(early, y, _mara) + (min(steps, 512),)] + [cleaner(y, s, _mara) for s in seeds[1:]]
+    L = remover(W, y, _mara)
+    r["removed_fir"], r["steps_fir"] = [c[1] for c in C], [c[2] for c in C]
+    r["removed_fir_long"], r["steps_fir_long"] = L[1], steps
+    r["agree_seeds_fir"], r["agree_long_fir"] = agreement(C[0][0] @ y, C[1][0] @ y), agreement(C[0][0] @ y, L[0] @ y)
+    names = [f"fir{i}" for i in range(len(C))] + ["fir_long"]
+    r.update(zip(names, window_slopes(y, [c[0] for c in C] + [L[0]])))
+    r["seconds"] = time.time() - t1
+    return r
+
+
+def noise(beta, seed, seconds=30, fs=1000):
+    """55 channels of Gaussian noise whose power falls as frequency to the power -beta, cut from a series more
+    than four times as long."""
+    n = 2 ** int(np.ceil(np.log2(4 * seconds * fs)))
+    z = np.random.default_rng(seed).standard_normal((2, len(CH), n // 2 + 1))
+    f = np.arange(n // 2 + 1) / n * fs
+    f[0] = np.inf
+    v = sfft.irfft((z[0] + 1j * z[1]) * f ** (-beta / 2), n, axis=1)
+    return v[:, n // 2 : n // 2 + seconds * fs]
+
+
+def synthetic_slopes(job):
+    """job: (true slope, filter, seed). Low- and high-range slope of each channel, averaged over windows."""
+    beta, reading, seed = job
+    o = window_slopes(filter_epoch(noise(beta, seed), reading))
+    return o["lo"].mean(1), o["hi"].mean(1)
+
+
+def run_synthetic(jobs, workers=4):
+    with cf.ProcessPoolExecutor(workers, mp.get_context("fork")) as pool:
+        return dict(zip(jobs, pool.map(synthetic_slopes, jobs)))
+
+
+def run_all(archive, labels, epochs, seeds, train, inv, workers=4, readers=3, log=print, controls=False):
+    """Stream every participant's epoch (threads) and analyze it (processes). Raw epochs are not kept. With
+    controls, the whole recording is read and participant_controls is run, seeds being a list."""
     runica(np.random.default_rng(0).standard_normal((4, 2000)), 0)  # compile before the workers are forked
     t0, gate, out = time.time(), threading.Semaphore(readers + workers), {}
     with cf.ProcessPoolExecutor(workers, mp.get_context("fork"), _init_worker, (train, inv)) as pool:
@@ -542,8 +623,11 @@ def run_all(archive, labels, epochs, seeds, train, inv, workers=4, readers=3, lo
 
         def one(pid):
             with gate:
-                x, a = archive.epoch(pid, *epochs[pid], labels), read_author_edf(pid)
-                r = pool.submit(participant, pid, x, a, seeds).result()
+                if controls:
+                    r = pool.submit(participant_controls, pid, archive.recording(pid, labels), *epochs[pid], seeds).result()
+                else:
+                    x, a = archive.epoch(pid, *epochs[pid], labels), read_author_edf(pid)
+                    r = pool.submit(participant, pid, x, a, seeds).result()
             out[pid] = r
             if len(out) % 10 == 0:
                 log(f"{len(out)} of {len(epochs)} participants after {(time.time() - t0) / 60:.1f} min")
@@ -596,6 +680,6 @@ def fdr_code(p):
 
 
 def network_measure(slopes, stat):
-    """slopes: participants x 55 x 12. Mean over a network's channels per window, then mean or SD in time."""
+    """slopes: participants x 55 x windows. Mean over a network's channels per window, then mean or SD in time."""
     v = np.stack([slopes[:, ix].mean(1) for ix in RSN.values()], 1)
     return v.mean(2) if stat == "mean" else v.std(2, ddof=1)

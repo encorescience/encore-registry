@@ -10,8 +10,8 @@ data they deposited as [ZENODO:14808296](https://zenodo.org/records/14808296), 3
 | Clinical characteristics of the patients | Reproduced | Not applicable |
 | MARA removes about 27 components, no group difference | Partially reproduced | Partially reproduced (27.59, HC 26.68, SZ 28.53) |
 | Low and high slopes equal at F5, not at P3 | Not reproduced | Reproduced |
-| High range steeper at 36 of 55 channels, HC | Partially reproduced | Reproduced (36) |
-| High range steeper at 35 of 55 channels, SZ | Partially reproduced | Reproduced (35) |
+| High range steeper at 36 of 55 channels, HC | Not reproduced | Reproduced (36) |
+| High range steeper at 35 of 55 channels, SZ | Not reproduced | Reproduced (35) |
 | Bimodality strongest over parieto-occipital and central regions | Not reproduced | Reproduced |
 | Mean slopes do not differ between groups | Reproduced | Reproduced |
 | Broadband slope does not differ | Reproduced | Reproduced |
@@ -27,8 +27,11 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The outcomes are those of the raw EEG, preprocessed as the Methods say. The authors' preprocessed EEG, from their code
-repository, gives the paper's statistics to the printed digits. It did not go through the filter the Methods describe. The
-results depend on the filter and on which ICA components are removed, and the notebook shows the effect of each.
+repository, gives the paper's statistics to the printed digits, except the number of removed components. It did not go through the filter the Methods describe.
+That filter makes even noise with a single slope look bimodal at every channel, so the outcomes for the bimodality (Figures 1
+and 3) are failures of the described preprocessing and do not contradict the paper's finding. With the filter's gain taken out, the
+raw EEG shows the paper's pattern, at more channels. The significance in the dorsal attention network after correction and the correlation with
+PANSS depend on which ICA components are removed, and three outcomes of Figure 4 depend on the random seed of the ICA.
 
 Two pairs of participants share one recording (`sch_002` and `sch_021`, `sch_108` and `sch_110`). Use one of each.
 
@@ -36,7 +39,9 @@ Checks made and passed: header values against file sizes in all 77 recordings, s
 recordings, each raw epoch against the authors' preprocessed epoch, PANSS sums against their items, and the counts of enrolled and
 analyzed participants.
 
-- `reproduce_racz_2025.ipynb`: the analysis. It takes about 45 minutes, most of it ICA under ten combinations of filter reading and seed.
+- `reproduce_racz_2025.ipynb`: the analysis. It takes about 53 minutes, most of it ICA under ten combinations of filter reading and seed.
+- `preprocessing_controls.ipynb`: controls that decide no outcome. Filtering the whole recording before the epoch is cut, and
+  the authors' filters with more ICA seeds and steps. It takes about 42 minutes.
 - `ei_slopes.py`: reading the recordings in place, preprocessing with ICA and MARA, IRASA and the statistics. Other
   notebooks on this dataset can import it.
 
