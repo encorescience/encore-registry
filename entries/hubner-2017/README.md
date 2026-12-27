@@ -24,10 +24,10 @@ The simulations of Figure 2 use the paper's other deposit, [ZENODO:192684](https
 | fig6a-all-but-s11 | Reproduced |
 | s11-low-snr | Reproduced, assumed filter |
 | s4-performs-well-despite-violation | Reproduced |
-| fig6b-post-hoc | Partially reproduced |
+| fig6b-post-hoc | Not reproduced |
 | fig6b-resolves-online-errors | Reproduced |
 | fig7a-llp-steady-improvement | Reproduced, assumed scoring |
-| fig7a-em-dichotomous | Reproduced, seed sensitive |
+| fig7a-em-dichotomous | Reproduced, assumed features |
 | fig7b-after-five-characters | Reproduced |
 | fig7a-em-beats-llp-at-end | Reproduced |
 | fig7a-llp-and-em-lead-at-different-times | Reproduced |
@@ -37,7 +37,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made on the data: counts of epochs, targets, sequences and symbols; that the target marker is the
 symbol to be copied; the same sentence in all blocks; optical against software markers; duplicates among
-the recordings; the timing and filter of the authors' own epochs of S6.
+the recordings; time spent at the amplifier's limit; the timing and filter of the authors' own epochs, and
+their N150, P300 and AUC beside Table 1.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/hubner-2017-01.yaml`](../../attempts/hubner-2017-01.yaml).
