@@ -15,7 +15,7 @@ adults of dataset 1 are not in an open archive, so the claims on dataset 1 and a
 | Sleep-EDF: density by group interaction | Reproduced, on an assumption |
 | Sleep-EDF: more consecutive SOs in young adults at 2 to 7 SOs per epoch | Reproduced |
 | ds005555: elderly adults have more isolated SOs (0.80 against 0.57) | Reproduced, on an assumption |
-| ds005555: elderly adults have shorter SO trains | Not reproduced, on an assumption that is now revised (the test of length 2 fails and the young mean is just outside its tolerance). A change to partially reproduced is proposed |
+| ds005555: elderly adults have shorter SO trains | Partially reproduced, on an assumption (length 2 is 0.859 against 0.691, and all lengths but 7 pass the test) |
 | ds005555: the group difference does not depend on the 2 s threshold | Reproduced |
 | ds005555: density, group and interaction in the regression | Partially reproduced, on an assumption |
 | ds005555: more consecutive SOs in young adults at 3 to 8 SOs per epoch | Reproduced, on an assumption |
@@ -32,7 +32,9 @@ density by group interaction is absent on the first night. For ds005555 the pape
 the choice. An earlier version took the cleaner channel of each recording, and the coefficients of the paper's Table S7
 speak against it. C3, and C4 where C3 is noisy, is now assumed for the young adults, and the claims are graded under every
 choice of channel for the elderly adults. On that assumption the shorter trains of elderly adults are partially reproduced
-(all but length 7). The recorded outcome waits for a third round of verification.
+(all but length 7). They were not reproduced on the cleaner channel, and a third round of verification agreed with the
+change. The grade depends on where a channel counts as noisy. The cutoff of 60 epochs is ours, and one from 78 to 143
+would keep C3 in one more recording (sub-5) and give the full claim.
 
 One 6-minute run in SC4582, probably an artifact, keeps the first claim from being fully reproduced.
 
