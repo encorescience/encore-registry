@@ -9,6 +9,7 @@ a matrix whose first row is time (s), then one row per acquisition, then their m
 Types: Raw, Aligned, Interp (aligned and resampled), Delta (baseline subtracted), Relative (Delta over the
 baseline), ZScore. Calcium onset is at 10 s.
 """
+import functools
 import io
 import itertools
 import struct
@@ -33,28 +34,38 @@ PAPER_KEY = "aydin-2022"
 # ---------------------------------------------------------------- reading
 
 
-def _range(span):
+def _retry(request):
     for attempt in range(6):
         try:
-            return fsspec.filesystem("http").cat_file(URL, start=span[0], end=span[1])
+            return request()
         except Exception as error:          # a dropped or throttled request; try again, more slowly
             last = error
             time.sleep(3 * (attempt + 1))
     raise last
 
 
+def _range(span):
+    return _retry(lambda: fsspec.filesystem("http").cat_file(URL, start=span[0], end=span[1]))
+
+
+@functools.cache
+def _directory():
+    """The zip's list of files, read once."""
+    def request():
+        with fsspec.open(URL, block_size=2**20) as f:
+            return {i.filename: i for i in zipfile.ZipFile(f).infolist()}
+    return _retry(request)
+
+
 def names():
     """Every file in the zip with its size."""
-    with fsspec.open(URL, block_size=2**20) as f:
-        return {i.filename: i.file_size for i in zipfile.ZipFile(f).infolist() if not i.is_dir()}
+    return {n: i.file_size for n, i in _directory().items() if not i.is_dir()}
 
 
 def read(name, workers=8, block=4 * 2**20):
     """One file of the zip, in memory, read in place with parallel range requests and checked against the zip's CRC-32."""
-    with fsspec.open(URL, block_size=2**20) as f:
-        info = zipfile.ZipFile(f).getinfo(name)
-        f.seek(info.header_offset)
-        header = f.read(30)
+    info = _directory()[name]
+    header = _range((info.header_offset, info.header_offset + 30))
     start = info.header_offset + 30 + sum(struct.unpack("<HH", header[26:30]))
     end = start + info.compress_size
     with ThreadPoolExecutor(workers) as pool:
@@ -179,6 +190,29 @@ def dip_test(dip, boot, tail=2.5):
     """Lower and upper limits of the CI, P (share of averages below the dip), and whether the dip is below the lower limit."""
     lo, hi = np.percentile(boot, [tail, 100 - tail])
     return {"dip": dip, "lo": lo, "hi": hi, "P": float(np.mean(boot < dip)), "significant": bool(dip < lo)}
+
+
+def false_positives(n_rows, seed, runs=1000, draws=2000):
+    """Share of runs in which each version of the test calls a dip in noise without one (a check that is not in the paper).
+
+    Each row is white noise with one value per 250 ms (the paper's pO2 rate), upsampled linearly to the 100 ms steps of the traces
+    and Z-scored on its baseline. The number of runs, 1000, and of averages, 2000, are standard choices.
+    """
+    rng = np.random.default_rng(seed)
+    coarse, t = np.arange(1, 29.01, 0.25), np.arange(281) * 0.1 + 1
+    left = np.clip(np.searchsorted(coarse, t) - 1, 0, len(coarse) - 2)
+    f = (t - coarse[left]) / 0.25
+    before, hit = t < 10 - 1e-9, np.zeros(3)
+    window = (t > DIP[0] + 1e-9) & (t < DIP[1] - 1e-9)
+    for _ in range(runs):
+        x = rng.standard_normal((n_rows, len(coarse)))
+        y = x[:, left] * (1 - f) + x[:, left + 1] * f
+        y = (y - y[:, before].mean(1, keepdims=True)) / y[:, before].std(1, ddof=1, keepdims=True)
+        dip, base = y[:, window].mean(), y[:, before]
+        boots = (rng.choice(base.ravel(), (draws, N_DRAW)).mean(1), rng.choice(base.mean(0), (draws, N_DRAW)).mean(1),
+                 base[rng.integers(n_rows, size=(draws, base.shape[1])), np.arange(base.shape[1])].mean(1))
+        hit += [dip < np.percentile(b, 2.5) for b in boots]
+    return dict(zip(("a: values of all averages", "b: values of the mean trace", "code bootstrap"), hit / runs))
 
 
 # ---------------------------------------------------------------- onsets

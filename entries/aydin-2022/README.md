@@ -15,7 +15,7 @@ before blood flow brings more of it.
 | 7 of 14 mice have a dip | Reproduced |
 | Flow starts about 1 s before pO2 | Reproduced |
 | A dip is seen when flow is delayed (1.2 to 1.6 s) | Partially reproduced |
-| The dip is also in pO2 Inter RBC | Reproduced |
+| The dip is also in pO2 Inter RBC | Partially reproduced |
 | The dip does not depend on resting pO2 | Reproduced |
 | No dip in 22 nonspecific glomeruli | Reproduced |
 | Resting pO2 falls without oxygen supplementation | Reproduced |
@@ -37,7 +37,8 @@ before blood flow brings more of it.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
 
-The paper gives no threshold or measure for some statements, and eight outcomes rest on an assumption about it. The attempt record,
+The paper gives no threshold or measure for some statements, and nine outcomes rest on an assumption. The calcium
+response after the lesion fails its criterion, but shuffling the recordings shows that no result at this noise could have passed it. The attempt record,
 with the reasons, the differences from the paper's method and the problems found in the dataset, is
 [`attempts/aydin-2022-01.yaml`](../../attempts/aydin-2022-01.yaml).
 

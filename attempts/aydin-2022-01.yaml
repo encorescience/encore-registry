@@ -34,11 +34,12 @@ outcomes:
   output: claim:fig1a-most-sensitive-glomerulus
   notes: 'At 0.02% the region named the most sensitive has by far the largest response (maximum 45, the
     next region 21; mean change during the odor 10.7 SD of its values before it, the next region 3.35).
-    Both readings fail all the same: (a) every other region also has a higher maximum during the odor
-    than before it, and (b) regions 2 and 9 change by more than 2 SD (3.35 and 2.02). With a threshold
-    above 3.35 SD only the most sensitive region would respond. The paper gives no threshold, so this
-    outcome rests on the two readings of the criterion. The result is the same with only the plotted frames
-    before the odor. Question for the authors. What counted as a glomerulus responding at the lowest concentration?'
+    It clearly stands out. Both readings of whether the others respond are strict, and both fail: (a)
+    every other region also has a higher maximum during the odor than before it, and (b) regions 2 and
+    9 change by more than 2 SD (3.35 and 2.02, region 9 by a margin of 0.02). With a threshold above 3.35
+    SD only the most sensitive region would respond. The paper gives no threshold, so this outcome rests
+    on the two readings of the criterion. The result is the same with only the plotted frames before the
+    odor. Question for the authors. What counted as a glomerulus responding at the lowest concentration?'
   deviations:
   - Assumption, a response is a maximum during the odor above the maximum before it, or a mean change
     of more than 2 SD of the values before the odor (the two readings of the criterion). The paper states
@@ -75,11 +76,13 @@ outcomes:
   notebook: reproduce_aydin_2022.ipynb
   output: claim:fig1ef-no-obvious-dip
   notes: At 6% both readings fail. The third bin after the onset (11 to 11.5 s) is at -6.61, just below
-    the lowest baseline bin (-6.53), and two of the three bins are below zero. Reading (a) fails by a
-    small margin. It holds at 0.1% and 1%, where (b) fails and holds. The paper names no comparison, so
-    the outcome rests on these readings. By the bootstrap test, which is not a reading of this claim,
-    the mean from 10.5 to 11.5 s in mmHg is not a significant dip at 6% (P = 0.08 to 0.09). Question for
-    the authors. What were the bins of Figure 1F compared with?
+    the lowest baseline bin (-6.53), and two of the three bins are below zero. Reading (a) fails by only
+    0.08. With one baseline window for all sessions (1 to 10 s or 5 to 10 s) both readings still fail
+    at 6%, and (a) by the same 0.08, since another window moves all bins together; against the baseline
+    bins from 5 s on the third bin is lower by 1.20. It holds at 0.1% and 1%, where (b) fails and holds.
+    The paper names no comparison, so the outcome rests on these readings. By the bootstrap test, which
+    is not a reading of this claim, the mean from 10.5 to 11.5 s in mmHg is not a significant dip at 6%
+    (P = 0.08 to 0.09). Question for the authors. What were the bins of Figure 1F compared with?
   deviations:
   - Assumption, a dip is a bin below the lowest baseline bin or below zero (the two readings of the criterion).
     The paper reports no test or comparison for Figure 1F.
@@ -93,9 +96,9 @@ outcomes:
     of the pooled baseline and all five seeds. With values pooled over the 14 averages P is about 0.006
     to 0.007, not 0; P is 0 for the values of the mean trace alone, and at most 0.0001 for the code''s
     bootstrap. The size depends on the ends of the window: counting the points at exactly 10.5 and 11.5
-    s, which the scripts leave out, gives 0.190 SD, and it is then not below the limit of reading (a).
-    One baseline window for all sessions gives 0.233 or 0.268 SD, still significant. Question for the
-    authors. Do the points at exactly 10.5 and 11.5 s belong to the dip window, and was the bootstrap
+    s, which the scripts leave out, gives 0.190 SD, outside the tolerance and not below the limit of reading
+    (a). One baseline window for all sessions gives 0.233 or 0.268 SD, still significant. Question for
+    the authors. Do the points at exactly 10.5 and 11.5 s belong to the dip window, and was the bootstrap
     of the figures that of the Methods or that of the scripts?'
   deviations:
   - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
@@ -111,7 +114,10 @@ outcomes:
   notes: Under reading (a), the 2.5th percentile, 7 of 14 mice have a dip under all five seeds, and they
     are the seven mice of the paper. Reading (b) adds M1509 (8 mice), and reading (c) finds 4 to 6, depending
     on the seed. The code's bootstrap with its Bonferroni threshold also gives the same 7 mice under every
-    seed.
+    seed. The count holds for the stored traces and moves with choices the paper does not discuss. Pooling
+    only from the window each session was normalized on leaves it at 7. With one normalizing window for
+    all sessions reading (a) gives 8 mice (1 to 10 s, where no reading gives 7) or 6 (5 to 10 s). With
+    both ends of the dip window counted reading (a) gives 5 or 6 mice and reading (b) the paper's seven.
   deviations:
   - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
     say whether they count. Counting them is shown as a variant.
@@ -123,7 +129,9 @@ outcomes:
   measured: 0.803
   notes: Flow starts before pO2 in all six mice, by 0.80 s on average (range 0.17 to 1.63 s; paper about
     1 s), with p = 0.0156, the smallest value six pairs allow. Trying 40 sets of starting values changes
-    one pO2 fit (M1512) and gives 0.95 s.
+    one pO2 fit (M1512) from 3.24 to 4.08 s and gives a mean of 0.95 s. The pO2 fit of M1873 is weak too
+    (R2 0.54). Of the three mice whose pO2 onset the paper leaves out, M1804 and M1952 have fits with
+    R2 of 0.29 and 0.63, and adding them gives a mean of 0.85 s; M1511 has no usable fit.
   deviations:
   - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
     of the scripts.
@@ -142,23 +150,32 @@ outcomes:
   - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
     of the scripts.
 - claim: figs1c-dip-in-inter-rbc
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_aydin_2022.ipynb
   output: claim:figs1c-dip-in-inter-rbc
   notes: In the stored traces the dip value is 0.267 SD below baseline, below the 95% CI under both readings
-    and all five seeds. The outcome assumes that these traces are the ones left after the authors' removal
-    of out-of-range points. They still hold 26 points that jump more than 100 mmHg from both neighbors.
-    Without them the dip is 0.215 SD, below the limit of reading (b) under every seed but of reading (a)
-    under 1 of 5 seeds only, missing it by 0.0004 under the first. Question for the authors. Which points
-    were removed as out of range, and are they still in the deposited traces?
+    and all five seeds. The criterion asks for out-of-range points to be removed, and these traces still
+    hold 26 points that jump more than 100 mmHg from both neighbors. Without them the dip is 0.2153 SD,
+    below the limit of reading (b) under every seed but of reading (a) under 1 of 5 only. The limits of
+    (a) under the five seeds are -0.2157, -0.2171, -0.2176, -0.2159 and -0.2141, so it is missed by 0.0004
+    under the claim's seed. The weakening comes from the removed points alone, since the same recomputation
+    without removal returns the stored traces. Removing only the six largest jumps, the number the Methods
+    give, or the nine above 150 mmHg leaves 0.265 SD, significant under both readings and all seeds. Changed
+    after verification round 1 from reproduced, which had assumed that the stored traces were already
+    cleaned. Question for the authors. Which points were removed as out of range, and are they still in
+    the deposited traces?
   deviations:
-  - Assumption, the stored traces already have the out-of-range points of the Methods removed, because
-    they are the traces SuppFig1.m draws. Points that jump by more than 100 mmHg from both neighbors are
-    still in them; removing these is shown as a variant.
+  - Assumption, an out-of-range point is one more than 100 mmHg from both neighbors, after the Methods
+    ("some obvious out-of-range points (>100 mmHg change for a single point) were removed (only six points
+    for all acquisitions)"). This removes 26 points in these nine mice, more than the six of the Methods.
+    The stored traces and two narrower removals are shown as variants.
+  - Assumption, a split between the two readings of the pooled baseline counts as holding in part. The
+    criterion names no outcome for a split.
   - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
     say whether they count. Counting them is shown as a variant.
   - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
   assumed: true
+  seed_sensitive: true
 - claim: figs1d-independent-of-resting-po2
   outcome: reproduced
   notebook: reproduce_aydin_2022.ipynb
@@ -313,16 +330,23 @@ outcomes:
   notes: 'By the criterion''s test the value in the dip window, 0.135 SD below baseline over 9 glomeruli,
     is not below the lower limit of the 95% CI (-0.151 to -0.155) under any of the five seeds. The margin
     is small and the result depends on the test: with the values of the mean trace alone, or with the
-    bootstrap of the paper''s scripts (P = 0.003 to 0.004), the same dip is significant. Three of the
-    nine glomeruli have a significant dip of their own (one of them shows no increase after it), which
-    does not fit the statement that the increases were never preceded by a detectable decrease. Counting
-    the repeated trace twice does not change the outcome.'
+    bootstrap of the paper''s scripts (P = 0.003 to 0.004), the same dip is significant. If the mean trace
+    alone counted as a reading here, as it does for Figure 2A, the readings would conflict. Both call
+    a dip too easily in simulated noise without one (31 to 35% and 16 to 22% of runs, against 7 to 9%
+    for the criterion''s test). Three of the nine glomeruli have a significant dip of their own (one of
+    them shows no increase after it), which does not fit the statement that the increases were never preceded
+    by a detectable decrease. Counting the repeated trace twice does not change the outcome. Question
+    for the authors. Was the bootstrap test run on the averages of Figure 5B, and on which baseline values?'
   deviations:
+  - Assumption, the baseline values are pooled over the averages of all glomeruli, as Fig3.m does, because
+    the Methods do not say what is pooled for a mean over glomeruli and Fig5.m does not run the test.
+    With the values of the mean trace alone the dip is significant.
   - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
     say whether they count. Counting them is shown as a variant.
   - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
   - The pO2 trace stored as two acquisitions of mouse 1951 is counted once. Fig5.m counts it twice, which
     is shown as a variant.
+  assumed: true
 - claim: fig5b-tissue-po2-increases
   outcome: partially_reproduced
   notebook: reproduce_aydin_2022.ipynb
@@ -342,10 +366,15 @@ outcomes:
   notes: R2 between the average calcium traces before and after the lesion is 0.51 with the glomeruli
     Fig5.m averages and 0.48 with the three measured both before and after, against a threshold of 0.873.
     The traces are correlated (0.72 and 0.71). Noise is part of the reason, as the averages rest on few
-    acquisitions (baseline SD of 19 to 20% of the maximum before the lesion), but smoothing over 0.5 s
-    gives only 0.64 and 0.65. The measure and threshold are assumptions taken from Figure 1C, as the paper
-    gives none here. Question for the authors. How was the calcium response judged unchanged by the lesion,
-    and which four glomeruli were averaged?
+    acquisitions (baseline SD of 19 to 20% of the maximum before the lesion), and smoothing over 0.5 s
+    gives only 0.64 and 0.65. This does not show that the lesion changed the response. When the acquisitions
+    before and after are shuffled within the three glomeruli, as if nothing had changed, R2 has a median
+    of 0.46 to 0.48 over the five seeds, 51 to 53% of shuffles are at or below the observed 0.48, and
+    none of 2000 per seed reaches 0.873 (maximum 0.83). The threshold could not have been met at this
+    noise even with identical responses, so the data are consistent with the paper's statement and cannot
+    confirm it. The measure and threshold are assumptions taken from Figure 1C, as the paper gives none
+    here. Question for the authors. How was the calcium response judged unchanged by the lesion, and which
+    four glomeruli were averaged?
   deviations:
   - Assumption, agreement is R2 from 5 to 15 s with a threshold of 0.873, taken from Figure 1C, the only
     measure the paper uses for calcium traces it calls superimposable.
@@ -365,6 +394,219 @@ outcomes:
     of the scripts.
   - The pO2 trace stored as two acquisitions of mouse 1951 is counted once. Fig5.m counts it twice, which
     is shown as a variant.
+verifications:
+- date: 2026-12-27
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper's full text. The verifier tested the helpers on
+    synthetic inputs and compared lists and windows with the paper's scripts. It did not download the
+    dataset or re-run the notebook, and did not have docs/protocol.md. Its report is transcripts/aydin-2022/verifier-1-report.md.
+  results:
+  - claim: fig1a-most-sensitive-glomerulus
+    agrees: true
+    outcome: not_reproduced
+    reason: 'At 0.02%, (a) fails because all 8 other regions exceed their pre-odor maximum. (b) fails
+      because regions 2 (z 3.35) and 9 (z 2.02) are beyond 2 SD. The named region still dominates (maximum
+      45 against at most 21, z 10.7). Problem 9. fig1a: the thresholds are strict. [does not affect a
+      conclusion] (cell 24, and the claims file) Reading (a) fails on any single-frame noise peak, and
+      region 9 fails (b) by 0.02. The outcome follows the criterion, but the write-up should say that
+      the named region clearly stands out.'
+    response: Outcome kept. The conclusion now says first that the named region clearly stands out, that
+      both readings are strict, and that region 9 fails by 0.02.
+  - claim: fig1bd-concentration-dependence
+    agrees: true
+    outcome: partially_reproduced
+    reason: Velocity and pO2 are ordered under both readings, and pO2 at 0.1% is above zero. The calcium
+      maximum is not ordered (120, 389, 361), though its area is.
+    response: No change.
+  - claim: fig1c-point-scan-calcium
+    agrees: true
+    outcome: reproduced
+    reason: R2 = 0.9728, against 0.97.
+    response: No change.
+  - claim: fig1ef-no-obvious-dip
+    agrees: true
+    outcome: not_reproduced
+    reason: At 6% the 11 to 11.5 s bin is -6.61. This is below zero and just below the lowest baseline
+      bin (-6.53), so both readings fail. The margin on (a) is only 0.08 (problem 1). Problem 1. fig1ef
+      rests on 0.08 and on mixed baselines. [affects a conclusion] (cells 7 and 30) Eight of the 17 sessions
+      are baselined on 5 to 10 s and nine on 1 to 10 s. The lowest baseline bin, at 1.5 s, lies outside
+      the 5 to 10 s window. Reading (a) therefore depends on this mix. The common-window variant run for
+      fig2a and fig4g was not run here. It could reverse (a), and the claim would then no longer be not_reproduced.
+    response: Outcome kept. Added the three bins and the baseline range at each concentration with all
+      sessions on 1 to 10 s and on 5 to 10 s. Both readings still fail at 6%. Another window moves all
+      bins of an average together, so the margin of (a) stays 0.08, and it grows to 1.20 against the baseline
+      bins from 5 s on alone. (b) changes only at 1%, where it fails with 1 to 10 s. The conclusion states
+      this and the small margin.
+  - claim: fig2a-mean-dip
+    agrees: true
+    outcome: reproduced
+    reason: The dip is 0.2597 SD, below the lower limit under readings (a) and (b) with all five seeds.
+      Problem 5. The dip window's end points matter. [does not affect a conclusion] (dip_value, bootstrap_table)
+      Leaving out both ends follows Fig2.m, so the choice is sourced. Including them gives 0.190 SD for
+      fig2a and 0.169 for figs1c. Neither is significant under (a), and fig2a leaves its tolerance. This
+      variant is printed for the averages but not run for fig2b.
+    response: Outcome kept. The end points are left out as Fig2.m does. The conclusion now also says that
+      0.190 SD is outside the tolerance. The variant is now run for fig2b too.
+  - claim: fig2b-half-of-mice
+    agrees: true
+    outcome: reproduced
+    reason: The 2.5th percentile gives 7 of 14 under all five seeds, and they are the paper's seven mice.
+      The 5th percentile gives 8, and the Bonferroni threshold gives 4 to 6. Problem 6. fig2b has no common-baseline
+      variant. [does not affect a conclusion] (cell 35) In sessions normalized on 5 to 10 s, the 1 to
+      10 s pool includes values from outside the normalizing window. The count of 7 is stable across seeds,
+      but was not checked against this.
+    response: Outcome kept, as it is tested on the stored traces, which are the paper's. Added the count
+      with both window ends, with values pooled only from each session's own window, and with one common
+      baseline window. It is 5 or 6, 7, and 8 (1 to 10 s) or 6 (5 to 10 s) under reading (a). The count
+      is therefore not stable against the common window, and the conclusion and the finding on the baselines
+      say so.
+  - claim: fig2d-flow-precedes-po2
+    agrees: true
+    outcome: reproduced
+    reason: 'Mean difference 0.803 s (allowed 0.5 to 1.5), p = 0.0156. Problem 8. fig2d: pO2 fits are
+      weak for two mice, and three are not shown. [does not affect a conclusion] (cell 37) The M1512 onset
+      moves from 3.24 to 4.08 s with other starting values, and the M1873 fit has R2 = 0.54. The mean
+      difference stays within tolerance either way (0.80 or 0.95 s). pO2 fits for M1511, M1804 and M1952,
+      which the paper leaves out, are not reported.'
+    response: Outcome kept. Added the pO2 fits of M1511, M1804 and M1952 with three windows, and the mean
+      with M1804 and M1952 included (0.85 s). The conclusion names the two weak fits. MATLAB's fit could
+      not be run here, so the comparison with it stays open.
+  - claim: fig2d-dip-when-flow-delayed
+    agrees: true
+    outcome: partially_reproduced
+    reason: p = 0.00054 in the right direction. Delays of 1.785 and 1.908 s lie outside 1.08 to 1.76 s.
+    response: No change.
+  - claim: figs1c-dip-in-inter-rbc
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The stored traces pass under both readings (-0.267). The criterion says out-of-range points
+      are removed. With them removed, the dip is -0.2153: (b) passes, but (a) passes in only 1 of 5 seeds.
+      On the stored traces alone I would say reproduced (problem 2). Problem 2. figs1c: point removal
+      decides the outcome under reading (a). [affects a conclusion] (cell 42) The rule "more than 100
+      mmHg from both neighbors" is the author''s own. It is stated, and it is reasonable. It removes 26
+      points in these nine mice, where the paper says six in all. No control shows that the same recomputation
+      without removal returns the stored -0.267. Part of the change to -0.215 could come from the recomputation.'
+    response: 'Changed to partially_reproduced. Added the control: the recomputation without removal returns
+      the stored traces to within 1e-13 SD, so the whole change to -0.215 comes from the removed points.
+      The earlier assumption that the stored traces were already cleaned does not fit the 26 points still
+      in them, and the criterion asks for removal. Also added the removal of only the six largest jumps
+      and of those above 150 mmHg, which keep the dip significant. The outcome is marked as seed sensitive.'
+  - claim: figs1d-independent-of-resting-po2
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.288 and 0.412 with the Figure 2B groups. The code's groups give 0.365 and 0.686, close
+      to the printed values. The confidence intervals are wide.
+    response: No change.
+  - claim: fig3c-no-dip-nonspecific
+    agrees: true
+    outcome: reproduced
+    reason: Mean +0.088 SD, P about 0.78. The code bootstrap gives 0.89, against the printed 0.9.
+    response: No change.
+  - claim: fig4b-resting-po2-falls
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.00024, 0.00195 and 0.00195.
+    response: No change.
+  - claim: fig4b-inter-rbc-halves
+    agrees: true
+    outcome: reproduced
+    reason: 47.0% (a) and 47.5% (b), within 45 to 55.
+    response: No change.
+  - claim: fig4-hemoglobin-saturation
+    agrees: true
+    outcome: reproduced
+    reason: (b) gives 75.5% and 45.2%, both within tolerance. (a) misses narrowly without oxygen (46.66
+      against a limit of 46.2). One reading is enough.
+    response: No change.
+  - claim: fig4c-resting-velocity-flow-rise
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.0046 and 0.0195, matching the printed values.
+    response: No change.
+  - claim: fig4af-odor-responses-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: All measures are smaller in the mouse of 4A. In the 4F averages the flow area is larger without
+      oxygen (123%).
+    response: No change.
+  - claim: fig4d-calcium-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.3555 and 0.2031.
+    response: No change.
+  - claim: fig4e-onsets-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.426 (velocity) and 0.297 (flow). The printed 0.11 appears only with the M1514 slip in
+      Fig4.m (0.109).
+    response: No change.
+  - claim: fig4f-vascular-responses-slower
+    agrees: true
+    outcome: partially_reproduced
+    reason: Peaks are later without oxygen (+1.0 and +3.2 s), but onsets are earlier (-0.31 and -0.77
+      s). Calcium p = 0.36.
+    response: No change.
+  - claim: fig4g-dip-slightly-larger
+    agrees: true
+    outcome: reproduced
+    reason: 0.331, 0.467 and a difference of 0.136 SD, all within tolerance. Only 5 of 10 mice have a
+      deeper dip.
+    response: No change.
+  - claim: discussion-peak-response
+    agrees: true
+    outcome: reproduced
+    reason: The peak of the mean trace is 2.67 SD (a). (b) gives 3.94.
+    response: No change.
+  - claim: fig5b-awake-capillary-no-dip
+    agrees: true
+    outcome: reproduced
+    reason: -0.0105 SD, P about 0.46. It is not significant under any variant.
+    response: No change.
+  - claim: fig5b-awake-tissue-no-dip
+    agrees: true
+    outcome: reproduced
+    reason: -0.135 SD is above the lower limit (about -0.153) under all five seeds. This is fragile (problem
+      3). Problem 3. fig5b-awake-tissue-no-dip depends on how the baseline is pooled. [affects a conclusion]
+      (cell 74, and the claims file) Reading (b), the mean trace alone, gives P = 0. The code bootstrap
+      gives P about 0.003. Both call the dip significant. The claims file counts (b) as a full reading
+      for fig2a and figs1c, but only as a variant for fig3c and fig5b. If (b) counted here, the readings
+      would conflict. Three of nine glomeruli have a significant dip on their own, against the paper's
+      "never preceded by any detectable transient decrease". The conclusion should state all of this.
+      Problem 7. The bootstrap with reading (b) gives many false positives. [does not affect a conclusion]
+      I simulated dip-free noise at 250 ms, upsampled to 100 ms. Reading (b) called a dip in about 31%
+      of runs, the code bootstrap in 13 to 18%, and reading (a) in 5 to 8%. This is a weakness of the
+      paper's method, not of the notebook. The P = 0 results under (b) add little.
+    response: Outcome kept, and now marked as resting on an assumption about the pooling, with a question
+      to the authors. The conclusion states that two other versions of the test find the dip significant,
+      that the readings would conflict if (b) counted, and that three of nine glomeruli have a dip of
+      their own. Added a simulation of the false positives of each version. No question was put to a reader,
+      because the criterion follows the paper's scripts and the verifier found no misreading of the paper;
+      that (b) is a reading for fig2a and a variant here is stated in the notes.
+  - claim: fig5b-tissue-po2-increases
+    agrees: true
+    outcome: partially_reproduced
+    reason: 8 of 9 glomeruli increase under both readings. M1952 capi3 of 11 May does not.
+    response: No change.
+  - claim: fig5b-calcium-unchanged-by-lesion
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R2 = 0.51 (a) and 0.48 (b), against 0.873. The threshold is an assumption of the claims file
+      (problem 4). Problem 4. fig5b-calcium: a low R2 is weak evidence of a change. [affects a conclusion]
+      (cell 78) The before-lesion average has baseline noise of 0.19 of its maximum, and one of its glomeruli
+      has a single acquisition. Smoothing raises R2 only to about 0.64, so the criterion still fails.
+      No noise ceiling is given. The data do not show that the responses differ, and the conclusion should
+      say so.'
+    response: Outcome kept, as the criterion's threshold decides it. Added R2 with the acquisitions shuffled
+      between before and after, and between halves of each side. The shuffles have a median of 0.46 to
+      0.48, like the observed 0.48, and never reach 0.873. The conclusion now says that the result is
+      no evidence of a change and that the threshold could not have been met at this noise.
+  - claim: fig5b-tissue-delayed
+    agrees: true
+    outcome: reproduced
+    reason: Paired p = 0.0072, two-sample p = 0.0297.
+    response: No change.
 findings:
 - kind: other
   about: data
@@ -380,7 +622,8 @@ findings:
   statement: The stored Delta and ZScore traces use a baseline of 5 to 10 s in 8 of the 17 main sessions
     and of 1 to 10 s in the other 9, where the Methods say the first 10 s. Each session's Meta field records
     its window, but nothing says that sessions differ. Recomputing with the other window changes a Z-score
-    by up to 0.16 to 0.75 SD, depending on the session.
+    by up to 0.16 to 0.75 SD, depending on the session. With one window for all sessions, 8 (1 to 10 s)
+    or 6 (5 to 10 s) of 14 mice have a dip by the Methods' test, where the stored traces give 7.
   notebook: reproduce_aydin_2022.ipynb
   output: finding-zscore-baseline
 - kind: other
@@ -435,7 +678,9 @@ findings:
   severity: minor
   statement: 56 of 27,237 pO2 Inter RBC points differ from both neighbors by more than 100 mmHg, the size
     of change the Methods give for removing points as out of range. The aligned traces have as many points
-    as the raw ones, so the files do not show which points were removed.
+    as the raw ones, so the files do not show which points were removed. The stored Z-scores of the nine
+    mice of SI Appendix Figure 1C are computed with their 26 such points included, and removing these
+    weakens the dip there from 0.267 to 0.215 SD.
   notebook: reproduce_aydin_2022.ipynb
   output: finding-out-of-range-points
 - kind: selection_undocumented
@@ -471,4 +716,5 @@ findings:
     a response reduced by its maximum or by its area? (7) Does slower refer to the time of the peak, the
     onset, or the slope of the rise? (8) What counted as an increase, and was the glomerulus of mouse
     1952 of 11 May 2021 taken as one? (9) How was the calcium response judged unchanged by the lesion,
-    and which four glomeruli were averaged? (10) Why were seven of the 25 averages not fitted?
+    and which four glomeruli were averaged? (10) Why were seven of the 25 averages not fitted? (11) Was
+    the bootstrap test run on the averages of Figure 5B, and on which baseline values?
