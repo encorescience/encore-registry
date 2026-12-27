@@ -178,7 +178,7 @@ function fold(text) {
         <div class="id"><a href="${href}">${esc(r.label)}</a></div>
         <div><p class="title"><a href="${href}">${esc(r.name || r.paper_title)}</a></p>
           <div class="meta">${versions ? `<span>Tested on ${esc(versions)}</span>` : ''}
-            ${size(r.size_gb)} ${files(r.files)}</div>
+            ${r.files ? `${size(r.size_gb)} ${files(r.files)}` : ''}</div>
           ${papersLine}
           ${kinds ? `<div class="meta kinds" style="margin-top:6px">${kinds}</div>` : ''}</div>
         <div class="right">${r.changes ? `<span class="tag changes">${r.changes} change${r.changes === 1 ? 's' : ''} results</span>` : ''}
