@@ -9,8 +9,8 @@ claims/ammann-2025.yaml):
 - Meaning of the state codes: not in the files. Read from the stimulus artifacts (`artifact_ratio`) and
   the intervals in Data S1, Transcranial magnetic stimulation (SICI 2 and 3 ms, ICF 10 ms with the
   conditioning stimulus first; SICF 1.2, 1.4 and 1.6 ms with it second).
-- Two states hold the test stimulus alone. They are pooled, as Data S1 gives 12 to 14 test trials
-  and 6 to 7 per interval.
+- Two states hold the test stimulus alone. They are pooled: Data S1 gives 12 to 14 test trials and 6 to
+  7 per interval, and the two together have a median of 14 (14 to 18), one alone about half.
 - Recorded muscle: the files hold both FDI muscles and do not say which hemisphere was stimulated. The
   target is the FDI with the larger median response to the test stimulus alone (assumption; the MEP
   is recorded from the contralateral FDI, Figure 1 legend).

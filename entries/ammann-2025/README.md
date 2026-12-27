@@ -42,10 +42,12 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made: the MD5 of the file, the counts of subjects, hemispheres and trials, duplicate traces, the
 sampling rate and units, the timing of the stimuli against the state codes, the item sums of the SST-12, and
-the match of the hands between a subject's two recordings. The recording with the least clear target hand was
-also run with the other hand and left out: only the ICF correlation depends on it. The attempt record, with the reasons, the
+the match of the hands between a subject's two recordings. The recording with the least clear target hand
+(PD41, more-affected side) was also run with the other hand, and the analyses were repeated without that subject: only
+the outcome of the ICF correlation depends on it. The outcome of the SICF correlation depends on which intervals and test
+trials are pooled. Both are marked as resting on an assumption. The attempt record, with the reasons, the
 differences from the paper's method and the problems found in the files, is
 [`attempts/ammann-2025-01.yaml`](../../attempts/ammann-2025-01.yaml).
 
-- `reproduce_ammann_2025.ipynb`: the analysis. It takes about two minutes, most of it reading the file.
+- `reproduce_ammann_2025.ipynb`: the analysis. It takes about 75 seconds, most of it reading the file.
 - `sici.py`: loading, MEP measures, and the t-test, correlation, ANOVA and regression Bayes factors.
