@@ -51,8 +51,12 @@ The dataset has images only, without counts, diameters or neuron labels. The pap
 labelled neuron, where one ganglion ends and the other begins, or how brightness was processed. Nearly every outcome
 rests on assumptions about these, and the notebook shows how each result changes with them. The outcomes most open to
 the choice are the shares of TRPV1+ neurons in Fig. 2, which change with the limit for that label, and the claim that
-Tac1-tdT neurons with and without TRPV1 do not differ in size, which changes with the form of the ANOVA. A count by eye
-of six small crops found the automatic rule to miss about a third of the neurons and to call more of them TRPV1+.
+Tac1-tdT neurons with and without TRPV1 do not differ in size, which changes with the form of the ANOVA. In the medulla three
+outcomes depend on where the regions are placed. Pirt-tdT in the nTS subnuclei (Fig. 13A, reproduced) and Pirt-tdT and 5-HT3-tdT along
+the nTS (Figs. 12A and 12B, partially reproduced) would be not reproduced under three of four moves of 50 um, or with the obex number
+counted from the first slot in every mouse. 5-HT3-tdT in the nTS subnuclei (Fig. 13B, partially reproduced) would be reproduced under two
+of the moves, or without one of eight mice in the median surface that sets the regions, if the bodies counted are taken as neurons. A count by eye
+of six small crops from one mouse per strain found the automatic rule to miss about a third of the neurons and to call more of them TRPV1+.
 
 Checks made on the data: every file against the SHA-256 of the manifest; the strain of each mouse between the two
 metadata sheets and against the images; the obex numbers against the slide positions and the images; pixel size, exposure and gain
@@ -60,6 +64,6 @@ of the medulla files used; the number of files against the listed number of sect
 images. The problems found are in the attempt record,
 [`attempts/kim-2020-mapping-01.yaml`](../../attempts/kim-2020-mapping-01.yaml), with the reasons for each outcome.
 
-- `reproduce_kim_2020.ipynb`: the analysis. It takes about four minutes.
+- `reproduce_kim_2020.ipynb`: the analysis. It takes about six minutes.
 - `vagal.py`: reading the files at their pinned versions, finding and measuring neurons, the ANOVA with Sidak's test, and
   the medulla sections in a common frame with the regions of each structure. Other notebooks on this dataset can import it.

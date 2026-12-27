@@ -40,6 +40,8 @@ Where the parameters come from.
 * Labelled structure (O6, reading b): brighter than the reticular formation between nTS and Sp5 (RETICULAR)
   in the same section. ASSUMPTION: the paper names no label there for Pirt, 5-HT3 or TRPV1, and it lies next
   to the structures, so it is a stricter background than the larger ventral region (REST), the variant.
+* Regions of a section move with its dorsal surface, against the median surface of all mice at that level (place), so they
+  depend in part on the other mice. ASSUMPTION, tested in the notebook.
 * Background of a medulla image: the 3rd percentile of the smoothed image, which is bare slide. A
   standard choice; every measure of labelling is also given against unlabelled tissue (REST).
 """
@@ -614,13 +616,18 @@ def _surface(tissue, v, h=0.03):
     return np.median(first) / SIDE if first else np.nan
 
 
-def place(warped, level):
-    """{(mouse, structure): ellipse}, moved with the dorsal surface of each section above it."""
+def place(warped, level, reference=None):
+    """{(mouse, structure): ellipse}, moved with the dorsal surface of each section above it.
+
+    ROI gives the position in the typical section of a level. A section's regions are moved by the distance of its
+    surface from the median surface at that level over the sections of reference (all of warped by default), so
+    where a mouse's regions lie depends on which mice are in reference. ASSUMPTION; the notebook tests it."""
     mice = [m for m, l in warped if l == level]
+    typical = warped if reference is None else reference
     out = {}
     for name, (u, v, a, b) in ROI[level].items():
         s = {m: _surface(warped[m, level]["tissue"], v) for m in mice}
-        mid = np.nanmedian(list(s.values()))
+        mid = np.nanmedian([_surface(w["tissue"], v) for (_, l), w in typical.items() if l == level])
         for m in mice:
             shift = 0.0 if name == "REST" or np.isnan(s[m]) else np.clip(s[m] - mid, -0.08, 0.08)
             if name == "Sp5" and level > -700:  # tall region, only its top follows the surface
@@ -647,12 +654,16 @@ SP5_BAND = {480: (0.66, 0.24, 0.65), 240: (0.66, 0.24, 0.65), 0: (0.66, 0.24, 0.
 
 
 def sp5_band(w, level, du=0.0, dv=0.0, inner=300.0, outer=35.0):
-    """Mask of the Sp5 band of a warped section."""
+    """Mask of the Sp5 band of a warped section (kept with the section, as every placement uses the same one)."""
+    key = ("band", level, du, dv, inner, outer)
+    if key in w:
+        return w[key]
     um = (1.5 * w["length"] / SIDE * 6.45, 1.2 * w["width"] / SIDE * 6.45)  # per frame pixel in depth, laterality
     solid = ndi.binary_fill_holes(w["tissue"])
     deep = ndi.distance_transform_edt(solid, sampling=(um[1], um[0]))
     lat, top, bottom = SP5_BAND[level]
-    return ((deep > outer) & (deep < inner) & w["tissue"] & (LATERAL > lat + dv) & (DEPTH > top + du) & (DEPTH < bottom + du))
+    w[key] = (deep > outer) & (deep < inner) & w["tissue"] & (LATERAL > lat + dv) & (DEPTH > top + du) & (DEPTH < bottom + du)
+    return w[key]
 
 
 GRID = np.meshgrid(np.linspace(0, 1, SIDE), np.linspace(0, 1, SIDE))
@@ -664,16 +675,16 @@ def ellipse(e, du=0.0, dv=0.0):
     return ((DEPTH - u - du) / a) ** 2 + ((LATERAL - v - dv) / b) ** 2 <= 1
 
 
-def measure(warped, du=0.0, dv=0.0):
+def measure(warped, du=0.0, dv=0.0, reference=None):
     """Mean brightness above the slide of each structure, by mouse and level.
 
     OUT is the tissue of the section outside every named structure, WHOLE the whole section, RET the reticular
     formation next to the nTS. Sp5 is the band of sp5_band, "Sp5 core" the ellipse of ROI inside it. A
-    structure less than half covered by tissue is left empty. du, dv move the ellipses.
+    structure less than half covered by tissue is left empty. du, dv move the ellipses; reference is that of place.
     """
     rows = []
     for level in LEVELS:
-        at = place(warped, level)
+        at = place(warped, level, reference)
         names = {n for _, n in at}
         for m, l in warped:
             if l != level:
@@ -726,17 +737,19 @@ def native_crop(raw, w, centre, half_um=330.0):
     return im, lambda u, v: (n + (u - centre[0]) * scale[0], n + (v - centre[1]) * scale[1]), scale
 
 
-def somata(im, contrast=0.4, um=NATIVE_UM):
+def somata(im, contrast=0.4, um=NATIVE_UM, unlit=None):
     """Soma-like bodies of a full-resolution crop: (row, column) of compact peaks of 10 to 20 um that stand out
     from the ring around them by a share of its brightness, so that the grain of dense fibres does not pass.
-    ASSUMPTION: the limit of 0.4 was set by eye on the crops shown in the notebook; 0.3 and 0.6 are run too."""
+    ASSUMPTION: the limit of 0.4 was set by eye on the crops shown in the notebook; 0.3 and 0.6 are run too.
+    unlit is the brightness of plain tissue, the median of the crop unless given."""
     fine = ndi.gaussian_filter(im, 3 / um)
     blob = -ndi.gaussian_laplace(im, 5 / um)
     r = int(round(24 / um))
     yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
     d = np.hypot(yy, xx) * um
     ring = ndi.percentile_filter(fine, 75, footprint=(d > 14) & (d <= 24))
-    unlit = np.median(fine[fine > 0]) if (fine > 0).any() else 1.0
+    if unlit is None:
+        unlit = np.median(fine[fine > 0]) if (fine > 0).any() else 1.0
     ok = fine - ring > contrast * np.maximum(ring, 0.5 * unlit)
     return peak_local_max(np.where(ok, blob, 0), min_distance=int(round(10 / um)), threshold_abs=1e-6, exclude_border=r)
 
@@ -747,6 +760,70 @@ def in_ellipse(points, e, frame_to_crop, scale, grow=1.0):
     if not len(points):
         return np.zeros(0, bool)
     return ((points[:, 1] - x) / (e[2] * scale[0] * grow)) ** 2 + ((points[:, 0] - y) / (e[3] * scale[1] * grow)) ** 2 <= 1
+
+
+def dark_share(warped, limit=0.4):
+    """Part of each ellipse that is darker than limit times REST in the same section: a hole, a tear or bare slide.
+    The mask of the tissue fills holes, so they are not left out by it. By mouse and level."""
+    rows = []
+    for level in LEVELS:
+        for (m, n), e in place(warped, level).items():
+            w = warped[m, level]
+            rest = w["image"][ellipse(ROI[level]["REST"]) & w["tissue"]].mean()
+            rows.append((m, level, n, (w["image"][ellipse(e)] < limit * rest).mean()))
+    t = pd.DataFrame(rows, columns=["mouse", "level", "structure", "x"])
+    return t.pivot_table(index=["mouse", "level"], columns="structure", values="x")
+
+
+def body_height(im, points, um=NATIVE_UM):
+    """How far each soma-like body stands above the ring around it, in the units of the image (as in somata)."""
+    fine = ndi.gaussian_filter(im, 3 / um)
+    r = int(round(24 / um))
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    d = np.hypot(yy, xx) * um
+    ring = ndi.percentile_filter(fine, 75, footprint=(d > 14) & (d <= 24))
+    return (fine - ring)[tuple(points.T)]
+
+
+def implant(im, height, found, where, um=NATIVE_UM, step=30.0, spacing=60.0, size=14.0):
+    """Test of somata(): discs of 14 um that stand height above their surround after its smoothing are added on a
+    grid, spacing apart so that they do not meet, in shifted passes that leave step between all positions. where
+    tells which (row, column) positions to use. Returns the positions and whether a body is found within 8 um of
+    each. Positions within 16 um of a body already found are left out. No random numbers. Size, step and spacing are
+    choices of the test."""
+    r = int(round(24 / um))
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    disc = (np.hypot(yy, xx) * um <= size / 2).astype(float)
+    disc *= height / ndi.gaussian_filter(disc, 3 / um).max()
+    fine = ndi.gaussian_filter(im, 3 / um)
+    unlit = np.median(fine[fine > 0])
+    grid, shift = int(round(spacing / um)), int(round(step / um))
+    places, hit = [np.zeros((0, 2), int)], [np.zeros(0, bool)]
+    for oy in range(0, grid, shift):
+        for ox in range(0, grid, shift):
+            at = np.array([(y, x) for y in range(2 * r + oy, im.shape[0] - 2 * r, grid) for x in range(2 * r + ox, im.shape[1] - 2 * r, grid)])
+            keep = where(at)
+            if len(found):
+                keep &= np.hypot(*(at[:, None] - found[None]).T).min(0) * um > 16
+            at = at[keep]
+            if not len(at):
+                continue
+            (y0, x0), (y1, x1) = at.min(0) - 2 * r, at.max(0) + 2 * r + 1  # the part of the crop that matters
+            new = im[y0:y1, x0:x1].copy()
+            for y, x in at - (y0, x0):
+                new[y - r:y + r + 1, x - r:x + r + 1] += disc
+            p = somata(new, unlit=unlit) + (y0, x0)
+            places.append(at)
+            hit.append(np.hypot(*(at[:, None] - p[None]).T).min(0) * um <= 8 if len(p) else np.zeros(len(at), bool))
+    return np.concatenate(places), np.concatenate(hit)
+
+
+def implant_by_area(args):
+    """implant() in one crop, for each named ellipse: (key, area, positions tried, found)."""
+    key, im, to_crop, scale, at, names, height = args
+    inside = {n: (lambda q, e=at[n]: in_ellipse(q, e, to_crop, scale)) for n in names if n in at}
+    q, hit = implant(im, height, somata(im), lambda p: np.any([f(p) for f in inside.values()], 0))
+    return [(*key, n, int(f(q).sum()), int(hit[f(q)].sum())) for n, f in inside.items()]
 
 
 def match_outline(a, b):
