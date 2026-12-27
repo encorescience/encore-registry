@@ -1,553 +1,451 @@
-# 000947 · recorder · run 39116255377
+# schwab-2020 · recorder · run 52056519356
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-python tools/readme_row.py 000947 --write; git diff; ls transcripts/000947/ claims/000947/; grep -n '^### ' docs/pilot-notes.md | tail -6; wc -l docs/pilot-notes.md
-```
-
-```
-diff --git a/README.md b/README.md
-index 9a407eb..3cfb70c 100644
---- a/README.md
-+++ b/README.md
-@@ -88,6 +88,7 @@ please [open an issue](https://github.com/catalystneuro/reproduction-registry/is
- | [000718](https://dandiarchive.org/dandiset/000718) | [Zaki et al. 2024](https://doi.org/10.1038/s41586-024-08168-4) | 2 (+1) | 0 | 2 | 21 | [`000718-zaki-2024`](entries/000718-zaki-2024) |
- | [000691](https://dandiarchive.org/dandiset/000691) | [Scherrer et al. 2023](https://doi.org/10.1038/s41592-023-01806-1) | 6 | 0 | 0 | 7 | [`000691-scherrer-2023`](entries/000691-scherrer-2023) |
- | [000727](https://dandiarchive.org/dandiset/000727) | [Brezovec et al. 2022](https://doi.org/10.1101/2022.03.20.485047) | 8 | 5 | 1 | 6 | [`000727-brezovec-2022`](entries/000727-brezovec-2022) |
-+| [000947](https://dandiarchive.org/dandiset/000947) | [Schwab et al. 2020](https://doi.org/10.1371/journal.pbio.3000829) | 6 (+1) | 4 | 7 | 1 | [`000947-schwab-2020`](entries/000947-schwab-2020) |
- 
- Counts are of claims that rest on the dandiset, including those that take
- names for its own codes from elsewhere. Claims that also use data from
-claims/000947/:
-10.1371-journal.pbio.3000829.yaml
-
-transcripts/000947/:
-author-report.md
-author-revise-1-report.md
-author-revise-1.md
-author-revise-2-report.md
-[... 13 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "docs/pilot-notes.md",
- "offset": 2587
-}
-```
-
-```
-2587	### 000568, Valero et al. 2022
-2588	
-2589	Four claims reproduced, six partially, six not reproduced and six blocked, all
-2590	on the dandiset. Round 1 gave its own outcome for each claim from the notebook
-2591	with its conclusions removed and agreed with all 22 as they then stood, but
-2592	found that most light pulses are not in the files and that the place-field
-2593	rule differed from buzcode's; the revision restricted control time to windows
-2594	dark under the stated protocol and ported `bz_findPlaceFields1D`, which moved
-2595	11 cells between place and non-place and changed five outcomes:
-2596	`figs11-place-cell-fraction` to partially reproduced,
-2597	`fig3a-place-cells-more-excitable` and `fig4d-light-unmasked-cofiring` to not
-2598	reproduced, and `fig3g-spatial-information` and
-2599	`fig4c-swr-cofiring-place-pairs` to reproduced. Round 2 agreed with 21 of the
-2600	22 and disagreed on `fig3g-spatial-information`, whose larger increase for
-2601	unmasked fields (p = 0.039) does not hold against time-matched control maps,
-2602	where the increase is negative in both groups (p = 0.3); the author proposed
-2603	partially reproduced and a third round agreed. The paper reports pulsed
-2604	optogenetics with uLEDs in CA1 pyramidal neurons of four CaMKIIa-Cre::Ai32
-2605	mice: light-induced spiking falls during sharp-wave ripples, rises in the
-2606	place field and at the theta trough, unmasks place fields in non-place cells,
-[... 432 more lines not kept]
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat attempts/000947-schwab-2020-01.yaml; python -c "
-import json;d=json.load(open('targets/dandisets.json'));
-d=d if isinstance(d,list) else d.get('dandisets',d)
-for e in (d if isinstance(d,list) else d.values()):
-  if '000947' in json.dumps(e)[:200]: print(json.dumps(e,indent=1))
-"
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5 | while read f; do echo "=== $f"; cat "$f"; done; echo; echo "=== knierim"; head -n 5 docs/pilot-notes/knierim-2000-02.md; echo ==== ROW; python tools/readme_row.py schwab-2020; ls -la transcripts/schwab-2020 summaries docs/pilot-notes | head -150; wc attempts/schwab-2020-02.yaml claims/schwab-2020.yaml transcripts/schwab-2020/*report.md
 ```
 
 ```
 <persisted-output>
-Output too large (48.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/bc1edfa2-6ce8-4bf4-b2de-4543b3cf79f6/tool-results/bc2mztal9.txt
+Output too large (45.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c0cccac7-1503-4cc9-bd34-9027d0f13f95/tool-results/bpjm0ngwv.txt
 
 Preview (first 2KB):
-schema_version: 1
-id: 000947-schwab-2020-01
-dandiset: "000947"
-dandiset_version: 0.240510.2211
+=== docs/pilot-notes/adams-2017-01.md
+# adams-2017, Adams et al. 2017
+
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/schwab-2020-02.yaml; python - <<'E'
+import json
+d=json.load(open('targets/dandisets.json'))
+def w(x):
+    if isinstance(x,dict):
+        if any('000947' in str(v) for v in x.values() if isinstance(v,str)): print(json.dumps(x,indent=1))
+        for k,v in x.items():
+            if '000947' in str(k): print(k,json.dumps(v,indent=1))
+            w(v)
+    elif isinstance(x,list):
+        for v in x: w(v)
+w(d)
+E
+```
+
+```
+<persisted-output>
+Output too large (138.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c0cccac7-1503-4cc9-bd34-9027d0f13f95/tool-results/bm4sl74g9.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: schwab-2020-02
+datasets:
+- archive: dandi
+  id: 000947
+  version: 0.261214.1219
+  doi: 10.48324/dandi.000947/0.261214.1219
+  relation: primary
+- archive: dryad
+  id: 0cfxpnvxm
+  version: '79104'
+  doi: 10.5061/dryad.0cfxpnvxm
+  relation: primary
 paper: doi:10.1371/journal.pbio.3000829
-date: 2026-10-18
-entry: 000947-schwab-2020
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-    protocol: pilot-7
-inputs:
-[... 24 more lines not kept]
+date: 2026-12-25
+entry: schwab-2020
+[... 37 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat claims/schwab-2020.yaml
+```
+
+**Agent calls Bash**
+
+```bash
+for f in transcripts/schwab-2020/*report.md; do echo "=== $f"; cat "$f"; done
+```
+
+```
+<persisted-output>
+Output too large (83.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c0cccac7-1503-4cc9-bd34-9027d0f13f95/tool-results/bkv1g7hw6.txt
+
+Preview (first 2KB):
+# Claims for Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin & Turner (2020), "Neural activity
+# during a simple reaching task in macaques is counter to gating and rebound in basal
+# ganglia-thalamic communication", PLoS Biol 18(10), e3000829, doi:10.1371/journal.pbio.3000829,
+# tested on DANDI:000947 and DRYAD:0cfxpnvxm.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md. It brings up to that protocol the file of 2026-10-19,
+# which was read for 000947 alone, and keeps its claim ids.
+#
+# Text read. The version of record, full text from PubMed Central (PMC7584254),
+# paper/10.1371-journal.pbio.3000829.txt: main text, Tables 1 to 3, Methods, and the legends of
+# Figs 1 to 6 and S1 to S14. Paragraphs were numbered and Table 1 checked on the JATS XML at Europe
+# PMC. The one supplement file supplied is the response to the reviewers; it adds no result. No PDF
+# was supplied, so no figure image was read (S1 to S14 are images with their legends in the text).
+#
+# Code read. The MATLAB scripts deposited with the data, doi:10.5061/dryad.0cfxpnvxm, as mirrored
+# on Zenodo record 4000719 (2020-08-24; a deposit, so no commit). Read, but for some plotting
+[... 10 more lines not kept]
+```
+
+```
+<persisted-output>
+Output too large (56.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c0cccac7-1503-4cc9-bd34-9027d0f13f95/tool-results/b1wmfv4s2.txt
+
+Preview (first 2KB):
+=== transcripts/schwab-2020/author-report.md
+The blind repeat of `schwab-2020` is finished: of 47 claims, 27 are reproduced, 9 partially reproduced, 10 not reproduced and 1 blocked. The entry passes `entry.py all` in a clean environment, the record fits the attempt schema, and the handover is built. I committed nothing and did not verify my own work.
+
+## 1. Outcomes
+
+The spike times and trials of 000947 decide each outcome wherever a claim names both datasets. **A** means the outcome rests on an assumption, and **S** means it changes with the random seed.
+
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| unit-link | reproduced | 391 of 394 units found; 98.6% of rate functions match |
+| table1-unit-counts | reproduced | 207 GPi, 184 VLa |
+| recording-trials-per-unit | reproduced | 135.9 trials; minimum 16; 191.9 s |
+| table1-rest-rate | reproduced | 69.8 and 13.3 spikes/s |
+| table1-ap-width | reproduced, A | 0.250 and 0.467 ms |
+| hold-period-ramps | reproduced | 99.0%, 98.4%, 49.7% |
+| behavior-rt-mt | reproduced, A | no reaction time effect of animal or direction; both for movement duration |
+[... 15 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/bc1edfa2-6ce8-4bf4-b2de-4543b3cf79f6/tool-results/bc2mztal9.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c0cccac7-1503-4cc9-bd34-9027d0f13f95/tool-results/bpjm0ngwv.txt"
 }
 ```
 
 ```
-1	schema_version: 1
-2	id: 000947-schwab-2020-01
-3	dandiset: "000947"
-4	dandiset_version: 0.240510.2211
-5	paper: doi:10.1371/journal.pbio.3000829
-6	date: 2026-10-18
-7	entry: 000947-schwab-2020
-8	provenance:
-9	  kind: agent
-10	  accountable:
-11	    name: CatalystNeuro
-12	  agent:
-13	    harness: Claude Code (GitHub Actions)
-14	    model: claude-opus-5-5
-15	    protocol: pilot-7
-16	inputs:
-17	- what: The paper's per-unit result files Gaia_Analy.mat and Isis_Analy.mat, which name each analysed
-18	    unit by recording file, channel and sort letter and store its peri-movement SDF, trials and
-19	    detected onsets. Used for the link claim unit-link and for variants with the paper's own unit
-20	    list; no outcome on the paper's findings rests on them. The analysis code read for the method
-[... 753 more lines not kept]
+1	=== docs/pilot-notes/adams-2017-01.md
+2	# adams-2017, Adams et al. 2017
+3	
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 648 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c0cccac7-1503-4cc9-bd34-9027d0f13f95/tool-results/b1wmfv4s2.txt"
+}
+```
+
+```
+1	=== transcripts/schwab-2020/author-report.md
+2	The blind repeat of `schwab-2020` is finished: of 47 claims, 27 are reproduced, 9 partially reproduced, 10 not reproduced and 1 blocked. The entry passes `entry.py all` in a clean environment, the record fits the attempt schema, and the handover is built. I committed nothing and did not verify my own work.
+3	
+4	## 1. Outcomes
+5	
+6	The spike times and trials of 000947 decide each outcome wherever a claim names both datasets. **A** means the outcome rests on an assumption, and **S** means it changes with the random seed.
+7	
+8	| Claim | Outcome | Main numbers |
+9	|---|---|---|
+10	| unit-link | reproduced | 391 of 394 units found; 98.6% of rate functions match |
+11	| table1-unit-counts | reproduced | 207 GPi, 184 VLa |
+12	| recording-trials-per-unit | reproduced | 135.9 trials; minimum 16; 191.9 s |
+13	| table1-rest-rate | reproduced | 69.8 and 13.3 spikes/s |
+14	| table1-ap-width | reproduced, A | 0.250 and 0.467 ms |
+15	| hold-period-ramps | reproduced | 99.0%, 98.4%, 49.7% |
+16	| behavior-rt-mt | reproduced, A | no reaction time effect of animal or direction; both for movement duration |
+17	| behavior-error-rates | partial, A | 3.46% and 3.64% |
+18	| figs3-emg-onset | reproduced, A | -124 and -131 ms |
+19	| mvt-responsive-fraction | partial | 100% and 98.9%, p = 0.13 |
+20	| monophasic-more-in-vla | reproduced | 65.2% and 80.7% |
+[... 603 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/schwab-2020-02.yaml",
+ "allow_large": true
+}
+```
+
+```
+1	schema_version: 3
+2	id: schwab-2020-02
+3	datasets:
+4	- archive: dandi
+5	  id: 000947
+6	  version: 0.261214.1219
+7	  doi: 10.48324/dandi.000947/0.261214.1219
+8	  relation: primary
+9	- archive: dryad
+10	  id: 0cfxpnvxm
+11	  version: '79104'
+12	  doi: 10.5061/dryad.0cfxpnvxm
+13	  relation: primary
+14	paper: doi:10.1371/journal.pbio.3000829
+15	date: 2026-12-25
+16	entry: schwab-2020
+17	provenance:
+18	  kind: agent
+19	  accountable:
+20	    name: CatalystNeuro
+[... 2204 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 60,110p README.md; grep -n '000947' -A15 targets/dandisets.json | head -40; cat claims/000947/*.yaml | head -80
+python - <<'E'
+import json
+d=json.load(open('targets/dandisets.json'))
+def w(x):
+    if isinstance(x,dict):
+        if any('000947' in str(v) for v in x.values() if isinstance(v,str)): print(json.dumps(x,indent=1)[:5000])
+        for k,v in x.items():
+            if '000947' in str(k): print(k,json.dumps(v,indent=1)[:5000])
+            w(v)
+    elif isinstance(x,list):
+        for v in x: w(v)
+w(d)
+E
+python tools/readme_row.py schwab-2020; ls summaries | tail -5; for f in $(git ls-files summaries | tail -3); do echo "== $f"; cat $f; done; grep -nE '^ *(- id|id|statement|figure|source|quote|text|where|location|role|importance):' claims/schwab-2020.yaml | cut -c1-330 | head -c 28000
 ```
 
 ```
-| [001754](https://dandiarchive.org/dandiset/001754) | [Knierim et al. 2000](https://doi.org/10.1038/72910) | 3 | 0 | 1 | 3 | [`001754-knierim-2000`](entries/001754-knierim-2000) |
-| [000130](https://dandiarchive.org/dandiset/000130) | [Sohn et al. 2019](https://doi.org/10.1016/j.neuron.2019.06.012) | 9 | 4 | 7 | 3 | [`000130-sohn-2019`](entries/000130-sohn-2019) |
-| [001616](https://dandiarchive.org/dandiset/001616) | [Gerken et al. 2025](https://doi.org/10.7554/elife.106758.1) | 6 | 5 | 0 | 9 | [`001616-gerken-2025`](entries/001616-gerken-2025) |
-| [002014](https://dandiarchive.org/dandiset/002014) | [Choi et al. 2025](https://doi.org/10.1016/j.jneumeth.2025.110467) | 4 | 1 | 0 | 8 | [`002014-choi-2025`](entries/002014-choi-2025) |
-| [001933](https://dandiarchive.org/dandiset/001933) | [Chen et al. 2026](https://doi.org/10.1038/s41467-026-75194-3) | 6 | 2 | 1 (+1) | 0 | [`001933-chen-2026`](entries/001933-chen-2026) |
-| [000004](https://dandiarchive.org/dandiset/000004) | [Chandravadia et al. 2020](https://doi.org/10.1038/s41597-020-0415-9) | 10 | 8 (+2) | 4 | 1 | [`000004-chandravadia-2020`](entries/000004-chandravadia-2020) |
-| [002013](https://dandiarchive.org/dandiset/002013) | [Amjad et al. 2025](https://doi.org/10.1021/acschemneuro.5c00071) | 7 (+1) | 1 | 0 | 5 | [`002013-amjad-2025`](entries/002013-amjad-2025) |
-| [001636](https://dandiarchive.org/dandiset/001636) | [Pasquereau et al. 2013](https://doi.org/10.3389/fnsys.2013.00098) | 4 | 3 | 3 | 18 | [`001636-pasquereau-2013`](entries/001636-pasquereau-2013) |
-| [000041](https://dandiarchive.org/dandiset/000041) | [Watson et al. 2016](https://doi.org/10.1016/j.neuron.2016.03.036) | 8 | 9 | 15 | 7 | [`000041-watson-2016`](entries/000041-watson-2016) |
-| [000003](https://dandiarchive.org/dandiset/000003) | [Senzai et al. 2017](https://doi.org/10.1016/j.neuron.2016.12.011) | 15 | 11 | 3 | 2 | [`000003-senzai-2017`](entries/000003-senzai-2017) |
-| [000044](https://dandiarchive.org/dandiset/000044) | [Grosmark e
-[... 136 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -nE '^- id:|^  data:' claims/000947/*.yaml; sed -n 3399,3460p targets/dandisets.json | grep -n -i -A3 catalyst
-```
-
-```
-40:- id: unit-link
-44:  data: with_inputs
-52:- id: table1-unit-counts
-68:- id: table1-rest-rate
-84:- id: table1-ap-width
-101:- id: hold-period-ramps
-119:- id: mvt-responsive-fraction
-135:- id: increases-most-common
-157:- id: monophasic-more-in-vla
-171:- id: integrated-change-positive
-189:- id: fig3a-vla-leads-gpi
-206:- id: fig3b-gpi-decr-lag-vla-incr
-220:- id: fig3c-vla-decr-lead-gpi-incr
-234:- id: gating-conflict-fraction
-247:- id: directional-units
-262:- id: fig4-ccf-rare
-274:- id: fig4-noise-corr-rare
-285:- id: fig5-vla-decrease-after-gpi-bursts
-297:- id: behavior-rt-mt
-306:- id: figs3-emg-onset
-[... 10 more lines not kept]
+{
+ "dandiset": "000947",
+ "name": "Reach-related Single Unit Activity in the Parkinsonian Macaque",
+ "published_version": "0.261214.1219",
+ "asset_count": 378,
+ "size_gb": 1048.82,
+ "data_standards": [
+  "Neurodata Without Borders (NWB)"
+ ],
+ "species": [
+  "Macaca mulatta - Rhesus monkey"
+ ],
+ "approaches": [
+  "electrophysiological approach"
+ ],
+ "papers": [
+  {
+   "doi": "10.1371/journal.pbio.3000829",
+   "title": "Neural activity during a simple reaching task in macaques is counter to gating and rebound in basal ganglia-thalamic communication",
+   "relation": "IsDescribedBy",
+[... 224 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd transcripts/000947; wc -w *-report.md; cat author-report.md
+python - <<'E'
+import yaml
+d=yaml.safe_load(open('attempts/schwab-2020-02.yaml'))
+o=d['outcomes'];print(len([x for x in o if x.get('assumed')]),[x['claim'] for x in o if x.get('seed_sensitive')])
+print([(i+1,f['severity']) for i,f in enumerate(d['findings']) if f.get('severity')])
+c=yaml.safe_load(open('claims/schwab-2020.yaml'));c=c if isinstance(c,list) else c['claims']
+from collections import Counter
+print(Counter(str(x.get('datasets') or x.get('data')) for x in c)); print({k:v for k,v in c[0].items() if k!='criterion'})
+E
+head -qn 1 docs/pilot-notes/*-0[234].md | tail -40; grep -hoiE "[^.]*(earlier attempt|reconcil|blind)[^.]*\." docs/pilot-notes/{arbabi-2023-02,bakker-2025-02,barzo-2025-02,boran-2022-02}.md | head -20; git status --short
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/schwab-2020.yaml",
+ "limit": 135
+}
 ```
 
 ```
-1003 author-report.md
-  686 author-revise-1-report.md
-  568 author-revise-2-report.md
- 1753 verifier-1-report.md
- 1050 verifier-2-report.md
- 5060 total
-I did steps 1 to 6 for dandiset 000947 and Schwab et al. 2020. The entry passes `check` and runs from a clean environment in 687 s, and the handover is built in `executed/000947-schwab-2020/handover/`. I did not verify my own work, commit, or push. I used the paper's full text: it is open access in PLOS Biology, and I saved the JATS XML and a text copy under `paper/`. I pinned 0.240510.2211 because the paper cites no DANDI version and this is the only published version.
-
-**1. Outcomes**
-
-Of the 18 tested claims, 6 are reproduced, 5 partially reproduced and 7 not reproduced; 3 are blocked.
-
-| Claim | Data | Outcome |
-|---|---|---|
-| unit-link | with_inputs | reproduced |
-| table1-unit-counts | dandiset | not reproduced |
-| table1-rest-rate | dandiset | reproduced |
-| table1-ap-width | dandiset | reproduced |
-| hold-period-ramps | dandiset | partially reproduced |
-| mvt-responsive-fraction | dandiset | reproduced |
-[... 57 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/000947; cat author-revise-1-report.md author-revise-2-report.md verifier-2-report.md
+21 ['ccf-direction-specific', 'ccf-sensitivity', 'figs12-gpi-gpi-synchrony-low']
+[(1, 'major'), (2, 'critical'), (3, 'critical'), (4, 'major'), (5, 'major'), (6, 'major'), (7, 'major'), (8, 'major'), (9, 'major'), (10, 'minor'), (27, 'major'), (28, 'minor'), (31, 'major'), (32, 'minor'), (33, 'minor')]
+Counter({"['000947', 'dryad-0cfxpnvxm']": 37, "['000947']": 6, "['dryad-0cfxpnvxm']": 4})
+{'id': 'unit-link', 'kind': 'link', 'statement': "The units of the paper's list in the Dryad deposit can be found in 000947, and the spike times and trials there give the peri-movement activity the deposit stores for them.", 'source': 'Data Availability; Gaia_Analy.mat and Isis_Analy.mat as FigS6_S8.m reads them', 'quote': 'Data and code can be found at https://doi.org/10.5061/dryad.0cfxpnvxm', 'datasets': ['000947', 'dryad-0cfxpnvxm']}
+# patel-2026, Patel et al. 2026, second attempt
+# pelot-2020, Pelot et al. 2020, second attempt
+# petersen-2020 again, Petersen et al. 2020
+# peterson-2021, Peterson et al. 2021, second attempt
+# peyrache-2015, Peyrache et al. 2015, second attempt
+# ramachandran-2022, Ramachandran et al. 2022, second attempt
+# ramachandran-2026, Ramachandran et al. 2026, second attempt
+# sabatini-2024, Sabatini et al. 2024, second attempt
+# 000582, Sargolini et al. 2006, second attempt
+# 000008, Scala et al. 2021
+# scala-2021, Scala et al. 2021, third attempt
+# 000691, Scherrer et al. 2023, second attempt
+# 001271, Semenov et al. 2025
+# 001272, Semenov et al. 2025
+# 001273, Semenov et al. 2025
+# 001516, Semenov et al. 2026
+[... 39 more lines not kept]
 ```
 
 ```
-I've addressed all 14 problems and the 9 requested outputs. The entry re-ran cleanly with `python tools/entry.py all` in 798 s, `check` reports 0 errors, and nothing is committed.
-
-**Outcome change**
-- **behavior-rt-mt** goes from partially reproduced to reproduced. The verifier pointed out (problem 7) that the reaction-time ANOVA used all 250 pre-MPTP files, including M1, SMA and VLp-only files that are not part of the paper's data. Restricted to the 165 files that hold the GPi/VLa units analysed, reaction times differ neither between animals (p = 0.89) nor between directions (p = 0.41). Movement durations keep both effects. With the paper's own files the animal effect is p = 0.053. The all-files result stays as a variant, and the change is recorded as a deviation.
-- The verifier agreed with the other 20 outcomes, and they are unchanged. Counts are now 7 reproduced, 4 partially reproduced, 7 not reproduced, 3 blocked.
-
-**What I added to the notebook**
-- **Chance level of the response detection**, measured on the real data with every trial aligned to a random time:
-  - 62% of GPi and 71% of VLa units come out responsive by chance, against 98.5% and 97.5% in the data.
-  - The hold-period slope test finds a slope in 98 to 99% of units by chance, the same as in the data. The hold-period-ramps notes now say those fractions do not separate ramps from noise. The test is the paper's own.
-  - Many VLa decreases may be false positives, which is noted under fig3c.
-- **One record per presumed neuron** for every claim, merging units with the same day, channel and sort letter. This merge also joins some units the paper kept apart (47 of the 117 multi-file groups). Onset and slope tests are also shown with one value per neuron. Fig3b keeps its lag, but its GPi median leaves the tolerance, so the notes now call that match fragile.
-- **CCF (fig4-ccf-rare)**: an approximate c0 ≤ 0.3 exclusion as a variant, since the paper's simulation is not in its deposit. It gives KS p = 0.003, 0.
-[... 109 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/000947; head -c 3500 verifier-1-report.md; grep -n -i 'denied\|fail\|could not\|timed out' verifier-1-report.md | head
-```
-
-```
-**A. Outcomes**
-
-The claims file lists 21 claims. The notebook tests 18 and marks 3 blocked; no separate attempt record was in the directory. My outcomes: 6 reproduced, 5 partially reproduced, 7 not reproduced, 3 blocked.
-
-| Claim | Outcome | Reason |
-|---|---|---|
-| unit-link | reproduced | 364 of 394 records found (92.4%). SDF r > 0.9 for 94.6% of 724 unit-directions (cell 17). Trial counts are equal for only 62.6%, and 25 of the matched paper-VLa units are labelled "Thalamus". |
-| table1-unit-counts | not_reproduced | 268 GPi and 279 VLa units, against 209 and 185 or 218, all outside 10% (cell 19). Counting one unit per file counts a neuron recorded across several files more than once. The channel-per-day variant gives 132 and 186. |
-| table1-rest-rate | reproduced | GPi 75.65 (tolerance band 63.1–77.1) and VLa 12.78 (12.15–14.85) spikes/s; rank sum p = 1e-171 (cell 21). The two animals differ in GPi (p = 0.04), where the paper says they are consistent. |
-| table1-ap-width | reproduced | 0.247 and 0.509 ms, both in tolerance; p = 2.9e-37 (cell 23). |
-| hold-period-ramps | partially_reproduced | The fractions, 98.5% and 98.6%, are in tolerance. The slopes differ between areas (rank sum p = 0.0415; means −0.60 and +0.23 against the paper's −0.05 and −0.14), which fails the no-difference condition (cell 25). The fraction also sits at its own chance level (problem 2). |
-| mvt-responsive-fraction | reproduced | GPi 98.5%; VLa 97.5% is outside 88.1 ± 8.8 but inside the text's 94 ± 9.4, and either reading counts (cell 27). The chance level is high (problem 1). |
-| increases-most-common | partially_reproduced | Monophasic increase is the most common form in both areas, and increases exceed 50% of changes. VLa monophasic increases (50.9 against 65.3) and VLa increases as a share of changes (60.2 against 68.8) are outside tolerance (cell 29). |
-| monophasic-more-in-vla | not_reproduced | VLa 76.7% is outside 88.9 ± 8.9, and the difference is not significant (chi-squared p 
-[... 9 more lines not kept]
+1	# Claims for Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin & Turner (2020), "Neural activity
+2	# during a simple reaching task in macaques is counter to gating and rebound in basal
+3	# ganglia-thalamic communication", PLoS Biol 18(10), e3000829, doi:10.1371/journal.pbio.3000829,
+4	# tested on DANDI:000947 and DRYAD:0cfxpnvxm.
+5	# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+6	# protocol as stated in docs/protocol.md. It brings up to that protocol the file of 2026-10-19,
+7	# which was read for 000947 alone, and keeps its claim ids.
+8	#
+9	# Text read. The version of record, full text from PubMed Central (PMC7584254),
+10	# paper/10.1371-journal.pbio.3000829.txt: main text, Tables 1 to 3, Methods, and the legends of
+11	# Figs 1 to 6 and S1 to S14. Paragraphs were numbered and Table 1 checked on the JATS XML at Europe
+12	# PMC. The one supplement file supplied is the response to the reviewers; it adds no result. No PDF
+13	# was supplied, so no figure image was read (S1 to S14 are images with their legends in the text).
+14	#
+15	# Code read. The MATLAB scripts deposited with the data, doi:10.5061/dryad.0cfxpnvxm, as mirrored
+16	# on Zenodo record 4000719 (2020-08-24; a deposit, so no commit). Read, but for some plotting
+17	# lines of Fig4_S10to13.m and FigS4.m: Fig2_3_S8_S9.m, FigS6_S8.m, Fig4_S10to13.m, Fig5_S14.m, Fig6.m, FigS2.m,
+18	# FigS3.m, FigS4.m, FigS5.m, FigS7.m and PeriEventChange_SDF_pctchng.m (the detection function). The
+19	# scripts start from stored results. Not deposited is the code that builds the SDFs, fits the
+20	# control trend, computes the cross-correlations, noise correlations and their surrogates, sorts
+[... 115 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -A3 'statement:' claims/000947/*.yaml | grep -v criterion
+cat > $TMPDIR/n.txt <<'E'
+# schwab-2020, Schwab et al. 2020, second attempt
+
+29 claims reproduced on the two datasets, 11 partially, five not reproduced and one, `fig1-vla-localization`, blocked for missing data; the link claim `unit-link` is left out of these counts and reproduced. 21 outcomes rest on an assumption and three depend on the random seed. The first verification round agreed with 46 of the 47 outcomes and gave `ccf-sensitivity` as reproduced where the record had not reproduced; the author took it, and moved `figs12-gpi-gpi-synchrony-low` to partially reproduced by leaving out a pair that is one neuron listed twice. The second round agreed with all 47, the author then proposed five changes, and a third round reviewed those five and agreed. It pins version 0.261214.1219 of 000947 and version 79104 of the Dryad deposit. The paper, Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin and Turner, "Neural activity during a simple reaching task in macaques is counter to gating and rebound in basal ganglia-thalamic communication" (PLoS Biol 18(10):e3000829), records single units in GPi and VLa of two monkeys during reaching, and reports that increases in firing are the most common response in both areas, that VLa changes begin before GPi changes, that correlations between GPi and VLa units are rare and unbiased, and that VLa firing dips slightly after GPi bursts and pauses at rest. The claims were written from the full text and the deposited MATLAB scripts, without the figure images; where a claim names both datasets, the spike times and trials of 000947 decide it and the deposit's stored values are reported beside it. Every claim could be tested but the localization of VLa by stimulation, whose mapping recordings are in neither dataset. Of the paper's 394 units 391 are found in 000947, and 98.6% of their rate functions match the stored ones at r > 0.9. VLa leads GPi (median onsets -83.0 and -51.5 ms, p = 0.021), but significantly in G and not in I (p = 0.45), and the lead is lost with the deposit's longer baseline trend alone (p = 0.072) and with all of 000947's own units (p = 0.38). GPi decreases lag VLa increases (-34.0 and -88.0 ms), 95.69% of comparisons conflict with gating, which says little by itself as 79.3% of the latency differences are of 50 ms or more, and the peaks of the cross-correlations are no larger than those of jittered controls. VLa decreases do not lead GPi increases (-80.0 and -81.0 ms, p = 0.67), noise correlations lie to the right of the shuffled ones at rest (p < 0.0025) and during movement (p = 0.035), and the leads in the preferred direction are not significant. VLa falls below its band after pauses only, by at most 0.21 percentage points, and not once shuffled events are kept inside rest, so that partial outcome is called weak. The five changes of round 3 rest on how the interspike-interval (ISI) function is filled before a trial's first spike and after its last, which the Methods do not say: a rule found from the deposit's own spike times gives back its stored functions (median r 1.00000) and lowers the VLa decreases from 162 to 124. It moved `increases-most-common` and `figs6b-form-consistent-across-directions` to reproduced and three claims to partially reproduced, among them `figs9-latency-magnitude`, which the record says is not good evidence, as the correlation is absent in spikes/s; the effect on the claims was known before the change was proposed, and the other claims keep the values of the whole spike train. Round 1 also found that the burst definition had been chosen for giving the paper's durations and that the action potential search cut off some troughs; the first is now justified by the cited definition and the second was corrected, with the choice of width changed after its results were seen. Round 2 found sentences the outputs did not support, among them that the core finding holds without naming the cases where the lead is lost, which were corrected. Of the 21 claims tested by both attempts 11 have another outcome than in `schwab-2020-01`: eight because the claims file changed, most by taking the paper's own unit list, two on a reading, and `fig4-ccf-rare` because the earlier code used 1 ms bins that do not fit the sample grid. The author was blind to the earlier attempt, though its summary was left in the checkout, unopened, and the release notes of the pinned version mentioned an independent reproduction attempt. The first clean run failed because `statsmodels` was missing from the requirements, which was fixed; the notebooks took about 5 and 24 minutes at first and 6 and 34 minutes after round 3.
+
+The dataset was converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb). Six pairs of units on different channels of one file share 88% or more of their spikes in 000947, where 2.9 to 7.9% are expected, so one neuron seems to be listed as two units, and nothing in the units tables marks them (critical); in I_170518_2 the two trains are identical (18,841 spikes each). One of the pairs, G_140728_1 channels 1 and 2, is also in the paper's unit list on Dryad as two GPi units (critical). The pre-MPTP files hold more units than the paper analysed and do not say which it kept: 208 GPi and 255 VLa units meet the minima of the Methods, against 209 and 185 in the paper (major). 21 of the 254 pre-MPTP files have no curated `units` table, and eight of them hold 13 of the paper's units, found only among the sorted units; 18 units are labelled "Thalamus" without a nucleus, 15 of them VLa in the paper; 38 of the 231 sessions of the deposit's behaviour tables are absent; and 87 of Gaia's 119 pre-MPTP sessions have no time of the return to the home key, which the paper's definition of rest needs (all major). The two units of G_140524_1 channel 3 have other activity in 000947 than in the deposit, and the files do not show which is right (major). In the Dryad deposit two records of Isis hold the spike-density functions of another unit, about half of the movement durations are missing, and the pair data name no units and hold 433 pairs where the unit list can form 374 (all major). Three of the paper's units are not in 000947, one pre-MPTP file has no trials table, 279 trials of Isis start before the cue, and the EMG and the stimulation mapping are not in the files (all minor). Of the 11 findings of the earlier attempt on the data, six are fixed in this version, two partly fixed and three still present. In the paper and its code, the stored onsets use a baseline fitted from -1500 ms to the cue where the Methods give 700 ms, and with the ISI rule this changes the outcome of eight claims; with both, 000947 gives the paper's lead of VLa decreases (-108.0 against -59.0 ms, p = 0.017). The deposited script gives leads of 15.5, 19.0 and 13.5 ms for S8A to S8C Fig where the paper prints 28, 28.5 and 29.5, a rank sum test finds a difference between the simulated onsets of S7 Fig, and the printed p-values of the noise correlations come from a two-sided test where the Methods describe a one-sided one. Ten questions are put to the paper's authors, among them which rule left 332 and 372 noise correlations of 866 in the deposit, when the stated rule leaves out none of the 742 here, how the ISI function was filled at the ends of a trial, how bursts and their surrogates were made, and over how many ms the simulated correlation was spread. Questions on the claims file went to a reader in `questions/schwab-2020.yaml`.
+
+The author's points on the protocol: `entry.py check` rejects the staged path that the Dryad guide tells notebooks to read, so the path was built from parts; it wants one seed per claim, but several criteria reuse the surrogates of `fig4-ccf-rare`, whose seed was used for all of them; it does not say whether extra seeds may use fewer draws, and fewer were used for the burst averages and S5 Fig; it does not say whether an outcome that changes under a reading the claims file did not choose counts as assumed, and most were marked so; `measured` cannot hold a value that does not exist, so it was left out for `fig5-vla-decrease-after-gpi-bursts`; "negative on average before" in `fig5d-pauses-follow-bursts` has no window, and 200 ms was used; "less than the SD bands" in `figs5-detection-bias` does not say which band, and the wider was used; the protocol counts duplicate units once where the claims file counts every record of the paper's list, which was followed with the result without the duplicate shown; and release notes can reveal an earlier attempt to a blind author, of which the protocol does not warn.
+E
+fold -s -w 79 $TMPDIR/n.txt | sed 's/ *$//' > docs/pilot-notes/schwab-2020-02.md
+cat > summaries/schwab-2020-02.md <<'E'
+Most of the paper's case against gating and rebound holds up in this data, with some gaps. Firing increases were the commonest response in GPi and VLa, spike correlations between the two were rare, and VLa changes led GPi changes (median onsets -83.0 and -51.5 ms), though significantly in only one monkey. VLa decreases did not lead GPi increases, unless the analysis follows processing steps found in the authors' deposit but not in the Methods. Noise correlations differed from chance, possibly because the authors excluded pairs by a rule they do not describe, and the VLa dip after GPi bursts was absent and that after pauses weak. The stimulation mapping that located VLa could not be tested, as its recordings are not public.
+E
+wc -c docs/pilot-notes/schwab-2020-02.md; wc -w summaries/schwab-2020-02.md; grep -nE "—|–|rather|\*\*" docs/pilot-notes/schwab-2020-02.md summaries/schwab-2020-02.md; grep -c "id:" questions/schwab-2020.yaml; awk 'length>80' docs/pilot-notes/schwab-2020-02.md; git status --short docs summaries
 ```
 
 ```
-41:  statement: The units the paper analysed can be found in the dandiset, and the dandiset's spike
-42-    times and trials reproduce the per-unit peri-movement activity the paper's code stored.
-43-  source: Data Availability; Dryad doi:10.5061/dryad.0cfxpnvxm, Gaia_Analy.mat and Isis_Analy.mat
-44-  data: with_inputs
---
-53:  statement: 209 single units met the criteria to be included as GPi neurons (105 in NHP G, 104 in
-54-    NHP I) and 185 as VLa neurons (66 and 119).
-55-  source: Results, first section; Table 1
-56-  expected:
---
-69:  statement: The resting firing rate of GPi neurons (mean 70.1 spikes/s) is significantly higher
-70-    than that of VLa neurons (13.5 spikes/s), and the rates are consistent between the two animals.
-71-  source: Results, first section; Table 1
-72-  expected:
---
-85:  statement: Action potentials of GPi neurons are shorter than those of VLa neurons (trough to
-86-    peak 0.24 against 0.50 ms; rank sum p = 1e-33).
-87-  source: Results, first section; Table 1
-88-  expected:
---
-[... 81 more lines not kept]
+8565 docs/pilot-notes/schwab-2020-02.md
+123 summaries/schwab-2020-02.md
+0
+?? docs/pilot-notes/schwab-2020-02.md
+?? summaries/schwab-2020-02.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat >> docs/pilot-notes.md <<'EOF'
-
-### 000947, Schwab et al. 2020
-
-Six claims reproduced, four partially, seven not reproduced and one blocked
-on the dandiset. With outside data, counted apart: one reproduced. Two claims
-on data in other archives are blocked. Round 1 gave its own outcome for each
-claim from the notebook with its conclusions removed and agreed with all 21 as
-they then stood, but found that the reaction-time test of `behavior-rt-mt` ran
-on all 250 pre-MPTP files with trials, including files with motor cortex, SMA
-or VLp units only; restricted to the 165 files with units of the dandiset
-rule, reaction times differ neither between the animals (p = 0.89) nor between
-directions (p = 0.41), and the author changed the claim from partially
-reproduced to reproduced. Round 2 agreed with all 21 and nothing was proposed,
-so there was no third round. The paper reports single units in GPi and VLa of
-two macaques (NHP G and NHP I) during reaching, compares the onset and sign of
-their peri-movement changes with what gating of thalamus by GPi predicts, and
-tests correlations between simultaneously recorded GPi and VLa units, the VLa
-rate after GPi bursts and pauses, and a model thalamocortical cell. The link
-to the paper's unit list, the unit counts, rest rates, spike widths,
-hold-period ramps, responsive fractions, response forms, integrated change,
-onset latencies, the gating conflict fraction, directional units, spike and
-noise correlations, the VLa rate after bursts and the behaviour were tested,
-on units chosen by a rule built from the dandiset's location labels and the
-Methods' criteria, with the paper's unit list shown as a variant only. The
-VLa localization is blocked as `data_missing`, since the stimulation mapping
-is not public, the EMG onset as `methods_underspecified` and the simulation
-as `other`. Some outcomes rest on weak ground: four depend on the selection of
-units, as with the paper's records `hold-period-ramps`,
-`monophasic-more-in-vla` and `fig3a-vla-leads-gpi` would be reproduced and
-`fig3b-gpi-decr-lag-vla-incr` partially reproduced; in
-`fig3b-gpi-decr-lag-vla-incr` the GPi median is 0.2 ms inside its tolerance;
-the hold-period fractions and the 95.4% of comparisons that conflict with
-gating equal their chance levels (98.4% and 99.0% with random alignment, 95.1%
-with shuffled onsets); with random alignment the detector finds a decrease in
-33.7% of VLa unit-directions (44.2% in the data), which may pull the VLa
-decrease onsets of `fig3c-vla-decr-lead-gpi-incr` late; and in
-`fig5-vla-decrease-after-gpi-bursts` bursts last 67.1 ms against the paper's
-24 ms and the per-pair test is at chance, so that outcome says little about the
-paper's finding. The author used the open access full text, and took the
-paper's unit list and analysis code from its Dryad deposit, read from the
-Zenodo mirror (record 4000719) as the Dryad download API requires a token.
-
-The dandiset was converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb).
-It holds more GPi and VLa units than the paper analysed (268 GPi and 279 VLa
-units under its own labels and the Methods' rate criteria, against 209 and
-185) and does not say which units the paper kept; the paper's unit list is
-only in its Dryad deposit. No identifier links a neuron recorded over
-consecutive files: 97 of the paper's 394 units span 2 to 5 files, and the
-dandiset stores them as separate units. Location labels are inconsistent: GPi
-and VLa are written GPI and VLA in some files, 54 Gaia thalamic units are
-labelled only "Thalamus" (25 of them are VLa units in the paper), and 33 Isis
-units have an empty location and no channel id. 30 of the 394 units the paper
-analysed are not among the curated units, and 21 of 254 pre-MPTP files have no
-curated units; 13 of them hold sorted clusters in processing/ecephys/units
-(124 in all) whose only columns are spike times, unit name and location, and 8
-have no such table. The electrode coordinates put the electrodes labelled VLa
-ventral of those labelled VLp, if z is ventral positive as the column
-description says, where the paper places VLa dorsal of VLp, and the files do
-not say how the labels were assigned. Other findings: in all 254 pre-MPTP
-files the session_start_time is two days after the date in the session_id;
-sort labels are letters in some files and numbers in others, and the unit
-quality column is missing from some files and holds free text (for example
-"B -> C") in others; error trials are flagged only in the 127 of 253 files
-with trials that have an error_onset_time column, and movement ends are
-missing from 87 files, all of them Gaia, so the Methods' trial exclusion can
-be applied only in part; I-160616-4 has no trials table, though it has 5
-curated units and raw data, and one spike train is stored twice in I-170518-2,
-as two M1-S units on channels 40 and 43; the pre-MPTP files name the paper only
-by its bioRxiv preprint; the EMG of S3 Fig is in the Dryad deposit and not in
-the dandiset; and the paper gives 218 VLa units and 94% responsive VLa units
-in the Results where Table 1 gives 185 and 88.1%, and Fig 3C onsets of -62 and
--108 ms where Table 1 gives -76 and -95.5 ms.
-
-The notebook ran in 687 s in the first clean run, `tools/entry.py all` took
-798 s after round 1, and the notebook ran in 18.9 minutes after round 2. A
-first run computed the burst surprise with log10, which gave bursts far longer
-than the paper's, and the natural log was then used, with log10 kept as a
-variant; a first burst control that did not keep the shifted events in rest
-periods was fixed before the conclusions were written. Round 2 found
-statements the outputs did not support, among them that two outcomes depend
-on the selection of units where four do, the README run time and two findings
-with no output behind them, and these were corrected; in the revision the
-author also found that I-160616-4 has curated units and raw data, which the
-record had denied. A Zenodo search command was denied by the permission system
-and rerun without the `rm` it included, and untracked files in the repository
-root that the author did not create were left alone. The author's points on
-the protocol: whether the paper's unit list, a selection of units, may be used
-as an outside input; a Dryad download that needs a token; no null for the
-clock check of spikes with a trial table, as shifted labels and offsets both
-carry the target's effect; no data category for a simulation; a criterion that
-defines only the reproduced case; a method error found after a first run; a
-control first run not as the criterion stated; and no rule for a reported
-fraction that matches its chance level.
-EOF
-git status --short
+python - <<'E'
+p='summaries/schwab-2020-02.md';s=open(p).read()
+s=s.replace(", with some gaps","").replace(", as its recordings are not public"," because its recordings are not public").replace("the VLa dip after GPi bursts was absent and that after pauses weak","VLa dips after GPi bursts were absent and those after pauses weak").replace("Firing increases were the commonest response in GPi and VLa","Firing increases were commonest in GPi and VLa").replace("unless the analysis follows processing steps found in the authors' deposit but not in the Methods","unless processed by steps found in the authors' deposit but not the Methods")
+assert len(s.split())<120; open(p,'w').write(s); print(len(s.split()))
+import textwrap
+p='docs/pilot-notes/schwab-2020-02.md';t=open(p).read()
+ps=[' '.join(x.split()) for x in t.strip().split('\n\n')]
+a="279 trials of Isis start before the cue"
+assert a in ps[2]
+ps[2]=ps[2].replace(a,"movement starts before the cue in 279 trials of Isis")
+open(p,'w').write('\n\n'.join([ps[0]]+[textwrap.fill(x,79,break_long_words=False,break_on_hyphens=False) for x in ps[1:]])+'\n')
+E
+ls questions/schwab-2020.yaml; git status --short docs summaries; cat docs/pilot-notes/schwab-2020-02.md summaries/schwab-2020-02.md
 ```
 
 ```
-M README.md
- M docs/pilot-notes.md
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-```
+114
+questions/schwab-2020.yaml
+?? docs/pilot-notes/schwab-2020-02.md
+?? summaries/schwab-2020-02.md
+# schwab-2020, Schwab et al. 2020, second attempt
 
-**Agent calls Bash**
-
-```bash
-sed -i 's/curated units and raw data, which the$/curated units and raw data, which the/; s/^record had denied\. A Zenodo search command was denied by the permission system$/record had said it lacked. A Zenodo search command was denied by the permission/; s/^and rerun without the `rm` it included, and untracked files in the repository$/system and rerun without the `rm` it included, and untracked files in the repository/' docs/pilot-notes.md; sed -n '/^### 000947/,$p' docs/pilot-notes.md | grep -n -E '—|rather|denied|lacked'
-```
-
-```
-83:record had said it lacked. A Zenodo search command was denied by the permission
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/^### 000947/,$p' docs/pilot-notes.md | sed -n 80,87p
-```
-
-```
-on the selection of units where four do, the README run time and two findings
-with no output behind them, and these were corrected; in the revision the
-author also found that I-160616-4 has curated units and raw data, which the
-record had said it lacked. A Zenodo search command was denied by the permission
-system and rerun without the `rm` it included, and untracked files in the repository
-root that the author did not create were left alone. The author's points on
-the protocol: whether the paper's unit list, a selection of units, may be used
-as an outside input; a Dryad download that needs a token; no null for the
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='docs/pilot-notes.md'; s=open(p).read()
-s=s.replace("system and rerun without the `rm` it included, and untracked files in the repository\nroot that the author did not create were left alone.","system and rerun without the `rm` it included, and untracked files in the\nrepository root that the author did not create were left alone.")
-open(p,'w').write(s)
-EOF
-git diff --stat
-```
-
-```
-README.md           |  1 +
- docs/pilot-notes.md | 93 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 94 insertions(+)
+29 claims reproduced on the two datasets, 11 partially, five not reproduced and
+one, `fig1-vla-localization`, blocked for missing data; the link claim
+`unit-link` is left out of these counts and reproduced. 21 outcomes rest on an
+assumption and three depend on the random seed. The first verification round
+agreed with 46 of the 47 outcomes and gave `ccf-sensitivity` as reproduced
+where the record had not reproduced; the author took it, and moved
+`figs12-gpi-gpi-synchrony-low` to partially reproduced by leaving out a pair
+that is one neuron listed twice. The second round agreed with all 47, the
+author then proposed five changes, and a third round reviewed those five and
+agreed. It pins version 0.261214.1219 of 000947 and version 79104 of the Dryad
+deposit. The paper, Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin and
+Turner, "Neural activity during a simple reaching task in macaques is counter
+to gating and rebound in basal ganglia-thalamic communication" (PLoS Biol
+18(10):e3000829), records single units in GPi and VLa of two monkeys during
+[... 101 more lines not kept]
 ```
 
 **Agent**
 
-I ran `tools/readme_row.py 000947 --write`, which added the row `6 (+1) | 4 | 7 | 1` to README.md, and appended this subsection to the end of docs/pilot-notes.md. Nothing is committed.
+I've written the notes and the summary. One clause in the summary reads awkwardly, so I'm fixing that before I finish.
 
-### 000947, Schwab et al. 2020
+**Agent calls Bash**
 
-Six claims reproduced, four partially, seven not reproduced and one blocked
-on the dandiset. With outside data, counted apart: one reproduced. Two claims
-on data in other archives are blocked. Round 1 gave its own outcome for each
-claim from the notebook with its conclusions removed and agreed with all 21 as
-they then stood, but found that the reaction-time test of `behavior-rt-mt` ran
-on all 250 pre-MPTP files with trials, including files with motor cortex, SMA
-or VLp units only; restricted to the 165 files with units of the dandiset
-rule, reaction times differ neither between the animals (p = 0.89) nor between
-directions (p = 0.41), and the author changed the claim from partially
-reproduced to reproduced. Round 2 agreed with all 21 and nothing was proposed,
-so there was no third round. The paper reports single units in GPi and VLa of
-two macaques (NHP G and NHP I) during reaching, compares the onset and sign of
-their peri-movement changes with what gating of thalamus by GPi predicts, and
-tests correlations between simultaneously recorded GPi and VLa units, the VLa
-rate after GPi bursts and pauses, and a model thalamocortical cell. The link
-to the paper's unit list, the unit counts, rest rates, spike widths,
-hold-period ramps, responsive fractions, response forms, integrated change,
-onset latencies, the gating conflict fraction, directional units, spike and
-noise correlations, the VLa rate after bursts and the behaviour were tested,
-on units chosen by a rule built from the dandiset's location labels and the
-Methods' criteria, with the paper's unit list shown as a variant only. The
-VLa localization is blocked as `data_missing`, since the stimulation mapping
-is not public, the EMG onset as `methods_underspecified` and the simulation
-as `other`. Some outcomes rest on weak ground: four depend on the selection of
-units, as with the paper's records `hold-period-ramps`,
-`monophasic-more-in-vla` and `fig3a-vla-leads-gpi` would be reproduced and
-`fig3b-gpi-decr-lag-vla-incr` partially reproduced; in
-`fig3b-gpi-decr-lag-vla-incr` the GPi median is 0.2 ms inside its tolerance;
-the hold-period fractions and the 95.4% of comparisons that conflict with
-gating equal their chance levels (98.4% and 99.0% with random alignment, 95.1%
-with shuffled onsets); with random alignment the detector finds a decrease in
-33.7% of VLa unit-directions (44.2% in the data), which may pull the VLa
-decrease onsets of `fig3c-vla-decr-lead-gpi-incr` late; and in
-`fig5-vla-decrease-after-gpi-bursts` bursts last 67.1 ms against the paper's
-24 ms and the per-pair test is at chance, so that outcome says little about the
-paper's finding. The author used the open access full text, and took the
-paper's unit list and analysis code from its Dryad deposit, read from the
-Zenodo mirror (record 4000719) as the Dryad download API requires a token.
+```bash
+sed -i "s/unless processed by steps found/unless the data are processed by steps found/" summaries/schwab-2020-02.md; wc -w summaries/schwab-2020-02.md; cat summaries/schwab-2020-02.md; git status --short docs summaries attempts claims entries
+```
 
-The dandiset was converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb).
-It holds more GPi and VLa units than the paper analysed (268 GPi and 279 VLa
-units under its own labels and the Methods' rate criteria, against 209 and
-185) and does not say which units the paper kept; the paper's unit list is
-only in its Dryad deposit. No identifier links a neuron recorded over
-consecutive files: 97 of the paper's 394 units span 2 to 5 files, and the
-dandiset stores them as separate units. Location labels are inconsistent: GPi
-and VLa are written GPI and VLA in some files, 54 Gaia thalamic units are
-labelled only "Thalamus" (25 of them are VLa units in the paper), and 33 Isis
-units have an empty location and no channel id. 30 of the 394 units the paper
-analysed are not among the curated units, and 21 of 254 pre-MPTP files have no
-curated units; 13 of them hold sorted clusters in processing/ecephys/units
-(124 in all) whose only columns are spike times, unit name and location, and 8
-have no such table. The electrode coordinates put the electrodes labelled VLa
-ventral of those labelled VLp, if z is ventral positive as the column
-description says, where the paper places VLa dorsal of VLp, and the files do
-not say how the labels were assigned. Other findings: in all 254 pre-MPTP
-files the session_start_time is two days after the date in the session_id;
-sort labels are letters in some files and numbers in others, and the unit
-quality column is missing from some files and holds free text (for example
-"B -> C") in others; error trials are flagged only in the 127 of 253 files
-with trials that have an error_onset_time column, and movement ends are
-missing from 87 files, all of them Gaia, so the Methods' trial exclusion can
-be applied only in part; I-160616-4 has no trials table, though it has 5
-curated units and raw data, and one spike train is stored twice in I-170518-2,
-as two M1-S units on channels 40 and 43; the pre-MPTP files name the paper only
-by its bioRxiv preprint; the EMG of S3 Fig is in the Dryad deposit and not in
-the dandiset; and the paper gives 218 VLa units and 94% responsive VLa units
-in the Results where Table 1 gives 185 and 88.1%, and Fig 3C onsets of -62 and
--108 ms where Table 1 gives -76 and -95.5 ms.
+```
+117 summaries/schwab-2020-02.md
+Most of the paper's case against gating and rebound holds up in this data. Firing increases were commonest in GPi and VLa, spike correlations between the two were rare, and VLa changes led GPi changes (median onsets -83.0 and -51.5 ms), though significantly in only one monkey. VLa decreases did not lead GPi increases, unless the data are processed by steps found in the authors' deposit but not the Methods. Noise correlations differed from chance, possibly because the authors excluded pairs by a rule they do not describe, and VLa dips after GPi bursts were absent and those after pauses weak. The stimulation mapping that located VLa could not be tested because its recordings are not public.
+?? docs/pilot-notes/schwab-2020-02.md
+?? summaries/schwab-2020-02.md
+```
 
-The notebook ran in 687 s in the first clean run, `tools/entry.py all` took
-798 s after round 1, and the notebook ran in 18.9 minutes after round 2. A
-first run computed the burst surprise with log10, which gave bursts far longer
-than the paper's, and the natural log was then used, with log10 kept as a
-variant; a first burst control that did not keep the shifted events in rest
-periods was fixed before the conclusions were written. Round 2 found
-statements the outputs did not support, among them that two outcomes depend
-on the selection of units where four do, the README run time and two findings
-with no output behind them, and these were corrected; in the revision the
-author also found that I-160616-4 has curated units and raw data, which the
-record had said it lacked. A Zenodo search command was denied by the permission
-system and rerun without the `rm` it included, and untracked files in the
-repository root that the author did not create were left alone. The author's
-points on the protocol: whether the paper's unit list, a selection of units,
-may be used as an outside input; a Dryad download that needs a token; no null
-for the clock check of spikes with a trial table, as shifted labels and
-offsets both carry the target's effect; no data category for a simulation; a
-criterion that defines only the reproduced case; a method error found after a
-first run; a control first run not as the criterion stated; and no rule for a
-reported fraction that matches its chance level.
+**Agent**
+
+# schwab-2020, Schwab et al. 2020, second attempt
+
+29 claims reproduced on the two datasets, 11 partially, five not reproduced and one, `fig1-vla-localization`, blocked for missing data; the link claim `unit-link` is left out of these counts and reproduced. 21 outcomes rest on an assumption and three depend on the random seed. The first verification round agreed with 46 of the 47 outcomes and gave `ccf-sensitivity` as reproduced where the record had not reproduced; the author took it, and moved `figs12-gpi-gpi-synchrony-low` to partially reproduced by leaving out a pair that is one neuron listed twice. The second round agreed with all 47, the author then proposed five changes, and a third round reviewed those five and agreed. It pins version 0.261214.1219 of 000947 and version 79104 of the Dryad deposit. The paper, Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin and Turner, "Neural activity during a simple reaching task in macaques is counter to gating and rebound in basal ganglia-thalamic communication" (PLoS Biol 18(10):e3000829), records single units in GPi and VLa of two monkeys during reaching, and reports that increases in firing are the most common response in both areas, that VLa changes begin before GPi changes, that correlations between GPi and VLa units are rare and unbiased, and that VLa firing dips slightly after GPi bursts and pauses at rest. The claims were written from the full text and the deposited MATLAB scripts, without the figure images; where a claim names both datasets, the spike times and trials of 000947 decide it and the deposit's stored values are reported beside it. Every claim could be tested but the localization of VLa by stimulation, whose mapping recordings are in neither dataset. Of the paper's 394 units 391 are found in 000947, and 98.6% of their rate functions match the stored ones at r > 0.9. VLa leads GPi (median onsets -83.0 and -51.5 ms, p = 0.021), but significantly in G and not in I (p = 0.45), and the lead is lost with the deposit's longer baseline trend alone (p = 0.072) and with all of 000947's own units (p = 0.38). GPi decreases lag VLa increases (-34.0 and -88.0 ms), 95.69% of comparisons conflict with gating, which says little by itself as 79.3% of the latency differences are of 50 ms or more, and the peaks of the cross-correlations are no larger than those of jittered controls. VLa decreases do not lead GPi increases (-80.0 and -81.0 ms, p = 0.67), noise correlations lie to the right of the shuffled ones at rest (p < 0.0025) and during movement (p = 0.035), and the leads in the preferred direction are not significant. VLa falls below its band after pauses only, by at most 0.21 percentage points, and not once shuffled events are kept inside rest, so that partial outcome is called weak. The five changes of round 3 rest on how the interspike-interval (ISI) function is filled before a trial's first spike and after its last, which the Methods do not say: a rule found from the deposit's own spike times gives back its stored functions (median r 1.00000) and lowers the VLa decreases from 162 to 124. It moved `increases-most-common` and `figs6b-form-consistent-across-directions` to reproduced and three claims to partially reproduced, among them `figs9-latency-magnitude`, which the record says is not good evidence, as the correlation is absent in spikes/s; the effect on the claims was known before the change was proposed, and the other claims keep the values of the whole spike train. Round 1 also found that the burst definition had been chosen for giving the paper's durations and that the action potential search cut off some troughs; the first is now justified by the cited definition and the second was corrected, with the choice of width changed after its results were seen. Round 2 found sentences the outputs did not support, among them that the core finding holds without naming the cases where the lead is lost, which were corrected. Of the 21 claims tested by both attempts 11 have another outcome than in `schwab-2020-01`: eight because the claims file changed, most by taking the paper's own unit list, two on a reading, and `fig4-ccf-rare` because the earlier code used 1 ms bins that do not fit the sample grid. The author was blind to the earlier attempt, though its summary was left in the checkout, unopened, and the release notes of the pinned version mentioned an independent reproduction attempt. The first clean run failed because `statsmodels` was missing from the requirements, which was fixed; the notebooks took about 5 and 24 minutes at first and 6 and 34 minutes after round 3.
+
+The dataset was converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb). Six pairs of units on different channels of one file share 88% or more of their spikes in 000947, where 2.9 to 7.9% are expected, so one neuron seems to be listed as two units, and nothing in the units tables marks them (critical); in I_170518_2 the two trains are identical (18,841 spikes each). One of the pairs, G_140728_1 channels 1 and 2, is also in the paper's unit list on Dryad as two GPi units (critical). The pre-MPTP files hold more units than the paper analysed and do not say which it kept: 208 GPi and 255 VLa units meet the minima of the Methods, against 209 and 185 in the paper (major). 21 of the 254 pre-MPTP files have no curated `units` table, and eight of them hold 13 of the paper's units, found only among the sorted units; 18 units are labelled "Thalamus" without a nucleus, 15 of them VLa in the paper; 38 of the 231 sessions of the deposit's behaviour tables are absent; and 87 of Gaia's 119 pre-MPTP sessions have no time of the return to the home key, which the paper's definition of rest needs (all major). The two units of G_140524_1 channel 3 have other activity in 000947 than in the deposit, and the files do not show which is right (major). In the Dryad deposit two records of Isis hold the spike-density functions of another unit, about half of the movement durations are missing, and the pair data name no units and hold 433 pairs where the unit list can form 374 (all major). Three of the paper's units are not in 000947, one pre-MPTP file has no trials table, movement starts before the cue in 279 trials of Isis, and the EMG and the stimulation mapping are not in the files (all minor). Of the 11 findings of the earlier attempt on the data, six are fixed in this version, two partly fixed and three still present. In the paper and its code, the stored onsets use a baseline fitted from -1500 ms to the cue where the Methods give 700 ms, and with the ISI rule this changes the outcome of eight claims; with both, 000947 gives the paper's lead of VLa decreases (-108.0 against -59.0 ms, p = 0.017). The deposited script gives leads of 15.5, 19.0 and 13.5 ms for S8A to S8C Fig where the paper prints 28, 28.5 and 29.5, a rank sum test finds a difference between the simulated onsets of S7 Fig, and the printed p-values of the noise correlations come from a two-sided test where the Methods describe a one-sided one. Ten questions are put to the paper's authors, among them which rule left 332 and 372 noise correlations of 866 in the deposit, when the stated rule leaves out none of the 742 here, how the ISI function was filled at the ends of a trial, how bursts and their surrogates were made, and over how many ms the simulated correlation was spread. Questions on the claims file went to a reader in `questions/schwab-2020.yaml`.
+
+The author's points on the protocol: `entry.py check` rejects the staged path that the Dryad guide tells notebooks to read, so the path was built from parts; it wants one seed per claim, but several criteria reuse the surrogates of `fig4-ccf-rare`, whose seed was used for all of them; it does not say whether extra seeds may use fewer draws, and fewer were used for the burst averages and S5 Fig; it does not say whether an outcome that changes under a reading the claims file did not choose counts as assumed, and most were marked so; `measured` cannot hold a value that does not exist, so it was left out for `fig5-vla-decrease-after-gpi-bursts`; "negative on average before" in `fig5d-pauses-follow-bursts` has no window, and 200 ms was used; "less than the SD bands" in `figs5-detection-bias` does not say which band, and the wider was used; the protocol counts duplicate units once where the claims file counts every record of the paper's list, which was followed with the result without the duplicate shown; and release notes can reveal an earlier attempt to a blind author, of which the protocol does not warn.
+
+**Summary**
+
+Most of the paper's case against gating and rebound holds up in this data. Firing increases were commonest in GPi and VLa, spike correlations between the two were rare, and VLa changes led GPi changes (median onsets -83.0 and -51.5 ms), though significantly in only one monkey. VLa decreases did not lead GPi increases, unless the data are processed by steps found in the authors' deposit but not the Methods. Noise correlations differed from chance, possibly because the authors excluded pairs by a rule they do not describe, and VLa dips after GPi bursts were absent and those after pauses weak. The stimulation mapping that located VLa could not be tested because its recordings are not public.
 
 ## End of run
 
-15 turns, 2 minutes, result: success.
+14 turns, 2 minutes, $1.51 at API prices, result: success.
