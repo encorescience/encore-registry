@@ -1,0 +1,56 @@
+# Romero, Merken, Janssen & Davare (2022) from Dryad ns1rn8pvr
+
+Tests findings of [Romero et al. (2022)](https://doi.org/10.7554/elife.65536) on
+[Dryad ns1rn8pvr](https://doi.org/10.5061/dryad.ns1rn8pvr), version 203399: spike and trial times of
+single units in parietal area PFG of two monkeys, before and after continuous theta-burst stimulation.
+
+This run could read only 100 of the version's 226 files: all of monkey A's and 4 of monkey Y's. The
+others are on Dryad but had not been staged. Most claims are about both monkeys and are blocked for
+that reason. A run with every file staged can test them, with the same notebook.
+
+| Claim | Outcome |
+|---|---|
+| stms-responsive-neurons | Not reproduced |
+| fig2a-immediate-reduction-recovery | Not reproduced, on an assumption |
+| fig2b-delayed-reduction-hyperexcitability | Not reproduced |
+| fig3a-growing-reduction-no-recovery | Blocked (files not staged) |
+| fig3b-waveform-stable | Blocked (data missing) |
+| table1-stms-effect-grows | Blocked (files not staged) |
+| table1-stms-effect-bonferroni | Blocked (files not staged) |
+| table1-baseline-effect-grows | Blocked (files not staged) |
+| combined-stms-baseline-effect | Blocked (files not staged) |
+| table1-hyperexcitability-stms | Blocked (files not staged) |
+| table1-hyperexcitability-baseline | Blocked (files not staged) |
+| hyperexcitable-at-least-once | Blocked (files not staged) |
+| hyperexcitability-follows-hypoexcitability | Blocked (files not staged) |
+| baseline-hyperexcitable-at-least-once | Blocked (files not staged) |
+| fig4-stms-reduction-first-10-min | Blocked (files not staged) |
+| fig4-stms-reduction-peak | Blocked (files not staged) |
+| fig4-baseline-reduction | Blocked (files not staged) |
+| figs4-effect-similar-in-both-monkeys | Not reproduced |
+| fig5-stms-baseline-correlation | Blocked (files not staged) |
+| fig5-correlation-rises-then-falls | Blocked (files not staged) |
+| no-effect-on-spike-timing | Blocked (files not staged) |
+| fig6-low-frequency-power-reduced | Blocked (files not staged) |
+| task-related-neurons | Blocked (files not staged) |
+| fig7a-late-task-activity-reduced | Blocked (files not staged) |
+| fig7a-early-task-activity-unchanged | Blocked (files not staged) |
+| fig7b-task-neurons-stms-reduced | Blocked (files not staged) |
+| fig8-most-neurons-reduced-at-90-min | Blocked (files not staged) |
+| fig8-average-response-reduced-at-90-min | Blocked (files not staged) |
+| fig8-late-activity-reduced-at-90-min | Blocked (files not staged) |
+| no-recovery-at-2-hr | Blocked (files not staged) |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+
+Checks made: the staged files' SHA-256 against Dryad's list; units and ranges of trial, light and
+spike times; that spikes, light and condition codes share a clock (the gap left by the removed pulse
+artifact); spikes inside their trials and sorted; no recording deposited twice among the files read;
+file clocks against the times in the file names.
+
+- `reproduce_romero_2022.ipynb`: the analysis, under a minute.
+- `ctbs.py`: loading, grouping files into neurons, epochs, rates and tests, with the source of each
+  parameter.
+
+The record, with the reasons and the differences from the paper's method, is
+[`attempts/romero-2022-01.yaml`](../../attempts/romero-2022-01.yaml).
