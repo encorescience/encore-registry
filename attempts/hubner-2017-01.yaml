@@ -1,0 +1,507 @@
+schema_version: 3
+id: hubner-2017-01
+datasets:
+- archive: zenodo
+  id: '5831826'
+  version: '5831826'
+  doi: 10.5281/zenodo.5831826
+  relation: primary
+paper: doi:10.1371/journal.pone.0175856
+date: 2026-12-27
+entry: hubner-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52098550400
+inputs:
+- what: The offline auditory and visual epochs of 5 subjects used for the simulations of Figure 2
+    (offline_auditory.zip, offline_visual.zip), and the authors' own epochs of S6 of the online study
+    (S6.mat in online_study_1-7.zip), used to check the filter and the timing. S1.mat of the same zip
+    was used while preparing, to fit the "dep" filter. This is a dataset the authors deposited for
+    this paper.
+  source: doi:10.5281/zenodo.192684
+- what: The EM decoder (model, updates, initialisation, experiment OA-US), from the Methods of
+    Kindermans et al. 2012, reference 22 of the paper.
+  source: doi:10.1371/journal.pone.0033758
+outcomes:
+- claim: fig2-llp-above-chance
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig2-llp-above-chance
+  notes: The lowest subject-averaged AUC over matrices, tasks and numbers of epochs is 51.9 to 52.6% over
+    the four readings and five seeds (P4, auditory).
+  deviations:
+  - How epochs are shared between sequences is open (claims file); equal sequences and all epochs used
+    were both run, each with the assignment drawn over all epochs taken or within each training set. All
+    give the same outcome.
+  - 20 random assignments are averaged and 8 numbers of epochs from 500 to 4860 are used, both standard
+    choices. The files hold 63 EEG channels, where the Methods state 64.
+- claim: fig2-visual-better-than-auditory
+  outcome: not_reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig2-visual-better-than-auditory
+  notes: At 4860 epochs the auditory AUC is 71.4 to 72.5% for P1 and 65.2 to 65.7% for P2, over four readings
+    and five seeds, so P2 does not exceed 70% and the first part of the criterion fails. The visual AUC
+    is higher than the auditory for all four matrices. On the visual data P1 is 97.8 to 98.0%, P2 93.4
+    to 93.8% and P3 85.4 to 91.7%, below the registry's 95% for P2 and P3. Leaving out the baseline correction
+    or Fp1 and Fp2 changes nothing. The cause of the lower P2 values was not found.
+  deviations:
+  - How epochs are shared between sequences is open (claims file); equal sequences and all epochs used
+    were both run, each with the assignment drawn over all epochs taken or within each training set. All
+    give the same outcome.
+  - 20 random assignments are averaged and 8 numbers of epochs from 500 to 4860 are used, both standard
+    choices. The files hold 63 EEG channels, where the Methods state 64.
+- claim: fig2-naf-ranking
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig2-naf-ranking
+  measured:
+  - 21.78
+  - 38.3
+  - 55.85
+  - 375.25
+  notes: NAF 21.78, 38.30, 55.85 and 375.25. The order P1, P2, P3, P4 holds averaged, at 4860 epochs and
+    at all 8 points, in both tasks, for all readings and seeds.
+  deviations:
+  - How epochs are shared between sequences is open (claims file); equal sequences and all epochs used
+    were both run, each with the assignment drawn over all epochs taken or within each training set. All
+    give the same outcome.
+  - 20 random assignments are averaged and 8 numbers of epochs from 500 to 4860 are used, both standard
+    choices. The files hold 63 EEG channels, where the Methods state 64.
+- claim: fig2-llp-needs-more-data
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig2-llp-needs-more-data
+  notes: The supervised AUC exceeds LLP by at least 6.4 points (auditory) and 1.0 points (visual) for
+    every matrix and number of epochs, and every LLP curve rises from 500 to 4860 epochs (by at least
+    3.4 and 11.5 points), over all readings and seeds.
+  deviations:
+  - How epochs are shared between sequences is open (claims file); equal sequences and all epochs used
+    were both run, each with the assignment drawn over all epochs taken or within each training set. All
+    give the same outcome.
+  - 20 random assignments are averaged and 8 numbers of epochs from 500 to 4860 are used, both standard
+    choices. The files hold 63 EEG channels, where the Methods state 64.
+- claim: fig2-two-sequences-beat-three
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig2-two-sequences-beat-three
+  notes: P2 minus P3, averaged over the numbers of epochs, is 1.0 to 3.8 points (auditory) and 2.9 to
+    9.7 points (visual) over readings and seeds. NAF 38.3 against 55.9.
+  deviations:
+  - How epochs are shared between sequences is open (claims file); equal sequences and all epochs used
+    were both run, each with the assignment drawn over all epochs taken or within each training set. All
+    give the same outcome.
+  - 20 random assignments are averaged and 8 numbers of epochs from 500 to 4860 are used, both standard
+    choices. The files hold 63 EEG channels, where the Methods state 64.
+- claim: fig3-n150
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig3-n150
+  measured:
+  - -7.31
+  - 155.4
+  assumed: true
+  notes: Reading v gives -7.31 uV at 155.4 ms, and a grand average minimum of -6.75 uV for targets and
+    -0.58 for non-targets. Per subject the amplitudes correlate with Table 1 at 0.985. The outcome under
+    the filter readings is not reproduced for i (-4.13 uV, 194.6 ms), ii (-0.46, 179.2) and iv (-6.75,
+    186.2), and partially reproduced for iii (-5.46, 153.8). Question for the authors. Were 0.5 and 8
+    Hz the pass-band or the stop-band edges, with what attenuation, and was the offline analysis filtered
+    in both directions?
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig3-p300
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig3-p300
+  measured:
+  - 1.87
+  - 396.2
+  assumed: true
+  notes: Reading v gives 1.87 uV at 396.2 ms; per subject the amplitudes correlate with Table 1 at 0.993.
+    The outcome under the filter readings is partially reproduced for iii (1.51 uV, 393.8 ms) and iv (1.47,
+    380.0), and not reproduced for i (1.47, 346.9) and ii (0.45, 305.4). Question for the authors. Were
+    0.5 and 8 Hz the pass-band or the stop-band edges, with what attenuation, and was the offline analysis
+    filtered in both directions?
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: table1-supervised-auc
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:table1-supervised-auc
+  measured: 97.75
+  notes: Mean AUC 97.75% (reading v); 97.25, 94.18, 97.27 and 97.42 for i to iv, all within tolerance.
+    Pooled over folds 97.73. The largest difference from Table 1 is S6, 99.54 against 97.12. The authors'
+    own epochs of S6 give 96.90 (folds) and 97.06 (pooled), and four of its runs are cut 60 ms early there.
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first. All readings give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: optical-markers-improve-auc
+  outcome: partially_reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:optical-markers-improve-auc
+  measured: 0.22
+  notes: The gain is 0.22 points (0.23% relative) with reading v, positive in 12 of 13 subjects. It is
+    1.03, 0.00, 0.06 and 0.35 points for i to iv, and 0.41 with the filter fitted to the authors' epochs.
+    None is within 0.45 to 0.55.
+  deviations:
+  - The size of the gain depends on the filter, which the paper leaves open; every reading gives the same
+    outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: homogeneity-bootstrap
+  outcome: partially_reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:homogeneity-bootstrap
+  measured: 2
+  assumed: true
+  notes: With a paired t-test over all 31 channels and reading v two tests are significant, S4 target
+    (p = 0.0005) and S8 target (p = 0.0019). With 29 channels S2 non-target (p = 0.0013) is a third, which
+    is not reproduced. A two-sample t-test finds none under any reading, which is partially reproduced.
+    With a paired test S4 target and S8 target are the only two for iv; iii adds S2 non-target; i and
+    ii do not find S4. Questions for the authors. Was the t-test paired, and did "all channels" include
+    Fp1 and Fp2? The passages are Methods, Bootstrapping ("using all channels", "A two-sided T-test")
+    and Preprocessing ("After dismissing channels Fp1 and Fp2").
+  deviations:
+  - The t-test is assumed to be paired, as both distances come from the same epoch and a two-sample test
+    never gives the one significant result the paper reports.
+  - '"All channels" is assumed to be the 31 EEG channels, the literal reading of the test''s own description;
+    Fp1 and Fp2 are dismissed in the passage on extracting features, which this test does not use.'
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig4-s11-sequences-similar
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig4-s11-sequences-similar
+  assumed: true
+  notes: With reading v the correlations between sequences are 0.980 and 0.946 for targets and 0.968 and
+    0.931 for non-targets (O1, Cz). The outcome under the filter readings is the same for i, iii and iv,
+    and not reproduced for ii (0.796 to 0.898). Over all subjects the lowest is 0.845 (S13, non-target,
+    O1). Question for the authors. Were 0.5 and 8 Hz the pass-band or the stop-band edges, with what attenuation,
+    and was the offline analysis filtered in both directions?
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+- claim: fig5ab-reconstructed-means
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig5ab-reconstructed-means
+  assumed: true
+  notes: With reading v the correlations are 0.936 (targets) and 0.979 (non-targets). The N150 at O1 is
+    -14.71 uV reconstructed and -13.26 true. The outcome under the filter readings is reproduced for i
+    and iii, partially reproduced for iv (0.874, 0.956) and not reproduced for ii (0.852, 0.853). Question
+    for the authors. Were 0.5 and 8 Hz the pass-band or the stop-band edges, with what attenuation, and
+    was the offline analysis filtered in both directions?
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig5c-mean-convergence
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig5c-mean-convergence
+  assumed: true
+  notes: In sentence 2 with reading v the distance falls from 56.5 to 3.1 uV (rho -0.96) and O1 and O2
+    go from -22.6 to -9.0 uV. The same holds against the mean of all three sentences. In sentences 1 and
+    3 the distance falls but the negativity does not weaken (22.5 to -9.1 and -2.4 to -8.8 uV), so the
+    second part holds in one sentence of three. The outcome under the filter readings is reproduced for
+    ii, iii and iv, and partially reproduced for i. Which sentence Figure 5C shows is not stated. Question
+    for the authors. Were 0.5 and 8 Hz the pass-band or the stop-band edges, with what attenuation, and
+    was the offline analysis filtered in both directions?
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+  - The sentence and the reference are not stated; all six combinations are shown, and the criterion asks
+    for one.
+- claim: fig6a-online-accuracy
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig6a-online-accuracy
+  measured: 83.9
+  notes: 83.9% of 2457 characters. Over all readings 78.8 to 85.2%. The recorded characters are 80.7%
+    correct, and recomputed with reading iv (b) also 80.7%, agreeing with the record on 93.9% of them.
+    Recomputing all characters gives 71.6 to 88.3%; the lowest values, 71.6 and 72.2%, are with ii. Question
+    for the authors. Was each character decoded by the classifier trained before it?
+  deviations:
+  - The recordings hold the online outcome of 1447 of 2457 characters (markers S 50 and S 51). The others
+    are recomputed with a forward filter (reading iv), each character decoded by the classifier of the
+    characters before it (reading b). The claims file ranks (a) first; the record supports (b), as none
+    of its 23 first characters is correct. All readings of both give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig6a-accuracy-after-ramp-up
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig6a-accuracy-after-ramp-up
+  measured: 90.2
+  notes: 90.2% from character 8 on, 33.0% over characters 1 to 7. With 6 and 8 left out 89.8 and 90.5%.
+    Over all readings 85.2 to 90.8%.
+  deviations:
+  - The recordings hold the online outcome of 1447 of 2457 characters (markers S 50 and S 51). The others
+    are recomputed with a forward filter (reading iv), each character decoded by the classifier of the
+    characters before it (reading b). The claims file ranks (a) first; the record supports (b), as none
+    of its 23 first characters is correct. All readings of both give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig6a-all-but-s11
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig6a-all-but-s11
+  notes: S11 29.6%, recorded online for all its characters. The other subjects are at 73.0% (S8, recorded)
+    to 94.7%, and at 65.1% or more under every reading.
+  deviations:
+  - The recordings hold the online outcome of 1447 of 2457 characters (markers S 50 and S 51). The others
+    are recomputed with a forward filter (reading iv), each character decoded by the classifier of the
+    characters before it (reading b). The claims file ranks (a) first; the record supports (b), as none
+    of its 23 first characters is correct. All readings of both give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: s4-performs-well-despite-violation
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:s4-performs-well-despite-violation
+  notes: S4 92.1% against an average of 83.9%; above the average under every reading. No post hoc errors
+    with readings i, iii, iv and v, one with ii. In homogeneity-bootstrap S4 target is significant, and
+    so is S8 target. The online outcomes of S4 are not in the files, so its accuracy is recomputed.
+  deviations:
+  - The recordings hold the online outcome of 1447 of 2457 characters (markers S 50 and S 51). The others
+    are recomputed with a forward filter (reading iv), each character decoded by the classifier of the
+    characters before it (reading b). The claims file ranks (a) first; the record supports (b), as none
+    of its 23 first characters is correct. All readings of both give the same outcome.
+- claim: s11-low-snr
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:s11-low-snr
+  measured: 89.21
+  assumed: true
+  notes: Reading v. S11 has the lowest AUC, 89.21% (next S8, 92.81), the smallest target to non-target
+    difference of the N150 at O1, 0.30 uV (next 2.81), and no significant homogeneity test (smallest p
+    0.13 over channels and classes). The outcome under the filter readings is the same for i, iii and
+    iv, and not reproduced for ii (AUC 78.34, smallest difference S6). Question for the authors. Were
+    0.5 and 8 Hz the pass-band or the stop-band edges, with what attenuation, and was the offline analysis
+    filtered in both directions?
+  deviations:
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first.
+- claim: fig6b-post-hoc
+  outcome: partially_reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig6b-post-hoc
+  measured: 8
+  notes: 8 of 13 subjects have at most one error with reading v (S1 2, S2 3, S3 7, S8 9, S11 57), below
+    the 9 to 11 the criterion allows. The count is 6, 5, 8 and 8 for i to iv. 96.8% of the characters
+    are correct, so the high post hoc performance is there and the count of subjects is lower.
+  deviations:
+  - The post hoc analysis uses the offline filter (reading v). All readings give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+  - The criterion gives no rule for a partial outcome; it is given as partial because the effect is present
+    and the count falls short by one.
+- claim: fig6b-resolves-online-errors
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig6b-resolves-online-errors
+  notes: 82.6% of the 396 characters wrong online are right post hoc, and 62.1% or more under every reading.
+    10 characters are right online and wrong post hoc.
+  deviations:
+  - The recordings hold the online outcome of 1447 of 2457 characters (markers S 50 and S 51). The others
+    are recomputed with a forward filter (reading iv), each character decoded by the classifier of the
+    characters before it (reading b). The claims file ranks (a) first; the record supports (b), as none
+    of its 23 first characters is correct. All readings of both give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig7a-llp-steady-improvement
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig7a-llp-steady-improvement
+  assumed: true
+  notes: Scored on the epochs so far, reading v, the lowest AUC is 63.6% and the mean is 74.0, 79.5, 86.2
+    and 90.7% after 1, 5, 20 and 63 characters. All filter readings agree. Scored on the whole sentence,
+    reading v gives the same outcome (lowest 50.1%); i, ii, iii and iv have 4, 7, 2 and 3 sentences at
+    or below 50% at some point. Question for the authors. Was "the training set" in Comparing LLP to another
+    unsupervised algorithm, paragraph 2, the epochs seen so far?
+  deviations:
+  - '"The performance was evaluated on the training set" is taken as the epochs seen so far, the claims
+    file''s plain reading (assumption); the whole sentence is shown as well.'
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig7a-em-dichotomous
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig7a-em-dichotomous
+  seed_sensitive: true
+  notes: After 10 characters, reading v with bias, 30 to 31 sentences are at 95% or more and 4, 3, 4,
+    6 and 5 below 70% under the five seeds, so both groups are present in 4 of 5. The seed plus 1000 has
+    3 sentences below 70%, one short. Without the bias term and with the other filters both groups are
+    present in 4 or 5 of 5 seeds. With the first seed the sentences below 70% are of S8 and S11, the subjects
+    with the lowest supervised AUC.
+  deviations:
+  - EM was written from Kindermans et al. 2012 (OA-US). The adopted reading adds a bias term, as that
+    paper's preprocessing does. Without it only reading v was run. Features are in uV, not normalised
+    per channel as that paper does; a normalised variant is shown.
+  - The Methods give a third order Chebyshev Type II filter between 0.5 and 8 Hz (Preprocessing) without
+    its attenuation, its direction or whether these are pass-band or stop-band edges. Assumed here is
+    a pass band (-3 dB points of one pass, 20 dB) applied forward and backward (reading v). The authors'
+    own epochs (Zenodo 192684) are zero phase and have 6.0% of their power (1 to 13 Hz) above 8 Hz, where
+    a stop band from 8 Hz leaves 0.0 to 0.1%. The claims file, written without the data, ranks reading
+    i (forward, stop-band edges) first. All readings give the same outcome.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig7b-after-five-characters
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig7b-after-five-characters
+  notes: LLP 66.9 to 91.8%, 38 of 39 within 65 to 90%. EM from 33.6 to 45.4% up to 100% over the five
+    seeds, with 4 to 8 sentences below 50% and 8 to 13 at 95% or more; all parts hold in 5 of 5 seeds,
+    with and without bias and for all filters. With normalised features they hold in 3 of 5.
+  deviations:
+  - EM was written from Kindermans et al. 2012 (OA-US). The adopted reading adds a bias term, as that
+    paper's preprocessing does. Without it only reading v was run. Features are in uV, not normalised
+    per channel as that paper does; a normalised variant is shown.
+  - The seeds are those of fig7a-em-dichotomous, as the claims share the EM runs.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig7a-em-beats-llp-at-end
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig7a-em-beats-llp-at-end
+  notes: EM is above LLP in 39 of 39 sentences under all five seeds. Means EM 98.43, LLP 90.72, supervised
+    97.51%. Without the bias term EM is above LLP in 35 or 36 and its mean is 92.7 to 93.6%, within 4.7
+    points in 4 of 5 seeds. All filter readings agree.
+  deviations:
+  - EM was written from Kindermans et al. 2012 (OA-US). The adopted reading adds a bias term, as that
+    paper's preprocessing does. Without it only reading v was run. Features are in uV, not normalised
+    per channel as that paper does; a normalised variant is shown.
+  - The seeds are those of fig7a-em-dichotomous, as the claims share the EM runs.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+- claim: fig7a-llp-and-em-lead-at-different-times
+  outcome: reproduced
+  notebook: reproduce_hubner_2017.ipynb
+  output: claim:fig7a-llp-and-em-lead-at-different-times
+  notes: Over characters 1 to 3 LLP 76.0% and EM 57.3 to 60.1% over the seeds; after 63 characters LLP
+    90.7% and EM 98.4%. EM leads for good from character 5 to 7. All seeds and readings agree.
+  deviations:
+  - EM was written from Kindermans et al. 2012 (OA-US). The adopted reading adds a bias term, as that
+    paper's preprocessing does. Without it only reading v was run. Features are in uV, not normalised
+    per channel as that paper does; a normalised variant is shown.
+  - The seeds are those of fig7a-em-dichotomous, as the claims share the EM runs.
+  - Four runs of S6 have no optical markers; their epochs are cut at the software marker plus the subject's
+    median delay of 59 ms (assumption).
+findings:
+- kind: metadata_insufficient
+  severity: major
+  statement: The marker codes are not described in the record or the files. Worked out here, S 21 and
+    S 22 start a highlight of sequence 1 or 2, S201 to S242 name the symbols highlighted, S101 to S142
+    the same for the symbol to be copied, and S 50 and S 51 mark a character that was right or wrong online.
+    Without them the labels, the sequences and the online results cannot be read.
+  notebook: reproduce_hubner_2017.ipynb
+  output: finding-online-outcome-codes
+- kind: data_missing
+  severity: major
+  statement: The online outcome of each character is marked only for S7 to S13 and sentences 2 and 3 of
+    S6, 23 of 39 sentences, and two characters of S12 lack it. The symbol selected online is not recorded
+    for anyone. The paper's online accuracy of 84.5% cannot be read from the files alone.
+  notebook: reproduce_hubner_2017.ipynb
+  output: finding-online-outcome-codes
+- kind: data_missing
+  severity: major
+  statement: Runs 5 to 8 of Block 2 of S6 (1904 highlights) have no optical markers. All nine runs of
+    that block, five of which have the markers, are in a subfolder, block_without_optical, that the record
+    does not mention, so a reader of the top folder misses a whole sentence. Software markers precede
+    the optical ones by a median of 59 ms.
+  notebook: reproduce_hubner_2017.ipynb
+  output: finding-s6-no-optical-markers
+- kind: other
+  about: data
+  severity: minor
+  statement: Highlights are 14 or 16 frames of 60 Hz apart in 96% of cases, 253.6 ms on average, where
+    the paper states 250 ms or 15 frames.
+  notebook: reproduce_hubner_2017.ipynb
+  output: sanity
+- kind: metadata_insufficient
+  severity: minor
+  statement: The zips of S8 to S13 hold a folder presession with recordings of eyes open and eyes closed
+    that neither the record nor the paper mentions.
+  notebook: reproduce_hubner_2017.ipynb
+  output: finding-s6-no-optical-markers
+- kind: other
+  about: paper
+  statement: In the authors' epoched file of S6 (S6.mat in Zenodo 192684, the paper's cited data) the
+    four runs without optical markers are cut 60 ms early, the usual delay of the software marker. The
+    supervised AUC of those epochs is 96.90 to 97.06%, close to the 97.12% of Table 1, against 99.54%
+    with aligned epochs, so Table 1 appears to rest on the misaligned epochs for S6. The problem is in
+    record 192684, not in the dataset tested here.
+  notebook: reproduce_hubner_2017.ipynb
+  output: finding-authors-epochs
+- kind: paper_inconsistency
+  statement: The authors' epochs of S6 in Zenodo 192684 are not filtered as the Methods state (0.5 to
+    8 Hz). They match a zero phase band-pass of about 0.5 to 13 Hz (correlation 0.988), better than any
+    reading of the Methods (at most 0.969). Is this the filter behind Table 1 and Figures 3 to 5?
+  notebook: reproduce_hubner_2017.ipynb
+  output: finding-authors-epochs
+- kind: methods_unavailable
+  statement: Were 0.5 and 8 Hz the pass-band or the stop-band edges of the Chebyshev filter, with what
+    attenuation, and was the offline analysis filtered in both directions? The N150 and P300 of Table
+    1 match only under a pass band applied in both directions.
+- kind: methods_unavailable
+  statement: Was the t-test of the bootstrapping test paired, and did "all channels" include Fp1 and Fp2?
+    The number of significant tests is 2 or 3 with a paired test and 0 with a two-sample test.
+- kind: methods_unavailable
+  statement: Was each character online decoded by the classifier trained on the characters before it?
+    None of the 23 recorded first characters is correct, which suggests so, while Methods, Classification,
+    can be read either way.
+- kind: methods_unavailable
+  statement: Was "the training set" on which LLP and EM were scored in Figure 7 the epochs seen so far,
+    or the whole sentence at every step?
