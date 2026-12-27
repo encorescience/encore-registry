@@ -56,12 +56,19 @@
 #     because the mean stride times of the two feet over one walk are nearly equal by construction,
 #     so that (b) would hardly give the 1.2 to 1.3% of Table 3.
 #  O5 Peaks (P4). How the first and second peaks are told apart, and steps with a single maximum,
-#     are not described. Readings are (a) the first and the last local maximum of Fz in stance; (b)
-#     the largest value in the first and in the second half of stance. Steps with no such peak are
-#     dropped and counted.
+#     are not described. Readings are (a) the largest local maximum of Fz in the first and in the
+#     second half of stance; (b) the first and the last local maximum of Fz in stance. Reading (a)
+#     comes first because (b) is how the Methods define Fz,peak front and Fz,peak back, and would
+#     make the two pairs equal, while Table 4 gives them different means and CVs (1.38 and 5.0%
+#     for Fz,peak1, 1.35 and 7.0% for Fz,peak front in PD). Steps with no such peak are dropped and
+#     counted. Fz,peak front and Fz,peak back themselves are defined in the Methods and not open.
 #  O6 Fz,tot,peak window (P4). The Methods say "during stance", the legend of Table 4 "during double
 #     support". Readings are (a) the maximum of Fz,tot over the stance phase; (b) the maximum over
-#     the double support that begins at the foot-strike.
+#     the double support that begins at the foot-strike. The time of the peak is "relative to the
+#     previous foot-strike event"; under (a) the maximum can fall in the second double support of
+#     the stance, so the time is counted (i) from the latest foot-strike of either foot, or (ii)
+#     from the foot-strike that begins the stance. Reading (i) comes first, as the means of 63 and
+#     61 ms in Table 4 lie within the first double support (146 and 145 ms, Table 2).
 #  O7 Speed and recording. The source of each participant's walking speed is not said, nor which
 #     recording is used if a participant has several. Readings are the walking speed (a) supplied
 #     with the dataset for the free walk; (b) averaged over a participant's walks where several are
@@ -72,6 +79,10 @@
 #
 # Tolerances: for a mean printed with a standard deviation, that standard deviation, the paper's
 # stated spread; otherwise 10% of the value. The group difference is judged by the criterion.
+#
+# Outcomes a criterion does not name: when every test comes out as the paper reports but a mean is
+# outside its tolerance, the claim is partially reproduced; when a difference the paper reports is
+# absent in direction or reversed, it is not reproduced.
 #
 # Inconsistencies in the paper: the Discussion cites Table 2 for Fz,tot,peak, which is in Table 4;
 # the cadence difference of 1.82 "step/min" is what stride times give in strides per minute (see
@@ -90,7 +101,7 @@ claims:
   expected:
   - quantity: mean self-selected walking speed, entire dataset
     value: 1.13
-    tolerance: 0.113
+    tolerance: 0.22
     unit: m/s
   - quantity: PD participants included
     value: 54
@@ -102,7 +113,8 @@ claims:
     procedure). Open are the source of the speed (O7) and whether the bounds are included (O8), with
     the readings in the opening comment. Reproduced when all three values are within tolerance under
     one combination of readings. The combination closest to 54 and 39 is used for the other claims,
-    and the excess or shortfall is reported.
+    and the excess or shortfall is reported, with the sexes beside those of Table 1 (36 men and 18
+    women with PD, 23 men and 16 women in the control group).
 - id: table1-groups-matched
   statement: The selected PD and control groups do not differ in walking speed, age, height or body
     mass.
@@ -202,6 +214,9 @@ claims:
   - quantity: PD UPDRS score
     value: 30
     tolerance: 10
+  criterion: Mean over the selected PD participants (Table 1). Reproduced when both means are within
+    tolerance, partially reproduced when one is. Which part of the UPDRS is meant is not said; readings
+    are (a) the total score and (b) the motor score, where the dataset gives both.
 - id: updrs-speed-correlation
   statement: Among the 54 PD patients the UPDRS score correlates positively with walking speed (r =
     0.36).
@@ -658,6 +673,14 @@ claims:
     value: 161
     tolerance: 23
     unit: ms
+  - quantity: PD time to Fz,peak1
+    value: 15.0
+    tolerance: 2.0
+    unit: "% of stride time"
+  - quantity: control time to Fz,peak1
+    value: 14.7
+    tolerance: 2.1
+    unit: "% of stride time"
   - quantity: PD Fz,peak2
     value: 1.24
     tolerance: 0.18
@@ -674,6 +697,14 @@ claims:
     value: 464
     tolerance: 50
     unit: ms
+  - quantity: PD time to Fz,peak2
+    value: 42.9
+    tolerance: 3.8
+    unit: "% of stride time"
+  - quantity: control time to Fz,peak2
+    value: 41.9
+    tolerance: 3.8
+    unit: "% of stride time"
   criterion: A claim of absence. The two peaks and their times, in ms and as a percentage of stride
     time, per participant by P1 to P4 and P6, tested as P7 at p <= 0.05. Open are O1, O2 and O5; their
     first readings decide. Reproduced when none of the six tests is significant and the means are
@@ -884,3 +915,36 @@ claims:
     standard choice. Open are O1 and O2; their first readings decide. Reproduced when no part of the
     curve exceeds the critical threshold; not reproduced when any does. The largest t, the threshold
     and the largest difference are reported.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text as stored under paper/. Equation 1, which that text lacks, was compared
+    with the article's JATS at Europe PMC and is as P5 gives it. The figure images were not read.
+  - Opening comment, O5, the order of the two readings is reversed. First and last local maximum is the
+    Methods' definition of Fz,peak front and Fz,peak back, and would make them equal to Fz,peak1 and
+    Fz,peak2, which Table 4 contradicts. This bears on table4-single-foot-peaks-similar, where the
+    first reading decides, and on table4-force-variability and table5-force-asymmetry.
+  - Opening comment, O6, which foot-strike the time of Fz,tot,peak is counted from was open and not
+    named; two readings added. This bears on table4-time-to-total-peak-similar.
+  - Opening comment, a rule added for outcomes the criteria did not name (tests as in the paper with a
+    mean outside tolerance; a reported difference absent or reversed).
+  - speed-matched-selection, tolerance of the mean speed changed from 0.113 to 0.22, the standard
+    deviation the paper prints with it, as the file's own rule on tolerances says.
+  - speed-matched-selection, the sexes in Table 1 are to be reported beside the selection, as they help
+    to tell whether it is the paper's; no outcome rests on them.
+  - table1-pd-severity, criterion added; the part of the UPDRS is as open here as in
+    updrs-speed-correlation, which named it.
+  - table4-single-foot-peaks-similar, the four means of the peak times as a percentage of stride time
+    were missing from the expected values though the claim and its statistics cover them; added from
+    Table 4.
+  - Not settled, O5, the paper does not say how the first and second peaks are found. Reading (a) is
+    inferred from Table 4 and is not stated in the Methods.
+  - Not settled, O1, the turns were removed by hand and no list or rule is given, so every claim on gait
+    variables rests on an assumption about them.
+  - Not settled, O6, the Methods and the legend of Table 4 disagree on the window of Fz,tot,peak (stance
+    against double support); both stay as readings.
+  - Not settled, table2-temporal-variability and table4-larger-total-peak, two p-values are printed as
+    0.05 and counted as significant, so small differences in processing can change these outcomes.
