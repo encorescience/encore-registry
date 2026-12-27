@@ -16,10 +16,12 @@ in the opening comment of claims/bonnevie-2013.yaml, which cite M.
   shuffles: 400 per cell, 20 s to trial length less 20 s, wrapped (M; claims F)
   tuning curves: 3 degree bins, 11-bin mean window (M, Analysis of head-direction cells; claims G)
   10-min blocks after infusion (M gives "blocks of 10 min" only): cut at clock multiples of 10 min from T0, and
-    kept with 3 min of recording or more. The deposit's own figure file (DB_MUSC_MEC_all.pdf) cuts the same
-    recordings at clock time and leaves out pieces under about 3 min, and Fig. 2a labels its blocks
-    "6-20 min" and "20-40 min". Assumption. The second reading cuts each recording from its own start and keeps a
-    remainder of 5 min or more; baseline and recovery blocks are cut that way too.
+    kept with 3 min of recording or more. The paper gives its results by clock intervals (T10-T20, T20-T30, T30-T160)
+    and labels the maps of Fig. 2a "6-20 min", "20-40 min", "40-60 min", so a recording that starts at 6 min is cut at
+    20 and not at 16 or 26. That supports cuts at clock time; the 3 min are this attempt's own. Assumption. The second
+    reading cuts each recording from its own start and keeps a remainder of 5 min or more; baseline and recovery
+    blocks are cut that way too. Clock cuts split 10-min trials that did not start at a multiple of 10 min, which the
+    second reading does not. `own_start` gives every claim this reading.
   adaptive smoothing for the border score: a circle grows around each bin until
     radius >= 10000 / (samples * sqrt(spikes)), with the radius in bins and 50 samples per s, the usual
     form of the method; the paper leaves its parameters to ref. 28. Assumption.
@@ -864,6 +866,26 @@ def shuffle_base(row, claim, k, what, idx, n=NSHUF):
     return out
 
 
+def short_baseline(row):
+    """Grid score of the first minutes of the baseline, as many as the cell's clock block T0-T10 holds, beside the
+    scores of that block and of the whole first baseline block: what the length of a piece does to the score."""
+    c = Cell(row)
+    if 0 not in c.clock:
+        return None
+    out, length = {}, sum(e - s for s, e in c.clock[0])
+    for name, key in (("first_block", ("b", 0)), ("cut_short", ("b", 0)), ("T0_T10", ("p", 0))):
+        pa, m, ts, _ = c.epoch(key)
+        if name == "cut_short":
+            i = np.flatnonzero(m)
+            m = m.copy()
+            m[i[0] + int(length * FS):] = False
+            ts = ts[ts < (i[0] + pa.k0) / FS + length]
+        occ = occupancy(pa, m)
+        ac = Autocorr(occ > 0)(smooth_rate(counts(pa, pa.idx(ts)), occ))
+        out[name] = grid_score(ac, c.rmax)[0] if ac is not None else np.nan
+    return dict(cell=row["name"], minutes=length / 60, **out)
+
+
 FLAT, NARROW = np.ones((5, 5)) / 25, np.outer([1, 4, 6, 4, 1], [1, 4, 6, 4, 1]) / 256.0
 VARIANTS = {"as adopted": {}, "flat 5 x 5 kernel": dict(kernel=FLAT), "narrower kernel (1 4 6 4 1)": dict(kernel=NARROW),
             "overlap of 10 bins or more": dict(overlap=10), "overlap of 50 bins or more": dict(overlap=50), "position from LED 2": dict(led=2)}
@@ -891,7 +913,8 @@ def variants(row, claim, idx, n=50):
             sh = [grid_score(ac, c.rmax)[0] if (ac := A(smooth_rate(counts(pa, pa.idx(shifted(ts, sp, rng))), occ, so))) is not None else np.nan for _ in range(n)]
             late = [val[k] for k in val if k != "b20" and k[0] == "p" and k[1] >= 3]
             out.append(dict(cell=row["name"], variant=name, base=val["b20"], first=val["b", 0], T10=val.get(("p", 1), np.nan), T20=val.get(("p", 2), np.nan),
-                            late=np.nanmean(late) if np.isfinite(late).any() else np.nan, shuffled=sh))
+                            late=np.nanmean(late) if np.isfinite(late).any() else np.nan, shuffled=sh,
+                            blocks={k[1]: v for k, v in val.items() if k != "b20" and k[0] == "p"}))
     finally:
         KERNEL, MIN_OVERLAP = keep
     return out
@@ -994,6 +1017,7 @@ def cross_session(rows):
             if a == b:
                 continue
             keys = [("b", i) for i in range(len(ca.blocks[0]))] + [("p", i) for i in ca.clock if 2 <= i < 16]
+            keys += [("q", i) for i, (s, e) in enumerate(ca.blocks[1]) if s + e >= 2400 and e <= 9600.6]
             store = {}
             for key in keys:
                 ph, sp = ca.spans(key)
@@ -1016,7 +1040,8 @@ def cross_session(rows):
                     store["late", w] = tuple(sum(store[k, w][z] for k in late) for z in (0, 1))
             for key in keys + ["b20"] + (["late"] if late else []):
                 r = dict(a=ca.row["name"], b=cb.row["name"], first=a < b, key=key if isinstance(key, str) else key[0],
-                         k=-1 if isinstance(key, str) else key[1])
+                         k=-1 if isinstance(key, str) else key[1], start=ca.spans(key)[1][0][0] / 60, end=ca.spans(key)[1][-1][1] / 60,
+                         minutes=sum(e - s for s, e in ca.spans(key)[1]) / 60)
                 for w in (1, 10, 60):
                     for sm in (0, 1):
                         for nm in (0, 1):
@@ -1104,6 +1129,24 @@ class Values:
             return m[m.key == "r20"].set_index("cell")[col]
         b = m[m.key == "r"]
         return b[b.k == 0].set_index("cell")[col] if how == "first" else b[b.k <= 1].groupby("cell")[col].mean()
+
+
+def own_start(M, least=5.0, by=("cell",)):
+    """The rows of `M` with the blocks cut from the recordings' own starts (key "q") in place of those cut at clock time
+    (key "p"), each counted in the 10-min interval that holds its middle; of two in one interval the longer is kept. A block
+    that ends after 160 min counts as later than T160. One that starts before 30 min with its middle after it belongs neither
+    to T20-T30 nor to T30-T160, whose blocks start at T30 or later (claims B), and gets the interval number 2.5. Blocks
+    shorter than `least` min are left out."""
+    q = M[(M.key == "q") & (M.minutes >= least)].copy()
+    q["k"] = np.where(q.end > 160.01, 16, ((q.start + q.end) / 20).astype(int))
+    q["k"] = np.where((q.start < 29.99) & (q.k >= 3), 2.5, q.k)
+    q = q.assign(key="p").sort_values("minutes", ascending=False, kind="stable").drop_duplicates([*by, "k"])
+    return pd.concat([M[M.key != "p"], q.sort_index()], ignore_index=True)
+
+
+def long_blocks(M, least):
+    """The rows of `M` without the blocks cut at clock time that hold less than `least` min of recording."""
+    return M[(M.key != "p") | (M.minutes >= least)].copy()
 
 
 def sem(x):
