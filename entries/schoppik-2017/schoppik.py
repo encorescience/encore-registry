@@ -8,9 +8,11 @@ record's.
 
 Where the parameters come from ("Methods" is the paper's; "claims file" is claims/schoppik-2017.yaml):
 
-- STEP_NOSE_UP, STEP_NOSE_DOWN: "the first three steps away from the horizontal meridian" (Methods,
-  Behavior), found in the table's own velocity (data check) and used by the deposited
-  makeLesionFigure.m as steps 1:3 and 13:15.
+- STEP_NOSE_DOWN, STEP_NOSE_UP: "the first three steps away from the horizontal meridian" (Methods,
+  Behavior), steps 1:3 and 13:15 in the deposited makeLesionFigure.m. Their direction is that of the
+  recorded table position with "positive values are nose-down" (Methods, Behavior): it goes to +60
+  first (data check). The deposited makeBehaviorFigure.m also calls 1:3 down and 13:15 up. The table's
+  velocity channel has the opposite sign.
 - Tilt velocity: differentiated position, 4-pole Butterworth low-pass at 3 Hz (Methods, Behavior).
   Filter run forwards and backwards (`filtfilt`), as the deposited markNewSteps.m does.
 - Peak window 0.375 to 1.0 s after step onset (Methods, Behavior).
@@ -22,8 +24,10 @@ Where the parameters come from ("Methods" is the paper's; "claims file" is claim
 - Model: Methods, Model; details the text leaves open are arguments, with the readings of the
   claims file. EPSP length of 10 ms and the time base of the recorded rate function are those of
   the deposited modelpSam2.m and ratefn.mat.
+- MLF brightness: branches and gap as laid out in the deposited crunchChr2.m (see `mlf_ratio`).
 - Video: 6 micrometres per pixel (Methods, Behavior). The ways the eye is found in a frame are
-  this attempt's own (see `eye_track`).
+  this attempt's own (see `eye_track`, `rigid_shift` and `image_rotation`), and are tested in the
+  notebook on made-up movements.
 """
 import csv
 import gzip
@@ -50,6 +54,7 @@ import tifffile
 from isal import isal_zlib
 from numba import njit
 from scipy import signal, stats
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
 
 DATASET_ID = "3372782"        # Zenodo record; the only version of concept 3372781
 DATASET_VERSION = "3372782"
@@ -76,10 +81,21 @@ PAN_NEURONAL = [202, 203, 204, 205, 206, 207, 208]   # 202 and 203 are one fish,
 CHR2_POS = [3, 4, 5, 7, 9, 10, 11, 13, 14, 15]
 CHR2_NEG = [6, 8, 12]
 
-STEP_NOSE_UP, STEP_NOSE_DOWN = (1, 2, 3), (13, 14, 15)
-STEP_NOSE_UP_ALL, STEP_NOSE_DOWN_ALL = (1, 2, 3, 22, 23, 24), (10, 11, 12, 13, 14, 15)
+STEP_NOSE_DOWN, STEP_NOSE_UP = (1, 2, 3), (13, 14, 15)
+# Every step between 30 and -30 degrees, by the direction the table turns.
+STEP_NOSE_DOWN_ALL, STEP_NOSE_UP_ALL = (1, 2, 3, 22, 23, 24), (10, 11, 12, 13, 14, 15)
+# Sign of the eye movement that counters each step: the table turns nose-down in steps 1 to 6 and 19 to
+# 24, which calls for eyes-up (negative), and nose-up in 7 to 18, which calls for eyes-down (positive).
+COUNTER = np.array([-1] * 6 + [1] * 12 + [-1] * 6)
 
 T_STEP = -0.25 + 0.005 * np.arange(1051)   # s, behaviour excerpts (200 Hz)
+# Raw tilt recordings of the 17 fish of Figure 5B before the lesion, read for the table's position.
+RAW_TILTS = ("130703 14.17.29", "130703 14.48.11", "130805 10.06.45", "130805 10.38.45", "130805 13.28.26",
+             "130806 10.17.55", "130806 14.31.31", "130819 11.18.28", "130819 14.46.40", "130819 16.19.11",
+             "130820 10.40.05", "130821 10.25.54", "130821 10.52.02", "130821 11.17.58", "130821 11.43.25",
+             "130821 12.11.17", "130821 12.49.25")
+TILT_VIDEO = "130626 17.26.28"   # the eye during a whole tilt sequence, with its raw file
+TILT_VIDEO_EYE = (47, 53)        # row and column of the eye's centre in it, read off a frame
 RAW_LIGHT_DATES = ("130320", "130506", "130507", "130521")
 
 
@@ -207,6 +223,21 @@ def _behavior(name, member, tar, store):
     if base.endswith(".csv"):
         store["table"] = pd.read_csv(io.BytesIO(tar.extractfile(member).read()))
         return ""
+    if base.endswith(".dlm") and base[:-4] in RAW_TILTS + (TILT_VIDEO,):
+        data = tar.extractfile(member).read()
+        # columns 1 table position, 3 accelerometer, 4 eye angle, 6 step counter
+        raw = pd.read_csv(io.BytesIO(data), sep="\t", header=None, usecols=[0, 2, 3, 5]).to_numpy(float)
+        if base[:-4] == TILT_VIDEO:
+            store.setdefault("tilt_video", {})["raw"] = raw
+        else:
+            cut = np.flatnonzero(np.diff(raw[:, 3]))[:25]
+            store.setdefault("table_position", {})[base] = np.array(
+                [np.median(raw[a + 300:b - 150, :2], 0) for a, b in zip(cut[:-1], cut[1:])])
+        return hashlib.md5(data).hexdigest()
+    if base == TILT_VIDEO + ".side.avi":
+        frames = read_avi(tar.extractfile(member))
+        store.setdefault("tilt_video", {}).update(rotation=image_rotation(frames, *TILT_VIDEO_EYE), still=frames[0])
+        return ""
     if base.endswith("SideView.png"):
         data = tar.extractfile(member).read()
         # A camera snapshot of the mounted fish, which is raw data of the record and not a figure of results.
@@ -278,12 +309,17 @@ def _anatomy(name, member, tar, store):
             image = t.asarray()
         store.setdefault("mips", {})[int(base[1:-4])] = image if image.ndim == 2 else image[0]
         return hashlib.md5(data).hexdigest()
+    if base == "c189 pSam inj islet 69.lsm":   # the one image of the Intensities table whose raw stack is here
+        stack = np.squeeze(tifffile.TiffFile(io.BytesIO(tar.extractfile(member).read())).series[0].asarray())
+        store["raw189"] = {"shape": stack.shape, "sum": stack[29:65, 2].sum(0, dtype=np.int64), "max": stack[29:65, 2].max(0)}
+        return ""
     if base.endswith(".traces"):
         store.setdefault("traces", {})[name] = _trace_paths(tar.extractfile(member).read())
         return ""
     return None
 
 
+TRIAL_SECONDS = 5.02   # interval between trials, from the raw trial counter
 LESION_VIEWS = ("130820b-pre", "130820b-MLFpre", "130829e-pre", "130821a-pre", "130821a-MLFpre")
 
 
@@ -345,6 +381,56 @@ def read_avi(f):
     return out[:k]
 
 
+def image_rotation(frames, cy, cx, radii=np.arange(8, 17), nth=720, limit=30):
+    """Rotation of the eye in the picture itself, degrees, counterclockwise on the screen positive.
+
+    Independent of the tracker. A ring of the iris around (cy, cx) is unrolled into angle by radius and
+    shifted along the angle until it best matches the video's median ring (circular cross-correlation).
+    """
+    angle = np.arange(nth) * 2 * np.pi / nth
+    y, x = cy - radii[:, None] * np.sin(angle), cx + radii[:, None] * np.cos(angle)
+    ring = np.array([map_coordinates(f.astype(np.float32), [y, x], order=1) for f in frames])
+    ring -= ring.mean(2, keepdims=True)
+    k = limit * nth // 360
+    lags, spectrum = np.r_[0:k, -k:0], np.fft.rfft(ring, axis=2)
+    reference = np.median(ring, 0)
+    for _ in range(2):
+        match = np.fft.irfft((spectrum * np.conj(np.fft.rfft(reference, axis=1))).sum(1), nth, axis=1)
+        lag = lags[np.argmax(match[:, lags], 1)]
+        reference = np.median([np.roll(r, -q, axis=1) for r, q in zip(ring, lag)], 0)
+    return lag * 360 / nth
+
+
+def rigid_shift(before, after, cy, cx, radius=19, steps=12):
+    """Shift (rows, columns; pixels) and turn of the eye between two pictures, by least squares.
+
+    The pixels within `radius` of the eye's centre are matched under a shift, a turn, a gain and an
+    offset (Gauss-Newton), so that torsion is not read as a shift. The tracker's drawn box (250 and
+    over) is left out. This attempt's own measure, tested in the notebook on known displacements.
+    """
+    y, x = np.mgrid[:before.shape[0], :before.shape[1]].astype(float)
+    use = (np.hypot(y - cy, x - cx) <= radius) & (maximum_filter(np.maximum(before, after), 3) < 250)
+    a, b = gaussian_filter(before.astype(float), 1), gaussian_filter(after.astype(float), 1)
+    gy, gx = np.gradient(b)
+    dy = dx = turn = 0.0
+    for _ in range(steps):
+        c, d = np.cos(turn), np.sin(turn)
+        v, u = y[use] - cy, x[use] - cx
+        at = [cy + dy + c * v + d * u, cx + dx + c * u - d * v]
+        now, sy, sx = (map_coordinates(z, at, order=1, mode="nearest") for z in (b, gy, gx))
+        design = np.stack([sy, sx, sy * (c * u - d * v) - sx * (d * u + c * v), -a[use], -np.ones(use.sum())], 1)
+        move = np.linalg.lstsq(design, -now, rcond=None)[0]
+        dy, dx, turn = dy + np.clip(move[0], -2, 2), dx + np.clip(move[1], -2, 2), turn + np.clip(move[2], -0.1, 0.1)
+    return dy, dx, np.degrees(turn)
+
+
+def flash_onsets(flash):
+    """First frames of the flashes, at least 200 frames apart."""
+    threshold = max(4 * 1.48 * np.median(np.abs(flash)), 0.3 * np.percentile(flash, 99.7))
+    on = np.flatnonzero((flash[1:] > threshold) & (flash[:-1] <= threshold)) + 1
+    return [k for i, k in enumerate(on) if i == 0 or k - on[i - 1] > 200], threshold
+
+
 def eye_track(frames):
     """Vertical position of the eye in every frame, and the light flash (this attempt's own measures).
 
@@ -352,6 +438,9 @@ def eye_track(frames):
     the mean row of those pixels within 38 pixels of the box's median centre; `iris` the brightness
     weighted mean row (and `iris_x` column) of the eye's pixels above their 70th percentile, box pixels
     left out. `flash` is the mean brightness to the right of the eye, less its running median.
+    `centre` is the box's median centre. `turn` is the rotation of the picture (`image_rotation`).
+    `rigid` holds, for each flash, the `rigid_shift` of the mean picture of the 200 ms after it, and of
+    each 50 ms over 2 s, from the mean picture of the 200 ms before.
     """
     n, height, width = frames.shape
     y, x = np.mgrid[:height, :width]
@@ -375,23 +464,34 @@ def eye_track(frames):
         w = np.clip(part - np.percentile(part[:, near], 70), 0, None) * near * ~wide
         total = w.sum((1, 2))
         iris[s:s + 500], iris_x[s:s + 500] = (w * y).sum((1, 2)) / total, (w * x).sum((1, 2)) / total
-    return {"frames": n, "box": box, "iris": iris, "iris_x": iris_x, "flash": flash}
+    out = {"frames": n, "box": box, "iris": iris, "iris_x": iris_x, "flash": flash, "centre": (cy, cx),
+           "still": np.median(frames[:200], 0)}
+    on, threshold = flash_onsets(flash)
+    if len(on) < 3:
+        return out
+    fps = np.median(np.diff(on)) / TRIAL_SECONDS
+    short, part, rigid = int(0.2 * fps), fps / 20, []
+    for k in on:
+        if k - short < 0 or k + int(2 * fps) >= n:
+            continue
+        before = frames[k - short:k].mean(0)
+        course = [rigid_shift(before, frames[k + 1 + int(q * part):k + 1 + int((q + 1) * part)].mean(0), cy, cx) for q in range(40)]
+        rigid.append((rigid_shift(before, frames[k + 1:k + 1 + short].mean(0), cy, cx), np.array(course)))
+    lit = [np.argmax(flash[k:k + 200] <= threshold) / fps for k in on]
+    return {**out, "rigid": rigid, "turn": image_rotation(frames, cy, cx), "flash_s": float(np.median(lit))}
 
 
-def video_displacement(v, um_per_pixel=6.0, interval=5.02):
+def video_displacement(v, um_per_pixel=6.0, interval=TRIAL_SECONDS):
     """Median displacement after a flash, micrometres, up positive. The frame rate is not in the files'
     headers in usable form; it is taken from the median number of frames between flashes and the
     interval between trials (5.02 s, raw trial counter)."""
     if v["box"] is None:
         return None
-    f = v["flash"]
-    threshold = max(4 * 1.48 * np.median(np.abs(f)), 0.3 * np.percentile(f, 99.7))
-    on = np.flatnonzero((f[1:] > threshold) & (f[:-1] <= threshold)) + 1
-    on = [k for i, k in enumerate(on) if i == 0 or k - on[i - 1] > 200]
+    on, _ = flash_onsets(v["flash"])
     if len(on) < 3:
         return None
     fps = np.median(np.diff(on)) / interval
-    short, long, rows = int(0.2 * fps), int(2 * fps), []
+    short, long, rows, turns = int(0.2 * fps), int(2 * fps), [], []
     for k in on:
         if k - short < 0 or k + long >= v["frames"]:
             continue
@@ -403,8 +503,30 @@ def video_displacement(v, um_per_pixel=6.0, interval=5.02):
             row += [sign * um_per_pixel * (np.median(z[k + 1:k + 1 + short]) - z0),
                     sign * um_per_pixel * q[np.argmax(np.abs(q))]]
         rows.append(row)
+        turns.append(np.median(v["turn"][k + 1:k + 1 + short]) - np.median(v["turn"][k - short:k]))
     names = ["box_200ms", "box_peak2s", "iris_200ms", "iris_peak2s", "horizontal_200ms", "horizontal_peak2s"]
-    return dict(zip(names, np.median(rows, 0)), flashes=len(rows), fps=fps)
+    out = dict(zip(names, np.median(rows, 0)), flashes=len(rows), fps=fps, flash_s=v["flash_s"], turn_ccw=np.median(turns))
+    for axis, name, sign in ((0, "rigid", -1), (1, "rigid_x", 1)):
+        out[name + "_200ms"] = sign * um_per_pixel * np.median([a[axis] for a, _ in v["rigid"]])
+        out[name + "_peak2s"] = sign * um_per_pixel * np.median([_extreme(c[:, axis]) for _, c in v["rigid"]])
+    return out
+
+
+def made_up_video(still, down=0.0, right=0.0, clockwise=0.0, flashes=6, fps=100, seed=0):
+    """A video of a still picture whose eye moves by known amounts (pixels, degrees) at each flash, to test
+    the measures. The movement lasts 1 s. The picture gets pixel noise (fixed seed) and a flash of 100 ms."""
+    rng, gap = np.random.default_rng(seed), int(TRIAL_SECONDS * fps)
+    cy, cx = np.argwhere(still >= 250).mean(0)
+    y, x = np.mgrid[:still.shape[0], :still.shape[1]].astype(float)
+    c, d = np.cos(np.radians(clockwise)), np.sin(np.radians(clockwise))
+    v, u = y - cy - down, x - cx - right
+    moved = map_coordinates(still, [cy + c * v - d * u, cx + c * u + d * v], order=1, mode="nearest")
+    out = np.zeros((gap * (flashes + 1), *still.shape), np.uint8)
+    for i in range(len(out)):
+        since = i % gap if i >= gap else gap
+        picture = (moved if since < fps else still) + (12 * (x > cx + 40) if since < fps // 10 else 0)
+        out[i] = np.clip(picture + np.where(picture < 245, rng.normal(0, 2, still.shape), 0), 0, 255)
+    return out
 
 
 # ---------------------------------------------------------------- statistics
@@ -428,7 +550,8 @@ def rank_sum(x, y):
 
 # ---------------------------------------------------------------- tilts
 
-def step_gains(rec, cutoff=3, window=(0.375, 1.0), gate=False, denominator=35.0, steps=range(1, 25), clean=None):
+def step_gains(rec, cutoff=3, window=(0.375, 1.0), gate=False, denominator=35.0, steps=range(1, 25), clean=None,
+               signed=False):
     """Gain of each step phase: peak eye speed away from zero of the mean response, over 35 deg/s.
 
     `rejected` marks the authors' exclusions. The eye's angle is made positive by its absolute value
@@ -436,6 +559,8 @@ def step_gains(rec, cutoff=3, window=(0.375, 1.0), gate=False, denominator=35.0,
     `window` is in s after step onset. `gate` sets trials without a significant response (`respsig`)
     to zero, as the deposited code does. `clean` (deg) drops trials with a jump larger than it between
     samples 25 ms apart. `denominator` 'table' divides by the measured peak table speed of the step.
+    The absolute value gives an eye that moves the wrong way the same gain as one that counters the
+    step. `signed` takes the velocity in the direction that counters it (COUNTER) in its place.
     """
     b, a = signal.butter(4, cutoff / 100)
     phase = np.asarray(rec["stepPhase"]).astype(int)
@@ -453,7 +578,7 @@ def step_gains(rec, cutoff=3, window=(0.375, 1.0), gate=False, denominator=35.0,
         if not len(rows):
             out.append(np.nan)
             continue
-        v = np.diff(np.abs(pos[rows]), axis=1) * 200
+        v = np.diff(COUNTER[s - 1] * pos[rows] if signed else np.abs(pos[rows]), axis=1) * 200
         v = signal.filtfilt(b, a, np.pad(v, ((0, 0), (100, 100))), axis=1)[:, 100:-100]
         if gate:
             v = v * np.asarray(rec["respsig"])[rows][:, None]
@@ -521,7 +646,7 @@ def light_trials(rec):
 
 def mlf_ratio(image, box):
     """Mean brightness of the two MLF branches (outer thirds of the box) over the gap between them
-    (middle third, its first 20/150 of columns), as laid out in the deposited makeChR2paperfigs.m."""
+    (middle third, its first 20/150 of columns), as laid out in the deposited crunchChr2.m."""
     x, y, w, h = (int(v) for v in box)
     roi = image[y:y + h, x:x + w].astype(float)
     a, b = round(roi.shape[0] / 3), round(2 * roi.shape[0] / 3)
@@ -595,25 +720,41 @@ def _pair_corr(spikes, width):
     return float(((z.sum(0) ** 2).mean() - k * 1.0) / (k * (k - 1)))
 
 
+@njit(cache=False)
+def _summed(x, subsets):
+    m, c = subsets.shape
+    out = np.zeros((m, x.shape[1]), np.float32)
+    for i in range(m):
+        for q in range(c):
+            out[i] += x[subsets[i, q]]
+    return out
+
+
 def simulate(rate, positive, size, inputs, rng, tau_ms=1.5, threshold="larger", basal_pre=0.0, basal_post=0.0,
-             pairs=False):
+             pairs=False, quantile_of="population"):
     """One run of the paper's model (Methods, Model): returns the measures the claims use.
 
     rate: spikes/s at 1 kHz; positive: samples where the rate function is positive (before basal
     activity). basal_pre, a fraction of the peak rate, is added to the rate. basal_post adds random
     spikes to the postsynaptic neurons, at that fraction of their mean peak rate in 10 ms bins.
-    `pairs` also computes the pairwise correlations. The 95th percentile is taken over the run of the
-    input averaged over the population and multiplied by the number of inputs, as in modelpSam2.m.
+    `pairs` also computes the pairwise correlations. The 95th percentile is taken over the run, with
+    `quantile_of` "population" of the input averaged over the population times the number of inputs, as
+    in modelpSam2.m. The claims file words it as the percentile of the summed input (MODEL-THRESHOLD),
+    which is "summed" when each postsynaptic neuron has the percentile of its own input, and "pooled" when
+    one percentile is taken over the inputs of all 80.
     """
     basal_pre = basal_pre * rate.max()
     n = len(rate)
     spikes = _refractory((rng.random((size, n)) < (rate + basal_pre) * 1e-3).astype(np.uint8), 2)
     trace = _convolve(spikes, np.exp(-1 / tau_ms), 10 if tau_ms < 100 else 0)
-    typical = trace.mean(0) * inputs
-    q95 = np.quantile(typical, 0.95)
-    level = max(1.8, q95) if threshold == "larger" else min(1.8, q95)
     subsets = np.argsort(rng.random((80, size)), axis=1)[:, :inputs]
-    out = _pool(trace, subsets, level)
+    pick = max if threshold == "larger" else min
+    if quantile_of == "population":
+        out = _pool(trace, subsets, pick(1.8, np.quantile(trace.mean(0) * inputs, 0.95)))
+    else:
+        total = _summed(trace, subsets)
+        level = np.array([pick(1.8, q) for q in np.quantile(total, 0.95, axis=1)]) if quantile_of == "summed" else np.full(80, pick(1.8, np.quantile(total, 0.95)))
+        out = (total > level[:, None]).astype(np.uint8)
     out = _refractory(out, 2)
     if basal_post:
         peak = 1000 * out.mean(0)[:n // 10 * 10].reshape(-1, 10).mean(1).max()

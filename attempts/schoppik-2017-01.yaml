@@ -27,9 +27,10 @@ outcomes:
   notes: The record has no count and not the stacks of Figure 1. lesion.tar.gz holds two-photon stacks
     of the labeled neurons on both sides before ablation. They have one channel, so in fish with isl1:GFP
     the facial motoneurons cannot be told from the labeled neurons, and in fish without it nothing marks
-    the facial nucleus, whose extent sets the borders of rhombomeres 5 to 7 in the claim. No count was
-    made. Question for the authors. In how many fish were the neurons counted, how, and is 200 the total
-    of both sides?
+    the facial nucleus, whose extent sets the borders of rhombomeres 5 to 7 in the claim. The missing
+    count and stacks are the main block. The stacks that are there also lack the metadata to set the
+    borders (metadata_insufficient). No count was made. Question for the authors. In how many fish were
+    the neurons counted, how, and is 200 the total of both sides?
 - claim: fig1-axons-reach-niii-and-niv
   outcome: blocked
   blocked_by: data_missing
@@ -55,19 +56,23 @@ outcomes:
   - 23
   - 4
 - claim: text-ascending-only
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:text-ascending-only
   notes: All 27 traces ascend, by at least 100 micrometres from the midline crossing. None runs caudally
     along the midline by more than 37 micrometres, so 27 have only an ascending axon and none also descends,
-    against 25 and 2. No description in the table mentions a bifurcated axon. That most neurons only
-    ascend holds. The two bifurcated neurons are not identified, and their descending branches may have
-    been left out of the tracings. Question for the authors. Which two cells have the bifurcated axon,
-    and were the descending branches traced?
+    against 25 and 2, where the claim allows no tolerance. The measure finds an added descending branch
+    of 75 micrometres in all 33 traces. The paths in the deposited .traces files lie on the same traces
+    and hold no further branch, and the drawn traces show none. No description in the table mentions
+    a bifurcated axon. That most neurons only ascend holds. The two bifurcated neurons may be among
+    these cells with a branch that was not traced, which the record cannot show. Question for the authors.
+    Which two cells have the bifurcated axon, and were the descending branches traced?
   deviations:
   - The branches are read from the traced coordinates, by the caudal run along the midline from the
-    crossing. The paper gives no procedure. Limits of 50 and 75 micrometres give the same counts, and
-    at 30 micrometres cells 10 and 18 pass by a few micrometres.
+    crossing. The paper gives no procedure, so the bands around the midline (8 and 40 micrometres) and
+    the limits (30, 50 and 75) are this attempt's own. Limits of 50 and 75 micrometres give the same
+    counts, and at 30 micrometres cells 10 and 18 pass by a few micrometres. An added branch of 40 micrometres
+    is found only with the limit of 30.
   measured:
   - 27
   - 0
@@ -95,9 +100,11 @@ outcomes:
   output: claim:fig5b-vestibular-ablation-gain
   notes: Median decrease 96.5% (MAD 1.4) over the 14 fish with a range over 10 degrees before the lesion,
     of 17. Signed rank p = 0.00012 overall and for nose-up and nose-down steps apart. Per fish the decrease
-    is 78 to 99%. Taken over fish (reading b of the medians) it is 96.3%. Over the 16 combinations of
+    is 78 to 99%. Taken over fish (reading b of the medians) it is 96.3%. Over the 20 combinations of
     method, GAIN-STEPS and GAIN-POOL it is 89.3 to 96.5% and every p is 0.00012. The gains stored in
-    the files give 94.9 +/- 3.1%.
+    the files give 94.9 +/- 3.1%. With signed velocities, in which an eye that moves the wrong way does
+    not count, it is 95.8%. The signed gain after the lesion is 0.018, against 0.009 for the same measure
+    when the table is still, so part of the remaining gain is noise.
   deviations:
   - Starts from the authors' accepted steps (`rejected` in the files), so their exclusion by hand (Methods,
     Behavior) was not repeated. A variant that also drops steps with a jump over 2 degrees in 25 ms,
@@ -111,9 +118,11 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:text-postlesion-up-down-equal
-  notes: Median gain after the lesion 0.0142 (MAD 0.0069) nose-up and 0.0133 (0.0066) nose-down, rank
+  notes: Median gain after the lesion 0.0133 (MAD 0.0066) nose-up and 0.0142 (0.0069) nose-down, rank
     sum p = 0.80. Over all readings the rank sum p is 0.35 to 0.80 and the signed rank p, paired by
-    fish, 0.08 to 0.95. The code's settings give 0.0159 and 0.0235.
+    fish, 0.08 to 0.95. The code's settings give 0.0235 and 0.0159, and signed velocities 0.0173 and
+    0.0183. The direction of the steps is that of the recorded table position. The gains are close to
+    the noise of the measure (0.009 with the table still).
   deviations:
   - Starts from the authors' accepted steps (`rejected` in the files), so their exclusion by hand (Methods,
     Behavior) was not repeated. A variant that also drops steps with a jump over 2 degrees in 25 ms,
@@ -123,8 +132,8 @@ outcomes:
     (5 Hz, window 0.12 to 0.745 s, trials without a significant response set to zero) are run as a variant
     and agree.
   measured:
-  - 0.0142
   - 0.0133
+  - 0.0142
 - claim: fig5c-facial-lesion-gain
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
@@ -134,8 +143,10 @@ outcomes:
     value, so 38.5% reads as a decrease in the sense of the Methods. Nose-up and nose-down gains as
     separate values (n = 12) give p = 0.20. The paper says five fish. Any five of the six give p of
     0.0625 or more, the smallest p that five fish can give, so the test has no power with five and little
-    with six (smallest 0.031). Question for the authors. Which five fish were used, and what did the
-    test behind p = 0.41 run on?
+    with six (smallest 0.031). Five of the six fish have a range under 10 degrees before the lesion
+    (2.2 to 9.5), the limit under which the paper leaves out fish with vestibular lesions, so the test
+    is weak. One fish gains 266%. Question for the authors. Which five fish were used, and what did
+    the test behind p = 0.41 run on?
   deviations:
   - Starts from the authors' accepted steps (`rejected` in the files), so their exclusion by hand (Methods,
     Behavior) was not repeated. A variant that also drops steps with a jump over 2 degrees in 25 ms,
@@ -155,7 +166,8 @@ outcomes:
     increase of 29.5% (MAD 54.5), close to the printed 31 +/- 52%, so the printed value reads as an
     increase. Unsigned it is 68.1%. The measured value is given as an increase. The smallest p possible
     is 0.031 with six fish and 0.0625 with five. For comparison the vestibular lesions reduce the range
-    by 82.1%.
+    by 82.1%. Five of the six fish have a range under 10 degrees before the lesion (2.2 to 9.5), the
+    limit under which the paper leaves out fish with vestibular lesions, so the test is weak.
   deviations:
   - Starts from the authors' accepted steps (`rejected` in the files), so their exclusion by hand (Methods,
     Behavior) was not repeated. A variant that also drops steps with a jump over 2 degrees in 25 ms,
@@ -167,7 +179,8 @@ outcomes:
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:fig5d-nitroreductase-ablation
   notes: Median gain 0.082 in five nfsb larvae against 0.481 in five siblings, without overlap, rank
-    sum p = 0.0079. Over the 16 readings p is 0.0079 to 0.032, with the nfsb group always lower.
+    sum p = 0.0079. Over the 20 readings p is 0.0079 to 0.032 in 19 and 0.056 in one (signed velocities,
+    all steps, median), with the nfsb group always lower.
   deviations:
   - Starts from the authors' accepted steps (`rejected` in the files), so their exclusion by hand (Methods,
     Behavior) was not repeated. A variant that also drops steps with a jump over 2 degrees in 25 ms,
@@ -181,8 +194,9 @@ outcomes:
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:fig5d-killerred-ablation
   notes: Median gain 0.047 in five KillerRed larvae against 0.294 in their five siblings, rank sum p
-    = 0.0079. Over the 16 readings p is 0.0079 or 0.016. Reading (b), against the siblings of the nfsb
-    group p = 0.0079, and against all ten siblings p = 0.0007.
+    = 0.0079. Over the 20 readings p is 0.0079 or 0.016. Reading (b), against the siblings of the nfsb
+    group p = 0.0079, and against all ten siblings p = 0.0007. One sibling (recording 29) has no note
+    of its light exposure.
   deviations:
   - Starts from the authors' accepted steps (`rejected` in the files), so their exclusion by hand (Methods,
     Behavior) was not repeated. A variant that also drops steps with a jump over 2 degrees in 25 ms,
@@ -208,8 +222,10 @@ outcomes:
     flash. Reading (b), every duration with a significant response, is eyes-down in 18 of 19 cases and
     in 9 of 10 fish at every such duration. The exception is fish 10 at 10 ms, whose response within
     200 ms is down (0.18 degrees) while its largest deviation, at 1.8 s, is up (-0.64). All ten fish
-    respond significantly at some duration. Question for the authors. At which flash duration was the
-    direction judged?
+    respond significantly at some duration. That positive angles are eyes-down was checked on the videos.
+    In a tilt video the turn of the eye in the picture follows the stored angle (r = 0.99) and counters
+    the table, and in a light video the eye turns down after the flash. Question for the authors. At
+    which flash duration was the direction judged?
   deviations:
   - The authors' accepted trials are used as they are in the files.
   - Assumed that direction is judged at the 100 ms flash, the claims file's main reading, because it
@@ -226,8 +242,9 @@ outcomes:
     0.71 to 0.79. The 45 is matched by reading (a), the peak eye velocity, as the largest value of any
     fish (44.6 degrees/s, fish 7 at 100 ms). The median across fish is 18.2 degrees/s, and the largest
     rotation 7.6 degrees. The match depends on the filter. The same fish gives 48.1 with one pass of
-    the filter, 65.6 at the 5 Hz of the deposited code and 113 without a filter. Question for the authors.
-    Is the 45 degrees/s the peak velocity of one fish, and with which filter?
+    the filter, 65.6 at the 5 Hz of the deposited code and 113 without a filter. The match is therefore
+    one fish and one filter. Question for the authors. Is the 45 degrees/s the peak velocity of one
+    fish, and with which filter?
   deviations:
   - The authors' accepted trials are used as they are in the files.
   - Eye velocity is filtered as for the tilts (4-pole, 3 Hz), since the Methods (Optical activation
@@ -256,7 +273,8 @@ outcomes:
     0.002. The 200 ms response after the lesion has median -0.002 degrees, p = 1.0. Three fish taken
     alone keep a small significant deviation (-0.16, 0.11 and 0.09 degrees). The other readings of the
     peak agree. Restricting the sign to positive values gives a value above zero after the lesion by
-    construction.
+    construction. In the six fish with 15 or more trials both times the peak falls from 5.31 to 0.35
+    degrees (p = 0.031), and the 200 ms response after the lesion is 0.03 degrees (p = 0.31).
   deviations:
   - The authors' accepted trials are used as they are in the files.
   - Recordings have 10 to 29 accepted trials. Only one reaches the 25 responses that the Methods require,
@@ -265,17 +283,21 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:text-no-vertical-component
-  notes: Six fish have a video in which the flash can be found. Median vertical displacement over the
-    200 ms after the flash -0.10 micrometres (tracker box) and 0.05 (iris), p = 0.31 and 0.84. Peak
-    over 2 s -3.99 and 3.08, p = 0.56 and 0.31. The horizontal position moves by 0.74 micrometres over
-    200 ms (p = 0.031), an eighth of a pixel. Six fish can give p = 0.031 at best and only 4 to 15 flashes
-    were filmed per fish, so the test is weak.
+  notes: Six fish have a video in which the flash can be found. The vertical shift of the eye, fitted
+    together with its turn, has a median of -0.55 micrometres over the 200 ms after the flash (p = 0.094)
+    and of -1.67 at its peak over 2 s (p = 0.56). On videos made with known movements this measure is
+    exact (6.0 micrometres for one pixel, 0 for a turn of 5 degrees). The two measures of the first
+    version, the tracker's box and the centre of the iris, fail when the eye turns. They are shown and
+    give p = 0.31 to 0.84. The horizontal shift is -0.35 micrometres over 200 ms (p = 0.031), a twentieth
+    of a pixel. Six fish can give p = 0.031 at best and only 4 to 15 flashes were filmed per fish, so
+    the test is weak.
   deviations:
-  - The fish are six with somatic expression that have a video, not the ten of Figure 7A. Fish 50 and
-    58 have no vestibular neurons seen in the brightness table.
-  - The vertical position is measured from the videos by this attempt, as the saturated box the tracker
-    drew and as the brightness-weighted centre of the iris, at 6 micrometres per pixel (Methods, Behavior).
-    The paper states no measure.
+  - The fish are six with somatic expression (`g +/-;U inj`) that have a video, none of them of Figure
+    7A, with flashes of 0.09 to 0.25 s. Fish 50 and 58 have no vestibular neurons seen in the brightness
+    table.
+  - The vertical position is measured from the videos by this attempt, as the least squares shift of
+    the eye between the mean pictures before and after the flash, at 6 micrometres per pixel (Methods,
+    Behavior). The paper states no measure.
   - The frame rate is estimated from the interval between flashes (5.02 s).
 - claim: fig7c-panneuronal-eyes-down
   outcome: reproduced
@@ -307,8 +329,10 @@ outcomes:
   notes: The files give 27 fish, 12 of them with expression in vestibular neurons (type 2 after the
     changes made in the deposited crunchChr2.m; 13 in the table as deposited), which confirms the first
     two counts. Whether each of the 12 has collaterals to nIV is not recorded. Only fish 126 also has
-    a traced neuron, with a collateral. The projection images of these fish are in the record, without
-    marks for nIV or a note of the authors' reading.
+    a traced neuron, with a collateral. The projection images of the 12 fish are shown in the notebook.
+    A projection in the MLF is seen in 9 and none can be made out in fish 52, 54 and 117. The images
+    have one channel, are summed over depth and do not mark nIV, so whether a branch ends there cannot
+    be read from them.
 - claim: fig7d-sparse-activation
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
@@ -319,12 +343,16 @@ outcomes:
     recorded) or 0.018 (rank sum set), and as the difference of the 200 ms medians 0.082 or 0.072. Over
     all 12 fish 0.018 and 0.050. The peak within 200 ms, the measure of the deposited code, gives 0.228
     +/- 0.160 with the rank sum test, the printed value. With the types of the table as deposited, 10
-    or 11 of 13 respond.
+    or 11 of 13 respond. With the longest flash each fish has (250 ms in four fish), 8 of 12 respond,
+    outside the tolerance. The light channel of fish 115, 117, 124 and 126 is off the clock. In 115,
+    124 and 126 the response itself sits at the trial start, and in 117 it is no larger than at other
+    times of the trial. Without fish 117 the count is 8 or 9.
   deviations:
   - The authors' accepted trials are used as they are in the files.
   - Types of fish 120 and 123 as changed in the deposited crunchChr2.m, which gives the paper's 12 of
     27. Both versions are shown.
   - Repeated 100 ms runs of a fish are pooled, as crunchChr2.m does for two fish.
+  - The 100 ms flash is used for every fish, the main reading of the claims file.
   measured:
   - 9
   - 0.095
@@ -334,10 +362,13 @@ outcomes:
   output: claim:fig7d-mlf-predicts-response
   notes: Spearman rho = 0.406, p = 0.036, n = 27, with the size as the difference of the 200 ms medians
     (reading b), just within the tolerance. With the peak over 2 s (reading a) rho is 0.11 (p = 0.58),
-    or 0.01 with single-trial peaks. With the peak within 200 ms, the deposited code's measure, rho
-    = 0.46, p = 0.016. The result is fragile. Leaving out one fish moves rho between 0.34 and 0.47,
-    and within the 12 sparse fish it is 0.43 (p = 0.17). Question for the authors. Which measure of
-    the response was correlated with the fluorescence?
+    or 0.01 with single-trial peaks. The peak within 200 ms, the deposited code's measure, gives 0.46
+    (p = 0.016). It is not a size the claims file names and does not count for the outcome. The result
+    is fragile. With time zero 35 or 60 ms after the trial start rho is 0.43 or 0.40, the last just
+    outside the tolerance. With the types of the table and the gap over the full width it is 0.22 (p
+    = 0.26). Leaving out one fish moves rho between 0.34 and 0.47, and within the 12 sparse fish it
+    is 0.43 (p = 0.17). Question for the authors. Which measure of the response was correlated with
+    the fluorescence?
   deviations:
   - The authors' accepted trials are used as they are in the files.
   - The branches and the gap of the MLF are the outer thirds and the start of the middle third of the
@@ -345,30 +376,44 @@ outcomes:
     of sums, which differ by a constant factor. With the gap over the full width rho = 0.405.
   - Types and brightness of fish 120 and 123 as exchanged in the deposited code. Without the exchange
     rho = 0.43, p = 0.027.
+  - The deposited images are used. The README calls them maximum projections. For fish 126, the one
+    whose raw stack is in the record, the image equals the sum of its slices, as the Methods ask, and
+    the values of the others show that they are sums too.
   measured: 0.406
 - claim: fig8c-output-independent-of-population
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:fig8c-output-independent-of-population
   notes: Largest range over population sizes 26.8 spikes/s, smallest range over inputs 73.5. The order
-    holds under all eight readings, the code's scale, and the four other seeds (26.2 to 29.3 against
-    72.9 to 74.8). In the main reading small populations give less output from about 14 inputs on (53
-    spikes/s for 30 neurons against 77 for 180 at 30 inputs), so the independence is not complete.
+    holds under all 16 readings, the code's scale, and the four other seeds (26.2 to 29.3 against 72.9
+    to 74.8). In the main reading small populations give less output from about 14 inputs on (53 spikes/s
+    for 30 neurons against 77 for 180 at 30 inputs), so the independence is not complete. With the percentile
+    of each neuron's own summed input the largest range over sizes is 1.4 and the smallest over inputs
+    54.6.
   deviations:
   - Each parameter pair is averaged over 20 simulations.
   - Scale of 2 spikes/degree as in the Methods. The deposited modelpSam2.m uses 1, which is shown and
     agrees.
+  - Assumed that the 95th percentile is that of the population's mean trace times the number of inputs,
+    as in the deposited modelpSam2.m, which the Methods leave open. The claims file's wording, the percentile
+    of the summed input, is run beside it in every reading and gives the same outcome.
 - claim: fig8c-output-saturates-with-inputs
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:fig8c-output-saturates-with-inputs
   notes: Main reading, rho = 0.50, p = 0.006, rise of 82.0 spikes/s from 2 to 16 inputs and -13.9 from
-    16 to 30. The output peaks at 14 inputs and then falls slightly, so it is not a pure asymptote.
-    At the code's 1 spike/degree the rises are 41.5 and 31.2. Over the five seeds the first rise is
-    81.9 to 82.2 and the second -14.7 to -13.9, with the same outcome. With 1.5 ms and the smaller threshold
-    the outcome is partially reproduced (rises 48 and 81), with 1.5 s and the larger threshold not reproduced
-    (the output falls), with 1.5 s and the smaller threshold reproduced. Question for the authors. Is
-    the time constant 1.5 ms, and is the threshold the larger of the two values, as in modelpSam2.m?
+    16 to 30. The output peaks at 14 inputs (86 spikes/s) and falls to 70 at 30, so it is not a pure
+    asymptote, and the rule counts the fall as a slower rise. With the percentile of each neuron's own
+    summed input it rises to a plateau of 53 to 56 spikes/s from 10 inputs on, and passes by a small
+    margin (rho 0.42 to 0.45, p 0.014 to 0.023 over five seeds; p 0.035 to 0.045 with the cosine profile).
+    With one percentile pooled over all 80 neurons the recorded profile passes (p 0.034 to 0.039) and
+    the cosine profile does not (rho 0.32 to 0.33, p 0.076 to 0.095, not reproduced). At the code's
+    1 spike/degree the rises are 41.5 and 31.2. Over the five seeds the first rise is 81.9 to 82.2 and
+    the second -14.7 to -13.9, with the same outcome. With 1.5 ms and the smaller threshold the outcome
+    is partially reproduced (rises 48 and 81), with 1.5 s and the larger threshold not reproduced in
+    three of four readings, with 1.5 s and the smaller threshold reproduced. Question for the authors.
+    Is the time constant 1.5 ms, and is the threshold the larger of the two values, as in modelpSam2.m,
+    and of which input is the percentile taken?
   deviations:
   - Each parameter pair is averaged over 20 simulations.
   - Scale of 2 spikes/degree as in the Methods. The deposited modelpSam2.m uses 1, which is shown and
@@ -377,6 +422,10 @@ outcomes:
     b, MODEL-THRESHOLD b). The Methods' own example of four spikes in 4 ms and the stated purpose of
     the threshold support them, and the deposited modelpSam2.m uses both. The other combinations give
     reproduced, partially reproduced and not reproduced.
+  - Assumed that the 95th percentile is that of the population's mean trace times the number of inputs,
+    as in the deposited modelpSam2.m, which the Methods leave open. The claims file's wording, the percentile
+    of the summed input, is run beside it in every reading. With 1.5 ms and the larger threshold it
+    gives reproduced, except with a cosine profile and one percentile pooled over all neurons.
   assumed: true
 - claim: fig8b-small-population-temporal-structure
   outcome: reproduced
@@ -386,8 +435,9 @@ outcomes:
     and 0.362 and 0.116 in 1 ms bins, higher for 30 at 29 of 29 numbers of inputs in both. Over the
     five seeds 0.647 to 0.649 and 0.560 to 0.561, with the same outcome. With 1.5 ms and the smaller
     threshold it holds at 26 or 27 of 29 in 10 ms bins, with 1.5 s and the larger threshold at 25 or
-    27, both partially reproduced, and with 1.5 s and the smaller threshold at 29. Question for the
-    authors. Is the time constant 1.5 ms, and is the threshold the larger of the two values, as in modelpSam2.m?
+    27, both partially reproduced, and with 1.5 s and the smaller threshold at 29. With the percentile
+    of each neuron's own summed input it holds at 29 of 29 in all eight readings. Question for the authors.
+    Is the time constant 1.5 ms, and is the threshold the larger of the two values, as in modelpSam2.m?
   deviations:
   - Each parameter pair is averaged over 20 simulations.
   - Scale of 2 spikes/degree as in the Methods. The deposited modelpSam2.m uses 1, which is shown and
@@ -396,6 +446,9 @@ outcomes:
     b, MODEL-THRESHOLD b). The Methods' own example of four spikes in 4 ms and the stated purpose of
     the threshold support them, and the deposited modelpSam2.m uses both. Two of the other combinations
     give partially reproduced.
+  - Assumed that the 95th percentile is that of the population's mean trace times the number of inputs,
+    as in the deposited modelpSam2.m, which the Methods leave open. The claims file's wording, the percentile
+    of the summed input, is run beside it in every reading and gives the same outcome.
   assumed: true
 - claim: fig8d-larger-population-encodes-better
   outcome: reproduced
@@ -404,13 +457,23 @@ outcomes:
   notes: Main reading (step window, 1 ms), R squared averaged over inputs rises from 0.153 (30 neurons)
     to 0.523 (180) with every size (rho = 1), and 180 is higher than 30 at 29 of 29 numbers of inputs.
     For 180 neurons it runs from 0.08 to 0.63 with the number of inputs, so the second part of the statement
-    holds. All 36 combinations of reading, window and bin agree. Over the five seeds the value for 180
-    neurons is 0.522 to 0.524.
+    holds. Of 72 combinations of reading, window and bin 70 agree. The other two, partially and not
+    reproduced, have 1.5 s, the larger threshold and each neuron's own summed input, fitted over the
+    whole run in 10 ms bins, where R squared is under 0.01. The literal threshold gives 0.14 to 0.46
+    in the main fit. Over the five seeds the value for 180 neurons is 0.522 to 0.524.
   deviations:
   - Each parameter pair is averaged over 20 simulations.
   - Scale of 2 spikes/degree as in the Methods. The deposited modelpSam2.m uses 1, which is shown and
     agrees.
   - The coefficient of determination is the squared linear correlation, as the claims file has it.
+  - Assumed a time constant of 1.5 ms and the larger of 1.8 and the 95th percentile as threshold (MODEL-TAU
+    b, MODEL-THRESHOLD b). The Methods' own example of four spikes in 4 ms and the stated purpose of
+    the threshold support them, and the deposited modelpSam2.m uses both. Only the two combinations
+    given in the notes disagree.
+  - Assumed that the 95th percentile is that of the population's mean trace times the number of inputs,
+    as in the deposited modelpSam2.m, which the Methods leave open. The claims file's wording, the percentile
+    of the summed input, is run beside it in every reading and gives the same outcome in the main reading.
+  assumed: true
 - claim: text-basal-activity-keeps-advantage
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
@@ -421,8 +484,10 @@ outcomes:
     outcome. The fall is small and depends on the fit. Over the whole run, or in 10 ms bins, R squared
     rises slightly (for example 0.460 to 0.466), which gives partially reproduced. With postsynaptic
     basal spikes it falls in all four fits (0.380 to 0.334 in the main one). In the main reading the
-    advantage of larger populations holds in every fit. Question for the authors. Was the basal activity
-    added to the presynaptic rate, as in modelpSam3.m, and over which samples was R squared taken?
+    advantage of larger populations holds in every fit. The literal threshold behaves in the same way
+    (0.338 to 0.330). With 1.5 ms and the smaller threshold R squared falls in every fit. Question for
+    the authors. Was the basal activity added to the presynaptic rate, as in modelpSam3.m, and over
+    which samples was R squared taken?
   deviations:
   - Each parameter pair is averaged over 20 simulations.
   - Scale of 2 spikes/degree as in the Methods. The deposited modelpSam2.m uses 1, which is shown and
@@ -434,6 +499,9 @@ outcomes:
   - Assumed that the basal activity is added to the presynaptic rate and that R squared is taken over
     the step at 1 ms, the main readings of the claims file and the resolution of the model. The deposited
     modelpSam3.m also adds it to the rate, as 10 spikes/s, and takes the whole run.
+  - Assumed that the 95th percentile is that of the population's mean trace times the number of inputs,
+    as in the deposited modelpSam2.m, which the Methods leave open. The claims file's wording, the percentile
+    of the summed input, is run beside it in every reading and gives the same outcome.
   assumed: true
 - claim: fig9-early-laser-ablation-swim-bladder
   outcome: blocked
@@ -524,7 +592,8 @@ findings:
   output: finding-pulse-unit
 - kind: metadata_insufficient
   statement: Which of the 27 traced neurons are the two that also descend is not recorded. No trace
-    in processed.mat has a branch running caudally along the midline, and no description mentions one.
+    in processed.mat has a branch running caudally along the midline, the .traces files hold no further
+    path, and no description mentions one.
   severity: minor
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:text-ascending-only
@@ -559,8 +628,9 @@ findings:
 - kind: code_mismatch
   statement: The deposited model differs from the Methods. It uses 1 spike per degree/s and not 2, a
     time constant of 1.5 ms where the text prints 1.5 s, the larger of the two threshold values where
-    the text says the minimum, and a basal rate of 10 spikes/s (28% of its peak) where the text says
-    15%.
+    the text says the minimum, takes the 95th percentile of the population mean times the number of
+    inputs where the text does not say of what, and a basal rate of 10 spikes/s (28% of its peak) where
+    the text says 15%.
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:fig8c-output-saturates-with-inputs
 - kind: code_mismatch
@@ -583,10 +653,286 @@ findings:
     measure of the response was correlated with the MLF fluorescence?
 - kind: methods_unavailable
   statement: Questions on the model. Is the time constant 1.5 ms? Is the threshold the larger of 1.8
-    and the 95th percentile? Was the basal activity added to the presynaptic rate, and was R squared
-    taken over the whole run or over the step? The outcomes of fig8c-output-saturates-with-inputs, fig8b-small-population-temporal-structure
-    and text-basal-activity-keeps-advantage depend on these.
+    and the 95th percentile? Is the percentile that of each neuron's summed input or of the population
+    mean times the number of inputs? Was the basal activity added to the presynaptic rate, and was R
+    squared taken over the whole run or over the step? The outcomes of fig8c-output-saturates-with-inputs,
+    fig8b-small-population-temporal-structure, fig8d-larger-population-encodes-better and text-basal-activity-keeps-advantage
+    depend on these.
 - kind: methods_unavailable
   statement: Questions on anatomy and lesions. How, in how many fish and on how many sides were the
     200 labeled neurons counted? Which two traced neurons have a bifurcated axon? Which five facial
     lesion fish were used, and what did the test behind p = 0.41 run on?
+- kind: other
+  about: data
+  statement: In the raw tilt files the table goes to +61 degrees first, then to -62 and back to 0, in
+    all 17 fish with vestibular lesions, and the accelerometer agrees. With positive as nose-down (Methods)
+    each cycle starts nose-down, where the Methods give the order as 0 to -60 degrees first. The table's
+    velocity channel has the opposite sign to its position, which the README does not say, so step directions
+    read from the velocity come out reversed.
+  severity: minor
+  notebook: reproduce_schoppik_2017.ipynb
+  output: finding-tilt-order
+- kind: metadata_error
+  statement: The README calls the images in the analysis MIPs folder maximum intensity projections.
+    The image of fish 126, the only fish of Figure 7D whose raw stack is in the record, equals the sum
+    of slices 30 to 65 of its stack, and the other images hold values far over the range of a single
+    slice. They are the summed images that the Methods describe.
+  severity: minor
+  notebook: reproduce_schoppik_2017.ipynb
+  output: finding-summed-images
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed,
+    the helper module and the claims file, with the paper's full text. The verifier ran the helper's
+    model functions with the literal threshold and `step_gains` on synthetic traces, and compared the
+    Zenodo file list. Its report is transcripts/schoppik-2017/verifier-1-report.md. It reports no misreading
+    of the paper in the claims file that changes an outcome.
+  results:
+  - claim: fig1-labeled-population
+    agrees: true
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). Stacks of the line exist (cell 11), but they have one channel
+      and no facial-nucleus border in the Kaede-only fish. No count is deposited.
+    response: The outcome stays blocked. The main reason stays data_missing, since the count and the
+      stacks of Figure 1 are what the claim needs. The notes now name metadata_insufficient as a second
+      reason.
+  - claim: fig1-axons-reach-niii-and-niv
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). The two-colour KillerRed/isl1 stacks are absent. Midline crossing
+      and the ascending bundle are visible in cell 11; branch endings on motoneurons are not testable.
+    response: No change.
+  - claim: fig2-majority-project-to-niv
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20 gives 27 cells, 23 with and 4 without a nIV collateral. This re-reads the authors'
+      own class column. The geometric check in cell 20 does not separate the two classes. Cells without
+      a collateral also pass within 0.6 to 11.1 µm of a nIV soma, and fig2 rests on the authors' labels
+      alone (problem 15).
+    response: No change. The conclusion, which was removed from the verifier's copy, says that the distance
+      does not separate the classes and that the class is the authors' reading.
+  - claim: text-ascending-only
+    agrees: false
+    outcome: not_reproduced
+    reason: Low confidence. Cell 22 finds 0 cells with a caudal run over 50 µm, against 2 expected.
+      The two cells over 30 µm (10, 18) are not consistent across ages. The limits and bands have no
+      source, the method was not tested on a trace with a known descending branch, and the 34 .traces
+      files are parsed by the helper but never used (problem 8).
+    response: Outcome changed from partially reproduced to not reproduced. Both counts differ from the
+      paper's and the claim allows no tolerance. The measure is now tested on traces with an added branch,
+      the paths of the .traces files are laid on the traces and add none, all traces are drawn, and
+      the limits are named as this attempt's own.
+  - claim: fig3-niv-collateral-stable
+    agrees: true
+    outcome: reproduced
+    reason: Cell 27 shows that cells 10, 18 and 19 keep their class at 5 and 11 dpf. Cells 18 and 19
+      are the with/without pair.
+    response: No change.
+  - claim: text-electroporated-niv
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Cell 10 finds no matching file or table entry.
+    response: Outcome unchanged. The folders of every archive are now listed with their numbers of files
+      (section C of the report).
+  - claim: fig4-presynaptic-puncta
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Same search; no synaptophysin or retrograde-fill files.
+    response: Outcome unchanged. See text-electroporated-niv.
+  - claim: fig5b-vestibular-ablation-gain
+    agrees: true
+    outcome: reproduced
+    reason: Main reading 96.5 ± 1.4%, within 94.5 ± 3.5. p = 1.2e-4 overall and for each direction (cell
+      31). `step_gains` ignores direction. An eye moving the wrong way got the same gain (0.306) as
+      a correct one, and pure noise gave a positive gain. This inflates post-lesion gains, so it works
+      against fig5b (problem 12).
+    response: A reading with signed velocities was added to every tilt claim. It gives a decrease of
+      95.8%. The noise of the measure with the table still is printed. In checking directions the author
+      also found that nose-up and nose-down were exchanged in the first version, and corrected them.
+  - claim: text-postlesion-up-down-equal
+    agrees: true
+    outcome: reproduced
+    reason: 0.0142 and 0.0133, both within tolerance; rank sum p = 0.80 (cell 33).
+    response: Outcome unchanged. The labels of the two directions were exchanged in the first version.
+      The gains are 0.0133 nose-up and 0.0142 nose-down, still within tolerance.
+  - claim: fig5c-facial-lesion-gain
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (weak). p = 0.44 with 6 fish (cell 35). One fish changes by −265%, and power
+      is very low. Five of six fish have a pre-lesion range under 10 degrees, the paper's exclusion
+      limit for lesioned fish, and the notebook does not comment on this (problem 11).
+    response: Outcome unchanged. The ranges are printed and the conclusion now says that five of six
+      are under the limit and that the test is weak.
+  - claim: fig5c-facial-lesion-range
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (weak). p = 0.69 with 6 fish (cell 37). Same power limit.
+    response: Outcome unchanged. The conclusion now says so.
+  - claim: fig5d-nitroreductase-ablation
+    agrees: true
+    outcome: reproduced
+    reason: 0.082 against 0.481, p = 0.008; p < 0.05 in all 16 readings (cell 39).
+    response: Outcome unchanged. Of the four readings added with signed velocities one gives p = 0.056.
+  - claim: fig5d-killerred-ablation
+    agrees: true
+    outcome: reproduced
+    reason: 0.047 against 0.295, p = 0.008; it holds with shared siblings too (cell 41). One KillerRed
+      sibling (recording 29) has no note of light exposure (problem 17).
+    response: Outcome unchanged. The conclusion now names recording 29.
+  - claim: text-saccades-spared
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Only scattered notes; no video of a fish with a vestibular laser
+      lesion (cell 10).
+    response: No change.
+  - claim: fig7a-activation-eyes-down
+    agrees: true
+    outcome: reproduced
+    reason: All 8 fish with at least 25 trials at 100 ms have a positive peak (cell 47). Fish 15 (24
+      trials) agrees; fish 14 has no 100 ms data. Depends on the sign. The eyes-down sign is assumed
+      and never checked, and cell 7 shows that nose-down tilts give positive eye displacement in 17
+      of 17 fish, where a compensatory response should be eyes-up (problem 1).
+    response: Outcome unchanged. The conflict was an error of the first version, which took the tilt
+      direction from the velocity channel, whose sign is opposite to the table's position. In the raw
+      position steps 1 to 6 are nose-down, so nose-up tilts give the positive displacement. A new section
+      checks the sign on a tilt video (picture against stored angle r = 0.99) and on a light video,
+      and prints the lines of the deposited code.
+  - claim: fig7a-scales-with-duration
+    agrees: true
+    outcome: reproduced
+    reason: Spearman p = 0.037 (peak) and rho = 1.0 (peak_trials). The fastest fish reaches 44.6 deg/s
+      against 45 (cell 49). The p of 0.037 is a t approximation on 5 points. The exact value is 0.083
+      for `peak`, and `peak_trials` passes exactly (0.017). The 45 deg/s match is one fish, not the
+      median (18.2) (problem 14).
+    response: Outcome unchanged. The conclusion now rests the growth on the median of single-trial peaks
+      and says that the 45 degrees/s is matched by one fish and one filter.
+  - claim: fig7a-controls-no-response
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 3 fish respond at 100 ms, and 0 of 11 fish-duration pairs overall (cell 51).
+    response: No change.
+  - claim: fig7b-ablation-abolishes
+    agrees: true
+    outcome: reproduced
+    reason: (1) p = 0.002, a 95% decrease; (2) p = 1.0 (cell 53). The 25-trial rule is not met. Only
+      1 of 10 fish before and 0 of 10 after have 25 accepted trials, and cell 53 prints this without
+      discussing it (problem 13).
+    response: Outcome unchanged. The conclusion now discusses the rule, and the six fish with 15 or
+      more trials both times are tested apart and agree.
+  - claim: text-no-vertical-component
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (very weak). All four vertical measures have p ≥ 0.31 with n = 6 (cell 55). None
+      of the six videos is from the ten Figure 7A fish. Genotypes and flash durations are not printed.
+      The two trackers disagree in sign for the strongest responder, fish 108, and `eye_track` was not
+      validated on a known displacement (problem 5).
+    response: Outcome unchanged. The measures were tested on videos with known movements. The box and
+      the iris fail when the eye turns, so a new measure that fits shift and turn together, exact in
+      the test, now carries the outcome (p = 0.094 and 0.56). Genotypes, flash durations and turns are
+      printed, and the conclusion says how weak the test is.
+  - claim: fig7c-panneuronal-eyes-down
+    agrees: true
+    outcome: reproduced
+    reason: 6 of 6 fish positive; the fish with the lobe (−2.59 deg) still peaks at +4.05 (cell 57).
+      Depends on the sign (problem 1).
+    response: Outcome unchanged. The sign is now checked (see fig7a-activation-eyes-down).
+  - claim: text-panneuronal-smaller
+    agrees: true
+    outcome: reproduced
+    reason: 1.33 against 4.46 deg, p = 0.0017. Reading (b) is also lower, p = 0.14 to 0.18 (cell 59).
+    response: No change.
+  - claim: text-sparse-fish-niv-collaterals
+    agrees: true
+    outcome: blocked
+    reason: Blocked (metadata_insufficient). The counts 27 and 12 match, but only with the code's type
+      changes (cells 62, 71). Collateral status is recorded for fish 126 only. The claim was blocked
+      without examining the images, which the README says were used to make the calls as to where the
+      cells projected (problem 6).
+    response: Outcome unchanged. The images of the 12 fish are now shown and described. They have one
+      channel, are summed over depth and do not mark nIV, so the third count cannot be read from them.
+  - claim: fig7d-sparse-activation
+    agrees: true
+    outcome: reproduced
+    reason: Signed rank gives 9 of 12 downward, tolerance 10 ± 1. Size 0.095 (peak) or 0.082 (d), inside
+      0.23 ± 0.16 (cell 64). The longest-flash reading was not run (problem 9), and trial-start alignment
+      is unproven for fish 115, 117, 124 and 126 (problem 10).
+    response: Outcome unchanged. The longest-flash reading was run and gives 8 of 12, outside the tolerance.
+      The 100 ms flash stays the main reading, as in the claims file. The response at the trial start
+      is compared with other times of the trial. It supports the alignment in fish 115, 124 and 126
+      and not in 117.
+  - claim: fig7d-mlf-predicts-response
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (marginal). Measure d gives rho = 0.406, p = 0.036; the lower limit is 0.405.
+      The peak reading gives rho = 0.11 (cell 66). The Methods use an image that sums slices, and the
+      notebook uses the deposited maximum projections, as the README calls them, without saying this
+      is a departure. With the table's types and the full-width gap rho = 0.22. `peak_200ms` is not
+      a size reading in the claims file and should not support the verdict (problem 4).
+    response: Outcome unchanged. For the one fish with a raw stack in the record the deposited image
+      equals the sum of its slices, so the README is wrong and the measure follows the Methods. This
+      is a new finding. Every choice of types, gap and time zero is now printed, the conclusion lists
+      those that fail, and `peak_200ms` no longer supports the outcome.
+  - claim: fig8c-output-independent-of-population
+    agrees: true
+    outcome: reproduced
+    reason: Largest range over sizes 26.8, below the smallest range over inputs, 73.5. Holds in all
+      readings (cell 78).
+    response: Outcome unchanged. The reading with each neuron's own summed input agrees. As all readings
+      agree, the outcome is not marked as resting on an assumption.
+  - claim: fig8c-output-saturates-with-inputs
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (low confidence). The main reading meets the letter of the rule, with rho = 0.495,
+      p = 0.006, 82.0 > −13.9 (cell 80). Readings disagree. The claims file asks for the 95th percentile
+      of the summed input and the helper uses the population-mean trace times the number of inputs.
+      The literal reading, run with the cosine profile and three seeds, gives rho 0.31 to 0.32 with
+      p = 0.09 to 0.11 and fails the rule, although the curve looks more asymptotic (problem 2). The
+      main curve peaks at 14 inputs and falls, and the rule passes because a decline counts as a slower
+      rise (problem 3).
+    response: Outcome unchanged. The code's rule stays the main reading, now stated as an assumption,
+      because the authors' code settles what the text leaves open. The literal reading was run beside
+      it in all model claims. With each neuron's own percentile it passes under all seeds, by a small
+      margin (p 0.014 to 0.045). With one percentile pooled over all neurons and the cosine profile
+      it fails, with values close to the verifier's (rho 0.32 to 0.33, p 0.076 to 0.095). The conclusion
+      says this, and that the main curve is not a pure asymptote.
+  - claim: fig8b-small-population-temporal-structure
+    agrees: true
+    outcome: reproduced
+    reason: 29 of 29 input numbers in the main reading, at both bin widths (cell 82). Some other readings
+      are partial.
+    response: Outcome unchanged. The reading with each neuron's own summed input was added and holds
+      at 29 of 29 throughout.
+  - claim: fig8d-larger-population-encodes-better
+    agrees: true
+    outcome: reproduced
+    reason: All 36 reading rows pass; R² is 0.153 for 30 neurons and 0.523 for 180 (cell 84). Outcomes
+      for the model claims should be marked as resting on an assumption.
+    response: Outcome unchanged, now marked as resting on an assumption, since two of the 72 combinations
+      with the added threshold reading do not agree.
+  - claim: text-basal-activity-keeps-advantage
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (fragile). Main reading, step window, 1 ms, 0.380 falls to 0.371 and the ordering
+      holds (cell 86). In the main model with presynaptic basal activity, R² falls only for the step
+      window at 1 ms. It rises in the other three combinations, which are "partially" (problem 7).
+    response: Outcome unchanged. The conclusion now says that the fall appears in one fit of four. The
+      literal threshold behaves in the same way.
+  - claim: fig9-early-laser-ablation-swim-bladder
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). No counts or images at 144 hpf.
+    response: No change.
+  - claim: text-early-nitroreductase-swim-bladder
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Same as fig9-early-laser-ablation-swim-bladder.
+    response: No change.
+  - claim: text-late-ablation-swim-bladder-normal
+    agrees: true
+    outcome: reproduced
+    reason: I see a bladder in all 17 laser-lesioned, 5 nfsb and 5 KillerRed fish in the cell 43 images.
+      The contrast ratio has no uninflated control, and the verdict rests on looking at the images,
+      taken shortly before the post-ablation recordings (problem 16).
+    response: No change. The conclusion, which was removed from the verifier's copy, says both.
