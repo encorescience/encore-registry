@@ -22,6 +22,12 @@ Not reproduced:
   administrations." The paired t-test the Methods name finds a rise (p = 0.0014 corrected).
 - No other place preference. The interaction in W rats at 5 min has p = 0.029 by the paper's test.
 
+"MORPH did not affect locomotor activity" is reproduced with the Bonferroni correction that its criterion fixes. Without it,
+W rats move less after the fourth MORPH administration than after the first (p = 0.048).
+
+The claims that treatment or line does not predict trill, FM or flat calls are reproduced by the paper's Wald
+tests only. Likelihood-ratio tests of the same models find these effects.
+
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
@@ -30,9 +36,9 @@ The FM counts on Zenodo are filed under the wrong rat in 15 sessions. Use the co
 
 Checks made on the data: group sizes, one row per rat and occasion, treatment groups across the three files,
 repeated rows, the sum of the call types, distance against velocity, normalised intake against its parts,
-and FM counts against OSF.
+FM counts and call totals against OSF, and the place preference means against the paper's table S4.
 
-- `reproduce_banjac_2025.ipynb`: the analysis. It takes under a minute.
+- `reproduce_banjac_2025.ipynb`: the analysis. It takes one to two minutes.
 - `banjac.py`: loading the files with tidy labels, and the paper's tests.
 
 The attempt record, with the reasons and the differences from the paper's method, is
