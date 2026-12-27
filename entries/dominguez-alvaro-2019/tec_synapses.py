@@ -27,9 +27,11 @@ Where the choices come from:
 - Dunn's test: mean-rank differences with the tie correction, Bonferroni over all pairs. The paper does
   not name it; the claims file gives it as one of two readings.
 """
+import base64
 import io
 import json
 import re
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from itertools import combinations
@@ -50,6 +52,7 @@ SHAPES = ["macular", "perforated", "horseshoe", "fragmented"]
 TARGETS = ["head", "neck", "aspiny", "spiny"]
 CASES = ["AB1", "AB2", "IF10", "M16", "M17"]
 MEASURES = ["area", "perimeter", "curvature"]
+MARGINS = ["Left", "Top", "Front", "Right", "Bottom", "Back"]
 
 
 def read(name):
@@ -136,7 +139,7 @@ def load_frames():
                      "id": re.search(r"CF id : (.*)", t)[1].strip(),
                      "voxel_nm3": float(vol[0][1]) / float(vol[0][0]), "total_um3": float(vol[0][1]) / 1e9,
                      "included_um3": float(vol[1][1]) / 1e9,
-                     **{k: float(re.search(k + r" ([\d.]+) nm", t)[1]) for k in ("Left", "Top", "Front")}})
+                     **{k: float(re.search(k + r" ([\d.]+) nm", t)[1]) for k in MARGINS}})
     return pd.DataFrame(rows).sort_values(["kind", "case", "stack"]).reset_index(drop=True)
 
 
@@ -211,18 +214,82 @@ def shared_heads(m, use_notes=True):
     return list(groups.values()), lost
 
 
-def seg_tags(name):
-    """Tags of each segmentation in an EspINA session file (a zip of XML and binary parts)."""
-    import zipfile
-    out = {}
+def number(names):
+    """The number in a synapse's name; it is unique within a stack, whatever the name's first word."""
+    return pd.Series(names).str.extract(r"(\d+)$")[0].astype(int).values
+
+
+def image_size(f):
+    """Width, height and depth (nm) of the aligned stack: the multiples of the voxel (5, 5, 20 nm) that give both the
+    total and the included volume of an orthogonal frame exactly. Returns every solution."""
+    total, inner = round(f.total_um3 * 1e9), round(f.included_um3 * 1e9)
+    out = []
+    for w in range(9000, 15000, 5):
+        if total % w:
+            continue
+        for h in range(7000, 12000, 5):
+            if (total // w) % h == 0:
+                d = total // w // h
+                if d % 20 == 0 and abs((w - f.Left - f.Right) * (h - f.Top - f.Bottom) * (d - f.Front - f.Back) - inner) < 1e3:
+                    out.append((w, h, d))
+    return out
+
+
+def depth_in_frame(d, f, edges=None):
+    """Distance (nm) of each centroid to the nearest face of a frame, positive inside, and that face's name.
+
+    Coordinates start at the first voxel's centre. For the orthogonal frame the faces are planes at the margins from
+    the sides of the whole aligned image. For the adaptive one, `edges` gives the four corners of the tissue in each
+    section, from the EspINA session, and the margins are taken from those."""
+    if edges is None:
+        w, h, depth = image_size(f)[0]
+        left, top, right, bottom = -2.5, -2.5, w - 2.5, h - 2.5
+    else:
+        e = edges.reshape(-1, 4, 3)
+        depth = e[-1, 0, 2] + 10
+        e = e[np.clip(((d.z + 10) // 20).astype(int), 0, len(e) - 1)]
+        left, right, top, bottom = e[..., 0].min(1), e[..., 0].max(1), e[..., 1].min(1), e[..., 1].max(1)
+    faces = pd.DataFrame({"Left": d.x - left - f.Left, "Top": d.y - top - f.Top, "Front": d.z + 10 - f.Front,
+                          "Right": right - f.Right - d.x, "Bottom": bottom - f.Bottom - d.y,
+                          "Back": depth - 10 - f.Back - d.z}, index=d.index)
+    return faces.min(axis=1), faces.idxmin(axis=1)
+
+
+def _text(encoded):
+    """A string stored as a base64 QVariant: type, null flag, length, UTF-16."""
+    return base64.b64decode(encoded)[9:].decode("utf-16-be")
+
+
+def session(name):
+    """An EspINA session (.seg, a zip): its synapses with name, type, tags and notes, and the tissue edges."""
+    case, folder = name.split("/")[:2]
+    rows, edges = [], None
     with zipfile.ZipFile(io.BytesIO(read(name))) as z:
+        kind = {int(n): t for n, t in re.findall(r"Number=(\d+);Users=[^;]*;Category=Synapse/(\w+)",
+                                                 z.read("content.dot").decode("utf8", "replace"))}
         for part in z.namelist():
-            if part.startswith("Extensions/") and part.endswith(".xml"):
+            if part.endswith("ChannelEdges.vtp"):
+                raw = z.read(part)
+                start = raw.index(b"\n", raw.index(b"POINTS")) + 1
+                n = int(raw[raw.index(b"POINTS"):start].split()[1])
+                edges = np.frombuffer(raw[start:start + 12 * n], ">f4").astype(float).reshape(-1, 3)
+            elif part.startswith("Extensions/{"):
                 x = z.read(part).decode("utf8", "replace")
                 seg = re.search(r'<Segmentation Name="([^"]+)"', x)
-                if seg:
-                    t = re.search(r'Type="SegmentationTags"[^>]*>(.*?)</Extension>', x, re.S)
-                    # an encoded value, then the tags as text
-                    text = re.sub(r"<[^>]+>", "", t[1]).split(maxsplit=1) if t else []
-                    out[seg[1]] = text[1].strip() if len(text) > 1 else ""
-    return out
+                if seg and not seg[1].startswith("SAS"):
+                    info = {k: _text(v) for k, v in re.findall(r'<Info Name="(Tags|Notes)">([^<]+)<', x)}
+                    rows.append({"case": case, "stack": folder[-2:], "session_name": seg[1],
+                                 "session_tags": info.get("Tags", ""), "session_notes": info.get("Notes", "")})
+    out = pd.DataFrame(rows)
+    out["number"] = number(out.session_name)
+    out["session_type"] = out.number.map(kind).map({"Asymmetric": "AS", "Symmetric": "SS"})
+    return out, edges
+
+
+def load_sessions():
+    """All sessions: one table of synapses, and the tissue edges by (case, stack) where the session has them."""
+    names = [o["name"] for o in list_files() if o["name"].endswith(".seg")]
+    with ThreadPoolExecutor(4) as pool:
+        parts = list(pool.map(session, names))
+    return pd.concat([p[0] for p in parts], ignore_index=True), {
+        (p[0].case[0], p[0]["stack"][0]): p[1] for p in parts if p[1] is not None}

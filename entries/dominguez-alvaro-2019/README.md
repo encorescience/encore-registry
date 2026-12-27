@@ -52,10 +52,10 @@ Layer II of the human transentorhinal cortex, in five control cases. The paper's
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 Checks made on the data: number of cases, stacks and synapses; units and voxel size; whether sizes are corrected for
-shrinkage (they are not); repeated synapses (none); the tags against the paper's counts by case; the counting frame of each
-spreadsheet; and, in one stack, the tags of the EspINA session against the spreadsheet.
+shrinkage (they are not); repeated synapses (none by size or position); the tags against the paper's counts by case; the counting
+frame of each spreadsheet, from the frames' geometry; and the types, tags and notes of all 15 EspINA sessions against the spreadsheets.
 
 - `reproduce_dominguez_alvaro_2019.ipynb`: the analysis, about a minute, most of it reading files.
-- `tec_synapses.py`: loading, tags, chi-square, Kruskal-Wallis and Dunn's tests, and shared spines.
+- `tec_synapses.py`: loading, tags, chi-square, Kruskal-Wallis and Dunn's tests, shared spines, counting frames and EspINA sessions.
 
 The record is [`attempts/dominguez-alvaro-2019-01.yaml`](../../attempts/dominguez-alvaro-2019-01.yaml).
