@@ -29,7 +29,8 @@ Where the parameters come from:
   `regions` reads it as rows of runs. The notebook shows that the regions read this way give back the stored
   intensities, which is the evidence that they are read correctly.
 - The bars of Supplementary Figure 3C and 3D are vector drawings too. The scale comes from the printed axis labels
-  and zero from the axis line under each pair of bars.
+  and zero from the axis line under each pair of bars. In panel D the lines of two pairs lie about 0.2 percent from the
+  zero of the axis labels, so `figure_bars` can also take zero from the labels.
 - The supplement (Data_Sheet_1.pdf) is read from the PMC open access bucket and checked by SHA-256. The
   axis calibration of each trace panel is taken from the axis labels in the PDF itself.
 """
@@ -87,6 +88,22 @@ def sheet(item):
     return [r for r in book.worksheets[0].iter_rows(values_only=True) if any(v is not None for v in r)]
 
 
+def deposits():
+    """The published versions of the dataset, and the datasets that SPARC and DataCite link to the paper, as of today."""
+    paper, base = "10.3389/fphar.2018.00332", "https://api.pennsieve.io/discover"
+    versions = [(v["version"], v["doi"]) for v in json.loads(read_url(f"{base}/datasets/159/versions"))]
+    found = {}
+    for term in ("Agarwal", "Harvey", "cAMP"):
+        page = json.loads(read_url(f"{base}/search/datasets?query={term}&limit=100"))
+        if page["totalCount"] > len(page["datasets"]):
+            raise ValueError(f"more than one page of results for {term}")
+        linked = [d["id"] for d in page["datasets"] if any(e["doi"].lower() == paper for e in d["externalPublications"])]
+        found[term] = page["totalCount"], linked
+    forms = quote(" OR ".join(f'"{prefix}{paper}"' for prefix in ("", "https://doi.org/", "doi:")))
+    page = json.loads(read_url(f"https://api.datacite.org/dois?query=relatedIdentifiers.relatedIdentifier:({forms})"))
+    return versions, found, [d["id"] for d in page["data"]]
+
+
 def _number(raw):
     return struct.unpack("<d", raw)[0]
 
@@ -124,12 +141,25 @@ def mentions(data, words=WORDS):
     return {w: low.count(w.encode()) + low.count(w.encode("utf-16-le")) for w in words}
 
 
+# Streams of pixels, outlines and numbers, which are not listed as text.
+NOT_TEXT = r"/Bitmap |/Data$|/Stats/|MeasBlobs|Time_From|Image_|Binning|Depth|Components| Count$"
+
+
+def mcd_streams(ole):
+    """Streams other than the images that hold "MCD", the label of Supplementary Figure 3, in either case, with the count.
+
+    Three letters occur by chance in gigabytes of pixels, so the images are left out."""
+    counts = {"/".join(n): mentions(ole.openstream(n).read(), ("mcd",))["mcd"] for n in ole.listdir()
+              if not n[-1].startswith("Bitmap ")}
+    return {path: k for path, k in counts.items() if k}
+
+
 def stream_text(ole):
     """Printable text (4 characters or more, 8-bit or 16-bit) by stream, without pixels, outlines and numbers."""
     out = {}
     for name in ole.listdir():
         path = "/".join(name)
-        if re.search(r"/Bitmap |/Data$|/Stats/|MeasBlobs|Time_From|Image_|Binning|Depth|Components| Count$", path):
+        if re.search(NOT_TEXT, path):
             continue
         found = re.findall(rb"(?:[ -~]\x00){4,}|[ -~]{4,}", ole.openstream(name).read())
         if found:
@@ -179,6 +209,7 @@ def load_recording(item):
     return {"file": parts[-1][:-4], "subject": parts[2], "sample": parts[3], "time": time, "events": events,
             "stored": stored, "hashes": hashes, "masks": masks, "from_images": np.array(measured), "two_planes": two_planes,
             "mentions": mentions(data), "text": stream_text(ole),
+            "mcd": mcd_streams(ole), "streams": {re.sub(r"\d+", "n", "/".join(n)) for n in names},
             "comments": ole.openstream("Comments").read().decode("latin1")}
 
 
@@ -213,6 +244,11 @@ def supplement():
     return pymupdf.open(stream=data, filetype="pdf")
 
 
+def pdf_text(data):
+    """The text of a PDF, page after page."""
+    return "\n".join(page.get_text() for page in pymupdf.open(stream=data, filetype="pdf"))
+
+
 def figure_traces(doc):
     """The points of the two example traces of Supplementary Figure 3 (page 3), in percent.
 
@@ -234,11 +270,12 @@ def figure_traces(doc):
     return out
 
 
-def figure_bars(doc):
+def figure_bars(doc, zero_from="line"):
     """Mean and SEM of the bars of Supplementary Figure 3C (3 nM Iso) and 3D (Iso + IBMX), in percent.
 
     Returns {probe: array of (mean, SEM) indexed by [exposure, group]}, group 0 control and 1 MbCD. The bars are
-    drawn left to right as Epac2, CAAX, MyrPalm, control before MbCD (legend)."""
+    drawn left to right as Epac2, CAAX, MyrPalm, control before MbCD (legend). Zero is
+    the axis line under each pair ("line") or the zero of the printed axis labels ("labels")."""
     page = doc[2]
     drawings = [(d["type"], d["fill"], d["rect"]) for d in page.get_drawings() if d["rect"].y0 > 350]
     words = [(w[4], (w[0] + w[2]) / 2, (w[1] + w[3]) / 2) for w in page.get_text("words") if 350 < w[1] < 460]
@@ -248,8 +285,9 @@ def figure_bars(doc):
     for i, (x0, top, x1, _) in enumerate(bars):
         panel, probe, group = i // 6, PROBES[i % 6 // 2], i % 2
         labels = [(y, float(t)) for t, x, y in words if t.isdigit() and (100 < x < 115 if panel == 0 else 335 < x < 350)]
-        points_per_percent = -1 / np.polyfit(*zip(*labels), 1)[0]
-        zero = next(r.y0 for r in lines if r.width > 40 and r.height < 0.1 and r.x0 < x0 and r.x1 > x1)
+        slope, offset = np.polyfit(*zip(*labels), 1)
+        points_per_percent = -1 / slope
+        zero = -offset / slope if zero_from == "labels" else next(r.y0 for r in lines if r.width > 40 and r.height < 0.1 and r.x0 < x0 and r.x1 > x1)
         whisker = next(r for r in lines if r.width < 0.1 and abs(r.y1 - top) < 0.1 and x0 < r.x0 < x1)
         out[probe][panel, group] = (zero - top) / points_per_percent, whisker.height / points_per_percent
     return out

@@ -14,19 +14,22 @@ Checks what [SPARC:159](https://sparc.science/datasets/159), version 1
 
 No finding of the paper could be tested. This says nothing about whether the findings hold.
 
-The dataset holds 116 FRET recordings. 45 follow the protocol of Supplementary Figure 3, and 71 use
-acetylcholine, which the paper does not report. One recording that the paper shows as treated with
-methyl-beta-cyclodextrin (MbCD) is in the dataset with nothing to say so, and the counts of cells suggest there
+The dataset holds 116 FRET recordings. 45 are of the 3 nM isoproterenol group, 43 of them with the full
+protocol of Supplementary Figure 3, and 71 use acetylcholine, which the paper does not report. One recording that the paper shows as treated with
+methyl-beta-cyclodextrin (MbCD) is in the dataset with nothing to say that it was, and the counts of cells suggest there
 are more. A list of the treated recordings from the data owners would let the three blocked claims of
 Supplementary Figure 3 be tested in whole or in part.
 
-Checks made on the data: every file's SHA-256 against the manifest, the drugs in the event markers against the
+Checks made on the data: the SHA-256 of the 116 recordings and of every other file
+read against the manifest, the drugs in the event markers against the
 group in the sheets (3 nM isoproterenol group), the interval between images, the formula of the stored corrected
 ratio, the stored intensities against the images and the stored outlines of the measured regions (3 nM isoproterenol
 group), and images deposited more than once.
 
-The three blocked claims of Supplementary Figure 3 were also approached from the figure itself. No choice of control
-cells gives back the means and SEMs drawn in its panels C and D, so the figure does not supply the missing labels.
+The three blocked claims of Supplementary Figure 3 were also approached from the figure itself. Over the 192
+ways of reading a response that were tried, no choice of control cells gives back the means and SEMs drawn in its panels
+C and D within the precision of the drawing. For Epac2-MyrPalm only the control bars could be compared. The authors' way
+of reading, or their exact set of cells, may differ from what was tried, so the figure does not supply the missing labels.
 
 The attempt record is [`attempts/agarwal-2018-01.yaml`](../../attempts/agarwal-2018-01.yaml).
 
