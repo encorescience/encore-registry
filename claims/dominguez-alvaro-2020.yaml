@@ -31,11 +31,17 @@
 # 2. Unit of the size and density tests. The Methods do not state it. The paper's tables do for the
 #    averages: the Table 3 means are the means of the four case means of Supplementary Table 2, and
 #    the printed MW P = 0.03 is the exact two-sided P (0.0286) of two fully separated groups of four.
-#    So Mann-Whitney (MW) tests of averages are on case means, n = 4 per group. The
+#    So Mann-Whitney (MW) tests of averages are on case means, n = 4 per group. One printed P does
+#    not fit, the 0.18 for density: an exact test of 4 against 4 without ties gives 0.11 or 0.20 near
+#    it, and the case densities of Supplementary Table 1 (counts over volumes) give 0.11. The
 #    Kolmogorov-Smirnov (KS) tests are of frequency distributions, whose P < 0.0001 cannot come from
 #    four values, so they are on individual synapses pooled over cases.
-# 3. The unit of the ANOVAs, and any post hoc test, are not stated and cannot be recovered. They are
-#    open, and the criteria name the readings.
+# 3. The unit of the ANOVAs, and any post hoc test, are not stated. They are open, and the criteria
+#    name the readings. One figure bears on the unit: the layer III area histograms of Supplementary
+#    Figure 4B, read by eye, give means near 146,000 (heads), 75,000 (necks) and 119,000 nm2 (shafts)
+#    and SDs near 111,000, 72,000 and 66,000. With the Table 5 counts an ANOVA on individual synapses
+#    would have F near 18, far below P = 0.05, where the paper prints P > 0.05. This favours case
+#    means, but it is an inference, so both units are run.
 # 4. Normality and homoscedasticity decide between tests (Statistical Analysis), but the paper does
 #    not name the tests of them. Each criterion uses the test the Results name.
 # 5. The chi-square continuity correction is not stated. From the printed counts, the uncorrected
@@ -53,6 +59,8 @@
 # - The Results (Synaptic Size) report AS larger in layer III, and later (Synaptic Size and Shape) "no
 #   differences" between layers; see as-size-by-shape-layers-similar.
 # - The Discussion puts axospinous AS at 45 to 48%; Table 5 gives 49.7% (II) and 47.6% (III).
+# - The Results give 92:8 as the overall AS:SS ratio of layer III when discussing targets, and 93:7
+#   earlier. Among layer II synapses with a known target it is 90:10 (Table 5), not 92:8.
 # - The layer II spine neck ANOVA is P < 0.0001 in the Results, p < 0.001 in Supplementary Figure 4.
 schema_version: 2
 paper: doi:10.1093/cercor/bhaa233
@@ -105,7 +113,8 @@ claims:
   criterion: A claim of absence, judged on the paper's test, an unpaired two-sided Mann-Whitney test
     (Statistical Analysis) of the densities of density-values between layers, one value per case (the
     points of Supplementary Figure 1, whose legend gives the test). Reproduced when P is 0.05 or
-    more, not reproduced below. The difference of the layer means is given either way.
+    more, not reproduced below. The difference of the layer means is given either way. The printed
+    0.18 itself is not to be expected (header point 2).
 - id: as-ss-proportion
   statement: About 92% of synapses are asymmetric and 8% symmetric in layer II, and 93% and 7% in
     layer III.
@@ -146,7 +155,8 @@ claims:
     Figure 2, legend and axes). The legend excuses the dead space of G at short distances, where
     synapses cannot overlap; it is taken as the distances at which the observed G is still zero.
     The paper leaves four details open. Points and window, (a) all synapses reconstructed in the stack
-    in the stack's box, or (b) those of the counting frame in the counting frame's box. Edge
+    in the stack's box, or (b) those of the counting frame in the counting frame's box; the Results
+    ("each of the synapses in each stack of images") support (a) better. Edge
     correction, any that spatstat offers for the 3D functions, its first or default one for the main
     result and the others as readings. Rule for a fit, (a) the function stays inside the envelope at
     every distance, or (b) it leaves the envelope over no larger a share of distances than 95% of
@@ -311,7 +321,7 @@ claims:
     when the test holds but a percentage is outside.
 - id: horseshoe-more-ss-layer3
   statement: In layer III symmetric synapses make up 27.5% of horseshoe-shaped synapses, more than
-    their general share (6% of macular synapses).
+    expected from their general share (about 7%, Table 2) and against 6% of macular synapses.
   source: Results, Synaptic Shape, paragraph 3; Figure 5D
   quote: 94% of the macular morphology synapses were AS, whereas 6% were SS ... this changed
     significantly in the case of horseshoe-shaped synapses, where 72.5% were AS and 27.5% were SS (χ 2
@@ -357,7 +367,8 @@ claims:
     the means, or (b) pairwise tests after it; no post hoc test is named, and Tukey's is used as a
     standard choice. Reproduced when all four ANOVAs have P < 0.05 and macular has the smallest mean
     (and, under (b), differs from each other shape at 0.05); partially reproduced when that holds for
-    one to three of them.
+    one to three of them. If the units disagree, case means are the better supported (header points 2
+    and 3), as an assumption.
 - id: ss-shape-size-not-significant
   statement: Macular symmetric synapses also tend to be smaller than those of other shapes, but not
     significantly.
@@ -371,7 +382,7 @@ claims:
     the macular mean is below the mean of the other shapes together for area and perimeter in both
     layers; partially reproduced when no ANOVA is significant but the tendency fails somewhere; not
     reproduced when an ANOVA is significant. If the units disagree, case means are the better
-    supported (header point 2).
+    supported (header points 2 and 3), as an assumption.
 - id: as-size-by-shape-layers-similar
   statement: In the analysis by synaptic shape, the area and perimeter of asymmetric synapses do not
     differ between the two layers, in average or in distribution.
@@ -560,7 +571,10 @@ claims:
   criterion: Per layer, pooled over cases, with synapses on necks left out (Figure 7 legend). The
     denominator is not stated. The readings are (a) spine heads, which the wording "per head"
     supports, and (b) synapses on spine heads; each with other combinations left out of the
-    denominator (Figure 7 legend) or kept in it. Reproduced when all nine are within tolerance under
+    denominator (Figure 7 legend) or kept in it. The printed percentages sum to 100 in each layer,
+    which supports leaving them out. Also open is whether a head's other synapses count when they
+    lie outside the counting frame; (c) only synapses of the counting frame, or (d) all synapses
+    reconstructed in the stack, are readings. Reproduced when all nine are within tolerance under
     one reading; partially reproduced when the order one AS, two AS, one AS with one SS holds in both
     layers but a value is outside.
 - id: neck-as-smaller-layer2
@@ -581,6 +595,8 @@ claims:
     tests after it; no post hoc test is named, and Tukey's is used as a standard choice. Reproduced
     when for both measures the ANOVA has P < 0.05 and necks have the smallest mean (and, under (b),
     differ from heads and from shafts at 0.05); partially reproduced when that holds for one measure.
+    If the units disagree, case means are the better supported (header points 2 and 3), as an
+    assumption.
 - id: target-as-size-similar-layer3
   statement: In layer III the size of asymmetric synapses does not differ between spine heads, spine
     necks and dendritic shafts.
@@ -596,7 +612,7 @@ claims:
     neck-as-smaller-layer2 in layer III, for area and for perimeter. Reproduced when both P are 0.05
     or more, not reproduced when either is below. The unit is open, (a) individual synapses or (b)
     the mean per case and target; both are run, and if they disagree case means are the better
-    supported (header point 2), as an assumption. The group means are given either way.
+    supported (header points 2 and 3), as an assumption. The group means are given either way.
 - id: target-size-layers-similar
   statement: The mean size of synapses on a given postsynaptic element does not differ between layers.
   source: Results, Postsynaptic Elements and Synaptic Size, paragraph 3
@@ -645,3 +661,40 @@ claims:
     The split holds when, in each layer, the share on shafts is within 10% of the paper's own
     value for that reading. Reproduced when the shape percentages and the split hold, partially
     reproduced when one does.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the supplement (tables, legends and the four figure images). The
+    case counts of the supplementary tables sum to Tables 2, 4 and 5, except the layer II SS targets
+    the header already names. The main figures were not available as images.
+  - Header point 2 and density-layers-similar, the printed P = 0.18 does not come from an exact
+    Mann-Whitney test of the four case densities per layer (0.11 from Supplementary Table 1); noted,
+    since the header said all the averages fit that test. Supplementary Figure 1 does plot one point
+    per case, so the test is unchanged.
+  - Header point 3, it said the ANOVA unit cannot be recovered. The histograms of Supplementary Figure
+    4B, read by eye, are not compatible with P > 0.05 on individual synapses, which favours case
+    means; added as an inference.
+  - macular-as-smaller and neck-as-smaller-layer2, no rule said which unit decides when the two
+    disagree; case means now do, as an assumption, as in the other two ANOVA claims.
+  - ss-shape-size-not-significant and target-as-size-similar-layer3, the reason for preferring case
+    means now also cites header point 3; the first is now marked as an assumption.
+  - Header, inconsistencies, added the two overall AS:SS ratios given for layer III (93:7 and 92:8) and
+    the 90:10 ratio among layer II synapses with a known target.
+  - spatial-random, the Results compare "each of the synapses in each stack of images", which supports
+    taking all reconstructed synapses; added to the readings of the points.
+  - horseshoe-more-ss-layer3, statement, it gave 6% as the general share of SS. The paper gives 6% for
+    macular synapses only, and the general share is 7% (Table 2); corrected.
+  - spine-head-multiplicity, the printed percentages sum to 100 in each layer, which supports leaving
+    rare combinations out of the denominator; added. Whether synapses outside the counting frame
+    count towards a head's number is open in the paper and was not named; added, with readings.
+  - Not settled, neck-as-smaller-layer2 and macular-as-smaller, the paper does not state the unit of the
+    ANOVA or a post hoc test. Tukey's test is the registry's choice.
+  - Not settled, spatial-random, the paper judges the fit by eye. The rules for a fit and the 22 of 24
+    stacks are the registry's, not the paper's.
+  - Not settled, as-size-by-shape-layers-similar, the paper's sentence contradicts its own Synaptic Size
+    section as worded. Reading it per shape is an interpretation, and the claim says so.
+  - Not settled, targets-layers-similar, the printed P = 0.46 for SS does not follow from the Table 5
+    counts (0.40 uncorrected, 0.51 corrected). Both are far from 0.05.
