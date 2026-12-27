@@ -201,34 +201,36 @@ def replace_beyond(x, threshold, mean_of="within"):
     return y, bad
 
 
-def dct_band(x, low, high, fs=FS):
+def dct_band(x, low, high, fs=FS, notch=None):
     """Index-blocked DCT band-pass: DCT terms with frequency k*fs/(2N) outside the band are set to zero."""
     c = dct(x, norm="ortho")
     f = np.arange(len(x)) * fs / (2 * len(x))
     c[(f < low) | (f > high)] = 0
+    if notch:
+        c[(f > notch / 2) & (np.abs(f - notch * np.round(f / notch)) <= 0.25)] = 0
     return idct(c, norm="ortho")
 
 
-def preprocess(x, high, low=0.01, mean_of="within"):
-    """P1 on one stretch of signal. Returns the signal and the masks of the first and second threshold."""
+def preprocess(x, high, low=0.01, mean_of="within", notch=None):
+    """P1 on one stretch of signal. `notch` also removes 0.25 Hz either side of each multiple of that rate. Returns the signal and the masks of the first and second threshold."""
     y, first = replace_beyond(x, 1e8, mean_of)
-    y, second = replace_beyond(dct_band(y, low, high), 2000, mean_of)
+    y, second = replace_beyond(dct_band(y, low, high, notch=notch), 2000, mean_of)
     return y, first, second
 
 
 # --------------------------------------------------------------------------- P3: features of one window
 
 
-def psd(z):
+def psd(z, nperseg=None):
     """Welch, one 1-minute segment, zero padded to 0.1 cpm, no detrending (Matched; claims file O6a). 3 to 15 cpm."""
-    f, p = welch(z, 1000, nperseg=len(z), nfft=600000, detrend=False)
+    f, p = welch(z, 1000, nperseg=nperseg or len(z), nfft=600000, detrend=False)
     return f[30:151] * 60, p[30:151]
 
 
-def fast_features(y):
+def fast_features(y, nperseg=None):
     """Features of a filtered 1-minute window at 2 kHz, computed at 1 kHz (Matched; the file names' 1000)."""
     z = np.ascontiguousarray(y[::2])
-    c, p = psd(z)
+    c, p = psd(z, nperseg)
     peak = int(p.argmax())
     total = simpson(p, x=c)
     cum = cumulative_trapezoid(p, c, initial=0)
@@ -256,10 +258,10 @@ def entropies(z, m=10):
     return apen, -np.log((pairs_b / (n - 1) / (n - 2)) / (pairs_a / (n - 1) / (n - 2)))
 
 
-def slow_features(y):
-    z = np.ascontiguousarray(y[::2])
+def slow_features(y, step=2, counts=True):
+    z = np.ascontiguousarray(y[::step])
     mob, com = antropy.hjorth_params(z)
-    apen, smen = entropies(z)
+    apen, smen = entropies(z) if counts else (np.nan, np.nan)
     return {"ApEn": apen, "SmEn": smen,
             "PrEn": antropy.perm_entropy(z, order=10, normalize=True),
             "SVDEn": antropy.svd_entropy(z, order=10, normalize=True),
@@ -275,10 +277,10 @@ def unmatched_features(z):
             "HI": antropy.detrended_fluctuation(z)}
 
 
-def _window(w, high, slow):
+def _window(w, high, slow, notch=None):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        y, first, second = preprocess(w, high)
+        y, first, second = preprocess(w, high, notch=notch)
         out = {"removed_pct": 100 * np.mean(first | second), "removed_second": 100 * second.mean()}
         if y.std() == 0:
             return {**out, **{k: np.nan for k in FEATURES}}
@@ -288,16 +290,67 @@ def _window(w, high, slow):
     return out
 
 
-def recompute(raw, high, slow=False, minutes=range(20)):
-    """Per 1-minute window, each filtered on its own (Matched)."""
+def recompute(raw, high, slow=False, minutes=range(20), notch=False):
+    """Per 1-minute window, each filtered on its own (Matched). notch: also without the session's stimulation line."""
     jobs = [(s, m) for s in raw for m in minutes]
-    rows = Parallel(N_JOBS)(delayed(_window)(raw[s][m * 60 * FS:(m + 1) * 60 * FS], high, slow) for s, m in jobs)
+    rows = Parallel(N_JOBS)(delayed(_window)(raw[s][m * 60 * FS:(m + 1) * 60 * FS], high, slow,
+                                                 int(s.split("-")[2]) if notch else None) for s, m in jobs)
     t = pd.DataFrame(rows)
     t["session"], t["minute"] = [s for s, _ in jobs], [m + 1 for _, m in jobs]
     t["animal"], t["freq"] = t.session.str[:5], t.session.str.split("-").str[2].astype(int)
     t["vns"] = (t.minute > 10).astype(int)
     t["kept"] = (t.removed_pct < 30) & t.RMS.notna()
     return t
+
+
+def _segment_features(x, high, step_s):
+    rows, n = [], 60 * FS
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        y, first, second = preprocess(x, high)
+        for s in range(0, len(x) - n + 1, step_s * FS):
+            w = y[s:s + n]
+            out = {"start_s": s // FS, "removed_pct": 100 * np.mean((first | second)[s:s + n])}
+            if out["removed_pct"] < 30 and w.std() > 0:
+                out.update(fast_features(w)); out.update(slow_features(w))
+            rows.append(out)
+    return rows
+
+
+def recompute_as_written(raw, high=0.5, step_s=40):
+    """P1 and P2 as the Methods have them: each 10-minute segment filtered whole, windows that share 20 s (O1a)."""
+    jobs = [(s, v) for s in raw for v in (0, 1)]
+    res = Parallel(N_JOBS, batch_size=1)(delayed(_segment_features)(raw[s][v * N20 // 2:(v + 1) * N20 // 2], high, step_s)
+                                         for s, v in jobs)
+    t = pd.DataFrame([{"session": s, "vns": v, **r} for (s, v), rows in zip(jobs, res) for r in rows])
+    t["animal"], t["freq"] = t.session.str[:5], t.session.str.split("-").str[2].astype(int)
+    t["kept"] = np.isfinite(t[FEATURES].astype(float)).all(axis=1)
+    return t
+
+
+def _other_readings(w):
+    """For one window with the 40 Hz limit: the columns that O4a, O6b and O12b change, keyed by reading."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        y = preprocess(w, 40)[0]
+        out = {}
+        # O4a: at 2 kHz, not taking every second value. ApEn and SmEn stay at 1 kHz: at 2 kHz they take 15 minutes.
+        slow = slow_features(y, 1, counts=False)
+        out.update({("O4a", k): v for k, v in slow.items() if k not in ("Mode", "SpEn", "HI", "ApEn", "SmEn")})
+        out["O4a", "LL"] = np.abs(np.diff(y)).sum()
+        for k, v in fast_features(y, 30000).items():                     # O6b: 30 s Welch segments, zero padded
+            if k in ("DF", "DP", "PMMP", "BP1", "BP2", "BP3", "CFP", "MF", "MPF"):
+                out["O6b", k] = v
+        c, p = psd(np.ascontiguousarray(y[::2]))
+        for k, a, b in (("BP1", 30, 70), ("BP2", 70, 109), ("BP3", 110, 150)):
+            out["O12b", k] = p[a - 30:b - 29].mean()                     # O12b: mean power in the band
+    return out
+
+
+def other_readings(raw, windows):
+    """windows: the (session, minute) pairs wanted. One row each, columns (reading, feature)."""
+    rows = Parallel(N_JOBS, batch_size=1)(delayed(_other_readings)(raw[s][(m - 1) * 60 * FS:m * 60 * FS]) for s, m in windows)
+    return pd.DataFrame(rows)
 
 
 def _segment_windows(x, step_s, high, unit, mean_of):
@@ -344,16 +397,16 @@ def _z(X):
     return (X - X.mean(0)) / X.std(0)
 
 
-def _rf(seed, balanced=True):
-    return RandomForestClassifier(class_weight="balanced" if balanced else None, random_state=seed, n_jobs=1)
+def _rf(seed, trees=100):
+    return RandomForestClassifier(trees, class_weight="balanced", random_state=seed, n_jobs=1)
 
 
-def _rfe_path(X, y, seed, Xt=None, yt=None):
+def _rfe_path(X, y, seed, Xt=None, yt=None, trees=100):
     """One elimination path, dropping the least important feature each time (sklearn RFE, step 1).
     With a fixed seed RFE's path does not depend on the target size, so one path gives every size."""
     left, sets, acc = list(range(X.shape[1])), {}, {}
     while True:
-        m = _rf(seed).fit(X[:, left], y)
+        m = _rf(seed, trees).fit(X[:, left], y)
         sets[len(left)] = list(left)
         if Xt is not None:
             acc[len(left)] = accuracy_score(yt, m.predict(Xt[:, left]))
@@ -362,16 +415,50 @@ def _rfe_path(X, y, seed, Xt=None, yt=None):
         left.pop(int(np.argmin(m.feature_importances_)))
 
 
-def _sfs(Z, y, forward):
-    from mlxtend.feature_selection import SequentialFeatureSelector
-    s = SequentialFeatureSelector(RidgeClassifier(class_weight="balanced"), k_features=Z.shape[1] if forward else 2,
-                                  floating=True, forward=forward, cv=5, n_jobs=1).fit(Z, y)      # FS10 cells 36, 37
+def _ridge_scorer(Z, y):
+    """Accuracy in stratified 5-fold cross validation of RidgeClassifier(class_weight="balanced") on given columns, the
+    score mlxtend asks scikit-learn for at every step, from the normal equations. The folds' matrices are formed once,
+    which makes the search many times faster. sfs_agrees compares it with the library's own scoring."""
+    parts = []
+    for tr, te in StratifiedKFold(5).split(Z, y):
+        t, w = np.where(y[tr] == 1, 1.0, -1.0), len(tr) / (2 * np.bincount(y[tr])[y[tr]])
+        mx, mt = w @ Z[tr] / w.sum(), w @ t / w.sum()
+        A = Z[tr] - mx
+        parts.append(((A.T * w) @ A, (A.T * w) @ (t - mt), Z[te] - mx, mt, y[te] == 1))
+
+    def score(selector, X, y, indices, groups=None, feature_groups=None, **_):
+        k = [i[0] for i in feature_groups] if feature_groups else list(range(X.shape[1]))
+        i = [k[j] for j in indices]
+        out = [np.mean((Zt[:, i] @ np.linalg.solve(G[np.ix_(i, i)] + np.eye(len(i)), r[i]) + mt > 0) == truth)
+               for G, r, Zt, mt, truth in parts]
+        return indices, np.array(out)
+    return score
+
+
+def _sfs(Z, y, forward, library=False):
+    import mlxtend.feature_selection.sequential_feature_selector as module
+    s = module.SequentialFeatureSelector(RidgeClassifier(class_weight="balanced"), k_features=Z.shape[1] if forward else 2,
+                                         floating=True, forward=forward, cv=5, n_jobs=1)              # FS10 cells 36, 37
+    original = module._calc_score
+    try:
+        if not library:
+            module._calc_score = _ridge_scorer(Z, y)
+        s.fit(Z, y)
+    finally:
+        module._calc_score = original
     d = s.get_metric_dict()
     best, score = None, 0
     for k in d:
         if d[k]["avg_score"] > score:
             best, score = k, d[k]["avg_score"]
     return list(d[best]["feature_idx"])
+
+
+def sfs_agrees(X, y):
+    """Whether the fast scoring gives the library's selection, forward and backward."""
+    Z = _z(np.asarray(X, float))
+    runs = Parallel(N_JOBS)(delayed(_sfs)(Z, y, d, library) for d in (True, False) for library in (False, True))
+    return [runs[0] == runs[1], runs[2] == runs[3]]
 
 
 def _ridge_weights(Z, y, idx):
@@ -395,7 +482,31 @@ def permutation_importance_ce(model, Z, y, seed, n=100):
     return out.mean(1), out.std(1)
 
 
-def _method_weights(X, y, seed, everything=False):
+def _cross_validated(Z, y, seed, trees):
+    """The five methods that the deposited code fits once on all samples, in 5-fold cross validation as the note to
+    Table 2 says ("all the other methods were implemented using 5-fold cross validation"). The paper does not say how
+    the folds are combined. Assumed: each method scores the features on each training part, with 0 for a feature it
+    rejects, and the scores are averaged over folds; permutation importance is measured on the held-out part."""
+    from sklearn.feature_selection import SelectFromModel, f_classif, mutual_info_classif
+    parts = {m: [] for m in ("ANOVA", "MutualInfo", "L1_LSVC", "L2_LSVC", "PI_RF")}
+    for tr, te in StratifiedKFold(5).split(Z, y):
+        F, p = f_classif(Z[tr], y[tr])
+        parts["ANOVA"].append(np.where(p < 0.05, F, 0))
+        parts["MutualInfo"].append(mutual_info_classif(Z[tr], y[tr], random_state=seed, discrete_features=False))
+        for name, pen in (("L1_LSVC", "l1"), ("L2_LSVC", "l2")):
+            m = LinearSVC(C=0.1, penalty=pen, class_weight="balanced", random_state=seed, dual=False).fit(Z[tr], y[tr])
+            parts[name].append(np.where(SelectFromModel(m, prefit=True).get_support(), np.abs(m.coef_[0]), 0))
+        parts["PI_RF"].append(permutation_importance_ce(_rf(seed, trees).fit(Z[tr], y[tr]), Z[te], y[te], seed, 30)[0])
+    means = {m: np.mean(v, 0) for m, v in parts.items()}
+    out = {}
+    for m, v in means.items():
+        s = np.arange(len(v)) if m in ("MutualInfo", "PI_RF") else np.where(v > 0)[0]
+        if len(s):
+            out[m] = (s, v[s])
+    return out
+
+
+def _method_weights(X, y, seed, everything=False, trees=100):
     """Each method's features (indices) and scores. The nine of Table 2, or all 19 that FS10 runs."""
     from sklearn.feature_selection import RFECV, SelectFromModel, f_classif, mutual_info_classif
     from sklearn.tree import DecisionTreeClassifier
@@ -425,12 +536,12 @@ def _method_weights(X, y, seed, everything=False):
                            else _ridge_weights(Z, y, bwd))
     acc = {}
     for tr, te in RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=seed).split(Z, y):       # cell 39
-        for size, a in _rfe_path(Z[tr], y[tr], seed, Z[te], y[te])[1].items():
+        for size, a in _rfe_path(Z[tr], y[tr], seed, Z[te], y[te], trees)[1].items():
             acc.setdefault(size, []).append(a)
     size = max(sorted(acc), key=lambda n: np.mean(acc[n]))
-    s = np.array(sorted(_rfe_path(Z, y, seed)[0][size]))
-    out["RFE_RF"] = (s, _rf(seed).fit(Z[:, s], y).feature_importances_)
-    out["PI_RF"] = (allf, permutation_importance_ce(_rf(seed).fit(Z, y), Z, y, seed)[0])                  # cell 46
+    s = np.array(sorted(_rfe_path(Z, y, seed, trees=trees)[0][size]))
+    out["RFE_RF"] = (s, _rf(seed, trees).fit(Z[:, s], y).feature_importances_)
+    out["PI_RF"] = (allf, permutation_importance_ce(_rf(seed, trees).fit(Z, y), Z, y, seed)[0])           # cell 46
     if everything:
         lr = lambda **kw: LogisticRegression(tol=1e-5, max_iter=20000, class_weight="balanced", solver="saga",
                                              random_state=seed, **kw)
@@ -462,26 +573,23 @@ def _method_weights(X, y, seed, everything=False):
     return out
 
 
-def select(X, y, names, seed, vote="weights", everything=False, train_only=False):
+def select(X, y, names, seed, everything=False, trees=100):
     """P4. Rows are first put in the shuffled order FS10 uses (cells 10 and 12: split, then joined again)."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        idx = np.arange(len(y))
-        if train_only:                                          # claims file O7a: the 80% training set
-            idx, _ = train_test_split(idx, test_size=0.2, stratify=y, random_state=seed)
-        else:
-            a, test = train_test_split(idx, test_size=0.1, stratify=y, random_state=seed)
-            a, val = train_test_split(a, test_size=0.15, stratify=y[a], random_state=seed)
-            idx = np.r_[a, test, val]
+        a, test = train_test_split(np.arange(len(y)), test_size=0.1, stratify=y, random_state=seed)
+        a, val = train_test_split(a, test_size=0.15, stratify=y[a], random_state=seed)
+        idx = np.r_[a, test, val]
         X, y = np.asarray(X, float)[idx], np.asarray(y)[idx]
-        methods = _method_weights(X, y, seed, everything)
+        base = _method_weights(X, y, seed, everything, trees)
         result = {}
-        for kind in ("weights", "ranks"):
+        for kind in ("weights", "ranks") + (() if everything else ("cv",)):            # cv: the main vote with all methods cross-validated
+            methods = {**base, **_cross_validated(_z(X), y, seed, trees)} if kind == "cv" else base
             W = pd.DataFrame(0.0, index=list(methods), columns=names)
             for m, (s, score) in methods.items():
                 if score is None:
                     w = np.full(len(s), 1 / len(s))
-                elif kind == "weights":
+                elif kind != "ranks":
                     w = _norm(score)
                 else:                                          # claims file O10b: normalised ranks
                     r = st.rankdata(score)
@@ -503,6 +611,8 @@ def select(X, y, names, seed, vote="weights", everything=False, train_only=False
 
 
 def make_classifier(kind, seed):
+    if isinstance(kind, dict):                                   # O8b: a forest with tuned parameters
+        return RandomForestClassifier(**kind, random_state=seed, n_jobs=1)
     return {"rf": lambda: RandomForestClassifier(random_state=seed, n_jobs=1),               # Methods: defaults
             "et": lambda: ExtraTreesClassifier(random_state=0, class_weight="balanced", n_jobs=1),   # UT
             "svm_rbf": lambda: SVC(random_state=0, class_weight="balanced"),                 # UT train_svm
@@ -521,7 +631,7 @@ def cv_scores(X, y, folds, kind, seed):
         if len(np.unique(y[te])) < 2 or len(np.unique(y[tr])) < 2:
             continue
         m = make_classifier(kind, seed).fit(X[tr], y[tr])
-        score = m.predict_proba(X[te])[:, 1] if hasattr(m, "predict_proba") and not kind.startswith("svm") \
+        score = m.predict_proba(X[te])[:, 1] if hasattr(m, "predict_proba") and not str(kind).startswith("svm") \
             else m.decision_function(X[te])
         pred = m.predict(X[te])
         fb = lambda b, avg: fbeta_score(y[te], pred, beta=b, average=avg, zero_division=0)

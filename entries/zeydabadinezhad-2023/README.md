@@ -6,6 +6,11 @@ Reproduction of the claims of doi:10.1371/journal.pone.0295297 on SPARC dataset 
 methods, and trains a Random Forest to separate baseline from stimulation.
 
 - `reproduce_zeydabadinezhad_2023.ipynb` checks the data and tests all 22 claims.
+- `robustness_selection_and_scores.ipynb` repeats the selection with every method cross-validated, on permuted labels,
+  inside each training fold and on ten 80 % training sets, and the scores with other resampling and a tuned forest.
+- `robustness_signal_processing.ipynb` runs the pipeline as the Methods write it, takes the stimulation line out of the
+  signal, and tries other readings of the features.
+- `checks.py` holds what the two robustness notebooks share.
 - `egg.py` reads the dataset by byte range from the archive, recomputes the features from the raw signal, and holds
   the feature selection and the classification.
 
@@ -16,13 +21,21 @@ from the paper's Zenodo deposit (doi:10.5281/zenodo.8421901).
 
 - Feature tables against the raw signal, for all 14 sessions. RMS is recovered to a median of 0.001 % when each minute
   is filtered from 0.01 to 40 Hz. The documentation and the paper say 0.01 to 0.5 Hz.
-- 26 of the 29 features are recovered with the definitions in `egg.py`. Mode, SpEn and HI are not matched exactly.
+- 25 of the 29 features are recovered with the definitions in `egg.py`. Mean, near 0 after the filter, agrees within
+  0.07 uV in 95 % of windows but not in rank. Mode, SpEn and HI are not matched.
 - The minute labels against the stimulation pulses in the raw signal. The pulses start in minute 11 in most sessions;
   in 63-21 at 10 Hz none are visible, and in 87-21 at 30 Hz the change is within the spread of the baseline.
 - No session is deposited twice, by the RMS values of its windows.
 - The one trace present in both archives (60-21 at 10 Hz) is the same sample for sample.
 
 ## Reading the result
+
+The outcomes are for the feature tables the authors deposited. Their band (0.01 to 40 Hz) and windows (no overlap) are
+not those of the Methods. The summary of the first notebook lists what each claim would be with the Methods as written.
+
+Selected features beat all features and random features in Figs 3 and 5, and here under the same scheme, in which the
+features are chosen on the samples that are then scored. Permuted labels give a gain of the same size, and selection
+inside each training fold leaves none.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences
 from the paper's method.
