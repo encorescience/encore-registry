@@ -49,6 +49,7 @@ import io
 import multiprocessing as mp
 import struct
 import time
+import urllib.request
 import zipfile
 import zlib
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, ThreadPoolExecutor, wait
@@ -78,6 +79,7 @@ BAD_Z, BAD_HF_Z, BAD_R = 4.0, 5.0, 0.4
 MASTOID_Z = 3.5
 EOG_R, MUSCLE_RATIO = 0.25, 2.0
 REJECT_UV = 92.0
+TRACE_CH, TRACE_TRIAL = ("Fp1", "AFz", "FC3", "T7", "T8", "Oz"), 0    # shown before and after ICA
 CLEAN = ("a", "b")       # O1: (a) automatic cleaning, (b) M1 only
 COND = {1: "1-back low", 2: "2-back low", 3: "1-back high", 4: "2-back high"}
 
@@ -123,11 +125,15 @@ def find_bad(X, D):
     r = np.array([C[i][near[i]].max() for i in range(64)])
     bad = np.where((za[:64] > BAD_Z) | (zb[:64] > BAD_HF_Z) | (r < BAD_R))[0]
     twins = np.argwhere(np.triu(C > 0.98, 1))
-    return bad, zb[64:], twins, C
+    return bad, zb[64:], twins, C, dict(sd_z=za[:64], hf_z=zb[:64], near_r=r)
 
 
 def ica_clean(R, eog, n_good):
-    """Remove ocular and muscle components. R: list of trials (64, t), eog: list of (3, t)."""
+    """Remove ocular and muscle components. R: list of trials (64, t), eog: list of (3, t).
+
+    The last value returned describes every component: its map (each column of `maps`), its
+    largest |r| with an EOG channel, its power ratio, whether it was removed, and its spectrum.
+    """
     from picard import picard
     X = np.concatenate([fir(r, ICA_HP_HZ, None) for r in R], 1)
     E = np.concatenate([fir(e, ICA_HP_HZ, None) for e in eog], 1)
@@ -147,7 +153,9 @@ def ica_clean(R, eog, n_good):
     eogc, mus = r > EOG_R, (ratio > MUSCLE_RATIO) & (r <= EOG_R)
     rm = np.where(eogc | mus)[0]
     M = np.eye(64) - A[:, rm] @ W[rm]
-    return [(M @ x) for x in R], int(eogc.sum()), int(mus.sum()), int(nit)
+    about = dict(maps=A.astype("f4"), r_eog=r, ratio=ratio, ocular=eogc, muscle=mus, f=f,
+                 psd=p.astype("f4"), share=(A ** 2).sum(0) * src.var(1) / X.var(1).sum())
+    return [(M @ x) for x in R], int(eogc.sum()), int(mus.sum()), int(nit), about
 
 
 # ---------------------------------------------------------------- sums of products for the TRFs
@@ -197,7 +205,9 @@ def _reduce_subject(raw, crc, name):
                fields=list(d._fieldnames), t0=np.array([t[0] for t in d.time]),
                dt=np.array([np.ptp(np.diff(t)) for t in d.time]),
                dc=np.array([np.abs(x[:64].mean(1)).max() for x in trials]),
-               nan=int(sum(np.isnan(x).sum() for x in trials)))
+               nan=int(sum(np.isnan(x).sum() for x in trials)),
+               first_step=float(np.median([np.abs(x[:64, 1] - x[:64, 0]) / np.median(np.abs(np.diff(x[:64], axis=1)), 1)
+                                           for x in trials])))
     envs = [x[69].copy() for x in trials]
     out["list"] = np.array([hashlib.md5(np.round(v, 6).tobytes()).hexdigest()[:8] for v in envs])
     out["env_on"] = np.array([np.argmax(v > 0.02) for v in envs])
@@ -206,7 +216,7 @@ def _reduce_subject(raw, crc, name):
     D = distances(labels[:64])
     hp = [fir(x[:69] - x[:69].mean(1, keepdims=True), HP_HZ, None, 844) for x in trials]
     del trials, d
-    bad, mz, twins, C = find_bad(hp, D)
+    bad, mz, twins, C, out["channel_scores"] = find_bad(hp, D)
     good = [i for i in range(64) if i not in bad]
     noisy_mastoid = bool(mz.max() > MASTOID_Z)
     out.update(bad=[labels[i] for i in bad], mastoid_z=mz, noisy_mastoid=noisy_mastoid,
@@ -223,12 +233,19 @@ def _reduce_subject(raw, crc, name):
             g = [j for j in good if D[i, j] < 40] or sorted(good, key=lambda j: D[i, j])[:4]
             s[i] = x[g].mean(0)
         interp.append(reref(x, s))
-    ya, out["n_eog"], out["n_muscle"], out["ica_iter"] = ica_clean(
+    ya, out["n_eog"], out["n_muscle"], out["ica_iter"], out["ica"] = ica_clean(
         interp, [x[66:69] for x in hp], len(good) - noisy_mastoid)
     out["n_comp"] = len(good) - noisy_mastoid
     versions = {"a": ya, "b": [reref(x, x[:64]) for x in hp]}
-    del interp, hp
     seg = slice(SPEECH_ON, SPEECH_ON + N45)
+    out["psd"] = {}                       # mean spectrum per channel before and after the ICA step
+    for k, ys in (("before", interp), ("after", ya)):
+        out["psd"][k] = np.mean([welch(y[:, seg], FS, nperseg=256)[1] for y in ys], 0).astype("f4")
+    tc = [labels.index(c) for c in TRACE_CH]
+    out["trace"] = {k: ys[TRACE_TRIAL][tc, SPEECH_ON:SPEECH_ON + 10 * FS].astype("f4")
+                    for k, ys in (("before", interp), ("after", ya))}
+    out["peak_ch"] = [labels[int(np.abs(y[:, seg]).max(1).argmax())] for y in ya]
+    del interp, hp
     out["peak_uv"] = {k: np.array([np.abs(y[:, seg]).max() for y in v]) for k, v in versions.items()}
 
     fr = [labels.index(c) for c in FRONTAL]
@@ -261,7 +278,7 @@ def _reduce_subject(raw, crc, name):
 
 
 # ---------------------------------------------------------------- streaming
-def _fetch(start, end, tries=5):
+def _fetch(start, end, tries=8):
     for k in range(tries):
         try:
             b = fsspec.filesystem("https", skip_instance_cache=True).cat_file(URL, start=start, end=end)
@@ -273,10 +290,30 @@ def _fetch(start, end, tries=5):
     raise OSError(f"could not read bytes {start} to {end}")
 
 
+def get_text(url, tries=5):
+    """A small text file over HTTPS (the toolbox's code, Zenodo's search)."""
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as f:
+                return f.read().decode()
+        except OSError as err:
+            print(f"retry {k + 1}: {type(err).__name__}")
+            time.sleep(5 * (k + 1))
+    raise OSError(f"could not read {url}")
+
+
 def members():
     """The zip's files in the order they are stored, each with the byte where it ends."""
-    with fsspec.open(URL, block_size=2 ** 20) as f:
-        infos = sorted(zipfile.ZipFile(f).infolist(), key=lambda i: i.header_offset)
+    for k in range(8):
+        try:
+            with fsspec.open(URL, block_size=2 ** 20) as f:
+                infos = sorted(zipfile.ZipFile(f).infolist(), key=lambda i: i.header_offset)
+            break
+        except Exception as err:        # the archive answers 504 at times
+            if k == 7:
+                raise
+            print(f"retry {k + 1} of the file list: {type(err).__name__}")
+            time.sleep(10 * (k + 1))
     return list(zip(infos, [i.header_offset for i in infos[1:]] + [SIZE]))
 
 
@@ -407,8 +444,8 @@ def trend_table(S, band, electrode, measure, **kw):
     """Change of a band's power over 5-45 s (subjects, 4): "slope" is the linear slope times 40 s,
     "quarter" the last minus the first quarter (windows centred in each)."""
     ch = S[0]["labels"].index(electrode)
-    m = window_mask(kw.get("o2", "a"))
-    x = STARTS[m] + 2.5
+    m = window_mask(kw.get("o2", "a"), kw.get("clock", "speech"))
+    x = STARTS[m] + 2.5 + (SPEECH_ON - FILE_ZERO) / FS * (kw.get("clock") == "file")
     out = []
     for s in S:
         P, c = norm_power(s, band, **kw)
@@ -444,7 +481,7 @@ def stack(ms):
     return {k: np.stack([m[k] for m in ms]) for k in ms[0]}
 
 
-def fit(m, M):
+def fit(m, M, lam=LAMBDA):
     """TRFs from summed moments with leading batch axes, both signals standardized over them."""
     n = np.asarray(m["n"], float)[..., None]
     sx, sy = m["sx"], m["sy"]
@@ -456,7 +493,7 @@ def fit(m, M):
     XX = (m["xx"] - a * (sx[..., None] + sx[..., None, :]) + n[..., None] * a ** 2) / vx[..., None]
     XY = (m["xy"] - a * sy[..., None, :] - (sx - n * mx)[..., None] * my[..., None, :]) \
         / np.sqrt(vx[..., None] * vy[..., None, :])
-    return np.linalg.solve(XX + LAMBDA * M, XY)
+    return np.linalg.solve(XX + lam * M, XY)
 
 
 def scores(w, m):
@@ -469,11 +506,11 @@ def scores(w, m):
     return cov, vp, m["yy"] - m["sy"] ** 2 / n
 
 
-def loo_weights(m, o4="a", o5="a"):
+def loo_weights(m, o4="a", o5="a", lam=LAMBDA):
     M = penalty(o4)
     if o5 == "a":
-        return fit({k: v.sum(0, keepdims=True) - v for k, v in m.items()}, M)
-    w = fit(m, M)
+        return fit({k: v.sum(0, keepdims=True) - v for k, v in m.items()}, M, lam)
+    w = fit(m, M, lam)
     return (w.sum(0, keepdims=True) - w) / (len(w) - 1)
 
 
@@ -491,7 +528,7 @@ def pearson(w, m, o6="a"):
     return (cov / sy / np.sqrt(vx)).sum(0) / np.sqrt((vp / vx).sum(0) * n.sum(0))
 
 
-def entrain_table(S, clean="a", o4="a", o5="a", o6="a", clock="speech", thr=REJECT_UV):
+def entrain_table(S, clean="a", o4="a", o5="a", o6="a", clock="speech", thr=REJECT_UV, lam=LAMBDA):
     """Prediction accuracy (subjects, 4 conditions, bands, 64 electrodes)."""
     out = []
     for s in S:
@@ -499,7 +536,7 @@ def entrain_table(S, clean="a", o4="a", o5="a", o6="a", clock="speech", thr=REJE
         row = []
         for c in COND:
             m = stack([s["mom"][clean][clock][t] for t in np.where(k & (s["cond"] == c))[0]])
-            row.append(pearson(loo_weights(m, o4, o5), m, o6).reshape(len(BN), 64))
+            row.append(pearson(loo_weights(m, o4, o5, lam), m, o6).reshape(len(BN), 64))
         out.append(row)
     return np.array(out)
 
@@ -582,6 +619,29 @@ class Floor:
                 r.append((cov / np.sqrt(vp * vy)).reshape(19, len(BN), -1).mean(2))
             out[c] = np.array(r)
         return out
+
+    def joined(self, rng, n_perm, o4="a", o5="a"):
+        """Chance r under O6b, one r over all held-out trials joined as in `pearson`, each trial
+        paired with a random nonmatching list: (n_perm, 4 conditions, bands)."""
+        sel = (np.arange(len(BN))[:, None] * 64 + np.array(self.fr)[None]).ravel()
+        out = []
+        for c, tr in self.kept.items():
+            m = stack([self.s["mom"][self.clean]["speech"][t] for t in tr])
+            w = loo_weights(m, o4, o5)[:, :, sel]
+            num, var, ns = [], [], []
+            for a, t in enumerate(tr):
+                mm = stack([self.pair(t, j) for j in range(20) if j != self.own[t]])
+                cov, vp, vy = scores(np.broadcast_to(w[a], (19,) + w[a].shape), mm)
+                n = mm["n"][:, None].astype(float)
+                vx = mm["xx"][:, :1, 0] / n - (mm["sx"][:, :1] / n) ** 2
+                num.append(cov / np.sqrt(vy / n) / np.sqrt(vx))
+                var.append(vp / vx)
+                ns.append(n)
+            pick = np.arange(len(tr)), rng.integers(19, size=(n_perm, len(tr)))
+            total = [np.array(q)[pick].sum(1) for q in (num, var, ns)]          # permutation, output
+            r = total[0] / np.sqrt(total[1] * total[2])
+            out.append(r.reshape(n_perm, len(BN), -1).mean(2))
+        return np.stack(out, 1)
 
     def refit(self, rng, n_perm, o4="a", o5="a"):
         """Chance r with the TRF itself fitted on nonmatching pairs: (n_perm, 4 conditions, bands)."""

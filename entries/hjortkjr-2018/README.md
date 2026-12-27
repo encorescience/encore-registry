@@ -32,7 +32,7 @@ Tests the findings of [Hjortkjaer et al. (2018)](https://doi.org/10.1111/ejn.138
 | Delta-band speech envelope entrainment is lower at the higher noise level. | Reproduced |
 | Delta-band speech envelope entrainment is lower in the 2-back than in the 1-back task. | Reproduced, on an assumption |
 | Theta-band speech envelope entrainment is lower at the higher noise level. | Reproduced, on an assumption |
-| Theta-band speech envelope entrainment is lower in the 2-back than in the 1-back task. | Reproduced |
+| Theta-band speech envelope entrainment is lower in the 2-back than in the 1-back task. | Reproduced, on an assumption |
 | EEG is predicted less well from the envelope of the noisy speech mixture than from the envelope of the clean speech. | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -40,7 +40,10 @@ reasoning and the differences from the paper's method.
 
 The paper cleaned the EEG by eye and does not list what it removed. Here the cleaning is automatic, with thresholds set to
 give the paper's counts before any claim was tested. "On an assumption" means that another reading of the paper's methods
-gives a different outcome.
+gives a different outcome, or that the outcome depends on which three subjects are excluded, which the paper does not say.
+Three effects on entrainment are not robust: n-back on delta (p = 0.040), noise on theta (p = 0.043) and, through the choice of
+excluded subjects, n-back on theta (p = 0.017, or 0.10 with all 22 subjects). The notebook shows what the cleaning removed, the
+prediction accuracy over the penalty's weight, and each test with subjects left out.
 
 Checks made on the data: the file's MD5, channel names, sampling rate, trial and condition counts, repeated trials, the
 envelope of each speech list, the evoked response at noise onset, and, for each subject, that the EEG follows the envelope of
