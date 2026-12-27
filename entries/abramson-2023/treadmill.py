@@ -14,6 +14,8 @@ Details the text leaves open and the code settles, taken from NeuronFiringTimeVs
 falls in bin round(t / width) (bins are centred on multiples of the width, so the first is half as wide); the
 runs are those of the `treadmill` table; the tuning curves of three speed groups are smoothed twice with
 MATLAB's smoothdata "gaussian", the second time with a window of 100 bins.
+A run without a spike counts as a peak rate of 0 in the mean of the runs' peaks (reading 1a), a choice of this
+attempt: the text does not say. The notebook shows that leaving such runs out changes nothing.
 The first of the two smoothings has MATLAB's automatic window, whose rule is not documented exactly. It is left
 out (`first=1`), as the second, 100 bins wide, dominates it; the notebook shows what first windows of 10 and 50
 bins would change.
@@ -35,7 +37,7 @@ DATASET, VERSION = "ngf1vhhxp", "288013"       # DRYAD:ngf1vhhxp, version id in 
 ROOT = os.path.join(os.sep, "tmp", "dryad", DATASET, VERSION)
 FILES_URL = f"https://datadryad.org/api/v2/versions/{VERSION}/files"
 CODE_COMMIT = "943dead3e093eea9c105ae83cebdd94b9011268c"
-CODE_URL = f"https://raw.githubusercontent.com/derdikman/Abramson_code/{CODE_COMMIT}/"
+EARLIER_COMMIT = "a70d30fe86da125afe6530bc3950cba50f3f8fe3"      # the commit before it, with another smoothing
 
 # Sessions in the order of RunAllSessionsTimeVsDistance.m: 1 to 9 fixed distance, 10 to 18 fixed time.
 PAPER_SESSIONS = [
@@ -157,24 +159,37 @@ def run_onset(t, width, code_window=False, centred=True):
 
 
 def gesd_keep(x, alpha=0.05):
-    """MATLAB ~isoutlier(x, "gesd"): generalized ESD test, at most ceil(10%) outliers."""
+    """MATLAB ~isoutlier(x, "gesd"): generalized ESD test for up to ceil(10%) outliers. The values flagged are all
+    those beyond the limits (mean and critical deviation) of the last significant step, which can be more than the
+    number of steps. This is inferred from the authors' table, whose slopes it gives in every cell; the notebook
+    shows it beside `gesd_capped`, which flags only the values taken out in the steps."""
+    return _gesd(x, alpha)[0]
+
+
+def gesd_capped(x, alpha=0.05):
+    """The same test, flagging only the values removed up to the last significant step."""
+    return _gesd(x, alpha)[1]
+
+
+def _gesd(x, alpha):
     x = np.asarray(x, float)
-    n, keep, order, last = len(x), np.ones(len(x), bool), [], 0
+    n, left, order = len(x), np.ones(len(x), bool), []
+    keep, capped = left.copy(), left.copy()
     for i in range(1, int(np.ceil(0.1 * n)) + 1):
-        idx = np.flatnonzero(keep)
-        sd = x[idx].std(ddof=1)
+        idx = np.flatnonzero(left)
+        mean, sd = x[idx].mean(), x[idx].std(ddof=1)
         if not sd > 0:
             break
-        dev = np.abs(x[idx] - x[idx].mean())
+        dev = np.abs(x[idx] - mean)
         j = idx[np.argmax(dev)]
-        t = stats.t.ppf(1 - alpha / (2 * (n - i + 1)), n - i - 1)
-        if dev.max() / sd > (n - i) * t / np.sqrt((n - i - 1 + t * t) * (n - i + 1)):
-            last = i
         order.append(j)
-        keep[j] = False
-    keep[:] = True
-    keep[order[:last]] = False
-    return keep
+        t = stats.t.ppf(1 - alpha / (2 * (n - i + 1)), n - i - 1)
+        limit = (n - i) * t / np.sqrt((n - i - 1 + t * t) * (n - i + 1)) * sd
+        if dev.max() > limit:
+            keep = np.abs(x - mean) <= limit
+            capped[order] = False
+        left[j] = False
+    return keep, capped
 
 
 def linfit(x, y):
@@ -193,9 +208,10 @@ def cell_stats(t, v):
     s = t * v
     out = dict(n=len(t), mean_t=t.mean(), mean_s=s.mean())
     B, A = ((t - t.mean()) ** 2).sum(), (((s - s.mean()) / v) ** 2).sum()
-    A_mult = (((s - s.mean()) * v) ** 2).sum()
+    A_mult, A_print = (((s - s.mean()) * v) ** 2).sum(), (v * (s - s.mean()) ** 2).sum()
     out["celltype"] = (A - B) / (A + B) if A + B > 0 else np.nan             # Equation 3, reading (a)
     out["celltype_mult"] = (A_mult - B) / (A_mult + B) if A_mult + B > 0 else np.nan    # reading (b)
+    out["celltype_print"] = (A_print - B) / (A_print + B) if A_print + B > 0 else np.nan   # (b), speed outside the square
     m, _, _, p_sv = linfit(v, s)
     k, _, _, p_tv = linfit(1 / v, t)
     out.update(ratio_time=m / t.mean(), ratio_dist=k / s.mean(), p_sv=p_sv, p_tv=p_tv)
@@ -267,7 +283,7 @@ def readings(F, r1, r2, r3, on="onset"):
 # ---------------------------------------------------------------- classification and tests
 
 def classify(C, metric, thr=0.5, gesd=False, printed=False, rounded=False):
-    """Boolean (time, distance) arrays for a metric: "celltype", "celltype_mult", "fit" or "pvalue"."""
+    """Boolean (time, distance) arrays for a metric: "celltype", "celltype_mult", "celltype_print", "fit" or "pvalue"."""
     if metric.startswith("celltype"):
         return (C[metric] > 0).to_numpy(), (C[metric] < 0).to_numpy()
     if metric == "fit":
@@ -394,21 +410,28 @@ def tdi_shuffle(stype, session, classes, rng, by, n=1000):
 # ---------------------------------------------------------------- the authors' scripts and their published table
 
 @functools.lru_cache(maxsize=None)
-def published(name):
-    """A results table (R) of the authors' repository: a row per cell, columns as AnalyzeAllData.m writes them.
-    Read from GitHub at CODE_COMMIT, from its raw host or, when that answers 503, from its API."""
+def repository_file(name, commit=CODE_COMMIT):
+    """The bytes of a file of the authors' repository at a commit, from GitHub's raw host or, when that answers 503,
+    from its API."""
     path = name.replace("+", "%2B")
-    routes = [(CODE_URL + path, {}), (f"https://api.github.com/repos/derdikman/Abramson_code/contents/{path}?ref={CODE_COMMIT}",
-                                      {"Accept": "application/vnd.github.raw+json"})]
+    routes = [(f"https://raw.githubusercontent.com/derdikman/Abramson_code/{commit}/{path}", {}),
+              (f"https://api.github.com/repos/derdikman/Abramson_code/contents/{path}?ref={commit}",
+               {"Accept": "application/vnd.github.raw+json"})]
     for wait in (1, 3, 10, 30, 60, 0):
         for url, headers in routes:
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
-                    return loadmat(io.BytesIO(r.read()))["R"]
+                    return r.read()
             except OSError as e:
                 error = e
         time.sleep(wait)
     raise error
+
+
+@functools.lru_cache(maxsize=None)
+def published(name):
+    """A results table (R) of the authors' repository: a row per cell, columns as AnalyzeAllData.m writes them."""
+    return loadmat(io.BytesIO(repository_file(name)))["R"]
 
 
 def code_table(s, number, width=0.2, extra=EXTRA, max_time=40.0, peak=False, overwrite=True):

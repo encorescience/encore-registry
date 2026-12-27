@@ -14,7 +14,7 @@ sessions and 760 of its 930 cells.
 | Cell type depends on session type | Reproduced |
 | The same by the FIT metric | Reproduced (assumption) |
 | The same by the p-value metric | Reproduced |
-| The same with the peak in place of the onset | Reproduced (assumption) |
+| The same with the peak in place of the onset | Reproduced |
 | The same with bins of 50 to 500 ms | Reproduced (assumption) |
 | The dependence holds in five animals taken singly | Partially reproduced (assumption) |
 | No dependence in BK41 | Reproduced (assumption) |
