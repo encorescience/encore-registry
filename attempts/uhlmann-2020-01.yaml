@@ -115,13 +115,15 @@ outcomes:
   output: claim:movement-duration-no-difference
   notes: Valid trials, active 1,229 ms (SEM 29), passive 1,240 ms (SEM 45), t(22) = -0.230, p = .820,
     d = -0.048. With every logged duration of the 23 participants, excluded trials included, active 1,228
-    and passive 1,239 ms, t(22) = -0.214, p = .833, d = -0.045, which are the printed values. 120 of 2,208
-    trials have no logged duration, 109 of them not marked as excluded; the readme says such trials were
-    kept.
+    and passive 1,239 ms, t(22) = -0.214, p = .833, d = -0.045, which are the printed values except for
+    the sign of t (the paper prints 0.214), which depends only on the order of subtraction. 120 of 2,208
+    trials have no logged duration, 109 of them not marked as excluded; the readme says that trials with
+    a registered movement and no logged duration were not excluded.
   deviations:
   - Durations are deposited for the fMRI session only, so reading (b) is tested and reading (a), the preparatory
-    session, cannot be. The readme says the fMRI file is the one behind the durations of the paper's section
-    2.4.
+    session, cannot be. The readme says that the raw file of the fMRI session was used to investigate
+    movement durations, as reported in sections 2.4, 2.6 and 3.1 of the paper, and the preparatory file
+    has no duration column.
 - claim: ownership-rating-self-higher
   outcome: reproduced
   notebook: reproduce_uhlmann_2020.ipynb
@@ -324,9 +326,10 @@ outcomes:
   notebook: reproduce_uhlmann_2020.ipynb
   output: claim:interaction-not-in-sensory-areas
   notes: None of the 39 local maxima of the eight clusters lies in the 16 sensory regions. Two voxels
-    of one cluster reach into the right middle occipital region, with a largest T of 3.298. The largest
-    T elsewhere in the sensory regions is below 3.185 and not in the file. One local maximum is in the
-    right superior temporal gyrus (64, -4, -10, T = 3.34), as Table 2 lists.
+    of the right angular cluster (173 voxels, peak at 58, -62, 30) reach into the right middle occipital
+    region, with a largest T of 3.298. The largest T elsewhere in the sensory regions is below 3.185 and
+    not in the file. One local maximum is in the right superior temporal gyrus (64, -4, -10, T = 3.34),
+    as Table 2 lists.
   deviations:
   - The deposited T map, thresholded by the authors, is compared with the paper's table. The group model
     is not rerun, because the record holds no image of any participant.
@@ -425,14 +428,15 @@ findings:
     or with which options and version it was run. With both asymptotes free, 87 of the 92 thresholds of
     the fMRI session are within 2 ms of the deposited ones, and with both fixed at 0, 86 are; each deposited
     threshold is within 1.4 ms of one of the two, and neither gives them all. The test of hand identity
-    on the standard deviations of the refits gives p = .086 or .048 by this choice. Question for the authors,
-    which options were used, and did they differ between fits.
+    on the standard deviations of the refits gives p = .086 or .048 by this choice (shown under the claim
+    slope-no-effects). Question for the authors, which options were used, and did they differ between
+    fits.
   notebook: reproduce_uhlmann_2020.ipynb
   output: refits
 - kind: paper_inconsistency
   statement: The Methods call the slopes standard deviations of the fitted functions. The deposited slopes,
-    whose ANOVAs give the printed F values, are the derivative of the function at the threshold, in 1/ms,
-    as the record's readme says.
+    whose ANOVAs give the printed F values, are the derivative of the function at the threshold. The record's
+    readme defines them so, without a unit; the refits show that they are per ms.
   notebook: reproduce_uhlmann_2020.ipynb
   output: claim:slope-no-effects
 - kind: paper_inconsistency
@@ -453,7 +457,11 @@ verifications:
   reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
     helper module uhlmann.py and the claims file, with the paper's text. The verifier checked parts of
     the helper on synthetic data and every row of the reported tables against the paper. It did not see
-    the author's outcomes. Cell numbers are those of the notebook it was given. Its report is transcripts/uhlmann-2020/verifier-1-report.md.
+    the author's outcomes. Cell numbers are those of the notebook it was given. It could not check the
+    preprocessing, the group model, the cluster-extent simulation and the eigenvariate extraction, which
+    need participant-level images, nor the contents of the zips beyond the .nii names, the column codes
+    and slope definition cited from readme.pdf, the partial test of active over passive, or the author's
+    stated outcomes. Its report is transcripts/uhlmann-2020/verifier-1-report.md.
   results:
   - claim: fig3b-threshold-agency
     agrees: true
@@ -461,8 +469,9 @@ verifications:
     reason: 'Cell 20: active 228.8 ms, passive 183.1 ms, F = 20.7625, p = .0002, all within tolerance.
       The direction and p < .05 also hold in both refits (cell 21). (Problem 4, does not affect a conclusion)
       Under refit (b), F for agency (24.06) falls outside the 10% tolerance. No single reading matches
-      all the deposited fits, so the authors'' fitting options remain unknown. (Problem 11) The refits
-      use the Python port of Psignifit 4, not the MATLAB toolbox, and no package version is printed.'
+      all the deposited fits. Each fMRI-session fit is within 1.4 ms of one reading or the other, so the
+      authors'' fitting options remain unknown. (Problem 11) The refits use the Python port of Psignifit
+      4, not the MATLAB toolbox, and no package version is printed.'
     response: The result text and notes already gave the F of 24.06 as outside the tolerance, and a finding
       asks the authors for their options. The notebook now prints the package versions (psignifit 4.3).
   - claim: fig3b-threshold-agency-self
@@ -544,9 +553,11 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: 'Cell 40: all four clusters and both extra maxima are at 0 mm distance, with identical T and
-      size.'
+      size. (Problem 12, does not affect a conclusion) In the claims file, GROUP MAPS says reading (b)
+      "is run and shown", which the deposit does not allow. Cell 5 says so.'
     response: No change to the test. The fit made for table1-active-over-passive-none also shows that
-      this map is a fixed combination of the two baseline maps.
+      this map is a fixed combination of the two baseline maps. The notebook and the deviations say that
+      reading (b) cannot be run; the claims file is not changed.
   - claim: passive-over-active-visual-areas
     agrees: true
     outcome: reproduced
@@ -635,3 +646,174 @@ verifications:
     reason: 'Cell 61: left precentral maxima at the printed coordinates, T = 12.77 and 12.95. (Problem
       10) AAL2 is not shown for the precentral check.'
     response: The new comparison shows that the left precentral region has the same voxels in both releases.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook, with its conclusions and summary, the README, the attempt
+    record, the claims file and the verifier's round-1 report. The verifier checked printed outputs only
+    and did not re-run the notebook. It agreed with all 25 outcomes and found that no outcome is marked
+    as assumed, correctly. It found seven sentences that the outputs did not support, none affecting an
+    outcome, and no misreading of the paper in the claims file in the passages it checked. No finding
+    is rated critical, and it would not rate any so; it found the three severities given correct. Two
+    of its remarks belong to no claim. The README gave the run time as about five minutes, and it is three
+    to four (corrected there and in entry.yaml). The 83-voxel extent of finding 1 was printed in another
+    cell than the one the finding names, and the p-values of finding 4 likewise (the first cell now prints
+    the map headers, and finding 4 names the claim that shows its p-values). It also noted that the round-1
+    record left out the 1.4 ms detail, the remark on GROUP MAPS and the list of what it could not check,
+    which are now added there. Cell numbers are those of the notebook it was given. Its report is transcripts/uhlmann-2020/verifier-2-report.md.
+  results:
+  - claim: fig3b-threshold-agency
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: 228.80 and 183.10 ms, F = 20.7625, p = .0002. (Round-1 point 4) Refit (b) F values
+      outside tolerance, resolved as disclosure (cells 28 and 32). The authors'' fitting options remain
+      unknown. (Point 11) Resolved. Cell 1 prints 4.3, and the port is listed as a deviation.'
+    response: No change. A finding asks the authors for their fitting options.
+  - claim: fig3b-threshold-agency-self
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: 222.88 and 184.63 ms, F = 7.524, p = .0119.'
+    response: No change.
+  - claim: fig3b-threshold-agency-other
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: 234.72 and 181.56 ms, F = 23.599, p = .0001.'
+    response: No change.
+  - claim: threshold-no-hand-identity-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: p = .671.'
+    response: No change.
+  - claim: threshold-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: p = .332, -14.92 ms.'
+    response: No change.
+  - claim: slope-no-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'Yes, with the stated caveat. Cell 38: deposited p = .398, .125, .320; refit (b) standard
+      deviation, hand identity p = .048. The result for hand identity depends on how the asymptotes are
+      treated. Only the authors can settle this, and the record asks them. (Section 2, item 5) Finding
+      5 says "in 1/ms, as the record''s readme says". The printed readme line gives the definition but
+      no unit. The unit is supported by the refits in cell 19.'
+    response: Outcome kept with its caveat. The finding and the notebook text after the refits now say
+      that the readme gives the definition without a unit and that the refits show it is per ms.
+  - claim: movement-duration-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: p = .820 on valid trials, .833 on all logged durations. (Section 2, item 3) "The
+      readme says such trials were kept": cell 4 prints only the start of that sentence, "These trials
+      were", and cuts off the rest. The claim may be true, but no output shows it. (Item 4) The readme
+      lines in cell 4 name sections 2.4, 2.6 and 3.1 but no file or session. The exact match and the missing
+      duration column in the preparatory file (cell 41) do support the conclusion. (Item 7) The all-durations
+      values are called "the printed ones". The notebook has t = -0.214 and the paper prints 0.214. Only
+      the order of subtraction differs.'
+    response: The data check now prints the readme passages in full. They name the raw file of the fMRI
+      session as the one used to investigate movement durations, and say that trials with a registered
+      movement but no logged duration were "not excluded". The conclusion and the notes use that wording
+      and give the difference in the sign of t.
+  - claim: ownership-rating-self-higher
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: 7.609 and 4.826, t = 3.959, p = .0007.'
+    response: No change.
+  - claim: tables1-hands-distinguishable
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: 2.739 and 1.696.'
+    response: No change.
+  - claim: prep-threshold-no-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: p = .201, .390, .177.'
+    response: No change.
+  - claim: prep-slope-no-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: p = .362, .157, .184.'
+    response: No change.
+  - claim: figs1-prep-threshold-direction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: 201.3 and 184.1 ms.'
+    response: No change.
+  - claim: table1-passive-over-active
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: four clusters and both extra maxima, all exact. (Section 2, item 1) The README''s
+      "every row of Tables 1, 2 and S2 against the maps and the AAL atlas" is not supported. Cell 8 checks
+      73 rows and leaves out the Self > Other row of Table 1, which has no map. The map claims show that
+      the deposited maps match the tables. They do not test the group analysis. The notebook, README and
+      record all say so.'
+    response: The README now says that the 73 rows with a deposited map were checked, all but the self
+      over other row.
+  - claim: passive-over-active-visual-areas
+    agrees: true
+    outcome: reproduced
+    reason: 'Yes, at the margin as stated. Cell 57: 14 of 14 regions, left cuneus 1 voxel. The outcome
+      rests on one voxel and on the criterion counting any voxel.'
+    response: No change; the conclusion, summary, README and notes say so.
+  - claim: table1-active-over-passive-none
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 61: largest computable T is 2.805; most of the brain is undetermined. The new partial
+      test (cells 60 to 62) is sound. The fit error is 1.7e-06 across 1,742 voxels, and it holds when
+      fitted on one half and checked on the other. The coefficients 1.0854 and 1.1003 imply a correlation
+      of about 0.58 between the two condition estimates. This is a possible value and explains why the
+      1/√2 approximation I suggested gave T values that were too small. Blocked remains the right outcome.'
+    response: No change.
+  - claim: table1-other-over-self
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 66: three clusters exact; 52, 12 and 7 voxels in the named regions.'
+    response: No change.
+  - claim: table1-self-over-other
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 14: no such map, and no negative values in the reverse map.'
+    response: No change.
+  - claim: table2-interaction-parietal
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: three clusters exact.'
+    response: No change.
+  - claim: table2-interaction-frontal
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: four clusters exact.'
+    response: No change.
+  - claim: table2-interaction-temporal
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70: T = 4.17, 89 voxels.'
+    response: No change.
+  - claim: interaction-not-in-sensory-areas
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 73: 0 of 39 maxima in a sensory region. (Section 2, item 6) "Two voxels of one cluster":
+      cell 73 prints the two voxels but not which cluster or clusters they belong to.'
+    response: The cell now prints their positions and cluster. Both belong to the right angular cluster
+      (173 voxels, peak at 58, -62, 30), and the conclusion and notes name it.
+  - claim: fig5b-interaction-pattern
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 77: 8 of 8 clusters. The two eigenvariate assumptions the claims file asks for are stated
+      in cell 76 and in the record. The outcome does not depend on them, because the authors'' own extracted
+      values are used.'
+    response: No change.
+  - claim: figs2-overlap-with-agency
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 81: seven of seven within tolerance.'
+    response: No change.
+  - claim: figs2-no-overlap-with-other-over-self
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 84: 0 shared voxels.'
+    response: No change.
+  - claim: tables2-precentral-over-baseline
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 88: T = 12.77 and 12.95 at the printed voxels.'
+    response: No change.

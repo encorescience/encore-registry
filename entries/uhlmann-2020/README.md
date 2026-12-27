@@ -44,11 +44,12 @@ parts of the brain cannot be tested.
 
 Checks made on the files, in the notebook's data check: the design and trial counts against the paper, the share of
 excluded trials, participants deposited twice, the ranges of all variables, the threshold in the map headers
-against the degrees of freedom, every row of Tables 1, 2 and S2 against the maps and the AAL atlas,
+against the degrees of freedom, every row of Tables 1, 2 and S2 for which a map is deposited (73 rows, all but the
+self over other row of Table 1) against the maps and the AAL atlas,
 and two releases of that atlas against each other.
 
 The attempt record, with the numbers, the differences from the paper's method and the problems found, is
 [`attempts/uhlmann-2020-01.yaml`](../../attempts/uhlmann-2020-01.yaml).
 
-- `reproduce_uhlmann_2020.ipynb`: the analysis. It takes about five minutes, nearly all of it the 188 refits.
+- `reproduce_uhlmann_2020.ipynb`: the analysis. It takes three to four minutes, most of it the 188 refits.
 - `uhlmann.py`: loading the record, the ANOVAs, the psychometric fits, and the clusters and atlas labels of the maps.

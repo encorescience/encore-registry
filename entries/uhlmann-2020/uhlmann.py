@@ -21,11 +21,13 @@ import gzip
 import hashlib
 import io
 import os
+import time
 import zipfile
 
 for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_name, "1")
 
+import aiohttp
 import fsspec
 import nibabel as nib
 import numpy as np
@@ -54,9 +56,16 @@ WEIGHTS = {
 NEIGHBOURS = ndimage.generate_binary_structure(3, 2)  # 18-connectivity, SPM's
 
 
-def read_bytes(url):
-    with fsspec.open(url, block_size=2**20) as f:
-        return f.read()
+def read_bytes(url, tries=5):
+    """The whole file. A failed request is repeated, as the hosts refuse some when busy; the last failure is raised."""
+    for left in reversed(range(tries)):
+        try:
+            with fsspec.open(url, block_size=2**20) as f:
+                return f.read()
+        except (OSError, aiohttp.ClientError):
+            if not left:
+                raise
+            time.sleep(10)
 
 
 def open_zip(key):
