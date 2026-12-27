@@ -51,7 +51,7 @@ with the paper's model.
 | Every gene family kept in the selected models contributes to explaining half-width and dAdap, and the low-voltage-activated calcium channel family contributes least | Not reproduced |
 | Among the low-voltage-activated calcium channel genes only Cacna1h stays in the selected dAdap models, with a small contribution | Not reproduced |
 | The SK family stays in the selected dAdap models with a negative coefficient, against what SK channels would do | Not reproduced |
-| 322 genes differ between PV and SST cells and are correlated with dAdap; 269 of them also correlate with half-width and 53 do not | Partially reproduced |
+| 322 genes differ between PV and SST cells and are correlated with dAdap; 269 of them also correlate with half-width and 53 do not | Not reproduced |
 | The unsupervised gene filter recovers the hypothesized genes Kcnc1, Kcnc3, Scn1a and Cacna1g | Reproduced |
 | Ryr3 is expressed more in SST cells and is positively correlated with dAdap but not with half-width | Reproduced |
 | Grm1 and Syt17 are correlated with dAdap | Reproduced |
@@ -95,10 +95,13 @@ from the releases of the same cells (NeMO and berenslab/mini-atlas), so most cla
 outside inputs and depend on two link claims that test the match. Four recordings are deposited
 twice under two cells, one in 000020 and three in 000008; the second copy is left out.
 
+The VIP and SNCG cells are more than the paper's, which does not say how it chose them. Three outcomes
+that depend on this are marked in the record, and the notebook shows them with the paper's cell numbers.
+
 The attempt record, with the reasons, the assumptions and the differences from the paper's method,
 is [`attempts/meng-2026-01.yaml`](../../attempts/meng-2026-01.yaml).
 
-- `01-mouse-visual-cortex.ipynb`: dandiset 000020, and the table of all outcomes. It streams about 134 GB.
+- `01-mouse-visual-cortex.ipynb`: dandiset 000020, and the table of all outcomes. It streams about 142 GB.
 - `02-mouse-motor-cortex.ipynb`: dandiset 000008, and the claims that compare the two.
 - `03-model.ipynb`: the Hodgkin-Huxley model.
 - `meng_ephys.py`: reading the files, spikes, half-width, dAdap and onset bursting.

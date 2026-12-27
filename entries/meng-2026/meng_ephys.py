@@ -27,7 +27,7 @@ for M1.
 
 Details the Methods leave open, taken from those scripts: a spike whose upstroke never passes 20 mV/ms
 in the 2 ms before its peak is a false positive and is dropped; the bounds and the starting values of the
-fits. The lower bound of c in the "methods" fit is 0, as f is a decaying exponential (a standard choice).
+fits and what the scripts do with a fit that fails (`fit_bounded`). The lower bound of c in the "methods" fit is 0, as f is a decaying exponential (a standard choice).
 The end of a spike is searched up to the next spike, at most 20 ms (standard choice; the scripts stop
 3 ms after the peak, too short for the widest spikes at 25 C).
 
@@ -40,6 +40,7 @@ noise and drift criteria (`passed`) and leaves them in. Both sets can be had her
 
 from __future__ import annotations
 
+import hashlib
 import io
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -105,11 +106,13 @@ def _text(x) -> str:
 
 # ---------------------------------------------------------------- spikes of one sweep
 
-def find_spikes(v: np.ndarray, dt: float, i_on: int, i_off: int, rule: str):
+def find_spikes(v: np.ndarray, dt: float, i_on: int, i_off: int, rule: str, marks: list | None = None):
     """Spike times (s from step onset) and half-widths (ms) in a voltage trace in mV.
 
     `dt` in s; the step runs from sample i_on to i_off. Times are those of the threshold crossing
-    ("methods") or of the peak ("code", whose table of spikes holds peak times)."""
+    ("methods") or of the peak ("code", whose table of spikes holds peak times). A list given as `marks`
+    receives, per spike, the detection threshold, peak time, peak, threshold voltage, and the voltage and
+    the two times between which the half-width is taken, for figures."""
     vmax, med = float(v.max()), float(np.median(v))
     if rule == "methods":
         thr = max(0.8 * min(vmax, 0.0) + 0.2 * med, -20.0)
@@ -151,6 +154,8 @@ def find_spikes(v: np.ndarray, dt: float, i_on: int, i_off: int, rule: str):
         t_f = f + (half - v[f]) / (v[f + 1] - v[f])
         times.append(((k if rule == "methods" else pk) - i_on) * dt)
         widths.append((t_f - t_r) * dt * 1000)
+        if marks is not None:
+            marks.append((thr, (pk - i_on) * dt, v[pk], vthr, half, (t_r - i_on) * dt, (t_f - i_on) * dt))
     return np.array(times), np.array(widths)
 
 
@@ -164,9 +169,9 @@ def _sweep_qc(v, i_on, rate) -> bool:
                 and abs(first.mean() - last.mean()) <= 1.0)
 
 
-def read_v1(asset_id: str) -> list[dict]:
-    """Depolarizing long square steps of one V1 file."""
-    f, out = open_asset(asset_id), []
+def steps_v1(asset_id: str):
+    """Depolarizing long square steps of one V1 file, as the arguments of `_sweep`."""
+    f = open_asset(asset_id)
     acq, stim = f["acquisition"], f["stimulus/presentation"]
     for key in acq:
         a = acq[key]
@@ -195,15 +200,14 @@ def read_v1(asset_id: str) -> list[dict]:
         amp = float(np.median(i[i_on:i_off + 1]))
         if amp <= 0:
             continue
-        out.append(_sweep(v, rate, i_on, i_off, amp, code, _sweep_qc(v, i_on, rate)))
-    return out
+        yield v, rate, i_on, i_off, amp, code, _sweep_qc(v, i_on, rate)
 
 
-def read_m1(asset_id: str) -> list[dict]:
-    """Depolarizing steps of one M1 file, and its RNA labels.
+def steps_m1(asset_id: str):
+    """Depolarizing steps of one M1 file, as the arguments of `_sweep`.
 
     The series are declared in volts and amperes with a conversion of 1; the values are mV and pA."""
-    f, out = open_asset(asset_id), []
+    f = open_asset(asset_id)
     acq = {int(a.attrs["sweep_number"]): a for a in f["acquisition"].values()}
     for s in f["stimulus/presentation"].values():
         a = acq.get(int(s.attrs["sweep_number"]))
@@ -218,8 +222,15 @@ def read_m1(asset_id: str) -> list[dict]:
         amp = float(np.median(i[i_on:i_off + 1]))
         if amp <= 0 or np.isnan(v).any() or i_off >= len(v):
             continue
-        out.append(_sweep(v, rate, i_on, i_off, amp, "step", True))
-    return out
+        yield v, rate, i_on, i_off, amp, "step", True
+
+
+def read_v1(asset_id: str) -> list[dict]:
+    return [_sweep(*s) for s in steps_v1(asset_id)]
+
+
+def read_m1(asset_id: str) -> list[dict]:
+    return [_sweep(*s) for s in steps_m1(asset_id)]
 
 
 def m1_cells() -> pd.DataFrame:
@@ -243,7 +254,8 @@ def m1_labels(asset_id: str) -> dict:
 
 
 def _sweep(v, rate, i_on, i_off, amp, code, passed) -> dict:
-    d = dict(amp=round(amp, 3), dur=(i_off - i_on + 1) / rate, rate=rate, code=code, passed=passed)
+    d = dict(amp=round(amp, 3), dur=(i_off - i_on + 1) / rate, rate=rate, code=code, passed=passed,
+             trace=hashlib.blake2b(v.tobytes(), digest_size=8).hexdigest())   # equal for identical traces
     if v[i_on:i_off + 1].max() < -20:                # below both detection thresholds
         for rule in RULES:
             d[rule] = (np.array([]), np.array([]))
@@ -331,29 +343,44 @@ SLOW_BOUNDS = ([-100, 1, 0], [500, 50, np.inf])                      # b, c, a
 BOTH_BOUNDS = ([0, 50, 0, 1, 0], [2000, 500, 100, 50, np.inf])       # b1, c1, b2, c2, a
 
 
-def fit_bounded(t, y):
+def fit_bounded(t, y, script=False):
     """The scripts' `multi_fitting`: one and two exponentials from four starts, keeping the fit with the
     smallest relative error below 0.5.
 
-    Returns (one, two): one = (a, b, c) or None; two = (b1, c1, b2, c2, a, p of b1) or None. A fast
-    amplitude without a standard error has p = 1 (the M1 script)."""
+    Returns (one, two): one = (a, b, c) or None; two = (b1, c1, b2, c2, a, p of b1) or None.
+
+    A two-exponential fit for which lmfit gives no standard error has no p-value. In both scripts the
+    division by it raises an error, the start is passed over, with its one-exponential fit, and a sweep
+    left without either fit has no dAdap (`script=True`). The Methods say nothing of this case; there the
+    fit is kept with p = 1, as an amplitude that cannot be told from 0 (standard choice)."""
     one = two = None
+    if script and len(t) < 5:                        # lmfit needs as many points as parameters
+        return None, None
     e1 = e2 = 0.5
     with np.errstate(all="ignore"):
         for b0 in STARTS:
+            if script:
+                q, se = leastsq_bounded(_both, _d_both, (500, 100, b0, 10, 2), *BOTH_BOUNDS, t, y)
+                if se is None:
+                    continue
             p, _ = leastsq_bounded(_slow, _d_slow, (b0, 10, 2), *SLOW_BOUNDS, t, y)
             e = np.sqrt(np.mean((1 - y / _slow(p, t)) ** 2))
             if e < e1 and p[0] + p[2] >= 0:
                 one, e1 = (p[2], p[0], p[1]), e
-            if len(t) < 6:
+            if script:
+                p = q
+            elif len(t) < 6:
                 continue
-            p, se = leastsq_bounded(_both, _d_both, (500, 100, b0, 10, 2), *BOTH_BOUNDS, t, y)
+            else:
+                p, se = leastsq_bounded(_both, _d_both, (500, 100, b0, 10, 2), *BOTH_BOUNDS, t, y)
             e = np.sqrt(np.mean((1 - y / _both(p, t)) ** 2))
             if e < e2:
                 q = 1.0
-                if se is not None and se[0] > 0:
+                if se is not None and se[0] > 0 and len(t) > 5:
                     q = float(2 * stats.t.sf(abs(p[0] / se[0]), len(t) - 5))
                 two, e2 = (*p, q), e
+    if script and (one is None or two is None):
+        return None, None
     return one, two
 
 
@@ -383,7 +410,7 @@ def fit_sweeps(sweeps: list[dict], region: str) -> pd.DataFrame:
     script's 6 is used and the count is kept, so that either limit can be applied."""
     rows, need = [], 10 if region == "V1" else 6
     for k, s in enumerate(sweeps):
-        d = dict(k=k, amp=s["amp"], dur=s["dur"], passed=s["passed"])
+        d = dict(k=k, amp=s["amp"], dur=s["dur"], passed=s["passed"], trace=s["trace"])
         for rule, x in zip(RULES, "mc"):
             t, w = s[rule]
             d[f"n_{x}"], d[f"last_{x}"] = len(t), t[-1] if len(t) else np.nan
@@ -401,7 +428,7 @@ def fit_sweeps(sweeps: list[dict], region: str) -> pd.DataFrame:
             y, x0 = 1 / np.diff(t), t[:-1]
             if len(y) < 4:
                 continue
-            one, two = fit_bounded(x0, y)
+            one, two = fit_bounded(x0, y, script=rule == "code")
             if rule == "methods":
                 one = fit_one_free(x0, y)
             d[f"dadap_{x}"], d[f"dadap06_{x}"] = _dadap(one, 1.0), _dadap(one, 0.6)
@@ -439,25 +466,80 @@ def load_cells(region: str, jobs: pd.DataFrame, workers: int = 5):
     return pd.concat(out, ignore_index=True), errors
 
 
+def shared_traces(sweeps: pd.DataFrame) -> pd.DataFrame:
+    """Pairs of cells with a depolarizing step in common, sample by sample (equal digest of the voltage)."""
+    one = sweeps.drop_duplicates(["cell", "trace"])
+    n = one.groupby("cell").size()
+    both = one[one.trace.duplicated(keep=False)][["cell", "trace"]]
+    both = both.merge(both, on="trace")
+    both = both[both.cell_x < both.cell_y].groupby(["cell_x", "cell_y"]).size().rename("identical").reset_index()
+    return both.assign(steps_x=both.cell_x.map(n), steps_y=both.cell_y.map(n))
+
+
+# ---------------------------------------------------------------- figures
+
+def plot_spikes(ax, step, title=""):
+    """The voltage of one step with the spikes of the rules of the Methods: detection threshold (dashed),
+    peaks (dots), threshold voltage (crosses) and half-width (bars). The second axis shows one spike."""
+    v, rate, i_on, i_off, amp, *_ = step
+    marks = []
+    _, widths = find_spikes(v, 1 / rate, i_on, i_off, "methods", marks)
+    t, m = (np.arange(len(v)) - i_on) / rate, marks[len(marks) // 2]
+    for a, s in zip(ax, (1, 1000)):
+        a.plot(t * s, v, lw=.6, color="0.3")
+        a.axhline(m[0], ls="--", lw=.8, color="tab:orange")
+        a.plot([q[1] * s for q in marks], [q[2] for q in marks], ".", color="tab:red", ms=4)
+        for q in marks:
+            a.plot([q[5] * s, q[6] * s], [q[4]] * 2, color="tab:blue", lw=2)
+        a.set_ylabel("mV")
+    ax[1].axhline(m[3], ls=":", lw=.8, color="tab:green")
+    ax[0].set(xlim=(-.05, (i_off - i_on) / rate + .05), xlabel="time from step onset (s)", title=title)
+    ax[1].set(xlim=(m[1] * 1000 - 2, m[1] * 1000 + 4), xlabel="time from step onset (ms)", title="one spike")
+    print(f"{title}, {amp:.0f} pA: {len(marks)} spikes, detection threshold {m[0]:.1f} mV; peaks {min(q[2] for q in marks):.0f} to "
+          f"{max(q[2] for q in marks):.0f} mV; threshold voltage {min(q[3] for q in marks):.0f} to {max(q[3] for q in marks):.0f} mV; "
+          f"half-width {widths.min():.3f} to {widths.max():.3f} ms, mean without the first {widths[1:].mean():.3f} ms")
+
+
+def plot_rate_fit(ax, sweep, title=""):
+    """1/ISI of one sweep (as `read_v1` gives it) with the two-exponential fit and its slow part."""
+    t = sweep["methods"][0][1:]
+    x, y = t[:-1], 1 / np.diff(t)
+    b1, c1, b2, c2, a, p = fit_bounded(x, y)[1]
+    g = np.linspace(x[0], x[-1], 400)
+    ax.plot(x, y, "k.", ms=4)
+    ax.plot(g, _both((b1, c1, b2, c2, a), g), color="tab:red", lw=1)
+    ax.plot(g, _slow((b2, c2, a), g), "--", color="tab:blue", lw=1)
+    ax.set(xlabel="time from step onset (s)", ylabel="1/ISI (Hz)", title=f"{title}\nb1 {b1:.0f} Hz, p {p:.1g}")
+    print(f"{title}, {sweep['amp']:.0f} pA: first rates {np.round(y[:4]).astype(int).tolist()} Hz, last {y[-1]:.0f}; fast b1 {b1:.0f} Hz, c1 {c1:.0f}/s, "
+          f"p {p:.2g}, worth {b1 * np.exp(-c1 * x[0]):.0f} Hz at the first interval ({x[0] * 1000:.0f} ms); slow b2 {b2:.0f}, c2 {c2:.1f}, a {a:.0f}")
+
+
 # ---------------------------------------------------------------- from sweeps to cells
 
 def _bh(p):
     return stats.false_discovery_control(np.clip(p, 0, 1))
 
 
-def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passed_only=False) -> pd.DataFrame:
+def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passed_only=False, tie="first") -> pd.DataFrame:
     """One row per cell that spikes: rheobase, largest current over rheobase, hw, dadap, p_ob, rate_ob.
 
     V1: rule "methods" or "code" (module docstring). M1: reading "a", the paper's M1 script (last spike
     after 0.5 s, 6 spikes, f(0.6 s), dAdap above -0.2), or "b", the Methods where a 0.6 s step can meet
     them (last spike after 0.5 s, 10 spikes, f(1 s)); the spikes follow `rule` in both.
     p_ob is the lowest p of the fast amplitude over the sweeps of the cell, rate_ob the rate of that
-    sweep. "methods": every sweep of 10 spikes, Benjamini-Hochberg over them, rate b1. "code": sweeps
-    above 1.5 times rheobase that meet the dAdap criteria, no correction in V1 and times the number of
-    sweeps in M1, first instantaneous rate minus the slow component."""
+    sweep. "methods": every sweep of 10 spikes, Benjamini-Hochberg over them, rate b1. "code": the
+    sweeps that meet the dAdap criteria (above 1.5 times rheobase, in M1 also below 4 times), no
+    correction in V1 and times the number of sweeps in M1, first instantaneous rate minus the slow
+    component. Both scripts fit no sweep that comes after the one with the most spikes, in order of current.
+
+    More than half of the V1 cells have several sweeps of the same current. The Methods take "the first"
+    sweep that meets the criteria: the lowest current and, of equal ones, the first recorded (`tie`
+    "first"). The V1 script orders the sweeps by current with a sort that leaves equal ones in no fixed
+    order. `tie` "last" takes the last recorded, to show how much this matters."""
     x = rule[0]
     if passed_only:
         sw = sw[sw.passed]
+    sw = sw.assign(order=sw.k if tie == "first" else -sw.k).sort_values(["cell", "amp", "order"], ignore_index=True)
     n = sw[f"n_{x}"]
     top = 50 if rule == "code" else 39
     w = sw[(n >= 2) & (n <= top)].groupby("cell")[[f"hw_sum_{x}", f"hw_n_{x}"]].sum()
@@ -474,11 +556,13 @@ def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passe
         last, need, top_ratio = 0.5, 6 if reading == "a" else 10, 4
         good = dad > -0.2 if reading == "a" else dad.notna()
     ok = good & (ratio > 1.5) & (ratio < top_ratio) & (n >= need) & (sw[f"last_{x}"] > last)
-    hero = sw[ok].sort_values("amp").groupby("cell").k.first()
-    out["dadap"] = sw.assign(d=dad)[ok].sort_values("amp").groupby("cell").d.first()
+    if rule == "code":                               # up to the first sweep with the most spikes
+        ok &= sw.index <= sw.cell.map(n.groupby(sw.cell).idxmax())
+    hero = sw[ok].groupby("cell").k.first()
+    out["dadap"] = sw.assign(d=dad)[ok].groupby("cell").d.first()
     out["hero"] = hero
     if rule == "code":
-        s = sw[good & (ratio > 1.5) & (n >= need) & (sw[f"last_{x}"] > last)]
+        s = sw[ok]
         rate = "ob_rec_c"
     else:
         s, rate = sw[n >= need], "b1_m"
@@ -489,8 +573,8 @@ def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passe
         s["p"] = (s[f"p_ob_{x}"] * s.groupby("cell").k.transform("size")).clip(upper=1)
     else:
         s["p"] = s[f"p_ob_{x}"]
-    s = s.sort_values(["p", f"p_ob_{x}"]).groupby("cell").first()
-    out["p_ob"], out["rate_ob"] = s["p"], s[rate]
+    s = s.sort_values(["p", f"p_ob_{x}", "amp", "order"]).groupby("cell").first()
+    out["p_ob"], out["rate_ob"], out["ob_sweep"] = s["p"], s[rate], s["k"]
     return out
 
 

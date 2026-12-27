@@ -163,7 +163,7 @@ def basic_qc(counts, min_cells=100, genes=6600, genes_max=15000, depth=6e5, dept
 
 
 def prevalent(log_cpm: pd.DataFrame, cls: pd.Series, q=0.1) -> pd.Index:
-    """Genes not in the lowest tenth of the number of expressing cells, in every cell class."""
+    """Genes not in the lowest tenth of the number of expressing cells, in every group of `cls`."""
     keep = np.ones(len(log_cpm), bool)
     for c in cls.unique():
         n = (log_cpm.loc[:, (cls == c).values].values > 0).sum(1)
@@ -174,10 +174,14 @@ def prevalent(log_cpm: pd.DataFrame, cls: pd.Series, q=0.1) -> pd.Index:
 # ---------------------------------------------------------------- averages and regressions
 
 def assemble(cells: pd.DataFrame, counts: pd.DataFrame, score: pd.Series, genes=6600, depth=6e5, cs=0.2,
-             min_cells=100, genes_max=15000, depth_max=np.inf, group="ttype", per_class=True):
+             min_cells=100, genes_max=15000, depth_max=np.inf, group="ttype", per_class=False):
     """From cells with recordings to type averages, in the order of the paper's code: quality control of
     the count matrix, contamination score, log2(CPM + 1), join with `cells` (one row per cell with
     sample, ttype, cls, hw, dadap), prevalence filter, averages.
+
+    The filter drops the genes in the lowest tenth of prevalence. The Methods describe one distribution over
+    the cells analysed (per_class False); the paper's code (V1_Patchseq_analysis_pipeline.Rmd) filters within each cell class
+    and keeps the genes that pass in all (per_class True).
 
     Returns a dict: passed (samples that pass the transcriptomic steps), raw (their counts), cells, log
     (log2(CPM + 1) of all genes kept in quality control), types, expr."""
