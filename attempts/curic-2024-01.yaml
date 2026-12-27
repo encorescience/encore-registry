@@ -1,0 +1,1332 @@
+schema_version: 3
+id: curic-2024-01
+datasets:
+- archive: zenodo
+  id: '19013351'
+  version: '19013351'
+  doi: 10.5281/zenodo.19013351
+  relation: primary
+paper: doi:10.1038/s41467-024-51399-2
+date: '2026-12-27'
+entry: curic-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52058489146
+inputs:
+- what: Sizes and durations of the avalanches of the paper's own signal for 53 recordings (avalancheStatistics_thresh=1.mat),
+    and one sample recording of that signal (SampleRecording_128x128_movementFramesRemoved.mat). Deposited
+    by the paper's authors for this paper.
+  source: Zenodo doi:10.5281/zenodo.12725850
+- what: Mask of cortical pixels on the 128 x 128 grid (mask.mat), and the paper's code, read for method
+    details.
+  source: https://github.com/davorcuricGit/anestheticsAnalysis at commit 127ec911f14348eef7351c390b6c3f62815a33da
+- what: Names and outlines of cortical areas, from the Allen CCF 2017 annotation volume at 25 um (annotation_25.nrrd,
+    MD5 5012b7fa0c0fd23dc455462e9b6298f4) and the Allen structure ontology, graph 1.
+  source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017/annotation_25.nrrd
+    and http://api.brain-map.org/api/v2/structure_graph_download/1.json
+outcomes:
+- claim: fig1c-qw-pcf-zero-crossing
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig1c-qw-pcf-zero-crossing
+  measured: 5.67
+  notes: The mean curve crosses zero at 5.67 pixels, and the recordings' own crossings average 5.99 (SD
+    1.49, range 4.9 to 10.4), against 8 +/- 2. The result sits on the edge of the tolerance. In bins centred
+    on 2, 4, 6 the two readings are 5.78 and 6.10, and only the last is within tolerance; in bins of 1
+    pixel the crossing is at 5.26. In the one recording for which the paper's own signal is public (recording
+    2, companion record) the crossing is at 6.6 on that signal and 5.9 on the deposited trace, so the
+    deconvolution may account for the shortfall. The correlation at the shortest distance is 0.103, against
+    about 0.08 in Figure S6b.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - The partial correlations come from the inverse of the sample covariance, or its pseudo-inverse where
+    that is singular, without regularisation, in distance bins of 2 pixels starting at 0. The paper does
+    not give either, so both are assumed. Bins centred on 2, 4, 6 are shown.
+  assumed: true
+- claim: qw-avalanche-rate
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:qw-avalanche-rate
+  measured: 11.9
+  notes: Over the full 7.5 min (reading b) the 12 recordings average 11.9 avalanches per second (SD 6.3,
+    range 5.4 to 26.0), against 13 +/- 6. The retained time (reading a) is not public. The segments over
+    10 s that the dataset keeps give 19.5, an overestimate that is just outside. The mean number per recording
+    is 5335 (SD 2844), which fits the rate and not the printed 7(2) x 10^2, so that number looks like
+    a misprint of 10^3. On the dataset the rate is 8.2 per second of movement-free time in one hemisphere.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - Reading (b) of the duration is assumed, as reading (a) cannot be computed from public data.
+  assumed: true
+- claim: fig1d-qw-size-exponent
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig1d-qw-size-exponent
+  measured: 1.195
+  notes: The mean exponent over 12 recordings is 1.195 (SD 0.112). The typical Smax/Smin is 10^3.58 as
+    a geometric mean, inside 10^3.5 to 10^4.5, and 10^3.33 as a median, outside it. With candidate bounds
+    in steps of 1.1 in place of 1.2, which can find wider domains, both are inside (10^3.67 and 10^3.52).
+    The other readings of the domain also give exponents within tolerance (1.157 to 1.222) but ranges
+    near 10^3 (10^2.91 to 10^3.44), so the exponent is robust and the four orders of magnitude are not.
+    The deconvolved trace gives 1.153 (0.060) over 10^4.16.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - '"Typical" is taken as the geometric mean, reading (b), since the claim is about an order of magnitude.'
+  assumed: true
+- claim: s2-qw-duration-exponent
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:s2-qw-duration-exponent
+  measured: 1.794
+  notes: The mean exponent is 1.794 (SD 0.330) over a median Tmax/Tmin of 14, against 1.7(2) over about
+    one order of magnitude. Over five seeds it is 1.78 to 1.79. Refitted surrogates give 1.71 (1.71 to
+    1.76 over the seeds) and the domain with the most avalanches 2.31, over a range of 2.5 only. The deconvolved
+    trace gives 1.880 (0.215).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - Durations of the companion file, given in seconds, were converted to frames at 50 Hz.
+  assumed: true
+- claim: qw-scaling-relation
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:qw-scaling-relation
+  measured:
+  - 0.143
+  - 0.346
+  - 11
+  notes: The predicted gamma is 0.346 (paper 0.34(9)) and the relation holds in 11 of 11 testable recordings,
+    within one of the paper's 10 of 12, but the fitted gamma is 0.143 (SD 0.058) against 0.31(4). With
+    the avalanches of each size bin not cut to the duration domain, as S2's text has it, the fitted gamma
+    is 0.303 (0.038) and all three numbers agree with the paper. The count depends on the errors. With
+    each fit's own error and the code's formula the relation holds in 0 to 4 recordings at one sigma.
+    Over five seeds the fitted gamma is 0.143 to 0.145, the predicted one 0.346 to 0.376, and the count
+    does not change.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
+    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
+  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
+    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
+    applies, and both are printed.
+  assumed: true
+- claim: fig1d-space-shuffle
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig1d-space-shuffle
+  notes: Shuffling the pixels' positions changes the density by a mean of 0.718 log10 units inside the
+    fitting domain and 0.207 below it, against 0.407 above it (0.713 to 0.724, 0.197 to 0.207 and 0.392
+    to 0.424 over five seeds). The difference above it is a constant factor from the greater number of
+    small avalanches (70,703 against 25,710). The avalanches above Smax are as many (1258 against 1205),
+    as large (up to 35.6 in both) and distributed alike (0.035 log10 units), so the tail is kept. A new
+    permutation in each frame, and the trace above 1 SD, give the same picture.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  assumed: true
+- claim: temporal-shuffle-system-sized
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:temporal-shuffle-system-sized
+  notes: After each pixel's signal is shifted by its own random lag, one avalanche spans every movement-free
+    segment of all 12 recordings from its first to its last frame and holds all active pixels (share 1.0000),
+    with at most one more avalanche in a segment. Unshuffled, the largest avalanche holds a median of
+    0.166 of the active pixels and a segment has a median of 170 avalanches. The result is the same under
+    five seeds and for the trace above 1 SD.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - The shift is cyclic over the movement-free frames the dataset keeps, joined in order, and avalanches
+    are then found within each segment.
+  assumed: true
+- claim: fig2b-lowdose-pcf-unchanged
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig2b-lowdose-pcf-unchanged
+  notes: The isoflurane 1% and ketamine 10 mg/kg curves lie within one SD of quiet wakefulness at every
+    distance below its zero crossing (largest deviations 0.5 and 1.0 SD). The pentobarbital 12.5 mg/kg
+    curve does not (-1.9, 1.7 and 2.1 SD), although the change is small (0.096 against 0.103 at the shortest
+    distance). The zero crossings are at 6.0, 5.0 and 6.4 pixels against 5.7 in quiet wakefulness; that
+    of ketamine is outside 8 +/- 2, as is that of quiet wakefulness here. The paper's statement of no
+    significant change holds for two of the three drugs.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - The partial correlations come from the inverse of the sample covariance, or its pseudo-inverse where
+    that is singular, without regularisation, in distance bins of 2 pixels starting at 0. The paper does
+    not give either, so both are assumed. Bins centred on 2, 4, 6 are shown.
+  assumed: true
+- claim: fig2c-lowdose-size-exponents
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig2c-lowdose-size-exponents
+  measured:
+  - 1.225
+  - 1.103
+  - 1.08
+  notes: The three mean exponents are within tolerance (1.225 (0.038), 1.103 (0.076) and 1.080 (0.143)),
+    and three pentobarbital recordings have tau below 1, as in the paper. The reduction of the fitting
+    domain is not seen. Smax/Smin is 10^3.66, 10^4.04 and 10^3.41 (medians) against 10^3.33 in quiet wakefulness,
+    so isoflurane and ketamine have wider domains than quiet wakefulness, under geometric means as well
+    (10^3.79 and 10^4.14 against 10^3.58).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  assumed: true
+- claim: lowdose-duration-exponents
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:lowdose-duration-exponents
+  measured:
+  - 1.626
+  - 1.956
+  - 1.337
+  notes: Isoflurane (1.626, SD 0.364) and ketamine (1.956, 0.248) are within tolerance of 1.5(2) and 1.9(3).
+    Pentobarbital is 1.337 (0.563) against 1.7(2), lowered by one recording at 0.36. With the analytic
+    KS p-value it is 1.49 (0.37), just outside. Over five seeds the means are 1.48 to 1.63, 1.94 to 1.96
+    and 1.34 to 1.37.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  assumed: true
+- claim: lowdose-scaling-relation
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:lowdose-scaling-relation
+  measured:
+  - 0.272
+  - 0.202
+  - 0.14
+  - 0.56
+  - 0.143
+  - 0.1
+  - 6
+  - 7
+  - 3
+  notes: The relation holds within two sigma in 6 of 6 isoflurane, 7 of 7 testable ketamine and 3 of 3
+    testable pentobarbital recordings, against 6/6, 5/7 and 3/3. The fitted gammas (0.272, 0.202 and 0.140)
+    are below the paper's (0.41, 0.28, 0.28). Of the predicted ones only ketamine's agrees (0.143 against
+    0.10(8); isoflurane 0.560 against 0.51(2), pentobarbital 0.100 against 0.31(6)). Without the cut to
+    the duration domain the fitted gammas are 0.412, 0.299 and 0.272, all within tolerance, and ketamine
+    holds in 5 to 7 recordings, depending on the errors. With each fit's own error and the code's formula
+    the relation holds in as few as 4, 1 and 1. The counts are the same under five seeds.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
+    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
+  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
+    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
+    applies, and both are printed.
+  assumed: true
+- claim: fig2d-lowdose-ks-distance
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig2d-lowdose-ks-distance
+  measured:
+  - 0.084
+  - 0.109
+  - 0.078
+  - 0.167
+  notes: Quiet wakefulness (0.084, SD 0.035), isoflurane (0.109, 0.022) and pentobarbital (0.167, 0.101)
+    are within tolerance. Ketamine is 0.078 (0.026), as close to quiet wakefulness as its own recordings,
+    against 0.15(5). Under reading (a) of the common domain all four are near 0.3 (0.294 to 0.333) and
+    none agrees. On the deconvolved trace the order is the paper's (0.068, 0.101, 0.132 and 0.261 for
+    transients).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The common domain of the KS distance is assumed to be the fitting domain of the pooled quiet wakefulness
+    sizes (reading b of M5). In reading (a) the lower bound is one pixel, and as the recordings differ
+    in their number of pixels their smallest sizes do not coincide, which alone gives distances near 0.3
+    between quiet wakefulness recordings.
+  assumed: true
+- claim: lowdose-size-exponent-not-different
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:lowdose-size-exponent-not-different
+  notes: No comparison of per-recording exponents with quiet wakefulness is significant after correction.
+    Rank-sum p = 0.82, 0.041 and 0.083, Holm-corrected 0.82, 0.12 and 0.17, with differences of medians
+    of 0.004, -0.096 and -0.137. All four readings of the fitting domain agree (smallest corrected p 0.055),
+    and so does the family of six. The groups are small, and absence of a difference is weakly tested.
+    The deconvolved transients do differ from quiet wakefulness for all three drugs (corrected p at most
+    0.018).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The readings of the fitting domain (largest range or most avalanches, KS p-value with or without refitted
+    surrogates) are all shown and give one outcome.
+- claim: lowdose-ks-only-pentobarbital-differs
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:lowdose-ks-only-pentobarbital-differs
+  notes: No low-dose anesthetic differs from quiet wakefulness in KS distance. Under reading (b) of the
+    common domain the p-values are 0.15, 0.67 and 0.083 (corrected 0.30, 0.67 and 0.25), and under reading
+    (a) 0.18, 0.11 and 0.62. Pentobarbital has the largest distance under (b), as in the paper, but its
+    spread is wide. On the dataset's deconvolved trace above 1 SD, only pentobarbital differs (p = 0.0013,
+    corrected 0.0039), as the paper says; with transients ketamine differs too.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - Both readings of the common domain are shown and give one outcome.
+- claim: surgical-two-dynamical-modes
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_curic_2024.ipynb
+  output: phase-space
+  notes: Whether the deposited labels follow the dynamics could not be tested. The paper judges the phase-space
+    density of its filtered signal, which is public for one quiet wakefulness recording only. On that
+    signal the density is broad and Gaussian (maximum 0.49 at 0.16 SD from the origin). On the deposited,
+    deconvolved trace the paper's reference pattern is absent. After filtering at 0.1 to 15 Hz again,
+    8 of 12 quiet wakefulness recordings show a hollow centre, the mark of wave-like dynamics, so the
+    visual rule cannot be applied. Three of the seven ketamine 100 mg/kg recordings are missing as well.
+    Two things are consistent with the claim. The supplied labels have the paper's counts for isoflurane
+    (7 and 3), and 5 of the 7 predominant isoflurane recordings have a sharper central peak than any quiet
+    wakefulness recording, while none of the 3 awake-like ones has.
+- claim: s3-lowdose-phase-space-like-qw
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_curic_2024.ipynb
+  output: phase-space
+  notes: Whether the deposited labels follow the dynamics could not be tested. The paper judges the phase-space
+    density of its filtered signal, which is public for one quiet wakefulness recording only. The deconvolved
+    traces of quiet wakefulness are not Gaussian in phase space themselves (8 of 12 have a hollow centre
+    after filtering), so whether the low doses resemble the paper's quiet wakefulness cannot be judged.
+    The low-dose and pentobarbital 80 mg/kg densities are printed beside them.
+- claim: fig3b-surgical-pcf
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig3b-surgical-pcf
+  notes: At the shortest distance isoflurane 2% lowers the partial correlation by half (0.048 against
+    0.103, 13.7 SDs of quiet wakefulness), and ketamine 100 mg/kg (0.0735, 7.3 SDs) and pentobarbital
+    80 mg/kg (0.094, 2.2 SDs) lower it by less, as the paper says. The isoflurane curve is not below the
+    band at every distance under the zero crossing. From 3 pixels on it is above quiet wakefulness (by
+    11.7 SDs at 5 pixels) and reaches zero only at 17.3 pixels, so it is lower and broader, which fits
+    the Discussion. One isoflurane recording has a negative first value (-0.025); it needed the pseudo-inverse.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - The partial correlations come from the inverse of the sample covariance, or its pseudo-inverse where
+    that is singular, without regularisation, in distance bins of 2 pixels starting at 0. The paper does
+    not give either, so both are assumed. Bins centred on 2, 4, 6 are shown.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - Three of the seven ketamine 100 mg/kg recordings, all of the predominant kind, are not in the dataset,
+    so three of six are used.
+  - For pentobarbital 80 mg/kg the dataset has recordings 30 and 60 min after administration, and the
+    paper does not say which it used. The 30 min ones are assumed; the 60 min ones are shown.
+  assumed: true
+- claim: fig3c-ketamine-characteristic-size
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig3c-ketamine-characteristic-size
+  notes: Over the six predominant recordings the size density has a local maximum at S = 1.06, where it
+    is 0.856 against 0.012 in quiet wakefulness, and 81% of avalanches are larger than 0.3, against 6%.
+    In the three recordings of the dataset the deconvolved transients also have maxima above quiet wakefulness,
+    at 2.1 and 5.3.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+- claim: fig3c-isoflurane-fewer-large
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig3c-isoflurane-fewer-large
+  notes: The isoflurane 2% density is below quiet wakefulness in 26 of 30 bins above S = 0.1 and in 14
+    of 18 above S = 1, and the shares of avalanches above those sizes are 0.0086 against 0.0795 and 0.0050
+    against 0.0348. The deconvolved trace agrees under all three definitions of an event. By recording,
+    5 of 7 have about 0.3% of their avalanches or fewer above 1; the two others are above every quiet
+    wakefulness recording or among them (26%, of 34 avalanches only, and 5.4%).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+- claim: table1-surgical-not-scale-free
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:table1-surgical-not-scale-free
+  notes: A passing power-law domain exists in 12 of the 13 predominant recordings (reading a), and one
+    of at least 10^2.5 in 4 of 7 isoflurane and all 6 ketamine recordings (reading b), so by the paper's
+    stated condition most of them would count as scale-free. The fits differ from quiet wakefulness in
+    their exponents (isoflurane 0.65 to 2.11) and, for ketamine, in the peak near S = 1. With refitted
+    surrogates 4 of 7 and 1 of 6 have no domain of 10^2.5, but so do 3 of 12 quiet wakefulness recordings.
+    The paper must have used a further rule that it does not state.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - The least width of 10^2.5 in reading (b) is the claims file's; the paper gives none.
+  assumed: true
+- claim: isoflurane-larger-radius-no-change
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:isoflurane-larger-radius-no-change
+  notes: With r = 14 in place of 8 the KS distances from quiet wakefulness do not change (means 0.168
+    and 0.152, rank-sum p = 0.90). The reduction of large avalanches is still present above S = 0.1 (24
+    of 37 bins, share 0.168 against 0.195) and no longer above S = 1 (12 of 25 bins, 0.1005 against 0.0939).
+    For the trace above 1 SD both parts hold (p = 0.81; 21 of 29 bins above S = 1, 0.081 against 0.214).
+    The KS distance between the pooled distributions at the two radii is 0.213.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - The common domain of the KS distance is assumed to be the fitting domain of the pooled quiet wakefulness
+    sizes (reading b of M5). In reading (a) the lower bound is one pixel, and as the recordings differ
+    in their number of pixels their smallest sizes do not coincide, which alone gives distances near 0.3
+    between quiet wakefulness recordings.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: pentobarbital-high-dose-exponents
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:pentobarbital-high-dose-exponents
+  measured:
+  - 1.039
+  - 1.821
+  notes: The mean size exponent over the four recordings is 1.039 (SD 0.068), against 1.04(8), and the
+    mean duration exponent 1.821 (0.522), against 1.8(5); over five seeds the latter is 1.81 to 1.82.
+    On the deconvolved trace the size exponents are lower (0.827 for transients at 30 min).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  assumed: true
+- claim: pentobarbital-exponent-differs-from-qw
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:pentobarbital-exponent-differs-from-qw
+  notes: At 80 mg/kg the median exponent is 1.068 against 1.212 in quiet wakefulness (rank-sum p = 0.030,
+    4 against 12 recordings), and with both doses pooled it is 1.068 (p = 0.016). The paper has p = 0.004.
+    Corrected over the two doses the first p is 0.059. On the deconvolved trace the difference is larger
+    (p = 0.0011 for transients). Under the other readings of the fitting domain p is 0.013 to 0.030 at
+    80 mg/kg.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The dose is not named in the paper; reading (a), 80 mg/kg alone, is judged first, and (b) agrees.
+  - All readings of the fitting domain are shown and give one outcome under reading (a) of the dose.
+- claim: pentobarbital-high-dose-scaling
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:pentobarbital-high-dose-scaling
+  measured:
+  - 0.197
+  - 0.096
+  - 3
+  notes: The predicted gamma is 0.096 against 0.1(1), the fitted one 0.197 against 0.25(5), just out of
+    tolerance, and the relation holds in 3 of 3 testable recordings against 2 of 3. Without the cut to
+    the duration domain the fitted gamma is 0.284, and the relation holds in 2 of 3 under several readings
+    of the errors, as in the paper. The count is the same under five seeds.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
+    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
+  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
+    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
+    applies, and both are printed.
+  assumed: true
+- claim: fig3d-surgical-ks-distance
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig3d-surgical-ks-distance
+  measured:
+  - 0.399
+  - 0.744
+  - 0.169
+  notes: Isoflurane 2% is at 0.399 (SD 0.149), ketamine 100 mg/kg at 0.744 (0.083) and pentobarbital 80
+    mg/kg at 0.169 (0.098), against 0.4(1), 0.6(2) and 0.2(1). The first two are far above their low doses
+    (0.109 and 0.078), and pentobarbital is at its low-dose level (0.167). With the awake-like recordings
+    included isoflurane is at 0.292, just out of tolerance. Reading (a) of the common domain gives 0.434,
+    0.769 and 0.350.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The common domain of the KS distance is assumed to be the fitting domain of the pooled quiet wakefulness
+    sizes (reading b of M5). In reading (a) the lower bound is one pixel, and as the recordings differ
+    in their number of pixels their smallest sizes do not coincide, which alone gives distances near 0.3
+    between quiet wakefulness recordings.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: awake-like-ketamine-rate
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:awake-like-ketamine-rate
+  measured:
+  - 12.2
+  - 2.9
+  notes: Over 7.5 min the awake-like recording has 12.2 avalanches per second and the six others 2.9 (SD
+    1.2, at most 4.1), against 15 and 4 +/- 1. The awake-like rate is within the range of quiet wakefulness
+    (13 +/- 6) and above every other ketamine recording. Over the movement-free time, known only for the
+    four recordings in the dataset, the rates are 17.9 against 4.8, 5.2 and 5.5. The paper's values lie
+    between the two readings.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - The movement-free time is that of the segments over 10 s that the dataset keeps, so the rates of reading
+    (a) are overestimates.
+- claim: awake-like-exponents
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:awake-like-exponents
+  measured:
+  - 1.166
+  - 1.09
+  - 1.706
+  - 1.759
+  notes: Both size exponents agree (isoflurane 1.166 (SD 0.047) against 1.17(4), ketamine 1.090 against
+    1.05(5)), over 10^4.16 and 10^3.64. The ketamine duration exponent agrees (1.759 against 1.8(3)),
+    and the isoflurane one does not (1.706 (0.191) against 1.5(1)). The duration exponents are 1.71 and
+    1.76 under all five seeds.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: awake-like-scaling-relation
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:awake-like-scaling-relation
+  measured:
+  - 0.268
+  - 0.234
+  - 0.27
+  - 0.119
+  notes: The pattern holds. With the code's error formula and the standard error of the fitted slope the
+    relation holds in 3 of 3 isoflurane recordings and fails in the ketamine one, under five seeds; with
+    the residual scale stats.s in place of the standard error it holds in the ketamine recording too.
+    Of the four values only the ketamine gamma agrees (0.270 against 0.27(3)). The others are 0.268 against
+    0.37(3), 0.234 against 0.33(6) and 0.119 against 0.06(2). Without the cut to the duration domain the
+    isoflurane gamma is 0.366, within tolerance.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
+    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
+  - For the ketamine recording the errors are 1.96 standard errors of the maximum likelihood estimates
+    (Table 1 legend, "95th percentile").
+  - The error of the fitted gamma is assumed to be the standard error of the slope, the reading under
+    which the paper's pattern can occur.
+  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
+    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
+    applies, and both are printed.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: awake-like-lowest-ks-distance
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:awake-like-lowest-ks-distance
+  notes: Within each drug every awake-like recording is closer to quiet wakefulness than every other one.
+    Isoflurane 0.02, 0.05 and 0.06 against 0.13 to 0.57, ketamine 0.10 against 0.60 to 0.85. Across all
+    surgical-plane recordings this fails only because pentobarbital 80 mg/kg has two recordings at 0.08
+    and 0.09. Under reading (a) of the common domain it fails for isoflurane, and on the deconvolved trace
+    as well.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The common domain of the KS distance is assumed to be the fitting domain of the pooled quiet wakefulness
+    sizes (reading b of M5). In reading (a) the lower bound is one pixel, and as the recordings differ
+    in their number of pixels their smallest sizes do not coincide, which alone gives distances near 0.3
+    between quiet wakefulness recordings.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: figs6b-awake-like-pcf
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs6b-awake-like-pcf
+  notes: The awake-like curves lie within one SD of quiet wakefulness at every distance below its zero
+    crossing (largest deviations 0.9 SD for isoflurane and 0.7 for ketamine) and are far closer to it
+    than the predominant isoflurane curve (mean difference 0.0008 and 0.0010 against 0.0198). Their zero
+    crossings, 5.0 and 5.9 pixels, are outside 8 +/- 2, as is that of quiet wakefulness here (5.7). The
+    resemblance holds; the absolute distance does not.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - The partial correlations come from the inverse of the sample covariance, or its pseudo-inverse where
+    that is singular, without regularisation, in distance bins of 2 pixels starting at 0. The paper does
+    not give either, so both are assumed. Bins centred on 2, 4, 6 are shown.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: fig4-qw-initiation-regions
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig4-qw-initiation-regions
+  measured: 0.419
+  notes: The Gini coefficient is 0.419 against 0.437, within 10%, under both weightings (0.422) and without
+    a size limit (0.417). The regions the Methods' rule selects include the mouth and nose areas of SSp
+    and MOs, with MOp and SSs, but not the retrosplenial area, under either placement of the atlas. RSP
+    holds 11% of the map and has a visible but lower maximum near the midline. With the trace above 1
+    SD the coefficient is 0.216. By recording it is 0.37 to 0.58.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - Smin is that of each recording's fit to the deconvolved avalanches, and that of the pooled quiet wakefulness
+    fit for the predominant isoflurane 2% and ketamine 100 mg/kg recordings (reading a of M9). Maps are
+    averaged with the number of initiating points as weights (reading a).
+  - The position of the atlas on the pixels is not given. The scales and position that best match the
+    outline of the cortical mask are assumed; the camera's nominal scale is shown.
+  assumed: true
+- claim: fig4-pentobarbital-maps
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig4-pentobarbital-maps
+  notes: The Gini coefficient falls from 0.419 in quiet wakefulness to 0.358 at 12.5 mg/kg and is higher
+    again at 80 mg/kg (0.397 at 30 min, 0.391 at 60 min), though not above quiet wakefulness. The selected
+    regions at 80 mg/kg are those of quiet wakefulness (mouth, nose, MOp, MOs, SSs), with no upper-limb,
+    lower-limb or trunk part. The share in MOs rises (0.219 against 0.174), as do the shares of the upper
+    limb (0.043 against 0.031), lower limb (0.024 against 0.012) and trunk (0.020 against 0.011), in the
+    direction of the claim. For the trace above 1 SD the Gini pattern is not seen.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - Smin is that of each recording's fit to the deconvolved avalanches, and that of the pooled quiet wakefulness
+    fit for the predominant isoflurane 2% and ketamine 100 mg/kg recordings (reading a of M9). Maps are
+    averaged with the number of initiating points as weights (reading a).
+  - The position of the atlas on the pixels is not given. The scales and position that best match the
+    outline of the cortical mask are assumed; the camera's nominal scale is shown.
+  - For pentobarbital 80 mg/kg the dataset has recordings 30 and 60 min after administration, and the
+    paper does not say which it used. The 30 min ones are assumed; the 60 min ones are shown.
+  assumed: true
+- claim: fig4-isoflurane-maps
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig4-isoflurane-maps
+  notes: Of the three parts only the third holds. All isoflurane maps are more homogeneous than quiet
+    wakefulness (Gini 0.279 at 1%, 0.360 at 2% and 0.344 awake-like, against 0.419). At 1% the selected
+    regions are the retrosplenial and visual areas, not SSp, and the retrosplenial share rises (0.199
+    against 0.113). At 2% the main SSp regions are mouth and nose, not the lower limb, although their
+    share is lower (0.110 against 0.122).
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - Smin is that of each recording's fit to the deconvolved avalanches, and that of the pooled quiet wakefulness
+    fit for the predominant isoflurane 2% and ketamine 100 mg/kg recordings (reading a of M9). Maps are
+    averaged with the number of initiating points as weights (reading a).
+  - The position of the atlas on the pixels is not given. The scales and position that best match the
+    outline of the cortical mask are assumed; the camera's nominal scale is shown.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: fig4-ketamine-maps
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig4-ketamine-maps
+  notes: All three parts hold. At 10 mg/kg SSp is selected (nose and barrel field) and the shares of RSP
+    and MOs are lower than in quiet wakefulness (0.093 against 0.113, 0.143 against 0.174). At 100 mg/kg
+    MOs has the largest share of any area (0.249, then MOp 0.171). The Gini coefficient there is the highest
+    of all conditions (0.512), barely above the awake-like ketamine recording (0.501). With rises above
+    1 SD those two swap (0.502 and 0.504), and with the trace above 1 SD the coefficient is not the highest.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - Smin is that of each recording's fit to the deconvolved avalanches, and that of the pooled quiet wakefulness
+    fit for the predominant isoflurane 2% and ketamine 100 mg/kg recordings (reading a of M9). Maps are
+    averaged with the number of initiating points as weights (reading a).
+  - The position of the atlas on the pixels is not given. The scales and position that best match the
+    outline of the cortical mask are assumed; the camera's nominal scale is shown.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - Three of the seven ketamine 100 mg/kg recordings, all of the predominant kind, are not in the dataset,
+    so three of six are used.
+  assumed: true
+- claim: figs7-awake-like-maps
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs7-awake-like-maps
+  measured:
+  - 0.344
+  - 0.501
+  notes: Neither part holds for both drugs. The ketamine recording agrees on both counts, with a Gini
+    coefficient of 0.501 (paper 0.481) and a map closer to 10 mg/kg (r = 0.75) than to 100 mg/kg (0.45).
+    The isoflurane recordings agree on neither. Their coefficient is 0.344 (paper 0.274), and their map
+    is closer to 2% (r = 0.51) than to 1% (0.18), and closest to quiet wakefulness (0.81).
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - Smin is that of each recording's fit to the deconvolved avalanches, and that of the pooled quiet wakefulness
+    fit for the predominant isoflurane 2% and ketamine 100 mg/kg recordings (reading a of M9). Maps are
+    averaged with the number of initiating points as weights (reading a).
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - Three of the seven ketamine 100 mg/kg recordings, all of the predominant kind, are not in the dataset,
+    so three of six are used.
+  assumed: true
+- claim: table1-lognormal-comparison
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:table1-lognormal-comparison
+  notes: The median AIC difference is positive in all seven conditions, so six of the seven signs agree
+    with Table 1. For ketamine 10 mg/kg the paper has -2.08 and the median here is 1.1 (0.9 to 1.2 over
+    five seeds), from a wide distribution (10th percentile -30.8). All medians lie within the paper's
+    10th to 90th percentiles. Tenth percentiles are negative in quiet wakefulness, isoflurane 1%, awake-like
+    isoflurane and ketamine 10 mg/kg. With each recording's own domain ketamine is negative (-35) and
+    isoflurane 1% too (-0.2). A median of 2.0 is what two models of equal likelihood give, so the data
+    barely separate the two.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The domain is assumed to be that of the condition's concatenated sizes, and the log-normal is normalised
+    on it, as the paper gives neither. The other three combinations are shown; without truncation the
+    differences are in the hundreds or thousands.
+  - 1000 trials, as the claims file sets.
+  assumed: true
+- claim: tables2-exponential-alternatives-worse
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:tables2-exponential-alternatives-worse
+  notes: The exponential is far worse than the power law everywhere (medians 2118 to 10637). The stretched
+    exponential has positive but small medians (0.17 to 2.44, against 16 to 206 in the paper), and they
+    are below the log-normal's in awake-like isoflurane, both ketamine conditions and pentobarbital 80
+    mg/kg. Fitted by maximum likelihood on the same domain, it can come arbitrarily close to a power law,
+    so it cannot do much worse than one. The paper's larger values may come from a fit without truncation.
+    For ketamine 10 mg/kg the median is between -0.10 and 0.37 over five seeds. No fit failed.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The exponential and stretched exponential are normalised on the fitting domain of the condition's
+    concatenated sizes, an assumption, as S8 does not say.
+  assumed: true
+- claim: tables1-concatenated-exponents
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:tables1-concatenated-exponents
+  measured:
+  - 1.147
+  - 1.28
+  - 1.16
+  - 1.06
+  - 1.09
+  - 1.04
+  - 1.04
+  - 1.24
+  - 1.15
+  - 1.1
+  - 1.04
+  - 0.96
+  - 0.95
+  notes: With the awake-like recordings for the surgical conditions, 10 of 13 exponents are within the
+    tolerances of Table SI, one short of the 11 the criterion asks for. All six range-constrained values
+    agree. The three that do not are the p-value constrained ones of isoflurane 1% (1.28 against 1.16)
+    and pentobarbital 12.5 and 80 mg/kg (1.04 and 1.04 against 0.93 and 0.89), whose domains end at S
+    = 0.39. A finer grid of bounds gives the same count.
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  assumed: true
+- claim: heart-rate-differs-by-dose
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Heart rate needs the raw fluorescence. The dataset holds deconvolved traces only, which keep
+    no heartbeat, and neither the companion record (avalanche lists and one filtered recording) nor the
+    code deposit holds raw fluorescence or heart rates.
+- claim: fig5-heart-rate-variability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Heart rate over time needs the raw fluorescence, which is in neither of the paper's data deposits
+    nor in its code deposit.
+- claim: awake-like-heart-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Heart rate needs the raw fluorescence, which is in neither of the paper's data deposits nor in
+    its code deposit.
+- claim: figs8-qw-ei-balance
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs8-qw-ei-balance
+  measured:
+  - 0.988
+  - 0.03
+  notes: The mean over pixels is 0.988 (SD 0.051), above the 0.84 to 0.96 of the claim, and the Gini coefficient
+    is 0.030 against 0.038. In the 8 to 13 Hz band the mean is 1.43. The value is close to one and the
+    map is homogeneous, as the paper says, but the numbers differ. The one recording public in the paper's
+    own signal (recording 2) gives 0.85 on that signal, within tolerance, and 0.91 on the deposited trace,
+    so the deconvolution may account for the difference. The recordings range from 0.74 to 1.23.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - The amplitude that the method needs is taken after filtering at 0.1 to 15 Hz, the paper's own band
+    (Methods, Image analysis), which is assumed, as neither the paper nor calculateFEI.m of the cited
+    method (https://github.com/rhardstone/fEI at a0a712b26656a0b00793192a719b5f410d0ad41b), which takes
+    an envelope as its input, gives a band. The 8 to 13 Hz band of that method's paper is shown.
+  assumed: true
+- claim: figs8-anesthetic-ei-balance
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs8-anesthetic-ei-balance
+  measured:
+  - 0.913
+  - 0.92
+  - 0.878
+  - 0.53
+  - 0.804
+  - 0.897
+  - 0.879
+  - 0.724
+  notes: Isoflurane 2% has by far the lowest ratio of all conditions (0.530, the next is 0.724), as in
+    the paper, but only three of the eight means are within tolerance (ketamine 100 mg/kg, pentobarbital
+    80 mg/kg and awake-like isoflurane), where four are needed for a partial reproduction. Isoflurane
+    2% is at 0.28(4) in the paper. The 8 to 13 Hz band gives the same lowest condition and no mean within
+    tolerance. Scaling all values so that quiet wakefulness is at the paper's 0.90 would bring isoflurane
+    1%, ketamine 10 mg/kg and pentobarbital 12.5 mg/kg into range as well.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - The amplitude that the method needs is taken after filtering at 0.1 to 15 Hz, the paper's own band
+    (Methods, Image analysis), which is assumed, as neither the paper nor calculateFEI.m of the cited
+    method (https://github.com/rhardstone/fEI at a0a712b26656a0b00793192a719b5f410d0ad41b), which takes
+    an envelope as its input, gives a band. The 8 to 13 Hz band of that method's paper is shown.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - Three of the seven ketamine 100 mg/kg recordings, all of the predominant kind, are not in the dataset,
+    so three of six are used.
+  - For pentobarbital 80 mg/kg the dataset has recordings 30 and 60 min after administration, and the
+    paper does not say which it used. The 30 min ones are assumed; the 60 min ones are shown.
+  assumed: true
+- claim: figs9-early-late-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The double-length recordings are not deposited. The longest recording in the dataset has 20,453
+    frames, under the 22,500 of a recording of the usual length, and the companion record holds one recording
+    per entry of the main analysis.
+- claim: figs10-point-process
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs10-point-process
+  notes: The densities agree and the exponents do not. For quiet wakefulness the point-processed density
+    follows the main one inside the fitting domain to 0.13 log10 units and has a lower cutoff (largest
+    size 15.8 against 35.6), as the paper says. The exponents of the pooled sizes are 1.298 (bootstrap
+    error 0.079) and 1.149 (0.033), further apart than the summed errors (0.149 against 0.112, 0.112 to
+    0.115 over five seeds), so reading (a) fails, and the criterion asks for both. Over the point process's
+    own domain the exponents are 1.298 and 1.183. The point-processed fit ends at S = 0.94, just above
+    a small bump in its density near 1. Among the drug conditions the largest deviation is 0.20 (awake-like
+    ketamine) to 0.69 (ketamine 100 mg/kg).
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - Three of the seven ketamine 100 mg/kg recordings, all of the predominant kind, are not in the dataset,
+    so three of six are used.
+  - The point process keeps the first frame of each rise.
+  assumed: true
+- claim: figs11-nearest-neighbour
+  outcome: partially_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs11-nearest-neighbour
+  measured:
+  - 1.277
+  - 1.402
+  notes: With point-processed events the exponent is 1.402 with four neighbours and 1.414 with eight,
+    against 1.41(6). With all active frames it is 1.277 under both, against 1.20(4), and the mean over
+    recordings does not help (1.286 and 1.263). With the trace above 1 SD, the paper's rule applied to
+    the deposited trace, both exponents agree with four neighbours (1.196 and 1.385).
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  assumed: true
+- claim: figs12d-deconvolved-sizes
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs12d-deconvolved-sizes
+  notes: The pooled quiet wakefulness sizes have an exponent of 1.149 (bootstrap error 0.035) from the
+    deconvolved trace and 1.147 (0.056) from the original signal, a difference of 0.003 against summed
+    errors of 0.090 (0.076 to 0.090 over five seeds). Per recording 1.153 (SD 0.060) and 1.195 (0.112),
+    rank-sum p = 0.19. The rises above 1 SD also agree (1.201), and the trace above 1 SD does not (1.054,
+    a difference of 0.093 against 0.080). Inside the fitting domain the distributions differ by a KS distance
+    of 0.024. The original signal is that of the companion record, from both hemispheres.
+  deviations:
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The deposited deconvolution is used as it is. The paper's was made with the default parameters of
+    Pnevmatikakis et al. 2016 (S7), and the deposit does not say how its own was made.
+  - The original-signal avalanches come from the companion record and cover both hemispheres; the deconvolved
+    ones cover the left.
+  assumed: true
+- claim: figs12e-deconvolved-durations
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs12e-deconvolved-durations
+  notes: The mean exponent over recordings is 1.89 (SD 0.22) from the deconvolved trace and 1.79 (0.33)
+    from the original signal, a difference of 0.09 within the summed standard errors (0.16), and the same
+    under five seeds. The mean duration shifts from 4.29 to 5.89 frames. The concatenated durations give
+    1.82 and 1.45, a difference as large as their summed bootstrap errors (0.15 and 0.22), over domains
+    of 12 to 60 and 12 to 41 frames. S1 says that concatenated durations have no meaningful fitting region.
+    The rises and the trace above 1 SD do not agree (2.21 and 1.50).
+  deviations:
+  - How avalanche events are taken from the deconvolved trace is assumed. A pixel is active in the frames
+    where its trace rises (difference between frames above 0), the rule of the deposit's own samplecode.m
+    (spikes_threshold = 0) and the closest to the "transients" of S7. The rise above its mean plus 1 SD,
+    and the trace above its mean plus 1 SD, are shown as variants.
+  - The fitting domain is assumed to be the passing one with the largest Smax/Smin (the paper's "dynamic
+    range"), with the KS p-value as the pvcalc function the code calls gives it, which does not refit
+    its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
+    The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
+    bounds lie on a grid of factor 1.2, a standard choice.
+  - The mean per-recording exponent, the criterion's second reading, is judged, because S1 finds no meaningful
+    fitting region for concatenated durations.
+  - Agreement of the mean exponents is judged against the summed standard errors over recordings, an assumption.
+  assumed: true
+- claim: figs13a-box-scaling-qw
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs13a-box-scaling-qw
+  measured: 0.427
+  notes: The first zero crossing of the connected correlation grows linearly with the window, with a slope
+    of 0.427 (R2 0.997) for windows of 5 to 50 pixels, which are 10 to 100 on the 256 x 256 grid. Windows
+    of 10 to 54 pixels on the 128 x 128 grid give 0.407. The recordings' slopes have an SD of 0.007. The
+    one recording public in the paper's own signal gives 0.471.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - Windows are laid on a regular grid and kept when at least 90% of their pixels are cortex, a standard
+    choice, as S9 gives no placement.
+  - The data are on the 128 x 128 grid, so windows of the first reading are halved.
+  assumed: true
+- claim: figs13b-box-scaling-conditions
+  outcome: not_reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs13b-box-scaling-conditions
+  notes: Scaling is linear in every condition (R2 at least 0.996), and slopes are close, 0.424 to 0.463
+    against 0.427 in quiet wakefulness. The SDs over recordings are small, though, and those of isoflurane
+    2% (0.463 (0.014)), ketamine 100 mg/kg (0.456 (0.020)) and pentobarbital 12.5 mg/kg (0.443 (0.008))
+    do not overlap that of quiet wakefulness (0.427 (0.007)). The rank-sum test agrees (corrected p =
+    0.0002, 0.018 and 0.0005). The differences are at most about 8% of the slope. The paper's conclusion
+    that the slope does not separate critical from other states is not contradicted by effects of this
+    size, but the claim of no significant difference is.
+  deviations:
+  - The dataset holds deconvolved calcium of the left hemisphere. The paper computed this result from
+    the filtered signal without deconvolution, from both hemispheres. That the result carries over is
+    assumed, on S7, which finds the size exponents of the two signals "statistically indistinguishable"
+    in quiet wakefulness.
+  - Error bars are taken as the SD over recordings, as in Table 1. The paper does not say what they are.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - Three of the seven ketamine 100 mg/kg recordings, all of the predominant kind, are not in the dataset,
+    so three of six are used.
+  - For pentobarbital 80 mg/kg the dataset has recordings 30 and 60 min after administration, and the
+    paper does not say which it used. The 30 min ones are assumed; the 60 min ones are shown.
+  assumed: true
+- claim: pentobarbital-dose-independent
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:pentobarbital-dose-independent
+  notes: The KS distance from quiet wakefulness does not differ between the two pentobarbital doses (0.17
+    and 0.17, corrected p = 0.91) and does for isoflurane (0.11 and 0.40, p = 0.005) and ketamine (0.08
+    and 0.74, p = 0.002). Reading (a) of the common domain agrees. On the dataset the partial correlation
+    curves at the two doses are alike (0.096 and 0.094 at the shortest distance), and the initiation maps
+    correlate more (r = 0.66) than those of isoflurane (0.17) or ketamine (0.56).
+  deviations:
+  - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
+    as the dataset has no signal without deconvolution. The avalanches themselves were not found again
+    here.
+  - The common domain of the KS distance is assumed to be the fitting domain of the pooled quiet wakefulness
+    sizes (reading b of M5). In reading (a) the lower bound is one pixel, and as the recordings differ
+    in their number of pixels their smallest sizes do not coincide, which alone gives distances near 0.3
+    between quiet wakefulness recordings.
+  - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
+    8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
+    but only the labels are needed here.
+  - The test between doses is the claims file's assumption. The paper names none.
+  assumed: true
+- claim: companion-recordings-link
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:companion-recordings-link
+  notes: The numbers of recordings per condition agree (12 QW, 6, 7 and 3 isoflurane, 8 ketamine 10 mg/kg,
+    6 and 4 pentobarbital), except for ketamine 100 mg/kg, where the dataset has 4 of the 7. The awake-like
+    flags fall on the same three of the ten isoflurane 2% recordings. The nine segments over 500 frames
+    of the companion's sample recording have exactly the lengths of dataset recording 2, and of no other.
+    Avalanche counts of recordings 1 to 24, in the same order, correlate (Spearman 0.68, p = 2.7e-04).
+    Recordings 25 to 54 are matched by condition only. Finding avalanches again in the sample recording
+    does not give the companion's list, though. At the stated threshold of 1 SD there are 5318 avalanches
+    and 1.95e7 active pixel-frames against 2476 and 6.9e6 in the list; at 2 SD there are 1955 and 5.45e6.
+  deviations:
+  - A claim added by the author of the attempt, as the protocol asks where outside data are matched to
+    the dataset.
+- claim: atlas-registration-link
+  outcome: reproduced
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:atlas-registration-link
+  notes: The 4666 pixels are exactly the left hemisphere of the 128 x 128 mask of the paper's code. With
+    both scales fitted (79 x 87 um per pixel) the atlas's cortical outline overlaps the mask with an intersection
+    over union of 0.886; with the camera's nominal scale (76 um) it is 0.788. The registration is good
+    to a few pixels at best, so thin areas at the lateral edge, such as the nose and mouth areas, are
+    uncertain, and the claims that need areas are shown under both.
+  deviations:
+  - A claim added by the author of the attempt. The bound of 0.8 on the overlap is an assumption.
+  - The areas are those of the Allen CCF 2017 annotation at 25 um seen from above; the paper does not
+    say which version it used.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Three of the paper's seven ketamine 100 mg/kg recordings are not in the dataset. It has recordings
+    25 to 28, one of them awake-like; the paper and the authors' avalanche file (Zenodo 10.5281/zenodo.12725850)
+    have seven. The README does not mention it.
+  notebook: reproduce_curic_2024.ipynb
+  output: finding-missing-ketamine
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds only deconvolved traces. The filtered signal behind the paper's main results,
+    the raw fluorescence that the heart rates need, and the double-length recordings of S6 are in none
+    of the paper's deposits, apart from one filtered recording in Zenodo 10.5281/zenodo.12725850. Six
+    claims could not be tested for this reason.
+  notebook: reproduce_curic_2024.ipynb
+  output: finding-deconvolution-undocumented
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The README does not say how the traces were deconvolved (method, parameters, whether on the
+    filtered signal), what they are (the values look like the denoised calcium trace, not inferred spikes),
+    their unit, or where in the original recording each movement-free segment lies. It says the data are
+    those of the supplement, but S7 describes deconvolution of quiet wakefulness recordings only, and
+    the dataset has all conditions.
+  notebook: reproduce_curic_2024.ipynb
+  output: finding-deconvolution-undocumented
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: In at least 44 of the 54 recordings some pixels hold a value in the first frame of a segment
+    and NaN in all later ones, up to 9.6% of a recording's values, most under ketamine and pentobarbital.
+    In recordings 26, 28 and 46, 30, 437 and 16 pixels never vary. Neither is documented. A mean or covariance
+    over pixels needs to leave them out.
+  notebook: reproduce_curic_2024.ipynb
+  output: finding-nan-pixels
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The files give pixel positions in a 107 x 54 field of view but not the brain area of a pixel,
+    the pixel size, or where the Allen atlas lies on the grid, although the paper assigns pixels to atlas
+    areas. The position on the paper's 128 x 128 grid had to be found by matching the pixels to the mask
+    in the paper's code.
+  notebook: reproduce_curic_2024.ipynb
+  output: finding-no-atlas-alignment
+- kind: code_mismatch
+  about: paper
+  statement: The deposited avalanche list for the sample recording cannot be regenerated from the deposited
+    sample recording with the stated method. With a threshold of 1 SD and a radius of 8 pixels on the
+    128 x 128 grid there are 5318 avalanches and 1.95e7 active pixel-frames; the file avalancheStatistics_thresh=1.mat
+    lists 2476 and 6.9e6 for that recording. A threshold of 2 SD comes closest of those tried (1955 and
+    5.45e6). Which threshold, radius, grid and version of the code made the file?
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:companion-recordings-link
+- kind: paper_inconsistency
+  about: paper
+  statement: The code's README says that 128 x 128 pixels is the size used in the manuscript, but the
+    deposited avalanche sizes are normalised by 22,292 to 23,396 pixels per hemisphere, against the 4,736
+    of the 128 x 128 mask. The same mask on a 256 x 256 grid would have 18,942, which is closer. On which
+    grid were the avalanches of the main results found, and is the radius of 8 pixels on that grid?
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:companion-recordings-link
+- kind: other
+  about: paper
+  statement: The Data availability statement gives 10.5281/zenodo.12690412 for the avalanche sizes and
+    durations, but that DOI opens the code deposit. The data are at 10.5281/zenodo.12725849 (record 12725850),
+    which the code's README names.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results give 7(2) x 10^2 avalanches per quiet wakefulness recording beside a rate of
+    13 per second over 7.5 min. The deposited lists have 5335 on average, so the total appears to be a
+    misprint.
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:qw-avalanche-rate
+- kind: methods_unavailable
+  about: paper
+  statement: S2 and the code differ on the fitted gamma. S2 averages the durations of all avalanches in
+    a size bin, and the code keeps only avalanches inside both fitting domains. The deposited data give
+    the gammas of Table 1 without the cut (0.30 in quiet wakefulness) and lower ones with it (0.14). Which
+    was used, and which errors of tau, alpha and gamma enter the counts of recordings that satisfy the
+    relation?
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:qw-scaling-relation
+- kind: methods_unavailable
+  about: paper
+  statement: The "common domain" of the KS distance is not defined. With the overlap of the two samples'
+    ranges, quiet wakefulness recordings are at 0.33 from each other, and the paper has 0.07. The quiet
+    wakefulness fitting domain gives 0.08. Which domain was used?
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig2d-lowdose-ks-distance
+- kind: methods_unavailable
+  about: paper
+  statement: The search for the largest domain with p > 0.1 is not fully described. What is maximised
+    (Smax/Smin or the number of avalanches), which bounds were tried, and were the surrogates refitted?
+    The dynamic range depends on it (10^2.9 to 10^3.7 in quiet wakefulness).
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig1d-qw-size-exponent
+- kind: methods_unavailable
+  about: paper
+  statement: The rule by which the surgical-plane isoflurane and ketamine recordings were judged not scale-free
+    is not given. By the stated condition (p > 0.1 in the KS test) 12 of the 13 have a passing domain.
+    Was a least width of the domain, or the shape of the distribution, used?
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:table1-surgical-not-scale-free
+- kind: methods_unavailable
+  about: paper
+  statement: How the covariance is inverted or regularised for the partial correlation, and the distance
+    bins, are not given. The first zero crossing in quiet wakefulness depends on the bins (5.3 to 6.1
+    pixels here).
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig1c-qw-pcf-zero-crossing
+- kind: methods_unavailable
+  about: paper
+  statement: S7 does not say how transients were taken from the deconvolved signal. The deposit's sample
+    code uses any rise between frames, and a threshold of 1 SD on the rise or on the trace gives other
+    exponents and durations. Which was used?
+  notebook: reproduce_curic_2024.ipynb
+  output: deconvolution-check
+- kind: methods_unavailable
+  about: paper
+  statement: The dataset has pentobarbital 80 mg/kg recordings from 30 and from 60 min after administration
+    (four each), and the paper mentions one set of four without a time. Which were used?
+  notebook: reproduce_curic_2024.ipynb
+  output: finding-pentobarbital-time-points
+- kind: methods_unavailable
+  about: paper
+  statement: The frequency band and window used for the excitation-inhibition ratio (S5) are not given.
+    The method's code takes an amplitude envelope and has no default band. The mean for quiet wakefulness
+    is 0.99 at 0.1 to 15 Hz and 1.43 at 8 to 13 Hz on the deposited traces.
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs8-qw-ei-balance
+- kind: methods_unavailable
+  about: paper
+  statement: The domain of the log-normal, exponential and stretched exponential fits, and whether they
+    are normalised on it, are not given. Normalised, the stretched exponential does about as well as the
+    power law, and Table SII has it much worse.
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:tables2-exponential-alternatives-worse
+- kind: methods_unavailable
+  about: paper
+  statement: The alignment of the atlas to the images, the size limit for initiation maps of conditions
+    without a power-law fit, and the weights of the average over recordings are not given.
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:fig4-qw-initiation-regions
+- kind: methods_unavailable
+  about: paper
+  statement: The awake-like recordings were told apart by eye from phase-space plots, without a numerical
+    rule. What defines them, and which segment and filter were the plots made from?
+  notebook: reproduce_curic_2024.ipynb
+  output: phase-space
+- kind: methods_unavailable
+  about: paper
+  statement: What the error bars of Figure S13b are, how the windows were placed, and which test showed
+    no significant difference between conditions are not given.
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:figs13b-box-scaling-conditions
