@@ -302,6 +302,23 @@ def params_table(t, y, led_s, filt) -> pd.DataFrame:
     return pd.DataFrame([{"peak_on": k[0], "decay_reading": k[1], "origin": k[2], **v} for k, v in p.items()])
 
 
+def load_traces(assets: pd.DataFrame, workers: int = 3) -> dict:
+    """astro_trace for every row of `assets`, `workers` files at a time. Keyed by path. Files whose
+    movie holds fewer than 1000 frames are returned with their shape only. A file holding the series of
+    another recording (25ms-PF5) is read for the series named after its own session."""
+    def one(row):
+        url, f = open_file(row.asset_id)
+        info = file_info(f)
+        own = [k for k, s in info["series"].items() if len(s) == 3 and max(s) >= 1000]
+        sid = info["session_id"]
+        named = [k for k in own if k.endswith(sid)]
+        if not own:
+            return row.path, {"empty": True, **info}
+        return row.path, astro_trace(row.asset_id, (named or own)[0])
+    with ThreadPoolExecutor(workers) as ex:
+        return dict(ex.map(one, assets.itertuples()))
+
+
 READINGS = [(b, pk, dec, org) for b in "ab" for pk in "fu" for dec in "ab" for org in "ab"]
 
 
