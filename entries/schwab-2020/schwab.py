@@ -15,7 +15,8 @@ Methods or the deposited MATLAB scripts. Taken from elsewhere, or assumed:
   the functions have no edges at -1500 and +1000 ms. For the ISI function this is an assumption that changes some
   outcomes, as the deposit's functions are made from the spikes in the window only. How they are made was found by trying
   rules on the deposit's own trial spike times until its stored functions came out (`window_functions`; the notebook's cell
-  finding-deposit-methods shows the match). The variant window=True applies that rule to 000947.
+  finding-deposit-methods shows the match). window=True applies that rule to 000947, and five outcomes rest on it, also an
+  assumption, as the rule comes from the deposit and not from the paper's text.
 - Trend of the control period: over the 700 ms before the median cue, as the Methods and the claims file say. The
   deposit's stored fits run from -1500 ms to the cue (`detect`, fit='all'), which changes some outcomes too.
 - Return to the home key: the `return_stop_time` column where a session has it. The 87 sessions of

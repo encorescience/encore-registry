@@ -9,7 +9,7 @@ deposit, [DRYAD:0cfxpnvxm](https://doi.org/10.5061/dryad.0cfxpnvxm) (version 791
 - `pairs.ipynb`: cross-correlations, noise correlations, bursts and pauses.
 - `schwab.py`: loading and measures, with the source of each parameter.
 
-Of 47 claims, 28 are reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked. 21 of the
+Of 47 claims, 30 are reproduced, 11 partially reproduced, 5 not reproduced and 1 blocked. 21 of the
 outcomes rest on an assumption about a method the paper leaves open. For claims on both datasets, the result from the spike
 times of 000947 decides, and the result from the deposit's stored values is shown beside it.
 
@@ -26,13 +26,13 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `figs3-emg-onset` | Reproduced | yes |  |
 | `mvt-responsive-fraction` | Partially reproduced |  |  |
 | `monophasic-more-in-vla` | Reproduced |  |  |
-| `increases-most-common` | Partially reproduced (reproduced proposed) | yes |  |
-| `increases-nominally-more-in-vla` | Not reproduced (partially reproduced proposed) | yes |  |
+| `increases-most-common` | Reproduced | yes |  |
+| `increases-nominally-more-in-vla` | Partially reproduced | yes |  |
 | `fig2c-population-increase` | Reproduced |  |  |
 | `integrated-change-positive` | Reproduced |  |  |
 | `directional-units` | Partially reproduced | yes |  |
 | `figs6a-population-no-direction-effect` | Reproduced |  |  |
-| `figs6b-form-consistent-across-directions` | Partially reproduced (reproduced proposed) | yes |  |
+| `figs6b-form-consistent-across-directions` | Reproduced | yes |  |
 | `figs6c-integrated-change-correlated` | Reproduced |  |  |
 | `figs6d-polarity-similar` | Reproduced |  |  |
 | `fig3a-vla-leads-gpi` | Reproduced | yes |  |
@@ -41,8 +41,8 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `gating-conflict-fraction` | Reproduced |  |  |
 | `latency-no-direction-difference` | Reproduced |  |  |
 | `figs8ac-preferred-direction-latencies` | Not reproduced |  |  |
-| `figs8df-ten-percent-latencies` | Not reproduced (partially reproduced proposed) | yes |  |
-| `figs9-latency-magnitude` | Not reproduced (partially reproduced proposed) | yes |  |
+| `figs8df-ten-percent-latencies` | Partially reproduced | yes |  |
+| `figs9-latency-magnitude` | Partially reproduced | yes |  |
 | `figs5-detection-bias` | Reproduced | yes |  |
 | `figs7-no-latency-bias` | Not reproduced |  |  |
 | `fig4-ccf-rare` | Reproduced |  |  |
@@ -63,9 +63,15 @@ times of 000947 decides, and the result from the deposit's stored values is show
 | `fig1-vla-localization` | Blocked (data_missing) |  |  |
 | `fig6-simulation` | Reproduced |  |  |
 
-Five changes of outcome are proposed for a third verification round. The paper does not say what its ISI functions hold
-before a trial's first spike and after its last. The outcomes assume the whole spike train, and the deposit's stored functions
-turn out to be made in another way, which moves these five claims.
+Five outcomes were changed after a third verification round agreed (`increases-most-common`, `increases-nominally-more-in-vla`, `figs6b-form-consistent-across-directions`, `figs8df-ten-percent-latencies` and `figs9-latency-magnitude`).
+The paper does not say what its ISI functions hold before a trial's first spike and after its last. The first two rounds
+assumed the whole spike train. The deposit's stored functions turn out to be made from the spikes in the window alone, with those
+gaps filled by the mean interval, and these five outcomes now rest on functions made that way. The values given for the other
+claims still use the whole spike train. The notebook's cell `isi-reading` applies both readings to the claims close to a limit, and
+the outcomes of the others it tests are the same under both.
+
+`figs9-latency-magnitude` shows that the paper's calculation repeats. It is not good evidence that early VLa decreases are larger,
+since the correlation is absent when the same decreases are measured in spikes/s.
 
 ## Checks of the data
 
