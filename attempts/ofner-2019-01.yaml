@@ -1,0 +1,647 @@
+schema_version: 3
+id: ofner-2019-01
+datasets:
+- archive: zenodo
+  id: '2222268'
+  version: '2222268'
+  doi: 10.5281/zenodo.2222268
+  relation: primary
+paper: doi:10.1038/s41598-019-43594-9
+date: '2026-12-27'
+entry: ofner-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52028648432
+outcomes:
+- claim: fig2a-five-class-accuracy
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2a-five-class-accuracy
+  measured:
+  - 42.2
+  - 2.56
+  assumed: true
+  seed_sensitive: true
+  notes: The grand average peaks at 42.2% (95% CI 38.3 to 46.1) 2.56 s after the trial start (0.56 s after the cue),
+    above the significance level of 22.3%. The accuracy is within tolerance of 45.3% and the latency is not within
+    0.31 s of 3.1 s. The curve is flat at its top, within 1 point of the peak from 2.38 to 3.00 s, and at 3.1 s
+    it is 40.5%. Over five seeds the peak is 42.1 to 42.3% and its latency 2.56 s in four and 2.81 s in one, which
+    is within tolerance, so the outcome depends on the seed. With the shrinkage set by cross-validation (C-b) the
+    peak is 42.9% at 2.88 s, which meets the criterion. Without removing components or trials it is 47.3% at 2.75
+    s. Question for the paper's authors, which channels and components were removed, and how the shrinkage was set?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The 4th order band-pass is taken as Matlab's butter(4, ..., 'bandpass') run in both directions; a filter with
+    half as many poles is shown as a variant.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: table2-individual-peaks
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:table2-individual-peaks
+  measured:
+  - 34.3
+  - 45.7
+  - 44.5
+  - 52.1
+  - 43.8
+  - 51.1
+  - 34.7
+  - 48.4
+  - 46.8
+  - 42.2
+  - 2.62
+  - 3.0
+  - 3.0
+  - 2.5
+  - 2.56
+  - 2.81
+  - 2.5
+  - 2.62
+  - 2.75
+  - 2.94
+  assumed: true
+  notes: Six of ten accuracies and five of ten latencies are within tolerance (P01, P02, P04, P08, P09 and P10 for
+    accuracy). P03, P05, P06 and P07 are 5.7 to 8.9 points below the paper. The accuracies span 34.3 to 52.1% (paper
+    35.1 to 58.2%) and correlate with Table 2 at r = 0.83. Under all five seeds six accuracies match, with three
+    to five latencies. With C-b eight accuracies and six latencies match. With no components or trials removed only
+    four accuracies match, and P05 reaches 61.3% (paper 52.7%). Question for the paper's authors, which channels
+    and components were removed, and how the shrinkage was set?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: fig2b-confusion-common-joints
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2b-confusion-common-joints
+  measured:
+  - 46.1
+  - 41.5
+  - 41.1
+  - 38.2
+  - 43.3
+  assumed: true
+  seed_sensitive: true
+  notes: Classes that share joints are confused more often. The mean cell between them holds 4.01% of all trials
+    and the mean cell between classes of separate joints 2.15% (pooled matrix), and this holds in 10 of 10 participants.
+    All recalls are above 20%. Those of hand open (41.1%) and palmar grasp (38.2%) are below tolerance in the pooled
+    matrix; averaged over participants only palmar grasp (38.5%, limit 38.7%) is. With one of the other four seeds
+    all five recalls are within tolerance, so the outcome depends on the seed. With C-b the pooled recalls are 42.7,
+    42.1, 39.5, 41.1 and 47.3%, also a partial reproduction. Question for the paper's authors, which channels and
+    components were removed, and how the shrinkage was set?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: figs2d-window-length
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:figs2d-window-length
+  measured:
+  - 31.3
+  - 36.1
+  - 38.7
+  - 41.1
+  - 42.5
+  - 43.1
+  - 42.9
+  - 42.1
+  assumed: true
+  notes: The peak accuracy rises from 31.3% with one sample to 43.1% with a window of 1.0 s and is 42.1% at 1.4
+    s. All eight peaks are within tolerance, each 1.7 to 3.2 points below the paper. The gain is 11.8 points from
+    0 to 1.0 s and -0.9 from 1.0 to 1.4 s. The peaks come 2.44 to 2.75 s after the trial start (paper 2.6 to 3.1
+    s). Four more seeds and C-b give the same outcome. Question for the paper's authors, which channels and components
+    were removed, and how the shrinkage was set?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together. They use 2 repetitions in place of 10,
+    and windows centred 0.25 to 1.5 s after the cue; C-b uses 1 repetition.
+- claim: fig2a-accuracy-before-cue
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2a-accuracy-before-cue
+  assumed: true
+  notes: At the last step before the cue the grand average is 35.6%, and it has been above 22.3% without a break
+    since 0.75 s before the cue. Before -0.7 s, where no sample of the window follows the cue, it is at most 22.4%.
+    In the three-class subset the accuracy at that step is 42.0 to 45.6%, above 38.1% since 0.25 to 0.5 s before
+    the cue. The five seeds (crossing at -0.75 or -0.69 s) and C-b agree. Question for the paper's authors, which
+    channels and components were removed, and how the shrinkage was set?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: accuracy-at-both-cz-peaks
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:accuracy-at-both-cz-peaks
+  assumed: true
+  notes: With a window of one sample the accuracy is 31.1% at the positive peak (0.57 s after the cue) and 29.4%
+    at the negative peak (1.14 s), above the level of 22.3%. With 1.4 s it is 42.1% and 40.2%. Four more seeds give
+    30.4 to 31.3% and 29.4 to 29.7%, and C-b 31.0% and 29.8%. Question for the paper's authors, which channels and
+    components were removed, and how the shrinkage was set?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: fig3a-subset-three-class-accuracy
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig3a-subset-three-class-accuracy
+  measured:
+  - 52.1
+  - 2.88
+  assumed: true
+  notes: Under each of the six ways to choose five of the six eligible participants the criterion is met. The peaks
+    are 50.8 to 53.0%, 2.81 to 2.88 s after the trial start (paper 53.0% at 3.0 s), above 38.1%. The value recorded
+    is for the first reading, without P01. Over the four other seeds two to six of the six readings match, and with
+    C-b all six. All six participants together give 51.7% at 2.88 s. Question for the paper's authors, which five
+    participants form the subset?
+  deviations:
+  - Supplementary Table 1 gives six participants who meet the paper's definition of its subset of five, and the
+    paper names none. All six ways to leave one out are run, as readings of which subset the printed number refers
+    to.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: fig3b-subset-confusion
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig3b-subset-confusion
+  measured:
+  - 50.4
+  - 51.3
+  - 54.7
+  assumed: true
+  notes: Six of twelve readings (subset, and pooled or averaged matrix) have all three recalls within tolerance
+    of 55, 52 and 52%, among them the subset without P10 (50.5, 52.2 and 55.9%, pooled). In the other six the recall
+    of hand open falls below 49.5%, and all recalls stay above 33.3%. Lateral grasp has the highest recall here,
+    hand open in the paper. The other seeds have six to eight matching readings, and C-b seven. Question for the
+    paper's authors, which five participants form the subset?
+  deviations:
+  - The five participants are not named; see fig3a-subset-three-class-accuracy.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The paper does not say how the shrinkage is set (Methods, Classification, cites Blankertz et al. 2011). Assumption,
+    reading C-a, the analytic estimate that reference describes; C-b, cross-validation inside the training folds,
+    is shown with 2 repetitions of the cross-validation in place of 10, as are the variants.
+  - The seeds beyond the claim's own change the ICA and the folds together.
+- claim: fig2e-cz-peaks
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2e-cz-peaks
+  measured:
+  - 0.566
+  - 1.145
+  assumed: true
+  notes: Averaged over classes and participants, Cz has a positive peak of 8.34 uV (95% interval +-2.49) at 0.566
+    s and then a negative peak of -5.28 uV (+-2.06) at 1.145 s. The order, the signs and the intervals agree with
+    the paper. The positive peak is 0.016 s outside the tolerance of 0.45 to 0.55 s. Per class it lies at 0.55 to
+    0.61 s. The five ICA seeds give the same values, the band-pass with half as many poles gives 0.56 s, and without
+    ICA it is 0.62 s. Question for the paper's authors, which channels and components were removed, and in which
+    time range were the peaks sought?
+  deviations:
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The 4th order band-pass is taken as Matlab's butter(4, ..., 'bandpass') run in both directions; a filter with
+    half as many poles is shown as a variant.
+- claim: table3-peak-values
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:table3-peak-values
+  measured:
+  - 9.81
+  - 10.23
+  - 10.04
+  - 8.16
+  - 8.58
+  - 0.45
+  - 0.49
+  - 0.53
+  - 0.52
+  - 0.58
+  - -6.64
+  - -7.22
+  - -6.78
+  - -6.31
+  - -5.79
+  - 1.11
+  - 1.13
+  - 0.95
+  - 1.03
+  - 0.87
+  assumed: true
+  notes: Reading (a) has 16 and reading (b) 17 of the 20 means within tolerance, under all five seeds. Outside are
+    the negative amplitudes of the palmar grasp (-6.31 uV in reading (a), paper -4.45) and the lateral grasp (-5.79,
+    paper -3.68) in both, the negative latencies of both grasps in reading (a), and that of the lateral grasp in
+    reading (b). Positive amplitudes are 1.6 to 1.9 uV and negative ones 1.2 to 2.1 uV larger than the paper's.
+    As in the paper, supination has the largest amplitudes (10.23 and -7.22 uV) and the two grasps the smallest.
+    Question for the paper's authors, which channels and components were removed, and in which time range were the
+    peaks sought?
+  deviations:
+  - The paper does not say where the peaks were sought; both readings of the claims file are run and give the same
+    outcome. The values recorded are those of reading (a).
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The 4th order band-pass is taken as Matlab's butter(4, ..., 'bandpass') run in both directions; a filter with
+    half as many poles is shown as a variant.
+- claim: friedman-peak-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:friedman-peak-amplitude
+  assumed: true
+  notes: The class has an effect on the amplitude of the positive peak (chi2(4) = 11.2, p = 0.024; paper 16.3, p
+    = 0.0026) and none is found on that of the negative peak (chi2(4) = 6.3, p = 0.18 in reading (a) and 7.2, p
+    = 0.13 in reading (b); paper 20.3, p = 0.0004). The five ICA seeds give the same values, and the band-pass with
+    half as many poles the same outcome. Question for the paper's authors, which channels and components were removed,
+    and in which time range were the peaks sought?
+  deviations:
+  - Both readings of the range in which the peaks are sought are run and agree.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The 4th order band-pass is taken as Matlab's butter(4, ..., 'bandpass') run in both directions; a filter with
+    half as many poles is shown as a variant.
+- claim: friedman-peak-latency
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:friedman-peak-latency
+  assumed: true
+  notes: The class has an effect on the latency of the positive peak (chi2(4) = 11.4, p = 0.023; paper 22.1, p =
+    0.0002) and none is found on that of the negative peak (chi2(4) = 0.7, p = 0.95 in reading (a) and 6.5, p =
+    0.16 in reading (b); paper 12.2, p = 0.016). The five ICA seeds and the band-pass with half as many poles give
+    the same outcome. Question for the paper's authors, which channels and components were removed, and in which
+    time range were the peaks sought?
+  deviations:
+  - Both readings of the range in which the peaks are sought are run and agree.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+  - The 4th order band-pass is taken as Matlab's butter(4, ..., 'bandpass') run in both directions; a filter with
+    half as many poles is shown as a variant.
+- claim: fig3d-subset-cz-similar
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig3d-subset-cz-similar
+  assumed: true
+  notes: In all six readings of the subset and all three hand classes, Cz has a positive peak (6.7 to 9.8 uV at
+    0.51 to 0.60 s) followed by a negative one (-1.8 to -6.0 uV at 1.08 to 1.47 s). The five ICA seeds agree. Question
+    for the paper's authors, which five participants form the subset?
+  deviations:
+  - The five participants are not named; all six readings are run.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+- claim: fig2c-difference-topoplots-central
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2c-difference-topoplots-central
+  assumed: true
+  notes: In the adopted reading the largest difference is 2.56 uV on Cz in the map at 0.75 s (0.75 to 1.0 s after
+    the cue), and 38 of the 41 significant electrodes are central and in the maps from 0.75 to 1.25 s. The four
+    other shuffles give the same outcome, and so do labels at the segment's centre (maximum on Cz at 1.0 s). With
+    a paired t statistic the maximum is the same but most significant electrodes lie elsewhere, which would be a
+    partial reproduction. In the common average reference the largest difference is on POz, which would be a partial
+    reproduction or a failure. The seeds change the shuffle of the labels, on the main ICA. Question for the paper's
+    authors, which reference do the maps have, does a label mark the start of its segment, and how was the permutation
+    distribution formed from one shuffle?
+  deviations:
+  - The paper does not state the reference of the difference topoplots, whether a map's label is the start or the
+    centre of its segment, or how the permutation distribution is formed from one shuffle. Assumption, the readings
+    the Methods support best. The signals stay monopolar, as the common average is introduced only for the classification
+    (Methods, Classification); segments start at their label, as they are counted from 0 s; and the statistic is
+    the mean difference over participants (Methods, Difference topoplots, paragraph 2, "the difference between the
+    shuffled and unshuffled difference topoplots"), with maps exchanged within participants.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+- claim: fig2c-only-negative-peak-significant
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2c-only-negative-peak-significant
+  assumed: true
+  seed_sensitive: true
+  notes: In the adopted reading the map with the negative peak has 27 significant electrodes and the map with the
+    positive peak none (largest difference 1.99 uV, smallest p 0.10). This depends on the single shuffle of the
+    labels that the paper's test uses. Three of four other seeds give 6 to 8 significant electrodes at the positive
+    peak, and over 100 more shuffles both parts hold in 47; the negative peak is significant in all 100. The support
+    is therefore weak for the part about the positive peak. The other readings of the statistic and the reference
+    give not reproduced. Question for the paper's authors, which reference do the maps have, does a label mark the
+    start of its segment, and how was the permutation distribution formed from one shuffle?
+  deviations:
+  - The paper does not state the reference of the difference topoplots, whether a map's label is the start or the
+    centre of its segment, or how the permutation distribution is formed from one shuffle. Assumption, the readings
+    the Methods support best. The signals stay monopolar, as the common average is introduced only for the classification
+    (Methods, Classification); segments start at their label, as they are counted from 0 s; and the statistic is
+    the mean difference over participants (Methods, Difference topoplots, paragraph 2, "the difference between the
+    shuffled and unshuffled difference topoplots"), with maps exchanged within participants.
+  - The seeds are those of fig2c-difference-topoplots-central, whose test this claim uses.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+- claim: fig2c-no-lateralization
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig2c-no-lateralization
+  assumed: true
+  notes: Significant electrodes lie on both sides of the midline, 19 left and 16 right in the adopted reading, and
+    on both sides in every reading and seed. In the map of the maximum the mean difference is 1.80 uV over left
+    and 1.91 uV over right central electrodes. Mirroring P07, who was tested on the left hand, changes this little
+    (1.80 and 1.90 uV). Question for the paper's authors, which reference do the maps have, does a label mark the
+    start of its segment, and how was the permutation distribution formed from one shuffle?
+  deviations:
+  - The paper does not state the reference of the difference topoplots, whether a map's label is the start or the
+    centre of its segment, or how the permutation distribution is formed from one shuffle. Assumption, the readings
+    the Methods support best. The signals stay monopolar, as the common average is introduced only for the classification
+    (Methods, Classification); segments start at their label, as they are counted from 0 s; and the statistic is
+    the mean difference over participants (Methods, Difference topoplots, paragraph 2, "the difference between the
+    shuffled and unshuffled difference topoplots"), with maps exchanged within participants.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+- claim: fig3c-subset-topoplots
+  outcome: partially_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig3c-subset-topoplots
+  assumed: true
+  notes: In the adopted reading the relative size of the difference at the most posterior electrode at 1.5 s is
+    larger in the subset (0.79 to 0.98) than in the full group (0.76) in all six readings of the subset. The largest
+    central difference lies in a map from 0.75 to 1.25 s only for the subset without P05; in the others it is at
+    0.25 or 0.5 s, with a second maximum of similar size at 1.0 or 1.25 s in most. Five readings are partial and
+    one meets the criterion. In the common average reference most readings meet neither part. The criterion uses
+    no random draw; the permutation test shown beside it was run under the claim's own seed only. Question for the
+    paper's authors, which five participants form the subset?
+  deviations:
+  - Readings of the subset differ in outcome, and the paper does not name its five participants. Assumption, the
+    outcome of five of the six readings.
+  - The paper does not state the reference of the difference topoplots, whether a map's label is the start or the
+    centre of its segment, or how the permutation distribution is formed from one shuffle. Assumption, the readings
+    the Methods support best. The signals stay monopolar, as the common average is introduced only for the classification
+    (Methods, Classification); segments start at their label, as they are counted from 0 s; and the statistic is
+    the mean difference over participants (Methods, Difference topoplots, paragraph 2, "the difference between the
+    shuffled and unshuffled difference topoplots"), with maps exchanged within participants.
+  - POz is the only electrode in the montage whose name begins O or PO, so the occipital measure rests on one parieto-occipital
+    electrode.
+  - The paper chose noisy channels and artefact components by eye and lists neither (Methods, Preprocessing). Assumption,
+    reading P-b of the claims file. Seven channels were removed on inspection (C1, C2, CPP3h and FCC4h in P01, CPP5h
+    and P1 in P04, CPP2h in P08) besides AFz, and the components whose most likely class is eye or muscle in ICLabel,
+    a published automatic classifier, as the paper names these two categories. The ICA stopped at its limit of 500
+    iterations in every participant.
+- claim: fig4c-training-cue-positivity-reduced
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig4c-training-cue-positivity-reduced
+  notes: Between the go cue and the negative peak the average on Cz stays below zero in both sessions (at most -0.28
+    and -0.82 uV), against an offline positive peak of 8.34 uV in the group and 5.29 uV in P09. In the second before
+    the go cue the largest values are 2.10 and 0.43 uV. Without ICA P09's offline peak is 5.57 uV.
+  deviations:
+  - The online signals have no ICA (Methods, Online classifier) and the offline ones have; P09's offline value is
+    given both ways.
+  - No online trials were rejected, as the paper mentions no rejection for them.
+- claim: fig4c-training-sessions-differ
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig4c-training-sessions-differ
+  notes: The 95% intervals of the two sessions do not overlap at any time from 0.5 to 1 s after the go cue (difference
+    of means up to 3.43 uV). From 1.5 to 2 s session 2 has a negative local minimum (-0.78 +-0.89 uV at 1.71 s),
+    and session 1 a positive one (1.02 uV at 1.68 s). The second negativity is small. Its interval at that minimum
+    includes 0, and it is deepest at 2.06 s.
+  deviations:
+  - No trials were rejected, as the paper mentions no rejection for the online sessions.
+- claim: table4-online-accuracy
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:table4-online-accuracy
+  measured:
+  - 65.3
+  - 70.8
+  - 68.1
+  notes: From the stored detections the accuracy is 65.3% (32 of 49) in session 1 and 70.8% (34 of 48) in session
+    2, mean 68.1%. Both are above the printed levels of 62.4 and 65.3%. With detections limited to the 60 s period
+    it is 68.1 and 72.1%, mean 70.1%, which also meets the criterion.
+  deviations:
+  - The detections stored in the test files are used, not a recomputation.
+  - One true positive fewer in session 1 than the paper; see table4-online-detection.
+- claim: table4-online-detection
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:table4-online-detection
+  measured:
+  - 188
+  - 130
+  - 49
+  - 48
+  - 26.1
+  - 36.9
+  - 3.2
+  - 3.6
+  assumed: true
+  notes: The files hold 188 and 130 reported attempts in the 60 s periods, as in the paper. The stored detections
+    give 49 true positives in session 1 (26.1%; paper 50, 26.6%) and 48 in session 2 (36.9%; paper 48, 36.9%), and
+    3.2 and 3.6 false positives per minute of rest, equal to the paper. The nearest detection outside a window in
+    session 1 misses it by 7 ms, which may be the paper's 50th. When only detections inside the 60 s count, session
+    2 has 43 true positives (33.1%), just below tolerance, which would be a partial reproduction. With the offset
+    forward in time the true positives fall to 22 and 35. Question for the paper's authors, do detections outside
+    the 60 s period count as true positives when they fall in a window of a report inside it?
+  deviations:
+  - The paper does not say whether a detection just before or after the 60 s period can be a true positive of a
+    report inside it, and the two readings give different outcomes. Assumption, that it can, as the Methods count
+    "every detection within" the true positive window (Definition of the true-positive window) and limit only the
+    false positives to a period. The first version of this analysis limited both to the 60 s; this reading was adopted
+    after its numbers were compared with Table 4 and Supplementary Figure 1a and 1b, whose peak ratios it matches
+    (0.79 and 0.91). Both are shown.
+- claim: figs1ab-reporting-offset
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:figs1ab-reporting-offset
+  measured:
+  - 2.2
+  - 4.2
+  notes: The ratio of true to false positives is largest at 2.2 s in session 1 (0.79) and at 4.2 s in session 2
+    (0.91), tied with 2.3 and 4.3 s. With detections limited to the 60 s it is largest at 2.2 and 3.9 s, also within
+    tolerance.
+  deviations:
+  - The paper does not state the step of the offset; 0.1 s is used, as the claims file reads it from Supplementary
+    Figure 1.
+- claim: online-training-latency
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:online-training-latency
+  measured:
+  - 1.875
+  - 1.5
+  seed_sensitive: true
+  notes: The accuracy of hand open, palmar grasp and rest is highest at 1.875 s in session 1 (55.7%) and 1.5 s in
+    session 2 (61.3%) with rest epochs cut without overlap (R-a), and at 1.9375 s (57.3%) and 1.5 s (61.7%) with
+    evenly spaced epochs (R-b), all within tolerance. The curves are flat within a few points, and the fold assignment
+    moves the peak. One of the four other seeds under R-a and two under R-b put session 2 at 1.375 or 1.4375 s,
+    outside tolerance.
+  deviations:
+  - The placing of the 150 rest epochs is not stated; both readings of the claims file are run and agree under the
+    claim's seed. Under R-a the four rest trials give 38, 37, 38 and 37 epochs; under R-b epochs of 2 s are spaced
+    evenly.
+  - The causal filter is a 4th order Butterworth run forward only, as the Methods say the processing was similar
+    to the offline one.
+  - No channel but AFz was removed and no trials were rejected; leaving out the trials the offline rules would mark
+    gives 1.875 and 1.5 s under R-a and 1.4375 and 1.5 s under R-b.
+- claim: figs1cd-classifier-sequence
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:figs1cd-classifier-sequence
+  assumed: true
+  notes: For session 2 with the classifier trained on all trials, the outputs peak at 1.125, 1.625 and 2.125 s (hand
+    open) and 1.094, 1.625 and 2.125 s (palmar grasp), with movement class peaks of 0.90 and 0.89. For held-out
+    trials the order is the same, but the peaks of the movement classes are only 0.27 to 0.35 and at least one step
+    falls outside 350 to 650 ms under nine of ten combinations of seed and rest epochs. This suggests that the paper's
+    figure shows output for the training trials. Question for the paper's authors, is the output shown for the trials
+    the classifier was trained on?
+  deviations:
+  - The paper does not say whether the output is for trials used in training. Assumption, that it is (reading a).
+    Supplementary Figure 1c and 1d show movement class peaks above 0.9, which the classifier reaches here only on
+    its training trials.
+  - Rest epochs are placed under both readings, R-a and R-b, which agree for reading (a).
+- claim: fig4d-test-mrcp
+  outcome: reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig4d-test-mrcp
+  notes: Aligned to the assumed onset, Cz has a minimum of -5.51 +-1.51 uV at 0.49 s and then a maximum of 2.24
+    +-1.54 uV in session 1 (49 trials), and -4.16 +-1.33 uV at 0.44 s and 3.49 +-1.42 uV in session 2 (48 trials).
+    No interval includes 0. The minima are lower than in training (-3.32 and -2.31 uV). With detections limited
+    to the 60 s period the outcome is the same.
+  deviations:
+  - True positives as in table4-online-detection, 49 in session 1 where the paper has 50.
+- claim: fig6-test-topoplots
+  outcome: not_reproduced
+  notebook: reproduce_ofner_2019.ipynb
+  output: claim:fig6-test-topoplots
+  assumed: true
+  notes: In the common average reference (reading a) the central mean at the first lag is 0.01 uV in session 1 and
+    -0.06 uV in session 2, so session 1 has no central negativity there. The positivity at -0.8 and -0.6 s is present
+    in both sessions. It is stronger on the left at both lags in session 2, and in session 1 at -0.8 s only (left
+    minus right 1.46 and -0.35 uV). In the monopolar reference (reading b) the signs hold in both sessions (-0.15
+    and -1.46 uV, then 1.50 to 3.67 uV) and the side fails in session 1, which would be a partial reproduction.
+    In the common average reference session 1 misses the negativity by 0.01 uV. Question for the paper's authors,
+    which reference do the maps of Figure 6 have?
+  deviations:
+  - The reference of Figure 6 is not stated. Assumption, the common average (reading a), as the Results say the
+    maps show the features used by the classifier, whose input is in that reference. Both readings are shown.
+  - True positives as in table4-online-detection.
+findings:
+- kind: metadata_insufficient
+  severity: minor
+  statement: The GDF headers give no physical unit for any channel (unit code 0) and no values for the low-pass,
+    high-pass and notch filters. The values are consistent with microvolts, as the peaks on Cz are close to the
+    paper's Table 3. The filter settings are in the description PDF only.
+  notebook: reproduce_ofner_2019.ipynb
+  output: finding-units
+- kind: metadata_error
+  severity: minor
+  statement: The description PDF does not match the files in several places. It says the offline paradigm has 9
+    participants (P01 to P09), and the record holds P10 too, as in the paper. Its Table 5 lacks the code of the
+    rest class cue in the test runs (0x30C). Its Table 6 leaves channels 80 to 84 blank (wrist_bend, roll, pitch,
+    gesture and predicted_classl in the files) and does not say which of the two zero-class probabilities is pre
+    and which is post.
+  notebook: reproduce_ofner_2019.ipynb
+  output: finding-description
+- kind: methods_unavailable
+  statement: The noisy channels and the independent components were removed after visual inspection, and neither
+    the paper nor the deposit lists them. The accuracies and the Friedman tests depend on them. Could the authors
+    give the removed channels and components, or the cached ICA weights, for each participant?
+- kind: methods_unavailable
+  statement: The paper does not say how the shrinkage parameter of the classifier was set. The analytic estimate
+    and cross-validation both give a peak near 42 to 43%, but at different latencies (2.56 and 2.88 s after the
+    trial start), which changes the outcome of the claim on Figure 2a. Which was used, and what does "4th order"
+    count for the band-pass filter?
+- kind: methods_unavailable
+  statement: Supplementary Table 1 gives six participants with a motor score of 0 or 1 for finger flexors and finger
+    abductors (P01, P03, P04, P05, P09 and P10), and the paper analyses a subset of five defined by that rule. Which
+    participant was left out, and why?
+- kind: methods_unavailable
+  statement: For the difference topoplots the paper does not state the reference, whether a label is the start of
+    its segment, or how the permutation distribution was formed when labels were shuffled once per participant.
+    In the common average reference the largest difference lies on POz, not on Cz. With one shuffle, whether the
+    positive peak has significant electrodes changes from shuffle to shuffle (53 of 100). How was the test done?
+- kind: methods_unavailable
+  statement: The paper does not state the reference of the topoplots in Figure 6, the time range in which the Cz
+    peaks of Table 3 were sought, whether a detection outside the 60 s movement period can be a true positive in
+    Table 4, or whether Supplementary Figure 1c and 1d show the classifier's output for its own training trials.
+    The held-out output here has movement class peaks of about 0.3, against more than 0.9 in the figure. Could the
+    authors say?
+- kind: paper_inconsistency
+  statement: Some details of the paper disagree with each other. The Methods give an age range of 20 to 69 years
+    and Table 1 has a participant aged 78 (P06). The Methods print segments of 250 s for the difference topoplots,
+    where 250 ms fits Figure 2c. The Discussion puts the negative peak around 3 s after the cue, where the Results
+    have 1 s. Supplementary Table 2 prints a standard deviation of 1% for the 1.4 s window, which does not fit the
+    confidence interval printed for the same peak.
