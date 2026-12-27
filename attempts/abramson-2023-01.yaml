@@ -1,0 +1,392 @@
+schema_version: 3
+id: abramson-2023-01
+datasets:
+- archive: dryad
+  id: ngf1vhhxp
+  version: '288013'
+  doi: 10.5061/dryad.ngf1vhhxp
+  relation: primary
+paper: doi:10.7554/elife.83930
+date: '2026-12-27'
+entry: abramson-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52129659691
+inputs:
+- what: The paper's analysis scripts, followed where the text is silent, and the authors' per-cell results
+    for 18 sessions (AnalyzedData_Onset+5sec_100msBins.mat, AnalyzedData_Onset16sec.mat, AnalyzedData_Peak+5sec_100msBins.mat,
+    AnalyzedData_Peak16sec.mat), used as reference values only. No outcome is computed from them.
+  source: https://github.com/derdikman/Abramson_code at commit 943dead3e093eea9c105ae83cebdd94b9011268c
+outcomes:
+- claim: fig1bc-session-types
+  outcome: partially_reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig1bc-session-types
+  notes: The 15 deposited sessions have the expected types, 7 of fixed distance and 8 of fixed time, with
+    31 to 57 runs. BK26, BK33, BK35, BK41 and BK45 have all their sessions; BK49 has one of four, of fixed
+    time. The speed range does not hold. Speeds are 25.6 to 49.4 cm/s, and 32 of 645 runs, in bk26-0401,
+    bk33-0723 and bk49-0210, are below 31.5 cm/s. This part fails on the sessions present, whatever the
+    missing ones hold. Run distances within a fixed-distance session span 0.8 to 9.0 cm.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+- claim: cells-analysed
+  outcome: not_reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:cells-analysed
+  measured:
+  - 760
+  - 485
+  - 285
+  - 200
+  notes: The files hold 760 cells against 930, below the tolerance of 93, because three sessions are missing.
+    In each of the 15 sessions the number of recorded cells equals the authors' published table. The 12
+    readings keep 323 to 485 cells; the closest (acb) keeps 485, 285 in fixed-distance and 200 in fixed-time
+    sessions. The authors kept 546 cells in these sessions (347 and 199), so the counts could not match
+    the claim even with their selection. The outcome says that the dataset is incomplete, not that the
+    paper's counts are wrong; the authors' table gives 930, 679, 444 and 235 exactly. The posted script
+    as written, with 200 ms bins, keeps 299 cells. Open question for the authors, which rule and which
+    smoothing gave the 679 cells (see the findings).
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - Claims that depend on this one use the cells it selects in the 15 sessions.
+  - The first of the script's two smoothings, MATLAB's automatic window, is left out, as its rule is not
+    documented exactly. First windows of 10 and 50 bins change the cells kept under reading (2b) from
+    326 to 325 and 312.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: fig2-time-and-distance-cells
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig2-time-and-distance-cells
+  notes: 41 to 47 time cells and 39 to 51 distance cells by the p-value metric over the 12 readings; 45
+    and 51 in the adopted one. The bar of two of each is low. The share of cells passing each regression
+    is 13.6% (distance on speed) and 14.8% (time on 1/speed), where 5% would by chance.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The example cells of the figure are not identified in the paper; the cells plotted are those with
+    the smallest p.
+- claim: fig3a-fixed-distance-majority
+  outcome: partially_reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig3a-fixed-distance-majority
+  measured: 60.0
+  assumed: true
+  notes: 60.0% distance cells (171 of 285), a majority but 0.3 points under the tolerance. The readings
+    give 54.5 to 61.5%, and three of them (aca, bca, bcb) are within it. With bins cut from the treadmill
+    start in place of the script's centred ones, 58.1%. The authors' own cells and values in these 15
+    sessions give 66.0%, so the missing sessions do not explain the gap. The onsets the script gives to
+    silent runs do for the most part; among the 306 of the authors' cells with 10 real onsets, the share
+    is 66.7% with them and 56.2% without. By session the share is 31 to 91%, with distance cells a minority
+    in 3 of 7 (bk26-0326, bk41-0317, bk41-0406). Mean and SEM over sessions 57.0 and 9.0%. The posted
+    script as written gives 103 of 162. Equation 3 as printed, multiplied by the speed, makes every cell
+    a time cell.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: fig3a-fixed-time-majority
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig3a-fixed-time-majority
+  measured: 64.5
+  notes: 64.5% time cells (129 of 200); 63.3 to 68.8% over the readings, all within tolerance. Time cells
+    outnumber distance cells in each of the four rats. The authors' values in these sessions give 65.8%.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: fig3a-type-depends-on-session
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig3a-type-depends-on-session
+  notes: Chi-square 28.2, p = 1.1e-07 in the adopted reading, 12.7 to 28.2 (p at most 3.6e-04) over the
+    readings, with a higher share of distance cells in fixed-distance sessions each time. The paper has
+    75.1; the authors' values in these 15 sessions give 51.6. The test treats cells as independent. With
+    the session as the unit, Mann-Whitney on the share of distance cells gives p = 0.152 (7 against 8
+    sessions).
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: figs1-fit-metric
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs1-fit-metric
+  assumed: true
+  notes: 171 distance and 112 time cells in fixed-distance sessions, 71 and 131 in fixed-time sessions,
+    p = 4.1e-08; with outlying runs removed 169, 97, 69 and 125, p = 3.1e-09. With all runs, every reading
+    reproduces. With outliers removed, 6 of 12 readings give p of 0.001 to 0.009 and only part of the
+    result. Unclassified, 2.9% at a ratio of 0.5 and 16.3% at 0.75; 14 cells fall in both classes at 0.5.
+    The variant at 0.75 gives p = 1.7e-08. Labels as Equation 4 prints them reverse the result. The counts
+    in the dataset's ResultsSummary.xls (172, 76, 47, 93) fit a ratio above 1. Open question for the authors,
+    which threshold was used and whether outlying runs were removed.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: figs1-pvalue-metric
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs1-pvalue-metric
+  notes: 43 distance and 15 time cells in fixed-distance sessions, 8 and 30 in fixed-time sessions, p
+    = 3.4e-07; p at most 1.9e-05 with both majorities in every reading. 96 of 485 cells are classified.
+    Rounded p-values give p = 1.0e-07. The classes as the Methods print them give the reverse.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: figs1-peak-based
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs1-peak-based
+  assumed: true
+  notes: In the adopted reading, by CellType 170 distance and 115 time cells in fixed-distance and 63
+    and 137 in fixed-time sessions (onset 171, 114, 71, 129); FIT 170, 114, 63, 136; p-value 43, 17, 8,
+    41; p at most 8e-09. All 12 readings give p below 0.001 and both majorities for the three metrics.
+    With outlying runs removed, FIT gives p = 0.001 in two readings (aab, bab), which would make the claim
+    partially reproduced there.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: bin-size-robust
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:bin-size-robust
+  assumed: true
+  notes: The result holds at 50, 200 and 500 ms in the adopted reading (p = 1e-07, 1e-07 and 3e-06) and
+    in 7 others. In 4 readings, those that place the peak by the mean rate (aaa, aab, baa, bab), it fails
+    at 500 ms (p of 0.001 to 0.003).
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - The window of 100 bins that smooths the tuning curves is kept in bins, as in the script, so it changes
+    in seconds with the bin width. The adopted reading does not use these curves.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: figs2-per-animal-dependence
+  outcome: partially_reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs2-per-animal-dependence
+  assumed: true
+  notes: Four of the five animals can be tested and all four depend on the session type, BK35 (chi-square
+    12.0, p = 0.0005), BK26 (8.4, p = 0.0039), BK33 (15.8, p = 0.0001) and BK45 (7.0, p = 0.0081). BK49
+    cannot be tested as in the paper, as its fixed-distance sessions are missing; its one session has
+    12 distance and 29 time cells (7.0, p = 0.0082 against all animals). Four animals count in 4 readings,
+    three in 7 and two in 1 (aaa, which would be not reproduced). Against the paper's reference of 55%
+    distance cells BK26 has p = 0.114. The part that could not be shown is due to the missing sessions.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+  - The reference proportion for animals with one session type is that of the 15 sessions (49.9% distance
+    cells).
+- claim: figs2-bk41-no-dependence
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs2-bk41-no-dependence
+  assumed: true
+  notes: Chi-square 1.83, p = 0.176; 31.9% distance cells in fixed-distance and 46.2% in fixed-time sessions.
+    Ten of 12 readings agree. In two (bca, bcb) p is 0.024 and 0.026, with more distance cells in the
+    fixed-time sessions, against the paper's main result. All four BK41 sessions are in the dataset, and
+    the authors' own cells give their 2.38 and p = 0.12 exactly.
+  deviations:
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: figs3-max-firing-rate-similar
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs3-max-firing-rate-similar
+  notes: The paper's test, on two sets of 10 histogram bar heights, gives p = 0.313 in the adopted reading
+    and at least 0.313 in all. On the authors' table it gives the printed 0.975. It has little power.
+    The two-sample test on the cells' rates gives D = 0.098, p = 0.185 (0.062 to 0.337 over the readings),
+    medians 2.05 Hz for time and 1.94 Hz for distance cells; on the authors' 18 sessions p = 0.083.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+  - The maximum rate is that of the posted script's curves, smoothed over 100 bins; the authors' published
+    rates come from another smoothing and are higher.
+- claim: figs3-average-firing-rate-similar
+  outcome: reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs3-average-firing-rate-similar
+  assumed: true
+  notes: The paper's test gives p = 0.111 in the adopted reading. Two of 12 readings (abb, bbb) give 0.031.
+    The test on the cells' rates gives D = 0.077, p = 0.450 (at least 0.214 over the readings), medians
+    1.28 Hz for time and 1.13 Hz for distance cells. The rate over the whole period gives p of at least
+    0.111 in all readings; the script as written, the last run only, gives 1.000 in the adopted one and
+    0.031 in four others.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+  - The average includes silent runs as 0 Hz.
+- claim: fig3b-roc-threshold
+  outcome: not_reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig3b-roc-threshold
+  measured:
+  - 60.0
+  - 35.5
+  assumed: true
+  notes: The Youden index peaks at -0.02 (0.284), beside the three thresholds taken as 0. At 0 it is 0.245,
+    86% of the peak against the 90% the criterion asks for. The rates at 0 are 60.0 and 35.5%, both just
+    outside tolerance. This is a near miss. Ten of 12 readings meet the criterion for partially reproduced,
+    and the best threshold is within 0.02 of 0 in all. The authors' table gives a best threshold of 0,
+    67.1 and 32.3% for 18 sessions, and meets the criterion for the 15 deposited ones (0.01, 66.0 and
+    34.2%).
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - The rule for keeping cells is open in the paper. All 12 combinations of the readings in the criterion
+    of cells-analysed were run. The outcome is taken from the one whose counts are closest to the paper's
+    444 and 235 (acb; mean of the runs' peaks, peak during the treadmill run judged run by run, no filter
+    on mean onset or maximum rate), as that criterion says. This is an assumption.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+- claim: fig3c-shuffle
+  outcome: not_reproduced
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:fig3c-shuffle
+  notes: With runs cut at 16 s none of the 48 combinations makes the six values, or both CellType values,
+    significant, under any of five seeds. In the adopted reading the CellType TDI is -0.175 in fixed-distance
+    sessions (120 distance and 171 time cells) and -0.261 in fixed-time sessions; two-sided p 0.703 and
+    0.552 when sessions are shuffled (0.679 to 0.728 and 0.527 to 0.592 over the seeds), 0.359 and 0.359
+    when cells are (0.349 to 0.387). The cut at 16 s removes the effect. Whole runs without the 5 s after
+    them give 187 distance and 112 time cells in fixed-distance sessions, and all six values are then
+    significant one-sided when sessions are shuffled (p at most 0.028) and two-sided when cells are, not
+    two-sided when sessions are. The authors' published 16 s table behaves the same way, but its fixed-distance
+    runs were not cut at 16 s (see the findings). 141 of 645 runs are shorter than 16 s and are used to
+    the treadmill stop. The paper leaves open what is shuffled and the level of significance; no choice
+    changes the outcome.
+  deviations:
+  - Tested on 15 of the paper's 18 sessions; bk49-0214, bk49-0217 and bk49-0222 are not in the dataset.
+  - Runs are cut at 16 s as the paper says; the authors' published results were not in the fixed-distance
+    sessions.
+  - Runs without a spike have no onset, as the criterion says; the authors' script gives them one at 0.1
+    s.
+  - Two-sided p is the share of shuffles at least as far from the shuffles' mean as the actual value,
+    a standard choice, as the paper names none.
+findings:
+- kind: data_missing
+  severity: major
+  statement: Three of the 18 sessions the paper analyses, bk49-0214, bk49-0217 and bk49-0222 (54, 59 and
+    57 cells, 170 of 930), are not among the dataset's files. They are three of the four sessions of rat
+    BK49, so its dependence on session type cannot be tested, and the paper's counts cannot be reached.
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-missing-sessions
+- kind: other
+  about: data
+  severity: minor
+  statement: The paper gives treadmill speeds of 35 to 49 cm/s. In bk26-0401, bk33-0723 and bk49-0210
+    the speeds start at 25.6, 30.6 and 25.6 cm/s, and 50 of their 115 runs are slower than 35 cm/s. The
+    settings stored in the files (25 to 45, 30 to 50 and 25 to 49 cm/s) agree with the values.
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-speed-range
+- kind: metadata_insufficient
+  severity: minor
+  statement: The README names alltreadmill as the table of runs. In six sessions (bk35-0831, bk41-0317,
+    bk41-0325, bk41-0331, bk41-0406, bk45-0812) it also holds 1 to 12 aborted runs, marked by 0 in a fifth
+    column that is not described. The runs the paper analyses are those marked 1, which are also in the
+    undescribed table treadmill.
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-alltreadmill
+- kind: metadata_insufficient
+  severity: minor
+  statement: ResultsSummary.xls does not say how its counts were made, and some do not follow from the
+    paper or the posted scripts. The FIT counts for onsets (172, 76, 47, 93) match a ratio of slope to
+    mean above 1 to within one cell, not the 0.5 of Equation 4 or the 0.75 of the script. The counts for
+    runs cut at 16 s differ from those the posted rules give on the authors' 16 s tables (CellType by
+    onset 177, 165, 81, 150 against 140, 109, 65, 120).
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-results-summary
+- kind: code_mismatch
+  statement: The authors' script gives each run without a spike one spike at 0.1 s, which then counts
+    as a valid run with an onset of 0.1 s. The paper does not mention it. In the 15 sessions 23.0% of
+    the onsets behind the published classification are of this kind, and 44 of the 546 cells have fewer
+    than 10 runs whose onset comes from a spike, where the paper requires 10 with firing. Among the cells
+    that have 10, the share of distance cells in fixed-distance sessions falls from 66.7 to 56.2% without
+    them (fixed-time 33.2 to 34.7%).
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-silent-runs
+- kind: code_mismatch
+  statement: The paper says all runs were truncated to 16 s for the shuffle of Figure 3c. In the script
+    the limit is overwritten, after the first cell of a session, by the duration of the session's last
+    run. The published 16 s table matches the script with this overwriting in all 391 compared cells,
+    and a true 16 s limit in 112 of 212 cells of fixed-distance sessions, so runs there were used for
+    up to 30.1 s. With a true limit the result of Figure 3c is not found. The Results also call 16 s the
+    shortest run of all sessions, while 141 of 645 runs are shorter, down to 11.8 s.
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-16s-limit
+- kind: code_mismatch
+  statement: The posted script is not the one that made the published results. It sets 200 ms bins where
+    the paper and the published table use 100 ms, and smooths the tuning curves with a Gaussian of 100
+    bins where the published peak rates are those of two successive moving means (8 of 10 values tested
+    match exactly, none with the Gaussian). The peak rates decide which cells are kept. With the posted
+    smoothing and 100 ms bins 319 cells are kept in the 15 sessions, where the authors' table keeps 546.
+  notebook: reproduce_abramson_2023.ipynb
+  output: finding-smoothing
+- kind: code_mismatch
+  statement: AnalyzePopulation.m takes a cell's maximum rate from columns 28 to 30 of the results, which
+    hold two residual statistics and the peak rate of the slow runs only; the three peak rates are in
+    columns 30 to 32. The published count of 679 cells follows from the columns as written.
+- kind: paper_inconsistency
+  statement: The Methods print the metrics in ways that contradict their own account. Equation 3 multiplies
+    the distance deviation by the speed, which makes every cell here a time cell, where the script divides.
+    Equation 4 and the p-value metric attach the time and distance labels the wrong way round; used as
+    printed, both reverse the paper's result.
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs1-fit-metric
+- kind: other
+  about: paper
+  statement: The Kolmogorov-Smirnov tests of Figure 3, figure supplement 3 compare two sets of 10 histogram
+    bar heights, not the firing rates of the cells. The printed p = 0.975 is reproduced exactly from the
+    authors' table this way; the test on the rates of the same cells gives p = 0.083.
+  notebook: reproduce_abramson_2023.ipynb
+  output: claim:figs3-max-firing-rate-similar
+- kind: methods_unavailable
+  statement: Questions for the authors on the selection of cells. Which rule placed a cell's peak within
+    the treadmill run, was the average peak of 0.5 Hz taken from the runs or from smoothed curves, how
+    were the curves smoothed, and were the filters on mean onset (above 1 s) and maximum rate (below 15
+    Hz) applied to the 679 cells? The readings keep 323 to 485 cells here, and eight outcomes rest on
+    the one adopted (acb).
+- kind: methods_unavailable
+  statement: Questions for the authors on the metrics and the shuffle. Which threshold on the ratio was
+    used for the FIT metric, and were outlying runs removed from its fits? In Figure 3c, were the types
+    of sessions or of single cells shuffled, at which level of significance, one-sided or two-sided, and
+    was the cut at 16 s meant to apply to every run?
