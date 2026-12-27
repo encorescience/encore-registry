@@ -27,21 +27,29 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The outcomes are those of the raw EEG, preprocessed as the Methods say. The authors' preprocessed EEG, from their code
-repository, gives the paper's statistics to the printed digits, except the number of removed components. It did not go through the filter the Methods describe.
+repository, gives the paper's statistics to the printed digits, except the number of removed components and the p of Figure 5 (0.0290, printed as 0.0298). It did not go through the filter the Methods describe.
 That filter makes even noise with a single slope look bimodal at every channel, so the outcomes for the bimodality (Figures 1
-and 3) are failures of the described preprocessing and do not contradict the paper's finding. With the filter's gain taken out, the
-raw EEG shows the paper's pattern, at more channels. The significance in the dorsal attention network after correction and the correlation with
+and 3) are failures of the described preprocessing and do not contradict the paper's finding. With the filter's gain taken out, and the
+components found on the filtered epoch, the raw EEG shows the paper's pattern, at more channels. With the authors' filters throughout and this attempt's own
+ICA it does not: no channel is bimodal, and the patterns of Figures 1 and 3 are absent. The significance in the dorsal attention network after correction and the correlation with
 PANSS depend on which ICA components are removed, and three outcomes of Figure 4 depend on the random seed of the ICA.
 
-Two pairs of participants share one recording (`sch_002` and `sch_021`, `sch_108` and `sch_110`). Use one of each.
+The ICA has a known error. It starts from a learning rate of 0.00016, where the function the authors' script calls uses 0.001. The outcomes above are those the
+verifier reviewed. With 0.001 (`ica_learning_rate.ipynb`) the dorsal attention result would be not reproduced and the visual network partially reproduced. The attempt
+record proposes both changes, and the other outcomes hold.
+
+Two pairs of participants share one recording (`sch_002` and `sch_021`, `sch_108` and `sch_110`). Count each recording once.
+The files do not show which participant it belongs to, so the one you keep may carry another person's clinical data.
 
 Checks made and passed: header values against file sizes in all 77 recordings, sampling rate and units, epochs inside their
 recordings, each raw epoch against the authors' preprocessed epoch, PANSS sums against their items, and the counts of enrolled and
 analyzed participants.
 
-- `reproduce_racz_2025.ipynb`: the analysis. It takes about 53 minutes, most of it ICA under ten combinations of filter reading and seed.
+- `reproduce_racz_2025.ipynb`: the analysis. It took 49 and 62 minutes in two runs, most of it ICA under ten combinations of filter reading and seed.
 - `preprocessing_controls.ipynb`: controls that decide no outcome. Filtering the whole recording before the epoch is cut, and
-  the authors' filters with more ICA seeds and steps. It takes about 42 minutes.
+  the authors' filters with more ICA seeds and steps. It took 32 and 42 minutes in two runs.
+- `ica_learning_rate.ipynb`: every claim that depends on the ICA with the learning rate of the authors' script, and a test of the port of MARA. It takes about
+  32 minutes.
 - `ei_slopes.py`: reading the recordings in place, preprocessing with ICA and MARA, IRASA and the statistics. Other
   notebooks on this dataset can import it.
 

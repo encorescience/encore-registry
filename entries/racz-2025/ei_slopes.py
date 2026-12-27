@@ -13,8 +13,11 @@ github.com/samuelracz/schizophrenia_EI_variability at CODE_COMMIT.
 - Resampling filter to 256 Hz, FIR notch length and edge padding: the defaults of EEGLAB's pop_resample
   (Kaiser FIR, cutoff 0.9 and transition 0.2 of the new Nyquist limit) and pop_eegfiltnew (Hamming FIR,
   order 3.3 / transition width), the functions script_00_preproc_ec_mara.m calls.
-- Infomax constants: the defaults of EEGLAB's runica (learning rate 0.00065/log(channels), block
-  5*log(frames), annealing 0.98 above 60 degrees, stop at 1e-7, at most 512 steps).
+- Infomax constants: the defaults of EEGLAB's runica (block 5*log(frames), annealing 0.98 above 60 degrees,
+  stop at 1e-7, at most 512 steps). The starting learning rate is a deviation. The first two notebooks use
+  runica's own default, 0.00065/log(channels) = 0.00016. script_00_preproc_ec_mara.m calls pop_runica, which
+  passes 0.001 (POP_LRATE; pop_runica.m, line 419 at EEGLAB tag eeglab2021.0). ica_learning_rate.ipynb repeats
+  the analysis with 0.001 (`participant_lrate`).
 - MARA: features and linear discriminant written after MARA.m at MARA_COMMIT, trained on the plugin's own
   files fv_training_MARA.mat and inv_matrix_icbm152.mat, which are read from its repository. The curve
   fit uses SciPy's least squares in place of MATLAB's lsqcurvefit.
@@ -78,6 +81,7 @@ RSN = {k: [CH.index(c) for c in v.split()] for k, v in RSN.items()}
 BANDS = {"lo": (1, 4), "hi": (20, 45), "bb": (1, 45)}
 HSET = np.round(np.arange(1.1, 2.61, 0.1), 1)
 FS, NW, WIN, STEP = 256, 12, 2048, 512
+POP_LRATE = 0.001  # the learning rate EEGLAB's pop_runica passes to runica
 
 
 # ---------------------------------------------------------------- reading
@@ -248,7 +252,7 @@ def _moments(P):
 
 
 @nb.njit(nogil=True)
-def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsize, snap):
+def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsize, snap, restart):
     np.random.seed(seed)
     T, n = X.shape
     lr0, X4, R = lrate, X.astype(np.float32), np.empty((pdfsize, n), np.float32)
@@ -309,18 +313,20 @@ def _infomax(X, seed, lrate, block, nochange, maxsteps, annealdeg, anneal, pdfsi
                 lrate *= 0.8
         if not blow:
             return W, step, early
-        lr0 *= 0.8
+        lr0 *= restart
         lrate = lr0
 
 
-def runica(y, seed, maxsteps=512):
+def runica(y, seed, maxsteps=512, lrate=None):
     """Extended Infomax. Returns the unmixing matrix (weights x sphere) and the number of steps. With maxsteps
-    above EEGLAB's 512 it returns a third value, the matrix the same run had at 512 steps."""
+    above EEGLAB's 512 it returns a third value, the matrix the same run had at 512 steps. lrate is the
+    starting learning rate, by default runica's own; after a blow-up it restarts lower, by 0.9 as in runica.m
+    when lrate is given and by 0.8 otherwise."""
     n, T = y.shape
     d = y - y.mean(1, keepdims=True)
     S = 2 * np.linalg.inv(sl.sqrtm(np.cov(d)).real)
     block = int(np.ceil(min(5 * np.log(T), 0.3 * T)))
-    W, steps, early = _infomax(np.ascontiguousarray((S @ d).T), seed % 2**32, 0.00065 / np.log(n), block, 1e-7, maxsteps, 60.0, 0.98, min(6000, T), 512)
+    W, steps, early = _infomax(np.ascontiguousarray((S @ d).T), seed % 2**32, lrate or 0.00065 / np.log(n), block, 1e-7, maxsteps, 60.0, 0.98, min(6000, T), 512, 0.9 if lrate else 0.8)
     return (W @ S, steps) if maxsteps == 512 else (W @ S, steps, early @ S)
 
 
@@ -390,10 +396,10 @@ class Mara:
         return self.w @ X + self.b > 0
 
 
-def cleaner(y, seed, mara):
+def cleaner(y, seed, mara, lrate=None):
     """ICA and MARA on a filtered epoch. Returns the 55 x 55 matrix that removes the rejected components and
     applies the common average reference, the number of removed components, and the ICA steps."""
-    W, steps = runica(y, seed)
+    W, steps = runica(y, seed, lrate=lrate)
     return *remover(W, y, mara), steps
 
 
@@ -589,6 +595,42 @@ def participant_controls(pid, x, start, stop, seeds, long_steps=2048):
     return r
 
 
+def kept_components(a, seed, mara, lrate=None):
+    """MARA on what the authors kept: ICA within the space their cleaned epoch a spans, then the port of MARA on
+    those components. Its features do not change with the common average reference (patterns are divided by
+    their SD, and range and current density ignore a constant), so a port that decides as the authors' MARA
+    did should reject few. Returns the number of components and how many are rejected."""
+    d = a - a.mean(1, keepdims=True)
+    U = np.linalg.svd(d, full_matrices=False)[0][:, : len(a) - removed_from_rank(a)[0]]
+    W = runica(U.T @ d, seed, lrate=lrate)[0] @ U.T
+    return len(W), int(mara.artifacts(W, a).sum())
+
+
+def participant_lrate(pid, x, a, seeds):
+    """The conditions of `participant` that depend on the ICA, with the learning rate pop_runica passes. To save
+    time a second seed with the authors' filters is run for every participant whose number divides by 3 only."""
+    t1 = time.time()
+    r = {"pid": pid, "removed_authors": removed_from_rank(a)[0]}
+    r["kept"], r["kept_rejected"] = kept_components(a, seeds["a"][0], _mara, POP_LRATE)
+    first = {}
+    for reading, sd in seeds.items():
+        y = filter_epoch(x, reading)
+        sd = sd[:1] if reading == "fir" and int(pid[4:]) % 3 else sd
+        C = [cleaner(y, s, _mara, POP_LRATE) for s in sd]
+        r["removed_" + reading], r["steps_" + reading] = [c[1] for c in C], [c[2] for c in C]
+        r["agree_" + reading] = [agreement(a, c[0] @ y) for c in C]
+        r["agree_none_" + reading] = agreement(a, y - y.mean(0))
+        if len(C) > 1:
+            r["agree_seeds_" + reading] = agreement(C[0][0] @ y, C[1][0] @ y)
+        proj = {f"{reading}{i}": c[0] for i, c in enumerate(C)}
+        if reading == "fir":
+            proj.update({"open_" + k: P for k, P in first.items()})
+        first[reading] = C[0][0]
+        r.update(zip(proj, window_slopes(y, list(proj.values()))))
+    r["seconds"] = time.time() - t1
+    return r
+
+
 def noise(beta, seed, seconds=30, fs=1000):
     """55 channels of Gaussian noise whose power falls as frequency to the power -beta, cut from a series more
     than four times as long."""
@@ -612,9 +654,10 @@ def run_synthetic(jobs, workers=4):
         return dict(zip(jobs, pool.map(synthetic_slopes, jobs)))
 
 
-def run_all(archive, labels, epochs, seeds, train, inv, workers=4, readers=3, log=print, controls=False):
+def run_all(archive, labels, epochs, seeds, train, inv, workers=4, readers=3, log=print, controls=False, task=None):
     """Stream every participant's epoch (threads) and analyze it (processes). Raw epochs are not kept. With
-    controls, the whole recording is read and participant_controls is run, seeds being a list."""
+    controls, the whole recording is read and participant_controls is run, seeds being a list. task replaces
+    `participant` with another function of the same arguments."""
     runica(np.random.default_rng(0).standard_normal((4, 2000)), 0)  # compile before the workers are forked
     t0, gate, out = time.time(), threading.Semaphore(readers + workers), {}
     with cf.ProcessPoolExecutor(workers, mp.get_context("fork"), _init_worker, (train, inv)) as pool:
@@ -627,7 +670,7 @@ def run_all(archive, labels, epochs, seeds, train, inv, workers=4, readers=3, lo
                     r = pool.submit(participant_controls, pid, archive.recording(pid, labels), *epochs[pid], seeds).result()
                 else:
                     x, a = archive.epoch(pid, *epochs[pid], labels), read_author_edf(pid)
-                    r = pool.submit(participant, pid, x, a, seeds).result()
+                    r = pool.submit(task or participant, pid, x, a, seeds).result()
             out[pid] = r
             if len(out) % 10 == 0:
                 log(f"{len(out)} of {len(epochs)} participants after {(time.time() - t0) / 60:.1f} min")
