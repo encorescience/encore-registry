@@ -23,15 +23,19 @@ segmentations of 10 of the paper's 22 FIB/SEM stacks, from 5 of its 8 cases.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The files are not the finished segmentations behind the paper: one stack is segmented in half of its
-depth and sparse in the rest, symmetric synapses are few or absent in most stacks, and the annotators' review notes are still
-in two files. The random placement claim fails under a rule that also rejects 67 to 96% of
+Some of the files are not the finished segmentations behind the paper. Case AB1 has fewer segmented synapses than
+the paper counted, and one of its stacks is segmented in half of its depth and sparse there. The two files of H38 still
+hold the annotators' review notes. For the other three cases this is not shown. Symmetric synapses are few or absent in
+most stacks. The random placement claim fails under a rule that also rejects 67 to 96% of
 simulated random synapses, so that outcome says little about the paper. The tests that use symmetric
-synapses rest on few of them, in autopsy mostly from case AB2.
+synapses rest on few of them, in autopsy mostly from case AB2. The size distributions of AS and SS
+would be reproduced, not partially, if the other three faces of the counting frame exclude.
 
 Checks made: the tables agree with the voxels in every row; the voxel size and the numbers of sections
-agree with the paper; no synapse is in two stacks; the area measure returns the area of flat disks and rings to within 2%, and is up to 15%
-too small on strongly curved caps; the uncertain position of the image changes a stack's count by at most 6.
+agree with the paper; no row is copied from one stack to another; the area measure returns the area of flat disks and rings to within 2%, and is up to 15%
+too small on strongly curved caps; the uncertain position of the image changes a stack's count by
+at most 6 within its bounds, and moving the one stack whose bounds cross by up to
+500 nm leaves the count and density of its case outside the paper's tolerance.
 
 - `reproduce_cano_astorga_2021.ipynb`: the analysis. It takes about four minutes.
 - `fibsem_synapses.py`: loading of the tables and `.seg` archives, the image position in registered
