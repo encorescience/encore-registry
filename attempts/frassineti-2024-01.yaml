@@ -1,0 +1,827 @@
+schema_version: 3
+id: frassineti-2024-01
+datasets:
+- archive: physionet
+  id: siena-scalp-eeg
+  version: 1.0.0
+  doi: 10.13026/5d4a-j060
+  relation: primary
+paper: doi:10.1162/netn_a_00367
+date: '2026-12-27'
+entry: frassineti-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52156828130
+inputs:
+- what: The synthetic data generation model of brain-heart interplay, ported to Python. BHImodel.m of
+    2019 at commit f538e7a (reading A).
+  source: https://github.com/CatramboneVincenzo/Brain-Heart-Interaction-Indexes at commit f538e7a
+- what: The later version of the same model, ported to Python. SDGM_LFHF.m, BHImodel_wT.m and BHI_InsideModel.m
+    of 2025 at commit 99069a5 (reading B).
+  source: https://github.com/CatramboneVincenzo/Brain-Heart-Interaction-Indexes at commit 99069a563e20136ca6294d423b1350265121a506
+outcomes:
+- claim: fig1-htb-lf-widespread
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-lf-widespread
+  assumed: true
+  notes: No channel is significant for LF to delta, theta or alpha under any of the named readings. In
+    reading A the smallest p values of these pairs are 0.044, 0.16 and 0.2. The result depends on how
+    much the HRV power is smoothed, which the paper does not state. With 60 s (MATLAB's default, adopted)
+    or 30 s there is nothing. With 20 and 15 s alpha alone has a cluster (4 and 12 channels). With 10
+    and 5 s all three bands have one with preictal values higher (5, 2 and 11 channels; 4, 3 and 5), which
+    would be a partial reproduction. No setting tried comes near the wide maps of the paper. The outcome
+    of the adopted reading has no random draws. The permutation rule gives the same outcome under all
+    five seeds in reading A. Question for the authors, see the first finding about the paper. How was
+    the HRV power smoothed?
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-lf-theta-almost-all
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-lf-theta-almost-all
+  notes: 0 of 29 channels are significant for LF to theta under every named reading, so all 29 are the
+    channels that miss. With the HRV power smoothed over 10 or 5 s there are 2 and 3. The outcome of the
+    adopted reading has no random draws. The permutation rule gives the same outcome under all five seeds
+    in reading A.
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-lf-beta-regions
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-lf-beta-regions
+  assumed: true
+  notes: Readings A and Bi have no significant channel for LF to beta. The punctual estimate of the 2025
+    code (Bii) has 6, of which 3 lie in the broad right central and occipital region and none in the left
+    frontal one, which would be a partial reproduction. Reading A is adopted as the best supported by
+    the paper. With the HRV power smoothed over 15 s, reading A is partial too (6 channels, 2 of them
+    in the broad right region). The outcome of the adopted reading has no random draws. The permutation
+    rule gives the same outcome under all five seeds in reading A. Question for the authors, see the first
+    finding about the paper. Which version of the model, which value per window and which cluster rule
+    were used?
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-lf-minimum-p
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-lf-minimum-p
+  notes: In reading A the smallest p values are 3.9e-5 for delta to HF and 3.2e-4 for theta to HF, both
+    brain-to-heart. The best p value of LF to delta and LF to theta is 0.044. In readings Bi and Bii the
+    smallest belong to beta to LF and alpha to LF. The size of the smallest p value in reading A is close
+    to the paper's 4.07e-5, but it belongs to another pair. That stays so at every smoothing of the HRV
+    power tried (best LF to delta or theta 0.0029, at 10 s). In reading A the brain-to-HF pairs (delta
+    29, theta 29, alpha 25, beta 24 channels, minimum p 3.9e-5) resemble what the paper shows for heart-to-brain
+    LF. This is an observation, not evidence of an error in the paper. The outcome of the adopted reading
+    has no random draws. The permutation rule gives the same outcome under all five seeds in reading A.
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-hf-less-spread
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-hf-less-spread
+  assumed: true
+  notes: 'The LF count is never larger than the HF count under the claim''s own seed: 0 against 0 in reading
+    A, 0 against 2 in Bi and 6 against 9 in Bii. In reading A neither band shows an effect, so the comparison
+    has nothing to compare. With the permutation rule in Bii, one of the five seeds gives the opposite
+    order. With the HRV power smoothed over 20 s or less in place of MATLAB''s default of 60 s, LF has
+    6 to 20 channels and HF none, which would reproduce the claim. The permutation rule at 0.01 in Bii
+    gives LF against HF 4 against 6 under the claim''s seed, and one of the five seeds reverses the order.
+    The adopted reading has no random draws. The outcome of the adopted reading has no random draws. The
+    permutation rule gives the same outcome under all five seeds in reading A. Question for the authors,
+    see the first finding about the paper. How was the HRV power smoothed?'
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-hf-theta-right-posterior
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-hf-theta-right-posterior
+  notes: No channel is significant for HF to theta under any reading or smoothing of the HRV power, in
+    the right posterior region or elsewhere. The outcome of the adopted reading has no random draws. The
+    permutation rule gives the same outcome under all five seeds in reading A.
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-hf-alpha-frontal
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-hf-alpha-frontal
+  notes: No channel survives the cluster rule for HF to alpha under any reading. The outcome of the adopted
+    reading has no random draws. The permutation rule gives the same outcome under all five seeds in reading
+    A.
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-hf-delta-small-cluster
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-hf-delta-small-cluster
+  notes: No reading has a cluster with preictal values higher for HF to delta. Bi has two channels with
+    postictal values higher under the minimum cluster rule. The outcome of the adopted reading has no
+    random draws. The permutation rule gives the same outcome under all five seeds in reading A.
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-bth-hf-central
+  outcome: partially_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-bth-hf-central
+  assumed: true
+  notes: In reading A, delta to HF and theta to HF are higher before seizures at all 29 channels, so the
+    effect is there but is not concentrated over central regions (share of significant channels 1.00 inside
+    and outside). The median z is only slightly larger at central channels (3.59 against 3.30 for delta,
+    3.43 against 3.09 for theta). In readings Bi and Bii at most 2 channels, none of them central, are
+    significant for delta to HF and none for theta to HF. With one value per subject (n = 13) delta to
+    HF is significant at 14 channels and theta to HF at 2. The outcome of the adopted reading has no random
+    draws. The permutation rule gives the same outcome under all five seeds in reading A. Question for
+    the authors, see the first finding about the paper. Which version of the model, which value per window
+    and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-bth-alpha-beta-hf-none
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-bth-alpha-beta-hf-none
+  assumed: true
+  notes: In reading A, 25 channels for alpha to HF and 24 for beta to HF are significant, all with preictal
+    values higher (smallest p 3.9e-4). Readings Bi and Bii find none (smallest p 0.065), as the paper
+    does. The median paired differences in reading A are 3.2e-4 and 2.3e-4 in the units of the model,
+    0.43 and 0.31 of the preictal interquartile range. The outcome of the adopted reading has no random
+    draws. The permutation rule gives the same outcome under all five seeds in reading A. Question for
+    the authors, see the first finding about the paper. Which version of the model, which value per window
+    and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-bth-lf-none
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-bth-lf-none
+  assumed: true
+  notes: 'In reading A no channel is significant for any brain-to-LF pair (smallest p 0.050). Readings
+    Bi and Bii disagree: there theta, alpha and beta to LF are higher after seizures, beta to LF at all
+    29 channels (smallest p 3.3e-6 and 2e-6). In reading A the median paired differences are 9.5e-6 to
+    5e-5 in the units of the model, 0.04 to 0.17 of the preictal interquartile range. The outcome of the
+    adopted reading has no random draws. The permutation rule gives the same outcome under all five seeds
+    in reading A. Question for the authors, see the first finding about the paper. Which version of the
+    model, which value per window and which cluster rule were used?'
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-beta-only-htb-lf
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-beta-only-htb-lf
+  notes: 'Every reading has significant channels in a beta pair other than LF to beta: beta to HF at 24
+    channels in reading A, beta to LF at 29 in Bi and Bii. The outcome of the adopted reading has no random
+    draws. The permutation rule gives the same outcome under all five seeds in reading A.'
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-htb-more-than-bth
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-htb-more-than-bth
+  notes: 'The order is the reverse under every reading: heart-to-brain against brain-to-heart is 0 against
+    107 channels in reading A, 2 against 66 in Bi and 15 against 65 in Bii. With less smoothing of the
+    HRV power it is at most 20 against 100. The outcome of the adopted reading has no random draws. The
+    permutation rule gives the same outcome under all five seeds in reading A.'
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-postictal-lower
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-postictal-lower
+  assumed: true
+  notes: In reading A all 107 significant channel and pair combinations have preictal values higher. They
+    all belong to the four brain-to-HF pairs, not to the heart-to-brain pairs that carry most of the paper's
+    result. In readings Bi and Bii most significant channels have postictal values higher (66 of 68 and
+    63 of 80). The outcome of the adopted reading has no random draws. The permutation rule gives the
+    same outcome under all five seeds in reading A. Question for the authors, see the first finding about
+    the paper. Which version of the model, which value per window and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig1-right-lateralization
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig1-right-lateralization
+  assumed: true
+  notes: 'Pooled over the pairs, more right than left channels are significant under every reading of
+    the model: 51 against 45 in reading A, 34 against 27 in Bi and 43 against 28 in Bii. For HF to theta
+    alone, reading (b), there is no significant channel on either side. The criterion names (a) as the
+    reading to follow when the two differ. The paper gives no test, and in reading A both hemispheres
+    are nearly full for two of the four pairs. The outcome of the adopted reading has no random draws.
+    The permutation rule gives the same outcome under all five seeds in reading A. Question for the authors,
+    see the first finding about the paper. Which version of the model, which value per window and which
+    cluster rule were used?'
+  deviations:
+  - Assumption. The maps meant by the sentence are read as (a), the significant channels of all 16 pairs
+    pooled, which the criterion adopts when (a) and (b) differ. The model readings agree.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig2-long-windows-comparable
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig2-long-windows-comparable
+  assumed: true
+  notes: In reading A, delta to HF and theta to HF keep their clusters at 7 min (29 and 28 channels) and
+    5 min (29 and 26), but no heart-to-brain LF pair has a cluster with preictal values higher at either
+    length. Bi has no brain-to-HF cluster at 7 min, and Bii has none at 7 min either. In reading A the
+    5-min and 7-min maps do resemble this attempt's own 10-min map. With the HRV power smoothed over 10
+    s, LF to alpha has a cluster at both lengths (12 and 9 channels), which would be a partial reproduction.
+    The outcome of the adopted reading has no random draws. The permutation rule gives the same outcome
+    under all five seeds in reading A. Question for the authors, see the first finding about the paper.
+    How was the HRV power smoothed?
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+  - The model is run anew on each shorter window, placed next to the seizure as the criterion says. Parts
+    of the 10-min estimates and the newly qualifying seizures give the same outcome.
+- claim: figs1-short-windows-weaker
+  outcome: partially_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:figs1-short-windows-weaker
+  assumed: true
+  notes: In reading A the number of significant channels at 10, 7, 5, 3, 2 and 1 min is 107, 86, 83, 83,
+    111 and 33, so only the 1-min window is below all of the long ones. Bi (68, 86, 95, 112, 47, 3) and
+    Bii (80, 150, 99, 123, 46, 0) are also partial. When the short windows are parts of the 10-min estimates,
+    and not computed anew, the counts are 107, 88, 70, 65, 35 and 41 and the claim holds in full. The
+    outcome of the adopted reading has no random draws. The permutation rule gives the same outcome under
+    all five seeds in reading A. Question for the authors, see the first finding about the paper. Which
+    version of the model, which value per window and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - Assumption. The model is run anew on each shorter window, as the Results (paragraph 3) say that windows
+    shorter than 10 min were assessed. Taking the median over part of the 10-min estimates is shown as
+    a variant and changes the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: figs1-direction-consistent
+  outcome: partially_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:figs1-direction-consistent
+  assumed: true
+  notes: Under (b), in reading A, every significant channel has preictal values higher at five of the
+    six lengths; at 5 min, 78 do and 5 channels of LF to theta go the other way. Under (a) heart-to-brain
+    never has more significant channels than brain-to-heart. The criterion adopts (b) when the two differ.
+    In Bi and Bii (b) holds at none of the lengths, and with parts of the 10-min estimates it holds at
+    three. The outcome of the adopted reading has no random draws. The permutation rule gives the same
+    outcome under all five seeds in reading A. Question for the authors, see the first finding about the
+    paper. Which version of the model, which value per window and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - Assumption. The model is run anew on each shorter window, as the Results (paragraph 3) say that windows
+    shorter than 10 min were assessed. Taking the median over part of the 10-min estimates is shown as
+    a variant and changes the outcome.
+  - Assumption. The main functional direction is read as (b), preictal above postictal, as the criterion
+    adopts when (a) and (b) differ.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: fig3-theta-hf-preictal-higher
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig3-theta-hf-preictal-higher
+  notes: Every preictal minute is above every postictal minute under both models, both readings of the
+    z-score and all three channel lists. In reading A the lowest preictal minute is +0.224 and the highest
+    postictal one -0.160. The preictal minus postictal difference is larger at central channels (0.696)
+    than elsewhere (0.597), as the text says. Reading (c), which removes the difference between the periods
+    by construction, is shown only as a variant.
+  deviations:
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+  - A value is placed at the minute of its output index, as in the usage example of the 2019 code. The
+    z-score uses the sample standard deviation. Both are standard choices.
+- claim: fig3-theta-hf-time-course
+  outcome: partially_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig3-theta-hf-time-course
+  assumed: true
+  notes: 'In reading A the first postictal minute is below every preictal one (-0.43) and there is a rebound
+    in the second (-0.16, above minutes +3 to +5), as the paper describes. The preictal course is flat:
+    minutes -5 to -3 are not above minutes -2 and -1. Of the 12 combinations of model, z-score and channel
+    list, 11 are partial and one (Bi, twenty minutes, narrow central list) has all three parts. Question
+    for the authors. Which ten values does the z-score span, and which version of the model was used?'
+  deviations:
+  - Assumption. When the readings disagree the outcome is that of the 2019 model (reading A), with the
+    z-score over the ten minutes shown and all channels. The Methods speak of "the ten 1-min window BHI
+    averages related to each seizure", and Figure 3 shows ten.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+  - A value is placed at the minute of its output index, as in the usage example of the 2019 code. The
+    z-score uses the sample standard deviation. Both are standard choices.
+- claim: fig3-lf-delta-time-course
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig3-lf-delta-time-course
+  assumed: true
+  notes: The preictal mean is not above the postictal mean under any named reading (reading A -0.033 against
+    +0.033; Bi -0.076 against +0.076). The two highest minutes are never -2 and -1. With the HRV power
+    smoothed over 10 s, the preictal mean is above the postictal one (+0.08 against -0.08) and there is
+    no rebound in the second minute, which would be a partial reproduction. The slopes are printed for
+    the two conflicting sentences of the paper and are not judged. Question for the authors, see the first
+    finding about the paper. How was the HRV power smoothed?
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+  - A value is placed at the minute of its output index, as in the usage example of the 2019 code. The
+    z-score uses the sample standard deviation. Both are standard choices.
+- claim: fig3-hf-theta-near-seizure
+  outcome: not_reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig3-hf-theta-near-seizure
+  assumed: true
+  notes: The difference near the seizure is negative under every named reading (reading A -0.14 over all
+    channels, -0.12 over both right posterior lists), so preictal values are lower there, not higher.
+    With the HRV power smoothed over 10 s, five of six combinations agree with this and one (ten minutes,
+    all channels) is partial, with a difference of +0.01. Question for the authors, see the first finding
+    about the paper. How was the HRV power smoothed?
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+  - A value is placed at the minute of its output index, as in the usage example of the 2019 code. The
+    z-score uses the sample standard deviation. Both are standard choices.
+- claim: fig3-hf-theta-recovery
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:fig3-hf-theta-recovery
+  assumed: true
+  notes: 'Minutes +3 to +5 are closer to the preictal mean than minutes +1 and +2 are, over all channels
+    (reading A: preictal -0.03, then +0.06, then +0.01) and over the temporal ones (-0.01, +0.04, -0.00),
+    under both models and both z-score readings. The course has no drop to recover from: early postictal
+    values are slightly above the preictal ones, where the paper shows them below. With the HRV power
+    smoothed over 10 s the outcome is lost: not reproduced with the ten-minute z-score and partial with
+    the twenty-minute one. Question for the authors, see the first finding about the paper. How was the
+    HRV power smoothed?'
+  deviations:
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+  - A value is placed at the minute of its output index, as in the usage example of the 2019 code. The
+    z-score uses the sample standard deviation. Both are standard choices.
+- claim: figs3-surrogate-none
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:figs3-surrogate-none
+  assumed: true
+  notes: 'No channel is significant after the cluster rule for any pair, named model, position of the
+    far window or way of counting events. In the adopted reading (30 recordings, window ending 1 h before
+    onset) the smallest p is 0.0104. The one exception is a variant: with the HRV power smoothed over
+    10 s, the window starting 1 h before onset and one event per seizure, one cluster of 2 channels appears.
+    The other three far windows give none there. The smallest p over the named readings is 0.0051. The
+    outcome of the adopted reading has no random draws. The permutation rule gives the same outcome under
+    all five seeds in reading A. Question for the authors, see the first finding about the paper. How
+    was the HRV power smoothed?'
+  deviations:
+  - The position of the far window and the way events are counted are open; every named reading gives
+    the same outcome. 30 or 31 recordings have the windows, where the paper has 28 events.
+  - Assumption. The HRV power is smoothed over 60 s for a 10-min window. This is the default of MATLAB's
+    wvd, which the authors' code calls without naming a window (SDGM_LFHF.m, line 54), and the paper gives
+    no setting. Shorter windows are shown as variants and change the outcome.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: figs4a-far-vs-preictal-limited
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:figs4a-far-vs-preictal-limited
+  assumed: true
+  notes: With the far window ending 1 h before onset, no pair has a significant cluster under any model.
+    With it starting 1 h before onset, reading A has one cluster of 2 channels (HF to theta), or two clusters
+    of 2 when seizures share their recording's far window, which is the only reading that gives a partial
+    reproduction. The outcome of the adopted reading has no random draws. The permutation rule gives the
+    same outcome under all five seeds in reading A. Question for the authors, see the first finding about
+    the paper. Which version of the model, which value per window and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - Assumption. When the readings disagree the outcome is that of the far window ending 1 h before onset
+    with one event per recording. Its counts (30 for Figure S3, 27 for Figure S4) are the nearest to the
+    paper's 28 and 25.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+- claim: figs4b-far-vs-postictal-several
+  outcome: reproduced
+  notebook: reproduce_frassineti_2024.ipynb
+  output: claim:figs4b-far-vs-postictal-several
+  assumed: true
+  notes: In reading A four pairs have higher values in the far window than after the seizure (delta, theta,
+    alpha and beta to HF, 28 or 29 channels each), against none for far against preictal. Of the paper's
+    six pairs, delta to HF and theta to HF are among them; delta to LF and the three LF pairs are not.
+    The 2025 code gives between none and four pairs, depending on the far window and the way events are
+    counted. The outcome of the adopted reading has no random draws. The permutation rule gives the same
+    outcome under all five seeds in reading A. Question for the authors, see the first finding about the
+    paper. Which version of the model, which value per window and which cluster rule were used?
+  deviations:
+  - Assumption. When the readings of the criterion disagree, the outcome is that of the 2019 model (reading
+    A) with a minimum cluster of 2 channels (reading i). The criterion calls reading A the best supported
+    by the paper (the version online when it appeared, with Wigner-Ville power as the Introduction says),
+    and the Methods give a cluster size of 2 but no cluster level.
+  - Assumption. When the readings disagree the outcome is that of the far window ending 1 h before onset
+    with one event per recording. Its counts (30 for Figure S3, 27 for Figure S4) are the nearest to the
+    paper's 28 and 25.
+  - 40 seizures of 13 subjects, where the paper used 38 and does not list them. 41 have both 10-min windows;
+    one is left out because more than half of its postictal beats are artifacts. All 41, and the 38 with
+    at most 20% artifacts, are shown as variants.
+  - R peaks come from an own detector on the best of the ECG leads, with a rule equivalent to the Kubios
+    medium correction, in place of Kubios 2.2 and visual editing (Methods, Signal Preprocessing). The
+    model is a Python port of the authors' MATLAB code, with beat times in place of the cumulative sum
+    of corrected intervals.
+  - Standard choices where the paper and the criterion name none. FIR filter of 1691 taps, EEG resampled
+    to 128 Hz, recorded reference, no EEG artifact rejection, MATLAB wvd default smoothing windows (variants
+    with less smoothing of the HRV power are shown), and a printed list of neighbouring channels. Two
+    flat channels in each of PN09-2 and PN09-3 are left out.
+findings:
+- kind: metadata_error
+  severity: major
+  statement: The seizure list of PN14 gives the start of recording PN14-3 as 16.17.45. The EDF header
+    has 19:17:45, and with its length of 11:39:55 that fits the listed end, 06.57.40. With the listed
+    start the seizure would be sought 3 h too late in the file (17540 s in place of 6740 s). The EEG amplitude
+    and the heart rate rise at the time the header gives and not at the other.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-pn14-3-start
+- kind: metadata_error
+  severity: minor
+  statement: The seizure list of PN00 gives the end of seizure 3 as 19.29.29, which is 61 min after its
+    start and after the end of the recording (18:57:33). It is read here as 18.29.29.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-pn00-3-end
+- kind: metadata_error
+  severity: minor
+  statement: In the six PN10 recordings, ten channels labelled as EEG (Fc1, Fc5, Cp1, Cp5, F9, Fc2, Fc6,
+    Cp2, Cp6, F10) carry one common signal (median correlation between them 0.95 to 1.00, against 0.04
+    to 0.23 among the other 19). The seizure list leaves them out and the project page says to ignore
+    unlisted channels, but nothing in the EDF files marks them.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-pn10-channels
+- kind: data_missing
+  severity: minor
+  statement: Two EEG channels are flat (within-second standard deviation of 0.3 to 0.4 uV, against 8 uV
+    or more elsewhere) in PN09-2 (T3 and O1) and in PN09-3 (T3 and Pz). The documentation does not say
+    so.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-pn09-flat
+- kind: metadata_error
+  severity: minor
+  statement: subject_info.csv lists 8 men and 6 women. The project page and the paper give 9 men and 5
+    women, with the same age ranges (25 to 71 and 20 to 58) as the file.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-sex
+- kind: metadata_error
+  severity: minor
+  statement: The recorded time in subject_info.csv does not match the files for several subjects (PN03
+    752 against 1454 min, PN12 246 against 366, PN10 1002 against 1124, PN14 1408 against 1228). The files
+    hold 141.0 h, where the table sums to 128.4 h and the project page says about 128 h.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-recorded-time
+- kind: metadata_error
+  severity: minor
+  statement: The seizure lists differ from the files in small ways. 19 of 41 recordings are 20 s longer
+    than the listed start and end times, and the start of PN05-3 differs by 10 s, so seizure times in
+    these recordings may be off by up to 20 s. Some file names are not those of the files (PN01.edf, PN11-.edf,
+    PNO6 with a letter O), and PN10 seizure 2 has two end times ("11.41.04 opure 11.40.43").
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-lists
+- kind: metadata_error
+  severity: minor
+  statement: The prefilter fields of the EDF headers do not describe the stored signals. They state, for
+    example, a 5.3 Hz high-pass and a 30 Hz low-pass for the EEG of PN01-1, whose power below 1 Hz and
+    above 35 Hz is not reduced accordingly. The ECG channels named in the lists as EKG 1 and EKG 2 are
+    labelled only 1 and 2 in the files.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-labels
+- kind: other
+  about: data
+  severity: minor
+  statement: The ECG of PN03-1 gives no readable heartbeats in the 10 min after its seizure. Two of the
+    three leads hold mostly 50 Hz interference before the seizure, and after it at least 48% of the intervals
+    of the best lead need correction.
+  notebook: reproduce_frassineti_2024.ipynb
+  output: finding-pn03-1-ecg
+- kind: methods_unavailable
+  about: paper
+  statement: The code address the paper gives (github.com/CatramboneVincenzo/Brain-Heart-Interaction-Indices)
+    returns 404, and the paper does not say which version of the model was used, how EEG and HRV power
+    were computed and smoothed, or how one value per seizure was taken from a 10-min window. The versions
+    in the author's similarly named repository give different results here. With the 2019 code brain-to-HF
+    is higher before seizures in all four EEG bands and heart-to-brain does not differ; with the 2025
+    code brain-to-LF is higher after seizures. Smoothing matters too. With MATLAB's default (60 s for
+    10 min) LF to EEG shows nothing, and with 10 s or less a few channels are higher before seizures,
+    as in the paper but far fewer. Could the authors share the code, the power series settings (above
+    all the smoothing window of the HRV power) and the value used for each window? The brain-to-HF maps
+    of the 2019 code resemble the paper's heart-to-brain LF maps in extent and smallest p value, so could
+    they also confirm which output of the code each row of Figure 1 shows?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper gives a spatial cluster permutation correction with a cluster size of 2 (Statistical
+    Analysis) and no cluster level, number of permutations or definition of neighbours. A minimum cluster
+    of 2 channels is assumed here. Could the authors say how the correction was made?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say how windows shorter than 10 min were analysed (the model run anew,
+    or part of the 10-min estimates), which ten 1-min values the z-score of Figure 3 spans, or where the
+    window 1 h before the first seizure sits and how the 28 and 25 events of Figures S3 and S4 were counted.
+    The model run anew, the ten minutes shown, and a window ending 1 h before onset with one event per
+    recording are assumed here. Could the authors confirm these?
+- kind: selection_undocumented
+  about: paper
+  statement: The paper analyses 38 seizures from 13 subjects and does not list them. In the dataset 41
+    seizures outside PN12 have the full 10 min before onset and after offset, from the same 13 subjects.
+    Which three were left out, and why?
+- kind: code_mismatch
+  about: paper
+  statement: The usage example of the 2019 model code (README.md and the help text of BHImodel.m, commit
+    f538e7a) assigns the second and third outputs to theta-to-HF and theta-to-LF, while the function returns
+    brain-to-LF second and brain-to-HF third. Anyone who follows the example swaps the two. The example
+    also passes four inputs, with which the function stops.
+- kind: paper_inconsistency
+  about: paper
+  statement: For the LF to delta course of Figure 3 the Results say that values "consistently decrease
+    in the postictal windows leading up to the seizure events", while the Discussion speaks of "a constant
+    increase in interactions" for the same pair.
