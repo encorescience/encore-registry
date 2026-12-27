@@ -21,9 +21,11 @@ Methods and the authors' code; the code files are also in the dataset under file
     TRAIN, the sweeps the stimulus covers: the files do not hold it. The authors' own table of
         results (data_table.mat, column StimBounds) has 101 to 200 for splenic and splanchnic nerve
         stimulation of 10 s, 101 to 500 for NE injection and 61 to 140 for vagus nerve stimulation
-        of 8 s. A 20 s train is taken as 101 to 300 by the same rule. The table has no optogenetic
-        recording; those trains are taken as the other vagus nerve ones (an assumption, with sweep
-        101 as a variant).
+        of 8 s (one of its ten vagus sessions has 141 to 220). A 20 s train is taken as 101 to 300 by the
+        same rule. It has one recording of each electrical vagus nerve animal of the dataset, whose timing
+        is extended to that animal's other recordings, and no optogenetic recording and none of the
+        dataset's splanchnic ones, which are taken as those of the same nerve in the table. These are
+        assumptions; the notebook shows the results with other onsets.
 Assumptions (the paper and its code leave these open)
     Segments are joined without a gap, as in the authors' stored io traces, which this reproduces
         to 0.002 nA. readFCSV.m as deposited puts 5 empty sweeps between segments; `gap=5`.
@@ -332,9 +334,12 @@ def ne_peak(wave, ref):
 def train(row, onset=None):
     """First and last sweep of the stimulus (see TRAIN in the module's docstring). `onset='sheet'`
     takes the 8 s that performances.xlsx gives some splenic recordings, at sweeps 61 to 140;
-    `onset='late'` puts vagus and optogenetic trains at sweep 101."""
+    `onset='late'` puts vagus and optogenetic trains at sweep 101, and a number puts vagus, optogenetic
+    and splanchnic trains at that sweep."""
     if row.type == "NE Injection":
         return 101, 500
+    if isinstance(onset, int) and row.type != "Splenic Nerve Stimulation":
+        return onset, onset - 1 + int(row.train_s * 10)
     if row.type == "Vagus Nerve Stimulation":
         s = 101 if onset == "late" else 61
         return s, s - 1 + int(row.train_s * 10)

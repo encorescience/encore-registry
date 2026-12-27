@@ -35,8 +35,9 @@ of results, with all animals, gives the paper's 0.88 V and no difference between
 three claims on splenic nerve stimulation that are not reproduced hold in one of two animals. In the
 other, the largest signals had not returned to baseline when the 180 s segment ended, and the
 published algorithm scores them as zero. Over one fixed window, which is not in the paper, both animals
-have a charge above sham, and a charge and peak current that rise with intensity. The dataset's readme says that it holds only animals that responded, which favours every
-claim that a stimulus elicits a signal. The
+have a charge above sham, and a charge and peak current that rise with intensity. The dataset's readme says that subjects that
+did not respond were left out, which favours every claim that a stimulus elicits a signal. The claim on Qo and vagus nerve
+intensity rests on the start of the trains, and would not be reproduced with a later start. The
 attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mughrabi-2023-01.yaml`](../../attempts/mughrabi-2023-01.yaml).
 
@@ -44,7 +45,9 @@ Checks made on the data: the voltage of each sample is the same in all recording
 the paper; every file read has the checksum the manifest gives; eight recordings are also in the authors'
 table of results, and the port of their algorithm rebuilds the stored current traces to 0.002 nA; the
 stimulus artefacts of the splenic recordings fit the timing in that table. Those of the vagus and
-splanchnic recordings do not show the timing, which rests on the table.
+splanchnic recordings do not show the timing. The table has one recording of each of the two electrical vagus nerve animals,
+and that timing is assumed for their other recordings; the rise of the signal fits it. The table has none of the
+dataset's optogenetic or splanchnic recordings, so their timing is an assumption, taken from other recordings of the same nerve.
 
 - `reproduce_mughrabi_2023.ipynb`: the analysis. It takes a few minutes, most of it streaming the files.
 - `spleen_fscv.py`: loading the recordings, the authors' algorithm for the oxidation charge Qo, and
