@@ -240,7 +240,8 @@ outcomes:
   blocked_by: metadata_insufficient
   notes: 'The recordings and SST-12 scores of the 45 patients are there, but nothing marks the 20 levodopa-naive
     ones: no treatment, dose or disease duration column, and no description of the code prefixes (PD,
-    SMACR, STN).'
+    SMACR, STN). The prefixes do not mark them either: 33 patients are PD (MDS-UPDRS-III 18.5), 8 SMACR
+    (21.4) and 4 STN (33.2), where Table S1 has 20 levodopa-naive patients with 13.3.'
 - claim: figs1a-sst12-age-controls
   outcome: blocked
   blocked_by: data_missing
@@ -331,7 +332,13 @@ outcomes:
     -0.153 across all subjects, -0.395 and -0.245 in patients, -0.147 and -0.092 in controls. BF-0 is
     12.2 and 6.0 in patients and 0.47 and 0.45 in controls, as the criterion asks. Across all subjects
     Pearson''s BF-0 is 3.09 (3.10 without the outlier) where the criterion asks for at most 3 and the
-    paper prints 2.9, so the full outcome is missed by this margin under every reading.'
+    paper prints 2.9, so the full outcome is missed by this margin under every reading. The outcome depends
+    on one recording, PD41''s more-affected one, where the target hand is least clear (response ratio
+    1.8). With the other FDI the patients'' BF-0 would be 1.68 for r and 1.73 for tau, and without the
+    subject 3.52 and 2.87; either would make the claim not reproduced. The hand used has the larger response
+    and is the opposite of the one PD41''s other recording shows clearly. The levels in patients or controls
+    also fail with test state 1 alone (controls'' BF-0 for tau 1.24) and with medians (patients'' 2.36),
+    and hold with test state 8 alone.'
   deviations:
   - The files do not name the conditions. The state codes were read from the stimulus artifacts and the
     intervals of Data S1, Transcranial magnetic stimulation ("ISIs of 2 and 3 ms for SICI, and 10 ms for
@@ -357,9 +364,12 @@ outcomes:
     prints -0.01 and -0.03. No single interval gives the six printed values, and neither does either test
     state alone or the median. With test state 8 alone, 7 of the 14 test trials, the patients'' values
     would meet the criterion (-0.270 and -0.237, BF-0 1.7 and 5.0), but the controls'' would be further
-    from the printed ones (0.29 and 0.22), and Data S1 gives 12 to 14 test trials. Open for the paper''s
-    authors: which trials and intervals enter SICF, and whether the outlier was left out of the ICF and
-    SICF correlations.'
+    from the printed ones (0.29 and 0.22), and Data S1 gives 12 to 14 test trials. Further diagnostics
+    (each hemisphere alone, hemispheres pooled first, a log ratio, and without CTRL12, the control with
+    the largest SICF) do not give the six printed values either. The non-dominant hemisphere alone comes
+    near them in controls (-0.015 and -0.026) but not in patients (-0.143 and -0.147 for the less-affected
+    one). Open for the paper''s authors: which trials and intervals enter SICF, and whether the outlier
+    was left out of the ICF and SICF correlations.'
   deviations:
   - The files do not name the conditions. The state codes were read from the stimulus artifacts and the
     intervals of Data S1, Transcranial magnetic stimulation ("ISIs of 2 and 3 ms for SICI, and 10 ms for
@@ -380,7 +390,10 @@ outcomes:
     fields. The paper names no other place for it, and the deposit has one version and one file. Age is
     a term of the four regressions. The same analysis without age is shown in the notebook (cell variant-no-age)
     and decides nothing: BFincl of the interaction is 0.86 and 0.39 for ICF, and 1.37 and 1.53 for SICF,
-    with the outlier; 0.89, 0.39, 3.75 and 2.23 without.'
+    with the outlier; 0.89, 0.39, 3.75 and 2.23 without. Data S1 does not say in its paragraphs on ICF
+    and SICF that age was in these models. Whether the claims file is right to require it is asked in
+    questions/ammann-2025.yaml. Without age the outcome would depend on the outlier: all four values are
+    at most 3 with it, and one is 3.75 without it.'
 - claim: supp-only-sici-predicts-sst12
   outcome: blocked
   blocked_by: data_missing
@@ -388,7 +401,222 @@ outcomes:
     fields. The paper names no other place for it, and the deposit has one version and one file. Two of
     the three regressions of the criterion need it. Regression (1), without age, is shown in the notebook
     (cell variant-no-age), with BFincl 3.0e3 for SICI, 0.35 for ICF and 0.54 for SICF (paper 1.8e3, 0.78
-    and 0.65).'
+    and 0.65). These values meet the part of the criterion that concerns regression (1).'
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper under paper/. The verifier tested the t-test, correlation,
+    ANOVA, regression, mediation and change helpers, and read the file list and description from the Zenodo
+    API. It did not download the data. Its report is transcripts/ammann-2025/verifier-1-report.md.
+  results:
+  - claim: tables1-groups-matched
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age or gender.'
+    response: No change.
+  - claim: tables2-rmt-test-amplitude-similar
+    agrees: true
+    outcome: reproduced
+    reason: BF+0 is 0.352 (RMT) and 0.580 (test MEP), both below 1. All four means are within tolerance
+      (47.14/46.3; 1.467/1.347). (Problem 6) Patients' RMT labels conflict with the recordings. The notebook
+      discloses this. Only the mean of the two hemispheres is used, and it matches Table S2 exactly.
+    response: No change of outcome. The new cell check-pd41 shows the test MEP result with PD41's other
+      hand (0.538) and without the subject (0.613).
+  - claim: fig2ab-isi-similar
+    agrees: true
+    outcome: reproduced
+    reason: The BFincl of interval is 0.24/0.162 (PD) and 0.353/0.192 (HC), below 1 under both subject-term
+      readings.
+    response: No change of outcome. The cell check-pd41 adds the patients' values with PD41's other hand
+      and without the subject, all below 1.
+  - claim: fig2-hemispheres-similar
+    agrees: true
+    outcome: reproduced
+    reason: BFincl is 0.478/0.417 (PD) and 0.81/0.667 (HC), and the paired BF+0 is 0.551. All are below
+      1, and the four means are within tolerance. (Problem 8) The control hemisphere F is 2.41 against
+      2.77, which suggests a small undocumented processing difference.
+    response: No change of outcome. The summary now states the difference in F as unexplained. The cell
+      check-pd41 adds the patients' values with PD41's other hand and without the subject, all below 1.
+  - claim: fig2c-sici-reduced-in-pd
+    agrees: true
+    outcome: reproduced
+    reason: '-39.8 against -58.6%, BF+0 = 3.57 (above 3). The margin is thin: 2.57 without the outlier,
+      a variant the criterion does not use.'
+    response: No change of outcome. The conclusion already gave the 2.57. With PD41's other hand BF+0
+      is 4.07 and without the subject 3.86 (check-pd41).
+  - claim: fig2d-sici-updrs-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.149 (BF 0.488) and tau = 0.128 (BF 0.727). Both BFs are at most 3, and also below 1.
+    response: No change of outcome. The values with PD41's other hand and without the subject are added
+      (check-pd41), all below 1.
+  - claim: sici-lateralized-updrs-no-correlation
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: only the total MDS-UPDRS-III is deposited.'
+    response: No change.
+  - claim: fig3a-sst12-lower-in-pd
+    agrees: true
+    outcome: reproduced
+    reason: 6.6 against 9.34, BF-0 = 7.98e4.
+    response: No change.
+  - claim: fig3b-deficit-not-item-specific
+    agrees: true
+    outcome: reproduced
+    reason: BFincl is 4.09e9 (items), 8.27e3 (group) and 0.00686 (interaction).
+    response: No change.
+  - claim: anosmia-proportions
+    agrees: true
+    outcome: partially_reproduced
+    reason: Patients 23/45 = 51.1%. Controls are 2/35 = 5.7%, outside 9.3 ± 0.93.
+    response: No change.
+  - claim: fig3c-sst12-updrs-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = -0.163 (BF 0.552) and tau = -0.067 (BF 0.351).
+    response: No change.
+  - claim: fig4a-sici-sst12-all
+    agrees: true
+    outcome: reproduced
+    reason: 'r = -0.501 (BF 1.46e4) and tau = -0.341 (BF 5.55e3). (Problem 7) Partly circular support
+      for subject matching: agreement of the SICI-SST-12 correlation with the paper is offered as evidence
+      for the match. The prefix-and-number key and the complete 80-to-80 match are sufficient without
+      it. (Problem 8) The outlier is 134.9% against 137.7%.'
+    response: No change of outcome. The circular sentence is removed; the text now rests the match on
+      the key and the complete pairing. The summary states the outlier's difference as unexplained. The
+      values with PD41's other hand and without the subject are added (check-pd41); both BF-0 stay above
+      1000.
+  - claim: fig4b-sici-sst12-patients
+    agrees: true
+    outcome: reproduced
+    reason: 'r = -0.454 (BF 38.4) and tau = -0.318 (BF 39.1). Both BFs are above 10. (Problem 5) Target
+      muscle is inferred from the larger response. The assumption is stated and well supported: opposite
+      hands in all 80 subjects, median ratio 42. PD41 MA is weak, at 1.8. It asked for the affected results
+      with this recording''s other FDI, or without the subject.'
+    response: No change of outcome. The new cell check-pd41 gives every affected result both ways. Here
+      BF-0 becomes 89.6 and 84.6 with the other hand, and 143 and 83.5 without the subject. Among all
+      claims only supp-icf-sst12-correlation depends on this recording for its outcome.
+  - claim: fig4c-sici-sst12-controls
+    agrees: true
+    outcome: reproduced
+    reason: 'r = -0.496 (BF 34.6) and tau = -0.304 (BF 10.6). (Problem 2) Pooling states 1 and 8 is an
+      inference. It is reasonable: the artifacts are identical and the 14 trials match Data S1. It matters
+      for one variant: with state 8 alone, fig4c has BF 8.69 and 2.69, which would be partial. The all-trials
+      reading fits the paper best.'
+    response: No change. The conclusion, the notes and the deviations already give the pooling and the
+      values with state 8 alone.
+  - claim: fig4d-sici-sst12-levodopa-naive
+    agrees: true
+    outcome: blocked
+    reason: 'metadata_insufficient: the recordings are present, but no field marks the 20 levodopa-naive
+      patients. Codes carry prefixes such as PD, SMACR and STN. Patient counts and mean UPDRS per prefix,
+      set against Table S1 (n = 20, 13.3 ± 7.2), would show whether a prefix is a candidate. Even a match
+      would be an inference, not a label.'
+    response: 'No change of outcome. The new cell check-prefixes gives the counts and scores: PD 33 patients
+      (18.5), SMACR 8 (21.4), STN 4 (33.2). No prefix is a candidate.'
+  - claim: figs1a-sst12-age-controls
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age.'
+    response: No change.
+  - claim: figs1b-sst12-age-patients
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age.'
+    response: No change.
+  - claim: figs1c-sici-age-controls
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age.'
+    response: No change.
+  - claim: figs1d-sici-age-patients
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age.'
+    response: No change.
+  - claim: partial-age-sici-sst12-all-and-patients
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age.'
+    response: No change.
+  - claim: partial-age-sici-sst12-controls
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: no age.'
+    response: No change.
+  - claim: fig5a-pd-not-moderator-sici-predicts-sst12
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: the criterion''s model needs age.'
+    response: No change.
+  - claim: fig5b-pd-not-moderator-sst12-predicts-sici
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: the criterion''s model needs age.'
+    response: No change.
+  - claim: fig5cd-indirect-effect-favours-model-1
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: the mediation needs age as background confounder.'
+    response: No change.
+  - claim: fig5cd-direct-effect-equal
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: the mediation needs age as background confounder.'
+    response: No change.
+  - claim: supp-facilitation-not-increased
+    agrees: true
+    outcome: reproduced
+    reason: BF+0 is 0.217 (ICF) and 0.0954 (SICF), both below 1/3.
+    response: No change of outcome. The values with PD41's other hand and without the subject are added
+      (check-pd41), all below 1/3.
+  - claim: supp-icf-sst12-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: All six coefficients are within tolerance under reading (a), and the patient and control levels
+      hold. The all-subject Pearson BF-0 is 3.09 to 3.10 in every reading, just above the required maximum
+      of 3.
+    response: 'No change of outcome. The check of PD41 that the verifier asked for shows that this outcome
+      depends on that recording: with its other hand the patients'' BF-0 is 1.68 and 1.73, and without
+      the subject 3.52 and 2.87, and either would make it not reproduced. The hand used is kept, as it
+      has the larger response and is the opposite of the one the subject''s other recording shows clearly.
+      The conclusion, the notes and the summary now say so.'
+  - claim: supp-sicf-sst12-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Both absences hold and the patients'' coefficients are negative. No reading puts the patients''
+      r within -0.27 ± 0.027: it is -0.237 in (a) and -0.318 in (b) and (c). (Problem 1) SICF differs
+      from the paper without explanation. In controls r = +0.20 against -0.01 printed, and tau = +0.147
+      against -0.03. SICI and ICF match closely, so something specific to SICF probably differs. The state,
+      median and single-interval variants do not resolve it. (Problem 4) Overstatement: the text says
+      the states are named by the artifacts in every recording, but the SICF order 1.2 < 1.4 < 1.6 ms
+      shows in 155 of 160. All three intervals are pooled, so the main SICF result does not depend on
+      this order. It asked for SICF per subject and interval, with the mean waveforms after the test stimulus.'
+    response: No change of outcome. A table of every subject's measures, with SICF per interval (cell
+      per-subject), and the mean waveforms for the three intervals (check-sicf-waveforms) are added. A
+      further cell (check-sicf) tries each hemisphere alone, the hemispheres pooled first, a log ratio
+      and the controls without the largest value; none gives the six printed values, so the cause stays
+      open as a question for the paper's authors. The sentence on the states is corrected and the five
+      recordings are listed.
+  - claim: supp-pd-not-moderator-facilitation
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: the criterion uses the fig5a model, which needs age. (Problem 3) Possible over-reading
+      in the claims file: Data S1 does not say that age was in the ICF and SICF moderation models. Without
+      age, the notebook gives 0.858 and 0.388 for ICF with the outlier, close to the printed 0.91 and
+      0.39. SICF does not match: 1.37 and 1.53, against 0.53 and 0.45. Without the outlier, one SICF value
+      is 3.75, above the criterion''s bound of 3. The two outlier readings would therefore disagree if
+      age were dropped.'
+    response: No change of outcome, as the claims file decides the test. The point is put to a reader
+      in questions/ammann-2025.yaml, and the notes say so.
+  - claim: supp-only-sici-predicts-sst12
+    agrees: true
+    outcome: blocked
+    reason: 'data_missing: regressions (2) and (3) need age. Regression (1) is testable and meets its
+      part: SICI 3040, ICF 0.346, SICF 0.537. ICF is barely above 1/3.'
+    response: No change of outcome. The notes now say that regression (1) meets its part of the criterion.
 findings:
 - kind: data_missing
   statement: Age, gender, levodopa status and lateralized MDS-UPDRS-III are not in the spreadsheet or
@@ -411,9 +639,10 @@ findings:
 - kind: metadata_insufficient
   statement: 'The eight stimulation conditions are labelled only "State 1" to "State 8", with no key.
     The stimulus artifacts identify them in the recordings: 1 and 8 test stimulus alone, 2 and 3 SICI
-    at 2 and 3 ms, 4 ICF at 10 ms, 5 to 7 SICF at 1.2, 1.4 and 1.6 ms. The stimulated hemisphere is not
-    named either and has to be read from which FDI responds. By that reading the more-affected files record
-    the left hand in 16 of 45 patients, where Table S1 gives 17 with the left side most affected.'
+    at 2 and 3 ms, 4 ICF at 10 ms, 5 to 7 SICF at 1.2, 1.4 and 1.6 ms. The order of the last three shows
+    in 155 of the 160 recordings. The stimulated hemisphere is not named either and has to be read from
+    which FDI responds. By that reading the more-affected files record the left hand in 16 of 45 patients,
+    where Table S1 gives 17 with the left side most affected.'
   severity: minor
   notebook: reproduce_ammann_2025.ipynb
   output: finding-state-codes
@@ -427,9 +656,9 @@ findings:
 - kind: methods_unavailable
   statement: Question for the paper's authors. Which trials and intervals enter SICF, and was the SICI
     outlier left out of the ICF and SICF correlations? With all trials, SICF against SST-12 in controls
-    gives r = 0.20 and tau = 0.15 where Data S1 prints -0.01 and -0.03, and no single interval, test state
-    or median gives the six printed values, while SICI and ICF measured in the same way come out close
-    to the printed ones.
+    gives r = 0.20 and tau = 0.15 where Data S1 prints -0.01 and -0.03, and no single interval, hemisphere,
+    test state or median gives the six printed values, while SICI and ICF measured in the same way come
+    out close to the printed ones.
 - kind: paper_inconsistency
   statement: The Discussion gives anosmia (SST-12 of 6 or less) in 9.3% of controls. That is no whole
     number of 35 subjects, and the deposited scores give 2 of 35 (5.7%). The patients' share, 51.1%, agrees.

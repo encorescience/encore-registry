@@ -130,7 +130,7 @@ def load_recording(zf, name):
                 cs_artifact=np.median(np.ptp(v[945:960][:, :4, states == 4], axis=0), axis=1),
                 prestim=np.ptp(v[500:900, target], axis=0),
                 mean_wave={c: v[900:1400, target][:, [CONDITIONS[s] == c for s in states]].mean(1)
-                           for c in ("TS", "SICI2", "SICI3")},
+                           for c in dict.fromkeys(CONDITIONS.values())},
                 digest=hashlib.md5(v.tobytes()).hexdigest())
 
 
