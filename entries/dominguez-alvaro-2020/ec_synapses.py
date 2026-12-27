@@ -12,11 +12,15 @@ Where each parameter comes from:
   shafts in layer III of AB1, which are the tables' "shaft espinoso" plus "shaft terminal" there.
 - A synapse with no target tag is put on a spine head when its note, or its partner's, says it shares the spine of a
   synapse tagged "head", or when its note says "dos cabezas" (two heads). An assumption; `target_tag` keeps the tag.
+- "dos cabezas (N)" (two heads) comes in pairs of synapses that name each other: read as one spine with two heads and
+  a synapse on each, so the two stay on separate heads in `spine_heads`. An assumption; `join_two_heads` undoes it.
 - csr_test: 99 simulations and 0 to 2000 nm are the paper's (Supplementary Figure 2), as in the claim's criterion.
   Steps of 20 nm, a 300 nm grid for F, 100 directions for the isotropic correction of K and 199 further simulations
   for the null of the envelope test are standard choices that set precision only.
 - distance_cdfs, fgk: the estimators spatstat offers for 3D patterns (F3est, G3est, K3est), written again here in
   Python because the locked environment has no R.
+- methods_test: Shapiro-Wilk and Levene's tests at 0.05, standard choices; the paper names no test of normality or of
+  homoscedasticity (Methods, Statistical Analysis, which gives the rule).
 """
 import io
 import re
@@ -28,7 +32,9 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import fsspec
 import numpy as np
 import pandas as pd
+import pypdf
 import requests
+from scipy import stats
 from scipy.spatial import cKDTree
 
 KG_ID = "21541277-0595-4aae-bd40-924fe70c83e8"
@@ -38,6 +44,7 @@ SHRINK = {"volume": 0.90, "area": 0.93, "perimeter": 0.97}
 SHAPES = {"macular": "macular", "perforada": "perforated", "herradura": "horseshoe", "fragmentada": "fragmented"}
 TARGETS = {"head": "head", "neck": "neck", "shaft": "aspiny shaft", "shaft espinoso": "spiny shaft",
            "unknown": "unknown", "shaft terminal": "terminal shaft"}
+TWO_HEADS = re.compile(r"^dos cabezas\s*\(([\d,]+)\)$")
 SHARE = re.compile(r"^co[m,]par\w*\s+(?:esp?ina\s+)?con\s+(a?simetric[as])\s+(\d+)$")
 
 
@@ -62,6 +69,13 @@ def read_bytes(name):
         with fsspec.open(PROXY + "/" + urllib.parse.quote(name), "rb") as f:
             return f.read()
     return _retry(call)
+
+
+def descriptor_sentences(word):
+    """Sentences of the dataset's own descriptor (a PDF in the dataset) that contain a word."""
+    name = next(f for f in list_files() if f.endswith(".pdf") and "Descriptor" in f)
+    text = " ".join(p.extract_text() for p in pypdf.PdfReader(io.BytesIO(read_bytes(name))).pages)
+    return name, [s for s in re.split(r"(?<=[.:])\s+", re.sub(r"\s+", " ", text)) if word in s]
 
 
 def _tags(text):
@@ -142,11 +156,30 @@ def add_targets(syn):
     return syn
 
 
-def spine_heads(syn, partners_outside):
+def note_links(syn):
+    """Every synapse named in a note, one row per naming: "shares" (a spine) or "two heads"."""
+    number = {(a, int(b)): i for a, b, i in zip(syn.sid, syn.number, syn.index)}
+    named = {i: {"shares": [n for _, n in syn.share[i]],
+                 "two heads": [int(n) for o in syn.other[i] if TWO_HEADS.match(o) for n in TWO_HEADS.match(o)[1].split(",")]}
+             for i in syn.index}
+    rows = []
+    for i, notes in named.items():
+        for note, others in notes.items():
+            for n in others:
+                k = number.get((syn.sid[i], n))
+                rows.append({"note": note, "sid": syn.sid[i], "i": i, "name": syn.name[i], "in_cf": syn.in_cf[i] == 1, "names": n, "k": k,
+                             "partner exists": k is not None, "partner in CF": k is not None and syn.in_cf[k] == 1,
+                             "partner on head": k is not None and syn.element[k] == "head",
+                             "named back": k is not None and int(syn.number[i]) in named[k][note]})
+    return pd.DataFrame(rows)
+
+
+def spine_heads(syn, partners_outside, join_two_heads=False):
     """One row per spine head with a synapse in the counting frame: its numbers of AS and SS.
 
     Synapses whose notes name each other ("comparte espina con ...") are on one head. With partners_outside, synapses
-    outside the frame that share the head are counted too.
+    outside the frame that share the head are counted too. With join_two_heads, the two heads of one spine ("dos
+    cabezas (N)") are counted as one.
     """
     use = syn[(syn.in_cf == 1) & (syn.element == "head")] if not partners_outside else syn[syn.element == "head"]
     parent = {i: i for i in use.index}
@@ -162,11 +195,33 @@ def spine_heads(syn, partners_outside):
             k = number.get((use.sid[i], n))
             if k is not None:
                 parent[root(i)] = root(k)
+    if join_two_heads:
+        for i, k in note_links(syn).query("note == 'two heads' and `partner exists`")[["i", "k"]].astype(int).to_numpy():
+            if i in parent and k in parent:
+                parent[root(i)] = root(k)
     head = pd.Series({i: root(i) for i in use.index})
     out = pd.DataFrame({"layer": use.layer.groupby(head).first(), "case": use.case.groupby(head).first(),
                         "AS": (use.type == "AS").groupby(head).sum(), "SS": (use.type == "SS").groupby(head).sum(),
                         "counted": (use.in_cf == 1).groupby(head).sum()})
     return out[out.counted > 0]
+
+
+def methods_test(groups):
+    """The test the Methods' rule picks for these groups, and its P: parametric when normality and equal variance hold.
+
+    Groups of one value are kept in the test and left out of the two checks, and groups of two out of Shapiro-Wilk's.
+    """
+    groups = [np.asarray(g, float)[np.isfinite(np.asarray(g, float))] for g in groups]
+    normal = min(stats.shapiro(g).pvalue for g in groups if len(g) > 2)
+    equal = stats.levene(*[g for g in groups if len(g) > 1]).pvalue
+    parametric = normal >= 0.05 and equal >= 0.05
+    if len(groups) == 2:
+        p = {True: stats.ttest_ind(*groups).pvalue, False: stats.mannwhitneyu(*groups, alternative="two-sided").pvalue}
+        names = {True: "t-test", False: "Mann-Whitney"}
+    else:
+        p = {True: stats.f_oneway(*groups).pvalue, False: stats.kruskal(*groups).pvalue}
+        names = {True: "ANOVA", False: "Kruskal-Wallis"}
+    return {"Shapiro P": normal, "Levene P": equal, "rule picks": names[parametric], "P": p[parametric]}
 
 
 def seg_synapses(name):

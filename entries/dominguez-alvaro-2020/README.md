@@ -19,15 +19,20 @@ All 32 claims were tested: 29 reproduced, 2 partially reproduced, 1 not reproduc
 | Size by postsynaptic target (4) | Reproduced, two on an assumption |
 | Overall shape and target split | Reproduced |
 
+Three outcomes are fragile. The spatial claim depends on which synapses and which volume are analysed. That AS size does not
+differ between targets in layer III rests on case means and on one large neck synapse. That SS size differs between shapes
+is marginal when tested on case means.
+
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 Checks made on the data, shown in the notebook: the section counts and stack volumes against the Methods,
 the case means of size against Supplementary Table 2, duplicates between stacks, agreement of the two tables of
-each stack, agreement of the tables with the 48 `.seg` archives, and missing values. The attempt record, with the reasons, is
+each stack, agreement of the tables with the 48 `.seg` archives, missing values,
+and the synapses that the notes name as partners. The attempt record, with the reasons, is
 [`attempts/dominguez-alvaro-2020-01.yaml`](../../attempts/dominguez-alvaro-2020-01.yaml).
 
 - `reproduce_dominguez_alvaro_2020.ipynb`: the analysis. It takes about seven minutes, most of it the simulations
   of the spatial claim.
-- `ec_synapses.py`: loading the tables, counting frames and section outlines, reading the tags, and the F, G and K
-  functions. Other notebooks on this dataset can import it.
+- `ec_synapses.py`: loading the tables, counting frames and section outlines, reading the tags and notes, the F, G and K
+  functions, and the choice of test by the rule of the Methods. Other notebooks on this dataset can import it.
