@@ -7,8 +7,9 @@
 # Text read: the open access version of record in Europe PMC (PMC12686103, JATS flattened,
 # paper/10.1038-s41598-025-27298-x.txt), with Methods, Results, Tables 1 and 2, Discussion and
 # legends, and Supplementary file 1 (tables S1 to S4, two tables both numbered S5, legend of
-# Fig. S1), extracted in the same text file. No PDF of the main text was supplied and the figures
-# were not seen, so claims rest on the text, the tables and the legends.
+# Fig. S1), extracted in the same text file. No PDF of the main text was supplied and Figures 1 to 6
+# were not seen, so claims rest on the text, the tables and the legends. The image of Fig. S1, in the
+# PDF of the supplement, was seen by the second reader.
 #
 # Code: the paper links none. Analyses were made in R 4.4.3. The OSF project it links (ekxm2) was
 # listed by file type only on 2026-12-27: 13 xlsx files and no script. No data file was opened and
@@ -30,7 +31,11 @@
 # in the same minutes; time in the drug-paired and SAL-paired compartments in the first 5, 15 and
 # 30 min; sucrose solution drunk (g) divided by body weight (g).
 # Missing, as the paper gives it: 1 rat in SPT1, 2 in SPT2, rat WKY25 in the 15 min CPP analysis,
-# 1 rat in the anticipatory measurements.
+# 1 rat in the anticipatory measurements (the printed error df show it missing from the calls, 65, and
+# not from the locomotion, 66).
+# The basal calls were recorded for 10 min after SAL (Figure 2 legend), while the Methods (Recording
+# and acoustic analysis) say that all audio files were analysed for the second half of 20 min. The
+# counts deposited are taken as they are.
 #
 # Where the data are. The paper names only its OSF project (osf.io/ekxm2). The registry's match
 # record (papers/match/zenodo-24302716.yaml) finds call, locomotion and sucrose files on Zenodo and
@@ -49,16 +54,25 @@
 # - Logistic regressions: outcome 1 when a rat emitted at least one call of the type; terms line
 #   (reference W), treatment (reference SAL) and their interaction (Tables 1 and 2). Odds ratios
 #   and p-values are those of the single coefficients. The printed p-values are Wald tests, as the
-#   counts behind the printed odds ratios show (0.0427 for 0.28, 0.0012 for 121).
+#   counts behind the printed odds ratios show (0.0427 for 0.28, 0.0012 for 121). The Methods name
+#   only the two factors; the interaction is in Tables 1 and 2. The tables also print a p for a
+#   factor as a whole (Treatment < 0.001 in both trill models, Line < 0.05 in the FM model, none for
+#   Treatment in the FM model) and do not name its test.
 #
 # Details the paper leaves open, with the readings the criteria name:
 # - LOG: how zero counts were transformed. The means in table S1 fit a natural logarithm, and the
 #   ANOVA df show that zero counts were kept. Readings: (a) ln(N + 1); (b) ln(N) with a zero count
-#   set to 0. Reading (a) is the usual one and is listed first.
+#   set to 0. The paper supports (b) better. The supplement writes "log(N)" (second table S5), and in
+#   Fig. S1a the bars are means of ln(N) over the rats with calls. Read off the image, they average
+#   3.58 in W, and 1.98 in WKY once about three zero counts enter as 0. That table prints 3.57, 1.98,
+#   and ln(N + 1) would give about 3.64 and 2.1. Where the two readings give different outcomes, (b)
+#   is the one to adopt.
 # - FAMILY: the comparisons over which Bonferroni was applied, and whether a printed p is the
 #   corrected one. The printed p = 0.0249 (WKY against W, SAL) is what an uncorrected Welch test
 #   gives from the means and SDs of table S1 (0.0252). Readings: (a) corrected over the set of
-#   comparisons each criterion names; (b) uncorrected.
+#   comparisons each criterion names; (b) uncorrected. The Methods say that the CPP and SPT tests were
+#   Bonferroni-corrected as well, but the printed p of those tests are the uncorrected ones of their
+#   statistics (0.0417 for F(2,64) = 3.34, against 0.0415 printed).
 # - the error df of the WKY call ANOVA (calls-wky-first-to-fourth-amph);
 # - which tests stand behind "MORPH did not affect" (the two morphine claims);
 # - the test behind the statements on the first administration alone (Discussion only);
@@ -69,7 +83,8 @@
 # When readings give different outcomes, the rule of docs/protocol.md (Reader, step 3) applies.
 #
 # The paper disagrees with itself in places, noted where they matter: F(2,60) against F(2,33) for
-# the same design; error df of 63 for SPT2, where two missing rats give 64; an interaction with
+# the same design; error df of 63 for SPT2, where two missing rats give 64 (the
+# legend of Figure 6 gives n = 33 to 36 per group, which fits three missing from one line); an interaction with
 # p = 0.0451 called a trend; two supplementary tables numbered S5; the Methods give Line x Treatment
 # ANOVAs for the CPP and the Results separate ANOVAs for each line.
 #
@@ -77,7 +92,8 @@
 # the printed SDs are spreads across animals, so they are not used as tolerances.
 #
 # Left out: Figure 4 percentages (only plotted), and remarks in the Discussion with no result shown
-# (a negligible number of 22-kHz calls, time spent in the middle compartment).
+# (a negligible number of 22-kHz calls, time spent in the middle compartment, and that in W rats calls
+# and locomotion did not diverge after the first AMPH administration).
 schema_version: 2
 paper: doi:10.1038/s41598-025-27298-x
 claims:
@@ -374,8 +390,8 @@ claims:
   quote: In contrast, control W rats showed elevated 50-kHz calls after the first AMPH administration.
   criterion: The Results print no test for the first administration alone, so the post hoc test of the
     Methods is used, a Welch t-test of log-transformed calls after the first administration, AMPH
-    against SAL group of W rats (12 per group). The comparison with the SAL treatment is the one the
-    Conclusion names. The FAMILY set is the three pairs of treatments within the line; both LOG
+    against SAL group of W rats (12 per group). The sentence does not say what the calls are elevated
+    against; the SAL treatment is what the Conclusion names for the WKY rats. The FAMILY set is the three pairs of treatments within the line; both LOG
     readings of the header are run. Reproduced when AMPH is higher with p < 0.05.
 - id: calls-wky-not-raised-by-first-amph
   statement: In WKY rats the first AMPH administration does not increase the number of 50-kHz calls; the
@@ -490,7 +506,7 @@ claims:
   criterion: The interaction term of the ANOVA of fig3b-locomotion-line-effect. "Trend" has no
     threshold in the paper, and its p is under the paper's own 0.05, so the claim is judged on the F
     value. Reproduced when F is within tolerance; partially reproduced when it is outside and p is
-    below 0.1.
+    below 0.05, the paper's only threshold; not reproduced otherwise.
 - id: fig3b-amph-increases-locomotion-both-lines
   statement: In both lines, AMPH-treated rats travel further than SAL-treated rats, over the first and
     fourth administrations together.
@@ -733,7 +749,8 @@ claims:
     beginning "The regression model"
   quote: No significant predictor was found for the probability of emitting a flat call.
   criterion: A claim of absence. Logistic regression of flat emission (0 or 1) on line, treatment and
-    their interaction over the 144 observations, as for the trill and FM models (Methods). The paper
+    their interaction over the 144 observations, as for the trill and FM models (Methods; the
+    interaction from Table 1). The paper
     prints no values for this model; the test is the one of Table 1, the Wald p of each coefficient
     except the intercept, at 0.05. Reproduced when none is below 0.05; not reproduced when any is. A
     model without the interaction and likelihood-ratio tests of the factors are shown as variants.
@@ -775,10 +792,11 @@ claims:
   quote: Separate models for the first and fourth administration showed a significant association between
     the probability of emitting trill and treatment only after the fourth administration.
   criterion: A claim of absence. Logistic regression of trill emission (0 or 1) after the first
-    administration on line, treatment and their interaction over 72 rats (Methods). The paper prints
-    no values for this model; the test is the one of Tables 1 and 2, the Wald p of the AMPH and MORPH
+    administration on line, treatment and their interaction over 72 rats (Methods; the interaction from
+    Table 2). The paper prints no values for this model; the test is the one of Tables 1 and 2, the Wald p of the AMPH and MORPH
     coefficients, at 0.05. Reproduced when neither is below 0.05; not reproduced when one is. The
-    share of rats emitting trills in each group and a likelihood-ratio test of treatment are shown,
+    share of rats emitting trills in each group, a model without the interaction and a
+    likelihood-ratio test of treatment are shown,
     since a Wald test cannot find an effect where a group has no trills (table S3 prints 0.00 trills
     for both SAL groups).
 - id: fm-flat-no-predictor-by-administration
@@ -789,7 +807,8 @@ claims:
   quote: No significant predictor was found for the probability of emitting flat or FM calls following the
     first or fourth administration.
   criterion: A claim of absence. Four logistic regressions (FM and flat, first and fourth administration)
-    of emission (0 or 1) on line, treatment and their interaction, 72 rats each (Methods). The paper
+    of emission (0 or 1) on line, treatment and their interaction, 72 rats each (Methods; the
+    interaction from Table 2). The paper
     prints no values; the test is the one of Tables 1 and 2, the Wald p of each coefficient except the
     intercept, at 0.05. Reproduced when none is below 0.05 in any of the four models; not reproduced
     when any is, with the models named. Models without the interaction and likelihood-ratio tests of
@@ -824,10 +843,12 @@ claims:
     log-transformed time in the first 15 min (table S4), without WKY25, whose value was missing (text
     above table S4). With 35 rats and two compartments, the printed error df of 64 mean that the 70
     values were treated as independent; an ANOVA with compartment as a repeated factor is shown as a
-    variant. The Methods describe Line x Treatment ANOVAs instead, but only the ANOVA by line gives
-    the printed result. The post hoc test in the MORPH group is not named. The readings are the two
-    the Methods give, (a) a paired t-test and (b) a Welch t-test, each Bonferroni-corrected over the
-    three treatment groups and uncorrected. Reproduced when the interaction and the post hoc test have
+    variant. The Methods describe Line x Treatment ANOVAs instead, but only the ANOVA by line fits
+    the printed df. The interaction is judged on its uncorrected p, as printed. The post hoc test in
+    the MORPH group is not named and its p is not printed. The readings are (a) a Welch t-test, which
+    the Methods name for the CPP and which treats the values as independent as the ANOVA does, and (b)
+    a paired t-test, which the Methods name for post hoc tests in general, each Bonferroni-corrected
+    over the three treatment groups and uncorrected. Reproduced when the interaction and the post hoc test have
     p < 0.05 with more time in the MORPH-paired compartment, and both means are within tolerance;
     partially reproduced when only the interaction or only the post hoc test holds, or a mean is
     outside.
@@ -841,8 +862,9 @@ claims:
   criterion: A claim of absence. The Compartment x Treatment ANOVA of cpp-morph-wky-15min, on
     log-transformed times (table S4), in W rats at 5, 15 and 30 min and in WKY rats at 5 and 30 min.
     Reproduced when none of the five interactions has p < 0.05; not reproduced when any has. The
-    paper names the family-wise error over the three times as a concern and does not say that these p
-    were corrected, so the uncorrected p decides. AMPH-paired against SAL-paired time in each line is
+    Methods say that the CPP tests were Bonferroni-corrected, but the one p printed (0.0415) is the
+    uncorrected p of its F, so the uncorrected p decides and the p corrected over the three times is
+    shown. AMPH-paired against SAL-paired time in each line is
     reported as well.
 - id: fig6-spt1-wky-less-sucrose
   statement: Before drug treatment (SPT1), WKY rats drink less sucrose solution per body weight than W
@@ -897,8 +919,9 @@ claims:
     divided by body weight, in SPT2, keeping the rats without a sucrose preference (Methods, SPT). Two
     details are open. The contrasts are not named; the readings are (a) sum-to-zero contrasts, under
     which a Type III main effect is averaged over treatments, and (b) R's default treatment contrasts.
-    Two missing rats give 64 error df and the paper prints 63, so one more may have been left out; the
-    test uses every rat with a value. Reproduced when the line effect has p < 0.05, WKY is lower and
+    Two missing rats give 64 error df and the paper prints 63; the legend of Figure 6 (n = 33 to 36
+    per group) fits a third rat left out, which the paper does not name. The test uses every rat with
+    a value. Reproduced when the line effect has p < 0.05, WKY is lower and
     both means are within tolerance; partially reproduced when the effect holds and a mean is outside.
 - id: spt2-no-drug-effect
   statement: Drug treatment does not influence sucrose intake in the second sucrose preference test.
@@ -939,7 +962,7 @@ claims:
     and the interaction do not, and both means are within tolerance under one reading; partially
     reproduced when the line effect holds and another part does not. With one rat missing the type of
     the sums of squares can matter slightly and is not given for this test; Type III, which the
-    Methods use for unequal groups, is used and Type II shown.
+    Methods use for the unequal groups of the second SPT, is used and Type II shown.
 - id: supp-anticipatory-locomotion-line-effect
   statement: In the 10 min before the fourth administration, WKY rats travel a shorter distance than W
     rats.
@@ -966,7 +989,9 @@ claims:
     tolerance: 201.4
     unit: cm
   criterion: Line x Treatment ANOVA of the untransformed distance moved in the 10 min before the fourth
-    administration (supplement). Reproduced when the line effect has p < 0.05, WKY is lower and both
+    administration (supplement). The supplement says one animal was not recorded, but the printed error
+    df of 66 fit all 72 rats, so every rat with a value is used. Reproduced when the line effect has
+    p < 0.05, WKY is lower and both
     means are within tolerance; partially reproduced when the effect holds and a mean is outside. The
     treatment and interaction terms are reported as well.
 - id: supp-anticipatory-trill-flat-no-predictor
@@ -978,6 +1003,31 @@ claims:
     min before the fourth administration, at 0.05 on the Wald p of each coefficient except the
     intercept, as in Tables 1 and 2. The paper prints no values. The form of the model is open. The
     readings are (a) a model within each line with treatment alone (reference SAL), as "in either line"
-    suggests, and (b) the model of the Methods with line, treatment and their interaction, judged on
+    suggests, and (b) the model of Tables 1 and 2 with line, treatment and their interaction, judged on
     the treatment and interaction terms. Reading (a) is the closer to the sentence and decides if the
     two differ. Reproduced when no term is below 0.05; not reproduced when any is.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, text read. The image of Fig. S1 in the supplement's PDF was read; the header said no figure was seen.
+  - Header, LOG. Reading (a), ln(N + 1), was put first as the usual one. The supplement writes log(N), and the bars and points of Fig. S1a with the means of the second table S5 fit ln(N) with zero counts as 0. The header now says that (b) is the better supported. Both readings stay.
+  - Header, FAMILY. Added that the Methods claim a Bonferroni correction for the CPP and SPT tests, while the printed p are the uncorrected ones of their statistics.
+  - Header, logistic regressions. Added that the interaction comes from Tables 1 and 2, as the Methods name only the two factors, and that the tables print factor p-values from a test they do not name.
+  - Header, missing data and basal window. Added that the error df place the missing anticipatory rat in the calls only, and that the Methods and the legend of Figure 2 differ on the basal window.
+  - Header, left out. Added the Discussion remark that W rats show no divergence of calls and locomotion after the first AMPH administration.
+  - calls-w-raised-by-first-amph. The criterion said the Conclusion names the SAL comparison. The Conclusion does so for WKY rats only, and the criterion now says it.
+  - fig3b-locomotion-interaction-trend. The partial outcome used p < 0.1, a threshold the paper does not have. It now uses 0.05 (Methods).
+  - flat-overall-no-predictor, trill-first-no-treatment-association, fm-flat-no-predictor-by-administration. The interaction was cited to the Methods, which do not mention it. It is now cited to Tables 1 and 2. The trill claim also shows the model without it, as the other two do.
+  - cpp-morph-wky-15min. The criterion treated the Welch and paired tests as equally supported. The Methods name Welch t-tests for the CPP, so that reading comes first. It also says that the interaction is judged on its uncorrected p, and that the ANOVA by line fits the printed df, where it said it gives the printed result.
+  - cpp-no-other-preference. The criterion said the paper does not state a correction. The Methods do (Statistical analyses, paragraph 2). The uncorrected p still decides, because the printed 0.0415 is uncorrected.
+  - fig6-spt2-wky-less-sucrose. Added that n = 33 to 36 per group in the legend of Figure 6 fits the printed 63 error df with a third rat left out.
+  - supp-anticipatory-calls-line-only. The Methods use Type III for the second SPT, not for unequal groups in general. Reworded.
+  - supp-anticipatory-locomotion-line-effect. Added that the supplement reports one animal not recorded while the error df of 66 fit 72 rats.
+  - supp-anticipatory-trill-flat-no-predictor. The interaction in reading (b) is now cited to Tables 1 and 2, not the Methods.
+  - Open. Whether the printed post hoc p-values are corrected, and over which comparisons. The SAL p of 0.0249 in fig3a-wky-fewer-calls-each-treatment fits an uncorrected test, against the Methods.
+  - Open. The error df of 60 in calls-wky-first-to-fourth-amph, the third rat missing from SPT2, and the contrasts of the Type III ANOVA are not explained in the paper.
+  - Open. The tests behind the statements on the first administration alone and on MORPH are not printed; the criteria use the post hoc tests of the Methods.
+  - Open. Figures 1 to 6 were not available, so significance marks in them could not be compared with the claims.
