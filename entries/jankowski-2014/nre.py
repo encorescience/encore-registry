@@ -29,6 +29,7 @@ DATASET, VERSION = "j68v0", "577"
 # Dryad's files are staged at this path before an entry runs (docs/archives/dryad.md, "Staged, not
 # streamed"); the version is part of it.
 ZIP = Path("/", "tmp", "dryad", DATASET, VERSION, "Dryad_NRe_cells_and_histology.zip")
+README = ZIP.with_name("README_for_Dryad_NRe_cells_and_histology.pdf")
 ROOT = "Dryad_NRe_cells_and_histology/"
 NUM = r"-?\d*\.?\d+(?:e-?\d+)?"
 
@@ -50,6 +51,19 @@ def reset():
 
 def files():
     return [i.filename[len(ROOT):] for i in archive().infolist() if not i.filename.endswith("/")]
+
+
+def readme():
+    """Text of the deposit's README, a PDF beside the archive."""
+    import pymupdf
+    with pymupdf.open(README) as doc:
+        return "\n".join(q.get_text() for q in doc)
+
+
+def md5(p):
+    import hashlib
+    with open(p, "rb") as f:
+        return hashlib.file_digest(f, "md5").hexdigest()
 
 
 def raw(name):
@@ -577,6 +591,19 @@ def fit_theta(counts, nstart=3):
 
 # ---------------------------------------------------------------- loading
 
+def explored(xy, square, pix=3.0):
+    """Share of the arena's 3 cm pixels that the path enters (Methods, Recording and statistical
+    analysis, paragraph 1: at least 90% of the open field). The arena is taken as the disc, or the
+    box, that the path spans, as its walls are not in the reports."""
+    lo, ext = xy.min(0), np.ptp(xy, axis=0)
+    ij = np.floor((xy - lo) / pix).astype(int)
+    seen = np.zeros(ij.max(0) + 1, bool)
+    seen[ij[:, 0], ij[:, 1]] = True
+    c = (np.indices(seen.shape) + .5) * pix
+    inside = (np.hypot(c[0] - ext[0] / 2, c[1] - ext[1] / 2) <= ext.mean() / 2) | square
+    return float(seen[inside].mean())
+
+
 def session(name):
     """Everything the notebook uses from one session report, reduced as it loads."""
     p = pages(name)
@@ -595,6 +622,7 @@ def session(name):
     r.update(arena="square" if visited < 450 else "circle", named_square="squa" in r["word"].lower(),
              hd=hd_curve(p[9]), ac=ac, wave=waveform(p[0]), npath=len(xy), nspikepos=len(sp),
              nmatched=int((ix >= 0).sum()), maxgap=max(gaps, default=0.0), extent=np.ptp(xy, axis=0),
+             explored=explored(xy, visited < 450), move_t=t,
              move_hd=n / np.maximum(t, 1), pred=distributive(xy, sp, ix, md), visited=visited,
              field=int(m.get("0.500000 0.000000 0.000000", 0)), nfieldcolours=len(m),
              maxmap=float(mf[1]) if mf else np.nan, fit=fit_theta(ac))

@@ -11,10 +11,10 @@ vector drawings.
 | Peak directional rates of the 18 cells of Figure 1A (`fig1a-peak-rates`) | Reproduced, on an assumption | 17 of 17 identified cells within tolerance with 5 bin smoothing |
 | 42 of 483 NRe cells are HD cells (`hd-cell-prevalence`) | Reproduced, on an assumption | labels 42 of 483; by rule 39 of 483 (8.07%) |
 | 19 of 483 NRe cells skip theta cycles (`theta-skipping-prevalence`) | Reproduced, on an assumption | labels 19 of 483; by published rule 25 of 483 |
-| Counts of the other classes (`other-cell-classes`) | Reproduced, on an assumption | 55, 23, 21, 14, 309; 57 below 1 Hz |
+| Counts of the other classes (`other-cell-classes`) | Reproduced, on an assumption | labels 55, 23, 21, 14, 309; 57 below 1 Hz (3 of 8 readings agree) |
 | 758 units in 3 rats (`units-recorded`) | Blocked | metadata insufficient |
 | Electrode track and cells lie in NRe (`fig1c-recording-sites`) | Blocked | data missing |
-| Turning the lights off changes nothing (10 cells) (`fig1-light-dark`) | Reproduced, on an assumption | smallest corrected p 0.129; but directions turn by about 18 degrees in the dark |
+| Turning the lights off changes nothing (10 cells) (`fig1-light-dark`) | Not reproduced, on an assumption | directions turn by 18 degrees in the dark and back (corrected p 0.001 to 0.004); p = 0.129 with angles as they stand |
 | Arena shape changes nothing (10 cells) (`fig2-arena-shape`) | Reproduced, on an assumption | smallest corrected p 0.25 |
 | Peak rates of two cells in four sessions (`fig2ad-example-peak-rates`) | Partially reproduced, on an assumption | 6 of 8 within tolerance |
 | 22, 15 and 3 cells followed over days (`stable-across-days-counts`) | Partially reproduced | 23, 16 and 2 |
@@ -22,8 +22,8 @@ vector drawings.
 | One cell is the same from day 1 to 16 (`fig1d-sixteen-day-cell`) | Partially reproduced, on an assumption | directions within 18.6 degrees; spike size outside day 1's SD on some days |
 | Directional firing from the first minute (`fig2cf-first-minute`) | Reproduced, on an assumption | both cells, by movement direction |
 | About half the HD cells have a separation angle (`cw-ccw-separation-half`) | Not reproduced, on an assumption | 39 of 42 (93%) at a bound of 5 degrees |
-| Mean direction is the same for both turning directions (`cw-ccw-mean-direction`) | Reproduced, on an assumption | p = 0.18; but 10.9 degrees, p = 0.0018, the short way round |
-| No HD cell is modulated by place (`fig2be-no-spatial-modulation`) | Not reproduced, on an assumption | 8 of 42 (whole map), 21 of 42 (preferred sector) |
+| Mean direction is the same for both turning directions (`cw-ccw-mean-direction`) | Not reproduced, on an assumption | 10.9 degrees, p = 0.0018; p = 0.18 with angles as they stand |
+| No HD cell is modulated by place (`fig2be-no-spatial-modulation`) | Not reproduced, on an assumption | 8 of 42 (whole map), 21 of 42 (preferred sector) fail an assumed bound, and so do about 4 and 21 simulated directional cells |
 | NRe holds theta skipping cells (`fig3-theta-skipping-cells`) | Reproduced | index above 0 in 19 of 19 |
 | Theta skipping index 0.334, jump factor 0.367 (`theta-skipping-index`) | Reproduced | 0.334 and 0.368 |
 | Frequencies 8.670 and 4.334 Hz, ratio 2.00 (`theta-skipping-frequencies`) | Reproduced | 8.542, 4.260, 2.005 (sessions pooled) |
@@ -32,9 +32,13 @@ vector drawings.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
+The two claims of no difference in direction (light and dark, clockwise and counter-clockwise) turn on how angles
+are subtracted, which the paper does not say. The outcomes take the short way round the circle. With angles as they
+stand, a few cells that cross 0/360 hide the differences, and both claims would be reproduced.
+
 Checks made on the data: the field sizes read from the drawings equal those of the authors' table, the
 counts of the autocorrelograms are whole numbers, the two programs' tuning curves of a session agree within
-1% of the peak, and the arena of each session is taken from the area the rat visited. Dryad gives MD5 sums
+1% of the peak, at least 90% of the arena was explored in all but 3 of 2691 sessions, and the arena of each session is taken from the area the rat visited. Dryad gives MD5 sums
 for its two files, and both files match.
 
 The attempt record, with the reasons and the differences from the paper's method, is
