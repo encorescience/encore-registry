@@ -394,6 +394,16 @@ def z(trace, baseline):
     return (trace - np.mean(baseline)) / np.std(baseline, ddof=1)
 
 
+def before_looming(trace, loom, reaction):
+    """The longest stretch of counts before the looming that the files hold for one onset-aligned trace.
+
+    The Methods take the 3 s before the looming. The looming-aligned trace has 1.5 s of it. The onset-aligned
+    one starts 3 s before the behaviour, so it has 3 s less the reaction time, which is longer when the
+    mouse reacts within 1.5 s."""
+    n = int(round((3 - reaction) * 100))
+    return trace[:n] if n > 150 else loom[:150]
+
+
 def auc(traces, t, start, stop):
     k = (t >= start - 1e-9) & (t <= stop + 1e-9)
     return np.trapezoid(traces[:, k], t[k], axis=1)
@@ -462,12 +472,11 @@ def cell_means(rows):
 AVERAGED = {"R": " Runaway onset", "AL": "AL onset"}
 
 
-def averaged_traces(kind):
-    """Trial-averaged fluorescence of the 248 cells (201 x 248), rows 3 to 203 of the sheet.
+def averaged_columns(rows):
+    """The columns of the paper's 248 cells in an averaged sheet.
 
     The sheet also holds other mice and stimuli (NL521, NL586, white and black loom, air puff); the
     blocks of the paper's four mice are the 1st, 3rd, 2nd and 5th runs of cell columns."""
-    rows = sheet(ENSEMBLE, AVERAGED[kind])
     cols = [j for j, v in enumerate(rows[2]) if isinstance(v, str) and " C" in v]
     runs = [[cols[0]]]
     for a, b in zip(cols, cols[1:]):
@@ -476,8 +485,28 @@ def averaged_traces(kind):
     use = [runs[0], runs[2], runs[1], runs[4]]
     if [len(u) for u in use] != [b - a + 1 for a, b in MICE.values()]:
         raise ValueError("cell columns do not match the mice")
-    keep = [j for u in use for j in u]
+    return [j for u in use for j in u]
+
+
+def averaged_traces(kind):
+    """Trial-averaged fluorescence of the 248 cells (201 x 248), rows 3 to 203 of the sheet, and their names."""
+    rows = sheet(ENSEMBLE, AVERAGED[kind])
+    keep = averaged_columns(rows)
     return block(rows, 3, 204, keep), [str(rows[2][j]).strip() for j in keep]
+
+
+def averaged_notes(kind):
+    """What the averaged sheet writes under each of the 248 cells: the mean and SD of its baseline, and the
+    authors' flags for an excited and an inhibited cell (rows 'ENSEMBLE excited' and 'ENSEMBLE inhibited').
+    Action-locking has four rows of each flag, one per 2 s epoch and then one for any of them, which is used."""
+    rows = sheet(ENSEMBLE, AVERAGED[kind])
+    keep = averaged_columns(rows)
+    out = {}
+    for name in ("Average Baseline", "SD baseline", "ENSEMBLE excited", "ENSEMBLE inhibited"):
+        i = next(i for i in range(204, 222) if str(rows[i][0]).strip() == name)
+        i += 3 if kind == "AL" and name.startswith("ENSEMBLE") else 0
+        out[name] = np.array([number(rows[i][j]) for j in keep])
+    return out
 
 
 SINGLE = {"R": {"POD238": "Single trial Runaway POD238", "PODOG361": "singke trial Runaway PODOG 361",
@@ -545,9 +574,10 @@ def looming_baseline():
 def single_cell_z(x, base=(20, 61)):
     """z-score of traces (201 x cells) to the 2 s before the behaviour (-2 to 0 s, 41 samples).
 
-    The Methods give no span for the single-cell baseline except "using 2 s time span" (Analysis,
-    paragraph 3); the dataset's sheets use rows -2 to 0 s ("Average 2 sec before"), checked in the
-    notebook. This differs from the baseline before the looming that the Methods give for all recordings."""
+    The Methods class cells "by comparing the fluorescence Ca2+ signals of individual cells before and after a
+    given event, using 2 s time span" (Analysis, paragraph 3), which this baseline follows, and the dataset's
+    sheets use the same rows ("Average 2 sec before"), checked in the notebook. An assumption all the same:
+    paragraph 1 z-scores all recordings to the 3 s before the looming, the baseline the claims file names."""
     b = x[base[0]: base[1]]
     return (x - b.mean(0)) / b.std(0, ddof=1)
 

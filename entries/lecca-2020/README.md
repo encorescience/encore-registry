@@ -54,15 +54,18 @@ the differences from the paper's method.
 
 Checks of the data that passed: the counts of trials and cells are the paper's, the looming-aligned
 traces match their labelled copy, the variance explained by the principal components equals the authors'
-file, and the per-cell baselines equal those written in the sheets. All 24 files of the record were searched for
-the missing experiments. One recording is in both the runaway
-and the action-locking set of onset-aligned photometry traces; the notebook shows this and the other
+file, and the baselines written under the 248 cells of the averaged sheets are those of their traces. All 24 files
+of the record were searched for the missing experiments, two of them, in an old binary format, only through their
+readable strings.
+
+One recording is in both the runaway and the action-locking set of onset-aligned photometry traces, and two
+traces carry a label that contradicts another table of the dataset. The notebook shows these and the other
 problems found, each in a cell of its own.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/lecca-2020-01.yaml`](../../attempts/lecca-2020-01.yaml).
 
-- `reproduce_lecca_2020.ipynb`: the analysis. It takes about five minutes, much of it streaming.
+- `reproduce_lecca_2020.ipynb`: the analysis. It takes about seven minutes, much of it streaming.
 - `habenula.py`: streaming and parsing of the record's Excel, Prism and notebook files, trace matching,
   repeated measures ANOVA, single-cell classes, clustering and decoding. Other notebooks on this record
   can import it.
