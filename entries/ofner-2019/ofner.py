@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 import fsspec
 import numpy as np
 import requests
-from scipy.linalg import cho_factor, cho_solve
+from scipy.linalg.lapack import dposv
 from scipy.signal import butter, sosfilt, sosfiltfilt
 from scipy.stats import t as tdist
 
@@ -171,33 +171,34 @@ def lda_scores(G, y, tr, te, gamma=None, d=1, nk=5):
 
     Pooled within-class covariance S, regularised as (1-g) S + g v I with v = trace(S)/d. With gamma None, g is the
     analytic estimate described by Blankertz et al. 2011 (the paper's reference 87); an array gives scores for each."""
-    n = len(tr)
-    Z = np.eye(nk)[y[tr]]
+    n, yt = len(tr), y[tr]
+    Z = np.eye(nk)[yt]
     cnt = Z.sum(0)
-    GT = G[np.ix_(tr, tr)]
-    M = GT @ Z / cnt                                   # training trials times class means
-    H = GT - (Z / cnt) @ (Z.T @ GT)
-    K = H - (H @ Z / cnt) @ Z.T                        # Gram matrix of the class-centred trials
-    tr_s = np.trace(K) / n
-    s2 = (K * K).sum() / n**2
+    K = np.ascontiguousarray(G[np.ix_(tr, tr)])
+    M = K @ Z / cnt                                    # training trials times class means
+    MM = Z.T @ M / cnt[:, None]
+    C = M - MM[yt]                                     # centred training trials times class means
+    K -= M[:, yt]
+    K -= C[:, yt].T                                    # Gram matrix of the class-centred trials
+    diag = K.ravel()[::n + 1].copy()
+    tr_s, s2 = diag.sum() / n, np.dot(K.ravel(), K.ravel()) / n**2
     v = tr_s / d
-    if gamma is None:
-        num = ((np.diag(K) ** 2).sum() - n * s2) * n / (n - 1) ** 3
-        gamma = np.clip([num / (s2 - tr_s**2 / d)], 1e-6, 1)
-        w = None
-    else:
-        w, V = np.linalg.eigh(K)
     Ge = G[np.ix_(te, tr)]
     A = Ge @ Z / cnt                                   # test trials times class means
-    B = Ge - (Ge @ Z / cnt) @ Z.T                      # test trials times centred training trials
-    C = M - Z @ (Z.T @ M / cnt[:, None])               # centred training trials times class means
-    MM = Z.T @ M / cnt[:, None]
+    B = Ge - A[:, yt]                                  # test trials times centred training trials
+    if gamma is None:
+        num = (np.dot(diag, diag) - n * s2) * n / (n - 1) ** 3
+        gamma, w = np.clip([num / (s2 - tr_s**2 / d)], 1e-6, 1), None
+    else:
+        w, V = np.linalg.eigh(K)
     res = []
     for g in np.atleast_1d(gamma):
         a, r = g * v, g * v * n / max(1 - g, 1e-9)
         if w is None:
-            K.flat[::n + 1] += r
-            q = cho_solve(cho_factor(K, overwrite_a=True, check_finite=False), C, check_finite=False)
+            K.ravel()[::n + 1] += r
+            _, q, info = dposv(K.T, C, overwrite_a=1)
+            if info:
+                raise np.linalg.LinAlgError("the covariance is not positive definite")
         else:
             q = V @ ((V.T @ C) / (w + r)[:, None])
         res.append((A - B @ q - 0.5 * (np.diag(MM) - np.einsum("ij,ij->j", C, q))) / a + np.log(cnt / n))
@@ -259,6 +260,23 @@ def accuracy(conf):
 # Assumption: high-frequency noise shared by neighbouring temporal channels is muscle, left to the ICA.
 NOISY = {"P01": ["C1", "C2", "CPP3h", "FCC4h"], "P04": ["CPP5h", "P1"], "P08": ["CPP2h"]}
 TRIAL = slice((PRE - 2) * FS, (PRE + 3) * FS)  # the 5 s trial within the epochs
+# The same choice made by one rule for everyone. Assumption: a channel is noisy when its median deviation from its
+# neighbours is over RULE times that of the participant's (or session's) median channel. It is a variant for the offline
+# study. In the online analyses, which have no ICA to take muscle activity out (Methods, Online classifier), it decides.
+RULE = 3.0
+
+
+def deviation(x, labels):
+    """How far each channel departs from the median of its 6 nearest neighbours: SD in each trial, then the median and
+    the 95th percentile over trials. x: trials x 61 channels x samples, 0.3 to 70 Hz."""
+    pos = positions(labels)
+    nb = np.argsort(np.linalg.norm(pos[:, None] - pos[None], axis=2), 1)[:, 1:7]
+    x = x.astype("f8")
+    return np.percentile([(x[:, c] - np.median(x[:, nb[c]], 1)).std(1) for c in range(len(labels))], [50, 95], axis=1)
+
+
+def rule_channels(local, labels):
+    return list(np.asarray(labels)[(local[0] > RULE * np.median(local[0])) & (np.asarray(labels) != "AFz")])
 
 
 def positions(labels):
@@ -287,7 +305,11 @@ def fit_ica(wide, labels, seed, max_iter=500):
     """PCA keeping 99% of the variance, then extended infomax ICA on samples below 10.4 MAD in every channel.
 
     wide: trials x kept channels x samples, uV, 0.3 to 70 Hz. Returns mixing A, unmixing W and ICLabel's class
-    probabilities (brain, muscle, eye, heart, line noise, channel noise, other) for each component."""
+    probabilities (brain, muscle, eye, heart, line noise, channel noise, other) for each component, and the weight change
+    at every iteration, read from the log of MNE's infomax (its n_iter_ is max_iter also when it converged). MNE stops
+    at a change of 1e-12, or when successive steps have hardly turned for 20 iterations. EEGLAB's runica, which the paper used, stops at 1e-6 (1e-7 above 32 channels), or after 512 steps."""
+    import logging
+    import re
     import mne
     import mne_icalabel.iclabel.features as fe
     mne.set_log_level("ERROR")
@@ -296,18 +318,34 @@ def fit_ica(wide, labels, seed, max_iter=500):
     mad = np.median(np.abs(x - med), 1, keepdims=True)
     ok = (np.abs(x) < 10.4 * mad).all(0)
     info = mne.create_info(list(labels), FS, "eeg")
-    ica = mne.preprocessing.ICA(n_components=0.99, method="infomax", fit_params=dict(extended=True), random_state=seed, max_iter=max_iter)
+    ica = mne.preprocessing.ICA(n_components=0.99, method="infomax", fit_params=dict(extended=True, verbose=True), random_state=seed, max_iter=max_iter)
     x = x[:, ok]
     x *= 1e-6
-    ica.fit(mne.io.RawArray(x, info, copy=None))
+    changes, log = [], logging.getLogger("mne")
+
+    def note(record):                                  # infomax starts again from step 1 when its weights blow up
+        m = re.match(r"step (\d+) .*wchange ([0-9.]+)", record.getMessage())
+        if m:
+            changes[int(m[1]) - 1:] = [float(m[2])]
+
+    handler = logging.Handler()
+    handler.emit = note
+    old, log.handlers = log.handlers, [handler]
+    try:
+        ica.fit(mne.io.RawArray(x, info, copy=None))
+    finally:
+        log.handlers = old
+    if not changes:
+        raise RuntimeError("the log of the ICA lacks its iterations")
     del x
     A, W = fe._retrieve_eeglab_icawinv(ica)
     ep = mne.EpochsArray(wide.astype("f8") * 1e-6, info)
     ep.set_montage(mne.channels.make_standard_montage("standard_1005"))
     # As in EEGLAB, ICLabel is given the components' maps in the common average reference it was trained on
     act = fe._compute_ica_activations(ep, ica)
+    var = (A**2).mean(0) * act.reshape(len(act), -1).var(1)
     f = [0.99 * fe._eeg_topoplot(ep, A - A.mean(0), ica.ch_names), 0.99 * fe._eeg_rpsd(ep, ica, act), 0.99 * fe._eeg_autocorr_fftw(ep, ica, act)]
-    return dict(A=A, W=W, prob=iclabel(*f), used=ok.mean(), n_iter=int(ica.n_iter_))
+    return dict(A=A, W=W, prob=iclabel(*f), used=ok.mean(), change=np.array(changes), var=var / var.sum())
 
 
 def artefacts(prob):
@@ -330,33 +368,57 @@ def prepare(who, files, seeds):
     import mne  # noqa: F401  (its warnings are turned off in fit_ica)
     e = offline_epochs(who, files)
     labels = np.array(e["info"][0]["labels"][:61])
-    keep = ~np.isin(labels, NOISY.get(who, []) + ["AFz"])
-    k = np.flatnonzero(keep)
-    wide = e["wide"][:, k][:, :, TRIAL].copy()
-    pos = positions(labels)
-    nb = np.argsort(np.linalg.norm(pos[:, None] - pos[None], axis=2), 1)[:, 1:7]
-    w61 = e.pop("wide")[::4, :61, TRIAL].astype("f8")
-    local = np.percentile([(w61[:, c] - np.median(w61[:, nb[c]], 1)).std(1) for c in range(61)], [50, 95], axis=1)
-    out = dict(who=who, labels=labels, keep=keep, pos=pos, y=e["y"], run=e["run"], info=e["info"], local=local,
-               reject_raw=reject(wide), range=np.percentile(w61, [0, 1, 50, 99, 100]))
-    del w61
-    low = e.pop("low")[:, k]
-    out["x_none"], out["mean_none"] = low[:, :, ::4].copy(), interpolation(keep, pos) @ low.mean(0, dtype="f8")
-    interp = interpolation(keep, pos)
+    pos, y = positions(labels), e["y"]
+    wide, low = e.pop("wide")[:, :61, TRIAL], e.pop("low")[:, :61]
+    local = deviation(wide[::4], labels)
+    means = lambda x, ok, interp: interp @ np.stack([x[ok & (y == c)].mean(0, dtype="f8") for c in range(5)])
+    out = dict(who=who, labels=labels, pos=pos, y=y, run=e["run"], info=e["info"], local=local, range=np.percentile(wide[::4], [0, 1, 50, 99, 100]))
+
+    # Variant P-c: only AFz removed, no component removed. The trials that step 3 would reject are counted, not left out
+    keep = labels != "AFz"
+    out.update(keep_none=keep, x_none=low[:, keep][:, :, ::4].copy(), means_none=means(low[:, keep], np.ones(len(y), bool), interpolation(keep, pos)),
+               reject_none=reject(wide[:, keep]))
+
+    def one(noisy, seed):
+        keep = ~np.isin(labels, list(noisy) + ["AFz"])
+        ica = fit_ica(wide[:, keep], labels[keep], seed)
+        return keep, interpolation(keep, pos), ica
+
+    def apply(x, ica, bad):
+        return clean(x, ica["A"], ica["W"], bad).astype("f4")
+
+    def trials(ica, keep, bad):
+        w = apply(wide[:, keep], ica, bad)
+        r = reject(w)
+        return r, ~np.any(list(r.values()), 0), (np.abs(w) > 100).any(2).sum(0)
+
+    noisy = NOISY.get(who, [])
     for j, seed in enumerate(seeds):
-        ica = fit_ica(wide, labels[k], seed)
+        keep, interp, ica = one(noisy, seed)
         bad = artefacts(ica["prob"])
-        rej = reject(clean(wide, ica["A"], ica["W"], bad))
-        ok = ~np.any(list(rej.values()), 0)
-        x = clean(low, ica["A"], ica["W"], bad).astype("f4")
-        if j == 0:
-            x2 = clean(e.pop("low2")[:, k], ica["A"], ica["W"], bad)
-            out["means_f2"], out["x_f2"] = interp @ np.stack([x2[ok & (e["y"] == c)].mean(0) for c in range(5)]), x2[:, :, ::4].copy()
-            out.update(x=x, ok=ok, reject=rej, bad=bad, prob=ica["prob"], used=ica["used"], n_iter=ica["n_iter"],
-                       x_eye=clean(low, ica["A"], ica["W"], ica["prob"].argmax(1) == 2)[:, :, ::4].copy())
-        else:
-            out[f"x{j}"], out[f"ok{j}"], out[f"n_bad{j}"] = x[:, :, ::4].copy(), ok, int(bad.sum())
-            out[f"means{j}"] = interp @ np.stack([x[ok & (e["y"] == c)].mean(0, dtype="f8") for c in range(5)])
+        rej, ok, over = trials(ica, keep, bad)
+        x = apply(low[:, keep], ica, bad)
+        if j:
+            out.update({f"x{j}": x[:, :, ::4].copy(), f"ok{j}": ok, f"n_bad{j}": int(bad.sum()), f"means{j}": means(x, ok, interp), f"change{j}": ica["change"]})
+            continue
+        out.update(x=x, ok=ok, keep=keep, reject=rej, bad=bad, over=over, means=means(x, ok, interp), **{k: ica[k] for k in ("A", "prob", "var", "used", "change")})
+        x = apply(e.pop("low2")[:, :61][:, keep], ica, bad)
+        out.update(x_f2=x[:, :, ::4].copy(), means_f2=means(x, ok, interp))
+        # Variant: eye components only removed, trials rejected on the signal cleaned that way
+        eye = ica["prob"].argmax(1) == 2
+        rej, ok, _ = trials(ica, keep, eye)
+        x = apply(low[:, keep], ica, eye)
+        out.update(x_eye=x[:, :, ::4].copy(), ok_eye=ok, keep_eye=keep, means_eye=means(x, ok, interp))
+    # Variant: noisy channels by one rule for everyone, then the same ICA steps
+    out["noisy_rule"] = rule_channels(local, labels)
+    if set(out["noisy_rule"]) == set(noisy):
+        out.update(x_rule=out["x"][:, :, ::4].copy(), ok_rule=out["ok"], keep_rule=out["keep"], means_rule=out["means"], n_bad_rule=int(out["bad"].sum()), n_rule=len(out["bad"]))
+    else:
+        keep, interp, ica = one(out["noisy_rule"], seeds[0])
+        bad = artefacts(ica["prob"])
+        rej, ok, _ = trials(ica, keep, bad)
+        x = apply(low[:, keep], ica, bad)
+        out.update(x_rule=x[:, :, ::4].copy(), ok_rule=ok, keep_rule=keep, means_rule=means(x, ok, interp), n_bad_rule=int(bad.sum()), n_rule=len(bad))
     return out
 
 
@@ -374,12 +436,13 @@ def interpolation(keep, pos):
     return out
 
 
-def class_means(p, classes=range(5), y=None, j=0):
-    """Classes x 61 channels x samples: averages over the trials kept, removed channels interpolated. j: ICA seed."""
-    if j and y is None:
-        return p[f"means{j}"][list(classes)]
-    if j:
-        raise ValueError("shuffled averages at 256 Hz are kept for the main ICA only")
+def variant(p, name):
+    """One participant's signals under another preprocessing ("eye" or "rule", kept at 64 Hz), for the topoplots."""
+    return dict(y=p["y"], pos=p["pos"], x=p["x_" + name], ok=p["ok_" + name], keep=p["keep_" + name], fs=FS // 4)
+
+
+def class_means(p, classes=range(5), y=None):
+    """Classes x 61 channels x samples: averages over the trials kept, removed channels interpolated."""
     y = p["y"] if y is None else y
     m = np.stack([p["x"][p["ok"] & (y == c)].mean(0, dtype="f8") for c in classes])
     return interpolation(p["keep"], p["pos"]) @ m
@@ -409,8 +472,9 @@ def difference_maps(p, classes, car, centred, y=None):
         m = m - m[:, np.flatnonzero(p["keep"])].mean(1, keepdims=True)
     k = len(classes)
     d = np.mean([np.abs(m[a] - m[b]) for a in range(k) for b in range(a)], 0)
-    s0 = PRE * FS - (32 if centred else 0)
-    return d[:, s0:s0 + 12 * 64].reshape(61, 12, 64).mean(2).T
+    q = p.get("fs", FS) // 4                           # samples in 250 ms
+    s0 = PRE * 4 * q - (q // 2 if centred else 0)
+    return d[:, s0:s0 + 12 * q].reshape(61, 12, q).mean(2).T
 
 
 def exchange_test(real, shuf, stat):
@@ -436,6 +500,7 @@ def online_train(session, files, connections=6):
     """Training paradigm: epochs from -1 to 4 s around the go cue, and the rest trials, filtered 0.3 to 3 Hz."""
     zb = fetch(f"P09 Online Session {session} Train.zip", files, connections)
     out = dict(causal=[], zero=[], wide=[], y=[], rest=[], rest_len=[], start_to_go=[], go_to_end=[])
+
     for r, g in runs_of(zb, "P09", sorted(TRAIN_MOVE + TRAIN_REST)):
         x = eeg(g)[:61]
         ca = band(x, 0.3, 3, causal=True).astype("f4")
@@ -456,30 +521,37 @@ def online_train(session, files, connections=6):
     for k in ("causal", "zero", "wide", "y"):
         out[k] = np.array(out[k])
     out["labels"] = np.array(g["labels"][:61])
+    out["local"] = deviation(out["wide"], out["labels"])
     return out
 
 
 def online_test(session, files, connections=6):
     """Test paradigm: per trial, detections and button presses (s from the trial start), and the filtered signals."""
     zb = fetch(f"P09 Online Session {session} Test.zip", files, connections)
-    trials = []
+    trials, wide = [], []
     for r, g in runs_of(zb, "P09", range(1, 7 if session == 1 else 6)):
         x = eeg(g)[:61]
         n = x.shape[1]
         ca, ze = band(x, 0.3, 3, causal=True).astype("f4"), band(x, 0.3, 3).astype("f4")
+        wi = band(x, 0.3, 70).astype("f4")
         d, b = (np.nan_to_num(g["sig"][c][:n]) for c in ("detected_class", "button_press"))
+        prob = np.stack([g["sig"][c][:n] for c in ("prob_778", "prob_779")])
         up = lambda v: np.flatnonzero((v[1:] != v[:-1]) & (v[1:] > 0)) + 1
         U, B = up(d), up(b)
         en = g["pos"][g["typ"] == 0x8300]
         for i, (p, t) in enumerate((p, t) for p, t in zip(g["pos"], g["typ"]) if t in (OPEN, GRASP, REST)):
-            trials.append(dict(run=r, cls=int(t), length=(en[i] - p) / FS, det=(U - p) / FS, det_class=d[U].astype(int), press=(B - p) / FS,
+            wide += [wi[:, a:a + 5 * FS] for a in range(p, en[i] - 5 * FS + 1, 5 * FS)]   # 5 s pieces, the length of an offline trial
+            trials.append(dict(run=r, cls=int(t), length=(en[i] - p) / FS, det=(U - p) / FS, det_class=d[U].astype(int),
+                               det_prob=np.stack([prob[:, max(u - 2 * FS, 0):u + 1].max(1) for u in U]), press=(B - p) / FS,
                                start=int(p), causal=ca, zero=ze, labels=np.array(g["labels"][:61])))
+    trials[0]["local"] = deviation(np.stack(wide), trials[0]["labels"])
     return trials
 
 
 def score_online(trials, delay, offset, sign=-1, limit_detections=False):
     """True and false positives of the movement trials (Methods, Definition of the true-positive window).
 
+    Classes detected: 1 is the grasp and 2 is hand open (Table 6 of the data set description, channel 90).
     A true positive is a detection that, moved back by the detection delay, lies within 1 s of a report moved by the offset
     (sign -1: back in time). Reports count in the 60 s period from 5 to 65 s, after the class cue (Results, Proof-of-Concept,
     paragraph 4), and so do false positives. Detections just before or after that period can be true positives of a report

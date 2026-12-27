@@ -27,22 +27,22 @@ cervical spinal cord injury who attempted or executed five arm and hand movement
 | Online accuracy of 68.4% for hand open against palmar grasp (`table4-online-accuracy`) | Reproduced |
 | Detections and reported attempts of the online test (`table4-online-detection`) | Reproduced, on an assumption |
 | Best reporting offset of 2.2 s and 4.2 s (`figs1ab-reporting-offset`) | Reproduced |
-| Best training accuracy at 1.875 s and 1.625 s after the go cue (`online-training-latency`) | Reproduced, depends on the seed |
+| Best training accuracy at 1.875 s and 1.625 s after the go cue (`online-training-latency`) | Partially reproduced, on an assumption, depends on the seed |
 | Pre, movement and post classes peak in sequence, 500 ms apart (`figs1cd-classifier-sequence`) | Reproduced, on an assumption |
 | MRCP at the true positives, larger than in training (`fig4d-test-mrcp`) | Reproduced |
-| Broad central negativity, then a lateralized positivity, at the classifier's lags (`fig6-test-topoplots`) | Not reproduced, on an assumption |
+| Broad central negativity, then a lateralized positivity, at the classifier's lags (`fig6-test-topoplots`) | Partially reproduced, on an assumption |
 
-Of 26 claims, 17 are reproduced, 8 partially reproduced and 1 not reproduced. None is blocked.
+Of 26 claims, 16 are reproduced and 10 partially reproduced. None is blocked.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The paper removed noisy channels and artefact components by eye and does not list them. They were chosen again here, the components with ICLabel, and most outcomes on the offline study rest on
-that assumption. The detections made during the online sessions are stored in the files and are used as they are.
+that assumption. Two other choices are run beside it for every offline claim. In the online data, which have no ICA, noisy channels were removed by a rule. The detections made during the online sessions are stored in the files and are used as they are.
 
 Checks made on the data: counts of participants, runs, trials and classes, the time of the cue in every trial, the sampling rate, channel lists, runs deposited twice, the reported attempts of the online
-test, and the timing of the signals against the trial tables.
+test, the class codes of the detections, noisy channels, the convergence of the ICA, and the timing of the signals against the trial tables.
 
 The attempt record, with the reasons and the differences from the paper's method, is [`attempts/ofner-2019-01.yaml`](../../attempts/ofner-2019-01.yaml).
 
-- `reproduce_ofner_2019.ipynb`: the analysis. It takes about 30 minutes, 13 of them to stream 2.6 GB and clean the signals.
+- `reproduce_ofner_2019.ipynb`: the analysis. It takes about 50 minutes, 20 of them to stream 2.6 GB and clean the signals.
 - `ofner.py`: reading GDF files from the record, the preprocessing, the shrinkage LDA, the topoplots with their permutation test, and the scoring of the online detections. Other notebooks on this dataset can import it.
