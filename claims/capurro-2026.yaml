@@ -46,8 +46,8 @@
 #    of consecutive SOs and its length their number (at least 2). Proportions are per subject, relative to
 #    all the subject's SOs (Methods, SO classification).
 # P5 Train lengths. Per subject, the proportion of trains of each length, then the group mean (Methods, SO
-#    classification). The means in Tables S1 and S8 add up to 1 in each group, so subjects without a
-#    train are left out and not averaged as zeros.
+#    classification). The means in Tables S1 to S4 and S6 to S8 add up to 1 in each group, so subjects
+#    without a train are left out and not averaged as zeros. Table S5 (SWS) is the exception, see O13.
 # P6 SO density. SOs per minute of NREM (or of the stage) per subject (Fig. 2 and Fig. S2 legends).
 # P7 Randomization. SO markers placed at random within each stage's epochs, keeping each subject's count
 #    per stage, with ISOIs of at least 0.5 s; P4 and P5 recomputed; 10 repeats, averaged (Methods, SO
@@ -112,9 +112,17 @@
 # O11 Slope. The Fig. 5 legend divides the negative peak by the rise time; YASA divides the peak-to-peak
 #    amplitude by it. The text also says that YASA gave the features, and Table S12 fits YASA (118.8 uV at
 #    446.7 uV/s is a rise of 0.27 s; 66.6 uV would be 0.15 s). Readings (a) YASA's column, (b) the legend.
+# O12 Channel, datasets 1 and 2. C3 or C4 was chosen for each subject by visual inspection and the choice is
+#    not listed. Readings (a) C3 for all, (b) C4 for all. This holds for every claim that uses dataset 1 or
+#    2, the pooled claims included, whether or not the criterion repeats it.
+# O13 Subjects without SOs in SWS. Fig. S2D has two elderly adults with both proportions at 0, and the
+#    elderly means of Table S5 add up to 0.96, so these two were averaged as zeros there. The curve of Fig.
+#    S2H is at about 0.73 at 2 s, not 0.70, as it is when the two are left out (0.70 x 51/49). Readings for
+#    the SWS means and T1 and T2, (a) such subjects enter as zeros, (b) they are left out. Subjects with SOs
+#    but no train are left out of the train lengths in both.
 #
-# Tolerances and grading. A mean printed with an SEM takes the SEM (Tables' last digit where the SEM is
-# printed as 0.0). A regression coefficient takes its standard error, the coefficient over its t, or half
+# Tolerances and grading. A mean printed with an SEM takes the SEM (where the SEM is
+# printed as 0.0, half the last digit or 10%, whichever is larger). A regression coefficient takes its standard error, the coefficient over its t, or half
 # its last printed digit where that is larger. Other values take 10%. Unless a criterion says otherwise,
 # a claim is reproduced when its expected values are within tolerance and its test holds, both under one
 # reading; partially reproduced when the direction and the test hold and a value is outside its tolerance;
@@ -218,11 +226,12 @@ claims:
   quote: Young adults showed a steeper decline in the proportion of isolated SOs with increasing δ, and the
     smoothness of the curve supports that the age-related differences in SO temporal structure are not
     dependent on the exact choice of δ.
-  criterion: P1 to P4 with delta from 0.5 to 10 s (Fig. 4 legend); the step is not given, and 0.5 s is a
-    standard choice. Open details O1 to O3. The paper reports no test. Reproduced when the mean consecutive
-    proportion is higher in young at every delta from 1.5 to 10 s, and the mean isolated proportion falls
-    more in young between 0.5 and 2 s. Partially reproduced when only one of the two holds. At delta below
-    1 s nearly all SOs are isolated (Results), so those points do not decide.
+  criterion: P1 to P4 with delta from 0.5 to 10 s (Fig. 4 legend); the step is not given, and 0.5 s is used,
+    the spacing at which the curves of Fig. S2G and S2H bend. Open details O1 to O3. The paper reports no
+    test and no measure of steepness; the fall from 0.5 to 2 s, the main threshold, is this file's choice.
+    Reproduced when the mean consecutive proportion is higher in young at every delta from 1 to 10 s, and
+    the mean isolated proportion falls more in young between 0.5 and 2 s. Partially reproduced when only one
+    of the two holds. At delta below 1 s all SOs are isolated (Results), so those points do not decide.
 - id: ds3-density-group-effect
   statement: In dataset 3 the consecutive proportion rises with NREM SO density, and at the same (mean)
     density young adults have a higher consecutive proportion than elderly adults.
@@ -349,6 +358,15 @@ claims:
     and the channel (ds2-isolated-higher).
   data: elsewhere
   where: OpenNeuro ds005555 v1.1.0, doi:10.18112/openneuro.ds005555.v1.1.0
+- id: ds2-threshold-robust
+  statement: In dataset 2 the group difference does not depend on the 2-s threshold. Young adults have a
+    steeper decline of the isolated proportion as delta grows.
+  source: Supplementary Results, SO dynamics analyses across individual datasets, paragraph 3; Figure 4H
+  quote: Varying the δ threshold revealed consistent patterns in all datasets (Fig. 4G-I). Young adults showed
+    a steeper decline in the proportion of isolated SOs with increasing δ
+  criterion: As ds3-threshold-robust, on dataset 2. Open details O3 and O12.
+  data: elsewhere
+  where: OpenNeuro ds005555 v1.1.0, doi:10.18112/openneuro.ds005555.v1.1.0
 - id: ds2-density-regression
   statement: In dataset 2 the consecutive proportion rises with SO density, is higher in young adults at mean
     density, and has a density by group interaction.
@@ -456,9 +474,33 @@ claims:
     test: Dirichlet regression
     statistic: β1 = 0.688, z = 2.11
     p: 0.035
+  expected:
+  - quantity: mean proportion of trains of length 2, young
+    value: 0.641
+    tolerance: 0.027
+  - quantity: mean proportion of trains of length 2, elderly
+    value: 0.877
+    tolerance: 0.027
+  - quantity: mean proportion of trains of length 3, young
+    value: 0.210
+    tolerance: 0.010
+  - quantity: mean proportion of trains of length 3, elderly
+    value: 0.101
+    tolerance: 0.023
   criterion: P1 to P5 and T2 on dataset 1. Open details O3 and O5 and the channel (ds1-isolated-higher).
-    Reproduced when lengths 3 to 7 are each higher in young with T2 p < 0.05 and length 2 has p of at
-    least 0.05. Partially reproduced when at least length 3 holds. The means are compared with Table S6.
+    Reproduced when the four means are within tolerance (the SEM of Table S6), lengths 3 to 7 are each
+    higher in young with T2 p < 0.05 and length 2 has p of at least 0.05. Partially reproduced when at least
+    length 3 holds in direction and test.
+  data: elsewhere
+  where: OSF osf.io/b6afs (elderly); young adults of Forcato et al. 2020 (reference 46), no repository
+    identifier in this paper
+- id: ds1-threshold-robust
+  statement: In dataset 1 the group difference does not depend on the 2-s threshold. Young adults have a
+    steeper decline of the isolated proportion as delta grows.
+  source: Supplementary Results, SO dynamics analyses across individual datasets, paragraph 3; Figure 4G
+  quote: Varying the δ threshold revealed consistent patterns in all datasets (Fig. 4G-I). Young adults showed
+    a steeper decline in the proportion of isolated SOs with increasing δ
+  criterion: As ds3-threshold-robust, on dataset 1. Open details O3 and O12.
   data: elsewhere
   where: OSF osf.io/b6afs (elderly); young adults of Forcato et al. 2020 (reference 46), no repository
     identifier in this paper
@@ -523,7 +565,8 @@ claims:
     value: 0.218
     tolerance: 0.022
   criterion: P1 to P4 on the three datasets. Open details O1 to O3, O6 and O7. Reproduced when D is within
-    tolerance with p < 0.05 and elderly intervals are longer (larger median).
+    tolerance with p < 0.05. Partially reproduced when p < 0.05 and D is outside it. The medians are given
+    and do not decide.
 - id: pooled-isoi-peak
   statement: Both groups' interval distributions peak between 1 and 1.5 s, and the peak is higher in young
     adults (density 0.317 against 0.191).
@@ -825,15 +868,15 @@ claims:
   quote: In the randomized dataset, this transition became flatter in both groups, reflecting a general loss
     of oscillatory structure, particularly in the younger group
   data: with_inputs
-  criterion: P1 to P4 and P7 with delta from 0.5 to 10 s in steps of 0.5 s (a standard choice, the step is not
+  criterion: P1 to P4 and P7 with delta from 0.5 to 10 s in steps of 0.5 s (as in ds3-threshold-robust, the step is not
     given). Open details O1 to O3 and O10. The paper gives no measure of steepness; the fall in the mean
     isolated proportion from 0.5 to 2 s, the main threshold, is used. Reproduced when the fall is smaller
     after randomization in both groups and the reduction is larger in young. Partially reproduced when it
     is smaller in both groups only.
 - id: density-group-dataset-interaction
-  statement: How the relation between SO density and the consecutive proportion differs between groups depends
-    on the temporal structure of the SOs (three-way interaction of density, group and observed or randomized
-    dataset).
+  statement: The group difference in the relation between SO density and the consecutive proportion is not the
+    same in the observed and the randomized data (three-way interaction of density, group and dataset), and
+    the group difference itself changes with randomization (group by dataset).
   source: Results, SO density alone cannot account for the observed group differences, paragraph 5; Figure 2E
     and 2J
   quote: The significant three-way interaction between group, density, and dataset is in line with that
@@ -950,7 +993,7 @@ claims:
   - quantity: mean isolated proportion in SWS, elderly
     value: 0.70
     tolerance: 0.03
-  criterion: P1 to P4 and T1 on the SOs of SWS epochs alone. Open details O1 to O4 and O6. Graded as
+  criterion: P1 to P4 and T1 on the SOs of SWS epochs alone. Open details O1 to O4, O6 and O13. Graded as
     ds3-isolated-higher.
 - id: stage2-shorter-trains
   statement: In stage 2, elderly adults have a higher proportion of trains of length 2 and a lower proportion
@@ -1003,7 +1046,7 @@ claims:
   - quantity: mean proportion of trains of length 2 in SWS, elderly
     value: 0.812
     tolerance: 0.035
-  criterion: P1 to P5 and T2 on SWS alone. Open details O1 to O3, O5 and O6. Reproduced when both means are
+  criterion: P1 to P5 and T2 on SWS alone. Open details O1 to O3, O5, O6 and O13. Reproduced when both means are
     within tolerance and lengths 2 to 8 hold in direction with p < 0.05. Partially reproduced when at least
     lengths 2 and 3 do.
 - id: stage2-isoi
@@ -1084,6 +1127,12 @@ claims:
     value: 0.215
     tolerance: 0.022
     unit: 1/s
+  - quantity: sigma in SWS, elderly
+    value: 1.357
+    tolerance: 0.136
+  - quantity: sigma in SWS, young
+    value: 1.140
+    tolerance: 0.114
   - quantity: sigma in SWS, young minus elderly
     value: -0.217
     tolerance: 0.037
@@ -1098,7 +1147,7 @@ claims:
     of δ = 2 s (Fig. S2G,H)
   data: with_inputs
   criterion: As ds3-threshold-robust, in each stage, judged on the higher mean consecutive proportion in young
-    at every delta from 1.5 to 10 s. Open details O1 to O3 and O6. Partially reproduced when it holds in one
+    at every delta from 1 to 10 s. Open details O1 to O3 and O6. Partially reproduced when it holds in one
     stage.
 - id: stage2-density-regression
   statement: In stage 2 the consecutive proportion rises with SO density and is higher in young adults at mean
@@ -1365,11 +1414,60 @@ claims:
     statistic: W = -2.6
     p: 0.011
   data: with_inputs
+  expected:
+  - quantity: SO power in stage 2, young
+    value: 1968
+    tolerance: 258
+    unit: uV2
+  - quantity: SO power in stage 2, elderly
+    value: 1058
+    tolerance: 109
+    unit: uV2
+  - quantity: delta power in stage 2, young
+    value: 2075
+    tolerance: 238
+    unit: uV2
+  - quantity: delta power in stage 2, elderly
+    value: 1124
+    tolerance: 73
+    unit: uV2
+  - quantity: SO power in SWS, young
+    value: 3582
+    tolerance: 466
+    unit: uV2
+  - quantity: SO power in SWS, elderly
+    value: 1311
+    tolerance: 193
+    unit: uV2
+  - quantity: delta power in SWS, young
+    value: 3416
+    tolerance: 445
+    unit: uV2
+  - quantity: delta power in SWS, elderly
+    value: 1282
+    tolerance: 143
+    unit: uV2
+  - quantity: SO power in REM, young
+    value: 1209
+    tolerance: 188
+    unit: uV2
+  - quantity: SO power in REM, elderly
+    value: 662
+    tolerance: 88
+    unit: uV2
+  - quantity: delta power in REM, young
+    value: 1446
+    tolerance: 173
+    unit: uV2
+  - quantity: delta power in REM, elderly
+    value: 840
+    tolerance: 79
+    unit: uV2
   criterion: Per subject and stage, the PSD of the P1 signal by psd_array_welch (MNE), 10-s blocks, 50%
     overlap, Hann window, 0.1 Hz resolution, artifact-free epochs, averaged over blocks; band power is the
     area under the PSD (Methods, Sleep structure and power analysis). T4 per band and stage. Open details O1
-    to O3. Reproduced when all six tests have p < 0.05 with elderly lower; partially reproduced when the
-    four of stage 2 and SWS do. The means are compared with Table S10.
+    to O3. Reproduced when the means are within tolerance (the SEM of Table S10) and all six tests have p <
+    0.05 with elderly lower. Partially reproduced when the four tests of stage 2 and SWS do.
 - id: fast-spindle-power-reduced
   statement: Elderly adults have lower fast spindle power (12 to 15 Hz) than young adults in stage 2 and SWS.
   source: Supplementary Results, Power analysis; Table S10
@@ -1449,6 +1547,15 @@ claims:
     statistic: W = -5.2
     p: 0.001
     p_relation: "<"
+  - about: SO count, SWS
+    test: Wilcoxon rank-sum
+    statistic: W = -5.4
+    p: 0.001
+    p_relation: "<"
+  - about: SO count, stage 2
+    test: Wilcoxon rank-sum
+    statistic: W = -3.2
+    p: 0.001
   - about: SO density, NREM
     test: Wilcoxon rank-sum
     statistic: W = -4.3
@@ -1488,8 +1595,8 @@ claims:
     tolerance: 0.6
     unit: 1/min
   criterion: P1 to P3 and P6, T4. Open details O1 to O3. Reproduced when the six means are within tolerance,
-    the four tests have p < 0.05 with elderly lower, and the relative reduction in density is larger in SWS
-    than in stage 2. Partially reproduced when the NREM count and density tests hold.
+    the six tests have p < 0.05 with elderly lower, and the relative reductions in number and in density are
+    larger in SWS than in stage 2. Partially reproduced when the NREM count and density tests hold.
 - id: so-share-shifted-to-stage2
   statement: A larger share of the NREM SOs of elderly adults falls in stage 2 (0.7 against 0.4).
   source: Supplementary Results, SO quantity and features analysis; Table S11
@@ -1686,3 +1793,26 @@ claims:
     O11. Reproduced when both differences are within tolerance and the five features of the statement have p
     < 0.05 in the stated direction in both groups. Partially reproduced when amplitude, slope and duration do
     in at least one group.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header P5 and new O13, sws-isolated-higher, sws-shorter-trains. P5 said subjects without a train are never averaged as zeros. The elderly means of Table S5 add up to 0.96, and Fig. S2D shows two elderly adults with both proportions at 0, so in SWS subjects without SOs were averaged as zeros. Both readings are now named.
+  - Header, new O12. C3 or C4 was chosen by eye in datasets 1 and 2 (Methods, Preprocessing). The pooled criteria did not name this as open; it now holds for every claim on those data.
+  - Header, tolerances. The rule for an SEM printed as 0.0 (last digit) disagreed with so-share-shifted-to-stage2 (half the last digit or 10%). It now states the latter.
+  - ds3-threshold-robust, and by reference pooled-threshold-robust and stages-threshold-robust. The comparison began at 1.5 s with no reason for leaving out 1 s. The Results say all SOs are isolated only below 1 s, and Fig. S2G and S2H separate the groups at 1 s, so it begins at 1 s. The 0.5 s step now cites Fig. S2G and S2H, and the measure of steepness is marked as this file's choice.
+  - ds1-threshold-robust and ds2-threshold-robust, added. The supplement reports the threshold result for all three datasets (Fig. 4G to 4I) and only dataset 3 had a claim.
+  - ds1-shorter-trains. The means of lengths 2 and 3 (Table S6) were only pointed to; they are now expected values, as for datasets 2 and 3.
+  - pooled-isoi-distributions-differ. The criterion required a larger median in elderly, a measure the paper does not report. It is now given without deciding, and a partial grade was added.
+  - density-group-dataset-interaction, statement. It said the relation depends on the temporal structure, an interpretation. It now states the two interactions that the criterion tests.
+  - sws-isoi. The two sigmas in the statement were missing from the expected values; added with 10%.
+  - so-delta-power-reduced. The means of Table S10 were only pointed to; they are now expected values with their SEM, as for the other power claims.
+  - so-count-density-lower. The paper says the reductions in number and density are strongest in SWS, and only density was tested by stage. The count tests of stage 2 and SWS (Table S11) and the comparison of counts were added.
+  - Quotes and values from the supplement are not in the main text, so the checker reports them as not found unless the text of the supplement PDF is given too. With it there are no problems.
+  - Not settled, O1. The paper does not say which of the two Sleep Cassette nights is the experimental night. The second is the better supported reading.
+  - Not settled, O3. The visually rejected artifacts are not listed, so the exact epochs cannot be recovered.
+  - Not settled, O4. The structure of the beta regression with random intercepts and the treatment of proportions of 0 and 1 are not given.
+  - Not settled, randomized-train-length-differences. The Results (lengths 2 and 3) and Table S3 (lengths 3 and 4) disagree. Both stay as readings.
+  - Not settled, main figures. No image of Figures 2 to 4 was read, so claims on their panels rest on the legends and text.
