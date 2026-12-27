@@ -16,7 +16,7 @@ vehicle or one of two doses of 7-nitroindazole.
 | `fig1b-open-arm-entries-percent` | Partially reproduced (assumption) |
 | `fig1c-open-arm-time` | Reproduced |
 | `fig1d-open-arm-time-percent` | Reproduced |
-| `epm-latency-total-entries-ns` | Reproduced |
+| `epm-latency-total-entries-ns` | Reproduced (assumption) |
 | `fig2-social-interaction` | Partially reproduced (assumption) |
 | `fig3a-tst-immobility` | Reproduced |
 | `fig3b-tst-latency` | Reproduced |
@@ -39,8 +39,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The outcomes marked as resting on an assumption depend on which pairs the Bonferroni correction
-covers, which the paper does not state, or on the percentage of open arm entries being used as
-deposited, though it disagrees with the entries in two mice.
+covers, which the paper does not state, or on the percentage of open arm entries and the total
+entries being used as deposited, though the two disagree in two mice. With the totals that the
+percentage implies, `epm-latency-total-entries-ns` would not be reproduced. Over the three pairs with
+control, `fig2-social-interaction` would be reproduced.
 
 Checks made on the data: group sizes; the ranges of all 34 measures; CPP score against post-C minus
 pre-C; times against the lengths of the tests; the 48 means of Table 1; repeated rows and columns;

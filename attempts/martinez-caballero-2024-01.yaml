@@ -35,7 +35,7 @@ outcomes:
   output: claim:defeat-threat-lower-7ni12
   measured: [15.895, 10.321, 6.84, 6.4]
   notes: Treatment F(2,31) = 4.694, p = 0.017, the paper's F. 7-NI12 is 6.49 s below vehicle,
-    corrected p = 0.019 over three pairs (a) and 0.012 over two (b).
+    corrected p = 0.018 over three pairs (a) and 0.012 over two (b).
 - claim: defeat-avoid-latency-shorter-7ni12
   outcome: reproduced
   notebook: reproduce_martinez_caballero_2024.ipynb
@@ -75,7 +75,8 @@ outcomes:
     are below control (a, p = 0.027 and 0.0028; b, 0.013 and 0.0014) and vehicle is not (0.16 and
     0.080). Recomputed from the entries, which differ in two mice, F is 4.622; only 7-NI12 is
     below control under (a), and all three groups are under (b) (0.038, 0.042, 0.0027), which would be
-    reproduced. Question for the authors, which value is right in those two mice, and which post-hoc
+    reproduced. Games-Howell, which the paper does not name, puts all three below control in the
+    deposited column (0.040, 0.040, 0.0002). Question for the authors, which value is right in those two mice, and which post-hoc
     test was used (see findings).
   deviations:
   - Assumed that %EOA is the deposited column PEOA, though it disagrees with EOA and TOTALE in two mice.
@@ -103,9 +104,18 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_martinez_caballero_2024.ipynb
   output: claim:epm-latency-total-entries-ns
+  assumed: true
   notes: Classic ANOVA p = 0.31 for the latency and 0.064 for total entries. Levene's test finds no
     unequal variances, mean- or median-centred. Welch's ANOVA, not called for by the paper's rule,
     would give p = 0.045 for the latency (controls 15.5 s, defeated groups 44.1 to 61.8 s) and 0.11.
+    Total entries depend on two mice whose percentage of open arm entries implies 7 and 30 total entries
+    where TOTALE has 16 and 21. With the implied totals F(3,40) = 3.812, p = 0.017 (Levene p = 0.48, Welch
+    p = 0.066), which would be not reproduced; with one changed p = 0.029 or 0.034, and with both mice left out
+    0.10. Question for the authors, which value is right in those two mice (see findings).
+  deviations:
+  - Assumed that total entries are the deposited column TOTALE, though it disagrees with EOA and PEOA in two
+    mice. It is the column the readme names for total entries, and the files do not show which value is
+    wrong. The implied totals, 7 and 30, are outside the range of the deposited ones, 10 to 26.
 - claim: fig2-social-interaction
   outcome: partially_reproduced
   notebook: reproduce_martinez_caballero_2024.ipynb
@@ -114,8 +124,8 @@ outcomes:
   notes: F(3,40) = 4.802, p = 0.0060, the paper's F. Means 0.489 (control), 0.357 (vehicle), 0.310
     (7-NI7) and 0.338 (7-NI12). Over six pairs (a) 7-NI7 and 7-NI12 are below control (p = 0.0058 and
     0.028) and vehicle is not (0.097). Over three (b) all are (0.049, 0.0029 and 0.014), which would be
-    reproduced. Games-Howell, which the paper does not name, gives the printed levels (0.029, 0.0056
-    and 0.0094). Question for the authors, over which pairs Bonferroni was taken, and whether another
+    reproduced, so the outcome depends on the reading. Games-Howell, which the paper does not name, gives
+    the printed levels (0.029, 0.0056 and 0.0094). Question for the authors, over which pairs Bonferroni was taken, and whether another
     test was used here.
   deviations:
   - Assumed that Bonferroni is over all six pairs (reading a). Methods 4.5 says only that post-hoc
@@ -293,8 +303,10 @@ findings:
   severity: major
   statement: PEOA, the percentage of open arm entries, does not follow from EOA and TOTALE in two mice (vehicle
     + SD mouse 7, 42.86 against 18.75; 7-NI7 + SD mouse 4, 40.00 against 57.14). It agrees in the
-    other 42. Which of the three values is wrong cannot be told. The correlations of Table 3 use the
-    column as deposited, and the comparison of the groups changes when it is recomputed.
+    other 42. PEOA and EOA imply 7 and 30 total entries, where TOTALE has 16 and 21; PEOA and TOTALE imply 6.86
+    and 8.4 open arm entries, so an error in EOA alone does not explain it. Whether PEOA or TOTALE is wrong
+    cannot be told. The correlations of Table 3 use PEOA as deposited. The comparison of the groups changes with
+    the choice, for the percentage and for total entries (p = 0.064 as deposited, 0.017 with the implied totals).
   notebook: reproduce_martinez_caballero_2024.ipynb
   output: finding-peoa-inconsistent
 - kind: metadata_insufficient
@@ -365,9 +377,241 @@ findings:
 - kind: other
   about: paper
   statement: Small differences in printed numbers. The F for the percentage of open arm entries is 5.526 in the
-    Results and 5.256 from the data, which looks like two digits exchanged. The SEMs of Table 1 are the SD
+    Results and 5.256 from the data; two digits may have been exchanged, which cannot be shown. The SEMs of Table 1 are the SD
     divided by the square root of n - 1. Table 3 lacks the correlation of open arm time with
     avoidance/flee in episode 4 (r = 0.426) and that of the CPP score with open arm latency
     (r = 0.479), both of which the Results report.
   notebook: reproduce_martinez_caballero_2024.ipynb
   output: finding-paper-numbers
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's text. The verifier tested the helper functions on
+    synthetic data and checked the file list and MD5 sums on Zenodo. It did not download the data or
+    re-run the notebook. Cell numbers in its reasons are those of the copy it was given; B1 to B8
+    are the problems its report lists.
+  results:
+  - claim: defeat-threat-declines
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Days F(1,31) = 4.696, p = 0.038, and threat falls from 12.03 to 8.23 s. All six means are
+      within tolerance; interaction p = 0.39 (cell 20).
+    response: >-
+      No change.
+  - claim: defeat-threat-lower-7ni12
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Treatment F = 4.694, p = 0.017. 7-NI12 is below vehicle at p = 0.018 (a) and 0.012 (b), with
+      means within tolerance (cells 20, 22).
+    response: >-
+      No change of outcome. The text gave the first p as 0.019; the output is 0.01846, and it now
+      says 0.018.
+  - claim: defeat-avoid-latency-shorter-7ni12
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Treatment F = 4.349, p = 0.022; post-hoc p = 0.029 (a) and 0.019 (b). It holds without the
+      slowest mouse (cell 24).
+    response: >-
+      No change.
+  - claim: defeat-welch-latencies-ns
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Welch p = 0.17 and 0.52. The classic ANOVA for the first latency would give p = 0.038 (cell
+      26).
+    response: >-
+      No change.
+  - claim: defeat-coping-times-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Treatment p = 0.155 and 0.264 (cell 28).
+    response: >-
+      No change.
+  - claim: fig1a-open-arm-entries
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      ANOVA p = 0.017. 7-NI7 against control is p = 0.88 (a) and 0.44 (b), and 0.15 uncorrected. One
+      group passes under (a), two under (b) (cell 32).
+    response: >-
+      No change.
+  - claim: fig1b-open-arm-entries-percent
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      In the deposited column, vehicle against control fails under (a) 0.160 and (b) 0.080; both
+      7-NI groups pass. F is 5.256 against the printed 5.526. A recomputed %EOA passes for all three
+      groups under (b) only (cell 34; see B3). B3: "I prefer the deposited column because it gives
+      the printed r = 0.342 with attack 4, against 0.308 recomputed. The dependence should still be
+      stated."
+    response: >-
+      No change of outcome. The section on post-hoc tests, the conclusion and the summary now say
+      that the readings also differ for the recomputed percentage (B3), and that the outcome depends
+      on the post-hoc test (B5). The exchanged digits in the printed F are now called possible, not
+      shown (B4).
+  - claim: fig1c-open-arm-time
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      F = 5.521; all three groups pass under (a), p = 0.037, 0.043 and 0.002 (cell 36).
+    response: >-
+      No change.
+  - claim: fig1d-open-arm-time-percent
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      F = 5.452; all three groups pass under (a), p = 0.039, 0.022 and 0.003 (cell 38).
+    response: >-
+      No change.
+  - claim: epm-latency-total-entries-ns
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, insecure. LOA classic p = 0.315 (Levene not significant) and TotalE p = 0.064
+      (cell 40). The TotalE result depends on two suspect values (B1). B1: "The claim should carry
+      this caveat and a variant."
+    response: >-
+      Outcome kept, now marked as resting on an assumption (TOTALE as deposited), with the caveat in
+      the conclusion, the summary and the notes. Added the ANOVA, Levene and Welch tests with the
+      implied totals (both mice, and each alone) and with both mice left out, and EOA, TOTALE and
+      PEOA for all 44 mice. With both implied totals F(3,40) = 3.812, p = 0.017, Levene p = 0.48,
+      Welch p = 0.066; with both mice left out p = 0.10. The files do not show that TOTALE is the
+      wrong column, so the deposited one is kept.
+  - claim: fig2-social-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      F = 4.802, p = 0.006, and both 7-NI groups pass. Vehicle is p = 0.097 (a) but 0.049 (b), so it
+      is fully reproduced only under (b) (cell 43). B2: "Its outcome should be stated as dependent
+      on the reading."
+    response: >-
+      No change of outcome; it stays marked as resting on an assumption. The conclusion, the section
+      on post-hoc tests, the summary, the README and the notes now say that it depends on the
+      reading (B2), and the summary that Games-Howell would put all three groups below control (B5).
+  - claim: fig3a-tst-immobility
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      F = 7.261; p = 0.005, 0.0008 and 0.006 under (a) (cell 45).
+    response: >-
+      No change.
+  - claim: fig3b-tst-latency
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      F = 5.714; vehicle exceeds all three other groups, p = 0.018, 0.007 and 0.005 under (a) (cell
+      47).
+    response: >-
+      No change.
+  - claim: short-term-7ni-no-rescue
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      All twelve corrected p = 1, and the smallest uncorrected p is 0.167 (cell 49).
+    response: >-
+      No change.
+  - claim: ort-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      F = 0.160, p = 0.92 (cell 51).
+    response: >-
+      No change.
+  - claim: fig4b-cpp-score
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      F(3,35) = 4.157. Vehicle against control is p = 0.0084 (a), and neither 7-NI group differs. It
+      also holds under the 33% to 66% rule (cell 55).
+    response: >-
+      No change.
+  - claim: cpp-score-7ni-vs-vehicle-ns
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Corrected p = 0.62 and 0.20. The 7-NI12 difference is 57.7 s, uncorrected p = 0.033, so the
+      absence depends on the correction (cell 57).
+    response: >-
+      No change of outcome. The conclusion and notes already say that this comparison is below 0.05
+      without correction.
+  - claim: fig4a-cpp-time-anova
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Days F = 9.259, interaction F = 4.157, treatment p = 0.13. Both mouse samples agree (cell 59).
+    response: >-
+      No change.
+  - claim: fig4a-cpp-only-vehicle-defeated
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Only vehicle changes, under all three readings and both samples. Reading (c) gives p = 0.0047,
+      not the printed < 0.001 (cell 61).
+    response: >-
+      No change.
+  - claim: table3-open-arm-time-defeat-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      All six signs hold with p < 0.05. The five printed r match when 0.366 is assigned to %TOA; TOA
+      gives 0.426 (cell 65).
+    response: >-
+      No change.
+  - claim: table3-isi-defeat-behaviour
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Threat 1 matches, r = -0.356, p = 0.039. Attack 4 is r = +0.369, so Table 3 is right and the
+      Results sentence has the wrong sign (cell 67).
+    response: >-
+      No change.
+  - claim: table3-defence-immobility-cpp
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      r = 0.345 (p = 0.046) and 0.371 (p = 0.040) (cell 69).
+    response: >-
+      No change.
+  - claim: table3-immobility-isi
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      r = 0.443, p = 0.009 in the 34 defeated mice (cell 71).
+    response: >-
+      No change.
+  - claim: cpp-open-arm-latency
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      r = 0.479, p = 0.006 in defeated mice; p < 0.01 under all four samples (cell 73).
+    response: >-
+      No change.
+  - claim: table3-open-arm-entries-isi
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      r = -0.381, p = 0.026 in defeated mice. It is absent in all 44 mice (r = -0.06) (cell 75).
+    response: >-
+      No change.
+  - claim: table3-open-arm-measures-intercorrelated
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      All six r are within 0.0005 of print in defeated mice (cell 77).
+    response: >-
+      No change.
+  - claim: table2-defeat-behaviours-correlated
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      All four r match. One mouse carries LThreat 1 with LAttack 1: r falls from 0.638 to 0.161
+      without it (cell 79).
+    response: >-
+      No change.
