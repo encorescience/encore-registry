@@ -37,6 +37,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import use_protocol  # noqa: E402,F401  (the protocol's tools, laid or installed)
 import paper_keys  # noqa: E402
 
 TYPES = ("NOVEL_ANALYSIS", "CONFIRMATORY")

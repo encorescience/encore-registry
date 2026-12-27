@@ -169,6 +169,9 @@ jobs:
             executed/${{ matrix.entry }}
             !executed/${{ matrix.entry }}/.venv
           key: clean-run-${{ matrix.entry }}-${{ steps.entry.outputs.hash }}
+          # With no run of the entry as it is, the newest clean run of it: `entry.py run` keeps its outputs only when
+          # nothing but text changed since, and executes the notebooks otherwise.
+          restore-keys: clean-run-${{ matrix.entry }}-
 
       - name: Execute the entry's notebooks
         run: python tools/entry.py run "entries/${{ matrix.entry }}" --max-minutes 120 --timeout 7200

@@ -11,24 +11,42 @@
 # series, and the first few pulse timestamps of one session (which showed 20 ms pulses and
 # gaps of 1 to 2 s between the first pulses of a uLED). No claim's analysis had been run.
 #
-# What the data check showed and the criteria take as given: 28 sessions from 4 mice, each
-# deposited twice (a full file and a no-raw-data file with the same units); the pulse times of
-# the uLEDs are in 2 sessions only (fCamk1 sess9 and sess12), and only these 2 sessions have
-# laps. Every claim that needs light pulses or place fields is tested on these 2 sessions. The
-# files carry no cell type; pyramidal cells are taken as units whose rate in the first
-# (baseline) epoch is below 5 Hz.
+# What the data check showed when the criteria were first written: 28 sessions from 4 mice,
+# each deposited twice (a full file and a no-raw-data file with the same units); the pulse
+# times of the uLEDs were then in 2 sessions only (fCamk1 sess9 and sess12), and only these 2
+# sessions had laps. Claims that need light pulses or place fields are tested on the sessions
+# with pulse times and laps, whichever they are in the version of the dandiset used.
+#
+# Amended 2026-12-03 after reading the supplement (Materials and Methods and figs. S1 to S15),
+# whose text is now in paper/: the cell classification, place field rule, the high
+# light-responsive subset, the theta phase reference, and the criteria of figs9, fig3h,
+# fig4ef and fig4gh now follow it.
 #
 # Method choices fixed here for all claims that use them (see valero.py):
+# - pyramidal cells: the units the paper classified as putative pyramidal cells (supplement,
+#   Unit clustering and neuron classification, and fig. S4A, 822 PYR and 144 INT), taken from
+#   the cell types deposited with the units. Only where no type is deposited is a unit taken
+#   as pyramidal by its rate in the first (baseline) epoch below 5 Hz, as a deviation.
 # - responsive: the three-way test of getuLEDResponse.m (HippoCookBook, commit 0cbded3) over
 #   the pulses of the home-cage PreStim epoch, per uLED, for uLEDs with at least 1000 pulses
-#   there; a cell is light-responsive when it passes for at least one uLED. Its light windows
-#   are the 0 to 20 ms after the onsets of the uLEDs it responds to.
+#   there; a cell is light-responsive when it passes for at least one uLED. This is the
+#   supplement's three criteria (Optogenetic light stimulation analysis); the uLEDs a cell
+#   passes for are its effective sites. Its light windows are the 0 to 20 ms after the onsets
+#   of its effective sites.
+# - high light-responsive: a light-responsive cell whose rate in its light windows is more than
+#   twice its rate in control windows over the same epoch (fig. S4D and fig. S11E, "evoked
+#   rate/ control rate > 2"). Only these cells "were included in further analysis": every
+#   claim after fig1e-responsive-fraction that uses light responses uses them.
 # - control windows: the 20 ms before each pulse onset of any uLED, kept when no uLED is on.
-# - rate maps and place fields: buzcode defaults (50 bins over 110 cm, 2-bin Gaussian
-#   smoothing; fields at 0.2 of the peak, 5% to 60% of the track, peak at least 2 Hz), per
-#   running direction, over the laps of the Maze epoch. Control maps use the time when no uLED
-#   is on; light maps use the cell's light windows. A place cell has a control field in at least
-#   one direction; a non-place cell has none.
+# - rate maps and place fields: the supplement's Place field analysis. 2.2 cm bins (50 over
+#   110 cm), 2-bin smoothing, time with speed above 1 cm/s, per running direction, over the
+#   laps of the Maze epoch; field boundaries where the rate falls below 20% of the peak; a
+#   field is kept when 8.75 to 75 cm wide, with a peak of at least 3 Hz and a spatial
+#   coherence above 0.7. Coherence is not defined there (it cites refs 18 and 47); the usual
+#   definition is used, the correlation of each bin's rate with the mean rate of its
+#   neighbours. Control maps use the time when no uLED is on; light maps use the cell's light
+#   windows. A place cell has a control field in at least one direction; a non-place cell has
+#   none.
 # Quotes and statistics added 2026-10-19 from the full text (PMC9632609 author manuscript, JATS
 # XML from NCBI E-utilities); the report has no section headings, so sources count the
 # paragraphs of the main text.
@@ -57,9 +75,11 @@ claims:
     value: 43.3
     tolerance: 8.37
     unit: neurons
-  criterion: Putative pyramidal cells (baseline-epoch rate below 5 Hz), each session counted
-    once. The paper does not say which sessions it used; the readings are (a) all sessions,
-    (b) the sessions whose epochs name the uLED stimulation protocol. Reproduced when, under
+  criterion: Pyramidal cells by the paper's classification (header; fig. S4A gives 822 PYR
+    cells), each session counted once. The paper does not name the sessions it used; 822 over
+    43.3 per session implies 19. The readings are (a) all sessions, (b) the sessions whose
+    epochs name the uLED stimulation protocol, (c) the sessions the dandiset's description
+    names as those of the paper's counts. Reproduced when, under
     one reading, all three values are within tolerance (the per-session tolerance is the
     paper's standard deviation); partially reproduced when the mice and the per-session mean
     match but the total does not.
@@ -74,7 +94,7 @@ claims:
     value: 20
     tolerance: 2
     unit: ms
-  criterion: Over the stimulation epochs of the two sessions with pulse times. Reproduced when
+  criterion: Over the stimulation epochs of the sessions with pulse times. Reproduced when
     the median pulse duration is within tolerance, the median offset between the end of one
     pulse and the start of the next (any uLED) lies within 18 to 44 ms (the range widened by
     10% of each bound), and the median interval between successive pulses of each uLED with at
@@ -89,7 +109,7 @@ claims:
     value: 74.3
     tolerance: 7.4
     unit: percent
-  criterion: Fraction of putative pyramidal cells in the two sessions with pulse times that
+  criterion: Fraction of pyramidal cells in the sessions with pulse times that
     pass the three-way test for at least one uLED. Readings of which pulses are tested are (a)
     the home-cage PreStim epoch, (b) all stimulation epochs (PreStim, Maze and PostStim).
     Reproduced when the fraction is within tolerance under one reading.
@@ -104,14 +124,15 @@ claims:
     p: 1.0e-55
     p_relation: "<"
     n: 485 neurons
-  criterion: Light-responsive putative pyramidal cells of the two sessions, over the home-cage
-    stimulation epochs (PreStim and PostStim). For each cell, the light rate in its light
+  criterion: High light-responsive pyramidal cells (header; fig. S4D, 485 of 611 responsive
+    cells, the n of Fig. 1I) of the sessions with pulse times, over the home-cage stimulation
+    epochs (PreStim and PostStim). For each cell, the light rate in its light
     windows and the control rate in control windows, each split by whether the window overlaps
     a deposited ripple interval. Readings of the response are (a) the rate difference, light
     minus control (Hz), (b) the ratio light over control. Reproduced when, under one reading,
     the response inside ripples is lower than outside them by a two-sided Wilcoxon
-    signed-rank test at p < 0.05 with a negative median difference. The paper's p-value cannot
-    be reached with the few cells of two sessions and is not part of the criterion; cells
+    signed-rank test at p < 0.05 with a negative median difference. The paper's p-value is
+    not part of the criterion, as it depends on the number of cells tested; cells
     with no control spikes inside ripples are left out of reading (b).
 - id: figs10-swr-gain-vs-baseline-rate
   statement: The firing-rate change of pyramidal neurons during SPW-Rs is negatively correlated
@@ -128,7 +149,7 @@ claims:
     value: -0.19
     tolerance: 0.068
     unit: rho
-  criterion: Every putative pyramidal cell of every session with at least 50 deposited ripples
+  criterion: Every pyramidal cell of every session with at least 50 deposited ripples
     in its first epoch. Baseline rate is the rate in the first epoch; the SPW-R change is
     measured in the same epoch, inside the deposited ripple intervals against outside them.
     Readings of the change are (a) log2 of the ratio of the rate inside to the rate outside
@@ -148,12 +169,16 @@ claims:
   - test: Wilcoxon test
     p: 1.0e-6
     p_relation: "<"
-  criterion: Light-responsive putative pyramidal cells of the two sessions, Maze epoch, during
-    laps. Theta phase from the LFP channel with the largest ripple power (6 to 10 Hz, Hilbert),
-    taken at the middle of each light or control window. Gain is light rate minus control rate
-    in the trough half of the cycle (phase beyond +-90 degrees from the peak) and in the peak
-    half. Reproduced when the gain in the trough half is higher by a two-sided Wilcoxon
-    signed-rank test at p < 0.05. The gain in six 60-degree bins is shown as a variant.
+  criterion: High light-responsive pyramidal cells of the sessions with pulse times, Maze
+    epoch, during laps. Theta phase from the CA1 stratum oriens channel with the highest theta
+    power above the pyramidal layer, band-pass filtered at 6 to 12 Hz, Hilbert phase
+    (supplement, Theta phase locking), taken at the onset of each light or control pulse.
+    Pulses are grouped in eight 45-degree bins and classified as trough or peak (supplement,
+    Optogenetic light stimulation analysis); with the Hilbert phase at 0 at the filtered
+    peak, the trough pulses are the four bins beyond +-90 degrees and the peak pulses the other
+    four. Gain is light rate minus control rate, over the cell's effective sites, in the trough
+    and in the peak half. Reproduced when the gain in the trough half is higher by a two-sided
+    Wilcoxon signed-rank test at p < 0.05. The gain in the eight bins is shown.
 - id: figs11-place-cell-fraction
   statement: More than half of the pyramidal neurons were place cells, 73% of light-responsive
     and 71% of non-responsive neurons, with no difference between them (P = 0.90, chi-squared
@@ -175,8 +200,9 @@ claims:
     value: 71
     tolerance: 7.1
     unit: percent
-  criterion: Putative pyramidal cells of the two sessions, place cells by the control maps of
-    the Maze epoch. The absence of a difference is judged on the paper's test, a chi-squared
+  criterion: Pyramidal cells of the sessions with pulse times and laps, light-responsive as in
+    fig1e-responsive-fraction (all 611 of the paper, as in the main text), place cells by the
+    control maps of the Maze epoch with the supplement's field rule (header). The absence of a difference is judged on the paper's test, a chi-squared
     test of the 2 x 2 table (with Yates' correction, scipy's default) at p >= 0.05. Reproduced
     when that test finds no difference and both fractions are within tolerance; partially
     reproduced when the test finds no difference but a fraction is outside tolerance; not
@@ -194,8 +220,9 @@ claims:
     n: 553 place fields
   depends_on:
   - figs11-place-cell-fraction
-  criterion: Every control place field of a light-responsive putative pyramidal cell in the two
-    sessions. Gain is light rate minus control rate, each from unsmoothed counts over time
+  criterion: Every control place field of a high light-responsive pyramidal cell (fig. S11E,
+    553 fields in 359 high light-responsive neurons) in the sessions with pulse times and laps.
+    Gain is light rate minus control rate, each from unsmoothed counts over time
     while the animal is inside the field's bins, and outside them in the same running
     direction. Reproduced when in-field gain exceeds out-of-field gain by a two-sided Wilcoxon
     signed-rank test at p < 0.05 with a positive median difference.
@@ -242,7 +269,8 @@ claims:
     p_relation: "<"
   depends_on:
   - figs11-place-cell-fraction
-  criterion: Every putative pyramidal cell of the two sessions with at least one tested uLED.
+  criterion: Every pyramidal cell of the sessions with pulse times and laps with at least one
+    tested uLED.
     The response is the largest, over its tested uLEDs, of the rate during the pulse minus the
     rate before it (Hz) in the PreStim epoch. Reproduced when place cells have the higher
     median and a Kruskal-Wallis test gives p < 0.05. The z-scored response is shown as a
@@ -260,11 +288,13 @@ claims:
     value: 69.3
     tolerance: 6.9
     unit: percent
-  criterion: Non-place putative pyramidal cells of the two sessions with a light map field
-    (same field rule as the control maps) in at least one direction. Readings of the
-    denominator are (a) light-responsive non-place cells, with light maps from the uLEDs each
-    responds to, (b) all non-place cells, with light maps from every uLED with at least 1000
-    pulses. Reproduced when the fraction is within tolerance under one reading.
+  criterion: High light-responsive pyramidal cells of the sessions with pulse times and laps
+    (Fig. 3C shows "all light-responding non-place cells"; fig. S11E), light maps from their
+    effective sites, light fields by the same rule as the control fields. Readings of the
+    count are (a) per cell, non-place cells with a light field in at least one direction, (b)
+    per running direction, the directions of these cells with no control field that have a
+    light field. Reading (b) matches the paper's numbers, since 2 x 485 cells minus 553 place
+    fields is 417. Reproduced when the fraction is within tolerance under one reading.
 - id: fig3e-ghost-fields
   statement: The spatial location of light-induced spikes matches that of spikes without
     stimulation, both for place fields of place cells (P < 1e-40) and for unmasked place fields
@@ -283,8 +313,9 @@ claims:
     p_relation: "<"
   depends_on:
   - fig3c-unmasked-fields
-  criterion: For each field (control fields of light-responsive place cells; light fields of
-    light-responsive non-place cells, reading (a) of fig3c-unmasked-fields), the peak bin of
+  criterion: For each field (control fields of high light-responsive place cells, those of
+    fig2e-infield-gain; unmasked light fields of high light-responsive non-place cells, per
+    direction as in reading (b) of fig3c-unmasked-fields), the peak bin of
     the control map and of the light map in the same direction. Reproduced when the two peak
     positions are positively correlated (Pearson, p < 0.05) in both groups; partially
     reproduced when in one. The paper's test (chi-squared against 500 shuffles) is not
@@ -358,7 +389,7 @@ claims:
     p: 0.11
   depends_on:
   - figs11-place-cell-fraction
-  criterion: Pairs of putative pyramidal cells within each of the two sessions. Cofiring is the
+  criterion: Pairs of pyramidal cells within each session with laps. Cofiring is the
     Pearson correlation of spike counts per deposited ripple over the ripples of the home-cage
     epochs without stimulation (BaselinePre and BaselinePost); spatial overlap is the Spearman
     correlation of the two cells' control maps, both directions joined. Part 1 holds when
@@ -379,8 +410,8 @@ claims:
   depends_on:
   - fig4c-swr-cofiring-place-pairs
   - fig3c-unmasked-fields
-  criterion: Pairs of a place cell and a non-place cell, both light-responsive, within each
-    session. Cofiring as in fig4c-swr-cofiring-place-pairs; spatial overlap from the two
+  criterion: Pairs of a place cell and a non-place cell, both high light-responsive, within
+    each session. Cofiring as in fig4c-swr-cofiring-place-pairs; spatial overlap from the two
     cells' light maps, both directions joined. Reproduced when Spearman rho is positive with p
     < 0.05.
 - id: fig1j-light-intensity
@@ -432,7 +463,19 @@ claims:
   source: Main text, paragraph 3 (figure S9)
   quote: During sharp-wave ripples (SPW-Rs), excitatory neurons increased their firing rates more
     than inhibitory neurons (fig. S9)
-  criterion: Needs the classification of units into pyramidal cells and interneurons.
+  statistics:
+  - about: SPW-R peak fold change of pyramidal cells against interneurons (fig. S9B)
+    test: KW test
+    p: 1.0e-7
+    p_relation: "<"
+  criterion: Pyramidal cells and interneurons by the paper's classification (header; fig.
+    S4A), every session, the home-cage baseline epochs without stimulation (fig. S9, "during
+    baseline recordings"), the deposited ripples with time 0 at the ripple peak (supplement,
+    Ripple detection). Per unit, the peri-SPW-R rate in 50 ms bins (the supplement's SPW-R
+    bins), and the fold change at the peak, the rate in the bin centred on the peak over the
+    rate from 0.5 to 0.1 s before the peak (fig. S9B). Units with no spikes in the pre-peak
+    window are left out. Reproduced when the fold change of pyramidal cells is higher than that
+    of interneurons, by medians and a Kruskal-Wallis test at p < 0.05.
 - id: fig3h-position-decoding
   statement: Decoding of position is most accurate from light-boosted spikes of place cells, and
     light-induced spikes of non-place cells predict position better than control spikes of
@@ -444,7 +487,23 @@ claims:
   statistics:
   - test: Tukey test
     p: 0.001
-  criterion: Needs the decoder, its bins and its cross-validation, which are in the supplement.
+  depends_on:
+  - fig3c-unmasked-fields
+  criterion: High light-responsive place cells and non-place cells of the sessions with pulse
+    times and laps, each running direction a separate observation, over the stimulation laps
+    of the Maze epoch. Per lap, the light rate (light windows of the effective sites) and the
+    control rate (control windows) in 5 cm position bins (supplement, Optogenetic light
+    stimulation analysis). Decoding follows the supplement's Position prediction analysis, a
+    single-neuron Max Corr classifier. 70% of the laps, drawn at random, give a template, the
+    mean rate per bin; each bin of the remaining 30% is assigned the template bin with the
+    least squared rate difference, and the error is the mean squared difference of decoded and
+    true position. The split is repeated as many times as there are training laps and the
+    errors averaged. Four groups (place or non-place cell, control or light). Reproduced when
+    a two-way ANOVA (cell group by stimulation) finds lower error with light (p < 0.05), the
+    error of non-place cells with light is lower than that of place cells in control by a
+    Tukey test at p < 0.05, and the medians order the groups with non-place control highest
+    and place light lowest. Partially reproduced when the Tukey comparison holds but another
+    part does not.
 - id: fig4ef-assemblies
   statement: ICA assemblies of place cells in the home cage show higher spatial correlation than
     chance, mixed assemblies of place and non-place cells do not, and with unmasked place fields
@@ -460,8 +519,23 @@ claims:
   - about: interaction of assembly type and light stimulation
     test: two-way ANOVA
     p: 0.02
-  criterion: Needs the assembly detection settings (bin size, significance of components) and
-    the chance level, which are in the supplement.
+  depends_on:
+  - fig3c-unmasked-fields
+  criterion: Per session with laps, assemblies of pyramidal cells in the pre-track baseline
+    epoch by the supplement's Assembly analysis. Spike counts in 25 ms bins, z-scored; the
+    number of assemblies is the number of eigenvalues of the correlation matrix above the
+    Marchenko-Pastur bound; weights by fast ICA on those components; members are cells whose
+    weight exceeds the assembly's mean weight by 2 SD. An assembly is place-only when all its
+    members are place cells and mixed when it has a non-place cell. Spatial overlap of a pair
+    is the Spearman rho of the two cells' rate maps, both directions joined (Fig. 4F, fig.
+    S14), from control maps, or from light maps for the light condition (cells without
+    effective sites keep their control maps). Chance is the overlap of pairs of the session's
+    cells that share no assembly ("others", fig. S14A). Part 1 holds when the control overlap
+    of place-only member pairs exceeds chance and that of mixed member pairs does not, each by
+    a Wilcoxon rank-sum test at p < 0.05. Part 2 holds when a two-way ANOVA of member-pair
+    overlap by assembly type and stimulation gives p < 0.05 for assembly type and for the
+    interaction, with the light increase larger for mixed assemblies. Reproduced when both
+    parts hold, partially reproduced when one does.
 - id: fig4gh-replay
   statement: Sequential firing of place cells is correlated with spike sequences during SPW-Rs,
     and the fraction of SPW-Rs with significant trajectories increases when unmasked place
@@ -480,4 +554,19 @@ claims:
     test: Tukey test
     p: 1.0e-4
     p_relation: "<"
-  criterion: Needs the Bayesian decoding and shuffle procedure, which are in the supplement.
+  depends_on:
+  - fig3c-unmasked-fields
+  criterion: Per session with laps and per running direction, Bayesian decoding of home-cage
+    SPW-Rs (the deposited ripples of the baseline epochs without stimulation) by the
+    supplement's Bayesian decoding. Events of at least 100 ms with at least 5 template cells
+    firing, cut in 20 ms bins; Poisson posterior over position with uniform prior, normalised
+    per bin; the score is the posterior-weighted correlation of time and position. The null is
+    1000 circular place-field shuffles per event (the Methods' number; the Fig. 4H legend says
+    500), and an event is significant when its absolute score exceeds the 95th percentile of
+    the absolute null scores. Templates are (1) control maps of place cells, (2) template 1
+    plus the light maps of non-place cells with unmasked fields, (3) light maps of place cells
+    and of non-place cells with unmasked fields. Part 1 holds when the fraction of significant
+    events under template 1 exceeds 5% (a binomial test at p < 0.05 over the events). Part 2
+    holds when a Friedman test over the three templates, with sessions by direction as blocks,
+    gives p < 0.05 and template 2 has a higher fraction than template 1 by a Tukey test at p <
+    0.05. Reproduced when both parts hold, partially reproduced when one does.

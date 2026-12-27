@@ -1,0 +1,773 @@
+schema_version: 3
+id: alvarez-estevez-2022-01
+datasets:
+- archive: physionet
+  id: psg-ipa
+  version: 1.0.0
+  doi: 10.13026/esx0-nw71
+  relation: primary
+paper: doi:10.1371/journal.pone.0275530
+date: 2026-12-03
+entry: alvarez-estevez-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47021129768
+outcomes:
+- claim: table1-sample
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:table1-sample
+  measured:
+  - 20
+  - 12
+  - 52.0
+  - 57.0
+  - 59.0
+  - 55.0
+  - 12
+  - 7.47
+  - 7.27
+  - 6.53
+  - 8.09
+  notes: The files hold 20 PSGs, 5 per task, and 12 scorers. Median time in bed from the lights
+    markers is 7.47 h (sleep staging), 7.27 (leg movements), 6.53 (respiratory events) and 8.09
+    (arousals), each within 10% of the paper's. The PSG headers carry no age or sex (patient field
+    "X X X"); the ages (52, 57, 59, 55) and men (5, 1, 3, 3, 12 in all) are read from the dataset's
+    subject-info.txt, a copy of Table 1's group summaries, so they confirm consistency between the
+    dataset and the paper, not the paper's values from per-recording data.
+  deviations:
+  - Ages and sex come from the dataset's summary file subject-info.txt, as no per-recording values
+    are in the files.
+- claim: time-sleep-staging
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no scoring times. The Methods (Rescoring task, paragraph 4) say Polyman
+    logged the active scoring time of each scoring to a separate file; no such file is among the
+    1025 files of version 1.0.0, and the annotation files hold only stages, events and lights
+    markers. The paper's S1 Appendix tabulates times per recording and scorer, but it is part of
+    the paper, not of the dataset, and the claims file does not name it as an input.
+- claim: time-leg-movements
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As time-sleep-staging; no scoring times are in the dataset.
+- claim: time-respiratory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As time-sleep-staging; no scoring times are in the dataset.
+- claim: time-arousals
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As time-sleep-staging; no scoring times are in the dataset.
+- claim: time-altogether
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the four per-task time claims, which are blocked; no scoring times are in the
+    dataset.
+- claim: time-task-ranking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the four per-task time claims, which are blocked; no scoring times are in the
+    dataset.
+- claim: time-gain-ranking
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the four per-task time claims, which are blocked; no scoring times are in the
+    dataset.
+- claim: kappa-sleep-staging
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-sleep-staging
+  measured:
+  - 0.7566
+  - 0.8004
+  - -0.7162
+  notes: Median kappa 0.7566 [0.69, 0.80] manual and 0.8004 [0.76, 0.83] semi-automatic over 330
+    pairs, the paper's medians and interquartile ranges. Two-sided paired Wilcoxon p = 1.2e-30,
+    semi-automatic higher in 261 pairs. Cohen's D is -0.7162 under reading (a), d_z (paper
+    -0.7146); (b) pooled SD gives -0.7818 and (c) manual SD -0.6714. The median rises in each of
+    the five recordings (0.66 to 0.80 manual, 0.77 to 0.84 semi-automatic). The 12 hypnograms of
+    each recording share their epoch onsets (asserted). Three epochs inside time in bed are scored
+    '?' and enter the kappa as a sixth class; leaving them out gives medians 0.7568 and 0.8004.
+  deviations:
+  - A 30 s scored epoch is counted when it overlaps time in bed (the stage epochs lie on the
+    recording's grid, not on the lights-off one); the paper does not say. This moves at most one
+    epoch at each end of a night.
+  - The scorings are read from the .txt files, whose onsets are rounded (0.01 s, 0.1 s after
+    10000 s); the stage epochs are unaffected.
+- claim: kappa-leg-movements
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-leg-movements
+  measured:
+  - 0.7231
+  - 0.909
+  - -2.0355
+  notes: Median kappa 0.7231 [0.64, 0.79] manual and 0.9090 [0.86, 0.95] semi-automatic,
+    semi-automatic higher in 328 of 330 pairs, Wilcoxon p = 8.4e-56. Cohen's D (a) -2.0355 (paper
+    -2.0223; b -2.3377, c -1.8740). Its absolute value is the largest of the four TIB rows (sleep
+    0.716, respiratory 0.832, arousals 0.617). Per recording the manual median is 0.62 to 0.79 and
+    the semi-automatic 0.86 to 0.96. Both legs have a defined kappa in every pair, so no pair's
+    value rests on one leg only.
+  deviations:
+  - Leg movements linked to channels other than EMG LAT and EMG RAT (24 manual, 3 semi-automatic)
+    are left out, as they belong to neither leg's kappa.
+  - The 0.5 s grid starts at lights off, the standard choice the claims file names.
+- claim: kappa-leg-movements-wake-sleep
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-leg-movements-wake-sleep
+  measured:
+  - 0.6656
+  - 0.8898
+  - -1.7257
+  - 0.7491
+  - 0.9225
+  - -1.6803
+  notes: Wake 0.6656 manual and 0.8898 semi-automatic (p = 1.0e-55, 326 of 330 pairs higher),
+    sleep 0.7491 and 0.9225 (p = 5.0e-55, 321 pairs). Sleep is above wake under both approaches.
+    Cohen's D (a) -1.7257 and -1.6803 (paper -1.7121 and -1.6704). In both contexts both legs have
+    a defined kappa in every pair, so no pair's value rests on one leg only.
+  deviations:
+  - Wake and sleep are the W and N1 to R stages of the pre-filled clinical hypnogram (the auto
+    file's, the same in every leg movement scoring), taken at the centre of each 0.5 s mini-epoch,
+    the reading the claims file names.
+- claim: kappa-respiratory
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-respiratory
+  measured:
+  - 0.5547
+  - 0.6635
+  - -0.8316
+  notes: All respiratory events (obstructive, central and mixed apneas, hypopneas, central
+    hypopneas and RERAs) give medians 0.5547 [0.43, 0.78] and 0.6635 [0.53, 0.89], the paper's, p =
+    1.9e-33, semi-automatic higher in 278 pairs, Cohen's D (a) -0.8316 (paper -0.8315). Leaving out
+    central hypopneas gives 0.5338, 0.6471 and D (a) -0.7844, also within tolerance. No pair had
+    an undefined kappa for this class.
+  deviations:
+  - The dataset has a "Central hypopnea" label that the paper does not mention; it is counted as
+    a hypopnea, and leaving it out is shown as a variant. Both give the same outcome.
+- claim: kappa-apneas-hypopneas
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-apneas-hypopneas
+  measured:
+  - 0.7375
+  - 0.8811
+  - -0.3784
+  - 0.4606
+  - 0.6092
+  - -0.957
+  notes: Apneas under reading (a), an undefined kappa counted as 1, 0.7375 [0.35, 0.88] manual
+    and 0.8811 [0.57, 0.98] semi-automatic, the paper's medians and interquartile ranges, p =
+    1.0e-15, D (a) -0.3784 (paper -0.3783). 55 manual and 76 semi-automatic pair kappas are
+    undefined. Recording SN4 has one apnea over all 12 manual scorings and none semi-automatic,
+    which gives the 55 manual ones and 66 semi-automatic; the other 10 are in SN2, where five
+    semi-automatic scorings hold no apnea. Under
+    reading (b), leaving them out (n = 254 matched pairs), the medians are 0.6696 and 0.7735, the
+    second outside tolerance, and D (a) -0.307. Hypopneas with central hypopneas 0.4606 and 0.6092,
+    p = 5.0e-38, D (a) -0.9570 (paper -0.9569); without central hypopneas 0.4239 and 0.5805, both
+    within tolerance, but D (a) -0.699, outside it, which would make the claim partially
+    reproduced. The apnea median is above the hypopnea median under every reading. The paper is
+    inconsistent here, as Table 4's AHI and HI medians are matched only without central
+    hypopneas; the question of which events form the hypopnea class is for the paper's authors
+    (findings).
+  deviations:
+  - Central hypopneas are counted as hypopneas, an assumption. The paper does not say how the
+    dataset's "Central hypopnea" label is classed; AASM 2012 scores central hypopneas as
+    hypopneas, and this reading gives the paper's kappa row.
+  - The two readings of an undefined kappa named in the criterion give different outcomes;
+    reading (a) matches, and the criterion counts a match under any reading.
+- claim: kappa-arousals
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-arousals
+  measured:
+  - 0.5834
+  - 0.6473
+  - -0.617
+  notes: Median kappa 0.5834 [0.48, 0.65] and 0.6473 [0.56, 0.71], p = 3.2e-22, semi-automatic
+    higher in 240 of 330 pairs, Cohen's D (a) -0.6170 (paper -0.6166). The median rises in every
+    recording, least in SN1 (0.537 to 0.543).
+- claim: kappa-task-ranking
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:kappa-task-ranking
+  notes: Manual medians sleep 0.757, leg movements 0.723, arousals 0.583, respiratory 0.555;
+    semi-automatic 0.800, 0.909, 0.647, 0.664. Sleep staging and leg movements are the two highest
+    under both; the arousal and respiratory medians differ by 0.029 and 0.016, within 0.05.
+- claim: icc-trend
+  outcome: not_reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:icc-trend
+  notes: Under every reading the semi-automatic ICC is at least the manual one for the eight
+    computable indices other than SOL (SE, WASO, LMI, PLMI, AHI, AI, HI, ArI), SOL is lower (0.8720
+    to 0.8367), HI has the lowest ICC and ArI the second lowest under both approaches, and every
+    ICC differs from zero (largest p 7.9e-12). Under the claims file's WASO readings the three
+    highest ICCs are AI, SE and AHI, not SE, AI and WASO, because WASO's ICC is 0.914 (a) or 0.916
+    (b). The ranking part fails, and the criterion's partial clause requires it, so the claim is
+    not reproduced. With WASO as total wake in time in bed (TIB minus TST), a variant outside the
+    claims file's readings, the top three are AI, SE and WASO and every computable part holds.
+    ODI cannot be computed, so its direction cannot be checked, and the claim could be at most
+    partially reproduced even under that variant. A question on the WASO readings was answered
+    with the claims file unchanged (the reader found that TIB minus TST counts the wake before
+    sleep onset, which the name Wake After Sleep Onset excludes); after verification it was asked
+    again with the verifier's evidence (questions/alvarez-estevez-2022.yaml).
+  deviations:
+  - ODI is left out; the dataset holds no desaturation events.
+  - WASO total wake in time in bed (TIB minus TST) is shown as a variant only and does not enter
+    the outcome, since the reader's answer found it is not a reading the paper allows.
+- claim: icc-sleep-indices
+  outcome: not_reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:icc-sleep-indices
+  measured:
+  - 0.9938
+  - 0.9974
+  - 0.872
+  - 0.8367
+  - 0.9138
+  - 0.9181
+  notes: SE ICC 0.9938 [0.98, 1.00] and 0.9974 [0.99, 1.00], one-sided p = 0.067 against the manual
+    ICC (paper r0 0.9938, p 0.0665); SOL 0.8720 [0.69, 0.98] and 0.8367 [0.62, 0.98], p = 0.559
+    (paper 0.8720, 0.5589). Both are inside the printed intervals and not significant, as the paper
+    states. WASO under reading (a) 0.9138 and 0.9181 (b, 0.9161 and 0.9198), outside the printed
+    0.98 to 1.00, with p = 0.39; its medians are 54.75 and 34.25 min against the paper's 86.20 and
+    79.18. As total wake in time in bed (TIB minus TST), a variant, WASO gives medians 86.26 and
+    79.26, ICCs 0.9921 and 0.9969 and p = 0.050 (0.0498 to 0.0512 as edge epochs are counted),
+    where the paper has 0.0481; under that variant the WASO test is not robust, and the criterion
+    would give reproduced or partially reproduced depending on the edge epochs. Its per-recording
+    medians equal those of SOL plus WASO (a) to within half a minute. The criterion's partial
+    clause requires all six ICCs to hold, so with the WASO ICCs outside their intervals the claim
+    is not reproduced, although SE and SOL hold. measured gives WASO under reading (a). The
+    question on the WASO readings was answered with the claims file unchanged (the paper names
+    the index Wake After Sleep Onset and reports SOL beside it in Tables 1 and 4, so TIB minus TST
+    is not a reading it allows), and the TIB minus TST variant does not enter the outcome. After
+    verification the question was asked again with the verifier's evidence.
+  deviations:
+  - SE as TST over TIB and SOL from lights off to the first sleep epoch, from the claims file;
+    TST counts the sleep epochs that overlap time in bed.
+  - The test is the one-sided McGraw and Wong F test against r0 equal to the manual ICC computed
+    here, the reading the claims file adopts; the paper's printed r0 is shown as a variant and
+    gives the same outcomes.
+  - WASO total wake in time in bed (TIB minus TST) is shown as a variant only and does not enter
+    the outcome, since the reader's answer found it is not a reading the paper allows. The paper
+    does not define WASO (Analysis methods, paragraph 3, cites ref 35 for it), so its authors are
+    asked (findings).
+- claim: icc-leg-movement-indices
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:icc-leg-movement-indices
+  measured:
+  - 0.9226
+  - 0.9757
+  - 0.9342
+  - 0.9768
+  notes: LMI ICC 0.9226 [0.79, 0.99] to 0.9757 [0.93, 1.00], p = 0.016 (paper r0 0.9227, p
+    0.0166); PLMI 0.9342 [0.82, 0.99] to 0.9768 [0.93, 1.00], p = 0.028 (paper 0.9351, 0.0282). With
+    LMI counted on candidate LMs only, 0.9223, 0.9753 and p = 0.017. Of 51350 LMs after bilateral
+    combination over the 120 scorings, 9946 are bilateral and 442 too long to be candidate LMs.
+    14356 CLMs come less than 10 s after the previous CLM. Ending a PLM series there, as WASM2016
+    rules, gives 28538 PLMs and the paper's PLMI medians (14.13 and 14.36); passing over such CLMs
+    gives 33959 PLMs, medians 15.37 and 19.77 (both outside tolerance) and ICCs 0.9315 and
+    0.9754, p = 0.030.
+  deviations:
+  - WASM2016 rules as the claims file gives them; LMs shorter than 0.5 s are dropped, LMs less
+    than 0.5 s apart are combined (bilateral when they span both legs), an LM that is not a
+    candidate ends a PLM series, and LMs count in sleep by the stage at their onset. The paper
+    gives only the WASM2016 reference; these details follow Ferri et al. 2016 (ref 3), whose
+    section 3.3.6 also ends a series at a CLM less than 10 s after the previous one ("Long (>90 s)
+    and short (<10 s) CLM IMIs end a sequence").
+  - LMI counts every LM of at least 0.5 s after bilateral combination (Analysis methods,
+    paragraph 3); candidate LMs only is shown as a variant, with the same outcome.
+- claim: icc-respiratory-indices
+  outcome: partially_reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:icc-respiratory-indices
+  notes: ODI cannot be computed, as no scoring holds desaturation events, so its two ICCs and its
+    test are not tested. Under reading (b), events with onset in a sleep epoch, AHI ICC 0.9882
+    [0.96, 1.00] to 0.9931 [0.98, 1.00], p = 0.17; AI 0.9962 [0.99, 1.00] to 0.9986 [1.00, 1.00], p
+    = 0.046; HI 0.5790 [0.28, 0.92] to 0.7485 [0.47, 0.96], p = 0.10. All six ICCs are inside the
+    printed intervals and the three test outcomes are the paper's (paper p 0.1901, 0.0441,
+    0.1160). Under reading (a), events over all of time in bed, the ICCs also hold but AI gives p =
+    0.083, not significant. Without central hypopneas AHI and HI give the paper's medians to two
+    decimals (5.86 and 6.54; 3.10 and 4.55) and ICCs 0.9878 and 0.6028, with p = 0.19 and 0.12 under
+    (b). Every part that can be tested holds; the outcome is partial because the ODI part cannot be
+    tested. No measured values are recorded, as ODI has none. Each printed interval bound is
+    widened by half a unit of its last digit (0.0005 for AI's semi-automatic 0.995); the AI ICCs
+    are inside without it.
+  deviations:
+  - ODI is not tested; the dataset holds no desaturation events.
+  - Events counted only when their onset is in a sleep epoch (reading b), an assumption. The two
+    readings the claims file names give different results for the AI test (p = 0.046 and 0.083)
+    but the same outcome, partially reproduced, since ODI cannot be tested; AASM scores
+    respiratory events, and the AHI, per hour of sleep, which supports (b).
+  - Central hypopneas counted as hypopneas, as for kappa; leaving them out gives the same
+    outcome.
+- claim: icc-arousal-index
+  outcome: reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:icc-arousal-index
+  measured:
+  - 0.6847
+  - 0.7784
+  notes: Under reading (a), events in time in bed, ArI ICC 0.6847 [0.39, 0.95] to 0.7784 [0.50,
+    0.97], p = 0.21; under (b), events in sleep, 0.6886 to 0.7875, p = 0.19 (paper 0.6824, 0.77 and
+    0.2290). Both inside the printed intervals and not significant. Taking TST for the
+    semi-automatic scorings from the manual files' hypnogram (see findings) changes the ICC by
+    less than 0.002.
+- claim: table4-index-distributions
+  outcome: partially_reproduced
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: claim:table4-index-distributions
+  notes: 16 of the 20 medians are within tolerance under the claims file's readings. SE 89.11 and
+    90.31 (paper 89.11, 90.31), SOL 5.25 and 4.09, LMI 25.27 and 31.58, PLMI 14.13 and 14.36, AHI
+    6.04 and 6.73, AI 1.26 and 1.64 (reading a; 1.57 under b), HI 3.37 and 4.70 (reading b; 3.46
+    under a is outside tolerance), ArI 17.57 and 17.83 (reading a). WASO 54.75 and 34.25 min under
+    reading (a) and 46.75 and 33.75 under (b), against 86.20 and 79.18, outside tolerance. ODI
+    cannot be computed. With WASO as total wake in time in bed, a variant, the WASO medians are
+    86.26 and 79.26 and 18 of 20 are within tolerance. No measured values are recorded, as ODI has
+    none. The question on the WASO readings was answered with the claims file unchanged, the
+    reader finding that TIB minus TST is not a reading the paper allows; the answer leaves the
+    outcome as tested, partially reproduced, 16 of 20. After verification the question was asked
+    again with the verifier's evidence.
+  deviations:
+  - ODI is not tested; the dataset holds no desaturation events.
+  - WASO total wake in time in bed (TIB minus TST) is shown as a variant only and does not enter
+    the outcome, since the reader's answer found it is not a reading the paper allows.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds no scoring times. The paper's Methods say Polyman logged the active
+    scoring time of each of the 480 scorings to a separate file, and Table 2 and Figure 1 rest on
+    them, but no file of version 1.0.0 holds them. The seven claims on scoring time cannot be
+    tested.
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-no-scoring-times
+- kind: data_missing
+  about: data
+  severity: major
+  statement: No scoring holds oxygen desaturation events, so the oxygen desaturation index of
+    Table 4 cannot be computed. The labels in the dataset are sleep stages, lights markers, leg
+    movements, arousals, apneas, hypopneas, central hypopneas and RERAs.
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-no-desaturations
+- kind: other
+  about: data
+  severity: major
+  statement: In the arousal task the 60 semi-automatic scorings carry a pre-filled hypnogram that
+    differs from the one in the 60 manual scorings and the auto files in 55 to 149 epochs per
+    recording (6.3 to 15.2%), giving 1 to 6.5 more minutes of sleep. The paper and the data
+    description say the same clinical hypnogram was pre-filled in both settings and could not be
+    changed. The files do not say which hypnogram is the clinical one, or which one the scorers
+    saw. The effect on the arousal index ICC is below 0.002.
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-arousal-hypnograms
+- kind: other
+  about: data
+  severity: minor
+  statement: Three scorings changed the pre-filled hypnogram that scorers were not allowed to
+    change, in 3, 1 and 8 epochs (arousal manual SN3 scorer 11, arousal semi-automatic SN4 scorer
+    3, respiration semi-automatic SN1 scorer 2).
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-context-edited
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Many annotations name a linked channel that is not in the PSG files, such as EEG
+    Cz-O2, EEG Fpz-Cz, EEG F3-M2, EEG C4-O1, Body position and Sound, with no description of what
+    they refer to. 24 manual and 3 semi-automatic leg movements are linked to channels other than
+    the two leg EMGs (ECG, nasal pressure, snore sound, SpO2), so they belong to neither leg.
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-linked-channels
+- kind: other
+  about: data
+  severity: minor
+  statement: The .txt annotation files give onsets with six significant digits, so onsets after
+    10000 s are rounded to 0.1 s (up to 0.05 s from the .edf annotation files, which keep
+    milliseconds). The .edf files should be preferred for sub-second analyses.
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-txt-precision
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Age and sex are not given per recording; the PSG headers carry "X X X" and
+    subject-info.txt gives only the group medians and counts of Table 1. The other descriptors of
+    Table 1 (TST, sleep latency, REM latency, clinical indices) are not given at all.
+  notebook: reproduce_alvarez_estevez_2022.ipynb
+  output: finding-no-demographics
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not define WASO. Wake from sleep onset to lights on, or to the last
+    sleep epoch, gives medians of 54.75 and 34.25 min and a manual ICC of 0.914, against the
+    paper's 86.20, 79.18 and 0.99; total wake in time in bed (TIB minus TST) gives 86.26, 79.26 and
+    0.9921, and its per-recording medians equal those of SOL plus WASO to within half a minute. Question for the authors - was WASO computed as TIB minus TST, and how were the epochs
+    at lights off and lights on counted?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether the dataset's "Central hypopnea" events count as
+    hypopneas. Counting them gives the paper's kappa rows (hypopneas 0.46 and 0.61, D -0.9570),
+    while leaving them out gives the paper's AHI and HI medians and ICCs (AHI 5.86 and 6.54, HI
+    3.10 and 4.55, ICC 0.9878 and 0.6028). Question for the authors - were central hypopneas
+    included in the kappa analysis and left out of AHI and HI?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say whether the event indices (AHI, AI, HI, ArI) count events over
+    all of time in bed or only during sleep. The AI test is significant only when events in sleep
+    are counted (p = 0.046 against 0.083). Question for the authors - which events were counted?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not give its formula for Cohen's D on paired data or its handling of
+    pairs of scorers who both marked no event (undefined kappa). The mean paired difference over
+    its SD, and kappa 1 for such pairs, reproduce every row of Table 3 to within 0.002, except the three leg-movement rows (all,
+    wake, sleep), which differ by 0.010 to 0.014 (-2.0355 against -2.0223, -1.7257 against
+    -1.7121, -1.6803 against -1.6704).
+    Question for the authors - are these the computations used?
+verifications:
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text. The verifier checked the PhysioNet file
+    list and PSG_IPA_db_quickcheck_with_scoring.xml for the blocked claims and tested icc_a1, kappa,
+    binary_grid, bilateral_lms and plm_flags on synthetic data against pingouin, sklearn and hand
+    checks. It did not have the questions file. Its report is
+    transcripts/alvarez-estevez-2022/verifier-1-report.md.
+  results:
+  - claim: table1-sample
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20 counts 20 recordings (5 per task) and 12 scorers. Median time in bed is 7.47, 7.27,
+      6.53 and 8.09 h, all within 10%. Ages and numbers of men match, but they come from
+      subject-info.txt, which repeats Table 1, so they do not test it independently.
+    response: No change; the notes and the deviation already say that ages and sex come from
+      subject-info.txt.
+  - claim: time-sleep-staging
+    agrees: true
+    outcome: blocked
+    reason: The dataset holds no scoring times (cell 16). SHA256SUMS.txt lists 1025 files, and
+      PSG_IPA_db_quickcheck_with_scoring.xml is a Polyman display layout, not a timing log; the
+      project metadata mentions scoring times only in the abstract.
+    response: No change.
+  - claim: time-leg-movements
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging, the dataset holds no scoring times.
+    response: No change.
+  - claim: time-respiratory
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging, the dataset holds no scoring times.
+    response: No change.
+  - claim: time-arousals
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging, the dataset holds no scoring times.
+    response: No change.
+  - claim: time-altogether
+    agrees: true
+    outcome: blocked
+    reason: Same reason, no scoring times in the dataset.
+    response: No change.
+  - claim: time-task-ranking
+    agrees: true
+    outcome: blocked
+    reason: Same reason, no scoring times in the dataset.
+    response: No change.
+  - claim: time-gain-ranking
+    agrees: true
+    outcome: blocked
+    reason: Same reason, no scoring times in the dataset.
+    response: No change.
+  - claim: kappa-sleep-staging
+    agrees: true
+    outcome: reproduced
+    reason: Median kappa 0.7566 manual and 0.8004 semi-automatic, n = 330, p = 1e-30, semi-automatic
+      higher in 261 of 330 pairs; Cohen's D (a) -0.7162 against -0.7146. (Problem 7) kappas checks
+      only that the 12 hypnograms have equal length, not that their epoch onsets match, and three '?'
+      epochs inside time in bed enter the kappa as a sixth class; the near-exact match suggests no
+      misalignment.
+    response: kappas now asserts that the 12 hypnograms of each recording have the same epoch onsets
+      (it passes), and the claim's cell prints the medians with the '?' epochs left out of the pairs
+      that hold them (0.7568 and 0.8004). Added to the notes and the result text. Outcome unchanged.
+  - claim: kappa-leg-movements
+    agrees: true
+    outcome: reproduced
+    reason: 0.7231 and 0.9090, p = 8e-56, D (a) -2.0355 against -2.0223, the largest absolute D of the
+      four tasks. (Problem 6) kappas uses np.nanmean over the two legs, so if one leg's kappa is
+      undefined the other leg's value is used silently, and the undefined counts do not show it.
+    response: kappas now flags pairs whose kappa rests on one leg, and the cell prints their count,
+      0 manual and 0 semi-automatic. Added to the notes. Outcome unchanged.
+  - claim: kappa-leg-movements-wake-sleep
+    agrees: true
+    outcome: reproduced
+    reason: Wake 0.6656 and 0.8898, sleep 0.7491 and 0.9225, both p < 1e-54, D (a) -1.7257 and
+      -1.6803; sleep is higher than wake under both approaches. A per-context count of pairs where
+      only one leg's kappa is undefined would show whether the wake results rely on single-leg
+      kappas.
+    response: The cell now prints that count for wake and for sleep, 0 in every case, with no pair
+      undefined on both legs. Added to the notes. Outcome unchanged.
+  - claim: kappa-respiratory
+    agrees: true
+    outcome: reproduced
+    reason: 0.5547 and 0.6635, p = 2e-33, D (a) -0.8316 against -0.8315; leaving out central
+      hypopneas still passes (0.534 and 0.647, D -0.784).
+    response: No change.
+  - claim: kappa-apneas-hypopneas
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a), apneas 0.7375 and 0.8811, D -0.3784; hypopneas 0.4606 and 0.6092, D -0.9570;
+      reading (b) leaves n = 254 and puts the semi-automatic apnea median outside tolerance, and the
+      paper's n = 330 supports reading (a). (Problem 4) The kappa results match the paper only when
+      central hypopneas count as hypopneas, the index medians only when they are left out; the
+      notebook runs both readings but never points out the inconsistency.
+    response: The notebook (the ICC section's introduction and this claim's result) and the notes now
+      state the inconsistency; finding 9 asks the authors. Outcome unchanged.
+  - claim: kappa-arousals
+    agrees: true
+    outcome: reproduced
+    reason: 0.5834 and 0.6473, p = 3e-22, D (a) -0.6170 against -0.6166.
+    response: No change.
+  - claim: kappa-task-ranking
+    agrees: true
+    outcome: reproduced
+    reason: Leg movements and sleep staging are the top two under both approaches; the arousal and
+      respiratory difference is 0.029 manual and 0.016 semi-automatic, both within 0.05.
+    response: No change.
+  - claim: icc-trend
+    agrees: false
+    outcome: not_reproduced
+    reason: Under the claims file's WASO readings (a) and (b) the three highest ICCs are AI, SE and
+      AHI, not WASO (WASO ICC 0.914), so the ranking condition fails. Direction holds for the 8
+      computable indices, SOL is lower, HI then ArI are the lowest, and every p against r0 = 0 is at
+      most 8e-12. ODI cannot be computed. Under the total-wake (TIB - TST) WASO variant every
+      condition holds. (Problem 8) Cell 0 marks icc-trend as tested, but the direction check covers
+      nine indices and ODI is untestable, which would cap icc-trend at partial even under the
+      TIB - TST variant.
+    response: Outcome changed from partially_reproduced to not_reproduced. The criterion's partial
+      clause requires the ranking to hold, and it fails under the claims file's readings; the earlier
+      partial outcome had been taken from the protocol's general definition, which the criterion
+      overrides. Cell 0, the result text and the notes now say that ODI's direction cannot be checked,
+      so the claim could be at most partial even under the variant. The WASO question was asked again
+      (see icc-sleep-indices).
+  - claim: icc-sleep-indices
+    agrees: false
+    outcome: not_reproduced
+    reason: Under WASO readings (a) and (b) the WASO ICCs (0.914 to 0.920) fall outside the paper's
+      intervals and the WASO test gives p = 0.39; SE and SOL hold, SOL ICC 0.8720 exactly, p = 0.559.
+      Under the TIB - TST variant the outcome is partial (WASO p = 0.0504), or reproduced (p = 0.0498)
+      if wake epochs that overlap time in bed are counted. (Problem 1) Neither of the claims file's
+      WASO readings matches the paper; TIB - TST reproduces the medians to 0.1 min and the ICCs,
+      strong evidence that the paper's WASO includes sleep-onset wake; the verifier reports this and
+      does not correct it. (Problem 2) Even under TIB - TST the WASO significance call depends on the
+      edge epochs (p = 0.0504, 0.0512 or 0.0498), so it is not robust. A per-recording comparison of
+      WASO against SOL and TIB - TST would make problem 1 easier to judge.
+    response: Outcome changed from partially_reproduced to not_reproduced. The criterion's partial
+      clause requires all six ICCs to hold, and the WASO ICCs do not. The claim's cell now prints the
+      per-recording medians of SOL, WASO (a) and (b), SOL plus WASO (a) and TIB - TST, which show that
+      TIB - TST equals SOL plus WASO (a) to within half a minute. The result text and notes say that
+      the WASO test under the variant is not robust. Problem 1 is added to
+      questions/alvarez-estevez-2022.yaml as a second question for a reader, with the verifier's
+      evidence; the claim is unchanged.
+  - claim: icc-leg-movement-indices
+    agrees: true
+    outcome: reproduced
+    reason: LMI 0.9226 to 0.9757 (p = 0.0163) and PLMI 0.9342 to 0.9768 (p = 0.0281), all inside the
+      paper's intervals. The verifier did not check whether the WASM2016 handling of intermovement
+      intervals under 10 s matches Ferri et al. 2016; a printed count of series broken by short
+      intervals, under both conventions, would settle it.
+    response: Checked against the WASM2016 text (Ferri et al. 2016, section 3.3.6, "Long (>90 s) and
+      short (<10 s) CLM IMIs end a sequence"), which the code follows; the citation is now in the
+      helper. The cell prints 14356 CLMs less than 10 s after the previous one, 28538 PLMs when they
+      end a series and 33959 when they are passed over, and the PLMI under the second convention
+      (medians 15.37 and 19.77, both outside tolerance; ICC 0.9315 to 0.9754, p = 0.030).
+      Added to the notes and deviations. Outcome unchanged.
+  - claim: icc-respiratory-indices
+    agrees: true
+    outcome: partially_reproduced
+    reason: Events counted in sleep only (reading b), all six computable ICCs are inside their
+      intervals; AI p = 0.0457 (paper 0.0441), AHI p = 0.169 and HI p = 0.102; ODI cannot be
+      computed. (Problem 3) AI significance depends on the event reading (p = 0.083 over all of time
+      in bed); only the in-sleep reading gives the paper's medians exactly; the claims file allows
+      it, so the outcome stands. (Problem 5) icc_row widens every interval by 0.005, which for AI
+      semi-automatic, bound 0.995, makes the effective lower bound 0.990; the values pass either way.
+    response: icc_row now widens each bound by half a unit of its printed precision (0.0005 for
+      0.995); no result changes. Noted in the result text and the notes. Outcome unchanged.
+  - claim: icc-arousal-index
+    agrees: true
+    outcome: reproduced
+    reason: 0.6847 to 0.7784, inside both intervals, p = 0.207 (not significant, as in the paper);
+      the same holds under every reading.
+    response: No change.
+  - claim: table4-index-distributions
+    agrees: true
+    outcome: partially_reproduced
+    reason: 16 of 20 medians within tolerance under the claims file's readings. Both WASO medians fail
+      (54.75 against 86.20), and the two ODI medians cannot be computed. The criterion gives partial
+      for 12 to 17.
+    response: No change to the outcome; the WASO question was asked again (see icc-sleep-indices).
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The revised executed notebook in full, with the conclusion cells and the summary, the
+    helper module, the claims file, the attempt record and the README, with the paper's full text.
+    It did not have the questions file. Its report is
+    transcripts/alvarez-estevez-2022/verifier-2-report.md.
+  results:
+  - claim: table1-sample
+    agrees: true
+    outcome: reproduced
+    reason: The printed values in cell 20 support it.
+    response: No change.
+  - claim: time-sleep-staging
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing (cells 15 and 16, and the verifier's own round-1 check of the
+      archive).
+    response: No change.
+  - claim: time-leg-movements
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging.
+    response: No change.
+  - claim: time-respiratory
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging.
+    response: No change.
+  - claim: time-arousals
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging.
+    response: No change.
+  - claim: time-altogether
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging.
+    response: No change.
+  - claim: time-task-ranking
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging.
+    response: No change.
+  - claim: time-gain-ranking
+    agrees: true
+    outcome: blocked
+    reason: As time-sleep-staging.
+    response: No change.
+  - claim: kappa-sleep-staging
+    agrees: true
+    outcome: reproduced
+    reason: The printed values support it. Problem 7 (epoch alignment) is resolved, as epoch onsets
+      are asserted equal, and leaving out the '?' epochs gives 0.7568 and 0.8004 (cell 25).
+    response: No change.
+  - claim: kappa-leg-movements
+    agrees: true
+    outcome: reproduced
+    reason: The printed values support it. Problem 6 (single-leg kappas) is resolved, with 0 such
+      pairs in every context (cells 28 and 31). Finding 11 says reading (a) of Cohen's D reproduces
+      every row of Table 3 to three or four decimals, but three rows differ in the second decimal,
+      leg movements -2.0355 against -2.0223 among them.
+    response: Finding 11 and the notebook's summary now say that reading (a) gives every row of
+      Table 3 to within 0.002 except the three leg-movement rows, which differ by 0.010 to 0.014,
+      and give the three pairs of values. Outcome unchanged.
+  - claim: kappa-leg-movements-wake-sleep
+    agrees: true
+    outcome: reproduced
+    reason: The printed values support it; 0 single-leg pairs in every context. Under finding 11,
+      wake -1.7257 against -1.7121 and sleep -1.6803 against -1.6704 differ in the second decimal.
+    response: Corrected in finding 11 and the summary, as for kappa-leg-movements. Outcome
+      unchanged.
+  - claim: kappa-respiratory
+    agrees: true
+    outcome: reproduced
+    reason: The printed values in cell 34 support it.
+    response: No change.
+  - claim: kappa-apneas-hypopneas
+    agrees: true
+    outcome: reproduced
+    reason: The assumption that central hypopneas count as hypopneas is stated and reasonable; it is
+      consistent with AASM 2012 scoring and gives the paper's hypopnea D to four decimals (-0.9570
+      against -0.9569). The outcome does depend on it, since without central hypopneas D (a) is
+      -0.699, which gives partial (cell 37). Cell 38 and the notes say SN4 accounts for the 55
+      manual and 76 semi-automatic undefined kappas, but cell 37 shows the 76 semi-automatic ones
+      are 66 from SN4 and 10 from SN2.
+    response: Cell 38 and the notes now give the split, 55 manual and 66 semi-automatic from SN4 and
+      10 semi-automatic from SN2, where five semi-automatic scorings hold no apnea. Outcome
+      unchanged.
+  - claim: kappa-arousals
+    agrees: true
+    outcome: reproduced
+    reason: The printed values in cell 40 support it.
+    response: No change.
+  - claim: kappa-task-ranking
+    agrees: true
+    outcome: reproduced
+    reason: The printed values in cell 43 support it.
+    response: No change.
+  - claim: icc-trend
+    agrees: true
+    outcome: not_reproduced
+    reason: The criterion allows partial only when the ranking holds. Under WASO readings (a) and (b)
+      it fails, as the three highest ICCs are AI, SE and AHI (cell 61). Problem 1 (WASO definition)
+      remains, and TIB - TST in cell 49 strengthens the view that the claims file's two WASO
+      readings misread the paper; even under TIB - TST, ODI caps icc-trend at partial.
+    response: No change to the outcome. The WASO definition is already asked of a reader a second
+      time in questions/alvarez-estevez-2022.yaml with the verifier's round-1 evidence, which
+      includes the per-recording comparison of cell 49; that question is not yet answered, and the
+      claim is unchanged.
+  - claim: icc-sleep-indices
+    agrees: true
+    outcome: not_reproduced
+    reason: The criterion allows partial only when all six ICCs hold, and the WASO ICCs are 0.914 to
+      0.920, outside the printed 0.98 to 1.00 (cell 49). Problem 2 (edge epochs) is now disclosed.
+      Problem 1 remains; under TIB - TST the WASO test sits at p of about 0.05.
+    response: No change; the open question in questions/alvarez-estevez-2022.yaml covers problem 1.
+  - claim: icc-leg-movement-indices
+    agrees: true
+    outcome: reproduced
+    reason: The printed values in cell 52 support it. Cell 53, the notes and the round-1 response say
+      the PLMI variant medians are 15.37 and 19.77 with the second outside tolerance; both are
+      outside, the manual median being 1.46 above 13.91 against a tolerance of 1.391. This is a
+      variant only, so the outcome is unaffected.
+    response: Cell 53, the notes and the round-1 response now say both medians are outside
+      tolerance. Outcome unchanged.
+  - claim: icc-respiratory-indices
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under reading (b) all six computable ICCs and three tests match (cell 55), and ODI cannot
+      be computed. The assumption of events in sleep is stated and reasonable, but the outcome does
+      not depend on it, since under reading (a) the ICCs still hold, only AI's test differs (p =
+      0.083), and with the untestable ODI the criterion again gives partial. The deviation's "give
+      different outcomes for AI" is true of the AI test, not of the claim's outcome.
+    response: The deviation now says the readings differ in the AI test but give the same outcome;
+      the result cell says the AI test result, not the outcome, rests on reading (b). Since the
+      outcome does not rest on the assumption, `assumed` is removed from this outcome and the
+      assumption notes are removed from the summary table and the README. Outcome unchanged.
+  - claim: icc-arousal-index
+    agrees: true
+    outcome: reproduced
+    reason: The printed values in cell 58 support it.
+    response: No change.
+  - claim: table4-index-distributions
+    agrees: true
+    outcome: partially_reproduced
+    reason: 16 of 20 medians are within tolerance (cell 64), and the criterion gives partial for 12
+      to 17. Problem 1 (WASO definition) bears on this outcome.
+    response: No change; the open question in questions/alvarez-estevez-2022.yaml covers problem 1.
+      In reply to the report's other points, the summary (cell 67) now gives the ICC test p-values
+      as within 0.002 of the paper's for SE, SOL, LMI, PLMI and AI, 0.014 to 0.036 from them for
+      AHI, HI and ArI, and 0.39 against 0.0481 for WASO under the claims file's readings, and says
+      the .txt onsets are rounded to 0.1 s after 10000 s. The README no longer says the ICCs and
+      p-values of Table 4 agree within a few thousandths; it gives the HI manual ICC (0.579 against
+      0.601) and the same p-value ranges.

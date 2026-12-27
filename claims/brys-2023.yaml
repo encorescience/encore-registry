@@ -1,0 +1,772 @@
+# Claims for Brys, Barrientos, Ward, Wallander, Petersson & Halje (2023), Communications Biology
+# 6, 737, doi:10.1038/s42003-023-05093-6, tested on EBRAINS dataset MV16-7TC
+# (doi:10.25493/MV16-7TC).
+#
+# Provenance. Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-16, following docs/protocol.md, version pilot-20, Reader section.
+#
+# Text read. The version of record as open access JATS from Europe PMC (PMC10372079), flattened
+# to paper/10.1038-s42003-023-05093-6.txt: main text, figure legends, Methods, and the
+# Supplementary Information PDF (Tables S1 to S7, Figures S1 to S12, extracted as text). The
+# Description of Additional Supplementary Files says Supplementary Data 1 holds the source data
+# of the graphs; that file was not read. No PDF of the main article was available, so values
+# shown only in figures (the classes of Figure 3g, the matrix of Figure 5k) could not be read.
+# The flattened text drops the display equations of the Methods (the dB fractal measure and the
+# peak model); the Gaussian part of the model is given in the Figure S7 legend, and the rest is
+# named as open below. Table S2 (cells per structure and drug class) is garbled in the text.
+#
+# Code. The analysis code is not public ("available upon reasonable request", Code availability).
+# Two repositories are linked and were read. github.com/NRC-Lund/htrdetector at commit fcd6395
+# (2024-10-08, after publication) holds the head-twitch detector: the mediolateral acceleration
+# divided by g (the norm of the median acceleration vector), a forward and backward FIR bandpass
+# of 8 to 32 Hz of order fs/2 (100 at 200 Hz), the absolute value convolved with a Gaussian
+# window of fs/4 samples (Matlab gausswin, alpha 2.5, so sigma is about 49 ms at 200 Hz), and
+# peaks above 0.4 g at least 1 s apart. These match the Methods (Head-twitch response); the demo
+# script uses a threshold of 0.3, the paper 0.4, which is followed here. github.com/NRC-Lund/
+# ct-tools at commit b07d645 holds the electrode localisation from CT and atlas registration
+# (Paxinos and Watson 2007); it fixes no analysis choice used below.
+#
+# Data the paper used, as it reports them. Nine Sprague-Dawley rats (8 females, 1 male, 6 to 12
+# months; animals EA, EJ, EM, ER, ES, FA, FB, FC, FD in Table S5) with 128-wire tungsten arrays
+# targeting olfactory, orbitofrontal, sensorimotor and prefrontal cortices, hippocampus, ventral
+# striatum and mediodorsal thalamus bilaterally. Wire tips were located by CT in 5 animals (ER,
+# ES, FA, FB, FC) and otherwise from stereotaxic coordinates; 50 anatomical labels grouped into 10
+# functional groups (Table S1): olfactory cortex (which includes the olfactory bulb layers EPl,
+# Gl, GrO and Mi), orbitofrontal cortex, prefrontal cortex, temporal association area,
+# sensorimotor cortex, ventral striatum, dorsal striatum, integrative, associative and sensory
+# thalamus. Sessions in a round open field: about 60 min baseline, an i.p. injection of LSD 0.3
+# mg/kg (18 sessions), DOI 2 mg/kg (9), ketamine 25 or 50 mg/kg (27), PCP 5 mg/kg (7) or
+# amphetamine 4 mg/kg (10), then 60 to 120 min of recording (Table S5 lists all 71, with day and
+# dose). Analysis windows are -35 to -5 min (baseline) and 30 to 60 min (drug) from injection.
+# Recording on Neuralynx (LFP 0.1 to 300 Hz at 1017 Hz; spikes 600 to 9000 Hz at 32 kHz) or
+# OpenEphys with Intan RHD2132 boards (wideband at 30 kHz, LFP by 8th-order Butterworth low pass
+# at 500 Hz and downsampling to 2000 Hz; head accelerometers at 30 kHz). Video at 25 fps from
+# above. Measured: video-tracked position (distance, speed, time in centre), manual behaviour
+# scores (12 behaviours, 0 to 3, 1 min every 10 min; Table S6), head-twitch responses from the
+# accelerometers (OpenEphys sessions) or from video (Neuralynx sessions), spike-sorted units (365
+# units from 169 sites, each session's units treated as independent; putative principal cells,
+# interneurons and unclassified cells by fuzzy k-means on waveform features), and monopolar LFPs.
+#
+# The dataset's description on EBRAINS says it holds raw LFP and spike times of 354 units from
+# the same 9 rats and the same 71 sessions, cut into a 30-min baseline and a 30-min drug period
+# starting 30 min after injection. The paper reports 365 units. Whether the dataset holds the
+# video, the behaviour scores, the accelerometer signals, the unit waveforms and the electrode
+# labels is the author's to find.
+#
+# Outside data. None. The electrode labels come from the Paxinos and Watson (2007) atlas through
+# the CT registration; the claims use the labels, not the atlas.
+#
+# Details the paper leaves open, used in several criteria.
+# (1) Drug grouping. The Methods run "a separate ANOVA ... for each drug", but Figures 1c, 2g, 2h
+# and 3 pool LSD with DOI (5-HT2A) and ketamine with PCP (NMDA). Claims stated for the classes
+# are tested on the classes (a); per-drug tests (b) are a variant.
+# (2) The nested ANOVA. Matlab anovan with the factors the Methods list for each measure, Session
+# nested in Animal, Session and Animal random. An equivalent linear mixed model (random
+# intercepts for animal and session within animal) is the reading where anovan is not
+# available; both are acceptable and the one used is reported.
+# (3) The dB fractal measure and peak model. The text drops both equations. The legend of Figure
+# 3 says dB fractal are "decibels normalized to the fractal noise background", read as
+# 10*log10(S(f)/S_fractal(f)). The Figure S7 legend gives the peak term a1*exp(-((f-a2)/a3)^2);
+# a4 and a5, bounded at -1 to 1 and -10 to 10, are read as a linear background a4*f + a5. IRASA
+# resampling factors are not given; the standard set of the IRASA paper (1.1 to 1.9 in steps of
+# 0.05, median of geometric means) is used as a standard choice.
+# (4) HFO detection thresholds. The Methods call R2 > 0.2, 2 < a1 < 100 dB, 90 < a2 < 170 Hz,
+# 1 < a3 < 20 Hz, -1 < a4 < 1 and -10 < a5 < 10 "typical conditions", so they may have varied;
+# those values are used. A detection is per 8-s window and per structure (spectra of the bipolar
+# pairs of a structure averaged); whether a structure is taken per hemisphere (the ANOVA has a
+# Hemisphere factor) or across both is open, readings (a) per hemisphere, (b) both pooled.
+# (5) The fit is fed spectra over an unstated frequency range; the 90 to 170 Hz limit on a2 is
+# taken to need a fit range that covers it, and 60 to 250 Hz is used as a standard choice.
+schema_version: 2
+paper: doi:10.1038/s42003-023-05093-6
+claims:
+- id: fig1c-nmda-hyperlocomotion-ataxia
+  statement: NMDA antagonists (ketamine, PCP) induce hyperlocomotion and ataxia.
+  source: Results, No single behavior was specific to both classes of psychedelics, paragraph 2;
+    Figure 1c
+  quote: As previously reported, the NMDA antagonists induced hyperlocomotion and ataxia
+  statistics:
+  - test: nested ANOVA
+    p: 0.001
+    p_relation: "<"
+  criterion: Following the Methods (Video tracking, Behavioral scoring, Statistics and
+    reproducibility). Distance travelled (sum of the 1-s centroid speed series over 30 min),
+    speed, and the ataxia score (mean of the head-sway, unstableness, falling over, lying down and
+    crawling scores) are averaged over -35 to -5 min (baseline) and 30 to 60 min (drug). Each is
+    compared baseline against drug with a nested ANOVA (State, Session nested in Animal, Session
+    and Animal random). Reproduced when, for the NMDA class, distance or speed and the ataxia
+    score are both higher on drug with p < 0.001; partially reproduced when both are higher with
+    p < 0.05 only, or one with p < 0.001. Grouping as in open detail (1); reading (b) runs
+    ketamine and PCP separately.
+- id: fig1c-5ht2a-head-twitch
+  statement: 5-HT2A agonists (LSD, DOI) induce head-twitch responses.
+  source: Results, No single behavior was specific to both classes of psychedelics, paragraph 2;
+    Figure 1c
+  quote: 5-HT2A agonists induced head-twitch responses
+  statistics:
+  - test: nested ANOVA
+    p: 0.001
+    p_relation: "<"
+  criterion: Head-twitch responses per minute, from the accelerometer detector of the Methods
+    and htrdetector (mediolateral acceleration in g, downsampled to 200 Hz, 8 to 32 Hz FIR of
+    order 100 forwards and backwards, absolute value convolved with a Gaussian window of sigma 50
+    ms, peaks above 0.4 g at least 1 s apart), in baseline and drug windows. Neuralynx sessions
+    were scored manually from video in the paper; if no manual counts are available they are
+    left out and this is reported. Reproduced when the nested ANOVA (as in
+    fig1c-nmda-hyperlocomotion-ataxia) finds a higher rate on 5-HT2A drugs with p < 0.001;
+    partially reproduced with p < 0.05 only.
+- id: fig1c-amphetamine-hyperlocomotion-stereotypy
+  statement: Amphetamine induces hyperlocomotion and stereotypy.
+  source: Results, No single behavior was specific to both classes of psychedelics, paragraph 2;
+    Figure 1c
+  quote: amphetamine induced hyperlocomotion and stereotypy
+  statistics:
+  - test: nested ANOVA
+    p: 0.001
+    p_relation: "<"
+  criterion: As fig1c-nmda-hyperlocomotion-ataxia, with the stereotypy score (mean of the
+    sniffing upwards, sniffing downwards and moving backwards scores) in place of ataxia.
+    Reproduced when distance or speed and the stereotypy score are both higher on amphetamine with
+    p < 0.001; partially reproduced when both are higher with p < 0.05 only, or one with p <
+    0.001.
+- id: fig1-no-shared-psychedelic-behavior
+  statement: No behaviour was similarly altered by both 5-HT2A agonists and NMDA antagonists.
+  source: Results, No single behavior was specific to both classes of psychedelics, paragraph 2;
+    Figures 1c, S2
+  quote: we could confirm several drug-specific behaviors but found no evidence for a behavior
+    that was similarly altered by both 5-HT2A agonists and NMDA antagonists
+  depends_on:
+  - fig1c-nmda-hyperlocomotion-ataxia
+  - fig1c-5ht2a-head-twitch
+  criterion: A claim of absence, judged on the paper's test, the nested ANOVA against baseline at
+    alpha 0.05 (Statistics and reproducibility), run per class as Figures 1c and S2 show, on the
+    six measures of Figure 1c and the twelve scored behaviours of Figure S2. Reproduced when no
+    measure changes significantly in the same direction for both the 5-HT2A and the NMDA class;
+    not reproduced when any does. The measures that change in one class, and their effect sizes,
+    are reported either way; the per-drug tests are a variant.
+- id: fig2-fraction-modulated-units
+  statement: Across all structures, 5-HT2A agonists inhibited 65% and excited 8% of units, NMDA
+    antagonists inhibited 40% and excited 40%, and amphetamine inhibited 32% and excited 46%.
+  source: Results, Firing rate modulations were similar for NMDAR psychedelics and amphetamine,
+    but not for 5-HT2AR psychedelics, paragraph 1; Figures 2d to 2f
+  quote: 65% were inhibited and only 8% were excited with 5-HT2A agonists, while a more balanced
+    response was found for the NMDA antagonists (40% were inhibited and 40% were excited at the p
+    < 0.01 level; Figs. 2 d, e). As a comparison, in response to amphetamine, 32% were inhibited
+    and 46% were excited
+  expected:
+  - quantity: fraction of units inhibited, 5-HT2A
+    value: 65
+    tolerance: 6.5
+    unit: percent
+  - quantity: fraction of units excited, 5-HT2A
+    value: 8
+    tolerance: 0.8
+    unit: percent
+  - quantity: fraction of units inhibited, NMDA
+    value: 40
+    tolerance: 4
+    unit: percent
+  - quantity: fraction of units excited, NMDA
+    value: 40
+    tolerance: 4
+    unit: percent
+  - quantity: fraction of units inhibited, amphetamine
+    value: 32
+    tolerance: 3.2
+    unit: percent
+  - quantity: fraction of units excited, amphetamine
+    value: 46
+    tolerance: 4.6
+    unit: percent
+  criterion: Following the Methods (Statistics and reproducibility), each unit's spike counts in
+    10-s bins in the drug window (30 to 60 min) are compared with its baseline bins (-35 to -5
+    min) with a Wilcoxon rank sum test at alpha 0.01; a modulated unit is inhibited when its drug
+    median is lower, excited when higher. Denominator is all units recorded in sessions of that
+    class, each session's units counted separately. Reproduced when all six fractions are within
+    tolerance; partially reproduced when the ordering holds (5-HT2A inhibited far above excited,
+    NMDA balanced within 10 points, amphetamine excited above inhibited) but some fraction is out
+    of tolerance.
+- id: fig2g-5ht2a-inhibition-each-structure
+  statement: For 5-HT2A agonists the dominating effect in each of the seven analysed structures
+    was inhibition, in net standardized rate and in the number of up and down modulated cells.
+  source: Results, Firing rate modulations were similar for NMDAR psychedelics and amphetamine,
+    but not for 5-HT2AR psychedelics, paragraph 3; Figures 2g, 2h, left
+  quote: For the 5-HT2A agonists the dominating effect on firing rates was inhibition in each of
+    these structures, both in terms of net standardized rates and number of significantly up/down
+    modulated cells
+  criterion: The seven structures are the functional groups with at least 4 cells in both 5-HT2A
+    and NMDA experiments (olfactory, orbitofrontal, medial prefrontal cortex, temporal association
+    area, sensorimotor cortex, ventral striatum, integrative thalamus; Results paragraph 2 and
+    Table S1). Standardized rate is (bin rate minus baseline mean) over baseline SD in 10-s bins,
+    averaged over 30 to 60 min (Spike train analysis, Figure 2g legend); modulated cells as in
+    fig2-fraction-modulated-units. Whether "each of these structures" means each structure with
+    all its cells pooled (a) or each cell-type population in each structure (b, as Figure 2g and
+    2h plot) is open. Reproduced when under (a) every structure has a negative mean standardized
+    rate and more down- than up-modulated cells, or under (b) every population does except at
+    most one; partially reproduced when this holds in all but one structure under (a) or in more
+    than half the populations under (b). The nested ANOVA (State, Session, Animal, Time and
+    Neuron as in the Methods) and the binomial tests are reported for each population. The text
+    reports no test for this finding; the Figure 2g and 2h legends give only the p < 0.05 level
+    their asterisks mark, and which populations carry one is shown in the figure alone.
+- id: fig2g-nmda-in-excited-pc-inhibited
+  statement: For NMDA antagonists, in net standardized rate, putative interneurons were excited
+    and putative principal cells inhibited in most structures.
+  source: Results, Firing rate modulations were similar for NMDAR psychedelics and amphetamine,
+    but not for 5-HT2AR psychedelics, paragraph 3; Figure 2g, middle
+  quote: in terms of net standardized rates, we observed that INs were excited and PCs were
+    inhibited in most structures
+  criterion: Cell classes by fuzzy k-means (two clusters) on valley width, peak width (both FWHM)
+    and peak-to-valley time, membership above 0.75, others unclassified (Spike sorting); whether
+    the features are standardized before clustering is not stated, and both are run. Figure S4
+    plots the clustering separately for neocortex, striatum and olfactory cortex, so whether
+    units are clustered per such group (a) or all together (b) is open, and both are run. Mean
+    standardized rate (30 to 60 min) per class and structure, in the six structures where cells
+    were classified (all but thalamus). Reproduced when IN mean is positive in more than half the
+    structures with INs and PC mean is negative in more than half the structures with PCs. The
+    Figure 2i legend states the opposite pattern (IN inhibition, PC excitation) for NMDA and
+    amphetamine; the Results say IN excitation and PC inhibition three times (paragraphs 3, 4
+    and 5), and this claim follows the Results. Which pattern the data show is reported.
+- id: fig2-thalamus-psychedelic-vs-amphetamine
+  statement: Only integrative thalamus differed between psychedelics and amphetamine in firing
+    rate modulation, with a modest reduction in the psychedelic state (z = -0.3) against an
+    increase on amphetamine (z = 1.6).
+  source: Results, Firing rate modulations were similar for NMDAR psychedelics and amphetamine,
+    but not for 5-HT2AR psychedelics, paragraph 4
+  quote: Only neurons in integrative thalamus showed a significant difference in this comparison,
+    with a modest reduction of −0.3 (z-scored) in the psychedelic state compared to an increase of
+    1.6 in the amphetamine state ( p < 0.05)
+  statistics:
+  - test: not named; the Methods give a nested ANOVA for population rates
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: mean standardized rate in integrative thalamus, psychedelics
+    value: -0.3
+    tolerance: 0.05
+    unit: z
+  - quantity: mean standardized rate in integrative thalamus, amphetamine
+    value: 1.6
+    tolerance: 0.16
+    unit: z
+  criterion: Psychedelics are all LSD, DOI, ketamine and PCP sessions. The tolerance on -0.3 is
+    half its last printed digit, as 10% (0.03) is below the printed precision. The test is not
+    named; readings (a) the nested ANOVA of the Methods with State levels psychedelic and
+    amphetamine and Session nested in Animal and State (as the Methods give for drug comparisons
+    of HFOs), on standardized rates of the drug window; (b) a Wilcoxon rank sum on per-neuron mean
+    standardized rates. Reproduced when both values are within tolerance and, under one reading,
+    integrative thalamus has p < 0.05 and none of the other six structures does; partially
+    reproduced when thalamus is significant with values out of tolerance, or another structure is
+    also significant.
+- id: fig2i-bhattacharyya-distances
+  statement: In the plane of IN against PC modulation per structure, 5-HT2A and NMDA were the
+    most dissimilar clusters (Bhattacharyya distance 6.6), NMDA and amphetamine the most similar
+    (0.43), and 5-HT2A and amphetamine at 0.98.
+  source: Results, Firing rate modulations were similar for NMDAR psychedelics and amphetamine,
+    but not for 5-HT2AR psychedelics, paragraph 4; Figure 2i
+  quote: 5HT2A-NMDA was the most dissimilar pair with a distance of 6.6, while NMDA-amphetamine was
+    the most similar pair with a distance of 0.43. The distance for the 5HT2A-amphetamine pair was
+    0.98
+  depends_on:
+  - fig2g-nmda-in-excited-pc-inhibited
+  expected:
+  - quantity: Bhattacharyya distance, 5-HT2A and NMDA
+    value: 6.6
+    tolerance: 0.66
+  - quantity: Bhattacharyya distance, NMDA and amphetamine
+    value: 0.43
+    tolerance: 0.043
+  - quantity: Bhattacharyya distance, 5-HT2A and amphetamine
+    value: 0.98
+    tolerance: 0.098
+  criterion: Each point is one structure's (PC mean standardized rate, IN mean standardized rate)
+    for one drug class, as in Figure 2i. How a cluster is summarized is not stated; the reading
+    is the closed form for two bivariate normal distributions with each cluster's sample mean
+    and covariance (the usual form for continuous clusters, ref. 42). Reproduced when all three
+    are within tolerance; partially reproduced when the order (5-HT2A and NMDA largest, NMDA and
+    amphetamine smallest) holds with values out of tolerance.
+- id: fig3-hfo-increase-psychedelics-not-amphetamine
+  statement: Both 5-HT2A agonists and NMDA antagonists increased HFOs around 150 Hz in amplitude
+    and in detection rate, while amphetamine did not cause HFOs.
+  source: Results, Both classes of psychedelics induced a similar pattern of high-frequency
+    oscillations, paragraph 1; Figures 3e, 3f, S6, S8
+  quote: both 5-HT2A agonists and NMDA antagonists consistently caused strong increases in HFOs
+    around 150 Hz ... HFOs increased both in terms of their amplitude (Fig. 3e and Fig. S6 ) and
+    their prevalence (as measured by the detection rate
+  criterion: Bipolar LFPs from all pairs of electrodes in a structure, IRASA spectra in 8-s
+    windows with 50% overlap, in dB fractal, averaged per structure and fitted by the peak model
+    with the detection limits of open details (3) to (5). Amplitude is the fitted a1; whether it
+    is taken over the windows with a detection (a) or over all windows (b) is open. Detection
+    rate is the fraction of windows with a detection. The text reports no p-value for this
+    finding; the Figure S8B legend gives only the levels its asterisks mark. Each is compared with baseline by the
+    nested ANOVA of the Methods (State, Session, Animal, Hemisphere, Structure). Reproduced when,
+    pooled over structures, amplitude and detection rate rise significantly (p < 0.05) for both
+    5-HT2A and NMDA, and amphetamine's detection rate does not rise significantly; partially
+    reproduced when this holds for detection rate only.
+- id: fig3-amphetamine-gamma
+  statement: Amphetamine increased broad gamma activity (30 to 80 Hz) without causing HFOs.
+  source: Results, Both classes of psychedelics induced a similar pattern of high-frequency
+    oscillations, paragraph 1; Figure 3e
+  quote: In contrast, amphetamine increased broad gamma activity (30–80 Hz) without causing HFOs
+  criterion: The paper reports no test. From the Figure 3e legend, spectra of bipolar LFPs in dB
+    fractal averaged over time and sessions, with bootstrapped 95% confidence intervals
+    (resampling sessions). Reproduced when the amphetamine spectrum's interval lies above the
+    baseline spectrum's over most (more than half) of 30 to 80 Hz, and amphetamine's HFO
+    detection rate is not significantly above baseline (fig3-hfo-increase-psychedelics-not-amphetamine).
+- id: figs8-no-difference-between-psychedelics
+  statement: None of the pairwise comparisons of HFO detection rate between LSD, DOI, ketamine
+    and PCP were significant.
+  source: Figure S8B legend
+  quote: None of the pairwise comparisons between LSD, DOI, ketamine and PCP were significant
+  criterion: A claim of absence, judged on the paper's test, the nested ANOVA for drug
+    comparisons in the Methods (State with the two drugs as levels, Session nested in Animal and
+    State, with Hemisphere and Structure), alpha 0.05, for the six pairs of drugs. Figure S8B is
+    one panel with one bar per drug (detection rate in percent change from baseline), so each
+    pair is one test over all structures, Structure a factor. The variable compared is open,
+    readings (a) drug-window detection rates, (b) percent change from baseline. Reproduced when
+    no pair differs significantly; not reproduced otherwise. Effect sizes are reported.
+- id: fig3g-identical-prevalence-pattern
+  statement: According to the prevalence classes, 5-HT2A agonists and NMDA antagonists increased
+    HFO prevalence in an identical pattern across structures, while the pattern for amphetamine
+    was very similar to baseline.
+  source: Results, Both classes of psychedelics induced a similar pattern of high-frequency
+    oscillations, paragraph 2; Figures 3g, S9
+  quote: According to this classification, 5-HT2A agonists and NMDA antagonists increased HFO
+    prevalence in an identical pattern, while the pattern for the non-psychedelic compound
+    amphetamine was very similar to the baseline pattern
+  depends_on:
+  - fig3-hfo-increase-psychedelics-not-amphetamine
+  criterion: Per structure and condition, the detection rate of each session; classes as defined
+    in the Results and Figure S9 legend (persistent when more than 90% detection in at least 33% of
+    sessions; prevalent when more than 50% in at least 33%; absent when the rate exceeds 5% in no
+    more than 5% of sessions; occasional otherwise). The Results write "more than 33%" and "less
+    than 5%"; both bounds are run. Reproduced when the 5-HT2A and NMDA classes agree in every
+    structure and the amphetamine classes agree with baseline in all but at most two of the ten
+    structures; partially reproduced when 5-HT2A and NMDA differ in one structure.
+- id: intro-hfo-structures
+  statement: Aberrant HFOs were consistently and specifically present during the psychedelic
+    state in ventral striatum and in medial prefrontal, orbitofrontal and olfactory cortices.
+  source: Introduction, paragraph 5; Figure 3g; Figure 5i legend
+  quote: found that aberrant HFOs were consistently and specifically present during the
+    psychedelic state in ventral striatum and in medial prefrontal, orbitofrontal and olfactory
+    cortices
+  depends_on:
+  - fig3g-identical-prevalence-pattern
+  criterion: With the classes of fig3g-identical-prevalence-pattern, reproduced when ventral
+    striatum, medial prefrontal, orbitofrontal and olfactory cortex are persistent or prevalent
+    under both 5-HT2A and NMDA, and none of them is persistent or prevalent at baseline or under
+    amphetamine. The Figure 5i legend also names dorsal striatum among the structures with
+    prevalent HFOs; its class is reported.
+- id: hfo-frequency-5ht2a-lower
+  statement: HFO frequency was significantly lower for 5-HT2A agonists than for NMDA antagonists
+    (127 against 143 Hz), and lower than that of the sporadic baseline HFOs (137 Hz).
+  source: Results, Both classes of psychedelics induced a similar pattern of high-frequency
+    oscillations, paragraph 3
+  quote: It was significantly lower for 5-HT2A agonists compared to NMDA antagonists (127±10 Hz
+    and 143±13 Hz, respectively; p = 0.0027). For 5-HT2A agonists, the oscillation frequency was
+    also significantly reduced compared to the frequency of the sporadic HFOs that occurred during
+    baseline at 137±13 Hz ( p = 0.0140)
+  statistics:
+  - about: 5-HT2A against NMDA
+    test: nested ANOVA
+    p: 0.0027
+  - about: 5-HT2A against baseline
+    test: nested ANOVA
+    p: 0.014
+  expected:
+  - quantity: HFO frequency, 5-HT2A
+    value: 127
+    tolerance: 10
+    unit: Hz
+  - quantity: HFO frequency, NMDA
+    value: 143
+    tolerance: 13
+    unit: Hz
+  - quantity: HFO frequency, baseline
+    value: 137
+    tolerance: 13
+    unit: Hz
+  criterion: Frequency is the fitted a2 of windows with a detection (open details 3 to 5);
+    tolerances are the paper's stated spread. The test is named in the Methods (Statistics, HFO
+    amplitude and frequency), the nested ANOVA with Session, Animal, Hemisphere and Structure.
+    What a sample is is open, readings (a) each detected window, (b) the median per session,
+    structure and hemisphere. Reproduced when, under one reading, the three means are within
+    tolerance and both comparisons give p < 0.05 in the stated direction; partially reproduced
+    when only the 5-HT2A against NMDA comparison holds.
+- id: fig4-entrained-fraction
+  statement: Spike entrainment to the HFO was common, with 37% of cells entrained during the
+    psychedelic state and 28% during baseline.
+  source: Results, Entrainment of neuronal spiking and HFOs, paragraph 1
+  quote: Entrainment to the HFO was common, with 37% of cells showing entrainment during the
+    psychedelic state (28% during baseline; entrainment was defined as p < 0.001 with a Rayleigh
+    test)
+  expected:
+  - quantity: fraction of cells entrained, psychedelic state
+    value: 37
+    tolerance: 3.7
+    unit: percent
+  - quantity: fraction of cells entrained, baseline
+    value: 28
+    tolerance: 2.8
+    unit: percent
+  criterion: Spike phases from the bandpassed LFP of the other electrodes of the neuron's
+    structure, its own electrode excluded (Spike train analysis); Rayleigh test at alpha 0.001.
+    Open, the band, readings (a) 110 to 190 Hz (Figure 4d and 4f legends) and (b) plus or minus 5
+    Hz around the recording's median HFO frequency, FIR of order 64 with filtfilt (Methods,
+    Instantaneous phase and amplitude). Open, how several electrodes give one phase per spike,
+    readings (i) the circular mean of their phases, (ii) the phase of their mean LFP, (iii) all
+    electrode phases pooled. Psychedelic state is all 5-HT2A and NMDA sessions; baseline is their
+    baseline windows (and, as a variant, all sessions' baselines). Denominator is all units with
+    at least one other electrode in their structure. Reproduced when both fractions are within
+    tolerance under one reading.
+- id: fig4g-preferred-phase
+  statement: Entrained neurons preferred phases about 2 radians before the HFO trough in
+    principal cells, interneurons and unclassified cells.
+  source: Results, Entrainment of neuronal spiking and HFOs, paragraph 3; Figure 4g
+  quote: Histograms of the preferred phase angle showed a clear preference for phases ~2 radians
+    before the HFO trough in PCs, INs and unclassified cells
+  statistics:
+  - about: PC
+    test: Rayleigh test
+    p: 0.002
+  - about: IN
+    test: Rayleigh test
+    p: 0.017
+  - about: X
+    test: Rayleigh test
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig4-entrained-fraction
+  expected:
+    quantity: preferred phase before the HFO trough, circular mean over neurons
+    value: 2
+    tolerance: 0.5
+    unit: rad
+  criterion: Preferred phase is the von Mises mean of each neuron's spike phases (circ_vmpar),
+    zero at the HFO trough. Included are neurons with kappa above 0.1 (Figure 4g legend); whether
+    they must also be entrained (Rayleigh p < 0.001) is open, both are run, under the readings of
+    fig4-entrained-fraction. The state is not named; the drug window of 5-HT2A and NMDA sessions
+    is the reading the section supports, and baseline is reported as a variant. The tolerance of
+    0.5 rad is half the printed precision of "~2
+    radians". Reproduced when, under one reading, the Rayleigh test over preferred phases gives p
+    < 0.05 for each of PC, IN and X and each circular mean lies 1.5 to 2.5 rad before the trough;
+    partially reproduced when this holds for two of the three.
+- id: fig4g-kappa-increase
+  statement: Entrainment strength (mean kappa) rose modestly, by 17%, in the psychedelic state
+    compared with baseline.
+  source: Results, Entrainment of neuronal spiking and HFOs, paragraph 3; Figure 4g legend
+  quote: there was only a modest increase of 17% in the entrainment strength (mean kappa) during
+    the psychedelic state compared to baseline ( p = 0.034, nested ANOVA)
+  statistics:
+  - test: nested ANOVA
+    p: 0.034
+  depends_on:
+  - fig4-entrained-fraction
+  expected:
+    quantity: increase in mean kappa, psychedelic state against baseline
+    value: 17
+    tolerance: 1.7
+    unit: percent
+  criterion: Kappa from circ_vmpar per neuron and state. The set of neurons is open, readings (a)
+    all units of 5-HT2A and NMDA sessions, (b) those with kappa above 0.1, (c) the entrained
+    ones; the factors of the nested ANOVA are not given for this test, and those for population
+    rates (State, Session nested in Animal, Neuron) are used. Reproduced when, under one reading,
+    the increase is within tolerance and p < 0.05; partially reproduced when the increase is
+    significant and out of tolerance.
+- id: fig4g-kappa-no-class-difference
+  statement: Entrainment strength did not differ between the 5-HT2A and NMDA conditions.
+  source: Results, Entrainment of neuronal spiking and HFOs, paragraph 3; Figure 4g legend
+  quote: We found no significant difference between the 5-HT2A and NMDA conditions in terms of
+    entrainment strength ( p = 0.53, nested ANOVA)
+  statistics:
+  - test: nested ANOVA
+    p: 0.53
+  depends_on:
+  - fig4g-kappa-increase
+  criterion: A claim of absence, judged on the paper's test, the nested ANOVA with State levels
+    5-HT2A and NMDA and Session nested in Animal and State (Methods), alpha 0.05, on drug-window
+    kappa, with the neuron set of the reading used in fig4g-kappa-increase. Reproduced when p is
+    0.05 or above; not reproduced otherwise. The difference in mean kappa is reported.
+- id: table-s3-vstr-taa-pc-kappa
+  statement: Principal cells of ventral striatum were the most strongly entrained (mean kappa
+    0.27), and principal cells of the temporal association area were also strongly entrained
+    (0.24).
+  source: Results, Entrainment of neuronal spiking and HFOs, paragraph 4; Table S3
+  quote: The PC population of ventral striatum had the strongest entrainment with a mean kappa of
+    0.27. Surprisingly, PCs in the temporal association area were also strongly entrained (kappa =
+    0.24)
+  depends_on:
+  - fig4-entrained-fraction
+  - fig2g-nmda-in-excited-pc-inhibited
+  expected:
+  - quantity: mean kappa, ventral striatum PCs, psychedelic state
+    value: 0.27
+    tolerance: 0.06
+  - quantity: mean kappa, temporal association area PCs, psychedelic state
+    value: 0.24
+    tolerance: 0.04
+  criterion: Tolerances are the SEMs of Table S3. Mean kappa per structure and cell class over all
+    units of 5-HT2A and NMDA sessions, under the readings of fig4-entrained-fraction. Reproduced
+    when both are within tolerance and ventral striatum PCs have the highest mean kappa of the
+    populations in Table S3; partially reproduced when both are within tolerance only.
+- id: fig5b-spindle-length
+  statement: HFO amplitude autocorrelograms had a single smooth peak with a full width at half
+    maximum of about 50 ms, consistent with spindles of about 50 ms.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 2; Figure 5b
+  quote: The autocorrelograms of the instantaneous amplitudes were consistent with a typical
+    spindle length of about 50 ms (the autocorrelation function had a smooth peak with FWHM =
+    50±18 ms
+  expected:
+    quantity: FWHM of the amplitude autocorrelogram
+    value: 50
+    tolerance: 18
+    unit: ms
+  criterion: Instantaneous amplitude from monopolar LFPs bandpassed plus or minus 5 Hz around the
+    recording's median HFO frequency (64-order FIR, filtfilt, Hilbert); autocorrelation in 60-s
+    windows averaged over windows, channels with median amplitude above 15 uV during the drug
+    window of 5-HT2A and NMDA sessions (Methods, Instantaneous phase and amplitude). Whether the
+    mean is removed before correlation is not stated; the correlation coefficient (mean removed)
+    is used as a standard choice. Reproduced when the mean FWHM over channels is within
+    tolerance.
+- id: fig5c-amplitude-correlation-within-between
+  statement: HFO amplitude was more strongly correlated within structures than between them
+    (median 0.82 against 0.40).
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 2; Figure 5c
+  quote: Cross-correlograms of the instantaneous amplitudes confirmed that the amplitude
+    modulation was generally more strongly correlated within structures than between structures
+    (median correlation coefficient 0.82±0.10 and 0.40±0.15, respectively; p < 0.001, Wilcoxon
+    rank sum
+  statistics:
+  - test: Wilcoxon rank sum
+    p: 0.001
+    p_relation: "<"
+    n: 1032 channel pairs
+  expected:
+  - quantity: median peak amplitude cross-correlation, within structures
+    value: 0.82
+    tolerance: 0.1
+  - quantity: median peak amplitude cross-correlation, between structures
+    value: 0.4
+    tolerance: 0.15
+  criterion: Peak of the amplitude cross-correlogram per electrode pair (60-s windows averaged),
+    drug windows of 5-HT2A and NMDA sessions; tolerances are the stated spread. Which channels
+    have "clear HFOs" is open, readings (a) median amplitude above 15 uV, as for the
+    autocorrelations, (b) above 5 uV, as for the phase analysis. The unit compared is open,
+    readings (i) electrode pairs (n = 1032 in the Figure 5c legend), (ii) structure combinations
+    averaged (the dots of Figure 5c). Reproduced when, under one reading, both medians are within
+    tolerance and the rank sum test gives p < 0.001.
+- id: fig5c-strong-between-structure-pairs
+  statement: Some structure pairs showed amplitude co-modulation as strong as within structures
+    (above 0.7), namely among olfactory cortex, ventral striatum and orbitofrontal cortex, and
+    between medial prefrontal cortex and ventral striatum.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 2; Figure 5c
+  quote: These strong amplitude correlations were found between olfactory cortex, ventral
+    striatum and orbitofrontal cortex, as well as between medial prefrontal cortex and ventral
+    striatum
+  depends_on:
+  - fig5c-amplitude-correlation-within-between
+  criterion: Mean peak cross-correlation per pair of structures, as the dots of Figure 5c, under
+    the readings of fig5c-amplitude-correlation-within-between. Reproduced when the pairs above
+    0.7 include OC with vStr, OC with OFC, vStr with OFC and mPFC with vStr; partially reproduced
+    when at least two of these four are above 0.7. Other pairs above 0.7 are reported.
+- id: fig5d-frequency-comodulation
+  statement: HFO frequency was very similar in different structures at the same time, despite
+    large variation between individuals and conditions.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 3; Figure 5d
+  quote: The oscillation frequency was remarkably similar in different brain structures when
+    comparing simultaneous oscillations at different sites, despite large variations between
+    individuals and between conditions
+  depends_on:
+  - fig3-hfo-increase-psychedelics-not-amphetamine
+  criterion: The paper gives no number. Pairs of a2 values from two structures in the same 8-s
+    window, where both detect an HFO, in 5-HT2A and NMDA drug windows (Figure 5d legend). This
+    file's reading of the contrast the sentence makes - reproduced when the median absolute
+    difference of simultaneous frequencies is less than half the median absolute difference of
+    the same structure pairs' frequencies drawn from different sessions.
+- id: fig5f-near-zero-phase
+  statement: In electrode pairs with detectable HFOs, 86% had a non-random phase difference
+    (kappa above 1, against 71% at baseline), the median kappa rose by 47% from baseline, and 95%
+    of the phase-locked pairs had an absolute phase difference below pi/4.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 3; Figures 5f, S11
+  quote: most pairs had a non-random phase difference (86% with kappa>1, compared to 71% on
+    baseline; the median kappa increased by 47% compared to baseline, p < 0.001, Wilcoxon signed
+    rank), and 95 % of those pairs had an absolute phase difference smaller than pi/4
+  statistics:
+  - about: kappa, drug against baseline
+    test: Wilcoxon signed rank
+    p: 0.001
+    p_relation: "<"
+    n: 6237 electrode pairs
+  expected:
+  - quantity: pairs with kappa above 1, psychedelic state
+    value: 86
+    tolerance: 8.6
+    unit: percent
+  - quantity: pairs with kappa above 1, baseline
+    value: 71
+    tolerance: 7.1
+    unit: percent
+  - quantity: increase in median kappa from baseline
+    value: 47
+    tolerance: 4.7
+    unit: percent
+  - quantity: phase-locked pairs with absolute phase difference below pi/4
+    value: 95
+    tolerance: 9.5
+    unit: percent
+  criterion: Instantaneous phase from monopolar LFPs bandpassed plus or minus 5 Hz around the
+    recording's median HFO frequency; per electrode pair, the circular mean of the phase
+    difference (circ_mean) and kappa of the von Mises distribution (Methods). Pairs are all pairs
+    of electrodes in a 5-HT2A or NMDA session with median HFO amplitude above 5 uV (n = 6237),
+    drug window; the same pairs at baseline for the signed rank test. Whether the amplitude
+    criterion applies to both electrodes (a) or to the pair's mean (b) is open. Reproduced when
+    all four values are within tolerance and p < 0.001 under one reading.
+- id: fig5f-phase-inversion
+  statement: About 2% of intrastructural electrode pairs (of the pairs with kappa above 1, in the
+    Figure 5f legend) were phase inverted, found in several
+    structures including olfactory bulb, olfactory cortex, orbitofrontal cortex, medial
+    prefrontal cortex and ventral striatum, indicating local HFO generators.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 4; Figures 5f, 5h
+  quote: Such inversions were indeed found in about 2% of intrastructural electrode pairs (defined
+    as an absolute phase difference larger than 3π/4 and κ > 1 ; see the red group in Fig. 5f )
+    and in several structures
+  depends_on:
+  - fig5f-near-zero-phase
+  expected:
+    quantity: inverted pairs
+    value: 2
+    tolerance: 0.5
+    unit: percent
+  criterion: Inverted means absolute mean phase difference above 3pi/4 and kappa above 1
+    (Methods). The tolerance is half the last printed digit, as 10% (0.2 points) is below the
+    printed precision. The denominator is open, readings (a) intrastructural pairs (Results),
+    (b) all pairs with kappa above 1 (Figure 5f legend). Reproduced when, under one reading, the
+    fraction is within tolerance and inverted pairs occur in at least three of the five named
+    structures (olfactory bulb by the labels EPl, Gl, GrO, Mi of Table S1).
+- id: fig5g-ob-phase-lags-small
+  statement: Relative to the olfactory bulb, HFO phase deviated little from zero in all
+    structures (0.001 to 0.45 rad), corresponding to delays under 1 ms.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 3; Figure 5g
+  quote: When we compared the phase of the olfactory bulb to different structures, we saw small
+    deviations from zero in all structures (ranging from 0.001 to 0.45 radians, corresponding to
+    temporal delays of <1 ms
+  depends_on:
+  - fig5f-near-zero-phase
+  expected:
+  - quantity: smallest absolute median phase difference to olfactory bulb across structures
+    value: 0.001
+    tolerance: 0.0001
+    unit: rad
+  - quantity: largest absolute median phase difference to olfactory bulb across structures
+    value: 0.45
+    tolerance: 0.045
+    unit: rad
+  criterion: Pairs of one olfactory bulb electrode (labels EPl, Gl, GrO, Mi) with an electrode in
+    OC, vStr, dStr, OFC or mPFC (Figure 5g), mean phase difference per pair, positive when the
+    structure leads; median per structure. The Methods exclude pairs with resultant length below
+    0.5 from averages, while Figure 5g plots all pairs (n = 1686); both are run. The claim holds
+    (reproduced) when every structure's absolute median lies in the reported range widened by 10%
+    of each bound (0.0009 to 0.495 rad) and its delay, phase over 2 pi times the HFO frequency, is
+    under 1 ms. Partially reproduced when all delays are under 1 ms but a median falls outside the
+    range. The two expected entries are the bounds of the reported range and are judged as that
+    widened range (protocol, expected), not as point values for the smallest and largest median.
+    Which medians differ from zero (Wilcoxon signed rank, as the Figure 5g legend) is reported;
+    the text gives no p-value for it.
+- id: fig5i-granger-peak-shift
+  statement: The dominant Granger causality peak lay mostly in the low gamma band (around 40 Hz)
+    at baseline and mostly in the HFO band (around 150 Hz) in the psychedelic state.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 5; Figure 5i
+  quote: During baseline, the peak of the Granger causality was mostly in the low gamma band, while
+    it was mostly in the HFO band during the psychedelic state
+  criterion: Frequency-domain Granger causality between bipolar LFPs of different structures with
+    BSMART one_bi_ga, 500-ms windows, model order 5; highest peak by findpeaks with default
+    settings (Methods). Pairs from OC, OFC, mPFC, vStr and dStr with peak value above 0.2
+    (Figure 5i legend). The 500-ms windows are read as non-overlapping segments of the 30-min
+    window treated as trials, the use one_bi_ga is built for; this is a standard choice. Bands
+    from the Results, gamma 25 to 75 Hz and HFO the recording's HFO frequency plus or minus 10
+    Hz. Reproduced when at baseline more peaks fall in the gamma band than the HFO band, and in
+    the psychedelic state more fall in the HFO band than the gamma band.
+- id: fig5-granger-hfo-increase
+  statement: Mean Granger causality in the HFO band rose by 97% from baseline, while it did not
+    change significantly in the gamma band.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 5
+  quote: The mean Granger causality in the HFO band (HFO frequency ±10 Hz) increased by 97%
+    compared to baseline ( p < 0.001, Wilcoxon rank sum), while it was not significantly changed
+    in the gamma band (25–75 Hz; p = 0.34)
+  statistics:
+  - about: HFO band
+    test: Wilcoxon rank sum
+    p: 0.001
+    p_relation: "<"
+  - about: gamma band
+    test: Wilcoxon rank sum
+    p: 0.34
+  depends_on:
+  - fig5i-granger-peak-shift
+  expected:
+    quantity: increase in mean HFO-band Granger causality
+    value: 97
+    tolerance: 9.7
+    unit: percent
+  criterion: Granger spectra as in fig5i-granger-peak-shift, 5-HT2A and NMDA sessions, drug
+    against baseline windows. Open, the measure per pair, readings (a) the spectrum averaged over
+    the band, (b) the peak value within the band; open, the pairs, readings (i) all
+    between-structure bipolar pairs, (ii) the pairs of Figure 5i (prevalent HFO structures, peak
+    above 0.2). Reproduced when, under one reading, the HFO-band increase is within tolerance with
+    p < 0.001 and the gamma band shows no significant change (rank sum, alpha 0.05, the paper's
+    test for the absence); partially reproduced when the HFO increase is significant but out of
+    tolerance, with gamma unchanged.
+- id: fig5k-vstr-to-mpfc-strongest
+  statement: Granger causality in the HFO band was clearly strongest from ventral striatum to
+    medial prefrontal cortex.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 5; Figure 5k
+  quote: A structure-by-structure analysis revealed that the Granger causality was clearly
+    strongest from ventral striatum to mPFC
+  depends_on:
+  - fig5i-granger-peak-shift
+  criterion: For each directed pair of co-recorded structures with clear HFOs, the median of the
+    HFO-band Granger peak amplitude over all relevant bipolar pairs in the psychedelic state
+    (Methods, Granger causality; Figure 5k legend). Reproduced when vStr to mPFC has the highest
+    median; partially reproduced when it is second.
+- id: summary-hfo-network
+  statement: In the psychedelic state, olfactory bulb, olfactory cortex, ventral striatum,
+    orbitofrontal cortex and medial prefrontal cortex form a network tightly coupled in the HFO
+    band.
+  source: Results, Psychedelics-induced HFOs were phase-synchronized between ventral striatum and
+    several cortical areas, paragraph 6
+  quote: In the psychedelic state, we have identified a network consisting of the olfactory bulb,
+    the olfactory cortex, the ventral striatum, the orbitofrontal cortex and the medial prefrontal
+    cortex that are tightly coupled in the HFO band
+  depends_on:
+  - fig5f-near-zero-phase
+  - fig5g-ob-phase-lags-small
+  - fig5-granger-hfo-increase
+  - fig5k-vstr-to-mpfc-strongest
+  criterion: The summary rests on the claims it depends on. Reproduced when all are reproduced;
+    partially reproduced when fig5f-near-zero-phase and fig5g-ob-phase-lags-small are reproduced
+    and either Granger claim is not; not reproduced otherwise.
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2g-5ht2a-inhibition-each-structure. Removed the two statistics (nested ANOVA and binomial, p < 0.05). They were the significance levels the Figure 2g and 2h legends give for their asterisks, not results the paper reports for this finding; the criterion now says so.
+  - fig3-hfo-increase-psychedelics-not-amphetamine. Removed the statistic (nested ANOVA, p < 0.05, per drug and structure), taken from the asterisk levels of the Figure S8B legend, for the same reason. Named as open whether amplitude a1 is taken over detected windows or all windows, which the Methods do not fix.
+  - fig5g-ob-phase-lags-small. Removed the statistic (Wilcoxon signed rank, p < 0.05, n 1686), the asterisk levels of the Figure 5g legend, for the same reason. The expected entries for the smallest and largest median (0.001 with tolerance 0.0001) conflicted with the criterion's widened range; the criterion now says the two entries are judged as that range, as the protocol rule for a reported range says.
+  - figs8-no-difference-between-psychedelics. The criterion ran the six drug pairs in each structure of Figure S8B, but the extracted figure text shows S8B is one panel with one bar per drug in percent change from baseline. It now runs one test per pair over all structures, with the Methods' Structure factor, and names drug-window rates and percent change as the two readings.
+  - fig2g-nmda-in-excited-pc-inhibited. Figure S4 plots the cell-type clustering separately for neocortex, striatum and olfactory cortex; clustering per group or over all units is now named as open, both run.
+  - fig5f-phase-inversion. The statement said 2% of phase-locked pairs; the quoted Results say intrastructural pairs and the Figure 5f legend says pairs with kappa above 1. The statement now gives both, matching the criterion's two readings.
+  - fig4g-preferred-phase. The state in which preferred phases are taken is not named in the paper; the criterion now names the drug window of 5-HT2A and NMDA sessions as the reading, baseline as a variant.
+  - Open, not settled. Figures 3g and 5k, and which populations in Figures 2g, 2h, S8B and 5g carry asterisks, can be read only from the figures; no PDF of the main article is under paper/, and the criteria do not rest on them.
+  - Open, not settled. The Results sentence that 5-HT2A and NMDA rate modulations did not differ in integrative thalamus (Firing rate modulations section, paragraph 4) has no claim; it is a side result and was left out.

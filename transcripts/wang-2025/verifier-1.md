@@ -1,42 +1,102 @@
-# wang-2025 · verifier-1 · run 44805147343
+# wang-2025 · verifier-1 · run 49099498332
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null; wc -c *
+cd  ls -la; ls paper docs 2>/dev/null; ls docs/archives 2>/dev/null
 ```
 
 ```
-Exit code 1
-total 180
-drwxr-xr-x 6 runner runner   4096 Nov 20 20:15 .
-drwxr-xr-x 8 runner runner   4096 Nov 20 20:15 ..
-crw-rw-rw- 1 nobody nogroup  1, 3 Nov 20 19:45 .bash_profile
-crw-rw-rw- 1 nobody nogroup  1, 3 Nov 20 19:45 .bashrc
-drwxr-xr-x 5 runner runner   4096 Nov 20 20:15 .claude
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.development
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.development.local
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.local
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.production
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.production.local
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.test
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .env.test.local
-drwx------ 2 runner runner   4096 Nov 20 20:15 .git
-crw-rw-rw- 1 nobody nogroup  1, 3 Nov 20 19:45 .gitconfig
-crw-rw-rw- 1 nobody nogroup  1, 3 Nov 20 19:45 .github
--rw-r--r-- 1 runner runner      0 Nov 20 20:15 .gitmodules
-crw-rw-rw- 1 nobody nogroup  1, 3 Nov 20 19:45 .idea
-[... 37 more lines not kept]
+Exit code 2
+total 212
+drwxr-xr-x 6 runner runner    4096 Dec 13 11:13 .
+drwxr-xr-x 8 runner runner    4096 Dec 13 11:13 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 10:36 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 10:36 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 13 11:13 .claude
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .env.test.local
+drwx------ 2 runner runner    4096 Dec 13 11:13 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 10:36 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 10:36 .github
+-rw-r--r-- 1 runner runner       0 Dec 13 11:13 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 13 10:36 .idea
+[... 23 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat wang-2025.yaml
+```
+
+```
+<persisted-output>
+Output too large (62.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e5210921-644a-49cc-8234-91fec4a337d6/tool-results/bfeikejo8.txt
+
+Preview (first 2KB):
+# Claims for Wang, Kurgyis, Chen, Kang, Chen, Liu, Liu, Svoboda, Li & Druckmann (2025), "Brain-wide
+# analysis reveals movement encoding structured across and within brain areas", Nature Neuroscience,
+# doi:10.1038/s41593-025-02114-x, on dandiset 000363 (Mesoscale Activity Map Dataset), which the
+# paper reuses.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-20,
+# protocol as stated in docs/protocol.md (pilot-18).
+#
+# Text read. The version of record (published 18 November 2025, open access), full text from the
+# publisher's page: main text, figure legends, Methods, Extended Data Figs. 1 to 10 legends. The
+# Supplementary Information PDF (41593_2025_2114_MOESM1_ESM.pdf; Supplementary Discussion on the
+# session-independent autoencoder, Supplementary Table 1 on thalamic nuclei, Supplementary Figs. 1
+# and 2) was read from its extracted text in the same file. The Reporting Summary and the three
+# Supplementary Videos were not read; no claim rests on them. Figures were not opened; every
+# number used below is printed in the text or a legend.
+#
+# Code read. github.com/druckmann-lab/MapVideoAnalysis at commit 7d27624 (7d276243db16db5af6da68a48de7720ef77007c2),
+[... 10 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat map_video.py
+```
+
+```
+"""Loading and measures for Wang et al. (2025) on DANDI:000363 (Mesoscale Activity Map Dataset).
+
+Paper: Wang, Kurgyis, Chen, Kang, Chen, Liu, Liu, Svoboda, Li & Druckmann (2025), "Brain-wide
+analysis reveals movement encoding structured across and within brain areas", Nature
+Neuroscience, doi:10.1038/s41593-025-02114-x.
+
+Every file is streamed from the archive (remfile + h5py); nothing is written to disk.
+
+Where each parameter comes from:
+- VERSION, 0.230822.0128: the version the paper cites (Data availability, "publicly available
+  via the DANDI archive at https://doi.org/10.48324/dandi.000363/0.230822.0128").
+- VIDEO_VERSION, 0.231012.2129: the newest published version, the only one with the raw video;
+  used only to measure how long reading the video would take (no claim's result uses it).
+- Trial exclusions (photoinhibition, free water, early licks, no response): Methods, Trial
+  selection and cross-validation, "trials with photoinhibition, water administration regardless
+  of the animals' choice (free water trials), early licks and trials where the animal ignores the
+  lick-spouts. These were excluded from all analyses." Free water is read from both the
+  `free_water` and the `auto_water` columns (assumption: the files' two columns for water given
+  without a choice; neither has a description).
+- Correct trials only and 20-fold stratified cross-validation for behavioural prediction:
+[... 337 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "wang-2025.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e5210921-644a-49cc-8234-91fec4a337d6/tool-results/bfeikejo8.txt"
 }
 ```
 
@@ -61,424 +121,411 @@ crw-rw-rw- 1 nobody nogroup  1, 3 Nov 20 19:45 .idea
 18	# VideoAnalysisUtils (ridge prediction and explained variance, functions_for_r2.py; single-neuron
 19	# choice and movement AUCs, functions_for_auc.py; area selection, nearest-neighbour and spatial
 20	# uniformity tests, functions.py; figure classes and their statistics, plotting_utils.py, where
-[... 912 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import json
-nb=json.load(open('reproduce_wang_2025.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print(f'=== CELL {i} [{c[\"cell_type\"]}] ===')
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--- OUT:'); print(''.join(o['text']))
-        elif 'data' in o:
-            d=o['data']
-            if 'text/plain' in d: print('--- OUT:'); print(''.join(d['text/plain']))
-            else: print('--- OUT keys', list(d))
-        elif o.get('output_type')=='error': print('--- ERR', o['ename'], o['evalue'])
-"
-```
-
-```
-<persisted-output>
-Output too large (50.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/68dfda05-4a61-4783-ad8e-ca898c4eeb67/tool-results/bwh4ad8a7.txt
-
-Preview (first 2KB):
-=== CELL 0 [markdown] ===
-# Reproducing Wang et al. (2025) from DANDI:000363
-
-Paper. Wang ZA, Kurgyis B, Chen S, Kang B, Chen F, Liu Y, Liu D, Svoboda K, Li N, Druckmann S
-(2025). Brain-wide analysis reveals movement encoding structured across and within brain areas.
-*Nature Neuroscience*. [doi:10.1038/s41593-025-02114-x](https://doi.org/10.1038/s41593-025-02114-x).
-The claims file (`claims/wang-2025.yaml`) was written from the version of record (main text,
-legends, Methods, Extended Data legends) and the Supplementary Information.
-
-Dataset. [DANDI:000363](https://dandiarchive.org/dandiset/000363/0.230822.0128), Mesoscale
-Activity Map Dataset, version 0.230822.0128. This is the version the paper cites (its data
-reference, doi:10.48324/dandi.000363/0.230822.0128), so it is pinned. The most recent published
-version, 0.231012.2129 (the one the code's README cites), holds the same 174 sessions, most of
-them in much larger files (65.7 TB in total, against 53.6 GB); the files renamed `+image` add the
-raw video. The raw video, from which the paper's autoencoder embedding and end-to-end networks are
-computed, is only in the later version. The difference, a check that the units, trials and markers
-[... 13 more lines not kept]
+[... 913 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "mapvideo.py"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e5210921-644a-49cc-8234-91fec4a337d6/tool-results/bfeikejo8.txt",
+ "offset": 934
 }
 ```
 
 ```
-1	"""Loading and measures for Wang et al. (2025) on DANDI:000363 (Mesoscale Activity Map).
-2	
-3	Streams NWB files from the archive; nothing is written to disk.
-4	
-5	Where each parameter comes from:
-6	- DANDI version 0.230822.0128: the version the paper cites (ref. 30's DANDI DOI
-7	  10.48324/dandi.000363/0.230822.0128).
-8	- Trial exclusions (photoinhibition, free water, early licks, no response): Methods,
-9	  "Trial selection and cross-validation". Correct trials only, 20-fold stratified
-10	  cross-validation for behavioural prediction: same passage.
-11	- Delay epoch -1.2 to 0 s from the go cue: claims file opening comment (the code's epochs).
-12	- Marker outliers by a five-sigma threshold on frame-to-frame velocity, imputed from nearby
-13	  frames: Methods, "Neural recording and video" paragraph ("We identified outliers by a
-14	  five-sigma threshold on velocity across frames and imputed outliers from nearby frames").
-15	  Linear interpolation is the imputation used here, a standard choice (the Methods say other
-16	  imputations did not change the results).
-17	- Five-frame feature window t-6.8 to t+6.8 ms: claims file, fig6a-choice-from-video reading (a)
-18	  (Methods, Prediction of neural activity); single frame is reading (b).
-19	- L2 logistic regression with the penalty chosen by nested 5-fold cross-validation from
-20	  C in 0.01, 0.1, 1, 10, 100: claims file, fig6a reading of the decoder and the grid of
-[... 468 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "wang-2025.yaml",
- "offset": 932
-}
-```
-
-```
-932	    at p < 0.05; the test is not named, readings are a two-sided Mann-Whitney U test and a two-sided
-933	    Welch t-test. Reproduced when, under one reading, both counts are within tolerance. The 80
-934	    sessions are reported against the paper's count.
-935	  depends_on:
-936	  - fig6a-choice-from-video
-937	- id: fig7c-modulation-nonuniform
-938	  statement: The proportions of choice-modulated and uninstructed movement-modulated neurons, and the
-939	    relative strength of the two kinds of modulation, vary across the brain, although the two types
-940	    are intermingled within each area.
-941	  source: Results, Activity related to uninstructed movement and decision-making, paragraph 3; Figure
-942	    7c,d; Extended Data Fig. 9
-943	  quote: The relative proportions of choice-modulated and uninstructed movement-modulated neurons varied
-944	    across the brain (Fig. 7c,d and Extended Data Fig. 9 ; AUC test against spatial uniformity, P <
-945	    0.001), but the two types of neurons were spatially intermingled within each area.
-946	  statistics:
-947	  - about: choice AUC and uninstructed movement AUC
-948	    test: test against spatial uniformity (one-way F across 0.5 mm voxels, shuffle null)
-949	    p: 0.001
-950	    p_relation: "<"
-951	  - about: difference of choice and uninstructed movement AUC
+934	    at p < 0.05; the test is not named, readings are a two-sided Mann-Whitney U test and a two-sided
+935	    Welch t-test. Reproduced when, under one reading, both counts are within tolerance. The 80
+936	    sessions are reported against the paper's count.
+937	  depends_on:
+938	  - fig6a-choice-from-video
+939	- id: fig7c-modulation-nonuniform
+940	  statement: The proportions of choice-modulated and uninstructed movement-modulated neurons, and the
+941	    relative strength of the two kinds of modulation, vary across the brain, although the two types
+942	    are intermingled within each area.
+943	  source: Results, Activity related to uninstructed movement and decision-making, paragraph 3; Figure
+944	    7c,d; Extended Data Fig. 9
+945	  quote: The relative proportions of choice-modulated and uninstructed movement-modulated neurons varied
+946	    across the brain (Fig. 7c,d and Extended Data Fig. 9 ; AUC test against spatial uniformity, P <
+947	    0.001), but the two types of neurons were spatially intermingled within each area.
+948	  statistics:
+949	  - about: choice AUC and uninstructed movement AUC
+950	    test: test against spatial uniformity (one-way F across 0.5 mm voxels, shuffle null)
+951	    p: 0.001
+952	    p_relation: "<"
+953	  - about: difference of choice and uninstructed movement AUC
 [... 165 more lines not kept]
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/68dfda05-4a61-4783-ad8e-ca898c4eeb67/tool-results/bwh4ad8a7.txt"
-}
-```
-
-```
-1	=== CELL 0 [markdown] ===
-2	# Reproducing Wang et al. (2025) from DANDI:000363
-3	
-4	Paper. Wang ZA, Kurgyis B, Chen S, Kang B, Chen F, Liu Y, Liu D, Svoboda K, Li N, Druckmann S
-5	(2025). Brain-wide analysis reveals movement encoding structured across and within brain areas.
-6	*Nature Neuroscience*. [doi:10.1038/s41593-025-02114-x](https://doi.org/10.1038/s41593-025-02114-x).
-7	The claims file (`claims/wang-2025.yaml`) was written from the version of record (main text,
-8	legends, Methods, Extended Data legends) and the Supplementary Information.
-9	
-10	Dataset. [DANDI:000363](https://dandiarchive.org/dandiset/000363/0.230822.0128), Mesoscale
-11	Activity Map Dataset, version 0.230822.0128. This is the version the paper cites (its data
-12	reference, doi:10.48324/dandi.000363/0.230822.0128), so it is pinned. The most recent published
-13	version, 0.231012.2129 (the one the code's README cites), holds the same 174 sessions, most of
-14	them in much larger files (65.7 TB in total, against 53.6 GB); the files renamed `+image` add the
-15	raw video. The raw video, from which the paper's autoencoder embedding and end-to-end networks are
-16	computed, is only in the later version. The difference, a check that the units, trials and markers
-17	of four sessions are the same in both, and the cost of reading the video are shown in the data
-18	check.
-19	
-20	What the dataset holds. 174 sessions of 28 mice in the delayed-response task: sorted units with
-[... 774 more lines not kept]
-```
-
 **Agent calls Bash**
 
 ```bash
-cd paper; grep -n -i -E "dozen|50,000|quality control|Calinski|6e|single unit|well-isolated|nose and jaw|jaw or nose" 10.1038-s41593-025-02114-x.txt | head -50
+cd  python3 - <<'EOF'
+import json
+nb=json.load(open('reproduce_wang_2025.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(f"===== [{i}] {c['cell_type']}")
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print('--OUT--'); print(''.join(o['text'])[:6000])
+        elif 'data' in o:
+            d=o['data']
+            if 'text/plain' in d: print('--OUT--'); print(''.join(d['text/plain'])[:6000])
+        elif o.get('output_type')=='error': print('--ERR--', o['ename'], o['evalue'])
+EOF
+python3 -c "import yaml;d=yaml.safe_load(open('wang-2025.yaml'));print(len(d['claims']),[c['id'] for c in d['claims']])"
 ```
 
 ```
 <persisted-output>
-Output too large (89.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/68dfda05-4a61-4783-ad8e-ca898c4eeb67/tool-results/bzx6rm8zs.txt
+Output too large (42.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/e5210921-644a-49cc-8234-91fec4a337d6/tool-results/bbb4eegor.txt
 
 Preview (first 2KB):
-10:Movement-related activity has been detected across much of the brain, including sensory and motor regions. However, much remains unknown regarding the distribution of movement-related activity across brain regions, and how this activity relates to neural computation. Here we analyzed movement-related activity in brain-wide recordings of more than 50,000 neurons in mice performing a decision-making task. We used multiple machine learning methods to predict neural activity from videography and found that movement-related signals differed across areas, with stronger movement signals close to the motor periphery and in motor-associated subregions. Delineating activity that predicts or follows movement revealed fine-scale structure of sensory and motor encoding across and within brain areas. Through single-trial video-based predictions of behavior, we identified activity modulation by uninstructed movements and their impact on choice-related activity analysis. Our work provides a map of movement encoding across the brain and approaches for linking neural activity, uninstructed movements and decision-making.
-232:Svoboda, K., Chen, S., Li, N. & Colonell, J. Spike sorting and quality control for the Mesoscale Activity Map Project (white paper). Preprint at Janelia Research Campus https://doi.org/10.25378/janelia.24066108.v1 (2023).
-...
-</persisted-output>
+===== [0] markdown
+# Wang et al. (2025) on DANDI:000363
+
+Paper. Wang, Kurgyis, Chen, Kang, Chen, Liu, Liu, Svoboda, Li & Druckmann (2025), "Brain-wide analysis reveals movement encoding structured across and within brain areas", *Nature Neuroscience*, doi:10.1038/s41593-025-02114-x. The claims file (`claims/wang-2025.yaml`) was written from the version of record with its Methods, Extended Data legends and Supplementary Information, and from the paper's code (github.com/druckmann-lab/MapVideoAnalysis at commit 7d27624).
+
+Dataset. DANDI:000363, Mesoscale Activity Map Dataset, pinned at version 0.230822.0128 (doi:10.48324/dandi.000363/0.230822.0128). This is the version the paper cites in its Data availability statement ("publicly available via the DANDI archive at https://doi.org/10.48324/dandi.000363/0.230822.0128"), so the protocol pins it. The newest published version, 0.231012.2129, holds the same 174 sessions and adds the raw video (ImageSeries) to 71 of them. No tested claim uses the video. The notebook reads that version only to list which sessions have video and to time how long reading it would take (section "Video").
+
+Outside inputs. The authors' processed-data deposit on Zenodo (doi:10.5281/zenodo.16740783), read by range requests without downloading the archive. Three members are used: `area2anno.json` (the paper's grouping of CCF annotation names into areas), `cal4cat-delay.pickle` (the 106 session names of Figs. 6 and 7) and `mousebrainontology_heirarchy_cortexMaskExclusions21_sc.xlsx` (the Allen hierarchy the code uses). They supply only labels and session names. Every measurement comes from the dataset.
+
+| Claim | Tested here |
+|---|---|
+| link-authors-deposit | tested |
+| data-scale | tested |
+| fig6e-marker-clustering | tested (jaw and nose 
+[... 2 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/e5210921-644a-49cc-8234-91fec4a337d6/tool-results/bbb4eegor.txt"
+}
+```
+
+```
+1	===== [0] markdown
+2	# Wang et al. (2025) on DANDI:000363
+3	
+4	Paper. Wang, Kurgyis, Chen, Kang, Chen, Liu, Liu, Svoboda, Li & Druckmann (2025), "Brain-wide analysis reveals movement encoding structured across and within brain areas", *Nature Neuroscience*, doi:10.1038/s41593-025-02114-x. The claims file (`claims/wang-2025.yaml`) was written from the version of record with its Methods, Extended Data legends and Supplementary Information, and from the paper's code (github.com/druckmann-lab/MapVideoAnalysis at commit 7d27624).
+5	
+6	Dataset. DANDI:000363, Mesoscale Activity Map Dataset, pinned at version 0.230822.0128 (doi:10.48324/dandi.000363/0.230822.0128). This is the version the paper cites in its Data availability statement ("publicly available via the DANDI archive at https://doi.org/10.48324/dandi.000363/0.230822.0128"), so the protocol pins it. The newest published version, 0.231012.2129, holds the same 174 sessions and adds the raw video (ImageSeries) to 71 of them. No tested claim uses the video. The notebook reads that version only to list which sessions have video and to time how long reading it would take (section "Video").
+7	
+8	Outside inputs. The authors' processed-data deposit on Zenodo (doi:10.5281/zenodo.16740783), read by range requests without downloading the archive. Three members are used: `area2anno.json` (the paper's grouping of CCF annotation names into areas), `cal4cat-delay.pickle` (the 106 session names of Figs. 6 and 7) and `mousebrainontology_heirarchy_cortexMaskExclusions21_sc.xlsx` (the Allen hierarchy the code uses). They supply only labels and session names. Every measurement comes from the dataset.
+9	
+10	| Claim | Tested here |
+11	|---|---|
+12	| link-authors-deposit | tested |
+13	| data-scale | tested |
+14	| fig6e-marker-clustering | tested (jaw and nose markers only) |
+15	| fig2b-medulla-vs-midbrain, fig2b-area-ordering, edfig3-epochs, fig2e-method-improvement, fig2-ordering-across-methods, edfig1-reliable-unpredicted | blocked: n
+[... 510 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; grep -n -o -i -E ".{0,300}(dozen|quality control|Calinski|Fig\. 6e|jaw or nose).{0,400}" 10.1038-s41593-025-02114-x.txt | cut -c1-900 | head -30
+cd  python3 - <<'EOF'
+import requests
+API="https://api.dandiarchive.org/api"
+for v in ["0.230822.0128","0.231012.2129"]:
+    out=[];url=f"{API}/dandisets/000363/versions/{v}/assets/?page_size=200"
+    while url:
+        d=requests.get(url,timeout=60).json(); out+=d["results"]; url=d.get("next")
+    print(v,len(out),"image:",sum('+image' in a['path'] for a in out), "GB", sum(a['size'] for a in out)/1e9)
+r=requests.get(f"{API}/dandisets/000363/versions/",timeout=60).json()
+print([x['version'] for x in r['results']])
+EOF
 ```
 
 ```
-232:Svoboda, K., Chen, S., Li, N. & Colonell, J. Spike sorting and quality control for the Mesoscale Activity Map Project (white paper). Preprint at Janelia Research Campus https://doi.org/10.25378/janelia.24066108.v1 (2023).
-242:ss brain regions. Consequently, it remains unclear how pervasive uninstructed movement signals are across the brain, and how they are related to neural activity modulated by an animal’s decision. To address these questions, we analyzed recordings of more than 50,000 neurons, recorded in more than a dozen cortical and subcortical structures, simultaneously with high-speed video of orofacial movements, while mice performed a decision-making task 30 , 31 . We tested multiple methods to solve the computational problem of relating two high-dimensional, complex time-series datasets: pixels of behavioral videos describing the movement of the animal and time-varying spike rates of neurons recorded in spe
-242:ghly heterogenous in the extent they exhibited uninstructed, trial-type-related movements. Variability in predictability of actions from video was smaller within mice than across mice, consistent with the notion that individual animals adopted relatively consistent uninstructed movements (Fig. 6d , Calinski–Harabasz clustering score 41 for clustering of within-animal points 10.45, compared with null model value of 1.02 ± 0.37 s.d.; higher scores correspond to stronger clustering, P < 0.001; Methods ). Fig. 6: Prediction of single-trial behavior directly from video. a , Prediction accuracy of single-trial behavior from videos through embedding pipeline. Accuracy quantified through ROC AUC ( y axis). 
-242:of the full video. Despite the weaker predictive power of single markers (response epoch: marker: 0.88 ± 0.01 s.e.m., n = 106 sessions; embedding: 0.96 ± 0.00 s.e.m., n = 106, P < 1 × 10 −6 , n = 106 sessions), the heterogeneity of uninstructed trial-related movements across mice was still present (Fig. 6e , Calinski–Harabasz clustering score fo
-[... 4 more lines not kept]
+Exit code 1
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'requests'
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; grep -o -E "Fig\. 6: Prediction.{0,2500}" 10.1038-s41593-025-02114-x.txt | head -1
+cd  python3 - <<'EOF'
+import json,urllib.request
+API="https://api.dandiarchive.org/api"
+def get(u): return json.load(urllib.request.urlopen(u,timeout=60))
+for v in ["0.230822.0128","0.231012.2129"]:
+    out=[];url=f"{API}/dandisets/000363/versions/{v}/assets/?page_size=200"
+    while url:
+        d=get(url); out+=d["results"]; url=d.get("next")
+    print(v,len(out),"image:",sum('+image' in a['path'] for a in out), "GB %.1f"%(sum(a['size'] for a in out)/1e9))
+r=get(f"{API}/dandisets/000363/versions/")
+print([x['version'] for x in r['results']])
+EOF
+python3 -c "import numpy,scipy,sklearn;print('ok')"
 ```
 
 ```
-Fig. 6: Prediction of single-trial behavior directly from video. a , Prediction accuracy of single-trial behavior from videos through embedding pipeline. Accuracy quantified through ROC AUC ( y axis). Thick line indicates across session mean. Shaded area indicates standard deviation. b , Histogram of prediction accuracy during the sample epoch across sessions. c , Single sessions examples. Each panel corresponds to a single session, and each session is taken from a different mouse. d , Sample epoch prediction across all sessions and mice. Each x -axis location corresponds to an individual mouse. Each circle is a session. e , Prediction from single markers during the delay epoch. Each circle or triangle corresponds to a session. The x -axis value corresponds to ROC AUC from behavioral prediction using only the nose marker. The y -axis value corresponds to ROC AUC from behavioral prediction using only the jaw marker. To allow association of sessions to mice to be visible, only sessions that passed a high predictability criterion (AUC larger than 0.6) are shown as colored triangles. The rest are shown as circles. Colors of triangles correspond to individual mouse identity. Full size image To visualize the nature of uninstructed movements, we first sorted trials according to prediction confidence. We found that in highly predictable trials, mice displayed mostly stereotypical patterns of behavior, but the specific movements were diverse across sessions and subjects. A subset of mice tended to have more uninstructed movements in lick-left trials (Supplementary Video 1 ), whereas another subset had stronger movements during lick-right trials (Supplementary Video 2 ). For some mice, the uninstructed movements were jaw or paw movements (Supplementary Video 1 ), whereas other mice exhibited only jaw movements (Supplementary Video 2 ). The behavior of individual mice varied across days. For example, one mouse remained static before the go cue in lick-left trials (Supplementar
-[... 1 more lines not kept]
+Exit code 1
+0.230822.0128 174 image: 0 GB 53.6
+0.231012.2129 174 image: 71 GB 65700.3
+['draft', '0.221127.2345', '0.230124.1456', '0.230214.1833', '0.230613.1608', '0.230808.2053', '0.230822.0128', '0.231012.2129']
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import numpy,scipy,sklearn;print('ok')
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'numpy'
 ```
-
-**Agent**
-
-Read the notebook, helper, and claims. Now testing the custom batched logistic decoder against sklearn on synthetic data, and checking the archive metadata.
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/t.py <<'EOF'
-import numpy as np, mapvideo as mv, time
+cd $TMPDIR && python3 -m venv v && ./v/bin/pip -q install numpy scipy scikit-learn h5py 2>&1 | tail -2; ./v/bin/python -c "import numpy,sklearn;print('ok')"
+```
+
+```
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
+ok
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd  $TMPDIR/v/bin/pip -q install remfile requests 2>&1|tail -1; $TMPDIR/v/bin/python - <<'EOF'
+import numpy as np, map_video as mv
+from sklearn.linear_model import LogisticRegression
 rng=np.random.default_rng(0)
-for sep in [0.0,0.5,1.5,5.0]:
-    n=120; y=(rng.random(n)<0.5).astype(int)
-    X=rng.normal(size=(n,3,10)); X[:,:,0]+=sep*y[:,None]
-    t=time.time(); a=mv.decode_auc(X,y,7); t1=time.time()-t
-    t=time.time(); b=mv.decode_auc_fast(X,y,7); t2=time.time()-t
-    print(sep, np.round(a,3), np.round(b,3), round(t1,1), round(t2,1))
-# clean_marker
-xy=np.cumsum(rng.normal(size=(1000,2)),0); xy[500]+=200
-c,nb=mv.clean_marker(xy); print('outliers',nb, xy[499:502].round(1).tolist(), c[499:502].round(1).tolist())
-# marker_epoch
-ts=np.arange(0,10,0.0034); xy=np.c_[np.arange(len(ts)),np.arange(len(ts))*0].astype(float)
-o=mv.marker_epoch(xy,ts,np.array([5.0]),stride=20); print(o.shape, o[0,0,::2], o[0,0,4:6], (5-1.2)/0.0034)
+X=rng.normal(size=(200,10)); y=(X[:,0]+rng.normal(size=200)>0).astype(int)
+for C in mv.C_GRID:
+    b=mv.fit_logistic(X,y,C); s=LogisticRegression(C=C,max_iter=10000,tol=1e-10).fit(X,y)
+    print(C, np.abs(b[:-1]-s.coef_[0]).max(), abs(b[-1]-s.intercept_[0]))
+# separable case
+Xs=np.r_[rng.normal(-3,0.3,(50,2)),rng.normal(3,0.3,(50,2))]; ys=np.r_[np.zeros(50),np.ones(50)].astype(int)
+b=mv.fit_logistic(Xs,ys,100.); s=LogisticRegression(C=100,max_iter=10000,tol=1e-10).fit(Xs,ys); print('sep',b, s.coef_, s.intercept_)
+# auc
+from sklearn.metrics import roc_auc_score
+s_=rng.normal(size=100); yy=rng.integers(0,2,100); s_[::5]=0
+print(mv._auc(yy,s_), roc_auc_score(yy,s_))
+# null decoding: chance level
+Xn=rng.normal(size=(250,10)); yn=rng.integers(0,2,250)
+print('null', [mv.decode_auc(Xn,yn,seed=k) for k in range(3)])
+# CH null
+lab=np.repeat(np.arange(10),3); F=rng.normal(size=(30,2))
+o,n,p=mv.calinski_null(F,lab,rng,200); print('ch',o,n.mean(),p)
+# clean_marker on a jaw burst inside 1 s quiet segment
+t=np.arange(294); x=0.1*rng.normal(size=294); x[100:140]+=5*np.abs(np.sin(np.arange(40)*np.pi/8))
+xy=np.c_[x,x]; c=mv.clean_marker(xy)
+print('changed frames',(np.abs(c[:,0]-x)>1e-9).sum(),'max change',np.abs(c[:,0]-x).max(), 'burst mean raw %.2f clean %.2f'%(x[100:140].mean(),c[100:140,0].mean()))
 EOF
-python3 $TMPDIR/t.py 2>&1 | tail -20
 ```
 
 ```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/t.py", line 1, in <module>
-    import numpy as np, mapvideo as mv, time
-ModuleNotFoundError: No module named 'numpy'
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls /usr/bin/python3* ; which -a python python3; pip list 2>/dev/null | grep -i -E "numpy|scikit|scipy|h5py" ; ls ~/.venv* 2>/dev/null; uv --version 2>&1
-```
-
-```
-/usr/bin/python3
-/usr/bin/python3-config
-/usr/bin/python3.14
-/usr/bin/python3.14-config
-/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
-/opt/hostedtoolcache/Python/3.13.18/x64/python
-/usr/bin/python
-/bin/python
-/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3
-/usr/bin/python3
-/bin/python3
-uv 0.13.9 (x86_64-unknown-linux-gnu)
+[notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
+/tmp/claude-1001/v/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/claude-1001/v/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/claude-1001/v/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/claude-1001/v/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/tmp/claude-1001/v/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarn
+[... 12 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for p in /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /usr/bin/python3.14; do $p -c "import numpy, sklearn, scipy; print('ok')" 2>&1|tail -1; done; uv run --no-project --with numpy --with scipy --with scikit-learn --with h5py --with remfile --with requests python $TMPDIR/t.py 2>&1 | tail -20
+cd  $TMPDIR/v/bin/python - 2>/dev/null <<'EOF'
+import numpy as np, map_video as mv
+from sklearn.model_selection import StratifiedKFold
+rng=np.random.default_rng(1)
+res=[];res2=[];res3=[]
+for k in range(20):
+    Xn=rng.normal(size=(250,10)); yn=rng.integers(0,2,250)
+    res.append(mv.decode_auc(Xn,yn,seed=k))
+    # fixed C, no inner CV
+    skf=StratifiedKFold(20,shuffle=True,random_state=k); pred=np.zeros(250)
+    for tr,te in skf.split(Xn,yn):
+        a,b_=mv._standardize(Xn[tr],Xn[te]); b=mv.fit_logistic(a,yn[tr],1.0); pred[te]=b_@b[:-1]+b[-1]
+    res2.append(mv._auc(yn,pred))
+    # flipped-sign check
+    res3.append(mv._auc(1-yn,-pred))
+r=np.array(res); print('decode_auc pooled mean %.3f sd %.3f, perfold mean %.3f'%(r[:,0].mean(),r[:,0].std(),r[:,1].mean()))
+print('fixed C=1 pooled mean %.3f'%np.mean(res2))
+EOF
 ```
 
 ```
-ModuleNotFoundError: No module named 'numpy'
-ModuleNotFoundError: No module named 'numpy'
-Installed 14 packages in 15ms
-Traceback (most recent call last):
-  File "/tmp/claude-1001/t.py", line 1, in <module>
-    import numpy as np, mapvideo as mv, time
-ModuleNotFoundError: No module named 'mapvideo'
-```
-
-**Agent calls Bash**
-
-```bash
-cd  PYTHONPATH=. uv run --no-project --with numpy --with scipy --with scikit-learn --with h5py --with remfile --with requests python $TMPDIR/t.py 2>&1 | tail -20
-```
-
-```
-/home/runner/.cache/uv/archive-v0/38QtQ6kRPqY11v3G/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:2129: FutureWarning: The fitted attributes of LogisticRegressionCV will be simplified in scikit-learn 1.10 to remove redundancy. Set`use_legacy_attributes=False` to enable the new behavior now, or set it to `True` to silence this warning during the transition period while keeping the deprecated behavior for the time being. The default value of use_legacy_attributes will change from True to False in scikit-learn 1.10. See the docstring of LogisticRegressionCV for more details.
-  warnings.warn(
-/home/runner/.cache/uv/archive-v0/38QtQ6kRPqY11v3G/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:2071: FutureWarning: The default value for l1_ratios will change from None to (0.0,) in version 1.10. From version 1.10 onwards, only array-like with values in [0, 1] will be allowed, None will be forbidden. To avoid this warning, explicitly set a value, e.g. l1_ratios=(0,).
-  warnings.warn(
-/home/runner/.cache/uv/archive-v0/38QtQ6kRPqY11v3G/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:2129: FutureWarning: The fitted attributes of LogisticRegressionCV will be simplified in scikit-learn 1.10 to remove redundancy. Set`use_legacy_attributes=False` to enable the new behavior now, or set it to `True` to silence this warning during the transition period while keeping the deprecated behavior for the time being. The default value of use_legacy_attributes will change from True to False in scikit-learn 1.10. See the docstring of LogisticRegressionCV for more details.
-  warnings.warn(
-/home/runner/.cache/uv/archive-v0/38QtQ6kRPqY11v3G/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:2071: FutureWarning: The default value for l1_ratios will change from None to (0.0,) in version 1.10. From version 1.10 onwards, only array-like with values in [0, 1] will be allowed, None will be forbidden. To avoid this warning, explicitly set a value, 
-[... 13 more lines not kept]
+decode_auc pooled mean 0.480 sd 0.068, perfold mean 0.485
+fixed C=1 pooled mean 0.478
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  PYTHONPATH=. uv run --no-project --with numpy --with requests --with h5py --with remfile python - <<'EOF' 2>&1 | grep -v Warn | tail -40
-import requests, mapvideo as mv, collections
-A=mv.list_assets()
-print(len(A))
-r=requests.get(f"{mv.API}/dandisets/000363/versions/0.230822.0128/assets/{A[0]['asset_id']}/").json()
-for v in r.get('variableMeasured',[]): print(' ', v.get('value'))
-print({k:r['wasAttributedTo'][0].get(k) for k in ('identifier','species','age','sex','genotype') if r.get('wasAttributedTo')} )
-print(r['wasAttributedTo'][0].keys())
-vm=collections.Counter()
-for a in A[:]:
-    pass
-B=mv.list_assets("0.231012.2129")
-img=[b for b in B if '+image' in b['path']]
-print('later: image files', len(img))
-rb=requests.get(f"{mv.API}/dandisets/000363/versions/0.231012.2129/assets/{img[0]['asset_id']}/").json()
-for v in rb.get('variableMeasured',[]): print('  L', v.get('value'))
+cd  $TMPDIR/v/bin/python - 2>/dev/null <<'EOF'
+import numpy as np, map_video as mv
+rng=np.random.default_rng(0)
+x=0.1*rng.normal(size=294); x[150:156]+=np.array([1,2,3,3,2,1.])
+c=mv.clean_marker(np.c_[x,x]); print('changed',np.flatnonzero(np.abs(c[:,0]-x)>1e-9), 'peak raw %.2f clean %.2f'%(x[150:156].max(),c[150:156,0].max()))
+x=0.1*rng.normal(size=294); x[150:]+=3
+c=mv.clean_marker(np.c_[x,x]); print('step changed',np.flatnonzero(np.abs(c[:,0]-x)>1e-9), c[148:153,0].round(2), x[148:153].round(2))
+EOF
+grep -n -i "50,000\|sessions with jaw\|0.65\|Calinski\|five-sigma\|nose AUC\|jaw AUC" paper/10.1038-s41593-025-02114-x.txt | head -40
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'EOF'
 import re
-yrs=collections.Counter(re.search(r'ses-(\d{4})',b['path']).group(1) for b in img)
-print('image files by year', yrs)
-print('subjects with image', len({b['path'].split('/')[0] for b in img}), 'of', len({b['path'].split('/')[0] for b in B}))
+t=open('paper/10.1038-s41593-025-02114-x.txt').read()
+for kw in ['Calinski','0.65','five-sigma','12.57','Fig. 6e','embeddings','Code availability','Data availability']:
+    for m in re.finditer(re.escape(kw),t):
+        print('##',kw,':',t[max(0,m.start()-500):m.start()+600].replace('\n',' '));print()
 EOF
 ```
 
-```
-Installed 8 packages in 9ms
-174
-  BehavioralTimeSeries
-  BehavioralEvents
-  ElectrodeGroup
-  Units
-{'identifier': '440956', 'species': {'name': 'Mus musculus - House mouse', 'schemaKey': 'SpeciesType', 'identifier': 'http://purl.obolibrary.org/obo/NCBITaxon_10090'}, 'age': {'value': 'P121DT47217S', 'unitText': 'ISO-8601 duration', 'schemaKey': 'PropertyValue', 'valueReference': {'value': 'dandi:BirthReference', 'schemaKey': 'PropertyValue'}}, 'sex': {'name': 'Male', 'schemaKey': 'SexType', 'identifier': 'http://purl.obolibrary.org/obo/PATO_0000384'}, 'genotype': None}
-dict_keys(['age', 'sex', 'species', 'schemaKey', 'identifier'])
-later: image files 71
-  L BehavioralTimeSeries
-  L Units
-  L ElectrodeGroup
-  L ElectricalSeries
-  L BehavioralEvents
-image files by year Counter({'2019': 66, '2020': 4, '2021': 1})
-subjects with image 16 of 28
-```
-
-**Agent**
-
-Only 71 of 174 later-version files hold video (16 of 28 subjects), so whether `too_large` is the right block reason depends on which sessions have video. Checking that against the authors' 106.
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-cd  PYTHONPATH=. uv run --no-project --with numpy --with requests --with h5py --with remfile python - <<'EOF' 2>&1 | tail -40
-import mapvideo as mv, collections
-B=mv.list_assets("0.231012.2129")
-s=collections.defaultdict(lambda:[0,0])
-for b in B:
-    sub=b['path'].split('/')[0]; s[sub][0]+=1; s[sub][1]+=('+image' in b['path'])
-for k in sorted(s): print(k, s[k])
+cd  python3 - <<'EOF'
+import re
+t=open('paper/10.1038-s41593-025-02114-x.txt').read()
+for kw in ['Prediction of neural activity using','marker-based approach','Fig. 6: Prediction','Trial selection and','Extended Data Fig. 7']:
+    for m in list(re.finditer(re.escape(kw),t))[:3]:
+        print('##',kw,':',t[max(0,m.start()-200):m.start()+1800].replace('\n',' '));print()
+EOF
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  timeout 600 $TMPDIR/v/bin/python - <<'EOF'
+import zipfile, remfile, collections, map_video as mv
+z=zipfile.ZipFile(remfile.File(mv.ZENODO_DEPOSIT))
+il=z.infolist(); print(len(il), "%.1f GB"%(sum(i.file_size for i in il)/1e9))
+c=collections.Counter(i.filename.split('/')[0] if '/' in i.filename else i.filename for i in il)
+for k,v in c.most_common(60): print(v,k)
+for i in il:
+    if any(s in i.filename.lower() for s in ['emb','latent','r2','auc','pickle','.npy']) : print(i.filename, i.file_size)
 EOF
 ```
 
 ```
-sub-440956 [4, 2]
-sub-440957 [4, 4]
-sub-440958 [5, 4]
-sub-440959 [8, 8]
-sub-441666 [5, 5]
-sub-442571 [5, 4]
-sub-449141 [6, 6]
-sub-455219 [4, 3]
-sub-455220 [6, 6]
-sub-456772 [10, 10]
-sub-456773 [4, 3]
-sub-456774 [3, 3]
-sub-460432 [4, 4]
-sub-460434 [4, 4]
-sub-460436 [4, 4]
-sub-479121 [6, 0]
-sub-479149 [7, 0]
-sub-480133 [9, 0]
-sub-480134 [7, 0]
-sub-480135 [7, 0]
-[... 8 more lines not kept]
+34 9.4 GB
+6 final
+3 ephys_for_e2e
+1 area2anno.json
+1 auc_analysis.pickle
+1 auc_delay_data_new.pickle
+1 cal4cat-delay.pickle
+1 combined_methods_r2_new.pickle
+1 e2e_saliency_map_session_goode2e_bad_other.pickle
+1 example_e2e_data.pickle
+1 example_e2e_data_response.pickle
+1 example_images.npy
+1 fig6_example_jaw_data.pickle
+1 fig6_example_marker.pickle
+1 fig6_example_neurons.pickle
+1 mousebrainontology_2.csv
+1 mousebrainontology_heirarchy_cortexMaskExclusions21_sc.xlsx
+1 nn_and_shuffle_r2_thalamus_subnuclei_new.pkl
+1 r2_embed_cv_timeshift_long.pkl
+1 s1_like_neuron_fr.pkl
+[... 30 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  timeout 1200 $TMPDIR/v/bin/python - <<'EOF'
+import zipfile, remfile, pickletools, pickle, map_video as mv, numpy as np
+z=zipfile.ZipFile(remfile.File(mv.ZENODO_DEPOSIT))
+raw=z.read("session_latents.pkl")
+globs={arg for op,arg,pos in pickletools.genops(raw) if op.name in("GLOBAL","STACK_GLOBAL")}
+print(globs)
+strs=[arg for op,arg,pos in pickletools.genops(raw) if op.name in("SHORT_BINUNICODE","BINUNICODE")]
+print(len(strs), strs[:40])
+if all(g.startswith("numpy") for g in globs if isinstance(g,str)):
+    d=pickle.loads(raw)
+    def show(x,dep=0):
+        if isinstance(x,dict):
+            ks=list(x)[:5]; print(' '*dep,'dict',len(x),ks)
+            show(x[ks[0]],dep+2)
+        elif isinstance(x,(list,tuple)): print(' '*dep,type(x).__name__,len(x)); show(x[0],dep+2)
+        elif isinstance(x,np.ndarray): print(' '*dep,'array',x.shape,x.dtype)
+        else: print(' '*dep,type(x),x)
+    show(d)
+EOF
+```
+
+```
+{'numpy.core.multiarray scalar', 'numpy dtype', 'numpy ndarray', 'numpy.core.multiarray _reconstruct'}
+108 ['U12', '<', 'f4', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U12', 'U15', 'U15', 'U15', 'U15', 'U15', 'U15', 'U16', 'U16', 'U16', 'U16', 'U12', 'U12', 'U12', 'U12']
+ dict 106 [np.str_('SC026_080519'), np.str_('SC026_080619'), np.str_('SC026_080819'), np.str_('SC027_072919'), np.str_('SC027_073019')]
+   list 16
+     array (120, 112) float32
 ```
 
 **Agent**
 
 **A. Outcomes**
 
-The claims file has 30 claims. The notebook tests 3 and treats 27 as blocked.
+The claims file has 30 claims. The notebook tests 3 of them and treats the other 27 as blocked.
 
 | Claim | My outcome | Reason |
 |---|---|---|
-| link-authors-deposit | reproduced | Cell 16: all 16 of the 16 areas in `area2anno.json` have at least one dataset `anno_name` (162 of the 294 dataset annotations appear in the map). All 106 authors' sessions match by mouse and date (21 mice). The 5 SC038 days with two sessions each have exactly two dataset files. Both conditions of the criterion hold. |
-| data-scale | partially_reproduced | Neuron count holds (cell 18): 154,948 units with `unit_quality` good, 88,647 of them above 2 Hz. Of those that carry a CCF annotation (`classification` good), there are 69,453. The structure count does not hold as computed: "17 areas" counts nested structures twice (superior colliculus, MRN and SNr inside midbrain; VM, VAL and MD inside thalamus). Without the nesting, the listed groups give about 10, not more than 12. |
-| fig6e-marker-clustering | partially_reproduced (strictly, not_reproduced) | CH is 5.92 on the main set, 7.63 on the authors' 106, and at most 9.22 across seeds and variants (cells 20, 22, 23). Every value is outside 12.57 ± 1.26. Null mean 1.02–1.07 (paper 1.05 ± 0.54). Permutation p = 0/1000, i.e. below 0.001. Nose-type mice (3) and jaw-type mice (11) both occur. The criterion defines no partial outcome, so read literally it fails. |
-| fig2b-medulla-vs-midbrain, fig2b-area-ordering, edfig3-epochs, fig2e-method-improvement, edfig1-reliable-unpredicted | blocked (data_missing for most sessions; too_large for the rest) | They need the per-session autoencoder embedding, and fig2e also the end-to-end networks. Neither is in the pinned version. Raw video exists only in 71 files of version 0.231012.2129 (see B3). |
-| fig2-ordering-across-methods | blocked (same) | The marker-method ranking alone could be tested (see B4). |
-| fig3-thalamus-nonuniform, fig3e-nearest-neighbor, fig3f-thalamic-nuclei, thalamus-ev-not-rate, supfig2-noise-injection | blocked (same) | The neuron selection depends on embedding explained variance above 0.01. |
-| fig4b-medulla-leads, edfig6-offset-ev-correlation, fig5a-somatosensory-vs-alm, fig5b-po-vs-vm, fig5c-pretectal-vs-scm, fig5-significant-offsets, fig4e-alm-depth | blocked (same) | They need embedding explained variance at each time shift. |
-| fig6a-choice-from-video, fig6d-mouse-clustering, edfig7-performance-correlation | blocked (same) | They need the embedding decoder. |
-| fig6-marker-vs-embedding-decoding | blocked (same) | The marker half (0.88 response-epoch AUC) is testable from the markers but was not run (see B4). |
-| fig7b-jaw-differs, fig7c-modulation-nonuniform, fig7d-alm-midbrain-vs-medulla, edfig10-subtraction-consistent, supp-session-independent-autoencoder | blocked (same) | They need the embedding decoder's single-trial predictions or the embedding itself. |
+| link-authors-deposit | reproduced | Cell 11: all 16 of 16 areas have at least one annotation name in the dataset. Cell 12: all 106 of 106 deposit sessions match a dataset file, 106 distinct files, and every one of the 101 days has as many files as named sessions. |
+| data-scale | reproduced | Cell 16: in all 174 sessions there are 69,453 `classification`="good" units (46,658 above 2 Hz), spread over 13 major divisions with ALM counted apart. That passes the criterion, which accepts either the pre- or post-2 Hz count. The result depends on the reading: the paper's 106 sessions with the `classification` label give only 42,259 (they pass only with `unit_quality`), and the 71 sessions with video in the newest version fail both the unit count and the structure count. |
+| fig6e-marker-clustering | partially_reproduced | Cell 20: clustering by mouse is significant in all 20 runs (p = 0/1000). The null mean is 1.03–1.06, against the paper's 1.05 ± 0.54. Both kinds of mice occur (3–4 "nose" mice, 5–7 "jaw" mice). But the CH score is 6.3–10.8 in every combination of decoder reading, AUC kind and seed, so it is never within 12.57 ± 1.257. |
+| fig2b-medulla-vs-midbrain, fig2b-area-ordering, edfig3-epochs, fig2e-method-improvement, fig2-ordering-across-methods, edfig1-reliable-unpredicted | blocked (data_missing) | The pinned version holds no video: I checked the API, and 0 of 174 assets are `+image`. Version 0.231012.2129 has 71 video files, which cover only 34 of the paper's 106 sessions (cell 8). The end-to-end network and the embedding need raw video. |
+| fig3-thalamus-nonuniform, fig3e-nearest-neighbor, fig3f-thalamic-nuclei, thalamus-ev-not-rate, supfig2-noise-injection | blocked (data_missing) | The neuron set needs embedding explained variance above 0.01, and the embedding cannot be built (same reason as above). |
+| fig4b-medulla-leads, edfig6-offset-ev-correlation, fig5a-somatosensory-vs-alm, fig5b-po-vs-vm, fig5c-pretectal-vs-scm, fig5-significant-offsets, fig4e-alm-depth | blocked (data_missing) | All of these need explained variance from the embedding at each time shift. |
+| fig6a-choice-from-video, fig6d-mouse-clustering, edfig7-performance-correlation, fig7b-jaw-differs, fig7c-modulation-nonuniform, fig7d-alm-midbrain-vs-medulla, edfig10-subtraction-consistent | blocked (data_missing) | All of these need the embedding-based choice decoder or embedding predictions. |
+| fig6-marker-vs-embedding-decoding | blocked (data_missing), with a testable half | The embedding half cannot be run. The marker half (response-epoch AUC 0.88) could be computed from the dataset's tracking with the notebook's own decoder, and was not. |
+| supp-session-independent-autoencoder | blocked (data_missing; too_large for the subset that has video) | Cell 9: streaming one session's video takes about 3.5 h, so about 120 h for the 34 sessions with video, before any training. 72 of the 106 sessions have no video in any version. |
 
 **B. Problems**
 
-1. **[affects a conclusion]** Cell 18, data-scale. `areas_with_units` = 17 is the 16 overlapping groups of `area2anno.json` plus ALM. Six of the 16 are nested inside larger ones, so it is not a count of distinct structures at area level. About 132 dataset annotations fall outside the map (likely other isocortex, pallidum and so on) and were never grouped. The "more than a dozen" half of the claim is therefore not shown. The 17 cannot support "reproduced".
-2. **[does not affect a conclusion]** Cell 12/18, data-scale.
-   - The 200,922 units with an empty `anno_name` are exactly the `classification` "unlabelled" units. So the 154,948 `unit_quality` good units include 92,769 that have no CCF location.
-   - The count tied to locations is `classification` good: 69,453, or 46,658 above 2 Hz. In the authors' 106 sessions those figures are 42,259 and 28,606, both below 50,000.
-   - The criterion (all sessions, either filter) is still met, but the notebook does not point out that many of the units it counts have no CCF location.
-3. **[affects a conclusion: block reason]** Cells 0, 13, 14. The notebook says the raw video "is only in the later version" and blocks everything as too_large. I checked the archive API:
-   - Only 71 of the 174 files in 0.231012.2129 carry `+image`. They come from 16 of 28 subjects (66 from 2019). Subjects sub-479121 through sub-484677 have no video in any version, except a single file for sub-484676 (SC066).
-   - Matching subjects to mice by session counts, only about 35–40 of the authors' 106 sessions have video in the archive. For the other ~2/3, the right reason is data_missing, not too_large.
-   - The notebook prints the 71 but never relates it to the 106.
-4. **[affects a conclusion]** Cell 14 / blocked list. Parts of some blocked claims need only the markers, which are in the dataset:
-   - the marker arm of fig2-ordering-across-methods (ridge regression from five-frame jaw, nose and tongue features);
-   - the marker AUC of fig6-marker-vs-embedding-decoding (0.88, response epoch).
-   
-   Neither was run, and the notebook does not say these parts could be tested. The claims file also names the authors' go-cue-aligned embeddings (Google Drive) as the alternative input. The notebook rejects them as "not pinned" without trying them; that is a judgment call and should be stated as one.
-5. **[could affect a conclusion]** `mapvideo.decode_auc_fast` and `decode_auc`. The session AUC pools decision values from 20 differently fitted fold models into one ROC per bin. The paper leaves this open; the Methods describe averaging test-fold AUCs for the single-neuron analyses. Pooling versus averaging over folds can shift session AUCs around the 0.65 inclusion threshold, and so change the CH score. Only one reading was run, and it is not stated as an assumption.
-6. **[does not affect a conclusion]** Cell 20, fig6e session set.
-   - The main set is the 167 clock-checked sessions, the author's own choice. The paper's analysis uses the 106 sessions identified by the link claim, so that set should be primary.
-   - It is run as a variant. Its CH (7.6–9.2) is still out of tolerance, so the outcome does not change.
-7. **[does not affect a conclusion]** `mapvideo` module docstring. It says decoding uses "every 10th frame (34 ms)", but `STRIDE = 20` (68 ms) is what runs. Subsampling time bins is an undeclared author choice, although its effect on a mean over bins is small.
-8. **[does not affect a conclusion]** `clean_marker`.
-   - Velocity is computed across the whole concatenated session, including jumps between trial videos.
-   - A single bad frame also flags the next, genuine frame (on synthetic data, 2 frames were flagged for 1 spike).
-   - Both effects are minor (about 9 frames per 10,000).
-9. **[does not affect a conclusion]** Synthetic checks:
-   - `decode_auc_fast` agrees with sklearn `LogisticRegressionCV` to within 0.015 AUC across separations from 0 to 5.
-   - `marker_epoch` aligns bins and the centre frame (reading (b), columns 4:6) correctly.
-   - There is no train/test leakage: the penalty is chosen by inner cross-validation inside each outer training set.
-10. **[does not affect a conclusion]** Cell 0 calls link-authors-deposit "added by this attempt", but it is in the claims file. The notebook also implies the later version's size growth (53.6 GB to 65.7 TB) is video. The asset metadata lists ElectricalSeries (raw ephys) in those files, and only 28.9 TB is in video files.
+1. **[affects a conclusion] Cell 0 table / blocked claims: the authors' embeddings were never tried.** The claims file names "the authors' embeddings" (a Google Drive folder linked from the code's README) as the alternative input. The notebook never mentions trying it. I listed the Zenodo deposit: its `session_latents.pkl` holds 106 sessions, each a list of 16 arrays of shape (120, 112). Those look like spatial components, not per-frame time series, so they do not substitute for the embeddings. Whether the Drive embeddings are reachable was not checked. If they are, most of Figs. 3–7 could be tested against the dataset's spike times.
+2. **[affects a conclusion] `session_marker_aucs` / `marker_windows`: marker features may not match the paper.** Each marker enters as x and y (10 features, or 2 for a single frame). The Methods (Prediction of neural activity) give the marker features as "15-dimensional (3 markers times the 5 time points)", which means one value per marker per frame. Fig. 7b also uses "jaw height". The reading of one coordinate per marker was not run, and it could change which sessions reach 0.65 and therefore the CH score.
+3. **[affects a conclusion] Cell 12: trial selection differs from the authors' and was not investigated.** The dataset keeps more correct trials than the deposit's trial groups (median +27, equal in only 1 of 106 sessions). For SC065 the NWB file and the authors' own export agree at 276 trials, while `cal4cat` has 244. So the authors applied a further exclusion that the notebook does not reproduce. CH depends on which of roughly 35 sessions cross 0.65, so this could move the score.
+4. **[does not affect a conclusion] Cell 20: run-to-run spread exceeds the tolerance.** CH varies from 6.6 to 10.1 across seeds alone, which is more than the ±1.257 tolerance. The miss against 12.57 is consistent across runs, but the precision of any single run is low.
+5. **[does not affect a conclusion] `fit_logistic` docstring: the stated check is missing.** The docstring says it is "checked against scikit-learn in the notebook's data-check section", and no such cell exists. I ran the check myself: coefficients agree with sklearn to 3e-8 for every C in the grid, and also on separable data.
+6. **[does not affect a conclusion] I tested the other helpers on synthetic data, and they behave correctly.**
+   - `decode_auc` on random labels gives 0.480 ± 0.068 over 20 draws, so chance is correct and there is no leakage. Standardization is fit inside each outer training fold.
+   - `_auc` equals `roc_auc_score`, including with ties.
+   - `calinski_null` gives p ≈ 0.57 on unstructured data.
+7. **[does not affect a conclusion] `clean_marker`: outlier threshold computed per trial window.** The five-sigma velocity threshold is computed within each roughly 1 s trial window rather than across the session. In synthetic tests it touched only 1–2 transition frames and left movement amplitude unchanged.
+8. **[does not affect a conclusion] `marker_windows`: frame choice.** It takes the first frame at or after t, not the nearest as the docstring says. The difference is at most one 3.4 ms frame.
+9. **[does not affect a conclusion] Deviation from the paper's time bins.** The delay epoch is decoded at 10 bins spaced 100 ms apart instead of every 3.4 ms. This is stated as a run-time deviation.
+10. **[does not affect a conclusion] Cell 16, data-scale: "area groups" double-counts nested structures.** The count of 16 includes Thalamus together with its nuclei MD/VM/VAL, and Midbrain together with SC/MRN/SNr/PPN. The major-division count (13) is the valid one, and it still passes.
+11. **[does not affect a conclusion] Blocked reason wording.** The notebook says "need the video embedding". The archive-level reason is data_missing: the pinned version has no video, and 72 of the 106 paper sessions have none in any version. I confirmed both versions' asset lists via the API (version 0.231012.2129: 71 `+image` files, 65.7 TB).
 
-The clock check in cells 8–11 holds up: 5 sessions are on a 2× time base, 1 has trial videos likely attached to the wrong trials, and 1 is truncated, and none of them is in the authors' 106. I found no misreading of the paper in the claims file for the tested claims. The Fig. 6e legend's 0.6 display threshold and the Methods' 0.65 were both run.
+**C. What I could not check, and which output would have settled it**
 
-**C. What I could not check**
-
-- **Number of structures (data-scale).** I could not get a non-overlapping count. The notebook would need units per top-level Allen division (or per the paper's area list including "other isocortex"), counting each unit once, and the annotations that fall outside `area2anno.json`.
-- **Which of the 106 sessions have video in 0.231012.2129.** My figure of about 35–40 comes from matching session counts. A cross-tab of the authors' 106 keys against `+image` paths would settle it.
-- **Sensitivity of fig6e to the AUC definition.** It needs a run with fold-averaged AUC alongside the pooled AUC, with the resulting CH score and the sessions kept.
-- **Marker-only checks.** The marker response-epoch choice AUC (fig6-marker-vs-embedding-decoding) and the marker-ridge area ranking (fig2-ordering-across-methods) were not computed, so those parts could not be judged.
-- **The Zenodo deposit's member list.** It is not printed, so I could not confirm that no per-frame embeddings or per-neuron explained-variance files exist there. Printing `ZipFile.namelist()` with sizes would settle it.
+- **Units per major division (data-scale).** The table shows how many divisions have units, not how many units each has. If Olfactory areas, Cortical subplate or Pallidum have only a handful, the "more than 12" result is fragile. A per-division unit count would settle it.
+- **Pre-sample marker AUC for fig6e.** The notebook gives no chance-level check for the marker decoder. An AUC from the bins before sample onset, which should be about 0.5 as in the paper's embedding value of 0.51, would have provided one.
+- **Where the CH gap comes from.** These additional runs would show it:
+  - a run using only the vertical coordinate per marker;
+  - a run restricted to the trials in the deposit's `cal4cat` trial groups;
+  - the number of sessions and mice the paper's Fig. 6e selects, which the paper does not print;
+  - the per-session marker AUCs from the authors' `auc_delay_data_new.pickle`, if it holds them, shown for comparison only.
+- **Whether the Google Drive embeddings are accessible.** A cell attempting to fetch them and recording the result would settle whether 25 of the blocked claims can be tested.
+- **The marker half of fig6-marker-vs-embedding-decoding.** A response-epoch marker AUC per session, using the existing helper, was not produced.
 
 ## End of run
 
-16 turns, 6 minutes, $1.22 at API prices, result: success.
+18 turns, 4 minutes, $1.36 at API prices, result: success.

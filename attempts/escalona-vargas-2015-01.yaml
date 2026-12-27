@@ -1,0 +1,688 @@
+schema_version: 3
+id: escalona-vargas-2015-01
+datasets:
+  - archive: physionet
+    id: mmgdb
+    version: 1.0.0
+    doi: 10.13026/c2zw95
+    relation: primary
+paper: doi:10.1371/journal.pone.0140894
+date: '2026-12-03'
+entry: escalona-vargas-2015
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/47011435748
+outcomes:
+  - claim: cohort
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:cohort
+    measured:
+      - 25
+      - 15
+    notes: The dataset holds the 25 subjects of Table 1 (37w0d to 40w3d), each record as long as Table 1's minutes
+      analysed, with Table 1's days to delivery in the headers. From the headers 16 subjects delivered at most 3
+      days after the recording (reading a) and 15 fewer than 3 days after (reading b), which matches. The 11 excluded
+      recordings are not deposited.
+  - claim: example-subject-202
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:example-subject-202
+    measured:
+      - 1.09
+      - 15.0
+      - 11.16
+      - 23.77
+    assumed: true
+    seed_sensitive: false
+    notes: 'Under the primary combination (Hilbert-wavelet detection, range split, 3D CoG with Hilbert-amplitude
+      weights, 15 s lag, significant delays, left-right reading a, 3D distance) the 42 segments with delay of subject
+      202 run from 1.09 to 15.0 s and 11.16 to 23.77 cm, inside 0.9 to 17.6 s and 9.9 to 28.6 cm. Pairs among Q1,
+      Q3 and Q4 hold 52% of them, the crossed pairs have the largest median distances (22.3 and 21.7 cm against
+      12.8 to 18.2), and reading (b) holds too. 20 of 384 combinations match: the primary pipeline under both left-right
+      readings and distances, and 16 with the envelope detection, 2 of them without the bootstrap filter. The result
+      is fragile: the share of 0.52 is barely over half, and crossed reading (a) holds in 364 of 384 combinations.
+      With the artefact channels kept, the primary combination''s shortest distance is 8.9 cm and it does not match,
+      and 8 of 384 combinations match; with +y down 4 match. Under the seed plus 1000 to 4000 the primary combination''s
+      shortest delay is 0.94, 0.81, 0.94 and 0.81 s and it does not match, but 14 to 20 bootstrap combinations do
+      under each seed, so the outcome is the same under all five seeds. The 15 s maximum lag cannot give the paper''s
+      16 s delay; the criterion asks only that the delays fall within the widened range.'
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - Reproduced under 20 of 384 combinations of the readings, as the criterion allows (one combination suffices).
+  - claim: fig4a-speed-range
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig4a-speed-range
+    measured:
+      - 1.28
+      - 8.64
+    assumed: true
+    seed_sensitive: false
+    notes: 'Under the primary combination the subject averages run from 2.73 to 6.95 cm/s (grand average a; 2.66
+      to 6.62 under b). Both ends fall within tolerance in 8 of 384 combinations, four pipelines each under both
+      distances, all with the envelope detection (reading b) and no bootstrap filter: range split with scalar strength
+      and 15 s lag (1.28 to 8.64 cm/s, given as measured), median split with 3D CoG and 30 s lag (grand average
+      b, 1.27 to 8.94), median split with scalar strength and 15 s lag (1.38 to 10.14), and median split with scalar
+      strength, squared weights and 20 s lag (1.33 to 9.72). No combination with the Hilbert-wavelet detection of
+      ref 26 matches, and none with the bootstrap filter, run on all 48 pipelines, under any of the five seeds.
+      All subject averages lie inside 1.17 to 10.45 cm/s in 244 combinations; over all combinations the smallest
+      subject average runs from 0.52 to 3.85 cm/s and the largest from 3.10 to 20.62, so a match in 8 is weak evidence.
+      The artefact channels kept give the same 8 combinations (the range split one at 1.28 to 9.21 cm/s).'
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - The outcome rests on detection reading (b), the envelope threshold, whose factor of 1.5 is this attempt's
+        choice; the cited detection of ref 26 does not reproduce the range.
+  - claim: fig4b-median-speeds
+    outcome: partially_reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig4b-median-speeds
+    measured:
+      - 3.53
+      - 4.35
+      - 2.41
+      - 3.15
+      - 3.78
+      - 2.42
+    assumed: true
+    seed_sensitive: true
+    notes: 'No combination of 384 puts all six medians within 10% under the claim''s seed. Six put five within,
+      all Hilbert-wavelet detection with scalar strength, squared weights and left-right reading (b): range split
+      and 20 s lag without the bootstrap filter (3.53, 4.35, 2.41, 3.15, 3.78 and 2.42 cm/s, given as measured,
+      Q1-Q2 out), range split and 30 s lag with it (4.33, 3.71, 2.16, 3.12, 4.40, 2.23, Q1-Q3 out) and median split
+      and 20 s lag with it (Q1-Q2 out), each under both distances; 20 put four within. The primary combination gives
+      4.27, 4.39, 3.22, 3.29, 6.74 and 3.22 cm/s, three within. Among bootstrap combinations the best count is 5,
+      5, 5, 5 and 6 under the five seeds; under the seed plus 4000 the range split with 30 s lag (scalar strength,
+      squared weights, reading b) puts all six within, so the outcome depends on the seed. With +y down the best
+      is 4; with the artefact channels kept, 5.'
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+  - claim: fig4b-no-difference-within-orientation
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig4b-no-difference-within-orientation
+    assumed: true
+    seed_sensitive: false
+    notes: Judged on the primary combination with Tukey-Kramer on Kruskal-Wallis mean ranks at 0.01. Kruskal-Wallis
+      over the six pairs gives H = 18.0, p = 0.0029. The within-orientation comparisons give z = 1.65 (Q1-Q2 against
+      Q3-Q4), 0.68 (Q1-Q4 against Q2-Q3) and -0.49 (Q1-Q3 against Q2-Q4), against a critical 3.36; none is significant
+      by Fisher's LSD either (critical 2.58). Over all 384 combinations Tukey-Kramer finds one within-orientation
+      difference in 8 and none in 376; LSD finds one in 64. Under all five seeds the primary combination finds none.
+      The vertical orientation of the array and the artefact channels do not change it.
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - As a claim of absence it is judged on one pipeline, the primary combination, which follows the cited methods;
+        the other combinations are shown as variants.
+  - claim: fig4b-crossed-differ
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig4b-crossed-differ
+    assumed: true
+    seed_sensitive: false
+    notes: All four comparisons (Q1-Q4 and Q3-Q4 against Q1-Q3 and Q2-Q4) are significant at 0.01 with the crossed
+      pair faster in 56 of 384 combinations, 26 of them by Tukey-Kramer, 46 of the 56 under left-right reading (b),
+      all 56 without the bootstrap filter. Requiring a significant Kruskal-Wallis test for LSD removes none. The
+      first is the primary pipeline without the bootstrap filter under reading (b), where both post hoc tests find
+      all four. Under the primary combination the crossed pairs are faster in all four comparisons (z = -2.03 to
+      -2.94), none significant by Tukey-Kramer and one by LSD. Two or three are significant in 94 combinations and
+      fewer in 234. Of the 56, 2 also put five fig4b medians within tolerance and 16 none. Under the other seeds
+      2 to 8 bootstrap combinations also match; with +y down 26 combinations match, with the artefact channels kept
+      56.
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - The outcome rests mostly on left-right reading (b), Q1 upper on the subject's left; the paper's Fig 3a,
+        which fixes it, was not seen, and the dataset does not say which side is which.
+  - claim: fig5-more-active-q3q4
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig5-more-active-q3q4
+    assumed: true
+    notes: 'Summed over subjects, Q3-Q4 has more windows with over 20% of sensors active in both quadrants than
+      every other pair under all 8 combinations of detection, split and left-right reading (primary pipeline 750
+      against 726 to 735; envelope detection with range split 138 against 86 to 106). By the median over subjects
+      it is on top in 6 of 8. With the Hilbert-wavelet detection 4402 of 4770 pair windows are over 20%, so the
+      margins are small; per sensor that detection marks 74% of sensor-windows, and every window of the 7.2% of
+      sensors whose SNR exceeds 8.40, where T x SNR falls below 1. The ''< 20%'' class totals 356 windows under reading (a) and 43 under reading
+      (b) in the primary pipeline. With +y down the result holds in 0 of 8: the pair at the narrow end of the array,
+      labelled Q1-Q2 here, is on top in all 8, so the outcome rests on taking that end as lower. With the artefact
+      channels kept it holds in 8 of 8.'
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - The outcome rests on the assumption that +y is up, with the narrow end of the array at the symphysis; the
+        dataset does not say, and with +y down the claim does not hold.
+  - claim: fig6a-more-delay-q3q4
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig6a-more-delay-q3q4
+    assumed: true
+    seed_sensitive: false
+    notes: 'Q3-Q4 has the most segments with delay by the total in 80 of 192 combinations and by the median in 44,
+      together 84: 76 with the envelope detection and 8 with the Hilbert-wavelet detection, these 8 all with the
+      bootstrap filter. 38 of the 84 use the filter and 46 do not; one of the 46 is the envelope detection with
+      range split, 3D CoG and 15 s lag (122 against 79 to 102). Under the primary combination it has 181 against 132 to 196 (Q2-Q3 most),
+      and without the filter 648 against 558 to 714. Under the five seeds 38 to 44 bootstrap combinations match.
+      With +y down 6 of 192 match; with the artefact channels kept 80.'
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - The outcome rests on the assumption that +y is up (with +y down 6 of 192 combinations match), and mostly
+        on the envelope detection; the cited detection of ref 26 marks 74% of sensor-windows contractile, so nearly
+        every window is active in every pair.
+  - claim: fig6b-delay-count-test
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:fig6b-delay-count-test
+    assumed: true
+    seed_sensitive: false
+    notes: Q3-Q4 has significantly more segments with delay than Q1-Q2, Q1-Q3, Q2-Q3 and Q2-Q4, and not than Q1-Q4,
+      by Fisher's protected LSD in 1 of 192 combinations (envelope detection, median split, 3D CoG with squared
+      weights, 30 s lag, no bootstrap filter, left-right reading b; Kruskal-Wallis p = 0.0005); in it Q3-Q4 is also
+      on top in fig6a. The same with a 20 s lag meets it only without the Kruskal-Wallis condition (p = 0.0125).
+      Tukey-Kramer never finds more than two of the four. At least two of the four are significant in 9 combinations.
+      Under the primary combination Kruskal-Wallis gives p = 0.11 and no comparison is significant. No bootstrap
+      combination matches under any seed. With +y down no combination matches and none partly; with the artefact
+      channels kept the same one matches (Kruskal-Wallis p = 0.0006).
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+      - Reproduced under 1 of 192 combinations, by post hoc reading (b) only, and resting on the assumption that
+        +y is up (with +y down no combination matches).
+  - claim: multidirectional-propagation
+    outcome: reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:multidirectional-propagation
+    assumed: true
+    notes: Every horizontal and vertical pair has segments with delay in all 192 combinations; the fewest in such
+      a pair, summed over subjects, is 10. Under the primary combination the counts are 132 (Q1-Q2), 181 (Q3-Q4),
+      164 (Q1-Q4) and 196 (Q2-Q3). The vertical orientation of the array does not change which pairs are horizontal
+      or vertical, and the artefact channels kept give 192 of 192.
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+  - claim: high-speed-outliers
+    outcome: not_reproduced
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: claim:high-speed-outliers
+    measured:
+      - 36
+      - 39.26
+    assumed: true
+    seed_sensitive: true
+    notes: No combination of 384 meets every part under the claim's seed. Under the primary combination 36 segments
+      exceed 20 cm/s (reading a, given as measured) and 12 exceed 30 cm/s (reading b); the fastest is 39.26 cm/s
+      (subject 218, Q2-Q4, delay 0.56 s, 22.1 cm). Over combinations 1 to 164 segments exceed 20 cm/s and 0 to 49
+      exceed 30 cm/s. Eight pipelines give exactly two segments over a threshold. Two of them have a top speed in
+      36 to 44 cm/s. Under reading (b) the Hilbert-wavelet detection with range split, 3D CoG, 30 s lag and significant
+      delays (36.3 cm/s) has distances of 21.6 and 23.0 cm, outside 18 to 22, and under reading (a) the envelope
+      detection with median split, 3D CoG with squared weights, 30 s lag and significant delays (38.4 cm/s) has
+      distances of 14.3 and 20.4 cm; the five whose distances fall in 18 to 22 cm top
+      out at 30.3 to 34.9 cm/s. Under each of the four other seeds the Hilbert-wavelet detection with range split,
+      3D CoG with squared weights, 30 s lag and significant delays meets every part under reading (b) (top 36.7
+      cm/s, distances 19.5 and 20.8 cm), and under the seed plus 1000 also the envelope detection with range split,
+      scalar strength and 15 s lag (40.5 cm/s, 21.5 and 21.6 cm), so the outcome depends on the seed.
+    deviations:
+      - Contraction detection, CoG, delay and bootstrap follow the cited methods (paper, Methods, Recordings, paragraphs
+        1 and 2, citing Furdea et al. 2009 [ref 26], Furdea et al. 2011 [ref 24] and Govindan et al. 2008 [ref 27]);
+        mmg.py cites the passage for each parameter.
+      - Assumed, as the paper and the cited methods do not say, and run the same way in every combination. Ref 26's
+        clustering and threshold are applied to each sensor's own y(k), as the paper's 'for each sensor' asks, while
+        ref 26 sums y(k) over the sensors and fitted its threshold on such sums; per sensor it marks 74% of sensor-windows,
+        and ref 26 as written (one marker per record) would make every quadrant active in the same windows. The
+        CoG segments are centred before the correlation of ref 24 (eq. 3), which is uninformative on positions that
+        are never near zero; affinity propagation uses scikit-learn's default preference; channels whose SD exceeds
+        10 times the record's median channel SD are left out (6 channels in 4 records; kept as a variant); +y of
+        the sensor positions is up, with the narrow end of the array at the symphysis (+y down as a variant), and
+        channels named MR are on the subject's right.
+      - The 15 s maximum lag within the window is ref 24's (section II.C) and is run in addition to the claims file's
+        readings of 20 s and 30 s.
+      - Detection reading (b), the envelope threshold, uses 1.5 times the sensor's median window amplitude, a factor
+        chosen here.
+      - Post hoc reading (b), Fisher's LSD, counts a comparison only when the Kruskal-Wallis test is significant
+        at 0.01 (Fisher's protected LSD); the result without that condition is shown as a variant.
+findings:
+  - kind: other
+    about: data
+    severity: minor
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: finding-artefact-channels
+    statement: Four of the 25 records hold channels with artefacts far larger than the uterine signal, and nothing
+      marks them. Record 211_37w2d channel MLJ3 has an SD of 3473 pT (15,910 times the record's median channel SD,
+      values to 56,304 pT) and MLP3 36 pT; 235_39w0d MRC2 has 9808 pT (14,994 times); 229_39w1d MLP3 46 times and
+      202_38w0d MLI5 and MLI6 11 to 15 times. The project page describes the records as filtered and cleaned of
+      movement. Any analysis that weights sensors by amplitude, such as the paper's center of gravity, is dominated
+      by such a channel unless it is removed.
+  - kind: metadata_insufficient
+    severity: major
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: finding-orientation-undocumented
+    statement: 'The sensor positions (record sensorpositions, x, y, z in cm) carry no orientation; its only comment
+      is ''SARA sensors'', and neither the headers, the project page nor the figures figure1.png and figure2.png
+      (axes X, Y, Z in cm and channel names only) say which axis points to the fundus or which side is the subject''s
+      right. The paper''s quadrants (Q1 and Q2 upper, Q3-Q4 the lower pair, and which side is Q1) cannot be placed
+      on the array from the dataset alone. The channel names (MR at negative x, ML at positive x) and the array''s
+      narrowing towards row A suggest an orientation but do not state it, and the paper''s findings on the lower
+      pair change with it: with +y down, the pair found most active here is the upper one.'
+  - kind: metadata_error
+    severity: minor
+    notebook: reproduce_escalona_vargas_2015.ipynb
+    output: finding-array-figure-missing
+    statement: The project page says to 'Refer to SARAarray.eps or SARAarray.tif for diagrams of the apparatus';
+      neither file is in version 1.0.0, which holds figure1.png and figure2.png (2D and 3D views of the sensor positions)
+      instead.
+  - kind: data_missing
+    severity: minor
+    statement: The dataset holds the processed signals but not the per-sensor contraction markers, the active windows
+      or the delays the paper's counts and speeds rest on, so every result has to be rebuilt from a re-implementation
+      of the detection and cross-correlation, whose details the paper gives only by citation.
+  - kind: methods_unavailable
+    statement: 'Questions for the paper''s authors. (1) Contraction detection per sensor: was the threshold of Furdea
+      et al. 2009 (T = 1.179 exp(-0.273 SNR), clusters above T times the SNR) applied to each sensor''s windows
+      as written? Applied so, it marks 74% of sensor-windows contractile in these records, and nearly every window
+      is active in every quadrant; ref 26 sums y(k) over all sensors before the threshold, which gives one marker
+      for the whole array; what preference did affinity propagation use? (2) Were the CoG time series centred before
+      the cross-correlation of Furdea et al. 2011, and was the CoG the 3D position (ref 24, eq. 2) or a scalar signal
+      strength? (3) What was the maximum lag? Ref 24 uses 15 s within the window, while the Results report delays
+      up to 16 s. (4) Were only delays that passed the bootstrap test counted, and at what level? (5) Where were
+      the quadrant boundaries drawn, which end of the array (in the sensorpositions coordinates) was at the symphysis,
+      and which side is Q1 (Fig 3a)? (6) Were bad channels removed (for example MLJ3 in record 211, MRC2 in record
+      235)? (7) Was the grand average speed per subject (Fig 4a) the mean over all segments or of the pair means?
+      The outcomes of fig4a-speed-range, fig6a-more-delay-q3q4, fig6b-delay-count-test and fig4b-crossed-differ
+      depend on these choices; they match under some readings and not others.'
+verifications:
+  - date: '2026-12-03'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and
+      the claims file, with the paper's full text. The verifier tested _corr_valid, hdcc_within and kw_posthoc on
+      synthetic inputs and the detection helper on synthetic noise. It had no attempt record and took the claims
+      from the claims file. Its report is transcripts/escalona-vargas-2015/verifier-1-report.md.
+    results:
+      - claim: cohort
+        agrees: true
+        outcome: reproduced
+        reason: Cells 5 and 23 match the 25 subject IDs to Table 1, and gestational age runs from 37w0d to 40w3d.
+          Reading (b), fewer than 3 days, gives 15, the claimed value; reading (a) gives 16. The 36 recordings and
+          11 exclusions are not deposited and so are untestable, which the criterion accepts.
+        response: No change.
+      - claim: example-subject-202
+        agrees: true
+        outcome: reproduced
+        reason: 'The primary combination passes in cell 25: delays 1.09 to 15.0 s, distances 11.2 to 23.8 cm, Q1/Q3/Q4
+          share 0.52, crossed (a) and (b) both hold. 8 of 220 combinations match. The result is fragile: the share
+          of 0.52 is barely over half; the primary passes only under the claim''s own seed (cell 49), because under
+          other seeds the shortest delay is 0.81 to 0.94 s; and it fails with the artefact channels kept (cell 25
+          variant, shortest distance 8.9 cm). Crossed (a) holds in all 220 combinations, so it follows from the
+          geometry and does not discriminate. (Problems 5 to 7) The keep-bad variant was run only on the primary;
+          the 15 s lag cannot produce the paper''s 16 s delay, though the range test passes; the primary matches
+          under 1 of 5 seeds.'
+        response: The bootstrap now runs on all 48 pipelines and 20 of 384 combinations match, 16 of them with the
+          envelope detection. The keep-bad variant now runs on all 48 pipelines with and without the bootstrap (8
+          of 384 match with the channels kept), and +y down is run as a variant (4 match). The notes and conclusion
+          state the fragility (share 0.52, crossed reading a in 364 of 384, the primary only under the claim's seed
+          with 14 to 20 other bootstrap combinations matching under each seed) and that the 15 s lag cannot give
+          16 s while the criterion asks only that delays fall within the range. Outcome unchanged.
+      - claim: fig4a-speed-range
+        agrees: true
+        outcome: reproduced
+        reason: 8 of 220 combinations meet the criterion in cell 28, for example env/range/strength-abs/within15,
+          which gives 1.28 to 8.64 cm/s. These are 4 distinct pipelines, all using envelope detection without the
+          bootstrap. The primary gives 2.73 to 6.95 cm/s. Over all combinations the smallest subject average spans
+          0.70 to 3.85 and the largest 3.10 to 20.10, so one match out of many is weak evidence.
+        response: The matching combinations are listed (cell for fig4a) and named in the notes. With the bootstrap
+          on all 48 pipelines, 8 of 384 combinations match, the same 8; over all combinations the smallest subject
+          average spans 0.52 to 3.85 and the largest 3.10 to 20.62 cm/s, and the notes say a match in 8 is weak
+          evidence. Outcome unchanged.
+      - claim: fig4b-median-speeds
+        agrees: true
+        outcome: partially_reproduced
+        reason: At best 5 of 6 medians are within tolerance (hw/range/strength-sq/within20, no bootstrap, left-right
+          (b); cell 31), and no combination gets all 6. The primary gets 3 of 6, with Q2-Q4 at 6.74 against 4.06.
+          (Problem 3) The bootstrap reading was run on just 7 of the 48 pipelines; the 41 untested combinations
+          could change the outcome.
+        response: The bootstrap now runs on all 48 pipelines under all five seeds. Under the claim's seed the best
+          is still 5 of 6 (6 combinations, 2 of the 3 pipelines with the bootstrap). Under the seed plus 4000 one
+          bootstrap combination (hw/range/strength-sq/extended30, reading b) puts all six within, so seed_sensitive
+          is now true; the outcome stays partially reproduced, as the protocol takes the outcome under the claim's
+          own seed.
+      - claim: fig4b-no-difference-within-orientation
+        agrees: true
+        outcome: reproduced
+        reason: 'Under the primary combination with Tukey-Kramer, none of the three within-orientation comparisons
+          is significant: largest |z| 1.65 against a critical 3.36 (cell 34). 212 of 220 combinations agree.'
+        response: With the bootstrap on all 48 pipelines, 376 of 384 combinations find no within-orientation difference
+          by Tukey-Kramer. Outcome unchanged.
+      - claim: fig4b-crossed-differ
+        agrees: true
+        outcome: reproduced
+        reason: All four comparisons are significant with the crossed pairs faster in 56 of 220 combinations, 26
+          of them by Tukey-Kramer (cell 37). The primary has 0 by Tukey-Kramer and 1 by LSD. 46 of the 56 are under
+          left-right reading (b).
+        response: LSD now requires a significant Kruskal-Wallis test (Fisher's protected LSD), which removes none
+          of the 56. With the bootstrap on all 48 pipelines, 56 of 384 match, all without the bootstrap filter;
+          with +y down 26 match. A new cell shows that of the 56, 2 also put five fig4b medians within tolerance.
+          Outcome unchanged.
+      - claim: fig5-more-active-q3q4
+        agrees: true
+        outcome: reproduced
+        reason: Q3-Q4 has the largest total in all 8 detection x split x left-right cases (cell 39). Under the cited
+          detector the margin is small (750 against 735) because almost every window is active (problem 1). (Problem
+          2) Up and down are assumed (+y toward the fundus) and never run the other way; flipping them makes Q3-Q4
+          the upper pair, which bears directly on fig5, fig6a and fig6b. The dataset's figure1.png and figure2.png
+          were not inspected for orientation.
+        response: 'The per-sensor SNR and threshold are now printed: 7.2% of sensors have SNR over 8.40 and every
+          window marked, and ref 26 as written (summed over sensors) marks 488 of 795 windows but gives one marker
+          per record, which cannot make pairs differ; the per-sensor use is kept as the reading closest to the paper''s
+          ''for each sensor'' and is stated as an assumption. figure1.png and figure2.png were inspected (axes and
+          channel names only, no body orientation), and +y down is run as a variant: there the claim holds in 0
+          of 8 cases (the narrow-end pair on top). The outcome is kept, marked as resting on the assumption that
+          +y is up, which is now stated as a deviation; the orientation finding is raised to major.'
+      - claim: fig6a-more-delay-q3q4
+        agrees: true
+        outcome: reproduced
+        reason: 46 of 110 combinations meet it, all with envelope detection; 0 of 60 with the cited Hilbert-wavelet
+          detector do (cell 41). The primary has Q2-Q3 on top (196 against 181). (Problem 1) The cited detector
+          saturates and marks 74% of sensor-windows, which explains why fig6a fails in all 60 Hilbert-wavelet combinations.
+          Ref 26 also computes y(k) summed over all sensors, while the helper applies the formula to each sensor separately;
+          the per-sensor use of a formula fitted on summed data is an unstated assumption.
+        response: With the bootstrap on all 48 pipelines, 84 of 192 combinations match, 8 of them with the Hilbert-wavelet
+          detection (all with the bootstrap filter); the matches are listed. With +y down 6 of 192 match. The detector's
+          behaviour per sensor is shown (see fig5). Outcome unchanged.
+      - claim: fig6b-delay-count-test
+        agrees: true
+        outcome: reproduced
+        reason: 2 of 110 combinations meet it, both env/median/cog-sq, left-right (b), no bootstrap, uncorrected
+          LSD only (cell 43). One of the two (within20) has Kruskal-Wallis p = 0.0125, above 0.01, so a protected
+          LSD would not run; only extended30 (p = 0.0005) stands. Tukey-Kramer never finds more than 1 of the 4.
+          This rests on a single combination.
+        response: LSD now counts a comparison only when Kruskal-Wallis is significant at 0.01; the within20 combination
+          drops out and 1 of 192 matches (extended30, p = 0.0005), with the unprotected result shown as a variant.
+          With the bootstrap on all 48 pipelines Tukey-Kramer finds at most 2 of the 4. With +y down no combination
+          matches. The outcome is kept, as the criterion's reading (b) is met, with the notes saying it rests on
+          one combination and on +y up.
+      - claim: multidirectional-propagation
+        agrees: true
+        outcome: reproduced
+        reason: Every horizontal and vertical pair has segments with delay in all 110 combinations; the smallest
+          total is 23 (cell 45).
+        response: With the bootstrap on all 48 pipelines all 192 combinations hold; the smallest total is now 10.
+          Outcome unchanged.
+      - claim: high-speed-outliers
+        agrees: true
+        outcome: not_reproduced
+        reason: 0 of 220 combinations match (cell 47). Where exactly two segments qualify, either the distances
+          are 21.6 to 23.0 cm (outside 18 to 22) or the top speed is 31 to 35 cm/s (below 36). The primary has 36
+          segments over 20 cm/s and 12 over 30 cm/s. 41 of the 48 pipelines were never run with the bootstrap filter
+          (problem 3).
+        response: The bootstrap now runs on all 48 pipelines under all five seeds. Under the claim's seed 0 of 384
+          match. Under each of the other four seeds hw/range/cog-sq/extended30 with significant delays matches under
+          reading (b) (36.7 cm/s, distances 19.5 and 20.8 cm), so seed_sensitive is now true. The outcome stays
+          not reproduced, as the protocol takes the outcome under the claim's own seed.
+  - date: '2026-12-03'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: The full executed notebook of the first revision, with its conclusion cells and summary, the helper
+      module, the claims file, the attempt record and the entry's README, with the paper's full text. Its report
+      is transcripts/escalona-vargas-2015/verifier-2-report.md.
+    results:
+      - claim: cohort
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 26 gives 25 subjects, 37w0d to 40w3d, 16 at 3 days or fewer and 15 at fewer than 3 days. No
+          assumption is flagged and none is needed.'
+        response: No change.
+      - claim: example-subject-202
+        agrees: true
+        outcome: reproduced
+        reason: Cell 29 gives the primary combination at 1.09 to 15.0 s and 11.16 to 23.77 cm with a share of 0.52,
+          and 20 of 384 combinations match. The assumption is stated and reasonable. The 16 envelope matches rest
+          on 2 to 7 segments, so the primary combination is the substantive match.
+        response: No change.
+      - claim: fig4a-speed-range
+        agrees: true
+        outcome: reproduced
+        reason: Cell 33 gives 8 of 384, all envelope detection without the bootstrap. The assumption is stated. It
+          rests on the 1.5 envelope factor this attempt chose, and the notes call it weak evidence.
+        response: The verifier noted that cell 67 printed only counts, so "the same 8" was not shown. Cell 67 now
+          lists the 8 matching combinations with the artefact channels kept and prints that they are the same as
+          with the channels left out; the notes give the changed range (1.28 to 9.21 cm/s). Outcome unchanged.
+      - claim: fig4b-median-speeds
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agrees under the claim's seed (cell 37, best 5 of 6). The assumption is stated. It is seed-sensitive,
+          as all six match under the seed plus 4000 (cell 63). The verifier could not check that the protocol
+          makes the claim's seed decide.
+        response: 'No change. The rule is in docs/protocol.md, Author, step 3 ("Say how much the seed matters"),
+          which says the outcome is the one under the claim''s own seed and that a seed-dependent outcome is marked
+          seed_sensitive, as this one is.'
+      - claim: fig4b-no-difference-within-orientation
+        agrees: true
+        outcome: reproduced
+        reason: Cell 41 gives |z| at most 1.65 against 3.36. Judging it on the primary combination is stated and
+          reasonable.
+        response: No change.
+      - claim: fig4b-crossed-differ
+        agrees: true
+        outcome: reproduced
+        reason: Cell 45 gives 56 of 384, 26 by Tukey-Kramer. The assumption is stated. All 56 are without the bootstrap
+          filter and 46 use left-right reading (b). With +y down, 26 match (cell 66). The README row "Reproduced
+          (left-right reading b)" is not supported, as cell 45 has 10 of the 56 matches under reading (a).
+        response: The README row now reads "Reproduced (mostly left-right reading b, no bootstrap filter)". Outcome
+          unchanged.
+      - claim: fig5-more-active-q3q4
+        agrees: true
+        outcome: reproduced
+        reason: Agrees as the criterion is written (cell 48, 8 of 8). The assumption is stated but weak. With +y
+          down it holds in 0 of 8 (cell 66). The narrow-end-down orientation is inferred from the array's shape,
+          and nothing in the dataset documents it; the figures were inspected outside the notebook, so no output
+          shows them. The sentence that 7.2% of sensors have SNR over 8.3 and every window marked is not supported,
+          as cell 22 prints 0.075 for SNR over 8.3; the 0.072 is the share with T x SNR below 1, which happens at
+          an SNR of about 8.4.
+        response: Cell 22 now computes the SNR at which T x SNR = 1 (8.40) and uses it for the shares and the SNR
+          bins; 7.2% of sensors have SNR over 8.40, all with every window marked, and those with SNR 6 to 8.40 have
+          94% marked. Cells 21 and 23, the fig5 notes and the round-1 response say 8.40. Cell 16 now shows the dataset's
+          figure1.png and figure2.png, which give the axes and channel names and nothing about the body. The orientation
+          cannot be settled from the data; the outcome stays, marked as resting on +y up, with the +y down result
+          in the notes and the question in finding 5. Outcome unchanged.
+      - claim: fig6a-more-delay-q3q4
+        agrees: true
+        outcome: reproduced
+        reason: Cell 51 gives 84 of 192. The assumption is stated. With +y down only 6 of 192 match. The notes' example
+          for "38 of the 84 use the filter" is a match without the filter, which is ambiguous wording, not a wrong
+          number.
+        response: The notes now say that 38 of the 84 use the filter and 46 do not, and give the example as one of
+          the 46. Outcome unchanged.
+      - claim: fig6b-delay-count-test
+        agrees: true
+        outcome: reproduced
+        reason: Agrees, narrowly (cell 54, 1 of 192, protected LSD). The assumption is stated. Under Tukey-Kramer,
+          the reading that matches "Tukey's", the best is 2 of 4, which would be partially reproduced. With +y down,
+          0 match. It rests on one combination and on post hoc reading (b) only. The notes' "the same one matches"
+          with the artefact channels kept is not shown, as cell 67 prints only counts.
+        response: Cell 67 now lists the matching combination with the artefact channels kept and prints that it is
+          the same one (Kruskal-Wallis p = 0.0006), which the notes give. The outcome stays reproduced, as the criterion
+          accepts either post hoc reading; the notes already say it rests on one combination, on LSD only and on
+          +y up. MATLAB's multcompare tie handling is still unchecked, as MATLAB is not available here.
+      - claim: multidirectional-propagation
+        agrees: true
+        outcome: reproduced
+        reason: Cell 57 gives 192 of 192, minimum 10. It is flagged as assumed, but the outcome does not depend on
+          any assumption.
+        response: No change. assumed stays true because the counts come from the detection and orientation choices
+          stated in the deviations, though every reading gives the same result.
+      - claim: high-speed-outliers
+        agrees: true
+        outcome: not_reproduced
+        reason: Agrees under the claim's seed (cell 60, 0 of 384). The assumption is stated. It matches under all
+          four other seeds (cell 63), so the outcome rests on one bootstrap draw. The notes' "the one with a top
+          speed in 36 to 44 cm/s" drops a qualifier, as cell 60 lists a second pipeline with a top speed in that
+          window, env/median/cog-sq/extended30 under reading (a) at 38.37 cm/s.
+        response: The notes now name both pipelines, the Hilbert-wavelet one under reading (b) at 36.3 cm/s and the
+          envelope one under reading (a) at 38.4 cm/s with distances of 14.3 and 20.4 cm. The outcome stays not
+          reproduced under the claim's seed (docs/protocol.md, Author, step 3), with seed_sensitive true. The surrogate
+          rule of ref 27 is still unchecked against its source.
+    findings:
+      - finding: 1
+        agrees: false
+        severity: minor
+        reason: No finding is rated critical. Outside the request, on finding 1 (artefact channels, rated major),
+          the problem is evident from the values (cell 18, SD up to 15,910 times the median channel SD) and easy
+          to work around. Keeping the channels changes no outcome (cell 67). By the stated definitions it would
+          be minor.
+        response: Changed to minor, as the verifier gives. The protocol's minor covers a problem that is evident from
+          the values or easy to work around, and keeping the channels changes no outcome.
