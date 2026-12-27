@@ -1,94 +1,11 @@
-I ran `tools/readme_row.py 000947 --write`, which added the row `6 (+1) | 4 | 7 | 1` to README.md, and appended this subsection to the end of docs/pilot-notes.md. Nothing is committed.
+# schwab-2020, Schwab et al. 2020, second attempt
 
-### 000947, Schwab et al. 2020
+29 claims reproduced on the two datasets, 11 partially, five not reproduced and one, `fig1-vla-localization`, blocked for missing data; the link claim `unit-link` is left out of these counts and reproduced. 21 outcomes rest on an assumption and three depend on the random seed. The first verification round agreed with 46 of the 47 outcomes and gave `ccf-sensitivity` as reproduced where the record had not reproduced; the author took it, and moved `figs12-gpi-gpi-synchrony-low` to partially reproduced by leaving out a pair that is one neuron listed twice. The second round agreed with all 47, the author then proposed five changes, and a third round reviewed those five and agreed. It pins version 0.261214.1219 of 000947 and version 79104 of the Dryad deposit. The paper, Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin and Turner, "Neural activity during a simple reaching task in macaques is counter to gating and rebound in basal ganglia-thalamic communication" (PLoS Biol 18(10):e3000829), records single units in GPi and VLa of two monkeys during reaching, and reports that increases in firing are the most common response in both areas, that VLa changes begin before GPi changes, that correlations between GPi and VLa units are rare and unbiased, and that VLa firing dips slightly after GPi bursts and pauses at rest. The claims were written from the full text and the deposited MATLAB scripts, without the figure images; where a claim names both datasets, the spike times and trials of 000947 decide it and the deposit's stored values are reported beside it. Every claim could be tested but the localization of VLa by stimulation, whose mapping recordings are in neither dataset. Of the paper's 394 units 391 are found in 000947, and 98.6% of their rate functions match the stored ones at r > 0.9. VLa leads GPi (median onsets -83.0 and -51.5 ms, p = 0.021), but significantly in G and not in I (p = 0.45), and the lead is lost with the deposit's longer baseline trend alone (p = 0.072) and with all of 000947's own units (p = 0.38). GPi decreases lag VLa increases (-34.0 and -88.0 ms), 95.69% of comparisons conflict with gating, which says little by itself as 79.3% of the latency differences are of 50 ms or more, and the peaks of the cross-correlations are no larger than those of jittered controls. VLa decreases do not lead GPi increases (-80.0 and -81.0 ms, p = 0.67), noise correlations lie to the right of the shuffled ones at rest (p < 0.0025) and during movement (p = 0.035), and the leads in the preferred direction are not significant. VLa falls below its band after pauses only, by at most 0.21 percentage points, and not once shuffled events are kept inside rest, so that partial outcome is called weak. The five changes of round 3 rest on how the interspike-interval (ISI) function is filled before a trial's first spike and after its last, which the Methods do not say: a rule found from the deposit's own spike times gives back its stored functions (median r 1.00000) and lowers the VLa decreases from 162 to 124. It moved `increases-most-common` and `figs6b-form-consistent-across-directions` to reproduced and three claims to partially reproduced, among them `figs9-latency-magnitude`, which the record says is not good evidence, as the correlation is absent in spikes/s; the effect on the claims was known before the change was proposed, and the other claims keep the values of the whole spike train. Round 1 also found that the burst definition had been chosen for giving the paper's durations and that the action potential search cut off some troughs; the first is now justified by the cited definition and the second was corrected, with the choice of width changed after its results were seen. Round 2 found sentences the outputs did not support, among them that the core finding holds without naming the cases where the lead is lost, which were corrected. Of the 21 claims tested by both attempts 11 have another outcome than in `schwab-2020-01`: eight because the claims file changed, most by taking the paper's own unit list, two on a reading, and `fig4-ccf-rare` because the earlier code used 1 ms bins that do not fit the sample grid. The author was blind to the earlier attempt, though its summary was left in the checkout, unopened, and the release notes of the pinned version mentioned an independent reproduction attempt. The first clean run failed because `statsmodels` was missing from the requirements, which was fixed; the notebooks took about 5 and 24 minutes at first and 6 and 34 minutes after round 3.
 
-Six claims reproduced, four partially, seven not reproduced and one blocked
-on the dandiset. With outside data, counted apart: one reproduced. Two claims
-on data in other archives are blocked. Round 1 gave its own outcome for each
-claim from the notebook with its conclusions removed and agreed with all 21 as
-they then stood, but found that the reaction-time test of `behavior-rt-mt` ran
-on all 250 pre-MPTP files with trials, including files with motor cortex, SMA
-or VLp units only; restricted to the 165 files with units of the dandiset
-rule, reaction times differ neither between the animals (p = 0.89) nor between
-directions (p = 0.41), and the author changed the claim from partially
-reproduced to reproduced. Round 2 agreed with all 21 and nothing was proposed,
-so there was no third round. The paper reports single units in GPi and VLa of
-two macaques (NHP G and NHP I) during reaching, compares the onset and sign of
-their peri-movement changes with what gating of thalamus by GPi predicts, and
-tests correlations between simultaneously recorded GPi and VLa units, the VLa
-rate after GPi bursts and pauses, and a model thalamocortical cell. The link
-to the paper's unit list, the unit counts, rest rates, spike widths,
-hold-period ramps, responsive fractions, response forms, integrated change,
-onset latencies, the gating conflict fraction, directional units, spike and
-noise correlations, the VLa rate after bursts and the behaviour were tested,
-on units chosen by a rule built from the dandiset's location labels and the
-Methods' criteria, with the paper's unit list shown as a variant only. The
-VLa localization is blocked as `data_missing`, since the stimulation mapping
-is not public, the EMG onset as `methods_underspecified` and the simulation
-as `other`. Some outcomes rest on weak ground: four depend on the selection of
-units, as with the paper's records `hold-period-ramps`,
-`monophasic-more-in-vla` and `fig3a-vla-leads-gpi` would be reproduced and
-`fig3b-gpi-decr-lag-vla-incr` partially reproduced; in
-`fig3b-gpi-decr-lag-vla-incr` the GPi median is 0.2 ms inside its tolerance;
-the hold-period fractions and the 95.4% of comparisons that conflict with
-gating equal their chance levels (98.4% and 99.0% with random alignment, 95.1%
-with shuffled onsets); with random alignment the detector finds a decrease in
-33.7% of VLa unit-directions (44.2% in the data), which may pull the VLa
-decrease onsets of `fig3c-vla-decr-lead-gpi-incr` late; and in
-`fig5-vla-decrease-after-gpi-bursts` bursts last 67.1 ms against the paper's
-24 ms and the per-pair test is at chance, so that outcome says little about the
-paper's finding. The author used the open access full text, and took the
-paper's unit list and analysis code from its Dryad deposit, read from the
-Zenodo mirror (record 4000719) as the Dryad download API requires a token.
+The dataset was converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb). Six pairs of units on different channels of one file share 88% or more of their spikes in 000947, where 2.9 to 7.9% are expected, so one neuron seems to be listed as two units, and nothing in the units tables marks them (critical); in I_170518_2 the two trains are identical (18,841 spikes each). One of the pairs, G_140728_1 channels 1 and 2, is also in the paper's unit list on Dryad as two GPi units (critical). The pre-MPTP files hold more units than the paper analysed and do not say which it kept: 208 GPi and 255 VLa units meet the minima of the Methods, against 209 and 185 in the paper (major). 21 of the 254 pre-MPTP files have no curated `units` table, and eight of them hold 13 of the paper's units, found only among the sorted units; 18 units are labelled "Thalamus" without a nucleus, 15 of them VLa in the paper; 38 of the 231 sessions of the deposit's behaviour tables are absent; and 87 of Gaia's 119 pre-MPTP sessions have no time of the return to the home key, which the paper's definition of rest needs (all major). The two units of G_140524_1 channel 3 have other activity in 000947 than in the deposit, and the files do not show which is right (major). In the Dryad deposit two records of Isis hold the spike-density functions of another unit, about half of the movement durations are missing, and the pair data name no units and hold 433 pairs where the unit list can form 374 (all major). Three of the paper's units are not in 000947, one pre-MPTP file has no trials table, movement starts before the cue in 279 trials of Isis, and the EMG and the stimulation mapping are not in the files (all minor). Of the 11 findings of the earlier attempt on the data, six are fixed in this version, two partly fixed and three still present. In the paper and its code, the stored onsets use a baseline fitted from -1500 ms to the cue where the Methods give 700 ms, and with the ISI rule this changes the outcome of eight claims; with both, 000947 gives the paper's lead of VLa decreases (-108.0 against -59.0 ms, p = 0.017). The deposited script gives leads of 15.5, 19.0 and 13.5 ms for S8A to S8C Fig where the paper prints 28, 28.5 and 29.5, a rank sum test finds a difference between the simulated onsets of S7 Fig, and the printed p-values of the noise correlations come from a two-sided test where the Methods describe a one-sided one. Ten questions are put to the paper's authors, among them which rule left 332 and 372 noise correlations of 866 in the deposit, when the stated rule leaves out none of the 742 here, how the ISI function was filled at the ends of a trial, how bursts and their surrogates were made, and over how many ms the simulated correlation was spread. Questions on the claims file went to a reader in `questions/schwab-2020.yaml`.
 
-The dandiset was converted by CatalystNeuro (catalystneuro/turner-lab-to-nwb).
-It holds more GPi and VLa units than the paper analysed (268 GPi and 279 VLa
-units under its own labels and the Methods' rate criteria, against 209 and
-185) and does not say which units the paper kept; the paper's unit list is
-only in its Dryad deposit. No identifier links a neuron recorded over
-consecutive files: 97 of the paper's 394 units span 2 to 5 files, and the
-dandiset stores them as separate units. Location labels are inconsistent: GPi
-and VLa are written GPI and VLA in some files, 54 Gaia thalamic units are
-labelled only "Thalamus" (25 of them are VLa units in the paper), and 33 Isis
-units have an empty location and no channel id. 30 of the 394 units the paper
-analysed are not among the curated units, and 21 of 254 pre-MPTP files have no
-curated units; 13 of them hold sorted clusters in processing/ecephys/units
-(124 in all) whose only columns are spike times, unit name and location, and 8
-have no such table. The electrode coordinates put the electrodes labelled VLa
-ventral of those labelled VLp, if z is ventral positive as the column
-description says, where the paper places VLa dorsal of VLp, and the files do
-not say how the labels were assigned. Other findings: in all 254 pre-MPTP
-files the session_start_time is two days after the date in the session_id;
-sort labels are letters in some files and numbers in others, and the unit
-quality column is missing from some files and holds free text (for example
-"B -> C") in others; error trials are flagged only in the 127 of 253 files
-with trials that have an error_onset_time column, and movement ends are
-missing from 87 files, all of them Gaia, so the Methods' trial exclusion can
-be applied only in part; I-160616-4 has no trials table, though it has 5
-curated units and raw data, and one spike train is stored twice in I-170518-2,
-as two M1-S units on channels 40 and 43; the pre-MPTP files name the paper only
-by its bioRxiv preprint; the EMG of S3 Fig is in the Dryad deposit and not in
-the dandiset; and the paper gives 218 VLa units and 94% responsive VLa units
-in the Results where Table 1 gives 185 and 88.1%, and Fig 3C onsets of -62 and
--108 ms where Table 1 gives -76 and -95.5 ms.
+The author's points on the protocol: `entry.py check` rejects the staged path that the Dryad guide tells notebooks to read, so the path was built from parts; it wants one seed per claim, but several criteria reuse the surrogates of `fig4-ccf-rare`, whose seed was used for all of them; it does not say whether extra seeds may use fewer draws, and fewer were used for the burst averages and S5 Fig; it does not say whether an outcome that changes under a reading the claims file did not choose counts as assumed, and most were marked so; `measured` cannot hold a value that does not exist, so it was left out for `fig5-vla-decrease-after-gpi-bursts`; "negative on average before" in `fig5d-pauses-follow-bursts` has no window, and 200 ms was used; "less than the SD bands" in `figs5-detection-bias` does not say which band, and the wider was used; the protocol counts duplicate units once where the claims file counts every record of the paper's list, which was followed with the result without the duplicate shown; and release notes can reveal an earlier attempt to a blind author, of which the protocol does not warn.
 
-The notebook ran in 687 s in the first clean run, `tools/entry.py all` took
-798 s after round 1, and the notebook ran in 18.9 minutes after round 2. A
-first run computed the burst surprise with log10, which gave bursts far longer
-than the paper's, and the natural log was then used, with log10 kept as a
-variant; a first burst control that did not keep the shifted events in rest
-periods was fixed before the conclusions were written. Round 2 found
-statements the outputs did not support, among them that two outcomes depend
-on the selection of units where four do, the README run time and two findings
-with no output behind them, and these were corrected; in the revision the
-author also found that I-160616-4 has curated units and raw data, which the
-record had said it lacked. A Zenodo search command was denied by the permission
-system and rerun without the `rm` it included, and untracked files in the
-repository root that the author did not create were left alone. The author's
-points on the protocol: whether the paper's unit list, a selection of units,
-may be used as an outside input; a Dryad download that needs a token; no null
-for the clock check of spikes with a trial table, as shifted labels and
-offsets both carry the target's effect; no data category for a simulation; a
-criterion that defines only the reproduced case; a method error found after a
-first run; a control first run not as the criterion stated; and no rule for a
-reported fraction that matches its chance level.
+**Summary**
+
+Most of the paper's case against gating and rebound holds up in this data. Firing increases were commonest in GPi and VLa, spike correlations between the two were rare, and VLa changes led GPi changes (median onsets -83.0 and -51.5 ms), though significantly in only one monkey. VLa decreases did not lead GPi increases, unless the data are processed by steps found in the authors' deposit but not the Methods. Noise correlations differed from chance, possibly because the authors excluded pairs by a rule they do not describe, and VLa dips after GPi bursts were absent and those after pauses weak. The stimulation mapping that located VLa could not be tested because its recordings are not public.
