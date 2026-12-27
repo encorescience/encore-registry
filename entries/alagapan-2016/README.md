@@ -23,9 +23,9 @@ electrode distances of three patients stimulated at 10 Hz, and the output of the
 | p001-peak-shift-after | Reproduced (assumption: search range) |
 | p001-endogenous-after | Reproduced |
 | p001-stimulation-after | Reproduced |
-| p005-endogenous-during | Reproduced (assumption: endogenous peak) |
+| p005-endogenous-during | Reproduced (assumption: endogenous peak or unit of the test) |
 | p005-endogenous-after | Reproduced |
-| p005-stimulation-during | Reproduced by the letter of the rule only (assumption: band width) |
+| p005-stimulation-during | Reproduced (assumption: electrode 4 left out) |
 | p005-stimulation-after | Reproduced |
 | p008-endogenous-during | Reproduced |
 | p008-stimulation-during | Reproduced |
@@ -36,19 +36,22 @@ electrode distances of three patients stimulated at 10 Hz, and the output of the
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The shift of P001's peak frequency during stimulation depends on the range searched for the peak, which
-the paper does not give. The two ranges fixed in the claims file do not show it. A search from 7 Hz gives
-nearly the printed values (8.95 Hz, p = 0.0114, against 9 Hz and 0.010).
+the paper does not give. The two ranges fixed in the claims file do not show it. With electrodes
+averaged over trials, a search from 7 Hz to 10, 11 or 12 Hz gives exactly the printed values (9 Hz, p = 0.010), and
+with trials averaged over electrodes a search from 7 Hz gives nearly those (8.95 Hz, p = 0.0114).
 
-The decrease of P005's 10 Hz power with eyes open during stimulation is significant only with a wider band
-than the authors used, or without electrode 4, whose deposited spectra and indices do not match.
+The deposited indices of P005's electrode 4 are 0 in every trial, though its spectra are in the file, so the authors
+seem to have left it out. Without it the decrease of P005's 10 Hz power during stimulation has the printed p-values.
+With it, the decrease with eyes open is significant only with a wider band than the authors used.
 
 Within 20 mm of the stimulated electrodes some power remains at 30 to 50 Hz during stimulation, which may be
 artifact. It may add to the rise at 10 Hz there. With the pairs that show it left out the rise is smaller
-(0.076 against 0.114) and still significant.
+(0.076 against 0.114). It is still significant with the order of distance rows used here, but in only 41 to 45% of
+random orders of the rows whose trial is assumed. The local rise itself (S5 Fig) is found under every order.
 
 Checks made on the data: the file's MD5; trial, electrode and frequency counts; repeated trials (none);
-the match of distance rows to trials, through the stimulating electrodes, and every other match for the
-trials of P005 they do not settle; the deposited MIs against the
+the match of distance rows to trials, through the stimulating electrodes, and other matches for the trials they do
+not settle (13 of 17 in P005, 20 of 28 in P001); the deposited MIs against the
 spectra; the network spectra against their series; the example series of the summation model against a
 rebuilt model and against the parameter sweep.
 
