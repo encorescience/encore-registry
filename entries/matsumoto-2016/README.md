@@ -56,12 +56,13 @@ reasoning and the differences from the paper's method.
   paper prints p = 0.05 and calls it not significant. The numbers agree, and the outcome is a matter of rounding. With
   spike and odor times in whole milliseconds p is 0.0503 to 0.0513, which would be reproduced.
 - Two claims on the share of single neurons depend on a test the paper does not name. A reader answered this attempt's
-  questions ([`questions/matsumoto-2016.yaml`](../../questions/matsumoto-2016.yaml)) and amended both criteria to two readings, an
+  first questions ([`questions/matsumoto-2016.yaml`](../../questions/matsumoto-2016.yaml)) and amended both criteria to two readings, an
   unpaired t-test and the test chosen by the Methods' normality rule. For `fig5s1h-air-puff-below-nothing-share` the second
-  would be reproduced (p = 0.02) and the first is not (p = 0.062); the first is assumed. For
+  would be reproduced (p = 0.02) and the first is not (p = 0.062); the first is assumed, as the
+  criterion says. The counts implied by the paper's printed chi-square favour the second, and a question to a reader on the weighting of the two is open. For
   `fig5s2c-late-discrimination-share` neither reproduces the claim over all neurons.
-- The files have two more neurons than the paper uses, not marked in the files or the dataset's README. All are used, and each result on the low reward tasks is also shown for
-  every way of leaving out two.
+- The files have two more neurons than the paper uses, not marked in the files or the dataset's README. All are used, and the outcome
+  of each claim about the low reward tasks is also shown for every way of leaving out two.
 
 Checks made on the data: the files' SHA-256 digests against Dryad's list; counts of neurons, mice, trials and outcomes
 against the paper; outcome probabilities, by session, and event times; spike and lick order and refractory violations; a shared clock of spikes,
