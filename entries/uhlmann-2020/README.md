@@ -24,7 +24,7 @@ participants are not in the record, so the group model could not be rerun, and t
 | figs1-prep-threshold-direction | Reproduced |
 | table1-passive-over-active | Reproduced |
 | passive-over-active-visual-areas | Reproduced |
-| table1-active-over-passive-none | Blocked: data missing |
+| table1-active-over-passive-none | Blocked: data missing, tested in part |
 | table1-other-over-self | Reproduced |
 | table1-self-over-other | Blocked: data missing |
 | table2-interaction-parietal | Reproduced |
@@ -36,9 +36,16 @@ participants are not in the record, so the group model could not be rerun, and t
 | figs2-no-overlap-with-other-over-self | Reproduced |
 | tables2-precentral-over-baseline | Reproduced |
 
+Two of the reproduced claims need a caveat. The absence of a hand identity effect on slopes holds for the deposited
+slopes, but one of two refits finds an effect (p = .048) on the standard deviation, which is how the paper defines the
+slope. The cover of 14 visual regions rests on one voxel in the left cuneus. For active over passive, the T map can be
+computed exactly from the two baseline maps where both have values, and no voxel there passes the threshold; the other
+parts of the brain cannot be tested.
+
 Checks made on the files, in the notebook's data check: the design and trial counts against the paper, the share of
 excluded trials, participants deposited twice, the ranges of all variables, the threshold in the map headers
-against the degrees of freedom, and every row of Tables 1, 2 and S2 against the maps and the AAL atlas.
+against the degrees of freedom, every row of Tables 1, 2 and S2 against the maps and the AAL atlas,
+and two releases of that atlas against each other.
 
 The attempt record, with the numbers, the differences from the paper's method and the problems found, is
 [`attempts/uhlmann-2020-01.yaml`](../../attempts/uhlmann-2020-01.yaml).

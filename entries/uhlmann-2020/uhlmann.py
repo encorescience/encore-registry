@@ -10,8 +10,11 @@ Where the parameters come from:
   three more than 8 mm apart, SPM's default table, which is the layout of the paper's tables
   (standard choice).
 - AAL atlas: Tzourio-Mazoyer et al. 2002, as the paper cites, in the "AAL for SPM12" release
-  (ROI_MNI_V4). The paper does not state the release. AAL2 (ROI_MNI_V5) is run as a variant
-  where the outcome could depend on it, and gives the same counts.
+  (ROI_MNI_V4). The paper does not state the release. AAL2 (ROI_MNI_V5) is compared with it
+  region by region in the notebook, and every region an outcome uses has the same voxels in both.
+- `agency_from_baselines`: not a method of the paper. In one general linear model with one error covariance
+  for all voxels, the T of a difference of two contrasts is a fixed linear combination of their Ts. Its two
+  coefficients are fitted to the deposited maps, and the fit's error shows whether the relation holds.
 """
 
 import gzip
@@ -63,6 +66,13 @@ def open_zip(key):
     if found != MD5[key]:
         raise ValueError(f"{key}: MD5 {found}, the record gives {MD5[key]}")
     return zipfile.ZipFile(io.BytesIO(content))
+
+
+def readme_lines():
+    """The text of the record's readme.pdf, which defines the columns, line by line."""
+    import pypdf
+    pages = pypdf.PdfReader(io.BytesIO(read_bytes(URL.format("readme.pdf")))).pages
+    return [line.strip() for page in pages for line in page.extract_text().splitlines()]
 
 
 def load():
@@ -206,6 +216,14 @@ def clusters(map_, structure=NEIGHBOURS):
         maxima = sorted(((mni(map_, i), float(t[tuple(i)])) for i in np.argwhere(mask & peak)), key=lambda m: -m[1])
         out.append({"mask": mask, "size": int(mask.sum()), "maxima": maxima})
     return sorted(out, key=lambda c: -c["size"])
+
+
+def agency_from_baselines(maps, where):
+    """a, b and the largest error of T(passive over active) = a T(passive) - b T(active), least squares over `where`."""
+    x = np.column_stack([maps["pas-baseline"][where], -maps["act-baseline"][where]])
+    y = maps["passive-active"][where]
+    (a, b), *_ = np.linalg.lstsq(x, y, rcond=None)
+    return a, b, np.abs(x @ [a, b] - y).max()
 
 
 def spaced_maxima(cluster, distance=8, number=3):
