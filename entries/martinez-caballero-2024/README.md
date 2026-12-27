@@ -45,8 +45,9 @@ percentage implies, `epm-latency-total-entries-ns` would not be reproduced. Over
 control, `fig2-social-interaction` would be reproduced.
 
 Checks made on the data: group sizes; the ranges of all 34 measures; CPP score against post-C minus
-pre-C; times against the lengths of the tests; the 48 means of Table 1; repeated rows and columns;
-%EOA against the entries. The problems found, the reasons for each outcome and the differences from
+pre-C; times against the lengths of the tests; the 48 means of Table 1; repeated rows, repeated
+measures, and measures repeated between groups; the SEMs of Table 1; the readme's list of columns; %EOA
+against the entries. The problems found, the reasons for each outcome and the differences from
 the paper's method are in
 [`attempts/martinez-caballero-2024-01.yaml`](../../attempts/martinez-caballero-2024-01.yaml).
 
