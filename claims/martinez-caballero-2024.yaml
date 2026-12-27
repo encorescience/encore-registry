@@ -37,12 +37,14 @@
 #   - CPP sample. Methods 4.3.6 excludes 3 mice for initial bias, which leaves 41, but F(3,35) and
 #     F(1,35) imply 39. The other two are not explained.
 #   - Figure 4 panels. The Results cite 4a for the CPP score and 4b for compartment time; the legend
-#     has them the other way round (4a time, 4b score). Sources below follow the legend.
+#     and the Discussion (paragraph 7) have them the other way round (4a time, 4b score). Sources
+#     below follow the legend.
 #   - Tail suspension latency. The paper prints p < 0.002 for F(3,40) = 5.714, which gives p = 0.0024.
 #   - ISI and attack in episode 4. The Results call the correlation negative; Table 3, as the supplied
 #     text has it, prints r = 0.369 with no minus sign.
 #   - %TOA and avoidance/flee in episode 4. The Results and the lower half of Table 3 give p < 0.05,
-#     but the upper half, as supplied, has one cell too few in that row and no r for the pair.
+#     but the upper half, as supplied, has one cell too few in that row (13, not 14). Its one open arm
+#     value, r = 0.366, can belong to TOA or to %TOA, and the r of the other is not printed.
 #   - CPP score and LOA. The Results report a correlation at p < 0.01; Table 3 has no LOA column.
 #
 # Details the paper leaves open, with the readings used in the criteria:
@@ -52,6 +54,10 @@
 #     sentence names (three for four groups, two for three).
 #   - Levene's test. The centre (mean or median) is not stated. It matters only where the paper does
 #     not print the classic ANOVA's degrees of freedom.
+#   - Pre-C value of the CPP. Methods 4.3.6 records the time in each compartment for 15 min on each of
+#     3 consecutive days and does not say which gives pre-C. Readings: (p) the third day, the last
+#     before conditioning; (q) the mean of the three days. Where the data hold one pre-C value per
+#     mouse, that value is used.
 #   - Sample of the correlations (all 44 mice or the 34 defeated), see the correlation claims.
 schema_version: 2
 paper: doi:10.3390/ph17091203
@@ -69,11 +75,32 @@ claims:
     p: 0.05
     p_relation: "<"
     n: 34 defeated mice (10 vehicle, 12 7-NI7, 12 7-NI12)
+  expected:
+  - quantity: mean threat time, vehicle + SD, episode 1
+    value: 15.89
+    tolerance: 2.77
+  - quantity: mean threat time, vehicle + SD, episode 4
+    value: 10.32
+    tolerance: 2.17
+  - quantity: mean threat time, 7-NI7 + SD, episode 1
+    value: 14.01
+    tolerance: 3.33
+  - quantity: mean threat time, 7-NI7 + SD, episode 4
+    value: 8.32
+    tolerance: 1.84
+  - quantity: mean threat time, 7-NI12 + SD, episode 1
+    value: 6.84
+    tolerance: 1.53
+  - quantity: mean threat time, 7-NI12 + SD, episode 4
+    value: 6.4
+    tolerance: 1.59
   criterion: Mixed ANOVA of threat time with treatment (vehicle + SD, 7-NI7 + SD, 7-NI12 + SD) between
     mice and days (first and fourth episode) within mice (Methods 4.5). Reproduced when the days
     effect has p < 0.05 and threat time is higher in the first episode; partially reproduced when
     the direction holds without significance. The interaction, which the paper reports as not
-    significant, and the F value are reported beside the paper's.
+    significant, and the F value are reported beside the paper's. The expected
+    values are the means of Table 1 and the tolerances its SEMs; when the tests hold but a mean is
+    outside its tolerance, the claim is partially reproduced.
 - id: defeat-threat-lower-7ni12
   statement: Mice given 12.5 mg/kg 7-NI spent less time under threat from the resident than mice given
     vehicle, over the first and fourth episodes together.
@@ -91,12 +118,27 @@ claims:
     p: 0.05
     p_relation: "<"
     corrected: Bonferroni
+  expected:
+  - quantity: mean threat time, vehicle + SD, episode 1
+    value: 15.89
+    tolerance: 2.77
+  - quantity: mean threat time, vehicle + SD, episode 4
+    value: 10.32
+    tolerance: 2.17
+  - quantity: mean threat time, 7-NI12 + SD, episode 1
+    value: 6.84
+    tolerance: 1.53
+  - quantity: mean threat time, 7-NI12 + SD, episode 4
+    value: 6.4
+    tolerance: 1.59
   criterion: The mixed ANOVA of defeat-threat-declines (Methods 4.5), then Bonferroni post-hoc
     comparison of the treatment groups on the two episodes together (Table 1 legend). The family is
     open; readings (a) all three pairs, (b) the two comparisons with vehicle + SD. Reproduced
     when the treatment effect has p < 0.05 and 7-NI12 + SD is below vehicle + SD at corrected
     p < 0.05; partially reproduced when only one of the two tests is significant, with that
-    direction.
+    direction. The expected
+    values are the means of Table 1 and the tolerances its SEMs; when the tests hold but a mean is
+    outside its tolerance, the claim is partially reproduced.
 - id: defeat-avoid-latency-shorter-7ni12
   statement: Mice given 12.5 mg/kg 7-NI had a shorter latency to avoid or flee the resident than mice
     given vehicle, over the first and fourth episodes together.
@@ -115,12 +157,27 @@ claims:
     p: 0.05
     p_relation: "<"
     corrected: Bonferroni
+  expected:
+  - quantity: mean latency of avoidance/flee, vehicle + SD, episode 1
+    value: 26.52
+    tolerance: 13.71
+  - quantity: mean latency of avoidance/flee, vehicle + SD, episode 4
+    value: 5.15
+    tolerance: 1.53
+  - quantity: mean latency of avoidance/flee, 7-NI12 + SD, episode 1
+    value: 2.69
+    tolerance: 0.55
+  - quantity: mean latency of avoidance/flee, 7-NI12 + SD, episode 4
+    value: 2.67
+    tolerance: 0.91
   criterion: Mixed ANOVA of the latency of avoidance/flee with treatment (three levels) between mice and
     days (first and fourth episode) within mice (Methods 4.5), then Bonferroni post-hoc comparison
     of the treatment groups on the two episodes together (Table 1 legend). The family is open;
     readings (a) all three pairs, (b) the two comparisons with vehicle + SD. Reproduced when the
     treatment effect has p < 0.05 and 7-NI12 + SD is below vehicle + SD at corrected p < 0.05;
-    partially reproduced when only one of the two tests is significant, with that direction.
+    partially reproduced when only one of the two tests is significant, with that direction. The expected
+    values are the means of Table 1 and the tolerances its SEMs; when the tests hold but a mean is
+    outside its tolerance, the claim is partially reproduced.
 - id: defeat-welch-latencies-ns
   statement: For the two defeat latencies with unequal variances, avoidance/flee in the first episode and
     defence/submission in the fourth, a Welch ANOVA finds no difference between treatments.
@@ -196,7 +253,14 @@ claims:
     p: 0.001
     p_relation: "<"
     corrected: Bonferroni
-  criterion: *epm
+  criterion: The measure %EOA is open arm entries as a percentage of open plus closed arm entries. Methods 4.3.2
+    prints this formula, (open/open + closed) x 100, for time, and it is read as applying to entries
+    too. One-way ANOVA across the four groups, then Bonferroni post-hoc
+    comparisons (Methods 4.5); the printed F(3,40) shows the classic ANOVA on 44 mice. The
+    Bonferroni family is open; readings (a) all six pairs, (b) the three comparisons with control.
+    Reproduced when the ANOVA has p < 0.05 and each defeated group is below control at corrected
+    p < 0.05; partially reproduced when the ANOVA is significant and one or two of the groups are
+    below control at that level. The stricter p bounds the paper prints are compared in the notes.
 - id: fig1c-open-arm-time
   statement: All three defeated groups, with or without 7-NI, spent less time in the open arms than
     controls.
@@ -246,7 +310,13 @@ claims:
     p: 0.01
     p_relation: "<"
     corrected: Bonferroni
-  criterion: *epm
+  criterion: The measure %TOA is time in the open arms divided by time in the open plus closed arms, times 100, so
+    that time on the central platform is left out (Methods 4.3.2). One-way ANOVA across the four groups, then Bonferroni post-hoc
+    comparisons (Methods 4.5); the printed F(3,40) shows the classic ANOVA on 44 mice. The
+    Bonferroni family is open; readings (a) all six pairs, (b) the three comparisons with control.
+    Reproduced when the ANOVA has p < 0.05 and each defeated group is below control at corrected
+    p < 0.05; partially reproduced when the ANOVA is significant and one or two of the groups are
+    below control at that level. The stricter p bounds the paper prints are compared in the notes.
 - id: epm-latency-total-entries-ns
   statement: The groups did not differ in the latency to enter the open arms or in the total number of arm
     entries, the maze's locomotor score.
@@ -387,8 +457,10 @@ claims:
     p: 0.01
     p_relation: "<"
     corrected: Bonferroni
-  criterion: &cppscore CPP score is time in the drug-paired compartment in post-C minus pre-C (Methods 4.5,
-    Figure 4 legend). One-way ANOVA across the four groups, then Bonferroni post-hoc comparisons
+  criterion: CPP score is time in the drug-paired compartment in post-C minus pre-C (Methods 4.5,
+    Figure 4 legend). Pre-C was recorded on 3 consecutive days (Methods 4.3.6) and the paper does not
+    say which value is used; readings (p) the third day, (q) the mean of the three days, or the one
+    value in the data where there is only one. One-way ANOVA across the four groups, then Bonferroni post-hoc comparisons
     (Methods 4.5). The Bonferroni family is open; readings (a) all six pairs, (b) the three
     comparisons with control. Mice are excluded for spending less than 33% or more than 66% of the
     session in a compartment before conditioning (Methods 4.3.6, n = 3). The printed degrees of
@@ -405,8 +477,8 @@ claims:
     vehicle or 7-NI
   criterion: A claim of absence. The Bonferroni post-hoc comparisons after the one-way ANOVA of the CPP
     score (Methods 4.5) of vehicle + SD against 7-NI7 + SD and against 7-NI12 + SD, over all six pairs
-    of groups, since the pairs are not among the comparisons with control. The mice are those of
-    fig4b-cpp-score. Reproduced when both have corrected p >= 0.05; not reproduced when either is
+    of groups, since the pairs are not among the comparisons with control. The mice and the pre-C
+    value are those of fig4b-cpp-score. Reproduced when both have corrected p >= 0.05; not reproduced when either is
     below. The differences between group means are given either way.
 - id: fig4a-cpp-time-anova
   statement: Time in the drug-paired compartment changed from before to after conditioning, and the change
@@ -428,7 +500,7 @@ claims:
     p: 0.05
     p_relation: "<"
   criterion: Two-way ANOVA of time in the drug-paired compartment with treatment (four levels) between mice
-    and days (pre-C and post-C) within mice (Methods 4.5). The mice are open as in fig4b-cpp-score;
+    and days (pre-C and post-C) within mice (Methods 4.5). The mice and the pre-C value are open as in fig4b-cpp-score; for the mice,
     readings (i) every mouse with CPP values in the data, (ii) those left after the 33% to 66% rule
     of Methods 4.3.6, where it can be applied. The type of sums of squares is not stated; type III is
     SPSS's default and is used. Reproduced when days and the interaction have p < 0.05 and treatment
@@ -452,8 +524,8 @@ claims:
     corrected (Methods 4.5). How the comparison was formed is open; readings (a) simple effects of
     days within each group with the ANOVA's pooled within-mouse error, no further correction as each
     group has one pair (SPSS estimated marginal means), (b) the same multiplied by four groups, (c) a
-    paired t-test in each group multiplied by four. The mice are open as in fig4b-cpp-score.
-    Reproduced when post-C exceeds pre-C at p < 0.05 in vehicle + SD and no other group changes at
+    paired t-test in each group multiplied by four. The mice and the pre-C value are open as in
+    fig4b-cpp-score. Reproduced when post-C exceeds pre-C at p < 0.05 in vehicle + SD and no other group changes at
     that level; partially reproduced when vehicle + SD changes and another group does too.
 - id: table3-open-arm-time-defeat-behaviour
   statement: Time in the open arms correlated with behaviour in the fourth defeat episode, positively with
@@ -472,12 +544,12 @@ claims:
     statistic: r = 0.363
     p: 0.05
     p_relation: "<"
-  - about: TOA and avoidance/flee 4
+  - about: avoidance/flee 4 and TOA or %TOA (one r is printed; the supplied table does not settle for which)
     test: Pearson correlation
     statistic: r = 0.366
     p: 0.05
     p_relation: "<"
-  - about: "%TOA and avoidance/flee 4 (no r in the supplied table)"
+  - about: avoidance/flee 4 and the other of TOA and %TOA (no r in the supplied table)
     test: Pearson correlation
     p: 0.05
     p_relation: "<"
@@ -498,7 +570,7 @@ claims:
   - quantity: Pearson r, %TOA and attack 4
     value: 0.363
     tolerance: 0.0363
-  - quantity: Pearson r, TOA and avoidance/flee 4
+  - quantity: Pearson r, avoidance/flee 4 and TOA or %TOA
     value: 0.366
     tolerance: 0.0366
   - quantity: Pearson r, TOA and defence/submission 4
@@ -509,7 +581,8 @@ claims:
     tolerance: 0.0431
   criterion: Pearson correlations over the 34 defeated mice, the only ones with a resident (Methods 4.5 and
     4.3.1). Reproduced when all six pairs have the stated sign with p < 0.05 and the five printed r
-    are within tolerance; partially reproduced when at least three pairs have the stated sign with
+    are within tolerance. The row of avoidance/flee 4 in Table 3 has one cell too few, so its r =
+    0.366 is open; readings (a) TOA, (b) %TOA. It is partially reproduced when at least three pairs have the stated sign with
     p < 0.05. No correction for the number of pairs is described, and none is applied.
 - id: table3-isi-defeat-behaviour
   statement: The index of social interaction correlated negatively with the resident's threat in the first
@@ -707,3 +780,19 @@ claims:
     tolerance: 0.0638
   criterion: Pearson correlations over the 34 defeated mice (Methods 4.5, Table 2 legend). Reproduced when all
     four r are within tolerance with p < 0.05; partially reproduced when one to three are.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - defeat-threat-declines, defeat-threat-lower-7ni12, defeat-avoid-latency-shorter-7ni12. Table 1 prints the group means and SEMs these claims rest on, but expected lacked them; added, with the SEM as tolerance, and the criteria say how they count.
+  - fig1b-open-arm-entries-percent, fig1d-open-arm-time-percent. The shared criterion did not define the percentages; each now has its own, with the open plus closed arm denominator of Methods 4.3.2. That the formula also covers entries is a reading, and is said to be one.
+  - fig4b-cpp-score, cpp-score-7ni-vs-vehicle-ns, fig4a-cpp-time-anova, fig4a-cpp-only-vehicle-defeated, header. Pre-C was recorded on 3 consecutive days (Methods 4.3.6) and the paper does not say which value is used; this was not named as open. Added the readings third day and mean of the three days.
+  - table3-open-arm-time-defeat-behaviour, header. The file gave r = 0.366 to TOA, but the Av/Flee 4 row of Table 3 has 13 cells where the others have 14, so the value fits TOA or %TOA. Statistics, expected and criterion now name both readings.
+  - Header, Figure 4 panels. Added that the Discussion (paragraph 7) agrees with the legend, 4a time and 4b score.
+  - fig4b-cpp-score. Removed a YAML anchor that nothing used; no change of content.
+  - Open. No PDF was supplied, so the missing cell in the Av/Flee 4 row and the sign of r = 0.369 for ISI and attack 4 could not be checked against the typeset Table 3.
+  - Open. Supplementary Figure S1 was not supplied; ort-no-effect rests on the Results, the Discussion and the Methods.
+  - Open. The degrees of freedom of the CPP tests imply 39 mice, while the stated exclusions leave 41; the paper does not explain the other two.
+  - Open. The Results report a correlation of CPP score and LOA (p < 0.01) that Table 3, said to show the measurements with significant correlations, does not hold; no r is available.
