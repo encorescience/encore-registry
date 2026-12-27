@@ -25,8 +25,10 @@ Where the parameters come from:
   absolute correlation above 0.5; in place of the inspection by eye, a segment is rejected when its
   range (the largest over Cz, Fz, Pz, F7 and F8, after blink correction) stands out from the
   participant's own segments, above the median plus 3 scaled median absolute deviations. The
-  notebook shows the results under fixed limits, a laxer rule and no rejection, without ICA, and
-  with a steeper (fourth order) filter.
+  notebook shows the results under fixed limits, a laxer rule and no rejection, without ICA, with
+  a wider rule for blink components (every one with a correlation above 0.3), with a steeper
+  (fourth order) filter, and with the high-pass at 0.5 and 1 Hz in place of 0.1 Hz. The last three
+  use the blink components found on the main signal.
 - Standard choices that cannot change a result in kind: before ICA, segments with a range over 500
   uV on any scalp channel are left out of the fit, and the fit uses every fifth sample.
 """
@@ -150,8 +152,13 @@ def test_trials(markers):
 
 # ---------------------------------------------------------------- preprocessing
 
-def _fastica(x, max_iter=500, tol=1e-5):
-    """Symmetric FastICA (tanh) from the identity matrix. x: channels by samples, centred."""
+def _fastica(x, max_iter=3000, tol=1e-5):
+    """Symmetric FastICA (tanh) from the identity matrix. x: channels by samples, centred.
+
+    One recording (126, Simon) cycles without settling. After 500 iterations the step is therefore
+    damped: the new matrix is averaged with the last one, a usual remedy. Recordings that converge
+    before that are not affected.
+    """
     d, e = np.linalg.eigh(np.cov(x))
     K = (e / np.sqrt(np.maximum(d, d.max() * 1e-10))).T
     X = K @ x
@@ -162,15 +169,22 @@ def _fastica(x, max_iter=500, tol=1e-5):
         W1 = g @ X.T / n - (1 - g**2).mean(1)[:, None] * W
         u, _, vt = np.linalg.svd(W1)
         W1 = u @ vt
-        lim = np.max(np.abs(np.abs(np.einsum("ij,ij->i", W1, W)) - 1))
+        lim = np.max(np.abs(np.abs(np.einsum("ij,ij->i", W1, W)) - 1))  # of the full step
+        if it >= 500:
+            u, _, vt = np.linalg.svd(W + 0.1 * np.sign(np.einsum("ij,ij->i", W1, W))[:, None] * W1)
+            W1 = u @ vt
         W = W1
         if lim < tol:
             break
     return W @ K, it + 1
 
 
-def preprocess(rec, highpass=0.1):
-    """Segments of one recording at SITES, blink corrected and not, with the trial table."""
+def preprocess(rec):
+    """Segments of one recording at SITES, blink corrected and not, with the trial table.
+
+    Also what is needed to check the blink correction: the size of the largest frontal (mean of Fp1
+    and Fp2) deflections before and after it, and ten seconds of Fp1 and Cz at each stage.
+    """
     names = rec["channels"]
     with fsspec.open(URL, block_size=2**20) as f:
         raw = np.frombuffer(read_member(f, rec["eeg"]), "<f4").reshape(-1, len(names))
@@ -180,7 +194,7 @@ def preprocess(rec, highpass=0.1):
     starts = [int(m[2]) - 1 for m in rec["markers"] if m[0] == "New Segment"] + [len(x)]
     scalp = [c for c in names[:32] if c not in MASTOIDS]
 
-    def filtered(order):
+    def filtered(order=2, highpass=0.1):
         sos = signal.butter(order, [highpass, 30], "bandpass", fs=FS, output="sos")
         y = np.zeros_like(x)
         for a, b in zip(starts[:-1], starts[1:]):  # a paused recording is filtered in parts
@@ -194,7 +208,8 @@ def preprocess(rec, highpass=0.1):
     idx = t["sample"].to_numpy()[:, None] + np.arange(-50, 401)
     inside = (idx[:, 0] >= 0) & (idx[:, -1] < len(x))
     idx[~inside] = np.arange(451)
-    seg = filtered(2)[idx].transpose(0, 2, 1)  # trials, channels, times
+    y = filtered()
+    seg = y[idx].transpose(0, 2, 1)  # trials, channels, times
     gross = np.ptp(seg, axis=2).max(1) > 500
     fit = seg[inside & ~gross][:, :, ::5]
     fit = np.concatenate(list(fit - fit.mean(2, keepdims=True)), axis=1)
@@ -206,25 +221,43 @@ def preprocess(rec, highpass=0.1):
     M = np.eye(len(scalp)) - A[:, bad] @ U[bad]
     si = [scalp.index(c) for c in SITES]
     clean = np.einsum("ij,tjk->tik", M[si], seg)
+    wide = sorted(set(np.flatnonzero(r > 0.3)) | {int(r.argmax())})
+    M_wide = np.eye(len(scalp)) - A[:, wide] @ U[wide]
     plain = seg[:, si]
-    del seg
-    steep = np.einsum("ij,tjk->tik", M[si], filtered(4)[idx].transpose(0, 2, 1))
+    cleaner = np.einsum("ij,tjk->tik", M_wide[si], seg)
+    # blink check: the tenth of the segments with the largest frontal range before correction
+    front = [scalp.index("Fp1"), scalp.index("Fp2")]
+    f0, f1 = seg[:, front].mean(1), np.einsum("ij,tjk->tik", M[front], seg).mean(1)
+    size = np.where(inside & ~gross, np.ptp(f0, axis=1), -1)
+    top = np.argsort(size)[-int((size >= 0).sum()) // 10:]
+    f2 = np.einsum("ij,tjk->tik", M_wide[front], seg[top]).mean(1)
+    blink = dict(fp_before=np.median(np.ptp(f0[top], axis=1)), fp_after=np.median(np.ptp(f1[top], axis=1)),
+                 fp_after_wide=np.median(np.ptp(f2, axis=1)), n_wide=len(wide),
+                 r_next=float(np.sort(np.delete(r, bad))[-1]))
+    a = max(int(t["sample"].iloc[0]), 0)
+    two = [scalp.index("Fp1"), scalp.index("Cz")]
+    raw_two = x[a:a + 5000][:, [names.index("Fp1"), names.index("Cz")]]
+    trace = dict(raw=raw_two, filtered=y[a:a + 5000][:, two], clean=y[a:a + 5000] @ M[two].T)
+    del seg, y
+
+    def corrected(**kw):
+        return np.einsum("ij,tjk->tik", M[si], filtered(**kw)[idx].transpose(0, 2, 1))
     out = {}
-    for k, v in (("ica", clean), ("no_ica", plain), ("steep", steep)):
+    for k, v in (("ica", clean), ("no_ica", plain), ("ica_wide", cleaner), ("steep", corrected(order=4)),
+                 ("hp0.5", corrected(highpass=0.5)), ("hp1", corrected(highpass=1.0))):
         v = v - v[:, :, :50].mean(2, keepdims=True)
         out[k] = v.astype(np.float32)
         t["range_" + k] = np.ptp(v, axis=2).max(1)
     t["inside"] = inside
     out.update(trials=t, subject=rec["subject"], task=rec["task"], blink_r=r[bad], n_blink=len(bad),
-               n_iter=n_iter, gross=int(gross.sum()))
+               n_iter=n_iter, gross=int(gross.sum()), blink=blink, trace=trace)
     return out
 
 
-def preprocess_all(recs, workers=4, **kw):
-    import functools
+def preprocess_all(recs, workers=4):
     from threadpoolctl import threadpool_limits
     with threadpool_limits(1), ProcessPoolExecutor(workers) as ex:
-        res = list(ex.map(functools.partial(preprocess, **kw), [r for _, r in recs.iterrows()]))
+        res = list(ex.map(preprocess, [r for _, r in recs.iterrows()]))
     return {(r["subject"], r["task"]): r for r in res}
 
 
@@ -284,7 +317,11 @@ def find_peak(w, component, rule="P1", window=None):
 
 
 def measures(w, component, rule="P1", window=None):
-    """The five measures of one wave. Slopes in uV per ms, areas in uV ms."""
+    """The five measures of one wave. Slopes in uV per ms, areas in uV ms.
+
+    latency_0 and slope_ext are variants for windows without a local extremum: the first enters 0
+    for the latency (detail P of the claims file), the second leaves the slope out.
+    """
     lo, hi = window or WINDOWS[component]
     win = (TIMES >= lo) & (TIMES <= hi)
     k, s, found = find_peak(w, component, rule, window)
@@ -296,7 +333,8 @@ def measures(w, component, rule="P1", window=None):
     def slope(a):
         return stats.linregress(TIMES[a:k + 1], w[a:k + 1]).slope if k - a >= 1 else np.nan
     return {"mean": w[win].mean(), "peak": w[k], "latency": float(TIMES[k]),
-            "slope_S1": slope(first), "slope_S2": slope(start2),
+            "latency_0": float(TIMES[k]) if found else 0.0,
+            "slope_ext": slope(first) if found else np.nan, "slope_S1": slope(first), "slope_S2": slope(start2),
             "area_A1": np.trapezoid(np.abs(w[win]), TIMES[win]),
             "area_A2": np.trapezoid(w[win], TIMES[win]), "found": found}
 

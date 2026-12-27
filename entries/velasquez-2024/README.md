@@ -32,16 +32,25 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The ERPs are computed from the raw recordings with preprocessing choices the paper does not give, so
-every ERP outcome rests on assumptions. Each is shown under ten versions of the preprocessing. The
+every ERP outcome rests on assumptions. Each is shown under fifteen versions of the preprocessing. The
 rule for rejecting segments was changed after the first one's results had been seen, for the reason
-given in the notebook. The record of the attempt is
+given in the notebook. Two outcomes depend on that change: the Stroop N100 mean amplitude (reproduced
+in four of the fifteen versions, partially in six, not in five) and the Stroop N100 peak amplitude
+(partially in eight, not in seven).
+
+The smaller Simon effect of the high-training group comes back, with the paper's means, when error
+trials are included, and not on correct trials. The three claims of no difference that are not
+reproduced (condition waves, other peak amplitudes, other latencies, areas and slopes) fail on a few of
+many tests, and on the slopes or the choice of peak. They are not evidence of particular group
+differences. The record of the attempt is
 [`attempts/velasquez-2024-01.yaml`](../../attempts/velasquez-2024-01.yaml).
 
 Checks made on the data: channels, sampling rate and trial counts of all 78 recordings; repeated start
 times (none); the meaning of the event codes, against the deposited reaction times; the sample, against
-Table 1 of the paper; the scale and latency of the N100, against the supplement.
+Table 1 of the paper; the scale and latency of the N100, against the supplement; the size of blinks before
+and after their correction.
 
-- `reproduce_velasquez_2024.ipynb`: the analysis. It takes about eight minutes, most of it reading and
+- `reproduce_velasquez_2024.ipynb`: the analysis. It takes about ten minutes, most of it reading and
   filtering the recordings.
 - `stroop_simon.py`: reading the zip in place, trials from the markers, preprocessing, ERP measures and
   tests. Other notebooks on this record can import it.
