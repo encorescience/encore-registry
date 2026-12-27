@@ -12,6 +12,7 @@ import os
 import re
 import zipfile
 import zlib
+from pathlib import Path
 
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")  # many small matrix products, run in parallel processes
@@ -20,7 +21,7 @@ import numpy as np
 import scipy.io
 from scipy import stats
 
-ZIP = "/tmp/dryad/km140/464/Goard_DFF_data.zip"  # staged from Dryad, version 464
+ZIP = str(Path("/tmp") / "dryad" / "km140" / "464" / "Goard_DFF_data.zip")  # staged from Dryad, version 464
 REGIONS = ("V1", "PPC", "fMC")
 DELAYS = (0, 3, 6)
 DT = 0.2  # s per sample: "stack rate of 5 Hz" (Methods, 2-Photon imaging)
