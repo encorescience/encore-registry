@@ -20,7 +20,7 @@
 # the contralateral first dorsal interosseous (FDI) muscle at 5 kHz during TMS: test stimulus alone
 # (TS, target 1 mV, 12 to 14 trials), SICI (conditioning stimulus at 80% of resting motor threshold,
 # RMT, 2 or 3 ms before the test stimulus, a median of 6 to 7 trials per interval), ICF (10 ms) and
-# SICF (1.2, 1.4 and 1.6 ms), in random order. Per subject: SST-12 odour identification score (0 to
+# SICF (1.2, 1.4 and 1.6 ms; here the conditioning stimulus follows the test stimulus), in random order. Per subject: SST-12 odour identification score (0 to
 # 12), its 12 subitems (33 patients, 35 controls), MDS-UPDRS-III (total and lateralized), RMT, age,
 # gender, more-affected side, levodopa status.
 # The archive's description names the bilateral raw recordings (.mat) of the 80 subjects and a
@@ -35,14 +35,20 @@
 #     (MEP_CS - MEP_TS) / MEP_TS; negative is inhibition, less negative is disinhibition. A subject's
 #     SICI is the plain mean of the two hemispheres' SICI (Results, Cortical Disinhibition, paragraph
 #     1; Table S2 agrees, as the hemisphere means average to the group means). ICF and SICF are
-#     measured the same way (Data S1), SICF pooled over its three intervals.
+#     read as measured the same way, SICF pooled over its three intervals by the weighted rule for
+#     "paired-pulse measures ... pooled across ISIs" (Methods, Data Analysis). Data S1 reports one ICF
+#     and one SICF value per subject and does not itself say how they are pooled or averaged.
 #     Open: trial rejection. The paper states none, and its Figure 2 legend speaks of "all" trials,
 #     so every available trial is used.
 # [T] Bayesian t-test. Data S1, Statistical analyses 1: JASP default, zero-centred Cauchy prior on
 #     effect size, scale 0.707. BF+0 and BF-0 are one-tailed, BF10 two-tailed. The unpaired test is
 #     Student's with pooled variance (df = 78 in Table S2).
 # [C] Bayesian correlation. Data S1, Statistical analyses 1: Pearson's r and Kendall's tau with
-#     default flat priors (uniform from -1 to 1), one-tailed or two-tailed as each claim says.
+#     default flat priors, one-tailed or two-tailed as each claim says. For Pearson's r the prior is
+#     uniform from -1 to 1. For Kendall's tau the JASP default is the prior that a uniform Pearson
+#     correlation implies for tau, density (pi/4) cos(pi tau/2), not a uniform one on tau. The
+#     printed values bear this out: from tau and n in Table S2 it gives 41.6 for patients (printed
+#     41.57) and 9.7 for controls (printed 9.86), where a uniform prior on tau gives 30.3 and 7.0.
 # [P] Partial correlation for age. Data S1: Bayes factors "estimated from partial summary
 #     statistics, decreasing the sample size by the number of confounders", here the partial
 #     coefficient with n - 1, then as [C].
@@ -85,7 +91,13 @@
 # the Results and -0.18 in Table S2; (3) the SICI group test is BF+0 in the Results and Table S2 and
 # BF-0 in the Figure 2 legend, with the same value; (4) 9.3% of controls with anosmia is not a whole
 # number of 35 subjects; (5) the Results write model 2's direct effect as SICI -> SST-12, where
-# Table S2 has SST-12 -> SICI. Table S2 is followed.
+# Table S2 has SST-12 -> SICI. Table S2 is followed; (6) the RMT row of Table S2 is marked one-tailed
+# (+0), but its 0.26 is what [T] gives two-tailed for t = 0.49, and one-tailed it is 0.35; (7) for the
+# direct effect without the outlier, Table S2 pairs z = -3.77 with 134.4 and z = -3.76 with 138.7, where
+# [D] gives 138.7 and 134.4, so the z-values or the Bayes factors are exchanged and the ratio is 0.97 or
+# 1.03; (8) the evidence in levodopa-naive patients is "moderate-to-strong" in the Results,
+# "moderate-to-extreme" in the Figure 4 legend and "strong-to-extreme" in the Abstract. The printed 7.0
+# and 13.9 are moderate and strong.
 #
 # Quote check: every quote is found by tools/claims_check.py. It reports p-values and interval
 # bounds read from the Table S2 picture as "VALUE NOT FOUND", since that table is not in the text; each was confirmed by
@@ -120,6 +132,14 @@ claims:
     value: 57.4
     tolerance: 5.7
     unit: years
+  - quantity: share of women, patients
+    value: 37.8
+    tolerance: 3.8
+    unit: "%"
+  - quantity: share of women, controls
+    value: 42.9
+    tolerance: 4.3
+    unit: "%"
   criterion: A claim of absence. Two-tailed unpaired tests [T] on age and on gender as a 0/1 variable
     (Data S1, Statistical analyses 1, says binary variables were compared with t-tests). Reproduced
     when BF10 is below 1 for both; partially reproduced when it is for one; not reproduced
@@ -161,7 +181,9 @@ claims:
     unit: mV
   criterion: A claim of absence. Per subject, RMT and the mean TS-alone MEP amplitude [M]. Table S2
     calls both "mean" without saying of what; they are read as the mean of the two hemispheres, as
-    for SICI. One-tailed unpaired tests [T], patients higher (BF+0). Reproduced when both Bayes
+    for SICI. One-tailed unpaired tests [T], patients higher (BF+0). For RMT the two-tailed
+    BF10 is shown too, since the printed 0.26 matches it and the one-tailed value would be 0.35; both
+    are below 1. Reproduced when both one-tailed Bayes
     factors are below 1; partially reproduced when one is; not reproduced otherwise.
 - id: fig2ab-isi-similar
   statement: SICI was similar with the conditioning stimulus 2 or 3 ms before the test stimulus, in
@@ -245,7 +267,8 @@ claims:
     [A], and in patients a one-tailed paired t-test [T] of SICI pooled over intervals [M],
     more-affected less inhibited (BF+0, printed 0.54). The more-affected hemisphere is read as the
     one contralateral to the more-affected body side, as MEPs are recorded from the contralateral
-    FDI (Figure 1 legend). Reproduced when the three Bayes factors are below 1; partially
+    FDI (Figure 1 legend). The paper does not say how the dominant hemisphere of controls was
+    determined; it is taken from the deposited label or handedness. Reproduced when the three Bayes factors are below 1; partially
     reproduced when they are in one group only; not reproduced otherwise.
 - id: fig2c-sici-reduced-in-pd
   statement: Patients had less short-interval intracortical inhibition than healthy controls (-39.9
@@ -477,7 +500,7 @@ claims:
     is shown as a variant.
 - id: fig4b-sici-sst12-patients
   statement: In patients alone, greater cortical disinhibition went with lower olfactory scores (r =
-    -0.45 without the outlier, tau = -0.32 with it), with very strong evidence.
+    -0.45 without the outlier, tau = -0.32 with it), with strong evidence.
   source: Results, Correlation between Cortical Disinhibition and Olfactory Dysfunction, paragraph 1;
     Figure 4B; Table S2, row SICI - SST-12, PD
   quote: we found strong‐to‐extreme evidence that SICI and SST‐12 scores were negatively correlated ...
@@ -859,7 +882,7 @@ claims:
   criterion: A claim of absence. Regression [R] of SST-12 on subject SICI [M], age, group and SICI x
     group, with and without the outlier [O], under each reading of the model set. Reproduced when
     BFincl of SICI x group is below 1/3 in both samples; partially reproduced when both are below 1
-    but one is not below 1/3; not reproduced when either is above 1. If the readings of [R] disagree,
+    but at least one is not below 1/3; not reproduced when either is above 1. If the readings of [R] disagree,
     the author adopts the one the paper best supports. The Figure 5 legend prints 0.05 without the
     outlier.
 - id: fig5b-pd-not-moderator-sst12-predicts-sici
@@ -920,8 +943,8 @@ claims:
     tolerance: 1.2
   criterion: Mediation [D] with subject SICI [M], with and without the outlier [O], under both readings
     of the standard errors. Reproduced when, under one reading, both ratios are within tolerance;
-    partially reproduced when both ratios are above 3 (moderate evidence for model 1) but one is
-    out of tolerance; not reproduced otherwise. The four z-values and BF-0 are shown beside the
+    partially reproduced when both ratios are above 3 (moderate evidence for model 1) but at least
+    one is out of tolerance; not reproduced otherwise. The four z-values and BF-0 are shown beside the
     printed ones.
 - id: fig5cd-direct-effect-equal
   statement: For the direct effect between SICI and SST-12 the data were equally likely under the two
@@ -952,7 +975,8 @@ claims:
   criterion: Mediation [D], direct effects of SICI on SST-12 (model 1) and of SST-12 on SICI (model 2),
     with and without the outlier [O]. Reproduced when, under one reading of the standard errors, both
     ratios are within tolerance; partially reproduced when both lie between 1/3 and 3; not
-    reproduced otherwise.
+    reproduced otherwise. Without the outlier Table S2 seems to exchange the two z-values or the two
+    Bayes factors, so the ratio may be 1.03; that is inside the tolerance.
 - id: supp-facilitation-not-increased
   statement: Intracortical facilitation (ICF) and short-interval intracortical facilitation (SICF) were
     not increased in patients (BF+0 = 0.22 and 0.11).
@@ -961,10 +985,10 @@ claims:
     evidence of absence, for both ICF (t-test: BF+0=0.22) and SICF (BF+0=0.11)'
   criterion: A claim of absence. Subject ICF and SICF [M], averaged over hemispheres as SICI is, one-tailed
     unpaired t-test [T], patients higher. Reproduced when both BF+0 are below 1/3; partially
-    reproduced when both are below 1 but one is not below 1/3; not reproduced when either is above 1.
+    reproduced when both are below 1 but at least one is not below 1/3; not reproduced when either is above 1.
 - id: supp-icf-sst12-correlation
   statement: ICF correlated negatively with olfactory scores in patients (r = -0.39, tau = -0.24), with
-    only anecdotal evidence across all subjects and none in controls.
+    only anecdotal evidence across all subjects and anecdotal evidence of absence in controls.
   source: Data S1, Supplementary Results, Analysis of ICF and SICF, paragraph 2
   quote: For ICF, we found anecdotal evidence of correlation with olfactory dysfunction when considering
     all subjects (Pearson’s r=-0.25, BF-0=2.9; Kendall’s tau=-0.16, BF-0=2.2), moderate-to-strong
@@ -1006,11 +1030,19 @@ claims:
     anecdotal-to-moderate evidence of correlation in patients (Pearson’s r=-0.27, BF-0=1.7; Kendall’s
     tau=-0.22, BF-0=3.5), and moderate evidence of absence of correlation in healthy controls
     (Pearson’s r=-0.01, BF-0=0.22; Kendall’s tau=-0.03, BF-0=0.27)
+  expected:
+  - quantity: Pearson r, SICF and SST-12, patients
+    value: -0.27
+    tolerance: 0.027
+  - quantity: Kendall tau, SICF and SST-12, patients
+    value: -0.22
+    tolerance: 0.022
   criterion: Subject SICF [M] against SST-12, one-tailed negative [C], with the three readings of the
     outlier in supp-icf-sst12-correlation. Reproduced when, under one reading, both BF-0 are below 1/3
-    across all subjects and in controls, and both are above 1 in patients with at least one above 3;
+    across all subjects and in controls, both are above 1 in patients with at least one above 3, and the patients' two coefficients are
+    within tolerance;
     partially reproduced when the two absences hold at BF-0 below 1 and the patients' coefficients are
-    negative; not reproduced otherwise. The coefficients are shown beside the printed ones.
+    negative; not reproduced otherwise. All six coefficients are shown beside the printed ones.
 - id: supp-pd-not-moderator-facilitation
   statement: There was no evidence that disease status moderated the relation of ICF or SICF with
     olfactory scores, in either direction (BFincl from 0.39 to 0.91).
@@ -1041,3 +1073,26 @@ claims:
     above 30 in (3), and those of ICF and SICF are between 1/3 and 3 in all three; partially
     reproduced when SICI is above 3 in all three and ICF and SICF are at most 3 in all; not reproduced
     otherwise.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Table S2 was read again from its picture in s003.docx. Every p-value, interval and Bayes factor recorded from it agrees; the checker's "VALUE NOT FOUND" lines are these values. The printed Bayes factors were recomputed from the printed t, z, r, tau and n to test the recipes in the header.
+  - Header [C]. It gave a uniform prior from -1 to 1 for Kendall's tau as well as for Pearson's r. Data S1 says only "default flat priors", and the printed Kendall values fit the JASP default (the prior a uniform Pearson correlation implies for tau) and not a uniform prior on tau. Corrected, since it moves values near a threshold, such as the controls' 9.86.
+  - Header [M]. It cited Data S1 for measuring ICF and SICF as SICI is and for pooling SICF over three intervals. Data S1 does not say so; it is now marked as a reading that rests on the pooling rule in Methods, Data Analysis.
+  - Header, data the paper used. Added that in SICF the conditioning stimulus follows the test stimulus (Data S1, Transcranial magnetic stimulation), because the MEP window is timed from the test stimulus.
+  - Header, disagreements inside the paper. Added (6) the RMT Bayes factor marked one-tailed with a two-tailed value, (7) the exchanged pair in the direct effect without the outlier, (8) three wordings of the evidence in levodopa-naive patients.
+  - tables1-groups-matched. The statement gives the numbers of women but expected lacked them; the shares were added (Table S1, 10%).
+  - tables2-rmt-test-amplitude-similar. The criterion now shows the two-tailed Bayes factor for RMT beside the one-tailed one, for disagreement (6). The verdict rule is unchanged.
+  - fig2-hemispheres-similar. Named as open how the dominant hemisphere was determined, which the paper does not say.
+  - fig4b-sici-sst12-patients. The statement said "very strong evidence"; Table S2 labels it strong (SED) and the Results say strong-to-extreme for the set. Now "strong".
+  - fig5a-pd-not-moderator-sici-predicts-sst12, supp-facilitation-not-increased, fig5cd-indirect-effect-favours-model-1. The partial outcome covered one value missing its bound but not both; now "at least one". fig5b takes its levels from fig5a.
+  - fig5cd-direct-effect-equal. Added that the ratio without the outlier may be 1.03, for disagreement (7). It is inside the tolerance.
+  - supp-icf-sst12-correlation. The statement said no evidence in controls; Data S1 says anecdotal evidence of absence. Corrected.
+  - supp-sicf-sst12-correlation. The statement gives the patients' r and tau but expected lacked them; added (Data S1, 10%) and required for the full outcome, as in the ICF claim.
+  - Not settled. The subject terms of the ANOVAs [A], the competing terms of the regressions [R] and the standard errors of the mediation [D] are not given by the paper; the readings stay as listed.
+  - Not settled. Whether the outlier was left out of the ICF and SICF correlations and moderations is not stated; the readings stay.
+  - Not settled. The 9.3% of controls with anosmia matches no whole number of 35, and the lateralized MDS-UPDRS-III score is not defined.
+  - Not settled. The main figures were not available as images, so the claims on them rest on the text, legends and Table S2.
