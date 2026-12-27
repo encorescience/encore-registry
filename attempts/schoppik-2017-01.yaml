@@ -56,23 +56,31 @@ outcomes:
   - 23
   - 4
 - claim: text-ascending-only
-  outcome: not_reproduced
+  outcome: blocked
+  blocked_by: metadata_insufficient
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:text-ascending-only
-  notes: All 27 traces ascend, by at least 100 micrometres from the midline crossing. None runs caudally
-    along the midline by more than 37 micrometres, so in the traces 27 have only an ascending axon and
-    none also descends, against 25 and 2, where the claim allows no tolerance. The measure finds an
-    added descending branch of 75 micrometres in all 33 tracings. The raw stacks show that the tracing
-    left branches out, so the traces are no evidence against the paper. 25 of the 27 cells have a raw
-    stack. In that of cell 15 (4 dpf) an untraced fibre leaves the axon at the elbow and runs caudally
-    for about 40 micrometres. Untraced fibres are also joined to the axons of cells 4 and 16, where
-    another process joins them and they may belong to a second neuron, and one starts just above the
-    crossing of cells 18 and 19 at 8 dpf. In 18 other cells nothing is joined within 8 micrometres of
-    depth, and cells 8 and 17 are joined only when 10 are allowed. The process seen beside cell 26 in
-    the image of fish 126 crosses the axon 34 micrometres away in depth and leads to another soma. Cells
-    24 and 25 have no raw stack. That most neurons only ascend holds. A change to blocked is proposed.
-    Question for the authors. Which two cells have the bifurcated axon, and were the descending branches
-    traced?
+  notes: The counts of 27 and 0 describe what was traced and not what the neurons have, and no
+    column, note or file says which two neurons the authors counted as bifurcated, so neither 25 nor
+    2 can be confirmed or contradicted. All 27 traces ascend, by at least 100 micrometres from the
+    midline crossing. None runs caudally along the midline by more than 37 micrometres, so in the
+    traces 27 have only an ascending axon and none also descends. The measure finds an added
+    descending branch of 75 micrometres in all 33 tracings. 25 of the 27 cells have a raw stack. In
+    that of cell 15 (4 dpf) an untraced fibre meets the axon at the elbow and runs caudally for
+    about 40 micrometres. It is a probable branch. It turns to the side and leaves the stack, so it
+    could be the axon of a second neuron, and its joined level is 1.7 noise units within 6
+    micrometres of depth and 3.6 within 8. A stub is left at 8 dpf. Untraced fibres are also joined
+    to the axons of cells 4 and 16, where another process joins them and they may belong to a second
+    neuron, and one starts just above the crossing of cells 18 and 19 at 8 dpf. In 18 other cells
+    nothing is joined within 8 micrometres of depth, and cells 8 and 17 are joined only when 10 are
+    allowed. The process seen beside cell 26 in the image of fish 126 crosses the axon 34
+    micrometres away in depth and leads to another soma. Cells 24 and 25 have no raw stack, only a
+    mask of the tracing (a second reason, data_missing). In the traces all neurons only ascend. For
+    the images this is shown only near the elbow, since a branch that leaves the axon elsewhere
+    would be missed. The Methods include a neuron only "if their axon could be traced unambiguously
+    throughout its entirety to a distinct cell body", which a branch left out would not fit.
+    Question for the authors. Which two cells have the bifurcated axon, and were the descending
+    branches traced?
   deviations:
   - The branches are read from the traced coordinates, by the caudal run along the midline from the
     crossing. The paper gives no procedure, so the bands around the midline (8 and 40 micrometres) and
@@ -82,19 +90,10 @@ outcomes:
   - The raw stacks are examined around the point where each axon turns rostrally, by the brightness
     of the dimmest point on the way from the trace to a plane 30 micrometres caudal, within 6, 8 or
     10 micrometres of the axon's depth, and by eye. The measure and its limit of 2 noise units are this
-    attempt's own.
+    attempt's own. It looks only at the elbow and was not tested on a known or added branch.
   measured:
   - 27
   - 0
-  proposed:
-    outcome: blocked
-    blocked_by: metadata_insufficient
-    reason: The counts of 27 and 0 describe what was traced and not what the neurons have. The raw stack
-      of cell 15 shows a caudal branch joined to the axon that the trace leaves out. Four or five other
-      cells (4, 16, one of 18 and 19, and with a wider limit 8 and 17) have a fibre near the crossing
-      whose owner the images do not settle, and cells 24 and 25 have no raw stack. No column, note or
-      file says which two neurons the authors counted as bifurcated, so neither 25 nor 2 can be confirmed
-      or contradicted. The analysis is in the notebook under text-ascending-only.
 - claim: fig3-niv-collateral-stable
   outcome: reproduced
   notebook: reproduce_schoppik_2017.ipynb
@@ -633,8 +632,8 @@ findings:
 - kind: metadata_insufficient
   statement: Which of the 27 traced neurons are the two that also descend is not recorded. No trace
     in processed.mat or in the .traces files has a branch running caudally along the midline, and no
-    description mentions one. The traces leave branches out. In the raw stack of cell 15 (c075, 4 dpf)
-    an untraced fibre leaves the axon at its rostral turn and runs caudally for about 40 micrometres,
+    description mentions one. The traces probably leave a branch out. In the raw stack of cell 15 (c075,
+    4 dpf) an untraced fibre meets the axon at its rostral turn and runs caudally for about 40 micrometres,
     and near the axons of cells 4, 16, 18 and 19 there are untraced caudal fibres whose owner is unclear.
     A count of descending axons from the traces gives 0 where the paper has 2.
   severity: major
@@ -735,8 +734,10 @@ findings:
   output: finding-trace-17
 - kind: data_missing
   statement: The raw image stacks of traced cells 24 (c099) and 25 (c101) are not in anatomy.tar.gz.
-    Their folders hold the tracing, a mask of it and the outlines of the motoneurons. The other 25 cells
-    have a raw stack, so these two tracings are the only ones that cannot be checked against an image.
+    Their folders hold the tracing, a mask of it and the outlines of the motoneurons. The masks, c099.tif
+    and c101.tif, hold only 0 and 255, and their 705 and 646 voxels are those of the .traces files.
+    The other 25 cells have a raw stack, so these two tracings are the only ones that cannot be checked
+    against an image.
   severity: minor
   notebook: reproduce_schoppik_2017.ipynb
   output: claim:text-ascending-only
@@ -1238,3 +1239,30 @@ verifications:
       not the traces or classes.'
     response: The rating stays. The statement and the notebook now say that the somata are misplaced
       and that the class goes with the trace.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one proposed change of outcome, text-ascending-only from not_reproduced to
+    blocked (metadata_insufficient), and the analysis behind it in the executed notebook. Its report
+    is transcripts/schoppik-2017/verifier-3-report.md. It agrees with the change and corrects the
+    wording in four places.
+  results:
+  - claim: text-ascending-only
+    agrees: true
+    outcome: blocked
+    reason: Agree. The 27 and 0 count what was traced (cells 27, 28). The raw stacks show untraced
+      caudal fibres at several crossings (cells 29, 30). The images do not settle whose fibres they
+      are, and no file names the two bifurcated neurons. The data can neither confirm nor contradict
+      25 and 2. The branch of cell 15 is stated too firmly, and "a probable branch" would be
+      accurate. "Nothing joined" has a narrow meaning, since the measure looks only at the elbow and
+      was not tested on a known or added branch. The files of cells 24 and 25 are not shown. One
+      printed line would settle it. The Methods say neurons were included only
+      if the axon "could be traced unambiguously throughout its entirety", and an omitted branch
+      conflicts with that. None of these changes the outcome.
+    response: The outcome is changed to blocked (metadata_insufficient) and the proposal removed.
+      The branch of cell 15 is now called probable in the notebook, the README, the notes and the
+      finding, with the reasons for doubt. The narrow meaning of "nothing joined" is stated, also
+      where the text says that most neurons only ascend. The notebook now prints the shape and
+      values of c099.tif and c101.tif. They hold only 0 and 255, and their 705 and 646 voxels are
+      exactly those of the .traces files, so they are masks of the tracing and not raw stacks. The
+      sentence of the Methods is quoted beside the questions to the authors.

@@ -321,6 +321,11 @@ def _anatomy(name, member, tar, store):
         for label, _, elbow in views:
             store.setdefault("crossings", {})[label] = _crossing(stack[:, channel], um, dz, elbow) | {"file": base}
         return hashlib.md5(data).hexdigest()
+    if base in ("c099.tif", "c101.tif"):   # the only images in the folders of cells 24 and 25
+        data = tar.extractfile(member).read()
+        image = tifffile.TiffFile(io.BytesIO(data)).asarray()
+        store.setdefault("masks", {})[base] = {"shape": image.shape, "values": np.unique(image), "lit": np.argwhere(image)[:, ::-1]}
+        return hashlib.md5(data).hexdigest()
     if base.endswith(".traces"):
         data = tar.extractfile(member).read()
         store.setdefault("traces", {})[name] = _trace_paths(data)
@@ -332,7 +337,7 @@ def _anatomy(name, member, tar, store):
 # The raw stack each neuron was traced in: channel of the traced fluorescence, um per pixel, um per slice, and for each
 # neuron its label (cell, or cell and age in dpf), its .traces file and the voxel (x, y, z) at which its axon turns
 # rostrally after the midline. Where a stack is there twice (.lsm and .tif) this is the copy the trace lies on: the one
-# in which the traced voxels are bright (shown in the notebook). Cells 24 (c099) and 25 (c101) have no raw stack.
+# in which the traced voxels are bright (shown in the notebook). Cells 24 (c099) and 25 (c101) have no raw stack, only a mask of the tracing.
 RAW_STACKS = {
     "c013 pSam-gal4 inj chr2 Med dendrite.lsm": (0, 0.621, 0.974, [("1", "c013a dendrite.traces.traces", (425, 283, 40))]),
     "c043 psam-gal4 uas-chr2 islet-gfp 2x1 multiple cells 5dpf bilat 3.lsm": (0, 0.621, 1.0, [("2", "c043.traces.traces", (555, 228, 40))]),

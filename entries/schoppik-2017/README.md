@@ -8,7 +8,7 @@ rotations evoked by channelrhodopsin, and the authors' MATLAB code.
 | Claim | Outcome |
 |---|---|
 | 23 of 27 traced vestibular neurons project to nIV | Reproduced |
-| 25 of 27 have only an ascending axon, 2 also descend | Not reproduced (27 and 0 in the traces). A change to blocked is proposed, since the images show a branch that was not traced |
+| 25 of 27 have only an ascending axon, 2 also descend | Blocked: metadata insufficient. The traces give 27 and 0, the images show a probable branch that was not traced, and nothing names the two neurons |
 | The projection to nIV is stable from 5 to 11 dpf | Reproduced |
 | Ablating the neurons removes the vestibulo-ocular reflex (gain down 94.5%) | Reproduced |
 | The remaining gain is the same nose-up and nose-down | Reproduced |
@@ -32,9 +32,6 @@ rotations evoked by channelrhodopsin, and the authors' MATLAB code.
 | All 12 sparsely labeled fish have collaterals to nIV | Blocked: metadata insufficient |
 | Labeled population, its axons, electroporated neurons, synaptic puncta, saccades after ablation, early ablation and the swim bladder (seven claims) | Blocked: data missing |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
-the differences from the paper's method.
-
 Checks made on the data: MD5 of every file, table position, table velocity and step labels against
 the eye traces, the sign of the eye angle against the videos, the light channel against the trial
 counter, the duration of the light, recordings deposited twice, somata against traces, traces
@@ -42,7 +39,7 @@ against their `.traces` files and the raw stacks, and the brightness table again
 
 Before using the files, note that the light channel of fish 95, 96, 109 to 124 and 126 is
 not on the clock of the trials, that the somata of traced cells 12 to 14 are exchanged in `processed.mat`, that the
-trace of cell 17 holds paths copied from cell 16, that the traces leave out at least one descending branch, that
+trace of cell 17 holds paths copied from cell 16, that the traces probably leave out a descending branch of cell 15, that
 the table's velocity channel has the opposite sign to its position (positive position is nose-down),
 that the images called maximum projections are sums of slices, that the KillerRed recordings are
 marked as baseline although they follow the treatment, and that the types and brightness of fish 120 and 123 differ
