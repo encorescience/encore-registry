@@ -13,7 +13,9 @@ a00d2728aa348ca4abd769fbec01cd26a8628a3e, the code the paper links. The claims f
 - PSTH bins, kernel, baseline and response bins of Figure 5b: Concataneted_Analysis_NatCom.m.
 """
 import hashlib
+import html
 import io
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -62,6 +64,12 @@ def _get(url, headers=None):
 def record_files():
     """{file name: (size, md5)} as the archive states them now."""
     return {f["key"]: (f["size"], f["checksum"].split(":")[1]) for f in _get(API).json()["files"]}
+
+
+def description_lines():
+    """The archive's description of the record as lines of plain text, without the markup."""
+    text = re.sub(r"<[^>]+>", "\n", _get(API).json()["metadata"]["description"])
+    return [line for line in (" ".join(html.unescape(x).split()) for x in text.splitlines()) if line]
 
 
 def read_bytes(key, files, parts=8):
