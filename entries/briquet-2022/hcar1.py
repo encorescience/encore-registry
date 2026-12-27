@@ -11,7 +11,7 @@ Where the parameters come from
 - `ks_spread` puts each interval at a random place in its 100 ms bin, to see how far the binning
   matters. Uniform placing and 200 draws are standard choices; it decides no outcome.
 - `minutes` multiplies events by the mean interval, to check both against the recording times of the
-  Methods (sEPSCs for 3 min in rodents, 2 min in human cells).
+  Methods (sEPSCs for 3 min in rodents, 2 min in human cells; none is given for mEPSCs).
 - Normality: Shapiro-Wilk (Methods, Experimental design). `one_sample` and `paired` give its P and the
   Wilcoxon test beside the test each legend names (O10).
 - One-way ANOVA: M8. Its form is open (O3); `anova_readings` runs each reading. The post hoc test is
@@ -43,12 +43,14 @@ API = f"https://zenodo.org/api/records/{RECORD}"
 
 
 def _retry(call, tries=20, wait=8):
-    """Zenodo limits requests per minute (HTTP 429), so wait and ask again."""
+    """Zenodo limits requests per minute (HTTP 429), so wait and ask again. A 403 is a refusal, so it
+    is not asked again."""
     for i in range(tries):
         try:
             return call()
-        except Exception:
-            if i == tries - 1:
+        except Exception as e:
+            status = getattr(e, "status", getattr(getattr(e, "response", None), "status_code", None))
+            if status == 403 or i == tries - 1:
                 raise
             time.sleep(wait)
 
@@ -62,12 +64,11 @@ def listing():
 
 
 def load(files):
-    """Every file of the record in memory, each checked against its MD5."""
+    """Every file of the record in memory, with one request each, checked against its MD5."""
+    web = fsspec.filesystem("https")
+
     def one(key):
-        def get():
-            with fsspec.open(f"{API}/files/{quote(key)}/content", block_size=2**20) as f:
-                return f.read()
-        data = _retry(get)
+        data = _retry(lambda: web.cat_file(f"{API}/files/{quote(key)}/content"))
         if "md5:" + hashlib.md5(data).hexdigest() != files[key]["checksum"]:
             raise ValueError(f"MD5 differs: {key}")
         return data
@@ -119,8 +120,27 @@ class Record:
         book = openpyxl.load_workbook(io.BytesIO(self.data[self.key(prefix)]))
         return [[c.value for c in r if c.value is not None] for r in book.worksheets[0].iter_rows()]
 
+    def marks(self, prefix):
+        """Every filled row of a sheet, as (row number, cells with formulas as text, styles that differ
+        from plain text, comments, hidden or not), to see whether anything sets a row apart."""
+        s = openpyxl.load_workbook(io.BytesIO(self.data[self.key(prefix)])).worksheets[0]
+        out = []
+        for r in s.iter_rows():
+            r = [c for c in r if c.value is not None]
+            if r:
+                style = {w for c in r for w, on in (("bold", c.font.b), ("italic", c.font.i), ("fill", c.fill.fill_type),
+                                                    ("border", c.border.top.style or c.border.bottom.style)) if on}
+                out.append((r[0].row, [c.value for c in r], sorted(style), [c.comment.text for c in r if c.comment],
+                            "hidden" if s.row_dimensions[r[0].row].hidden else ""))
+        return out
+
+    def headers(self, prefix):
+        """All text cells of a table, which `columns` leaves out, with their addresses."""
+        s = openpyxl.load_workbook(io.BytesIO(self.data[self.key(prefix)])).worksheets[0]
+        return {c.coordinate: c.value for r in s.iter_rows() for c in r if isinstance(c.value, str)}
+
     def columns(self, prefix):
-        """The numeric columns of a table of values per cell, left to right."""
+        """The numeric columns of a table of values per cell, left to right (`headers` has the text)."""
         cols = [[v for v in c if is_num(v)] for c in zip(*self.rows(prefix))]
         return [np.array(c, float) for c in cols if len(c) > 2]
 
@@ -147,6 +167,13 @@ class Record:
         a = np.array([[0 if v is None else v for v in r] for r in rows[last + 1:]], float)
         m = (a.shape[1] - 1) // 2
         return a[:, 0], a[:, 1:m + 1], a[:, m + 1:]
+
+
+def strings(data, shortest=5):
+    """Every distinct run of printable characters in a binary file, as 1-byte or 2-byte text."""
+    one = [t.decode("latin-1") for t in re.findall(rb"[ -~\xa0-\xff]{%d,}" % shortest, data)]
+    two = [t.decode("utf-16-le") for t in re.findall(rb"(?:[ -~\xa0-\xff]\x00){%d,}" % shortest, data)]
+    return list(dict.fromkeys(t.strip() for t in one + two if t.strip()))
 
 
 # ---------------------------------------------------------------- statistics

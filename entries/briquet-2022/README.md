@@ -10,7 +10,7 @@ statistics and printed numbers are checked, not the detection of the events.
 | HCAR1 mRNA is present in the hippocampus, cortex, brain stem and cerebellum of 1-month-old wild-type mice. | Reproduced |
 | HCAR1 transcript levels in mouse hemi-brains do not differ between P7, P14 and P31. | Reproduced |
 | HCAR1 mRNA is detected in wild-type mouse brain (2.8 relative to GAPDH) and not in HCAR1 KO brain (0). | Reproduced, on two assumptions |
-| In fresh slices of HCAR1 reporter mice, endogenous mRFP signal is found in the granule cell layer and hilus of the dentate gyrus, in CA3, and in the cerebellum (Purkinje cell layer). | Reproduced, on an assumption |
+| In fresh slices of HCAR1 reporter mice, endogenous mRFP signal is found in the granule cell layer and hilus of the dentate gyrus, in CA3, and in the cerebellum (Purkinje cell layer). | Reproduced, on an assumption, with low confidence |
 | By anti-mRFP immunostaining, HCAR1 reporter expression in the hippocampus is highest in the hilus and in CA3 pyramidal cells, and in the cerebellum in the Purkinje cell and molecular layers. | Partially reproduced |
 | By in situ hybridization, HCAR1 transcripts are found throughout the dentate gyrus, more abundantly in the hilus, and in CA3, and in the granule cell and Purkinje cell layers of the cerebellum. | Reproduced |
 | mRFP-positive cells of the dentate gyrus are neurons (NeuN positive) and do not colocalize with the GABAergic marker GAD67 or the astroglial marker GFAP. | Reproduced |
@@ -51,9 +51,13 @@ statistics and printed numbers are checked, not the detection of the events.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Checks made: every file against its MD5; each workbook against its CSV copy; numbers of cells against
+Checks made: every file against its MD5; each workbook against its CSV copy, where it has one (the two `f06_c` workbooks have none, and two values of `f06_a` have no match in its CSV); numbers of cells against
 the legends; event counts read back from the cumulative curves against the frequency tables and the recording times;
-all text in the record, the README and the parts inside the human qRT-PCR workbook included, for patient data.
+the cells of all workbooks, the CSV copies, the `.inf` files and the README, for words on patients. The parts embedded in the human qRT-PCR workbook are printed, not searched.
+
+The last revision (2026-12-27) could not re-run the notebook, because Zenodo refused access (HTTP 403). The numbers in the
+conclusions are those of the run before it. The outputs that the revision added (the raw rows of `f06_f` and `sf01`, the text of each table, the block means of `f01_b`, the strings
+inside the human qRT-PCR workbook, the README's lines on `f06_c` and `f06_d`, a second pair of CA3 boxes) have not been seen yet.
 
 The attempt record is [`attempts/briquet-2022-01.yaml`](../../attempts/briquet-2022-01.yaml).
 
