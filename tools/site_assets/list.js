@@ -84,15 +84,19 @@ function fold(text) {
     return true;
   }
   function sorted(list) {
-    const desc = state.sort.startsWith('-');
-    const key = desc ? state.sort.slice(1) : state.sort;
-    const dir = desc ? -1 : 1;
+    // An order goes by one field of the row, or by several (`by`), each breaking the ties of the one before.
+    const sort = cfg.sorts.find((s) => s.key === state.sort);
+    const by = ((sort && sort.by) || [state.sort]).map((k) => k.startsWith('-') ? [k.slice(1), -1] : [k, 1]);
     return list.slice().sort((a, b) => {
-      const x = a[key], y = b[key];
-      if (x == null && y == null) return 0;
-      if (x == null) return 1;            // missing values last, either direction
-      if (y == null) return -1;
-      return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)));
+      for (const [key, dir] of by) {
+        const x = a[key], y = b[key];
+        if (x == null && y == null) continue;
+        if (x == null) return 1;            // missing values last, either direction
+        if (y == null) return -1;
+        const d = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+        if (d) return dir * d;
+      }
+      return 0;
     });
   }
 
@@ -142,7 +146,7 @@ function fold(text) {
       const right = r.status === 'attempted'
         ? `${check(r)}<span class="small muted">${esc(r.date)}</span>`
         : `<span class="tag">${esc(label('status', r.status))}</span>`;
-      const ds = r.datasets.map((d) => d.page ? `<a href="${root + d.page}">${esc(d.label)}</a>` : esc(d.label)).join(', ');
+      const ds = r.datasets.map((d) => d.report ? `<a href="${root + d.report}">${esc(d.label)}</a>` : esc(d.label)).join(', ');
       const reuse = r.relation.length === 1 && r.relation[0] === 'reuses' ? ' <span class="tag">Reused data</span>' : '';
       const missing = r.missing ? ` <span class="tag warn" title="Datasets the paper rests on that the attempt could not use">${r.missing} dataset${r.missing === 1 ? '' : 's'} missing</span>` : '';
       // The title is the row's link; the byline and journal sit above it, so that every title starts in one column.
@@ -156,10 +160,10 @@ function fold(text) {
     },
     // For a dataset's owner or a curator: the version tested and the open findings about the data, by kind.
     datasets(r) {
-      const href = r.page ? root + r.page : r.url;
+      const href = r.report ? root + r.report : r.url;
       const n = r.findings || 0;
       const kinds = Object.entries(r.found_counts || {}).map(([k, c]) =>
-        `<a class="tag" href="${href}#findings">${esc(label('found', k))}<span class="c">${c}</span></a>`).join(' ');
+        `<a class="tag" href="${r.report ? root + r.report_findings : href}">${esc(label('found', k))}<span class="c">${c}</span></a>`).join(' ');
       const versions = (r.versions || []).join('; ');
       // The papers associated with the dataset: how many, how many of them tested when not all, then the first few
       // by name (those tested first), each opening its page.
@@ -177,7 +181,8 @@ function fold(text) {
             ${size(r.size_gb)} ${files(r.files)}</div>
           ${papersLine}
           ${kinds ? `<div class="meta kinds" style="margin-top:6px">${kinds}</div>` : ''}</div>
-        <div class="right"><span class="open${n ? '' : ' none'}"><strong>${n}</strong> open finding${n === 1 ? '' : 's'}</span>
+        <div class="right">${r.changes ? `<span class="tag changes">${r.changes} change${r.changes === 1 ? 's' : ''} results</span>` : ''}
+          <span class="open${n ? '' : ' none'}"><strong>${n}</strong> open finding${n === 1 ? '' : 's'}</span>
           <span class="small muted">${esc(r.date)}</span></div></div>`;
     },
     // A person with an ORCID iD: the name opens their page; their papers here, each opening its own, and how
