@@ -36,7 +36,7 @@ SKIP = 5.0  # s (Paper, Data processing)
 CORRIDOR = 25.0  # m (Paper, Experimental procedure)
 G = 9.81
 MIN_CONTACT, MIN_GAP = 0.30, 0.10  # s, variant, see above
-Z_TURN, Z_EDGE = 5.0, 3.0  # assumption, see find_turns
+Z_TURN, Z_EDGE, APART = 5.0, 3.0, 0.6  # assumption, see find_turns; the notebook varies all three
 
 _session = requests.Session()
 _sums = {}
@@ -125,15 +125,20 @@ def contacts(f, clean=False):
     return on, off
 
 
-def find_turns(feet_events, speed):
+def find_turns(feet_events, speed, z_turn=Z_TURN, z_edge=Z_EDGE, apart=APART, half=None, first=0.0):
     """Time windows (s) of the turns, from the stride pattern (O1, ASSUMPTION).
 
     For each foot's strides, the stride, stance and swing times are compared with the walk's median, in
     units of 1.4826 MAD (at least one sample, 10 ms); a stride's disturbance z is the largest of the three.
-    A turn is a peak of z of at least Z_TURN, and turns are at least 0.6 of a corridor length apart at the
+    A turn is a peak of z of at least z_turn, and turns are at least `apart` corridor lengths apart at the
     participant's speed, the largest peaks being taken first. It covers the strides around the peak, of
-    either foot, that follow each other with z of at least Z_EDGE. So a disturbance between two turns stays
+    either foot, that follow each other with z of at least z_edge. So a disturbance between two turns stays
     in the data. Disturbed strides that reach the end of the recording (stopping) are removed too.
+
+    The defaults are this attempt's own choice. Two variants test the rule itself. half: a turn covers a fixed
+    time, this many seconds on each side of its peak, however regular the strides there are, so that what is
+    removed does not depend on how irregular it is. first: strides that begin before this time (s) are not
+    used to find turns, so that the start of the walk cannot be taken for one.
     """
     rows = []
     for on, off in feet_events:
@@ -143,10 +148,10 @@ def find_turns(feet_events, speed):
             med = np.median(x)
             z = np.maximum(z, np.abs(x - med) / max(1.4826 * np.median(np.abs(x - med)), 1.0))
         rows += list(zip(on[:-1] / FS, on[1:] / FS, z))
-    s = np.array(sorted(rows))
+    s = np.array(sorted(r for r in rows if r[0] >= first))
     windows, centres = [], []
-    apart = 0.6 * CORRIDOR / speed
-    disturbed = s[:, 2] >= Z_EDGE
+    apart_s = apart * CORRIDOR / speed
+    disturbed = s[:, 2] >= z_edge
 
     def grow(i):
         lo = hi = i
@@ -157,15 +162,25 @@ def find_turns(feet_events, speed):
         return s[lo:hi + 1, 0].min(), s[lo:hi + 1, 1].max()
 
     for i in np.argsort(-s[:, 2]):
-        if s[i, 2] < Z_TURN:
+        if s[i, 2] < z_turn:
             break
         c = s[i, :2].mean()
-        if all(abs(c - q) >= apart for q in centres):
+        if all(abs(c - q) >= apart_s for q in centres):
             centres.append(c)
-            windows.append(grow(i))
+            windows.append(grow(i) if half is None else (c - half, c + half))
     if disturbed[-1]:
         windows.append(grow(len(s) - 1))
     return sorted(windows), sorted(centres)
+
+
+def covered(windows, start, end):
+    """Seconds between start and end that lie in any of the windows, overlaps counted once."""
+    total, reached = 0.0, start
+    for lo, hi in sorted(windows):
+        lo, hi = max(lo, reached), min(hi, end)
+        if hi > lo:
+            total, reached = total + hi - lo, hi
+    return total
 
 
 def local_max(f):
@@ -177,11 +192,13 @@ def local_max(f):
     return keep[k] + 1
 
 
-def stride_table(left, right, mass, speed, filt="zero", turns="a", clean=False, last=False, curves=False):
+def stride_table(left, right, mass, speed, filt="zero", turns="a", clean=False, last=False, curves=False,
+                 detector=None):
     """One row per stride that is kept, with every variable of the paper. Times in ms, forces in BW.
 
     turns: "a" removes the strides that overlap a turn window, "b" also the stride of each foot before and
-    after it, "keep" removes none. A stride is kept only if both feet's events around it are complete.
+    after it, "keep" removes none. detector: options of find_turns other than its defaults. A stride is kept
+    only if both feet's events around it are complete.
     """
     f = [lowpass(left, filt), lowpass(right, filt)]
     tot = f[0] + f[1]
@@ -189,10 +206,10 @@ def stride_table(left, right, mass, speed, filt="zero", turns="a", clean=False, 
     if last:  # variant: toe-off is the last sample at or above 20 N, not the first below it
         ev = [(on, off - 1) for on, off in ev]
     peaks = [local_max(x) for x in f]
-    windows, centres = find_turns([contacts(x, True) for x in f], speed)
+    windows, centres = find_turns([contacts(x, True) for x in f], speed, **(detector or {}))
     bw = mass * G
     rows, cf, ct = [], [], []
-    total = removed_events = 0
+    total = removed_events = in_turns = 0
     for k in (0, 1):
         on, off = ev[k]
         con, coff = ev[1 - k]
@@ -205,6 +222,7 @@ def stride_table(left, right, mass, speed, filt="zero", turns="a", clean=False, 
                 hit = hit | np.r_[hit[1:], False] | np.r_[False, hit[:-1]]
         after = a >= SKIP
         total += int(after.sum())
+        in_turns += int((after & hit).sum())
         for i in np.where(after & ~hit)[0]:
             s, e, nxt = on[i], off[i], on[i + 1]
             to = coff[(coff > s) & (coff < e)]  # contralateral toe-off, then foot-strike, in this stance
@@ -246,7 +264,9 @@ def stride_table(left, right, mass, speed, filt="zero", turns="a", clean=False, 
         if c not in ("stride", "gwt"):
             t[c + "_pct"] = 100 * t[c] / t["stride"]
     t[times] *= 1000 / FS
-    info = dict(turns=len(centres), centres=centres, windows=windows, strides_after_5s=total,
+    end = len(left) / FS
+    info = dict(turns=len(centres), centres=centres, windows=windows, strides_after_5s=total, in_turns=in_turns,
+                analysed_s=end - SKIP, window_s=covered(windows, SKIP, end),
                 kept=len(t), bad_events=removed_events)
     if curves:
         info["curves"] = {q: np.array([np.mean([c for c, r in zip(cc, rows) if r["foot"] == side], axis=0)
@@ -269,6 +289,10 @@ def summarise(t):
     out = {("mean", c): (ml[c] + mr[c]) / 2 for c in v}
     out |= {("cv_a", c): 50 * (sl[c] / ml[c] + sr[c] / mr[c]) for c in v}
     out |= {("cv_b", c): 100 * t[c].std() / t[c].mean() for c in v}
+    # share of the pooled variance that comes from the difference between the feet's means, not from stride to stride
+    n = {k: x[v].count() for k, x in (("L", left), ("R", right))}
+    within = ((n["L"] - 1) * sl**2 + (n["R"] - 1) * sr**2) / (n["L"] + n["R"] - 1)
+    out |= {("between", c): 100 * (1 - within[c] / t[c].var()) for c in v}
     out |= {("si_a", c): np.nanmean(si[:, i]) for i, c in enumerate(v)}
     out |= {("si_b", c): 100 * abs(mr[c] - ml[c]) / (0.5 * (abs(mr[c]) + abs(ml[c]))) for c in v}
     out[("n", "strides_foot")] = len(t) / 2
@@ -286,6 +310,26 @@ def analyse(walks, people, curves=False, **options):
     m = pd.DataFrame(rows).T
     m.columns = pd.MultiIndex.from_tuples(m.columns)
     return m.astype(float), infos
+
+
+def sweep(walk, person, detectors):
+    """summarise() and the number of turns of one recording under each set of find_turns options.
+
+    The turns only decide which strides are kept, so the strides are measured once and then selected.
+    """
+    left, right = walk
+    t, _ = stride_table(left, right, person["Weight"], person["speed"], turns="keep")
+    events = [contacts(lowpass(x), True) for x in (left, right)]
+    a = np.round(t.start.values * FS)
+    b = a + np.round(t.stride.values * FS / 1000)
+    out = {}
+    for name, options in detectors.items():
+        windows, centres = find_turns(events, person["speed"], **options)
+        hit = np.zeros(len(t), bool)
+        for lo, hi in windows:
+            hit |= (a / FS < hi) & (b / FS > lo)
+        out[name] = summarise(t[~hit].reset_index(drop=True)) | {("n", "turns"): len(centres)}
+    return out
 
 
 def ttest(m, group):
