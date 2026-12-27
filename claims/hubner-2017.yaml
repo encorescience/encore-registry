@@ -11,7 +11,9 @@
 # printed inside Figure 2), and no PDF was supplied, so the equations and Figures 2 to 7 were read
 # from the publisher's open access copy of the same article (journals.plos.org, 2026-12-27).
 # Values said below to be "read from the figure" are readings by eye, except for Figure 6, whose
-# coloured squares were counted from the image by a script.
+# coloured squares were counted from the image by a script. Figure 6 draws 62 columns, not 63, in
+# both panels, so one of the 63 characters is not shown; counts from it are over 2418 characters
+# (62 for each of 39 sentences) and the figure does not say which character is missing.
 #
 # Data: the paper cites Zenodo 10.5281/zenodo.192684, which its description says holds the
 # preprocessed, epoched data of the online study (N = 13), the auditory and visual offline data
@@ -48,7 +50,8 @@
 #    subtracted per epoch and channel. No artefact removal [Results, Basic neurophysiology,
 #    paragraph 2]. OPEN: the stop-band attenuation and the direction of the filter. Readings:
 #    (i) 20 dB, forward only, as the toolbox's ERP speller script filters
-#    (online/calibration/bbci_calibrate_ERPSpeller.m, cheby2 with 20 dB); (ii) 50 dB, forward
+#    (online/calibration/bbci_calibrate_ERPSpeller.m, cheby2 with 20 dB, but of order 5 where
+#    the Methods say third order, which is followed); (ii) 50 dB, forward
 #    only (the toolbox's file_readBV.m example); (iii) 20 dB, forward and backward. Reading (i) is
 #    the best supported, since the Methods say the same filter served the online experiment, which
 #    can only filter forward. The downsampling method (averaging or picking samples) cannot matter
@@ -262,8 +265,9 @@ claims:
     99.82, S5 97.05, S6 97.12, S7 99.92, S8 91.69, S9 99.56, S10 99.72, S11 89.18, S12 98.89, S13
     98.45.
 - id: homogeneity-bootstrap
-  statement: The class-wise responses are the same for the two stimulation sequences in all but one
-    of 26 tests. The one significant difference is in the target responses of S4.
+  statement: The bootstrapping test finds a significant difference between the two stimulation
+    sequences in only one of 26 tests (13 subjects, targets and non-targets), the target responses
+    of S4.
   source: Results, Homogeneity, paragraph 1; Conclusion, paragraph 2
   quote: One significant difference for the corrected significance level ( p * = 0.05/13) was found,
     namely the differences in target ERP responses for S4
@@ -332,7 +336,10 @@ claims:
     with the number of characters (Spearman correlation below 0, and smaller at 63 than at 1, 3
     and 7), and the negativity averaged over O1 and O2 is weaker at 63 than at 1 character.
     Partially reproduced when only the distance part holds. The distance measure is the
-    registry's, as the paper shows scalp maps only.
+    registry's, as the paper shows scalp maps only. The same sentence of the paper says that frontal
+    and central activity jumps between negative and positive during the first 10 symbols; the values
+    at those channels are reported for each number of characters and not judged, as the paper gives
+    no measure.
 - id: fig6a-online-accuracy
   statement: In online spelling with LLP and no calibration, 84.5% of all characters were spelled
     correctly, against a chance level of 3%.
@@ -360,9 +367,11 @@ claims:
     value: 90.2
     tolerance: 9.02
     unit: percent
-  criterion: The selections of fig6a-online-accuracy for characters 8 to 63 of each sentence. The
-    squares counted in Figure 6A give 90.2% when the first 7 characters are left out (89.9% for 6
-    and 90.4% for 8), which settles "around 7". Reproduced when the value is within tolerance and
+  criterion: The selections of fig6a-online-accuracy for characters 8 to 63 of each sentence. "Around
+    7" is read as the first 7 characters left out. The 62 columns drawn in Figure 6A give 90.1% when
+    the first 7 are left out (89.8% for 6 and 90.4% for 8). If the character not drawn is the last
+    and was right in 38 of 39 sentences, the figure gives both of the paper's numbers, 84.5% in all
+    and 90.2% after 7. Accuracies with 6 and 8 left out are reported. Reproduced when the value is within tolerance and
     is above the accuracy over characters 1 to 7. Partially reproduced when only the second
     part holds.
 - id: fig6a-all-but-s11
@@ -379,8 +388,8 @@ claims:
     figure shows. Partially reproduced when S11 is lowest but one other subject is also below 50%.
 - id: s11-low-snr
   statement: The poor performance of S11 goes with a low signal-to-noise ratio, seen in the lowest
-    supervised AUC (89.18%) and the lack of a class-discriminative N150, and not with a violation of
-    homogeneity.
+    supervised AUC (89.18%) and the lack of a class-discriminative N150. No explicit violation of
+    homogeneity was observed in the data of S11.
   source: Results, Online spelling performance, paragraph 1; Table 1; Figure 4
   quote: The reason for S11’s low performance could be determined as an overall low SNR. It is
     evident also when looking at the supervised performance values provided in Table 1 and by the
@@ -401,6 +410,20 @@ claims:
     the difference of the two minima (the paper shows this only as curves in Figure 4, so the
     measure is the registry's). (3) Neither test of S11 in homogeneity-bootstrap is significant at
     0.05/13. Reproduced when all three hold, partially reproduced when part 1 and one other do.
+- id: s4-performs-well-despite-violation
+  statement: S4, the one subject whose target responses differed significantly between the
+    sequences, nevertheless performed well.
+  source: Results, Homogeneity, paragraph 1; Conclusion, paragraph 2; Figure 6A
+  quote: We will later see that subject S4 nevertheless performed well
+  depends_on:
+  - homogeneity-bootstrap
+  - fig6a-online-accuracy
+  criterion: The paper gives no accuracy that counts as performing well, so the limit is the
+    registry's. Reproduced when, in the selections of fig6a-online-accuracy, the share of
+    characters of S4 spelled correctly is at least the average over the 13 subjects. The squares
+    counted in Figure 6A give S4 about 95% against 84% on average. The post hoc errors of S4 (none in
+    Figure 6B) are reported, and whether S4 is the significant subject in homogeneity-bootstrap is
+    stated beside the outcome.
 - id: fig6b-post-hoc
   statement: Re-analysing every character with the LLP classifier obtained at the end of its sentence
     gives extremely high performance, with zero or one error for 10 of 13 subjects.
@@ -457,7 +480,8 @@ claims:
     character, a cap on the regularisation parameter, selection by the highest data log likelihood,
     and the worse of each pair reset to the opposite of the better. Open are the features given to
     EM. The readings are (a) the 174 features of LLP, as a fair comparison on the same data
-    implies, and (b) the same with a bias term. Several random seeds are run, as the seed can change
+    implies, and (b) the same with a bias term, which is best supported, since reference 22 adds a
+    bias term to the data in its preprocessing and counts it as a feature. Several random seeds are run, as the seed can change
     the outcome. Reproduced when, after 10 characters, both groups of the figure are present, at
     least a quarter of the 39 sentences with an EM AUC of 95% or more and at least 4 sentences
     below 70%, in most seeds. Partially reproduced when only one group is. The limits are the
@@ -495,6 +519,23 @@ claims:
     10% of that average's distance from chance (about 97% in Figure 7A, against about 96.5% for EM
     and 90% for LLP). Partially reproduced when only the first part holds. For EM, judged over the
     random seeds, as in fig7b-after-five-characters.
+- id: fig7a-llp-and-em-lead-at-different-times
+  statement: LLP and EM each outperform the other during different parts of a sentence. LLP is
+    highly competitive on small unlabelled data sets but converges more slowly than EM when there
+    is more data.
+  source: Discussion, Possible extensions, paragraph 1; Conclusion, paragraph 3; Figure 7A
+  quote: This is based on the observation that both classifiers outperform each-other during
+    different parts of the experiment
+  depends_on:
+  - fig7a-llp-steady-improvement
+  - fig7a-em-dichotomous
+  criterion: The average AUC curves over the 39 sentences of the two comparison claims. The paper
+    does not say at which characters each leads. In Figure 7A the LLP average is above the EM average
+    over the first characters, the two meet at about 5, and EM is above from about 7 on.
+    Reproduced when the LLP average is above the EM average over characters 1 to 3 together and the
+    EM average is above the LLP average after 63 characters. Partially reproduced when only one of
+    the two holds. The characters chosen are the registry's, set from the figure. For EM, judged
+    over the random seeds, as in fig7b-after-five-characters.
 - id: optical-markers-improve-auc
   statement: Using optical markers for stimulus onset, in place of markers from the presentation
     software, improves the average supervised classification performance by about 0.5%.
@@ -514,3 +555,22 @@ claims:
     measure is taken to be the AUC, which the paper uses for all supervised performance. "0.5%" can
     be read as (a) percentage points or (b) a relative gain, and both are given. Partially reproduced
     when the gain is above 0 but outside tolerance.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, text read. Added that Figure 6 draws 62 columns and not 63 (recounted by script from the publisher's image), so counts from it are over 2418 characters.
+  - Header, preprocessing. The toolbox speller script cited for the 20 dB filter uses order 5, not the third order of the Methods; now said, with the Methods followed.
+  - homogeneity-bootstrap. The statement said the responses "are the same"; the paper reports one significant difference in 26 tests, and the statement now says that.
+  - fig5c-mean-convergence. The criterion left out the jumps in frontal and central channels that the quoted sentence goes on to describe; they are now reported, not judged.
+  - fig6a-accuracy-after-ramp-up. The criterion said the squares of Figure 6A give 90.2% after 7 characters (89.9% after 6) and settle "around 7". A recount gives 90.1% and 89.8% over the 62 columns drawn, and the count does not settle it alone; corrected, with the condition under which figure and text agree.
+  - s11-low-snr. The statement said the low performance goes "not with a violation of homogeneity"; the paper says only that no explicit violation was observed. Reworded.
+  - fig7a-em-dichotomous. Reading (b), with a bias term, is now marked best supported, since the preprocessing of reference 22 adds a bias term and counts it as a feature.
+  - s4-performs-well-despite-violation. Added. The paper states twice (Homogeneity; Conclusion, paragraph 2) that performance was good despite the violation, and no claim covered it.
+  - fig7a-llp-and-em-lead-at-different-times. Added. The Discussion and Conclusion state that each algorithm leads in a different part of the experiment, and no claim covered it.
+  - Open. Which of the 63 characters Figure 6 leaves out is not stated. The total of 84.5% fits a last character right in nearly all sentences.
+  - Open. The paper does not say whether the bootstrapping T-test is paired, nor which channels "all channels" means; the criterion runs all four combinations.
+  - Open. The stop-band attenuation and direction of the filter, and the classifier that decodes each character online, are not given; the header names the readings.
+  - Open. Limits for findings the paper judges by eye or in words (correlations of 0.9, 95% for "almost perfect", 50% for S11) are the registry's, and each criterion says so.
