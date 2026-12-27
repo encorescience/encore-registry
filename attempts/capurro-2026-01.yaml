@@ -1,0 +1,572 @@
+schema_version: 3
+id: capurro-2026-01
+datasets:
+- archive: physionet
+  id: sleep-edfx
+  version: 1.0.0
+  doi: 10.13026/c2x676
+  relation: primary
+missing_datasets:
+- name: Young adults of dataset 1 (Forcato et al. 2020, experiment 3, 15 subjects)
+  why: Not in any open archive. The article (doi:10.1038/s42003-020-01457-4) says the data are available
+    from the corresponding author on request. Its OSF project 5jvun holds one demonstration recording
+    of another experiment, and searches of OSF, Zenodo and figshare found no other copy.
+paper: doi:10.1093/pnasnexus/pgag108
+date: 2026-12-27
+entry: capurro-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52154274498
+inputs:
+- what: Dataset 2 of the paper, the Bitbrain Open Access Sleep Dataset, 39 recordings (C3 and C4 of the
+    PSG, the sleep scoring and participants.tsv).
+  source: https://openneuro.org/datasets/ds005555/versions/1.1.0 (doi:10.18112/openneuro.ds005555.v1.1.0)
+- what: The elderly half of dataset 1, 14 subjects (EEG, sleep scoring and metadata). Used only in variants
+    that decide nothing.
+  source: https://osf.io/b6afs, each file at version 1; OSF has no version of the project as a whole,
+    so the notebook prints the SHA-256 of each file
+outcomes:
+- claim: ds3-isolated-higher
+  outcome: partially_reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds3-isolated-higher
+  measured:
+  - 0.592
+  - 0.849
+  notes: Isolated proportion 0.592 ± 0.036 in young and 0.8494 ± 0.030 in elderly adults (mean ± SEM).
+    The elderly mean is 0.0006 below its tolerance (0.85 to 0.89), and T1 holds (z = 5.62 with one row
+    per subject, 5.71 with two; p < 0.001). Using all scored sleep gives 0.8496. On the first night both
+    means are within tolerance (0.595 and 0.876), so the claims file's rule of "under one reading" would
+    give reproduced. That night is not used, because the evidence points to the second and the other dataset
+    3 claims rest on it. A variant made after seeing the data, without one odd stage 2 run of SC458, gives
+    0.866 ± 0.025 in elderly adults, near the paper's 0.87 ± 0.02. The paper's unlisted artifact rejection
+    may explain the difference. Question for the authors, which night of the two was used for each subject.
+  deviations:
+  - Assumed the second night of each Sleep-EDF subject. The Methods say "Only the experimental night was
+    analyzed" and the archive has two nights per subject with no such label. The second is best supported,
+    since the young adults' train lengths equal Table S8 to three decimals only on that night, and SC457
+    has no SWS on its first night, where the paper kept only elderly adults who reached SWS. One night
+    decides all dataset 3 claims.
+  - The end of the night is not defined in the paper (Methods, Dataset 3). It is taken as the last sleep
+    epoch before the first two hours without sleep after lights off, which leaves out later naps. Using
+    all scored sleep gives the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - T1 (glmmTMB in the paper) is a beta regression with a random intercept fitted by maximum likelihood
+    with the Laplace approximation in Python, since R is not in the locked environment. Proportions of
+    0 or 1 are moved inside the interval with (y(n - 1) + 0.5)/n.
+  assumed: true
+- claim: ds3-shorter-trains
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds3-shorter-trains
+  measured:
+  - 0.679
+  - 0.818
+  - 0.191
+  - 0.137
+  notes: Mean proportions of trains of length 2 are 0.679 (young) and 0.818 (elderly), and of length 3
+    are 0.191 and 0.137, all within tolerance. T2 has p < 0.05 at every length from 2 to 8 in the claimed
+    direction, with trains up to length 11 and up to the longest present (largest p 0.018). Three elderly
+    adults and no young adult have no train. On the first night the claim holds in part (length 2 is 0.730
+    and 0.905, and lengths 5 to 8 have p > 0.05 with trains up to length 11). Question for the authors,
+    which night of the two was used for each subject.
+  deviations:
+  - Assumed the second night of each Sleep-EDF subject. The Methods say "Only the experimental night was
+    analyzed" and the archive has two nights per subject with no such label. The second is best supported,
+    since the young adults' train lengths equal Table S8 to three decimals only on that night, and SC457
+    has no SWS on its first night, where the paper kept only elderly adults who reached SWS. One night
+    decides all dataset 3 claims.
+  - The end of the night is not defined in the paper (Methods, Dataset 3). It is taken as the last sleep
+    epoch before the first two hours without sleep after lights off, which leaves out later naps. Using
+    all scored sleep gives the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - T2 (DirichletReg in the paper) is a Dirichlet regression in the common parameterization fitted by
+    maximum likelihood in Python, since R is not in the locked environment.
+  - The longest length in T2 is not stated. Both readings of the claims file are run, and they agree.
+  assumed: true
+- claim: ds3-threshold-robust
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds3-threshold-robust
+  notes: The mean consecutive proportion is higher in young adults at every threshold from 1 to 10 s (by
+    0.161 to 0.315). The isolated proportion falls by 0.408 in young and 0.151 in elderly adults between
+    0.5 and 2 s. The same holds on the first night and under every other reading.
+  deviations:
+  - The end of the night is not defined in the paper (Methods, Dataset 3). It is taken as the last sleep
+    epoch before the first two hours without sleep after lights off, which leaves out later naps. Using
+    all scored sleep gives the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+- claim: ds3-density-group-effect
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds3-density-group-effect
+  measured:
+  - 0.082
+  - 0.161
+  - 0.821
+  notes: Density 0.082 (t(36) = 5.29, p < 0.001), group 0.161 (t(36) = 5.37, p < 0.001), R squared 0.821.
+    Both effects keep p < 0.001 when any one subject is left out. On the first night the density coefficient
+    is 0.064, below its tolerance, with group 0.197 and R squared 0.872 (partially reproduced). Question
+    for the authors, which night of the two was used for each subject.
+  deviations:
+  - Assumed the second night of each Sleep-EDF subject. The Methods say "Only the experimental night was
+    analyzed" and the archive has two nights per subject with no such label. The second is best supported,
+    since the young adults' train lengths equal Table S8 to three decimals only on that night, and SC457
+    has no SWS on its first night, where the paper kept only elderly adults who reached SWS. One night
+    decides all dataset 3 claims.
+  - The end of the night is not defined in the paper (Methods, Dataset 3). It is taken as the last sleep
+    epoch before the first two hours without sleep after lights off, which leaves out later naps. Using
+    all scored sleep gives the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  assumed: true
+- claim: ds3-density-group-interaction
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds3-density-group-interaction
+  measured: -0.037
+  notes: Interaction -0.037 (t(36) = -2.21, p = 0.034), within tolerance. It is fragile. On the first
+    night it is 0.001 (p = 0.94, not reproduced), and without SC408 on the second night it is -0.019 (p
+    = 0.35). Question for the authors, which night of the two was used for each subject.
+  deviations:
+  - Assumed the second night of each Sleep-EDF subject. The Methods say "Only the experimental night was
+    analyzed" and the archive has two nights per subject with no such label. The second is best supported,
+    since the young adults' train lengths equal Table S8 to three decimals only on that night, and SC457
+    has no SWS on its first night, where the paper kept only elderly adults who reached SWS. One night
+    decides all dataset 3 claims.
+  - The end of the night is not defined in the paper (Methods, Dataset 3). It is taken as the last sleep
+    epoch before the first two hours without sleep after lights off, which leaves out later naps. Using
+    all scored sleep gives the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  assumed: true
+- claim: ds3-density-matched-epochs
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds3-density-matched-epochs
+  notes: Young minus elderly consecutive proportion at 2 to 7 SOs per epoch is 0.103, 0.131, 0.095, 0.121,
+    0.114 and 0.093, averaged over epochs. It is positive at every count on both nights, with SOs typed
+    in the night or within the epoch, and averaged over epochs or subjects first. The notebook gives the
+    number of epochs and the 95% confidence intervals.
+  deviations:
+  - The end of the night is not defined in the paper (Methods, Dataset 3). It is taken as the last sleep
+    epoch before the first two hours without sleep after lights off, which leaves out later naps. Using
+    all scored sleep gives the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+- claim: ds2-isolated-higher
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds2-isolated-higher
+  measured:
+  - 0.557
+  - 0.77
+  notes: With C4 the means are 0.557 ± 0.034 (young) and 0.770 ± 0.036 (elderly), both within tolerance,
+    and T1 has z = 4.31 (p < 0.001). With C3 they are 0.547 and 0.843, the second just above its limit
+    of 0.84, with T1 z = 6.08 (partially reproduced). With the cleaner channel they are 0.584 and 0.830,
+    both within tolerance. With one recording per person the difference stays (0.592 and 0.836, p < 0.001).
+    Question for the authors, which channel was used for each recording.
+  deviations:
+  - Assumed C4 for all recordings. The paper used "C3 or C4", chosen by visual inspection, and does not
+    list the choice. The claims file names C3 for all and C4 for all as readings and nothing ranks them,
+    so the claim is graded reproduced when it holds under one. The cleaner channel of each recording is
+    run as a third reading.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - T1 (glmmTMB in the paper) is a beta regression with a random intercept fitted by maximum likelihood
+    with the Laplace approximation in Python, since R is not in the locked environment. Proportions of
+    0 or 1 are moved inside the interval with (y(n - 1) + 0.5)/n.
+  - The 39 recordings are treated as independent, as in the paper. They come from 32 people.
+  assumed: true
+- claim: ds2-shorter-trains
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds2-shorter-trains
+  measured:
+  - 0.668
+  - 0.859
+  notes: With C3 trains of length 2 are 0.668 (young) and 0.859 (elderly), both within tolerance, and
+    T2 has p < 0.05 at every length from 2 to 7 in the claimed direction (length 2 p = 0.034, length 7
+    p = 0.042, with trains up to length 11). Four elderly recordings have no train. With C4 and with the
+    cleaner channel the means keep the claimed direction at every length but T2 fails at length 2 (p =
+    0.67 and 0.52), so those readings alone would give not reproduced. The outcome rests on the channel.
+    Question for the authors, which channel was used for each recording.
+  deviations:
+  - Assumed C3 for all recordings. The paper used "C3 or C4", chosen by visual inspection, and does not
+    list the choice. The claims file names C3 for all and C4 for all as readings and nothing ranks them,
+    so the claim is graded reproduced when it holds under one. The cleaner channel of each recording is
+    run as a third reading.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - T2 (DirichletReg in the paper) is a Dirichlet regression in the common parameterization fitted by
+    maximum likelihood in Python, since R is not in the locked environment.
+  - The 39 recordings are treated as independent, as in the paper. They come from 32 people.
+  assumed: true
+- claim: ds2-threshold-robust
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds2-threshold-robust
+  notes: With C3, C4 and the cleaner channel the mean consecutive proportion is higher in young adults
+    at every threshold from 1 to 10 s (smallest difference 0.106). The isolated proportion falls more
+    in young adults between 0.5 and 2 s (0.416 to 0.453 against 0.157 to 0.230).
+  deviations:
+  - The paper chose C3 or C4 for each recording by eye and does not list the choice. C3 for all, C4 for
+    all and the cleaner channel are run, and they agree.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - The 39 recordings are treated as independent, as in the paper. They come from 32 people.
+- claim: ds2-density-regression
+  outcome: partially_reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds2-density-regression
+  measured:
+  - 0.093
+  - 0.122
+  - -0.038
+  notes: Density and group are positive with p < 0.001 under every reading. With C3 density is 0.093,
+    group 0.122 and the interaction -0.038 (p = 0.0006), outside its tolerance. With C4 they are 0.082,
+    0.088 and -0.010 (p = 0.33). With the cleaner channel they are 0.097, 0.102 and -0.022 (p = 0.053),
+    all within tolerance, but the interaction misses p < 0.05. The measured values are those of C3, the
+    first reading. Question for the authors, which channel was used for each recording.
+  deviations:
+  - The paper chose C3 or C4 for each recording by eye and does not list the choice. C3 for all, C4 for
+    all and the cleaner channel are run, and all give the same outcome.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - The 39 recordings are treated as independent, as in the paper. They come from 32 people.
+- claim: ds2-density-matched-epochs
+  outcome: reproduced
+  notebook: reproduce_capurro_2026.ipynb
+  output: claim:ds2-density-matched-epochs
+  notes: With C4 young minus elderly at 3 to 8 SOs per epoch is 0.068, 0.086, 0.124, 0.052, 0.118 and
+    0.059, averaged over epochs. It is also positive at every count with the cleaner channel (0.003 at
+    3 SOs). With C3 it is -0.012 at 3 SOs and positive at the other five counts when averaged over epochs
+    (partially reproduced), and positive at all six when averaged over subjects first. Question for the
+    authors, which channel was used for each recording.
+  deviations:
+  - Assumed C4 for all recordings. The paper used "C3 or C4", chosen by visual inspection, and does not
+    list the choice. The claims file names C3 for all and C4 for all as readings and nothing ranks them,
+    so the claim is graded reproduced when it holds under one. The cleaner channel of each recording is
+    run as a third reading.
+  - The paper also excluded artifacts "visually identified", with no list and no rule. Only epochs the
+    scoring does not mark as stage 2 or SWS are excluded here.
+  - The 39 recordings are treated as independent, as in the paper. They come from 32 people.
+  assumed: true
+- claim: ds1-isolated-higher
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: The 15 young adults of dataset 1 (Forcato et al. 2020) are not in any open archive, and the claim
+    compares them with the elderly half. That article says its data are available from the corresponding
+    author on request. The elderly half (OSF b6afs) alone gives an isolated proportion of 0.770 ± 0.029
+    with C3 (paper 0.77 ± 0.03), in the cell variant:ds1-elderly.
+- claim: ds1-shorter-trains
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: The 15 young adults of dataset 1 (Forcato et al. 2020) are not in any open archive, and the claim
+    compares them with the elderly half. That article says its data are available from the corresponding
+    author on request.
+- claim: ds1-threshold-robust
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: The 15 young adults of dataset 1 (Forcato et al. 2020) are not in any open archive, and the claim
+    compares them with the elderly half. That article says its data are available from the corresponding
+    author on request.
+- claim: ds1-density-regression
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: The 15 young adults of dataset 1 (Forcato et al. 2020) are not in any open archive, and the claim
+    compares them with the elderly half. That article says its data are available from the corresponding
+    author on request.
+- claim: ds1-density-matched-epochs
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: The 15 young adults of dataset 1 (Forcato et al. 2020) are not in any open archive, and the claim
+    compares them with the elderly half. That article says its data are available from the corresponding
+    author on request.
+- claim: pooled-isoi-distributions-differ
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    KS D is 0.215 there (paper 0.218).
+- claim: pooled-isoi-peak
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The peaks are 0.317 and 0.191 there (paper 0.317 and 0.191).
+- claim: pooled-isoi-lognormal-broader
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    Sigma is 1.485 and 1.571 there (paper 1.449 and 1.544).
+- claim: pooled-isolated-higher
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The means are 0.588 and 0.821 there (paper 0.56 and 0.82).
+- claim: pooled-shorter-trains
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    Trains of length 2 are 0.694 and 0.847 there (paper 0.671 and 0.861).
+- claim: pooled-threshold-robust
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: pooled-density-group-effect
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    Density is 0.085 and group 0.136 there (paper 0.084 and 0.134).
+- claim: pooled-density-group-interaction
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The interaction is -0.030 there (paper -0.030).
+- claim: randomized-isoi-flatter
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: randomization-reduces-isolated-difference
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: randomization-train-length-interaction
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: randomized-isolated-difference-remains
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The means are 0.744 and 0.893 when randomized within each stage and 0.868 and 0.931 over all NREM
+    sleep (paper 0.81 and 0.90).
+- claim: randomized-train-length-differences
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: randomized-threshold-flatter
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: density-group-dataset-interaction
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: randomized-no-group-effect-at-mean-density
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    With SO times randomized within each stage, as the Methods say, the group coefficient is 0.057 (p
+    < 0.001). Over all NREM sleep it is 0.001 (p = 0.54). The paper has -0.00 (p = 0.67). The scope is
+    asked of the authors.
+- claim: randomized-density-slopes
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The density slope is 0.069 when randomized within each stage and 0.047 over all NREM sleep (paper
+    0.13).
+- claim: stage2-isolated-higher
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The means are 0.767 and 0.865 there (paper 0.76 and 0.87).
+- claim: sws-isolated-higher
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    The means are 0.504 and 0.752 there (paper 0.47 and 0.70).
+- claim: stage2-shorter-trains
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: sws-shorter-trains
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: stage2-isoi
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    KS D is 0.058 there (paper 0.051).
+- claim: stage2-isoi-shape-equal
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: sws-isoi
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    KS D is 0.247 there (paper 0.242).
+- claim: stages-threshold-robust
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: stage2-density-regression
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    Density is 0.110 and group 0.075 there (paper 0.11 and 0.08).
+- claim: sws-density-regression
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    Density is 0.040 and group 0.102 there (paper 0.038 and 0.10).
+- claim: pooled-density-matched-epochs
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: sleep-more-fragmented
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    Elderly WASO is 54.8 min, as in the paper, and awakenings are 11.3 against 13.5 in the paper.
+- claim: tst-comparable
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    TST is 436.7 and 411.7 min there (paper 441.9 and 411.7).
+- claim: nrem-rem-sws-reduced
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: nrem-shifted-to-stage2
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: so-delta-power-reduced
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: fast-spindle-power-reduced
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: theta-power-reduced
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: so-count-density-lower
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+    The notebook shows, as a variant that decides nothing, the other 42 young and all 51 elderly adults.
+    SOs in NREM are 889 and 366 there (paper 1009.5 and 403.2).
+- claim: so-share-shifted-to-stage2
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: so-features-attenuated
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: fragmentation-does-not-explain-isolated
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: group-effect-beyond-fragmentation
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+- claim: isolated-consecutive-morphology
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs all three datasets. The 15 young adults of dataset 1 are not in any open archive (see missing_datasets).
+findings:
+- kind: metadata_error
+  statement: SC-subjects.xls gives a lights-off time for SC4121 (subject 12, night 1) that falls 8.80
+    h after the recording starts, but the hypnogram scores 47 minutes of sleep running up to that time
+    without a break and on after it. An analysis that starts at lights off loses those minutes. In the
+    other recordings checked, sleep before lights off is a nap that ended at least 29 minutes earlier.
+  severity: minor
+  notebook: reproduce_capurro_2026.ipynb
+  output: finding-lights-off
+- kind: other
+  about: data
+  statement: SC4582 (subject 58, night 2) has a run of 6 minutes scored as stage 2 in which slow waves
+    over 60 uV follow each other at a median of 1.08 s. It holds 205 of the 412 slow oscillations detected
+    in the night, and no other second-night recording of the 40 used has a stage 2 epoch like it. It may
+    be an artifact, and the hypnogram does not mark it. It moves this subject's slow-oscillation measures,
+    and the mean isolated proportion of the 21 elderly adults from 0.866 to 0.849.
+  severity: major
+  notebook: reproduce_capurro_2026.ipynb
+  output: finding-sc458
+- kind: methods_unavailable
+  statement: Which of the two Sleep Cassette nights was analysed for each subject? The Methods say only
+    the experimental night was used, and Table S15 gives file-name stems without the night digit. The
+    second night is assumed here. The density by group interaction in dataset 3 is absent on the first
+    night.
+- kind: methods_unavailable
+  statement: Which channel, C3 or C4, was used for each recording of datasets 1 and 2? It was chosen by
+    visual inspection and is not listed. In dataset 2 the test of trains of length 2 holds with C3 and
+    fails with C4.
+- kind: methods_unavailable
+  statement: Which epochs were excluded as visually identified artifacts, and by what rule? No list is
+    given. In dataset 3 the run in SC4582 decides whether the elderly mean falls within the paper's SEM.
+- kind: methods_unavailable
+  statement: Where does the night end in the Sleep-EDF recordings, which go on after the final awakening?
+    The Methods give the lights-off mark as the start and no rule for the end.
+- kind: methods_unavailable
+  statement: Were the randomized SO times placed within each stage (Methods) or over all NREM sleep? On
+    the 93 public subjects the group effect at mean density disappears, as in the paper, only when they
+    are placed over all NREM sleep. Neither gives the paper's density slope of 0.13.
+- kind: methods_unavailable
+  statement: How were proportions of exactly 0 or 1 treated in the beta regression, what was its formula,
+    and up to which length did the Dirichlet regression go? The paper links no analysis code.
+- kind: methods_unavailable
+  statement: How were awakenings counted, and in what unit is the band power of Table S10? On the complete
+    elderly group awakenings are 11.3 here against 13.5 in the paper, while total sleep time, stage 1,
+    REM and WASO agree. The power values are about ten times the area under the spectrum, which fits a
+    sum over 0.1 Hz bins without the bin width.
+- kind: other
+  about: paper
+  statement: The recordings of dataset 2 are counted as 23 young and 16 elderly adults, but participants.tsv
+    of ds005555 assigns them to 22 and 10 people (column pid). One elderly person gives three recordings
+    and four give two. The paper's tests treat them as independent. With one recording per person the
+    main group difference stays.
+  notebook: reproduce_capurro_2026.ipynb
+  output: finding-repeated-people
+- kind: other
+  about: paper
+  statement: The young adults of dataset 1 are said to be publicly available, but the paper gives no repository
+    for them. The article it cites, doi:10.1038/s42003-020-01457-4, says its data are available from the
+    corresponding author on request, and no public copy was found on OSF, Zenodo or figshare. No claim
+    on dataset 1 or on the pooled data can be tested without them.
+- kind: paper_inconsistency
+  statement: The log-normal values given for the randomized data are the same, digit for digit, as those
+    of the observed data.
+- kind: paper_inconsistency
+  statement: The Results say the randomized data differ between groups for trains of length 2 and 3, while
+    Table S3 has length 2 at p = 0.423 and lengths 3 and 4 significant.
+- kind: paper_inconsistency
+  statement: Two printed p-values do not fit their statistics. Table S1, length 7, has z = 4.10 with p
+    = 0.035, and the dataset 1 regression has t(25) = 3.96 with p = 0.008. The density coefficient of
+    that regression, 0.65, is about ten times those of the other datasets.
