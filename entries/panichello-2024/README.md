@@ -59,9 +59,12 @@ labels are shuffled for the On and Off states, and which pairs of units enter th
 record, with the reasons and the differences from the paper's method, is
 [`attempts/panichello-2024-01.yaml`](../../attempts/panichello-2024-01.yaml).
 
-- `reproduce_decoding.ipynb`: performance, decoding, On and Off states, demixed PCA. About 25 minutes on four cores.
-- `reproduce_split.ipynb`: tuning and firing rates of held-out units during On and Off states. About 42 minutes.
+The last printed digit of some results can differ between processors.
+
+- `reproduce_decoding.ipynb`: performance, decoding, On and Off states, demixed PCA. About 37 minutes on four cores.
+- `reproduce_split.ipynb`: tuning and firing rates of held-out units during On and Off states. About 57 minutes, and 66 in
+  an earlier run.
 - `reproduce_ensembles.ipynb`: functional connections and cue-specific ensembles, with a control for the time spent
-  in a state. About 37 minutes.
+  in a state. About 50 minutes, and 63 in an earlier run.
 - `wmstates.py`: loading, the decoder, the state labels, the mixtures and the demixed PCA.
 - `ensembles.py`: the jitter-corrected cross-correlograms and the Manhattan distance.

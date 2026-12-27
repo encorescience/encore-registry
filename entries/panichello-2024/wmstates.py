@@ -608,13 +608,14 @@ def _run_time(X, K, tr1, tr2, seed, tol, newton, W):
             W[t, q - 1] = np.log(p / (1 - p)) - f0      # bias on the scale of the sum
 
 
-def cross_time(z, cue, seed):
+def cross_time(z, cue, seed, solver="default"):
     """Cross-temporal accuracy, training samples x test samples: classifiers trained on half of the
-    trials of each location, tested on the other half, then swapped."""
+    trials of each location, tested on the other half, then swapped. solver: as in `decode`. A converged fit with
+    more units than trials is made in the space the trials span (the same fit) and its weights mapped back to units."""
     rng = np.random.default_rng(seed)
     nt = z.shape[1]
     hit, n = np.zeros((nt, nt)), 0
-    newton = is_converged(z.shape[2], "default")
+    newton = is_converged(z.shape[2], solver)
     half = np.zeros(len(z), bool)
     for c in range(1, 9):
         r = rng.permutation(np.flatnonzero(cue == c))
@@ -624,11 +625,19 @@ def cross_time(z, cue, seed):
         x = np.ascontiguousarray(z[rows].transpose(1, 0, 2))
         X = np.ascontiguousarray(np.concatenate([x, np.ones(x.shape[:2] + (1,), np.float32)], 2))
         K = x[:, :1, :1] if newton else _space(x, False)
+        fit, back = X, None
+        if newton and x.shape[2] > x.shape[1]:
+            v, U = np.linalg.eigh((x @ x.transpose(0, 2, 1)).astype(float))
+            r = np.sqrt(np.maximum(v, 0))[:, None]
+            fit = np.concatenate([U * r, np.ones(U.shape[:2] + (1,))], 2).astype(np.float32)
+            back = x.transpose(0, 2, 1) @ (U / np.where(r > 1e-3 * r.max(2, keepdims=True), r, np.inf)).astype(np.float32)
         lab = cue[rows] == c
         for h in (True, False):
             tr = half[rows] == h
-            W = np.zeros((nt, X.shape[2]), np.float32)
-            _run_time(X, K, np.flatnonzero(tr & lab), np.flatnonzero(tr & ~lab), seed + int(h), 1e-3, newton, W)
+            W = np.zeros((nt, fit.shape[2]), np.float32)
+            _run_time(fit, K, np.flatnonzero(tr & lab), np.flatnonzero(tr & ~lab), seed + int(h), 1e-3, newton, W)
+            if back is not None:
+                W = np.concatenate([(back @ W[:, :-1, None])[:, :, 0], W[:, -1:]], 1)
             f = X[:, ~tr] @ W.T                      # test samples x trials x training samples
             hit += ((f > 0) == lab[~tr][None, :, None]).sum(1).T
             n += (~tr).sum()

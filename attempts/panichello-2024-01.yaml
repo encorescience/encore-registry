@@ -41,6 +41,7 @@ outcomes:
   deviations:
   - The unit count is taken as deposited; the spike count exclusion is assumed to have been applied before
     deposit and could not be checked.
+  assumed: true
 - claim: fig1b-performance
   outcome: partially_reproduced
   notebook: reproduce_decoding.ipynb
@@ -51,8 +52,9 @@ outcomes:
     can have is 0.733 at an even split, 0.704 at a 45% share and 0.667 at 40%, so the files, which give
     no task, do not show that both of its tasks reach the bound of 0.73. With target breaks left out the
     pooled values are 0.953, 0.894 and 0.982, and the lowest for H is 0.736 at a 40% share. With fixation
-    breaks in the denominator, reading (b), H is at 0.721 pooled, below the bound. Averaged over sessions,
-    as the criterion words it, reading (a) gives 0.937, 0.809 and 0.974.
+    breaks in the denominator, reading (b), H is at 0.721 pooled, below the bound. These pooled values
+    are means over each monkey's sessions, as the criterion words it. The lowest single session under
+    reading (a) is at 0.937 (A), 0.809 (H) and 0.974 (J).
   deviations:
   - The files have no task label, so the claim is not tested per task. Assumed for monkey A, since the
     paper calls the tasks interleaved, that each task makes up at least 40% of the completed trials.
@@ -156,28 +158,30 @@ outcomes:
   notebook: reproduce_decoding.ipynb
   output: claim:edfig5b-component-modes
   measured:
-  - 0.683
-  - 0.475
-  notes: The proportion-weighted modes are 0.683 and 0.475 under reading (a) and 0.692 and 0.484 under
+  - 0.684
+  - 0.477
+  notes: The proportion-weighted modes are 0.684 and 0.477 under reading (a) and 0.692 and 0.485 under
     (b), within the tolerances around 0.66 and 0.53. The lower mode is near the edge of its tolerance
-    (0.46). Under (b) all five seeds stay within tolerance (upper 0.684 to 0.692, lower 0.461 to 0.484).
-    Under (a) the lower mode falls to 0.442 under seeds 1 and 3 and 0.454 under seed 4, outside it. By
-    monkey, (a) gives 0.787 and 0.358 (A), 0.632 and 0.578 (H), 0.591 and 0.528 (J), so the average hides
-    a wide split in A. The converged decoder, O11 (b), gives 0.999 and 0.363.
+    (0.46), and the outcome depends on the seed. Under the four other seeds the upper and lower modes
+    are 0.675 and 0.437, 0.673 and 0.452, 0.673 and 0.435, and 0.669 and 0.459 under (a), the lower one
+    outside each time. Under (b) they are 0.689 and 0.456, 0.684 and 0.465, 0.690 and 0.462, and 0.689
+    and 0.479, within tolerance under seeds 2, 3 and 4 and outside under seed 1. Seed 1 thus fails both
+    readings and would not reproduce the claim. By monkey, (a) gives 0.789 and 0.364 (A), 0.632 and 0.578
+    (H), 0.591 and 0.528 (J), so the average hides a wide split in A. The converged decoder, O11 (b),
+    gives an upper mode of 0.999 and a lower one of 0.344 (a) or 0.364 (b).
   deviations:
   - Assumed, O11 (a), the documented default solver of fitclinear, as the paper names the function and
     no options. With the converged fit (b) the claim fails.
   - All trials are used for the fit, as the criterion sets.
   assumed: true
+  seed_sensitive: true
 - claim: edfig5-gaussian-mixture
   outcome: reproduced
   notebook: reproduce_decoding.ipynb
   output: claim:edfig5-gaussian-mixture
   notes: A mixture of two Gaussians has the higher held-out likelihood in 25 of 25 sessions with free
     variances (P = 5.7e-07) and in 24 of 25 with equal ones (P = 4.2e-06). The paper reports 25. The five
-    seeds give 24 or 25 sessions under both forms.
-  deviations:
-  - O11 (b) was not run for the Gaussian fits.
+    seeds give 24 or 25 sessions under both forms. O1 (b) and O11 (b) give 25 of 25 under both forms.
 - claim: fig4b-states-per-trial
   outcome: partially_reproduced
   notebook: reproduce_decoding.ipynb
@@ -214,9 +218,9 @@ outcomes:
   notes: On states last 165.0 ms on average (median 130) and Off states 121.9 ms (median 80), 14% and
     17% shorter than the paper's 192.4 and 146.1 ms. Neither mean is within tolerance under any combination
     of O2 and O4, though On states are the longer ones, as in the paper. The five seeds give 164.3 to
-    166.7 ms and 121.9 to 124.4 ms. In sessions above 100 units On is 178.3 ms, within tolerance, and
+    166.6 ms and 121.9 to 124.4 ms. In sessions above 100 units On is 178.3 ms, within tolerance, and
     Off is 130.6 ms, just under the lower bound of 131.5. A new shuffle at every time point gives 92.3
-    and 121.7 ms, and the converged decoder 15.6 and 116.8 ms.
+    and 121.7 ms, and the converged decoder 15.8 and 116.7 ms.
   deviations:
   - 'Assumed, as the paper does not say: each of the 50 label shuffles is one permutation per test trial
     kept over all time points, so that a shuffled series keeps its autocorrelation, which the cluster
@@ -265,7 +269,9 @@ outcomes:
     points with low z may produce this, which was not tested. With O2 (b) Off to Off is at chance (0.516,
     P = 0.56), but On to Off (0.522) and Off to On (0.609) are above it (P = 1.2e-05), which would be
     a partial result. Asking for five training trials per location changes the means by at most 0.02.
-    Three sessions have no On state trials to train and test on.
+    O1 (b), with O2 (a), gives the same outcome, with On to On at 0.675 (22 of 22 sessions, P = 4e-05),
+    On to Off at 0.492 (P = 0.052), Off to On at 0.485 (P = 0.061) and Off to Off at 0.447. Three sessions
+    have no On state trials to train and test on.
   deviations:
   - Assumed, O2 (a), Off when z is below 0.84, the direction of the P values clusterMassOneSampZ.m returns;
     (b) is shown.
@@ -276,7 +282,8 @@ outcomes:
   - The paper names no smallest training set. At least one trial per location is used, and at least five
     is shown.
   - Run under one seed, not the five the protocol asks for, for time.
-  - O1 (b) and O11 (b) were not run here.
+  - O11 (b) was not run here. It leaves 0.09 On states per trial in the five sessions above 100 units
+    where it was run (fig4b-states-per-trial), so the result for On states rests on the default solver.
   - In sessions or halves of 100 units or fewer, where the default solver is the converged fit, shuffled
     fits leave out five trials per location at a time and stop at a looser gradient, for time.
   assumed: true
@@ -292,13 +299,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_split.ipynb
   output: claim:fig4d-tuning-by-state
-  notes: The interaction of location and state is significant (F(7, 41146) = 425.7, P below the smallest
+  notes: The interaction of location and state is significant (F(7, 41146) = 425.8, P below the smallest
     number the software holds) over 5,879 units. The null-subtracted tuning function spans 0.248 s.d.
     during On states and 0.031 during Off states. A second halving gives F = 497.8 with 0.285 and 0.033,
-    and O1 (b) F = 488.6 with 0.287 and 0.028. Without the subtraction F is 1,759.0 and the spans are
+    and O1 (b) F = 488.6 with 0.287 and 0.028. Without the subtraction F is 1,759.1 and the spans are
     0.536 and 0.087; O2 (b) gives F = 394.0 with 0.255 and 0.048. 2,346 of 8,225 units are left out for
-    lacking a value in a cell, mostly from halves with few On states. The aligned location is chosen from
-    the same functions, so a peak appears by selection, which the null subtraction is meant to remove.
+    lacking a value in a cell. They are all the units of 15 of the 50 halves. In 14 of these halves, with
+    2,266 of the units, a cue location has no On sample, and in the other the location with the fewest
+    has two. The aligned location is chosen from the same functions, so a peak appears by selection, which
+    the null subtraction is meant to remove.
   deviations:
   - Assumed, O2 (a), Off when z is below 0.84, the direction of the P values clusterMassOneSampZ.m returns;
     (b) is shown.
@@ -357,14 +366,16 @@ outcomes:
   notes: 'During On states the held-out units fire 1.30 s.d. below baseline on average, with 11 of 24
     sessions above it (P = 0.199), so no rise is found. The baseline itself, 5.30 Hz over units and 5.65
     Hz over sessions, is within tolerance of 5.8 Hz. The monkeys disagree, at -5.68 (A), 3.41 (H) and
-    0.23 s.d. (J). The five seeds give means of -1.30, -0.35, -0.52, -0.60 and -0.78 s.d. with P from
-    0.199 to 0.465, none a rise. Pooling units before normalising gives -0.91 (P = 0.331), and O2 (b)
-    gives the same as (a). Under O1 (b) the mean is -2.01 (P = 0.037) and under O11 (b) -4.36 (P = 0.00013),
-    both falls. All delay samples of the same trials give -0.37 s.d. (P = 0.115). The baseline s.d. runs
-    from 0.037 to 1.846 Hz, so a small change in Hz can be many s.d. in some sessions; in Hz, On less
-    baseline is -0.874 (P = 0.072). Session 221020 has no On sample on the preferred location of either
-    half, hence 24 sessions. Question for the paper''s authors: how were the halves joined, and which
-    trials enter the baseline average?'
+    0.23 s.d. (J). A is below baseline in all 10 sessions (exact P = 0.002), and the rises in H (5 of
+    7 sessions, P = 0.11) and J (6 of 7, P = 0.30) are not significant. The five seeds give means of -1.30,
+    -0.35, -0.52, -0.60 and -0.78 s.d. with P from 0.199 to 0.465, none a rise. Pooling units before normalising
+    gives -0.91 (P = 0.331), and O2 (b) gives the same as (a). Under O1 (b) the mean is -2.01 (P = 0.037)
+    and under O11 (b) -4.41 (P = 0.00013), both falls. All delay samples of the same trials give -0.37
+    s.d. (P = 0.115). The baseline s.d. runs from 0.037 to 1.846 Hz, so a small change in Hz can be many
+    s.d. in some sessions; in Hz, On less baseline is -0.874 (P = 0.072). Session 221020 has no On sample
+    on the preferred location of either half, hence 24 sessions. For the same reason seeds 1 and 2 have
+    23 and O11 (b) has 19, while seed 3 has 25. Question for the paper''s authors: how were the halves
+    joined, and which trials enter the baseline average?'
   deviations:
   - Preferred-location trials, with the location taken per session and half as the greatest mean delay
     confidence.
@@ -403,10 +414,12 @@ outcomes:
   output: claim:fig4e-off-below-on
   notes: Off rates are not below On rates. Off minus On is 1.21 s.d. on average, Off is lower in 10 of
     24 sessions, and P = 0.11. The effect of the paper is present in monkey H (-3.47) and is reversed
-    in A (5.24); J is at 0.13. The five seeds give means of 1.21, 0.42, 0.64, 0.58 and 0.77 s.d. with
-    P from 0.11 to 0.353. Pooled units and O2 (b) give 0.73 to 1.01 s.d. with P from 0.145 to 0.265. O1
-    (b) gives 1.75 (P = 0.043) and O11 (b) 3.90 (P = 0.00063), both opposite to the paper, as is the difference
-    in Hz, 0.888 (P = 0.043).
+    in A (5.24); J is at 0.13. In A the reversal is present in all 10 sessions (exact P = 0.002), and
+    in H the effect is not significant (5 of 7 sessions, P = 0.16). The five seeds give means of 1.21,
+    0.42, 0.64, 0.58 and 0.77 s.d. with P from 0.11 to 0.353. Pooled units and O2 (b) give 0.73 to 1.01
+    s.d. with P from 0.145 to 0.265. O1 (b) gives 1.75 (P = 0.043) and O11 (b) 3.94 (P = 0.00054), both
+    opposite to the paper, as is the difference in Hz, 0.887 (P = 0.043). Seeds 1 and 2 have 23 sessions,
+    seed 3 has 25 and O11 (b) has 19.
   deviations:
   - Assumed, O2 (a), Off when z is below 0.84, the direction of the P values clusterMassOneSampZ.m returns;
     (b) is shown.
@@ -422,7 +435,7 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_split.ipynb
   output: claim:edfig7-tuning-each-monkey
-  notes: In each monkey the interaction is significant (largest P 1.6e-107, monkey A) and the peak is
+  notes: In each monkey the interaction is significant (largest P 1.4e-107, monkey A) and the peak is
     higher during On than Off states, at 0.386 against 0.063 (A), 0.125 against 0.011 (H) and 0.202 against
     0.000 (J). The On peaks are close to those read off the paper's plot (0.40, 0.15 and 0.22). A second
     halving, O1 (b), O2 (b) and the functions without subtraction agree. Units left out for lacking a
@@ -511,7 +524,10 @@ outcomes:
     not be reproduced; with O6 (b) P is 0.065 and with O6 (c) 0.15. With time in the state matched, which
     leaves too little data for a z in 6 sessions, the mean z is 1.52 (12 of 19 above zero, P = 0.099),
     and P = 0.036 with O5 (b). On samples are only 7 to 11% of the delay, and 96% of the significant CCGs
-    have fewer than 10 coincidences over their 98 baseline lags, so these CCGs are poorly estimated.
+    have fewer than 10 coincidences over their 98 baseline lags, so these CCGs are poorly estimated. The
+    limit of 25,000 pairs lowers z, which favours a finding of no effect. With O11 (b) the sessions above
+    100 units in which it was run have almost no On states (0.09 per trial, fig4b-states-per-trial), so
+    the result rests on the default solver.
   deviations:
   - O5, O6 and O7 are open in the paper. Reading (a) of each is assumed, as the claims file's base, and
     the others are shown.
@@ -536,15 +552,16 @@ outcomes:
   notebook: reproduce_ensembles.ipynb
   output: claim:fig5f-manhattan-off
   notes: 'During Off states the ensembles differ between locations more than shuffles do, with a mean
-    z of 8.75, above zero in 24 of 25 sessions (P = 1.4e-05; paper P = 2.5e-05). Every reading of O2,
+    z of 8.74, above zero in 24 of 25 sessions (P = 1.4e-05; paper P = 2.5e-05). Every reading of O2,
     O5, O6 and O7 gives P < 0.001. In 24 of 25 sessions, locations with less time in Off states have more
     significant CCGs (mean rank correlation -0.58), and shuffling the labels evens out the time between
-    locations, so unequal time can raise z. With the time matched the mean z is 4.14, above zero in 20
+    locations, so unequal time can raise z. With the time matched the mean z is 4.17, above zero in 20
     of 25 sessions (P = 0.00073; O6 (b) 0.0017, O5 (b) 2.3e-05), so unequal time does not account for
     all of the effect. The matched graphs hold fewer data, which also lowers z, so how much of the fall
-    is due to unequal time is not shown. By monkey the matched P is 0.037 (A), 0.055 (H) and 0.078 (J).
-    84% of the significant CCGs have fewer than 10 coincidences over their baseline lags. Question for
-    the paper''s authors: was the amount of Off time matched between locations?'
+    is due to unequal time is not shown. Firing rates also differ between locations (edfig9a-pair-firing-rates)
+    and were not controlled. By monkey the matched P is 0.037 (A), 0.055 (H) and 0.078 (J). 84% of the
+    significant CCGs have fewer than 10 coincidences over their baseline lags. Question for the paper''s
+    authors: was the amount of Off time matched between locations?'
   deviations:
   - All readings of O2, O5, O6 and O7 were run and agree on the outcome.
   - 'Assumed, as the paper does not say: each of the 50 label shuffles is one permutation per test trial
@@ -570,10 +587,13 @@ outcomes:
   notes: Over the whole delay and during Off states the z-scores are above zero with P < 0.05 in all three
     monkeys (delay P 0.0039, 0.0078 and 0.016; Off the same). During On states monkey H also has a significant
     effect (mean z 20.30, P = 0.039), where the paper has none. On states are not significant in A (P
-    = 0.19) or J (P = 0.30). Monkey H is significant for On states under every reading, and with the time
-    in On states matched (mean z 3.80, P = 0.016). Under O6 (b) the whole-delay effect is lost in A and
-    H (P 0.065 and 0.55 with O5 (a)), and the claim would not be reproduced. With the time in Off states
-    matched P is 0.037 (A), 0.055 (H) and 0.078 (J).
+    = 0.19) or J (P = 0.30). With the CCG peak read as O5 (b) monkey A is significant during On states
+    too (P = 0.0098). Monkey H is significant for On states under every reading, and with the time in
+    On states matched (mean z 3.80, P = 0.016). Under O6 (b) the whole-delay effect is lost in A and H
+    (P 0.065 and 0.55 with O5 (a)), and the claim would not be reproduced. With the time in Off states
+    matched P is 0.037 (A), 0.055 (H) and 0.078 (J). With O11 (b) the sessions above 100 units in which
+    it was run have almost no On states (0.09 per trial, fig4b-states-per-trial), so the results for On
+    states rest on the default solver.
   deviations:
   - O5, O6 and O7 are open in the paper. Reading (a) of each is assumed, as the claims file's base, and
     the others are shown.
@@ -614,9 +634,9 @@ outcomes:
   notebook: reproduce_ensembles.ipynb
   output: claim:edfig9b-matched-delay-and-off
   notes: Within the two groups of locations the mean z is 2.71 over the whole delay (23 of 25 sessions
-    above zero, P = 3.2e-05) and 5.12 during Off states (24 of 25, P = 1.4e-05). Every reading gives P
+    above zero, P = 3.2e-05) and 5.11 during Off states (24 of 25, P = 1.4e-05). Every reading gives P
     < 0.05 for both. The weakest whole-delay reading, O7 (b) with O5 (a) and O6 (b), gives P = 0.042.
-    With the time in Off states matched as well the Off mean is 2.43 (20 of 25, P = 0.00033). The groups
+    With the time in Off states matched as well the Off mean is 2.45 (20 of 25, P = 0.00033). The groups
     are not matched in firing rate in this analysis (see edfig9a-pair-firing-rates), so the control is
     weaker than in the paper.
   deviations:
@@ -646,7 +666,9 @@ outcomes:
     With O5 (b) the effect is significant (mean z 8.00, P = 0.0042) and the claim would not be reproduced.
     By monkey A 4.27, H 14.53, J -3.59. Numbering the locations as in cueAngIdx gives P = 0.088. With
     the time in On states matched the mean z is 1.35 (11 of 18 sessions above zero, P = 0.13), and P =
-    0.035 with O5 (b).
+    0.035 with O5 (b). The limit of 25,000 pairs lowers z, which favours a finding of no effect. With
+    O11 (b) the sessions above 100 units in which it was run have almost no On states (0.09 per trial,
+    fig4b-states-per-trial), so the result rests on the default solver.
   deviations:
   - O5, O6 and O7 are open in the paper. Reading (a) of each is assumed, as the claims file's base, and
     the others are shown.
@@ -673,13 +695,14 @@ outcomes:
   output: claim:fig6b-cross-temporal-generalization
   notes: Decoders trained from 0 to 400 ms after the cue reach a mean accuracy of 0.594 over the delay
     (lowest time point 0.578), and all 91 test times from 500 to 1,400 ms lie in the above-chance region
-    (P < 0.001). The same holds under all five seeds (0.590 to 0.595) and for reading (b). Decoders trained
-    and tested at the same delay time reach 0.677. By monkey A 0.602, H 0.608, J 0.566.
+    (P < 0.001). The same holds under all five seeds (0.590 to 0.595) and for reading (b), and under O1
+    (b) (0.578) and O11 (b) (0.596). Decoders trained and tested at the same delay time reach 0.677. By
+    monkey A 0.602, H 0.608, J 0.566.
   deviations:
   - The cluster test uses sign flips of session accuracy with a per-point threshold of 1.96, as the criterion
     sets; the paper does not describe it.
   - Each half is used once for training and once for testing, with one random split per seed.
-  - O1 (b) and O11 (b) were not run for this claim.
+  - O1 (b) and O11 (b) were each run under one seed.
 - claim: edfig10a-dpca-variance
   outcome: not_reproduced
   notebook: reproduce_decoding.ipynb
@@ -841,7 +864,7 @@ findings:
     of trials applied to all pairs of neurons or one to each pair, and was the time spent in the On or
     Off state matched between the two locations? Here locations with less Off time have more significant
     CCGs in 24 of 25 sessions, which the shuffle does not control. With the time matched the mean z during
-    Off states falls from 8.75 to 4.14 and stays above zero (P = 0.00073).
+    Off states falls from 8.74 to 4.17 and stays above zero (P = 0.00073).
 - kind: methods_unavailable
   about: paper
   statement: The paper does not say how the variance explained by cue location in Fig 4d (8.2 and 0.7%)
@@ -857,7 +880,8 @@ findings:
   about: paper
   statement: How the two held-out halves of units were joined for the population rates of Fig 4e is not
     described, and the code for them is not in the repository. On rates are not above baseline here (P
-    = 0.20), and rise in monkey H only. How were the rates normalised and joined?
+    = 0.20), nor with P < 0.05 in any monkey. Monkey A is below baseline in all 10 sessions. How were
+    the rates normalised and joined?
 - kind: methods_unavailable
   about: paper
   statement: For the ratio of 2.5 in Fig 6d the order of averaging over locations and sessions, the pairs
@@ -981,7 +1005,8 @@ verifications:
     reason: Reading (b) is within tolerance in all five seeds (lower mode 0.461 to 0.484, bound 0.46).
       Reading (a) fails in seeds 1, 3 and 4. O11 (b) fails (upper mode 0.999). Monkey A's lower mode is
       0.358.
-    response: No change. The notes give these values.
+    response: No change to the outcome. The notes gave these values. They came from an earlier run, and
+      round 2 corrected them.
   - claim: edfig5-gaussian-mixture
     agrees: true
     outcome: reproduced
@@ -1157,7 +1182,7 @@ verifications:
       method, so the outcome by criterion stands. It does not show cue-specific ensembles during Off states
       without an occupancy-matched control.
     response: No change to the outcome. The occupancy-matched control was added. With whole Off periods
-      dropped until all locations have equal time, the mean z is 4.14, above zero in 20 of 25 sessions
+      dropped until all locations have equal time, the mean z is 4.17, above zero in 20 of 25 sessions
       (P = 0.00073). The conclusion says that unequal time does not account for all of the effect and
       that its share is not shown. 12 shuffles were kept for Off states. The cap of 25,000 pairs was kept,
       for time.
@@ -1180,7 +1205,7 @@ verifications:
     reason: Delay z 2.70, P = 3.4e-5. Off z 5.11, P = 1.5e-5. Given edfig9a, the "matched" sets are not
       rate-matched here.
     response: No change to the outcome. The conclusion says that the groups are not matched in rate. With
-      Off time matched as well the mean z is 2.43 (P = 0.00033).
+      Off time matched as well the mean z is 2.45 (P = 0.00033).
   - claim: edfig9b-matched-on
     agrees: true
     outcome: reproduced
@@ -1230,4 +1255,286 @@ verifications:
     outcome: not_reproduced
     reason: At most one of three values fits under any reading. The joint share is 0.9 to 3.1%, against
       10.4.
+    response: No change.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The three executed notebooks with their conclusions and summaries, the entry's README,
+    the attempt record and the claims file. The verifier did not re-run anything. Its report is transcripts/panichello-2024/verifier-2-report.md.
+    It agreed with all 44 outcomes, found no misreading of the paper in the claims file, and found the
+    assumptions stated and reasonable. No finding is rated critical, so the round has no findings to record,
+    and it would raise none. It agreed with the ratings of findings 1 to 4 and 18. It found that some
+    text came from an earlier run than the printed outputs. Compiled for two instruction sets, the decoder
+    gives results that differ in rounding, so runs on different processors need not agree in the last
+    digits. The notebooks now compile for one instruction set. BLAS still follows the processor, so last
+    digits can still vary, and the summaries and the README say so. The three notebooks were run again,
+    one at a time through the runner of tools/entry.py, and the text was then corrected to that run. The
+    run times in the README and entry.yaml were too short and are corrected. Three responses of round
+    1 (edfig5b-component-modes, fig5f-manhattan-off, edfig9b-matched-delay-and-off) quoted the earlier
+    run and are corrected as well. The cell numbers the verifier cites still hold.
+  results:
+  - claim: recording-yield
+    agrees: true
+    outcome: reproduced
+    reason: Agree. It relies on the 1,000-spike exclusion having been applied before deposit. This is
+      stated in the deviations but not flagged as assumed. I would flag it.
+    response: No change to the outcome. It is now flagged as assumed.
+  - claim: fig1b-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. The files do not show that both of H''s tasks reach 0.73. The criterion defines no
+      partial outcome, but this one is explained. One note is wrong: it gives 0.937, 0.809 and 0.974 as
+      averages over sessions, and decoding cell 20 prints these as each monkey''s lowest session.'
+    response: No change to the outcome. The note is corrected. The averages over sessions are 0.950, 0.867
+      and 0.982, and the other three are given as the lowest sessions.
+  - claim: delay-selective-units
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: edfig1-functional-class-distance
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: fig2c-accuracy-across-sessions
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: fig2c-accuracy-each-session
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: fig2d-accuracy-by-location
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: edfig2a-confidence-reaction-time
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: fig3-confidence-lapses
+    agrees: true
+    outcome: partially_reproduced
+    reason: Accept (round 1 gave reproduced). The criterion says to run both O2 readings and names no
+      deciding one. O2 (b) meets it. O2 (a) fails in one session, which read literally is not_reproduced.
+      A partial outcome is a fair summary, and the record states the conflict.
+    response: No change.
+  - claim: edfig4-microsaccades
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: edfig5-two-state-model
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: edfig5b-component-modes
+    agrees: true
+    outcome: reproduced
+    reason: Agree, fragile. Seed 0 passes under both readings. Of the other four seeds, only three pass
+      under (b) and none under (a). The notes are wrong on this. They say that all five seeds stay within
+      tolerance under (b), but seed 1 prints 0.456, below the 0.46 bound, and for (a) they omit seed 2.
+      My round-1 reason rests on the earlier run.
+    response: No change to the outcome. The notes now give each seed's values from the new run, and the
+      outcome is marked seed_sensitive, since seed 1 fails both readings. The conclusion in the notebook
+      says so.
+  - claim: edfig5-gaussian-mixture
+    agrees: true
+    outcome: reproduced
+    reason: Agree. It was run only under O11 (a). The deviations say so, but it is not flagged as assumed.
+    response: No change to the outcome. O1 (b) and O11 (b) were added and give 25 of 25 sessions under
+      both forms, so it does not rest on O11 (a).
+  - claim: fig4b-states-per-trial
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. The outcome holds in every combination of O2 and O4 shown.
+    response: No change.
+  - claim: fig4c-state-durations
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. The outcome holds in every combination of O2 and O4 shown. The notes differ slightly
+      from the printed values for O11 (b) and the seeds.
+    response: No change to the outcome. The notes now give the printed values.
+  - claim: confidently-incorrect-rare
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. The outcome holds in every combination of O2 and O4 shown.
+    response: No change.
+  - claim: edfig2b-state-predicts-accuracy
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: edfig2c-state-predicts-reaction-time
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: edfig6a-off-states-carry-no-code
+    agrees: true
+    outcome: reproduced
+    reason: Agree. O2 (a) is set by the criterion. O2 (b) would be partial. O11 (b) was not run for the
+      cross-state claims, and all claims about On states depend on the default solver.
+    response: No change to the outcome. O1 (b) was added and gives the same outcome. O11 (b) was not run,
+      as it leaves almost no On states above 100 units to train on, and the deviations now say what this
+      means.
+  - claim: edfig6b-no-lfp-phase-relation
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: edfig6c-background-noise
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: fig4d-tuning-by-state
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Seed 1 and O1 (b) confirm it. The notes say the units left out are mostly from halves
+      with few On states, and no count per half is printed. F is 425.8 and 1,759.1 in the output.
+    response: No change to the outcome. The units left out, and the On and Off samples behind them, are
+      now printed for each half. They are all the units of 15 halves, and in 14 of these a location has
+      no On sample. The two F values are corrected.
+  - claim: fig4d-variance-explained
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. O1 (b) comes closest in all 25 sessions (8.45 and 0.82, ratio 10.3). The 11.2 under
+      O11 (b) covers 14 sessions, and declining to use it is reasonable. It is close to the partial threshold
+      under O1 (b) (10.3 against 10.8), with only two halvings run.
+    response: No change. The notes give the ratio of 10.3 and the threshold of 10.8. More halvings were
+      not run, for time.
+  - claim: fig4e-on-rates-above-baseline
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. All five seeds agree, as do O1 (b) and O11 (b). The notes give 24 sessions, while seeds
+      1 and 2 have 23, seed 3 has 25 and O11 (b) has 19. The mean under O11 (b) is -4.41. Finding 12 says
+      rates rise in monkey H only, but J also has a small positive mean, and no test per monkey is printed.
+    response: No change to the outcome. The session counts and the value are corrected. A test per monkey
+      was added. No monkey has a significant rise, and A is below baseline in all 10 sessions. Finding
+      12 now says this.
+  - claim: fig4e-off-rates-at-baseline
+    agrees: true
+    outcome: reproduced
+    reason: Agree. All five seeds agree, as do O1 (b) and O11 (b).
+    response: No change.
+  - claim: fig4e-off-below-on
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. All five seeds agree, as do O1 (b) and O11 (b). The output has 3.94 with P = 0.000539
+      for O11 (b), from 19 sessions, and 0.887 Hz.
+    response: No change to the outcome. The values and session counts are corrected, and a test per monkey
+      was added.
+  - claim: edfig7-tuning-each-monkey
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Seed 1 and O1 (b) confirm it. P for monkey A is 1.4e-107 in the output.
+    response: No change to the outcome. The value is corrected.
+  - claim: ccg-prevalence
+    agrees: true
+    outcome: reproduced
+    reason: Agree. 47,340 pairs, 1.19% and 11,937 are all within tolerance under one combination, as the
+      criterion allows. The explanation of the two round-1 mismatches has no output behind it, only the
+      120 of 120.
+    response: No change to the outcome. The explanation was taken out of the notebook. The check was extended
+      to pairs in which one unit has one or two spikes at the location, and all 24 are judged as the published
+      code judges them.
+  - claim: ccg-distance
+    agrees: true
+    outcome: blocked
+    reason: Agree. This is one of the eight claims blocked as data_missing.
+    response: No change.
+  - claim: fig5d-example-session
+    agrees: true
+    outcome: blocked
+    reason: Agree. It is blocked as metadata_insufficient.
+    response: No change.
+  - claim: fig5f-manhattan-delay
+    agrees: true
+    outcome: reproduced
+    reason: Agree. O6 (b) weakens it to P between 0.0058 and 0.065.
+    response: No change.
+  - claim: fig5f-manhattan-on
+    agrees: true
+    outcome: reproduced
+    reason: Agree, weak. P = 0.12 with 25 shuffles. O5 (b) reverses it. The absence depends on O5 (a),
+      the mean z is large (7.13), and the pair cap lowers z.
+    response: No change to the outcome. The notes now say that the pair cap favours a finding of no effect
+      and that the result rests on the default solver. O1 (b) and O11 (b) were not run on these graphs,
+      for time.
+  - claim: fig5f-manhattan-off
+    agrees: true
+    outcome: reproduced
+    reason: Agree. It also holds with time matched (P = 0.00073). The control supports an effect beyond
+      unequal time. Firing rates still differ between locations and were not controlled. The printed values
+      are 8.74 and 4.17.
+    response: No change to the outcome. The values are corrected in the conclusion, the notes and finding
+      9, and the notes now say that firing rates were not controlled.
+  - claim: edfig7-manhattan-each-monkey
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. H is significant during On states, also with time matched. The notes do not say that
+      monkey A is also significant during On states under O5 (b) (P = 0.0098).
+    response: No change to the outcome. The notes and the conclusion now say so.
+  - claim: edfig9a-pair-firing-rates
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: edfig9b-matched-delay-and-off
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The location groups are not rate-matched here, and the record says so. The printed
+      Off values are 5.11 and, matched, 2.45.
+    response: No change to the outcome. The values are corrected.
+  - claim: edfig9b-matched-on
+    agrees: true
+    outcome: reproduced
+    reason: Agree, weak. P = 0.10 with 25 shuffles. O5 (b) reverses it. The absence depends on O5 (a),
+      the mean z is large (5.35), and the pair cap lowers z. The printed P with time matched is 0.14,
+      and the means by monkey are 4.28, 14.52 and -3.58.
+    response: No change to the outcome. The new run prints 0.13 and 4.27, 14.53 and -3.59, as the notes
+      have them, so these last digits vary between runs on different machines. The notes now also give
+      the effect of the pair cap and the solver.
+  - claim: fig6b-cross-temporal-generalization
+    agrees: true
+    outcome: reproduced
+    reason: Agree. It was run only under O11 (a). The deviations say so, but it is not flagged as assumed.
+    response: No change to the outcome. O1 (b) and O11 (b) were added. All 91 test times are above chance
+      under both, so it does not rest on O11 (a).
+  - claim: edfig10a-dpca-variance
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: edfig10bc-dpca-first-component
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: edfig10d-single-unit-anova
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: fig6c-proportions-of-pairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: fig6d-joint-selectivity-connectivity
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Reasons as in round 1.
+    response: No change.
+  - claim: unit-participation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Reasons as in round 1.
     response: No change.
