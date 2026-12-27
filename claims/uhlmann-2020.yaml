@@ -88,6 +88,9 @@
 #
 # Expected means have the printed standard error of the mean as tolerance (the paper's own
 # uncertainty); other expected values have 10%.
+#
+# The counts that separate reproduced, partially reproduced and not reproduced in the criteria (such
+# as 7 of 14 regions or four of seven overlaps) are also judging rules of this file, not the paper's.
 schema_version: 2
 paper: doi:10.1002/hbm.24958
 claims:
@@ -375,8 +378,9 @@ claims:
     postcentral gyrus.
   statistics:
   - test: t contrast in a flexible factorial model, passive over active
-    statistic: peak T = 6.79 (precuneus), 5.51 (superior temporal gyrus), 4.07 (cerebellum), 3.78
-      (postcentral gyrus)
+    statistic: peak T = 6.79 (precuneus; local maxima of the same cluster 6.57, superior frontal
+      gyrus, and 6.41, superior parietal lobule), 5.51 (superior temporal gyrus), 4.07 (cerebellum),
+      3.78 (postcentral gyrus)
     p: 0.05
     p_relation: "<"
     corrected: Monte-Carlo cluster extent, voxel p < .001, at least 83 voxels
@@ -389,6 +393,12 @@ claims:
     value: 29552
     tolerance: 2955
     unit: voxels
+  - quantity: T at the local maximum in the left superior frontal gyrus (-8, 34, 44)
+    value: 6.57
+    tolerance: 0.66
+  - quantity: T at the local maximum in the right superior parietal lobule (18, -46, 58)
+    value: 6.41
+    tolerance: 0.64
   - quantity: peak T, right superior temporal gyrus (44, -16, -6)
     value: 5.51
     tolerance: 0.55
@@ -412,9 +422,10 @@ claims:
     unit: voxels
   criterion: GROUP MAPS as in the opening comment, contrast (passive self + passive other) >
     (active self + active other). Reproduced when all four clusters are found (rule in the opening
-    comment) with peak T and size within tolerance. Partially reproduced when at least one cluster
-    is found but a cluster is missing or a value is outside its tolerance. Not reproduced when none
-    is found.
+    comment) with peak T and size within tolerance, and the precuneus cluster also has local maxima
+    within 8 mm of the two others the paper names (left superior frontal gyrus, right superior
+    parietal lobule) with T within tolerance. Partially reproduced when at least one cluster is
+    found but another part fails. Not reproduced when none is found.
 - id: passive-over-active-visual-areas
   statement: The large cluster of reduced activation for active movements also covers visual areas,
     namely the lingual, middle occipital, calcarine, fusiform, superior occipital, cuneus and
@@ -642,7 +653,10 @@ claims:
     Reproduced when no suprathreshold cluster has its peak or a local maximum in one of them; not
     reproduced when one does. Voxels of any cluster that reach into them, and the largest
     interaction T within them, are given either way. The right posterior superior temporal sulcus,
-    also named there, is not an AAL region and does not enter the outcome.
+    also named there, is not an AAL region and does not enter the outcome. The right superior
+    temporal gyrus does not enter it either. It shows suppression in Table 1, but the Discussion
+    does not call it sensory, and Table 2 itself lists an interaction local maximum there (64, -4,
+    -10, T = 3.34, in the right middle temporal cluster). Whether one is found there is shown.
 - id: fig5b-interaction-pattern
   statement: In the interaction clusters, the reduction of the BOLD signal for active compared to
     passive movements is larger when the own hand is seen than when someone else's hand is seen.
@@ -654,14 +668,17 @@ claims:
   - table2-interaction-frontal
   - table2-interaction-temporal
   criterion: For each of the eight clusters of Table 2, the first principal component (eigenvariate)
-    of the contrast images over the cluster's voxels, averaged over the 23 participants per
-    condition with its SEM (Figure 5 legend). Reproduced when, in every cluster found, passive minus
+    over the cluster's voxels, averaged over the 23 participants per condition with its SEM (Figure
+    5 legend). The legend does not say from which images the eigenvariates were extracted. The
+    contrast images that enter the group model are used, one per participant and condition, as they
+    are the only images the Methods describe that give one value for each, and this is stated as an
+    assumption. Reproduced when, in every cluster found, passive minus
     active is positive for self and larger for self than for other; partially reproduced when that
     holds in some of them; not reproduced when in none. The clusters are selected by the same
     contrast, so the direction of the interaction follows from their selection, and only the
     positive sign for self is a further test. The legend does not say whether the eigenvariates
     were adjusted for effects of no interest. The unadjusted ones are used, since the group model
-    as described has no covariates, and this is stated as an assumption.
+    as described has no covariates, and this too is stated as an assumption.
 - id: figs2-overlap-with-agency
   statement: The interaction clusters overlap with the clusters less activated for active than for
     passive movements, by 90% in the left superior frontal gyrus, 86% in the left precuneus, 67% in
@@ -760,3 +777,18 @@ claims:
     reported one, with T within tolerance. Partially reproduced when both contrasts have
     suprathreshold voxels in the left precentral region but a peak or T does not match. Not
     reproduced when either contrast has none there.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - table1-passive-over-active. The statement names the local maxima in the left superior frontal gyrus and right superior parietal lobule, but expected and the criterion did not test them. Added both (Table 1, T = 6.57 and 6.41, tolerance 10%) to the statistic, expected values and criterion.
+  - fig5b-interaction-pattern. The criterion cited the Figure 5 legend for taking eigenvariates of the contrast images, but the legend does not name the images. The choice is now stated as an assumption, with its reason.
+  - interaction-not-in-sensory-areas. The criterion did not mention the right superior temporal gyrus, which is suppressed in Table 1 and holds an interaction local maximum in Table 2. It now says why this region does not enter the outcome and that the result there is shown.
+  - Header. Added that the counts separating reproduced from partially reproduced are judging rules of this file, since the paper gives none.
+  - Open, PSYCHOMETRIC FIT. The paper does not say whether the asymptotes were free or fixed. Both readings stay named.
+  - Open, GROUP MAPS. The paper does not say whether the flexible factorial model had a subject factor. The printed T = 3.19 fits 88 degrees of freedom (no subject factor), an inference from the threshold and not a statement of the paper.
+  - Open, movement-duration-no-difference. The paper does not say which session the durations come from. Both readings stay named.
+  - Open, interaction-not-in-sensory-areas. The paper reports no separate test for this statement and gives no list of sensory areas beyond the Discussion's examples.
+  - Open, figures. No PDF was supplied, so the plots of Figures 3 to 5 and the supplementary figures were not compared with the claims. No expected value rests on them.
