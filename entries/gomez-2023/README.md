@@ -53,7 +53,11 @@ reasoning and the differences from the paper's method.
 Three outcomes near their threshold depend on the form of the arcsine transform, which the paper does not
 give: `fig6b-activation-similar-p8`, `fig6c-activation-similar-p12` and
 `fig6s1-spindles-follow-events-mpfc`. The arcsine of the square root is used, because it gives four of the
-paper's printed t values and the arcsine of the proportion itself does not.
+paper's printed t values and the arcsine of the proportion itself does not. Neither form gives a
+fifth value, the 5.91 of Figure 6B, to which the other form is closer (6.02 against 5.46).
+
+The two mPFC claims on spindle bursts and events depend on two pups with almost no mPFC bursts, as the
+notebook's summary explains.
 
 The six claims of Figure 4 are blocked because the movement traces they need were not deposited.
 
