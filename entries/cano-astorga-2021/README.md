@@ -24,14 +24,16 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The files are not the finished segmentations behind the paper: one stack is segmented in half of its
-depth, symmetric synapses are few or absent in most stacks, and the annotators' review notes are still
-in two files. The random placement claim fails under a rule that also rejects about 60% of
-random patterns, so that outcome says little about the paper.
+depth and sparse in the rest, symmetric synapses are few or absent in most stacks, and the annotators' review notes are still
+in two files. The random placement claim fails under a rule that also rejects 67 to 96% of
+simulated random synapses, so that outcome says little about the paper. The tests that use symmetric
+synapses rest on few of them, in autopsy mostly from case AB2.
 
 Checks made: the tables agree with the voxels in every row; the voxel size and the numbers of sections
-agree with the paper; no synapse is in two stacks; the area measure returns the area of tilted disks.
+agree with the paper; no synapse is in two stacks; the area measure returns the area of flat disks and rings to within 2%, and is up to 15%
+too small on strongly curved caps; the uncertain position of the image changes a stack's count by at most 6.
 
-- `reproduce_cano_astorga_2021.ipynb`: the analysis. It takes about two minutes.
+- `reproduce_cano_astorga_2021.ipynb`: the analysis. It takes about four minutes.
 - `fibsem_synapses.py`: loading of the tables and `.seg` archives, the image position in registered
   stacks, the counting frame, the synaptic apposition surface and the spatial functions.
 

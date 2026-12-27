@@ -186,11 +186,14 @@ def image_offset(synapses, stacks, stack):
     return np.array(offsets).T, np.array(gaps).T
 
 
-def frame_position(synapses, stacks):
-    """Lowest and highest coordinate of each synapse within the image, in x, y and z (nm)."""
+def frame_position(synapses, stacks, within_gap=(0, 0)):
+    """Lowest and highest coordinate of each synapse within the image, in x, y and z (nm). `within_gap`
+    moves the image in x and y from the midpoint (0) to its lower (-1) or upper (1) bound, to show how
+    much the uncertainty of its position matters."""
     out = np.zeros((len(synapses), 6))
     for stack in stacks.index:
-        offset, _ = image_offset(synapses, stacks, stack)
+        offset, gap = image_offset(synapses, stacks, stack)
+        offset = offset + gap / 2 * np.array(within_gap)
         for i in np.flatnonzero(synapses["stack"] == stack):
             v = synapses.voxels.iloc[i]
             p = v * VOXEL
@@ -215,6 +218,19 @@ def counted(position, sections, frame, exclusion="low"):
 def frame_volume(sections, frame):
     """Volume of the counting frame in um3, not corrected for shrinkage."""
     return np.prod(IMAGE - 2 * frame[0]) * (np.asarray(sections) * 20.0 - 2 * frame[1]) / 1e9
+
+
+def random_synapses(extents, density, sections, rng, reach=1000.0):
+    """Synapses placed uniformly at random (nm, in the coordinates of `frame_position`), to see what the
+    counting rules do to a random pattern. `extents` are the lowest and highest coordinates of real
+    synapses relative to their centroids, drawn with replacement; `density` is per nm3. The placement
+    volume runs `reach` beyond the image, so that synapses cut by a border occur. Overlaps are allowed.
+    Returns the centroids and positions."""
+    size = np.r_[IMAGE, sections * 20.0]
+    n = rng.poisson(density * np.prod(size + 2 * reach))
+    centroids = rng.uniform(size=(n, 3)) * (size + 2 * reach) - reach
+    shapes = extents[rng.integers(len(extents), size=n)]
+    return centroids, np.c_[centroids + shapes[:, :3], centroids + shapes[:, 3:]]
 
 
 # ---------------------------------------------------------------- size and topology
@@ -368,5 +384,5 @@ def csr_test(job):
     deviation = np.where(sd > 1e-9 * curves.max((0, 2))[:, None], np.abs(curves - curves.mean(0)) / np.maximum(sd, 1e-300), 0)
     largest = deviation.max(2)
     p = min(1.0, 3 * (largest >= largest[0] - eps).mean(0).min())
-    return dict(p_global=p, above=above, below=below, strict=not (above | below).any(),
+    return dict(p_global=p, envelope=(sims.min(0), sims.max(0)), above=above, below=below, strict=not (above | below).any(),
                 lenient=not (above | (below & keep)).any(), null_strict=strict, null_lenient=lenient)
