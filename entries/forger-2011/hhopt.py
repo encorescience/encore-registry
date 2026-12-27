@@ -187,7 +187,7 @@ SCALE = np.array([1.0, 0.01, 0.01, 0.01])      # one step unit of V (mV), m, n, 
 
 
 @njit(cache=True)
-def _search(s0, e, u, phi, kn, moves, size, smallest, dt, limit):
+def _search(s0, e, u, phi, kn, moves, size, smallest, dt, limit, spike_v):
     u, I, err, dn = solve(s0, e, u, dt, phi, kn, 0.0, 0.0, 100, 1e-6)
     best = np.sum(u * u); evals = 0
     sc = np.array([1.0, 0.01, 0.01, 0.01])
@@ -196,7 +196,7 @@ def _search(s0, e, u, phi, kn, moves, size, smallest, dt, limit):
         for k in range(len(moves)):
             while evals < limit:
                 t = e + size * moves[k] * sc
-                if peak_after(t, phi, kn) <= 60.0: break
+                if peak_after(t, phi, kn) <= spike_v: break
                 v, I, err, dn = solve(s0, t, u, dt, phi, kn, 0.0, 0.0, 60, 1e-6)
                 evals += 1
                 if err < 1e-5 and dn < 1e-4 and np.sum(v * v) < best * (1 - 1e-9):
@@ -206,7 +206,8 @@ def _search(s0, e, u, phi, kn, moves, size, smallest, dt, limit):
     return e, u, best, evals
 
 
-def refine(s0, start, phi, kn=80.0, moves='any', size=0.4, smallest=1e-3, dt=0.1, limit=40000, guess=None):
+def refine(s0, start, phi, kn=80.0, moves='any', size=0.4, smallest=1e-3, dt=0.1, limit=40000, guess=None,
+           spike_v=SPIKE_V):
     """The search of Figure 5A over the end state: a change that still gives a spike and lowers the RMS current
     is kept, and the step is halved when none does. moves='one' changes one variable at a time (Methods,
     Calculus of variations); 'any' changes one or more (Results, Comparison ..., paragraph 1: "small changes
@@ -214,7 +215,7 @@ def refine(s0, start, phi, kn=80.0, moves='any', size=0.4, smallest=1e-3, dt=0.1
     M = np.array([[a, b, c, d] for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) for d in (-1, 0, 1)], float)
     k = np.abs(M).sum(1); M = M[(k == 1) if moves == 'one' else (k > 0)]
     o = reach(s0, start, phi, kn, dt=dt) if guess is None else optimum(s0, start, phi, kn, guess=guess, dt=dt)
-    e, u, best, evals = _search(s0, np.asarray(start, float), o['u'], phi, kn, M, size, smallest, dt, limit)
+    e, u, best, evals = _search(s0, np.asarray(start, float), o['u'], phi, kn, M, size, smallest, dt, limit, spike_v)
     r = optimum(s0, e, phi, kn, guess=u, dt=dt); r.update(end=e, evals=evals); return r
 
 

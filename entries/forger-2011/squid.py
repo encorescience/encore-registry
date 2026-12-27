@@ -120,8 +120,14 @@ def rate(t, spikes):
 
 
 def upstroke(t, p):
-    n = int(round(5 / MS)); d2 = np.convolve(np.diff(t["v"][p - n - 4:p + 1], 2), np.ones(3) / 3, "same")
-    return p - n - 3 + int(np.argmax(d2[:-3]))
+    """Sample of the largest second derivative of voltage (3-point mean) from 5 msec before the peak up to the peak."""
+    n = int(round(5 / MS)); d2 = np.convolve(np.diff(t["v"][p - n - 4:p + 4], 2), np.ones(3) / 3, "same")
+    return p - n - 3 + int(np.argmax(d2[:n + 4]))      # d2[k] is centred on sample p - n - 3 + k
+
+
+def respike(t, height=0, prominence=30, distance=3.0):
+    """The trial with its spikes found again at other settings: height and prominence in mV, distance in msec."""
+    return dict(t, spikes=find_peaks(t["v"], height=height, prominence=prominence, distance=max(1, int(distance / 1000 * FS)))[0])
 
 
 def triggers(trials, axon, rule="elicited", end="W1", quiet=QUIET):
@@ -160,6 +166,22 @@ def phases(X):
     return dict(mean=m, sem=se, tmin=(W - lo) * MS, tmax=(W - hi) * MS, tglobal=(W - g) * MS, min=m[lo], max=m[hi],
                 zmin=m[lo] / se[lo], zmax=m[hi] / se[hi], ratio=-m[lo] / m[hi],
                 two=bool(hi > lo and m[lo] < -2 * se[lo] and m[hi] > 2 * se[hi]))
+
+
+def last_trough(r, before=8.0):
+    """Sample of the deepest point in the last `before` msec of an average (a result of `phases`) up to its maximum there:
+    the hyperpolarization that directly precedes the spike's depolarizing phase. The claims file looks for the early
+    phase 8 to 14 msec before the end, so the hyperpolarization that follows it lies in the last 8."""
+    k = W - int(before / MS); hi = k + int(np.argmax(r["mean"][k:]))
+    return k + int(np.argmin(r["mean"][k:hi + 1]))
+
+
+def distinct(X):
+    """Groups of segments that are the same stretch of repeated noise (correlation above 0.95), as lists of rows."""
+    left, groups = list(range(len(X))), []
+    while left:
+        g = [k for k in left if np.corrcoef(X[left[0]], X[k])[0, 1] > 0.95]; groups.append(g); left = [k for k in left if k not in g]
+    return groups
 
 
 def unit(s):

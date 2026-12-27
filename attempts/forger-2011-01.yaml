@@ -34,11 +34,12 @@ outcomes:
   measured: 11.5
   notes: 'Over the same 20 msec the optimized stimulus has 11.5% (phi 1.5) or 11.2% (phi 1) less RMS current,
     and with each RMS over its own duration 60.4 or 60.3% less, against 40 +/- 4%. A reduction is certain,
-    since the pulse is itself one way to the end state, so its size is what is tested. For the printed
-    end state (h 0.5954) the solver got 52% (phi 1.5) and 43% (phi 1) of the way, where the stimulus already
-    needs 3.4 and 3.8 times the RMS of the pulse. As mean square, which does not decide, the reduction
-    is 21.7 or 21.1%. Questions for the authors: is the 40% of RMS current or of another measure, over
-    which time is the RMS of the pulse taken, and is the printed h a misprint?'
+    since the pulse is itself one way to the end state, so its size is what is tested. The printed end
+    state (h 0.5954) was never solved and is not a tested reading. The solver stops 52% (phi 1.5) and
+    43% (phi 1) of the way to it, with the RMS rising all the way from 5% on, to 3.4 and 3.8 times that
+    of the pulse. As mean square, which does not decide, the reduction is 21.7 or 21.1%. Questions for
+    the authors: is the 40% of RMS current or of another measure, over which time is the RMS of the pulse
+    taken, and is the printed h a misprint?'
   deviations:
   - The optimum is found by repeated minimum-norm solutions of the linearised problem, in place of bvp4c;
     solve_bvp on the Euler equations gives the same RMS to 0.1%.
@@ -47,7 +48,8 @@ outcomes:
     point.'
   - The measured value is that of the first reading (phi 1.5, the model's own end state, both RMS over
     20 msec).
-  - The end state E1 could not be solved to the end.
+  - The end state E1 (as printed) was not solved, so the outcome rests on E2, which the claims file calls
+    the better supported.
 - claim: fig2b-oscillatory-component
   outcome: reproduced
   notebook: reproduce_forger_2011.ipynb
@@ -80,9 +82,9 @@ outcomes:
   notebook: reproduce_forger_2011.ipynb
   output: claim:figs1-endogenous-similar
   notes: With phi 1 the cosine between the constrained and the free optimum to the same end state is 0.988
-    (E_syn +25 mV) and 0.999 (-25 mV), and 0.874 and 0.973 against the optima of Figure 2. With phi 1.5
-    the constrained problem was not solved, and the end states of Text S1 do not give a spike (peaks 8
-    and 3 mV above rest).
+    (E_syn +25 mV) and 0.999 (-25 mV), and 0.874 and 0.973 against the optima of Figure 2. Phi 1.5 is
+    not a meaningful reading here, as the end states of Text S1 give no spike with it (V reaches 8 and
+    3 mV above rest); the constrained problem was not solved there.
   deviations:
   - Equation S2 as extracted lacks the factor 2 that S1 implies; S1 is followed.
   - The problem is solved by the minimum-norm iteration on the conductance, in place of the paper's Newton
@@ -120,20 +122,25 @@ outcomes:
   deviations:
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
   - The example axon cannot be identified; all axons with an average are used.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
 - claim: fig3d-spikes-above-2sd
   outcome: reproduced
   notebook: reproduce_forger_2011.ipynb
   output: claim:fig3d-spikes-above-2sd
   assumed: true
   measured: 100
-  notes: 'Six spikes in two axons. All four of axon 2 (lowest 3.73 SD) and both of axon 6 (lowest 2.86)
-    exceed 2 SD, with W1 and W2. Left out of the average, the four of axon 2 still do and the two of axon
-    6 do not. As many random times all pass in 1 to 2% of repeats for axon 2 and 49 to 58% for axon 6,
-    over five seeds, so axon 6 is no real test. With every spike of the same trials, 2 of 4, 4 of 4, 2
-    of 8 and 3 of 11 pass in axons 1, 2, 3 and 6 (W1). With the rate applied to elicited spikes only,
-    87 of 143 pass (W1), and all of them in axon 1 alone. Question for the authors: which spikes enter
-    an average when an axon also fires on its own?'
+  notes: 'Six spikes in two axons. All four of axon 2 (lowest 3.73 SD) and both of axon 6 (lowest 2.86
+    with W1) exceed 2 SD, with W1 and W2. Left out of the average, the four of axon 2 still do and the
+    two of axon 6 do not. As many random times all pass in 1 to 2% of repeats for axon 2 and 49 to 58%
+    for axon 6, over five seeds, so axon 6 is no real test. The outcome depends on the spike rule. With
+    every spike of the same trials, 2 of 4, 4 of 4, 2 of 8 and 3 of 11 pass in axons 1, 2, 3 and 6 (W1).
+    With the rate applied to elicited spikes only, 87 of 143 pass (W1), and all of them in axon 1 alone.
+    The six spikes are the same at nine settings of the spike detector, and V stays at -46 mV or lower
+    from 53 to 3 msec before each. One of the two in axon 6 comes 55 msec after a running train; with
+    100 msec of silence axon 6 drops out and axon 2 still passes. Question for the authors: which spikes
+    enter an average when an axon also fires on its own?'
   deviations:
   - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
     spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
@@ -145,7 +152,9 @@ outcomes:
     are shown.
   - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
     and the others none.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
 - claim: seven-axons-confirmed
   outcome: partially_reproduced
@@ -174,10 +183,14 @@ outcomes:
   output: claim:fig4-two-phases
   assumed: true
   notes: Axon 2 (4 spikes) has a minimum 2.83 SEM below zero and then a maximum 9.13 SEM above it, and
-    axon 6 (2 spikes) 10.14 and 2.41 SEM. Averages of as many random times pass in 18 to 26% and 25 to
-    33% of repeats, over five seeds, so the test is weak at these counts. With the rate applied to elicited
-    spikes only, 7 of 8 axons pass (5 to 42 spikes each), all but axon 3, against 10 to 17% by chance.
-    With every spike of the rare-spike trials, 2 of 4 pass.
+    axon 6 (2 spikes) 10.14 and 2.41 SEM, where an SEM from two spikes means little. Axon 6 has two troughs
+    of nearly equal depth (-0.33 uA/cm2 at 12.4 msec, -0.32 at 5.2) with a positive lobe between them,
+    so its shape is not clean; the later trough passes the test too. Averages of as many random times
+    pass in 18 to 26% and 25 to 33% of repeats, over five seeds, so the test is weak at these counts.
+    With the rate applied to elicited spikes only, 7 of 8 axons pass (5 to 42 spikes each), all but axon
+    3, against 10 to 17% by chance. The same seven pass when spikes on the same stretch of the repeated
+    noise count once. The outcome depends on the spike rule, as with every spike of the rare-spike trials
+    2 of 4 pass.
   deviations:
   - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
     spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
@@ -189,7 +202,9 @@ outcomes:
     are shown.
   - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
     and the others none.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
 - claim: fig4-peak-few-msec
   outcome: reproduced
@@ -198,7 +213,7 @@ outcomes:
   assumed: true
   notes: The maximum is 2.2 msec before the peak voltage in axon 2 and 1.7 msec in axon 6. With the rate
     applied to elicited spikes only it is within 5 msec in 7 of 8 axons (W1) or 8 of 8 (W2); with every
-    spike of the rare-spike trials in 2 of 4.
+    spike of the rare-spike trials in 2 of 4, so the outcome depends on the spike rule.
   deviations:
   - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
     spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
@@ -210,18 +225,24 @@ outcomes:
     are shown.
   - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
     and the others none.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
 - claim: fig4-early-depolarization-varies
-  outcome: reproduced
+  outcome: not_reproduced
   notebook: reproduce_forger_2011.ipynb
   output: claim:fig4-early-depolarization-varies
   assumed: true
-  notes: 'Axon 2 has an early maximum of 0.48 of the late one, 12.6 msec before the peak, and axon 6 has
-    none (-0.07 of it, an average of two spikes). Under reading (a), 2 SEM, neither axon has it (axon
-    2 at 1.8 SEM). With the rate applied to elicited spikes only, reading (a) finds it in 6 (W1) or 7
-    (W2) of 8 axons and reading (b) in all eight. Question for the authors: when is the phase counted
-    as apparent?'
+  notes: 'Both axons have the early phase under the readings adopted, so none lacks it. Its size is 0.48
+    of the late maximum in axon 2, 12.6 msec before the peak, and 0.72 in axon 6, at 8.1 msec (W1). The
+    outcome depends on open readings. Axon 6 has two troughs of nearly equal depth, at 12.4 and 5.2 msec.
+    With reading (b) and the deepest point of the 20 msec as the hyperpolarization, axon 6 lacks the phase
+    with W1 (-0.07) and has it with W2 (0.68). Under reading (a), 2 SEM, neither axon has it with W1,
+    and with W2 axon 6 has it (2.4 SEM) and axon 2 does not (1.8 SEM). With the rate applied to elicited
+    spikes only, reading (b) finds it in all eight axons and reading (a) in 6 (W1) or 7 (W2) of 8. Two
+    axons with four and two spikes are a weak test. Questions for the authors: when is the phase counted
+    as apparent, and which trough is the hyperpolarization when an average has two?'
   deviations:
   - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
     spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
@@ -233,10 +254,17 @@ outcomes:
     are shown.
   - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
     and the others none.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
   - Reading (b), more than 0.1 of the late maximum, is assumed, because Figure 4 shows curves scaled to
     their maximum and no SEM.
+  - The hyperpolarization is taken as the deepest point of the last 8 msec, an assumption. The paper describes
+    "a marked hyperpolarization followed by depolarizing phase just prior to spike initiation" (Results,
+    Comparison of the noise and calculus of variations methods, paragraph 1), and the criterion looks
+    for the early phase 8 to 14 msec before the end. The deepest point of the 20 msec is shown as the
+    other reading.
 - claim: results-model-waveforms-fail
   outcome: blocked
   blocked_by: data_missing
@@ -250,9 +278,10 @@ outcomes:
   measured: 55.2
   notes: 'There are two distinct minima, one mainly depolarizing and one mainly hyperpolarizing (cosine
     -0.61 and -0.55). The first has 55.2% (phi 1.5) or 51.2% (phi 1) less RMS current, against 38 +/-
-    3.8%. Searches with two step sizes, changing one variable or several at a time, agree to 0.22%. Perturbed,
-    the depolarizing search returns to within 0.2% of the RMS and the hyperpolarizing one to within 2%.
-    Question for the authors: which phi and which refined end states gave Figure 5A?'
+    3.8%. Searches with two step sizes, changing one variable or several at a time, agree to 0.22%. Started
+    from a perturbed end state, the depolarizing search ends 0.02 to 0.20% above the minimum and the hyperpolarizing
+    one 0.03 to 1.86% above it, and none finds a lower RMS. Question for the authors: which phi and which
+    refined end states gave Figure 5A?'
   deviations:
   - The optimum is found by repeated minimum-norm solutions of the linearised problem, in place of bvp4c;
     solve_bvp on the Euler equations gives the same RMS to 0.1%.
@@ -261,15 +290,17 @@ outcomes:
   - A spike is a peak above 0 mV, 60 mV above rest, within 25 msec of the end of the stimulus.
   - No search starts from the printed end state (E1), whose stimulus could not be solved.
 - claim: fig5b-model-matches-noise
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_forger_2011.ipynb
   output: claim:fig5b-model-matches-noise
   assumed: true
-  notes: One of two axons matches, which is not more than half. With the maxima aligned axon 2 has a cosine
-    of 0.86 (phi 1.5) or 0.73 (phi 1), higher than with the hyperpolarizing optimum (0.65 and 0.53 to
-    0.54), and axon 6 (two spikes) 0.32 to 0.44. With the ends aligned axon 2 has 0.72 (W1, phi 1.5) and
-    otherwise 0.44 to 0.58, and axon 6 is below zero. With the rate applied to elicited spikes only, 5
-    to 8 of 8 axons match with the maxima aligned and none with the ends aligned.
+  notes: One of two axons matches, which is not more than half, and the criterion gives no partial credit.
+    With the maxima aligned axon 2 has a cosine of 0.85 to 0.86 (phi 1.5) or 0.72 to 0.73 (phi 1), higher
+    than with the hyperpolarizing optimum (0.64 to 0.65 and 0.53 to 0.54), and axon 6 0.33 to 0.44. With
+    the ends aligned axon 2 has 0.61 to 0.72 with phi 1.5 and 0.47 to 0.56 with phi 1, and axon 6 is below
+    zero. The failure rests on axon 6, an average of two spikes; taken one trial at a time only axon 2
+    is left, and it matches. With the rate applied to elicited spikes only, 5 to 8 of 8 axons match with
+    the maxima aligned and none with the ends aligned.
   deviations:
   - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
     spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
@@ -281,19 +312,23 @@ outcomes:
     are shown.
   - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
     and the others none.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
   - The outcome takes the maxima as aligned, as Figures 4 and 5 scale the curves to their maxima; with
-    the ends aligned axon 2 matches in one of four combinations of window and phi.
+    the ends aligned axon 2 matches with phi 1.5 and not with phi 1, so the outcome is the same.
 - claim: fig5c-revised-model-matches
   outcome: partially_reproduced
   notebook: reproduce_forger_2011.ipynb
   output: claim:fig5c-revised-model-matches
   notes: The match holds and the loss of the early phase does not. With phi 1.5 axon 2 has a cosine of
-    0.91 to 0.93 with either alignment and window, against 0.58 to 0.86 with the original model. With
-    phi 1 it is 0.84 to 0.85 with the maxima aligned (original 0.73) and 0.35 to 0.50 with the ends aligned.
-    At least one axon also matches under the two other spike rules. The early maximum is 0.107 of the
-    late one with both phi, just above the 0.1 allowed, and larger than in the original model (0.058).
+    0.91 to 0.93 with either alignment and window, against 0.61 to 0.86 with the original model. With
+    phi 1 it is 0.84 to 0.85 with the maxima aligned (original 0.72 to 0.73) and 0.38 to 0.50 with the
+    ends aligned. At least one axon also matches under the two other spike rules. The early maximum is
+    0.107 of the late one with both phi, just above the 0.1 allowed, and larger than in the original model
+    (0.058), opposite to the paper. It is 0.107 to 0.108 when a spike is a peak above 50, 70 or 80 mV
+    in place of 60 mV above rest.
   deviations:
   - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
     spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
@@ -305,7 +340,9 @@ outcomes:
     are shown. The outcome is the same under all three rules, so it does not rest on this assumption.
   - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
     and the others none.
-  - The windows W1 and W2 and the poolings T1 and T2 are run; T1 leaves axon 2 alone.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
   - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
   - With phi 1.5 no 4 msec pulse of the revised model ends before its spike. The search there starts from
     the original model's optimum, carried over in small steps of the changed parameter.
@@ -317,13 +354,32 @@ outcomes:
   notes: No trial has inhibitory currents only. In all 163 noise trials the mean current is below 0.13
     of the RMS, and the trial table lists "EPSP/IPSP" for each.
 - claim: fig4-balanced-ratio
-  outcome: blocked
-  blocked_by: data_missing
+  outcome: partially_reproduced
   notebook: reproduce_forger_2011.ipynb
-  output: blocked-checks
-  notes: The claim compares with inhibitory currents, which are not in the dataset. For balanced currents
-    alone the ratio has a median of 0.71 (0.58 and 0.85, axons 2 and 6), inside the accepted 0.4 to 1.1;
-    with the rate applied to elicited spikes only the median over eight axons is 1.11 (W1) or 1.10 (W2).
+  output: claim:fig4-balanced-ratio
+  assumed: true
+  notes: The half that the dataset can test holds. For balanced currents the median ratio is 0.71 (W1;
+    0.58 in axon 2 and 0.85 in axon 6) or 0.70 (W2), inside the accepted 0.4 to 1.1. The comparison with
+    inhibitory currents cannot be made, as no trial has them alone. The claim depends on a blocked one;
+    its criterion gives partial credit when one of its two halves holds, and is followed. With every spike
+    of the same trials the median is 0.79 or 0.83 over four axons, and with the rate applied to elicited
+    spikes only 1.11 (W1) or 1.10 (W2) over eight, at or just above the bound.
+  deviations:
+  - Which spikes enter an average is an assumption. Only trials with 0.05 to 1 Hz are used, counting every
+    spike during the noise, and from them the spikes that follow at least 50 msec of silence and whose
+    20 msec window lies in the noise. The paper speaks of spikes "elicited infrequently (0.05-1 Hz)" and
+    of "the 20 msec signals that preceded each action potential" (Results, Optimization using noisy perturbations,
+    paragraphs 1 and 2), and of "rare action potentials (<1 Hz)" (Figure 3 legend). It does not foresee
+    axons that fire on their own, as these do. 50 msec is twice their longest free-running interval (24.2
+    msec). Results with every spike of the same trials, and with the rate applied to elicited spikes only,
+    are shown.
+  - Two axons (2 and 6), with four and two spikes, in place of seven; axon 1 has a single usable spike
+    and the others none.
+  - The windows W1 and W2 and the poolings T1 and T2 are run. Under the main spike rule T1 leaves axon
+    2 alone. The upstroke comes 0.16 to 0.48 msec before the peak, so W2 is close to W1 and hardly tests
+    the second reading.
+  - Samples are averaged in tens, 125 to 12.5 kHz, a standard choice.
+  - The comparison with inhibitory currents alone is not made (data missing).
 - claim: fig6b-inhibitory-matches-second-optimum
   outcome: blocked
   blocked_by: data_missing
@@ -366,7 +422,7 @@ findings:
     not those of most of this paper, which the archive lists as also using it. There are no trials with
     inhibitory currents only, with 20 msec currents, with a replayed spike-triggered average or model
     waveform, with rectangular pulses of equal RMS current, or with a stated raised pH, and no 100 sec
-    trial. Eleven of the 24 claims read from the paper cannot be tested.
+    trial. Ten of the 24 claims read from the paper cannot be tested, and an eleventh only in half.
   notebook: reproduce_forger_2011.ipynb
   output: finding-conditions-missing
 - kind: metadata_insufficient
@@ -405,13 +461,14 @@ findings:
     is not stated for axons that also fire on their own, as the axons of the dataset do. Did the authors
     use such axons, and did they leave out spikes that continue a train? This attempt takes spikes after
     50 msec of silence in trials with 0.05 to 1 Hz counting every spike. The outcomes of fig3d-spikes-above-2sd,
-    fig4-two-phases, fig4-peak-few-msec, fig4-early-depolarization-varies, fig5b-model-matches-noise and
-    seven-axons-confirmed rest on it.
+    fig4-two-phases, fig4-peak-few-msec, fig4-early-depolarization-varies, fig4-balanced-ratio, fig5b-model-matches-noise
+    and seven-axons-confirmed rest on it.
 - kind: methods_unavailable
   statement: Is an early depolarizing phase counted as apparent by its size against the late maximum or
-    by its SEM? fig4-early-depolarization-varies takes the first, more than 0.1 of the maximum. How were
-    the model and the recorded waveforms aligned in Figure 5B? fig5b-model-matches-noise takes the maxima
-    as aligned.
+    by its SEM? fig4-early-depolarization-varies takes the first, more than 0.1 of the maximum. When an
+    average has two troughs, which is the hyperpolarization? The same claim takes the one in the last
+    8 msec, and its outcome depends on that. How were the model and the recorded waveforms aligned in
+    Figure 5B? fig5b-model-matches-noise takes the maxima as aligned.
 - kind: methods_unavailable
   statement: What do the reductions of about 40% and 22% measure? The paper says RMS current. From its
     equations the reductions are 11 and 5 to 6% over the same 20 msec, 60 and 33% with each RMS over its
@@ -427,3 +484,200 @@ findings:
     per msec in the Methods. The dataset's trial table gives 0.1 msec between currents for all 1 msec
     trials, which agrees with the Methods. The Methods give 10 sec periods and the Results a 100 sec trial;
     the dataset has periods of about 10 sec.
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules squid.py and hhopt.py and the claims file, with the paper's full text. It gave its
+    own outcomes without seeing the author's, so agreement here is a comparison of the two. The verifier
+    solved the phi 1 pulse optimum by another method, tested helpers on synthetic data and read the archive's
+    page, file list and trial table. It found no place where the claims file misreads the paper. Its report
+    is transcripts/forger-2011/verifier-1-report.md, and its cell numbers are those of the notebook it
+    was given. Of its problems that belong to no single claim, two were fixed. The search for the upstroke
+    stopped 0.32 msec before the peak and could not go nearer. It now runs up to the peak and gives 0.16
+    to 0.48 msec, at or inside the old limit in 132 of the 143 spikes of the widest rule (problem 5).
+    The text on taking one trial at a time was true for the main spike rule only and is corrected (problem
+    9). Whether any axon is one of the paper's seven cannot be settled from the archive, and the notebook
+    now says so.
+  results:
+  - claim: fig2b-depolarizing-rms
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 31 gives a reduction of 11.5% (phi 1.5) and 11.2% (phi 1) over 20 msec, and 60.4% and
+      60.3% over own durations. The accepted range is 36 to 44%. The printed end state (E1) was only solved
+      43 to 52% of the way, where the reduction is already negative. My SLSQP solution of the phi 1 case
+      agrees (RMS 1.04 on a coarse grid, against 1.026). (Problem 11) E1 was never solved to the printed
+      state. The text should call it unsolved with a worsening trend, not a tested reading.
+    response: Outcome kept. The output, the conclusion and the notes now say that E1 was not solved and
+      is not a tested reading, and the cell prints the RMS along the way.
+  - claim: fig2b-oscillatory-component
+    agrees: true
+    outcome: reproduced
+    reason: Cell 33, phi 1, current +0.58, then -0.65, then +2.57, and V +0.93, then -1.30, before the
+      final depolarization. Phi 1.5 shows the same.
+    response: No change.
+  - claim: fig2c-rebound-rms
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 35 gives 4.5 and 5.9% over 20 msec, and 32.5 and 33.4% over own durations. The range
+      is 19.8 to 24.2%. I varied the pulse from 0.1 to 20% above threshold and each figure moved by 0.1
+      points at most.
+    response: No change.
+  - claim: figs1-endogenous-similar
+    agrees: true
+    outcome: reproduced
+    reason: Cell 37, phi 1, cosines are 0.988 and 0.999 to the same end state, and 0.874 and 0.973 to
+      Figure 2. Phi 1.5 did not converge, but one reading is enough. (Problem 8) The printed end states
+      do not spike at phi 1.5 (peaks of 8 and 3 mV), so that reading is not meaningful. The text "end
+      state spikes (peak 8 mV above rest)" is misleading.
+    response: Outcome kept. The output now says "no spike" for phi 1.5, and the conclusion says that phi
+      1.5 is not a meaningful reading here.
+  - claim: fig3b-twenty-one-spikes
+    agrees: true
+    outcome: blocked
+    reason: The longest noise stimulus is 38.1 sec. The only setting that pools to 90 sec or more has
+      9,503 spikes at 83 Hz (cell 45), so it is not a rare-spike trial.
+    response: No change.
+  - claim: fig3c-optimal-elicits-spike
+    agrees: true
+    outcome: blocked
+    reason: No trial replays an average. The non-noise trials are seven square-pulse records (cell 9).
+    response: No change.
+  - claim: fig3c-rectangular-pulses-fail
+    agrees: true
+    outcome: blocked
+    reason: There is no optimal-stimulus trial to match RMS against. The recorded pulses are 5 or 10 uA/cm2,
+      and all evoke spikes.
+    response: No change.
+  - claim: fig3d-index-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: Cell 17, 67.5 to 69.5% within 1 SD and 94.8 to 95.9% within 2 SD, under every rule, window
+      and trial reading.
+    response: Outcome kept. The ranges are the same after the upstroke fix.
+  - claim: fig3d-spikes-above-2sd
+    agrees: true
+    outcome: reproduced
+    reason: Weak. Elicited, 4 of 4 spikes in axon 2 and 2 of 2 in axon 6 (cell 19). Only axon 2 is evidence,
+      since random times pass 49 to 58% of the time in axon 6 and about 1% in axon 2. It fails under "all"
+      (axons 1, 3 and 6) and "relaxed" (7 of 8 axons). (Problem 1) The 50 msec silence rule is the author's
+      own, and it is stated as an assumption. I find it reasonable. It still decides this claim, and the
+      conclusions should say so. (Problem 3) All main results on recordings rest on six spikes in two
+      of eight axons.
+    response: Outcome kept. The conclusion and the notes say that the outcome depends on the rule. Added
+      are the six spikes at nine settings of the detector (unchanged), their voltage and current traces,
+      the voltage in the silences (never above -46 mV), the limits of the noise in the nine trials, and
+      the result one trial at a time.
+  - claim: seven-axons-confirmed
+    agrees: true
+    outcome: partially_reproduced
+    reason: The index parts hold in the two testable axons (cell 21). The replay and pulse parts cannot
+      be tested in any axon.
+    response: No change.
+  - claim: fig4-two-phases
+    agrees: true
+    outcome: reproduced
+    reason: Weak. Elicited, 2 of 2 axons, with n = 4 and n = 2. Random times pass 18 to 33% of the time
+      (cell 23). "All" gives 2 of 4 and "relaxed" 7 of 8. (Problems 1 to 3 and 10) The silence rule decides
+      it. The axon 6 average is not a clean two-phase shape, and an SEM from two spikes means little.
+      Much of the noise is the same sequence replayed, so the SEMs of "relaxed" are probably too small.
+    response: Outcome kept. The conclusion says that it depends on the rule and describes the two troughs
+      of axon 6. The test is repeated with the later trough (axon 6 passes) and, for relaxed, with each
+      stretch of repeated noise counted once (the same 7 of 8 pass).
+  - claim: fig4-peak-few-msec
+    agrees: true
+    outcome: reproduced
+    reason: Weak. Elicited, maxima at 2.2 and 1.7 msec, 2 of 2 axons (cell 25). "Relaxed" supports it
+      with 7 or 8 of 8. "All" gives 2 of 4. (Problem 1) The silence rule decides it, and the conclusions
+      should say so.
+    response: Outcome kept. The conclusion says that it depends on the rule, and the result one trial
+      at a time is added.
+  - claim: fig4-early-depolarization-varies
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced by the letter, very weak. Elicited, reading (b), present in axon 2 (0.48) and absent
+      in axon 6 (-0.07). Reading (a) finds it in neither. The absence in axon 6 depends on where its minimum
+      falls. (Problem 2) The global minimum is at -12.4 msec, so the search for an early phase covers
+      only 14 to 12.4 msec. The plot shows a positive lobe of about 0.8 of the maximum near -8 msec, then
+      a second trough near -4 msec almost as deep as the first. Measured from that later trough, axon
+      6 would probably have an early phase under reading (b), and no axon would lack it.
+    response: Outcome changed to not_reproduced, on the verifier's problem 2. The turning points with
+      their SEMs are now printed. The later trough of axon 6 is at 5.2 msec and 0.96 as deep as the first,
+      and the lobe before it is 0.81 of the maximum. Measured from it both axons have the early phase
+      under reading (b). With the corrected upstroke (problem 5) the later trough is also the deepest
+      with W2, so the absence held only with W1 and the global minimum. The later trough is adopted because
+      the paper places the hyperpolarization directly before the last depolarization. All readings are
+      shown.
+  - claim: results-model-waveforms-fail
+    agrees: true
+    outcome: blocked
+    reason: No trial applies a model waveform.
+    response: No change.
+  - claim: fig5a-two-minima-rms
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 39 finds two distinct minima. The depolarizing one is lower by 55.2% (phi 1.5) or 51.2%
+      (phi 1), outside 34.2 to 41.8%. (Problem 6) The perturbed hyperpolarizing searches end 1.9% (phi
+      1.5) and 1.2% (phi 1) above the minimum, not at it, although the printout says "returns to". The
+      error is far too small to bring 51 to 55% down to 38%.
+    response: Outcome kept. The output and the conclusion now give how far above the minimum each perturbed
+      search ends. A second search, one variable at a time, is added and ends 0.73% and 0.03% above it.
+  - claim: fig5b-model-matches-noise
+    agrees: false
+    outcome: not_reproduced
+    reason: Elicited, at most 1 of 2 axons passes (cell 41), which is not more than half. "Relaxed" passes
+      in 5 to 8 of 8 axons with maxima aligned and 0 of 8 with ends aligned. (Problem 3) The failure also
+      rests on axon 6, which has two spikes.
+    response: Outcome changed from partially_reproduced to not_reproduced. The criterion asks for more
+      than half of the axons and gives no partial credit. The conclusion says that the failure rests on
+      axon 6.
+  - claim: fig5c-revised-model-matches
+    agrees: true
+    outcome: partially_reproduced
+    reason: Axon 2 reaches 0.84 to 0.93, above the original model (cell 43). The early to late ratio is
+      0.107, not below 0.1, and is higher than the original model's 0.058, opposite to the paper. (Problem
+      7) At phi 1, I moved the spike threshold from 50 to 80 mV and the ratio stayed at 0.106 to 0.107,
+      so the partial outcome is stable to that choice.
+    response: Outcome kept. The ratio at thresholds of 50, 70 and 80 mV is added for both phi (0.107 to
+      0.108).
+  - claim: fig6a-inhibitory-ratio
+    agrees: true
+    outcome: blocked
+    reason: Every noise trial is balanced. The largest mean is 0.125 of the RMS and skewness is within
+      0.19 of zero (cell 3).
+    response: No change.
+  - claim: fig4-balanced-ratio
+    agrees: false
+    outcome: partially_reproduced
+    reason: The notebook blocks this, but the criterion gives partial credit when one half holds. The
+      median balanced ratio is 0.71 (cell 45), inside 0.4 to 1.1. The comparison with inhibitory currents
+      is missing.
+    response: Outcome changed from blocked to partially_reproduced, as the criterion allows, and marked
+      as resting on the spike rule. The claim has its own section and cell. With the relaxed rule the
+      median is 1.10 or 1.11, at or just above the bound, and this is stated.
+  - claim: fig6b-inhibitory-matches-second-optimum
+    agrees: true
+    outcome: blocked
+    reason: There are no inhibitory-only trials.
+    response: No change.
+  - claim: fig7a-short-excite-long-inhibit
+    agrees: true
+    outcome: blocked
+    reason: The archive has 10 msec currents, not 20, in axon 6 only.
+    response: No change.
+  - claim: fig7b-correlations
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig7a.
+    response: No change.
+  - claim: fig7c-high-ph-shapes
+    agrees: true
+    outcome: blocked
+    reason: No pH condition is recorded, and there are no 20 msec currents.
+    response: No change.
+  - claim: fig7c-difference-more-pronounced
+    agrees: true
+    outcome: blocked
+    reason: Same reason as fig7c-high-ph-shapes.
+    response: No change.

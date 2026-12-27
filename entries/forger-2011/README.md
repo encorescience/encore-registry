@@ -14,24 +14,27 @@ current of 8 squid giant axons in 170 trials. The paper's claims on the Hodgkin 
 | Every spike follows a segment above 2 SD | Reproduced, on an assumption (six spikes, two axons) |
 | Two phases, hyperpolarizing then depolarizing | Reproduced, on an assumption (two axons) |
 | The maximum comes within a few msec of the spike | Reproduced, on an assumption (two axons) |
-| Early depolarization in some axons only | Reproduced, on an assumption (two axons) |
+| Early depolarization in some axons only | Not reproduced, on an assumption (both axons have it) |
 | The results of Figure 3 hold in all seven axons | Partially reproduced (two axons, two of four parts) |
 | Two local minima, the depolarizing one with 38% less RMS current | Partially reproduced (51 to 55%) |
-| The model's optimum matches the recorded average | Partially reproduced |
+| The model's optimum matches the recorded average | Not reproduced, on an assumption (one of two axons) |
+| The two phases have about the same amplitude, unlike with inhibitory currents only | Partially reproduced, on an assumption (only the first half can be tested) |
 | The revised model lacks the early phase and matches an axon | Partially reproduced |
 | The 100 sec example trial, the replayed average, equal-RMS pulses, model waveforms (four claims) | Blocked: data missing |
-| Inhibitory currents only, and the ratio of phases compared with it (three claims) | Blocked: data missing |
+| Inhibitory currents only (two claims) | Blocked: data missing |
 | 20 msec currents and raised internal pH (four claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
 
 Most axons in the dataset fire on their own, and only nine noise trials have the paper's rate of 0.05 to 1 Hz. The averages rest on
-the six spikes in them that followed a silence in axons with at least two. The notebook also shows a wider selection of 143 spikes
-in all eight axons.
+the six spikes in them that followed a silence in axons with at least two. The claims on spikes above 2 SD, the two phases
+and the time of the maximum hold under this rule and fail, or hold in half of the axons, when every spike of the same trials counts. The
+notebook also shows a wider selection of 143 spikes in all eight axons.
 
 Checks made: the SHA-256 of every file; sampling rates, units and ranges; the decay constants against the autocorrelation of the
-current; the balance of the current; the listed RMS currents against the traces; repeated stimuli.
+current; the balance of the current; the listed RMS currents against the traces; repeated stimuli; the spike detector's settings, the
+limits of the noise and the voltage around the six spikes.
 
 The attempt record is [`attempts/forger-2011-01.yaml`](../../attempts/forger-2011-01.yaml).
 
