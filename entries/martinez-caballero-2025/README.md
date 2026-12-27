@@ -1,0 +1,46 @@
+# Martinez-Caballero et al. (2025) from Zenodo record 23645920
+
+Tests the findings of [Martinez-Caballero et al. (2025)](https://doi.org/10.1007/s00213-025-06927-3)
+on [ZENODO:23645920](https://zenodo.org/records/23645920), one table of behavioural measures of 51
+female mice with or without voluntary wheel running (VWR) and vicarious intermittent social defeat
+(VISD).
+
+| Claim | Outcome |
+|---|---|
+| fig2a-visd-reduces-open-arm-time | Partially reproduced (rests on an assumption) |
+| fig2a-exercise-stress-not-different | Reproduced |
+| table1-closed-and-total-entries-increase | Reproduced |
+| epm-closed-arm-latency-welch | Reproduced |
+| fig2b-visd-shortens-dip-latency | Reproduced (rests on an assumption) |
+| fig2b-exercise-prevents-dip-latency-effect | Reproduced (rests on an assumption) |
+| fig2c-fewer-dips-exercise-stress | Reproduced |
+| dip-frequency-anova-no-effect | Reproduced |
+| fig2d-grooming-frequency-main-effects | Reproduced |
+| fig2d-visd-or-running-alone-reduce-grooming | Reproduced (rests on an assumption) |
+| fig2d-exercise-prevents-grooming-reduction | Reproduced |
+| fig2d-exercise-stress-grooming-like-non-stressed | Reproduced |
+| fig2e-exercise-increases-grooming-time | Reproduced |
+| fig2e-exercise-stress-groom-longer | Reproduced |
+| grooming-latency-no-effect | Reproduced |
+| fig2f-visd-or-running-alone-raise-di | Reproduced (rests on an assumption) |
+| fig2f-exercise-prevents-di-increase | Reproduced (rests on an assumption) |
+| fig2f-exercise-stress-di-like-control | Reproduced |
+| tables2-new-object-explored-more | Blocked: data missing |
+| tables2-latency-only-visd | Blocked: data missing |
+| figs1-social-interaction-no-effect | Reproduced |
+| fig3-cpp-days-effect | Reproduced |
+| fig3-cpp-only-running-group | Reproduced |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+The outcomes marked as resting on an assumption depend on how many comparisons the paper's Bonferroni
+tests correct for, which the paper does not say.
+
+Checks made on the data: group sizes against the paper, derived columns against their parts, ranges
+against the length of each test, repeated rows, and every F value the paper prints for these measures
+against the F from the table. All of these passed. The problems found are in the attempt record,
+[`attempts/martinez-caballero-2025-01.yaml`](../../attempts/martinez-caballero-2025-01.yaml).
+
+- `reproduce_martinez_caballero_2025.ipynb`: the analysis. It runs in under a minute.
+- `visd.py`: loading the table, the paper's tests, and the criteria of the claims file as code.
