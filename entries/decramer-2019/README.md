@@ -19,7 +19,7 @@ paper's 41 claims can be tested.
 | No high-gamma tuning for scrambled controls | Not reproduced, on an assumption |
 | Neighboring electrodes share little of the shape preference | Reproduced |
 | Receptive fields of 473 square degrees on average | Not reproduced |
-| The average receptive field includes the fovea and both hemifields | Reproduced, on an assumption |
+| The average receptive field includes the fovea and the ipsilateral hemifield (single units, patient 1) or both hemifields (high gamma) | Reproduced, on an assumption |
 | 3D preference is kept at every position in depth | Partially reproduced |
 | Position of the arrays in the fMRI activations (two claims) | Blocked: metadata insufficient |
 | Counts, latencies and tests over units, channels or trials, example units, behavior (25 claims) | Blocked: data missing |
@@ -30,9 +30,14 @@ paper's method.
 The ranking claims start from the deposited means over channels. They show that Table 2 follows from those curves, not that the
 curves follow from the recordings.
 
-Checks that were made: the files' MD5 digests against Dryad's list, the shape of every array, the time of stimulus onset from the
+The average single-unit receptive field has no contralateral position above half of its maximum, and its foveal position is at 0.08 of
+it; a midline position next to the fovea and two ipsilateral ones are above half. The high-gamma maps are above half everywhere, which
+the normalization makes almost certain.
+
+Checks that were made: the shape of every array, the time of stimulus onset from the
 normalization of the LFP, duplicate channels (none), the Figure 2 workbook against the `.mat` files, and all 28 rows of Table 2
-against regressions on the deposited means. The baseline-normalized LFP power was also compared with simulated noise that holds no
+against regressions on the deposited means. The notebook prints the files' MD5 digests; the verifier compared them with Dryad's list,
+and they match. The baseline-normalized LFP power was also compared with simulated noise that holds no
 response, because the normalization raises the average above 1 by itself.
 
 The attempt record, with the reasons, the differences from the paper's method and the problems found in the data, is

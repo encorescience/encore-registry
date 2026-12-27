@@ -104,9 +104,10 @@ outcomes:
     either condition, except 175 ms in patient 1 with the scrambled curve's standard error at its upper
     bound. With shapes alone it is 75 or 175 ms in patient 1 and 75 ms in patient 2. Readings (a) and
     (c) need values per channel, which are not deposited. Question for the authors, over what is the standard
-    error of the latency criterion taken, and is the 125 ms from the average response? The Figure 2 workbook
-    differs from the .mat file in patient 1's scrambled lines (0.184 against 0.270 in the bin at 125 ms);
-    all latencies are the same with its values.
+    error of the latency criterion taken, and is the 125 ms from the average response? The mean computed
+    from the two rows of the Figure 2 workbook differs from the .mat file in patient 1's scrambled lines
+    (0.184 against 0.270 in the bin at 125 ms), most likely because the workbook's lower row is mis-entered
+    there (finding 9). All latencies are the same with its values.
   deviations:
   - Assumed that the standard error is the one deposited with the averages, taken as over channels; the
     Methods (Spike rate analysis) say only "2 standard errors" and the claims file takes it over trials,
@@ -141,20 +142,24 @@ outcomes:
     since each trial is divided by its own baseline before averaging; simulated noise gives 1.34 to 1.42
     (patient 1) and 1.65 to 1.73 (patient 2) for the mean over 4 to 120 Hz, and up to 4.0 in the theta
     band. Against the simulated noise all five bands still pass in some bin and the mean over 4 to 120
-    Hz is above it by 0.28 to 1.05. The deposited power is above the noise already in the first 50 ms,
-    so a stricter reference scaled to that bin was run too. Low and high gamma pass it in all eight cases
-    and all five seeds; alpha never does, theta in one case under four seeds, beta under all five seeds
-    in one case; the mean over 4 to 120 Hz passes in seven of eight (not patient 2, scrambled lines).
-    A rise from 30 to 120 Hz is well supported and one below 30 Hz is not established. The tests treat
-    channels of one array as independent, which they are not; for the mean over 4 to 120 Hz against noise
-    the result is the same with channels in groups of 10.
+    Hz is above it by 0.28 to 1.05. The deposited power is above the noise already in the first 50 ms
+    in every band but the high gamma of patient 2 (1.23 against 1.27), so a stricter reference scaled
+    to that bin was run too. Low and high gamma pass it in all eight cases and all five seeds; alpha never
+    does, theta in one case under four seeds, beta under all five seeds in one case; the mean over 4 to
+    120 Hz passes in seven of eight (not patient 2, scrambled lines, where channels 182 to 268 are not
+    above the simulated noise either, at -0.01 against 0.42 in channels 1 to 181). A rise from 30 to 120
+    Hz is well supported and one below 30 Hz is not established. The tests treat channels of one array
+    as independent, which they are not; for the mean over 4 to 120 Hz against noise the result is the
+    same with channels in groups of 10.
   deviations:
   - The channels are the 163 and 268 in the files, close to the 164 and 269 the paper calls responsive.
   - The permutation swaps response and baseline within channels, on trial averages, as no trials are deposited;
     10,000 permutations where the paper has 1,000, so that the Bonferroni level can be reached.
   - Rows of the spectra are taken as 1 to 120 Hz and onset as the end of the window whose mean is exactly
     1, as the files give no axes. The lowest frequency used is 4 Hz; the paper gives no limit (Methods,
-    LFP analysis, "Lowest frequencies had to be excluded").
+    LFP analysis, "Lowest frequencies had to be excluded"). In channels 182 to 268 of patient 2 no window
+    has a mean of exactly 1, so onset at sample 100 is assumed for them; their high gamma leaves 1 at
+    the same step as in the other channels, which is consistent with it and does not prove it.
   - The simulated noise is a check that is not in the paper. It follows the Methods (LFP analysis) with
     "spectrotemporal resolution equal to 7" read as Morlet wavelets of 7 cycles, and leaves out the 50
     Hz notch filter and the artefact rule. It does not decide the outcome.
@@ -410,12 +415,15 @@ outcomes:
   assumed: true
   notes: The average single-unit map is above half of its maximum at the midline position next to the
     fovea (reading b of "included the fovea") and at two ipsilateral positions; the foveal position is
-    at 0.08 of the maximum, so reading (a) fails. Both high-gamma maps exceed half of their maximum at
-    all 25 positions, the fovea at 1.00 and 0.88 of it. On normalized power almost any map passes. With
-    the baseline of 1 taken off, the fovea stays above half in both patients, and ipsilateral positions
-    do in patient 2 (9 of 10) but not in patient 1 (0 of 10). With the columns read from right to left
-    the average single-unit map would have no ipsilateral position above half, and the claim would hold
-    in part only.
+    at 0.08 of the maximum, so reading (a) fails. No contralateral position of this map is above half
+    (0 of 10; the highest is at 0.31 of the maximum), so for single units the field reaches into the ipsilateral
+    hemifield only. The quoted sentence and the criterion ask for no more, but the claim's statement says
+    both hemifields for the single units too, which these data do not show. That wording is asked of a
+    reader in questions/decramer-2019.yaml. Both high-gamma maps exceed half of their maximum at all 25
+    positions, the fovea at 1.00 and 0.88 of it. On normalized power almost any map passes. With the baseline
+    of 1 taken off, the fovea stays above half in both patients, and ipsilateral positions do in patient
+    2 (9 of 10) but not in patient 1 (0 of 10). With the columns read from right to left the average single-unit
+    map would have no ipsilateral position above half, and the claim would hold in part only.
   deviations:
   - The deposited average maps are used, so the choice of responsive channels and the normalization per
     channel are the authors'.
@@ -546,7 +554,8 @@ findings:
     say which side is left, and the sign of d' in the Figure 9 workbook is not defined (its title says
     concave vs convex, the legend convex versus concave). Onset can be derived from the normalization;
     the electrodes behind each channel cannot. The side decides whether the average single-unit map reaches
-    into the ipsilateral hemifield.
+    into the ipsilateral hemifield (2 positions above half if the columns run from left to right, 0 if
+    they run from right to left).
   notebook: reproduce_decramer_2019.ipynb
   output: finding-undocumented-axes
 - kind: other
@@ -581,9 +590,13 @@ findings:
 - kind: other
   about: data
   severity: minor
-  statement: The Figure 2 workbook and the .mat files do not hold the same single-unit averages of patient
-    1; they differ by up to 0.056 in nearly every bin. Five bins of the multi-unit averages also differ,
-    by up to 0.17 (patient 1, scrambled lines, 100 to 150 ms).
+  statement: The Figure 2 workbook gives two rows per curve, the mean plus and minus the standard error,
+    and they do not all match the .mat files. For the single units of patient 1 they differ in every bin
+    of all four curves, by up to 0.056 (the means by up to 0.055). For the multi-unit activity they differ
+    in five bins, by up to 0.172 (patient 1, scrambled lines, 100 to 150 ms). In each of the five only
+    one of the two rows is off, so the workbook looks mis-entered there and the averages do not seem to
+    differ. In the first three bins of patient 1's scrambled lines the lower row holds the mean in place
+    of the mean less the standard error, with a slipped decimal point in the third (0.027 for 0.270).
   notebook: reproduce_decramer_2019.ipynb
   output: finding-fig2-files
 - kind: other
@@ -718,12 +731,14 @@ verifications:
     reason: Reading (b), pooled stimuli, gives 125 ms in both patients and combined. Shapes alone gives
       75 or 175 ms at bin centers. The SE is over channels, not over trials as the claims file says. (Problem
       3) Patient 1's lines_scr differs from the workbook by up to 0.172 in the 100-150 ms bin, the bin
-      that sets the 125 ms latency; the workbook version was not run. (Problem 4) That se is over channels
-      is inferred, not documented; it is stated as an assumption and is reasonable, but the 125 ms result
-      depends on pooling shapes and lines.
+      that sets the 125 ms latency; by my estimate the workbook value could move patient 1's pooled latency
+      to 175 ms; the workbook version was not run. (Problem 4) That se is over channels is inferred, not
+      documented; it is stated as an assumption and is reasonable, but the 125 ms result depends on pooling
+      shapes and lines.
     response: Ran the latencies with the workbook's values. All are the same as with the .mat files, patient
-      1 included. The text now says that the standard error departs from the claims file and that the
-      result depends on pooling.
+      1 included, so the estimate of 175 ms was refuted. The 175 ms appears for pooled stimuli only with
+      the correlated standard error of the scrambled curve, where the .mat values give it too. The text
+      now says that the standard error departs from the claims file and that the result depends on pooling.
   - claim: high-gamma-responsive
     agrees: true
     outcome: blocked
@@ -742,8 +757,10 @@ verifications:
       the caveat. (Problem 6) Channels are treated as independent, so the p-values are too small as evidence.
     response: Added a simulation of noise through the paper's steps, the test against it, the time course
       per band, and a stricter reference scaled to the first 50 ms. The rise from 30 to 120 Hz holds under
-      both references and one below 30 Hz does not hold under the stricter one. The conclusion, the notes
-      and a new finding about the paper say so. Added the test with channels in groups of 10.
+      both references and one below 30 Hz mostly does not hold under the stricter one (beta passes under
+      all five seeds in one of the eight cases, theta under four of five in another, alpha in none). The
+      conclusion, the notes and a new finding about the paper say so. Added the test with channels in
+      groups of 10.
   - claim: fig3-high-gamma-average
     agrees: true
     outcome: reproduced
@@ -941,4 +958,270 @@ verifications:
     agrees: true
     outcome: blocked
     reason: Only a d' map and 14 and 11 unlabeled traces. No ANOVA or responsive count is possible.
+    response: No change.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module, the claims file, the README and the attempt record, with the paper's text. Its
+    report is transcripts/decramer-2019/verifier-2-report.md. The verifier agreed with all 41 outcomes.
+    No finding is rated critical and it would raise none to critical, so the round has no findings to
+    record. It listed seven sentences that the outputs do not fully support, none of which changes an
+    outcome. Those about a claim are answered under it. Of the others, finding 9 (the Figure 2 workbook)
+    is rewritten, and the notebook's header and the README no longer say that the notebook compares the
+    MD5 digests with Dryad's list; the verifier made that comparison in round 1. It also said that findings
+    4 and 13 cite a cell that does not show everything they state. The cell of finding 4 now prints how
+    the side of the grid changes the average map, and the cell with the value of 1.809 now carries the
+    tag that finding 13 cites. No cell was added, so the cell numbers in its report still hold.
+  results:
+  - claim: fig1-array-in-loc
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. The array position on slices is partly resolved. Slices
+      were added but not matched to the paper's figures. Both claims stay blocked.
+    response: No change. The run has the paper's text only and the figures' coordinates are not given,
+      so the slices could not be matched to the figures.
+  - claim: fig2a-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig2b-responsive-units
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig2b-half-prefer-intact
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: sua-response-latency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: sua-selectivity-latency
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig2cd-mua-prefer-intact
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig2cd-mua-average
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: mua-selectivity-latency
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. The 125 ms holds in all but one of the pooled variants
+      (175 ms, patient 1). It needs shapes and lines pooled, which is stated. The workbook's lower row
+      looks mis-entered; it seems to hold the mean instead of mean - se, with a slipped decimal in the
+      third value. If so, the averages do not differ there, and the "workbook" mean and se are artifacts.
+      The latency is the same either way. The record leaves out my round-1 estimate that the workbook
+      values could move patient 1's pooled latency to 175 ms, which cell 38 shows was wrong for the independent
+      standard error.
+    response: Checked and confirmed. The notebook now prints both rows of the workbook against the .mat
+      file for the five bins that differ. In each only one row is off, and in the first three bins of
+      patient 1's scrambled lines the lower row holds the mean. The conclusion, the data check, the notes
+      and finding 9 now say so. The round-1 estimate and its refutation were added to the round-1 record.
+  - claim: high-gamma-responsive
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig3-broadband-response
+    agrees: true
+    outcome: reproduced
+    reason: It also rests on inferred axes, rows as Hz and onset at sample 100 for patient 2's channels
+      182-268. The unproved onset for those channels is stated only in cell 11. I would not change the
+      outcome or require the flag. The round-1 point on ratio bias is resolved. "The deposited power is
+      above the noise already in the first 50 ms" is not true of patient 2's high gamma, mean 1.23 against
+      1.27 for noise. "One below 30 Hz does not hold under the stricter one" is not fully supported, as
+      beta passes under all five seeds in patient 1's intact lines and theta under four of five in patient
+      2's scrambled lines. In patient 2's channels 182-268, mean 4-120 Hz power for scrambled lines is
+      not above simulated noise (-0.01), and the text does not say so.
+    response: Corrected the sentence on the first 50 ms in the notes and the round-1 response on the bands
+      below 30 Hz. Added the result of channels 182 to 268 for scrambled lines to the conclusion and the
+      notes, and the assumed onset of those channels to the deviations.
+  - claim: fig3-high-gamma-average
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. The round-1 points are resolved, as far as the files
+      allow. Groups of 10 are in file order, not by electrode. No window is exact for channels 182-268,
+      and high gamma leaves 1 at sample 100; this is stated as consistent, not proved.
+    response: No change.
+  - claim: high-gamma-channels-prefer-intact
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: low-frequencies-less-selective
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: shape-selective-sua-mua
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig4-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig5-sua-ranking
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. The round-1 point that the ranking claims are a recomputation
+      is resolved.
+    response: No change.
+  - claim: fig5-half-maximum-rank
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig5-scrambled-no-tuning
+    agrees: true
+    outcome: reproduced
+    reason: The assumption that Table 2 regressed the 20 rank means is stated and reasonable. 23 of 28
+      rows match in slope and both bounds.
+    response: No change.
+  - claim: fig6ab-mua-ranking
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. The round-1 point that the ranking claims are a recomputation
+      is resolved.
+    response: No change.
+  - claim: high-gamma-shape-selective
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig6cd-high-gamma-ranking
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. The round-1 point that the ranking claims are a recomputation
+      is resolved.
+    response: No change.
+  - claim: fig6cd-high-gamma-range
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes. Cell 59 says that in patient 1 the half-maximum falls
+      at rank 14 under readings (b) and (c), within one rank of 15. Under (c) the nearest rank is 13,
+      which is outside tolerance. The record's notes give "13 or 14" correctly.
+    response: The conclusion now gives rank 14 under (b), and rank 14 (first at or above) or 13 (nearest,
+      outside the tolerance) under (c).
+  - claim: fig6cd-scrambled-no-tuning
+    agrees: true
+    outcome: not_reproduced
+    reason: The assumption that Table 2 regressed the 20 rank means is stated and reasonable, for the
+      same reason as for fig5-scrambled-no-tuning (23 of 28 rows match in slope and both bounds).
+    response: No change.
+  - claim: high-gamma-scrambling-clustered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: mua-scrambling-clustered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig6-shape-preference-clustered
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 41 stated outcomes. The round-1 point on the neighbor slope of 0.0296 is
+      resolved. It is discussed, and left unexplained.
+    response: No change.
+  - claim: fig7a-rf-size
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 41 stated outcomes. The field area at a level of 0.5 is resolved; the means
+      are 164 to 292. Cell 101 says the 4 example receptive fields have about half of the printed mean
+      area; the range is 35 to 55% (164 to 258 of 473).
+    response: The summary now gives 35 to 55% (164 to 258 of 473 square degrees).
+  - claim: rf-preferred-hemifield
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: rf-bilateral-units
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig7-average-rf-bilateral
+    agrees: true
+    outcome: reproduced
+    reason: The assumption that the workbook's columns run left to right is stated and reasonable. The
+      positions above half, (4,3), (4,4) and (5,5), fit Figure 7A as the claims file describes it. The
+      outcome also needs the lenient fovea reading (b), which is stated. For single units, cell 72 prints
+      0/10 contralateral positions above half, and neither cell 73 nor the record's notes mention this.
+      They should. The claim's statement says the average field extends into both hemifields for single
+      units and for high-gamma power, and the quoted sentence says only "the fovea and the ipsilateral
+      hemifield" for single units. The criterion follows the quote, so the outcome stands, but the statement
+      is broader than the paper.
+    response: The conclusion, the notes and the README now say that the average single-unit map has no
+      contralateral position above half (0 of 10), and the README's table no longer says both hemifields
+      for the single units. The highest contralateral value was added to the output. The wording of the
+      statement is asked of a reader in questions/decramer-2019.yaml; the claim is unchanged.
+  - claim: fig8b-array-near-stereo-activation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. The array position on slices is partly resolved. Slices
+      were added but not matched to the paper's figures. Both claims stay blocked.
+    response: No change. The run has the paper's text only and the figures' coordinates are not given,
+      so the slices could not be matched to the figures.
+  - claim: fig8c-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig8c-3d-selective-units
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig8c-selectivity-across-depth
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 41 stated outcomes.
+    response: No change.
+  - claim: fig8c-mua-convex
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: 3d-latencies
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. The round-1 point on the bound is resolved. Both bin
+      readings are scanned.
+    response: No change.
+  - claim: high-gamma-3d-selective
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig8d-example-channel
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: stereo-behavior
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
+    response: No change.
+  - claim: fig9-3d-preference-clustered
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 41 stated outcomes. (The report lists this one among the 25 blocked as data_missing.)
     response: No change.
