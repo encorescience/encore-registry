@@ -12,6 +12,7 @@ Sources of the choices made here:
   and the supplement's Table S1 (M1). The sample standard deviation (n - 1) is the SPSS default; the
   paper does not name it.
 """
+import functools
 import hashlib
 import io
 import itertools
@@ -33,8 +34,9 @@ CE, VE, CV, VV = GROUPS.values()
 PAIRS = list(itertools.combinations(GROUPS.values(), 2))
 
 
+@functools.cache
 def read(key):
-    """One file of the record as bytes, streamed into memory, with its MD5 checked."""
+    """One file of the record as bytes, streamed into memory once, with its MD5 checked."""
     with fsspec.open(URL.format(key), block_size=2**20) as f:
         raw = f.read()
     if hashlib.md5(raw).hexdigest() != MD5[key]:
@@ -191,6 +193,21 @@ def cpp(d):
                        "df_error": dfe, "p": stats.f.sf(f, 1, dfe),
                        "p_paired_t": stats.ttest_1samp(c, 0).pvalue})
     return table, pd.DataFrame(simple).set_index("group")
+
+
+def cpp_type2(d):
+    """Type II tests of the CPP effects, a variant (the criterion prescribes Type III). Each effect is
+    adjusted for the effects that do not contain it, so Days is the test of the mean change over all
+    mice. The error is that of the full model, as in `cpp`."""
+    t = d.dropna(subset=["PREC", "POSTC"]).copy()
+    t["change"], t["level"] = t.POSTC - t.PREC, (t.POSTC + t.PREC) / 2
+    dfe = len(t) - 4
+    within = anova(t, "change", ss=2).rename(index={"Stress": "DaysxStress", "Exercise": "DaysxExercise",
+                                                    "StressxExercise": "DaysxStressxExercise"})
+    mse = _rss(np.column_stack(_codes(t)), t.change.to_numpy()) / dfe
+    f = len(t) * t.change.mean() ** 2 / mse
+    days = pd.DataFrame([{"effect": "Days", "F": f, "df_error": dfe, "p": stats.f.sf(f, 1, dfe)}]).set_index("effect")
+    return pd.concat([days, within, anova(t, "level", ss=2)])
 
 
 # ---- The criteria of the claims file, as functions of the table and of the open readings -----------

@@ -39,9 +39,13 @@ correct for, which the paper does not say; under the family assumed, their p-val
 uncorrected. The seventh, `dip-frequency-anova-no-effect`, depends on Type III sums of squares, the
 default of SPSS, which the paper does not name.
 
-Checks made on the data: group codes against the readme, group sizes against the paper, derived columns against their parts, ranges
-against the length of each test, repeated rows, and every F value the paper prints for these measures
-against the F from the table. All of these passed. The problems found are in the attempt record,
+Checks made on the data: group codes against the readme, group sizes against the paper, derived
+columns against their parts, the times of the plus maze and of the place preference against the length
+of those tests, repeated rows, and the F values printed in the paper's text against the F from the
+table. These passed, with one difference: the simple effect of Days in the place preference has the
+paper's F with 43 error degrees of freedom, where the paper prints 44. The F values of the paper's
+Table 1, among them those of the closed arm and total entries, were not available and were not
+compared. The problems found are in the attempt record,
 [`attempts/martinez-caballero-2025-01.yaml`](../../attempts/martinez-caballero-2025-01.yaml).
 
 - `reproduce_martinez_caballero_2025.ipynb`: the analysis. It runs in under a minute.
