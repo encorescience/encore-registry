@@ -65,7 +65,7 @@ families are not in the paper; the readings of the claims file were used. Two ou
 Some SEMs divide by n and others by n - 1. The printed t for the dorsal dentate gyrus has two digits exchanged. ROUT's Q and the excluded mice are not given.
 
 **Checks made.** Group sizes, value ranges, the MD5 of the file, the arithmetic between the columns of each raphe region, the raw against the normalised block of each sheet, ROUT value by value, the printed Tukey p-values against each family, the scale
-of the hippocampal values, and which exclusions give the printed F values.
+of the hippocampal values, which exclusions give the printed F values, and for Fig. 2c the test without each of the 37 mice in turn.
 
 The attempt record is [`attempts/collins-2025-01.yaml`](../../attempts/collins-2025-01.yaml).
 
