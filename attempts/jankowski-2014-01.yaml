@@ -1,0 +1,508 @@
+schema_version: 3
+id: jankowski-2014-01
+datasets:
+- archive: dryad
+  id: j68v0
+  version: '577'
+  doi: 10.5061/dryad.j68v0
+  relation: primary
+paper: doi:10.7554/elife.03075
+date: 2026-12-27
+entry: jankowski-2014
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52033663144
+outcomes:
+- claim: fig1a-hd-cells
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig1a-hd-cells
+  notes: '17 of the 18 panels are matched, to 17 different units; cell 8 is not in the deposit''s folders.
+    In all 16 with the authors'' predicted rates the observed peak is more than twice the largest predicted
+    one (lowest 2.55). By the estimate from the path it is in all 17. Of all labelled HD cells, 40 of
+    40 with a usable plot are above 2 (lowest 2.01). Mean vector lengths of the 17 are 0.55 to 0.78. Question
+    for the authors: what rule made a cell an HD cell?'
+  deviations:
+  - 'Assumed: a peak above twice the largest predicted rate marks an HD cell. The claims file reads this
+    bound from Figure 1A; the paper states none.'
+  - Read back from the authors' plots; the deposit has no spike times or tracker samples, so the tuning
+    curves, autocorrelograms and maps are the authors' own.
+  - Panels are matched to sessions by the map peak printed in the figure and the direction of the polar
+    plot, read by eye from the eLife images, not by the rate tested.
+  - Cell 12 has no usable outline, as the polar plot in its folder shows another cell; only the estimate
+    from the path is used for it.
+- claim: fig1a-peak-rates
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig1a-peak-rates
+  notes: 'With the 5 bin average 17 of 17 identified cells are within tolerance; without smoothing 11
+    of 17. Cell 12 is tested on the session its polar plot shows (Rat_2_8 HD cell 2, 101612_1_7_c1, 19.86
+    Hz); from the session of its map it is 15.1 Hz against 19.8, and the count is 16 of 17, which would
+    be partially reproduced. Cell 8 is not in the folders, so 17 values are compared and no list of 18
+    is given as measured. Question for the authors: how were the printed peak rates smoothed?'
+  deviations:
+  - 'Assumed: a moving average over 5 bins (25 degrees) of the tuning curve. The paper gives no smoothing;
+    this width reproduces the authors'' deposited polar plots (mean difference 0.009 of the peak).'
+  - Panels are matched to sessions by the map peak printed in the figure and the direction of the polar
+    plot, read by eye from the eLife images, not by the rate tested.
+  - 'Assumed: for cell 12 the session plotted is the one of its polar plot, beside which the rate is printed.
+    It is identified by the shape of the curve in the deposited bitmap, scaled to its peak.'
+- claim: hd-cell-prevalence
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:hd-cell-prevalence
+  measured:
+  - 42
+  - 483
+  - 8.7
+  notes: 'Labels give 42 of 483 (8.70%), which confirms the deposit and not the classification. The rule
+    applied to all units, one light session each, gives 39 of 483 (8.07%), 36 of them labelled HD. The
+    result depends on the bound (56 units at 1.6, 28 at 2.5) and the smoothing (93 without). Per recording
+    day the labels give 160 of 2477 (6.46%) and the rule 169 (6.82%), outside tolerance. One unit is filed
+    twice, so 482 are distinct. Question for the authors: the rule for an HD cell, and whether units enter
+    the counts once.'
+  deviations:
+  - 'Assumed: a peak above twice the largest predicted rate marks an HD cell. The claims file reads this
+    bound from Figure 1A; the paper states none.'
+  - 'Assumed: a moving average over 5 bins (25 degrees) of the tuning curve. The paper gives no smoothing;
+    this width reproduces the authors'' deposited polar plots (mean difference 0.009 of the peak).'
+  - Movement direction stands in for head direction, which is not deposited in time (head direction =
+    270 minus movement direction in the plots' axes; checked on 197 HD cell sessions, errors of preferred
+    direction mostly under 20 degrees). Time is counted in points of the drawn path, which leaves out
+    samples without movement.
+  - The rule checks the size of the peak and not that there is a single lobe.
+- claim: theta-skipping-prevalence
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:theta-skipping-prevalence
+  measured:
+  - 19
+  - 3.93
+  notes: 'Labels give 19 of 483 (3.93%), which confirms the deposit and not the classification. A positive
+    index gives 162 (33.5%) and the rule of Brandon et al. 25 (5.18%), 18 of them labelled; both are outside
+    tolerance. Per recording day no reading is within. Question for the authors: what rule made a cell
+    theta skipping?'
+  deviations:
+  - 'Assumed: the authors'' labels, the first reading of the criterion, as the paper states no rule.'
+  - Autocorrelograms have 10 ms bins, not 1 ms (Methods, Autocorrelation histograms).
+- claim: other-cell-classes
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:other-cell-classes
+  measured:
+  - 55
+  - 23
+  - 21
+  - 14
+  - 309
+  - 57
+  notes: 'The five class counts are the labels'' and confirm the deposit, not the classification. There
+    are 14 other spatially tuned units, not 13. The units below 1 Hz are 57 by the map peak averaged over
+    sessions, within tolerance; first light session 76, chosen session 44, largest over sessions 39. By
+    the directional peak they are 57, 76, 48 and 40. Per recording day every class is outside tolerance.
+    Question for the authors: what is maximum frequency, and over which session?'
+  deviations:
+  - 'Assumed: maximum frequency is the firing map peak printed in the reports as Max. Freq, averaged over
+    a unit''s sessions.'
+- claim: units-recorded
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-unlabelled-rows
+  notes: The folders hold the 483 units assigned to NRe, from 3 rats. The property tables have 702 more
+    rows (one unit in one session) with no nucleus and no link between the days of one unit, so they cannot
+    be turned into a count of units.
+- claim: fig1c-recording-sites
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-no-depths
+  notes: 64 images of sections are deposited, but no electrode depth for any session and nothing that
+    places a section in the atlas.
+- claim: fig1-light-dark
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig1-light-dark
+  notes: 'Ten cells have light, dark and light sessions, all from Rat_1_11. On the paper''s test as written
+    (degrees as they stand) the smallest corrected p is 0.129 (5 tests) or 0.386 (15); with the authors''
+    printed means both are 1. Variant, differences taken the short way round: mean head direction turns
+    by 18.2 degrees in the dark (9 of 10 cells the same way) and back by 20.3 in light 2, and the smallest
+    corrected p is 0.001 (5 tests) or 0.004 (15). Light 1 and light 2 differ by 2.2 degrees. The largest
+    change is 70 degrees; without that cell the turns are 12.4 and 15.0. Peak rate changes by 2.9 Hz on
+    average in the dark (p = 0.37). A claim of absence is judged on the paper''s test as written, so the
+    outcome is reproduced, but the data show a turn in the dark.'
+  deviations:
+  - 'Assumed: mean head direction is the circular mean of the tuning curve. The authors'' printed means,
+    linear means of the curve, are run as a variant. The circular mean of the directions at the spikes
+    cannot be run.'
+  - Read back from the authors' plots; the deposit has no spike times or tracker samples, so the tuning
+    curves, autocorrelograms and maps are the authors' own.
+  - Light 1 is the last chosen light session on an earlier date than the dark one, light 2 the first on
+    the same or a later date; most are on different days, where the paper describes sessions in sequence.
+  - Level 0.05, not stated in the paper.
+- claim: fig2-arena-shape
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig2-arena-shape
+  notes: Ten cells have a square session and a circle before it, four a second circle, all from Rat_1_11.
+    The smallest corrected p over all readings is 0.253. Mean head direction changes by 4.6 degrees on
+    average (last circle before the square) or 6.6 (first circle); the largest change is 48.7 degrees,
+    in Rat_1_11 HD cell 13, which fires at 1.3 Hz in the square and 19.6 in the circle. Taking differences
+    the short way round changes nothing here.
+  deviations:
+  - 'Assumed: mean head direction is the circular mean of the tuning curve. The authors'' printed means,
+    linear means of the curve, are run as a variant. The circular mean of the directions at the spikes
+    cannot be run.'
+  - Read back from the authors' plots; the deposit has no spike times or tracker samples, so the tuning
+    curves, autocorrelograms and maps are the authors' own.
+  - Level 0.05, not stated in the paper.
+- claim: fig2ad-example-peak-rates
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig2ad-example-peak-rates
+  measured:
+  - 90.16
+  - 92.48
+  - 96.6
+  - 111.96
+  - 41.69
+  - 49.28
+  - 46.02
+  - 40.7
+  notes: 'With the 5 bin average 6 of 8 values are within tolerance: all of panel A, and light 1 and light
+    2 of panel D. The dark session of D gives 49.3 Hz against 61.2 and the square 40.7 against 47.8. Without
+    smoothing 3 of 8 are. The printed map peaks of panel D differ from the reports'' as well.'
+  deviations:
+  - 'Assumed: a moving average over 5 bins (25 degrees) of the tuning curve. The paper gives no smoothing;
+    this width reproduces the authors'' deposited polar plots (mean difference 0.009 of the peak).'
+  - Read back from the authors' plots; the deposit has no spike times or tracker samples, so the tuning
+    curves, autocorrelograms and maps are the authors' own.
+  - Panels are matched to units by direction, condition and map peak. For panel D the map peaks differ
+    by 12% on average, and the unit was confirmed by comparing the maps with the deposit's bitmaps by
+    eye.
+- claim: stable-across-days-counts
+  outcome: partially_reproduced
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:stable-across-days-counts
+  measured:
+  - 23
+  - 16
+  - 2
+  notes: By days recorded 23, 16 and 2 cells reach two, three and 14 days; the first two are within tolerance,
+    the third is one short. By span they are 23, 20 and 6. 19 cells were recorded on two days in a row.
+  deviations:
+  - The authors' matching of units across days (the folders) is taken as it is.
+- claim: no-remapping-across-days
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:no-remapping-across-days
+  notes: '22 cells have light circular sessions on two or more days. (a) The paired t-test, first against
+    last day, finds no change (mean 1.7 degrees, SD 9.0, p = 0.39). (b) 19 of 22 stay within 22.5 degrees
+    of day 1 on every day. The exceptions are Rat_1_11 HD cells 14 (up to 44 degrees over 16 days of recording),
+    7 (72 degrees on one day) and 13 (57 degrees on one day). Question for the authors: what bound or
+    test was used?'
+  deviations:
+  - 'Assumed: reading (b) decides. The Results say that initial head direction remained stable across
+    days, even for extended recordings, which is about each cell, and a test of the mean cannot show that.
+    Reading (a) alone would give reproduced.'
+  - The bound of 22.5 degrees is borrowed from the legend of Figure 2 (claims file).
+  - 'Assumed: mean head direction is the circular mean of the tuning curve. The authors'' printed means,
+    linear means of the curve, are run as a variant. The circular mean of the directions at the spikes
+    cannot be run.'
+- claim: fig1d-sixteen-day-cell
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig1d-sixteen-day-cell
+  notes: Rat_1_11 HD cell 6. The preferred direction is within 18.6 degrees of day 1 in all eight sessions
+    (10 by the peak bin). Mean waveforms correlate at 0.97 or more with day 1. Amplitude and height read
+    from the drawn waveform are within day 1's mean and SD on 6 of 8 days. In the authors' table width
+    and amplitude are on 6 and height on 5.
+  deviations:
+  - 'Assumed: 22.5 degrees as the bound for the direction (claims file).'
+  - Duration is the table's width; from the drawn waveform it is peak to trough, with 50 samples taken
+    as 1 ms, the Axona standard.
+- claim: fig2cf-first-minute
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig2cf-first-minute
+  notes: In the first minute the rate within 22.5 degrees of the preferred direction is 2.87 (Rat_1_11
+    HD cell 6) and 4.67 (cell 2) times the rate outside, and the mean direction at the spikes is 1.8 and
+    0.9 degrees from it. Over HD cells, (a) holds in 41 of 41 in the circle and 11 of 11 in the square,
+    (b) in 35 of 41 and 7 of 11.
+  deviations:
+  - 'Assumed: Movement direction stands in for head direction, which is not deposited in time (head direction
+    = 270 minus movement direction in the plots'' axes; checked on 197 HD cell sessions, errors of preferred
+    direction mostly under 20 degrees). Time is counted in points of the drawn path, which leaves out
+    samples without movement.'
+- claim: cw-ccw-separation-half
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:cw-ccw-separation-half
+  measured: 92.9
+  notes: 'With a bound of 5 degrees 39 of 42 cells (93%) have an offset between peak bins and 38 (90%)
+    between circular means, against 50%. The share is near 50% at a bound of 20 to 25 degrees for peak
+    bins and at 15 for the authors'' printed difference. Question for the authors: from what offset is
+    a separation angle present?'
+  deviations:
+  - 'Assumed: an offset of at least one 5 degree bin counts as present (claims file). The paper gives
+    no bound, and the share depends on it.'
+  - 'Assumed: mean head direction is the circular mean of the tuning curve. The authors'' printed means,
+    linear means of the curve, are run as a variant. The circular mean of the directions at the spikes
+    cannot be run.'
+  - The curves are the authors'. The readings of how angular velocity is computed cannot be run.
+- claim: cw-ccw-mean-direction
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:cw-ccw-mean-direction
+  notes: '42 cells. On the test as written the difference is 19.5 degrees, p = 0.18 with circular means,
+    and -3.4 degrees, p = 0.35 with the authors'' printed means. Variant, the short way round: 10.9 degrees,
+    p = 0.0018 (Rat_1_11 15.5, Rat_2_8 15.9, Rat_3_6 -2.3). A claim of absence is judged on the paper''s
+    test as written.'
+  deviations:
+  - 'Assumed: mean head direction is the circular mean of the tuning curve. The authors'' printed means,
+    linear means of the curve, are run as a variant. The circular mean of the directions at the spikes
+    cannot be run.'
+  - The curves are the authors'. The split at 120 degrees/s cannot be made again.
+  - Level 0.05, not stated in the paper.
+- claim: fig2be-no-spatial-modulation
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig2be-no-spatial-modulation
+  notes: 'The largest field covers half of the visited pixels or less in 8 of 42 cells in the whole-session
+    map and in 21 of 42 in the map of the preferred sector. By the field sizes of the authors'' table
+    it is 10. None of the 18 cells with a peak of 10 Hz or more is modulated in the whole-session map,
+    and 2 are in the sector map. In a simulation of purely directional cells on the same paths 0.1% fall
+    to half, under each of the five seeds, and 38 or 39 of 42 cells are more confined than their simulation
+    after Holm correction. The simulation leaves out bursts and drift, so it does not show that place
+    drives the cells. Question for the authors: what bound or test showed no spatial modulation?'
+  deviations:
+  - 'Assumed: a field of half the visited pixels or less is confined (claims file). The paper gives no
+    bound.'
+  - Read back from the authors' plots; the deposit has no spike times or tracker samples, so the tuning
+    curves, autocorrelograms and maps are the authors' own.
+  - The maps are NeuroChaT's, with 3 cm pixels in steps of 20% of the peak, so the 20% threshold is exact.
+  - The simulation is an addition and does not decide the outcome. Its directions are those of movement.
+- claim: fig3-theta-skipping-cells
+  outcome: reproduced
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig3-theta-skipping-cells
+  notes: The index is above 0 in 19 of 19 labelled cells in the first light session and in all their 114
+    sessions. All 12 panels of Figure 3 match one session each, from 12 units, with an index within 0.034
+    of the printed one. The first light session of Rat_2_8 cell 3 shows it hardly (index 0.03, r2 of the
+    fit 0.37).
+  deviations:
+  - Autocorrelograms have 10 ms bins, not 1 ms (Methods, Autocorrelation histograms).
+  - Panels are matched by their axis limits, and among several matches by leaving out units that match
+    another panel alone and then by the authors' chosen session.
+  - Bounded least squares from the best points of a grid, a standard choice; the paper names no routine.
+- claim: theta-skipping-index
+  outcome: reproduced
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:theta-skipping-index
+  measured:
+  - 0.334
+  - 0.368
+  notes: First light sessions of all 19 cells give an index of 0.334 (SD 0.139) and a jump factor of 0.368
+    (SD 0.059), all indices above 0. All 12 combinations of cells, sessions and place of reading are within
+    tolerance (index 0.331 to 0.340, jump factor 0.350 to 0.376).
+  deviations:
+  - Autocorrelograms have 10 ms bins, not 1 ms (Methods, Autocorrelation histograms).
+- claim: theta-skipping-frequencies
+  outcome: reproduced
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:theta-skipping-frequencies
+  measured:
+  - 2.005
+  - 8.542
+  - 4.26
+  notes: With all 19 cells and sessions pooled the ratio is 2.005 (SD 0.014) and the frequencies 8.542
+    and 4.260 Hz, all within tolerance. The first light sessions of all 19 give a ratio of 2.021, just
+    outside, through one cell with few spikes. The 12 cells of Figure 3 are within tolerance in every
+    form.
+  deviations:
+  - Autocorrelograms have 10 ms bins, not 1 ms (Methods, Autocorrelation histograms).
+- claim: fig3a-skipping-cells-no-hd
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig3a-skipping-cells-no-hd
+  notes: No theta skipping cell has a peak above twice the predicted one in its first light session (highest
+    1.33) or in any session (highest 1.36). Mean vector lengths are 0.01 to 0.08 against 0.25 to 0.87
+    in HD cells.
+  deviations:
+  - 'Assumed: a peak above twice the largest predicted rate marks an HD cell. The claims file reads this
+    bound from Figure 1A; the paper states none.'
+  - 'Assumed: a moving average over 5 bins (25 degrees) of the tuning curve. The paper gives no smoothing;
+    this width reproduces the authors'' deposited polar plots (mean difference 0.009 of the peak).'
+  - Movement direction stands in for head direction, which is not deposited in time (head direction =
+    270 minus movement direction in the plots' axes; checked on 197 HD cell sessions, errors of preferred
+    direction mostly under 20 degrees). Time is counted in points of the drawn path, which leaves out
+    samples without movement.
+- claim: skipping-cells-only-in-nre
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-unlabelled-rows
+  notes: No unit is said to come from outside NRe. The 702 rows of the property tables without a folder
+    have no nucleus and no autocorrelogram.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: One unit is deposited as two. Unidentified low firing units 151 and 178 of Rat_1_11 hold
+    the same four sessions (061213_11_1_c3, 070113_11_1_c3, 071013_11_1_c1, 071113_11_1_c1) with the same
+    contents. The deposit has 482 distinct units, not 483.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-duplicate-unit
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: The polar plot filed with HD cell 1 of Rat_2_8 (polar plot R8 HD5.bmp) shows another unit,
+    HD cell 2, session 101612_1_7_c1. Its curve is that session's and the 7770 spikes printed on it are
+    that session's count. Cell 1 has 5667 spikes, a different preferred direction and a peak of 15.1 Hz,
+    not 19.8. The other 78 polar plots show their folder's session.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-polar-plot-misfiled
+- kind: data_missing
+  about: data
+  severity: major
+  statement: There are no spike times, tracker positions, head directions or raw recordings. Each unit
+    and session is a report of plots. Tuning curves, turning direction, spatial maps and autocorrelograms
+    cannot be computed again or in another way.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-no-spike-times
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The property tables hold 702 rows (one unit in one session) that no class folder holds, with
+    no class, nucleus or link across days. The paper's units outside NRe are not identified anywhere,
+    so its total of 758 units and its claim that theta skipping is found only in NRe cannot be tested.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-unlabelled-rows
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Electrode depths are not given for any session, and the sections have no notes that place
+    them in the atlas, so recording sites cannot be checked.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-no-depths
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Eight rows of the authors' table of HD results for Rat_1_11 have no report in any folder.
+    Cell 8 of Figure 1A is not in the folders either; row 120712_t7_c1 is the nearest to it by direction,
+    but there is no map to confirm it.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-hd-rows-not-filed
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The mean head directions printed in the NeuroChaT reports, and the muHD columns of the authors'
+    tables, follow the linear mean of the angles, not the circular mean, and nothing says so. They are
+    more than 45 degrees off the circular mean in 24 of 78 HD cell sessions, those of cells pointing near
+    0 or 360 degrees. The peak direction beside them shows the problem.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-linear-mean
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The 16 sessions of 2013-01-01 were recorded in the square arena (361 visited pixels of 3
+    cm against 660 or more in the circle), but their names do not say so, as those of the other square
+    sessions do.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-arena-not-named
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: 84 of the 483 units have reports from more than one tetrode or cluster of the same session,
+    without explanation. In the example shown, Rat_3_6 HD cell 1, the tuning curves of four tetrodes correlate
+    at 0.997. A user who counts reports counts such units several times.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-several-tetrodes
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The README describes the folders only. The columns of the property tables have no description
+    or units, 34 reports have no row in them (19 of them from 2013-03-19), and the files named .xls are
+    tab-separated text.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-unlabelled-rows
+- kind: other
+  about: data
+  severity: minor
+  statement: The peak rates printed in Figure 2D (40.3, 61.2, 49.5 and 47.8 Hz) are not those of the deposited
+    sessions of that cell, Rat_1_11 HD cell 2 (41.7, 49.3, 46.0 and 40.7 Hz with the smoothing that fits
+    the other panels). The peaks beside its maps differ too.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig2ad-example-peak-rates
+- kind: paper_inconsistency
+  statement: Cell 12 of Figure 1A joins the firing map of one cell (Rat_2_8 HD cell 1) with the polar
+    plot and peak rate of another (HD cell 2, which is also cell 13).
+  notebook: reproduce_jankowski_2014.ipynb
+  output: finding-polar-plot-misfiled
+- kind: paper_inconsistency
+  statement: The paper counts 13 other spatially tuned cells and gives classes that add to 482. The deposit
+    has 14, which makes 483.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:other-cell-classes
+- kind: other
+  about: paper
+  statement: The paper's t-tests treat head directions as plain numbers. With differences taken the short
+    way round the circle, preferred directions turn by about 18 degrees in the dark and back in the light,
+    and clockwise and counter-clockwise means differ by 10.9 degrees. The tests as written find neither.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig1-light-dark
+- kind: methods_unavailable
+  statement: What rule made a cell an HD cell, and what rule made it theta skipping? The paper states
+    none. The counts of 42 and 19 can be had from the labels, and near them from a bound read off Figure
+    1A for HD cells.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:hd-cell-prevalence
+- kind: methods_unavailable
+  statement: How were the tuning curves smoothed before their peak rates were printed in Figures 1A and
+    2? A moving average over 5 bins fits Figure 1A.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig1a-peak-rates
+- kind: methods_unavailable
+  statement: From what offset is a separation angle present? At 5 degrees 93% of the HD cells have one,
+    not about 50%.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:cw-ccw-separation-half
+- kind: methods_unavailable
+  statement: What test or bound showed that no HD cell is spatially modulated? The Methods define a field
+    but not when a cell counts as modulated, and by a bound of half the arena 8 of 42 cells are.
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:fig2be-no-spatial-modulation
+- kind: methods_unavailable
+  statement: How was mean head direction computed for the tests (Results, Arena shape does not affect
+    HD cells, paragraph 2), and were angles near 0 and 360 degrees treated in any way? What bound or test
+    showed stability across days?
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:no-remapping-across-days
+- kind: methods_unavailable
+  statement: What is the maximum frequency below which 53 unidentified units fall, and from which session
+    of a unit is it taken?
+  notebook: reproduce_jankowski_2014.ipynb
+  output: claim:other-cell-classes
