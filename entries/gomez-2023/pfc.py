@@ -274,7 +274,9 @@ def movement(rec, period, baseline=None, above=True):
     divided by the period's length (Methods, Analysis of changes in movement quantity). `baseline`
     is the file's moveBL unless given. above=True counts only movement above the baseline (samples
     below it are zero), an ASSUMPTION: the Methods do not say what becomes of samples below the
-    baseline, and most of the trace after urethane is below it. above=False subtracts it from all."""
+    baseline, and in most urethane pups most of the trace after injection is below it. The stored
+    baselines are multiples of ten, above the quietest windows, as a movement threshold would be.
+    above=False subtracts it from all."""
     a, b = (int(round(x * FPS)) for x in period[0])
     x = rec["move"][a:b] - (rec["move_baseline"] if baseline is None else baseline)
     return np.maximum(x, 0).mean() if above else x.mean()
@@ -312,7 +314,8 @@ def isis(units, period):
 
 # ---------------------------------------------------------------- statistics
 def asin(p):
-    """Arcsine of the square root (claims file, conventions), of a proportion."""
+    """Arcsine of the square root (claims file, conventions), of a proportion. The paper does not give
+    the form; this one gives its printed t values in Figures 5B, 5C, 6C and 6-S1 (notebook)."""
     return np.arcsin(np.sqrt(np.asarray(p, float)))
 
 

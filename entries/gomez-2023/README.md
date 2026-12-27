@@ -33,7 +33,7 @@ infant rats at P8 and P12, and recordings before and after urethane or saline at
 | `fig6c-activation-similar-p12` | reproduced (rests on an assumption) |
 | `fig6c-mpfc-lower-p12` | reproduced (rests on an assumption) |
 | `fig6s1-spindles-follow-events-m1-m2` | reproduced |
-| `fig6s1-spindles-follow-events-mpfc` | partially reproduced (seed-sensitive) |
+| `fig6s1-spindles-follow-events-mpfc` | partially reproduced (rests on an assumption, seed-sensitive) |
 | `fig6s1-mpfc-twitch-chance` | reproduced |
 | `fig6s1-spindles-equal-across-areas` | reproduced |
 | `fig6s1-spindle-area-differences` | reproduced |
@@ -49,6 +49,11 @@ infant rats at P8 and P12, and recordings before and after urethane or saline at
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
+
+Three outcomes near their threshold depend on the form of the arcsine transform, which the paper does not
+give: `fig6b-activation-similar-p8`, `fig6c-activation-similar-p12` and
+`fig6s1-spindles-follow-events-mpfc`. The arcsine of the square root is used, because it gives four of the
+paper's printed t values and the arcsine of the proportion itself does not.
 
 The six claims of Figure 4 are blocked because the movement traces they need were not deposited.
 
