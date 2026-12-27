@@ -34,23 +34,25 @@ recordings, would change.
 **Artifacts are left in, although the paper removed them.** The marks it used are not deposited and its visual
 inspection has no stated rule. The low results of Naive Bayes, the SVM and the ANN on these raw recordings are
 therefore not evidence against the paper. On the dataset's cleaned recordings, which were cleaned in another way
-than the paper's, 41 of 54 ten-fold scores exceed 90% (30 on the raw ones) and eight outcomes would differ. The two
-results the paper proposes would not.
+than the paper's, 39 of 54 ten-fold scores exceed 90% (31 on the raw ones) and seven outcomes would differ. An eighth,
+"almost all 10-fold scores are above 90%", is at its limit there: it needs 40, and four other seeds of the ANN give 40 to
+42. The two results the paper proposes would not differ.
 
 The decision tree result holds for the 65 people tested. In cohorts of the paper's size it is about 67.5%, below
 the paper's range.
 
-Checks made on the data: checksums, sampling rate, channels, recording lengths against the sidecars and the
+Checks made on the data: checksums, sampling rate, channels, recording lengths against all 88 sidecars and against the
 README, group labels inside the files against `participants.tsv`, recordings deposited twice (none), signal
 size, and the slowing of the EEG by group.
 
 - `reproduce_miltiadous_2021.ipynb`: the data checks and all claims but one. About 30 minutes.
 - `readings_miltiadous_2021.ipynb`: the other readings of the details the paper leaves open, the seeds,
-  and the ANN with the other readings of band energy. About 40 minutes.
+  and the ANN with the other readings of band energy. About 45 minutes.
 - `pairs_miltiadous_2021.ipynb`: other pairings of the held-out people, and cohorts of the paper's size. About 10
   minutes.
-- `cleaned_miltiadous_2021.ipynb`: all claims but epoch length on the dataset's cleaned recordings. About 20 minutes.
-- `epoch_length_miltiadous_2021.ipynb`: the claim on epoch length. About 25 minutes.
+- `cleaned_miltiadous_2021.ipynb`: all claims but epoch length on the dataset's cleaned recordings, and the ANN's
+  10-fold count there under five seeds. About 35 minutes.
+- `epoch_length_miltiadous_2021.ipynb`: the claim on epoch length. About 30 minutes.
 - `ahepa.py`: reads the recordings and computes the features.
 - `wekafit.py`: Weka 3.8.5 from Python, a compiled port of its perceptron, and the two validations.
 

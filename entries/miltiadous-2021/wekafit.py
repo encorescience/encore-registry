@@ -13,12 +13,18 @@ kNN is computed here as IBk does it (`knn_guess`), and checked against IBk in th
 Weka's MultilayerPerceptron needs about 20 minutes per fit here, so `mlp_fit` is a compiled port of it: same
 random numbers, order, normalisation and updates. In double precision it gives Weka's probabilities after 5 passes;
 the runs use single precision for speed. The notebook checks both, and compares the answers after all 500 passes.
+It is compiled for a fixed instruction set, so that the same seeds give the same numbers on another x86 processor.
 """
 import concurrent.futures
 import hashlib
 import os
 import tempfile
 import urllib.request
+
+# The perceptron is compiled for one fixed instruction set (AVX2 with FMA, which every current x86 server has), not for
+# the processor it happens to run on. Its sums are vectorised, so their rounding depends on the instructions, and after
+# 500 passes that moved accuracies by points between machines. Numba reads these two settings when it is imported.
+os.environ["NUMBA_CPU_NAME"], os.environ["NUMBA_CPU_FEATURES"] = "haswell", "+avx2,+fma"
 
 import jdk4py
 import jpype

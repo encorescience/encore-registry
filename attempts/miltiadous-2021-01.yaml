@@ -42,21 +42,26 @@ outcomes:
   output: claim:epoch-length-5s
   notes: Reading (a), decision trees for AD/CN are most accurate with 5 s (73.0%, against 70.4% with 2 s and 71.9% with
     10 s), but random forests for FTD/CN are most accurate with 10 s (70.3%, against 69.8% with 5 s and 68.4% with 2
-    s). Over all 18 pairs of classifier and problem, (b) gives 64.46% with 5 s and 65.57% with 10 s, and (c) 80.62% and
-    81.43%. 5 s is highest for one of the two results in (a) and in neither (b) nor (c). The differences are small, in
+    s). Over all 18 pairs of classifier and problem, (b) gives 64.39% with 5 s and 65.89% with 10 s, and (c) 80.58% and
+    81.21%. 5 s is highest for one of the two results in (a) and in neither (b) nor (c). The differences are small, in
     (a) at most 1.3 times their standard error and in (b) and (c) less than twice. Over five seeds random forests are
     0.5 to 2.5 points better with 10 s than with 5 s; decision trees do not depend on the seed. The seeds of (b) and
     (c) were not varied. With e3, 5 s is best for both results in (a) (76.0% for decision trees, and 70.70% against 70.59%
-    with 10 s for random forests), which would make the claim reproduced. With m2 and e2, 10 s is ahead of 5 s for both.
-    The questions for the authors are how band energy was computed and which accuracy decided.
+    with 10 s for random forests), which would make the claim reproduced. With m2 (72.3% against 70.8%, and 70.9% against
+    70.1%) and with e2 (75.5% against 72.7%, and 70.8% against 69.8%), 10 s is ahead of 5 s for both. Reading (a) then
+    gives neither result, which would make the claim not reproduced unless 5 s were the highest in (b) or (c), and those
+    were not run under m2 or e2. The questions for the authors are how band energy was computed, which 17 derivations
+    were used and which accuracy decided.
   deviations:
   - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1), who
     cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
   - Nothing is removed as artifact (reading a2). This is a departure the data force, not one the paper's text allows.
     Section 2.2, paragraph 1 removes the device's artifact marks, which are not in the files, and then electrode movement
     by visual inspection, for which it gives no rule. The claim was not run on the dataset's cleaned recordings.
-  - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
-    3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+  - Assumption. The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2,
+    paragraph 3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading. Fz-Cz is assumed
+    because it is the first midline derivation of the double banana and the first reading of the claims file; nothing
+    in the paper settles it.
   - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power
     (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
     other readings. e1 is adopted because the claims file reads an FFT and a spectrum average per band from Figure 1,
@@ -84,9 +89,10 @@ outcomes:
     84.3. Always answering the larger class gives 54.4%. p3 gives 75.1%. Other readings, on every pair, give 74.4% (m2),
     75.5% (e2), 78.6% (e3) and 73.9% (w3), all within tolerance. The seed only shuffles the training rows in J48 and
     changes nothing. 29 of 36 AD patients and 23 of 29 controls have most epochs right. When each patient is held out
-    with four different controls it is 74.4% (standard error 1.2), an estimate of p1, and on the cleaned recordings 75.0%.
-    The result holds for this larger sample. In three cohorts of the paper's size it was 64.1% to 69.9%, mean 67.5%,
-    below tolerance.
+    with four different controls it is 74.4% (standard error 1.2), an estimate of p1. The four pairings behind that mean
+    give 71.4% to 76.6%, and the lowest is below 72.7%, so p1 in full could fall outside tolerance. It is 75.0% on the
+    cleaned recordings. The result holds for this larger sample. In three cohorts of the paper's size it was 64.1% to
+    69.9%, mean 67.5%, below tolerance.
   deviations:
   - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1), who
     cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
@@ -146,14 +152,13 @@ outcomes:
   - 79.9
   - 52.2
   - 67.8
-  notes: Random forests 79.9%, decision trees 76.0%, SVM 71.1%, ANN 69.5%, kNN 67.8%, Naive Bayes 52.2%. The first two
+  notes: Random forests 79.9%, decision trees 76.0%, SVM 71.1%, ANN 69.7%, kNN 67.8%, Naive Bayes 52.2%. The first two
     and the last two are the paper's, but random forests lead decision trees (by 4.0 points on the same pairs, standard
     error 1.5). The three expected values are within tolerance. Under the other readings, on six pairs, decision trees
     and random forests stay the first two of five classifiers. On six pairs the forest gives 81.4% to 82.0% over five
     seeds, against 76.1% for decision trees, which do not depend on the seed. Naive Bayes is below always answering the
     larger class (54.4%). On the cleaned recordings the SVM is first (81.5%), random forests second (79.2%) and decision
-    trees fourth (75.0%), which would be not reproduced. The question for the authors is by what rule artifacts were
-    removed.
+    trees third (75.0%), which would be not reproduced. The question for the authors is by what rule artifacts were removed.
   deviations:
   - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1), who
     cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
@@ -176,12 +181,14 @@ outcomes:
     are shown. p1 was estimated for the two proposed results from 144 (decision trees, AD/CN) and 69 (random forests,
     FTD/CN) of its pairs, and not run in full.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
   - The other readings and seeds were run on six pairs of held-out participants and without the ANN.
   assumed: true
 - claim: lopo-ftdcn-ranking
@@ -192,7 +199,7 @@ outcomes:
   - 69.9
   - 67.9
   assumed: true
-  notes: Random forests 77.7%, SVM 75.7%, decision trees 69.9%, kNN 67.9%, ANN 64.0% (every second pair), Naive Bayes
+  notes: Random forests 77.7%, SVM 75.7%, decision trees 69.9%, kNN 67.9%, ANN 65.5% (every second pair), Naive Bayes
     62.6%. Random forests are first; decision trees are third and kNN is not last. Both expected values are within tolerance.
     The other four seeds of the forest give 76.0% to 77.7%, still above the SVM, which has no seed. With Cz-Pz as the
     17th derivation (m2) the SVM leads with 76.6% against 76.2%, which would make the outcome not reproduced. So would
@@ -222,20 +229,22 @@ outcomes:
     are shown. p1 was estimated for the two proposed results from 144 (decision trees, AD/CN) and 69 (random forests,
     FTD/CN) of its pairs, and not run in full.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
 - claim: lopo-adftd-low-accuracy
   outcome: partially_reproduced
   notebook: reproduce_miltiadous_2021.ipynb
   output: claim:lopo-adftd-low-accuracy
   measured: 56.2
   notes: (i) fails, decision trees give 56.2% (62 to 84 needed) and random forests are first with 56.9%. (ii) holds,
-    the mean over the six classifiers is 53.6% for AD/FTD, 69.4% for AD/CN and 69.6% for FTD/CN. (iii) fails, the SDs
-    are 13.9 (decision trees), 14.1 (random forests), 20.6 (ANN), 6.6 (SVM), 8.8 (Naive Bayes) and 11.8 (kNN). Always
+    the mean over the six classifiers is 53.7% for AD/FTD, 69.5% for AD/CN and 69.9% for FTD/CN. (iii) fails, the SDs
+    are 13.9 (decision trees), 14.1 (random forests), 21.2 (ANN), 6.6 (SVM), 8.8 (Naive Bayes) and 11.8 (kNN). Always
     answering the larger class gives 55.5%, so no classifier separates the groups. Under the other readings, on six pairs,
     decision trees reach at most 60.3%. On the cleaned recordings (ii) and (iii) hold and (i) fails, the same outcome.
   deviations:
@@ -259,17 +268,19 @@ outcomes:
     are shown. p1 was estimated for the two proposed results from 144 (decision trees, AD/CN) and 69 (random forests,
     FTD/CN) of its pairs, and not run in full.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
 - claim: lopo-adftd-ftd-called-ad
   outcome: partially_reproduced
   notebook: reproduce_miltiadous_2021.ipynb
   output: claim:lopo-adftd-ftd-called-ad
-  notes: Share of FTD epochs called AD, decision trees 63.4%, random forests 80.1%, ANN 64.0%, SVM 98.0%, Naive Bayes
+  notes: Share of FTD epochs called AD, decision trees 63.4%, random forests 80.1%, ANN 61.3%, SVM 98.0%, Naive Bayes
     3.8%, kNN 60.4%. Reading (a) holds for five of six. Reading (b) also holds for five of six (18, 20, 11 of 18, 23,
     1 and 16 of 23 FTD participants). (c) fails for Naive Bayes only. The same four of the five classifiers run hold
     (a) under the other readings. AD epochs are 63.7% of the epochs here, which can add to the tendency, while the paper's
@@ -298,12 +309,14 @@ outcomes:
     are shown. p1 was estimated for the two proposed results from 144 (decision trees, AD/CN) and 69 (random forests,
     FTD/CN) of its pairs, and not run in full.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
   assumed: true
 - claim: table4-adcn-decision-trees
   outcome: reproduced
@@ -348,10 +361,11 @@ outcomes:
   - 92.0
   assumed: true
   notes: Reading (a) gives sensitivity 61.6% and specificity 92.0%, reading (b) 60.2% and 92.3%, against 78.3 to 95.7
-    and 74.7 to 91.3. Neither value is within tolerance under any of the five seeds. With m2, e2, e3, w2 or w3 the specificity
-    (90.1% to 91.1%) falls inside its range and the sensitivity (57.7% to 62.2%) does not, which would make the outcome
-    partially reproduced. The cleaned recordings do the same (53.1% and 91.0%). The missed FTD epochs are the main difference
-    in every case.
+    and 74.7 to 91.3. Neither value is within tolerance under any of the five seeds. The specificity under reading (a)
+    is 92.0%, 91.5%, 91.3%, 91.4% and 91.6%. The third is 91.316%, 0.016 points above the limit of 91.3, so the outcome
+    comes close to partially reproduced under that seed. With m2, e2, e3, w2 or w3 the specificity (90.1% to 91.1%) falls
+    inside its range and the sensitivity (57.7% to 62.2%) does not, which would make the outcome partially reproduced.
+    The cleaned recordings do the same (53.1% and 91.0%). The missed FTD epochs are the main difference in every case.
   deviations:
   - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1), who
     cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
@@ -361,7 +375,9 @@ outcomes:
     marks and counts any automatic rejection as an assumption. The dataset's own cleaned recordings (artifact subspace
     reconstruction and independent component analysis, not the paper's method) would make the outcome partially reproduced.
   - Assumption. The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2,
-    paragraph 3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
+    paragraph 3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading. Fz-Cz is assumed
+    because it is the first midline derivation of the double banana and the first reading of the claims file; nothing
+    in the paper settles it.
   - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power
     (e2) and the sum of squares after a band-pass filter (e3), closest to the text of Section 2.2, paragraph 2, are the
     other readings. e1 is adopted because the claims file reads an FFT and a spectrum average per band from Figure 1,
@@ -415,12 +431,13 @@ outcomes:
   notebook: reproduce_miltiadous_2021.ipynb
   output: claim:kfold-mostly-above-90
   assumed: true
-  notes: 30 of 54 scores are above 90% (9 accuracies, 10 sensitivities, 11 specificities), against 44 in Table 2. Decision
-    trees 8 of 9, random forests 8, kNN 9, Naive Bayes 3, SVM 1, ANN 1. Without the ANN five seeds give 29 or 30 of 45.
-    The outcome is fragile in both directions. With e2 or e3 the count is 25 of 54, which would be not reproduced. On
-    the dataset's own cleaned recordings it is 41 of 54, which would be reproduced, so uncleaned artifacts explain most
-    of the shortfall, and the low SVM and ANN scores are not evidence against the paper. The questions for the authors
-    are how band energy was computed and by what rule artifacts were removed.
+  notes: 31 of 54 scores are above 90% (9 accuracies, 10 sensitivities, 12 specificities), against 44 in Table 2. Decision
+    trees 8 of 9, random forests 8, kNN 9, Naive Bayes 3, SVM 1, ANN 2. Without the ANN five seeds give 29 or 30 of 45,
+    so nothing the ANN gives can bring the count out of 27 to 39. With e2 or e3 the count is 25 of 54, which would be
+    not reproduced. On the dataset's own cleaned recordings it is 39 of 54, one below the 40 needed for reproduced. That
+    is partially reproduced again, but at the limit, as four other seeds of the ANN alone give 40 to 42. Uncleaned artifacts
+    therefore explain most of the shortfall, and the low SVM and ANN scores are not evidence against the paper. The questions
+    for the authors are how band energy was computed and by what rule artifacts were removed.
   deviations:
   - The 88 participants of the dataset (36 AD, 23 FTD, 29 CN) are used in place of the paper's 28 (Section 2.1), who
     cannot be identified in it. Section 4 of the paper asks for a test on a larger, public dataset.
@@ -428,7 +445,8 @@ outcomes:
     text allows. Section 2.2, paragraph 1 removes the device's artifact marks, which are not in the files, and then electrode
     movement by visual inspection, for which it gives no rule. a2 is assumed as the claims file gives it for files without
     marks and counts any automatic rejection as an assumption. The dataset's own cleaned recordings (artifact subspace
-    reconstruction and independent component analysis, not the paper's method) would make the outcome reproduced.
+    reconstruction and independent component analysis, not the paper's method) give the same outcome under the claim's
+    seed (39 of 54) and would make it reproduced under four other seeds of the ANN (40 to 42).
   - The derivations are computed from the referential recordings, and the 17th is Fz-Cz (m1). Section 2.2, paragraph
     3 counts 17 montaged channels and does not list them. Cz-Pz (m2) is the other reading.
   - Assumption. The energy of a band is the mean FFT amplitude in it (e1), as the claims file reads Figure 1. Mean power
@@ -441,12 +459,14 @@ outcomes:
   - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default perceptron).
     The Butterworth filter has order 4 and zero phase, a standard choice.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
   - In 10-fold validation e3 was run on all ten folds and e2 on three (the ANN on three in both). The other seeds and
     m2 were run without the ANN, on ten folds for random forests, Naive Bayes and kNN for AD/CN and on two folds otherwise,
     for time.
@@ -488,12 +508,14 @@ outcomes:
   - Settings the paper does not give are Weka's defaults (SMO with a linear kernel, IBk with k = 1, the default perceptron).
     The Butterworth filter has order 4 and zero phase, a standard choice.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
   - In 10-fold validation e3 was run on all ten folds and e2 on three (the ANN on three in both). The other seeds and
     m2 were run without the ANN, on ten folds for random forests, Naive Bayes and kNN for AD/CN and on two folds otherwise,
     for time.
@@ -528,12 +550,14 @@ outcomes:
     are shown. p1 was estimated for the two proposed results from 144 (decision trees, AD/CN) and 69 (random forests,
     FTD/CN) of its pairs, and not run in full.
   - The ANN is a compiled port of Weka's MultilayerPerceptron, run in single precision. After all 500 passes on about
-    1,000 to 1,200 epochs it gives Weka's answer for 98.3% to 99.7% of the test epochs. It was run under one seed, on
-    every second pair of held-out participants (every third on the cleaned recordings) and on the first three of the
-    ten folds, for time. Of the other readings it was run under e2 and e3 only, in 10-fold validation. Its results are
-    not exactly repeatable between machines. With the same seeds and the same method its mean leave-one-patient-out accuracies
-    differ by 0.2 to 1.5 points between the run the verifier reviewed in round 1 and this one, most likely because the
-    compiled arithmetic depends on the processor.
+    1,000 to 1,200 epochs it gives Weka's answer for 98.1% to 99.4% of the test epochs. It was run on every second pair
+    of held-out participants (every third on the cleaned recordings) and on the first three of the ten folds, for time,
+    and under one seed, except in 10-fold validation on the cleaned recordings, where five seeds were run. Of the other
+    readings it was run under e2 and e3 only, in 10-fold validation. Its results depend on small changes. Over the five
+    seeds its 10-fold accuracies on the cleaned recordings move by 4 to 12 points. In the runs reviewed in rounds 1 and
+    2 it was compiled for whichever processor ran it, and the same seeds gave different numbers in different runs. It
+    is now compiled for one fixed instruction set, so that other x86 processors should give the same numbers. This was
+    checked by switching instruction sets on one machine, not on a second one.
   assumed: true
 - claim: knn-adcn-kfold-inflation
   outcome: reproduced
@@ -587,14 +611,16 @@ findings:
   statement: The recording device's automatic artifact marks, which the paper used to remove artifacts, are not in the
     raw files (the README says so, and points users for whom this is an issue to the cleaned recordings in derivatives/),
     and most raw recordings exceed 1000 uV somewhere. The paper's cleaning cannot be repeated, and classifiers that scale
-    by the range or variance of a feature do much worse on the raw files than on the cleaned ones in derivatives/.
+    by the range or variance of a feature do much worse on the raw files than on the cleaned ones in derivatives/ (shown
+    by the 10-fold tables of cleaned_miltiadous_2021.ipynb, cell cleaned-kfold, and of reproduce_miltiadous_2021.ipynb).
 - kind: metadata_error
   severity: minor
   notebook: reproduce_miltiadous_2021.ipynb
   output: finding-readme
   statement: The README gives 8.22 as the SD of the FTD group's MMSE. That is the SD of its age; the MMSE SD is 2.64.
-    The recording lengths it gives are those of the cleaned files in derivatives/, not of the raw files (AD maximum 21.3
-    against 21.5 min, total 485.5 against 490.1 min).
+    The recording lengths it gives are those of the cleaned files in derivatives/, not of the raw files (for AD, maximum
+    21.3 against 21.5 min and total 485.5 against 490.1 min; the lengths of the cleaned files are in the sanity cell
+    of cleaned_miltiadous_2021.ipynb).
 - kind: metadata_error
   severity: minor
   notebook: reproduce_miltiadous_2021.ipynb
@@ -625,9 +651,9 @@ findings:
   statement: Questions for the paper's authors. What rule was used to remove electrode movement by visual inspection
     (Section 2.2, paragraph 1)? What were the settings of the SVM, ANN and kNN, including k (Section 2.3)? Which class
     was positive for AD/FTD in Table 2? Which participants of ds004504, if any, are the 28 of the paper? The first question
-    decides most. Eight outcomes would differ on the dataset's own cleaned recordings (lopo-adcn-ranking, lopo-ftdcn-ranking,
-    lopo-adftd-ftd-called-ad, table4-ftdcn-random-forests, kfold-mostly-above-90, table2-kfold-accuracies, kfold-exceeds-lopo,
-    knn-adcn-kfold-inflation).
+    decides most. Seven outcomes would differ on the dataset's own cleaned recordings (lopo-adcn-ranking, lopo-ftdcn-ranking,
+    lopo-adftd-ftd-called-ad, table4-ftdcn-random-forests, table2-kfold-accuracies, kfold-exceeds-lopo, knn-adcn-kfold-inflation),
+    and kfold-mostly-above-90 comes to the limit of its criterion there.
 - kind: paper_inconsistency
   statement: The accuracy of kNN for FTD/CN with leave-one-patient-out is 67.30% in Table 3 and 69.7% in Section 4, paragraph
     5. Section 3 describes training sets of nine AD and nine CN subjects, while Table 1 has eight CN subjects, which
@@ -639,12 +665,15 @@ verifications:
   reviewed: The first executed notebooks with the conclusion cells and the summary removed, the helper modules and the
     claims file, with the paper's text. It tested helper functions on synthetic data and checked the archive for the
     blocked claim, and did not download recordings or re-run the notebooks. Its report is transcripts/miltiadous-2021/verifier-1-report.md,
-    whose problems are cited here as B1 to B10. It found no misquotation in the claims file, so no question was put to
-    a reader. B8 (the ANN) was answered with a comparison with Weka over all 500 passes on recorded epochs. Asked for
-    and not in the notebooks, for time, are p1 in full on 88 people, ten folds for e2 and for every seed, the ANN under
-    m2, random forests for AD/CN on every pair under the other readings, and 2 s in the epoch-length averages. After
-    the last run of the notebooks only text was corrected, in markdown cells and the listed run times, to match its numbers.
-    No code changed.
+    whose problems are cited here as B1 to B10. It found no misquotation in the claims file, only the issues it raised
+    on a2 (a forced departure from the paper, not something its text allows) and e1 (the text is closest to e3). Neither
+    is a misreading by the claims file, so no question was put to a reader. B8 (the ANN) was answered with a comparison
+    with Weka over all 500 passes on recorded epochs. Asked for and not in the notebooks, for time, are p1 in full on
+    88 people, ten folds for e2 and for every seed, the ANN under m2, random forests for AD/CN on every pair under the
+    other readings, and 2 s in the epoch-length averages. The ANN on the cleaned recordings used every third pair and
+    three of the ten folds. After the last run of the notebooks only text was corrected, in markdown cells and the listed
+    run times, to match its numbers, and no code changed. Round 2 found that this text did not match the outputs it was
+    given for the ANN.
   results:
   - claim: table1-cohort
     agrees: true
@@ -733,9 +762,10 @@ verifications:
     reason: Main gives 29 of 54 (27 to 39 needed). This is fragile in both directions, see B1 and B2. (B1) On the cleaned
       files, one fold gives 42 of 54 scores above 90%, which would make it reproduced. (B2) Under e2 and e3 it needs
       at least 3 of 9 ANN scores above 90 to stay partial, and not_reproduced is likely.
-    response: Ran the cleaned recordings on ten folds (41 of 54, reproduced) and the ANN under e2 and e3 (25 of 54, not
-      reproduced). The main count is now 30, after the correction of the folds' shuffle (B10). Removed the sentence that
-      no outcome is decided by the ANN alone. The conclusion now states the fragility in both directions.
+    response: Ran the cleaned recordings on ten folds (39 of 54, just short of reproduced; this reply first gave 41,
+      from another run of the ANN) and the ANN under e2 and e3 (25 of 54, not reproduced). The main count is now 31,
+      after the correction of the folds' shuffle (B10). Removed the sentence that no outcome is decided by the ANN alone.
+      The conclusion states what the readings and the cleaned recordings do to the count.
   - claim: table2-kfold-accuracies
     agrees: false
     outcome: partially_reproduced
@@ -759,3 +789,116 @@ verifications:
     response: Kept as reproduced, by the same rule as table4-adcn-decision-trees, and marked as resting on assumptions.
       e3 on ten folds and e2 on three confirm about 79%. The conclusion says that these readings, and the cleaned recordings,
       would make it partially reproduced.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebooks of the round-1 revision with their conclusions, the helper modules, the claims
+    file, the README and this record, with the paper's text. Its report is transcripts/miltiadous-2021/verifier-2-report.md.
+    It agreed with all 15 outcomes and found no place where the claims file misreads the paper, so no question was put
+    to a reader. No finding is rated critical, and it would not raise any to it, so there are no findings to list for
+    this round. Its main problem was that the ANN-dependent text described a different run from the one printed. In reply
+    the ANN was compiled for a fixed instruction set, every number it named was corrected, and no outcome was changed
+    or proposed. Also added are the ANN under five seeds in 10-fold validation on the cleaned recordings, the specificities
+    of random forests for FTD/CN to three decimals, the recording lengths against all 88 sidecars, and the README's total
+    recording lengths. Its remaining points are answered here. The wording on how far the ANN repeats now gives its spread
+    over seeds in 10-fold validation, and the findings on artifacts and on the README name the cells that show their
+    details. Not run, for time, are (b) and (c) of the epoch-length claim under m2 and e2, and the ANN under other seeds
+    outside the cleaned 10-fold runs. The notebooks were re-run in full after the last change to them, with the entry's
+    locked environment, in two runs of tools/entry.py (three notebooks, then two), because one run of all five is longer
+    than a single command may last here. Every number printed in round 2 came out the same.
+  results:
+  - claim: table1-cohort
+    agrees: true
+    outcome: blocked
+    reason: Agrees with blocked. No assumption.
+    response: No change.
+  - claim: epoch-length-5s
+    agrees: true
+    outcome: partially_reproduced
+    reason: e1 is stated and reasonable. m1 should be marked too. In epoch cell 7, 10 s beats 5 s for both results under
+      m2 and under e2. Reading (a) then gives neither result, so the claim would be not_reproduced unless (b) or (c)
+      favoured 5 s. Those were not run under m2 or e2. The conclusion and the notes report the numbers but never state
+      this consequence.
+    response: Marked m1 as an assumption, with its reason. The conclusion, the summary and the notes now say that m2
+      and e2 point to not reproduced and that (b) and (c), not run under them for time, could still change that. Corrected
+      the four means of (b) and (c).
+  - claim: lopo-adcn-decision-trees
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (76.0), with no assumption needed. One of the four shifts gives 71.4, below 72.7. The pairs notebook
+      discloses the range and the risk for full p1. The record gives only the mean and its standard error.
+    response: Added the range of the four pairings and the risk for p1 in full to the notes.
+  - claim: lopo-ftdcn-random-forests
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (77.7), with no assumption needed.
+    response: No change.
+  - claim: lopo-adcn-ranking
+    agrees: true
+    outcome: partially_reproduced
+    reason: a2 is stated and reasonable. The text calls decision trees fourth on the cleaned AD/CN recordings and they
+      are third, still not reproduced. The record gives the ANN 69.5% where 69.7% is printed.
+    response: Corrected both, in the notebooks and the notes.
+  - claim: lopo-ftdcn-ranking
+    agrees: true
+    outcome: partially_reproduced
+    reason: a2 and m1 are stated. m1 is admitted to be arbitrary. The record gives the ANN 64.0% where 65.5% is printed.
+    response: Corrected the ANN value. m1 is kept as an assumption. It is the first reading of the claims file, and the
+      notes say that m2 would make the outcome not reproduced.
+  - claim: lopo-adftd-low-accuracy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, with no assumption needed. The text gives means of 53.6, 69.4 and 69.6 where 53.7, 69.5 and 69.9
+      are printed, and an ANN SD of 20.6 where 21.2 is printed.
+    response: Corrected the means and the SD.
+  - claim: lopo-adftd-ftd-called-ad
+    agrees: true
+    outcome: partially_reproduced
+    reason: a2 is stated and reasonable. The text gives the ANN 64.0% where 61.3% is printed.
+    response: Corrected the ANN value.
+  - claim: table4-adcn-decision-trees
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, given the quoted rule. e1 is stated. e3, closest to the text, also passes.
+    response: No change.
+  - claim: table4-ftdcn-random-forests
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, given the quoted rule. a2, m1, e1 and w1 are stated, but m1 has no reason here. m2, e2, e3, w2, w3
+      and the cleaned files each give partial. Seed +2000 prints a specificity of 91.3 against a limit of 91.3. One decimal
+      cannot show which side it falls on. If inside, that seed gives partially reproduced.
+    response: Gave the reason for m1. The second notebook now prints the specificity to three decimals. Under seed +2000
+      it is 91.316, outside the limit of 91.3, so all five seeds give not reproduced, and the text says how close that
+      seed comes.
+  - claim: table4-other-pairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, with no assumption needed.
+    response: No change.
+  - claim: kfold-mostly-above-90
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (31 of 54 printed). e1 is valid (25 of 54 with e2 or e3). The stated effect of a2 is not supported.
+      Cleaned cell 7 prints 39 of 54, with 3 of 9 for the ANN. The criterion needs 40, so the cleaned files give partially
+      reproduced, not reproduced. The cleaned count is 39 in one run and 41 in another, on either side of the limit.
+      The honest statement is that it sits at the limit and depends on the ANN run.
+    response: Corrected the count to 39 and the number of outcomes that differ to seven in every notebook, the README
+      and this record. The two counts most likely come from the ANN being compiled for the processor it ran on, so its
+      instruction set is now fixed. Added the ANN under five seeds on the cleaned recordings, which gives 39 to 42 of
+      54, so the text says that the count is at the limit there. The raw count is corrected to 31, and the notebook prints
+      that the ANN cannot change that outcome.
+  - claim: table2-kfold-accuracies
+    agrees: true
+    outcome: partially_reproduced
+    reason: a2 and m1 are stated. The AD/CN margin is 0.93 against 1.
+    response: No change.
+  - claim: kfold-exceeds-lopo
+    agrees: true
+    outcome: partially_reproduced
+    reason: a2 is stated and reasonable.
+    response: No change.
+  - claim: knn-adcn-kfold-inflation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, given the quoted rule. a2 and e1 are stated. e2, e3 and the cleaned files each give partial.
+    response: No change.
