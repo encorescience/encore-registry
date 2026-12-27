@@ -10,13 +10,21 @@ Where the parameters come from
 - Dataset sheets: the formulas' results stored in `Ensemble analysis - Final last mouse.xlsx`
   (rows "Average 2 sec before", "SD 2 sec bef", "Duration, s"), used for the baseline of the
   single-cell classes (see `single_cell_z`).
+
+Two more files of the record serve single readings of the claims file: `Decoding analysis raw data.xlsx`
+has the calcium trials aligned to the looming (see `looming_baseline`), and `Behavior analysis.pzfx` has
+continuous speed and photometry of seven mice without a looming (see `spontaneous`). The other files are
+only searched for missing experiments (see `contents`).
 """
 
+import base64
 import hashlib
 import io
 import json
 import re
 import warnings
+import zipfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from urllib.parse import quote
@@ -45,6 +53,8 @@ DECODING = "Decoding analysis  - reaction time included.xlsx"
 CODE = "Analysis.ipynb"
 SCREE = "Fig3S2Adata.txt"
 README = "ReadMeFile_Lecca et al_DefensiveLHb.docx"
+RAW_DECODING = "Decoding analysis raw data.xlsx"
+MORE_BEHAVIOUR = "Behavior analysis.pzfx"
 
 MD5 = {
     FINAL: "2e733449d91528f0874db7fc11260126",
@@ -58,6 +68,23 @@ MD5 = {
     SCREE: "a0739c8c57613c3c5894e9dd581be98a",
     README: "e08ec1bfba0fb3dfcd4f4902ec114d81",
 }
+MAIN_FILES = tuple(MD5)      # read by most claims; the rest are read where they are used
+MD5 |= {
+    RAW_DECODING: "a5578cbf6944ec5d4ae005391a06255c",
+    MORE_BEHAVIOUR: "64102ed8d908050d6e5784fed0d2037f",
+    "looming analysis.xlsx": "790aac24b8a3f18ea3df8315d1069624",
+    "Analysis LHb Ensembles.pzfx": "6aad928aa8a5d491a84fa2c61466bba8",
+    "GFP CTRL-Act locking and runaway .pzfx": "ad3619aa1168eacf26a79bf2295d8a80",
+    "reaction time and cluster per mouse contt.pzfx": "45737ce56ba2c1910d2ca4b57b7d838f",
+    "Fig 1 B single mouse example .pzfx": "4d14b5b231e21ece97f1e16232efa7eb",
+    "behavior summary.pzfx": "a2fa53c0e1e46649f37f4584107299fb",
+    "LHb activity-Act locking and runaway - Final.pzfx": "6e1b13031c21c1f723042dd9d8d067c7",
+    "Fig3S2Bdata.txt": "05771d11e661c6af82a5d7965748ae25",
+    "Fig4Cdata.txt": "bd2d39df60238f3bcbded6347b2fd6b7",
+    "Fig4D-3to0data.txt": "dae289ae9754c77267da09e6b538fd6b",
+    "Fig4D0to3data.txt": "e06071b0d4b720c88f78305f666bd0f7",
+    "Fig4D3to6data.txt": "fa3fdf725d20b258a3b512997c2d4b16",
+}
 
 
 # --- reading -------------------------------------------------------------------
@@ -66,9 +93,8 @@ def url(key):
     return f"https://zenodo.org/api/records/{RECORD}/files/{quote(key)}/content"
 
 
-@lru_cache(maxsize=None)
-def read(key):
-    """The bytes of one file of the record, with its MD5 checked."""
+def fetch(key):
+    """The bytes of one file of the record, with its MD5 checked. Not kept in memory."""
     with fsspec.open(url(key), block_size=2**20) as f:
         data = f.read()
     found = hashlib.md5(data).hexdigest()
@@ -77,7 +103,10 @@ def read(key):
     return data
 
 
-def prefetch(keys=tuple(MD5)):
+read = lru_cache(maxsize=None)(fetch)
+
+
+def prefetch(keys=MAIN_FILES):
     with ThreadPoolExecutor(4) as pool:
         return dict(zip(keys, map(len, pool.map(read, keys))))
 
@@ -149,6 +178,39 @@ def prism_values(column, excluded=True):
     return np.array([[number(v.rstrip("*")) for v in s] + [np.nan] * (n - len(s)) for s in keep])
 
 
+def readable(data):
+    """The readable strings in binary data, in one-byte and in two-byte characters."""
+    one = {m.decode() for m in re.findall(rb"[\x20-\x7e]{4,}", data)}
+    return one | {m.decode("utf-16le") for m in re.findall(rb"(?:[\x20-\x7e]\x00){4,}", data)}
+
+
+def contents(key):
+    """What a file holds, for the search of the whole record: (names of its sheets or tables, all its
+    text). The two Prism files in the old binary format cannot be parsed; the readable strings in them
+    stand in for their text, and they give no names. The XML ones embed such a file, searched the same way."""
+    data = fetch(key)
+    if key.endswith(".xlsx"):
+        book = CalamineWorkbook.from_filelike(io.BytesIO(data))
+        text = {v for n in book.sheet_names for row in book.get_sheet_by_name(n).to_python() for v in row if isinstance(v, str) and v}
+        return book.sheet_names, sorted(text)
+    if data[:8] == b"PCFFGRA4":
+        return [], sorted(readable(data))
+    if key.endswith(".pzfx"):
+        root = etree.fromstring(data, etree.XMLParser(huge_tree=True, recover=True))
+        titles = ["".join(e.itertext()).strip() for e in root.iter() if isinstance(e.tag, str) and etree.QName(e).localname == "Title"
+                  and etree.QName(e.getparent()).localname in ("Table", "HugeTable")]
+        text = {t.strip() for t in root.itertext() if re.search("[A-Za-z]", t)}
+        for t in [t for t in text if re.fullmatch(r"[A-Za-z0-9+/=\s]{2000,}", t)]:     # an embedded, compressed Prism file
+            text = text - {t} | readable(zlib.decompress(base64.b64decode(re.sub(r"\s", "", t))))
+        return titles, sorted(text)
+    if key.endswith(".docx"):
+        return [], [re.sub("<[^>]+>", " ", zipfile.ZipFile(io.BytesIO(data)).read("word/document.xml").decode())]
+    if key.endswith(".ipynb"):        # code, text and printed outputs; the images are left out
+        cells = json.loads(data)["cells"]
+        return [], ["".join(c["source"]) for c in cells] + ["".join(o.get("text", [])) for c in cells for o in c.get("outputs", [])]
+    return [], data.decode().splitlines()
+
+
 def code_outputs():
     """All printed text of the authors' notebook in the record."""
     nb = json.loads(read(CODE))
@@ -191,12 +253,12 @@ TRACK_SHEETS = {"NL198": "NL198", "NL221": "NL221", "NL222": "NL222", "POD2 221"
                 "POD198": "POD198", "POD221": "POD221", "POD165": "POD165", "POG221": "POG 221", "POG222": "POG 222"}
 
 
-def tracks():
+def tracks(limit=25):
     """{(mouse, trial): (label written above the block, array of x, y, speed)}. Pixels of a 256 x 144 frame.
 
     Frames in the corner x > 225, y < 30 are dropped: when a mouse is out of sight the tracker jumps
-    there by up to 200 pixels in one frame (shown in the notebook). Speeds above 25 pixels per frame are
-    such jumps and are dropped too."""
+    there by up to 200 pixels in one frame (shown in the notebook). Speeds above `limit` pixels per frame
+    are taken as such jumps and dropped too. The limit of 25 is a choice; the notebook shows others."""
     out = {}
     for mouse, name in TRACK_SHEETS.items():
         rows = sheet(BEHAVIOUR, name)
@@ -213,8 +275,24 @@ def tracks():
             a = a[: n.max() + 1] if len(n) else a[:0]
             lost = (a[:, 0] > 225) & (a[:, 1] < 30)
             a[lost] = np.nan
-            a[:, 2] = np.where(a[:, 2] <= 25, a[:, 2], np.nan)
+            a[:, 2] = np.where(a[:, 2] <= limit, a[:, 2], np.nan)
             out[mouse, int(hit.group(1))] = (" ".join(labels[1:]).strip(), a)
+    return out
+
+
+def spontaneous():
+    """Photons and speed outside looming, at 30 frames/s, for the 7 mice that have such a recording ("... bas
+    loc and Df" in 'Behavior analysis.pzfx'; NL198 has two): {name: (speed, photons)}."""
+    out = {}
+    for t in prism(MORE_BEHAVIOUR):
+        if "bas loc" not in t["title"]:
+            continue
+        mouse = t["title"].split("bas")[0].strip().replace("NL ", "NL").replace("POD ", "POD")
+        c = {c["name"].lower(): prism_values(c)[0] for c in t["columns"] if c["kind"] == "Y" and any(map(any, c["sub"]))}
+        for day in ("", " d3"):
+            if "speed" + day in c:
+                n = min(len(c["speed" + day]), len(c["photons" + day]))
+                out[mouse + day] = (c["speed" + day][:n], c["photons" + day][:n])
     return out
 
 
@@ -283,12 +361,12 @@ def photometry():
             "loom_label": label, "label_error": max(error)}
 
 
-def match(trace, looms, loom_zero, max_onset=4.2, tolerance=0.0013):
+def closest(trace, looms, loom_zero, max_onset=4.2):
     """Find the looming-aligned trace that is the same recording as an onset-aligned one.
 
     Slides each looming trace along the onset trace and takes the smallest mean absolute difference,
-    relative to the mean count, over at least 0.3 s of overlap. Returns (index, reaction time, error),
-    or None when the error is above `tolerance` (matches of the same recording differ by rounding)."""
+    relative to the mean count, over at least 0.3 s of overlap, so reaction times above 4.2 s cannot be
+    found. Returns (index, reaction time, error) of the closest one."""
     n = looms.shape[1]
     pad = np.concatenate([np.full(420, np.nan), trace])
     windows = np.lib.stride_tricks.sliding_window_view(pad, n)[: int(max_onset * 100) + 340]
@@ -301,7 +379,14 @@ def match(trace, looms, loom_zero, max_onset=4.2, tolerance=0.0013):
         s = int(np.nanargmin(d))
         if d[s] < best[0]:
             best = (d[s], i, 3 - (s - 420 + loom_zero) / 100)
-    return (best[1], best[2], best[0]) if best[0] < tolerance else None
+    return best[1], best[2], best[0]
+
+
+def match(trace, looms, loom_zero, tolerance=0.0013):
+    """The closest looming-aligned trace, or None when its error is above `tolerance` (matches of the same
+    recording differ by rounding)."""
+    found = closest(trace, looms, loom_zero)
+    return found if found[2] < tolerance else None
 
 
 def z(trace, baseline):
@@ -333,6 +418,15 @@ def bins(traces, t, start, stop, width):
     n = int(round((stop - start) / width))
     i = np.floor((t - start) / width + 1e-6).astype(int)
     return np.stack([traces[:, i == b].mean(1) for b in range(n)], 1)
+
+
+def points(traces, t, start, stop, n=71):
+    """Traces at n equally spaced time points from start to stop, each the mean of the samples within half
+    a step. 71 points is the number that the printed error degrees of freedom of Figures 2B and S2L give
+    (claims file, shared methods); the trace ends at 6.99 s, so the last point uses the samples before 7 s."""
+    at = np.linspace(start, stop, n)
+    half = (at[1] - at[0]) / 2 + 1e-9
+    return np.stack([traces[:, np.abs(t - a) <= half].mean(1) for a in at], 1)
 
 
 # --- miniscope -----------------------------------------------------------------
@@ -418,6 +512,36 @@ def single_trials(kind, mouse):
     return out
 
 
+def looming_baseline():
+    """Onset-aligned averages of the 248 cells and the 3 s before the looming, for the reading of the claims
+    file that takes "the SD of the averaged trace over the 3 s before looming".
+
+    'Decoding analysis raw data.xlsx' has each trial aligned to the looming, from -3 s, in the sheets
+    '... norm prior looming'. Returns {kind: (onset average 201 x 248, baseline average 60 x 248)}, both
+    averaged over the trials in which a cell was recorded, in the cell numbering of `decoding_trials`,
+    and checks that the two alignments have the same number of trials for every cell."""
+    book = CalamineWorkbook.from_filelike(io.BytesIO(fetch(RAW_DECODING)))
+    clean = lambda v: re.sub(r"\s+", " ", str(v)).strip()
+    out = {k: (np.full((201, 248), np.nan), np.full((60, 248), np.nan)) for k in ("R", "AL")}
+    for mouse in MICE:
+        numbers = None
+        for kind in ("R", "AL"):
+            rows = book.get_sheet_by_name(f"{mouse} {kind} norm prior looming").to_python(skip_empty_area=False)
+            names = [clean(v) for v in rows[1]]
+            if numbers is None:                      # the runaway sheets give each cell's number (1 to 248)
+                numbers = {n: int(i) for i, n in zip(rows[0], names) if " C" in n}
+            raw = block(rows, 2, 62)
+            trials_ = [(dict(zip(map(clean, t["cells"]), range(len(t["cells"])))), t["x"]) for t in single_trials(kind, mouse)]
+            for n, c in numbers.items():
+                before = [j for j, v in enumerate(names) if v == n and raw[:, j].std() > 0]
+                after = [x[:, at[n]] for at, x in trials_ if n in at]
+                if len(before) != len(after):
+                    raise ValueError(f"{mouse} {kind} {n}: {len(before)} looming-aligned and {len(after)} onset-aligned trials")
+                out[kind][0][:, c - 1] = np.mean(after, 0)
+                out[kind][1][:, c - 1] = raw[:, before].mean(1)
+    return out
+
+
 def single_cell_z(x, base=(20, 61)):
     """z-score of traces (201 x cells) to the 2 s before the behaviour (-2 to 0 s, 41 samples).
 
@@ -485,13 +609,21 @@ def clusters(y, seed):
 
     The dataset has no cluster label per cell. The numbers come from a one-to-one assignment to the
     authors' printed table of cells per mouse and cluster, the one with the smallest total difference
-    in counts. An assumption: the claim's criterion matches by average trace and size."""
+    in counts. An assumption: the claim's criterion matches by average trace and size, and the average
+    traces exist only as images. `number_by_response` is the other way, by the size of the response."""
     l = spectral(y, 8, seed, neighbours=50)
     mouse = np.repeat(np.arange(4), [b - a + 1 for a, b in MICE.values()])
     here = np.array([np.bincount(mouse[l == c], minlength=4) for c in range(8)])
     printed = authors_cluster_table().T
     ours, theirs = linear_sum_assignment(np.abs(here[:, None] - printed[None]).sum(2))
     return theirs[np.argsort(ours)][l] + 1
+
+
+def number_by_response(l, mean_r):
+    """The same clusters numbered by the rule of the authors' notebook (`reorder_clusters`): from the largest
+    to the smallest mean runaway response over 0 to 3 s. The printed table numbers clusters this way."""
+    order = np.argsort([-np.nanmean(mean_r[l == c][:, 60:120]) for c in range(1, 9)])
+    return np.argsort(order)[l - 1] + 1
 
 
 EPOCHS_3S = ((0, 60), (60, 120), (120, 180))        # -3 to 0, 0 to 3, 3 to 6 s, end excluded
@@ -537,6 +669,33 @@ def naive_bayes_loo(x, labels):
             score.append(np.nan_to_num(np.log(count / (n - 1)) - 0.5 * (np.log(2 * np.pi * var) + (x - mu) ** 2 / var).sum(-1),
                                        nan=-np.inf))
     return ((score[1] > score[0]) == (labels == 1)).mean(1)
+
+
+def decode_shuffled_trials(data, seed, shuffles=1000):
+    """Mean accuracy over cells in each epoch with the true labels and with labels shuffled over the trials of
+    each mouse, all its cells together. Cells of a mouse share their trials, so this null keeps their
+    dependence, which shuffling each cell on its own does not. Not the paper's test. Returns 3 x (1 + shuffles)."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for epoch in EPOCHS_3S:
+        part = []
+        for kind in ("R", "AL"):
+            f, c = epoch_features(data[kind], epoch)
+            kept = np.isfinite(data[kind][:, 2:][:, epoch[0]: epoch[1]]).sum(1) >= 3
+            part.append((f, c, data[kind][kept, 0]))
+        acc = np.full((shuffles + 1, 248), np.nan)
+        for a, b in MICE.values():
+            ids = [np.unique(n[(c >= a) & (c <= b)]) for _, c, n in part]
+            base = np.r_[np.ones(len(ids[0]), int), np.zeros(len(ids[1]), int)]
+            labels = np.array([base] + [rng.permutation(base) for _ in range(shuffles)])
+            for cell in range(a, b + 1):
+                x = np.concatenate([f[c == cell] for f, c, _ in part])
+                at = np.r_[np.searchsorted(ids[0], part[0][2][part[0][1] == cell]), len(ids[0]) + np.searchsorted(ids[1], part[1][2][part[1][1] == cell])]
+                l = labels[:, at]
+                enough = (l.sum(1) >= 2) & ((1 - l).sum(1) >= 2)
+                acc[enough, cell - 1] = naive_bayes_loo(x, l[enough])
+        out.append(np.nanmean(acc, 1))
+    return np.array(out)
 
 
 def decode(data, seed, intercept="start", partial="fit", shuffles=10):
