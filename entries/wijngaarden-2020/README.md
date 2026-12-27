@@ -16,8 +16,10 @@ eight rats recorded in retrosplenial cortex (RSC).
 | Only 190 of the 666 RSC cells with egocentric direction tuning (28.5%) are also border cells by the EMD score. | Not reproduced |
 | Border cells keep their egocentric preferred direction when the set-up is rotated (median shift 0 degrees between A and B1). | Reproduced (rests on an assumption) |
 | Most RSC border cells prefer distances very near the wall, with a main peak at 5 cm, and some have fields up to 20 cm away. | Reproduced |
-| The preferred wall directions of border cells are biased by hemisphere towards the contralateral side (mean -114 degrees in the left hemisphere, 41 degrees in the right). | Partially reproduced (rests on an assumption; proposed change: blocked, metadata insufficient, as the file does not say which angle a row of the boundary maps is) |
+| The preferred wall directions of border cells are biased by hemisphere towards the contralateral side (mean -114 degrees in the left hemisphere, 41 degrees in the right). | Blocked, metadata insufficient: the file does not say which angle a row of the boundary maps is, and plausible layouts give every outcome |
 | The other 60 claims (manipulations, inactivation, MEC, barrel field, decoding, motion) | Blocked: 43 data missing, 17 metadata insufficient |
+
+In all, 10 of 71 claims are tested and 61 blocked (43 data missing, 18 metadata insufficient).
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
