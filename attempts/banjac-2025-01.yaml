@@ -353,9 +353,11 @@ outcomes:
   notebook: reproduce_banjac_2025.ipynb
   output: claim:flat-overall-no-predictor
   notes: Smallest Wald p of the model with the interaction 0.225. The AMPH coefficient has complete separation.
-    Likelihood-ratio tests give p = 1.1e-11 for treatment and 3.5e-05 for line, and without the interaction
-    line (p = 0.0002) and AMPH (9e-08) are significant. The paper's test is reproduced, and the data contradict
-    the plain statement that nothing predicts flat calls.
+    The WKY coefficient is finite (odds ratio 0.49, p = 0.31) and compares the lines after SAL only (4 of 24
+    against 7 of 24 sessions). Likelihood-ratio tests of the model without the interaction give p = 1.1e-11
+    for treatment and 3.5e-05 for line, and without the interaction line (p = 0.0002) and AMPH (9e-08) are
+    significant. The paper's test is reproduced, and the data contradict the plain statement that nothing predicts
+    flat calls.
   deviations:
   - The paper names no test for the printed p-values. Wald tests of single coefficients are used, as the claims
     file sets out, and likelihood-ratio tests are shown.
@@ -390,8 +392,9 @@ outcomes:
   output: claim:fm-flat-no-predictor-by-administration
   notes: Smallest Wald p of the four models with the interaction 0.0957 (flat, first, MORPH; FM, fourth, line).
     Without the interaction the line is significant in all four (p 0.0014 to 0.034), and likelihood-ratio tests
-    find line and treatment effects in all four. The paper's test is reproduced, and the data contradict the
-    plain statement that neither factor predicts these calls.
+    of these models find line and treatment effects in all four. The AMPH coefficients have complete separation,
+    and the WKY coefficients compare the lines after SAL only. The paper's test is reproduced, and the data
+    contradict the plain statement that neither factor predicts these calls.
   deviations:
   - The paper names no test for the printed p-values. Wald tests of single coefficients are used, as the claims
     file sets out, and likelihood-ratio tests are shown.
@@ -417,8 +420,9 @@ outcomes:
     printed ANOVA does.
   - The time in a compartment is the cumulative duration of the centre point in the zone, the only measure
     of time in the files.
-  - WKY25 has no row for the SAL-paired compartment and is left out, as the criterion says. The 30 min table
-    shows that it first entered it at 1296 s, so its time was 0 s and not missing.
+  - WKY25 has no row for R, its SAL-paired compartment, and is left out, as the criterion says. The supplement
+    says that L was missing. The 30 min table shows that it first entered it at 1296 s, so its time was 0 s
+    and not missing.
 - claim: cpp-no-other-preference
   outcome: not_reproduced
   notebook: reproduce_banjac_2025.ipynb
@@ -507,11 +511,13 @@ findings:
   severity: critical
   statement: In USVs_FINAL.xlsx the FM count is filed under the wrong rat in 15 of the 216 basal, first and
     fourth sessions, all of rats 25 to 36. The OSF project of the paper (USVs_FM_calls_FINAL.xlsx) gives each
-    FM count with the name of its annotation file, and most of the misfiled values are those of another rat
-    of the same block. W34 (saline, first) has 615 FM calls and 12 calls in total, and W25 (AMPH, fourth) has
-    3 where the annotation file has 745. The OSF counts give the group means of the paper's table S3 and the
-    Zenodo counts do not (W, AMPH 602.54 against 546.38). Only sessions whose FM count is above the total show
-    the problem in the file itself.
+    FM count with the name of its annotation file, and every misfiled value equals the count of another rat
+    of the line at the same occasion. W34 (saline, first) has 615 FM calls and 12 calls in total, and W25 (AMPH,
+    fourth) has 3 where the annotation file has 745. The OSF counts give the group means of the paper's table
+    S3 and the Zenodo counts do not (W, AMPH 602.54 against 546.38). Only the three of these sessions whose
+    FM count is above the total show the problem in the file itself. The OSF file has no anticipatory sessions,
+    so those FM counts are unchecked, and W21 and W23 (fourth) have FM counts that do not fit their other counts
+    in both deposits.
   notebook: reproduce_banjac_2025.ipynb
   output: finding-fm-misfiled
 - kind: metadata_error
@@ -543,8 +549,8 @@ findings:
   output: finding-w8-water
 - kind: data_missing
   severity: major
-  statement: The record has no conditioned place preference data (Figure 5), and its description and README
-    do not say that they are only in the OSF project osf.io/ekxm2.
+  statement: The record has no conditioned place preference data (Figure 5), and neither its description nor
+    its two README files mention place preference or the OSF project osf.io/ekxm2, which holds them.
   notebook: reproduce_banjac_2025.ipynb
   output: finding-no-cpp
 - kind: metadata_error
@@ -592,7 +598,8 @@ findings:
   about: paper
   statement: The statements that treatment does not predict FM or flat calls, or trills after the first administration,
     rest on Wald tests in logistic models with complete separation, which cannot find an effect however large.
-    Likelihood-ratio tests find treatment effects in all of these models (p from 7.7e-04 to 1.1e-11).
+    Likelihood-ratio tests of the models without the interaction find treatment effects for all of these (p
+    from 7.7e-04 to 1.1e-11). The anticipatory calls are not among them.
 - kind: paper_inconsistency
   statement: The Methods name Type III sums of squares for the second sucrose test. The printed F(1,63) = 6.91
     is that of Type I without W8 (6.912), and Type III gives 6.61.
@@ -602,10 +609,11 @@ findings:
     line only. The calls of rats 25 to 36 are in the Zenodo record, which the paper does not name.
 - kind: other
   about: paper
-  statement: The paper reports the place preference value of WKY25 as missing at 15 min. In its OSF tables
-    this rat has no row for the SAL-paired compartment at 5 min or 15 min, and the 30 min table shows that
-    it first entered that compartment at 1296 s. Its time there was 0 s at both times, which cannot be log-transformed,
-    and not lost. The mean of table S4 for WKY AMPH, drug-paired, 5 min (4.15) includes this rat.
+  statement: The paper reports the place preference value of WKY25 in the L compartment as missing at 15 min.
+    In its OSF tables L, the drug-paired side of this rat, is present (165 s at 15 min), and the rat has no
+    row for R, the SAL-paired compartment, at 5 min or 15 min, and the 30 min table shows that it first entered
+    that compartment at 1296 s. Its time there was 0 s at both times, which cannot be log-transformed, and
+    not lost. The mean of table S4 for WKY AMPH, drug-paired, 5 min (4.15) includes this rat.
 - kind: metadata_insufficient
   severity: minor
   statement: README_USVs.txt gives every call count, distance and velocity the window of 10 to 20 min after
@@ -820,7 +828,7 @@ verifications:
     response: Added the F from the printed means and SDs of table S4 (3.76, p = 0.0285), and all means beside
       that table. The rat dropped at 5 min is WKY25. It first entered the SAL-paired compartment at 1296 s,
       and with its time as 0 s the WKY 5 min test in seconds has p = 0.85. The conclusion states the side imbalance
-      of the AMPH rats, which the round 1 package did not show.
+      of the AMPH rats, which the round 1 package showed (cell 76) without comment.
   - claim: fig6-spt1-wky-less-sucrose
     agrees: true
     outcome: reproduced
@@ -856,3 +864,270 @@ verifications:
     outcome: reproduced
     reason: No Wald p is below 0.05 under reading (a) or (b). The smallest is 0.21.
     response: No change.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round 1 revision, with its conclusion cells and summary,
+    the helper module banjac.py, the claims file, the paper's text, the attempt record and the README. The
+    verifier did not download the data or re-run the notebook. Its report is transcripts/banjac-2025/verifier-2-report.md,
+    and the cell numbers are those of the notebook it reviewed, which this revision keeps. It agreed with every
+    outcome, and no change of outcome is proposed. Its points on wording that belong to no single claim are
+    corrected as follows. The summary no longer says that FM counts are filed under the wrong session, as cell
+    8 now prints, for each wrong value, the rats that have it at the same occasion. Cell 17 now searches both
+    README files for the place preference data, which finding 5 stated without a check, and prints the first
+    and last rat number of the OSF call table, for finding 16.
+  results:
+  - claim: fig2a-basal-calls-fewer-in-wky
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig2b-basal-line-by-type-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig2b-basal-type-order
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3a-calls-line-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3a-calls-line-by-treatment-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3a-amph-increases-calls-both-lines
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3a-wky-fewer-calls-each-treatment
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. The outcome assumes that the printed post hoc p-values are uncorrected, and the assumption
+      is stated and reasonable. Uncorrected Student tests give 0.02491 and 0.0001936 against 0.0249 and 0.00019
+      printed (cell 39). The record says a correction would make the outcome partial. It is fragile. SAL is
+      0.075 when corrected, and 0.0497 uncorrected with 27 calls for WKY8.
+    response: Outcome kept, still marked as assumed. The summary (cell 131) now says that the corrected SAL
+      comparison is 0.0496 with ln(N + 1) and 0.075 with LOG b, where it said that both give the same test
+      results. The point on the claims file, which attributes the printed 0.0249 to an uncorrected Welch test,
+      is asked in questions/banjac-2025.yaml.
+  - claim: fig3a-wky-fewer-calls-first-and-fourth-amph
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: calls-wky-first-to-fourth-amph
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: calls-w-no-change-first-to-fourth-amph
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. Paired t = 4.89, p = 0.00048, or 0.0029 corrected over six groups. All 12 rats rise
+      (cell 48).
+    response: No change.
+  - claim: calls-w-raised-by-first-amph
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: calls-wky-not-raised-by-first-amph
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: calls-morph-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3b-locomotion-line-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3b-locomotion-treatment-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3b-locomotion-interaction-trend
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig3b-amph-increases-locomotion-both-lines
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: locomotion-first-to-fourth-amph-both-lines
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: locomotion-morph-no-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. It is rightly not marked as assumed, because its criterion fixes the correction. The
+      conflict with the Figure 3a assumption is stated in cell 79, the summary, the README and the record.
+    response: No change.
+  - claim: locomotion-wky-raised-by-first-amph
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: tables3-call-types-under-amph
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change to the outcome. Cell 8 now prints the group means to two decimals, so that the 546.38
+      of the record is in the output.
+  - claim: table1-trill-overall-treatment-only
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. The summary says that complete separation also explains the line in the overall trill
+      and flat models. It is right for trills (cell 131).
+    response: No change to the outcome. The summary now gives the reason for the line in the trill and the
+      flat model apart.
+  - claim: table1-fm-overall-line-only
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: flat-overall-no-predictor
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. The explanation for line in the flat model needs correcting. No outcome changes. Complete
+      separation holds for AMPH and not for line. The WKY coefficient is finite (odds ratio 0.486, p = 0.31,
+      cell 94). It compares the lines among SAL rats only, 7 of 24 against 4 of 24 (cell 88), where nothing
+      is separated. The cause is the reference coding of a model with an interaction.
+    response: Corrected in cell 95, the summary (cell 131) and the notes. They now give separation as the reason
+      for AMPH and the coding of the model as the reason for line, and say that the likelihood-ratio tests
+      come from the model without the interaction.
+  - claim: table2-trill-fourth-treatment
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: trill-first-no-treatment-association
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fm-flat-no-predictor-by-administration
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change to the outcome. The correction made for the flat model also applies here, so cell 104
+      and the notes now say that only the AMPH coefficients have complete separation and that the WKY coefficients
+      compare the lines after SAL only.
+  - claim: cpp-morph-wky-15min
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. The outcome assumes the Welch test, and the assumption is stated and reasonable. The
+      Methods name it for the CPP, and it treats the compartments as independent, as the printed ANOVA does
+      (cell 108). The record says the corrected paired test (0.069) would make the outcome partial. The supplement
+      says the L compartment of WKY25 was missing. Cell 106 shows that L is present (165 s) and that the missing
+      row is R, the SAL-paired side. It does not change the test.
+    response: Outcome kept, still marked as assumed. Cell 107, the summary, the finding on WKY25 and the deviation
+      now say that the supplement names L and the OSF tables lack R.
+  - claim: cpp-no-other-preference
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. W rats at 5 min, F(2,66) = 3.72, p = 0.029 (cell 111). The side imbalance is resolved
+      in the text, but the round 1 response is inaccurate. My round-1 report (B9) quoted the 11 L and 1 R split
+      from that package's cell 76. The package showed the imbalance and did not comment on it.
+    response: The response recorded for round 1 is corrected. It now says that the package showed the imbalance
+      without comment.
+  - claim: fig6-spt1-wky-less-sucrose
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: fig6-spt2-wky-less-sucrose
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. The claims file says the 63 error df and the Figure 6 legend (n = 33 to 36) fit three
+      rats missing from one line. The data point to W8, W33 and WKY32, which leaves 34 W and 35 WKY rats. No
+      line then has 33.
+    response: No change to the outcome. The point on the claims file is asked in questions/banjac-2025.yaml.
+  - claim: spt2-no-drug-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: supp-anticipatory-calls-line-only
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: supp-anticipatory-locomotion-line-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell.
+    response: No change.
+  - claim: supp-anticipatory-trill-flat-no-predictor
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 35 stated outcomes. Each follows from its claim's criterion and the output of
+      its tagged cell. The README sentence that likelihood-ratio tests find these effects is too broad. This
+      is also such a claim, and its likelihood-ratio p for treatment is 0.85 (trill) and 0.75 (flat) in cell
+      129.
+    response: The README sentence is limited to the first and fourth administrations. It says that the likelihood-ratio
+      tests come from the models without the interaction and that they find no effect of treatment on the anticipatory
+      calls.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: critical is the right rating. The values belong to other subjects. Only 3 of the 15 sessions show
+      it, by having more FM calls than calls in total. The other 12 look plausible, and nothing in the record
+      warns of the problem. An analysis per rat, or of W SAL FM counts, would come out wrong. Two limits could
+      be added to the finding and to the README's advice to use the OSF counts. The OSF file was compared for
+      basal, first and fourth sessions only, so the anticipatory FM counts are unchecked. W21 and W23 (fourth)
+      have inconsistent FM counts in both deposits (cell 10).
+    response: Both limits are added to the finding, the README, cells 9 and 11 and the summary. Cell 8 now
+      prints that the OSF file has no anticipatory sessions, and that no anticipatory FM count on Zenodo is
+      above the count of other calls.

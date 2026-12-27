@@ -25,14 +25,17 @@ Not reproduced:
 "MORPH did not affect locomotor activity" is reproduced with the Bonferroni correction that its criterion fixes. Without it,
 W rats move less after the fourth MORPH administration than after the first (p = 0.048).
 
-The claims that treatment or line does not predict trill, FM or flat calls are reproduced by the paper's Wald
-tests only. Likelihood-ratio tests of the same models find these effects.
+The claims that treatment or line does not predict trill, FM or flat calls after the first and fourth
+administrations are reproduced by the paper's Wald tests only. Likelihood-ratio tests of the models without the
+interaction find these effects. For the anticipatory calls they find no effect of treatment either.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
 The FM counts on Zenodo are filed under the wrong rat in 15 sessions. Use the counts in the OSF file
-`USVs_FM_calls_FINAL.xlsx` for any analysis of FM calls per rat.
+`USVs_FM_calls_FINAL.xlsx` for any analysis of FM calls per rat. That file covers the basal, first and fourth
+sessions, so the anticipatory FM counts on Zenodo could not be checked. The FM counts of W21 and W23 after the
+fourth administration do not fit their other counts in either deposit.
 
 Checks made on the data: group sizes, one row per rat and occasion, treatment groups across the three files,
 repeated rows, the sum of the call types, distance against velocity, normalised intake against its parts,
