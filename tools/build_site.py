@@ -248,6 +248,12 @@ def human_size(gb: float) -> str:
     return f"{value:.0f} {unit}" if value >= 100 else f"{value:.1f} {unit}"
 
 
+def size_tags(t: dict) -> list[str]:
+    """A dataset's size and number of files, as tags. Neither when no list of its archive says (no files)."""
+    return [f'<span class="tag" title="{t["size_gb"]:,.1f} GB">{human_size(t["size_gb"])}</span>',
+            f'<span class="tag" title="{t["files"]:,} files">{human_count(t["files"], "file")}</span>'] if t["files"] else []
+
+
 def human_count(n: int, noun: str) -> str:
     """40982 -> '41k files'; 1 -> '1 file'."""
     text = f"{n / 1e6:.1f}M" if n >= 1e6 else f"{round(n / 1e3)}k" if n >= 1e4 else f"{n:,}"
@@ -502,18 +508,19 @@ def collect(executed: Path | None = None) -> dict:
     outside_path = ROOT / "targets" / "reuse_datasets.json"
     outside = ({key_of("dandi", t["dandiset"]): t for t in json.loads(outside_path.read_text())["targets"]}
                if outside_path.is_file() else {})
+    # So is one that an attempt used and that neither an archive's list nor its paper's has.
     have = {t["key"] for t in targets}
-    for paper_key, body in sorted(paper_records.listed().items()):
-        for d in body.get("datasets") or []:
-            if d["key"] in have:
-                continue
-            have.add(d["key"])
-            t, doi = outside.get(d["key"], {}), paper_records.doi_of(paper_key)
+    named = [(d["key"], paper_records.doi_of(paper_key), body.get("title"))
+             for paper_key, body in sorted(paper_records.listed().items()) for d in body.get("datasets") or []]
+    for key, doi, title in named + [(a["key"], a["paper"], a["paper_title"]) for a in attempts]:
+        if key not in have:
+            have.add(key)
+            t = outside.get(key, {})
             targets.append({
-                "key": d["key"], "label": dataset_label(d["key"]), "name": t.get("name") or dataset_label(d["key"]),
+                "key": key, "label": dataset_label(key), "name": t.get("name") or dataset_label(key),
                 "size_gb": t.get("size_gb") or 0.0, "files": t.get("asset_count") or 0,
-                "status": "attempted" if d["key"] in attempted else "open", "match": "matched", "reuse_only": True,
-                "paper": doi, "paper_title": body.get("title") or t.get("name") or dataset_label(d["key"]),
+                "status": "attempted" if key in attempted else "open", "match": "matched", "reuse_only": True,
+                "paper": doi, "paper_title": title or t.get("name") or dataset_label(key),
                 "papers": [doi], "n_papers": 1,
                 "technique": sorted({part.replace(" approach", "").strip()
                                      for a in t.get("approaches") or [] if a for part in a.split(";") if part.strip()}),
@@ -1290,16 +1297,23 @@ def byline(key: str) -> str:
 
 def papers_of(data: dict) -> list[dict]:
     """Every paper with records, or listed for a dataset (papers/datasets/), with its datasets and latest attempts:
-    for each of its datasets, the latest attempt on the paper (current_attempts), each attempt once."""
+    for each of its datasets, the latest attempt on the paper (current_attempts), each attempt once. A dataset that
+    an attempt on the paper used is one of the paper's, listed for it or not, with the relation the attempt gives."""
     if id(data) in _PAPERS:
         return _PAPERS[id(data)]
     current = current_attempts(data)
     by_key = {t["key"]: t for t in data["targets"]}
     claim_papers = {f["paper"].lower() for fs in data.get("claim_files", {}).values() for f in fs}
+    used: dict = {}   # each paper's datasets by its current attempts: key -> relation
+    for rows_ in current.values():
+        for a in rows_:
+            used.setdefault(a["paper"].lower(), {})[a["key"]] = a["dataset"].get("relation") or "primary"
     out = []
     for key, body in sorted(paper_records.listed().items()):
         doi = paper_records.doi_of(key)
-        ds = [d["key"] for d in body.get("datasets") or []]
+        relations = {d["key"]: d.get("relation", "primary") for d in body.get("datasets") or []}
+        relations = {**used.get(doi, {}), **relations}   # what the paper's own list says comes first
+        ds = list(dict.fromkeys([d["key"] for d in body.get("datasets") or []] + sorted(relations)))
         atts, seen = [], set()
         for k in ds:
             for a in current.get(k, []):
@@ -1313,8 +1327,8 @@ def papers_of(data: dict) -> list[dict]:
                  or byline(key))
         out.append({
             "key": key, "doi": doi, "title": title, "byline": byline(key), "datasets": ds,
-            "relation": sorted({d.get("relation", "primary") for d in body.get("datasets") or []}),
-            "primary": [d["key"] for d in body.get("datasets") or [] if d.get("relation", "primary") == "primary"],
+            "relation": sorted(set(relations.values())),
+            "primary": [k for k in ds if relations[k] == "primary"],
             "attempts": atts, "live": live,
             "status": "attempted" if atts else "claims" if doi in claim_papers else "open",
             "date": max(a["date"] for a in atts) if atts else None,
@@ -1472,7 +1486,7 @@ def dataset_card(data: dict, key: str, root: str, note: str = "") -> str:
     n = r.get("findings") or 0
     meta = " ".join(f"<span>{x}</span>" for x in (
         [note] if note else []) + ([f'Tested on {e("; ".join(r["versions"]))}'] if tested and r.get("versions") else [])
-        + [human_size(r["size_gb"])])
+        + ([human_size(r["size_gb"])] if r["files"] else []))
     right = (f'<span class="open{"" if n else " none"}"><strong>{n}</strong> open finding{"" if n == 1 else "s"}</span>'
              f'<span class="small muted">{e(r.get("date") or "")}</span>' if tested
              else '<span class="small muted">Not yet tested</span>')
@@ -1592,8 +1606,7 @@ def badge_of(data: dict, key: str) -> dict | None:
     papers = []
     for doi, n in sorted(per.items(), key=lambda kv: (-kv[1], kv[0])):
         q = by_doi.get(doi)
-        rel = next((d.get("relation", "primary") for d in paper_records.datasets_of(q["key"]) if d["key"] == key),
-                   "primary") if q else "primary"
+        rel = "reuses" if q and key not in q["primary"] else "primary"
         papers.append({"doi": doi, "key": q["key"] if q else None, "byline": q["byline"] if q else doi,
                        "title": q["title"] if q else None, "relation": rel, "reproduced": n,
                        "url": SITE_URL + f'papers/{q["key"]}/' if q else f"https://doi.org/{doi}"})
@@ -5378,8 +5391,7 @@ def page_dataset(data: dict, key: str) -> str:
             + ([f'<a class="tag" href="{root}papers/?converted=catalystneuro" '
                 f'title="{e("; ".join(target["catalystneuro"]))}">Converted by CatalystNeuro</a>']
                if target.get("catalystneuro") else [])
-            + [f'<span class="tag" title="{target["size_gb"]:,.1f} GB">{human_size(target["size_gb"])}</span>',
-               f'<span class="tag" title="{target["files"]:,} files">{human_count(target["files"], "file")}</span>'])
+            + size_tags(target))
     versions = sorted({version_text(a) for a in atts})
     actions = [f'<a href="{e(archive_url(key))}" target="_blank" rel="noopener">View on '
                f'{e(ARCHIVES.get(split_key(key)[0], {}).get("label", split_key(key)[0]))}</a>']
@@ -5483,8 +5495,8 @@ def page_findings(data: dict, paper: dict, atts: list[dict], root: str, one: dic
         links = [f'<a href="{e(archive_url(k))}" target="_blank" rel="noopener">View on {archive}</a>']
         if k in current:
             links.append(f'<a href="{root}api/{page_of(k).rstrip("/")}.json">JSON</a>')
-        facts = ([f'<span title="{t["size_gb"]:,.1f} GB">{human_size(t["size_gb"])}</span>'] if t.get("size_gb") is not None else []) + (
-            [f'<span title="{t["files"]:,} files">{human_count(t["files"], "file")}</span>'] if t.get("files") is not None else []) + (
+        facts = ([f'<span title="{t["size_gb"]:,.1f} GB">{human_size(t["size_gb"])}</span>'] if t.get("files") else []) + (
+            [f'<span title="{t["files"]:,} files">{human_count(t["files"], "file")}</span>'] if t.get("files") else []) + (
             [f'<span title="{e("; ".join(t["catalystneuro"]))}">Converted by CatalystNeuro</span>'] if t.get("catalystneuro") else [])
         people = people_html(data, contributors_of(data, k), root, noun="contributors") if k in home else ""
         more = (f'<p class="sub small">{"The" if n == 1 else n_shared if n_shared < n else f"All {n}" if n > 2 else "Both"} open '
@@ -5493,7 +5505,7 @@ def page_findings(data: dict, paper: dict, atts: list[dict], root: str, one: dic
                 + (f'. {n_changes} of them change{"s" if n_changes == 1 else ""} results' if n_changes and n_shared > 1 else
                    ". It changes results" if n_changes else "") + ".</p>") if n_shared else ""
         html_ += (f'<h3 class="dgroup" id="{e(data_anchor(k))}">{e(dataset_label(k))} <span class="count">{n}</span></h3>'
-                  + (f'<p class="dgroup-name">{e(t["name"])}</p>' if t.get("name") and t["name"] != paper["title"] else "") + people
+                  + (f'<p class="dgroup-name">{e(t["name"])}</p>' if t.get("name") and t["name"] not in (paper["title"], dataset_label(k)) else "") + people
                   + f'<p class="dgroup-facts small">{" ".join(facts + links)}</p>')
         if k not in home:
             html_ += (f'<p class="sub small">These are the findings of {"this attempt" if one else "the attempts on this paper"}'
@@ -5514,10 +5526,9 @@ def page_findings(data: dict, paper: dict, atts: list[dict], root: str, one: dic
 
 def report_link(data: dict, key: str, root: str) -> str:
     """A sentence that leads to a dataset's report, with how many open findings it has."""
-    r = next(x for x in rows_cache(data)["datasets"] if x["id"] == key)
     q, n = home_of(data, key), open_now(data, key)
     where = f'the report on {e(q["byline"])}' if q else "the dataset&rsquo;s page"
-    return (f'<a href="{root}{e(r["report_findings"])}">{n} open finding{"" if n == 1 else "s"} about '
+    return (f'<a href="{root}{e(report_path(data, key, findings=True))}">{n} open finding{"" if n == 1 else "s"} about '
             f'{e(dataset_label(key))}</a> from every paper tested on it {"is" if n == 1 else "are"} in {where}.')
 
 
@@ -5883,8 +5894,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
             + ([f'<a class="tag" href="{root}papers/?converted=catalystneuro" '
                 f'title="{e("; ".join(target["catalystneuro"]))}">Converted by CatalystNeuro</a>']
                if target["catalystneuro"] else [])
-            + [f'<span class="tag" title="{target["size_gb"]:,.1f} GB">{human_size(target["size_gb"])}</span>',
-               f'<span class="tag" title="{target["files"]:,} files">{human_count(target["files"], "file")}</span>'])
+            + size_tags(target))
 
     current = current_attempts(data)
     same_paper = [] if paper else [t for t in data["targets"] if target and t["key"] != dandiset
@@ -6063,7 +6073,7 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                      "; ".join(dict.fromkeys(version_text(x) for x in mine_)) if mine_
                      else '<span class="muted">not used by an attempt</span>',
                      (f'<span title="{t["size_gb"]:,.1f} GB, {t["files"]:,} files">{human_size(t["size_gb"])}</span>'
-                      if t.get("size_gb") is not None else ""),
+                      if t.get("files") else ""),
                      "" if not mine_ else
                      f'<a href="{at}">{n_k} open finding{"" if n_k == 1 else "s"} about the data</a>'
                      if n_k else '<span class="muted">no findings about the data</span>',
