@@ -1,0 +1,468 @@
+schema_version: 3
+id: chowdhury-2020-02
+datasets:
+- archive: dandi
+  id: '000127'
+  version: 0.220113.0359
+  doi: 10.48324/dandi.000127/0.220113.0359
+  relation: primary
+- archive: dryad
+  id: nk98sf7q7
+  version: '177788'
+  doi: 10.5061/dryad.nk98sf7q7
+  relation: primary
+paper: doi:10.7554/elife.48198
+date: 2026-12-27
+entry: chowdhury-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52132733623
+outcomes:
+- claim: fig1-receptive-field-maps
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig1-receptive-field-maps
+  notes: Mapping sessions with the most electrodes are C 2015/11/16 (40 electrodes, 18 deep and 22 cutaneous),
+    H 2016/02/19 (75, 18 and 57) and L 2017/02/09 (7, 1 and 6). The overall F test gives p = 0.011 in
+    C and 4.5e-7 in H, with R2 0.22 and 0.34. The score rises towards posterior by 0.233 per electrode
+    in C and 0.228 in H. Of all mapping sessions the fit is significant in 2 of 3 for C and 3 of 6 for
+    H. L is not judged (p = 0.88 on 5 scored electrodes). No random draws.
+  deviations:
+  - The array is turned as in plotArrayMap.m and then by 180 degrees, so that posterior is to the right
+    as in Figure 1C. With the comment in that code the direction would be the opposite.
+  - Two electrodes of H have no location score (the field is the whole arm) and are left out of the fit.
+- claim: fig4-whole-arm-fits-better
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig4-whole-arm-fits-better
+  measured:
+  - 222
+  - 66
+  notes: Whole-arm better 222, hand-only better 0, neither 66 of 288. Seeds +1000 to +4000 give 220, 222,
+    221 and 221 with 0 for hand-only. By monkey 82 of 115 (C), 124 of 146 (H), 16 of 27 (L). Mean pR2
+    0.1009 against 0.0783. With the code's window 240. With one unit of each pair that shares spikes 216
+    of 281. Bonferroni factor 1 gives 242 and 288 gives 186. No fit failed to converge.
+  deviations:
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: fig5-consistent-across-workspaces
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig5-consistent-across-workspaces
+  notes: The readings disagree. (a) The mean pR2 of the model trained on both workspaces is 14.4% below
+    the within-workspace model in workspace 1 (0.0715 against 0.0836) and 12.1% below in workspace 2 (0.0704
+    against 0.0801), so the 10% limit is exceeded. (b) The within-workspace model is significantly better
+    for 106 and 73 of 288 neurons, fewer than half, and the model trained on both for none. Five seeds
+    give 101 to 107 and 70 to 79, and the same answer to both readings. With the code's window (a) also
+    holds, at 7.5% and 8.7%, with 65 and 60 neurons. Question for the authors, what measure of closeness
+    to the unity line in Figure 5 was meant, and is a significant loss in 73 to 106 neurons in line with
+    "just as much"?
+  deviations:
+  - Assumed that reading (b), the paper's own test per neuron, decides. The Results frame the check as
+    whether individual models "achieve significantly better goodness-of-fit. We tested this scenario"
+    (Whole-arm model captures a consistent relationship, paragraph 1). The paper gives no measure and
+    the limit of half is the claims file's.
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+  - A neuron silent in a test fold has no pR2 there. The fold is left out of its mean and it counts as
+    not significant (one neuron, under two of the seeds, in workspace 2).
+  assumed: true
+- claim: fig6-tuning-curves
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig6-tuning-curves
+  measured:
+  - 125
+  - 1
+  notes: Whole-arm better 125, hand-only better 1, neither 162 of 288. Seeds +1000 to +4000 give 122,
+    124, 127 and 128, each with 1 for hand-only. The lower limit is 124, so seed +1000 gives partially
+    reproduced and the others reproduced. Mean correlation 0.730 against 0.678. By monkey 46, 75 and 4.
+    With the code's window 139 and 1.
+  deviations:
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+  - The two workspaces are joined in one vector of 32 bins, as in the code (calculateEncoderTuningCorr.m);
+    the Methods do not say.
+  seed_sensitive: true
+- claim: tuned-in-both-workspaces
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:tuned-in-both-workspaces
+  measured: 255
+  notes: 255 of 288 tuned in both workspaces, 12 in workspace 1 only, 17 in workspace 2 only, 4 in neither.
+    Seeds +1000 to +4000 give 252, 254, 255 and 255. The code's depth (mean resultant length) gives 242
+    to 244. With the code's window 261. By chance 0.7 neurons would pass both.
+  deviations:
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Modulation depth is the amplitude of the cosine fit (Methods, Preferred directions). The code's measure
+    is a variant.
+- claim: fig7a-pd-shifts
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig7a-pd-shifts
+  notes: Shifts counter-clockwise and clockwise are 34 and 66 in C, 42 and 95 in H, 10 and 8 in L. Median
+    absolute shift, actual against hand-only, is 35.4 and 13.4 degrees in C, 36.1 and 12.2 in H, 17.3
+    and 5.4 in L. For 173 of 255 neurons the 95% interval leaves out zero. All five seeds and the code's
+    window agree. Question for the authors, what is "generally small" measured against?
+  deviations:
+  - Assumed that "generally small" means a smaller median than the actual shifts, the comparison Figure
+    7A makes. The paper gives no measure.
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  assumed: true
+- claim: fig7-pd-shift
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig7-pd-shift
+  measured:
+  - 0.738
+  - 0.57
+  notes: Reading (a), over neurons and folds, gives 0.738 and 0.570; reading (b), the mean of eight sessions,
+    0.718 and 0.570. Both are within tolerance. Seeds +1000 to +4000 give 0.738 to 0.739 and 0.572 to
+    0.573 under (a). With the code's circular mean 0.740 and 0.569. With the code's window 0.786 and 0.615.
+    A prediction of no shift scores 0.548, and whole-arm shifts exchanged between neurons 0.360.
+  deviations:
+  - The average can be read over neurons and folds or over sessions. Both are shown and both match.
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: fig7b-session-comparisons
+  outcome: partially_reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig7b-session-comparisons
+  measured: 6
+  notes: Whole-arm better in 6 of 8 sessions, hand-only in none. No difference in C_20170914 (+0.071 +/-
+    0.124) and L_20170922 (-0.014 +/- 0.193). C_20170907 is at the limit (+0.100 +/- 0.097). Seeds +1000
+    to +4000 give 5, 5, 6 and 6, all partially reproduced. With the code's window all five seeds give
+    7 of 8, with the exception in the second session of Monkey L, as in the paper. Question for the authors,
+    was Figure 7 made with trials cut at the trial end or at the start of the next trial?
+  deviations:
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: fig8-hand-speed-similar
+  outcome: not_reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig8-hand-speed-similar
+  notes: Mean speed in the 120 ms after onset, active against passive in cm/s, is 12.1 and 17.8 (C_20170912),
+    10.6 and 17.2 (C_20170913), 8.9 and 16.0 (H_20171204), 7.9 and 16.0 (H_20171207). The differences
+    are 47%, 63%, 79% and 103% of the active mean and 1.40, 1.85, 1.86 and 2.05 pooled standard deviations,
+    so readings (a) and (b) fail in all four sessions. DANDI:000127, the same session as H_20171207, gives
+    7.7 and 15.8. Onset from the largest peak of acceleration gives differences of 41% to 79% and 0.93
+    to 2.50 standard deviations, and passes (b) in one session. The onset times stored in DANDI give 18.3
+    and 20.7, a difference of 13% and 0.50 standard deviations. Passive speed is the higher at every step
+    from the second on, and the gap closes towards 120 ms. No random draws. Questions for the authors,
+    how was "similar" judged, and which peak of acceleration is the onset taken from?
+  deviations:
+  - Assumed limits for "similar", 10% of the active mean or one standard deviation. They are the claims
+    file's; the paper gives none. Neither holds.
+  - Movement onset follows the Methods (Behavior, sweeping back from the peak of handle acceleration to
+    under 10% of it), with the code's details for the first local peak and the fallback on speed.
+  assumed: true
+- claim: fig8-arm-kinematics-separable
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig8-arm-kinematics-separable
+  measured: 0.891
+  notes: Mean accuracy 0.891 over four sessions, 0.863, 0.859, 0.905 and 0.939, each with a 95% interval
+    above 0.5. Other seeds give 0.891 to 0.892. With Marker_1 as the hand 0.912.
+  deviations:
+  - Movement onset follows the Methods (Behavior, sweeping back from the peak of handle acceleration to
+    under 10% of it), with the code's details for the first local peak and the fallback on speed.
+  - Marker_3 is the hand, as in the active/passive code; the Methods say only "one of the hand markers"
+    (Models of neural activity). Marker_1 is a variant.
+- claim: fig8-neurons-separable
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig8-neurons-separable
+  notes: 115 of 173 neurons above chance, 20 of 29, 15 of 23, 42 of 65 and 38 of 56 by session, so both
+    readings hold (binomial test against 2.5%, p = 7e-139). Other seeds give 114 to 117. Session medians
+    of the index are 0.54 to 0.58. DANDI:000127 gives 29 of 51 in the same session as H_20171207, with
+    170 trials per condition where Dryad has 213, and is not counted again. Question for the authors,
+    how many neurons are "many"?
+  deviations:
+  - Assumed limits for "many", half of a session and more than chance. They are the claims file's; the
+    paper gives none.
+  - Movement onset follows the Methods (Behavior, sweeping back from the peak of handle acceleration to
+    under 10% of it), with the code's details for the first local peak and the fallback on speed.
+  assumed: true
+- claim: fig9-whole-arm-fits-better
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig9-whole-arm-fits-better
+  notes: Whole-arm better 31, hand-only better 1, neither 141 of 173 (82%). In the two-workspace experiment
+    66 of 288 (23%) show no difference, so the share and the number are both higher here. Other seeds
+    give 31 to 34 and 0. By session the whole-arm model is better for 7 of 29, 9 of 23, 4 of 65 and 11
+    of 56. With Marker_1 as the hand 33 and 0. There are fewer samples here (one per trial), so power
+    is part of the difference.
+  deviations:
+  - Movement onset follows the Methods (Behavior, sweeping back from the peak of handle acceleration to
+    under 10% of it), with the code's details for the first local peak and the fallback on speed.
+  - Marker_3 is the hand, as in the active/passive code; the Methods say only "one of the hand markers"
+    (Models of neural activity). Marker_1 is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: fig10-inconsistent-across-conditions
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig10-inconsistent-across-conditions
+  notes: The model trained on both conditions has a negative pR2 for 92 of 173 neurons (53%) on active
+    and 104 (60%) on passive trials, against 10% and 7% in the two workspaces, so both readings hold in
+    both conditions. Other seeds give 92 or 93 and 101 to 104. Models trained within the condition are
+    negative for 74 and 87 neurons, and 26 and 21 neurons are negative only when trained on both. 172
+    of 51900 fits did not converge, and 182 of 34600 values are not finite and are left out. Question
+    for the authors, how many neurons are "many", and how were neurons counted that no model predicts?
+  deviations:
+  - Assumed limits for "many", a quarter of the neurons and a larger share than in the two-workspace experiment.
+    They are the claims file's; the paper gives none.
+  - Movement onset follows the Methods (Behavior, sweeping back from the peak of handle acceleration to
+    under 10% of it), with the code's details for the first local peak and the fallback on speed.
+  - Marker_3 is the hand, as in the active/passive code; the Methods say only "one of the hand markers"
+    (Models of neural activity). Marker_1 is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+  assumed: true
+- claim: fig11-separability-vs-consistency
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:fig11-separability-vs-consistency
+  notes: Reading (a) holds. Correlations in the active condition are -0.278 +/- 0.212, -0.711 +/- 0.087,
+    -0.217 +/- 0.112 and -0.347 +/- 0.111 (C_20170912, C_20170913, H_20171204, H_20171207), and in the
+    passive one -0.534 +/- 0.112, -0.676 +/- 0.083, +0.054 +/- 0.111 and -0.076 +/- 0.111. Reading (b),
+    pR2 on both conditions together, gives +0.420, +0.166, +0.335 and +0.178, all significantly positive,
+    the opposite of the claim. All five seeds agree on both.
+  deviations:
+  - The pR2 can be evaluated in each condition (Figure 11) or on both together. The claim holds under
+    the first only.
+  - Movement onset follows the Methods (Behavior, sweeping back from the peak of handle acceleration to
+    under 10% of it), with the code's details for the first local peak and the fallback on speed.
+  - Marker_3 is the hand, as in the active/passive code; the Methods say only "one of the hand markers"
+    (Models of neural activity). Marker_1 is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: app1-fig1-hand-only-beats-egocentric
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:app1-fig1-hand-only-beats-egocentric
+  notes: Hand-only against egocentric, significantly better for 119 and 25 neurons on pR2 and 174 and
+    5 on tuning curves, with cVAF 0.574 and 0.508. Other seeds give 122 to 128 against 24 to 26, 171 to
+    174 against 4 or 5, and the same order of cVAF. Median absolute shift is 24.2 degrees for the egocentric
+    model, 12.7 for the hand-only model and 35.2 actual. With velocity as the rates of change of the angles
+    and radius, 79 and 41, 55 and 48, and cVAF 0.574 and 0.618, which would be partially reproduced. With
+    the code's window 144 and 31, 174 and 6, 0.615 and 0.557.
+  deviations:
+  - Velocity is the angles and norm of the velocity vector, as in the code (addCoordPoint2TD.m); the Methods
+    do not define it (Models of neural activity).
+  - The shoulder is Shoulder_JC, which is zero in every file, so the origin of the Methods and that of
+    the stored markers are the same.
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: app1-fig2-whole-arm-beats-biomechanical
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:app1-fig2-whole-arm-beats-biomechanical
+  notes: Against the joint model 122 and 11 neurons on pR2, 82 and 3 on tuning curves, cVAF 0.739 and
+    0.634. Against the muscle model 140 and 13, 87 and 5, 0.739 and 0.665. Mean pR2 is 0.1009 (whole-arm),
+    0.0883 (joint) and 0.0884 (muscle). All five seeds and the code's window agree.
+  deviations:
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: app1-opensim-control
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:app1-opensim-control
+  measured:
+  - 0.739
+  - 0.71
+  - 0.664
+  notes: Reading (a) gives 0.739 with markers, 0.710 with OpenSim hand and elbow and 0.664 for muscles;
+    reading (b) 0.720, 0.692 and 0.623. Both are within tolerance and in order, under all five seeds.
+    The OpenSim-based model is significantly better than the muscle model in three sessions, so its drop
+    to the level of the muscle model is weaker than the paper's. The marker model is significantly better
+    than the OpenSim-based one in one session.
+  deviations:
+  - Hand and elbow kinematics are the opensim_hand and opensim_elbow series in the files, taken as those
+    the paper computed (Appendix 1, Arm model comparison).
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+- claim: app1-fig3-kinematic-force-similar-fit
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:app1-fig3-kinematic-force-similar-fit
+  notes: On pR2, 59 neurons better with the whole-arm model and 59 with the kinematic-force model, means
+    0.1009 and 0.1009. On tuning curves 53 and 18, means 0.7297 and 0.7156. Both readings hold on both
+    measures under all five seeds and with the code's window. Question for the authors, how was "comparable"
+    judged?
+  deviations:
+  - Assumed limit of 10% between means for "comparable". It is the claims file's; the paper gives none.
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+  assumed: true
+- claim: app1-fig3-kinematic-force-pd-shift
+  outcome: reproduced
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: claim:app1-fig3-kinematic-force-pd-shift
+  measured: 4
+  notes: Whole-arm better in 4 of 8 sessions (C_20170915, H_20171101, H_20171102, L_20170921) and kinematic-force
+    in none. All five seeds give 4. The code's window gives the same four. Average cVAF 0.739 against
+    0.648.
+  deviations:
+  - The neurons are those tuned in both workspaces under the Methods' depth and the seed of tuned-in-both-workspaces
+    (255).
+  - Trials end at the end of the trial (Methods, Behavior, "from the end of the center-hold period to
+    the end of the trial"). The published code runs to the start of the next trial; that window is a variant.
+  - circ_ksdensity, which weights the bootstrap so that directions are uniform, is not in the repositories
+    read. A von Mises kernel with concentration 10 is used, a standard choice.
+  - Models are fitted with Newton's method in Python in place of MATLAB's glmfit, and every test trial
+    is used, where the code drops the last test trial of a fold.
+findings:
+- kind: other
+  about: data
+  statement: Sorted units on different channels hold the same spikes in 7 of the 12 sessions. Channel
+    7 unit 1 and channel 34 unit 1 of Monkey H share 97.6% to 99.6% of the spiking 10 ms bins of the smaller
+    unit in H_20171101, H_20171102 and H_20171106 (correlation of counts 0.970, 0.983 and 0.889) and 92.6%
+    in H_20171207. Channels 39 and 72 of Monkey H share 86% to 96% in three sessions, and channels 49
+    and 53 of Monkey C 87% in C_20170907. The median correlation of other pairs is 0.001 to 0.008. Nothing
+    in the files marks these pairs, so one neuron is counted twice and analyses of correlation or population
+    coding are affected.
+  severity: critical
+  datasets:
+  - dryad-nk98sf7q7
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-shared-spikes
+- kind: metadata_insufficient
+  statement: The train file joins four separate pieces of the session on one continuous clock, out of
+    the order they were recorded in. File times from 0, 573, 1128 and 1669 s are session times from about
+    2177, 641, 1467 and 78 s (Dryad trials 820 to 1025, 240 to 447, 546 to 751 and 30 to 235 of H_20171207).
+    The dandiset description says only that there are several continuous segments. An analysis of slow
+    change, or one that crosses a join, comes out wrong.
+  severity: major
+  datasets:
+  - '000127'
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-dandi-order
+- kind: selection_undocumented
+  about: data
+  statement: The file has 65 of the 72 sorted units of the Dryad session. The seven left out are 701,
+    1301, 2002, 3901, 4401, 5601 and 6201 (channel times 100 plus unit). Three share spikes with a unit
+    that was kept (correlations 0.61, 0.95 and 0.47); the other four do not clearly (0.05 to 0.14). No
+    selection is described.
+  severity: minor
+  datasets:
+  - '000127'
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-dandi-units
+- kind: metadata_insufficient
+  statement: The zip has no readme and no description of the fields of trial_data, their units, the workspace
+    codes, or which marker is on which part of the arm. Handle position is in cm and marker positions
+    in m. The paper's code takes Marker_1 as the hand in one experiment and Marker_3 in the other.
+  severity: minor
+  datasets:
+  - dryad-nk98sf7q7
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-no-description
+- kind: metadata_insufficient
+  statement: C_20170914 holds two trial_data structs, recordings started 15 minutes apart (512 trials
+    in all), where every other file holds one. A script that takes the first struct loses the trials of
+    the second. Nothing says so.
+  severity: minor
+  datasets:
+  - dryad-nk98sf7q7
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-undocumented-codes
+- kind: metadata_error
+  statement: bumpDir is in radians in the two-workspace files and in degrees in the active/passive ones,
+    and spaceNum, the workspace label (1 or 2), has impossible values in five files (0, -1.04e34 and -7.9e28).
+  severity: minor
+  datasets:
+  - dryad-nk98sf7q7
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-undocumented-codes
+- kind: other
+  about: data
+  statement: The two active/passive sessions of Monkey H use eight target and bump directions, 45 degrees
+    apart, where the paper describes four. In C_20170912, 637 of 638 trials have a center-hold bump, where
+    the paper says half; the paper's code uses each of them as a passive and an active trial.
+  severity: minor
+  datasets:
+  - dryad-nk98sf7q7
+  notebook: reproduce_chowdhury_2020.ipynb
+  output: finding-directions
+- kind: code_mismatch
+  statement: The Methods (Behavior) analyse the two-workspace data to the end of the trial. In the published
+    code (twoworkspace_analysis.m) the call of splitTD names idx_endTime as the end of the split segment,
+    which replaces the trial's end by the last sample before the next trial starts, so time between trials
+    is analysed as well, 33% to 88% more bins per session. With that window Figure 7B gives the paper's
+    seven of eight sessions, and with the Methods' window six.
+- kind: code_mismatch
+  statement: The code measures tuning depth by the mean resultant length and the preferred direction by
+    a circular mean of direction weighted by rate. The Methods (Preferred directions) fit a cosine. With
+    the code's depth 242 neurons are tuned in both workspaces and with the Methods' 255 (paper 260).
+- kind: code_mismatch
+  statement: The comment in plotArrayMap.m puts anterior to the right of the turned array, and Figure
+    1C puts posterior there. The direction of the receptive field gradient in the claim agrees with the
+    figure only.
+- kind: methods_unavailable
+  statement: Several findings are stated without a measure or limit. Figure 5, "just as much neural variance";
+    Figure 7A, "generally small"; Figure 8B, average speed "similar"; Figure 8E and Figure 10, "many neurons";
+    Appendix 1-figure 3, "comparable". The outcomes of six claims rest on assumed limits.
+- kind: methods_unavailable
+  statement: The Methods do not mention that marker positions are smoothed with a 50 ms Gaussian before
+    velocity is taken, which hand marker is used, that the workspaces or conditions are cut to equal numbers
+    of trials, or how egocentric velocity is defined. All are in the code only. The last one matters,
+    as with rates of change of the angles and radius the egocentric model has a higher cVAF than the hand-only
+    model.
+- kind: paper_inconsistency
+  statement: The Results place the session of Figure 8D in Monkey C, and the legend of Figure 8D in Monkey
+    H.
