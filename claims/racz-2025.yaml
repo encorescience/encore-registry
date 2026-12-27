@@ -46,7 +46,10 @@
 #   - Filter order. "4th order zero-phase" can mean (a) a 4th order design run forward and backward, or
 #     (b) a design whose forward and backward passes together give order 4. Neither the text nor the
 #     code settles it (script_00 uses EEGLAB's FIR filter and says the article did not). Both are run.
-#   - Notch filters. The code's stop bands are followed, 49.5 to 50.5 and 99.5 to 100.5 Hz. The 150 Hz
+#   - Epoch. The 30 s epoch is cut out before any filtering, as in script_00 (step 2); the Methods also
+#     select it before the preprocessing. Edge effects of the filters therefore fall inside the epoch.
+#   - Notch filters. The Methods give neither type nor width. The code's stop bands are followed, 49.5 to
+#     50.5 and 99.5 to 100.5 Hz, with its zero-phase FIR filter (pop_eegfiltnew, 'revfilt'). The 150 Hz
 #     notch lies above the 128 Hz Nyquist limit after downsampling and cannot act.
 #   - ICA algorithm. The code's is followed, extended Infomax (pop_runica, 'extended', 1). The random
 #     start is not given; use a fixed seed, and show whether other seeds change an outcome.
@@ -61,7 +64,8 @@
 #   into 12 windows of 8 s in steps of 2 s. IRASA is run on each window and channel with h from 1.1 to
 #   2.6 in steps of 0.1 and frequency resolution 0.0625 Hz. From amri_sig_fractal.m, linear detrending,
 #   15 overlapping sub-segments of 1024 samples (the largest power of 2 within 90% of the window), a
-#   Hann taper, a 4096-point FFT, a low-pass filter before downsampling, the geometric mean of the
+#   Hann taper, a 4096-point FFT, a low-pass filter at 42.67 Hz (sampling rate / (2 * 3), so inside the
+#   20 to 45 Hz range) before downsampling, the geometric mean of the
 #   spectra at h and 1/h, and the median over h. The slope beta is minus the slope of an ordinary least
 #   squares line of log fractal power on log frequency, over 1 to 4 Hz (beta_lo), 20 to 45 Hz (beta_hi)
 #   and 1 to 45 Hz (beta_bb). The code first interpolates log power onto points evenly spaced in log
@@ -191,13 +195,19 @@ claims:
     Reproduced when a two-sided two-sample t-test between the groups gives p of 0.05 or more and the
     three means are within tolerance; partially reproduced when the test agrees and a mean does not; not
     reproduced when the test is significant. The tolerance is 10%, as the stated spread is that between
-    participants. The rejections need MARA itself; another classifier does not test this claim.
+    participants. The rejections need MARA itself; another classifier does not test this claim. The
+    printed numbers do not agree exactly with each other. The group means weighted by group size give
+    26.63 and not 26.55, and the printed means and standard deviations give p = 0.188 and not 0.1804.
+    Both gaps are small and change neither the tolerances nor the outcome.
 - id: fig1-representative-slopes
   statement: In the group-averaged fractal spectra of both groups, the low- and high-range slopes are
     roughly equal at F5, while at P3 the spectrum is steeper in the high range than in the low range.
   source: Figure 1 and its legend
   quote: In both groups low- and high-range slopes are roughly equal over F5 region, while the spectrum
     appears steeper in high- compared to low-range over P3.
+  depends_on:
+  - fig3-bimodality-hc
+  - fig3-bimodality-sz
   expected:
   - quantity: beta_lo at F5, HC (printed in the Figure 1 image)
     value: 1.26
@@ -230,7 +240,8 @@ claims:
     channel is that of Figure 3, so it is used here. The pattern holds when, in both groups, that test
     (criterion of fig3-bimodality-hc) is significant with beta_hi above beta_lo at P3 and not
     significant at F5, as the asterisks of Figure 3 show. Reproduced when the pattern holds and the
-    eight slopes are within tolerance; partially reproduced when only the pattern holds.
+    eight slopes are within tolerance; partially reproduced when only the pattern holds; otherwise not
+    reproduced. Using the test of Figure 3 for this legend is an assumption.
 - id: fig3-bimodality-hc
   statement: In HC, the time-averaged spectral slope is steeper in the high range (20 to 45 Hz) than in
     the low range (1 to 4 Hz) at 36 of the 55 channels.
@@ -282,6 +293,8 @@ claims:
     under both readings, the fraction of significant channels and the average difference are
     each higher in the parieto-occipital and in the central region than in the temporal-frontal region.
     Partially reproduced when this holds for the parieto-occipital region only, or in one group only.
+    Otherwise not reproduced. The channel lists and the comparison of regional averages are not in the
+    paper, so the outcome is marked as resting on an assumption.
 - id: mean-slopes-no-group-difference
   statement: The time-averaged spectral slopes do not differ between HC and SZ in the low or the high
     frequency range after FDR adjustment.
@@ -436,7 +449,9 @@ claims:
     difference is positive at more than half of the 55 channels, and its average over the
     parieto-occipital channels, and over the left frontal channels under both readings, is higher than
     over the channels in neither region. Partially reproduced when the first part holds and only one of
-    the two regions stands out. The channel-wise tests with FDR (script_02, which calls them exploratory;
+    the two regions stands out. Otherwise not reproduced. The channel lists, the majority rule and the
+    comparison with the other channels are not in the paper, so the outcome is marked as resting on an
+    assumption. The channel-wise tests with FDR (script_02, which calls them exploratory;
     not marked in Figure 4) are shown.
 - id: figs1-low-range-variability-no-difference
   statement: The temporal variability of the low-range slope, sigma(beta_lo), does not differ between HC and
@@ -478,3 +493,30 @@ claims:
     Reproduced when the coefficient is within tolerance with p < 0.05; partially reproduced when it is
     negative with p < 0.05 but out of tolerance; otherwise not reproduced. The test is run whether or not
     the DA group difference is found, as the paper names the network.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Shared methods (P), added that the 30 s epoch is cut out before filtering, because script_00 and the
+    order of the Methods fix it and it decides where filter edge effects fall.
+  - Shared methods (P), notch filters, stated that the Methods give neither type nor width and named the
+    code's FIR filter, because only the stop bands were given.
+  - Shared methods (I), added the 42.67 Hz cutoff of the low-pass filter in amri_sig_fractal.m, because it
+    lies inside the 20 to 45 Hz fitting range and can affect beta_hi.
+  - methods-rejected-components, noted that the printed means and p-value do not agree exactly with each
+    other (26.63 against 26.55, p = 0.188 against 0.1804), from arithmetic on the paper's own numbers. The
+    expected values are unchanged.
+  - fig1-representative-slopes, added depends_on for the two Figure 3 claims whose test the criterion uses,
+    the missing "not reproduced" outcome, and that the use of this test is an assumption.
+  - fig3-bimodality-topography, added the missing "not reproduced" outcome and that the channel lists and
+    the regional comparison are not the paper's.
+  - fig4-topography, added the missing "not reproduced" outcome and that the channel lists, the majority
+    rule and the comparison are not the paper's.
+  - Not settled, fig3-bimodality-topography and fig4-topography. The paper defines no regions and gives no
+    test, so their criteria are operational readings.
+  - Not settled, shared methods (P). The effective order of the Butterworth filter is not fixed by the paper
+    or the code; both readings are kept.
+  - Not settled, shared methods (S). The epochs are fixed only by a file in the authors' repository
+    (miscellaneous/fnames_times_ec.mat), which was not opened in this check.
