@@ -9,7 +9,8 @@ checks its MD5 and returns tidy tables. The statistics follow the COMMON METHOD 
 - Tukey families T1, T2 and T3: claims file, same place. All use the ANOVA's residual mean square and
   residual degrees of freedom, with the Tukey-Kramer standard error for unequal groups;
 - ROUT outliers at Q = 1% within each treatment-by-day group (reading O2): claims file, same place. The
-  algorithm is Motulsky and Brown 2006 (doi:10.1186/1471-2105-7-123) for a constant (one parameter) model.
+  algorithm is Motulsky and Brown 2006 (doi:10.1186/1471-2105-7-123) for a constant (one parameter) model, read in
+  full in Europe PMC (PMC1472692).
 """
 import functools
 import hashlib
@@ -61,8 +62,9 @@ def _headers(ws, row=2):
     return out
 
 
-def load(data=None):
-    """Raw values of the two discontinuation sheets, one row per mouse, region and measure.
+def load(data=None, block="Raw data:"):
+    """Values of the two discontinuation sheets, one row per mouse, region and measure. Each sheet has two blocks, headed
+    "Raw data:" (used throughout) and "Normalised data:" (percent of the SAL mean, checked against the raw ones).
 
     `value` is NaN where the sheet has text (`text`, "Region damaged"); `red` marks the red cells the sheet
     says were left out of the ANOVA."""
@@ -70,10 +72,11 @@ def load(data=None):
     rows = []
     for day, name in DAY_SHEETS.items():
         ws = wb[name]
-        for r in range(3, ws.max_row + 1):
+        top = next(r for r in range(1, ws.max_row + 1) if ws.cell(r, 1).value == block)
+        for r in range(top + 2, ws.max_row + 1):
             if ws.cell(r, 2).value not in TREATMENTS:
                 break
-            for c, region, label, measure in _headers(ws):
+            for c, region, label, measure in _headers(ws, top + 1):
                 cell = ws.cell(r, c)
                 number = isinstance(cell.value, (int, float))
                 color = cell.font.color
@@ -85,6 +88,20 @@ def load(data=None):
     df = pd.DataFrame(rows)
     df["mouse"] = "d" + df.day.astype(str) + "_" + df.animal.str.split("_").str[1]
     return df
+
+
+def texts(data=None):
+    """The workbook's own words: the Summary sheet, the measure labels and the notes of the day sheets, verbatim."""
+    wb = openpyxl.load_workbook(io.BytesIO(data or read_bytes()), data_only=True)
+    summary = wb.worksheets[0]
+    lines = [f"[{summary.title}] " + " | ".join(str(c.value) for c in row if c.value is not None)
+             for row in summary.iter_rows() if any(c.value is not None for c in row)]
+    for name in DAY_SHEETS.values():
+        ws = wb[name]
+        lines.append(f"[{name}] measures: " + "; ".join(f"{region}: {label}" for _, region, label, _ in _headers(ws)))
+        lines += [f"[{name}] {c.coordinate}: {c.value}" for row in ws.iter_rows() for c in row
+                  if isinstance(c.value, str) and c.value.startswith("Red")]
+    return lines
 
 
 def load_epm(data=None):
@@ -174,42 +191,52 @@ def tukey(d, family, col="pct"):
     return out
 
 
-def rout(values, q=0.01):
-    """Indices of the outliers of one group by ROUT (Motulsky and Brown 2006) for a constant model: a robust
-    centre from a Lorentzian merit function, RSDR = 68.27th percentile of |residual| times N/(N-1), then a
-    false discovery rate test at q on the 30% of points farthest from the centre."""
+def rout_table(values, percentile="linear"):
+    """ROUT (Motulsky and Brown 2006) on one group with a constant model, one row per value: distance from the robust
+    centre, its P value, and `min_q`, the Q above which ROUT removes the value (NaN where it is not tested).
+
+    From the article, Methods: a robust centre from a Lorentzian merit function; RSDR = P68 * N / (N - 1), with P68 the
+    68.27 percentile of the absolute residuals, "using proportional interpolation between values that bracket" it;
+    then, for ranks i = int(0.70 N) to N from the nearest to the farthest, a value and all beyond it are removed when
+    its P is below Q (N - (i - 1)) / N. The article does not say how ranks map to percentiles, so `percentile` takes
+    any of numpy's interpolating methods; "linear", numpy's default, is used and the others are shown in the notebook."""
     y = np.asarray(values, float)
     n = len(y)
+    none = pd.DataFrame({"distance": np.nan, "p": np.nan, "min_q": np.nan}, index=range(n))
     if n < 4:
-        return []
+        return none
 
     def rsdr(c):
-        return np.percentile(np.abs(y - c), 68.27) * n / (n - 1)
+        return np.percentile(np.abs(y - c), 68.27, method=percentile) * n / (n - 1)
 
     centre = np.median(y)
     for _ in range(100):
         s = rsdr(centre)
         if s == 0:
-            return []
+            return none
         fit = optimize.minimize_scalar(lambda c: np.log1p(((y - c) / s) ** 2).sum(),
                                        bounds=(y.min(), y.max()), method="bounded", options={"xatol": 1e-10})
         if abs(fit.x - centre) < 1e-8 * s:
             break
         centre = fit.x
     r = np.abs(y - centre)
-    order = np.argsort(r)
-    p = 2 * stats.t.sf(r[order] / rsdr(centre), n - 1)
-    for i in range(int(0.7 * n), n):  # i counts from 0, so the i-th point has n - i points at or beyond it
-        if p[i] < q * (n - i) / n:
-            return sorted(order[i:].tolist())
-    return []
+    out = pd.DataFrame({"distance": r, "p": 2 * stats.t.sf(r / rsdr(centre), n - 1), "min_q": np.nan})
+    order, start = np.argsort(r), int(0.7 * n) - 1  # start counts from 0
+    needed = out.p.to_numpy()[order[start:]] * n / (n - np.arange(start, n))
+    out.loc[order[start:], "min_q"] = np.minimum.accumulate(needed)  # a removed value takes those beyond it along
+    return out
 
 
-def rout_mice(d, q=0.01, col="value"):
+def rout(values, q=0.01, percentile="linear"):
+    """Positions of the values of one group that ROUT removes at Q = q."""
+    return np.flatnonzero(rout_table(values, percentile).min_q < q).tolist()
+
+
+def rout_mice(d, q=0.01, col="value", percentile="linear"):
     """The mice ROUT flags when run within each treatment-by-day group."""
     out = []
     for _, g in d.groupby(["day", "treatment"]):
-        out += g.mouse.iloc[rout(g[col], q)].tolist()
+        out += g.mouse.iloc[rout(g[col], q, percentile)].tolist()
     return out
 
 

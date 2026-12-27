@@ -47,15 +47,16 @@ reasoning and the differences from the paper's method.
 | supptable1-epm-no-anxiety-day5 | blocked: data missing |
 
 **How the analysis differs from the paper's.** The tests are the paper's, on per-mouse values in place of counts. The type of sums of squares, the ROUT settings and the Tukey
-families are not in the paper; the readings of the claims file were used. Two outcomes rest on an assumption about which mice were left out (supptable3-ddrn-non-tph2-cfos and fig2c-vglut3-tph2-decrease). One outcome
+families are not in the paper; the readings of the claims file were used. Two outcomes rest on an assumption about which mice were left out (supptable3-ddrn-non-tph2-cfos and fig2c-vglut3-tph2-decrease). Under the outlier readings set before the analysis, fig2c-vglut3-tph2-decrease is not reproduced (p = 0.59), and supptable3-ddrn-non-tph2-cfos is reproduced under one and partially reproduced under the other. One outcome
 (fig2b-vglut3-negative-increase) uses a column after putting its day 5 values back beside their own mice.
 
 **What was found about the dataset.**
 
-- Two columns hold their values in the order SAL, CON, DIS while the animals are in another order: c-Fos in VGLUT3-negative TPH2 neurons on day 5, and ACC on day 2. Most of their values stand beside the wrong mouse, many beside the wrong treatment.
+- Two columns hold their values in the order SAL, CON, DIS while the animals are in another order: c-Fos in VGLUT3-negative TPH2 neurons on day 5, and, judging by Table 2 alone, ACC on day 2. Most of their values stand beside the wrong mouse, many beside the wrong treatment.
 - The dorsal DRN c-Fos column of day 2 does not match the other dorsal DRN columns mouse by mouse. The values appear to be shuffled within treatment groups.
 - Four of the paper's analyses left out a mouse that the record does not mark (`d2_1`, `d2_3`, and `d2_5` twice).
-- One PVN value, one ventrolateral PAG value and the ventral dentate gyrus values of the EPM experiment do not give the printed statistics.
+- One PVN value, one ventrolateral PAG value and one ventral dentate gyrus value of the EPM experiment (`Suppl_9`, 91.3 against about 104 in Supplementary Fig. 2e) are not the ones behind the printed statistics.
+- In the normalised block of the day 5 sheet, the dorsal DRN SAL mean leaves out the marked outlier for c-Fos and keeps it for the other three measures.
 - Hippocampal values are labelled per mm2 but are mean counts, except vCA3 on day 5, which is on another scale.
 - A column in each raphe block has the wrong label, and both day sheets use the same animal names for different mice.
 - VGLUT3 data for the dorsal DRN and MRN, the EPM behaviour, and the counts behind the percentages are not in it.
@@ -63,7 +64,7 @@ families are not in the paper; the readings of the claims file were used. Two ou
 **What was found about the paper.** The Tukey p-values printed for ventral DRN c-Fos could not be obtained. The sentence on the PLC does not fit its own p-value or the data. Two rows print 30 residual degrees of freedom where the F values need 29.
 Some SEMs divide by n and others by n - 1. The printed t for the dorsal dentate gyrus has two digits exchanged. ROUT's Q and the excluded mice are not given.
 
-**Checks made.** Group sizes, value ranges, the MD5 of the file, the arithmetic between the columns of each raphe region, the scale
+**Checks made.** Group sizes, value ranges, the MD5 of the file, the arithmetic between the columns of each raphe region, the raw against the normalised block of each sheet, ROUT value by value, the printed Tukey p-values against each family, the scale
 of the hippocampal values, and which exclusions give the printed F values.
 
 The attempt record is [`attempts/collins-2025-01.yaml`](../../attempts/collins-2025-01.yaml).
