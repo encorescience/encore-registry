@@ -15,7 +15,7 @@ temporopolar cortex (vBA38, dBA38), from three autopsy cases.
 | `fig6-dba38-highest-density` | Partially reproduced | dBA38 highest; p = 0.042, 0.070 and 0.047 |
 | `ba24-ba21-vba38-similar-density` | Reproduced | adjusted p = 0.91 for each pair |
 | `as-ss-proportion` | Partially reproduced | p = 0.34; SS in BA24 6.06% (6.79) |
-| `suppfig2-random-distribution` | Reproduced (assumption) | 23 of 27 stacks fit (21) when 200 nm counts as leaving |
+| `suppfig2-random-distribution` | Reproduced (assumption, seed-sensitive) | 19 of 27 stacks fit (21); 18 to 21 over seeds, 7 to 24 over other choices |
 | `table1-nearest-neighbour-distance` | Reproduced | 785.8, 763.2 and 686.4 nm (785, 763 and 686) |
 | `suppfig3-as-larger-than-ss` | Partially reproduced | AS larger; BA24 mean 107,595 nm2 (111,133) |
 | `sas-lognormal` | Partially reproduced (assumption) | parameters in range; log-normal best in 3 of 6 sets |
@@ -42,9 +42,14 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper's fourth region, BA21, is not in the dataset. Four of its seven stacks are in
-[EBRAINS:5F04-N97](https://doi.org/10.25493/5F04-N97), with positions and types only, and are used for
-distances and spatial distribution. Where a claim's criterion allows it, the values printed in the
+[EBRAINS:5F04-N97](https://doi.org/10.25493/5F04-N97), with positions, types and segmented volumes but no
+SAS area, counting frame, shape or target. They are used for distances and spatial distribution. Where a claim's criterion allows it, the values printed in the
 paper stand in for BA21.
+
+Five outcomes depend on one stack, BA24 AB2 S2, where the dataset has more synapses in the counting frame than
+the paper counts. They are `as-ss-proportion`, `suppfig3-as-larger-than-ss`, `supptable4-macular-as-smaller`,
+`supptable6-as-on-spines-larger` and `table1-vba38-as-smaller-than-ba24`. Each would meet its criterion with that
+stack counted in its box-shaped frame, which is not shown to be what the paper did.
 
 Checks that passed:
 
@@ -54,11 +59,13 @@ Checks that passed:
 - Synaptic density in the box-shaped counting frame agrees with that in the adaptive frame, stack by stack
   (r = 0.98).
 - No stack is deposited twice.
+- Over the frame volumes the paper prints, the counts give its density within 0.01 per um3 in all nine cases.
+- Nearest-neighbour distances per case are within 2 nm of the printed ones in the nine cases.
 - The counts of vBA38 and dBA38 differ from the paper's by two and one synapses.
 
 The attempt record, with the reasons, the differences from the paper's method and the problems found in the
 dataset, is [`attempts/cano-astorga-2023-01.yaml`](../../attempts/cano-astorga-2023-01.yaml).
 
-- `reproduce_cano_astorga_2023.ipynb`: the analysis. It takes about five minutes.
+- `reproduce_cano_astorga_2023.ipynb`: the analysis. It takes about seven minutes.
 - `synapses.py`: streams the spreadsheets and EspINA archives into tables, and holds the tests and spatial
   functions. Other notebooks on this dataset can import it.

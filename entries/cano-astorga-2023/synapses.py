@@ -14,8 +14,9 @@ whose raw table has no such column, the centroids of the synapses outside the bo
 Every file is streamed into memory; nothing is written to disk.
 
 BA21. Stacks AB2 and AB3 of area 21 are in another dataset, EBRAINS:5F04-N97 ("taken from
-Cano-Astorga et al. (2021)", Methods, Three-dimensional electron microscopy). They have centroids
-and synapse type only.
+Cano-Astorga et al. (2021)", Methods, Three-dimensional electron microscopy). Their tables and
+archives have the segmented synapses with type, centroid, volume and the area of the whole surface
+of the segmentation. They have no SAS, counting frame, shape or target (`seg_summary`).
 
 Where parameters come from is said at each function: the claim's criterion, a passage of the paper,
 an assumption, or a standard choice.
@@ -27,6 +28,7 @@ import re
 import struct
 import time
 import urllib.parse
+import urllib.request
 import zipfile
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -208,6 +210,41 @@ def read_seg(data):
     return seg, box
 
 
+def seg_summary(data):
+    """What an EspINA archive holds besides voxels: the number of segmentations per category, the
+    kinds of extension and tag, the margins (nm) of its counting frame (left, top, front, right,
+    bottom, back) or None, and the numbers of the synapses it marks as inside that frame."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    names = set(z.namelist())
+    out = dict(categories={}, extensions=set(), values=set(), tags=set(), margins=None, inside=set())
+    for uid, kind, name, state in _VERTEX.findall(z.read("content.dot").decode("utf8", "replace")):
+        ext = f"Extensions/{{{uid}}}.xml"
+        x = z.read(ext).decode("utf8", "replace") if ext in names else ""
+        out["extensions"] |= set(re.findall(r'<Extension Type="([^"]*)"', x))
+        out["values"] |= set(re.findall(r'<Info Name="([^"]*)"', x)) - {"Tags"}
+        m = re.search(r'"CountingFrame"[^>]*>\s*<State>Global,\d,,([^<]*)</State>', x)
+        if m:
+            out["margins"] = [float(v) for v in m[1].split(",")[:6]]
+        m = re.search(r"Category=([^;]*);Alias=([^;]*);", state)
+        if kind == "ellipse" and m:
+            out["categories"][m[1]] = out["categories"].get(m[1], 0) + 1
+            t = re.search(r'"SegmentationTags"[^/>]*>(?:(?!</Extension>).)*?<State>([^<]*)</State>', x, re.S)
+            out["tags"] |= {v.strip() for v in t[1].split(";")} if t else set()
+            inc = re.search(r'Inc\. [^"]*">([^<]*)<', x)
+            if m[1].startswith("Synapse/") and inc and _variant(inc[1]) == 1:
+                out["inside"].add(int((name or m[2]).split()[-1]))
+    return out
+
+
+def search_ebrains(query, size=50):
+    """Titles of the public datasets that the EBRAINS Knowledge Graph search finds for a query."""
+    url = "https://search.kg.ebrains.eu/api/search?" + urllib.parse.urlencode(
+        dict(group="public", q=query, type="Dataset", size=size))
+    req = urllib.request.Request(url, data=b"{}", headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as f:
+        return [h["title"] for h in json.load(f)["hits"]]
+
+
 def load(workers=3):
     """All 27 stacks. Returns the synapse table, the stack table, the box-CF centroids of the
     spreadsheets and the synapses of the archives."""
@@ -307,13 +344,27 @@ def ks_less(a, b):
 
 # ---------------------------------------------------------------- spatial statistics
 
-R_MAX, N_R = 2000.0, 128  # 0 to 2000 nm as plotted (criterion); 128 values, Spatstat's `nrval`
-R = np.linspace(0, R_MAX, N_R)
+R_MAX = 2000.0  # 0 to 2000 nm as plotted (criterion)
+N_R = 128       # Spatstat's default number of distances, `nrval`
 
 
-def _kaplan_meier(d, c):
-    """Kaplan-Meier estimate of the distribution of distance d censored at c, on R. The estimate
-    Spatstat calls "best" for G3est and F3est."""
+def distances(lo, hi):
+    """The distances Spatstat takes by default (the criterion asks for the package defaults): 128
+    values from 0 to half the diagonal of the box, about 50 nm apart here, kept up to 2000 nm.
+    The curves of Supplementary Figure 2 have vertices about that far apart."""
+    step = np.linalg.norm(hi - lo) / 2 / (N_R - 1)
+    return np.arange(0, R_MAX + 1e-9, step)
+
+
+def fine_distances(lo, hi):
+    """128 values over the plotted 0 to 2000 nm, about 16 nm apart. A variant."""
+    return np.linspace(0, R_MAX, N_R)
+
+
+def _kaplan_meier(d, c, R):
+    """Kaplan-Meier estimate of the distribution of distance d censored at c, on the distances R.
+    The estimate Spatstat calls "best" for G3est and F3est."""
+    N_R = len(R)
     obs = np.minimum(d, c)
     event = d <= c
     # bins: index k holds values in (R[k-1], R[k]]
@@ -337,51 +388,52 @@ def f_grid(lo, hi, n=20000):
     return g, np.minimum(g - lo, hi - g).min(1)
 
 
-def gfk(p, lo, hi, grid, grid_edge):
+def gfk(p, lo, hi, grid, grid_edge, R):
     """G and F (Kaplan-Meier) and K (translation correction, the first default of Spatstat's
-    K3est) of the points p in the box."""
+    K3est) of the points p in the box, at the distances R."""
     tree = cKDTree(p)
-    g = _kaplan_meier(tree.query(p, k=2)[0][:, 1], np.maximum(np.minimum(p - lo, hi - p).min(1), 0))
-    f = _kaplan_meier(tree.query(grid)[0], grid_edge)
+    g = _kaplan_meier(tree.query(p, k=2)[0][:, 1], np.maximum(np.minimum(p - lo, hi - p).min(1), 0), R)
+    f = _kaplan_meier(tree.query(grid)[0], grid_edge, R)
     ij = tree.query_pairs(R_MAX, output_type="ndarray")
     d = np.abs(p[ij[:, 0]] - p[ij[:, 1]])
     side, n = hi - lo, len(p)
     w = 2 / np.prod(side - d, axis=1)
     k = np.searchsorted(R, np.sqrt((d**2).sum(1)), side="left")
-    kk = np.cumsum(np.bincount(k, w, minlength=N_R + 1)[:N_R]) * np.prod(side) ** 2 / (n * (n - 1))
+    kk = np.cumsum(np.bincount(k, w, minlength=len(R) + 1)[:len(R)]) * np.prod(side) ** 2 / (n * (n - 1))
     return g, f, kk
 
 
-def csr_envelope(p, lo, hi, rng, nsim=99):
+def csr_envelope(p, lo, hi, rng, nsim=99, distances=distances):
     """Compares a point pattern in a box with a homogeneous Poisson process of its intensity: the
     pointwise envelope of 99 simulations (criterion). Returns, for G, F and K, where the pattern
     leaves the envelope on the side of a regular pattern (G and K below, F above) and on the side
-    of a clustered one."""
+    of a clustered one, with the curves themselves."""
     grid, edge = f_grid(lo, hi)
-    obs = gfk(p, lo, hi, grid, edge)
+    r = distances(lo, hi)
+    obs = gfk(p, lo, hi, grid, edge, r)
     lam = len(p)
     sims = []
     while len(sims) < nsim:
         n = rng.poisson(lam)
         if n > 2:
-            sims.append(gfk(rng.uniform(lo, hi, (n, 3)), lo, hi, grid, edge))
+            sims.append(gfk(rng.uniform(lo, hi, (n, 3)), lo, hi, grid, edge, r))
     out = {}
     for i, fun in enumerate("GFK"):
         s = np.array([q[i] for q in sims])
         below, above = obs[i] < s.min(0) - 1e-12, obs[i] > s.max(0) + 1e-12
         out[fun] = dict(regular=above if fun == "F" else below,
                         clustered=below if fun == "F" else above,
-                        obs=obs[i], lo=s.min(0), hi=s.max(0))
+                        r=r, obs=obs[i], lo=s.min(0), hi=s.max(0))
     return out
 
 
 def longest_run(mask):
-    """The longest unbroken range of distances (nm) over which a mask is true."""
+    """The largest number of consecutive distances at which a mask is true."""
     best = run = 0
     for m in mask:
         run = run + 1 if m else 0
         best = max(best, run)
-    return best * (R[1] - R[0])
+    return best
 
 
 def nearest(p, q=None):
@@ -392,19 +444,20 @@ def nearest(p, q=None):
 def csr_run(args):
     """The three functions for every pattern of a list, with one generator started at `s`.
     `patterns` holds (labels, points, low corner, high corner); `null` replaces each pattern by a
-    Poisson one of the same intensity and box, to show how often a random pattern is flagged."""
-    patterns, s, null = args
+    Poisson one of the same intensity and box, to show how often a random pattern is flagged; `grid`
+    is the function that gives the distances."""
+    patterns, s, null, grid = args
     rng = np.random.default_rng(s)
     rows = []
     for lab, p, lo, hi in patterns:
         if null:
             p = rng.uniform(lo, hi, (max(rng.poisson(len(p)), 3), 3))
-        e = csr_envelope(p, lo, hi, rng)
-        rows.append(dict(lab, n=len(p), seed=s,
-                         **{f"{f}_nm": longest_run(e[f]["regular"]) for f in "GFK"},
-                         clustered_nm=max(longest_run(e[f]["clustered"]) for f in "GFK")))
+        e = csr_envelope(p, lo, hi, rng, distances=grid)
+        rows.append(dict(lab, n=len(p), seed=s, step_nm=e["G"]["r"][1],
+                         **{f: longest_run(e[f]["regular"]) for f in "GFK"},
+                         clustered=max(longest_run(e[f]["clustered"]) for f in "GFK"), curves=e))
     out = pd.DataFrame(rows)
-    out["regular_nm"] = out[["G_nm", "F_nm", "K_nm"]].max(axis=1)
+    out["regular"] = out[["G", "F", "K"]].max(axis=1)
     return out
 
 
