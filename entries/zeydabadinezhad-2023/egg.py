@@ -11,6 +11,7 @@ Where each parameter comes from:
 - Matched: found here by comparing features recomputed from the raw signal with the deposited table.
 - Standard: a choice that is not in either source, said so where it is used.
 """
+import functools
 import io
 import json
 import os
@@ -31,11 +32,13 @@ import fsspec
 import numpy as np
 import pandas as pd
 import scipy.stats as st
+import sklearn
 from joblib import Parallel, delayed
+from numba import njit
 from scipy.fft import dct, idct
 from scipy.integrate import cumulative_trapezoid, simpson, trapezoid
 from scipy.signal import welch
-from sklearn.neighbors import KDTree
+from sklearn.base import BaseEstimator
 from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression, RidgeClassifier, RidgeClassifierCV
 from sklearn.metrics import accuracy_score, fbeta_score, roc_auc_score
@@ -49,6 +52,9 @@ MANIFEST_VERSION = "u1noe7ELGm7FjzcBG5rdQIPnJDvSGtxm"
 ZENODO = "https://zenodo.org/api/records/8421901/files/data_shared_PLOSONE.zip/content"  # the paper's data statement
 FS = 2000          # Methods, Data collection
 N_JOBS = 4
+# scikit-learn reads the signature of a class anew for every tree of a forest. Remembering it changes no result and
+# saves about a third of the time of the classification.
+BaseEstimator._get_param_names = classmethod(functools.cache(BaseEstimator._get_param_names.__func__))
 
 # --------------------------------------------------------------------------- reading the dataset
 
@@ -212,10 +218,12 @@ def dct_band(x, low, high, fs=FS, notch=None):
 
 
 def preprocess(x, high, low=0.01, mean_of="within", notch=None):
-    """P1 on one stretch of signal. `notch` also removes 0.25 Hz either side of each multiple of that rate. Returns the signal and the masks of the first and second threshold."""
+    """P1 on one stretch of signal. Returns the signal and the masks of the first and second threshold. `notch` also
+    removes 0.25 Hz either side of each multiple of that rate, once with the band and once more after the second
+    threshold, since the stretches it replaces put power back at the rate."""
     y, first = replace_beyond(x, 1e8, mean_of)
     y, second = replace_beyond(dct_band(y, low, high, notch=notch), 2000, mean_of)
-    return y, first, second
+    return dct_band(y, low, high, notch=notch) if notch else y, first, second
 
 
 # --------------------------------------------------------------------------- P3: features of one window
@@ -245,14 +253,36 @@ def fast_features(y, nperseg=None):
             "MPF": trapezoid(c * p, c) / trapezoid(p, c) / 60}
 
 
+@njit
+def neighbour_counts(z, m, tol):
+    """For each template of m and of m + 1 values, the templates within tol of it (Chebyshev distance, itself included).
+    For each lag, a run of m or more values within tol of the value one lag later is a pair of neighbours. The counts
+    are those of a KDTree query, as antropy makes, in less time."""
+    n = len(z)
+    a, b = np.ones(n - m + 1), np.ones(n - m)
+    for lag in range(1, n):
+        run = 0
+        for i in range(n - lag):
+            if abs(z[i] - z[i + lag]) <= tol:
+                run += 1
+                if run >= m:
+                    a[i - m + 1] += 1
+                    a[i - m + 1 + lag] += 1
+                    if run > m:
+                        b[i - m] += 1
+                        b[i - m + lag] += 1
+            else:
+                run = 0
+    return a, b
+
+
 def entropies(z, m=10):
-    """antropy.app_entropy(z, m) and antropy.sample_entropy(z, m) from the same two neighbour counts, which halves the
-    time. Tolerance 0.2 standard deviations, Chebyshev distance, as in antropy."""
+    """antropy.app_entropy(z, m) and antropy.sample_entropy(z, m) from the same two neighbour counts. Tolerance 0.2
+    standard deviations, Chebyshev distance, as in antropy."""
     tol, n = 0.2 * np.std(z), len(z) - m + 1
-    a, b = (np.lib.stride_tricks.sliding_window_view(z, k).copy() for k in (m, m + 1))
-    count = lambda e: KDTree(e, metric="chebyshev").query_radius(e, tol, count_only=True).astype(float)
-    ca, cb = count(a), count(b)
+    ca, cb = neighbour_counts(z, m, tol)
     apen = np.mean(np.log(ca / n)) - np.mean(np.log(cb / (n - 1)))
+    a = np.lib.stride_tricks.sliding_window_view(z, m)
     near_last = np.sum(np.abs(a[:-1] - a[-1]).max(1) <= tol)          # sample entropy leaves out the last template
     pairs_a, pairs_b = ca[:-1].sum() - near_last - (n - 1), cb.sum() - (n - 1)
     return apen, -np.log((pairs_b / (n - 1) / (n - 2)) / (pairs_a / (n - 1) / (n - 2)))
@@ -290,9 +320,10 @@ def _window(w, high, slow, notch=None):
     return out
 
 
-def recompute(raw, high, slow=False, minutes=range(20), notch=False):
-    """Per 1-minute window, each filtered on its own (Matched). notch: also without the session's stimulation line."""
-    jobs = [(s, m) for s in raw for m in minutes]
+def recompute(raw, high, slow=False, minutes=range(20), notch=False, only=None):
+    """Per 1-minute window, each filtered on its own (Matched). notch: also without the session's stimulation line.
+    only: the (session, minute) pairs wanted, minutes from 1; all when not given."""
+    jobs = [(s, m) for s in raw for m in minutes if only is None or (s, m + 1) in only]
     rows = Parallel(N_JOBS)(delayed(_window)(raw[s][m * 60 * FS:(m + 1) * 60 * FS], high, slow,
                                                  int(s.split("-")[2]) if notch else None) for s, m in jobs)
     t = pd.DataFrame(rows)
@@ -630,10 +661,15 @@ def cv_scores(X, y, folds, kind, seed):
     for tr, te in folds:
         if len(np.unique(y[te])) < 2 or len(np.unique(y[tr])) < 2:
             continue
-        m = make_classifier(kind, seed).fit(X[tr], y[tr])
-        score = m.predict_proba(X[te])[:, 1] if hasattr(m, "predict_proba") and not str(kind).startswith("svm") \
-            else m.decision_function(X[te])
-        pred = m.predict(X[te])
+        with sklearn.config_context(assume_finite=True, skip_parameter_validation=True):      # for speed alone
+            m = make_classifier(kind, seed).fit(X[tr], y[tr])
+            if isinstance(m, (RandomForestClassifier, ExtraTreesClassifier)):
+                p = m.predict_proba(X[te])
+                score, pred = p[:, 1], m.classes_[p.argmax(1)]                                 # what a forest's predict does
+            else:
+                score = m.predict_proba(X[te])[:, 1] if hasattr(m, "predict_proba") and not str(kind).startswith("svm") \
+                    else m.decision_function(X[te])
+                pred = m.predict(X[te])
         fb = lambda b, avg: fbeta_score(y[te], pred, beta=b, average=avg, zero_division=0)
         out.append([roc_auc_score(y[te], score), accuracy_score(y[te], pred), fb(1, "weighted"), fb(2, "weighted"),
                     fb(1, "binary"), fb(2, "binary")])
