@@ -13,7 +13,7 @@ complexity features and compares the clusters.
 | PD have higher MDS-UPDRS scores (`table1-pd-higher-updrs`) | Reproduced | main |
 | UMAP scores better than PCA or no reduction, for all three algorithms (`umap-best-reduction`) | Reproduced | main |
 | K-Means: three clusters best, sizes 41, 40, 35 (`kmeans-three-clusters`) | Not reproduced | main |
-| GMM: three clusters best, sizes 47, 36, 33 (`gmm-three-clusters`) | Partially reproduced | main |
+| GMM: three clusters best, sizes 47, 36, 33 (`gmm-three-clusters`) | Partially reproduced, not firm (see below) | main |
 | DBSCAN: two clusters of 83 and 26, seven noise (`dbscan-two-clusters`) | Not reproduced | main |
 | K-Means has the best validity indices (`table-s5-kmeans-best-validity`) | Partially reproduced | robustness |
 | K-Means most stable, then DBSCAN, then GMM (`kmeans-most-stable`) | Not reproduced | robustness |
@@ -36,7 +36,7 @@ complexity features and compares the clusters.
 | PD-2 at rest: low theta, high alpha (`fig2a-pd2-alpha`) | Reproduced | main |
 | PD-0 at rest: low theta and alpha, high beta and gamma (`fig2a-pd0-beta-gamma`) | Partially reproduced | main |
 | Walking: relative beta above controls in PD-0 and PD-2, below in PD-1 (`fig2b-walking-relative-beta`) | Reproduced | main |
-| Walking: no difference in absolute power (`fig2b-walking-absolute-same`) | Reproduced | main |
+| Walking: no difference in absolute power (`fig2b-walking-absolute-same`) | Reproduced, not robust (see below) | main |
 | Differences between clusters are global shifts in power (`fig3-power-shifts-global`) | Partially reproduced | main |
 | The aperiodic exponent differs between clusters (`exponent-differs`) | Partially reproduced | main |
 | Exponent below controls in PD-0 only (`exponent-pd0-below-hc`) | Reproduced | main |
@@ -56,13 +56,18 @@ complexity features and compares the clusters.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The features computed here agree closely with the feature table in the paper's repository. The clusters depend on the
-random state and on the UMAP embedding, whose version the paper does not state (0.5.7 is assumed). DBSCAN gives two clusters on
-the embedding stored in the authors' model file and one on every embedding fitted here.
+The features computed here agree closely with the feature table in the paper's repository. The clusters depend on the random
+state and on the UMAP embedding, whose version the paper does not state (0.5.7 is assumed). DBSCAN gives two clusters on the
+embedding stored in the authors' model file and one in every fit to all patients with the final settings. While preparing
+(not run in the notebooks), UMAP 0.6.1 gave clusters like the paper's, though the authors' model files do not fit that
+version, so the DBSCAN failures may belong to the assumed version and not to the paper.
 
 Some outcomes are not firm. The absence of a difference in absolute power during walking rests on three extreme recordings.
-The choice of three GMM components changes with the seed. The permutation importance is mostly the cost of projecting changed
-data through UMAP, which is there with nothing permuted.
+The choice of three GMM components rests on one search and changes with the seed. The scores of the GMM and DBSCAN searches
+also depend on the processor, even with the same seeds, so a new run can print other values than those in the attempt record.
+On one kind of processor three components also win when the two chosen candidates are fitted again; on another, two
+components win three times in four. The permutation importance is mostly the cost of projecting changed data through UMAP,
+which is there with nothing permuted.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/vered-2026-01.yaml`](../../attempts/vered-2026-01.yaml).
@@ -75,4 +80,4 @@ recordings, ranges and missing values of the clinical columns, and every recordi
 - `pdeeg.py`: loading, preprocessing and features. Other notebooks on this dataset can import it.
 - `subtypes.py`: the feature matrix, the models, the tests and the criteria of the claims.
 
-Each notebook streams all recordings and takes about 70 minutes on four cores.
+Each notebook streams all recordings and takes about an hour on four cores.
