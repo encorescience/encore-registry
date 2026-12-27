@@ -8,7 +8,7 @@ prefrontal units from three monkeys in 25 sessions of a spatial working memory t
 | Claim | Outcome |
 |---|---|
 | In 25 sessions the recordings gave 8,225 single and multi-units, a mean of 329 per session (`recording-yield`) | Reproduced |
-| All three monkeys performed the MTS and MGS tasks well, and incorrect trials were rare (`fig1b-performance`) | Reproduced |
+| All three monkeys performed the MTS and MGS tasks well, and incorrect trials were rare (`fig1b-performance`) | Partially reproduced |
 | On average 44% of the units in a session have cue-specific activity in the memory delay (`delay-selective-units`) | Reproduced |
 | Units selective to several task components tend to lie closer together than units selective to only one (`edfig1-functional-class-distance`) | Blocked, data missing |
 | Across sessions, the accuracy of decoding the cue location from its opposite is above chance throughout the memory delay (`fig2c-accuracy-across-sessions`) | Reproduced |
@@ -34,9 +34,9 @@ prefrontal units from three monkeys in 25 sessions of a spatial working memory t
 | During Off states in the delay, firing rates do not differ from spontaneous levels (`fig4e-off-rates-at-baseline`) | Reproduced |
 | Firing rates in the delay are lower during Off than On states (`fig4e-off-below-on`) | Not reproduced |
 | The loss of spatial tuning from On to Off states is present in each of the three monkeys (`edfig7-tuning-each-monkey`) | Reproduced |
-| Significant low-latency CCGs occur in 1.36% of neuronal pairs, from a mean of 52,314 pairs per session, 12,740 in all (`ccg-prevalence`) | Partially reproduced |
+| Significant low-latency CCGs occur in 1.36% of neuronal pairs, from a mean of 52,314 pairs per session, 12,740 in all (`ccg-prevalence`) | Reproduced |
 | The probability of a significant CCG falls with the distance between the two units (`ccg-distance`) | Blocked, data missing |
-| In an example session the connectivity maps for the 0 and 180 degree cues differ more than shuffled data, z = 2.85 (`fig5d-example-session`) | Blocked, methods underspecified |
+| In an example session the connectivity maps for the 0 and 180 degree cues differ more than shuffled data, z = 2.85 (`fig5d-example-session`) | Blocked, metadata insufficient |
 | Over the whole memory delay, the ensembles of functionally connected units differ between remembered locations more than chance predicts (`fig5f-manhattan-delay`) | Reproduced |
 | During On states alone, the ensembles do not differ between remembered locations significantly more than chance (`fig5f-manhattan-on`) | Reproduced |
 | During Off states alone, when firing rates carry almost no cue information, the ensembles still differ between remembered locations more than chance (`fig5f-manhattan-off`) | Reproduced |
@@ -59,8 +59,9 @@ labels are shuffled for the On and Off states, and which pairs of units enter th
 record, with the reasons and the differences from the paper's method, is
 [`attempts/panichello-2024-01.yaml`](../../attempts/panichello-2024-01.yaml).
 
-- `reproduce_decoding.ipynb`: decoding, On and Off states, tuning and firing rates. About 40 minutes on four
-  cores.
-- `reproduce_ensembles.ipynb`: functional connections and cue-specific ensembles. About 33 minutes.
+- `reproduce_decoding.ipynb`: performance, decoding, On and Off states, demixed PCA. About 25 minutes on four cores.
+- `reproduce_split.ipynb`: tuning and firing rates of held-out units during On and Off states. About 42 minutes.
+- `reproduce_ensembles.ipynb`: functional connections and cue-specific ensembles, with a control for the time spent
+  in a state. About 37 minutes.
 - `wmstates.py`: loading, the decoder, the state labels, the mixtures and the demixed PCA.
 - `ensembles.py`: the jitter-corrected cross-correlograms and the Manhattan distance.

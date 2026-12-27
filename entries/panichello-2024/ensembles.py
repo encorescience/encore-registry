@@ -157,17 +157,29 @@ def _exact(t, tb, off, ntr, j, k, trials, m, raw, w, out, buf, sd, near=3.5):
     for x in range(NBIN):
         nj += sj[x]
         nk += sk[x]
-    # truncated spike counts, as xcorr_gm.m: lag l pairs j at t with k at t + l
+    # truncated spike counts, as xcorr_gm.m: lag l pairs j at t with k at t + l. Where a count is zero xcorr_gm.m
+    # divides 0 by 0. Within the baseline lags that makes the baseline mean NaN, which no peak exceeds, so the
+    # CCG is not significant; at a lag of 100 ms the value is left out of the maximum, as MATLAB's max does.
     a, b = nj, nk
     out[LAG] = (raw[LAG] - out[LAG]) / np.sqrt(max(a * b, np.float32(1)))
     for l in range(1, LAG + 1):
         a -= sj[NBIN - l]
         b -= sk[l - 1]
+        if a * b < 0.5:                 # no spike left in one train
+            if l < LAG:
+                return 0
+            out[LAG + l] = -1e30
+            continue
         out[LAG + l] = (raw[LAG + l] - out[LAG + l]) / np.sqrt(max(a * b, np.float32(1)))
     a, b = nj, nk
     for l in range(1, LAG + 1):
         a -= sj[l - 1]
         b -= sk[NBIN - l]
+        if a * b < 0.5:
+            if l < LAG:
+                return 0
+            out[LAG - l] = -1e30
+            continue
         out[LAG - l] = (raw[LAG - l] - out[LAG - l]) / np.sqrt(max(a * b, np.float32(1)))
     return _judge(out, 7.0)
 
@@ -427,6 +439,26 @@ def graphs(x, cue, unit_ok, nshuf, rng, independent=False, full=None, first=3.5,
     dist = np.zeros((nchunk, nshuf + 1, 28, 2, 3), np.int64)
     _graphs(t, t // np.int16(JIT), off, ntr, loc, pj, pk, elig, perms, nshuf, picks, first, screen, sig, dist, allsig, nchunk, stage, cap, ntot, low)
     return {"pj": pj, "pk": pk, "elig": elig, "sig": sig, "all": allsig, "dist": dist.sum(0), "stage": stage.sum(0), "baseline": low}
+
+
+def match_time(on, cue, rng):
+    """Control added here, not in the paper: the same mean time in a state at every cue location. on: trials x
+    delay samples, True in the state. At each location whole state periods are dropped at random, as long as the
+    mean time per trial stays at or above that of the location with the least. Whole periods are dropped so that
+    the lengths of the others, which set how many lags a period can fill, do not change."""
+    on = on.copy()
+    least = min(on[cue == c].sum(1).mean() for c in range(1, 9))
+    for c in range(1, 9):
+        rows = np.flatnonzero(cue == c)
+        spare = on[rows].sum() - least * len(rows)
+        d = np.diff(np.pad(on[rows], ((0, 0), (1, 1))).astype(np.int8), axis=1)
+        tr, a = np.nonzero(d == 1)
+        b = np.nonzero(d == -1)[1]
+        for i in rng.permutation(len(tr)):
+            if b[i] - a[i] <= spare:
+                on[rows[tr[i]], a[i]:b[i]] = False
+                spare -= b[i] - a[i]
+    return on
 
 
 def zdist(dist, which=slice(None)):

@@ -36,7 +36,9 @@ def files():
 
 def monkey_of(name):
     """README: 10 sessions of A, 8 of H, 7 of J. The files name no monkey; the dates fall in three
-    blocks of 10 (2021), 8 (2022) and 7 (2024), so the block gives the monkey (assumption)."""
+    blocks of 10 (2021), 8 (2022) and 7 (2024), so the block gives the monkey (assumption). One thing in
+    the paper conflicts with it: the legend of Fig 2a describes a session of monkey A with 480 units, and the
+    only file with 480 is 221019, given to H here (see the decoding notebook's data check)."""
     return {"21": "A", "22": "H", "24": "J"}[name[:2]]
 
 
@@ -458,8 +460,7 @@ def _space(x, newton):
 
 
 def is_converged(nu, solver):
-    """O11: 'default' (a), 'converged' (b); 'sgd' is one SGD pass whatever the number of units, a variant
-    added here because sessions of 100 units or fewer behave differently under the converged fit."""
+    """O11: 'default' (a), converged at 100 or fewer units; 'converged' (b), always."""
     return solver == "converged" or (solver == "default" and nu <= 100)
 
 
@@ -476,8 +477,8 @@ def decode(z, cue, seed, nshuf=0, solver="default", per_time=False, want=None, t
     locations and tests them all, so each trial still gets 50 fits that never saw it, on training sets a few
     trials smaller than leave-one-out. SGD fits leave out one: the size of the last, incomplete batch sets
     the noise of the fit, so shuffled and real training sets must have the same size. tol is the largest
-    gradient left in a shuffled converged fit (1e-3 for real labels); at 1e-2 the confidence is off by
-    0.009 on average, against a null SD of about 0.3."""
+    gradient left in a shuffled converged fit (1e-3 for real labels). The decoding notebook compares both
+    shortcuts with the slower fits in one session."""
     ntr, nt, nu = z.shape
     out = np.zeros((ntr, nshuf + 1, nt), np.float32)
     want = np.ones(ntr, bool) if want is None else want
@@ -716,13 +717,14 @@ def runs(lab, value):
 
 
 def signrank(x, exact=False):
-    """Two-sided Wilcoxon signed-rank test: MATLAB's signrank, whose default is the normal
-    approximation with a continuity correction above 15 values and exact at 15 or fewer."""
+    """Two-sided Wilcoxon signed-rank test as MATLAB's signrank: by default the normal approximation
+    above 15 values and exact at 15 or fewer. No continuity correction is applied: with 25 of 25 sessions
+    on one side the uncorrected formula gives the paper's 1.2e-5 and the corrected one 1.3e-5."""
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
     if exact:
         return stats.wilcoxon(x, method="exact").pvalue
-    return stats.wilcoxon(x, method="asymptotic", correction=True).pvalue
+    return stats.wilcoxon(x, method="asymptotic", correction=False).pvalue
 
 
 def anova_p(x, group):
