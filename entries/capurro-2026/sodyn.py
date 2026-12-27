@@ -257,7 +257,7 @@ def _load_ds2(job):
 
 def _load_ds1(job):
     subject, parts = job
-    hyps, channels, t0, end = [], {}, None, 0
+    hyps, stages, channels, t0, end = [], [], {}, None, 0
     for edf, scoring in parts:  # a recording interrupted by an awakening is in two files (Methods, Dataset 1)
         x, sf, h = edf_signals(checked(edf["url"], edf["sha256"]), ["C3", "C4"])
         table = np.loadtxt(io.BytesIO(checked(scoring["url"], scoring["sha256"])), dtype=int, ndmin=2)
@@ -268,8 +268,9 @@ def _load_ds1(job):
         hyp, found = process(x, sf, hyp, "elderly")
         t0 = t0 or h["start"]
         shift = int(round((h["start"] - t0).total_seconds() / EPOCH))
-        hyps.append(np.full(max(shift - end, 0), 0))  # the time between the two files counts as wake
-        hyps.append(hyp)
+        for kept, h1 in ((hyps, hyp), (stages, code[:len(hyp)])):
+            kept.append(np.zeros(max(shift - end, 0), int))  # the time between the two files counts as wake
+            kept.append(h1)
         end = shift + len(hyp)
         for ch, f in found.items():
             for key in ("so", "so_75", "so_pos10"):
@@ -283,7 +284,8 @@ def _load_ds1(job):
                 channels[ch] = f
     hyp = np.concatenate(hyps)
     return {"dataset": 1, "subject": subject, "person": subject, "night": 0, "group": "elderly", "sf": sf, "hyp": hyp,
-            "first": 0, "main_end": len(hyp), "channels": channels, "scored": hyp, "n_files": len(parts), "files": {}}
+            "first": 0, "main_end": len(hyp), "channels": channels, "scored": hyp, "stages": np.concatenate(stages),
+            "n_files": len(parts), "files": {}}
 
 
 def jobs_ds3():
@@ -323,7 +325,8 @@ def jobs_ds1():
 
 def cleaner_channel(rec, limit=500.0):
     """The channel with fewer NREM epochs that swing more than `limit` uV, then the smaller median swing. A stand-in
-    for the paper's choice of C3 or C4 "based on visual inspection" (O12), which is not listed. ASSUMPTION."""
+    for "the best-quality central channel (C3 or C4) was selected for each subject based on visual inspection" (Methods,
+    Preprocessing; O12), a choice the paper does not list. ASSUMPTION, used for all dataset 2 claims."""
     return min(rec["channels"], key=lambda c: ((rec["channels"][c]["nrem_swing"] > limit).sum(),
                                                np.median(rec["channels"][c]["nrem_swing"])))
 
@@ -431,8 +434,9 @@ class Night:
 
 
 def architecture(rec, end="main"):
-    """Sleep structure from the hypnogram (Methods, Sleep structure); TST (a) in sleep stages, (b) onset to end (O9)."""
-    hyp = window(rec, end)
+    """Sleep structure from the hypnogram (Methods, Sleep structure); TST (a) in sleep stages, (b) onset to end (O9).
+    Epochs of dataset 1 marked as artifacts are left out of the EEG measures and keep their stage here."""
+    hyp = rec["stages"] if "stages" in rec else window(rec, end)
     on = np.where(hyp == 2)[0][0]
     last = np.where(hyp > 0)[0][-1]
     h = hyp[on:last + 1]

@@ -4,7 +4,7 @@ Tests the findings of [Capurro et al. (2026)](https://doi.org/10.1093/pnasnexus/
 organization of slow oscillations (SOs) in young and elderly sleep. The paper pools three datasets. Its dataset 3 is
 [Sleep-EDF Expanded 1.0.0](https://physionet.org/content/sleep-edfx/1.0.0/), and its dataset 2 is
 [OpenNeuro ds005555 1.1.0](https://openneuro.org/datasets/ds005555/versions/1.1.0). Both are tested here. The young
-adults of dataset 1 are not in an open archive, so the claims on dataset 1 and on the pooled data are blocked.
+adults of dataset 1 are not in an open archive, so the claims on dataset 1 and all but one on the pooled data are blocked.
 
 | Claim | Outcome |
 |---|---|
@@ -15,12 +15,13 @@ adults of dataset 1 are not in an open archive, so the claims on dataset 1 and o
 | Sleep-EDF: density by group interaction | Reproduced, on an assumption |
 | Sleep-EDF: more consecutive SOs in young adults at 2 to 7 SOs per epoch | Reproduced |
 | ds005555: elderly adults have more isolated SOs (0.80 against 0.57) | Reproduced, on an assumption |
-| ds005555: elderly adults have shorter SO trains | Reproduced, on an assumption |
+| ds005555: elderly adults have shorter SO trains | Not reproduced, on an assumption (the means agree, the test of length 2 fails) |
 | ds005555: the group difference does not depend on the 2 s threshold | Reproduced |
 | ds005555: density, group and interaction in the regression | Partially reproduced |
 | ds005555: more consecutive SOs in young adults at 3 to 8 SOs per epoch | Reproduced, on an assumption |
 | Dataset 1 alone (five claims) | Blocked: dataset missing |
-| Pooled datasets (41 claims) | Blocked: dataset missing |
+| Isolated and consecutive SOs differ in waveform | Partially reproduced (elderly adults only) |
+| Other claims on the pooled datasets (40 claims) | Blocked: dataset missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -28,7 +29,10 @@ reasoning and the differences from the paper's method.
 Two choices matter. The paper does not say which of the two Sleep-EDF nights it used. The second is assumed for all
 claims, because the young adults' train lengths equal the paper's Table S8 to three decimals on that night. The
 density by group interaction is absent on the first night. For ds005555 the paper chose C3 or C4 by eye and does not list
-the choice. The shorter trains of elderly adults are reproduced with C3 only.
+the choice. The cleaner channel of each recording, by an automatic rule, is assumed for all claims. The shorter trains of
+elderly adults would be reproduced with C3 for all.
+
+One 6-minute run in SC4582, probably an artifact, keeps the first claim from being fully reproduced.
 
 Checks of the data: ages, sexes and counts against the paper, sampling rates, units, the clock of the scoring against
 the EEG, repeated recordings and people, lights-off times against the scored sleep, and SHA-256 of every file read.
