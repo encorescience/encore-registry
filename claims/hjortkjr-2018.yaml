@@ -1,0 +1,553 @@
+# Claims for Hjortkjaer, Marcher-Rorsted, Fuglsang & Dau (2018), Eur. J. Neurosci.,
+# "Cortical oscillations and entrainment in speech processing during working memory load",
+# doi:10.1111/ejn.13855.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-27, protocol as stated in docs/protocol.md.
+#
+# Text read. The full text from Europe PMC (PMC7155003, open access JATS), in
+# paper/10.1111-ejn.13855.txt (abstract, Introduction, Methods, Results, legends of Figures 1 to
+# 4, Discussion, Limitations, data statement), and its one supplied supplement,
+# EJN-51-1279-s001.pdf, which is the journal's peer review file (reviews and the authors'
+# responses). The responses describe methods and are cited below as "Response". The text lists
+# a second supporting file with no name or description; it was not supplied, and no result or
+# method in the text cites it. No PDF of the article was supplied, so the figures were not seen.
+# Values shown only in figures (condition means of d', pupil size, power, TRF peaks and
+# prediction accuracies, and the noise floor) are not known here.
+#
+# Code read. The Methods link http://www.ine-web.org/software/decoding for the TRF models. That
+# address now serves an unrelated site. Its Internet Archive copy of 2018-12-28 is the page of the
+# Telluride Decoding Toolbox and points to github.com/Neuromorphs/telluride-decoding-toolbox,
+# read at commit 4d64f96b4d0ca3932ad56fe2a31558c4b8510c5f (2017-03-24, the last before the paper).
+# It is a general toolbox (FindTRF.m, LagGenerator.m, demonstrations). It holds none of this
+# paper's scripts: not the preprocessing, power, cross-validation, noise floor or statistics.
+#
+# Data the paper used. 22 healthy volunteers (6 female, 19 to 28 years); pupil size in 15 of
+# them. Each heard 40 trials, 10 in each cell of a 2 x 2 within-subject design, n-back level
+# (1-back, 2-back) by noise level (low, 10 dB SNR; high, 0 dB SNR). A trial has a silent baseline,
+# 1.5 s of noise alone, then 45 to 55 s of speech, a list of 30 spoken Danish numbers, in noise.
+# There are 20 lists, and the same lists serve both n-back levels. EEG: 64 scalp electrodes
+# (BioSemi, 10/20), two mastoids and EOG, recorded at 512 Hz, analysed at 128 Hz. Button presses
+# to targets. Speech envelopes. Subjects analysed: 22 for behaviour (df 1,21), 12 for pupil (df
+# 1,11), 19 for all EEG measures (df 1,18). The excluded subjects are not named.
+# The archive's description of Zenodo 1158410 says that it holds, per subject (N = 22), the aligned
+# EEG, mastoid and EOG channels and the clean speech envelope for 40 trials at 128 Hz, with a
+# condition code (1 low noise 1-back, 2 low noise 2-back, 3 high noise 1-back, 4 high noise
+# 2-back). It names no pupil data, button presses, noise or noisy mixture. Whether they are there
+# is for the author to find.
+#
+# Method fixed by the paper. Criteria refer to these by number.
+# M1 Epochs. From 5 s before to 45 s after speech onset, high-pass 0.5 Hz, re-referenced to the
+#    mean of the two mastoids (one subject with noisy mastoids to the mean of the 64 scalp
+#    electrodes), 128 Hz (EEG data pre-processing, paragraph 1).
+# M2 Cleaning. Bad channels found by eye (2.4 +/- 1.9 per subject) and interpolated from nearest
+#    neighbours. Infomax ICA on the data high-passed at 1 Hz; components judged ocular (most, and
+#    highly correlated with the EOG), muscle or cardiac removed (6.9 +/- 2.6%, 2 to 7 components)
+#    and the filter applied to the 0.5 Hz data. Remaining bad trials found by eye and removed, as
+#    were trials with under 25% of targets detected (7.6 +/- 4.2 trials per subject). Three
+#    subjects with more than 50% of the data rejected in any condition removed, 19 left, with 8.1
+#    +/- 1.4 trials per condition (EEG data pre-processing, paragraph 2).
+# M3 Band power. Theta 4-7 Hz and alpha 8-13 Hz by high-order FIR filters. The sum of the squared
+#    absolute values in 5 s windows with 90% overlap (0.5 s steps). Each subject's power in each
+#    trial divided by that subject's average band power over all trials (paragraph 3; the division
+#    per subject is stated in the Response to Reviewer 1, point 6). Averaged over trials and over
+#    5-45 s (Figure 3B legend; Response to P11.L10). Theta at AFz, alpha at Oz (Statistical
+#    analysis).
+# M4 Cluster test. t-tests of each effect on trial-averaged power at all 64 electrodes, cluster
+#    alpha P < 0.01, neighbours within 40 mm (on average 7.6 electrodes), summed t per cluster,
+#    the maximum compared with permutations of the condition labels as in FieldTrip's
+#    ft_freqstatistics, cluster significant at P < 0.01 (Statistical analysis).
+# M5 TRF. Forward model from the clean envelope to each electrode, fitted per subject and
+#    condition by regression with a quadratic penalty, lambda = 2^12 for all subjects, lags 0 to
+#    400 ms in steps of 7.8 ms (0 to 51 samples at 128 Hz), EEG and envelope standardized to zero
+#    mean and unit variance. EEG filtered 1-13 Hz (broadband), or 1-3 Hz (delta), 4-7 Hz (theta)
+#    and 8-13 Hz (alpha), by high-order FIR filters (paragraphs 4 and 5).
+# M6 Electrodes. FC5, FC3, FC1, FC2, FC4, FC6, F5, F3, F1, F2, F4 and F6 (paragraph 5; called
+#    frontotemporal there and frontocentral in the Figure 4 legend).
+# M7 TRF peak. For each subject, the maximum between 100 and 300 ms of the broadband TRF averaged
+#    over the M6 electrodes, and the time of that maximum (paragraph 5; the average over the 12
+#    electrodes is stated in the Response to P15.L14).
+# M8 Prediction accuracy. Leave-one-trial-out within each condition; Pearson's r between the
+#    predicted and the recorded EEG of the held-out trial, averaged over the M6 electrodes
+#    (paragraph 5).
+# M9 Group test. Two-way repeated measures ANOVA, n-back (2) by noise (2), subjects as the random
+#    factor, one value per subject and condition (Statistical analysis). The threshold is 0.05,
+#    the largest level marked in the figure legends and the alpha of the paper's Shapiro-Wilk tests.
+#
+# Details the paper leaves open, with the readings it allows. Criteria refer to these by number.
+# An outcome that rests on one of them rests on an assumption.
+# O1 Cleaning by eye. Bad channels, components and trials were chosen by eye and no list is given,
+#    the three excluded subjects are not named, and the rule on detected targets needs the button
+#    presses. Readings: (a) the M2 steps with stated automatic rules in place of the eye, set
+#    without reference to any claim's result so that the counts come near those in M2, and
+#    subjects excluded by the 50% rule; (b) M1 only, with no rejection and all 22 subjects, as the
+#    bound on what cleaning does. (a) is the closer to the paper. If the deposited data turn out to
+#    be cleaned already, they are used as they are.
+# O2 Power windows. "5-45 s" can mean (a) windows lying wholly inside 5-45 s or (b) windows
+#    centred from 5 to 45 s, as far as the 45 s epoch allows.
+# O3 Power normalization. "Normalized globally" can mean (a) one divisor per subject and band at
+#    each electrode or (b) one divisor per subject and band over all electrodes.
+# O4 Penalty. "A quadratic penalty term" with lambda = 2^12 can be (a) the first-derivative
+#    penalty, which FindTRF.m applies when 'Ridge' is given one number and which it attributes to
+#    Lalor et al. 2006, or (b) the identity (ordinary ridge), which it applies with order 0. In
+#    both the code adds lambda times the penalty matrix to X'X, not divided by the samples.
+# O5 Joining trials. The training trials can be (a) concatenated for one fit or (b) fitted one by
+#    one and the TRFs averaged, as the toolbox's demonstration does. Lambda weighs more in (b).
+# O6 Averaging r. Pearson's r can be (a) computed per held-out trial and averaged or (b) computed
+#    once over all held-out predictions joined.
+# O7 Noise floor. The number of permutations is not given, nor the level at which the chance
+#    distribution is formed. Readings: (a) the distribution of the group mean r under
+#    permutation; (b) the pooled distribution of the subjects' r. "Nonmatching" means the envelope
+#    of another list; the same list occurs under both n-back levels and does not count as
+#    nonmatching.
+# Standard choices, not in the paper and said to be such: FIR order (at least three cycles of the
+# lowest frequency, zero phase), number of permutations (at least 1000), electrode positions from
+# the BioSemi 64 template. The TRFs use all samples from speech onset to 45 s, as the Methods state
+# no exclusion for them.
+# How readings are combined follows docs/protocol.md, Reader, step 3. The main result for the EEG
+# claims is under O1(a).
+schema_version: 2
+paper: doi:10.1111/ejn.13855
+claims:
+  - id: behaviour-dprime-lower-2back
+    statement: Sensitivity (d') in the n-back task is lower in the 2-back than in the 1-back condition.
+    source: Results, Behavioural performance, paragraph 1; Figure 2B
+    quote: Response accuracy in the n-back task (measured in d’) was significantly lower in the 2-back
+      condition compared to the 1-back task
+    statistics:
+      - test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 21) = 203.77
+        p: 0.001
+        p_relation: <
+        n: 22 subjects
+    criterion: d' per subject and condition is the inverse normal CDF of the hit rate minus that of
+      the false alarm rate (Behavioural data). A response is a hit from the onset of the target number
+      to the onset of the next number plus 200 ms, and any other response is a false alarm (Experimental
+      design, paragraph 2). Two details are open. The denominator of the false alarm rate can be (a)
+      all numbers that are not targets or (b) only the lures, the repetitions to be ignored. The handling
+      of rates of 0 or 1 is not given; a standard correction is used and said to be one, with a second
+      shown. Test M9 on 22 subjects. Reproduced when the main effect of n-back has p < 0.05 with d'
+      lower for 2-back; not reproduced otherwise. The group means of the conditions and the effect
+      size are reported either way.
+  - id: behaviour-dprime-no-noise-effect
+    statement: Sensitivity (d') is not affected by the level of the background noise.
+    source: Results, Behavioural performance, paragraph 1; Figure 2B
+    quote: Response accuracy in the n-back task (measured in d’) was significantly lower in the 2-back
+      condition compared to the 1-back task ... but was not affected by the level of the background
+      noise
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 21) = 0.7487
+        p: 0.397
+        n: 22 subjects
+    criterion: A claim of absence, judged on the paper's test. d' per subject and condition is the
+      inverse normal CDF of the hit rate minus that of the false alarm rate (Behavioural data). A
+      response is a hit from the onset of the target number to the onset of the next number plus 200
+      ms, and any other response is a false alarm (Experimental design, paragraph 2). Two details
+      are open. The denominator of the false alarm rate can be (a) all numbers that are not targets
+      or (b) only the lures, the repetitions to be ignored. The handling of rates of 0 or 1 is not
+      given; a standard correction is used and said to be one, with a second shown. Test M9 on 22
+      subjects. Reproduced when the main effect of noise has p >= 0.05; not reproduced when p < 0.05.
+      The group means of the conditions and the effect size are reported either way.
+  - id: behaviour-2back-declines-over-trial
+    statement: Detection of 1-back targets stays high throughout the trial, while detection of 2-back
+      targets declines as the trial progresses.
+    source: Results, Behavioural performance, paragraph 1; Figure 2A
+    quote: the identification of 1-back targets remained high throughout the trial, whereas the identification
+      of 2-back targets declined as the trial progressed
+    criterion: Percentage of targets detected at their temporal positions in the trial (Behavioural
+      data), grouped as the first, second, third and fourth target of the list (Response, Figure 2),
+      averaged over subjects for each n-back level. The paper gives no test, so the claim is judged
+      on these group averages, which is what Figure 2A shows. Reproduced when the 2-back average is
+      lower at the fourth target than at the first, and the 1-back average is above the 2-back average
+      at every position and falls by less from first to fourth. Partially reproduced when the 2-back
+      average falls but the 1-back part fails; not reproduced when the 2-back average does not fall.
+  - id: pupil-dilation-time-course
+    statement: In all conditions the pupil dilates to a peak 5 to 10 s after trial onset and then
+      gradually decreases for the rest of the trial.
+    source: Results, Influence of WM load on pupil dilations, paragraph 1; Figure 2C
+    quote: All WM task conditions evoked a pupil dilation response with a peak 5-10 s after trial
+      onset, followed by a gradual decrease in the remaining duration of the trial
+    criterion: 'Pupil processing as in Methods, Pupil data. Blinks are samples whose absolute diameter
+      exceeds three SD of the mean, interpolated linearly from 350 ms before to 700 ms after; trials
+      with more than 20% corrupted data dropped, then subjects with more than 50% of trials rejected
+      (three of 15); 25-point moving average; normalized to the mean diameter in the 200 ms before
+      noise onset. Open: the normalization can be (a) division by the baseline or (b) subtraction
+      of it, and time 0 can be (a) speech onset, as in the EEG epochs, or (b) noise onset. Averaged
+      over trials and subjects for each of the four conditions. Reproduced when, in every condition,
+      the maximum of the average trace falls between 4.5 and 11 s (the reported range with each bound
+      widened by 10%) and the trace at 45 s is below its maximum with a negative linear slope between
+      the two. Partially reproduced when this holds in some conditions only. The paper gives no test;
+      the slope is the plain measure of the decrease it describes.'
+  - id: pupil-larger-2back
+    statement: Mean and peak pupil dilation are larger in the 2-back than in the 1-back task.
+    source: Results, Influence of WM load on pupil dilations, paragraph 1; Figure 2D
+    quote: Both the mean and peak pupil dilation were significantly higher for the 2-back task compared
+      to the 1-back task
+    statistics:
+      - about: mean dilation, 0-45 s
+        test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 11) = 17.00
+        p: 0.0017
+        n: 12 subjects
+      - about: peak dilation
+        test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 11) = 20.16
+        p: 0.001
+        p_relation: <
+        n: 12 subjects
+    criterion: 'Pupil processing as in Methods, Pupil data. Blinks are samples whose absolute diameter
+      exceeds three SD of the mean, interpolated linearly from 350 ms before to 700 ms after; trials
+      with more than 20% corrupted data dropped, then subjects with more than 50% of trials rejected
+      (three of 15); 25-point moving average; normalized to the mean diameter in the 200 ms before
+      noise onset. Open: the normalization can be (a) division by the baseline or (b) subtraction
+      of it, and time 0 can be (a) speech onset, as in the EEG epochs, or (b) noise onset. Mean dilation
+      is over 0-45 s (Results). Peak dilation is the maximum over the trial (Figure 2D legend); it
+      can be (a) taken from each condition''s average trace of a subject or (b) taken per trial and
+      averaged. Test M9 on the 12 subjects left. Reproduced when the main effect of n-back has p <
+      0.05 with larger dilation for 2-back for both measures; partially reproduced when for one; not
+      reproduced otherwise.'
+  - id: pupil-no-noise-effect
+    statement: The level of the background noise has no significant effect on mean or peak pupil dilation.
+    source: Results, Influence of WM load on pupil dilations, paragraph 1; Figure 2D
+    quote: No significant effects of noise level were found on the pupil measures
+    statistics:
+      - about: mean dilation
+        test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 11) = 0.31
+        p: 0.58
+        n: 12 subjects
+      - about: peak dilation
+        test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 11) = 0.76
+        p: 0.4
+        n: 12 subjects
+    criterion: 'A claim of absence, judged on the paper''s test. Pupil processing as in Methods, Pupil
+      data. Blinks are samples whose absolute diameter exceeds three SD of the mean, interpolated
+      linearly from 350 ms before to 700 ms after; trials with more than 20% corrupted data dropped,
+      then subjects with more than 50% of trials rejected (three of 15); 25-point moving average;
+      normalized to the mean diameter in the 200 ms before noise onset. Open: the normalization can
+      be (a) division by the baseline or (b) subtraction of it, and time 0 can be (a) speech onset,
+      as in the EEG epochs, or (b) noise onset. Mean over 0-45 s and peak over the trial, as in pupil-larger-2back.
+      Test M9. Reproduced when the main effect of noise has p >= 0.05 for both measures; partially
+      reproduced when for one; not reproduced when both have p < 0.05.'
+  - id: alpha-oz-decreases-2back
+    statement: Posterior alpha power (8-13 Hz, electrode Oz) is lower in the 2-back than in the 1-back
+      task.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3B
+    quote: increasing WM load in the more difficult 2-back task compared to the 1-back task was associated
+      with a decrease in posterior alpha power. An ANOVA on trial-averaged alpha power at electrode
+      Oz revealed a main effect of n-back level
+    statistics:
+      - test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 30.15
+        p: 0.001
+        p_relation: <
+        n: 19 subjects
+    criterion: M1 to M3, readings O1 to O3. Alpha power at Oz, test M9 on 19 subjects. Reproduced
+      when the main effect of n-back has p < 0.05 with lower alpha for 2-back; not reproduced otherwise.
+      The group means of the conditions and the effect size are reported either way.
+  - id: alpha-nback-cluster
+    statement: The decrease in alpha power with n-back level covers a widespread cluster of posterior
+      and central electrodes.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3C
+    quote: Cluster-based permutation analysis revealed a widespread cluster of posterior and central
+      electrodes showing a significant decrease in alpha power with n-back level
+    statistics:
+      - test: cluster-based permutation test on t-statistics
+        p: 0.01
+        p_relation: <
+        corrected: maximum cluster statistic over permutations
+        n: 19 subjects
+    criterion: M1 to M3, readings O1 to O3. Cluster test M4 on 2-back minus 1-back alpha power, averaged
+      over noise levels, paired within subject as the design is. The paper does not say whether the
+      thresholds are one-sided or two-sided; two-sided is used, FieldTrip's cluster alpha being per
+      test, and one-sided is shown. Reproduced when a negative cluster is significant at P < 0.01
+      and includes both posterior (parietal, parieto-occipital or occipital) and central (C or CP)
+      electrodes. Partially reproduced when a significant negative cluster covers only one of the
+      two. The number and names of its electrodes are reported.
+  - id: theta-afz-increases-2back
+    statement: Frontal theta power (4-7 Hz, electrode AFz) is higher in the 2-back than in the 1-back
+      task.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3B
+    quote: Frontal theta power increased at the start of the trial and increased additionally during
+      the 2-back task compared to the 1-back task
+    statistics:
+      - test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 10.88
+        p: 0.004
+        n: 19 subjects
+    criterion: M1 to M3, readings O1 to O3. Theta power at AFz, test M9 on 19 subjects. Reproduced
+      when the main effect of n-back has p < 0.05 with higher theta for 2-back; not reproduced otherwise.
+      The group means of the conditions and the effect size are reported either way. The Response
+      (Reviewer 2, point 3) refers to Fz for the first submission; the published analysis uses AFz.
+  - id: theta-rises-at-trial-start
+    statement: Frontal theta power rises at the start of the trial and stays high for the rest of
+      it.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3A; Discussion,
+      Dynamics of alpha and theta power and pupil dilations during WM load, paragraph 2
+    quote: An initial increase in theta power was observed in the beginning of the trials ... In the
+      remaining parts of the trial, theta power remained high
+    criterion: M1 to M3, readings O1 to O3. The normalized theta trace at AFz in 5 s windows, averaged
+      over trials and subjects for each n-back level (Figure 3A legend). The paper gives no test and
+      no window for the start; the Response (Reviewer 1, point 3) puts the rise in the first ~10 s.
+      The first window can be (a) the one starting at speech onset or (b) the one centred on it. Reproduced
+      when, for both n-back levels, the first window is below both the window ending at or centred
+      on 10 s and the mean over 5-45 s. Partially reproduced when for one level or one comparison
+      only.
+  - id: theta-no-clusters
+    statement: Across all electrodes, trial-averaged theta power shows no significant cluster.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3C
+    quote: Examining the trial-averaged theta power across all electrode sites revealed no significant
+      clusters
+    criterion: A claim of absence, judged on the paper's test. M1 to M3, readings O1 to O3. Cluster
+      test M4 on theta power for the effect of n-back and the effect of noise, both of which the Statistical
+      analysis section names. Two-sided, as in alpha-nback-cluster. Reproduced when neither effect
+      has a cluster at P < 0.01; not reproduced when one does. The smallest cluster P is reported.
+  - id: alpha-no-noise-effect
+    statement: The level of the background noise has no significant effect on alpha power at Oz.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3B
+    quote: No significant effects of the background noise level were observed on either alpha ...
+      or theta ... power changes
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 1.90
+        p: 0.18
+        n: 19 subjects
+    criterion: A claim of absence, judged on the paper's test. M1 to M3, readings O1 to O3. Alpha
+      power at Oz, test M9 on 19 subjects. Reproduced when the main effect of noise has p >= 0.05;
+      not reproduced when p < 0.05. The group means of the conditions and the effect size are reported
+      either way.
+  - id: theta-no-noise-effect
+    statement: The level of the background noise has no significant effect on theta power at AFz.
+    source: Results, Influence of WM load on alpha and theta power, paragraph 1; Figure 3B
+    quote: No significant effects of the background noise level were observed on either alpha ...
+      or theta ... power changes
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 0.29
+        p: 0.6
+        n: 19 subjects
+    criterion: A claim of absence, judged on the paper's test. M1 to M3, readings O1 to O3. Theta
+      power at AFz, test M9 on 19 subjects. Reproduced when the main effect of noise has p >= 0.05;
+      not reproduced when p < 0.05. The group means of the conditions and the effect size are reported
+      either way.
+  - id: no-2back-specific-decline-in-power-or-pupil
+    statement: The decline over the trial seen in 2-back performance has no counterpart specific to
+      the 2-back task in theta power, alpha power or pupil size.
+    source: Discussion, Dynamics of alpha and theta power and pupil dilations during WM load, paragraph
+      1; Figures 2C and 3A
+    quote: a similar pattern specific to the high-load condition was not reflected in either the EEG
+      band power or the pupil responses. In the EEG theta or alpha power (Fig. 3 A), we did not find
+      similar patterns of change throughout the trial
+    criterion: The paper reads this off the traces of Figures 2C and 3A and names no test, measure
+      or threshold, so the procedure is open. The measures are fixed (M3 for power at AFz and Oz,
+      Pupil data for pupil size). What the text allows is a comparison between n-back levels of the
+      change over the trial, as (a) the linear slope over 5-45 s or (b) the last minus the first quarter
+      of 5-45 s, tested between levels with the paper's M9. Reproduced when no measure falls more
+      in 2-back than in 1-back at p < 0.05. The outcome rests on an assumption whichever reading is
+      used.
+  - id: trf-late-positive-peak
+    statement: In all conditions the TRF to the speech envelope has a late positive peak at about
+      170 ms.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 1; Figure 4A to
+      4C
+    quote: In all conditions, we observed a late (~ 170 ms) positive peak in the TRF amplitudes
+    expected:
+      quantity: latency of the late positive TRF peak
+      value: 170
+      tolerance: 17
+      unit: ms
+    criterion: M1, M2 and M5 to M7, readings O1, O4 and O5. The broadband TRF averaged over the M6
+      electrodes and over subjects, for each condition. The peak time is the maximum between 100 and
+      300 ms. The reported time can be read as (a) the peak of the TRF averaged over the four conditions
+      or (b) the mean over subjects and conditions of the individual latencies. Reproduced when each
+      condition's average TRF has a positive local maximum inside 100-300 ms and the time is within
+      tolerance under one reading. Partially reproduced when the peak is there but the time is not.
+  - id: trf-peak-latency-noise
+    statement: The latency of the late TRF peak is longer at the higher noise level.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 1; Figure 4C
+    quote: For the higher noise level, the peak latency increased ... and the peak amplitude decreased
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 20.43
+        p: 0.001
+        p_relation: <
+        n: 19 subjects
+    criterion: M1, M2 and M5 to M7, readings O1, O4 and O5. Test M9 on 19 subjects, on peak latency.
+      Reproduced when the main effect of noise has p < 0.05 with longer latency in high noise; not
+      reproduced otherwise. The group means of the conditions and the effect size are reported either
+      way.
+  - id: trf-peak-amplitude-noise
+    statement: The amplitude of the late TRF peak is smaller at the higher noise level.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 1; Figure 4C
+    quote: For the higher noise level, the peak latency increased ... and the peak amplitude decreased
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 12.95
+        p: 0.002
+        n: 19 subjects
+    criterion: M1, M2 and M5 to M7, readings O1, O4 and O5. Test M9 on 19 subjects, on peak amplitude.
+      Reproduced when the main effect of noise has p < 0.05 with smaller amplitude in high noise;
+      not reproduced otherwise. The group means of the conditions and the effect size are reported
+      either way.
+  - id: trf-peak-no-nback-effect
+    statement: The n-back level changes neither the amplitude nor the latency of the late TRF peak
+      significantly.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 1; Figure 4C
+    quote: No significant changes in peak amplitude ... or latency ... were found for the change in
+      n-back level
+    statistics:
+      - about: peak amplitude
+        test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 0.80
+        p: 0.381
+        n: 19 subjects
+      - about: peak latency
+        test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 0.84
+        p: 0.371
+        n: 19 subjects
+    criterion: A claim of absence, judged on the paper's test. M1, M2 and M5 to M7, readings O1, O4
+      and O5. Test M9 on 19 subjects. Reproduced when the main effect of n-back has p >= 0.05 for
+      both measures; partially reproduced when for one; not reproduced when both have p < 0.05. The
+      group means of the conditions and the effect size are reported either way.
+  - id: entrainment-topography
+    statement: Broadband prediction accuracy, averaged over conditions, is high over the frontotemporal
+      electrodes.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 2; Figure 4D
+    quote: the average prediction correlation across experimental conditions was high over frontotemporal
+      electrodes
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Broadband (1-13 Hz) r at each of
+      the 64 electrodes, averaged over conditions and subjects. The paper gives no test or cut-off
+      for high; the comparison here is with the rest of the scalp map it shows. Reproduced when the
+      mean over the M6 electrodes exceeds the mean over the other 52; not reproduced otherwise. The
+      electrodes with the highest r are listed.
+  - id: broadband-entrainment-decreases-nback
+    statement: Broadband (1-13 Hz) speech envelope entrainment is lower in the 2-back than in the
+      1-back task.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 2; Figure 4E
+    quote: The prediction values were found to decrease with increasing n-back level
+    statistics:
+      - test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 10.68
+        p: 0.005
+        p_relation: <
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Broadband r, test M9 on 19 subjects.
+      Reproduced when the main effect of n-back has p < 0.05 with lower r for 2-back; not reproduced
+      otherwise. The group means of the conditions and the effect size are reported either way.
+  - id: broadband-entrainment-decreases-noise
+    statement: Broadband (1-13 Hz) speech envelope entrainment is lower at the higher noise level.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 2; Figure 4E
+    quote: The prediction values were found to decrease with increasing n-back level ... and increasing
+      noise level
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 10.54
+        p: 0.005
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Broadband r, test M9 on 19 subjects.
+      Reproduced when the main effect of noise has p < 0.05 with lower r in high noise; not reproduced
+      otherwise. The group means of the conditions and the effect size are reported either way.
+  - id: broadband-entrainment-interaction
+    statement: N-back level and noise level interact in their effect on broadband entrainment, with
+      a larger effect of noise in the 1-back than in the 2-back condition.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 2; Figure 4E
+    quote: Analysis of prediction correlations between WM conditions revealed a significant interaction
+      between n-back level and noise level ... the effect of the background noise was found to be
+      larger in the 1-back condition than in the 2-back condition
+    statistics:
+      - test: repeated measures ANOVA, n-back by noise interaction
+        statistic: F(1, 18) = 6.02
+        p: 0.025
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Broadband r, test M9 on 19 subjects.
+      Reproduced when the interaction has p < 0.05 and low minus high noise is larger for 1-back than
+      for 2-back; not reproduced otherwise. The group means of the conditions and the effect size
+      are reported either way.
+  - id: band-entrainment-above-noise-floor
+    statement: Prediction accuracy is above the noise floor in the delta and theta bands but not in
+      the alpha band.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 3; Figure 4E
+    quote: The prediction correlations were only above the noise floor in the delta and theta band,
+      but not in the alpha band
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Delta, theta and alpha r, each against
+      the 97.5th percentile of the chance distribution from envelopes of nonmatching speech sequences
+      (Methods, paragraph 5), readings O7. The paper does not say whether the comparison is (a) of
+      the mean over the four conditions or (b) of each condition. Reproduced when delta and theta
+      are above the floor and alpha is not. Partially reproduced when delta and theta are above it
+      and alpha is too, or when only one of delta and theta is above it. Not reproduced when neither
+      is.
+  - id: delta-entrainment-decreases-noise
+    statement: Delta-band speech envelope entrainment is lower at the higher noise level.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 3; Figure 4E
+    quote: Increasing the background noise level reduced prediction correlations in the delta band
+      ... and in the theta band
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 16.75
+        p: 0.001
+        p_relation: <
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Delta r, test M9 on 19 subjects.
+      Reproduced when the main effect of noise has p < 0.05 with lower r in high noise; not reproduced
+      otherwise. The group means of the conditions and the effect size are reported either way.
+  - id: delta-entrainment-decreases-nback
+    statement: Delta-band speech envelope entrainment is lower in the 2-back than in the 1-back task.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 3; Figure 4E
+    quote: Increased WM load in the n-back task also decreased entrainment in both the theta band
+      ... and the delta band
+    statistics:
+      - test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 5.91
+        p: 0.026
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Delta r, test M9 on 19 subjects.
+      Reproduced when the main effect of n-back has p < 0.05 with lower r for 2-back; not reproduced
+      otherwise. The group means of the conditions and the effect size are reported either way.
+  - id: theta-entrainment-decreases-noise
+    statement: Theta-band speech envelope entrainment is lower at the higher noise level.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 3; Figure 4E
+    quote: Increasing the background noise level reduced prediction correlations in the delta band
+      ... and in the theta band
+    statistics:
+      - test: repeated measures ANOVA, main effect of noise
+        statistic: F(1, 18) = 4.95
+        p: 0.039
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Theta r, test M9 on 19 subjects.
+      Reproduced when the main effect of noise has p < 0.05 with lower r in high noise; not reproduced
+      otherwise. The group means of the conditions and the effect size are reported either way.
+  - id: theta-entrainment-decreases-nback
+    statement: Theta-band speech envelope entrainment is lower in the 2-back than in the 1-back task.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 3; Figure 4E
+    quote: Increased WM load in the n-back task also decreased entrainment in both the theta band
+      ... and the delta band
+    statistics:
+      - test: repeated measures ANOVA, main effect of n-back
+        statistic: F(1, 18) = 7.10
+        p: 0.016
+        n: 19 subjects
+    criterion: M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. Theta r, test M9 on 19 subjects.
+      Reproduced when the main effect of n-back has p < 0.05 with lower r for 2-back; not reproduced
+      otherwise. The group means of the conditions and the effect size are reported either way.
+  - id: clean-envelope-predicts-better-than-noisy
+    statement: EEG is predicted less well from the envelope of the noisy speech mixture than from
+      the envelope of the clean speech.
+    source: Results, Influence of WM load on speech envelope entrainment, paragraph 4
+    quote: Prediction accuracies based on the noisy speech envelopes were significantly lower than
+      for the envelope of the clean signals
+    statistics:
+      - test: paired t-test
+        statistic: t = 4.93
+        p: 0.001
+        p_relation: <
+    criterion: 'M1, M2, M5, M6 and M8, readings O1, O4, O5 and O6. The same TRF analysis with the
+      envelope of the mixture presented to the listener, extracted as the clean one was (gammatone
+      filterbank, Hilbert envelope to the power 0.3, resampled, averaged over channels; Speech stimuli,
+      paragraph 3). This needs the mixture or the noise of each trial, as the noise differed on every
+      trial. Paired t-test of clean against noisy r. The paper gives neither the degrees of freedom
+      nor the pairs. Readings: (a) one value per subject, averaged over the four conditions; (b) one
+      value per subject and condition; (c) one value per subject, high noise only. The band is taken
+      as broadband, the paper''s main analysis. Reproduced when p < 0.05 with lower r for the noisy
+      envelope; not reproduced otherwise.'
