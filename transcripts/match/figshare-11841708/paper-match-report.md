@@ -1,0 +1,5 @@
+**doi:10.1098/rsos.191338: `primary`.** The paper's Data accessibility section says "Data have been uploaded as electronic supplementary material, Excel file." The dataset is that supplement: one Excel file, `rsos191338_si_001.xlsx`, named after the article. The archive's title, description (110 adults, one-week Western-style diet against habitual diet) and DOI link match the paper. Its first author, Richard J. Stevenson, and Heather M. Francis match the initials in the paper's contributions section.
+
+The verdict is in `papers/match/figshare-11841708.yaml`, which passes validation (exit 0). I did not commit or push.
+
+**Exposure to the data:** I did not open or download any data file. The stored paper text (`paper/10.1098-rsos.191338.txt`) ends with a note on the supplement, giving its sheet name, its size (106 rows, 90 columns) and some of its column headers. I saw those, but no data values, and none of it is in the match file. The claims reader will see the same note if they read that file to the end.
