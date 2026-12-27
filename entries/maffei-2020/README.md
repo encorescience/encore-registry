@@ -14,7 +14,7 @@ analysis of all stimuli against rest.
 | Smallest effect size of Table 1 | Reproduced |
 | No language effect in PMvi, MT+/V5, TVSA; no interaction in posterior regions or PMvs/PMd | Reproduced |
 | Language effect in left FFA and right pITS | Reproduced, with an assumption |
-| No rendering-mode effect in posterior regions or PMvs/PMd | Not reproduced |
+| No rendering-mode effect in posterior regions or PMvs/PMd | Not reproduced; would be reproduced in the variant that allows for dependent time bins (below) |
 | Interaction in PMvi | Not reproduced |
 | Time courses of OTS and IOG, PMvs/PMd, left IPS | Reproduced, with an assumption |
 | Time courses of FGa, right IPS and FGb, IFG-triang, lingual gyrus | Partially reproduced, with an assumption |
@@ -31,12 +31,14 @@ bin rest on the pooled error of the group model, since a test across participant
 record. With an approximation of that test, the time courses of OTS and IOG, PMvs/PMd and left IPS would match less
 well. The deposited model treats the time bins as independent, which its residuals contradict. In a variant that
 allows for this, three of the eight whole-brain clusters (precuneus, left FGb, right IPS) are not significant.
+Neither are the two rendering-mode effects (left FFA, TVSA) that count against the absence in posterior regions, at the
+peak level or for the cluster inside the sphere.
 
 Checks made: the design, degrees of freedom, contrasts and grid against the Methods; the deposited F-maps
 against the deposited estimates; the covariance the model assumes against its residuals; and the direction of the
 contrasts against the paper's figures as the text describes them.
 
-- `reproduce_maffei_2020.ipynb`: the analysis. It takes about five minutes, nearly all of it reading from Zenodo.
+- `reproduce_maffei_2020.ipynb`: the analysis. It takes about two minutes, much of it reading from Zenodo.
 - `visspeech.py`: loading, SPM's random field inference for F-maps, clusters, regions of interest and tests per
   time bin.
 
