@@ -6,8 +6,10 @@ steps), a mixture model of the spatial correlations and one of the centroid dist
 cell pairs (closer than 14 um), the better of the two chosen by CellReg's cost, and registration at
 P_same >= 0.5.
 
-The rotation search is limited to 5 degrees, where demo.m has 30: with 30, several pairs lock onto a
-false peak at 10 to 28 degrees, while every clear alignment has a rotation under 3 degrees.
+The rotation search is limited to 5 degrees, where demo.m has 30 (ASSUMPTION). With 30, pairs with a
+weak peak lock onto one at 5 to 30 degrees, and the alignments of a mouse agree less often with one
+another (`consistency`). A true rotation above 5 degrees would be missed. The notebook shows the
+rotations, the agreement and the results of both searches.
 Other differences from CellReg, none expected to matter beyond a few cells: centroids are the
 weighted mean of the pixels above half maximum, not a Gaussian fit; footprints are moved with bilinear
 weights; clusters are formed by joining pairs in order of decreasing P_same with at most one cell per
@@ -81,9 +83,10 @@ def _rot(p, deg, c):
     return np.c_[q[:, 0] * np.cos(t) - q[:, 1] * np.sin(t), q[:, 0] * np.sin(t) + q[:, 1] * np.cos(t)] + c
 
 
-def align(ref, mov, maxrot=5.0):
+def align(ref, mov, maxrots=(5.0,)):
     """Rotation and translation that bring `mov` centroids onto `ref`, by the peak of the normalised
-    cross-correlation of the centroid maps; the shift is then refined with the matched cells."""
+    cross-correlation of the centroid maps; the shift is then refined with the matched cells. One
+    result per limit of the rotation search in `maxrots`: {limit: result}."""
     c = np.array([CANVAS[1], CANVAS[0]]) / 2
     s = 2
     size = (2 * CANVAS[0] // s, 2 * CANVAS[1] // s)
@@ -99,33 +102,45 @@ def align(ref, mov, maxrot=5.0):
         k = np.unravel_index(np.argmax(x), size)
         dy, dx = [(v if v < n // 2 else v - n) * s for v, n in zip(k, size)]
         return x[k], -dx, -dy
-    degs = np.arange(-maxrot, maxrot + .25, 0.5)
+    top = max(maxrots)
+    degs = np.arange(-top, top + .25, 0.5)
     v = [peak(d) for d in degs]
-    i = int(np.argmax([q[0] for q in v]))
-    corr, dx, dy = v[i]
-    rot = degs[i]
-    p = _rot(mov, rot, c) + [dx, dy]
-    for rad in (6, 4):                    # sub-pixel shift from mutual nearest neighbours
-        D = np.hypot(*(p[:, None, :] - ref[None]).transpose(2, 0, 1))
-        j = D.argmin(1)
-        ok = (D.argmin(0)[j] == np.arange(len(p))) & (D[np.arange(len(p)), j] < rad)
-        if ok.sum() >= 3:
-            e = np.median(ref[j[ok]] - p[ok], axis=0)
-            p, dx, dy = p + e, dx + e[0], dy + e[1]
     near = lambda p: (np.hypot(*(p[:, None, :] - ref[None]).transpose(2, 0, 1)).min(1) < 5).mean()
-    chance = np.mean([near(p + o) for o in ([25, 0], [-25, 0], [0, 25], [0, -25])])
-    return dict(rot=float(rot), dx=float(dx), dy=float(dy), corr=float(corr), cen=p,
-                near=float(near(p)), chance=float(chance))
+    out = {}
+    for mr in maxrots:
+        i = max((k for k in range(len(degs)) if abs(degs[k]) <= mr), key=lambda k: v[k][0])
+        corr, dx, dy = v[i]
+        rot = degs[i]
+        p = _rot(mov, rot, c) + [dx, dy]
+        for rad in (6, 4):                    # sub-pixel shift from mutual nearest neighbours
+            D = np.hypot(*(p[:, None, :] - ref[None]).transpose(2, 0, 1))
+            j = D.argmin(1)
+            ok = (D.argmin(0)[j] == np.arange(len(p))) & (D[np.arange(len(p)), j] < rad)
+            if ok.sum() >= 3:
+                e = np.median(ref[j[ok]] - p[ok], axis=0)
+                p, dx, dy = p + e, dx + e[0], dy + e[1]
+        chance = np.mean([near(p + o) for o in ([25, 0], [-25, 0], [0, 25], [0, -25])])
+        out[mr] = dict(rot=float(rot), dx=float(dx), dy=float(dy), corr=float(corr), cen=p,
+                       near=float(near(p)), chance=float(chance))
+    return out
 
 
-def align_all(css):
+def align_pairs(css, maxrots=(5.0,)):
+    """Every ordered pair of sessions aligned: {limit: {(a, b): alignment of b onto a}}."""
+    n = len(css)
+    al = {(a, b): align(css[a]["cen"], css[b]["cen"], maxrots) for a in range(n) for b in range(n) if a != b}
+    return {mr: {k: v[mr] for k, v in al.items()} for mr in maxrots}
+
+
+def align_all(css, al=None):
     """Alignment of every session to one frame. Each pair of sessions is aligned, and sessions are
     joined along the best correlated pairs (a maximum spanning tree), so that a session that matches
     the first one poorly can be placed through another. The frame is that of the session with the
     highest total correlation. Returns, per session, the corrected centroids, the map from its pixels
     (a list of steps), and the quality of the join."""
     n = len(css)
-    al = {(a, b): align(css[a]["cen"], css[b]["cen"]) for a in range(n) for b in range(n) if a != b}
+    if al is None:
+        al = align_pairs(css)[5.0]
     q = np.array([[max(al[a, b]["corr"], al[b, a]["corr"]) if a != b else 0 for b in range(n)] for a in range(n)])
     root = int(q.sum(1).argmax())
     out = {root: dict(steps=[], cen=css[root]["cen"], corr=np.nan, near=np.nan, chance=np.nan, to=root)}
@@ -135,6 +150,18 @@ def align_all(css):
         out[b] = dict(steps=s, cen=apply_steps(css[b]["cen"], s), corr=al[a, b]["corr"],
                       near=al[a, b]["near"], chance=al[a, b]["chance"], to=a)
     return [out[k] for k in range(n)]
+
+
+def consistency(al, n):
+    """Do the alignments of a mouse agree? The mean displacement, in pixels, of a grid over the image
+    after going from one session to another and back (every pair), and after going through a third
+    session against going directly (every triple). True alignments give about 0."""
+    g = np.array([(x, y) for x in (100, 376, 650) for y in (80, 240, 400)], float)
+    rms = lambda p, q: float(np.sqrt(((p - q) ** 2).sum(1).mean()))
+    pair = {(a, b): rms(apply_steps(g, [al[a, b], al[b, a]]), g) for a in range(n) for b in range(a + 1, n)}
+    tri = {(a, b, c): rms(apply_steps(g, [al[b, c], al[a, b]]), apply_steps(g, [al[a, c]]))
+           for a in range(n) for b in range(a + 1, n) for c in range(b + 1, n)}
+    return pair, tri
 
 
 def apply_steps(p, steps):
@@ -298,16 +325,57 @@ def register(css, um=UM, aligns=None):
 def match_mouse(job):
     """Registration of one mouse. job: (footprints per session, the cohousing sessions first; number of
     cohousing sessions; um per pixel values). Returns, per scale, the map over the cohousing sessions
-    and over all sessions; and a chance map, with the cohousing sessions moved apart by 30 pixels."""
+    and over all sessions; a chance map, with the cohousing sessions moved apart by 30 pixels; the maps
+    with demo.m's rotation search of 30 degrees ("rot30"); and the pairwise alignments with their
+    agreement, for both searches."""
     As, nd, ums = job
     css = [cells(A) for A in As]
-    al = align_all(css)
-    out = dict(quality=[(a["corr"], a["near"], a["chance"]) for a in al])
-    for um in ums:
+    n = len(css)
+    pairs = align_pairs(css, (5.0, 30.0))
+    al = align_all(css, pairs[5.0])
+    keep = ("rot", "dx", "dy", "corr", "near", "chance")
+    out = dict(quality=[(a["corr"], a["near"], a["chance"]) for a in al], joined=[a["to"] for a in al],
+               pairs={mr: {k: {q: v[q] for q in keep} for k, v in p.items()} for mr, p in pairs.items()},
+               agree={mr: consistency(p, n) for mr, p in pairs.items()})
+    def maps(um, al):
         d = register(css[:nd], um, al[:nd]) if nd > 1 else (None, None)
-        s = register(css, um, al) if len(css) > nd else (None, None)
-        out[um] = dict(coh=d[0], all=s[0], info=[None if i is None else {k: i[k] for k in ("used", "pairs", "corr_matched")} for i in (d[1], s[1])])
+        s = register(css, um, al) if n > nd else (None, None)
+        return dict(coh=d[0], all=s[0], info=[None if i is None else {k: i[k] for k in ("used", "pairs", "corr_matched")} for i in (d[1], s[1])])
+    for um in ums:
+        out[um] = maps(um, al)
+    al30 = align_all(css, pairs[30.0])
+    out["rot30"] = dict(maps(ums[0], al30), joined=[a["to"] for a in al30])
+    out["steps"] = [[{k: v for k, v in a.items() if k in ("rot", "dx", "dy")} for a in q["steps"]] for q in al]
     if nd > 1:
         far = [dict(a, steps=a["steps"] + [dict(rot=0.0, dx=30.0 * k, dy=0.0)], cen=a["cen"] + [30.0 * k, 0]) for k, a in enumerate(al[:nd])]
         out["chance"] = register(css[:nd], ums[0], far)[0]
     return out
+
+
+def synthetic(job):
+    """The matching on a made-up second session, where the true matches are known. The cells of a real
+    session are rotated by `deg` and moved by (12, -9) pixels; 60% are dropped and as many cells of
+    another mouse are put in their place; each cell is then moved by a normal jitter of 2 pixels. Returns
+    the shares of true matches found and of found matches that are true, and the rotation found."""
+    A, other, deg, maxrot, seed = job
+    rng = np.random.default_rng(seed)
+    a, o = cells(A), cells(other)
+    n = len(a["px"])
+    keep = np.sort(rng.permutation(n)[:round(.4 * n)])
+    new = rng.permutation(len(o["px"]))[:n - len(keep)]
+    c = np.array([CANVAS[1], CANVAS[0]]) / 2
+    px, cen = [], []
+    for src, i, move in [(a, i, True) for i in keep] + [(o, i, False) for i in new]:
+        r, col, w = src["px"][i]
+        j = rng.normal(0, 2, 2)
+        q = np.c_[col, r].astype(float)
+        q = (_rot(q, deg, c) + [12, -9] if move else q) + j
+        k = w >= .5 * w.max()
+        px.append((q[:, 1], q[:, 0], w)); cen.append(np.average(q[k], axis=0, weights=w[k]))
+    b = dict(px=px, cen=np.array(cen), shape=a["shape"])
+    css = [a, b]
+    pr = align_pairs(css, (maxrot,))[maxrot]
+    m = register(css, UM, align_all(css, pr))[0]
+    both = m[(m >= 0).all(1)]
+    true = sum(j < len(keep) and keep[j] == i for i, j in both)
+    return dict(deg=deg, search=maxrot, cells=n, found=true / len(keep), correct=true / max(len(both), 1), rot=pr[0, 1]["rot"])

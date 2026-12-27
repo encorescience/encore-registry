@@ -36,7 +36,7 @@ cohort, the social memory tests and the attack and weight data of the paper are 
 | Similar number of social bouts in cohousing | Reproduced |
 | Fewer social bouts in the SIT in susceptible mice | Reproduced |
 | Both stressed groups initiate fewer approaches | Reproduced (rests on an assumption) |
-| Both stressed groups escape more often | Blocked: methods underspecified |
+| Both stressed groups escape more often | Not reproduced (rests on an assumption) |
 | Less spatial information in the ensembles of both stressed groups | Not reproduced |
 | More spatial information in susceptible than in resilient mice in the SIT | Reproduced (rests on an assumption) |
 | Avoidance in a second cohort | Blocked: data missing |
@@ -50,23 +50,37 @@ cohort, the social memory tests and the attack and weight data of the paper are 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
 the differences from the paper's method.
 
-The measures match the paper's own values recording by recording. Two results turn on a difference
-between the paper's code and its Methods: the size of the ensembles (Figure 3C) and their spatial
-information in cohousing (Figure 4C). Results that rest on an assumption concern zones of the
-interaction test, the matching of neurons across sessions, the scoring of approaches, and tests the
-paper does not name. The lower number of social bouts of susceptible mice in the interaction test
-follows from shorter sessions in three of them.
+The measures of behavior, spike rate, ensembles and similarity match the paper's own values recording by
+recording. Two results turn on a difference between the paper's code and its Methods: the size of the
+ensembles (Figure 3C), which the authors' own rule reproduces, and their spatial information in
+cohousing (Figure 4C). Results that rest on an assumption concern zones of the interaction test, the
+matching of neurons across sessions, the scoring of approaches and escapes, and tests the paper does
+not name.
+
+Three things limit what the outcomes say:
+
+- The sessions of the interaction test last about 300 s in most mice and about 155 to 190 s in three of
+  six susceptible mice and one control. The lower number of social bouts of susceptible mice is
+  confounded by this. Over the first 150 s of each session, the length the Methods give, it and the
+  distance result of Figure 1D would not be reproduced.
+- The matching of neurons is a rewrite of CellReg. Its results follow the paper's values per mouse only
+  weakly, so the three outcomes on reactivation cannot be separated from the matching.
+- The zone times follow the paper's TopScan times only weakly, and the rule for escapes hardly follows
+  the paper's scores.
 
 Checks made on the data: counts of mice, sessions and neurons against the paper; sampling rates;
 the span of the tracking against the 44 cm field; duplicated files and recordings; the common clock of
 video and imaging, through the relation of activity to running speed (seen in 81 of 94 recordings
 singly); and every measure against the paper's table of values.
 
+The matching of neurons was checked on a made-up session with known matches, by the agreement of the
+alignments of a mouse with one another, and by overlays.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/larosa-2025-01.yaml`](../../attempts/larosa-2025-01.yaml).
 
-- `reproduce_larosa_2025.ipynb`: the analysis. It takes about ten minutes, six of them reading the
-  files (2.5 GB, streamed).
+- `reproduce_larosa_2025.ipynb`: the analysis. It takes about twelve minutes, five or six of them
+  reading the files (2.5 GB, streamed).
 - `csds.py`: reading the recordings, bouts, ensembles, similarity, spatial information, zones and the
   paper's statistics.
 - `cellreg.py`: matching neurons across sessions, after CellReg.

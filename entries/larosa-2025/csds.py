@@ -203,7 +203,8 @@ def process(data_bytes, seg_bytes, keep_footprints=True):
     r["compass"] = np.degrees(np.arctan2(ux, uy))
     st = np.r_[0, np.hypot(np.diff(P["hx"]), np.diff(P["hy"]))]
     r["step"], r["speed"] = st, st * FS
-    r["step_code"] = np.r_[0, np.hypot(np.diff(pos0("xn")), np.diff(pos0("yn")))][:L]
+    r["hx_code"], r["hy_code"] = pos0("xn")[:L], pos0("yn")[:L]
+    r["step_code"] = np.r_[0, np.hypot(np.diff(r["hx_code"]), np.diff(r["hy_code"]))]
     if keep_footprints:
         A = sp.csc_matrix(neu.A).astype(np.float32)
         A.data[A.data < 0] = 0
@@ -338,13 +339,17 @@ def _binpicker(x, nbins):
     return np.r_[left + w * np.arange(nbins), max(left + nbins * w, hi)]
 
 
-def spatial_info(r, frames=None, code=False, NeuP=None, min_speed=5.0):
+def spatial_info(r, frames=None, code=False, NeuP=None, min_speed=5.0, overall=False):
     """Spatial information per neuron, bits/s (Methods; header, claim fig4c): sum p lambda_x
     log2(lambda_x / lambda) over 2 x 2 cm bins, moving frames only. code=True repeats csi.m, whose
-    occupancy is divided by all frames and whose per-bin spikes are taken at misplaced frames."""
+    occupancy is divided by all frames and whose per-bin spikes are taken at misplaced frames. There a
+    neuron without a spike in the moving frames (lambda 0) gets an infinite value when the misplaced
+    frames hold one; it is NaN here, as the mean takes finite values only (criterion of fig4c), and
+    bins without a video frame are at position 0, 0. overall=True takes lambda over all frames of the
+    recording, another reading of the Methods' "overall mean firing rate"."""
     P = r["NeuP"] if NeuP is None else NeuP
-    x, y = r["hx"], r["hy"]
-    mv = r["speed"] >= min_speed
+    x, y = (r["hx_code"], r["hy_code"]) if code else (r["hx"], r["hy"])
+    mv = (r["step_code"] * FS if code else r["speed"]) >= min_speed
     if frames is not None:
         mv = mv & frames
     f = np.flatnonzero(mv)
@@ -364,14 +369,16 @@ def spatial_info(r, frames=None, code=False, NeuP=None, min_speed=5.0):
     src = np.arange(len(f)) if code else f
     cnt = np.asarray(P[:, src].astype(float) @ M)
     u = occ > 0
-    lam = P[:, f].mean(1) * FS
+    lam = (P if overall else P[:, f]).mean(1) * FS
     lx = cnt[:, u] / occ[u] * FS
     p = occ[u] / (len(x) if code else len(f))
     with np.errstate(divide="ignore", invalid="ignore"):
         t = p * lx * np.log2(lx / lam[:, None])
     out = np.nansum(np.where(np.isfinite(t), t, 0), axis=1)
-    if not code:
-        out[lam == 0] = np.nan
+    if code:
+        out[np.isinf(t).any(1)] = np.nan
+    else:
+        out[P[:, f].sum(1) == 0] = np.nan
     return out
 
 
@@ -529,4 +536,34 @@ def ref_block(ref, sheet, title, levels):
                 v = r[col + 3 + g * len(levels) + s]
                 if r[col + g] is not None and isinstance(v, (int, float)):
                     out[(str(r[col + g]), lev)] = float(v)
+    return out
+
+
+def ref_columns(ref, sheet, title, offset=3):
+    """One value per mouse from a block of mmc2 with three ID columns (con, res, sus) and one value
+    column per group from `offset` on: {mouse: value}."""
+    rows = ref[sheet]
+    top = next(i for i, r in enumerate(rows) if any(isinstance(c, str) and c.strip() == title for c in r))
+    col = next(j for j, c in enumerate(rows[top]) if isinstance(c, str) and c.strip() == title)
+    out = {}
+    for r in rows[top + 2:top + 14]:
+        if r[col + 2] == "Mean":
+            break
+        for g in range(3):
+            m, v = r[col + g], r[col + offset + g]
+            if isinstance(m, (int, float)) and isinstance(v, (int, float)):
+                out[str(int(m))] = float(v)
+    return out
+
+
+def ref_zone_times(ref, title):
+    """TopScan times of the SIT (mmc2, sheet Fig S1): {mouse: (session 1, session 2)}, seconds. Each
+    group has its own ID column followed by the two sessions."""
+    rows = ref["Fig S1"]
+    top = next(i for i, r in enumerate(rows) if isinstance(r[0], str) and r[0].strip() == title)
+    out = {}
+    for r in rows[top + 2:top + 12]:
+        for j in (0, 3, 6):
+            if all(isinstance(v, (int, float)) for v in r[j:j + 3]):
+                out[str(int(r[j]))] = (float(r[j + 1]), float(r[j + 2]))
     return out
