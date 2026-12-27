@@ -7,11 +7,11 @@
 #
 # Text read. The full text as served by PubMed Central (PMC3131391, open access JATS), in
 # paper/10.1371-journal.pcbi.1002089.txt (main text, Methods, legends), and the supplement Text S1
-# (paper/10.1371-journal.pcbi.1002089.supp-pcbi.1002089.s003.doc). No PDF was supplied. The images
-# of Figures 2 to 7 were read from the journal's website for what the text does not give (axes,
-# ranges); values read from them are approximate and are marked as read from the figure. Figures S1
-# and S2 (TIF) were not seen. Equations 1, 3 and 4 are images missing from the text, as is the
-# denominator in "d . s / was used in Figure 7".
+# (paper/10.1371-journal.pcbi.1002089.supp-pcbi.1002089.s003.doc). No PDF was supplied. The images of
+# Figures 2 to 7 were read from the journal's website for what the text does not give (axes, ranges);
+# values read from them are approximate and are marked as read from the figure. Figures S1 and S2
+# (TIF) were not seen by the reader; the checker read them. Equations 1, 3 and 4 are images missing
+# from the text, as is the denominator in "d . s / was used in Figure 7".
 #
 # Code. The paper links none. It names Matlab's bvp4c and Mathematica for the calculus of variations
 # and LabView for the stimulus.
@@ -33,7 +33,20 @@
 # Where the paper disagrees with itself.
 # - Trial length: 100 sec (Results; Figure 3A), 10 sec periods (Methods, Experimental).
 # - Poisson rate: 1 per msec (Figure 3 legend), 10 per msec for each type (Methods, Experimental).
-# Neither enters a criterion except the trial length in fig3b-twenty-one-spikes.
+# - Number of axons in Figure 4: seven (legend), but eight traces can be told apart in the image.
+# - Length of the optimal stimulus: 20 msec (Results; Methods), but the stimulus applied in Figure 3C is
+#   drawn about 35 msec long (read from the figure).
+# - Temperature parameter and end state of the model: see the model readings below.
+# The Poisson rates do not enter a criterion; the trial length enters fig3b-twenty-one-spikes only.
+#
+# Model readings. The claims on the model call them "the model readings". The author runs each.
+# - phi: (P1) 1.5, as stated (Methods, Hodgkin & Huxley model); (P2) 1. The end state printed for the 4
+#   msec pulse (Methods, Calculus of variations: V 7.91 mV, m 0.1173, n 0.3548) is what the equations
+#   give with phi 1 (a pulse of about 2.58 uA/cm2), and not with 1.5, where n is 0.372 at that V.
+# - End state for the depolarizing pulse: (E1) as printed, with h 0.5954; (E2) the model's own state at
+#   the end of a slightly suprathreshold 4 msec pulse. The printed h is almost the resting value
+#   (0.5960), while Figure 2A draws it well below rest, and the equations give 0.535 with phi 1 at the
+#   printed V, m and n. The printed h is probably a misprint. E2 is the better supported.
 #
 # Details open for all the claims on recordings, with the readings the paper allows. The criteria
 # call them "the shared readings". The author runs each of them.
@@ -41,11 +54,11 @@
 #   (Figure 3 legend), so a spike is a peak above 0 mV, aligned at that peak. The spikes in Figure 3
 #   stand about 100 mV above rest, so the threshold is a standard choice that should not matter.
 # - End of the 20 msec window: (W1) at the peak voltage, the point of alignment (Results, Optimization
-#   using noisy perturbations, paragraph 1); (W2) at the start of the upstroke. Figure 3C cuts the
-#   stimulus near the upstroke, and the average peaks about 3 msec before the peak voltage in Figure
-#   3B but about 2 msec before time 0 in Figure 4, which suggests W2 for Figures 4 to 7. The paper
-#   does not define the upstroke; the maximum of the second derivative of voltage in the 5 msec
-#   before the peak is a standard choice.
+#   using noisy perturbations, paragraph 1); (W2) at the start of the upstroke. The average peaks
+#   about 3 msec before the peak voltage in Figure 3B, but about 2 msec before the end of the applied
+#   stimulus in Figure 3C and before time 0 in Figure 4 (read from the figures), which suggests W2 for
+#   Figures 3C and 4 to 7. The paper does not define the upstroke; the maximum of the second
+#   derivative of voltage in the 5 msec before the peak is a standard choice.
 # - Trials entering one axon's average: (T1) one trial, as in Figure 3; (T2) all trials of the axon
 #   with the same PSC condition, pooled. In both, only trials with a rate of 0.05 to 1 Hz (Results,
 #   Optimization using noisy perturbations, paragraph 1).
@@ -57,9 +70,9 @@ schema_version: 2
 paper: doi:10.1371/journal.pcbi.1002089
 claims:
 - id: fig2b-depolarizing-rms
-  statement: In the Hodgkin and Huxley model, the calculus of variations stimulus that takes the
-    model from rest to the threshold state reached by a 4 msec depolarizing pulse uses about 40%
-    less RMS current than that pulse.
+  statement: In the Hodgkin and Huxley model, the calculus of variations stimulus that takes the model
+    from rest to the threshold state reached by a 4 msec depolarizing pulse uses about 40% less RMS
+    current than that pulse.
   source: Results, Stimulus optimization in the Hodgkin & Huxley model, paragraph 1; Figure 2A and 2B
   quote: The RMS current of the calculus of variations stimulus over its 20 msec duration is
     approximately 40% less than that of the 4 msec duration rectangular pulse
@@ -70,15 +83,18 @@ claims:
     value: 40
     tolerance: 4
     unit: "%"
-  criterion: The model of Methods, Hodgkin & Huxley model (phi 1.5, the stated rates and Nernst
-    potentials; the conductances, 120, 36 and 0.3 mS/cm2, are those of the 1952 model it cites).
-    The L2 norm of I_stim over 20 msec is minimized from the resting state to V 7.91 mV, m 0.1173,
-    n 0.3548, h 0.5954 (Methods, Calculus of variations) by solving the Euler equations as a boundary
-    value problem. Equations 3 and 4 are missing from the text and follow from the
-    functional described there. The pulse is a 4 msec depolarizing pulse of slightly suprathreshold
-    amplitude (Methods, same section). How the RMS of the pulse is normalized is open. The readings
-    are (a) both over the same 20 msec, and (b) each over its own duration, 20 and 4 msec. Reproduced
-    when the reduction is within tolerance under either.
+  criterion: The model of Methods, Hodgkin & Huxley model (the stated rates and Nernst potentials; the
+    conductances, 120, 36 and 0.3 mS/cm2, are those of the 1952 model it cites). The L2 norm of I_stim
+    over 20 msec is minimized from the resting state to the state at the end of the pulse (Methods,
+    Calculus of variations), by solving the Euler equations as a boundary value problem. Equations 3 and
+    4 are missing from the text and follow from the functional described there. The pulse is a 4 msec
+    depolarizing pulse of slightly suprathreshold amplitude (Methods, same section). How the RMS of the
+    pulse is normalized is open. The readings are (a) both over the same 20 msec, and (b) each over its
+    own duration, 20 and 4 msec. The model readings of phi (P1, P2) and of the end state (E1, E2) in the
+    opening comment apply as well. Reproduced when the reduction is within tolerance under any
+    combination. The reduction in mean squared current over the same 20 msec is reported as a variant
+    and does not decide, because the paper says RMS; the traces drawn in Figure 2B give about 22% as RMS
+    and about 40% as mean square (read from the figure).
 - id: fig2b-oscillatory-component
   statement: The optimized depolarizing stimulus of the model has an oscillatory component before the
     final depolarization, seen as a loop around the resting state in phase space.
@@ -91,9 +107,10 @@ claims:
   where: no data; a computation on the model given in Methods, Theoretical, with no recordings
   depends_on:
   - fig2b-depolarizing-rms
-  criterion: From the optimized stimulus of fig2b-depolarizing-rms. Reproduced when the current is
-    first positive, then negative, then positive before the end of the 20 msec, as in Figure 2B, and
-    the membrane potential goes above and then below rest before the final depolarization.
+  criterion: From the optimized stimulus of fig2b-depolarizing-rms, under its model readings. Reproduced
+    when the current is first positive, then negative, then positive before the end of the 20 msec, as
+    in Figure 2B, and the membrane potential goes above and then below rest before the final
+    depolarization, under any of the model readings.
 - id: fig2c-rebound-rms
   statement: For post-inhibitory rebound in the model, the calculus of variations stimulus uses about
     22% less RMS current than the 10 msec hyperpolarizing rectangular pulse.
@@ -109,9 +126,12 @@ claims:
     unit: "%"
   criterion: As fig2b-depolarizing-rms, with a 10 msec hyperpolarizing pulse whose amplitude is raised
     until a spike follows (Results, same paragraph; Methods, Calculus of variations). The end state is
-    the model's state at the end of that pulse, which the paper does not print; it is computed. The
-    same two readings of the pulse's RMS apply, (a) over 20 msec and (b) over the pulse's own 10 msec.
-    Reproduced when the reduction is within tolerance under either.
+    the model's state at the end of that pulse, which the paper does not print; it is computed. The same
+    two readings of the pulse's RMS apply, (a) over 20 msec and (b) over the pulse's own 10 msec. The
+    model readings of phi (P1, P2) apply as well. Reproduced when the reduction is within tolerance
+    under any combination. The reduction in mean squared current is reported as a variant and does not
+    decide; the traces drawn in Figure 2C give about 10% as RMS over the same window and about 19% as
+    mean square (read from the figure).
 - id: figs1-endogenous-similar
   statement: Optimal stimuli constrained to be synaptic currents, through a conductance that cannot be
     negative, are not substantially different from the unconstrained ones, at least when the synaptic
@@ -126,15 +146,17 @@ claims:
   criterion: The problem of Text S1 (equations S1 to S3, z of 50 kOhm cm2) solved to V 7.2 mV, m 0.112,
     n 0.3485, h 0.5435 for E_syn 25 mV, and to V -3 mV, m 0.035, n 0.270, h 0.68 for E_syn -25 mV,
     against the unconstrained optimum. Which end state the unconstrained curves use is open; the
-    readings are (a) the same end state and (b) that of Figure 2. The paper gives no measure of
+    readings are (a) the same end state and (b) that of Figure 2 (fig2b-depolarizing-rms and
+    fig2c-rebound-rms). The model readings of phi (P1, P2) apply. The paper gives no measure of
     similarity. The one it defines, the cosine of the angle between two signals (Methods, Convolutions
-    and correlations), is used over the 20 msec. No threshold is given; the paper calls values of
-    about 0.6 to 0.9 "close to a correlation value of one" (Results, Post-synaptic current duration
-    and optimality; range read from Figure 7B, panel a), so 0.6 is taken as the lower bound.
-    Reproduced when the cosine is at least 0.6 for both values of E_syn, partially reproduced for one.
+    and correlations), is used over the 20 msec. No threshold is given; the paper calls values of about
+    0.6 to 0.9 "close to a correlation value of one" (Results, Post-synaptic current duration and
+    optimality; range read from Figure 7B, panel a), so 0.6 is taken as the lower bound. Reproduced when
+    the cosine is at least 0.6 for both values of E_syn under any of these readings, partially
+    reproduced for one.
 - id: fig3b-twenty-one-spikes
-  statement: In the example axon, a 100 second trial of balanced excitatory and inhibitory PSCs with a
-    1 msec decay evoked twenty-one action potentials, a rate below 1 Hz.
+  statement: In the example axon, a 100 second trial of balanced excitatory and inhibitory PSCs with a 1
+    msec decay evoked twenty-one action potentials, a rate below 1 Hz.
   source: Figure 3A and 3B, legend; Results, Optimization using noisy perturbations, paragraph 1
   quote: B ) All twenty-one action potentials from the trial were superimposed by aligning their peak
     voltages, i.e., the maximum overshoot potential
@@ -144,11 +166,10 @@ claims:
     tolerance: 2.1
     unit: spikes
   criterion: Spikes counted by the shared rule (a peak above 0 mV). The paper does not say which axon
-    this is. What the trial is can be read as (a) one continuous recording of 100 sec (Results;
-    Figure 3A) or (b) successive 10 sec periods of one axon and one stimulus setting that add up to
-    100 sec (Methods, Experimental). Reproduced when a balanced, 1 msec trial of that length under
-    either reading has a count within tolerance. If several candidates exist, the counts of all are
-    shown.
+    this is. What the trial is can be read as (a) one continuous recording of 100 sec (Results; Figure
+    3A) or (b) successive 10 sec periods of one axon and one stimulus setting that add up to 100 sec
+    (Methods, Experimental). Reproduced when a balanced, 1 msec trial of that length under either
+    reading has a count within tolerance. If several candidates exist, the counts of all are shown.
 - id: fig3c-optimal-elicits-spike
   statement: The spike-triggered average of the stimulus, applied as a stimulus to the axon it came
     from, elicits an action potential.
@@ -156,11 +177,12 @@ claims:
   quote: we applied this stimulus to the same axon from which the results in Figure 3A were obtained and
     found that it did, in fact, elicit an action potential
   criterion: From the trials in which the average itself was applied (Figure 3C). Reproduced when the
-    trial in the example axon has a spike (peak above 0 mV) during the stimulus or directly after it.
-    The paper reports the result for one axon in the figure and as confirmed in all seven (Results,
-    paragraph 3 of the same section; claim seven-axons-confirmed). The number of trials and of spikes
-    is given for every axon with such a stimulus. How close in amplitude the applied stimulus was to
-    the average is not stated and is reported.
+    trial in the example axon has a spike (peak above 0 mV) during the stimulus or directly after it, or
+    the trials of every axon with such a stimulus do if the example cannot be identified. The paper
+    reports the result for one axon in the figure and as confirmed in all seven (Results, paragraph 3 of
+    the same section; claim seven-axons-confirmed). The number of trials and of spikes is given for
+    every axon with such a stimulus. How close in amplitude and length the applied stimulus was to the
+    average is not stated and is reported; Figure 3C draws it about 35 msec long.
 - id: fig3c-rectangular-pulses-fail
   statement: Rectangular depolarizing pulses of 1 to 10 msec with the same RMS current as the optimal
     stimulus do not elicit an action potential in the same axon.
@@ -172,10 +194,12 @@ claims:
   - fig3c-optimal-elicits-spike
   criterion: From the rectangular pulses of 1 to 10 msec applied to an axon in which the optimal
     stimulus evoked a spike. Same RMS is taken over a common window, because the pulse amplitude in
-    Figure 3C falls as the duration grows; the pulse's integral of squared current is then equal to
-    that of the optimal stimulus. This is checked and reported, with a 10% tolerance on RMS
-    (the protocol's default). Reproduced when no such pulse evokes a spike (peak above 0 mV) in the
-    example axon; not reproduced when any does. Larger pulses are not part of the test.
+    Figure 3C falls as the duration grows; the pulse's integral of squared current is then equal to that
+    of the optimal stimulus. The optimal stimulus is taken as (a) its last 20 msec (Results) or (b) all
+    of the applied stimulus, drawn about 35 msec long in Figure 3C. This is checked and reported, with a
+    10% tolerance on RMS (the protocol's default). Reproduced when no such pulse evokes a spike (peak
+    above 0 mV) in the example axon, or in every axon with both stimuli if the example cannot be
+    identified; not reproduced when any does. Larger pulses are not part of the test.
 - id: fig3d-index-gaussian
   statement: The similarity between the optimal stimulus and every 20 msec portion of the noise input
     has a distribution very close to a Gaussian.
@@ -184,12 +208,12 @@ claims:
     distribution
   criterion: The index is the dot product d . s of the 20 msec of input before each time point with the
     candidate optimal stimulus s, scaled to unit norm (Methods, Convolutions and correlations, which
-    names this quantity for Figure 3), in SD from its mean over the trial (Figure 3D legend). The
-    shared readings apply. The paper gives no measure of closeness, so a standard one is fixed here,
-    the share of time points within 1 and within 2 SD of the mean, against 68.3% and 95.4% for a
-    Gaussian. Reproduced when both are within 10% of those values in the example axon, or in all axons
-    if the example cannot be identified; partially reproduced when one is. Skewness and excess
-    kurtosis are reported.
+    names this quantity for Figure 3), in SD from its mean over the trial (Figure 3D legend). The shared
+    readings apply. The paper gives no measure of closeness, so a standard one is fixed here, the share
+    of time points within 1 and within 2 SD of the mean, against 68.3% and 95.4% for a Gaussian.
+    Reproduced when both are within 10% of those values in the example axon, or in all axons if the
+    example cannot be identified; partially reproduced when one is. Skewness and excess kurtosis are
+    reported.
 - id: fig3d-spikes-above-2sd
   statement: Every 20 msec stimulus segment that preceded an action potential had a similarity to the
     optimal stimulus more than 2 SD above the mean.
@@ -207,44 +231,46 @@ claims:
     Tolerance is zero because the paper says every one. The shared readings of the window's end and of
     the trials apply; the window used for the spikes is the one used for the average. Reproduced when
     all spikes of the example axon exceed 2 SD, or of every axon if the example cannot be identified.
-    The average includes the spike being scored, as in the paper; the result with that spike left out
-    of the average is shown as a variant. The share of all time points above 2 SD is given as the
+    The average includes the spike being scored, as in the paper; the result with that spike left out of
+    the average is shown as a variant. The share of all time points above 2 SD is given as the
     reference.
 - id: seven-axons-confirmed
-  statement: The results of Figure 3B to 3D, a consistent average stimulus, a spike evoked by it but not
-    by rectangular pulses of the same RMS current, and an index above 2 SD before spikes, were confirmed
-    in all seven axons tested.
+  statement: The results of Figure 3B to 3D, an average stimulus before the spikes, a spike evoked by it
+    but not by rectangular pulses of the same RMS current, and a near-Gaussian similarity index that is
+    above 2 SD before spikes, were confirmed in all seven axons tested.
   source: Results, Optimization using noisy perturbations, paragraph 3; Figure 3 legend
   quote: The experimental protocol and analysis illustrated in Figure 3 was carried out on a total of
     seven axon preparations. In all seven we confirmed the results shown in Figure 3B–D
   depends_on:
   - fig3c-optimal-elicits-spike
   - fig3c-rectangular-pulses-fail
+  - fig3d-index-gaussian
   - fig3d-spikes-above-2sd
   expected:
     quantity: axon preparations with balanced PSCs of 1 msec decay in which the results hold
     value: 7
     tolerance: 0
     unit: axons
-  criterion: For each axon with balanced, 1 msec PSCs, the tests of the three claims it depends on.
-    Tolerance is zero because the paper says all seven. Reproduced when seven axons can be tested and
-    all parts hold in each; partially reproduced when they hold in some axons, or when only some parts
-    can be tested in an axon and those hold. If the dataset has more than seven such axons, the paper
-    does not say which were used; the claim is then reproduced when at least seven pass, and the others
-    are reported.
+  criterion: For each axon with balanced, 1 msec PSCs, the tests of the four claims it depends on. The
+    average of Figure 3B has no test of its own in the paper; it enters through these, and its shape is
+    tested in fig4-two-phases. Tolerance is zero because the paper says all seven. Reproduced when seven
+    axons can be tested and all parts hold in each; partially reproduced when they hold in some axons,
+    or when only some parts can be tested in an axon and those hold. If the dataset has more than seven
+    such axons, the paper does not say which were used; the claim is then reproduced when at least seven
+    pass, and the others are reported.
 - id: fig4-two-phases
-  statement: The noise-derived optimal stimuli have two clear phases, a marked hyperpolarization followed
-    by a depolarizing phase just before the spike.
+  statement: The noise-derived optimal stimuli have two clear phases, a marked hyperpolarization
+    followed by a depolarizing phase just before the spike.
   source: Results, Comparison of the noise and calculus of variations methods, paragraph 1; Figures 3C
     and 4
   quote: "The experimental results have two clear phases: a marked hyperpolarization followed by
     depolarizing phase just prior to spike initiation"
   criterion: The spike-triggered average of the current over the 20 msec before the spike, for each axon
-    with balanced, 1 msec PSCs (Results, Optimization using noisy perturbations, paragraph 1; Figure
-    4), under the shared readings, against zero current, which is the mean of the balanced input
-    (Methods, Experimental). An axon has the two phases when its average has a minimum below zero
-    followed by a maximum above zero, each more than 2 SEM from zero (the band of Figure 3B).
-    Reproduced when all axons do, partially reproduced when more than half do.
+    with balanced, 1 msec PSCs (Results, Optimization using noisy perturbations, paragraph 1; Figure 4),
+    under the shared readings, against zero current, which is the mean of the balanced input (Methods,
+    Experimental). An axon has the two phases when its average has a minimum below zero followed by a
+    maximum above zero, each more than 2 SEM from zero (the band of Figure 3B). Reproduced when all
+    axons do, partially reproduced when more than half do.
 - id: fig4-peak-few-msec
   statement: In all seven axons the optimal stimulus has its maximum within a few msec before the spike.
   source: Figure 4 legend
@@ -253,9 +279,8 @@ claims:
   - fig4-two-phases
   criterion: The time of the maximum of each axon's average (fig4-two-phases). "A few msec" is not
     defined. The maxima lie about 1 to 2.5 msec before time 0 in Figure 4 and about 3 msec before the
-    peak voltage in Figure 3B (read from the figures), so up to 5 msec before the peak voltage is
-    taken as a few. Reproduced when this holds in all axons, partially reproduced when in more than
-    half.
+    peak voltage in Figure 3B (read from the figures), so up to 5 msec before the peak voltage is taken
+    as a few. Reproduced when this holds in all axons, partially reproduced when in more than half.
 - id: fig4-early-depolarization-varies
   statement: A slight depolarizing phase early in the optimal stimulus, before the hyperpolarization, is
     seen in some axons but not in all.
@@ -282,8 +307,8 @@ claims:
   criterion: From trials in which these two waveforms (Figure 2B and 2C, red) were applied to the axon
     of Figure 3. Whether the RMS is matched to the optimal stimulus or to the noise input is open; the
     next sentence compares with the noise-derived optimal shape, which supports the first. The RMS of
-    the applied waveforms is reported against both. Reproduced when neither evokes a spike (peak above
-    0 mV); not reproduced when either does.
+    the applied waveforms is reported against both. Reproduced when neither evokes a spike (peak above 0
+    mV); not reproduced when either does.
 - id: fig5a-two-minima-rms
   statement: Refining the end states of the model gives two separate local minima, one mainly
     depolarizing and one mainly hyperpolarizing before the spike, and the RMS current of the first is
@@ -301,13 +326,14 @@ claims:
     value: 38
     tolerance: 3.8
     unit: "%"
-  criterion: A coordinate search over the end state (V, m, n, h), started from the ends of the two pulses
-    of Figure 2, changing one variable at a time and keeping a change that gives a spike with a lower
-    RMS current, until a local minimum is reached; each minimum is checked by a small perturbation of
-    the end state (Methods, Calculus of variations). The step sizes and the refined end states are not
-    given. The step cannot matter if the search converges, which the author shows with two step sizes.
-    RMS is over the 20 msec of the optimization. Reproduced when two distinct minima are found and the
-    reduction is within tolerance; partially reproduced when the depolarizing one has the lower RMS
+  criterion: A coordinate search over the end state (V, m, n, h), started from the ends of the two
+    pulses of Figure 2, changing one variable at a time and keeping a change that gives a spike with a
+    lower RMS current, until a local minimum is reached; each minimum is checked by a small perturbation
+    of the end state (Methods, Calculus of variations). The step sizes and the refined end states are
+    not given. The step cannot matter if the search converges, which the author shows with two step
+    sizes. The model readings (P1, P2, E1, E2) in the opening comment apply. RMS is over the 20 msec of
+    the optimization. Reproduced when two distinct minima are found and the reduction is within
+    tolerance under any of them; partially reproduced when the depolarizing one has the lower RMS
     current but the reduction is outside it.
 - id: fig5b-model-matches-noise
   statement: The more optimal waveform of the Hodgkin and Huxley model closely matches the noise-derived
@@ -319,15 +345,16 @@ claims:
   depends_on:
   - fig4-two-phases
   - fig5a-two-minima-rms
-  criterion: The depolarizing optimum of fig5a-two-minima-rms, computed from the equations in the paper,
-    against the average of the example axon, both scaled to their maximum, over the 15 msec plotted in
-    Figure 5. The paper compares them by eye. The measure used is its own, the cosine of the angle
-    between two signals (Methods, Convolutions and correlations). Alignment is open; the readings are
-    (a) the end of the model stimulus at the end of the 20 msec window, as Figure 5B is drawn, and
-    (b) maxima aligned. No threshold is given; 0.6 is the lower bound of what the paper calls close to
-    one (Figure 7B, panel a, read from the figure). Reproduced when the cosine is at least 0.6 and
-    higher than with the hyperpolarizing optimum, for the example axon, or for more than half of the
-    axons if the example cannot be identified. All axons are shown.
+  criterion: The depolarizing optimum of fig5a-two-minima-rms, computed from the equations in the paper
+    under the model readings, against the average of the example axon under the shared readings, both
+    scaled to their maximum, over the 15 msec plotted in Figure 5. The paper compares them by eye. The
+    measure used is its own, the cosine of the angle between two signals (Methods, Convolutions and
+    correlations). Alignment is open; the readings are (a) the end of the model stimulus at the end of
+    the 20 msec window, as Figure 5B is drawn, and (b) maxima aligned. No threshold is given; 0.6 is the
+    lower bound of what the paper calls close to one (Figure 7B, panel a, read from the figure).
+    Reproduced when the cosine is at least 0.6 and higher than with the hyperpolarizing optimum, for the
+    example axon, or for more than half of the axons if the example cannot be identified. All axons are
+    shown.
 - id: fig5c-revised-model-matches
   statement: With the revised Hodgkin and Huxley model, the optimal waveform lacks the initial
     depolarizing phase and closely matches the noise-derived stimulus of another axon.
@@ -339,13 +366,14 @@ claims:
   depends_on:
   - fig4-two-phases
   criterion: The search of fig5a-two-minima-rms with beta_n replaced by 0.125 phi exp(-V/20) (Methods,
-    Hodgkin & Huxley model), and the comparison of fig5b-model-matches-noise. The initial values for this
-    model are only said to be slightly different and are computed from its resting state. The axon is
-    not named, and the paper says some of the results, so one matching axon is enough. Without the
-    initial phase is read from Figure 5C, where the early current stays below 0.1 of the maximum.
-    Reproduced when the early maximum is below 0.1 of the late one and at least one axon has a cosine of
-    at least 0.6 that is as high as or higher than with the original model; partially reproduced when
-    one of the two parts holds.
+    Hodgkin & Huxley model), and the comparison of fig5b-model-matches-noise. The model readings of phi
+    and, for the starting point, E2 apply. The initial values for this model are only said to be
+    slightly different and are computed from its resting state. The axon is not named, and the paper
+    says some of the results, so one matching axon is enough. Without the initial phase is read from
+    Figure 5C, where the early current stays below 0.1 of the maximum. Reproduced when the early maximum
+    is below 0.1 of the late one and at least one axon has a cosine of at least 0.6 that is as high as
+    or higher than with the original model, which the paper says it slightly improves on (Discussion,
+    paragraph 1); partially reproduced when one of the two parts holds.
 - id: fig6a-inhibitory-ratio
   statement: With inhibitory PSCs only, the hyperpolarizing phase of the optimal stimulus is about twice
     as large as the depolarizing phase just before the spike.
@@ -380,8 +408,8 @@ claims:
     widened by 10%. Reproduced when the median ratio over axons is in that range and below the ratio
     with inhibitory PSCs only; partially reproduced when one of the two holds.
 - id: fig6b-inhibitory-matches-second-optimum
-  statement: The optimal stimulus with inhibitory PSCs only is qualitatively similar to the less optimal,
-    hyperpolarizing waveform of the model, a slight depolarizing phase followed by a strong
+  statement: The optimal stimulus with inhibitory PSCs only is qualitatively similar to the less
+    optimal, hyperpolarizing waveform of the model, a slight depolarizing phase followed by a strong
     hyperpolarizing phase.
   source: Results, Post-synaptic current polarity and optimality, paragraph 1; Figure 6A and 6B
   quote: is qualitatively similar to the green curve in Figure 5A (also shown in Figure 6B ) in that both
@@ -398,23 +426,27 @@ claims:
     with each of the two optima is reported, with the ends aligned and with the minima aligned, as
     alignment is not given; it does not decide, because the paper calls the similarity qualitative.
 - id: fig7a-short-excite-long-inhibit
-  statement: Between 5 and 10 msec before a spike, the optimal stimulus is excitatory with short (1 msec)
-    PSCs and inhibitory with long (20 msec) PSCs.
+  statement: Between 5 and 10 msec before a spike, the optimal stimulus is excitatory with short (1
+    msec) PSCs and inhibitory with long (20 msec) PSCs.
   source: Results, Post-synaptic current duration and optimality, paragraph 1; Figure 7A
   quote: Note that 5–10 milliseconds before a spike, the short PSC signal is excitatory ( Figure 7A ,
     blue), whereas the long PSC signal is inhibitory ( Figure 7A , green)
-  criterion: The averages for balanced PSCs with a 1 msec and with a 20 msec decay in the same axon, made as
-    in Figure 3 (Results, same paragraph), at normal intracellular pH, under the shared readings. The
-    measure is the mean current from 10 to 5 msec before the spike. The figure marks no zero. The
-    readings of the baseline are (a) zero current, the mean of a balanced input (Methods, Experimental),
-    and (b) the start of the trace, its first 5 msec. Reproduced when the short signal is above and the
-    long signal below the baseline in more than half of the axons with both conditions. Partially
-    reproduced when the short signal is only higher than the long one. In Figure 7A the short signal is
-    itself above its early level for only the first part of this interval and then falls to its minimum
-    (read from the figure), so the signals over the interval are also plotted.
+  criterion: The averages for balanced PSCs with a 1 msec and with a 20 msec decay in the same axon,
+    made as in Figure 3 (Results, same paragraph), at normal intracellular pH, under the shared
+    readings. The paper gives no measure. The readings are (i) the mean current from 10 to 5 msec before
+    the spike, and (ii) the current at the time in that interval when the two signals differ most, as
+    the legend calls them particularly different there. The figure marks no zero. The readings of the
+    baseline are (a) zero current, the mean of a balanced input (Methods, Experimental), and (b) the
+    start of the trace, its first 5 msec. Reproduced when the short signal is above and the long signal
+    below the baseline, under any combination of readings, in more than half of the axons with both
+    conditions. Partially reproduced when the short signal is only higher than the long one. In Figure
+    7A the short signal is itself above its early level for only the first part of this interval and
+    then falls to its minimum, so that its mean over the interval is below that level (read from the
+    figure), so the signals over the interval are also plotted.
 - id: fig7b-correlations
-  statement: Noise segments before spikes correlate well with the average stimulus of their own PSC
-    duration and poorly with that of the other duration.
+  statement: Noise segments before spikes with short PSCs correlate well with the short PSC average
+    stimulus and poorly with the long PSC one. Figure 7B shows the same order for spikes with long PSCs,
+    higher correlations with their own average than with the other.
   source: Results, Post-synaptic current duration and optimality, paragraph 1; Figure 7B, panels a to d
   quote: These results shown in Figure 7B (panel a ) are, not surprisingly, clustered close to a
     correlation value of one. A correlation of the 20 millisecond portion of the noise signal preceding
@@ -430,26 +462,28 @@ claims:
     medians are compared. Reproduced when, in more than half of the axons with both conditions, the
     median is higher with the own average than with the other one for both the short (panel a against c)
     and the long spikes (panel b against d); partially reproduced when for one. Ranges read from the
-    figure, for comparison only, are a 0.6 to 0.9, b -0.2 to 1 with most above 0.8, c 0 to 0.8, d 0.1
-    to 0.9. The result with the scored spike left out of its own average is shown as a variant.
+    figure, for comparison only, are a 0.6 to 0.9, b -0.2 to 1 with most above 0.8, c 0 to 0.8, d 0.1 to
+    0.9. The result with the scored spike left out of its own average is shown as a variant.
 - id: fig7c-high-ph-shapes
-  statement: In an axon made more excitable by a raised internal pH, the optimal stimulus with short PSCs is
-    a growing sinusoid that alternates between excitation and inhibition, and that with long PSCs is mainly
-    inhibitory.
+  statement: In an axon made more excitable by a raised internal pH, the optimal stimulus with short
+    PSCs is a growing sinusoid that alternates between excitation and inhibition, and that with long
+    PSCs is mainly inhibitory, with a less prominent sinusoidal fluctuation.
   source: Results, Post-synaptic current duration and optimality, paragraph 2; Figure 7C
   quote: We found that the optimal shape with short PSCs consisted of a growing sinusoidal stimulus with
     alternating periods of excitation and inhibition ( Figure 7C ). The long PSC signal consisted mainly of
     inhibition, with a less prominent superimposed sinusoidal fluctuation
-  criterion: The averages of fig7a-short-excite-long-inhibit from axons with raised intracellular pH (the
-    value is not given; the paper cites its reference 15). The current is taken against zero, the mean of a
-    balanced input (Methods, Experimental). Growing sinusoid is read as at least two cycles of alternating
-    maxima above and minima below zero in the 20 msec, as Figure 7C shows, with the last maximum and
-    minimum larger than those before; mainly inhibition as a negative mean over the 20 msec with more than
-    half of the time points below zero. Reproduced when both hold in more than half of the axons with the
-    condition, partially reproduced when one does.
+  criterion: The averages of fig7a-short-excite-long-inhibit from axons with raised intracellular pH
+    (the value is not given; the paper cites its reference 15). The current is taken against zero, the
+    mean of a balanced input (Methods, Experimental). Growing sinusoid is read as at least two cycles of
+    alternating maxima above and minima below zero in the 20 msec, as Figure 7C shows, with the last
+    maximum and minimum larger than those before; mainly inhibition as a negative mean over the 20 msec
+    with more than half of the time points below zero. The size of the fluctuation in the long average,
+    its largest rise from a minimum to the next maximum before the final minimum, is reported against
+    that in the short one and does not decide. Reproduced when both hold in more than half of the axons
+    with the condition, partially reproduced when one does.
 - id: fig7c-difference-more-pronounced
-  statement: The difference between the optimal stimuli for short and long PSCs is more pronounced when the
-    axon's excitability is increased by a raised internal pH.
+  statement: The difference between the optimal stimuli for short and long PSCs is more pronounced when
+    the axon's excitability is increased by a raised internal pH.
   source: Results, Post-synaptic current duration and optimality, paragraph 2; Figure 7C legend
   quote: For the axon with enhanced excitability, the difference between the optimal signals comprised of
     short PSCs and those comprised of long PSCs was more pronounced
@@ -457,10 +491,57 @@ claims:
   - fig7a-short-excite-long-inhibit
   - fig7c-high-ph-shapes
   criterion: The short and long averages at raised pH (fig7c-high-ph-shapes) against those at normal pH
-    (fig7a-short-excite-long-inhibit). The paper gives no measure of the difference. The readings are (a)
-    the cosine between the short and the long average (Methods, Convolutions and correlations), lower at
-    raised pH, and (b) the mean difference, short minus long, from 10 to 5 msec before the spike, the
-    interval the paper singles out, with each average scaled to its maximum as in Figure 4, larger at
-    raised pH. Whether the two pH conditions are from one axon is not said; they are compared within axon
-    where possible and otherwise between the medians of the axons. Reproduced when the difference is
-    larger at raised pH under both readings.
+    (fig7a-short-excite-long-inhibit). The paper gives no measure of the difference. The readings are
+    (a) the cosine between the short and the long average (Methods, Convolutions and correlations),
+    lower at raised pH, and (b) the mean difference, short minus long, from 10 to 5 msec before the
+    spike, the interval the paper singles out, with each average scaled to its maximum as in Figure 4,
+    larger at raised pH. Whether the two pH conditions are from one axon is not said; they are compared
+    within axon where possible and otherwise between the medians of the axons. Reproduced when the
+    difference is larger at raised pH under both readings.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, Text S1, and the images of Figures 2 to 7, S1 and S2 from the journal's
+    website. The model's pulse responses were computed from the equations in the paper to check its
+    printed values. The dataset was not looked at.
+  - Opening comment, fig2b-depolarizing-rms, fig2b-oscillatory-component, fig2c-rebound-rms,
+    figs1-endogenous-similar, fig5a-two-minima-rms, fig5b-model-matches-noise and
+    fig5c-revised-model-matches, the criteria allowed only phi 1.5. The printed end state (V, m, n)
+    follows from the equations with phi 1 and not with 1.5, so phi 1 is added as a reading.
+  - fig2b-depolarizing-rms, the criterion fixed the end state at the printed h of 0.5954, which
+    contradicts Figure 2A and the paper's equations (0.535). The model's own state at the end of the
+    pulse is added as a reading.
+  - fig2b-depolarizing-rms and fig2c-rebound-rms, the reduction in mean squared current is added as a
+    variant that does not decide, because the traces in Figure 2 give 40% (B) and
+    19% (C) as mean square, near the paper's 40% and 22%, but only 22% and 10% as RMS.
+  - Opening comment, the text said Figure 3C cuts the stimulus near the upstroke; the figure draws its
+    end at the peak of the evoked spike. The argument for W2 now rests on the time of the maximum.
+  - Opening comment, two disagreements within the paper added, eight traces in Figure 4 against seven
+    axons in its legend, and a stimulus about 35 msec long in Figure 3C against 20 msec in the text.
+  - fig3c-optimal-elicits-spike and fig3c-rectangular-pulses-fail, no rule was given for when the example
+    axon cannot be identified; every axon with the stimuli must then pass, as in fig3d-spikes-above-2sd.
+  - fig3c-rectangular-pulses-fail, the part of the optimal stimulus that sets the RMS is open (20 msec or
+    all that was applied); both are now readings.
+  - seven-axons-confirmed, the paper confirms all of Figure 3B to 3D, which includes the Gaussian
+    histogram; it is added to the statement, depends_on and criterion. The word "consistent" is removed
+    from the statement because the paper does not say it.
+  - fig5c-revised-model-matches, the comparison with the original model had no source; the Discussion is
+    now cited.
+  - fig7a-short-excite-long-inhibit, the mean over the interval was the only measure and is not in the
+    paper, and the paper's own Figure 7A would fail it against the early level. The current at the time
+    of the largest difference is added as a reading, from the legend.
+  - fig7b-correlations, the statement gave the text's conclusion on short PSC spikes to long PSC spikes
+    too; the text draws none for them, so the statement now says that part is what Figure 7B shows.
+  - fig7c-high-ph-shapes, the statement left out the less prominent fluctuation of the long PSC signal;
+    added, and reported without deciding, as the paper gives no measure.
+  - Open, fig2b-depolarizing-rms and fig2c-rebound-rms, whether the paper's percentages are of RMS or of
+    mean squared current; a question for the paper's authors.
+  - Open, which phi the paper used for Figures 2, 5, S1 and S2; a question for the paper's authors.
+  - Open, fig5a-two-minima-rms, the legend says both curves are scaled to the maximum of the blue one, but
+    the green one reaches almost exactly -1, as if scaled to itself, so the figure cannot confirm the 38%.
+  - Open, the paper gives no threshold for "close", "similar", "approximately the same", "a few msec" or
+    "apparent", and no number of axons for Figures 6 and 7. The cosine of 0.6, the ranges read from the
+    figures and the rule of more than half of the axons are the reader's choices, named as such.
