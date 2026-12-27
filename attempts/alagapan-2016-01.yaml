@@ -1,0 +1,580 @@
+schema_version: 3
+id: alagapan-2016-01
+datasets:
+- archive: zenodo
+  id: '45811'
+  version: '45811'
+  doi: 10.5281/zenodo.45811
+  relation: primary
+paper: doi:10.1371/journal.pbio.1002424
+date: 2026-12-27
+entry: alagapan-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52047219937
+outcomes:
+- claim: static-osc-strength-endogenous
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:static-osc-strength-endogenous
+  assumed: true
+  notes: In the deposited sweep at stimulation strength 2, the change in 7 Hz power is 2.14% at oscillation
+    strength 0.5, 11.62% at 9.5 (the maximum) and 2.72% at 50. The maximum is inside the range for 99
+    of 100 stimulation strengths, all but 0.1. The raw difference in power, reading (iii), grows up to
+    the strongest oscillation and has no inner maximum. Total power, reading (ii), cannot be formed from
+    the sweep. Question for the authors, is the violet line of Figure 1F the percent change relative to
+    power before stimulation at the same frequency.
+  deviations:
+  - Assumed that the change is taken in percent of the power before stimulation at the same frequency.
+    The axis of Figure 1F, as the claims file reads it, is in percent, and the Results speak of 'enhancement
+    of power'. The raw difference gives the other outcome.
+- claim: static-osc-strength-stimulation
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:static-osc-strength-stimulation
+  notes: The deposited normalized power at 10 Hz falls from 0.162 to 0.0002 at stimulation strength 2,
+    with no increasing step in 99. The same holds at all 100 stimulation strengths. In the rebuilt model,
+    at 11 oscillation strengths, power at 10 Hz over 7 Hz power before, over total power, and raw all
+    fall at every step.
+  deviations:
+  - The record does not say by what StimulationFrequency is normalized. The three readings were run on
+    a rebuilt model, since they cannot be formed from the sweep, and all agree.
+- claim: static-stim-strength
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:static-stim-strength
+  notes: Power at 10 Hz never decreases with stimulation strength at any of 100 oscillation strengths.
+    At oscillation strength 10 the change in 7 Hz power is 0.68% at stimulation 0.1, 11.59% at 2.1 (the
+    maximum) and 5.52% at 10. Both parts hold at every oscillation strength, for the percent change and
+    the raw difference. Past its maximum the change declines, where the legend says the increase is minimal.
+- claim: static-state-dependence
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:static-state-dependence
+  notes: In the deposited series 7 Hz power changes by 1.90% (eyes-closed) and 5.76% (eyes-open). In eyes-open
+    the added power is 1.3e9 at 7 Hz and 3.8e7 at 10 Hz. The ratio of 10 Hz to 7 Hz power during stimulation
+    is 0.169 for task-engaged, 0.0016 for eyes-open and 0.0002 for eyes-closed. All three parts also hold
+    for a rebuilt model with the amplitudes read off Figure 1E and either response function. The response
+    is present for all of its possible time in task-engaged and 0.51 of it in both other states, so the
+    series do not show eyes-closed as more restricted than eyes-open.
+  deviations:
+  - The rebuilt model takes the sign of the sine, the 30 ms length of the response and its timing from
+    the deposited series, as the paper gives none of them.
+- claim: network-eyes-closed
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:network-eyes-closed
+  notes: The largest peak is at 5.08, 5.28 and 5.28 Hz before, during and after stimulation. The modulation
+    index at its height is -0.034 during and -0.049 after, against 0.449 and 0.582 for eyes-open. It is
+    smaller in eyes-closed under all four readings of the band. One deposited simulation per state, so
+    no spread can be given.
+- claim: network-eyes-open
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:network-eyes-open
+  notes: Peak height at the endogenous frequency (6.84 Hz) is 246.6 before, 649.2 during and 932.2 after
+    stimulation. At 10 Hz it is 7.0 before and 496.2 during. The three increases hold under all four readings
+    of the band. The slow decay of the legend is not seen in the 5 s deposited (standard deviation of
+    the series 0.313 in the first half of the epoch after stimulation, 0.375 in the second).
+- claim: network-task-engaged
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:network-task-engaged
+  notes: The largest peak before stimulation has a power of 7.0, against 246.6 (eyes-open) and 747.0 (eyes-closed).
+    The largest peak above 4 Hz is at 9.97 Hz during stimulation (582.9, 3.0 before) and at 10.16 Hz after
+    it (778.1, 6.3 before). No decay is seen within the epoch after stimulation (standard deviation 0.227
+    in the first half, 0.232 in the second).
+- claim: network-no-thalamus
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:network-no-thalamus
+  notes: The criterion asks that the full model first show network-eyes-open under the same choices, and
+    it does not. With input 0.27 the full model oscillates at 7.03 Hz before stimulation, close to the
+    deposited 6.84 Hz, but its endogenous power changes by a factor of only 0.99 to 1.05 during stimulation,
+    where the deposited simulation has 2.63. The condition is met in 0 of 22 runs (pulse readings (a)
+    and (b), inputs 0.27 and 0.00, 100 and 300 units, five seeds). Pulses of 5 to 50 ms per phase, which
+    contradict the text, raise 10 Hz power but not the endogenous peak at input 0.27. No choice that would
+    make the model respond as in the deposit has a basis in the paper. Question for the authors, how was
+    the 200 us pulse of amplitude 0.20 applied at a 1 ms step, how many units were used, and is Table
+    2 complete (with its eyes-closed input of 0.00 the model is silent). The runs without the thalamo-cortical
+    loop are shown for information. They have no strong endogenous peak, and with pulses of 5 ms or more
+    per phase 10 Hz power rises during stimulation and falls back after it.
+  deviations: &id001
+  - Simulated for this attempt from the equations and Table 2. They were read in the paper's JATS at Europe
+    PMC, as the text file under paper/ drops the displayed equations.
+  - Connections are drawn with probability 0.8 and weight 1/(0.8 N), from 'sparse synaptic connectivity
+    matrices with connection probability' (Methods, Computational Model).
+  - Higher power was judged over eight repetitions with a one-sided Wilcoxon signed-rank test at p < 0.05,
+    a choice made here so that noise between epochs does not count.
+- claim: network-no-cortico-cortical
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:network-no-cortico-cortical
+  notes: The criterion asks that the full model first show network-eyes-open under the same choices, and
+    it does not. With input 0.27 the full model oscillates at 7.03 Hz before stimulation, close to the
+    deposited 6.84 Hz, but its endogenous power changes by a factor of only 0.98 to 1.05 during stimulation,
+    where the deposited simulation has 2.63. The condition is met in 0 of 22 runs (pulse readings (a)
+    and (b), inputs 0.27 and 0.00, 100 and 300 units, five seeds). Pulses of 5 to 50 ms per phase, which
+    contradict the text, raise 10 Hz power but not the endogenous peak at input 0.27. No choice that would
+    make the model respond as in the deposit has a basis in the paper. Question for the authors, how was
+    the 200 us pulse of amplitude 0.20 applied at a 1 ms step, how many units were used, and is Table
+    2 complete (with its eyes-closed input of 0.00 the model is silent).
+  deviations: *id001
+- claim: artifact-suppression
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:artifact-suppression
+  notes: The test needs the ECoG at 800 Hz before and after artifact removal. The record holds spectra
+    computed after it, and no recorded voltage. The paper's data statement names only this record. A Zenodo
+    search for the first author found one more deposit, 45783, with the same title and description and
+    restricted files.
+- claim: p001-stimulation-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-stimulation-during
+  measured:
+  - 0.0342
+  - 0.0414
+  notes: Main readings, eyes-closed MI 0.0342 (standard error 0.0112, p = 0.0027), task-engaged 0.0414
+    (0.0113, p = 0.0003), n = 160 pairs each. Rule R is met by 9 of 18 combinations, for each unit, and
+    by none with the wider band O3(b).
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+- claim: p001-endogenous-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-endogenous-during
+  measured:
+  - 0.0106
+  - -0.0101
+  notes: Main readings, eyes-closed MI 0.0106 (p = 0.288), task-engaged -0.0101 (p = 0.456), both within
+    the paper's tolerance. With the edge bins included p is 0.229 and 0.532. An effect appears in 17 of
+    72 combinations. The deposited MIs give 0.0119 (p = 0.237) and -0.0036 (p = 0.777).
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The endogenous peak is one per participant from the average spectrum before stimulation, reading O2(a),
+    limits 4 to 10 Hz. The deposited MIs use one peak per electrode from the eyes-closed state, which
+    the paper does not say (Methods, Data Analysis, 'around the peak of the spectra'). It is shown and
+    not judged.
+- claim: p001-no-state-difference-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-no-state-difference-during
+  notes: Main readings, two-sample p = 0.218 at the endogenous frequency and 0.650 at 10 Hz. No difference
+    in any of 72 and 18 combinations. The paired test (O4) gives 0.133 and 0.591. The deposited MIs give
+    0.342 and 0.650.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The endogenous peak is one per participant from the average spectrum before stimulation, reading O2(a),
+    limits 4 to 10 Hz. The deposited MIs use one peak per electrode from the eyes-closed state, which
+    the paper does not say (Methods, Data Analysis, 'around the peak of the spectra'). It is shown and
+    not judged.
+- claim: p001-peak-shift-during
+  outcome: not_reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-peak-shift-during
+  measured:
+  - 7.3
+  - 7.25
+  notes: In none of the six readings of the criterion (ranges 5.6 to 11 Hz and 4 to 20 Hz, three units)
+    does the task-engaged peak rise during stimulation. For single trials and electrodes at 5.6 to 11
+    Hz the median goes from 7.55 to 7.25 Hz (p = 0.655). The smallest p of the six is 0.183, with a fall.
+    The eyes-closed peak does not shift. The measured values are P001's peak over both states, 7.3 Hz,
+    and that 7.25 Hz. The result depends on the range, which the paper does not give. Of 180 other combinations
+    of range and unit, 36 meet the criterion, all with a lower limit of 6.5 to 8 Hz. With trials averaged
+    over electrodes and a search from 7 Hz the median during stimulation is 8.95 Hz with p = 0.0108, close
+    to the printed 9 Hz and 0.010, so this is probably what the paper did. It was found by scanning the
+    data and is not in the paper or the criterion, so it does not decide the outcome. Question for the
+    authors, over which range was the peak searched, and were spectra averaged over electrodes first.
+    The printed 7.1 Hz equals the median over electrodes of the eyes-closed peaks.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper does not give the range searched for the peak or the unit of the rank-sum test (Results,
+    participant P001). The two ranges and three units of the claims file were run and agree. Others were
+    scanned and are shown.
+- claim: p001-peak-shift-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-peak-shift-after
+  measured: 8.1
+  assumed: true
+  notes: With the range 5.6 to 11 Hz the task-engaged median rises from 7.55 to 8.10 Hz for single trials
+    and electrodes (p = 0.017), just inside the tolerance (8.055 to 9.845), and from 7.45 to 8.80 Hz for
+    trials (p = 0.008). For electrodes the median is 8.70 Hz with p = 0.166. With 4 to 20 Hz no unit meets
+    the criterion. Of 180 other combinations 76 meet it. With trials and a search from 7 to 20 Hz the
+    median is 8.85 Hz with p = 0.013 (paper 8.95 Hz, 0.014). The question for the authors is that of p001-peak-shift-during.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - Assumed that the peak is searched from 5.6 to 11 Hz, the first range of the claims file, which spans
+    the endogenous and stimulation bands (M4). The paper gives no range. The range 4 to 20 Hz takes in
+    the low-frequency peak and gives another outcome.
+- claim: p001-endogenous-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-endogenous-after
+  measured:
+  - 0.0309
+  - -0.0371
+  notes: Main readings, eyes-closed MI 0.0309 (p = 0.010), task-engaged -0.0371 (p = 0.0019), difference
+    p = 0.0001 (paired p = 0.0001). Rule R is met by 12 of 72 combinations, all with the 3 Hz band. With
+    one peak per electrode the means are 0.0276 and -0.0320.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The endogenous peak is one per participant from the average spectrum before stimulation, reading O2(a),
+    limits 4 to 10 Hz. The deposited MIs use one peak per electrode from the eyes-closed state, which
+    the paper does not say (Methods, Data Analysis, 'around the peak of the spectra'). It is shown and
+    not judged.
+- claim: p001-stimulation-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p001-stimulation-after
+  measured:
+  - 0.0304
+  - -0.0017
+  notes: Main readings, task-engaged MI 0.0304 (p = 0.0022), eyes-closed -0.0017 (p = 0.867), difference
+    p = 0.022 (paired p = 0.022). Rule R is met by 4 of 18 combinations, all with every trial and electrode
+    pair as the unit and none with the wider band.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+- claim: p005-endogenous-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p005-endogenous-during
+  measured:
+  - 0.0415
+  - 0.0008
+  assumed: true
+  notes: Rule R is met by 9 of 54 combinations and not by the main readings. There eyes-open is 0.0390
+    (p = 0.0004) and eyes-closed 0.0020 (p = 0.905), but the difference has p = 0.076. The measured values
+    are the first combination that meets the rule in the order of the claims file with the unit of the
+    deposited MIs, one peak per state with the edge bins included (0.0415 and 0.0008, difference p = 0.049).
+    With electrodes as the unit and the main bands the difference has p = 0.042. One peak per electrode
+    gives 0.0404 and -0.0046, p = 0.026, and the deposited MIs p = 0.039 (paper 0.04). Without electrode
+    4 the main difference has p = 0.082. Question for the authors, was the endogenous band centred on
+    each electrode's own eyes-closed peak.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - Assumed one endogenous peak per state, reading O2(b), as the paper does not say which spectra the
+    peak is taken from. The band the deposited MIs use, one peak per electrode, gives the same outcome.
+    One peak per participant does not.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+    Here the combination that meets the rule with one peak per state includes them.
+  - Electrode 4 of P005 is kept, though its deposited spectra do not give its deposited MIs. Results without
+    it are shown.
+- claim: p005-endogenous-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p005-endogenous-after
+  measured:
+  - 0.037
+  - -0.0791
+  notes: Main readings, eyes-open MI 0.0370 (p = 0.008), eyes-closed -0.0791 (p < 0.0001), difference
+    p < 0.0001. Rule R is met by 29 of 54 combinations, and by the main readings without electrode 4 (0.0364
+    and -0.0787).
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The endogenous peak is one per participant from the average spectrum before stimulation, reading O2(a),
+    limits 4 to 10 Hz. The deposited MIs use one peak per electrode from the eyes-closed state, which
+    the paper does not say (Methods, Data Analysis, 'around the peak of the spectra'). It is shown and
+    not judged.
+  - Electrode 4 of P005 is kept, though its deposited spectra do not give its deposited MIs. Results without
+    it are shown.
+- claim: p005-stimulation-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p005-stimulation-during
+  measured:
+  - -0.0241
+  - -0.044
+  assumed: true
+  notes: Rule R is met by 2 of 18 combinations, those with the band O3(b), 10 +/- 2 Hz (eyes-open -0.0241,
+    p = 0.006, eyes-closed -0.0440, p = 0.004). Under the main readings both means are negative and within
+    tolerance, but eyes-open is not significant (-0.0189, p = 0.079, eyes-closed -0.0326, p = 0.040).
+    The gap comes from electrode 4, whose spectra do not give its deposited MIs. Without it the main readings
+    meet the rule (-0.0242, p = 0.031, and -0.0329, p = 0.043). The deposited MIs give -0.0226 (p = 0.031)
+    and -0.0308 (p = 0.043), as printed. Question for the authors, which data are right for electrode
+    4 of P005.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - Assumed the wider band, 10 +/- 2 Hz, reading O3(b) of 'a symmetric 2 Hz band' (Methods, Data Analysis).
+    The deposited MIs use 9.1 to 10.9 Hz, with which the outcome holds only when electrode 4 is left out.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - Electrode 4 of P005 is kept, though its deposited spectra do not give its deposited MIs. Results without
+    it are shown.
+- claim: p005-stimulation-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p005-stimulation-after
+  measured:
+  - 0.0139
+  - -0.0488
+  notes: Main readings, eyes-open MI 0.0139 (p = 0.162), eyes-closed -0.0488 (p = 0.0012). Rule R is met
+    by 12 of 18 combinations. The states differ (p = 0.0007), as Figure 4B marks. The deposited eyes-open
+    MIs have a mean of 0.0102 and a standard error of 0.0094, so the printed error of 0.001 is probably
+    a misprint.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - Electrode 4 of P005 is kept, though its deposited spectra do not give its deposited MIs. Results without
+    it are shown.
+- claim: p008-endogenous-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p008-endogenous-during
+  measured:
+  - 0.0497
+  - 0.0457
+  notes: Main readings, eyes-closed MI 0.0497 (p = 0.0005), eyes-open 0.0457 (p < 0.0001), difference
+    p = 0.807 (paired 0.800). Rule R is met by 24 of 54 combinations.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The endogenous peak is one per participant from the average spectrum before stimulation, reading O2(a),
+    limits 4 to 10 Hz. The deposited MIs use one peak per electrode from the eyes-closed state, which
+    the paper does not say (Methods, Data Analysis, 'around the peak of the spectra'). It is shown and
+    not judged.
+- claim: p008-stimulation-during
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p008-stimulation-during
+  measured:
+  - 0.0831
+  - 0.0611
+  notes: Main readings, eyes-closed MI 0.0831 (p < 0.0001), eyes-open 0.0611 (p = 0.0025), difference
+    p = 0.397 (paired 0.245). Rule R is met by 16 of 18 combinations.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+- claim: p008-stimulation-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p008-stimulation-after
+  measured:
+  - 0.0427
+  - -0.0142
+  notes: Main readings, eyes-closed MI 0.0427 (p = 0.0049), eyes-open -0.0142 (p = 0.282), difference
+    p = 0.0045 (paired 0.0047). Rule R is met by 12 of 18 combinations.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+- claim: p008-endogenous-after
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:p008-endogenous-after
+  notes: Main readings, eyes-closed MI -0.0181 (p = 0.173), eyes-open 0.0170 (p = 0.092). Six of 54 combinations
+    find an effect, in eyes-closed. The states differ by the two-sample test (p = 0.035), which is reported
+    and not judged. In the deposited MIs the paired test gives p = 0.047 and the two-sample test 0.057,
+    so the asterisk of Figure 4B fits the paired test its legend names.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper gives no n for its t tests. The unit is taken as every trial and electrode pair, reading
+    O1(a) of the claims file. The deposited MIs have one value per pair and their standard errors match
+    the printed ones.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The endogenous peak is one per participant from the average spectrum before stimulation, reading O2(a),
+    limits 4 to 10 Hz. The deposited MIs use one peak per electrode from the eyes-closed state, which
+    the paper does not say (Methods, Data Analysis, 'around the peak of the spectra'). It is shown and
+    not judged.
+- claim: figs5-local-enhancement
+  outcome: reproduced
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:figs5-local-enhancement
+  notes: Main readings, mean MI at 10 Hz 0.114 within 20 mm (114 pairs, p = 2.2e-9) and 0.0059 beyond
+    (630 pairs, p = 0.305). All 12 combinations agree. No pair is at exactly 20 mm. The absence of change
+    beyond 20 mm holds only for the pool. P001 (0.026, p = 0.002) and P008 (0.044, p < 0.001) rise there
+    and P005 falls (-0.041, p < 0.001). Within 20 mm all three are raised. Residual power at 30 to 50
+    Hz near the electrodes during stimulation means that some of the local 10 Hz rise may be left over
+    from the stimulation artifact.
+  deviations:
+  - The analysis starts from the deposited spectra. The authors' artifact removal, filtering, referencing
+    and wavelet transform cannot be checked.
+  - The paper does not say whether the bins at the edge of a band belong to it (Methods, Data Analysis,
+    'a symmetric 2 Hz band'). They are left out, as in the deposited MIs, and the other choice is shown.
+  - The record does not describe the order of the distance rows. They were matched to trials by stimulated
+    pair, checked on the stimulating electrodes. That the group of five rows of P005 covers three eyes-closed
+    trials is an assumption, from the count of 9 and 8 trials.
+  - Distances are used as deposited. They are to the centre of the stimulated pair, as both stimulating
+    electrodes lie about 5 mm away.
+findings:
+- kind: other
+  about: data
+  severity: major
+  statement: For electrode 4 of P005 the deposited modulation indices cannot be obtained from the deposited
+    spectra, in either state, epoch or band. The indices differ by up to 0.43. For the other 37 electrodes
+    they agree to 1e-6 or better. The spectra and the indices of this electrode come from different data,
+    and the file does not show which is right. With the deposited spectra one of the paper's tests for
+    P005 (10 Hz, eyes-open, during stimulation) is no longer significant.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: finding-mi-recomputed
+- kind: metadata_insufficient
+  severity: major
+  statement: The rows of ElectrodeDistance are described as trials, but their order is not given and differs
+    between participants. P001 has all eyes-closed trials first. P005 and P008 have rows grouped by stimulated
+    pair, with the two states mixed. P008 has 12 rows with no values among 32, for 20 trials. Taking the
+    rows in file order gives wrong distances for P005 and P008. The order can be worked out from the stimulating
+    electrodes, whose spectra are zero.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: finding-distance-rows
+- kind: data_missing
+  severity: major
+  statement: The recorded ECoG is not in the record, only spectra computed after artifact removal and
+    filtering. The artifact removal of Figure 3, on which every result during stimulation rests, cannot
+    be checked. The simulations of S1 Fig, without the thalamo-cortical or the cortico-cortical loop,
+    are not in the record either.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: claim:artifact-suppression
+- kind: other
+  about: data
+  severity: minor
+  statement: The parameter sweep of the summation model does not agree with the example series of the
+    same model. For an oscillation 9 times as strong as the stimulation, 7 Hz power rises by 7.09% in
+    the sweep and 1.90% in the series. For a ratio of 3 it is 8.00% and 5.76%. The record does not say
+    how the two differ, nor by what the sweep's StimulationFrequency is normalized.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: finding-sweep-differs
+- kind: metadata_insufficient
+  severity: minor
+  statement: Several conventions of the file are not described. All-zero spectra mark the stimulating
+    electrodes. The modulation indices are stored electrode by trial, the reverse of the spectra. MI_Stim_Stim
+    means the stimulation band during stimulation. The electrodes have no names or positions, and the
+    power has no unit.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: sanity
+- kind: other
+  about: data
+  severity: minor
+  statement: Trial and electrode counts differ from Table 1. P005 has 17 trials where the table gives
+    18. P001 has 12 electrodes where it gives 24 parietal ones, and P005 has 16 where it gives 12.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: sanity
+- kind: other
+  about: data
+  severity: minor
+  statement: During stimulation, within 20 mm of the stimulated pair, power at 30, 40 and 50 Hz is a median
+    5 to 10% above that of the neighbouring frequencies, relative to before stimulation. It is not so
+    further away or after stimulation. It may be left over from the stimulation artifact or a response
+    locked to the pulses, and the spectra cannot tell which. A user of the 10 Hz values near the electrodes
+    should allow for it.
+  notebook: reproduce_alagapan_2016.ipynb
+  output: finding-harmonics-near
+- kind: methods_unavailable
+  statement: The paper centres the endogenous band 'around the peak of the spectra' without saying which.
+    The deposited modulation indices show one peak per electrode, taken from its eyes-closed spectrum
+    before stimulation and used for both states. Can the authors confirm this. The printed 7.1 Hz of P001
+    is the median of these peaks.
+- kind: methods_unavailable
+  statement: The range searched for the peak frequency of P001, and whether spectra were averaged over
+    electrodes first, are not given. The shift during stimulation is absent for searches from 4 or 5.6
+    Hz, and appears with nearly the printed values for a search from 7 Hz on spectra averaged over electrodes.
+    Can the authors say what was used.
+- kind: methods_unavailable
+  statement: The network model as printed does not respond to the stimulation. A pulse of 0.20 for 200
+    us per phase leaves the rebuilt eyes-open state unchanged, where the deposited simulation has 2.6
+    times the endogenous power and 71 times the 10 Hz power during stimulation. With the eyes-closed input
+    of Table 2, 0.00, the rebuilt model does not oscillate, where the deposited one does. The number of
+    units is not given and the pulse is shorter than the time step. Can the authors give the code or the
+    missing settings.
+- kind: methods_unavailable
+  statement: The unit and n of the t tests are not stated. The deposited indices show that every trial
+    and electrode pair was taken as independent (80 to 160 per state), from 8 to 14 trials. With trials
+    as the unit, no combination of readings gives the paper's result for the five claims with a significant
+    difference between states.
+- kind: methods_unavailable
+  statement: The violet line of Figure 1F is a change in power without a stated reference. As a percentage
+    it has the maximum at intermediate strength that the text describes, and as a raw difference it does
+    not. Can the authors confirm the percentage.
+- kind: paper_inconsistency
+  statement: The response function is printed as t.exp(-0.01t), with t in ms, but the deposited series
+    are fitted by t.exp(-0.2t), cut at 30 ms (RMS difference 0.04 to 0.09 against 0.24 to 0.35).
+- kind: paper_inconsistency
+  statement: The eyes-open MI of P005 at 10 Hz after stimulation is printed as 0.010 +/- 0.001 with p
+    = 0.280. The deposited indices give 0.0102 with a standard error of 0.0094 and p = 0.280.
+- kind: paper_inconsistency
+  statement: The Results and Methods name a two-sample t test for the difference between states and the
+    legend of Figure 4B a paired one. For P008's endogenous frequency after stimulation, which the figure
+    marks as different and the text does not mention, the deposited indices give p = 0.047 paired and
+    0.057 two-sample.
+- kind: paper_inconsistency
+  statement: S5 Fig and the Results report no change at 10 Hz beyond 20 mm. That holds for the three participants
+    pooled. Each of them changes there, P001 and P008 upwards and P005 downwards.
