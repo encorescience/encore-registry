@@ -46,8 +46,10 @@
 #   velocity (code, smoothSignals default width; the Methods do not mention smoothing). The hand marker is
 #   Marker_1 in the two-workspace code and Marker_3 in the active/passive code; the elbow marker is
 #   Pronation_Pt1. The Methods say only "one of the hand markers" and "elbow". The Methods put the
-#   origin at the shoulder, the code uses the markers as stored; a fixed shift of origin cannot change a
-#   linear predictor with an offset.
+#   origin at the shoulder, the code uses the markers as stored. A fixed shift of origin cannot change a
+#   linear predictor with an offset, but subtracting a shoulder marker that moves would. The Methods do
+#   not say which is meant, so the stored markers are used, with the subtraction as a variant where
+#   a shoulder marker can be identified.
 #
 # (W) Two-workspace trials. Rewarded trials, from the end of the center hold to the end of the trial
 #   (Methods, Behavior; code, idx_targetStartTime to idx_endTime), averaged in 50 ms bins (Methods).
@@ -59,7 +61,7 @@
 #   trial (Methods). Onset is found by sweeping back from the peak of handle acceleration, after the
 #   bump or from 200 ms after the go cue, to under 10% of the peak (Methods). The code takes the
 #   derivative of handle speed at 10 ms bins, its first local peak above 1 cm/s per bin, and falls back on
-#   the first speed above 10 cm/s. From the code, as the Methods are silent: trials dropped for
+#   the first speed above 10 cm/s; for bumps it searches from 50 ms before the bump. From the code, as the Methods are silent: trials dropped for
 #   missing target direction, bump direction above 360 degrees, missing markers or muscle lengths,
 #   or, when passive, onset more than 3 bins from the bump; the condition with more trials cut to the
 #   count of the other, keeping the earliest; unsorted units dropped, and units under 1 Hz in the window
@@ -91,6 +93,12 @@
 #   and the shift is workspace 2 minus workspace 1 (Methods, Preferred direction shift; code).
 #   cVAF is the cosine of the actual minus the predicted shift (Methods, equation 5).
 #
+# Limits the paper does not give. Where the paper says "similar", "comparable", "many" or "generally
+# small" with no measure, the limits in the criteria (10%, the protocol's default tolerance; half or a quarter of
+# the neurons; one standard deviation; a comparison of medians) are this file's, not the paper's. An outcome that
+# rests on one is marked as resting on an assumption. Where a criterion gives no outcome for readings that
+# disagree, docs/protocol.md, Author, step 1.6, applies.
+#
 # When the sorted units in the files are not as many as the paper's, counts are compared as fractions
 # of the paper's 288, with the tolerance scaled in the same way.
 schema_version: 2
@@ -118,11 +126,15 @@ claims:
     F test at 0.05 (code, plotArrayMap.m). Reproduced when both modalities occur in every monkey's
     map and the fit has p < 0.05 in Monkeys C and H; partially reproduced when the fit holds in one
     of the two. Monkey L had too few mapped neurons for a model (Methods) and is not judged on it.
-    The anterior to posterior direction needs the array's orientation, which the paper gives only
-    in Figure 1; the direction is reported against the figure where the files give the orientation.
+    The anterior to posterior direction needs the array's orientation. Figure 1 draws posterior to the
+    right, with the arrows of both monkeys pointing that way. The code (plotArrayMap.m) turns the
+    maps by -55 degrees for Monkey C and -30 for Monkey H, but its comment puts anterior to the right, which is
+    the figure turned by 180 degrees. So the orientation is fixed by matching the map to Figure 1C. When it can
+    be fixed, reproduced also needs the score to rise towards posterior in both monkeys; when it
+    cannot, the direction is reported as not tested.
 - id: fig4-whole-arm-fits-better
   statement: In the two-workspace experiment, the whole-arm model predicted neural activity
-    better than the hand-only model for 238 of 288 neurons, with no significant difference for
+    significantly better than the hand-only model for 238 of 288 neurons, with no significant difference for
     the other 50.
   source: Results, Whole-arm model explains more variance of area 2 neural activity than hand-only
     model, paragraph 1; Figure 4
@@ -162,11 +174,13 @@ claims:
     size of the difference, where the mean over neurons of the pR2 trained on both is no more than 10%
     below the mean of the pR2 trained within, in each workspace; and (b) the paper's own test (T) per
     neuron on the two pR2 values, where the model trained within is significantly better for fewer
-    than half of the neurons in each workspace. Reproduced when both readings hold, not reproduced when neither
-    does. The number of neurons that differ in either direction is reported.
+    than half of the neurons in each workspace. The limits of 10% and of half are not the paper's (header).
+    Reproduced when both readings hold, not reproduced when neither does; when one holds, the outcome is that of the
+    reading the author finds best supported, as an assumption. The number of neurons that differ in either direction is reported.
 - id: fig6-tuning-curves
   statement: The whole-arm model predicted the shape of directional tuning curves in the two
-    workspaces better than the hand-only model for 138 of 288 neurons, and worse for 2.
+    workspaces significantly better than the hand-only model for 138 of 288 neurons, and significantly
+    worse for 2.
   source: Results, Whole-arm model captures changes in area 2 directional tuning between workspaces,
     paragraph 2; Figure 6
   quote: Only two out of 288 neurons were significantly better predicted by the hand-only model (using
@@ -302,7 +316,8 @@ claims:
     means differ by no more than 10% of the active mean; and (b) they differ by less than one standard deviation
     of the trial averages (pooled over the two conditions), as Figure 8B shows the trials of both conditions
     overlapping. Applied to each session. Reproduced when both readings hold in most sessions tested,
-    not reproduced when neither does. The mean speed at each 10 ms step is reported too.
+    not reproduced when neither does; when one holds, the outcome is that of the reading the author finds
+    best supported, as an assumption. Neither limit is the paper's (header). The mean speed at each 10 ms step is reported too.
 - id: fig8-arm-kinematics-separable
   statement: A linear discriminant classifier predicted whether a movement was active or passive
     89% of the time from whole-arm kinematics in the analysis window.
@@ -357,7 +372,8 @@ claims:
   - fig4-whole-arm-fits-better
   criterion: Trials and units as in (A), kinematics (K), models (G) trained on active and passive trials
     together, folds (V), pR2 (R) on the test trials of both conditions together (code), and the test (T)
-    per neuron. The paper gives no counts. "Many more neurons" can be read as (a) a larger share of the neurons,
+    per neuron. A neuron with an undefined pR2 in any fold (infinite values are set to missing) counts as
+    having no significant difference (code). The paper gives no counts. "Many more neurons" can be read as (a) a larger share of the neurons,
     or (b) a larger number, each against the two-workspace experiment as computed for
     fig4-whole-arm-fits-better. Reproduced when more neurons are significantly better predicted by the
     whole-arm than by the hand-only model and the neurons without a significant difference are more in
@@ -401,7 +417,8 @@ claims:
   - fig10-inconsistent-across-conditions
   criterion: Per session and fold, the Pearson correlation over neurons of the fold's separability index with the fold's
     pR2 of the whole-arm model trained on both conditions; the session's value is the mean over the 100
-    folds with its 95% confidence interval (T) (code, actpas_analysis.m; the legend says only that each
+    folds with its 95% confidence interval (T), and neurons with an infinite pR2 in a fold are left out of that
+    fold (code, actpas_analysis.m; the legend says only that each
     dot is a session's correlation with a 95% interval). The pR2 can be read as (a) evaluated in the active
     and in the passive condition separately, as Figure 11 shows, or (b) evaluated on both together, as
     the text's "pR2 value when trained on both conditions" can mean and the code also computes. By
@@ -426,10 +443,17 @@ claims:
   criterion: As fig4-whole-arm-fits-better for pR2, fig6-tuning-curves for tuning curve correlation and fig7-pd-shift
     for PD shifts, with the egocentric model (position and velocity of the hand marker as two angles and a
     radius, origin at the shoulder, 7 parameters; Methods, Models of neural activity) against the hand-only model, and the
-    test (T) with the same factor of 6 (code). The paper gives no counts and no measure for the PD part, so
+    test (T) with the same factor of 6 (code). The code (addCoordPoint2TD.m) converts the markers as stored,
+    with no shift to the shoulder, which matters here as the conversion is not linear. The Methods' origin is
+    followed, and the stored origin is a variant; neither says which marker is the shoulder, so that
+    is open. The Methods do not define the velocity; the code takes the two angles and the norm of the
+    Cartesian velocity vector, which is followed, with the rates of change of the position's angles and
+    radius as a variant. The paper gives no counts and no measure for the PD part, so
     its own cVAF is used. Reproduced when more neurons are significantly better predicted by the hand-only
     model than by the egocentric model on both pR2 and tuning curve correlation, and the egocentric model
-    has the lower average cVAF; partially reproduced when one or two of the three hold.
+    has the lower average cVAF; partially reproduced when one or two of the three hold. The median absolute
+    shift the egocentric model predicts is reported beside the actual one, as the paper gives no measure
+    of "large".
 - id: app1-fig2-whole-arm-beats-biomechanical
   statement: The whole-arm model gave predictions similar to those of models based on joint kinematics or
     musculotendon lengths, generally out-performed both, and predicted shifts of preferred
@@ -516,3 +540,21 @@ claims:
     corrections). Reproduced when the whole-arm model is significantly better in four sessions and
     the other four show no significant difference; partially reproduced when it is significantly better in
     another number of sessions, at least one, and the kinematic-force model in none.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header (K). It said the shift of origin to the shoulder cannot matter. That holds only for a fixed shift, so subtracting a moving shoulder marker is added as a variant (Methods, Models of neural activity).
+  - Header (A). Added that the code searches for bump onset from 50 ms before the bump (actpas_analysis.m), which the summary left out.
+  - Header, new paragraph on limits. The 10%, half, quarter, one standard deviation and median rules are not in the paper; they are now said to be this file's, so that outcomes resting on them are marked as assumed.
+  - fig1-receptive-field-maps. The criterion said the orientation is given only in Figure 1; the code gives it too (plotArrayMap.m), with a comment that disagrees with the figure by 180 degrees. Both are now stated, and the direction, which is part of the statement, counts when the orientation can be fixed.
+  - fig4-whole-arm-fits-better, fig6-tuning-curves. Added "significantly" to the statements, as the counts are of significant differences (Results).
+  - fig5-consistent-across-workspaces, fig8-hand-speed-similar. No outcome was given when only one reading holds; added, and the limits are named as not the paper's.
+  - fig9-whole-arm-fits-better, fig11-separability-vs-consistency. Added how the code treats infinite pR2 values (actpas_analysis.m, compareEncoderMetrics.m).
+  - app1-fig1-hand-only-beats-egocentric. The criterion did not say that the code leaves out the shift to the shoulder that the Methods state, nor how the velocity is put in spherical coordinates (addCoordPoint2TD.m). Both are added with variants, and the size of the predicted shifts is reported.
+  - Not settled. The Methods do not say which marker is the shoulder, or whether the stored markers are already centred on it.
+  - Not settled. The 180 degree disagreement between Figure 1 and the comment in plotArrayMap.m needs the mapping files, which a reader does not open.
+  - Not settled. The paper gives no measure for "just as much", "similar", "many", "comparable" and "generally small"; the claims that use them rest on assumed limits.
+  - Not settled. The text places the session of Figure 8D in Monkey C and the legend in Monkey H; no claim depends on it.
