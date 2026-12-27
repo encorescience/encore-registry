@@ -55,7 +55,9 @@
 #   active pixels, repeats included, over the number of cortical pixels per hemisphere (code, half
 #   the mask's pixels). Duration T is the last frame minus the earliest start plus one (S10).
 #   Pixel grid. The Methods give 256 x 256 pixels and do not mention downsampling; the README says
-#   128 x 128 "is size used in the manuscript". r = 8 is taken on the 128 x 128 grid.
+#   128 x 128 "is size used in the manuscript". r = 8 is taken on the 128 x 128 grid. S7 (a pixel
+#   collects from about 40 um) and S9 (a box of around 200 x 100 pixels) fit the 256 x 256 grid
+#   instead, so r = 8 on that grid is a variant.
 #   Movement frames. The code replaces them by zeros, takes the z-score over the whole recording
 #   with the zeros in it, and clusters each uninterrupted segment separately. Readings of the mean
 #   and SD; (a) over retained frames only, as the Methods' "removed" suggests, (b) with the zeros in.
@@ -82,8 +84,11 @@
 #   (alpha - 1)/(tau - 1). The code (getdgamma) has the propagation of Equation 2 itself, and only
 #   that gives the 0.27(7) printed in Figure S2b. S2 says "standard error-propagation", so readings
 #   are (a) the code's formula, best supported, and (b) Equation S2 as printed. The errors of tau
-#   and alpha are the SD of the exponent across the recordings of the condition (comment in
-#   loadAvalanches.m; the demonstration itself uses 5%). The error of gamma is open; readings (a)
+#   and alpha are open for a single recording; readings (a) the SD of the exponent across the
+#   recordings of the condition (comment in loadAvalanches.m; the demonstration itself uses 5%),
+#   (b) the recording's own maximum likelihood error, as Table 1 uses for awake-like ketamine. With
+#   the QW SDs of 0.1 and 0.2 the code's formula gives about 0.14 for the recording of Figure S2b,
+#   not the printed 0.07, which needs a smaller error of tau. The error of gamma is open; readings (a)
 #   stats.s of robustfit, as the code, (b) the standard error of the slope.
 #   "Within k sigma" is open; readings (a) the two k-sigma intervals overlap (the code plots the
 #   error bars to "see if they overlap"), (b) the difference is at most k times the two errors
@@ -110,10 +115,15 @@
 #   pixel within r* = 8 in the previous frame, counted per pixel and recording (Methods, Spatial
 #   analysis). The weights of the mean over recordings are open; readings (a) the number of
 #   initiating points per recording (Methods), (b) the number of avalanches (Figure 4 legend). Smin
-#   is that of M2. Variant; plotAvalancheProfile.m compares sizes in pixels, not normalised, with
+#   is that of M2 for the recording (README, step 3). For the predominant isoflurane 2% and ketamine
+#   100 mg/kg recordings, which have no power-law fit, Smin is open; readings (a) Smin of the
+#   concatenated QW fit, (b) no size limit, which the Methods say makes "no qualitative change".
+#   Variant; plotAvalancheProfile.m compares sizes in pixels, not normalised, with
 #   Smin = 0.002, which excludes nothing. Regions; candidate pixels are the top 10%, clusters under
 #   100 pixels dropped, atlas regions under 100 pixels dropped, regions overlapping a cluster by
-#   less than 10% dropped except the secondary somatomotor area (Methods, Spatial analysis).
+#   less than 10% dropped except the secondary somatomotor area (Methods, Spatial analysis). The
+#   grid of the 100-pixel limits is not said; readings (a) 128 x 128, as M1, (b) 256 x 256, where
+#   the same area is 25 pixels of the 128 x 128 grid.
 #   Gini coefficient by Equation 3 over cortical pixels.
 # M10 Heart rate. Mean over pixels of the raw fluorescence, filtered 4 to 15 Hz, peaks detected, rate
 #   from the intervals between them; checked with a continuous wavelet transform (S4). Peak
@@ -128,6 +138,11 @@
 #   The AL ketamine tau is 1.05(5) in the text and 1.05(2) in Table 1.
 #   The isoflurane 2% PCF is "heavily reduced" in the Results and "significantly broader" in the
 #   Discussion.
+#   The Discussion (paragraph 9) says all low-dose anesthetics and high-dose pentobarbital satisfied
+#   the scaling relation for all testable cases; the Results and Table 1 give 5/7 for ketamine
+#   10 mg/kg and 2/3 for pentobarbital 80 mg/kg. The claims follow the Results.
+#   S8 says the stretched exponential gave infinite values for both pentobarbital doses; Table SII
+#   has a finite median, 18, at 12.5 mg/kg.
 schema_version: 2
 paper: doi:10.1038/s41467-024-51399-2
 claims:
@@ -192,7 +207,7 @@ claims:
 - id: qw-scaling-relation
   statement: In quiet wakefulness the directly fitted exponent gamma (0.31) agrees with the value
     predicted from the size and duration exponents (0.34), in ten of twelve recordings within one
-    standard error, as expected at criticality.
+    sigma, as expected at criticality.
   source: Results, Scale-free avalanches in quiet wakefulness, paragraph 5; Table 1; Figure S2b
   quote: We found that in ten out of twelve recordings, the equivalence between γ and γ ( α , τ ) held
     within statistical uncertainties of one σ ... Averaged over the twelve recordings we found γ =
@@ -241,8 +256,8 @@ claims:
     active pixels in the largest avalanche and the number of other avalanches are reported against
     the unshuffled recording, and "nearly all" is taken as over 90%, an assumption.
 - id: fig2b-lowdose-pcf-unchanged
-  statement: Low-dose isoflurane, ketamine and pentobarbital do not change the partial correlation
-    function noticeably from quiet wakefulness.
+  statement: Low-dose isoflurane, ketamine and pentobarbital cause no significant change of the
+    partial correlation function from quiet wakefulness.
   source: Results, Low-dose anesthesia, paragraph 1; Figure 2b
   quote: Figure 2 b shows no significant changes to the PCF in any case
   criterion: A claim of absence for which the paper names no test. PCF as in M7, averaged over the 6,
@@ -293,7 +308,7 @@ claims:
   criterion: As in M3 on the avalanches of M1, averaged over recordings. Reproduced when the three means
     are within tolerance, partially when two are.
 - id: lowdose-scaling-relation
-  statement: Under low-dose anesthesia the scaling relation holds within two standard errors in every
+  statement: Under low-dose anesthesia the scaling relation holds within two sigma in every
     testable isoflurane and pentobarbital recording and in five of seven testable ketamine recordings.
   source: Results, Low-dose anesthesia, paragraph 2; Table 1
   quote: The scaling relation given by Eq. ( 2 ) held for all testable (i.e., τ > 1) isoflurane and
@@ -320,11 +335,23 @@ claims:
   - quantity: mean gamma(alpha, tau) of testable recordings, pentobarbital 12.5 mg/kg
     value: 0.31
     tolerance: 0.06
-  criterion: As in M4 at two sigma, under each of its readings. The sentence is judged on the counts,
-    6/6, 5/7 and 3/3 in Table 1; reproduced when every testable isoflurane and pentobarbital recording
-    satisfies the relation and most, but not all, testable ketamine recordings do, under one reading.
-    The Table 1 means are compared as well; when the counts hold and any mean is outside its tolerance
-    (one SD), partially reproduced.
+  - quantity: testable isoflurane 1% recordings in which the relation holds, of 6
+    value: 6
+    tolerance: 0
+    unit: recordings
+  - quantity: testable ketamine 10 mg/kg recordings in which the relation holds, of 7
+    value: 5
+    tolerance: 0
+    unit: recordings
+  - quantity: testable pentobarbital 12.5 mg/kg recordings in which the relation holds, of 3
+    value: 3
+    tolerance: 0
+    unit: recordings
+  criterion: As in M4 at two sigma, under each of its readings. Tolerance 0 on the counts, as 10% of each
+    is under one recording. Reproduced when the three counts (6/6, 5/7 and 3/3 in Table 1) match and
+    the six means are within tolerance (one SD), under one reading. Partially reproduced when the
+    counts match and a mean does not, or when every testable isoflurane and pentobarbital recording and
+    most testable ketamine recordings satisfy the relation but the counts differ.
 - id: fig2d-lowdose-ks-distance
   statement: The mean KS distance of avalanche sizes from quiet wakefulness is 0.07(4) for quiet
     wakefulness recordings themselves, 0.09(3) for low-dose isoflurane, 0.15(5) for low-dose ketamine
@@ -347,8 +374,9 @@ claims:
   - quantity: mean KS distance, pentobarbital 12.5 mg/kg
     value: 0.2
     tolerance: 0.1
-  criterion: As in M5 on the sizes of M1. Reproduced when all four means are within tolerance and the
-    order QW, isoflurane, ketamine, pentobarbital holds, under one reading of the common domain.
+  criterion: As in M5 on the sizes of M1. Reproduced when all four means are within tolerance and
+    those of ketamine and pentobarbital both exceed those of QW and isoflurane, under one reading of
+    the common domain. QW and isoflurane are not ordered, as the paper calls them similar.
     Partially reproduced when three means are within tolerance.
 - id: lowdose-size-exponent-not-different
   statement: The size exponents under each low-dose anesthetic are not statistically different from
@@ -456,9 +484,26 @@ claims:
     cortex-wide avalanche in the paper's units. Reproduced when the isoflurane density is below the QW
     density in most bins and the fraction of avalanches above the bound is smaller, under both
     readings; partially reproduced under one.
+- id: table1-surgical-not-scale-free
+  statement: Avalanche sizes in the predominant isoflurane 2% and ketamine 100 mg/kg recordings are not
+    scale-free, unlike those of quiet wakefulness.
+  source: Table 1 and its legend; Discussion, paragraph 7; Table SII legend
+  quote: Cases in which no scale-free statistics were observed have been left blank ... Unlike surgical
+    plane levels of isoflurane and ketamine, which produced non-critical dynamics (aside from AL
+    recordings), pentobarbital produced potentially scale-free distributions
+  depends_on:
+  - fig1d-qw-size-exponent
+  - surgical-two-dynamical-modes
+  criterion: The search of M2 on each predominant recording (M8; N = 7 and 6). The paper's condition for a
+    plausible power law is an exponent with p > 0.1 in the one-sample KS test (Table SII legend). A
+    narrow enough domain can always pass, and the paper gives no least width. Readings; (a) no domain
+    on the candidate grid passes, (b) no passing domain reaches Smax/Smin of 10^2.5, that is, of order
+    10^3, the smallest range the paper reports for a scale-free condition. Reproduced when this holds
+    for all 13 recordings under one reading; partially reproduced when it holds for most recordings of
+    each drug. The widest domain of every recording is reported beside those of QW.
 - id: isoflurane-larger-radius-no-change
-  statement: Raising the clustering radius to 14 pixels for surgical-plane isoflurane does not change its
-    avalanche size distribution noticeably.
+  statement: Raising the clustering radius to 14 pixels for surgical-plane isoflurane makes no
+    significant difference to its avalanche analysis.
   source: Results, Surgical plane anesthesia, predominant dynamics, paragraph 2
   quote: We also tested increasing the neighborhood radius to r = 14 for the isoflurane analysis due to
     the elongated PCF in 3 b, but found no significant differences
@@ -507,7 +552,7 @@ claims:
     the p is unchanged, and the correction over the two pentobarbital doses is the second reading.
     Reproduced when p < 0.05 with the pentobarbital exponent lower, under one reading of the dose.
 - id: pentobarbital-high-dose-scaling
-  statement: Under pentobarbital 80 mg/kg the scaling relation holds within two standard errors in two of
+  statement: Under pentobarbital 80 mg/kg the scaling relation holds within two sigma in two of
     the three testable recordings.
   source: Results, Surgical plane anesthesia, predominant dynamics, paragraph 2; Table 1
   quote: The scaling relation (Eq. ( 2 )) held within two σ in two of the three testable recordings
@@ -600,7 +645,7 @@ claims:
     exponents and the domains (about 10^3) are reported, and a duration exponent out of tolerance
     makes it partially reproduced.
 - id: awake-like-scaling-relation
-  statement: The scaling relation holds within two standard errors in all three awake-like isoflurane
+  statement: The scaling relation holds within two sigma in all three awake-like isoflurane
     recordings and fails in the awake-like ketamine recording.
   source: Results, Surgical plane anesthesia, awake-like dynamics, paragraph 1; Table 1
   quote: in all awake-like isoflurane recordings, the scaling relation (Eq. ( 2 )) held within two σ ,
@@ -676,7 +721,8 @@ claims:
   - fig4-qw-initiation-regions
   criterion: As in M9. Reproduced when G at 12.5 mg/kg is below QW and G at 80 mg/kg is above G at 12.5
     mg/kg, and the regions selected at 80 mg/kg include upper limb, lower limb or trunk parts of SSp
-    that QW lacks. "Increasing" is read as (a) above the low dose or (b) above QW; the comparison with
+    that QW lacks. The share in MOs, whose coverage the paper calls greater, is reported.
+    "Increasing" is read as (a) above the low dose or (b) above QW; the comparison with
     QW is reported. "Resembled" has no measure in the paper; the regions shared with QW are listed.
     Partially reproduced when only the Gini pattern or only the recruitment holds.
 - id: fig4-isoflurane-maps
@@ -702,15 +748,18 @@ claims:
     and somatomotor areas; ketamine 100 mg/kg starts waves mostly in the secondary somatomotor area
     and has the highest Gini coefficient of all conditions.
   source: Results, Spatial analysis, Ketamine; Figure 4
-  quote: Ketamine 100 mg/kg recordings exhibited wave-like dynamics, predominately initiating in the MOs,
-    the result of which leads to the highest observed G among all cases
+  quote: Ketamine 10 mg/kg recordings displayed activations in the SSp. A suppression of activation
+    in the RSC and MOs was also observed ... Ketamine 100 mg/kg recordings exhibited wave-like
+    dynamics, predominately initiating in the MOs, the result of which leads to the highest observed
+    G among all cases
   depends_on:
   - fig4-qw-initiation-regions
   - surgical-two-dynamical-modes
-  criterion: As in M9, ketamine 100 mg/kg without its awake-like recording. Reproduced when MOs holds the
-    largest share of initiations of any atlas region at 100 mg/kg, and G there is the highest of all
-    conditions, awake-like maps included. The low-dose part (shares in RSP and MOs below QW) is
-    reported. Partially reproduced when only one of the two parts holds.
+  criterion: As in M9, ketamine 100 mg/kg without its awake-like recording. Three parts; (1) at 10 mg/kg,
+    SSp is selected and the shares of initiations in RSP and MOs are below QW, (2) at 100 mg/kg, MOs
+    holds the largest share of any atlas region, (3) G at 100 mg/kg is the highest of all conditions,
+    awake-like maps included. Shares of the map's sum are an assumption, as in fig4-isoflurane-maps.
+    Reproduced when all three hold, partially when one or two do.
 - id: figs7-awake-like-maps
   statement: Awake-like recordings have initiation maps like the low dose of their drug, with Gini
     coefficients of 0.274 for isoflurane 2% and 0.481 for ketamine 100 mg/kg.
@@ -738,11 +787,13 @@ claims:
     in several, so the preference is not uniform.
   source: Table 1, column ΔAIC Log N; Methods, Analysis of avalanche statistics, paragraph 2
   inferred: Read from the numbers of Table 1 with the Methods' rule that a positive ΔAIC favours the power
-    law; no sentence of the paper states the result.
+    law. No sentence states the result by condition; the Discussion (paragraph 1) says only that QW
+    avalanches were "best described by power-law statistics".
   depends_on:
   - fig1d-qw-size-exponent
   - fig2c-lowdose-size-exponents
   - awake-like-exponents
+  - pentobarbital-high-dose-exponents
   criterion: >-
     Bootstrap as in the Methods. A trial draws half of the condition's recordings with replacement, fits
     both models by maximum likelihood within (Smin, Smax), and takes AIC of the log-normal (2 parameters)
@@ -754,16 +805,22 @@ claims:
     -1.15, 1.54, 2.30; ketamine 10 mg/kg -24.44, -2.08, 2.10; pentobarbital 12.5 mg/kg -2.04, 0.49, 2.26;
     pentobarbital 80 mg/kg 1.29, 1.96, 2.08. Awake-like ketamine has a single value, 1.35. Reproduced
     when, under one combination of readings, the sign of the median matches in all seven conditions and
-    each median lies between the paper's 10th and 90th percentiles (the paper's own spread); partially
+    each median lies between the paper's 10th and 90th percentiles (the paper's own spread), except that
+    of awake-like ketamine, which has no percentiles and is judged on its sign; partially
     reproduced when at least five signs match.
 - id: tables2-exponential-alternatives-worse
   statement: Exponential and stretched-exponential distributions describe avalanche sizes much worse than a
-    power law in all conditions where a power law is plausible.
-  source: Methods, Analysis of avalanche statistics, paragraph 2; Table SII
+    power law in all conditions where a power law is plausible, and the log-normal is the closest of
+    the three alternatives.
+  source: Methods, Analysis of avalanche statistics, paragraph 2; Supplementary Information, S8; Table SII
   quote: In all cases, exponential and stretched-exponentials performed significantly worse than power-law
+    ... log-normal distributions were the closest to the power-law hypothesis
   depends_on:
   - fig1d-qw-size-exponent
   - fig2c-lowdose-size-exponents
+  - awake-like-exponents
+  - pentobarbital-high-dose-exponents
+  - table1-lognormal-comparison
   criterion: >-
     The bootstrap and readings of table1-lognormal-comparison, with an exponential (1 parameter) and a
     stretched exponential (2 parameters). Table SII gives medians of 1919, 654, 2658, 757, 2628, 283 and
@@ -771,10 +828,11 @@ claims:
     isoflurane 1%, isoflurane 2%, ketamine 10 mg/kg, ketamine 100 mg/kg, pentobarbital 12.5 and 80
     mg/kg). The surgical rows for isoflurane and ketamine are the awake-like recordings, as only
     recordings with a plausible power law enter (Table SII legend). Reproduced when every median is
-    positive and the exponential's median exceeds the stretched exponential's wherever the latter is
-    finite; partially reproduced when all exponential medians and most stretched-exponential ones are
-    positive. The magnitudes grow with the number of avalanches and are reported beside the paper's.
-    A fit that does not converge is reported as such.
+    positive and larger than the log-normal's median for the same condition; the order of the two
+    alternatives is reported, not judged, as the paper does not state it; partially reproduced when all
+    exponential medians and most stretched-exponential ones are positive. The magnitudes grow with the
+    number of avalanches and are reported beside the paper's. A fit that does not converge is reported
+    as such.
 - id: tables1-concatenated-exponents
   statement: Size exponents of the concatenated data agree fairly well with the per-recording means, and a
     fitting domain fixed to that of quiet wakefulness gives similar values.
@@ -825,7 +883,9 @@ claims:
     Smax of the concatenated QW fit for every condition (S1). Table SI does not say which surgical-plane
     recordings enter; readings (a) awake-like only, the ones for which Table 1 reports exponents, (b)
     all. Reproduced when at least 11 of the 13 values are within tolerance under one reading (the
-    tolerances are single standard errors, so a few misses are expected); partially reproduced when at
+    tolerances are the brackets of Table SI, whose kind of uncertainty is not said; allowing two misses
+    is an assumption, made because the paper claims only that the values agree "fairly well");
+    partially reproduced when at
     least 7 are.
 - id: heart-rate-differs-by-dose
   statement: For each drug, average heart rates in quiet wakefulness, at the low dose and at the high dose
@@ -898,11 +958,13 @@ claims:
 - id: figs8-anesthetic-ei-balance
   statement: Low-dose isoflurane and ketamine and high-dose ketamine largely keep the global
     excitation-inhibition ratio, high-dose isoflurane lowers it strongly (0.28(4)), and awake-like
-    recordings have values nearly identical to quiet wakefulness.
+    recordings have values nearly identical to quiet wakefulness. Pentobarbital lowers the ratio more at
+    the low dose (0.78(7)) and is back at quiet wakefulness levels at the high dose (0.9(1)).
   source: Supplementary Information, S5, paragraph 2; Figure S8
-  quote: both low-dose isoflurane and ketamine largely preserve EI globally ... In high doses, ketamine
-    preserves global EI balance ... has an extremely low global EI. We also observe the awake-like
-    recordings have a global EI nearly identical to QW
+  quote: both low-dose isoflurane and ketamine largely preserve EI globally ... In high doses,
+    ketamine preserves global EI balance ... has an extremely low global EI. We also observe the
+    awake-like recordings have a global EI nearly identical to QW ... Low-dose maps suggest a
+    greater reduction in global EI, while the high-dose sees an increase back to QW levels
   depends_on:
   - figs8-qw-ei-balance
   - surgical-two-dynamical-modes
@@ -934,7 +996,9 @@ claims:
   criterion: As in figs8-qw-ei-balance, per condition, awake-like recordings apart (M8). Values and their
     SDs over pixels are printed in Figure S8. Reproduced when isoflurane 2% has the lowest mean of all
     conditions and at least seven of the eight means are within tolerance; partially reproduced when
-    isoflurane 2% is lowest and at least four are.
+    isoflurane 2% is lowest and at least four are. S5 also describes local changes (low doses higher
+    in the anterior, isoflurane 1% lower in the posterior, ketamine 100 mg/kg very heterogeneous)
+    without a test; the maps and their Gini coefficients are shown beside Figure S8, not judged.
 - id: figs9-early-late-stable
   statement: In surgical-plane isoflurane and ketamine recordings of twice the usual length, avalanche
     statistics of the first and second halves agree with those of the main recordings.
@@ -1039,8 +1103,9 @@ claims:
     the windows and the fit's range are not given; windows of about 10 to 100 pixels are read off the
     figure. Reproduced when the slope is within tolerance.
 - id: figs13b-box-scaling-conditions
-  statement: The scaling of correlation length with window size does not differ between quiet wakefulness
-    and any anesthetic condition, so it does not separate critical from other states here.
+  statement: The correlation length scales linearly with window size in every condition, and the
+    scaling does not differ significantly between quiet wakefulness and any anesthetic condition, so
+    it does not separate critical from other states here.
   source: Supplementary Information, S9, paragraph 2; Figure S13b
   quote: we find similar results for all conditions, i.e., there are neither significant differences between
     QW and the different drug conditions nor deviations
@@ -1052,6 +1117,7 @@ claims:
     display, slopes with error bars; reproduced when the error bar (SD over recordings) of every
     condition overlaps that of QW, not reproduced when any does not. What the error bars are is not
     said; the SD over recordings follows Table 1. The rank-sum test of M6 is shown as a variant.
+    No measure of linearity is given; the curves are plotted with their fits, as Figure S13a does.
 - id: pentobarbital-dose-independent
   statement: Pentobarbital gives similar partial correlation functions, avalanche distributions and
     initiation maps at 12.5 and 80 mg/kg, unlike isoflurane and ketamine, whose effects depend on dose.
@@ -1063,9 +1129,36 @@ claims:
   - fig2d-lowdose-ks-distance
   - fig3d-surgical-ks-distance
   - pentobarbital-high-dose-exponents
-  criterion: The paper names no test between doses. Judged with its own measure, the KS distance from QW
-    (M5), and the test it applies between groups (M6, one comparison of low against high dose per drug,
-    Holm-corrected over the three drugs). Reproduced when the doses do not differ for pentobarbital and
-    do for isoflurane and ketamine (predominant recordings, M8). Partially reproduced when
-    pentobarbital does not differ and only one of the others does. The PCFs and maps of the two
-    pentobarbital doses are shown side by side.
+  criterion: The paper names no test between doses, so the test is an assumption. Judged with its
+    own measure, the KS distance from QW (M5), and the test it applies between groups (M6, one
+    comparison of low against high dose per drug, Holm-corrected over the three drugs). Reproduced
+    when the doses do not differ for pentobarbital and do for isoflurane and ketamine (predominant
+    recordings, M8). Partially reproduced when pentobarbital does not differ and only one of the
+    others does. The PCFs and maps of the two pentobarbital doses are shown side by side.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - table1-surgical-not-scale-free. Added. That surgical-plane isoflurane and ketamine lose scale-free statistics is a headline result (Abstract, Table 1 blanks, Discussion paragraph 7) and had no claim; the two Figure 3c claims cover only the shape of the curves.
+  - qw-scaling-relation, lowdose-scaling-relation, pentobarbital-high-dose-scaling, awake-like-scaling-relation. "Standard error" in the statements is now "sigma", the paper's word; Table 1 gives standard deviations.
+  - lowdose-scaling-relation. The counts 6/6, 5/7 and 3/3 are now expected values, and "most, but not all" ketamine recordings, looser than the paper's five of seven, now gives only a partial reproduction.
+  - fig2d-lowdose-ks-distance. The criterion required QW below isoflurane, but the paper calls the two similar; only ketamine and pentobarbital must exceed both.
+  - fig2b-lowdose-pcf-unchanged, isoflurane-larger-radius-no-change. "Noticeably" is now "significant", as printed; the second no longer says the difference concerns sizes only, which the paper does not say.
+  - fig4-ketamine-maps. The low-dose half of the statement was reported but not judged, and not in the quote; it is now a part of the criterion and quoted.
+  - fig4-pentobarbital-maps. The criterion now reports the share in MOs, whose greater coverage the paper states.
+  - table1-lognormal-comparison. The note under inferred now cites the Discussion's sentence on QW; awake-like ketamine, which has no percentiles in Table 1, is judged on its sign; dependency on the pentobarbital 80 mg/kg fits added.
+  - tables2-exponential-alternatives-worse. The criterion required the exponential to do worse than the stretched exponential, which the paper does not state; replaced by the stated finding of S8 that the log-normal is the closest alternative, also added to the statement and quote. Missing dependencies added.
+  - tables1-concatenated-exponents. The tolerances were called standard errors; Table SI does not say what its brackets are. The allowance of two misses is now named as an assumption.
+  - figs8-anesthetic-ei-balance. The pentobarbital values were expected but absent from the statement and quote; added (S5, paragraph 2). The local changes S5 describes are named as shown, not judged.
+  - figs13b-box-scaling-conditions. The statement left out that no condition deviates from linear scaling; added. The quote stops before "from linear scaling" because the text breaks "linear" across two lines.
+  - pentobarbital-dose-independent. The test between doses is now called an assumption, as the paper names none.
+  - Header M4. The error of a single recording's tau and alpha was fixed as the SD across recordings; Table 1 uses the likelihood error for awake-like ketamine, and the SDs do not give the 0.27(7) of Figure S2b, so the likelihood error is a second reading.
+  - Header M9. Smin was undefined for the predominant isoflurane 2% and ketamine 100 mg/kg recordings, which have no fit, and the grid of the 100-pixel limits was not named; readings added for both.
+  - Header M1. The passages of S7 and S9 that fit a 256 x 256 grid are now cited, with r = 8 on that grid as a variant.
+  - Header, inconsistencies. Added the Discussion's "all testable cases" against 5/7 and 2/3 in Table 1, and S8 against Table SII on infinite values.
+  - Open. The main text's figures were not supplied, so what the claims say of Figures 1 to 5 was checked against the text and legends only.
+  - Open. The dose behind p = 0.004 (pentobarbital-exponent-differs-from-qw) is not named; both readings stay.
+  - Open. The family of the Bonferroni-Holm correction, the common domain of the KS distance, the regularisation of the partial correlation and the rule for awake-like recordings are not given in the paper or its code; the readings in M5 to M8 stand.
+  - Open. Several findings the paper judges by eye (phase-space shapes, shuffled distributions, map resemblance) are judged by operational rules of this file, named as such in the criteria.
