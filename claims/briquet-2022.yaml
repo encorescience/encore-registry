@@ -14,8 +14,8 @@
 # 6 was seen; their values are from the legends and the Results.
 #
 # Code read: none. The paper links no code and has no data availability statement. It names pCLAMP
-# and Clampfit, MiniAnalysis (Synaptosoft), Metafluor, ImageJ, an unnamed "custom image analysis
-# software" for calcium imaging, and GraphPad Prism for statistics (versions not given).
+# 10 and Clampfit, MiniAnalysis (Synaptosoft), Metafluor, ImageJ, an unnamed "custom image analysis
+# software" for calcium imaging, and GraphPad Prism for statistics. Only pCLAMP has a version.
 #
 # Data the paper used.
 # - qRT-PCR. Mouse (C57BL/6N) hemi-brains at P7 (n=3), P14 (n=3) and P31 (n=6); P31 cerebellum,
@@ -75,16 +75,19 @@
 #    the Geisser-Greenhouse correction; (c) an ordinary one-way ANOVA, as the legends word it.
 # O4 Post hoc test after the ANOVA. Not named. (a) Dunnett against 3Cl-HBA (the legends mark
 #    significance "versus 3Cl-HBA application"); (b) Tukey on all pairs; (c) Bonferroni on all pairs.
+#    Supplementary Figure 2 also marks baseline against washout (ns), a pair that (a) does not test,
+#    so for that figure only (b) and (c) give both marks.
 # O5 Calcium spiking unit. Neither legend gives the time base of the spiking value, nor how a spike is
-#    detected. The per-cell values are taken as the authors tabulated them.
+#    detected; the axis of Supplementary Figure 2 reads "Spiking frequency" with no unit. The per-cell values are taken as the authors tabulated them.
 # O6 Current that reaches the maximum firing. When several steps give the same maximum, (a) the
 #    smallest of them ("necessary current injected to produce this maximum firing"); (b) the largest.
 # O7 Human firing value. The legend calls it a frequency "calculated from the number of AP" in 2 s.
 #    (a) the AP count; (b) the count divided by 2 s. The paired t test is the same under both.
 # O8 One sample t test of Supplementary Table 2. (a) per cell, 3Cl-HBA as a percentage of baseline
 #    against 100, as M2; (b) the per-cell difference against 0, which is a paired t test. The paper's
-#    description of the one sample test supports (a); (b) is a variant. Its table prints no units and
-#    no n; pA, mV and MOhm are read from the definitions in M6.
+#    description of the one sample test supports (a); (b) is a variant. Its table prints no units;
+#    pA, mV and MOhm are read from the definitions in M6. It prints no n, and says "All parameters were
+#    tested in all cells used for analysis".
 # O9 qRT-PCR detection limit. Not given. A transcript counts as found when the sample has a Cq, so a
 #    relative quantity above zero. No other reading is offered by the paper.
 # O10 Normality. Parametric or non-parametric tests were chosen by Shapiro-Wilk (Methods). The legends
@@ -101,6 +104,8 @@
 # - Figure 5(e), rat maximum firing. n = 7 in the legend, 13 for the other rat panels. The printed
 #   means times 13 are whole numbers of APs (672 and 611) and times 7 are not, so n is probably 13.
 # - Figure 6(f), human sEPSC amplitude. P = 0.13 as printed; the printed values give 0.16.
+# - Figure 6(a), patients' sex. 57% male and 43% female (Methods and legend) are not shares of 17
+#   patients (9 of 17 is 53%, 10 of 17 is 59%), so the group sizes by gender are not known.
 # - The Results cite Figure 4(l) and Figure 6(l) where the legends have 4(i) and 6(i).
 #
 # Tolerances are 10% of the reported value. The printed SDs are the spread of cells or samples, not
@@ -219,7 +224,7 @@ claims:
   criterion: One-way ANOVA over the three conditions (M8), under each reading of O3; units as O5.
     Reproduced when P < 0.05 and the four values are within tolerance. The post hoc comparisons (O4)
     are reported, with baseline against 3Cl-HBA expected significant and baseline against washout not,
-    as the figure marks them. Partially reproduced when the ANOVA is significant with the 3Cl-HBA mean
+    as the figure marks them (the second pair under O4 b and c only); they do not decide the claim. Partially reproduced when the ANOVA is significant with the 3Cl-HBA mean
     the lowest, and a value is outside tolerance.
 - id: fig4b-sepsc-interval-wt
   statement: In granule cells of WT mice 3Cl-HBA shifts the cumulative distribution of sEPSC interevent
@@ -519,11 +524,15 @@ claims:
   criterion: A claim of absence, judged on the one sample t test named by the table (M6; O8 reading a,
     with b as a variant), for each property. Reproduced when P is 0.05 or more for all three and the
     means are within tolerance. Partially reproduced when the tests hold and a mean is outside
-    tolerance. Not reproduced when P < 0.05 for any. The paper prints no P value. The table does not
-    say which genotype its mouse cells are; the Results place it with the WT cells.
+    tolerance. Not reproduced when P < 0.05 for any. The paper prints no P value. Neither the
+    table nor the Results say which genotype the mouse cells are. The text allows (a) the WT cells, as
+    the table is titled as an effect of HCAR1 activation, or (b) WT and KO cells together, as the table
+    speaks of "all cells used for analysis" and the sentence in the Results follows the one on KO cells.
+    Both are shown, and the claim is judged on the one whose baseline means match the table; if
+    neither or both match, on (a), as an assumption.
 - id: fig5b-sepsc-interval-rat
-  statement: In rat granule cells 3Cl-HBA changes the cumulative distribution of sEPSC interevent
-    intervals, towards longer intervals.
+  statement: In rat granule cells 3Cl-HBA significantly alters the frequency of sEPSCs, as shown by their
+    cumulative probability distributions.
   source: Results, HCAR1 activation in rat brain tissue modulates MC-GC synapses, paragraph 1; Figure 5(b)
   quote: We found that HCAR1 activation by 3Cl-HBA significantly altered the frequency of events, as
     indicated by the cumulative probability distributions
@@ -533,8 +542,8 @@ claims:
     p_relation: "<"
     n: 13 cells (Figure 5(c)); number of events not given
   criterion: K-S test of baseline against 3Cl-HBA (M3), under each reading of O1, on the authors' events
-    (O2). Reproduced when P < 0.05 and the median interval is longer with 3Cl-HBA. The direction is
-    read from the lower mean frequency of Figure 5(c), given in the next sentence.
+    (O2). Reproduced when P < 0.05 and the median interval is longer with 3Cl-HBA. The paper
+    states no direction for this panel; it is read from the lower mean frequency of Figure 5(c), given in the next sentence.
 - id: fig5c-sepsc-frequency-rat
   statement: 3Cl-HBA lowers the sEPSC frequency of rat granule cells by 27%, to 72.77% of baseline.
   source: Figure 5(c) legend; Results, HCAR1 activation in rat brain tissue modulates MC-GC synapses,
@@ -847,3 +856,18 @@ claims:
     with b as a variant), for each property. Reproduced when P is 0.05 or more for all three and the
     means are within tolerance. Partially reproduced when the tests hold and a mean is outside
     tolerance. Not reproduced when P < 0.05 for any. The paper prints no P value.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, code read. It said that no software version is given; the Methods (Human, Electrophysiology) name pCLAMP 10. Corrected.
+  - Header O4 and suppfig2-organotypic-calcium. Supplementary Figure 2 marks baseline against washout as ns, a pair that Dunnett against 3Cl-HBA does not test. Both now say that only readings (b) and (c) give that mark, and the criterion says that the post hoc comparisons do not decide the claim.
+  - Header O5. Added that the axis of Supplementary Figure 2 reads "Spiking frequency" with no unit.
+  - Header O8. It said only that Supplementary Table 2 prints no n. Added its note that all parameters were tested in all cells used for analysis.
+  - Header, places where the paper disagrees with itself. Added that 57% male and 43% female cannot be shares of 17 patients, which bears on fig6a-no-correlation-age-gender.
+  - supptable2-passive-mouse, criterion. It said the Results place the table with the WT cells. They do not; the sentence follows the one on KO cells and names no genotype. The genotype is now open, with two readings (WT, or WT and KO together) and a rule for choosing between them.
+  - fig5b-sepsc-interval-rat, statement. It gave a direction (longer intervals) that the paper does not state for this panel. Removed from the statement; the criterion keeps the direction and says that it is read from Figure 5(c).
+  - Not settled. The main article's PDF is not under paper/, so no panel of Figures 1 to 6 was seen. The n per region of Figure 1(a), and any post hoc marks and axis units in Figure 6(j), could not be checked.
+  - Not settled. What the K-S tests were run on (O1), the n of Figure 5(e) (7 in the legend, probably 13), the measure of sEPSC kinetics and the test behind the absent correlation with age and gender are not given by the paper. The file names them as open.
