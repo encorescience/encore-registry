@@ -6,7 +6,8 @@ single units in parietal area PFG of two monkeys, before and after continuous th
 
 This run could read only 100 of the version's 226 files: all of monkey A's and 4 of monkey Y's. The
 others are on Dryad but had not been staged. Most claims are about both monkeys and are blocked for
-that reason. A run with every file staged can test them, with the same notebook.
+that reason. Testing them needs every file staged and code this notebook does not have: a verdict for each
+criterion, the neuron of Figure 3A, and the normalized response of Figure 8.
 
 | Claim | Outcome |
 |---|---|
@@ -46,11 +47,17 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 Checks made: the staged files' SHA-256 against Dryad's list; units and ranges of trial, light and
 spike times; that spikes, light and condition codes share a clock (the gap left by the removed pulse
 artifact); spikes inside their trials and sorted; no recording deposited twice among the files read;
-file clocks against the times in the file names.
+file clocks against the times in the file names (within 3.8 min, except at two clock restarts).
 
-The outcomes of the two example neurons depend on choices the paper leaves open. Figure 2A's is
-reproduced if the baseline is not subtracted from the response. Figure 2B's is partially reproduced if,
-in addition, the 10 min epochs are counted from the start of each file. The notebook shows every combination.
+The outcomes of the two example neurons depend on choices the paper leaves open. With trials aligned 12 ms
+after light onset, Figure 2A's is reproduced if the baseline is not subtracted from the response in 0 to 40 ms.
+The other five readings without subtraction give partially or not reproduced. With the same alignment, Figure
+2B's is partially reproduced if the epochs are counted from the start of each file and the baseline is not
+subtracted from the response in 0 to 40 ms, or if 10 min epochs are counted that way and the window is 12 to 40 ms. The combination nearest to
+Figure 2B's printed values is one of these. The notebook shows every combination.
+
+Figure 2A's pre-cTBS file is also listed as a post-cTBS file of another neuron, so its level before cTBS may
+follow an earlier cTBS.
 
 - `reproduce_romero_2022.ipynb`: the analysis, under a minute.
 - `ctbs.py`: loading, grouping files into neurons, epochs, rates and tests, with the source of each
