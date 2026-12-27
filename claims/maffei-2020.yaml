@@ -27,6 +27,7 @@
 #   IF, IB, AF, AB (Italian or Arabic, Forward or Backward), 40 clips each.
 # - Tasks (2-AFC, answer after the clip): Forward or Backward (preliminary and fMRI); Italian or not
 #   Italian (follow-up). 160 trials per participant and experiment, in 5 runs of 32.
+#   Clips are 2 to 4 s apart. The fMRI runs also hold null events (N = 35, 8 s each).
 # - fMRI: Siemens Allegra 3T, TR 2.47 s, TE 30 ms, 38 slices, 3 x 3 x 2.5 mm; 1315 volumes in 5 runs,
 #   the first 4 of each run discarded; realigned, coregistered, normalized to MNI, 2 mm voxels,
 #   smoothed 8 mm FWHM; AR(1), 128 s high-pass.
@@ -68,6 +69,9 @@
 # - PMvi has a significant interaction in the text, citing Table 1, but Table 1 lists PMvi only under
 #   rendering mode.
 # - fMRI experiment, Italian clips: c = -0.36 +/- 0.05 (s.e.m.) does not give the printed t(19) = 4.05.
+# - Follow-up, Backward clips: d' = 0.96 +/- 0.15 gives t = 6.4, below the printed bound t(19) > 7.02,
+#   and c = 0.12 +/- 0.034 gives t = 3.5, not the printed 2.95. Rounding does not explain either.
+# - Preliminary experiment, d' against 0: a two-sided t(19) = 3.25 has p = 0.004, not p < 0.002.
 # - The preliminary and fMRI groups are different people, but their comparison is printed with t(19).
 # - The results for the right BA6/BA44 sphere are not reported.
 schema_version: 2
@@ -87,7 +91,8 @@ claims:
   criterion: A claim of absence, judged on the paper's test. Per clip, the squared difference between
     consecutive frames in the red, green and blue channels, averaged over channels, pixels and frames
     (Methods, Stimuli, paragraph 3); an unpaired two-sided t-test of Italian against Arabic clips, 40
-    each (t(78)). Reproduced when p >= 0.05, not reproduced when p < 0.05. The two means and SDs are
+    each. The t(78) means that each clip counts once, not in both rendering modes (reversing a clip does
+    not change its motion energy). Reproduced when p >= 0.05, not reproduced when p < 0.05. The two means and SDs are
     reported.
 - id: fig1a-rendering-above-chance
   statement: Observers identify the rendering mode (Forward or Backward) of silent speech clips above
@@ -111,8 +116,10 @@ claims:
   criterion: Per experiment, the proportion of correct responses pooled over participants and stimuli
     (up to 3200 trials) and a two-tailed binomial test against 0.5, the chance level of a 2-AFC task
     (Methods, Main task; Results). Reproduced when both proportions are within tolerance (10%), above
-    0.5 and p < 0.001; partially reproduced when this holds in one experiment only. The treatment of
-    missed trials is not stated; they are left out, and counting them as errors is shown.
+    0.5 and p < 0.001; partially reproduced when this holds in one experiment only. The
+    denominator is the one the Methods give, P{C} = (correct Forward + correct Backward) / 80 per language
+    and participant, so a trial without a response counts as not correct. The paper does not mention
+    missed trials; the proportion with them left out is shown.
 - id: fig1b-dprime-languages-similar
   statement: Sensitivity (d') to rendering mode does not differ between Italian and Arabic clips, in
     the preliminary or in the fMRI experiment.
@@ -286,8 +293,10 @@ claims:
     of the four conditions (IF, IB, AF, AB; up to 800 trials each) a two-tailed binomial test against
     0.5, the chance level of the 2-AFC task (Methods, Follow-up task; Results). Reproduced when the
     pooled proportion is within 10% and all four conditions are above 0.5 with p < 0.001; partially
-    reproduced when the pooled proportion is within tolerance but not all conditions pass. Missed trials
-    are left out, as their treatment is not stated, and counting them as errors is shown.
+    reproduced when only one of these two holds; not reproduced otherwise. The denominator is the one
+    the Methods give, 80 trials per rendering mode and participant (40 per condition), so a trial without
+    a response counts as not correct. The paper does not mention missed trials; the proportions with
+    them left out are shown.
 - id: fig1d-dprime-rendering-similar
   statement: Sensitivity (d') to language does not differ between clips played Forward and Backward.
   source: Results, Follow-up experiment (Language identification), paragraph 1; Figure 1d
@@ -676,7 +685,7 @@ claims:
     bin 1 is the first FIR bin and (b) bin 1 is the point at T = 1 on the figures' axis, the second
     FIR bin. Reproduced when Italian exceeds Arabic significantly in each of bins 6 to 9 and in none
     of bins 1 to 5; partially reproduced when it does in at least one of bins 6 to 9; not reproduced
-    otherwise.
+    otherwise. Bins 10 to 12, which the paper does not mention, are reported.
 - id: roi-language-ffa-pits
   statement: The left fusiform face area (FFA) and the right posterior inferior temporal sulcus (pITS)
     show a main effect of language.
@@ -784,7 +793,7 @@ claims:
     analysis, last paragraph). The cluster is the one with a peak within 8 mm (the smoothing kernel's
     FWHM and the paper's ROI radius) of MNI (-30 -60 -4), Table 1. Tolerances are 10%. Reproduced when
     the cluster is significant and all listed values are within tolerance; partially reproduced when
-    it is significant but a value or a further peak does not match; not reproduced when there is no
+    it is significant but a value does not match; not reproduced when there is no
     significant cluster there.
 - id: table1-rendering-right-ips
   statement: Forward and Backward clips evoke different time courses in the right intraparietal sulcus
@@ -1077,7 +1086,7 @@ claims:
 - id: fig4h-lingual-deactivation
   statement: The lingual gyrus is de-activated in all four conditions, most by Arabic Backward and Italian
     Forward clips (bins 3 and 4), while Italian Backward and Arabic Forward clips evoke similar time
-    courses.
+    courses, as do Arabic Backward and Italian Forward clips.
   source: Results, Influence of actor’s language on the rendering mode discrimination process, paragraph
     2; Figure 4h
   quote: LG showed a general de-activation in all four conditions versus rest. In particular, Italian
@@ -1134,7 +1143,8 @@ claims:
     other three conditions, in late bins (8 and 9).
   source: Results, Influence of actor’s language on the rendering mode discrimination process, ROI analysis;
     Figure 5b
-  quote: there was a single peak of higher response to the familiar language with respect to the other
+  quote: a region that was selective for the Italian language in late bins (8 th –9 th bins) ... there
+    was a single peak of higher response to the familiar language with respect to the other
     three conditions, indicating a clear preferential response to the speech gestures most frequently
     performed by participants
   statistics:
@@ -1153,7 +1163,9 @@ claims:
     FIR bin. Reproduced when in bins 8 and 9 the mean estimate for Italian Forward is above those of
     the other three conditions and the interaction is significant (positive) in both; partially reproduced
     when Italian Forward is highest in both bins and one is significant; not reproduced otherwise. Paired
-    t-tests of Italian Forward against each other condition in these bins are reported.
+    t-tests of Italian Forward against each other condition in these bins are reported, as are the Forward against Backward difference over languages in bins 8
+    and 9 (Results, Main effect of rendering mode, ROI analysis) and any other bin where Italian Forward
+    is significantly the highest.
 - id: roi-interaction-absent
   statement: None of the posterior regions (MT+/V5, FFA, pITS, TVSA) nor PMvs/PMd shows an interaction
     between language and rendering mode.
@@ -1207,3 +1219,25 @@ claims:
     are (a) the exact voxel and (b) the highest F within 8 mm. Reproduced when all ten sites pass; partially
     reproduced when at least five do. Whether each site also survives the corrected threshold is reported,
     as the sentence implies that it does not.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig1a-rendering-above-chance, fig1a-language-above-chance. The criteria called the treatment of missed trials open and left them out. The Methods (Behavioural data analysis) divide the correct responses by a fixed N T = 80, so a missed trial counts as not correct. That is now the main count, and leaving them out is shown as a variant.
+  - fig1a-language-above-chance. The case where all conditions pass but the pooled proportion is out of tolerance had no outcome. It is now partially reproduced.
+  - motion-energy-similar. The criterion did not say why there are 40 clips per language when 80 were shown. It now says that t(78) counts each clip once, not in both rendering modes.
+  - fig5a-pmvs-pmd-late-italian. The paper says "only in late bins" (6 to 9) and the criterion was silent on bins 10 to 12. They are now reported, without deciding the outcome.
+  - table1-rendering-left-fgb. The criterion mentioned a further peak, but Table 1 lists one peak only for this cluster. Removed.
+  - fig4h-lingual-deactivation. The statement gave only one of the two similar pairs of conditions. The paper also calls Arabic Backward and Italian Forward similar. Added.
+  - fig5b-pmvi-italian-forward. The quote did not contain bins 8 and 9, which the statement gives. The clause before it in the same paragraph was added. The criterion now also reports Forward against Backward in these bins, which the paper states in the rendering-mode section, and any other bin where Italian Forward is highest, since the paper speaks of a single peak.
+  - Header, data. Added the interval between clips and the null events of the fMRI runs (General procedure).
+  - Header, inconsistencies. Added three. The follow-up d' for Backward clips gives t = 6.4, below the printed bound of 7.02. The follow-up c for Backward clips gives t = 3.5, not 2.95. In the preliminary experiment t(19) = 3.25 has p = 0.004, not p < 0.002.
+  - Checked without change. All peaks, F values and cluster sizes of Table 1, the ROI centres and their count of 12, the behavioural means, tests and p-values, F(11,209) = 11 x 19 for a participant effect, and the effect size (0.146 from F = 3.26).
+  - Open. The Methods divide hits and false alarms by 80, which cannot give the negative c reported. Rates over 40 clips are an inference from that, stated in the header.
+  - Open. The paper does not fix the form of the post-hoc t-tests, the numbering of the bins, the level of the small-volume correction, the extent k in the ROIs, the non-sphericity settings, or the treatment of rates of 0 or 1. The readings are listed.
+  - Open. Table 1 has no interaction row for PMvi although the text cites it. Both readings of the test are in roi-interaction-pmvi.
+  - Open. The paper names no atlas for the regions of Fig 2, no measure of similar time courses, and no test for the general de-activation of the lingual gyrus. The atlases, the measures, the 8 mm search for a peak and the thresholds for a partial outcome are this file's own.
+  - Open. No PDF was supplied, so the panel letters of FGa, OTS and left IPS in Fig 4, and the bins marked in Figs 4 and 5, were checked against the text and legends only.
+  - Open. The paper cites Zenodo record 3881470, and the registry lists 4575702. Whether the two hold the same files was not checked, as the data were not looked at.
