@@ -30,8 +30,8 @@ An asterisk marks an outcome that rests on an assumption about a method the pape
 | Latency rises from V1 (89 ms) to PPC (244 ms) to fMC (827 ms) | Partially reproduced* |
 | Hit and miss responses correlate in V1, not in PPC and fMC | Partially reproduced* |
 | Hit and false alarm responses are more alike in PPC and fMC than in V1 | Partially reproduced* |
-| V1 decodes the stimulus perfectly, from 0.2 to 9.2 s | Reproduced* |
-| V1 encodes choice weakly, peaking at the response | Partially reproduced* |
+| V1 decodes the stimulus perfectly, from 0.2 to 9.2 s | Partially reproduced* |
+| V1 encodes choice weakly, peaking at the response | Not reproduced* |
 | PPC decodes the stimulus moderately, early in the trial | Not reproduced* |
 | PPC decodes choice from 1.4 s to the end of the trial | Not reproduced* |
 | fMC decodes the stimulus only in the response epoch | Partially reproduced |
@@ -43,10 +43,11 @@ An asterisk marks an outcome that rests on an assumption about a method the pape
 | Video, orientation tuning, interneurons, electrophysiology, histology (6 claims) | Blocked: data missing |
 | Photoinhibition behavior, Figures 8 and 9 (9 claims) | Blocked: data missing |
 
-Two changes of outcome are proposed and wait for a third verification round. The two claims on
-decoding in V1 (the stimulus from 0.2 to 9.2 s, and weak choice) rest on readings that draw neurons
-within a session, and no V1 session has the 100 neurons the claims file sets. With 100 neurons pooled
-over sessions the first would be partially reproduced and the second not reproduced.
+The two claims on decoding in V1 are judged on 100 neurons pooled over sessions, the number the claims
+file sets, as no V1 session that passes the paper's rule on error trials has 100. The stimulus is
+decoded perfectly, but only to 6.0 s at the latest. Choice is weak, as the paper says, but does not
+peak at the response. The claim that fMC decodes choice best is not judged that way: with 100 pooled
+neurons it would not be reproduced, and a new attempt should settle it.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -58,7 +59,7 @@ paper's criterion.
 
 The files do not say when the stimulus starts. The traces fit sample 4 (counting from 0) better than
 sample 5, and the notebook runs every claim on neural data under both; four outcomes depend on it.
-The decoding of the stimulus in V1 and in PPC also depends on the random seed.
+The decoding of the stimulus in PPC also depends on the random seed.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/goard-2016-01.yaml`](../../attempts/goard-2016-01.yaml).

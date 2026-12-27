@@ -530,27 +530,28 @@ outcomes:
     the same.
   assumed: true
 - claim: fig6-v1-stimulus
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_goard_2016.ipynb
   output: claim:fig6-v1-stimulus
   measured:
-  - 0.91
+  - 1.0
   - 0.2
-  - 9.0
-  notes: One of 16 combinations of the criterion's readings meets the claim (normalized dF/F, neurons drawn
-    within a session, one ROC, 95th percentile), with a peak auROC of 0.91 at 1.6 s and decoding above chance
-    from 0.2 to 9.0 s. The same combination does so under the claim's seed and seed +1000. It draws all the
-    neurons of four sessions (41, 64, 46 and 48), not the 100 the criterion sets. Under seeds +2000, +3000
-    and +4000 no combination has the interval and the claim would be partially reproduced; the peak part holds
-    under all. With 100 neurons, pooled over sessions, all 8 combinations are partially reproduced under every
-    seed, the intervals ending by 6.0 s. On the first readings the peak is 1.00 at 1.6 s with 100 neurons (0.66,
-    0.84, 0.92 and 0.99 with 1, 5, 10 and 50) and the interval 0.2 to 5.2 s, under all five seeds, with a mean
-    auROC of 0.95 in the stimulus, 0.79 in the delay and 0.54 in the response epoch. Under the 6 s rule one
-    or two combinations match under every seed. With the onset at sample 5 none matches under the all-delays
-    rule. The mean auROC is 0.71 before the stimulus on the first readings, about the size of the bound, so
-    error trials differ from correct ones in more than the stimulus. Question for the authors. Does the rule
-    of three error trials count all delays or the 6 s trials, and how many trials of each type entered each
-    of the 1000 iterations?
+  - 5.2
+  notes: With 100 neurons, pooled over sessions, all 8 combinations of the criterion's readings are
+    partially reproduced under all five seeds. The peak auROC is 0.95 to 1.00 and falls in the stimulus
+    epoch, and every interval above chance ends by 6.0 s, where the paper has 9.2 s. The measured values are
+    those of the first readings, a peak of 1.00 at 1.6 s and an interval of 0.2 to 5.2 s, the same under all
+    five seeds. The peak is 0.66, 0.84, 0.92 and 0.99 with 1, 5, 10 and 50 neurons, and the mean auROC is
+    0.95 in the stimulus, 0.79 in the delay and 0.54 in the response epoch. One of the 16 combinations has
+    the paper's interval, 0.2 to 9.0 s with a peak of 0.91 (normalized dF/F, neurons drawn within a session,
+    one ROC, 95th percentile), under two of five seeds. It draws all the neurons of four sessions (41, 64,
+    46 and 48), so it does not meet the 100 the criterion sets. No V1 session that passes the error-trial
+    rule has 100. V1-8 and V1-9 have 104 and 100 on the enhanced list, but no miss trials and two. Under the
+    6 s rule, with 87 neurons, one or two pooled combinations match under every seed. The mean auROC is 0.71
+    before the stimulus on the first readings, about the size of the bound, so error trials differ from
+    correct ones in more than the stimulus. Question for the authors. Does the rule of three error trials
+    count all delays or the 6 s trials, and how many trials of each type entered each of the 1000
+    iterations?
   deviations:
   - Neurons are those of the authors' deposited lists. The README says only these were analysed in the paper.
   - Assumption. The rule 'only experiments that had at least three error trials of each type' (Methods, Population
@@ -559,70 +560,62 @@ outcomes:
     neurons to draw in every region, as Figure 6D needs, when neurons are pooled over sessions; counting 6
     s trials only leaves 87 neurons in V1 and 74 in fMC. Within a session it leaves 100 in no session of V1,
     three of PPC and one of fMC.
-  - The criterion judges 'under one combination' of its readings, so the best case that any of the 16 combinations
-    meets under the adopted session rule is the outcome. Every combination is shown.
+  - The criterion judges 'under one combination' of its readings, and sets 100 neurons. Only the 8
+    combinations that pool neurons over sessions have 100, so the best case that any of these 8 meets under
+    the adopted session rule is the outcome. The 8 that draw neurons within a session use 41, 64, 46 and 48
+    neurons and do not count. All 16 are shown.
+  - Time is searched from stimulus onset to 10.0 s, the end of the axis of Figure 6D as the claims file gives
+    it. Trials drawn per type are the fewest any session has, as the criterion says.
+  - Assumption that does not change the outcome. Stimulus onset is taken at sample 4 (counting from 0), as
+    the files do not give it. The rise of V1 extrapolates to sample 4.36, so with a stimulus at sample 5 the
+    response would start before it. The baseline is the first five samples under either onset. The outcome
+    is the same with sample 5.
+  - Sessions fMC-5 and fMC-6, below the paper's performance criterion, are kept, because the paper's 26 sessions
+    and 362 enhanced fMC neurons (363 listed, 344 without the two) include them. Without them the outcome is
+    the same.
+  assumed: true
+- claim: fig6-v1-choice-weak
+  outcome: not_reproduced
+  notebook: reproduce_goard_2016.ipynb
+  output: claim:fig6-v1-choice-weak
+  notes: Choice is weakly encoded, as the paper says, with a lower peak than the stimulus in all 32
+    combinations. The outcome fails on the time course. With 100 neurons, pooled over sessions, choice peaks
+    at 0.0 to 1.6 s under the claim's seed and at 5.2 s at the latest under the others, never after 8 s, in
+    all 8 combinations, and the partial case needs both conditions. No combination gives the paper's two
+    intervals, so there are none to give as measured values. On the first readings the time course is nearly
+    flat, so the time of its peak is poorly determined. The mean auROC is 0.63, 0.60 and 0.60 in the
+    stimulus, delay and response epochs against 0.70 before the stimulus, no interval is above chance, and
+    the largest value is 0.73 at 0.0 s, a difference between trials from before the stimulus. In 4
+    combinations that draw neurons within a session (dF/F as deposited, peak 0.66 at 9.6 or 10.0 s) choice
+    peaks after 8 s under all five seeds, but they draw all the neurons of four sessions (41, 64, 46 and
+    48), and no V1 session that passes the error-trial rule has 100. With the onset at sample 5, 2 of the 8
+    pooled combinations peak at 10.0 s (0.72, no interval above chance), which would be partially
+    reproduced. Under the 6 s rule 4 of the 8 pooled combinations would be, with 87 neurons. Question for
+    the authors. Does the rule of three error trials count all delays or the 6 s trials, and how many trials
+    of each type entered each of the 1000 iterations?
+  deviations:
+  - Neurons are those of the authors' deposited lists. The README says only these were analysed in the paper.
+  - Assumption. The rule 'only experiments that had at least three error trials of each type' (Methods, Population
+    encoding of task-related variables, paragraph 1) is taken to count trials over all delays, with at least
+    one of each type at 6 s. The sentence counts the trials of an experiment, and this reading leaves 100 enhanced
+    neurons to draw in every region, as Figure 6D needs, when neurons are pooled over sessions; counting 6
+    s trials only leaves 87 neurons in V1 and 74 in fMC. Within a session it leaves 100 in no session of V1,
+    three of PPC and one of fMC.
+  - The criterion judges 'under one combination' of its readings, and sets 100 neurons. Only the 8
+    combinations that pool neurons over sessions have 100, so the best case that any of these 8 meets under
+    the adopted session rule is the outcome. The 8 that draw neurons within a session use 41, 64, 46 and 48
+    neurons and do not count. All 16 are shown. The number is not repeated in this claim's criterion, which
+    takes its method from fig6-v1-stimulus, and it is applied to the peak too.
   - Time is searched from stimulus onset to 10.0 s, the end of the axis of Figure 6D as the claims file gives
     it. Trials drawn per type are the fewest any session has, as the criterion says.
   - Assumption. Stimulus onset is taken at sample 4 (counting from 0), as the files do not give it. The rise
-    of V1 extrapolates to sample 4.36, so with a stimulus at sample 5 the response would start before it. The
-    baseline is the first five samples under either onset. The outcome would be partially reproduced with sample
-    5.
+    of V1 extrapolates to sample 4.36, so with a stimulus at sample 5 the response would start before it.
+    The baseline is the first five samples under either onset. The outcome would be partially reproduced
+    with sample 5.
   - Sessions fMC-5 and fMC-6, below the paper's performance criterion, are kept, because the paper's 26 sessions
     and 362 enhanced fMC neurons (363 listed, 344 without the two) include them. Without them the outcome is
     the same.
   assumed: true
-  seed_sensitive: true
-  proposed:
-    outcome: partially_reproduced
-    reason: The criterion sets the peak and the intervals at 100 neurons. The one combination that gives the
-      claim's interval draws neurons within a session and uses all the neurons of four sessions, 41, 64, 46
-      and 48, and no V1 session has 100 (cell variants-population). With 100 neurons, pooled over sessions,
-      all 8 combinations have the peak (0.95 to 1.00 over the five seeds) and none the end of the interval,
-      which comes by 6.0 s, under all five seeds, so the claim is partially reproduced. It would also not depend
-      on the seed or on the onset. The round 2 verifier gives this outcome.
-- claim: fig6-v1-choice-weak
-  outcome: partially_reproduced
-  notebook: reproduce_goard_2016.ipynb
-  output: claim:fig6-v1-choice-weak
-  notes: Choice peaks lower than the stimulus in all 32 combinations. In 4 of 16 combinations under the adopted
-    rule (neurons drawn within a session, dF/F as deposited, peak 0.66 at 9.6 or 10.0 s) and 10 of 16 under
-    the 6 s rule it peaks after 8 s, as the criterion's partial case asks, under all five seeds. The 4 combinations
-    draw all the neurons of four sessions (41, 64, 46 and 48), not the 100 the criterion sets; with 100 neurons,
-    pooled over sessions, none of 8 peaks after 8 s, under any seed. No combination gives the paper's two intervals,
-    so there are none to give as measured values. On the first readings the largest value is 0.73 at 0.0 s
-    and no interval is above chance; the mean auROC is 0.70 before the stimulus and 0.60 to 0.63 after, so
-    the early value is a difference between trials from before the stimulus. Question for the authors. Does
-    the rule of three error trials count all delays or the 6 s trials, and how many trials of each type entered
-    each of the 1000 iterations?
-  deviations:
-  - Neurons are those of the authors' deposited lists. The README says only these were analysed in the paper.
-  - Assumption. The rule 'only experiments that had at least three error trials of each type' (Methods, Population
-    encoding of task-related variables, paragraph 1) is taken to count trials over all delays, with at least
-    one of each type at 6 s. The sentence counts the trials of an experiment, and this reading leaves 100 enhanced
-    neurons to draw in every region, as Figure 6D needs, when neurons are pooled over sessions; counting 6
-    s trials only leaves 87 neurons in V1 and 74 in fMC. Within a session it leaves 100 in no session of V1,
-    three of PPC and one of fMC.
-  - The criterion judges 'under one combination' of its readings, so the best case that any of the 16 combinations
-    meets under the adopted session rule is the outcome. Every combination is shown.
-  - Time is searched from stimulus onset to 10.0 s, the end of the axis of Figure 6D as the claims file gives
-    it. Trials drawn per type are the fewest any session has, as the criterion says.
-  - Stimulus onset is taken at sample 4 (counting from 0), as the files do not give it. The rise of V1 extrapolates
-    to sample 4.36, so with a stimulus at sample 5 the response would start before it. The baseline is the
-    first five samples under either onset. The outcome is the same with sample 5.
-  - Sessions fMC-5 and fMC-6, below the paper's performance criterion, are kept, because the paper's 26 sessions
-    and 362 enhanced fMC neurons (363 listed, 344 without the two) include them. Without them the outcome is
-    the same.
-  assumed: true
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion takes its method from fig6-v1-stimulus, which sets 100 neurons. The 4 combinations
-      that support the partial outcome draw neurons within a session and use 41 to 64, and no V1 session has
-      100 (cell variants-population). With 100 neurons, pooled over sessions, choice peaks lower than the stimulus
-      but at 0.0 to 1.6 s under the claim's seed and at 5.2 s at the latest under the others, never after 8
-      s, in all 8 combinations, so the partial case is not met. This applies to this claim the reading of the
-      criterion adopted for fig6-v1-stimulus. The round 2 verifier agreed with partially reproduced, and said
-      that the claim is not reproduced under the adopted rule if 100 neurons are required. With the onset at
-      sample 5, 2 of the 8 combinations would be partially reproduced.
 - claim: fig6-ppc-stimulus
   outcome: not_reproduced
   notebook: reproduce_goard_2016.ipynb
@@ -727,19 +720,22 @@ outcomes:
   measured:
   - 8.2
   - 10.0
-  notes: In 4 of 16 combinations under the adopted rule fMC decodes choice better than V1 and PPC by the peak
-    or the mean over the delay and response epochs, under all five seeds. They draw neurons within a session
-    from normalized dF/F (peak 0.82 at 8.8 s with an interval of 8.2 to 10.0 s, the measured values, or 0.77).
-    Those readings use all the neurons of sessions with fewer than 100, 41 to 64 in V1 and 5, 9, 10 and 59
-    in four of the five fMC sessions. With 100 neurons pooled over sessions none of 8 agrees. Within the one
-    fMC session that has 100 (fMC-3) choice peaks higher than in the three PPC sessions with 100, by about
-    0.01 or less in most combinations, and higher than in V1 with 100 pooled neurons, in all 8 combinations
-    and under every seed, but its mean over the delay and response epochs is not the highest. No V1 session
-    has 100, so this is not a combination of the criterion. No combination gives the paper's interval of 3.0
-    to 10.0 s. On the first readings the peak is 0.92 at 8.8 s, below PPC (0.99) and above V1 (0.73), the mean
-    0.61 against 0.74 in PPC and 0.60 in V1, and the interval 8.6 to 9.4 s. 4 of 16 combinations also agree
-    under the 6 s rule. Question for the authors. Does the rule of three error trials count all delays or the
-    6 s trials, and how many trials of each type entered each of the 1000 iterations?
+  notes: In 4 of 16 combinations under the adopted rule fMC decodes choice better than V1 and PPC by the
+    peak or the mean over the delay and response epochs, under all five seeds. They draw neurons within a
+    session from normalized dF/F (peak 0.82 at 8.8 s with an interval of 8.2 to 10.0 s, the measured values,
+    or 0.77). Those readings use all the neurons of sessions with fewer than 100, 41 to 64 in V1 and 5, 9,
+    10 and 59 in four of the five fMC sessions. With 100 neurons pooled over sessions none of 8 agrees.
+    Within the one fMC session that has 100 (fMC-3) choice peaks higher than in the three PPC sessions with
+    100, by about 0.01 or less in most combinations, and higher than in V1 with 100 pooled neurons, in all 8
+    combinations and under every seed, but its mean over the delay and response epochs is not the highest.
+    No V1 session that passes the error-trial rule has 100, so this is not a combination of the criterion.
+    The 100 neurons are therefore not applied here as they are to the two V1 claims, and if they were the
+    claim would be not reproduced. The outcome stays as verified in round 2, as no change was proposed for
+    round 3, and a new attempt should settle it. No combination gives the paper's interval of 3.0 to 10.0 s.
+    On the first readings the peak is 0.92 at 8.8 s, below PPC (0.99) and above V1 (0.73), the mean 0.61
+    against 0.74 in PPC and 0.60 in V1, and the interval 8.6 to 9.4 s. 4 of 16 combinations also agree under
+    the 6 s rule. Question for the authors. Does the rule of three error trials count all delays or the 6 s
+    trials, and how many trials of each type entered each of the 1000 iterations?
   deviations:
   - Neurons are those of the authors' deposited lists. The README says only these were analysed in the paper.
   - Assumption. The rule 'only experiments that had at least three error trials of each type' (Methods, Population
@@ -1697,3 +1693,45 @@ verifications:
     outcome: blocked
     reason: Agrees with all 15 blocked claims.
     response: No change.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. Only the two changes of outcome proposed after round 2 (fig6-v1-stimulus and
+    fig6-v1-choice-weak), with the re-executed notebook, goard.py, the claims file, this record, the README
+    and the paper. The verifier read the code and did not run it. Its report is
+    transcripts/goard-2016/verifier-3-report.md; cell numbers are the report's. It found no sign that the
+    choice of 100 neurons was made to reach a result, and no misreading of the paper in the two criteria,
+    but a tension in them, as they offer neurons drawn within a session as a reading and also set 100
+    neurons, which no V1 session that enters the analysis can meet. It gave no verdict on fig6-fmc-choice,
+    and said that the record should apply the 100 neurons there too or say why the claim is treated
+    differently. The conclusion and the notes of that claim now give the reason, and say that it would be
+    not reproduced under the same requirement. The report expects 12 reproduced, 16 partially reproduced, 4
+    not reproduced and 15 blocked after the changes, which adds to 47. The record's 46 claims are 12, 15, 4
+    and 15.
+  results:
+  - claim: fig6-v1-stimulus
+    agrees: true
+    outcome: partially_reproduced
+    reason: With 100 pooled neurons, all 8 combinations have the peak within tolerance and in the stimulus
+      epoch. All 8 miss the end of the interval, under all five seeds (cells 75, 93). The only combination
+      that matched uses 41, 64, 46 and 48 neurons. All 8 are partial with the onset at sample 5 too (cell
+      113, claim's seed only). "No V1 session has 100" is too broad, as V1-8 and V1-9 have 104 and 100
+      enhanced neurons but cannot enter for want of miss trials.
+    response: The proposed outcome is adopted. The measured values are now those of the first readings, the
+      seed-sensitive mark is removed, and the deviations say that only the 8 combinations with 100 neurons
+      count and that the outcome is the same with the onset at sample 5. The text now says that no V1
+      session that passes the error-trial rule has 100. The variants cell scores the two V1 claims on the 8
+      combinations.
+  - claim: fig6-v1-choice-weak
+    agrees: true
+    outcome: not_reproduced
+    reason: With 100 pooled neurons, choice peaks below the stimulus but never after 8 s, in 0 of 8
+      combinations under any seed (cells 78, 93). The partial case needs both conditions. Applying the 100
+      neurons to the peak is an inference, and a sound one. The "weakly encoded" part of the claim does
+      hold; the outcome fails on the time course, which is nearly flat on the first readings, so the time of
+      the peak is poorly determined. It depends on the onset (2 of the 8 pooled combinations would be
+      partial at sample 5) and on the error-trial rule (4 of 8 under the 6 s rule, with 87 neurons).
+    response: The proposed outcome is adopted. The conclusion and the notes state each of these limits, the
+      onset is labelled an assumption that affects the outcome, and the deviations say that only the 8
+      combinations with 100 neurons count. This claim replaces fig6-v1-stimulus among the four whose outcome
+      depends on the onset.
