@@ -1,0 +1,1919 @@
+# Claims for Meng, Kang, Lai, Feyerabend, Inoue, Martinez-Trujillo, Rudy & Wang (2026), "Patch-seq
+# analysis reveals transcriptomic correlates of neuronal firing rate adaptation across subtypes and
+# species", iScience 29, doi:10.1016/j.isci.2026.117712, tested on DANDI:000020 (mouse visual cortex
+# Patch-seq) and DANDI:000008 (mouse motor cortex Patch-seq).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-27,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record, open access JATS from Europe PMC (PMC13676982), with STAR Methods,
+# and the supplement, Document S1 (Figures S1 to S12) and Tables S1 to S7. Pages of Figures S4, S6,
+# S7, S9 and S10 were also read as images (S1 by the checking reader). The main figures were not
+# available as images, so numbers printed only on them are taken from Tables S1 to S7 or from the
+# annotations in the figure scripts, and each claim says which. The display equations are missing from
+# the text file (contamination score, regression models, SK term, partial R2, the model's current
+# balance). The checking reader read them in the JATS XML of the same version (Europe PMC,
+# PMC13676982), and the criteria follow them.
+#
+# Code read. github.com/johnhongyumeng/Patchseq at commit ca91850 (2026-04-08). It holds the Python
+# scripts for half-width (EphysCode/Allen_V1_general_nowaring.py) and for rheobase, dAdap and onset
+# bursting (EphysCode/Allen_V1_getrheo_09262025.py, Allen_M1_getrheo_no1stAP_06062025.py), the pie
+# chart script (PieChartforAbundancy.py), R for quality control, contamination, T-type averages,
+# regressions and figures (workflow_RNA_QC.R, Contamination_score.Rmd, funcs_transcriptomic.R,
+# V1_Patchseq_analysis_pipeline.Rmd, Figure_2.Rmd to Figure_6.Rmd) and the model
+# (HHmodel/HH_Model_2.ipynb). It holds no classifier, no half-width script for M1, no SK term in the
+# multi-gene models, and none of the input tables its scripts read.
+#
+# The datasets, from their archive descriptions. DANDI:000020, "Patch-seq recordings from mouse visual
+# cortex" (Allen Institute, June 2020). DANDI:000008, "Phenotypic variation within and across
+# transcriptomic cell types in mouse motor cortex" (Scala et al.), the intracellular recordings. Both
+# are named in the key resources table. They are described as electrophysiology only, so claims that
+# also need transcriptomes are with_inputs, claims that need only the published type labels are
+# with_labels, and claims on transcriptomes alone are elsewhere. No data file was opened. The paper
+# names no version of either dataset.
+#
+# Data the paper used, as it reports them.
+# - V1. Allen Patch-seq of mouse VISp (Gouwens et al. 2020), 4,284 cells, layers 1 to 6b, P45 to P70,
+#   34 C; 1 s square current steps. PV, SST, VIP, SNCG and LAMP5 cells by T-type label. The code names
+#   888 PV and 1823 SST recordings. Counts are at NeMO (AIBS_patchseq, transcriptome, SMARTseq,
+#   processed, analysis, 20200611), with the metadata and file manifest on the Allen Brain Map.
+# - M1. Scala et al., 1,329 cells of mouse MOp, layers 1 to 6, P35 to P245, 25 C; the code takes the
+#   step as 0.6 s. PV, SST and pyramidal (RNA families ET, IT, CT, NP) cells by RNA type. Counts and
+#   metadata are at github.com/berenslab/mini-atlas (m1_patchseq_exon_counts, m1_patchseq_meta_data).
+# - Contamination reference. Yao et al. dissociated cells, GEO GSE185862, NeMO nemo:dat-jb2f34y.
+# - Not public (identifier N/A). Mouse S1 layer 2/3 recordings (16 PV, 21 SST) and macaque
+#   intracellular recordings (247 neurons, 11 animals). Claims on these carry no datasets field.
+# - Macaque transcriptome. Chen et al., CNGB CNP0002035, monkey No. 2.
+#
+# Methods used throughout; the criteria refer to them by letter. Where the Methods and the code
+# disagree, the Methods give the main result and the code is a variant (protocol, Reader, step 2).
+# (E) Electrophysiology (Methods, Electrophysiological measurements). Long square current steps, failed
+#   sweeps dropped (code, ipfx). Detection threshold max(0.8 Vup + 0.2 Vlow, -20) with Vup =
+#   min(max V, 0) and Vlow = median V; spikes within 0.5 ms of another left out. Variant (code), Vup =
+#   min(max V, 20), Vlow = max(median V, -40), threshold at least 0. Rheobase is the lowest current that
+#   triggers a spike. HW is the time above the midpoint between peak and threshold (voltage where dV/dt
+#   is 20 mV/ms), with linear interpolation, averaged over all spikes but the first of each sweep, in
+#   sweeps with fewer than 40 spikes (code, at most 50 in V1). dAdap = 1 - f(1 s)/f(0), f(t) = a + b
+#   exp(-ct) fitted to 1/ISI without the first spike of the sweep, c at most 50 Hz (the V1 script keeps
+#   the first spike and fits with lmfit, c from 1 to 50). The sweep is the first above 1.5 times and
+#   below 4 times rheobase with the last spike after 0.8 s and at least 10 spikes (the V1 script has no
+#   upper limit); a cell without one is left out. Starting values are as in the code (standard choice).
+# (O) Onset bursting (Methods). f(t) = a + b1 exp(-c1 t) + b2 exp(-c2 t), c1 above and c2 at most 50 Hz,
+#   lmfit; p of b1 from its estimate over its standard error, t distribution. The cell's p is the lowest
+#   over its sweeps after Benjamini-Hochberg correction for the number of sweeps, corrected again over
+#   cells. A cell has the feature when q < 0.05 and b1 is above 10 Hz. Variant (code), the rate is the
+#   first instantaneous rate minus the slow component at the first spike, and V1 has no correction over
+#   sweeps. Open, whether all sweeps enter (Methods, "all the recorded sweeps") or those above 1.5
+#   times rheobase (code); the Methods are followed and the code is a variant.
+# (Q) Transcriptomic quality control (Methods, Quality control). V1 cells with at least 6600 genes and
+#   6e5 counts, genes in at least 100 cells, log2(CPM + 1), contamination score below 0.2. The score is
+#   (summed log2(CPM + 1) of 50 microglia markers in the cell minus the median of that sum in
+#   dissociated cells of its type) over (the median in dissociated microglia minus that in its type),
+#   floored at 0 (equation of the Methods; sum and floor from Contamination_score.Rmd). The marker list is
+#   class_markers.csv, which is not in the repository; the Methods take it from Yao et al. (reference 28).
+# (A) T-type averages. Genes in the lowest tenth of expression prevalence are dropped (within each cell
+#   type in the code). HW and dAdap are 25% trimmed means over the cells of a T-type; expression is the
+#   25% trimmed mean of CPM, then log2(x + 1) (Methods; scale from funcs_transcriptomic.R).
+# (W) Weighted linear regression of HW or dAdap on expression over T-types after Q and A, weights the
+#   number of cells per T-type (R lm in Figure_2.Rmd). p is that of the slope, unadjusted unless said.
+#   Single genes are judged at p < 0.01, the line drawn in Figures 3 and 5.
+# (D) Differential expression. DESeq2 on raw counts of the cells passing Q, adjusted p < 0.05 and
+#   absolute log2 fold change above 1 (Methods; the code's positive values mean higher in SST).
+# (H) Model current (Figure 7, Figure S12). The Methods give a "depolarization current injection" of 2
+#   uA/cm2 and holding currents of -1 (low) and -0.4 (high). The notebook adds a step to the holding
+#   current, 2 on -1 or 1.4 on -0.4, so the total during the step is 1 uA/cm2 in both. The
+#   wording leaves open whether 2 is the step or the total. The notebook is followed, as its printed HW
+#   and dAdap are those of the legends of Figure 7G and 7H; a total of 2 is a variant.
+#   dAdap is from the one-exponential fit, in the Methods and in the function the notebook calls
+#   (get_ephys_properties). The notebook keeps the first spike in the fit and takes HW from the last
+#   spike of the step; the Methods leave out the first spike and average HW. The Methods are followed and
+#   the notebook's choices are a variant.
+# (M) M1. The text says "similar quality control". Figure_5.Rmd uses more than 2000 and fewer than 15000
+#   genes, 6e5 to 7e6 counts, genes in at least 3 cells, score at most 0.2, "low quality" cells dropped.
+#   A 0.6 s step cannot meet the 0.8 s rule of the Methods, and the paper does not say what was done.
+#   Readings (M-a) the code, last spike after 0.5 s, at least 6 spikes, dAdap from f(0.6 s), sweeps with
+#   dAdap of -0.2 or less passed over; (M-b) the
+#   Methods where they can be met, last spike after 0.5 s, at least 10 spikes, dAdap from f(1 s) by
+#   extrapolation. M-a is the better supported and both are run.
+#
+# Tolerances are 10% of the reported value unless the criterion gives a reason. p-values are recorded
+# under statistics; those from Tables S1, S3, S4, S6 and S7 and from garbled figure text were confirmed
+# by reading, as the checker cannot find them in the text file.
+#
+# Inconsistencies in the paper, named in the claims they touch: the text and legend of Figure 2I name
+# different genes; the p-values of Figure S4D and S4E do not fit their R2; the class p-value of Figure
+# S9E is the overall one, and Figure S9G prints the values of Kcnc2; text and legend disagree on
+# dAdap in macaque PFC interneurons (Figure 6B); the two sheets of Table S1 disagree on PV cell counts.
+# Left out as no finding of its own: Figure S5C (R2 against -log10 p, a mathematical relation).
+schema_version: 2
+paper: doi:10.1016/j.isci.2026.117712
+claims:
+- id: fig1a-sst-adapt-more-than-pv
+  statement: PV cells show little spike rate adaptation over a 1 s current step, while SST cells show
+    strong adaptation.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    1; Figure 1A; Figure S4G (dAdap)
+  quote: PV cells show little adaptation over a 1s-long square-pulse injection current, while SST cells
+    show strong adaptation.
+  statistics:
+  - about: dAdap, PV against SST
+    test: two-sided t-test
+    p: 0.0001
+    p_relation: <
+  data: with_labels
+  datasets:
+  - "000020"
+  criterion: dAdap per cell (opening comment, E), PV and SST cells by the T-type labels of Gouwens et
+    al. Figure 1A shows examples; the test is that of Figure S4G, a two-sided t-test between PV and SST
+    cells. Reproduced when mean dAdap is higher in SST with p < 0.0001, the level of the figure's four
+    asterisks. Figure S4 leaves out cells with onset bursting (Results, dAdap differences are better reflected
+    in the calcium influx related genes, paragraph 8); the text of Figure 1 does not. Readings (a) all
+    cells passing the electrophysiological criteria, (b) without onset-bursting cells (opening comment,
+    O).
+- id: fig1a-sst-wider-spikes-than-pv
+  statement: PV cells have narrow action potentials and SST cells wider ones.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    1; Figure 1A; Figure S4G (HW)
+  quote: Furthermore, PV cells show the signature narrow AP waveform, while SST cells show a wider AP
+    waveform
+  statistics:
+  - about: HW, PV against SST
+    test: two-sided t-test
+    p: 0.0001
+    p_relation: <
+  data: with_labels
+  datasets:
+  - "000020"
+  criterion: Half-width per cell (opening comment, E), compared between PV and SST cells with the two-sided
+    t-test of Figure S4G. Reproduced when mean HW is larger in SST with p < 0.0001. Readings on onset-bursting
+    cells as in fig1a-sst-adapt-more-than-pv.
+- id: fig1a-dadap-stable-above-1p5-rheobase
+  statement: The degree of adaptation varies little between sweeps at injected currents above 1.5 times
+    the rheobase.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    2; Figure 1A, third column; Discussion, paragraph 8
+  quote: After fitting, we compare the firing rate at the end of the 1 s simulation to the initial firing
+    rate dAdap = 1 − f (1)/ f (0), which varies little at high injection current (above 1.5× rheobase
+  data: with_labels
+  datasets:
+  - "000020"
+  criterion: The paper shows this for two example cells and gives no measure. The Methods motivate the
+    rule by the "large variance of dAdap around the rheobase". The measure here is a standard choice and
+    the outcome rests on it. For PV and SST cells with at least two fitted sweeps on each side of 1.5
+    times rheobase, the standard deviation of dAdap across sweeps above is compared with that across sweeps
+    below, paired over cells. Reproduced when it is lower above 1.5 times rheobase by a two-sided Wilcoxon
+    signed-rank test at p < 0.05. The median standard deviation above the limit is reported.
+- id: discussion-pv-higher-rheobase
+  statement: PV interneurons have a much higher rheobase than SST interneurons.
+  source: Discussion, paragraph 8
+  quote: Since PV INs have much higher rheobase values than SST INs, a fixed maximum current injection
+    (e.g., 500 pA) may be sufficient for SSTs but inadequate for PVs
+  data: with_labels
+  datasets:
+  - "000020"
+  criterion: Rheobase is the minimum current that triggers an action potential in the experiment (Methods,
+    Electrophysiological measurements). The paper gives no numbers or test for this statement. Reproduced
+    when the median rheobase of PV cells exceeds that of SST cells with p < 0.05 in a two-sided t-test,
+    the test the paper uses for cell features in Figure S4G. The ratio of the medians is reported, as
+    "much higher" has no stated size.
+- id: fig1b-hw-dadap-classifier
+  statement: A linear classifier on half-width and dAdap alone separates PV from SST cells, as defined
+    by multi-gene classification, with 95.3% accuracy.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    3; Figure 1B
+  quote: Based on HW and dAdap along, a trained classifier achieves an accuracy of 95.3%
+  data: with_labels
+  datasets:
+  - "000020"
+  expected:
+  - quantity: accuracy of the classifier on HW and dAdap
+    value: 95.3
+    tolerance: 2.8
+    unit: '%'
+  criterion: Linear support vector machine on HW and dAdap in MATLAB (Methods, Classifier). The code
+    holds no classifier script, so feature scaling and the box constraint are open; readings (i)
+    MATLAB fitcsvm defaults (no standardization, box constraint 1), (ii) the same with standardized
+    features. The accuracy meant is open; readings (a) accuracy on the cells used for training, the
+    figure's Accy, (b) the mean test accuracy over 100 random 80/20 splits, the figure's <Accy
+    test>. The cells are all PV and SST cells passing the electrophysiological criteria, without
+    transcriptomic quality control, as Figure S1B (V1 all) prints 252 PV and 1165 SST cells against
+    the 144 and 625 of Table S1. That panel prints Accy 95.41 and <Accy test> 95.48, close to the
+    95.3 of the text. Reproduced when the accuracy is within tolerance under one reading. The
+    tolerance is 2.8 points, half the gap between this value and the 89.6% of the marker genes that
+    the paper compares it with, since 10% would admit an accuracy below that of the marker genes.
+- id: figs1a-marker-gene-agreement
+  statement: Classification by the single marker genes Pvalb and Sst agrees with the multi-gene classification
+    for 89.6% of cells, with 189 cells positive for both markers.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    3; Figure S1A
+  quote: we identified a significant population of Pvalb +/ Sst + cells, resulting in an 89.6% agreement
+    with the multi-gene classification
+  data: elsewhere
+  where: NeMO archive, AIBS_patchseq transcriptome release 20200611 (20200513_Mouse_PatchSeq_Release_count.v2,
+    named in the README of the paper's code), with the T-type labels of the Allen metadata of Gouwens
+    et al. 2020
+  expected:
+  - quantity: agreement of marker-gene with multi-gene classification
+    value: 89.62
+    tolerance: 2.8
+    unit: '%'
+  - quantity: Pvalb+ cells
+    value: 1025
+    tolerance: 102.5
+    unit: cells
+  - quantity: Sst+ cells
+    value: 1604
+    tolerance: 160.4
+    unit: cells
+  - quantity: Pvalb+/Sst+ cells
+    value: 189
+    tolerance: 18.9
+    unit: cells
+  criterion: log2(CPM + 1) of Pvalb and Sst in the V1 PV and SST cells, each marker thresholded at
+    the 20th percentile of its distribution (Results; Figure S1A legend gives 4.49 and 8.97). The
+    printed thresholds are applied as they are; the percentile recomputed over all PV and SST cells
+    pooled ("total distribution" in the legend) is a second reading. The cells and the scoring are
+    open. For double-positive cells the readings are (a) counted as errors, (b) counted as correct
+    when the matching marker is among the two; double-negative cells are errors in both. For the
+    cells, (i) all PV and SST cells of the count matrix, (ii) those passing quality control.
+    Reproduced when agreement and the three counts are within tolerance under one combination. The
+    tolerance on the agreement is that of fig1b-hw-dadap-classifier, half the gap between the two
+    percentages, so that the two stay apart.
+- id: fig1b-classifier-better-than-markers
+  statement: The classifier on half-width and dAdap agrees better with the multi-gene classification than
+    classification by the marker genes does.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    3
+  quote: This suggests that a classifier based on HW and dAdap is better aligned with the multi-gene classification
+    than one based on the conventional marker genes.
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig1b-hw-dadap-classifier
+  - figs1a-marker-gene-agreement
+  criterion: The paper compares the two percentages and reports no test. Reproduced when the accuracy
+    found for fig1b-hw-dadap-classifier exceeds the agreement found for figs1a-marker-gene-agreement.
+    The comparison on the same cells is shown as a variant, as the paper does not say that its two numbers
+    share their cells.
+- id: figs1b-no-laminar-difference
+  statement: The accuracy of the classification by half-width and dAdap does not differ between layers.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    3; Figure S1B
+  quote: In addition, we did not find a significant difference in classification accuracy when considering
+    laminar differences
+  data: with_labels
+  datasets:
+  - "000020"
+  depends_on:
+  - fig1b-hw-dadap-classifier
+  expected:
+  - quantity: accuracy of the classifier trained in layer 2/3
+    value: 88.56
+    tolerance: 8.9
+    unit: '%'
+  - quantity: accuracy of the classifier trained in layer 5
+    value: 96.26
+    tolerance: 9.6
+    unit: '%'
+  criterion: A claim of absence with no test named in the paper or its code. Figure S1B shows a
+    classifier trained separately in layer 2/3 and in layer 5, each with its own coefficients (Accy
+    88.56 with 33 PV and 168 SST cells, 96.26 with 95 PV and 546 SST cells); the V1 classifier
+    scored by layer is a variant. The test here is a standard choice and the outcome rests on it, a
+    chi-squared test at p < 0.05 of correct against incorrect cells by layer. The printed accuracies
+    and counts give p near 3e-5 under this test, so the paper's own numbers do not support the
+    sentence under it. Reproduced when both accuracies are within tolerance and the test finds no
+    difference. Partially reproduced when both are within tolerance and the test finds one. Accuracy
+    by layer and <Accy test> (85.20 and 95.84) are reported either way.
+- id: figs1c-classifier-transfers-to-s1
+  statement: The classifier trained on V1 reaches 86.4% accuracy on PV and SST cells of layer 2/3 of mouse
+    somatosensory cortex, and 91.4% once low-confidence cells are left out.
+  source: Results, Spike rate adaptation and spike width are correlated in PV and SST interneurons, paragraph
+    3; Figure S1C
+  quote: our trained classifier from V1 achieves a 86.4% accuracy on a PV/SST dataset collected from L2/3
+    of the somatosensory area in mice
+  data: dataset
+  depends_on:
+  - fig1b-hw-dadap-classifier
+  expected:
+  - quantity: accuracy on S1 cells
+    value: 86.36
+    tolerance: 8.6
+    unit: '%'
+  - quantity: accuracy on S1 cells without low-confidence cells
+    value: 91.43
+    tolerance: 9.1
+    unit: '%'
+  criterion: The recordings are listed in the key resources table with the identifier N/A and no archive,
+    so the claim is for the record unless they are found public. The V1 classifier is applied unchanged
+    to 16 PV and 21 SST cells. Low-confidence cells lie between the 95% posterior-probability curves of
+    the two-component Gaussian mixture model (Methods, Classifier). Reproduced when both accuracies are
+    within tolerance.
+- id: fig2ab-quality-control-yield
+  statement: About 35% of the V1 cells remain after the transcriptomic and electrophysiological quality
+    control.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    1; Figure 2A and 2B
+  quote: After all quality control steps, approximately 35% of cells remained.
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: fraction of cells remaining after all quality control
+    value: 35
+    tolerance: 3.5
+    unit: '%'
+  criterion: Cells passing every step of the opening comment (Q and E), over the cells at the start. The
+    denominator is open. The code names 888 PV and 1823 SST recordings, and Table S1 sums to 144 PV and
+    625 SST cells, which is 28% of them. Readings (a) all PV and SST recordings, (b) PV and SST cells
+    with both a recording and a transcriptome, (c) PV and SST cells passing the electrophysiological criteria.
+    Reproduced when one reading is within tolerance.
+- id: fig2b-dissociated-cells-uncontaminated
+  statement: In a reference dataset of dissociated cells every cell has a microglial contamination score
+    below 0.08.
+  source: Figure 2B legend
+  quote: CS distribution from a dissociation-based dataset, 28 where all cells had CS < 0.08.
+  data: elsewhere
+  where: GEO GSE185862, NeMO nemo:dat-jb2f34y (Yao et al. mouse dissociated single-cell RNA-seq)
+  criterion: Contamination score (opening comment, Q) of the PV and SST VISp cells of the reference dataset,
+    as in Contamination_score.Rmd. Reproduced when all scores are below 0.08.
+- id: fig2c-kcnc1-hw-single-cell
+  statement: Across single V1 PV and SST cells, higher expression of Kcnc1 (Kv3.1) goes with a smaller
+    half-width.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    2; Figure 2C; Figure S6A
+  quote: At the single-cell level, greater expression of Kcnc1 (encoding Kv3.1) is correlated with smaller
+    HW
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Unweighted linear regression of HW on log2(CPM + 1) of Kcnc1 over the cells passing quality
+    control (func_sc_ggplot in Figure_2.Rmd). Reproduced when the slope is negative with p < 0.001, the
+    level of Figure S6B for single-cell fits. Figure S6A prints -log10(p) = 50.28 for this gene, reported
+    for comparison.
+- id: fig2d-kcnc1-hw-ttype
+  statement: Across T-types, Kcnc1 expression is strongly and negatively correlated with half-width.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    2; Figure 2D; Table S3
+  quote: Weighted linear regression (WLR) at the T-type level reveals a strong correlation between Kcnc1
+    expression and HW
+  statistics:
+  - test: weighted linear regression
+    p: 1.5e-10
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of HW on Kcnc1 across V1 PV and SST T-types
+    value: 0.76
+    tolerance: 0.076
+  criterion: Weighted linear regression over T-types (opening comment, W). Reproduced when the slope is
+    negative, p < 0.01 and R2 is within tolerance. Partially reproduced when the sign and the p-value
+    hold but R2 is outside tolerance.
+- id: figs2e-qc-threshold-robust
+  statement: The T-type correlation of Kcnc1 with half-width is much the same under no, default and strict
+    quality control of the transcriptomes.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    1; Figure S2E
+  quote: Threshold variation within a reasonable range yielded qualitatively similar results
+  statistics:
+  - about: first panel of Figure S2E
+    test: weighted linear regression
+    p: 2.2e-11
+  - about: second panel of Figure S2E
+    test: weighted linear regression
+    p: 1.9e-10
+  - about: third panel of Figure S2E
+    test: weighted linear regression
+    p: 8.0e-11
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: The regression of fig2d-kcnc1-hw-ttype with (i) raw data, (ii) more than 6600 genes, more
+    than 6e5 counts and CS below 0.2, (iii) more than 8000 genes, more than 8e5 counts and CS below 0.1
+    (Figure S2E). The panel prints R2 of 0.79, 0.76 and 0.77. Reproduced when all three have a negative
+    slope with p < 0.01 and the R2 values lie within 0.68 and 0.87, the printed range widened by 10%.
+- id: fig2e-kcnn2-dadap-none
+  statement: Expression of Kcnn2 (SK2) is not correlated with dAdap across V1 PV and SST T-types.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    3; Figure 2E; Table S3
+  quote: Bubble plot of dAdap versus expression of Kcnn2 . The correlation is not significant, which does
+    not agree with H0.
+  statistics:
+  - test: weighted linear regression
+    p: 0.199
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: A claim of absence, judged on the paper's test, the weighted linear regression over T-types
+    (opening comment, W), at the p < 0.01 line of Figure 3. Reproduced when p is 0.01 or more. The slope,
+    R2 (0.06 in the paper) and the result at p < 0.05 are reported.
+- id: fig2g-kv3-manipulation
+  statement: Knocking out Kv3.2 or blocking Kv3 channels with TEA increases both half-width and dAdap
+    in fast-spiking interneurons.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    4; Figure 2G
+  quote: Both HW and dAdap increase following Kv3.2 gene knockout or Kv3 channel inhibition using TEA.
+  data: elsewhere
+  where: Published values of Lau et al. (reference 29) and Erisir et al. (reference 33); the paper names
+    no archive or identifier
+  criterion: A reanalysis of published data from other laboratories. Which values were taken, and how
+    dAdap was derived from them, the paper does not say. Reproduced when mean HW and mean dAdap are both
+    higher after knockout than in wild type and after TEA than before it. The figure shows means with
+    SEM and no test.
+- id: fig2h-hw-dadap-ttype
+  statement: Half-width and dAdap are positively correlated across V1 PV and SST T-types.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    4; Figure 2H; Figure_2.Rmd
+  quote: HW and dAdap are significantly correlated across SST and PV T-types
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on HW across V1 PV and SST T-types
+    value: 0.32
+    tolerance: 0.032
+  criterion: Weighted linear regression over T-types (opening comment, W). Reproduced when the slope is
+    positive, p < 0.01 and R2 is within tolerance. Partially reproduced when the sign and the p-value
+    hold but R2 is outside tolerance. The value of R2 is the annotation of the panel in Figure_2.Rmd,
+    which also gives p = 1.0e-3 and slope 0.89; no text of the paper prints them. The T-type means are
+    of the cells that pass the transcriptomic quality control; the same fit over all cells passing the
+    electrophysiological criteria, which needs no transcriptome, is a variant.
+- id: fig2i-kcnc1-dadap
+  statement: Kcnc1 expression is negatively correlated with dAdap across V1 PV and SST T-types.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    4; Figure S5E; Table S3
+  quote: Kcnc1 (encodes Kv3.1) is also significantly correlated with dAdap
+  statistics:
+  - test: weighted linear regression
+    p: 0.00028
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on Kcnc1 across V1 PV and SST T-types
+    value: 0.37
+    tolerance: 0.037
+  criterion: Weighted linear regression over T-types (opening comment, W). Reproduced when the slope is
+    negative, p < 0.01 and R2 is within tolerance. Partially reproduced when the sign and the p-value
+    hold but R2 is outside tolerance. The text cites Figure 2I, whose legend names Cacna1b (fig2i-cacna1b-dadap).
+    Table S3 gives R2 = 0.370 and Figure S5E prints 0.4; the table is used and both lie within the tolerance.
+- id: fig2i-cacna1b-dadap
+  statement: Cacna1b (Cav2.2, a high-voltage-activated calcium channel) expression is positively correlated
+    with dAdap across V1 PV and SST T-types.
+  source: Figure 2I legend; Table S3
+  quote: Bubble plot of dAdap versus expression of Cacna1b .
+  statistics:
+  - test: weighted linear regression
+    p: 0.000718
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on Cacna1b across V1 PV and SST T-types
+    value: 0.33
+    tolerance: 0.033
+  criterion: Weighted linear regression over T-types (opening comment, W). Reproduced when the slope is
+    positive, p < 0.01 and R2 is within tolerance. Partially reproduced when the sign and the p-value
+    hold but R2 is outside tolerance.
+- id: fig2l-onset-bursting-abundance
+  statement: About 10% of V1 SST cells show onset bursting, against 1.1% of PV cells.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    5; Figure 2L
+  quote: Approximately 10% of SST cells exhibit OB, whereas only a few PV cells (1.1%) do
+  data: with_labels
+  datasets:
+  - "000020"
+  expected:
+  - quantity: SST cells with onset bursting
+    value: 10
+    tolerance: 1
+    unit: '%'
+  - quantity: PV cells with onset bursting
+    value: 1.1
+    tolerance: 0.4
+    unit: '%'
+  criterion: Fraction of cells with the onset-bursting feature (opening comment, O) among the cells passing
+    the electrophysiological criteria, by cell type; no transcriptomic quality control (Table S1 lists
+    277 PV and 1145 SST cells examined). Correction across cells within each cell type, as PieChartforAbundancy.py
+    does for the pie charts; within each T-type is a variant. Reproduced when both fractions are within
+    tolerance. Partially reproduced when the SST fraction is higher than the PV fraction by a chi-squared
+    test at p < 0.05 (a standard choice, the paper gives no test) but a value is outside tolerance. The
+    PV tolerance is one cell of 277, 0.4 points, as 10% is less than one cell.
+- id: figs3e-onset-bursting-ttypes
+  statement: Onset-bursting SST cells are concentrated in particular T-types.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    5; Figure S3E; Table S1
+  quote: These OB-positive SST cells are enriched in specific T-types
+  data: with_labels
+  datasets:
+  - "000020"
+  depends_on:
+  - fig2l-onset-bursting-abundance
+  criterion: Fraction of onset-bursting cells per SST T-type, corrected within each T-type (Methods; PieChartforAbundancy.py).
+    Table S1 gives 21 of 46 cells for Sst Myh8 Etv1, 13 of 30 for Sst Nr2f2 Necab1 and 10 of 24 for Sst
+    Nts, the only SST T-types above one third, the limit the Figure S6 legend uses. Reproduced when these
+    three have the three highest fractions among SST T-types with at least 10 cells and each is above
+    one third. Partially reproduced when two of them do. The limit of 10 cells is a standard choice that
+    leaves out types where one cell moves the fraction by more than 10 points.
+- id: fig2m-cacna1g-dadap
+  statement: Cacna1g (Cav3.1, a low-voltage-activated calcium channel) is expressed more in SST than in
+    PV cells and is positively correlated with dAdap across T-types.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    5; Figure 2M; Table S3
+  quote: SST T-types express more Cacna1g (encoding LVA T-type Ca channel) than PV T-types
+  statistics:
+  - about: dAdap on Cacna1g
+    test: weighted linear regression
+    p: 3.29e-06
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: Cacna1g, SST against PV
+    test: DESeq2 Wald test
+    p: 2.37e-60
+    corrected: Benjamini-Hochberg
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on Cacna1g across V1 PV and SST T-types
+    value: 0.53
+    tolerance: 0.053
+  - quantity: log2 fold change of Cacna1g, SST over PV
+    value: 1.99
+    tolerance: 0.2
+  criterion: Weighted linear regression over T-types (opening comment, W). Reproduced when the slope is
+    positive, p < 0.01, Cacna1g is higher in SST by the DESeq2 test (opening comment, D) and R2 is within
+    tolerance. Partially reproduced when the sign and the p-value hold but R2 is outside tolerance.
+- id: fig2-chandelier-v1
+  statement: Among V1 PV T-types, Pvalb Vipr2 (chandelier cells) has elevated dAdap and strong Cacna1g
+    expression, and includes a cell with onset bursting.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    7; Figure 2H and 2M; Table S1
+  quote: Among the T-types, Pvalb Vipr2 , which corresponds to chandelier cells, shows elevated dAdap
+    ... This T-type also displays strong Cacna1g expression ( Figure 2 M) and includes a cell exhibiting
+    the OB feature
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Reproduced when Pvalb Vipr2 has the highest trimmed-mean dAdap and the highest Cacna1g of
+    the ten PV T-types and at least one onset-bursting cell. Partially reproduced when two of the three
+    hold. Only one Pvalb Vipr2 cell passes all quality control in Table S1 (dAdap 0.468), so the dAdap
+    and onset-bursting parts are also shown for every cell of the type that passes the electrophysiological
+    criteria. Table S1 is not consistent on onset bursting, with 0 of 37 cells in one sheet and 2 of 13
+    in the other.
+- id: figs4a-f-four-subtypes
+  statement: With VIP and SNCG interneurons added to PV and SST, half-width, calcium-influx genes and
+    the low-voltage-activated channel gene remain correlated with dAdap.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    9; Figure S4A, S4B, S4D to S4F
+  quote: we found that genes related to upstream calcium influx and LVA Ca channels remained significantly
+    correlated with dAdap, consistent with the conclusions drawn from PV and SST cells alone
+  statistics:
+  - about: dAdap on HW
+    test: weighted linear regression
+    p: 7.6e-06
+    n: 49 T-types (10 PV, 21 SST, 14 VIP, 4 SNCG)
+  - about: HW on Kcnc1
+    test: weighted linear regression
+    p: 3.9e-12
+    n: 49 T-types (10 PV, 21 SST, 14 VIP, 4 SNCG)
+  - about: dAdap on Cacna1b
+    test: weighted linear regression
+    p: 0.043
+    n: 49 T-types (10 PV, 21 SST, 14 VIP, 4 SNCG)
+  - about: dAdap on Cacna1c
+    test: weighted linear regression
+    p: 0.016
+    n: 49 T-types (10 PV, 21 SST, 14 VIP, 4 SNCG)
+  - about: dAdap on Cacna1g
+    test: weighted linear regression
+    p: 5.7e-07
+    n: 49 T-types (10 PV, 21 SST, 14 VIP, 4 SNCG)
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on HW, four subtypes
+    value: 0.35
+    tolerance: 0.035
+  - quantity: R2 of HW on Kcnc1, four subtypes
+    value: 0.64
+    tolerance: 0.064
+  - quantity: R2 of dAdap on Cacna1b, four subtypes
+    value: 0.16
+    tolerance: 0.016
+  - quantity: R2 of dAdap on Cacna1c, four subtypes
+    value: 0.19
+    tolerance: 0.019
+  - quantity: R2 of dAdap on Cacna1g, four subtypes
+    value: 0.42
+    tolerance: 0.042
+  criterion: Weighted linear regression over PV, SST, VIP and SNCG T-types without onset-bursting cells
+    (Results, paragraph 8; opening comment, W and O). Reproduced when dAdap rises with HW, Cacna1b, Cacna1c
+    and Cacna1g and HW falls with Kcnc1, all at p < 0.05, and the five R2 values are within tolerance.
+    Partially reproduced when all five signs and p-values hold but an R2 does not. The level is 0.05 (Methods,
+    Quantification), as the printed p-values of Cacna1b and Cacna1c are above 0.01. Those two do not fit
+    their R2 values, which over 49 T-types give p near 4e-3 and 2e-3, so an exponent may be misprinted;
+    R2 is used.
+- id: figs4c-kcnn2-four-subtypes-none
+  statement: Kcnn2 expression is not correlated with dAdap across PV, SST, VIP and SNCG T-types.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    9; Figure S4C
+  quote: Kcnn2 expression was not broadly correlated with dAdap across all interneurons
+  statistics:
+  - test: weighted linear regression
+    p: 0.86
+    n: 49 T-types (10 PV, 21 SST, 14 VIP, 4 SNCG)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: A claim of absence, judged on the regression of figs4a-f-four-subtypes at p < 0.05. Reproduced
+    when the slope of dAdap on Kcnn2 is not significant. Slope and R2 (below 0.001 in the paper) are reported.
+- id: figs4i-cge-higher-kcnn2
+  statement: VIP and SNCG cells express more Kcnn2 than PV and SST cells.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    9; Figure S4I
+  quote: CGE-derived VIP and SNCG cells showed significantly higher expression of Kcnn2 compared to MGE-derived
+    PV and SST cells
+  statistics:
+  - about: Kcnn2, VIP and SNCG against PV and against SST
+    test: DESeq2
+    p: 0.0001
+    p_relation: <
+  data: elsewhere
+  where: NeMO archive, AIBS_patchseq transcriptome release 20200611 (20200513_Mouse_PatchSeq_Release_count.v2,
+    named in the README of the paper's code), with the T-type labels of the Allen metadata of Gouwens
+    et al. 2020
+  criterion: DESeq2 (opening comment, D) of the pooled VIP and SNCG cells against PV cells and against
+    SST cells, as grouped in Figure S4. Reproduced when Kcnn2 is higher in the pooled group in both comparisons
+    with adjusted p < 0.0001, the level of the figure's four asterisks.
+- id: figs4g-cge-stronger-dadap
+  statement: VIP and SNCG interneurons adapt more strongly than PV and SST interneurons.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    9; Figure S4G
+  quote: CGE-derived INs exhibit stronger dAdap than MGE-derived INs
+  statistics:
+  - about: dAdap, VIP and SNCG against PV and against SST
+    test: two-sided t-test
+    p: 0.0001
+    p_relation: <
+  data: with_labels
+  datasets:
+  - "000020"
+  criterion: Two-sided t-test of dAdap per cell, pooled VIP and SNCG against PV and against SST, without
+    onset-bursting cells (Figure S4 legend; Results, paragraph 8). Reproduced when the pooled group is
+    higher in both at p < 0.0001. Partially reproduced when it is higher in both at p < 0.05. The cells
+    are open; readings (a) those that also pass the transcriptomic quality control (38 VIP and 11 SNCG),
+    (b) all passing the electrophysiological criteria.
+- id: figs4-lamp5-exception
+  statement: LAMP5 interneurons have broader action potentials yet less adaptation than SST, VIP and SNCG
+    interneurons, although they express Kcnn2, Kcnc1 and calcium channel genes at levels like those of
+    VIP and SNCG cells.
+  source: Results, dAdap differences are better reflected in the calcium influx related genes, paragraph
+    10; Figure S4G to S4L
+  quote: These cells exhibit broader action potentials but reduced dAdap, comparable to that of SST, VIP,
+    and SNCG interneurons ... Despite this, expression levels of Kcnn2 , Kcnc1 , HVA, and LVA Cav channel
+    encoding genes of LAMP5 cells are similar to those of VIP and SNCG cells
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: The sentence can be read as dAdap reduced against, or comparable to, the other types; the
+    paper's conclusion that the profile fits none of its hypotheses, and the four asterisks of Figure
+    S4G, support the first. Two-sided t-tests per cell without onset-bursting cells, LAMP5 against SST
+    and against pooled VIP and SNCG, and DESeq2 for Kcnc1, Kcnn2, Cacna1b, Cacna1c and Cacna1g against
+    pooled VIP and SNCG (marked not significant in Figure S4H to S4L). Reproduced when LAMP5 HW is larger
+    and dAdap lower in both comparisons at p < 0.05 and none of the five genes differs at adjusted p <
+    0.05. Partially reproduced when only the electrophysiological part holds.
+- id: fig3a-nav-kv3-hw
+  statement: Of the ion channel genes tested, those of the Nav and Kv3 families are the most strongly
+    correlated with half-width.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 1; Figure
+    3A; Table S3
+  quote: For HW ( Figure 3 A), the Nav and Kv3 families showed the strongest correlation, consistent with
+    previous findings.
+  statistics:
+  - about: HW on Kcnc3
+    test: weighted linear regression
+    p: 4.35e-11
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: HW on Kcnc1
+    test: weighted linear regression
+    p: 1.54e-10
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: HW on Scn1a
+    test: weighted linear regression
+    p: 1.57e-10
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: HW on Scn2a1
+    test: weighted linear regression
+    p: 1.26e-08
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: HW on Scn1b
+    test: weighted linear regression
+    p: 4.29e-08
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Weighted regressions of HW on each ion channel gene (list in V1_Patchseq_analysis_pipeline.Rmd;
+    opening comment, W), ranked by p. In Table S3 the five lowest are Kcnc3, Kcnc1, Scn1a, Scn2a1 and
+    Scn1b. Reproduced when the five genes with the lowest p are all of the Nav or Kv3 families and each
+    has p < 0.01. Partially reproduced when at least four are.
+- id: fig3b-dadap-genes
+  statement: Half-width-related genes (Nav and Kv3) and several calcium channel genes are significantly
+    correlated with dAdap.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 2; Figure
+    3B; Table S3
+  quote: HW-related genes (Nav and Kv3 families; orange), and several Cav channel-encoding genes ( Figure
+    3 B, purple and pink) are significantly correlated with dAdap
+  statistics:
+  - about: dAdap on Cacna1e
+    test: weighted linear regression
+    p: 1.49e-05
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Cacna1g
+    test: weighted linear regression
+    p: 3.29e-06
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Cacna1c
+    test: weighted linear regression
+    p: 5.91e-05
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Kcnc3
+    test: weighted linear regression
+    p: 3.28e-05
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Scn1b
+    test: weighted linear regression
+    p: 1.07e-05
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Weighted regressions of dAdap on each ion channel gene (opening comment, W), significant
+    at p < 0.01, the line of Figure 3. In Table S3 the significant genes are Kcnc1, Kcnc2, Kcnc3, Scn1a,
+    Scn2a1, Scn3a, Scn9a, Scn1b, Cacna1b, Cacna1c, Cacna1e and Cacna1g. Reproduced when at least 10 of
+    these 12 are significant with the sign of Table S3 (negative for the Kcnc genes, Scn1a, Scn9a and
+    Scn1b, positive for the others), including at least two calcium channel genes. Partially reproduced
+    for 6 to 9. The counts are set here; the paper names families. The Methods say Figure 3 is adjusted
+    by Benjamini-Hochberg, but the values shown equal the unadjusted p of Table S3; adjusted values are
+    a variant.
+- id: fig3-hva-genes-higher-in-sst
+  statement: The high-voltage-activated calcium channel genes Cacna1b, Cacna1c and Cacna1e are expressed
+    more in SST than in PV cells.
+  source: Discussion, paragraph 4; Figure 3B; Figure S5A; Table S3
+  quote: Also, the HVA Cav encoding genes Cacna1b , Cacna1c , Cacna1e are more expressed in SST INs
+  statistics:
+  - about: Cacna1b, SST against PV
+    test: DESeq2 Wald test
+    p: 7.98e-21
+    corrected: Benjamini-Hochberg
+  - about: Cacna1c, SST against PV
+    test: DESeq2 Wald test
+    p: 1.81e-51
+    corrected: Benjamini-Hochberg
+  - about: Cacna1e, SST against PV
+    test: DESeq2 Wald test
+    p: 1.6e-128
+    corrected: Benjamini-Hochberg
+  data: elsewhere
+  where: NeMO archive, AIBS_patchseq transcriptome release 20200611 (20200513_Mouse_PatchSeq_Release_count.v2,
+    named in the README of the paper's code), with the T-type labels of the Allen metadata of Gouwens
+    et al. 2020
+  expected:
+  - quantity: log2 fold change of Cacna1b, SST over PV
+    value: 0.607
+    tolerance: 0.061
+  - quantity: log2 fold change of Cacna1c, SST over PV
+    value: 0.874
+    tolerance: 0.087
+  - quantity: log2 fold change of Cacna1e, SST over PV
+    value: 3.2
+    tolerance: 0.32
+  criterion: DESeq2 (opening comment, D), values from Table S3. Reproduced when the three genes are higher
+    in SST with adjusted p < 0.05 and the fold changes are within tolerance. Partially reproduced when
+    only the direction and p hold. Only Cacna1e passes the paper's fold change limit for a DEG, which
+    the sentence does not claim, so the limit is not applied.
+- id: fig3b-no-sk-gene
+  statement: None of the SK channel genes (Kcnn1, Kcnn2, Kcnn3) is correlated with dAdap across V1 T-types.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 2; Figure
+    3B; Table S3
+  quote: However, none of the SK channel-encoding genes show significant correlation with dAdap differences
+  statistics:
+  - about: dAdap on Kcnn1
+    test: weighted linear regression
+    p: 0.113
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Kcnn2
+    test: weighted linear regression
+    p: 0.199
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Kcnn3
+    test: weighted linear regression
+    p: 0.56
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: A claim of absence, judged on the weighted regression over T-types (opening comment, W) at
+    p < 0.01, the line of Figure 3. Reproduced when none of the three genes reaches it. Slopes, R2 and
+    the result at p < 0.05 are reported.
+- id: fig3b-cacna1a-expressed-not-correlated
+  statement: Cacna1a is strongly expressed in both PV and SST cells but is not correlated with dAdap.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 2; Figure
+    3B; Table S3
+  quote: Cacna1a is strongly expressed in both PV and SST cells ( Figure 3 C). Still, it does not correlate
+    with dAdap
+  statistics:
+  - about: dAdap on Cacna1a
+    test: weighted linear regression
+    p: 0.783
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Absence is judged on the weighted regression (opening comment, W) at p < 0.01. "Strongly
+    expressed" has no definition in the paper; the choice here is that mean log2(CPM + 1) of Cacna1a over
+    T-types is above the median of the ion channel genes tested, in PV and in SST. Reproduced when both
+    parts hold. Partially reproduced when only the absence holds.
+- id: figs5b-two-gene-groups
+  statement: Ion channel gene expression across T-types falls into two groups, correlated within and anti-correlated
+    between groups, and Kcnn2 and Kcnn3 are anti-correlated.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 1; Figure
+    S5B
+  quote: we find that the expression levels of several genes are highly correlated across IN T-types and
+    can be approximately separated into two anti-correlated groups
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Pearson correlations across V1 PV and SST T-types of the trimmed-mean expression (Figure
+    S5B, "T-type level Pearson Correlation"). Group 1 is Cacna1c, Cacna1e, Cacna1g, Scn2a1 and Scn3a;
+    group 2 is Kcnc1 to Kcnc3, Scn1a, Scn1b and Scn9a (Figure S5 legend). Reproduced when the mean pairwise
+    r is positive within each group and negative between them, at least 90% of single pairs have the expected
+    sign, and r of Kcnn2 with Kcnn3 is negative. The 90% is set here; the paper says "approximately".
+- id: figs6-robust-to-onset-bursting
+  statement: The gene correlations with dAdap persist at the single-cell level and when onset-bursting
+    cells or T-types are left out, and Cacna1g stays significant.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 2; Figure
+    S6
+  quote: These trends remain consistent when analyzing gene-dAdap correlations at the single-cell level
+    instead of the T-type level ... Interestingly, the LVA Cav gene Cacna1g still shows significant correlation
+    with dAdap even after excluding OB cells and OB-enriched T-types
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig3b-dadap-genes
+  criterion: Three repeats of fig3b-dadap-genes, (i) unweighted regression over single cells at p < 0.001,
+    (ii) T-type regression without onset-bursting cells at p < 0.01, (iii) T-type regression without T-types
+    that have at least one third onset-bursting cells at p < 0.01 (Figure S6 and its legend; the Methods
+    say 20%, a variant). Reproduced when, in each, Cacna1g, Cacna1e, Cacna1c, Kcnc1, Kcnc3, Scn1a and
+    Scn1b are significant with unchanged sign. Partially reproduced when Cacna1g is significant in (ii)
+    and (iii) but another part fails. The SK genes are reported in each; Figure S6B itself marks Kcnn3
+    as significant over single cells (-log10 p = 4.07).
+- id: fig3c-multigene-models-four-subtypes
+  statement: Across PV, SST, VIP and SNCG T-types, multi-gene models explain most of the variance of half-width
+    and dAdap, and the automatically selected models have the higher adjusted R2.
+  source: Figure 3C legend; Table S2, sheet Fig3C-D
+  quote: 'models including all related genes and a class-dependent variable (HW: 80.9%, dAdap: 72.8%;
+    see STAR Methods ). Pink bars: models based on auto-selected genes (HW: 82.1%, dAdap: 77.4%).'
+  statistics:
+  - about: HW, all genes
+    test: F test of the weighted multiple regression
+    p: 1.073e-11
+  - about: HW, selected genes
+    test: F test of the weighted multiple regression
+    p: 5.002e-16
+  - about: dAdap, all genes
+    test: F test of the weighted multiple regression
+    p: 4.066e-06
+  - about: dAdap, selected genes
+    test: F test of the weighted multiple regression
+    p: 7.132e-11
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: adjusted R2, HW, all genes
+    value: 80.9
+    tolerance: 8.1
+    unit: '%'
+  - quantity: adjusted R2, dAdap, all genes
+    value: 72.8
+    tolerance: 7.3
+    unit: '%'
+  - quantity: adjusted R2, HW, selected genes
+    value: 82.1
+    tolerance: 8.2
+    unit: '%'
+  - quantity: adjusted R2, dAdap, selected genes
+    value: 77.4
+    tolerance: 7.7
+    unit: '%'
+  criterion: Weighted multiple regression over T-types with weights equal to cell counts, full model
+    and the model kept by stepwise AIC selection (Methods, Multi-gene linear regression model; R lm
+    and step with defaults in Figure_3.Rmd). HW is regressed on the Kv3 and Nav genes, dAdap on the
+    Kv3, Nav, HVA Cav and LVA Cav genes and one SK term. The SK term is log2(CPM(Kcnn1 + Kcnn2 +
+    Kcnn3) + 1), the sum taken before the log (equation of the Methods; the code read has no SK
+    term). Cells with onset bursting are left out (Figure S7 legend). The legend names a class
+    variable, but Table S2 lists none for four subtypes and the table is followed. Reproduced when
+    the four adjusted R2 are within tolerance and the selected model exceeds the full model for both
+    features. Partially reproduced when only the ordering holds.
+- id: figs7a-multigene-models-pv-sst
+  statement: Across PV and SST T-types alone, multi-gene models also explain most of the variance, and
+    the cell-type variable is dropped by the automatic selection.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 5; Figure
+    S7A; Table S2, sheet suppFig7A-D
+  quote: Notably, the continuous cell-type variable is excluded during auto-selection, suggesting minimal
+    cell-type-specific effects in the PV and SST dataset.
+  statistics:
+  - about: HW, all genes and class
+    test: F test of the weighted multiple regression
+    p: 1.405e-10
+  - about: HW, selected genes
+    test: F test of the weighted multiple regression
+    p: 7.444e-15
+  - about: dAdap, all genes and class
+    test: F test of the weighted multiple regression
+    p: 0.003178
+  - about: dAdap, selected genes
+    test: F test of the weighted multiple regression
+    p: 2.878e-07
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: adjusted R2, HW, all genes and class
+    value: 94.1
+    tolerance: 9.4
+    unit: '%'
+  - quantity: adjusted R2, dAdap, all genes and class
+    value: 79.5
+    tolerance: 8.0
+    unit: '%'
+  - quantity: adjusted R2, HW, selected genes
+    value: 95.1
+    tolerance: 9.5
+    unit: '%'
+  - quantity: adjusted R2, dAdap, selected genes
+    value: 87.6
+    tolerance: 8.8
+    unit: '%'
+  criterion: Weighted multiple regression over T-types with weights equal to cell counts, full model
+    and the model kept by stepwise AIC selection (Methods, Multi-gene linear regression model; R lm
+    and step with defaults in Figure_3.Rmd). HW is regressed on the Kv3 and Nav genes, dAdap on the
+    Kv3, Nav, HVA Cav and LVA Cav genes and one SK term. The SK term is log2(CPM(Kcnn1 + Kcnn2 +
+    Kcnn3) + 1), the sum taken before the log (equation of the Methods; the code read has no SK
+    term). The class variable is log2 expression of Sst minus that of Pvalb per T-type
+    (Figure_3.Rmd; Table S2). Onset-bursting cells are kept, as in the sheet V1_PVSST_info of Table
+    S1. Reproduced when the four adjusted R2 are within tolerance and the class variable is dropped
+    from both selected models. Partially reproduced when the class variable is dropped but a value
+    is outside tolerance.
+- id: tables2-over-90-percent
+  statement: The candidate gene families together explain over 90% of the variance of half-width and of
+    dAdap.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 4; Table
+    S2
+  quote: Together, these genes explain over 90% of the variance
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - figs7a-multigene-models-pv-sst
+  criterion: Unadjusted R2 of the full models. The sentence does not say which T-types. Table S2 gives
+    0.9648 (HW) and 0.9386 (dAdap) for PV and SST, and 0.8566 and 0.8527 for the four subtypes, so only
+    the PV and SST models of figs7a-multigene-models-pv-sst can be meant. Reproduced when both R2 of those
+    models are above 0.90.
+- id: fig3d-all-families-contribute
+  statement: Every gene family kept in the selected models contributes to explaining half-width and dAdap,
+    and the low-voltage-activated calcium channel family contributes least.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 6; Figure
+    3D; Table S2
+  quote: This analysis confirms that all included gene families contribute meaningfully to explaining
+    the observed differences in HW and dAdap. Notably, the LVA Ca 2+ family shows the lowest explanatory
+    power
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig3c-multigene-models-four-subtypes
+  expected:
+  - quantity: adjusted partial R2, HW, Kv3
+    value: 0.807
+    tolerance: 0.0807
+  - quantity: adjusted partial R2, HW, Nav
+    value: 0.2556
+    tolerance: 0.0256
+  - quantity: adjusted partial R2, dAdap, Kv3
+    value: 0.5203
+    tolerance: 0.052
+  - quantity: adjusted partial R2, dAdap, Nav
+    value: 0.454
+    tolerance: 0.0454
+  - quantity: adjusted partial R2, dAdap, HVA Cav
+    value: 0.5101
+    tolerance: 0.051
+  - quantity: adjusted partial R2, dAdap, LVA Cav
+    value: 0.074
+    tolerance: 0.0074
+  - quantity: adjusted partial R2, dAdap, SK
+    value: 0.1679
+    tolerance: 0.0168
+  criterion: Adjusted partial R2 of each family in the selected four-subtype models, from the
+    residual sums of squares with and without the family (Methods; partial_R2_block in
+    Figure_3.Rmd). The formula of the Methods is 1 - (1 - partial R2)(n - k_full - 1)/(n - k_reduced
+    - 1), k without the intercept. It is the inverse of the usual adjustment and gives values above
+    the unadjusted ones; it is used as printed, as the values of Table S2 follow from it and not
+    from the usual form. The code counts the intercept once more, a variant that moves the values by
+    less than 0.01. Reproduced when every family is kept with a value above 0, LVA is the lowest for
+    dAdap, and the seven values are within tolerance. Partially reproduced when the first two hold.
+- id: figs7-cacna1h-only-lva-gene
+  statement: Among the low-voltage-activated calcium channel genes only Cacna1h stays in the selected
+    dAdap models, with a small contribution.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 7; Figure
+    S7C and S7E; Table S2
+  quote: the only gene retained in the auto-selected model is Cacna1h ... and its adjusted partial R 2
+    is limited, at approximately 0.1
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig3c-multigene-models-four-subtypes
+  - figs7a-multigene-models-pv-sst
+  expected:
+  - quantity: adjusted partial R2 of Cacna1h for dAdap
+    value: 0.1
+    tolerance: 0.03
+  criterion: Reproduced when Cacna1h is kept and Cacna1g and Cacna1i are dropped in the selected
+    dAdap models of the four subtypes and of PV and SST, and the adjusted partial R2 of Cacna1h
+    (formula in fig3d-all-families-contribute) is within tolerance in at least one. Table S2 gives
+    0.074 and 0.125 for the two models. The tolerance of 0.03 spans both, as the paper says
+    "approximately".
+- id: figs7-sk-coefficient-negative
+  statement: The SK family stays in the selected dAdap models with a negative coefficient, against what
+    SK channels would do.
+  source: Results, dAdap differences are explained by a combination of gene families, paragraph 8; Figure
+    S7D and S7F; Table S2
+  quote: although the SK gene family remains in the auto-selected model, its regression coefficient is
+    negative in both the four-IN subtype analysis and the PV/SST-only model
+  statistics:
+  - about: SK coefficient, four subtypes
+    test: t-test of the regression coefficient
+    p: 0.01685798
+  - about: SK coefficient, PV and SST
+    test: t-test of the regression coefficient
+    p: 0.0061670325
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig3c-multigene-models-four-subtypes
+  - figs7a-multigene-models-pv-sst
+  criterion: Reproduced when the SK term is kept with a negative coefficient in both selected dAdap
+    models. Partially reproduced when that holds in one. Table S2 gives -0.042 and -0.054, with the
+    p-values recorded under statistics.
+- id: fig4a-gene-counts
+  statement: 322 genes differ between PV and SST cells and are correlated with dAdap; 269 of them also
+    correlate with half-width and 53 do not.
+  source: Results, Other potential genes, paragraph 1; Figure 4A; Table S3
+  quote: In total, 322 DEGs are significantly correlated with dAdap; among them, 269 also correlate with
+    HW, while 53 do not.
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: DEGs correlated with dAdap
+    value: 322
+    tolerance: 32.2
+    unit: genes
+  - quantity: of these, also correlated with HW
+    value: 269
+    tolerance: 26.9
+    unit: genes
+  - quantity: of these, not correlated with HW
+    value: 53
+    tolerance: 5.3
+    unit: genes
+  criterion: Differential expression with adjusted p < 0.05 and absolute log2 fold change above 1 (opening
+    comment, D), and weighted regression of dAdap and of HW on every gene. The code calls a gene correlated
+    when its Benjamini-Hochberg FDR is at most 0.05 and R2 is at least 0.2 (V1_Patchseq_analysis_pipeline.Rmd);
+    the Figure 4B legend gives q below 0.05 only. The code is followed for the R2 limit, which the paper
+    does not state, and the version without it is a variant. Reproduced when the three counts are within
+    tolerance.
+- id: fig4b-hypothesized-genes-recovered
+  statement: The unsupervised gene filter recovers the hypothesized genes Kcnc1, Kcnc3, Scn1a and Cacna1g.
+  source: Results, Other potential genes, paragraph 3; Figure 4B; Table S3
+  quote: we identify our hypothesized genes Kcnc1 , Kcnc3 , Scn1a , and Cacna1g , supporting the validity
+    of our unsupervised filtering approach
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig4a-gene-counts
+  criterion: Reproduced when all four are among the genes selected in fig4a-gene-counts. Partially reproduced
+    when three are.
+- id: fig4c-ryr3
+  statement: Ryr3 is expressed more in SST cells and is positively correlated with dAdap but not with
+    half-width.
+  source: Results, Other potential genes, paragraph 3; Figure 4C; Table S3
+  quote: Ryr3 , which encodes the type 3 ryanodine receptor, is significantly more expressed in SST cells
+    ( Figure 4 C) and is positively correlated with dAdap, but not with HW
+  statistics:
+  - about: dAdap on Ryr3
+    test: weighted linear regression
+    p: 6.32e-07
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: Ryr3, SST against PV
+    test: DESeq2 Wald test
+    p: 3.03e-84
+    corrected: Benjamini-Hochberg
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on Ryr3 across V1 PV and SST T-types
+    value: 0.58
+    tolerance: 0.058
+  - quantity: log2 fold change of Ryr3, SST over PV
+    value: 3.68
+    tolerance: 0.37
+  criterion: Weighted regressions as in fig4a-gene-counts. Reproduced when the slope on dAdap is positive
+    with FDR below 0.05 and R2 within tolerance, the regression of HW does not meet the paper's rule (FDR
+    at most 0.05 and R2 at least 0.2), and Ryr3 is a DEG higher in SST. Partially reproduced when the
+    dAdap part holds and another does not. The HW fit has p = 0.0197, R2 = 0.17 and FDR 0.125 in Table
+    S3.
+- id: figs8a-grm1-syt17
+  statement: Grm1 and Syt17 are correlated with dAdap.
+  source: Figure S8A and its legend; Results, Other potential genes, paragraph 3
+  quote: Grm1 and Syt17 are highly correlated with dAdap.
+  statistics:
+  - about: dAdap on Grm1
+    test: weighted linear regression
+    p: 2.4e-05
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Syt17
+    test: weighted linear regression
+    p: 4.2e-06
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on Grm1
+    value: 0.46
+    tolerance: 0.046
+  - quantity: R2 of dAdap on Syt17
+    value: 0.52
+    tolerance: 0.052
+  criterion: Weighted regressions (opening comment, W). Reproduced when Grm1 has a positive and Syt17
+    a negative slope (Table S3), each with p < 0.01 and R2 within tolerance. Partially reproduced when
+    signs and p-values hold but an R2 does not.
+- id: fig4d-potassium-genes
+  statement: Kcnh7, Kcnq5 and Kcnip2 are expressed more in PV cells and are negatively correlated with
+    both half-width and dAdap.
+  source: Results, Other potential genes, paragraph 4; Figure 4D; Figure S8B and S8C; Table S3
+  quote: Kcnh7 , Kcnq5 , and Kcnip2 , which are significantly more expressed in PV cells and negatively
+    correlated with both HW and dAdap
+  statistics:
+  - about: dAdap on Kcnh7
+    test: weighted linear regression
+    p: 6.51e-08
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: dAdap on Kcnq5
+    test: weighted linear regression
+    p: 2.1e-06
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: HW on Kcnip2
+    test: weighted linear regression
+    p: 0.00038
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 of dAdap on Kcnh7
+    value: 0.64
+    tolerance: 0.064
+  - quantity: R2 of dAdap on Kcnq5
+    value: 0.55
+    tolerance: 0.055
+  - quantity: R2 of HW on Kcnip2
+    value: 0.36
+    tolerance: 0.036
+  criterion: Reproduced when each gene is a DEG higher in PV and has negative slopes on HW and on dAdap
+    at FDR of at most 0.05 with R2 of at least 0.2 (the rule of fig4a-gene-counts), and the three R2 values
+    are within tolerance. Partially reproduced when that holds for two genes, or when only an R2 is outside
+    tolerance.
+- id: figs8de-bk-genes
+  statement: The BK alpha-subunit gene Kcnma1 is weakly correlated with half-width and dAdap, and the
+    beta-subunit genes are not consistently correlated with half-width.
+  source: Figure S8D and S8E and their legend
+  quote: encoding the alpha-unit of big-conductance K+ (BK) channel, are weakly correlated with HW and
+    dAdap. (E) Kcnmb2 to Kcnmb4, encoding beta-units of the BK channel, do not consistently correlate
+    with HW.
+  statistics:
+  - about: dAdap on Kcnma1
+    test: weighted linear regression
+    p: 0.012
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  - about: HW on Kcnma1
+    test: weighted linear regression
+    p: 0.024
+    n: 31 T-types (10 PV, 21 SST; 144 PV and 625 SST cells, Table S1)
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Weighted regressions (opening comment, W). The panels print p of 0.012 and 0.024 for Kcnma1
+    (Table S3 assigns the first to dAdap and the second to HW), and Table S3 gives p = 0.858 for Kcnmb2
+    and 7.17e-6 for Kcnmb4 on HW. Reproduced when Kcnma1 has p < 0.05 with R2 below 0.3 for both features,
+    and at least one of Kcnmb2 to Kcnmb4 has p < 0.05 for HW while at least one does not. The R2 limit
+    for "weakly" is set here.
+- id: results-hcn1-differs
+  statement: Hcn1 is differentially expressed between PV and SST cells, more in PV, with a log2 fold change
+    near one.
+  source: Results, Other potential genes, paragraph 5; Table S3
+  quote: the H-current-encoding gene Hcn1 is significantly differentially expressed between PV and SST
+    cells, although the fold change is close to one
+  statistics:
+  - test: DESeq2 Wald test
+    p: 3.7e-71
+    corrected: Benjamini-Hochberg
+  data: elsewhere
+  where: NeMO archive, AIBS_patchseq transcriptome release 20200611 (20200513_Mouse_PatchSeq_Release_count.v2,
+    named in the README of the paper's code), with the T-type labels of the Allen metadata of Gouwens
+    et al. 2020
+  expected:
+  - quantity: log2 fold change of Hcn1, SST over PV
+    value: -1.18
+    tolerance: 0.12
+  criterion: DESeq2 (opening comment, D). "Fold change" is read as its log2, which is -1.18 (SST over
+    PV) in Table S3. Reproduced when the adjusted p is below 0.05 and the value is within tolerance.
+- id: results-sk-accessory-genes-not-degs
+  statement: Genes for the accessory proteins of the SK channel (calmodulin, CK2, PP2A) are not differentially
+    expressed between PV and SST cells.
+  source: Results, Other potential genes, paragraph 6; Table S3
+  quote: However, the corresponding genes ( Calm1–3 , Csnk2a1 , Csnk2a2 , Csnk2b , Ppp2r1a , Ppr2r1b ,
+    Ppp2ca , and Ppp2cb ) are not DEGs
+  data: elsewhere
+  where: NeMO archive, AIBS_patchseq transcriptome release 20200611 (20200513_Mouse_PatchSeq_Release_count.v2,
+    named in the README of the paper's code), with the T-type labels of the Allen metadata of Gouwens
+    et al. 2020
+  criterion: A claim of absence, judged on DESeq2 with the paper's rule for a DEG, adjusted p < 0.05 and
+    absolute log2 fold change above 1 (Methods, Differential expression analysis). Reproduced when none
+    of the ten genes meets it. Ppr2r1b is read as Ppp2r1b. Fold changes and adjusted p are reported.
+- id: fig4e-go-ion-channels
+  statement: The 322 genes are enriched for ion transmembrane transporter activity, in particular potassium,
+    calcium and sodium channels.
+  source: Results, Other potential genes, paragraph 7; Figure 4E; Table S4
+  quote: reveals enrichment in ion transmembrane transporter activity. Particularly K + , Ca 2+ , and
+    Na + channels, which are consistent with our hypothesis
+  statistics:
+  - about: ion channel activity
+    test: over-representation analysis
+    p: 1.62e-17
+    corrected: Benjamini-Hochberg
+  - about: voltage-gated potassium channel activity
+    test: over-representation analysis
+    p: 4.46e-08
+    corrected: Benjamini-Hochberg
+  - about: calcium channel activity
+    test: over-representation analysis
+    p: 5.76e-07
+    corrected: Benjamini-Hochberg
+  data: with_inputs
+  datasets:
+  - "000020"
+  depends_on:
+  - fig4a-gene-counts
+  criterion: Over-representation analysis of the genes of fig4a-gene-counts with clusterProfiler enrichGO,
+    molecular function ontology, Benjamini-Hochberg, p cutoff 0.01, q cutoff 0.05 (Methods; Figure_4.Rmd,
+    which passes no background, so the default of all annotated genes). Reproduced when ion channel activity,
+    voltage-gated potassium channel activity and calcium channel activity are enriched at adjusted p <
+    0.01 and at least 8 of the 15 top terms are channel or ion transporter terms. The count of 8 is set
+    here. The annotation release is not given; the newest is a standard choice.
+- id: fig5a-m1-hw-dadap
+  statement: Half-width and dAdap are positively correlated across RNA types in mouse M1, with pyramidal
+    cells included.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 1; Figure 5A; Figure_5.Rmd
+  quote: A significant correlation between HW and dAdap is observed
+  data: with_inputs
+  datasets:
+  - "000008"
+  expected:
+  - quantity: R2 of dAdap on HW across M1 RNA types
+    value: 0.38
+    tolerance: 0.038
+  criterion: Weighted regression over M1 RNA types (opening comment, W and M). Reproduced when the slope
+    is positive with p < 0.01 and R2 is within tolerance. Partially reproduced when only R2 fails. R2
+    is the panel's annotation in Figure_5.Rmd, which also gives p = 1.11e-6 and slope 0.17. The fit over
+    PV and SST types alone (dashed line of the figure) and the fit over all cells passing the electrophysiological
+    criteria, without transcriptomic quality control, are reported.
+- id: fig5c-m1-no-sk-gene
+  statement: In M1, dAdap is not correlated with the SK channel genes.
+  source: Results, Validation in an M1 patch-seq dataset, paragraphs 2 and 3; Figure 5C and 5G; Table
+    S6
+  quote: dAdap is not correlated with the SK channel gene Kcnn2 ( Figure 5 C) ... but not with SK channel
+    genes Kcnn1 – Kcnn3
+  statistics:
+  - about: dAdap on Kcnn1
+    test: weighted linear regression
+    p: 0.504
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: dAdap on Kcnn2
+    test: weighted linear regression
+    p: 0.0195
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: dAdap on Kcnn3
+    test: weighted linear regression
+    p: 0.436
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: A claim of absence, judged on the weighted regression over RNA types (opening comment, W
+    and M) at p < 0.01, the line of Figure 5G. Reproduced when none of Kcnn1, Kcnn2 and Kcnn3 reaches
+    it. Slopes and R2 are reported, and the result at p < 0.05, where the paper's own Kcnn2 value would
+    be significant (negative slope, R2 = 0.10).
+- id: fig5d-m1-cacna1g-dadap
+  statement: In M1, Cacna1g expression is positively correlated with dAdap.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 2; Figure 5D; Table S6; Figure_5.Rmd
+  quote: but is correlated with HW-related genes and Cav genes, including Cacna1g
+  statistics:
+  - test: weighted linear regression
+    p: 2.1e-05
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  data: with_inputs
+  datasets:
+  - "000008"
+  expected:
+  - quantity: R2 of dAdap on Cacna1g across M1 RNA types
+    value: 0.31
+    tolerance: 0.031
+  criterion: Weighted regression over RNA types (opening comment, W and M). Reproduced when the slope
+    is positive with p < 0.01 and R2 is within tolerance. Partially reproduced when only R2 fails. R2
+    is the panel's annotation in Figure_5.Rmd.
+- id: fig5g-m1-dadap-genes
+  statement: In M1, dAdap is correlated with the half-width-related genes Kcnc1, Kcnc2 and Scn1a and with
+    Cacna1e.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 3; Figure 5G; Table S6
+  quote: while dAdap correlates with the same HW-related genes and the Cav gene Cacna1g ... In
+    addition, Cacna1e (Cav2.3, R-type) is significantly correlated with both HW and dAdap
+  statistics:
+  - about: dAdap on Kcnc1
+    test: weighted linear regression
+    p: 1.02e-06
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: dAdap on Kcnc2
+    test: weighted linear regression
+    p: 0.000862
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: dAdap on Scn1a
+    test: weighted linear regression
+    p: 0.00507
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: dAdap on Cacna1e
+    test: weighted linear regression
+    p: 9.78e-10
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: Weighted regressions over RNA types (opening comment, W and M) at p < 0.01, the line of Figure
+    5G. Reproduced when Kcnc1, Kcnc2 and Scn1a (the genes the sentence names for HW) have negative slopes
+    and Cacna1e a positive one, all significant. Partially reproduced when three of the four do.
+- id: figs9b-m1-hw-genes
+  statement: In M1, half-width is correlated with Kcnc1, Kcnc2, Scn1a and Cacna1e.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 3; Figure S9B to S9D; Table S6
+  quote: HW correlates with known genes such as Kcnc1 , Kcnc2 , and Scn1a ... In addition, Cacna1e
+    (Cav2.3, R-type) is significantly correlated with both HW and dAdap
+  statistics:
+  - about: HW on Kcnc1
+    test: weighted linear regression
+    p: 1.5e-08
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: HW on Scn1a
+    test: weighted linear regression
+    p: 7.4e-07
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: HW on Kcnc2
+    test: weighted linear regression
+    p: 2.51e-08
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  - about: HW on Cacna1e
+    test: weighted linear regression
+    p: 2.87e-11
+    n: 52 RNA types (9 PV, 18 SST, 25 pyramidal; Table S5)
+  data: with_inputs
+  datasets:
+  - "000008"
+  expected:
+  - quantity: R2 of HW on Kcnc1 across M1 RNA types
+    value: 0.48
+    tolerance: 0.048
+  - quantity: R2 of HW on Scn1a across M1 RNA types
+    value: 0.39
+    tolerance: 0.039
+  criterion: Weighted regressions over RNA types (opening comment, W and M). Reproduced when Kcnc1, Kcnc2
+    and Scn1a have negative slopes and Cacna1e a positive one, all with p < 0.01, and the two R2 values
+    are within tolerance. Partially reproduced when the signs and p-values hold for at least three genes.
+- id: fig5e-m1-onset-bursting
+  statement: In M1 some pyramidal, SST and PV cells show onset bursting, and the fraction of PV cells
+    that do is larger than in V1.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 2; Figure 5E and 5F; Table S5
+  quote: Interestingly, a larger fraction of PV cells displayed OB features compared to the V1 dataset
+  data: with_labels
+  datasets:
+  - "000020"
+  - "000008"
+  depends_on:
+  - fig2l-onset-bursting-abundance
+  expected:
+  - quantity: PV cells with onset bursting, M1
+    value: 18.7
+    tolerance: 1.9
+    unit: '%'
+  - quantity: SST cells with onset bursting, M1
+    value: 12.4
+    tolerance: 1.2
+    unit: '%'
+  - quantity: pyramidal cells with onset bursting, M1
+    value: 13.0
+    tolerance: 1.3
+    unit: '%'
+  criterion: Onset bursting (opening comment, O and M) by cell type among cells passing the electrophysiological
+    criteria. The text gives no percentages. The expected values are sums over Table S5, 53 of 284 PV,
+    31 of 249 SST and 46 of 355 pyramidal cells, corrected within each RNA type; correction over each
+    cell type, as for the pie charts, is a variant. Reproduced when the PV fraction is higher in M1 than
+    in V1 (from fig2l-onset-bursting-abundance) and the three fractions are within tolerance. Partially
+    reproduced when only the comparison holds.
+- id: fig5f-m1-pv-ob-rate-small
+  statement: The amplitude of the fast component of onset-bursting PV cells in M1 is small.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 2; Figure 5F
+  quote: although the amplitude of the fast component (measured by OB rate) is relatively small
+  data: with_labels
+  datasets:
+  - "000020"
+  - "000008"
+  depends_on:
+  - fig5e-m1-onset-bursting
+  criterion: What it is small against is open. Readings (a) the other M1 cell types, as plotted in Figure
+    5F, (b) onset-bursting cells of V1, as the sentence compares the datasets. Onset-bursting rate as
+    in the opening comment (O). Reproduced when the median rate of M1 PV cells is below that of M1 SST
+    and of M1 pyramidal cells (a), or below that of V1 SST cells, V1 having about three PV cells with
+    the feature (b). The figure legend warns that the measure has a large variance; the paper gives no
+    test.
+- id: results-m1-higher-currents
+  statement: M1 cells were more often recorded at high multiples of their rheobase than V1 cells.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 2
+  quote: neurons in the M1 dataset were more commonly recorded at higher depolarizing currents (e.g.,
+    four times the rheobase)
+  data: with_labels
+  datasets:
+  - "000020"
+  - "000008"
+  criterion: The paper offers this as a possible reason and shows no numbers. For each cell, the largest
+    injected step current over the rheobase. Reproduced when the fraction of cells reaching four times
+    rheobase is higher in M1 than in V1 by a chi-squared test at p < 0.05 (a standard choice). Readings
+    for the cells (a) PV, SST and pyramidal in M1 against PV and SST in V1, the cells of the paper's analysis,
+    (b) PV cells in both, as the sentence explains a PV difference.
+- id: fig5-m1-chandelier
+  statement: In M1 the Pvalb Vipr2 type (putative chandelier cells) is enriched for onset bursting and
+    has high Cacna1g expression.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 2; Figure 5D; Table S5
+  quote: Among them, the Pvalb Vipr2 T-type, putative chandelier cells, is notably enriched in OB features,
+    consistent with its high Cacna1g expression
+  data: with_inputs
+  datasets:
+  - "000008"
+  depends_on:
+  - fig5e-m1-onset-bursting
+  criterion: Table S5 lists the type as Pvalb Vipr2_2 with 5 of 16 onset-bursting cells, against 53 of
+    284 for all PV cells, and the highest Cacna1g of the nine PV types. Reproduced when its onset-bursting
+    fraction exceeds that of all PV cells and its Cacna1g is the highest of the PV types. Partially reproduced
+    when one holds. The paper gives no test.
+- id: figs9e-kcnc1-class-effect
+  statement: The relation of Kcnc1 to half-width in M1 depends on cell class, being negative in interneurons
+    only.
+  source: Results, Validation in an M1 patch-seq dataset, paragraphs 4 and 5; Figure S9E; Table S6
+  quote: This effect is significant for Kcnc1 in explaining HW differences
+  statistics:
+  - about: class-driven effect
+    test: ANOVA
+    p: 1.5e-08
+  - about: slope within E
+    test: weighted linear regression
+    p: 0.0065
+  - about: slope within I
+    test: weighted linear regression
+    p: 8.3e-08
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: Weighted linear models over M1 RNA types with class E (pyramidal) or I (PV and SST) (Methods,
+    Regression with respect to cell class). The class-driven effect is the ANOVA of the models with and
+    without the gene by class interaction (p_int in the notes of Table S6). The Methods call the p-value
+    adjusted, while the panels print unadjusted values; the unadjusted value is used and the Benjamini-Hochberg
+    value over the ion channel genes is reported. Reproduced when the interaction has p < 0.05, the slope
+    is negative with p < 0.05 within I, and it is not significantly negative within E. The printed class
+    p-value, 1.5e-8, equals p_gene of Table S6 (1.46e-8), whose p_int is 4.0e-8; either is far below the
+    threshold.
+- id: figs9f-scn1a-class-effect
+  statement: The relation of Scn1a to half-width in M1 depends on cell class, being negative in interneurons
+    only.
+  source: Results, Validation in an M1 patch-seq dataset, paragraphs 4 and 5; Figure S9F; Table S6
+  quote: when restricting the analysis to either E or I cells alone, this negative correlation persists
+    only within the I population
+  statistics:
+  - about: class-driven effect
+    test: ANOVA
+    p: 7.6e-06
+  - about: slope within E
+    test: weighted linear regression
+    p: 0.2
+  - about: slope within I
+    test: weighted linear regression
+    p: 2.3e-07
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: Weighted linear models over M1 RNA types with class E (pyramidal) or I (PV and SST) (Methods,
+    Regression with respect to cell class). The class-driven effect is the ANOVA of the models with and
+    without the gene by class interaction (p_int in the notes of Table S6). The Methods call the p-value
+    adjusted, while the panels print unadjusted values; the unadjusted value is used and the Benjamini-Hochberg
+    value over the ion channel genes is reported. Reproduced when the interaction has p < 0.05, the slope
+    is negative with p < 0.05 within I, and it is not significantly negative within E.
+- id: figs9gh-dadap-class-effects
+  statement: The relations of Kcnn2 and Cacna1g to dAdap in M1 also depend on cell class.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 5; Figure S9G and S9H; Table S6
+  quote: Similar effects are observed for Cav and SK channel-encoding genes
+  statistics:
+  - about: Kcnn2, class-driven effect
+    test: ANOVA
+    p: 0.0364
+  - about: Cacna1g, class-driven effect
+    test: ANOVA
+    p: 0.004
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: Weighted linear models over M1 RNA types with class E (pyramidal) or I (PV and SST) (Methods,
+    Regression with respect to cell class). The class-driven effect is the ANOVA of the models with and
+    without the gene by class interaction (p_int in the notes of Table S6). The Methods call the p-value
+    adjusted, while the panels print unadjusted values; the unadjusted value is used and the Benjamini-Hochberg
+    value over the ion channel genes is reported. Reproduced when the interaction has p < 0.05 for both
+    genes. Partially reproduced when it does for one. Within-class slopes are reported. The values printed
+    on the Kcnn2 panel (class 6.9e-4, E 0.25, I 3.2e-3) are those of Kcnc2 in Table S6; the table gives
+    0.0364, 0.554 and 5.17e-5 for Kcnn2, and its values are recorded here. The adjusted interaction for
+    Kcnn2 is 0.073 in the table, above 0.05.
+- id: figs10a-kv3-not-within-pyramidal
+  statement: None of the Kv3 genes explains the half-width differences among M1 pyramidal cells.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 6; Figure S10A
+  quote: None of the Kv3 genes significantly explains the observed HW variability within this population
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: A claim of absence, judged on the linear regression of HW on log2(CPM + 1) of Kcnc1 to Kcnc4
+    over single pyramidal cells (Figure S10A legend) at p < 0.05 (Methods, Quantification). Reproduced
+    when no slope is significant. No values are printed, and whether they were corrected for four tests
+    is open, so both are shown and the uncorrected one decides. The regression over pyramidal RNA types,
+    where Table S6 has Kcnc1, Kcnc2 and Kcnc3 significant at 0.05 (p of 6.45e-3, 1.67e-3 and 0.0234),
+    is a variant.
+- id: figs10bc-bk-genes-not-negative
+  statement: BK channel genes show no significant negative correlation with half-width that would explain
+    pyramidal cell differences in M1.
+  source: Results, Validation in an M1 patch-seq dataset, paragraph 6; Figure S10B and S10C
+  quote: our data do not reveal a significant negative correlation between BK channel-encoding genes and
+    HW
+  statistics:
+  - about: HW on Kcnma1, all types
+    test: weighted linear regression
+    p: 0.089
+  - about: HW on Kcnmb2, all types
+    test: weighted linear regression
+    p: 3.3e-09
+  - about: HW on Kcnmb3, all types
+    test: weighted linear regression
+    p: 0.91
+  - about: HW on Kcnmb4, all types
+    test: weighted linear regression
+    p: 3.3e-06
+  data: with_inputs
+  datasets:
+  - "000008"
+  criterion: A claim of absence. The panels test Kcnma1 and Kcnmb2 to Kcnmb4 by weighted regression
+    over all RNA types and mark cell types by color. Read as printed, over all types, Kcnmb2 has a
+    negative slope with p = 3.3e-9, which the paper does not discuss; the legend limits the
+    conclusion to differences within pyramidal cells. The claim is therefore judged on the same
+    regression over pyramidal types alone at p < 0.05. Reproduced when no gene has a significant
+    negative slope there. A gene whose trimmed mean is 0 in every pyramidal type, as Figure S10C
+    shows for Kcnmb2, has no slope there and counts as not negative. The regressions over all types
+    are reported.
+- id: fig6a-macaque-hw-dadap
+  statement: Half-width and dAdap are correlated across single macaque neurons from V1, LIP and PFC.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 2; Figure 6A
+  quote: We first observe a significant correlation between HW and dAdap across individual cells from
+    all three brain areas
+  data: dataset
+  criterion: The recordings are listed in the key resources table with the identifier N/A and no archive,
+    so the claim is for the record unless they are found public. Linear regression of dAdap on HW over
+    50 cells. Reproduced when the slope is positive with p < 0.05. The p-value is on the figure only and
+    was not read.
+- id: fig6b-macaque-interneurons-lower
+  statement: Within each macaque region, interneurons have a smaller half-width and dAdap than excitatory
+    cells.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 2; Figure 6B
+  quote: Within each region, both HW and dAdap are consistently lower in interneurons compared to excitatory
+    cells.
+  data: dataset
+  criterion: The recordings are listed in the key resources table with the identifier N/A and no archive,
+    so the claim is for the record unless they are found public. Mean HW and dAdap of aspiny and spiny
+    cells per region. Reproduced when both are lower in aspiny cells in V1, LIP and PFC. The paper reports
+    no test for this comparison.
+- id: fig6b-macaque-pfc-against-v1
+  statement: Half-width is larger in PFC than in V1 for macaque interneurons and rises from V1 to PFC
+    in pyramidal cells, while dAdap is higher in PFC without reaching significance.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 2; Figure 6B
+  quote: Across regions, HW increases in pyramidal cells from V1 to PFC, and is significantly higher in
+    PFC than in V1 for interneurons ( Figure 6 B). Similarly, dAdap is higher in PFC than in V1 for both
+    pyramidal cells and interneurons, though the difference is not statistically significant
+  statistics:
+  - about: HW, interneurons, PFC against V1
+    test: not named
+    p: 0.02
+    n: 13 PFC and 11 V1 interneurons
+  data: dataset
+  criterion: The recordings are listed in the key resources table with the identifier N/A and no archive,
+    so the claim is for the record unless they are found public. The test is not named; the two-sided
+    t-test of Figure S4 is the nearest in the paper. Reproduced when interneuron HW is larger in PFC at
+    p < 0.05, mean pyramidal HW rises from V1 through LIP to PFC, and mean dAdap is higher in PFC for
+    both types with p of 0.05 or more. The legend of Figure 6B says that PFC interneurons have significantly
+    larger dAdap, against the text; the text is followed.
+- id: figs11c-macaque-onset-bursting
+  statement: A few macaque cells show onset bursting.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 1; Figure S11C
+  quote: with a few cells exhibiting OB features
+  data: dataset
+  expected:
+  - quantity: aspiny cells with onset bursting
+    value: 6.7
+    tolerance: 0.7
+    unit: '%'
+  - quantity: spiny cells with onset bursting
+    value: 11.1
+    tolerance: 1.1
+    unit: '%'
+  criterion: The recordings are listed in the key resources table with the identifier N/A and no archive,
+    so the claim is for the record unless they are found public. Onset bursting as in the opening comment
+    (O). Figure S11C prints 6.7% of 60 and 11.1% of 45 cells, read as aspiny (left) and spiny (right)
+    from the legend. Reproduced when both fractions are within tolerance.
+- id: fig6cd-macaque-expression-pattern
+  statement: Across macaque cell types and regions, half-width follows the expression of KCNC1 and SCN1B,
+    and dAdap is not explained by KCNN2 but is associated with KCNC1.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 3; Figure 6C and 6D
+  quote: HW differences are broadly reflected in the expression of KCNC1 and SCN1B ( Figure 6 C). As in
+    mice, dAdap differences are not explained by KCNN2 but are instead associated with the HW-related
+    gene KCNC1
+  data: dataset
+  criterion: The recordings are listed in the key resources table with the identifier N/A and no archive,
+    so the claim is for the record unless they are found public. The transcriptome is public (CNGB CNP0002035).
+    Six points, two cell types by three regions, of mean HW or dAdap against trimmed-mean expression.
+    Reproduced when HW falls with KCNC1 and SCN1B and dAdap falls with KCNC1, and dAdap does not rise
+    with KCNN2. The paper gives no test. The legend of Figure 6D names KCNN2 and CACNA1E, the text KCNN2
+    and KCNC1.
+- id: fig6e-macaque-pyramidal-pfc
+  statement: In macaque pyramidal cells KCNC1, SCN1A and SCN1B are lower in PFC than in V1, the sodium
+    channel genes by more, while KCNQ5 and the SK genes KCNN2 and KCNN3 are higher.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 4; Figure 6E; Table S7
+  quote: we find that in pyramidal cells, KCNC1 , SCN1A , and SCN1B all show significant down-regulation
+    in PFC compared to other areas
+  statistics:
+  - about: KCNC1
+    test: DESeq2
+    p: 2.79e-20
+    corrected: Benjamini-Hochberg
+  data: elsewhere
+  where: CNGB CNP0002035 (Chen et al. macaque cortex transcriptome; also macaque.digital-brain.cn/spatial-omics)
+  expected:
+  - quantity: log2 fold change of KCNC1, V1 over PFC, pyramidal
+    value: 0.5
+    tolerance: 0.05
+  - quantity: log2 fold change of SCN1A, V1 over PFC, pyramidal
+    value: 0.749
+    tolerance: 0.075
+  - quantity: log2 fold change of SCN1B, V1 over PFC, pyramidal
+    value: 1.53
+    tolerance: 0.15
+  criterion: DESeq2 with the "poscounts" size factors on cells of monkey No. 2, PFC against V1 (Methods,
+    Differential expression analysis and study participant details; data from slices across several areas
+    left out). Values from Table S7, sheet DEseq2_Elist_V1listvsPFCareasli, positive when V1 is higher.
+    Reproduced when the three genes are lower in PFC with q < 0.01 and absolute log2 fold change above
+    0.4 (Methods), SCN1A and SCN1B change by more than KCNC1, KCNQ5, KCNN2 and KCNN3 are higher in PFC
+    with q < 0.01, and the three values are within tolerance. Partially reproduced when only the directions
+    and q hold. The gene list and the PFC areas pooled are open and are taken from Table S7 (19 genes)
+    and from the area annotation.
+- id: fig6e-macaque-pv-pfc
+  statement: In macaque PV interneurons KCNC1, SCN1A and SCN1B are lower in PFC than in V1, while the
+    SK genes do not differ.
+  source: Results, Regional transcriptomic and electrophysiological differences across macaque monkey
+    brain regions, paragraph 5; Figure 6E; Table S7
+  quote: KCNC1 , SCN1A , and SCN1B (but see SCN3A ) all show significant down-regulation in PV INs in
+    PFC
+  statistics:
+  - about: KCNC1
+    test: DESeq2
+    p: 1.29e-30
+    corrected: Benjamini-Hochberg
+  - about: SCN1A
+    test: DESeq2
+    p: 2.72e-20
+    corrected: Benjamini-Hochberg
+  - about: SCN1B
+    test: DESeq2
+    p: 1.58e-23
+    corrected: Benjamini-Hochberg
+  data: elsewhere
+  where: CNGB CNP0002035 (Chen et al. macaque cortex transcriptome; also macaque.digital-brain.cn/spatial-omics)
+  expected:
+  - quantity: log2 fold change of KCNC1, V1 over PFC, PV
+    value: 0.852
+    tolerance: 0.085
+  - quantity: log2 fold change of SCN1A, V1 over PFC, PV
+    value: 0.305
+    tolerance: 0.031
+  - quantity: log2 fold change of SCN1B, V1 over PFC, PV
+    value: 1.08
+    tolerance: 0.11
+  criterion: DESeq2 with the "poscounts" size factors on cells of monkey No. 2, PFC against V1 (Methods,
+    Differential expression analysis and study participant details; data from slices across several areas
+    left out). Values from Table S7, sheet DEseq2_Plist_V1listvsPFCareasli. Reproduced when the three
+    genes are lower in PFC with q < 0.01, none of KCNN1 to KCNN3 has q < 0.01, and the three values are
+    within tolerance. Partially reproduced when only the directions and q hold. SCN1A (0.305) is below
+    the paper's fold change limit of 0.4, so only q is required here.
+- id: fig7bcf-fast-adaptation-holding
+  statement: In the model, fast adaptation at step onset appears when the holding voltage is below -60
+    mV and is absent when it is above.
+  source: Results, A Hodgkin-Huxley model produces testable predictions, paragraphs 2 and 3; Figure 7B,
+    7C, 7E and 7F
+  quote: Our model first predicts that the presence of fast timescale SRA depends on the holding voltage.
+  data: elsewhere
+  where: Not deposited as data; generated by the paper's simulation code, github.com/johnhongyumeng/Patchseq
+    at commit ca91850, HHmodel/HH_Model_2.ipynb
+  criterion: Brian2 simulation with the equations and parameters of the Methods (Computational
+    modeling) as coded in HH_Model_2.ipynb, the current step as in the opening comment (H). Holding
+    current -1 uA/cm2 (below -60 mV) and -0.4 uA/cm2 (above). Instantaneous rate fitted with one and
+    with two exponentials. Reproduced when the fast amplitude is significant (p < 0.05, opening
+    comment, O) at the low holding voltage, and at the high one it is not significant and the two
+    fits coincide (root mean square difference below 1% of the mean rate, a limit set here for
+    "identical").
+- id: fig7d-gt-raises-dadap
+  statement: In the model, raising the conductance of the low-voltage-activated calcium channel raises
+    dAdap at a low holding voltage and has no effect at a high one.
+  source: Results, A Hodgkin-Huxley model produces testable predictions, paragraphs 2 and 3; Figure 7D
+  quote: In this condition, dAdap becomes independent of LVA Ca channel conductance ( g T )
+  data: elsewhere
+  where: Not deposited as data; generated by the paper's simulation code, github.com/johnhongyumeng/Patchseq
+    at commit ca91850, HHmodel/HH_Model_2.ipynb
+  criterion: Brian2 simulation with the equations and parameters of the Methods (Computational
+    modeling) as coded in HH_Model_2.ipynb, the current step, dAdap and HW as in the opening comment
+    (H). g_CaT from 0 to 0.1 mS/cm2 in 11 steps (the notebook). Reproduced when dAdap rises from the
+    lowest to the highest conductance and in rank order (Spearman r above 0.9) at the low holding
+    voltage, and its range at the high one is below 0.01. Both limits are set here. The text cites
+    Figure 7E for the black line; the legend places it in 7D.
+- id: fig7g-nav-block
+  statement: In the model, lowering the sodium conductance widens the action potential and raises dAdap;
+    lowering the SK conductance as well lowers dAdap and leaves the width unchanged.
+  source: Results, A Hodgkin-Huxley model produces testable predictions, paragraph 4; Figure 7G
+  quote: Insets show HW = [0.42, 0.48, 0.48] and dAdap = [0.43, 0.61, 0.40] for the three conditions,
+    respectively.
+  data: elsewhere
+  where: Not deposited as data; generated by the paper's simulation code, github.com/johnhongyumeng/Patchseq
+    at commit ca91850, HHmodel/HH_Model_2.ipynb
+  expected:
+  - quantity: HW, control
+    value: 0.42
+    tolerance: 0.042
+    unit: ms
+  - quantity: HW, reduced g_Na
+    value: 0.48
+    tolerance: 0.048
+    unit: ms
+  - quantity: HW, reduced g_Na and g_AHP
+    value: 0.48
+    tolerance: 0.048
+    unit: ms
+  - quantity: dAdap, control
+    value: 0.43
+    tolerance: 0.043
+  - quantity: dAdap, reduced g_Na
+    value: 0.61
+    tolerance: 0.061
+  - quantity: dAdap, reduced g_Na and g_AHP
+    value: 0.4
+    tolerance: 0.04
+  criterion: Brian2 simulation with the equations and parameters of the Methods (Computational
+    modeling) as coded in HH_Model_2.ipynb, the current step, dAdap and HW as in the opening comment
+    (H). g_CaT is 0 and g_K is 15 mS/cm2 in all three conditions, [g_Na, g_AHP] = [35, 3], [25, 3],
+    [25, 2] (Figure 7G legend; the Methods default for g_K is 9). Reproduced when the six values are
+    within tolerance and the directions hold. Partially reproduced when only the directions hold.
+- id: fig7h-kv3-block
+  statement: In the model, lowering the Kv3 conductance likewise widens the action potential and raises
+    dAdap, and lowering the SK conductance as well lowers dAdap with little change of width.
+  source: Results, A Hodgkin-Huxley model produces testable predictions, paragraph 4; Figure 7H
+  quote: HW values are (0.42, 0.61, 0.60), respectively; dAdap values are (0.43, 0.71, 0.53), respectively.
+  data: elsewhere
+  where: Not deposited as data; generated by the paper's simulation code, github.com/johnhongyumeng/Patchseq
+    at commit ca91850, HHmodel/HH_Model_2.ipynb
+  expected:
+  - quantity: HW, control
+    value: 0.42
+    tolerance: 0.042
+    unit: ms
+  - quantity: HW, reduced g_K
+    value: 0.61
+    tolerance: 0.061
+    unit: ms
+  - quantity: HW, reduced g_K and g_AHP
+    value: 0.6
+    tolerance: 0.06
+    unit: ms
+  - quantity: dAdap, control
+    value: 0.43
+    tolerance: 0.043
+  - quantity: dAdap, reduced g_K
+    value: 0.71
+    tolerance: 0.071
+  - quantity: dAdap, reduced g_K and g_AHP
+    value: 0.53
+    tolerance: 0.053
+  criterion: Brian2 simulation with the equations and parameters of the Methods (Computational
+    modeling) as coded in HH_Model_2.ipynb, the current step, dAdap and HW as in the opening comment
+    (H). g_CaT is 0 and g_Na is 35 mS/cm2, [g_K, g_AHP] = [15, 3], [5, 3], [5, 2] (Figure 7H
+    legend). Reproduced when the six values are within tolerance and the directions hold. Partially
+    reproduced when only the directions hold.
+- id: figs12-gca-moves-dadap-only
+  statement: In the model, half-width depends on the Kv3 conductance and not on that of the high-voltage-activated
+    calcium channel, while dAdap rises when the first falls or the second rises.
+  source: Results, A Hodgkin-Huxley model produces testable predictions, paragraph 5; Figure S12
+  quote: HW is primarily determined by g K and remains unaffected by changes in g Ca − L ( Figure S12
+    A), whereas dAdap increases either when g K is reduced or g Ca − L is increased
+  data: elsewhere
+  where: Not deposited as data; generated by the paper's simulation code, github.com/johnhongyumeng/Patchseq
+    at commit ca91850, HHmodel/HH_Model_2.ipynb
+  criterion: Brian2 simulation with the equations and parameters of the Methods (Computational
+    modeling) as coded in HH_Model_2.ipynb, the current step, dAdap and HW as in the opening comment
+    (H). g_CaT is 0, g_CaL from 0.05 to 0.15 in steps of 0.01 and g_K from 5 to 15 in steps of 1
+    mS/cm2 (the notebook). Reproduced when the mean range of HW across g_CaL is below 10% of its
+    mean range across g_K, and dAdap rises with g_CaL at every g_K and falls with g_K at every g_CaL
+    from end to end of the grid. The 10% is set here.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header and fig3c-multigene-models-four-subtypes, figs7a-multigene-models-pv-sst, criterion.
+    The SK term is no longer open; the equation of the Methods, read in the JATS XML of the same
+    version, sums CPM before the log.
+  - fig3d-all-families-contribute, criterion. Wrote out the adjusted partial R2 formula of the
+    Methods and noted that it inverts the usual adjustment. The usual form gives 0.023 for LVA,
+    not the 0.074 of Table S2. figs7-cacna1h-only-lva-gene now points to it.
+  - fig7bcf-fast-adaptation-holding, fig7d-gt-raises-dadap, fig7g-nav-block, fig7h-kv3-block,
+    figs12-gca-moves-dadap-only, criterion, and new header entry H. The file said a step to 2
+    uA/cm2; the notebook adds the step to the holding current, for a total of 1. The file also
+    said the notebook takes dAdap from the slow component of a two-exponential fit; the function
+    it calls uses the one-exponential fit.
+  - fig1b-hw-dadap-classifier, criterion. Dropped the reading on cells passing transcriptomic
+    quality control, as Figure S1B prints 252 PV and 1165 SST cells. Corrected the reason for the
+    tolerance; calling every cell SST gives about 82%, which 10% would not admit.
+  - figs1a-marker-gene-agreement, criterion. Named the printed thresholds and the recomputed
+    percentile as the readings, and gave the missing reason for the 2.8 point tolerance.
+  - figs1b-no-laminar-difference, expected and criterion. Added the accuracies printed in Figure
+    S1B, which come from a classifier trained in each layer, and a partial outcome.
+  - fig5g-m1-dadap-genes and figs9b-m1-hw-genes, quote. Added the sentence on Cacna1e, which the
+    statements include and the quotes did not cover.
+  - figs10bc-bk-genes-not-negative, criterion. Said what happens to a gene with no expression in
+    any pyramidal type, as Figure S10C shows for Kcnmb2.
+  - figs7-sk-coefficient-negative, criterion. Corrected a pointer to the p-values.
+  - fig3-hva-genes-higher-in-sst, new claim. The higher expression of Cacna1b, Cacna1c and Cacna1e
+    in SST cells supports hypothesis H1 and had no claim.
+  - Header, reading M-a. Added the code's rule that passes over M1 sweeps with dAdap of -0.2 or
+    less.
+  - Values the checker cannot find in the text file were confirmed by reading Tables S1 to S7 and
+    the images of the supplementary figures.
+  - Open. figs1b-no-laminar-difference rests on a test the paper does not name, and the printed
+    accuracies differ at p near 3e-5 under the chi-squared test chosen here.
+  - Open. Whether the 2 uA/cm2 of the Methods is the step or the total current is not stated; the
+    notebook's reading is the main one.
+  - Open. The main figures could not be read as images, so the p-value of Figure 6A is not
+    recorded.
+  - Open. The inconsistencies of the paper listed in the header (Figure 2I, S4D and S4E, S9E and
+    S9G, 6B, Table S1) cannot be settled from the paper; the claims name the source each follows.
