@@ -45,7 +45,7 @@ times of 74 optogenetically identified dopamine neurons from 14 mice in four con
 | `fig6e-blink-inhibition-by-context` | Blocked: data missing |
 | `fig6e-inhibition-only-when-blinking` | Blocked: data missing |
 | `fig6s3-late-window-blink` | Blocked: data missing |
-| `anticipatory-behaviour-rates` | Blocked: data missing |
+| `anticipatory-behaviour-rates` | Partially reproduced: licking matches, blinking could not be tested |
 | `fig6f-reward-cue-and-licking` | Not reproduced |
 | `fig6s4-licking-by-reward-probability` | Reproduced |
 
@@ -53,17 +53,18 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 - The difference between the air puff and nothing cues in the high reward probability task has p = 0.04945, where the
-  paper prints p = 0.05 and calls it not significant. The numbers agree, and the outcome is a matter of rounding.
+  paper prints p = 0.05 and calls it not significant. The numbers agree, and the outcome is a matter of rounding. With
+  spike and odor times in whole milliseconds p is 0.0503 to 0.0513, which would be reproduced.
 - Two claims on the share of single neurons depend on a test the paper does not name. A reader answered this attempt's
   questions ([`questions/matsumoto-2016.yaml`](../../questions/matsumoto-2016.yaml)) and amended both criteria to two readings, an
   unpaired t-test and the test chosen by the Methods' normality rule. For `fig5s1h-air-puff-below-nothing-share` the second
   would be reproduced (p = 0.02) and the first is not (p = 0.062); the first is assumed. For
   `fig5s2c-late-discrimination-share` neither reproduces the claim over all neurons.
-- The files have two more neurons than the paper uses, not marked. All are used, and each result on the low reward tasks is also shown for
+- The files have two more neurons than the paper uses, not marked in the files or the dataset's README. All are used, and each result on the low reward tasks is also shown for
   every way of leaving out two.
 
 Checks made on the data: the files' SHA-256 digests against Dryad's list; counts of neurons, mice, trials and outcomes
-against the paper; outcome probabilities and event times; spike order and refractory violations; a shared clock of spikes,
+against the paper; outcome probabilities, by session, and event times; spike and lick order and refractory violations; a shared clock of spikes,
 licks and events; and duplicate recordings. What was wrong is in the attempt record,
 [`attempts/matsumoto-2016-01.yaml`](../../attempts/matsumoto-2016-01.yaml), under `findings`.
 

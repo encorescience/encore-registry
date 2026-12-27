@@ -24,7 +24,8 @@ Where each parameter comes from. "Claims" is claims/matsumoto-2016.yaml, whose c
   onset) or after the laser session began, as neither is in an inter-trial interval of the task
   (`free_kind`). `us(..., strict=False)` keeps them all.
 - Windows are half-open, [start, stop), on the recorded times. The paper does not say how its 1 ms bins are
-  aligned; this changes a decision only for fig5cde-high-reward-no-difference, where every alignment is shown.
+  aligned; this changes a decision only for fig5cde-high-reward-no-difference, where nine window edges on the recorded
+  times and nine choices with times in whole milliseconds are shown.
 """
 from pathlib import Path
 
@@ -248,6 +249,7 @@ def measures(n):
         row[col + "_u"], row[col + "_u_all"] = free.mean() - b, all_free.mean() - b
         row[col + "_u_n"], row[col + "_u_all_n"] = len(free), len(all_free)
         row[col + "_u_inh"], row[col + "_u_exc"] = inhibited(free, b), inhibited(free, b, 1)
+        row[col + "_u_all_inh"], row[col + "_u_all_exc"] = inhibited(all_free, b), inhibited(all_free, b, 1)
         for reading, after in (("a", single), ("b", single + "D")):
             pred = n.us(kind, after)
             row[f"{col}_{reading}"], row[f"auc_{col}_{reading}"] = pred.mean() - b, auroc(pred, free)
