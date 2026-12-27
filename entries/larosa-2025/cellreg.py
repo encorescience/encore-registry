@@ -6,9 +6,9 @@ steps), a mixture model of the spatial correlations and one of the centroid dist
 cell pairs (closer than 14 um), the better of the two chosen by CellReg's cost, and registration at
 P_same >= 0.5.
 
-The rotation search is limited to 5 degrees, where demo.m has 30 (ASSUMPTION). With 30, pairs with a
-weak peak lock onto one at 5 to 30 degrees, and the alignments of a mouse agree less often with one
-another (`consistency`). A true rotation above 5 degrees would be missed. The notebook shows the
+The rotation search is limited to 5 degrees, where demo.m has 30 (ASSUMPTION). With 30, six of
+67 alignments turn by 8 to 28.5 degrees, perhaps onto false peaks, and the alignments of a mouse
+agree less often with one another (`consistency`). A true rotation above 5 degrees would be missed. The notebook shows the
 rotations, the agreement and the results of both searches.
 Other differences from CellReg, none expected to matter beyond a few cells: centroids are the
 weighted mean of the pixels above half maximum, not a Gaussian fit; footprints are moved with bilinear

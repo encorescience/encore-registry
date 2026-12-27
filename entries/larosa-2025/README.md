@@ -80,7 +80,7 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/larosa-2025-01.yaml`](../../attempts/larosa-2025-01.yaml).
 
 - `reproduce_larosa_2025.ipynb`: the analysis. It takes about twelve minutes, five or six of them
-  reading the files (2.5 GB, streamed).
+  reading the files (2.5 GB without the repeated SIT files, streamed).
 - `csds.py`: reading the recordings, bouts, ensembles, similarity, spatial information, zones and the
   paper's statistics.
 - `cellreg.py`: matching neurons across sessions, after CellReg.
