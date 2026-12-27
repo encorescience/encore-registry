@@ -257,9 +257,12 @@ INTERNAL_KEYS = {"pipeline", "queue", "transcript_dirs", "issues_by_name", "issu
 
 
 def json_keys(value) -> set[str]:
-    """Every key of a JSON value, at any depth."""
+    """Every key of a JSON value, at any depth. The names of a notebook's cells (`cells`: name -> cell) are its
+    author's, not the builder's, and are left out."""
     if isinstance(value, dict):
-        return set(value) | {k for v in value.values() for k in json_keys(v)}
+        return set(value) | {k for name, v in value.items()
+                             for k in (json_keys(list(v.values())) if name == "cells" and isinstance(v, dict)
+                                       else json_keys(v))}
     if isinstance(value, list):
         return {k for v in value for k in json_keys(v)}
     return set()
@@ -2038,7 +2041,10 @@ def test_a_dataset_only_a_reuse_paper_names_is_a_target_of_the_site():
     archive = {t["key"] for t in site.all_targets()}
     outside = [t for t in data["targets"] if t["key"] not in archive]
     assert outside and all(t.get("reuse_only") and t["match"] == "matched" for t in outside)
-    for t in outside:
+    listed = {d["key"] for body in site.paper_records.listed().values() for d in body["datasets"]}
+    # One that no paper is listed for is there because an attempt used it.
+    assert {t["key"] for t in outside} - listed <= {a["key"] for a in data["attempts"]}
+    for t in [t for t in outside if t["key"] in listed]:
         # Its paper is one of those listed for it (several papers can reuse one dataset).
         papers = {site.paper_records.doi_of(key) for key, body in site.paper_records.listed().items()
                   if t["key"] in {d["key"] for d in body["datasets"]}}
@@ -2490,6 +2496,39 @@ def test_a_datasets_report_has_what_every_paper_on_it_found(built):
     assert "found while testing other papers" in page and "Other papers that use these data" in page
     reuse = (out / "papers" / "gable-2026" / "index.html").read_text()
     assert "in the report on Li et al. 2015." in reuse and 'data-panel="claims" data-first' in reuse
+
+
+def test_a_dataset_an_attempt_used_is_one_of_its_papers_listed_for_it_or_not():
+    # An attempt can use a dataset its paper is not listed for: one with a report (dandi:000010, on the page of Li et
+    # al. 2015), or one in no target list, which has a row and pages all the same (site.collect).
+    data = site.collect()
+    assert {a["key"] for a in data["attempts"]} <= {t["key"] for t in data["targets"]}
+    a = next(a for a in data["attempts"] if a["paper"] == "10.1038/s41593-022-01138-x" and not a["deprecated"]
+             and a in site.current_attempts(data)[a["key"]])
+    more = {"dandi:000010": "reuses", "ebrains:none-listed": "reuses", "ebrains:its-own": "primary"}
+    assert not set(more) & set(a["datasets"]) and not {t["key"] for t in data["targets"]} & {*more} - {"dandi:000010"}
+    a["datasets"] = [*a["datasets"], *more]
+    data["attempts"] += [{**a, "key": k, "label": site.dataset_label(k), "findings": [],
+                          "dataset": {**a["dataset"], "relation": relation}} for k, relation in more.items()]
+    # No list says how large they are, so their pages do not say 0 files.
+    bare = {"size_gb": 0.0, "files": 0, "technique": [], "species": [], "papers": [a["paper"]], "status": "attempted"}
+    data["targets"] += [{**data["targets"][0], **bare, "key": k, "label": site.dataset_label(k),
+                         "name": site.dataset_label(k)} for k in more if k != "dandi:000010"]
+    q = next(q for q in site.papers_of(data) if q["doi"] == a["paper"])
+    assert set(more) < set(q["datasets"]) and "ebrains:its-own" in q["primary"]
+    assert not {"dandi:000010", "ebrains:none-listed"} & set(q["primary"]) and q["relation"] == ["primary", "reuses"]
+    # Its page leads to the report on each dataset it reuses, and has the report on its own.
+    page = site.page_paper(data, q)
+    for k in ("dandi:000010", "ebrains:none-listed"):
+        assert f'href="../../{site.report_path(data, k, findings=True)}">{site.open_now(data, k)} open' in page
+    assert site.home_of(data, "ebrains:its-own") is q
+    # And the report on a dataset it reuses names the paper and its attempt.
+    link = f'Attempt <a href="{{}}{site.attempt_path(data, a)}">{a["id"]}</a>'
+    li = next(p for p in site.papers_of(data) if p["key"] == "li-2015")
+    assert link.format("../../") in site.page_paper(data, li)
+    own = site.page_dataset(data, "ebrains:none-listed")
+    assert link.format("../../../") in own and ">0 files<" not in own and ">0 files<" not in page
+    assert '<p class="dgroup-name">ebrains:' not in page.lower()   # its identifier is its name: said once
 
 
 def test_a_datasets_address_leads_to_its_report_and_keeps_links_to_a_finding(built):
