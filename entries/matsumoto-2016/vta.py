@@ -187,18 +187,33 @@ def inhibited(rate, reference, sign=-1):
     return bool(r.pvalue < 0.05 and np.sign(r.statistic) == sign)
 
 
-def lower(x, y, test="t"):
-    """Whether trial rates x are significantly below y in one neuron.
+def normal(x, y, how="each", level=0.05):
+    """Whether a Kolmogorov-Smirnov test leaves two groups of trial rates normal (Methods, Data analysis, last paragraph).
 
-    `t` is the unpaired t-test the claims name. `rank` is the Wilcoxon rank-sum test. `methods` picks between
-    them with a Kolmogorov-Smirnov normality test of each group, as the Methods describe (last paragraph of Data
-    analysis). The K-S test is run on standardized rates, a choice the paper does not state.
+    The paper does not say on which values or at what level it tested. ASSUMPTION: `each` odor's rates, standardized by
+    their own mean and SD, both with p >= 0.05. The others are `residuals` (each odor's mean removed, then pooled),
+    `together` (the rates of both odors pooled) and `raw` (each odor's rates against the standard normal,
+    without standardizing them). They are compared in the notebook.
+    """
+    groups = {"each": (x, y), "raw": (x, y), "together": (np.r_[x, y],),
+              "residuals": (np.r_[x - x.mean(), y - y.mean()],)}[how]
+    if how != "raw":
+        if any(g.std() == 0 for g in groups):
+            return False
+        groups = [(g - g.mean()) / g.std(ddof=1) for g in groups]
+    return all(stats.kstest(g, "norm").pvalue >= level for g in groups)
+
+
+def lower(x, y, test="t", **normality):
+    """Whether trial rates x are significantly below y in one neuron (two-sided p < 0.05).
+
+    `t` is the unpaired t-test, reading (a) of the claims. `methods` is reading (b), the t-test when `normal` holds and
+    the rank-sum test when it does not. `rank`, the rank-sum test for every neuron, and `welch`, the t-test without equal
+    variances, are variants that do not decide.
     """
     if test == "methods":
-        normal = all(x_.std() > 0 and stats.kstest((x_ - x_.mean()) / x_.std(ddof=1), "norm").pvalue >= 0.05
-                     for x_ in (x, y))
-        test = "t" if normal else "rank"
-    p = stats.ttest_ind(x, y).pvalue if test == "t" else stats.mannwhitneyu(x, y).pvalue
+        test = "t" if normal(x, y, **normality) else "rank"
+    p = stats.mannwhitneyu(x, y).pvalue if test == "rank" else stats.ttest_ind(x, y, equal_var=test == "t").pvalue
     return bool(p < 0.05 and x.mean() < y.mean())
 
 
