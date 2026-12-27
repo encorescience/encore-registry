@@ -1,0 +1,487 @@
+schema_version: 3
+id: yasar-2024-01
+datasets:
+- archive: zenodo
+  id: "11236154"
+  version: "11236154"
+  doi: 10.5281/zenodo.11236154
+  relation: primary
+paper: doi:10.1038/s41467-024-49226-9
+date: 2026-12-27
+entry: yasar-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52072166764
+outcomes:
+- claim: fig1a-footprint
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: >-
+    The ratios include the areas of glue and insertion shuttle, which neither the paper nor its code
+    prints for any of the three devices, and the record holds no device dimensions. Any areas chosen here
+    would be arbitrary. The Discussion's figure for the mesh is about 32.5 times (600 um width, 72% filled
+    area), against 22 in the Introduction. Refs 15 and 16 were not read. The question for the authors is
+    which areas were used for the UFTE bundle, the shank and the mesh, with their glue and shuttles.
+- claim: fig2b-impedance-in-vitro
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig2b-impedance-in-vitro
+  measured: [53.78, 16.07, 243]
+  notes: >-
+    Mean 53.78 and s.d. 16.07 kOhm at 1 kHz over 243 contacts, after dropping 4 contacts above 5 MOhm and 9
+    with a z-score above 3. The record has no uncoated control, so "reduced" is not tested.
+- claim: fig2b-broken-channels
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig2b-broken-channels
+  measured: 1.56
+  notes: 4 of 256 contacts (1.56%) are above 5 MOhm at 1 kHz; the z-score rule drops 9 more, as in the legend.
+- claim: silent-contacts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    Finding silent contacts needs the raw recordings, which are not in the record; the data statement
+    offers further data only on request. The contacts left out are known only from lists in the code (15
+    of 256 in Rat 2). No cluster of Rat 2 has its main contact among them, which follows from their exclusion.
+- claim: fig3a-high-snr-units
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    SNR needs the noise level of the filtered recording and the mean waveform per session. The record has
+    one mean waveform per cluster for Rat 2 and no recording. The paper does not name the sessions.
+- claim: fig3a-cell-attached
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the single session's waveforms and the raw traces around down- to up-state transitions. Neither is in the record.
+- claim: fig3a-laminar-order
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the LFP of the hippocampal contacts. The record has ripple times for Rat 2 but no LFP.
+- claim: fig3a-rsc-tuning
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    The record has no head direction, which half of the claim needs. The theta half was looked at in Rat 2.
+    The largest peak of the autocorrelogram's spectrum lies between 6 and 10 Hz in 5 of 19 RSC single
+    units, with a weak oscillation; the paper gives no threshold.
+- claim: fig4c-impedance-rat1
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4c-impedance-rat1
+  measured: [257.5, 262.0, 313.0, 294.0, 453.0, 437.0]
+  notes: >-
+    Medians and IQRs in kOhm on days 27, 61 and 95, over 184, 181 and 185 contacts, the printed counts. Only
+    the IQR on day 27 differs from the print (296.5).
+- claim: fig4c-impedance-rat2
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4c-impedance-rat2
+  measured: [329.0, 450.5, 540.5, 498.5, 988.25, 1224.0]
+  notes: >-
+    Medians and IQRs in kOhm on days 24, 59 and 90, over 236, 234 and 230 contacts, all as printed. The
+    counts show that the code's single dropped outlier was used; dropping both gives medians of 330, 452 and 543.
+- claim: fig4c-impedance-course
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4c-impedance-course
+  notes: >-
+    The first in vivo median is above the in vitro one (212.5 against 52.5 kOhm in Rat 1, 189.5 against 49.9
+    in Rat 2), and the median rises in the first month (to 257.5 and 341.0). Later medians stay within the
+    bound in Rat 2 (largest ratio to day 24 1.717, bound 1.81) but not in Rat 1, where day 92 is at 1.379
+    times day 27 (bound 1.34). Question for the authors, how "stable" was judged.
+  deviations:
+  - >-
+    Assumption, set in the claims file. The paper gives no test or threshold for "stable", so the change it
+    prints and calls stable, widened by 10%, is the bound.
+- claim: suppfig7b-impedance-phase
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:suppfig7b-impedance-phase
+  notes: Session medians lie between -12.5 and -10.0 degrees in Rat 1 (26 sessions) and -17.0 and -11.0 in Rat 2 (25 sessions).
+  deviations:
+  - Assumption, set in the claims file. The range is read off Supplementary Figure 7b, widened by 2 degrees.
+- claim: suppfig4a-snr-single-vs-multi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: >-
+    SNR needs the noise of the recording and waveforms per session, for both rats. Neither is in the record.
+    The publisher lists a Source Data file (MOESM7, 92.5 MB) that may hold plotted values; it could not be
+    fetched in this run (the publisher's site answered 503, Europe PMC 500), so its content is not known here.
+- claim: suppfig4b-isi-single-vs-multi
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:suppfig4b-isi-single-vs-multi
+  measured: [0.19, 1.473]
+  notes: >-
+    Rat 2, 210 single and 210 multi-units. Medians 0.190% (IQR 0.53) and 1.473% (IQR 1.61), rank-sum p
+    3.61e-40. Single units are limited to 2% by definition, so part of the difference is built in; against
+    the 138 multi-units at or below 2% (median 1.006%) p is 2.03e-22.
+  deviations:
+  - One of the two rats, 420 of 790 clusters. Rat 1's spikes are not in the record.
+- claim: suppfig4c-distance-single-vs-multi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the waveform of every spike on the contacts around each unit. The record has one mean waveform per cluster.
+- claim: suppfig5a-waveform-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs mean waveforms per session on a bundle's contacts. The record has one mean waveform per cluster of Rat 2, at one contact over all sessions.
+- claim: suppfig5b-smd
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs spike waveforms, to project them on principal components. They are not in the record.
+- claim: per-unit-stability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on suppfig5a-waveform-correlation and suppfig5b-smd, both blocked.
+- claim: fig4d-snr-over-weeks
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs SNR per unit and session for both rats (see suppfig4a-snr-single-vs-multi).
+- claim: fig4d-yield-cortex
+  outcome: partially_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4d-yield-cortex
+  measured: [1.624, 1.667, 1.607, 1.06]
+  notes: >-
+    Rat 2 alone, all clusters over 117 functional contacts. Weeks 4 and 8 are within 10% of the paper's pooled
+    values; week 1 is higher (1.624 against 1.41) and week 12 lower (1.060 against 1.50). Single units alone give
+    0.735, 0.803, 0.769 and 0.385. Rat 1's missing units may account for the difference.
+  deviations:
+  - One of the two rats, 117 of 178 contacts.
+  - The paper's code takes Rat 2's counts from Rat 1's matrix. That variant needs Rat 1's units and was not run.
+- claim: fig4d-yield-hippocampus
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4d-yield-hippocampus
+  measured: [0.847, 0.895, 0.782, 0.734]
+  notes: >-
+    Rat 2 alone, all clusters over 124 functional contacts. All four weeks are within 10% of the paper's
+    pooled values, and all four are lower. Single units alone give 0.234, 0.290, 0.258 and 0.226.
+  deviations:
+  - One of the two rats, 124 of 249 contacts.
+  - The variant of the paper's code, which takes Rat 2's counts from Rat 1's matrix, needs Rat 1's units and was not run.
+- claim: fig4e-tracking-durations
+  outcome: partially_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4e-tracking-durations
+  measured: [16.7, 37.1, 62.9, 89.0]
+  notes: >-
+    Rat 2, 210 of the paper's 445 single units, reading (a). The last three shares are within 10%; the
+    three-month share is 0.5 points below the range. Under reading (b) the two- and one-month shares are 35.7
+    and 60.0%, the first just outside. Cortical units last longer than hippocampal ones (22.5 against 7.4% for three months).
+  deviations:
+  - One of the two rats. Rat 1's spikes are not in the record.
+- claim: snr-vs-state-of-the-art
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's mean SNRs (suppfig4a-snr-single-vs-multi, fig4d-snr-over-weeks), which cannot be computed from the record.
+- claim: fig4f-mouse-units-tracked
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4f-mouse-units-tracked
+  measured: [277, 257]
+  notes: >-
+    One of 71 units spans 277 days and one 257 (another spans 263). Days are the labels of the unit file,
+    which agree with the dates of the impedance file.
+  deviations:
+  - The files do not name Units 1 and 2, so they are matched by duration.
+- claim: suppfig9d-mouse-tracking-durations
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:suppfig9d-mouse-tracking-durations
+  measured: [25.4, 15.5, 9.9, 5.6, 1.4]
+  notes: >-
+    Reading (a), cumulative 30-day months, matches at all five points. Reading (b), separate bins, gives 9.9,
+    5.6, 4.2, 4.2 and 1.4%. 40 of 71 units were found in one session only.
+  deviations:
+  - The legend does not say whether the bars are cumulative; only the cumulative reading matches.
+- claim: suppfig9a-mouse-impedance
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:suppfig9a-mouse-impedance
+  notes: >-
+    Contacts kept on days 29, 50, 147, 268 and 301 are 61, 63, 62, 63 and 63, as in the legend. Medians from day
+    134 on are 251.6 to 370.7 kOhm (bound 225 to 407), and none after day 50 is above the first plotted one
+    (989.3). Days 24 and 38 hold the same measurement (see findings), so that first plotted value may not be day 24's.
+  deviations:
+  - Assumption, set in the claims file. "Stable" has no test in the paper; the bounds are read off the figure.
+- claim: suppfig9c-mouse-snr
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:suppfig9c-mouse-snr
+  notes: >-
+    Session means run from 5.23 to 13.68 over 24 sessions (bound 4.7 to 15.2). The slope on day is -0.0014 per
+    day (95% interval -0.0075 to 0.0048). Four sessions have 3 units or fewer. One of the two mice.
+  deviations:
+  - Assumption, set in the claims file. "Stable" has no test in the paper; the bound is the range the figure shows.
+- claim: fig4g-neuron-density
+  outcome: not_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4g-neuron-density
+  measured: -11.9
+  notes: >-
+    Nissl fluorescence in the first ring is 11.9% lower than at 500 um (seeds +0 to +4000, -11.9, -11.6, -12.1,
+    -15.4, -15.6; all pixels, -13.0), and 16.6% lower over the rings to 100 um (seeds -15.0 to -18.6). The
+    printed 10.9% increase follows from Figure4G.py, which reads imarray[column, row]. Read that way the first ring is
+    8.3% higher (all pixels, 10.0%). Every value of the deposited samples, which give 10.9%, exists in the swapped rings,
+    and they differ from the ring's own pixels in 20 of 20 rings (KS p < 0.001) and from the swapped ones in none. The script's
+    line follows the tract in the image; the swapped place is in another part of the slice.
+  deviations:
+  - The pixels are drawn with replacement, as in the code.
+- claim: fig4g-no-glial-reaction
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig4g-no-glial-reaction
+  measured: [0.8, -8.3]
+  notes: >-
+    The KS test on 1000 pixels per ring finds a difference for both markers (p = 8.5e-07 for IBA-1, 1.4e-30 for
+    GFAP; p below 1e-6 under all five seeds). It is not a glial reaction. GFAP is 8.3% lower next to the tract
+    (seeds -8.3 to -10.9%), and IBA-1 is between -2.3 and 2.0% over the seeds (0.8, -2.3, 2.0, -0.4, 0.3), with a lower
+    median. The paper's samples do not give its p-values either. The deposited ones give p = 3.2e-07 and 5.2e-07
+    against the printed 0.33 and 0.99, and GFAP -1.7% against the printed +0.8%. Question for the authors, which samples the
+    test compared.
+  deviations:
+  - >-
+    Assumption, set in the claims file. The paper does not state the test's samples ("Kolmogorov-Smirnov test was performed to
+    compare pixel intensities", Statistics and reproducibility, paragraph 1); they are taken to be the 1000 pixels of the
+    first ring and of the ring at 500 um. Normalised values and 40000 pixels also give p below 1e-6.
+  - The pixels are the ring's own, where the paper's code swaps row and column; the swapped reading also gives p below 1e-3 for both markers.
+- claim: fig5a-ensemble-counts
+  outcome: partially_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5a-ensemble-counts
+  notes: >-
+    Rat 2's spikes (212 neurons, 1191397 bins) give 34 eigenvalues above the bound of 1.0269. 34 is one of the paper's
+    two counts, but the paper gives it for Rat 1 and 45 for Rat 2. The record and the code have 34 ensembles for the
+    rat with days 3 to 90, the paper's Rat 2 in its impedance results, so the labels appear exchanged in the
+    sentence on ensembles. Rat 1's count cannot be computed; its 45 stored ensembles are not a test.
+  deviations:
+  - One of the two rats. Rat 1's spikes are not in the record.
+- claim: fig5a-ensemble-composition
+  outcome: not_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5a-ensemble-composition
+  measured: [18, 6]
+  notes: >-
+    Over 79 ensembles, 18 have only hippocampal and 6 only PrL members (reading a, given as measured), and 36 and 15 have more than half
+    (reading b), against 11 and 3. All members is the strictest share, so no threshold on it gives the paper's
+    counts. Rat 1 has 11 and 6 pure ensembles, Rat 2 has 7 and 0. Question for the authors, how "primarily" was decided and over which ensembles.
+  deviations:
+  - The share meant by "primarily" is not stated; both readings of the criterion are shown and neither matches.
+  - For Rat 1 the members are the stored ones, as its weights are not in the record. Rat 2's were recomputed and are the same as stored.
+- claim: fig5b-member-firing
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5b-member-firing
+  measured: [0.26, 0.011, 0.11, 0.046, 0.136, 0.011]
+  notes: >-
+    20028 events, as printed. Members exceed non-members in PrL (p = 9.56e-08), IL (9.33e-07) and iHPC
+    (9.09e-10), and all means are within the printed s.d. The paper prints 9.33e-08 for IL. The test's samples are 7 time bins.
+    With neurons as samples IL does not differ (2 members, p = 0.403), and with a true 5 ms Gaussian the
+    responses are about half as large and IL does not differ (p = 0.43); PrL and iHPC differ in both variants.
+- claim: fig5c-silent-then-reactivated
+  outcome: partially_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5c-silent-then-reactivated
+  notes: >-
+    With every member detectable, 3 ensembles (2 in Rat 1, 1 in Rat 2) are silent for one session between two
+    active ones, 5 to 7 days apart, and none for two sessions in a row. Reading (a) holds and (b) does not.
+  deviations:
+  - >-
+    The stored smoothed traces are used. Rat 1's is the 3-point average of the criterion. Rat 2's 60 s bins are not of
+    equal width, and there MATLAB's smooth fits a local line over 4 bins, which reproduces the stored trace. The 3-point
+    average changes 3 ensemble-sessions of Rat 2, no lifetime, and no gap in which every member is detectable.
+- claim: interareal-ensembles-silent-for-weeks
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:interareal-ensembles-silent-for-weeks
+  notes: >-
+    Four inter-areal ensembles, two in each rat, go 16, 16, 24 and 28 days between successive active sessions
+    (reading a). With every member detectable in the silent sessions (reading b) there are none. Question for the
+    authors, whether the Abstract's sentence means ensembles whose members stay detectable.
+  deviations:
+  - >-
+    Assumption. Reading (a), no condition on detectability, is adopted, as the Abstract states none ("Such inter-areal ensembles
+    occasionally remain inactive for weeks before re-emerging").
+- claim: fig5d-ensemble-vs-neuron-lifetime
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5d-ensemble-vs-neuron-lifetime
+  measured: [4, 24]
+  notes: >-
+    Rank-sum p 1.39e-12, with ensembles shorter in 66 of 79. The printed p, 1.41e-10, is that of the paired
+    signed-rank test on the same values. By rat the medians are 3 and 24 days (Rat 1) and 4 and 19 (Rat 2).
+- claim: fig5e-swr-activation
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5e-swr-activation
+  notes: >-
+    In Rat 2, no ensemble of 34 has a mean activation at the ripple above 2 s.d. of its trace; the largest is 0.88 s.d.
+    The outcome depends on what "significant" means. 15 of 34 are above their own mean by more than 3 s.e.m. over
+    ripples, and 3 pass 2 s.d. over the ripples the code selects for Figure 5f. Under (b), which does not decide, 7 of 79 pass.
+    Question for the authors, how "significant activations during SWRs" was judged.
+  deviations:
+  - >-
+    Assumption, set in the claims file. The paper names no test; the threshold for an active ensemble (Methods, Identification of
+    neuron ensembles, paragraph 3) is applied to the average over ripples.
+  - One of the two rats, 34 of 79 ensembles. Rat 1's full activation trace is not in the record.
+- claim: fig5f-activation-short-vs-long
+  outcome: reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5f-activation-short-vs-long
+  measured: [26.47, 0.781, 18.93]
+  notes: >-
+    Reading (a), 5 against 9 ensembles, p = 0.0027 (exact test 0.001). The short-lived group is chosen for high
+    activation, so the difference is partly built in. Under (b), all 70 short-lived against 9 long-lived, there is no
+    difference (0.680 against 0.781, p = 0.459). Over all ripples the medians under (a) are 4.48 and 0.320 (6 against 9, p = 0.0022).
+  deviations:
+  - The groups can be read two ways; the claim holds under the legend's and the code's (a) and not under the text's words (b).
+- claim: fig5f-lifetime-high-vs-low
+  outcome: partially_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5f-lifetime-high-vs-low
+  measured: [5.5, 33.5, 9.35]
+  notes: >-
+    Reading (a), 6 against 8 ensembles, gives the printed medians and p (0.0045). The threshold does not agree. The mean plus
+    s.d. is 9.35, and the printed 2.9 is the mean alone (2.92). With 2.9 as the threshold 18 ensembles are high, not 6. The low
+    group is chosen for long lifetime, so the difference is partly built in; under (b), against all 73 weakly activated
+    ensembles (median 4.0 days), there is none (p = 0.517).
+- claim: fig5f-composition
+  outcome: partially_reproduced
+  notebook: reproduce_yasar_2024.ipynb
+  output: claim:fig5f-composition
+  measured: [83.3, 5, 3, 1]
+  notes: >-
+    The share and the three counts are as printed. One of the 5 short-lived, strongly activated ensembles (Rat 2,
+    ensemble 8) is not purely hippocampal; 8 of its 9 members are. The sixth strongly activated ensemble, long-lived, is purely hippocampal.
+- claim: supptable1-insertion-success
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The insertion trials in agar are not in the record; the counts are printed in Supplementary Table 1 only.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  notebook: reproduce_yasar_2024.ipynb
+  output: finding-histology-swapped-pixels
+  statement: >-
+    neuron_fluo_ds.npy, iba_fluo_ds.npy and gfap_fluo_ds.npy are described as the sample points of the histology analysis
+    around the electrode bundle, but they were read from the images with row and column swapped and come from another part
+    of the slice. Every value exists in the swapped rings, and in 20 of 20 rings per stain the samples differ from the pixels around the tract. They
+    show Nissl fluorescence 10.9% higher near the tract, where the image shows it 13.0% lower.
+- kind: metadata_error
+  about: data
+  severity: critical
+  notebook: reproduce_yasar_2024.ipynb
+  output: finding-mouse-duplicate-session
+  statement: >-
+    In mouseLL2_impedances_magnitudes.csv and mouseLL2_impedances_phases.csv the columns 8/21/2020 and 9/4/2020 (days 24 and
+    38) are identical in all 64 magnitudes and all 64 phases. One measurement is deposited as two sessions, and the files do not show which date it belongs to.
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_yasar_2024.ipynb
+  output: finding-missing-data
+  statement: >-
+    The record has no spikes, ensemble weights or full activation trace of Rat 1, and for no animal the raw recordings, LFP, waveforms by
+    session, noise levels or head direction. Claims on SNR, waveform stability, laminar profiles and tuning cannot be tested,
+    and those on units rest on one rat. Figure5DF.py and figure4DE_and_related_supplementaries.py need sorting files that are not deposited.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_yasar_2024.ipynb
+  output: finding-ripple-table
+  statement: >-
+    Figure_5_data.mat comes without a description of its variables, units or rat labels; they are explained only in comments of the
+    code, where Activitymatrix is called z-scored although it holds spike counts (0 to 12). Ripple.eventID, meant to say where each ripple
+    was detected, is a MATLAB object that other software cannot read. The ripple list is in two blocks, and 190 pairs of
+    ripples have centres within 20 ms, so some events may be listed twice.
+- kind: format_error
+  about: data
+  severity: minor
+  notebook: reproduce_yasar_2024.ipynb
+  output: finding-spike-order
+  statement: >-
+    Rat 2's spikeTimes are not in time order. The spikes of the 65 RSC clusters, sorted separately, are appended after the others.
+    272 of 422 clusters (91 of 212 single units) have pairs of spikes at the same sample, up to 7.07% of a cluster's intervals (0.95% for a single unit).
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_yasar_2024.ipynb
+  output: finding-mouse-unit-counts
+  statement: >-
+    In 9 of 24 mouse sessions the number of single units with an SNR is larger than the number marked present in
+    mouseLL2_single_unit_lifetimes.csv (14 against 11 on days 142 and 147). The SNR file has no unit numbers, so the two cannot be matched.
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    Figure4G.py builds rings around the electrode tract and then reads the image as imarray[column, row]. The histology numbers of the paper
+    come from these pixels. With the ring's own pixels, Nissl fluorescence next to the tract is 13.0% lower than at 500 um, GFAP 8.6% lower and
+    IBA-1 3.0% higher.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    Which samples did the Kolmogorov-Smirnov tests of Figure 4g compare? The printed p-values (0.33 and 0.99) do not follow from the
+    deposited samples of the first and last rings (3.2e-07 and 5.2e-07), and no script holds the test. The deposited GFAP samples also give
+    a change of -1.7%, where the paper prints an increase of 0.8%.
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The Results give 34 ensembles for Rat 1 and 45 for Rat 2. The deposited data and the code have 45 for the rat recorded on days 11 to 95 and
+    34 for the one recorded on days 3 to 90, which are Rats 1 and 2 in the impedance results.
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The activation threshold of Figure 5f is printed as 2.9, "mean + s.d.". The mean is 2.92 and the mean plus s.d. 9.35. The printed groups (6 and 8
+    ensembles) and p-value come from 9.35.
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    Two printed p-values of Figure 5 differ from what the described tests give. In Figure 5b IL gives 9.33e-07, printed as 9.33e-08. In Figure
+    5d the printed 1.41e-10 is that of a paired signed-rank test, where the text names the rank-sum test (1.39e-12).
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    How was an ensemble called "primarily" hippocampal or "predominantly" PrL? The paper counts 11 and 3. The stored members give 18 and 6 ensembles
+    with members from that region only, the strictest share possible.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    How were "significant activations during SWRs" judged? No test is named. Averaged over all ripples, no ensemble of Rat 2 exceeds the 2 s.d. used
+    for an active ensemble.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    Does "remain inactive for weeks" in the Abstract apply to inter-areal ensembles whose members all stay detectable? Four go 16 to 28 days
+    between active sessions, none of them with every member detectable throughout.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    How was "stable" judged for the impedances of rats and mouse and for the SNR of the mouse? The paper gives no test or bound. In Rat 1 the
+    day 92 median is 1.38 times that of day 27.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    Which areas of electrode, glue and shuttle give the 2.5 and 22 times larger cross-section per contact in the Introduction? The Discussion
+    gives about 32.5 times for the same mesh electrode.
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    supplementary_figure9.py pairs the 24 mouse sessions with a list of 30 days by position, which gives a longest tracking duration of 263 days. The
+    paper's 277 days and the shares in Supplementary Figure 9d follow from the days in the deposited files.
