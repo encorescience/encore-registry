@@ -25,8 +25,12 @@ analysis of all stimuli against rest.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
 the differences from the paper's method.
 
-Every peak and cluster size of Table 1 comes out of the record as printed. The tests per time bin rest on the
-pooled error of the group model, since a test across participants needs images that are not in the record.
+Every peak and cluster size of Table 1 comes out of the record as printed. The maps are the authors' own group
+results, so this checks the table and its inference, not the analysis from participants' data. The tests per time
+bin rest on the pooled error of the group model, since a test across participants needs images that are not in the
+record. With an approximation of that test, the time courses of OTS and IOG, PMvs/PMd and left IPS would match less
+well. The deposited model treats the time bins as independent, which its residuals contradict. In a variant that
+allows for this, three of the eight whole-brain clusters (precuneus, left FGb, right IPS) are not significant.
 
 Checks made: the design, degrees of freedom, contrasts and grid against the Methods; the deposited F-maps
 against the deposited estimates; the covariance the model assumes against its residuals; and the direction of the

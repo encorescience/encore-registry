@@ -110,6 +110,14 @@ def load_one(name):
     out["column_names"] = [str(n) for n in spm.xX.name]
     out["inputs"] = [str(v.descrip) for v in spm.xY.VY]
     out["input_files"] = [str(v.fname) if np.size(v.fname) else "" for v in spm.xY.VY]
+    paths = [str(v.private.dat.fname).split("\\") for v in spm.xY.VY]    # where the images were on the authors' disk
+    out["input_images"] = [p[-1] for p in paths]
+    out["input_folders"] = ["/".join(p[:-1]) for p in paths]
+    out["mat_bytes"] = (z.getinfo(f"{name}/SPM.mat").file_size, z.getinfo(f"{name}/SPM.mat").compress_size)
+    out["text"] = {"design": [str(t) for t in np.atleast_1d(spm.xsDes.Parameters)],
+                   "masking": str(spm.xM.xs.Implicit_masking), "folder": str(spm.swd).split("\\")[-3:],
+                   "contrasts": [f"{c.name} | {c.Vspm.descrip}" for c in np.atleast_1d(spm.xCon)],
+                   "inputs": list(dict.fromkeys(out["inputs"]))}
     out["h"] = np.asarray(spm.xVi.h, float)
     out["n_vi"] = len(np.atleast_1d(spm.xVi.Vi))
     V = spm.xVi.V
@@ -119,6 +127,11 @@ def load_one(name):
     blocks = (R @ Cy @ R).reshape(N_SUBJECTS, N_BINS, N_SUBJECTS, N_BINS)
     within = np.mean([blocks[i, :, i, :] for i in range(N_SUBJECTS)], axis=0)
     out["residual_correlation"] = within / np.sqrt(np.outer(np.diag(within), np.diag(within)))
+    K = np.diag(np.diag(out["V"]) ** -0.5)                # the model's own whitening: unequal variances per bin
+    KX = K @ out["X"]
+    R = (np.eye(len(Cy)) - KX @ np.linalg.pinv(KX)) @ K
+    blocks = (R @ Cy @ R.T).reshape(N_SUBJECTS, N_BINS, N_SUBJECTS, N_BINS)
+    out["whitened_covariance"] = np.mean([blocks[i, :, i, :] for i in range(N_SUBJECTS)], axis=0)
     out["fwhm"] = np.asarray(spm.xVol.FWHM, float)       # voxels
     out["resels"] = np.asarray(spm.xVol.R, float)
     out["n_voxels"] = int(spm.xVol.S)
@@ -193,7 +206,19 @@ def sphere_resels(m, radius=8.0):
 # ---------------------------------------------------------------- clusters and regions
 
 def df_of(m):
-    return N_BINS - 1, m["erdf"]
+    return m.get("df", (N_BINS - 1, m["erdf"]))
+
+
+def with_dependent_bins(m):
+    """The analysis with both degrees of freedom multiplied by the Greenhouse-Geisser epsilon, and epsilon.
+
+    A variant, not the paper's: SPM.mat models no covariance between bins, while its residuals have some.
+    Epsilon is computed from the covariance of the 12 bins in the residuals left after the model's own correction
+    for unequal variances, so it is 1 if that correction were enough.
+    """
+    S = m["whitened_covariance"]
+    epsilon = float(np.trace(S) ** 2 / ((N_BINS - 1) * np.sum(S * S.T)))
+    return {**m, "df": (epsilon * (N_BINS - 1), epsilon * m["erdf"])}, epsilon
 
 
 def threshold(m, p=0.001):
@@ -288,6 +313,33 @@ def across_participants(m, xyz):
     t = mean / np.sqrt((between + res * V) / N_SUBJECTS)
     p = 2 * stats.t.sf(np.abs(t), N_SUBJECTS - 1)
     return {"mean": mean, "t": t, "p": p, "q": bh(p)}
+
+
+def pooled_false_positives(m, xyz):
+    """Median over bins of the chance that the pooled t has p < 0.05 without an effect, if the approximate
+    standard error of `across_participants`, with 19 degrees of freedom, is the right one."""
+    ratio = across_participants(m, xyz)["t"] / bins_at(m, xyz)["t"]       # pooled over approximate standard error
+    return float(np.median(2 * stats.t.sf(stats.t.isf(0.025, m["erdf"]) * ratio, N_SUBJECTS - 1)))
+
+
+def participant_correlation(a, b, xyz=None):
+    """Correlation over the 20 participants of their effects in two analyses, at a voxel or at every voxel.
+
+    The errors of two contrasts may be correlated, and only this trace of it is in the record.
+    """
+    pa, pb = (m["beta"][N_BINS:N_BINS + N_SUBJECTS].astype(float) for m in (a, b))
+    pa, pb = ((p[(slice(None), *voxel(a, xyz))] if xyz else p[:, a["mask"]]) for p in (pa, pb))
+    pa, pb = pa - pa.mean(0), pb - pb.mean(0)
+    return (pa * pb).sum(0) / np.sqrt((pa**2).sum(0) * (pb**2).sum(0))
+
+
+def half_sum(a, b, xyz, r):
+    """Mean, t and p per bin of (a + b) / 2, two contrasts at one voxel, if their errors correlate at r."""
+    x, y = bins_at(a, xyz), bins_at(b, xyz)
+    mean = (x["mean"] + y["mean"]) / 2
+    se = np.sqrt(np.maximum(x["se"]**2 + y["se"]**2 + 2 * r * x["se"] * y["se"], 1e-12)) / 2
+    p = 2 * stats.t.sf(np.abs(mean / se), a["erdf"])
+    return {"mean": mean, "t": mean / se, "p": p, "q": bh(p)}
 
 
 def simple_effects(maps, xyz):

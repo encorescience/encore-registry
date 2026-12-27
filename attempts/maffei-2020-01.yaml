@@ -113,12 +113,16 @@ outcomes:
   - 265
   - 3.5
   notes: k = 265, whole-brain cluster p-FWE = 0.00046; F = 6.435, 3.497 at the coordinates of Table 1,
-    each 0 mm away.
+    each 0 mm away. The table is compared with the authors' own group map, not with an analysis from participants'
+    data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon, not the
+    paper's method), k = 187, p-FWE = 0.0045, still significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: table1-language-right-ots
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -129,12 +133,16 @@ outcomes:
   - 4.95
   - 3.7
   notes: k = 353, whole-brain cluster p-FWE = 4.9e-05; F = 5.327, 4.947, 3.704 at the coordinates of Table
-    1, each 0 mm away.
+    1, each 0 mm away. The table is compared with the authors' own group map, not with an analysis from
+    participants' data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon,
+    not the paper's method), k = 174, p-FWE = 0.0066, still significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: table1-language-precuneus
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -145,12 +153,16 @@ outcomes:
   - 3.67
   - 3.44
   notes: k = 169, whole-brain cluster p-FWE = 0.0071; F = 4.057, 3.672, 3.439 at the coordinates of Table
-    1, each 0 mm away.
+    1, each 0 mm away. The table is compared with the authors' own group map, not with an analysis from
+    participants' data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon,
+    not the paper's method), k = 60, p-FWE = 0.31, no longer significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: fig4-fga-early-italian-late-arabic
   outcome: partially_reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -161,15 +173,21 @@ outcomes:
     early and 1 of 3 late bins are significant. Approximate t(19), bins 1, 2, 3 and 6. All give a partial
     match. Right FGa, bins 1 to 3 and bin 8. Interaction with rendering mode at the left FGa, smallest
     q = 0.156; the late difference is mostly in Backward clips. Open question for the authors, whether
-    the t-tests were made across participants or in the group model.
+    the t-tests were made across participants or in the group model. "Independently of rendering mode"
+    is supported only by the lack of a significant interaction.
   deviations:
   - A t-test across participants, t(19), needs participant images that are not in the record. Assumed
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: fig4-iog-ots-like-fga
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -186,9 +204,14 @@ outcomes:
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: fig4c-precuneus-opposite
   outcome: not_reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -204,9 +227,14 @@ outcomes:
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: table1-language-pmvs-pmd
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -216,12 +244,16 @@ outcomes:
   - 84
   notes: Sphere (-39 3 54), F = 4.54 at (-44 6 50), p-FWE = 0.00048 at the peak and 0.0011 for the cluster,
     threshold 0.0042. Sphere (-48 3 42), 0.0023 at the peak and 0.016 for the cluster. Whole cluster k
-    = 84, of which 60 voxels are in the first sphere; whole-brain p-FWE = 0.13.
+    = 84, of which 60 voxels are in the first sphere; whole-brain p-FWE = 0.13. Variant with dependent
+    bins (degrees of freedom times the Greenhouse-Geisser epsilon, not the paper's method), 0.0021 at
+    the peak and 0.0028 for the cluster in the first sphere, still significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -235,15 +267,21 @@ outcomes:
     bins 1 to 5 (bin 5, q = 0.060) or 10 to 12. With bin 1 as the second FIR bin, 3 of 4 late bins and
     one early bin are significant, a partial match. With the approximate t(19) only bin 7 is, also partial.
     Interaction there, smallest q = 0.365. Open questions for the authors, the form of the t-tests and
-    the numbering of the bins.
+    the numbering of the bins. If the approximate error is the right one, the pooled test has about 13%
+    false positives at a nominal 5%.
   deviations:
   - A t-test across participants, t(19), needs participant images that are not in the record. Assumed
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: roi-language-ffa-pits
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -254,12 +292,17 @@ outcomes:
     so the cluster level would give partially reproduced. With the whole extent (353 voxels) both are
     significant. Both spheres meet a cluster that is significant over the whole brain. Open question for
     the authors, at which level the small-volume correction was applied. "p-corr" is defined as cluster-level
-    in the Methods and used for ROI results, while the ROI method says only "FWE-SVC".
+    in the Methods and used for ROI results, while the ROI method says only "FWE-SVC". Right pITS by random
+    field theory alone, 0.0034 at the peak; 0.0028 is the Bonferroni bound over its 82 voxels in the mask.
+    Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon, not the paper's
+    method), left FFA stays significant and right pITS does not (0.011 at the peak).
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -276,6 +319,8 @@ outcomes:
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -289,12 +334,16 @@ outcomes:
   - 3.99
   - 3.42
   notes: k = 376, whole-brain cluster p-FWE = 5.6e-05; F = 6.164, 3.988, 3.417 at the coordinates of Table
-    1, each 0 mm away.
+    1, each 0 mm away. The table is compared with the authors' own group map, not with an analysis from
+    participants' data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon,
+    not the paper's method), k = 184, p-FWE = 0.0075, still significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: table1-rendering-left-fgb
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -303,12 +352,16 @@ outcomes:
   - 4.98
   - 137
   notes: k = 137, whole-brain cluster p-FWE = 0.027; F = 4.977 at the coordinates of Table 1, each 0 mm
-    away.
+    away. The table is compared with the authors' own group map, not with an analysis from participants'
+    data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon, not the
+    paper's method), k = 78, p-FWE = 0.20, no longer significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: table1-rendering-right-ips
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -319,12 +372,16 @@ outcomes:
   - 4.08
   - 3.26
   notes: k = 224, whole-brain cluster p-FWE = 0.0022; F = 4.352, 4.075, 3.256 at the coordinates of Table
-    1, each 0 mm away.
+    1, each 0 mm away. The table is compared with the authors' own group map, not with an analysis from
+    participants' data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon,
+    not the paper's method), k = 91, p-FWE = 0.13, no longer significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: fig4ef-early-forward
   outcome: partially_reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -339,9 +396,14 @@ outcomes:
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: fig4d-left-ips-trend
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -349,16 +411,23 @@ outcomes:
   assumed: true
   notes: Forward above Backward in bins 2 and 3, uncorrected p = 0.013 and 0.035. After FDR, q = 0.022
     and 0.052, so "uncorrected only" holds for bin 3 alone. With the other numbering one of the two bins
-    has p < 0.05 (partial); with the approximate t(19) neither has. Open questions for the authors, the
-    form of the t-tests and the numbering of the bins.
+    has p < 0.05 (partial); with the approximate t(19) neither has (p = 0.10 and 0.17), which would be
+    not reproduced. If the approximate error is the right one, the pooled test has about 22% false positives
+    here at a nominal 5%. Open questions for the authors, the form of the t-tests and the numbering of
+    the bins.
   deviations:
   - A t-test across participants, t(19), needs participant images that are not in the record. Assumed
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: fig3-fga-fgb-separate
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -366,11 +435,14 @@ outcomes:
   measured: 0
   notes: 265 and 137 voxels, none in common. The clusters nearly touch, with 2.83 mm between the closest
     voxel centres and 5 FGb voxels within 4 mm of FGa. With a cluster-forming p < 0.005 they share 2 voxels.
+    The FGb cluster is not significant over the whole brain in the variant with dependent bins (see table1-rendering-left-fgb).
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: table1-rendering-pmvi
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -381,12 +453,16 @@ outcomes:
   notes: Sphere (-51 9 9), F = 4.09 at (-56 10 6), p-FWE = 0.0020 at the peak and 0.0021 for the cluster,
     threshold 0.0042. Sphere (-48 12 9), 0.0025 at the peak and 0.0086 for the cluster. Whole cluster
     k = 111, of which 49 voxels are in the first sphere named; its highest maximum is F = 4.30 at (-62
-    4 10), which Table 1 does not list. Whole-brain p-FWE = 0.062.
+    4 10), which Table 1 does not list. Whole-brain p-FWE = 0.062. Variant with dependent bins (degrees
+    of freedom times the Greenhouse-Geisser epsilon, not the paper's method), neither sphere is significant
+    at either level (smallest p = 0.0070).
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -400,12 +476,17 @@ outcomes:
     p-FWE = 0.0037; peak 0.0096, F = 3.58). The left FFA peak belongs to the FGb cluster the paper reports.
     Others, largest F and peak p-FWE, PMvs/PMd 3.20 (0.030) and 3.61 (0.0086), MT+/V5 3.08 (0.043) and
     3.66 (0.0075), pITS 1.26 (0.81) and 1.77 (0.62), right FFA 2.17 (0.37). Open question for the authors,
-    the level of the correction.
+    the level of the correction. The level changes only the region that fails, not the outcome. pITS is
+    weakly tested, with 22 and 82 of about 257 voxels in the mask. Variant with dependent bins (degrees
+    of freedom times the Greenhouse-Geisser epsilon, not the paper's method), no sphere is significant
+    at either level.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -418,12 +499,16 @@ outcomes:
   - 193
   - 3.73
   notes: k = 193, whole-brain cluster p-FWE = 0.0045; F = 6.119, 3.729 at the coordinates of Table 1,
-    each 0 mm away.
+    each 0 mm away. The table is compared with the authors' own group map, not with an analysis from participants'
+    data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon, not the
+    paper's method), k = 143, p-FWE = 0.022, still significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: table1-interaction-lingual
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -434,12 +519,16 @@ outcomes:
   - 3.91
   - 3.29
   notes: k = 464, whole-brain cluster p-FWE = 6.3e-06; F = 5.457, 3.907, 3.294 at the coordinates of Table
-    1, each 0 mm away.
+    1, each 0 mm away. The table is compared with the authors' own group map, not with an analysis from
+    participants' data. Variant with dependent bins (degrees of freedom times the Greenhouse-Geisser epsilon,
+    not the paper's method), k = 301, p-FWE = 0.0003, still significant.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
 - claim: fig4g-ifg-triang-shifted
   outcome: partially_reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -447,20 +536,27 @@ outcomes:
   assumed: true
   notes: Reading (ii), interaction significant with Forward above Backward for Arabic in bins 3 and 4
     (q = 0.017, 0.0097) and for Italian in bins 8 to 10 (q = 0.0074, 0.0049, 0.0060). With the other numbering
-    1 of 2 and 2 of 3 bins. Approximate t(19), 1 of 2 and 3 of 3. Reading (i) needs the correlation between
-    the two contrasts; if they are uncorrelated it gives the same bins. The negative responses to Backward
-    clips are untested (mean of all conditions missing), so the full criterion cannot be met. Open question
-    for the authors, whether the t-tests were made across participants or in the group model.
+    1 of 2 and 2 of 3 bins. Approximate t(19), 1 of 2 and 3 of 3. The outcome rests on this reading. Reading
+    (i) needs the correlation r between the errors of the two contrasts; with r = 0 or 0.5 all the named
+    bins are significant, but Arabic bins 3 and 4 fail at r = -1 and all Italian bins at r = +1. The negative
+    responses to Backward clips are untested (mean of all conditions missing), so the full criterion cannot
+    be met. Open question for the authors, whether the t-tests were made across participants or in the
+    group model.
   deviations:
   - A t-test across participants, t(19), needs participant images that are not in the record. Assumed
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
   - The mean of all conditions is not in the record, so conditions are compared with each other only.
     They are rebuilt from the three contrasts, assuming weights of +1 and -1 in each.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: fig4g-ifg-triang-no-preference
   outcome: blocked
   blocked_by: data_missing
@@ -476,21 +572,27 @@ outcomes:
   notes: Arabic Backward and Italian Forward are the two lowest conditions in bins 3 and 4, and the interaction
     is negative and significant (q below 0.0001 and 0.011). The same holds with the other numbering. Approximate
     t(19), one of two bins. The general de-activation is untested (mean of all conditions missing), so
-    the full criterion cannot be met. Time courses relative to the mean of conditions correlate at 0.61
-    (AB with IF) and 0.13 (IB with AF). Open question for the authors, whether the t-tests were made across
-    participants or in the group model.
+    the full criterion cannot be met. The "very similar" time courses are untested. The correlations printed,
+    0.61 (AB with IF) and 0.13 (IB with AF), are of values relative to the mean of conditions and say
+    nothing for or against them. Open question for the authors, whether the t-tests were made across participants
+    or in the group model.
   deviations:
   - A t-test across participants, t(19), needs participant images that are not in the record. Assumed
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
   - The mean of all conditions is not in the record, so conditions are compared with each other only.
     They are rebuilt from the three contrasts, assuming weights of +1 and -1 in each.
   - The correlations of time courses are of values relative to the mean of conditions, not of the responses
     themselves.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: roi-interaction-pmvi
   outcome: not_reproduced
   notebook: reproduce_maffei_2020.ipynb
@@ -504,6 +606,8 @@ outcomes:
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -517,31 +621,42 @@ outcomes:
     Italian Forward is the highest also in bins 1 to 5, 7 and 10. The other numbering and the approximate
     t(19) give the same outcome. Forward against Backward over languages, q = 0.015 in bin 8 and 0.12
     in bin 9. Open question for the authors, whether the t-tests were made across participants or in the
-    group model.
+    group model. Italian Forward minus IB, AF and AB (x1000), 13.8, 6.3 and 17.7 in bin 8, and 17.7, 13.0
+    and 10.9 in bin 9. With assumed correlations between the contrasts' errors it is significantly above
+    all three in no bin for r = 0, 0.5 or 1, and in bins 9 and 10 for r = -0.5.
   deviations:
   - A t-test across participants, t(19), needs participant images that are not in the record. Assumed
     instead, the t-contrast for each bin in the group ANOVA with its pooled error, 209 degrees of freedom
     (reading b of the criterion). The paper does not say which it used ("post-hoc t-tests on each time
     bin", Methods, fMRI analysis, last paragraph). An approximate t(19) from the variance components of
-    the group model is shown and decides nothing.
+    the group model is shown and decides nothing. The pooled error was chosen because it can be computed
+    exactly, not because the paper favours it; the t-tests whose degrees of freedom the paper prints are
+    t(19).
   - Bin 1 is the first FIR bin, since the Methods call the first bin "one TR at stimulus onset" (fMRI
     analysis, paragraph 3). The other numbering is shown.
   - The mean of all conditions is not in the record, so conditions are compared with each other only.
     They are rebuilt from the three contrasts, assuming weights of +1 and -1 in each.
-  - The paired t-tests of Italian Forward against each other condition are not reported, as they need
-    participants' values.
+  - The paired t-tests of Italian Forward against each other condition, and the bins where it is significantly
+    the highest, need participants' values. The pooled t is shown instead for assumed correlations between
+    the errors of the contrasts.
+  - The files do not say which condition is positive. Assumed, the paper's order (Italian minus Arabic,
+    Forward minus Backward, [IF-IB] minus [AF-AB]), which gives all 19 phases described in the paper their
+    stated direction. The claim tests the pattern given that sign.
 - claim: roi-interaction-absent
   outcome: reproduced
   notebook: reproduce_maffei_2020.ipynb
   output: claim:roi-interaction-absent
   notes: No voxel above p < 0.001 in any of the nine spheres. Largest F and peak p-FWE, PMvs/PMd 1.90
     (0.55) and 1.32 (0.79), MT+/V5 1.98 (0.50) and 2.24 (0.33), FFA 1.50 (0.75) and 1.81 (0.61), pITS
-    2.29 (0.25) and 1.31 (0.80), TVSA 1.70 (0.67).
+    2.29 (0.25) and 1.31 (0.80), TVSA 1.70 (0.67). pITS is weakly tested, with 22 and 82 of about 257
+    voxels in the mask.
   deviations:
   - SPM12 inference written again in Python and applied to the deposited F-map; the first level and the
     preprocessing are not checked.
   - Non-sphericity as in the deposited SPM.mat, which models an unequal variance per time bin and no covariance
     between bins. The residuals of neighbouring bins correlate at 0.19 to 0.25 (-0.09 expected if independent).
+    So the bins are not independent as modelled (epsilon 0.76 to 0.83), and the p-values are probably
+    too small. A variant that allows for this is shown.
   - Correction at the peak level (a) and at the cluster level (b, voxels inside the sphere, as SPM counts
     them), with SPM's analytic resels for a sphere. The cluster level with the whole cluster's extent
     is shown as a variant.
@@ -573,9 +688,10 @@ findings:
 - kind: data_missing
   about: data
   severity: major
-  statement: The participants' contrast images (240 per analysis) are not in the record, and their file
-    names are blank in each SPM.mat. The group models cannot be fitted again, and tests across participants,
-    such as those with t(19) that the paper reports for the inferior frontal gyrus, cannot be repeated.
+  statement: The participants' contrast images (240 per analysis) are not in the record. SPM.mat lists
+    them only by their old paths on the authors' disk (in the field private of each input image; the main
+    file name is blank). The group models cannot be fitted again, and tests across participants, such
+    as those with t(19) that the paper reports for the inferior frontal gyrus, cannot be repeated.
   notebook: reproduce_maffei_2020.ipynb
   output: finding-no-participant-images
 - kind: data_missing
@@ -625,3 +741,259 @@ findings:
   statement: The text says that no posterior ROI shows a main effect of rendering mode. In the deposited
     map the left FFA sphere passes the paper's ROI threshold at the peak level (p-FWE = 0.0028 against
     0.0042), through the edge of the FGb cluster, and the TVSA sphere passes it at the cluster level (0.0037).
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Did the paper's group analyses model the correlation between time
+    bins? The Methods say that they "included appropriate corrections for non-sphericity". The deposited
+    SPM.mat files model unequal variances but no covariance between bins, while neighbouring bins correlate
+    at 0.19 to 0.25 in the residuals (-0.09 expected if independent). With the degrees of freedom reduced
+    to match (epsilon 0.76 to 0.83), three of the eight whole-brain clusters of Table 1 (precuneus, left
+    FGb, right IPS) are not significant.
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module visspeech.py and the claims file, with the paper. The verifier read the file lists of both
+    Zenodo records and the zip directories, tested the helper functions on synthetic inputs, and did not
+    download the data. It gave its own outcome for each of the 42 claims; all agree with the record. Its
+    report is transcripts/maffei-2020/verifier-1-report.md.
+  results:
+  - claim: motion-energy-similar
+    agrees: true
+    outcome: blocked
+    reason: No clips are in the record.
+  - claim: fig1a-rendering-above-chance
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1b-dprime-languages-similar
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1b-dprime-above-zero
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1c-bias-forward-italian
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1c-no-bias-arabic
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1bc-experiments-similar
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1a-language-above-chance
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1d-dprime-rendering-similar
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1d-dprime-above-zero
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig1d-bias-follows-rendering
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: language-task-more-sensitive
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: task-sensitivities-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: No responses are in the record.
+  - claim: fig2-visual-speech-network
+    agrees: true
+    outcome: blocked
+    reason: No all-stimuli analysis is deposited, and the three contrasts cannot give it.
+  - claim: table1-language-left-fga
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: k = 265, p-FWE = 0.00046, F = 6.435 and 3.497, at the exact coordinates.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: table1-language-right-ots
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18: k = 353, p-FWE = 4.9e-5, all three peaks exact.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: table1-language-precuneus
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20: k = 169, p-FWE = 0.0071, all three peaks exact.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: fig4-fga-early-italian-late-arabic
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 55: bins 1–3 are significant 3/3. Bins 6–8 have the right sign 3/3 but are significant
+      2/3 (bin 7, q = 0.0515). Numbering (b) is also partial.'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. It also says
+      that "independently of rendering mode" rests on a non-significant interaction only.
+  - claim: fig4-iog-ots-like-fga
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: phase means have the stated signs at all three peaks. The OTS has 2/3 early and
+      1/3 late bins significant. The late bin is marginal (q = 0.048) and is lost in the approximate t(19).'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. It says that
+      the outcome depends on the pooled t.
+  - claim: fig4c-precuneus-opposite
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 59: directions are right and bins 3–4 are significant. Bins 7–8 are not (q = 0.07 and
+      0.15), and "partially" needs one significant bin in each phase. Every reading shown agrees.'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give.
+  - claim: table1-language-pmvs-pmd
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: sphere 1 has peak p = 0.00048 and cluster p = 0.0011, both below 0.0042. F = 4.537.
+      k = 84 matches as the whole cluster (60 voxels inside the sphere).'
+    response: No change of outcome. The variant with dependent bins was added.
+  - claim: fig5a-pmvs-pmd-late-italian
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: bins 6–9 are significant 4/4 and bins 1–5 0/5. Bins 10–12 show no Italian excess.
+      Numbering (b) or the approximate t(19) would give partial.'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. It says that
+      the outcome depends on the pooled t and on the bin numbering, and gives the false positive rate
+      of the pooled test.
+  - claim: roi-language-ffa-pits
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: left FFA p = 8.8e-7 and right pITS p = 0.0028. At the cluster level pITS fails (p
+      = 0.0088), which would give partially reproduced.'
+    response: The conclusion states the level and what the cluster level gives. The random field p of
+      the right pITS (0.0034) and the variant with dependent bins were added.
+  - claim: roi-language-absent
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: smallest peak p = 0.11, and no suprathreshold voxel in any of the five spheres.'
+  - claim: table1-rendering-left-ips
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22: k = 376, p-FWE = 5.6e-5, all three peaks exact.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: table1-rendering-left-fgb
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: k = 137, p-FWE = 0.027, F = 4.977.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: table1-rendering-right-ips
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: k = 224, p-FWE = 0.0022, all three peaks exact.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: fig4ef-early-forward
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 63: right IPS 2/2. FGb has bin 1 significant and bin 2 not (q = 0.063).'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give.
+  - claim: fig4d-left-ips-trend
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 65: uncorrected p = 0.013 and 0.035. Bin 2 also survives FDR (q = 0.022), so the statement''s
+      "uncorrected only" does not hold. The approximate t(19) gives 0/2 (p = 0.10 and 0.17).'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. It says that
+      the outcome depends on the pooled t and on the bin numbering, and gives the false positive rate
+      of the pooled test.
+  - claim: fig3-fga-fgb-separate
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32: both clusters exist and share 0 voxels. They are only 2.83 mm apart, and share 2
+      voxels at a cluster-forming p < 0.005.'
+  - claim: table1-rendering-pmvi
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: sphere 2 has peak p = 0.0020 and cluster p = 0.0021. F = 4.086 and whole-cluster
+      k = 111. The listed peak is not the cluster''s maximum, which is F = 4.30 at (-62, 4, 10).'
+    response: No change of outcome. The variant with dependent bins was added, in which neither sphere
+      is significant.
+  - claim: roi-rendering-absent
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 45: it fails under both readings. Left FFA is significant at the peak level (p = 0.0028)
+      and TVSA at the cluster level (p = 0.0037).'
+    response: The conclusion now says that the level changes only the region that fails, and that pITS
+      is weakly tested. The variant with dependent bins was added, in which no sphere is significant.
+  - claim: table1-interaction-ifg-triang
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 28: k = 193, p-FWE = 0.0045, F = 6.119 and 3.729.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: table1-interaction-lingual
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 30: k = 464, p-FWE = 6.3e-6, all three peaks exact.'
+    response: No change of outcome. The conclusion now says that the match is with the authors' own group
+      map, and shows the variant with dependent bins.
+  - claim: fig4g-ifg-triang-shifted
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 67: under reading (ii), Arabic is 2/2 and Italian 3/3. The negative levels required
+      for "reproduced" cannot be tested.'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. The outcome
+      is now said to rest on reading (ii), with the failures of reading (i) at r = -1 and +1.
+  - claim: fig4g-ifg-triang-no-preference
+    agrees: true
+    outcome: blocked
+    reason: The IF against AF test needs the mean of all conditions. Both t(19) tests need participant
+      values. Only the second test's point difference is available, 0.0008 in cell 74, which agrees with
+      the paper but is not a test.
+  - claim: fig4h-lingual-deactivation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 69: AB and IF are the two lowest in bins 3–4, and the interaction is significant 2/2.
+      De-activation against rest cannot be tested.'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. The correlations
+      are no longer set against the paper's "very similar time-course", which is now called untested.
+  - claim: roi-interaction-pmvi
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 47: (a) peak p = 0.53 and 0.64; (b) F = 0.87, p = 0.57. The interaction F is at most
+      2.14 anywhere in the PMvi cluster.'
+  - claim: fig5b-pmvi-italian-forward
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 71: IF is highest in bins 8 and 9, but the interaction is not significant (q = 0.96
+      and 0.26; smallest q in any bin 0.114).'
+    response: The conclusion and deviations now say that the pooled t was chosen because it can be computed
+      exactly, that the sign of the contrast is assumed, and what the other readings give. The notebook
+      now says that the paired t-tests cannot be computed from this record, and gives the differences
+      with a pooled t under assumed correlations, and the bins where Italian Forward is significantly
+      the highest.
+  - claim: roi-interaction-absent
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: smallest peak p = 0.25, and no suprathreshold voxels.'
+    response: The conclusion now says that the absence in pITS is weak evidence, as few of its voxels
+      are in the mask.
+  - claim: minimum-effect-size
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: lowest measured F = 3.256, giving 0.1463 (0.15 ± 0.015).'
+  - claim: error-trials-weaken-effects
+    agrees: true
+    outcome: blocked
+    reason: The inputs are labelled "_Corr_" (correct trials), and no all-trials analysis is deposited.
