@@ -1,0 +1,474 @@
+schema_version: 3
+id: aydin-2022-01
+datasets:
+- archive: zenodo
+  id: '5804933'
+  version: '5804933'
+  doi: 10.5281/zenodo.5804933
+  relation: primary
+paper: doi:10.1073/pnas.2200205119
+date: 2026-12-27
+entry: aydin-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52095738016
+inputs:
+- what: Hill coefficient (2.59) and P50 (40.2 mmHg) of hemoglobin for C57BL/6 mice, from the Methods of
+    the paper's ref. 38, read in its open access full text (PMC4775210).
+  source: doi:10.7554/eLife.12024
+- what: The paper's scripts, for the lists of sessions and mice, fit windows and starting values, alignment
+    times of the point acquisitions, and the variants that repeat the scripts' own choices.
+  source: https://github.com/alike-aydin/InitialDip_AydinEtAl at commit d87d8258bce5defe98f3a2038b1ef0cb5e616522
+outcomes:
+- claim: fig1a-most-sensitive-glomerulus
+  outcome: not_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig1a-most-sensitive-glomerulus
+  notes: 'At 0.02% the region named the most sensitive has by far the largest response (maximum 45, the
+    next region 21; mean change during the odor 10.7 SD of its values before it, the next region 3.35).
+    Both readings fail all the same: (a) every other region also has a higher maximum during the odor
+    than before it, and (b) regions 2 and 9 change by more than 2 SD (3.35 and 2.02). With a threshold
+    above 3.35 SD only the most sensitive region would respond. The paper gives no threshold, so this
+    outcome rests on the two readings of the criterion. The result is the same with only the plotted frames
+    before the odor. Question for the authors. What counted as a glomerulus responding at the lowest concentration?'
+  deviations:
+  - Assumption, a response is a maximum during the odor above the maximum before it, or a mean change
+    of more than 2 SD of the values before the odor (the two readings of the criterion). The paper states
+    no threshold. Both readings fail, also with the shorter baseline of the plotted axis.
+  assumed: true
+- claim: fig1bd-concentration-dependence
+  outcome: partially_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig1bd-concentration-dependence
+  notes: Velocity and pO2 increase with concentration by both measures, and pO2 rises by up to 9.8 mmHg
+    at 0.1%. The area of the calcium response also increases (118, 738, 2495), but its maximum is slightly
+    larger at 1% (389) than at 6% (361). The two readings disagree on calcium alone. The maximum is the
+    measure the paper itself uses for the size of a calcium response (Figure 4D), so it is adopted for
+    calcium, as an assumption; by the area the claim would be reproduced. Question for the authors. Which
+    measure of response size does the statement on concentration rest on?
+  deviations:
+  - Assumption, the size of the calcium response is its maximum after 10 s, because the paper measures
+    calcium amplitude that way in Figure 4D (Fig4.m). By the area under the curve, the other reading,
+    calcium is ordered too and the claim would be reproduced.
+  assumed: true
+- claim: fig1c-point-scan-calcium
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig1c-point-scan-calcium
+  measured: 0.9728
+  notes: R2 is 0.973 between the average of the four point acquisitions and the linescan average, against
+    0.97 in the paper. Single acquisitions give 0.69 to 0.93. Keeping only samples below 30% of the maximum,
+    the literal wording of the Methods, leaves almost no samples, so R2 cannot be computed that way.
+  deviations:
+  - Samples are kept below 30% of the range of each chunk, as Fig1.m does. The Methods say below 30% of
+    the maximum value, which leaves almost no samples.
+- claim: fig1ef-no-obvious-dip
+  outcome: not_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig1ef-no-obvious-dip
+  notes: At 6% both readings fail. The third bin after the onset (11 to 11.5 s) is at -6.61, just below
+    the lowest baseline bin (-6.53), and two of the three bins are below zero. Reading (a) fails by a
+    small margin. It holds at 0.1% and 1%, where (b) fails and holds. The paper names no comparison, so
+    the outcome rests on these readings. By the bootstrap test, which is not a reading of this claim,
+    the mean from 10.5 to 11.5 s in mmHg is not a significant dip at 6% (P = 0.08 to 0.09). Question for
+    the authors. What were the bins of Figure 1F compared with?
+  deviations:
+  - Assumption, a dip is a bin below the lowest baseline bin or below zero (the two readings of the criterion).
+    The paper reports no test or comparison for Figure 1F.
+  assumed: true
+- claim: fig2a-mean-dip
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig2a-mean-dip
+  measured: 0.2597
+  notes: 'The dip value is 0.260 SD below baseline (paper 0.26) and lies below the 95% CI under both readings
+    of the pooled baseline and all five seeds. With values pooled over the 14 averages P is about 0.006
+    to 0.007, not 0; P is 0 for the values of the mean trace alone, and at most 0.0001 for the code''s
+    bootstrap. The size depends on the ends of the window: counting the points at exactly 10.5 and 11.5
+    s, which the scripts leave out, gives 0.190 SD, and it is then not below the limit of reading (a).
+    One baseline window for all sessions gives 0.233 or 0.268 SD, still significant. Question for the
+    authors. Do the points at exactly 10.5 and 11.5 s belong to the dip window, and was the bootstrap
+    of the figures that of the Methods or that of the scripts?'
+  deviations:
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - Traces in the dataset start at 1 s, so the baseline the Methods call the first 10 s is 1 to 10 s,
+    and the stored Z-scores of some sessions use 5 to 10 s.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+- claim: fig2b-half-of-mice
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig2b-half-of-mice
+  measured: 7
+  notes: Under reading (a), the 2.5th percentile, 7 of 14 mice have a dip under all five seeds, and they
+    are the seven mice of the paper. Reading (b) adds M1509 (8 mice), and reading (c) finds 4 to 6, depending
+    on the seed. The code's bootstrap with its Bonferroni threshold also gives the same 7 mice under every
+    seed.
+  deviations:
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+- claim: fig2d-flow-precedes-po2
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig2d-flow-precedes-po2
+  measured: 0.803
+  notes: Flow starts before pO2 in all six mice, by 0.80 s on average (range 0.17 to 1.63 s; paper about
+    1 s), with p = 0.0156, the smallest value six pairs allow. Trying 40 sets of starting values changes
+    one pO2 fit (M1512) and gives 0.95 s.
+  deviations:
+  - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
+    of the scripts.
+- claim: fig2d-dip-when-flow-delayed
+  outcome: partially_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig2d-dip-when-flow-delayed
+  measured:
+  - 1.614
+  - 1.908
+  notes: Mice with a dip have a longer flow delay, 1.77 against 0.90 s on average, with p = 0.0005, below
+    the printed 0.001. The delays with a dip are 1.61, 1.79 and 1.91 s, two of them above the reported
+    1.2 to 1.6 s even when it is widened by 10% (1.76 s). The other starting values give the same onsets.
+    The three mice with a dip in fig2b-half-of-mice are the paper's.
+  deviations:
+  - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
+    of the scripts.
+- claim: figs1c-dip-in-inter-rbc
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:figs1c-dip-in-inter-rbc
+  notes: In the stored traces the dip value is 0.267 SD below baseline, below the 95% CI under both readings
+    and all five seeds. The outcome assumes that these traces are the ones left after the authors' removal
+    of out-of-range points. They still hold 26 points that jump more than 100 mmHg from both neighbors.
+    Without them the dip is 0.215 SD, below the limit of reading (b) under every seed but of reading (a)
+    under 1 of 5 seeds only, missing it by 0.0004 under the first. Question for the authors. Which points
+    were removed as out of range, and are they still in the deposited traces?
+  deviations:
+  - Assumption, the stored traces already have the out-of-range points of the Methods removed, because
+    they are the traces SuppFig1.m draws. Points that jump by more than 100 mmHg from both neighbors are
+    still in them; removing these is shown as a variant.
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+  assumed: true
+- claim: figs1d-independent-of-resting-po2
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:figs1d-independent-of-resting-po2
+  notes: 'Neither resting pO2 differs between mice with and without a dip: 44.1 against 51.3 mmHg for
+    pO2 Mean (p = 0.29) and 30.2 against 37.2 mmHg for pO2 Inter RBC (p = 0.41). The confidence intervals
+    are wide (up to 21 and 26 mmHg lower). The printed p values, 0.36 and 0.69, come out (0.365 and 0.686)
+    when the mice are grouped as SuppFig1.m indexes them, which is not the grouping of Figure 2B; the
+    second needs six and three mice, not the five and three of the legend.'
+- claim: fig3c-no-dip-nonspecific
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig3c-no-dip-nonspecific
+  notes: Over 22 glomeruli the value in the dip window is 0.088 SD above baseline, inside the 95% CI (P
+    = 0.78 to 0.79; 0.89 with the code's bootstrap, 0.9 in the paper). The test only shows no dip in this
+    average; that the dip is exclusive to the most sensitive glomerulus is the paper's inference.
+  deviations:
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+- claim: fig4b-resting-po2-falls
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4b-resting-po2-falls
+  notes: 'All three resting values fall at every point: pO2 Mean from 46.9 to 30.1 mmHg (12 points, p
+    = 0.0002), pO2 RBC from 64.6 to 38.2 (9 points, p = 0.002) and pO2 Inter RBC from 36.9 to 19.5 (9
+    points, p = 0.002), the printed p values. It holds with one value per mouse (p = 0.002, 0.008, 0.008)
+    and with the two mice Fig4.m leaves out.'
+  deviations:
+  - The resting mean starts at 1 s, where the stored traces start.
+- claim: fig4b-inter-rbc-halves
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4b-inter-rbc-halves
+  measured: 47.01
+  notes: pO2 Inter RBC falls by 47.0% (group means) or 47.5% (mean of each point's change), within 45
+    to 55%. Single points fall by 30 to 72%. With one value per mouse the fall is 49.0 or 49.6%.
+- claim: fig4-hemoglobin-saturation
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4-hemoglobin-saturation
+  measured:
+  - 75.48
+  - 45.15
+  notes: With the Hill curve of ref. 38 the mean of the points' saturations is 75.5% with oxygen and 45.2%
+    without, both within tolerance of 73 and 42%. At the group mean pO2 RBC it is 77.4 and 46.7%, the
+    second just outside (46.2%). The saturations stored in the dataset follow the same curve, and their
+    mean over the six mice with odor sessions is 73.5 and 42.2%, the printed values.
+  deviations:
+  - Saturation is computed with the Hill equation, coefficient 2.59 and P50 40.2 mmHg, from the Methods
+    of ref. 38 (doi:10.7554/eLife.12024), "Hemoglobin saturation (So2) was estimated from Po2 RBC using
+    the Hill equation, with a Hill coefficient (2.59) and P50 (40.2 mm Hg)".
+- claim: fig4c-resting-velocity-flow-rise
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4c-resting-velocity-flow-rise
+  notes: Without supplementation velocity rises from 0.45 to 0.62 mm/s (12 points, p = 0.0046) and flow
+    from 37.1 to 51.9 RBC/s (9 points, p = 0.0195), the printed 0.005 and 0.02. With one value per mouse
+    p is 0.020 and 0.039.
+- claim: fig4af-odor-responses-reduced
+  outcome: partially_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4af-odor-responses-reduced
+  notes: In the mouse of Figure 4A all three responses are smaller without oxygen by both measures, and
+    the pO2 response keeps 24% of its maximum and none of its area. Averaged over mice, the pO2 response
+    is suppressed (36% of the maximum, 39% of the area remain) and velocity is smaller by both measures,
+    though barely by area (98%). Flow has a smaller maximum (86%) but a larger area (123%), and only 1
+    of 6 mice has a smaller flow area. Question for the authors. Is a response reduced by its maximum
+    or by its area?
+  deviations:
+  - Assumption, the size of a response is its maximum or its area after 10 s (the two readings of the
+    criterion). The paper names no measure. By the maximum alone all responses are smaller; by the area
+    the mean flow response is larger.
+  assumed: true
+- claim: fig4d-calcium-unchanged
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4d-calcium-unchanged
+  notes: Neither the time to peak (median 0.25 s earlier without oxygen, p = 0.356) nor the amplitude
+    (median ratio 1.22, p = 0.203) differs by the paper's test, with the printed p values of 0.36 and
+    0.2. The amplitude is larger without oxygen in 7 of 9 mice, so with nine mice a rise of this size
+    cannot be excluded.
+- claim: fig4e-onsets-unchanged
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4e-onsets-unchanged
+  notes: 'Onsets do not differ by the paper''s test: velocity 0.08 s earlier without oxygen (median, p
+    = 0.43, printed 0.4) and flow 0.23 s earlier (p = 0.30). The printed flow p of 0.11 comes out (0.109)
+    only when a session with oxygen is averaged into M1514''s condition without oxygen, as Fig4.m does;
+    the conclusion is the same.'
+  deviations:
+  - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
+    of the scripts.
+  - M1514 without oxygen is the average of its two sessions without oxygen. Fig4.m averages one of them
+    with a session with oxygen.
+- claim: fig4f-vascular-responses-slower
+  outcome: partially_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4f-vascular-responses-slower
+  notes: The mean velocity and flow responses peak later without oxygen (by 1.0 and 3.2 s), but their
+    onsets are earlier (by 0.31 and 0.77 s), also with a fit window of 8 to 15 s. The calcium time to
+    peak does not differ (p = 0.36). The two readings of "slower" point in opposite directions. The criterion
+    names no outcome for this case, and it is recorded, as an assumption, as holding in part. Question
+    for the authors. Does slower refer to the time of the peak, the onset, or the slope of the rise?
+  deviations:
+  - Assumption, slower is measured by the time of the maximum and by the onset (the two readings of the
+    criterion), and a split between them counts as holding in part. The criterion names no outcome for
+    a split, and the paper names no measure.
+  - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
+    of the scripts.
+  assumed: true
+- claim: fig4g-dip-slightly-larger
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig4g-dip-slightly-larger
+  measured:
+  - 0.3308
+  - 0.4673
+  - 0.1364
+  notes: The dip is 0.331 SD with and 0.467 SD without oxygen supplementation, larger by 0.136 SD, all
+    within tolerance of 0.34, 0.47 and 0.14. It is significant in both conditions under every seed and
+    reading. The paper does not test the difference. The dip is deeper without oxygen in only 5 of the
+    10 mice, and a signed rank test across mice gives p = 0.63.
+  deviations:
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+- claim: discussion-peak-response
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:discussion-peak-response
+  measured: 2.668
+  notes: The mean trace of the 14 mice peaks at 2.67 SD (paper 2.5), at 16.4 s. The other reading, the
+    mean of each mouse's own maximum, gives 3.94 SD, with one mouse at 12.6.
+- claim: fig5b-awake-capillary-no-dip
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig5b-awake-capillary-no-dip
+  notes: Over 16 glomeruli of awake mice the value in the dip window is 0.011 SD below baseline, well
+    inside the 95% CI (P = 0.45 to 0.46), under every reading and seed. Keeping the six acquisitions that
+    a missing baseline value removes gives 0.052 SD, also not significant.
+  deviations:
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+  - Acquisitions with a missing value in the baseline are left out, as the Z-score in the scripts makes
+    them missing. Keeping them is shown as a variant.
+- claim: fig5b-awake-tissue-no-dip
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig5b-awake-tissue-no-dip
+  notes: 'By the criterion''s test the value in the dip window, 0.135 SD below baseline over 9 glomeruli,
+    is not below the lower limit of the 95% CI (-0.151 to -0.155) under any of the five seeds. The margin
+    is small and the result depends on the test: with the values of the mean trace alone, or with the
+    bootstrap of the paper''s scripts (P = 0.003 to 0.004), the same dip is significant. Three of the
+    nine glomeruli have a significant dip of their own (one of them shows no increase after it), which
+    does not fit the statement that the increases were never preceded by a detectable decrease. Counting
+    the repeated trace twice does not change the outcome.'
+  deviations:
+  - The dip window leaves out its two end points (10.5 and 11.5 s), as Fig2.m does; the Methods do not
+    say whether they count. Counting them is shown as a variant.
+  - The bootstrap uses the protocol's five seeds; the scripts set none that could be matched.
+  - The pO2 trace stored as two acquisitions of mouse 1951 is counted once. Fig5.m counts it twice, which
+    is shown as a variant.
+- claim: fig5b-tissue-po2-increases
+  outcome: partially_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig5b-tissue-po2-increases
+  notes: pO2 rises by both readings in 8 of 9 glomeruli. The exception, mouse 1952 on 11 May 2021, has
+    a mean change of -0.53 SD and a maximum below its highest baseline value. Question for the authors.
+    What counted as an increase, and was the glomerulus of mouse 1952 of 11 May 2021 taken as one?
+  deviations:
+  - Assumption, an increase is a mean above zero after 10 s, or a maximum above the highest value before
+    it (the two readings of the criterion). The paper gives no threshold. Both give the same eight glomeruli.
+  - The pO2 trace stored as two acquisitions of mouse 1951 is counted once.
+  assumed: true
+- claim: fig5b-calcium-unchanged-by-lesion
+  outcome: not_reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig5b-calcium-unchanged-by-lesion
+  notes: R2 between the average calcium traces before and after the lesion is 0.51 with the glomeruli
+    Fig5.m averages and 0.48 with the three measured both before and after, against a threshold of 0.873.
+    The traces are correlated (0.72 and 0.71). Noise is part of the reason, as the averages rest on few
+    acquisitions (baseline SD of 19 to 20% of the maximum before the lesion), but smoothing over 0.5 s
+    gives only 0.64 and 0.65. The measure and threshold are assumptions taken from Figure 1C, as the paper
+    gives none here. Question for the authors. How was the calcium response judged unchanged by the lesion,
+    and which four glomeruli were averaged?
+  deviations:
+  - Assumption, agreement is R2 from 5 to 15 s with a threshold of 0.873, taken from Figure 1C, the only
+    measure the paper uses for calcium traces it calls superimposable.
+  - Three glomeruli have calcium before the lesion, where the legend says four.
+  assumed: true
+- claim: fig5b-tissue-delayed
+  outcome: reproduced
+  notebook: reproduce_aydin_2022.ipynb
+  output: claim:fig5b-tissue-delayed
+  notes: pO2 starts to rise at 1.87 s in capillaries and 2.42 s in tissue. The delay is significant in
+    the four paired glomeruli (0.59 to 1.47 s, p = 0.007) and between all fitted sites (p = 0.030), close
+    to the printed 0.006 and 0.025; with the repeated trace counted twice, as in the scripts, p is 0.0066
+    and 0.0256. The seven averages the scripts do not fit give poor fits (R2 0.14 to 0.69), two with an
+    onset before the calcium. Question for the authors. Why were seven of the 25 averages not fitted?
+  deviations:
+  - Sigmoid fits use SciPy least squares in place of MATLAB's fit, with the windows and starting values
+    of the scripts.
+  - The pO2 trace stored as two acquisitions of mouse 1951 is counted once. Fig5.m counts it twice, which
+    is shown as a variant.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: In awakeData.mat, tissue pO2 acquisitions d30 and d31 of mouse 1951 on 20 May 2021 (tissue_po2filtre)
+    hold the same trace at all 281 points, while the calcium traces filed under the same two numbers differ
+    (correlation 0.07). One recording is stored as two, and the pO2 of one of the acquisitions is missing.
+    The effect on the results tested here is small.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-duplicate-tissue-trace
+- kind: metadata_insufficient
+  severity: major
+  statement: The stored Delta and ZScore traces use a baseline of 5 to 10 s in 8 of the 17 main sessions
+    and of 1 to 10 s in the other 9, where the Methods say the first 10 s. Each session's Meta field records
+    its window, but nothing says that sessions differ. Recomputing with the other window changes a Z-score
+    by up to 0.16 to 0.75 SD, depending on the session.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-zscore-baseline
+- kind: other
+  about: data
+  severity: major
+  statement: In session M1449_090221, which the paper does not use, one flow acquisition is identical
+    between the CapStart and CapEnd conditions in two odor conditions (ET_1p5V_2sec_N9 and ET_50perc_2sec_N1),
+    while the pO2 of the two capillary ends differs by 25 to 36 mmHg at its largest. The files do not
+    say whether one flow recording was meant to stand for both ends.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-repeated-sessions
+- kind: metadata_insufficient
+  severity: major
+  statement: The sessions M1854_160321_Flow, M1951_110321_Flow, M1952_070421_Flow and M1951_220721_PM_Flow
+    repeat recordings of the sessions of the same names without _Flow (for example 6 calcium, 6 velocity
+    and 10 pO2 traces of M1951_110321). Nothing says so, and a user who pools all sessions counts these
+    recordings twice.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-repeated-sessions
+- kind: metadata_insufficient
+  severity: major
+  statement: The record has no description of its files. The odor concentration is coded as a voltage
+    (1p5V, 200mV, 20mV, 4mV) that only comments in the paper's scripts tie to 6%, 1%, 0.1% and 0.02%;
+    the labels of the awake recordings (B6_10p, B6_20p, B8_20p), N1 and N9, and the layout of the matrices
+    are not explained anywhere.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-condition-labels
+- kind: data_missing
+  severity: major
+  statement: awakeData.mat holds calcium before the lesion for three glomeruli (mouse 1951 on 6 and 20
+    May 2021, mouse 1952 on 23 July 2021), where the legend of Figure 5B says four.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-calcium-dates
+- kind: metadata_error
+  severity: major
+  statement: The calcium after the lesion of mouse 1952 is filed under 21 July 2021, but its acquisition
+    numbers (d07 to d12, and d08) are among those of the tissue pO2 recorded on 23 July, and there is
+    no pO2 of 21 July. This is consistent with a wrong date in the field names; the files do not settle
+    it.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-calcium-dates
+- kind: format_error
+  severity: minor
+  statement: Some resampled traces run on past the end of the recording and hold extrapolated values there,
+    up to 10^13 in size. This affects M1854_090321 after about 30 s, velocity of M1509_261020 after 49
+    s, and one flow acquisition of M1854_160321_Flow (Glom2) after 9.4 s, which covers its odor period.
+    One pO2 Inter RBC trace of M1514_051120 without oxygen holds an infinite value at 58 s.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-implausible-values
+- kind: other
+  about: data
+  severity: minor
+  statement: 56 of 27,237 pO2 Inter RBC points differ from both neighbors by more than 100 mmHg, the size
+    of change the Methods give for removing points as out of range. The aligned traces have as many points
+    as the raw ones, so the files do not show which points were removed.
+  notebook: reproduce_aydin_2022.ipynb
+  output: finding-out-of-range-points
+- kind: selection_undocumented
+  about: paper
+  statement: Three sessions with 6% ethyl tiglate and pO2 (M1397_131020, M1952_180321, M1954_190321) and
+    the capillary-end session M1514_231220 are in the dataset but not in the lists of Figure 2, and mouse
+    M1512, recorded with and without oxygen, is not in Figures 4B, 4F and 4G. The paper gives no reason.
+    Adding the first three to Figure 2A, or M1512 to Figures 4B and 4G, does not change those results.
+- kind: code_mismatch
+  statement: SuppFig1.m applies the index lists of Fig2.m to mice listed in another order, so SI Appendix
+    Figure 1D compares other groups than those of Figure 2B. The printed p values (0.36 and 0.69) come
+    from these groups (0.365 and 0.686 here); with the groups of Figure 2B they are 0.29 and 0.41. The
+    conclusion does not change.
+- kind: code_mismatch
+  statement: For mouse M1514 without oxygen, Fig4.m averages a session without oxygen with one with oxygen.
+    The printed p value of the flow onset in Figure 4E (0.11) comes from this (0.109 here); with both
+    sessions without oxygen it is 0.30. The conclusion does not change.
+- kind: code_mismatch
+  statement: In the calcium panel of Figure 5B, Fig5.m overwrites one vessel glomerulus with another,
+    loads the same tissue recordings of mouse 1951 twice, and leaves a column of zeros in one tissue glomerulus.
+- kind: code_mismatch
+  statement: The scripts' bootstrap is not the one the Methods describe. It draws one value per time point
+    of the baseline (1 to 10 s), where the Methods draw 40. It gives the printed P of 0 in Figure 2A (at
+    most 0.0001 here) and 0.9 in Figure 3C (0.89); with the Methods' version P is 0.006 to 0.007 and 0.78
+    to 0.79. In Figure 2B the script also applies a Bonferroni correction that the text does not mention.
+- kind: methods_unavailable
+  statement: The paper names no measure or threshold for several statements, and the outcomes here rest
+    on assumptions. Questions for the authors. (1) What counted as a glomerulus responding at the lowest
+    concentration? (2) Which measure of response size does the statement on concentration rest on? (3)
+    What were the bins of Figure 1F compared with? (4) Do the points at exactly 10.5 and 11.5 s belong
+    to the dip window, and was the bootstrap of the figures that of the Methods or that of the scripts?
+    (5) Which points were removed as out of range, and are they still in the deposited traces? (6) Is
+    a response reduced by its maximum or by its area? (7) Does slower refer to the time of the peak, the
+    onset, or the slope of the rise? (8) What counted as an increase, and was the glomerulus of mouse
+    1952 of 11 May 2021 taken as one? (9) How was the calcium response judged unchanged by the lesion,
+    and which four glomeruli were averaged? (10) Why were seven of the 25 averages not fitted?
