@@ -420,6 +420,27 @@ def preprocess_for_rslds(X):
     return zscore(matlab_smooth(X, 10))
 
 
+SSM_COMMIT = "eb6c8aa33e5311d3564075807dec340759dd8081"
+
+
+def ensure_ssm():
+    """Install ssm at SSM_COMMIT into this kernel's environment if it is not there.
+
+    ssm's setup.py imports numpy and Cython but declares no build dependencies, so it cannot be
+    built in the isolated build that installing the lock file uses; it is built here without
+    isolation, against the locked numpy, Cython and setuptools (as in entries/mountoufaris-2024)."""
+    import importlib
+    import importlib.util
+    import subprocess
+    import sys
+    if importlib.util.find_spec("ssm") is None:
+        subprocess.run(["uv", "pip", "install", "--quiet", "--python", sys.executable,
+                        "--no-build-isolation", "--no-deps",
+                        f"ssm @ git+https://github.com/lindermanlab/ssm@{SSM_COMMIT}"], check=True)
+        importlib.invalidate_caches()
+    return SSM_COMMIT
+
+
 def fit_rslds(args):
     """Fit one rSLDS as the sample code does: ssm.SLDS with K states and D latent factors,
     recurrent_only transitions (l2_penalty 130), gaussian dynamics (l2_penalty_A 300), gaussian
