@@ -256,22 +256,40 @@ def robust_line(x, y):
     return b[1], s_all, s_all * np.sqrt(np.linalg.pinv(X.T @ X)[1, 1])
 
 
-def fitted_gamma(S, T, f, a=None):
-    """loadAvalanches.m: mean duration in logarithmic size bins, avalanches strictly inside both domains.
-    With a=None the durations are not cut (S2 describes the mean duration of the avalanches in size bins)."""
-    k = (S > f["lo"]) & (S < f["hi"])
+def fitted_gamma(S, T, f, a=None, factor=FACTOR, bins="S2"):
+    """Slope of log mean duration against log size (M4): slope, stats.s, standard error of the slope.
+
+    bins="S2": every avalanche inside the size domain f enters the mean of its bin [Si, Si+1), whatever its
+    duration (S2, "the mean duration of avalanches in size bins [Si, Si+1)"). The bins start at Smin, the last
+    ends at Smax; the factor 1.2 is that of the code, and 1.5 is about that of Figure S2b.
+    bins="code": the binning of loadAvalanches.m, whose edges are the centres that logbinning.m returns and whose
+    inequalities are strict, so that avalanches on an edge and in the outer half bins are left out.
+    a: the duration domain, for the code's cut to both domains; None for no cut on duration.
+    A bin is placed at the middle of its edges, as in the code."""
+    if bins == "S2":
+        k = (S >= f["lo"] * (1 - 1e-9)) & (S <= f["hi"] * (1 + 1e-9))
+    else:
+        k = (S > f["lo"]) & (S < f["hi"])
     if a is not None:
         k &= (T > a["lo"]) & (T < a["hi"])
     if k.sum() < 10:
         return np.nan, np.nan, np.nan
     s, d = S[k], T[k] / 50.0
-    md = log_bins(s)[0]
-    x, y = [], []
-    for lo, hi in zip(md[:-1], md[1:]):
-        q = (s > lo) & (s < hi)
-        if q.any():
-            x.append((lo + hi) / 2)
-            y.append(d[q].mean())
+    if bins == "S2":
+        last = int(np.ceil(np.log(f["hi"] / f["lo"]) / np.log(factor) - 1e-6)) - 1
+        j = np.minimum(np.floor(np.log(s / f["lo"]) / np.log(factor) + 1e-9).astype(int), last)
+        edges = np.minimum(f["lo"] * factor ** np.arange(last + 2), f["hi"])
+        n = np.bincount(j)
+        b = np.flatnonzero(n)
+        x, y = (edges[b] + edges[b + 1]) / 2, np.bincount(j, d)[b] / n[b]
+    else:
+        md = log_bins(s, factor)[0]
+        x, y = [], []
+        for lo, hi in zip(md[:-1], md[1:]):
+            q = (s > lo) & (s < hi)
+            if q.any():
+                x.append((lo + hi) / 2)
+                y.append(d[q].mean())
     if len(x) < 4 or np.ptp(y) == 0:
         return np.nan, np.nan, np.nan
     return robust_line(np.log10(x), np.log10(y))
@@ -398,11 +416,18 @@ class Alternatives:
 READINGS = [(e, f, g, a) for e in ("SD", "ML") for f in ("code", "S2") for g in ("s", "SE") for a in ("overlap", "quadrature")]
 
 
-def scaling(recs, sizes, durs, cut=True, single=False):
+# How gamma is fitted. The first is M4 and S2; the others are variants.
+GAMMA = {"size alone": dict(), "size alone, bins of factor 1.5 (Figure S2b)": dict(factor=1.5),
+         "size alone, the code's bins": dict(bins="code"), "cut to both domains, as the code": dict(bins="code", cut=True)}
+
+
+def scaling(recs, sizes, durs, how="size alone", single=False):
     """Scaling relation over a condition's recordings, under every reading of M4: errors of tau and alpha (SD
     over recordings, or each fit's own error; 1.96 standard errors for a single recording, Table 1), the
     error formula, the error of the fitted gamma, and agreement. Testable: tau > 1."""
-    g = np.array([fitted_gamma(r["S"], r["T"], f, a if cut else None) for r, f, a in zip(recs, sizes, durs)])
+    kw = dict(GAMMA[how])
+    cut = kw.pop("cut", False)
+    g = np.array([fitted_gamma(r["S"], r["T"], f, a if cut else None, **kw) for r, f, a in zip(recs, sizes, durs)])
     t, al = np.array([f["tau"] for f in sizes]), np.array([a["alpha"] for a in durs])
     ok = t > 1
     pred = (t - 1) / (al - 1)
@@ -421,7 +446,8 @@ def scaling(recs, sizes, durs, cut=True, single=False):
             holds[e, f, ge, ag, k] = int((gap[ok] <= lim[ok]).sum())
     sd = lambda x: float(np.std(x, ddof=1)) if len(x) > 1 else 0.0
     return dict(gamma=float(np.nanmean(g[:, 0])), gamma_sd=sd(g[np.isfinite(g[:, 0]), 0]), pred=float(pred[ok].mean()) if ok.any() else np.nan,
-                pred_sd=sd(pred[ok]), testable=int(ok.sum()), n=len(t), holds=holds, no_gamma=int(np.isnan(g[:, 0]).sum()))
+                pred_sd=sd(pred[ok]), testable=int(ok.sum()), n=len(t), holds=holds, no_gamma=int(np.isnan(g[:, 0]).sum()),
+                each=[(round(float(x), 2), round(float(q), 2) if u else None) for x, q, u in zip(g[:, 0], pred, ok)])
 
 
 def mean_sd(x):

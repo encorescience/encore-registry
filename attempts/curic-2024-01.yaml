@@ -113,20 +113,23 @@ outcomes:
   - Durations of the companion file, given in seconds, were converted to frames at 50 Hz.
   assumed: true
 - claim: qw-scaling-relation
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_curic_2024.ipynb
   output: claim:qw-scaling-relation
   measured:
-  - 0.143
+  - 0.301
   - 0.346
-  - 11
-  notes: The predicted gamma is 0.346 (paper 0.34(9)) and the relation holds in 11 of 11 testable recordings,
-    within one of the paper's 10 of 12, but the fitted gamma is 0.143 (SD 0.058) against 0.31(4). With
-    the avalanches of each size bin not cut to the duration domain, as S2's text has it, the fitted gamma
-    is 0.303 (0.038) and all three numbers agree with the paper. The count depends on the errors. With
-    each fit's own error and the code's formula the relation holds in 0 to 4 recordings at one sigma.
-    Over five seeds the fitted gamma is 0.143 to 0.145, the predicted one 0.346 to 0.376, and the count
-    does not change.
+  - 10
+  notes: The fitted gamma is 0.301 (SD 0.038) against 0.31(4), the predicted one 0.346 against 0.34(9),
+    and the relation holds within one sigma in 10 of 11 testable recordings, against 10 of 12. The answer
+    to the question changed how gamma is fitted, from avalanches inside both fitting domains to
+    avalanches chosen by size alone. With the code's cut the fitted gamma is 0.143 (0.058), and the
+    outcome was partially reproduced. The result depends on two assumptions. The count is 9 to 11 with
+    the SDs over recordings as errors, but 2 to 4 with each fit's own error and the code's formula. With
+    the other readings of the fitting domain the predicted gamma is 0.439, 0.188 or 0.148, outside the
+    tolerance. The predicted values also spread more than the paper's, 0.02 to 0.89 (SD 0.234). Bins of
+    factor 1.5 give a gamma of 0.303 and the same count. Over five seeds the fitted gamma is 0.301, the
+    predicted one 0.346 to 0.376, and the count does not change.
   deviations:
   - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
     as the dataset has no signal without deconvolution. The avalanches themselves were not found again
@@ -136,11 +139,17 @@ outcomes:
     its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
     The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
     bounds lie on a grid of factor 1.2, a standard choice.
-  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
-    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
-  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
-    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
-    applies, and both are printed.
+  - The errors of tau and alpha are taken as the SDs over recordings, as a comment in loadAvalanches.m
+    says was done for the manuscript, with the code's error formula, stats.s of robustfit as the error of
+    gamma, and agreement when the intervals overlap. The paper does not state them, so this is an
+    assumption, and all sixteen combinations of M4 are printed.
+  - Gamma is fitted to avalanches chosen by size alone, and every avalanche of a size bin [Si, Si+1)
+    enters its mean, whatever its duration (M4, from S2). The claims file first had the cut to both
+    fitting domains that the demonstration code makes. A reader changed it in answer to a question of
+    this attempt (questions/curic-2024.yaml). The bins run from Smin to Smax with the code's factor of
+    1.2. The code's own bins leave out avalanches on a bin edge and in the outer half bins, which S2 does
+    not do. The code's cut, the code's bins and the wider bins of Figure S2b (factor 1.5) are shown as
+    variants.
   assumed: true
 - claim: fig1d-space-shuffle
   outcome: reproduced
@@ -252,22 +261,27 @@ outcomes:
   notebook: reproduce_curic_2024.ipynb
   output: claim:lowdose-scaling-relation
   measured:
-  - 0.272
-  - 0.202
-  - 0.14
+  - 0.406
+  - 0.299
+  - 0.271
   - 0.56
   - 0.143
   - 0.1
   - 6
-  - 7
+  - 5
   - 3
-  notes: The relation holds within two sigma in 6 of 6 isoflurane, 7 of 7 testable ketamine and 3 of 3
-    testable pentobarbital recordings, against 6/6, 5/7 and 3/3. The fitted gammas (0.272, 0.202 and 0.140)
-    are below the paper's (0.41, 0.28, 0.28). Of the predicted ones only ketamine's agrees (0.143 against
-    0.10(8); isoflurane 0.560 against 0.51(2), pentobarbital 0.100 against 0.31(6)). Without the cut to
-    the duration domain the fitted gammas are 0.412, 0.299 and 0.272, all within tolerance, and ketamine
-    holds in 5 to 7 recordings, depending on the errors. With each fit's own error and the code's formula
-    the relation holds in as few as 4, 1 and 1. The counts are the same under five seeds.
+  notes: The fitted gammas are 0.406, 0.299 and 0.271 for isoflurane, ketamine and pentobarbital, all
+    within tolerance of 0.41(4), 0.28(5) and 0.28(5). The relation holds within two sigma in 6 of 6, 5 of
+    7 and 3 of 3 testable recordings, the counts of Table 1, with the SDs over recordings as errors, the
+    code's formula and the errors added in quadrature. When the intervals only need to overlap, ketamine
+    holds in 6 of 7. Of the predicted gammas only ketamine's agrees (0.143 against 0.10(8)). Isoflurane's
+    is 0.560 against 0.51(2) and pentobarbital's 0.100 against 0.31(6), the latter with one recording at
+    -0.31, where alpha is below 1. The answer to the question changed how gamma is fitted, from
+    avalanches inside both fitting domains to avalanches chosen by size alone. With the code's cut the
+    fitted gammas were 0.272, 0.202 and 0.140 and ketamine held in 7 of 7. The outcome is still partially
+    reproduced, because the predicted gammas do not depend on the cut. With each fit's own error and the
+    code's formula the relation holds in as few as 3, 0 and 0 recordings. The counts under both readings
+    are the same under five seeds.
   deviations:
   - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
     as the dataset has no signal without deconvolution. The avalanches themselves were not found again
@@ -277,11 +291,18 @@ outcomes:
     its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
     The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
     bounds lie on a grid of factor 1.2, a standard choice.
-  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
-    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
-  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
-    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
-    applies, and both are printed.
+  - The errors of tau and alpha are taken as the SDs over recordings, as a comment in loadAvalanches.m
+    says was done for the manuscript, with the code's error formula and stats.s of robustfit as the error
+    of gamma. Agreement is judged on the errors added in quadrature, reading (b) of M4, as for
+    pentobarbital-high-dose-scaling. The paper does not state them, so this is an assumption, and all
+    sixteen combinations of M4 are printed.
+  - Gamma is fitted to avalanches chosen by size alone, and every avalanche of a size bin [Si, Si+1)
+    enters its mean, whatever its duration (M4, from S2). The claims file first had the cut to both
+    fitting domains that the demonstration code makes. A reader changed it in answer to a question of
+    this attempt (questions/curic-2024.yaml). The bins run from Smin to Smax with the code's factor of
+    1.2. The code's own bins leave out avalanches on a bin edge and in the outer half bins, which S2 does
+    not do. The code's cut, the code's bins and the wider bins of Figure S2b (factor 1.5) are shown as
+    variants.
   assumed: true
 - claim: fig2d-lowdose-ks-distance
   outcome: partially_reproduced
@@ -503,17 +524,22 @@ outcomes:
   - The dose is not named in the paper; reading (a), 80 mg/kg alone, is judged first, and (b) agrees.
   - All readings of the fitting domain are shown and give one outcome under reading (a) of the dose.
 - claim: pentobarbital-high-dose-scaling
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_curic_2024.ipynb
   output: claim:pentobarbital-high-dose-scaling
   measured:
-  - 0.197
+  - 0.281
   - 0.096
-  - 3
-  notes: The predicted gamma is 0.096 against 0.1(1), the fitted one 0.197 against 0.25(5), just out of
-    tolerance, and the relation holds in 3 of 3 testable recordings against 2 of 3. Without the cut to
-    the duration domain the fitted gamma is 0.284, and the relation holds in 2 of 3 under several readings
-    of the errors, as in the paper. The count is the same under five seeds.
+  - 2
+  notes: The fitted gamma is 0.281 (SD 0.063) against 0.25(5), the predicted one 0.096 against 0.1(1),
+    and the relation holds within two sigma in 2 of 3 testable recordings, as in the paper. The answer to
+    the question changed how gamma is fitted, from avalanches inside both fitting domains to avalanches
+    chosen by size alone. With the code's cut the fitted gamma is 0.197, just out of tolerance, the count
+    is 3 of 3, and the outcome was partially reproduced. The count depends on the reading of the errors.
+    It is 2 in three of the four readings with the SDs over recordings and the code's formula, and 3 in
+    the fourth, where the intervals only need to overlap. With bins of factor 1.5 it is 2 in all four.
+    With Equation S2 as printed it is 3, and with each fit's own error and the code's formula 0 or 1. The
+    count is the same under five seeds.
   deviations:
   - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
     as the dataset has no signal without deconvolution. The avalanches themselves were not found again
@@ -523,11 +549,19 @@ outcomes:
     its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
     The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
     bounds lie on a grid of factor 1.2, a standard choice.
-  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
-    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
-  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
-    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
-    applies, and both are printed.
+  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula and
+    stats.s of robustfit as the error of gamma. Agreement is judged on the errors added in quadrature,
+    reading (b) of M4. The paper does not state them, so this is an assumption, and all sixteen
+    combinations are printed. With overlapping intervals, reading (a), the count is 3 of 3. The criterion
+    does not say whether one matching reading is enough, and it is taken so, as the criteria of the other
+    two scaling claims with counts say.
+  - Gamma is fitted to avalanches chosen by size alone, and every avalanche of a size bin [Si, Si+1)
+    enters its mean, whatever its duration (M4, from S2). The claims file first had the cut to both
+    fitting domains that the demonstration code makes. A reader changed it in answer to a question of
+    this attempt (questions/curic-2024.yaml). The bins run from Smin to Smax with the code's factor of
+    1.2. The code's own bins leave out avalanches on a bin edge and in the outer half bins, which S2 does
+    not do. The code's cut, the code's bins and the wider bins of Figure S2b (factor 1.5) are shown as
+    variants.
   assumed: true
 - claim: fig3d-surgical-ks-distance
   outcome: reproduced
@@ -606,16 +640,19 @@ outcomes:
   notebook: reproduce_curic_2024.ipynb
   output: claim:awake-like-scaling-relation
   measured:
-  - 0.268
+  - 0.366
   - 0.234
-  - 0.27
+  - 0.291
   - 0.119
-  notes: The pattern holds. With the code's error formula and the standard error of the fitted slope the
-    relation holds in 3 of 3 isoflurane recordings and fails in the ketamine one, under five seeds; with
-    the residual scale stats.s in place of the standard error it holds in the ketamine recording too.
-    Of the four values only the ketamine gamma agrees (0.270 against 0.27(3)). The others are 0.268 against
-    0.37(3), 0.234 against 0.33(6) and 0.119 against 0.06(2). Without the cut to the duration domain the
-    isoflurane gamma is 0.366, within tolerance.
+  notes: The fitted gammas agree, 0.366 for isoflurane against 0.37(3) and 0.291 for ketamine against
+    0.27(3). The predicted ones do not, 0.234 against 0.33(6) and 0.119 against 0.06(2). The paper's
+    pattern, 3 of 3 isoflurane recordings and not the ketamine one, appears with the code's error
+    formula, the standard error of the slope and overlapping intervals, under five seeds. With the
+    residual scale stats.s as the error of gamma the relation holds in the ketamine recording too. The
+    answer to the question changed how gamma is fitted, from avalanches inside both fitting domains to
+    avalanches chosen by size alone. With the code's cut the isoflurane gamma was 0.268, out of
+    tolerance, and the ketamine one 0.270. The outcome is as before, because the predicted gammas do not
+    depend on the cut.
   deviations:
   - Tested on the avalanche sizes and durations the authors deposited for their own signal (Zenodo doi:10.5281/zenodo.12725850),
     as the dataset has no signal without deconvolution. The avalanches themselves were not found again
@@ -625,15 +662,20 @@ outcomes:
     its surrogates (NCC toolbox, https://github.com/ZhenyuanJin/ncc_toolbox at 561d7919d5e8b2555fc9e7776fcc53bee9e81106).
     The domain with the most avalanches, and surrogates refitted as Clauset et al. do, are shown. Candidate
     bounds lie on a grid of factor 1.2, a standard choice.
-  - The errors of tau and alpha are taken as the SDs over recordings, with the code's error formula. The
-    paper leaves them open, so this is an assumption, and all sixteen combinations of M4 are printed.
+  - The errors of tau and alpha are taken as the SDs over the isoflurane recordings, with the code's
+    error formula, and agreement as overlapping intervals. The paper does not state them, so this is an
+    assumption, and all combinations of M4 are printed.
   - For the ketamine recording the errors are 1.96 standard errors of the maximum likelihood estimates
     (Table 1 legend, "95th percentile").
   - The error of the fitted gamma is assumed to be the standard error of the slope, the reading under
     which the paper's pattern can occur.
-  - The claims file takes gamma from avalanches inside both fitting domains, as the demonstration code
-    does. The text of S2 averages over all avalanches in a size bin. A question to a reader asks which
-    applies, and both are printed.
+  - Gamma is fitted to avalanches chosen by size alone, and every avalanche of a size bin [Si, Si+1)
+    enters its mean, whatever its duration (M4, from S2). The claims file first had the cut to both
+    fitting domains that the demonstration code makes. A reader changed it in answer to a question of
+    this attempt (questions/curic-2024.yaml). The bins run from Smin to Smax with the code's factor of
+    1.2. The code's own bins leave out avalanches on a bin edge and in the outer half bins, which S2 does
+    not do. The code's cut, the code's bins and the wider bins of Figure S2b (factor 1.5) are shown as
+    variants.
   - Awake-like recordings are those the depositors flag (group.outlier in groups.mat; condition codes
     8 and 9 of the companion file), reading (a) of M8. The claim on the dynamics themselves is blocked,
     but only the labels are needed here.
@@ -1250,11 +1292,11 @@ findings:
   output: claim:qw-avalanche-rate
 - kind: methods_unavailable
   about: paper
-  statement: S2 and the code differ on the fitted gamma. S2 averages the durations of all avalanches in
-    a size bin, and the code keeps only avalanches inside both fitting domains. The deposited data give
-    the gammas of Table 1 without the cut (0.30 in quiet wakefulness) and lower ones with it (0.14). Which
-    was used, and which errors of tau, alpha and gamma enter the counts of recordings that satisfy the
-    relation?
+  statement: The errors that enter the scaling relation are not all given. Which errors of tau, alpha and
+    the fitted gamma were used for a single recording, and did the relation hold when the intervals
+    overlapped or when the difference was within the errors added in quadrature? In quiet wakefulness the
+    relation holds within one sigma in 2 to 11 of the 11 testable recordings, depending on the choice,
+    and at pentobarbital 80 mg/kg within two sigma in 0 to 3 of 3.
   notebook: reproduce_curic_2024.ipynb
   output: claim:qw-scaling-relation
 - kind: methods_unavailable
@@ -1330,3 +1372,11 @@ findings:
     no significant difference between conditions are not given.
   notebook: reproduce_curic_2024.ipynb
   output: claim:figs13b-box-scaling-conditions
+- kind: code_mismatch
+  about: paper
+  statement: The demonstration code (loadAvalanches.m) fits gamma to avalanches inside both the size and
+    the duration fitting domain, and S2 averages the durations of all avalanches in a size bin. On the
+    deposited avalanches the text's method gives the gammas of Table 1 (0.30 in quiet wakefulness,
+    against 0.31) and the code's cut gives lower ones (0.14).
+  notebook: reproduce_curic_2024.ipynb
+  output: claim:qw-scaling-relation

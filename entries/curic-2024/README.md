@@ -7,7 +7,7 @@ pentobarbital. The paper's main results use the signal before deconvolution. The
 avalanches ("elsewhere") are tested on the lists the authors deposited in
 [ZENODO:12725850](https://doi.org/10.5281/zenodo.12725850).
 
-Of the paper's 51 claims, 17 reproduced, 20 reproduced in part, 8 did not reproduce and 6 are blocked. Both link claims hold.
+Of the paper's 51 claims, 19 reproduced, 18 reproduced in part, 8 did not reproduce and 6 are blocked. Both link claims hold.
 
 | Claim | Data | Outcome |
 |---|---|---|
@@ -15,7 +15,7 @@ Of the paper's 51 claims, 17 reproduced, 20 reproduced in part, 8 did not reprod
 | qw-avalanche-rate | elsewhere | reproduced |
 | fig1d-qw-size-exponent | elsewhere | reproduced |
 | s2-qw-duration-exponent | elsewhere | reproduced |
-| qw-scaling-relation | elsewhere | partially reproduced |
+| qw-scaling-relation | elsewhere | reproduced |
 | fig1d-space-shuffle | dataset | reproduced |
 | temporal-shuffle-system-sized | dataset | reproduced |
 | fig2b-lowdose-pcf-unchanged | dataset | partially reproduced |
@@ -34,7 +34,7 @@ Of the paper's 51 claims, 17 reproduced, 20 reproduced in part, 8 did not reprod
 | isoflurane-larger-radius-no-change | dataset | partially reproduced |
 | pentobarbital-high-dose-exponents | elsewhere | reproduced |
 | pentobarbital-exponent-differs-from-qw | elsewhere | reproduced |
-| pentobarbital-high-dose-scaling | elsewhere | partially reproduced |
+| pentobarbital-high-dose-scaling | elsewhere | reproduced |
 | fig3d-surgical-ks-distance | elsewhere | reproduced |
 | awake-like-ketamine-rate | elsewhere | partially reproduced |
 | awake-like-exponents | elsewhere | partially reproduced |
@@ -71,7 +71,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 - Claims on the paper's avalanches use the lists the authors deposited, not avalanches found again. The other claims use the deconvolved trace of one hemisphere in place of the filtered signal of two.
 - Avalanche events on the deconvolved trace are frames where it rises, the rule of the deposit's sample code.
-- The largest power-law domain is the widest in Smax/Smin, with KS p-values as the code's function gives them. The KS distance is taken inside the quiet wakefulness fitting domain. Gamma is fitted to avalanches inside both fitting domains, as the claims file and the code have it. S2's text does not make this cut, and without it the gammas agree with Table 1; this is asked of a reader.
+- The largest power-law domain is the widest in Smax/Smin, with KS p-values as the code's function gives them. The KS distance is taken inside the quiet wakefulness fitting domain. Gamma is fitted to avalanches chosen by size alone, as S2 has it and as a reader amended the claims file to say. The demonstration code also cuts on duration, and with that cut the gammas fall below Table 1. The errors in the scaling relation are assumed, and the counts of recordings that satisfy it depend on them.
 - The awake-like recordings are those the depositors flag. The dynamics behind the flags could not be tested.
 
 ## The dataset
