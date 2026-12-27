@@ -8,7 +8,7 @@ paper's 41 claims can be tested.
 | Claim | Outcome |
 |---|---|
 | Multi-unit activity becomes selective at 125 ms | Reproduced, on an assumption |
-| The LFP shows a broad-band power increase in all four conditions | Reproduced |
+| The LFP shows a broad-band power increase in all four conditions | Reproduced; not established below 30 Hz |
 | Average high-gamma power is higher for intact than for scrambled images | Reproduced |
 | Single-unit responses rise with stimulus rank, scrambled controls do not (Table 2) | Reproduced |
 | Single-unit half-maximum at rank 17 (shapes) and 16 (lines) | Reproduced |
@@ -19,7 +19,7 @@ paper's 41 claims can be tested.
 | No high-gamma tuning for scrambled controls | Not reproduced, on an assumption |
 | Neighboring electrodes share little of the shape preference | Reproduced |
 | Receptive fields of 473 square degrees on average | Not reproduced |
-| The average receptive field includes the fovea and both hemifields | Reproduced |
+| The average receptive field includes the fovea and both hemifields | Reproduced, on an assumption |
 | 3D preference is kept at every position in depth | Partially reproduced |
 | Position of the arrays in the fMRI activations (two claims) | Blocked: metadata insufficient |
 | Counts, latencies and tests over units, channels or trials, example units, behavior (25 claims) | Blocked: data missing |
@@ -32,10 +32,11 @@ curves follow from the recordings.
 
 Checks that were made: the files' MD5 digests against Dryad's list, the shape of every array, the time of stimulus onset from the
 normalization of the LFP, duplicate channels (none), the Figure 2 workbook against the `.mat` files, and all 28 rows of Table 2
-against regressions on the deposited means.
+against regressions on the deposited means. The baseline-normalized LFP power was also compared with simulated noise that holds no
+response, because the normalization raises the average above 1 by itself.
 
 The attempt record, with the reasons, the differences from the paper's method and the problems found in the data, is
 [`attempts/decramer-2019-01.yaml`](../../attempts/decramer-2019-01.yaml).
 
-- `reproduce_decramer_2019.ipynb`: the analysis. It takes about two minutes.
+- `reproduce_decramer_2019.ipynb`: the analysis. It takes about three minutes.
 - `loc_arrays.py`: reading the files, and the measures. Other notebooks on this dataset can import it.

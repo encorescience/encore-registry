@@ -13,6 +13,9 @@ Where the parameters come from:
   patient 1 it is exactly 1 over samples 0 to 199 and in patient 2 over samples 0 to 99, at 1,000 Hz.
 - BANDS below 80 Hz: the conventional limits, a standard choice; the paper names no lower bands.
 - LOWEST, 4 Hz: ASSUMPTION. The Methods exclude the lowest frequencies without a limit.
+- TRIAL, the recorded span of a trial (ms before and after onset): the time axes of the spike files. With the
+  first and last 100 ms discarded (Methods, LFP analysis) it gives the length of the LFP files.
+- CYCLES, 7: "spectrotemporal resolution equal to 7" (Methods, LFP analysis), read as a Morlet wavelet of 7 cycles.
 - Permutations: 1,000 in the paper. 10,000 here where a Bonferroni level needs a finer p.
 """
 import hashlib
@@ -33,6 +36,8 @@ EPHYS, FMRI = "Neurophysiology_data.zip", "fMRI_Tmaps_anatomy.zip"
 README = "README_for_Neurophysiology_data.txt"
 
 ONSET = {"Pt1": 200, "Pt2": 100}
+TRIAL = {"Pt1": (300, 800), "Pt2": (200, 500)}
+CYCLES = 7
 WINDOWS = {"0-400 ms": (0, 400), "50-300 ms": (50, 300)}
 HIGH_GAMMA = (80, 120)
 LOWEST = 4
@@ -84,6 +89,65 @@ def lfp(patient):
     """{condition: power, frequency x time x channel}: trial averages, normalized to the baseline."""
     s = mat(f"{patient}_lfpspectrum.mat")["allspec"][0, 0]
     return {c: s[c] for c in CONDITIONS}
+
+
+def raw_rows(member):
+    """The rows of a workbook's first sheet as text, for reading the parsers below against."""
+    short = lambda v: "" if v is None else f"{v:g}" if isinstance(v, (int, float)) else str(v)
+    for i, r in enumerate(next(iter(sheets(member).values())), 1):
+        cells = [short(v) for v in r]
+        while cells and not cells[-1]:
+            cells.pop()
+        if cells:
+            yield f"{i:3d}: " + " | ".join(cells)
+
+
+def figure2_workbook(title):
+    """{condition: avg, se} of a block of the Figure 2 workbook: 10 bins of 50 ms from onset. Its two rows per curve are
+    the mean plus and minus se."""
+    rows = next(iter(sheets("Pt1_Pt2_nonscrambled_scrambled.xlsx").values()))
+    i = next(k for k, r in enumerate(rows) if r[0] == title)
+    out = {}
+    for k, c in enumerate(CONDITIONS):
+        up, down = (np.array(rows[i + j + 2 * k][1:11], float) for j in (2, 3))
+        out[c] = {"avg": (up + down) / 2, "se": (up - down) / 2}
+    return out
+
+
+def ratio_null(patient, slope, cut, seed, trials=1000):
+    """The mean of baseline-normalized power, frequency (1 to 120 Hz) x time, for noise with NO response.
+
+    Dividing each trial by its own baseline and then averaging gives a mean above 1 after onset even when nothing happens,
+    because the mean of 1/x is above 1/mean(x). Gaussian noise with power falling as 1/f**slope goes through the steps of
+    the Methods: Morlet wavelets of 7 cycles, 100 ms dropped at each end, division by the mean before onset. cut: the trial
+    is transformed as recorded, with zeros outside it; otherwise the noise goes on for 1 s at each side. The 50 Hz notch and
+    the rule on artefact trials are left out. Rows below LOWEST stay at 0."""
+    rng = np.random.default_rng(seed)
+    (before, after), base = TRIAL[patient], ONSET[patient]
+    n, pad, nfft = before + after, 0 if cut else 1000, 4096
+    f = np.fft.fftfreq(nfft, 1e-3)
+    amplitude = np.maximum(np.abs(f), 1.0) ** (-slope / 2)
+    out = np.zeros((120, n - 200))
+    for _ in range(trials // 50):
+        x = np.fft.ifft(np.fft.fft(rng.standard_normal((50, nfft))) * amplitude).real[:, :n + 2 * pad]
+        x = np.fft.fft(x - x.mean(1, keepdims=True), nfft)
+        for hz in range(LOWEST, 121):
+            wavelet = np.exp(-0.5 * ((f - hz) * CYCLES / hz) ** 2)
+            p = np.abs(np.fft.ifft(x * wavelet)[:, pad + 100:pad + n - 100]) ** 2
+            out[hz - 1] += (p / p[:, :base].mean(1, keepdims=True)).sum(0)
+    return out / (trials // 50 * 50)
+
+
+def exact_window(power, shortest=20):
+    """The window over which one channel's power (frequency x time) comes closest to a mean of 1 at every frequency:
+    the largest deviation over frequencies, the first sample and the length."""
+    c = np.concatenate([np.zeros((len(power), 1)), np.cumsum(power, 1, dtype=float)], 1)
+    best = (np.inf, 0, 0)
+    for n in range(shortest, power.shape[1] + 1):
+        off = np.abs((c[:, n:] - c[:, :-n]) / n - 1).max(0)
+        if off.min() < best[0] - 1e-12:
+            best = (float(off.min()), int(off.argmin()), n)
+    return best
 
 
 def rankings():
@@ -188,7 +252,8 @@ def first_of_two(above, times):
 def rf_area(m, how, extent, smooth=0.0, level="half of maximum"):
     """Area (square degrees) of the interpolated 50 x 30 degree map above a level.
     extent "centers": the 25 positions span the full 50 x 30 degrees; "cells": they are the centers of 25 cells
-    that tile it."""
+    that tile it.
+    level: "half of maximum" (of the map), "halfway from minimum to maximum", or a number."""
     from scipy.interpolate import RectBivariateSpline, RegularGridInterpolator
     from scipy.ndimage import gaussian_filter
     if smooth:
@@ -202,7 +267,7 @@ def rf_area(m, how, extent, smooth=0.0, level="half of maximum"):
     else:
         grid = np.stack(np.meshgrid(py, px, indexing="ij"), -1)
         v = RegularGridInterpolator((cy, cx), m, method=how)(grid)
-    cut = v.max() / 2 if level == "half of maximum" else (v.max() + v.min()) / 2
+    cut = level if isinstance(level, float) else v.max() / 2 if level == "half of maximum" else (v.max() + v.min()) / 2
     return float((v > cut).mean() * 50 * 30)
 
 
@@ -257,6 +322,18 @@ def place_array(patient):
     return {"patient": patient, "affine": nib.affines.apply_affine(start, point),
             "affine + nonlinear": nib.affines.apply_affine(start, point + step),
             "r affine": r(warped), "r nonlinear": r(mapping.transform(warped))}
+
+
+def plane(im, values, point, axes, half=70, step=1.0, order=1):
+    """Values of an image on a plane through a point (mm), spanned by two axes (0 x, 1 y, 2 z)."""
+    from scipy.ndimage import map_coordinates
+    r = np.arange(-half, half + step, step)
+    a, b = np.meshgrid(r, r)
+    mm = np.tile(np.asarray(point, float), (*a.shape, 1))
+    mm[..., axes[0]] += a
+    mm[..., axes[1]] += b
+    v = nib.affines.apply_affine(np.linalg.inv(im), mm)
+    return map_coordinates(values, np.moveaxis(v, -1, 0), order=order)
 
 
 def near(tm, point):

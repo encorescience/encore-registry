@@ -35,7 +35,8 @@ outcomes:
     holds the contrast. As a description, registering the MNI template to the anatomy puts the array 1.6
     to 3.5 mm from the nearest voxel above a Bonferroni threshold and below threshold itself, in both
     patients, with 2 to 5 mm between an affine and a nonlinear registration. The criterion asks about
-    4 x 4 mm, so this does not decide it.
+    4 x 4 mm, so this does not decide it. Slices through the estimated position are shown for comparison
+    with the paper's figure by eye; they decide nothing.
 - claim: fig2a-example-neuron
   outcome: blocked
   blocked_by: data_missing
@@ -103,7 +104,9 @@ outcomes:
     either condition, except 175 ms in patient 1 with the scrambled curve's standard error at its upper
     bound. With shapes alone it is 75 or 175 ms in patient 1 and 75 ms in patient 2. Readings (a) and
     (c) need values per channel, which are not deposited. Question for the authors, over what is the standard
-    error of the latency criterion taken, and is the 125 ms from the average response?
+    error of the latency criterion taken, and is the 125 ms from the average response? The Figure 2 workbook
+    differs from the .mat file in patient 1's scrambled lines (0.184 against 0.270 in the bin at 125 ms);
+    all latencies are the same with its values.
   deviations:
   - Assumed that the standard error is the one deposited with the averages, taken as over channels; the
     Methods (Spike rate analysis) say only "2 standard errors" and the claims file takes it over trials,
@@ -122,7 +125,9 @@ outcomes:
   notes: The deposit holds averages only, with no single trials, spike times or values per single unit
     (cell finding-no-trials). The LFP files hold trial averages of 163 and 268 channels, and not the other
     recorded ones, so neither the test per channel nor the count of 174 and 285 can be repeated. All channels
-    in the files have power above the baseline for shapes.
+    in the files have power above the baseline for shapes. The normalization puts power above 1 without
+    a response as well; above simulated noise there are 161 or 162 of 163 channels in patient 1 and 254
+    or 259 of 268 in patient 2, depending on the window.
 - claim: fig3-broadband-response
   outcome: reproduced
   notebook: reproduce_decramer_2019.ipynb
@@ -131,8 +136,18 @@ outcomes:
     120 Hz) at some time from 0 to 400 ms, at p < 0.01 under Bonferroni, false discovery rate and maximum-statistic
     corrections (reading a), and so does the mean over 4 to 120 Hz (reading b, corrected p = 0.0004).
     Mean power over 4 to 120 Hz is 1.74 to 2.14 times the baseline in patient 1 and 1.98 to 2.75 in patient
-    2, and is above 1 in every channel. The result is the same under all five seeds. The test treats channels
-    of one array as independent.
+    2, and is above 1 in every channel. The result is the same under all five seeds. This is the criterion's
+    test, on the paper's normalization. That normalization biases the average above 1 without any response,
+    since each trial is divided by its own baseline before averaging; simulated noise gives 1.34 to 1.42
+    (patient 1) and 1.65 to 1.73 (patient 2) for the mean over 4 to 120 Hz, and up to 4.0 in the theta
+    band. Against the simulated noise all five bands still pass in some bin and the mean over 4 to 120
+    Hz is above it by 0.28 to 1.05. The deposited power is above the noise already in the first 50 ms,
+    so a stricter reference scaled to that bin was run too. Low and high gamma pass it in all eight cases
+    and all five seeds; alpha never does, theta in one case under four seeds, beta under all five seeds
+    in one case; the mean over 4 to 120 Hz passes in seven of eight (not patient 2, scrambled lines).
+    A rise from 30 to 120 Hz is well supported and one below 30 Hz is not established. The tests treat
+    channels of one array as independent, which they are not; for the mean over 4 to 120 Hz against noise
+    the result is the same with channels in groups of 10.
   deviations:
   - The channels are the 163 and 268 in the files, close to the 164 and 269 the paper calls responsive.
   - The permutation swaps response and baseline within channels, on trial averages, as no trials are deposited;
@@ -140,6 +155,9 @@ outcomes:
   - Rows of the spectra are taken as 1 to 120 Hz and onset as the end of the window whose mean is exactly
     1, as the files give no axes. The lowest frequency used is 4 Hz; the paper gives no limit (Methods,
     LFP analysis, "Lowest frequencies had to be excluded").
+  - The simulated noise is a check that is not in the paper. It follows the Methods (LFP analysis) with
+    "spectrotemporal resolution equal to 7" read as Morlet wavelets of 7 cycles, and leaves out the 50
+    Hz notch filter and the artefact rule. It does not decide the outcome.
 - claim: fig3-high-gamma-average
   outcome: reproduced
   notebook: reproduce_decramer_2019.ipynb
@@ -151,6 +169,8 @@ outcomes:
     both windows and all five seeds. The share of channels with more power for intact stimuli is 0.88
     and 0.98 in patient 1 and 0.97 and 0.99 in patient 2. In patient 2 the difference holds in both groups
     of channels that were normalized differently. The test treats channels of one array as independent.
+    With channels in groups of 10 in file order, p is at most 0.0003. The files do not name electrodes
+    or sessions, so p-values over channels are too small as evidence.
   deviations:
   - The channels are the 163 and 268 in the files, close to the paper's responsive ones (reading b).
   - Trial labels within channels (reading a) and the artefact rule on trials could not be run, as no trials
@@ -246,7 +266,8 @@ outcomes:
   notes: Shapes 0.0489 (patient 1) and 0.0623 (patient 2), lines 0.0468 and 0.0469. The scrambled controls
     have -0.0026, -0.0005, -0.0028 and 0.0073, with 95% intervals apart from the intact ones in all four.
     Ranking and response use the same trials, so a rising curve for the intact stimuli is expected even
-    without selectivity.
+    without selectivity. The match shows that Table 2 follows from the deposited curves, not that the
+    curves follow from the recordings.
   deviations:
   - The deposit holds only the 20 means over channels per curve, so the channels, response window, normalization
     and ranking are the authors' and their readings could not be varied.
@@ -272,7 +293,8 @@ outcomes:
     have -0.0077, 0.0002, -0.0059 and -0.0005, with 95% intervals apart from the intact ones in all four.
     The value at rank 12 of the shapes of patient 2 is mistyped; with 2.242 in place of 2.420 the slope
     is 0.0892, as printed. Ranking and response use the same trials, so a rising curve for the intact
-    stimuli is expected even without selectivity.
+    stimuli is expected even without selectivity. The match shows that Table 2 follows from the deposited
+    curves, not that the curves follow from the recordings.
   deviations:
   - The deposit holds only the 20 means over channels per curve, so the channels, response window, normalization
     and ranking are the authors' and their readings could not be varied.
@@ -341,7 +363,9 @@ outcomes:
     in patients 1 and 2, all with 95% intervals below the center electrode's. They are 0.15, 0.13, 0.40
     and 0.33 of the center's slope and all above zero, so part of the preference is shared. For lines
     they are -0.0006, 0.0070, 0.0312 and 0.0305. The center's slope is raised by ranking and testing on
-    the same trials.
+    the same trials. The slope of 0.0296 is within tolerance of the printed 0.0285 and does not equal
+    it, which is not explained; a value of 1.809 for 1.733 at rank 1 would give the printed row, but that
+    is a guess.
   deviations:
   - The deposit holds only the 20 means over channels per curve, so the channels, response window, normalization
     and ranking are the authors' and their readings could not be varied.
@@ -360,7 +384,8 @@ outcomes:
     one given as measured), against 473. The largest single example is 421. Halfway between minimum and
     maximum, a rule the paper does not state, gives 556 to 641. Reading (b), all responsive single units,
     could not be run as their maps are not deposited; 473 may be their mean. Question for the authors,
-    which units and which rule give 473 square degrees?
+    which units and which rule give 473 square degrees? With 0.5 as the level in every map (example 3
+    has a maximum of 1.741 and not 1) the means are 164 to 292.
   deviations:
   - Whether the deposited maps are already filtered is not said; both no further filter and a sigma of
     0.5 positions were run.
@@ -382,17 +407,22 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_decramer_2019.ipynb
   output: claim:fig7-average-rf-bilateral
+  assumed: true
   notes: The average single-unit map is above half of its maximum at the midline position next to the
     fovea (reading b of "included the fovea") and at two ipsilateral positions; the foveal position is
     at 0.08 of the maximum, so reading (a) fails. Both high-gamma maps exceed half of their maximum at
     all 25 positions, the fovea at 1.00 and 0.88 of it. On normalized power almost any map passes. With
     the baseline of 1 taken off, the fovea stays above half in both patients, and ipsilateral positions
-    do in patient 2 (9 of 10) but not in patient 1 (0 of 10).
+    do in patient 2 (9 of 10) but not in patient 1 (0 of 10). With the columns read from right to left
+    the average single-unit map would have no ipsilateral position above half, and the claim would hold
+    in part only.
   deviations:
   - The deposited average maps are used, so the choice of responsive channels and the normalization per
     channel are the authors'.
-  - The workbook does not say which side is left; columns are taken from left to right, so the right half
-    is ipsilateral in patient 1.
+  - Assumed that the workbook's columns run from left to right, so that the right half is ipsilateral
+    in patient 1; the workbook does not say. The positions above half (row 4, column 3, and two in columns
+    4 and 5) then fit those Figure 7A marks, as the claims file describes them, the midline position just
+    below the fovea and two ipsilateral ones.
   - The claim depends on a blocked claim for its selection of units or channels. It is tested all the
     same, because the deposited curves were made on the authors' own selection.
 - claim: fig8b-array-near-stereo-activation
@@ -404,7 +434,8 @@ outcomes:
     own space, and neither the CT nor a transformation to MNI space is deposited. As a description, the
     approximate position is 10.0 to 15.1 mm (patient 1) and 5.6 to 6.7 mm (patient 2) from the nearest
     voxel above a Bonferroni threshold, with 2 to 5 mm between two registrations. The map of patient 1
-    is also named as an interaction and not as the main effect.
+    is also named as an interaction and not as the main effect. Slices through the estimated position
+    are shown for comparison with the paper's figure by eye; they decide nothing.
 - claim: fig8c-example-neuron
   outcome: blocked
   blocked_by: data_missing
@@ -450,8 +481,11 @@ outcomes:
   notebook: reproduce_decramer_2019.ipynb
   output: claim:3d-latencies
   notes: The averages of Figure 8C have no standard error, which the latency criterion needs, and no values
-    per unit or trial. As a description, the selectivity latency of the combined average would be 125
-    ms with a standard error of 0.05, 175 with 0.10 to 0.20 and 325 with 0.25.
+    per unit or trial. If one standard error held for every bin, selectivity would be later than the response
+    from 0.04 to 0.42 (the criterion's partial result), both latencies would match under one reading or
+    another from 0.205 to 0.42 (for example 125 and 225 ms by bin center at 0.205, or 100 and 300 ms by
+    bin start at 0.25), and above 0.42 there would be no selectivity latency. The missing value decides
+    between all of these, so the claim is blocked.
 - claim: high-gamma-3d-selective
   outcome: blocked
   blocked_by: data_missing
@@ -511,7 +545,8 @@ findings:
     or electrode numbers, the rows of the stereo spectra are not named, the receptive field maps do not
     say which side is left, and the sign of d' in the Figure 9 workbook is not defined (its title says
     concave vs convex, the legend convex versus concave). Onset can be derived from the normalization;
-    the electrodes behind each channel cannot.
+    the electrodes behind each channel cannot. The side decides whether the average single-unit map reaches
+    into the ipsilateral hemifield.
   notebook: reproduce_decramer_2019.ipynb
   output: finding-undocumented-axes
 - kind: other
@@ -578,7 +613,8 @@ findings:
     lines have an interval of -0.0047 to 0.0028 (printed -0.289 to -0.0047), the multi-unit scrambled
     lines of patient 1 have -0.0028 (-0.0056 to 0.0000) (printed 0.1483, -0.0028 to -0.0056), and the
     multi-unit neighbors for lines of patient 2 have 0.0070 (printed 0.0007). The high-gamma neighbors
-    for shapes of patient 2 have 0.0296 where 0.0285 is printed, which is not explained.
+    for shapes of patient 2 have 0.0296 where 0.0285 is printed, which is not explained. A value of 1.809
+    for 1.733 at rank 1 would give it, which is a guess.
   notebook: reproduce_decramer_2019.ipynb
   output: finding-table2
 - kind: paper_inconsistency
@@ -608,3 +644,301 @@ findings:
     to a baseline of 1? No reading gives rank 15 in both patients.
   notebook: reproduce_decramer_2019.ipynb
   output: claim:fig6cd-high-gamma-range
+- kind: other
+  about: paper
+  statement: The LFP power is divided by each trial's own baseline and then averaged (Methods, LFP analysis).
+    The mean of such ratios is above 1 even without a response. For noise put through the paper's steps
+    it reaches 2.6 to 4.0 below 13 Hz and 1.15 to 1.34 at 80 to 120 Hz, and it is higher with the 100
+    ms baseline than with 200 ms. A baseline of 1 is so not a valid null for the response in Figure 3
+    or for the count of responsive channels. The rise from 30 to 120 Hz is well above this bias; one below
+    30 Hz is not established.
+  notebook: reproduce_decramer_2019.ipynb
+  output: finding-ratio-bias
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper's text. The verifier also read the archive's file
+    list through the Dryad API and tested helper functions on synthetic input. It did not download the
+    data. Its report is transcripts/decramer-2019/verifier-1-report.md. Added in reply to its section
+    C, the rows of the four workbooks as they are in the files, so that the parsing can be checked.
+  results:
+  - claim: fig1-array-in-loc
+    agrees: true
+    outcome: blocked
+    reason: T maps and anatomy exist, but there is no CT or MNI transform. A registered position is off
+      by millimeters, and the nearest suprathreshold voxel is 1.6-3.5 mm away. (Section C) An overlay
+      of the estimated position on the crosshair slices of Figures 1B and 8B would help.
+    response: Added slices of the anatomy and T map through the estimated position. The paper's figures
+      were not matched to them, as their coordinates are not given and the run had the paper's text only.
+  - claim: fig2a-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: The latencies can be tested. The named unit gives 125 ms for both. d' and the tests need trials.
+    response: No change.
+  - claim: fig2b-responsive-units
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig2b-half-prefer-intact
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: sua-response-latency
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: sua-selectivity-latency
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig2cd-mua-prefer-intact
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig2cd-mua-average
+    agrees: true
+    outcome: blocked
+    reason: Direction only. The bounds do not settle p < 0.001.
+    response: No change.
+  - claim: mua-selectivity-latency
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b), pooled stimuli, gives 125 ms in both patients and combined. Shapes alone gives
+      75 or 175 ms at bin centers. The SE is over channels, not over trials as the claims file says. (Problem
+      3) Patient 1's lines_scr differs from the workbook by up to 0.172 in the 100-150 ms bin, the bin
+      that sets the 125 ms latency; the workbook version was not run. (Problem 4) That se is over channels
+      is inferred, not documented; it is stated as an assumption and is reasonable, but the 125 ms result
+      depends on pooling shapes and lines.
+    response: Ran the latencies with the workbook's values. All are the same as with the .mat files, patient
+      1 included. The text now says that the standard error departs from the claims file and that the
+      result depends on pooling.
+  - claim: high-gamma-responsive
+    agrees: true
+    outcome: blocked
+    reason: Direction per channel only. No trial variance, so no test or d'.
+    response: No change of outcome. Added the count of channels above simulated noise, since power is
+      above 1 without a response as well.
+  - claim: fig3-broadband-response
+    agrees: true
+    outcome: reproduced
+    reason: 5/5 bands are significant in all 8 patient-by-condition cells under all three corrections,
+      and so is the 4-120 Hz mean. The low-frequency part is weak evidence. (Problem 1) Power is divided
+      by the baseline per trial and then averaged, so its expected value exceeds 1 even with no response.
+      The theta, alpha and some beta results are therefore not clear evidence of a response, and "100%
+      of channels > 1" is not either. High gamma is mostly well above the simulated bias. The outcome
+      under the criterion stands, because this is the paper's own normalization; the conclusion needs
+      the caveat. (Problem 6) Channels are treated as independent, so the p-values are too small as evidence.
+    response: Added a simulation of noise through the paper's steps, the test against it, the time course
+      per band, and a stricter reference scaled to the first 50 ms. The rise from 30 to 120 Hz holds under
+      both references and one below 30 Hz does not hold under the stricter one. The conclusion, the notes
+      and a new finding about the paper say so. Added the test with channels in groups of 10.
+  - claim: fig3-high-gamma-average
+    agrees: true
+    outcome: reproduced
+    reason: Intact exceeds scrambled in all four comparisons and both windows, p = 0.000999 with 1,000
+      permutations and 0.0001 with 10,000. Only channel-mean label swapping could be run. (Problem 6)
+      There are 163 and 268 channels from 96-electrode arrays, so electrodes recur across sessions, and
+      neighbors share signal. The p-values are too small as evidence. The criterion allows this reading.
+      (Problem 7) Onset at sample 100 is assumed for patient 2's channels 182-268, and no other window
+      was searched. (Problem 8) Patient 1's data are normalized over 200 ms, while the Methods say 100
+      ms; the notebook does not state the contradiction.
+    response: Added the test with channels in groups of 10 (p at most 0.0003) and said that the p-values
+      are too small as evidence. Searched every window for channels 182 to 268, found none that is exactly
+      1, and printed the time course of both groups, which leaves 1 at the same step. The text now states
+      the contradiction about the baseline.
+  - claim: high-gamma-channels-prefer-intact
+    agrees: true
+    outcome: blocked
+    reason: Direction per channel only. No trial variance, so no test or d'.
+    response: No change.
+  - claim: low-frequencies-less-selective
+    agrees: true
+    outcome: blocked
+    reason: Direction per channel only. No trial variance, so no test or d'.
+    response: No change.
+  - claim: shape-selective-sua-mua
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig4-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig5-sua-ranking
+    agrees: true
+    outcome: reproduced
+    reason: Slopes are 0.0404 and 0.0443, both within tolerance. Intervals are apart from the scrambled
+      ones. (Problem 9) The ranking claims are mostly a recomputation. This confirms the paper's regression,
+      not its selection, normalization or ranking.
+    response: The conclusion now says so.
+  - claim: fig5-half-maximum-rank
+    agrees: true
+    outcome: reproduced
+    reason: The nearest rank is 17 for shapes and 16 for lines. The response at rank 1 is -0.390 for shapes.
+    response: No change.
+  - claim: fig5-scrambled-no-tuning
+    agrees: true
+    outcome: reproduced
+    reason: Both intervals include zero, -0.0058 to 0.0042 and -0.0047 to 0.0028. This uses the 20 means,
+      not the per-channel points the criterion names. (Problem 12) The data show the paper regressed the
+      20 means, and the notebook's departure is justified.
+    response: No change.
+  - claim: fig6ab-mua-ranking
+    agrees: true
+    outcome: reproduced
+    reason: All four slopes are within tolerance and all intervals are apart. (Problem 9) The ranking
+      claims are mostly a recomputation.
+    response: The conclusion and the notes now say so.
+  - claim: high-gamma-shape-selective
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig6cd-high-gamma-ranking
+    agrees: true
+    outcome: reproduced
+    reason: All four slopes are within tolerance and all intervals are apart. Patient 2 shapes is 0.0896
+      against 0.0892. (Problem 9) The ranking claims are mostly a recomputation.
+    response: The conclusion and the notes now say so.
+  - claim: fig6cd-high-gamma-range
+    agrees: true
+    outcome: partially_reproduced
+    reason: Patient 1 passes, with ratio 3.41 and rank 14 under (b). Patient 2 has ratio 2.63, below 2.7,
+      and ranks 10-12 under (b) and (c).
+    response: No change.
+  - claim: fig6cd-scrambled-no-tuning
+    agrees: true
+    outcome: not_reproduced
+    reason: Patient 1's interval (-0.0129 to -0.0025) excludes zero. It matches Table 2, so the paper's
+      sentence and its table disagree. The slope is negative, so there is no tuning in the direction of
+      the ranking.
+    response: No change.
+  - claim: high-gamma-scrambling-clustered
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: mua-scrambling-clustered
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig6-shape-preference-clustered
+    agrees: true
+    outcome: reproduced
+    reason: All four neighbor slopes for shapes are within tolerance, and intervals are apart from the
+      center slopes. (Problem 10) Patient 2's high-gamma neighbor slope for shapes is 0.0296, against
+      0.0285 in Table 2. It is within tolerance, but the text does not discuss it.
+    response: The text now discusses it, and a new cell asks whether one wrong value explains it. A value
+      of 1.809 for 1.733 at rank 1 would, but that is a guess and the deposited value is kept.
+  - claim: fig7a-rf-size
+    agrees: true
+    outcome: not_reproduced
+    reason: The paper's rule gives means of 164-258 deg2 against 473 +/- 47.3, under all 12 combinations.
+      Reading (b), all responsive units, cannot be run. Interpolation error cannot explain the gap to
+      473. (Section C) Example 3's maximum is 1.741, not 1; printing the four maps would allow a check
+      at a level of 0.5.
+    response: Printed the maps and ran a level of 0.5. The means are then 164 to 292, still below 473.
+  - claim: rf-preferred-hemifield
+    agrees: true
+    outcome: blocked
+    reason: Only the 4 example maps and one average exist.
+    response: No change.
+  - claim: rf-bilateral-units
+    agrees: true
+    outcome: blocked
+    reason: Only the 4 example maps and one average exist.
+    response: No change.
+  - claim: fig7-average-rf-bilateral
+    agrees: true
+    outcome: reproduced
+    reason: This holds only under the lenient fovea reading (b). The single-unit fovea is at 0.08 of the
+      maximum, but the midline position next to it and 2 ipsilateral positions pass. Both high-gamma maps
+      pass 25/25 positions, which is trivial. (Problem 2) The notebook says left/right orientation "does
+      not affect the claims below". It does for the average single-unit map; flipping the columns would
+      remove the ipsilateral response and make the claim partial. The assumption looks right, because
+      the claims file says Figure 7A marks two ipsilateral positions and the midline one below the fovea.
+      The notebook should cite that instead. (Problem 11) Every position passes on normalized power. (Problem
+      12) The second fovea reading was added after viewing the figure, and it alone allows a full reproduction.
+    response: Corrected the statement, cited Figure 7A as the claims file describes it, showed the result
+      with the columns reversed, and marked the outcome as resting on that assumption. The notes already
+      said that almost any map passes on normalized power, gave power less 1, and named reading (b).
+  - claim: fig8b-array-near-stereo-activation
+    agrees: true
+    outcome: blocked
+    reason: As for fig1-array-in-loc, no CT or MNI transform. Patient 1's map is also labeled as an interaction.
+    response: Added the slices, as for fig1-array-in-loc.
+  - claim: fig8c-example-neuron
+    agrees: true
+    outcome: blocked
+    reason: Direction and peak can be tested. The peak bin is 275 ms. Convex is higher at all depths over
+      0-800 ms, but not at depth 3 over 50-300 ms.
+    response: No change.
+  - claim: fig8c-3d-selective-units
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig8c-selectivity-across-depth
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (a) holds at all depths for both signals and both windows. Reading (b), p < 0.05,
+      cannot be tested.
+    response: No change.
+  - claim: fig8c-mua-convex
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: 3d-latencies
+    agrees: true
+    outcome: blocked
+    reason: Partly bounded. (Problem 5) Selectivity is later than the response for every assumed SE, which
+      is the criterion's partial condition; the notebook does not say so. The bin-start reading is not
+      shown. With an SE of 0.25 it would give 100 and 300 ms, which meets the criterion. The claim stays
+      blocked because the SE is unknown.
+    response: Added a scan of the standard error under both bin readings. The order holds from 0.04 to
+      0.42 and both latencies from 0.205 to 0.42 under one reading or another; outside 0.04 to 0.42 neither
+      does. The notes now give this.
+  - claim: high-gamma-3d-selective
+    agrees: true
+    outcome: blocked
+    reason: Only a d' map and 14 and 11 unlabeled traces. No ANOVA or responsive count is possible.
+    response: No change.
+  - claim: fig8d-example-channel
+    agrees: true
+    outcome: blocked
+    reason: The first half can be tested. Convex is higher at each depth.
+    response: No change.
+  - claim: stereo-behavior
+    agrees: true
+    outcome: blocked
+    reason: No part can be tested. The README and the array shapes show no trials, no per-unit tables,
+      no behavior and no CT.
+    response: No change.
+  - claim: fig9-3d-preference-clustered
+    agrees: true
+    outcome: blocked
+    reason: Only a d' map and 14 and 11 unlabeled traces. No ANOVA or responsive count is possible.
+    response: No change.
