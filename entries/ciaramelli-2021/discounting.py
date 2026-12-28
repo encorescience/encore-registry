@@ -12,6 +12,9 @@ Where each parameter comes from:
   the between-subject error of the ANOVA alone. The claims file's readings are the pooled error and t-tests.
 - The point (delay 0, value 1) in the hyperbolic fits, and R2 floored at 0: found here by comparison with
   the R2 columns the dataset holds. The paper does not state either. Shown as a variant.
+- Delays in weeks ("weeks" in DAYS): the row under the delay names in the paper's Figure 3 source data 1 and Figure 3
+  figure supplement 1 source data 1 (1, 4, 14, 28, 52, 156 and 520). The Methods say days, and the claims file
+  names readings a and b only. Shown as a variant.
 - Bounds and grid of the search for k: standard choices, wide enough that no optimum of a curve that
   discounts lies on them.
 """
@@ -44,7 +47,8 @@ IDS = [f"P{i}" for i in range(1, 13)] + [f"C{i}" for i in range(1, 42)]
 CELLS = [("Standard", "small"), ("Standard", "large"), ("EFT", "small"), ("EFT", "large")]
 DELAY_NAMES = ["1 week", "1 month", "3 months", "6 months", "1 year", "3 years", "10 years"]
 DAYS = {"a": np.array([7, 30, 90, 180, 365, 1095, 3650.]),
-        "b": np.array([7, 30.44, 91.31, 182.62, 365.25, 1095.75, 3652.5])}
+        "b": np.array([7, 30.44, 91.31, 182.62, 365.25, 1095.75, 3652.5]),
+        "weeks": 7 * np.array([1, 4, 14, 28, 52, 156, 520.])}
 
 
 def read(name):
@@ -190,6 +194,19 @@ def posthoc(M, group, ms, factor):
     return pd.DataFrame(rows).set_index("comparison")
 
 
+def lsm_tests(M, group, site, ms):
+    """Fisher LSD, large against small rewards within each group, on least squares means (sites weighted equally).
+    The error is the Magnitude within-subject mean square of the model with site, as in posthoc."""
+    d = M @ np.array(_WITHIN["Magnitude"]) / 2.0
+    mw, dw = ms["Magnitude"]
+    rows = []
+    for g, gn in ((False, "controls"), (True, "patients")):
+        cells = [d[(group == g) & (site == s)] for s in (False, True)]
+        diff, se = np.mean([c.mean() for c in cells]), np.sqrt(mw * sum(1 / len(c) for c in cells) / 4)
+        rows.append({"comparison": f"{gn}: large - small", "difference": diff, "p_fisher": 2 * stats.t.sf(abs(diff) / se, dw)})
+    return pd.DataFrame(rows).set_index("comparison")
+
+
 def bf10(a, b, scale=0.5 ** 0.5):
     """Two-sided JZS Bayes factor of an independent-samples t-test (Rouder et al. 2009), as JASP computes it."""
     t = stats.ttest_ind(a, b).statistic
@@ -224,15 +241,19 @@ def decode_roi(data, shape=(181, 217, 181)):
     return vol
 
 
+def overlap_image():
+    return nib.Nifti1Image.from_bytes(_zip().read("vmpfc_nii/overlap.nii"))
+
+
 def overlap_map():
     """The deposited overlap of the 12 lesions, and the x coordinate (mm) of each column."""
-    im = nib.Nifti1Image.from_bytes(_zip().read("vmpfc_nii/overlap.nii"))
+    im = overlap_image()
     a = np.asarray(im.dataobj).astype(int)
     return a, im.affine[0, 0] * np.arange(a.shape[0]) + im.affine[0, 3]
 
 
-def brodmann():
+def brodmann_image():
     data = urllib.request.urlopen(ATLAS_URL, timeout=120).read()
     if hashlib.sha256(data).hexdigest() != ATLAS_SHA256:
         raise ValueError("unexpected Brodmann template")
-    return np.asarray(nib.Nifti1Image.from_bytes(gzip.decompress(data)).dataobj).astype(int)
+    return nib.Nifti1Image.from_bytes(gzip.decompress(data))

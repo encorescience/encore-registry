@@ -16,7 +16,7 @@ episodic future thinking (EFT) cues, and the patients' lesion maps.
 | Without the four patients with lateral prefrontal damage, and those four against the rest (two claims) | Reproduced |
 | Patients make more inconsistent choices in the EFT condition | Reproduced |
 | Testing site does not change the results | Reproduced |
-| Lesion volumes and overlap by Brodmann area | Reproduced, on an assumption |
+| Lesion volumes, overlap by Brodmann area and ten bilateral lesions | Reproduced, on an assumption; the other two lesions are not both on the left, as the paper says |
 | Cue-word test in Italy and in Canada (two claims) | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
