@@ -1,31 +1,45 @@
-I wrote no claims for `brezovec-2022`. The supplement and all the main figure legends are missing from `paper/`, and the results rest on both, so the Reader section's stop rule (step 1) applies. `claims/brezovec-2022.yaml` does not exist.
+I wrote `claims/brezovec-2022.yaml` with 52 claims. It passes `claims_check.py` with 0 problems, and nothing is committed.
 
 **Text read**
-- I read `paper/10.1016-j.cub.2023.12.063.txt`, the publisher's HTML of the version of record (Current Biology 34(4), 710-726.e4), stored 2026-10-21.
-- The Summary, Introduction, Results, Discussion, STAR Methods and references are there. There is no PDF.
+- **Paper:** the PubMed Central author manuscript (PMC13747254), full text with STAR Methods. I did not read the version of record.
+- **Supplement:** Figures S1 to S7 and Table S1. I viewed S2 to S7 as images.
+- **Code:** `lukebrez/brezovec_topography` at commit bc5b65c.
+- **Dataset:** only its archive title and description. `attempts/brezovec-2022-01.yaml` already exists; I did not open it.
+
+**Counts**
+
+| Item | Claims |
+|---|---|
+| Quote | 52 |
+| Criterion | 52 |
+| Expected values | 13 |
+| Statistics | 1 (descending-neuron enrichment, p < 0.0001) |
+| Need outside data (neuropil atlas or hemibrain connectome) | 36 |
+
+**Details the paper leaves open, with the readings named**
+- **Correlation maps:**
+  - supervoxel or voxel map
+  - forward velocity signed or clipped at zero
+  - any significant correlation or positive only
+  - brain volume as atlas regions or a brain mask
+- **Movement threshold (0.75 s.d.):** pooled over flies or averaged per fly, signed or clipped.
+- **Temporal filters:**
+  - notch width is not given, so three are run
+  - "strongest 40%" by filter peak or by instantaneous correlation
+  - a region's time as mode, median or an early percentile
+- **Linear models:**
+  - held-out accuracy (Methods) or fitted accuracy (code)
+  - what is left out: time points or flies
+  - three definitions of "walking"; the code's line ignores rotation
+- **Connectome clusters:** which fly was used, volume in voxels or µm³, and which distance bin "100 µm" means.
+- **Networks:** the contour rule is not stated, so either the code's cut-offs (given for one of four searches) or the contours in Figure S7. Connectivity is raw or normalized.
+- **Qualitative wording:** "strong", "nearly all", "layers", "gradients" and similar have no measure in the paper. The cut-offs there are mine, and most are marked in the criteria as assumptions or as this reader's choice. The second reader should look at these first.
+
+**Inconsistencies in the paper, noted in the file**
+- The text gives 48 turning cells; Table S1 lists 59.
+- The text cites Figure 2G for the Nodulus; its legend says Ellipsoid Body.
+- The forward-network counts (13 output neurons and so on) match Table S1 by cell type, not by cell.
 
 **Missing**
-1. **Document S1 (Figures S1 to S7 and Table S1, PDF, 7.91 MB).** Only its download link was captured. These results rest on it:
-
-| Item | What the Results use it for |
-|---|---|
-| S1 | walking bouts and quiescence |
-| S2 | velocity preference of each neuropil, and further topographic maps |
-| S3 | peak time against kernel width, and acceleration and deceleration maps |
-| S4 | peak-time maps within further regions |
-| S5 | the shared increase in activity at movement onset |
-| S6 | connectivity of behavior-correlated voxels against the distance-matched null (0.71 and 0.01 against 6.33 and 0.18), descending neuron enrichment, and the network workflow |
-| S7 | grid searches, and the NBLAST replacement test |
-| Table S1 | the member neurons of the 48-cell turning network and the 54-cell forward network |
-
-2. **Legends of main Figures 1 to 7.** Each was captured only as its title and "Show full caption". The panel definitions, and any sample sizes, thresholds and tests given there, are therefore absent. With no PDF, the figures cannot be read either.
-
-**What to supply**
-- Document S2 (article plus supplement, PDF, 16.96 MB) should cover both gaps in one file. The page marks the article "Open Archive".
-- Its extracted text should go under `paper/` with the PDF, because several findings are shown only in figures.
-
-**Counts:** 0 claims, 0 quotes, 0 statistics, 0 criteria. The quote checker was not run, as there was no file to check.
-
-**Open details:** I name none, because the missing legends or supplement may settle them. I did not read the linked code (`github.com/lukebrez/brezovec_topography`), so that remains for the next reader run.
-
-**For the next run:** the repository already holds an earlier attempt on this paper (`attempts/brezovec-2022-01.yaml`, with its entry, summary, notes and transcripts). I saw only the file names and opened none of them. I did not look at the dataset.
+- **Main figures:** the images of Figures 1 to 7 were not supplied, only their legends. No values were read from them, and the Figure 5C significance stars, whose test is unnamed, are not recorded.
+- **Code:** the repository has no script for peak times and filter widths, the Figure 1D categories, the Figure 5B to 5E regions or the NBLAST comparison.
