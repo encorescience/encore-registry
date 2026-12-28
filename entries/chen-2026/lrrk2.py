@@ -1,308 +1,364 @@
-"""Loading and measures for dandiset 001933 (Chen, He et al. 2026, LRRK2 fiber photometry).
+"""Data access and measures for Chen, He et al. (2026) on DANDI:001933.
 
-The dandiset holds one session per mouse: GRAB-DA3m fiber photometry in the dorsal striatum
-during optogenetic stimulation of Anxa1+ (dorsolateral striatum) or Calb1+ (dorsomedial
-striatum) SNc dopamine neurons, in LRRK2-WT and LRRK2-G2019S mice. Files are streamed from the
-archive at a pinned version and reduced as they load to the 100 Hz series and the epochs table.
+The fiber photometry (Figure 6, Supplementary Figures 7 and 8) is streamed from the dandiset. The data of
+Figures 1 to 5 are streamed from the other archives the paper deposited them in (Zenodo, PRIDE, BioImage Archive).
 
-Where the parameters come from:
-
-- The signal is the processed dF/F series (``FiberPhotometryResponseSeriesDfOverF``), the
-  ``dff470`` trace that the paper's code (DombeckLab/lrrk2_photometry_analysis) analyses.
-- Onsets: the first 100 Hz sample at or after an epoch's ``start_time``. The code takes the
-  first binned TTL sample, which is what the epochs table was built from.
-- Evoked integral, ``window="methods"``: the Methods' "integral of dF/F during the
-  optogenetic-stimulation light-on period", from onset to the first sample at or after the
-  epoch's ``stop_time``. The baseline (mean from 1.0 s to 0.1 s before onset) is the code's,
-  as the Methods give none. ``window="code"``: the code's samples 91 to 200 of a chunk that
-  starts 1 s before onset (0.1 s before to 1.0 s after). ``window="code_as_written"``: the
-  same samples of the chunk that ``chunking_index.m`` computes as written, which starts 1 s
-  after onset (``trigger - fs*ti`` with ``ti = -1``). ``window="fixed"``: 0 to 0.5 s.
-  Integrals are in % dF/F times seconds (trapezoid rule, 10 ms steps); the code integrates
-  in samples, 100 times larger.
-- Spontaneous transients: the Methods and ``transient_by_threshold.m``. Samples from 1 s
-  before to 1.5 s after every onset are removed (``exclusion="methods"``; the code as written
-  removes 1 s to 3.5 s after onset, ``exclusion="code_as_written"``), the rest is
-  concatenated and z-scored (sample standard deviation, as MATLAB's ``zscore``); a transient
-  is a run of z > -1 that contains z > 1 (MATLAB ``imreconstruct``), runs touching either end
-  are dropped as the code does, and the integral is the trapezoid integral of the unscaled
-  dF/F over the run. The paper's published values are not this integral but 0.005 times
-  the integral divided by the run's number of samples; that measure is returned as well.
+Where each parameter comes from is said at its definition:
+  claims      the opening comment or a criterion of claims/chen-2026.yaml, which cites the paper or its code
+  code        the paper's code, github.com/DombeckLab/lrrk2_photometry_analysis at 1b551d1 (Zenodo 10.5281/zenodo.20244434)
+  Methods     a passage of the paper's Methods, quoted
+  standard    a standard choice that cannot change a result
+  assumption  a choice the paper does not make, with the reason
 """
 
-import hashlib
+from __future__ import annotations
+
+import functools
 import io
-from concurrent.futures import ThreadPoolExecutor
+import re
+import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from urllib.parse import quote
 
 import h5py
 import numpy as np
+import pandas as pd
 import remfile
 import requests
-from dandi.dandiapi import DandiAPIClient
+from pynwb import NWBHDF5IO
+from python_calamine import CalamineWorkbook
 from scipy import stats
+from scipy.signal import fftconvolve
+
+import fiji
 
 DANDISET_ID = "001933"
-DANDISET_VERSION = "0.260825.1457"
-FS = 100.0  # Hz, the processed series
-SOURCE_DATA_URL = "https://zenodo.org/api/records/19930567/files/Source%20data.xlsx/content"
-SOURCE_DATA_MD5 = "c26fe3de8f340a3db5fa29a40e5a8c10"
-PAPER_POWERS = (0.1, 0.5, 1.0, 4.0)  # mW, the powers of Figure 6 and Supplementary 7 and 8
+DANDISET_VERSION = "0.261203.1325"
+PREVIOUS_VERSION = "0.260825.1457"      # the only other published version, read for one check
+API = "https://api.dandiarchive.org/api"
 
-_OPHYS = "processing/ophys/FiberPhotometryResponseSeries"
-
-
-def list_assets():
-    client = DandiAPIClient()
-    dandiset = client.get_dandiset(DANDISET_ID, DANDISET_VERSION)
-    return sorted(dandiset.get_assets(), key=lambda a: a.path)
+FS = 100                                # Hz, processed series (claims; checked against the timestamps)
+POWERS = (0.1, 0.5, 1.0, 4.0)           # mW, the powers the paper analyses (claims)
+PER_POWER = 8                           # "repeated eight times per power level" (Methods)
+LOW_Z, HIGH_Z = -1.0, 1.0               # double threshold (claims; code)
 
 
-def _text(dataset):
-    value = dataset[()]
-    return value.decode() if isinstance(value, bytes) else str(value)
+# --- small network helpers -------------------------------------------------------------------------------------
+
+def get(url: str, tries: int = 5, **kwargs) -> requests.Response:
+    """GET with retries; raises when every try fails."""
+    for k in range(tries):
+        try:
+            r = requests.get(url, timeout=180, **kwargs)
+            r.raise_for_status()
+            return r
+        except requests.RequestException:
+            if k == tries - 1:
+                raise
+            time.sleep(2 * (k + 1))
 
 
-def _raw_lag(f, t, corrected, start_s=300.0, n_raw=60000, max_lag=20):
-    """Lag (in 100 Hz samples) that best aligns the raw 470 nm signal, averaged into the
-    processed series' bins, with the processed corrected signal, over about 37 s."""
-    raw = f["acquisition/FiberPhotometryResponseSeriesRawSignal"]
-    i0 = int(start_s * 2000 * 0.4)  # about 0.4 of the 2 kHz samples are kept for 470 nm
-    ts = raw["timestamps"][i0:i0 + n_raw]
-    rd = raw["data"][i0:i0 + n_raw]
-    k0, k1 = np.searchsorted(t, ts[0]) + 5, np.searchsorted(t, ts[-1]) - 5
-    edges = t[k0:k1 + 1]
-    bins = np.searchsorted(edges, ts, side="right") - 1  # bin k holds [t_k, t_k+1)
-    keep = (bins >= 0) & (bins < len(edges) - 1)
-    sums = np.bincount(bins[keep], weights=rd[keep], minlength=len(edges) - 1)
-    counts = np.bincount(bins[keep], minlength=len(edges) - 1)
-    binned = sums / np.maximum(counts, 1)
-    proc = corrected[k0:k1]
-    m = max_lag + 5
-    r = [np.corrcoef(np.roll(binned, lag)[m:-m], proc[m:-m])[0, 1] for lag in range(-max_lag, max_lag + 1)]
-    return int(np.argmax(r)) - max_lag, float(r[max_lag]), float(np.diff(ts).min())
+# --- the dandiset ----------------------------------------------------------------------------------------------
+
+def list_assets(version: str = DANDISET_VERSION) -> list[dict]:
+    r = get(f"{API}/dandisets/{DANDISET_ID}/versions/{version}/assets/?page_size=200").json()
+    assert r["next"] is None
+    return sorted(r["results"], key=lambda a: a["path"])
 
 
-def load_session(asset):
-    """Stream one file and return what the analysis uses, as a dict."""
-    url = asset.get_content_url(follow_redirects=1, strip_query=True)
-    with h5py.File(remfile.File(url), "r") as f:
-        subject = f["general/subject"]
-        s = {k: _text(subject[k]) for k in ("subject_id", "sex", "genotype", "date_of_birth", "species", "strain")}
-        s["path"] = asset.path
-        s["url"] = url
-        s["session_start"] = _text(f["session_start_time"])
-        s["session_description"] = _text(f["session_description"])
-        s["mouse"] = int(s["subject_id"].split("-")[0])
-        s["line"] = "Anxa1" if "-anxa-" in s["subject_id"] else "Calb1"
-        s["group"] = "GS" if s["genotype"].endswith("G2019S") else "WT"
-        dff = f[_OPHYS + "DfOverF"]
-        s["t"] = dff["timestamps"][:]
-        s["dff"] = dff["data"][:]
-        s["dff_unit"] = dff["data"].attrs["unit"]
-        s["dff_description"] = dff.attrs["description"]
-        s["dff405"] = f[_OPHYS + "DfOverFIsosbesticControl"]["data"][:]
-        corrected = f[_OPHYS + "CorrectedSignal"]["data"][:]
-        s["dff_recomputed"] = _dff_from_corrected(corrected)
-        s["location"] = [_text_v(v) for v in f["general/fiber_photometry/fiber_photometry_table/location"][:]]
-        s["dff_region"] = int(dff["fiber_photometry_table_region"][0])
-        ot = f["intervals/OptogeneticEpochsTable"]
-        s["opto_description"] = ot.attrs["description"]
-        for col in ("start_time", "stop_time", "power_in_mW", "pulse_length_in_ms", "period_in_ms",
-                    "number_pulses_per_pulse_train", "wavelength_in_nm"):
-            s[col] = ot[col][:]
-        s["onset"] = np.searchsorted(s["t"], s["start_time"])
-        s["offset"] = np.searchsorted(s["t"], s["stop_time"])
-        s["raw_lag"], s["raw_r"], s["raw_min_dt"] = _raw_lag(f, s["t"], corrected)
-        s["raw_n"] = f["acquisition/FiberPhotometryResponseSeriesRawSignal/data"].shape[0]
-        s["md5"] = hashlib.md5(s["dff"].tobytes()).hexdigest()
-    return s
+def open_nwb(asset: dict):
+    url = requests.head(f"{API}/assets/{asset['asset_id']}/download/", allow_redirects=True, timeout=60).url
+    h5 = h5py.File(remfile.File(url), "r")
+    return h5, NWBHDF5IO(file=h5, load_namespaces=True).read()
 
 
-def _text_v(v):
-    return v.decode() if isinstance(v, bytes) else str(v)
+def raw_trains(volts: np.ndarray, fs: float, threshold: float = 0.01) -> pd.DataFrame:
+    """Stimulation trains in the raw 2 kHz trigger: runs of samples above threshold (0.01 V, the series' own
+    description) separated by more than 1 s. Used only to check the epochs table."""
+    base = np.median(volts)
+    on = np.flatnonzero(volts - base > threshold)
+    if not len(on):
+        return pd.DataFrame(columns=["start", "stop", "volts", "n_on"])
+    cut = np.flatnonzero(np.diff(on) > fs)
+    first, last = np.r_[0, cut + 1], np.r_[cut, len(on) - 1]
+    return pd.DataFrame([{"start": on[a] / fs, "stop": (on[b] + 1) / fs, "n_on": b - a + 1,
+                          "volts": float(np.median(volts[on[a:b + 1]]) - base)} for a, b in zip(first, last)])
 
 
-def _movmean(x, k=20):
-    """MATLAB smoothdata(x, 'movmean', k) for even k: window [i - k/2, i + k/2 - 1], shrunk at edges."""
-    c = np.concatenate([[0.0], np.cumsum(x)])
-    i = np.arange(len(x))
-    lo = np.clip(i - k // 2, 0, len(x))
-    hi = np.clip(i + k // 2, 0, len(x))
-    return (c[hi] - c[lo]) / (hi - lo)
-
-
-def _dff_from_corrected(corrected):
-    """The code's df_f (F0 = 8th percentile of the corrected trace, in %) and 20-sample movmean."""
-    base = np.percentile(corrected, 8)
-    return _movmean((corrected - base) / base * 100.0)
-
-
-def load_all(workers=6):
-    assets = list_assets()
-    with ThreadPoolExecutor(workers) as pool:
-        return list(pool.map(load_session, assets))
-
-
-def evoked_integrals(s, window="methods", trace="dff"):
-    """One integral per epoch (in table order), in % dF/F times seconds; NaN where the
-    window leaves the recording. Only the samples the window and its baseline use must be
-    recorded."""
-    if window not in ("methods", "code", "code_as_written", "fixed"):
-        raise ValueError(window)
-    x = s[trace]
-    out = np.full(len(s["onset"]), np.nan)
-    for j, (on, off) in enumerate(zip(s["onset"], s["offset"])):
-        start = on - 100 if window != "code_as_written" else on + 100
-        a, b = {"code": (start + 90, start + 200), "code_as_written": (start + 90, start + 200),
-                "methods": (on, off + 1), "fixed": (on, on + 51)}[window]
-        if start < 0 or b > len(x):
-            continue
-        base = x[start:start + 90].mean()
-        out[j] = np.trapezoid(x[a:b] - base) / FS
-    return out
-
-
-def code_chunk(s, j):
-    """The 250-sample trace the code's intended chunk holds for epoch j (1 s before onset to 1.5 s after)."""
-    on = s["onset"][j]
-    out = np.full(250, np.nan)
-    seg = s["dff"][max(on - 100, 0):on + 150]
-    out[max(100 - on, 0):max(100 - on, 0) + len(seg)] = seg
-    return out
-
-
-def double_threshold(z, low=-1.0, high=1.0):
-    """Runs of z > low that contain z > high, as (start, stop) inclusive index pairs.
-    Runs that touch either end of the trace are dropped, as transient_by_threshold.m does."""
-    above = z > low
-    edges = np.diff(above.astype(int))
-    starts = np.where(edges == 1)[0] + 1
-    stops = np.where(edges == -1)[0]
-    stops = stops[stops >= (starts[0] if len(starts) else len(z))]
-    starts = starts[starts <= (stops[-1] if len(stops) else -1)]
-    runs = [(a, b) for a, b in zip(starts, stops) if (z[a:b + 1] > high).any()]
-    return runs
-
-
-def spontaneous_trace(s, exclusion="methods"):
-    """The dF/F with the stimulation windows removed. ``exclusion`` is "methods", "code_as_written"
-    or a pair (samples before onset, samples after onset)."""
-    x = s["dff"]
-    pre, post = {"methods": (100, 150), "code_as_written": (-100, 350)}.get(exclusion, exclusion)
-    drop = np.zeros(len(x), bool)
-    for on in s["onset"]:
-        a, b = on - pre, on + post
-        drop[max(a, 0):min(b, len(x))] = True
-    kept = x[~drop]
-    return kept[~np.isnan(kept)]
-
-
-def spontaneous_transients(s, exclusion="methods"):
-    """Integrals (% dF/F times seconds), peaks and means (% dF/F) of the spontaneous transients,
-    and the integral divided by the number of samples (% dF/F; the trapezoid integral in samples over
-    the number of samples b - a + 1), in time order. The published values of Figure 6F and Supplementary
-    Figure 8C are 0.005 times the last of these."""
-    x = spontaneous_trace(s, exclusion)
-    z = (x - x.mean()) / x.std(ddof=1)
-    runs = double_threshold(z)
-    auc = np.array([np.trapezoid(x[a:b + 1]) / FS for a, b in runs])
-    peaks = np.array([x[a:b + 1].max() for a, b in runs])
-    means = np.array([x[a:b + 1].mean() for a, b in runs])
-    per_duration = np.array([np.trapezoid(x[a:b + 1]) / (b - a + 1) for a, b in runs])
-    return auc, peaks, means, per_duration
-
-
-def raw_binned(s):
-    """The raw 470 nm samples averaged into the processed series' 100 Hz bins, as the code's
-    calib_binning_to_cam does: the 20 samples of 2 kHz from each camera trigger, here the
-    processed timestamps, keeping the samples the demultiplexing retained."""
-    with h5py.File(remfile.File(s["url"]), "r") as f:
-        raw = f["acquisition/FiberPhotometryResponseSeriesRawSignal"]
-        ts, d = raw["timestamps"][:], raw["data"][:].astype(float)
-    lo, hi = np.searchsorted(ts, s["t"] - 0.25 / 2000), np.searchsorted(ts, s["t"] + 19.5 / 2000)
-    c = np.concatenate([[0.0], np.cumsum(d)])
-    return (c[hi] - c[lo]) / np.maximum(hi - lo, 1)
-
-
-def _rolling_prctile(v, p=8, win=2001):
-    """MATLAB prctile (midpoint positions) over a centred window; edges are not exact."""
-    import pandas as pd
-
-    q = (p / 100 * win - 0.5) / (win - 1)
-    return pd.Series(v).rolling(win, center=True, min_periods=1).quantile(q).values
-
-
-def dff_from_raw(binned, background=0.85):
-    """The code's baselineCorrect (subtract ``background`` times the sliding 8th percentile,
-    divide by a new sliding 8th percentile), df_f and 20-sample moving mean. The code uses
-    0.85 of the baseline as background."""
-    x = binned - background * _rolling_prctile(binned)
-    corrected = x / _rolling_prctile(x)
-    base = np.percentile(corrected, 8, method="hazen")
-    return _movmean((corrected - base) / base * 100.0)
-
-
-def one_tailed_less(a, b, equal_var=True):
-    """t-test of a < b; returns t and the one-tailed p."""
-    r = stats.ttest_ind(a, b, equal_var=equal_var, alternative="less")
-    return float(r.statistic), float(r.pvalue)
-
-
-def two_tailed(a, b, equal_var=True):
-    r = stats.ttest_ind(a, b, equal_var=equal_var)
-    return float(r.statistic), float(r.pvalue)
-
-
-def cohens_d(wt, gs):
-    """(mean WT - mean GS) / pooled standard deviation."""
-    n1, n2 = len(wt), len(gs)
-    sp = np.sqrt(((n1 - 1) * np.var(wt, ddof=1) + (n2 - 1) * np.var(gs, ddof=1)) / (n1 + n2 - 2))
-    return float((np.mean(wt) - np.mean(gs)) / sp)
-
-
-def load_source_data():
-    """The paper's source data file (Zenodo 10.5281/zenodo.19930567), read in memory.
-
-    Returns the md5 of the file and a dict of tables: triggered traces (6C, S7B, S8D), evoked
-    integrals (6E, S7C, S8E) and spontaneous transient integrals (6F, S8C)."""
-    import openpyxl
-
-    content = requests.get(SOURCE_DATA_URL, timeout=300).content
-    md5 = hashlib.md5(content).hexdigest()
-    wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True)
-
-    def rows(name):
-        return list(wb[name].iter_rows(values_only=True))
-
-    def traces(rs, c0, first):
-        out = []
-        for r in rs[first:]:
-            if len(r) > c0 and isinstance(r[c0], (int, float)):
-                out.append(dict(mouse=int(r[c0]), group=r[c0 + 1], power=float(r[c0 + 2]),
-                                trace=np.array(r[c0 + 3:c0 + 253], float)))
-        return out
-
-    def values(rs, c0, first, with_power):
-        out = []
-        for r in rs[first:]:
-            if len(r) > c0 and isinstance(r[c0], (int, float)):
-                d = dict(mouse=int(r[c0]), group=r[c0 + 1])
-                if with_power:
-                    d["power"] = float(r[c0 + 2])
-                d["value"] = float(r[c0 + 3] if with_power else r[c0 + 2])
-                out.append(d)
-        return out
-
-    f6cd, f6ef = rows("Fig. 6c-d"), rows("Fig. 6e-f")
-    s7, s8 = rows("Suppl. Fig. 7b-c"), rows("Suppl. Fig. 8b-e")
-    tables = {
-        "6C": traces(f6cd, 0, 2),
-        "6E": [dict(d, power=0.5) for d in values(f6ef, 4, 2, False)],
-        "6F": values(f6ef, 8, 2, False),
-        "S7B": traces(s7, 1, 1),
-        "S7C": values(s7, 506, 1, True),
-        "S8C": values(s8, 7, 1, False),
-        "S8D": traces(s8, 12, 1),
-        "S8E": values(s8, 517, 1, True),
+def load_session(asset: dict, checks: bool = True) -> dict:
+    """One file, reduced to what the analysis uses."""
+    h5, nwb = open_nwb(asset)
+    name = nwb.subject.subject_id                         # e.g. 4885-anxa-gs
+    mouse, line, group = name.split("-")
+    ophys = nwb.processing["ophys"]
+    dff = ophys["FiberPhotometryResponseSeriesDfOverF"]
+    iso = ophys["FiberPhotometryResponseSeriesDfOverFIsosbesticControl"]
+    out = {
+        "path": asset["path"], "mouse": int(mouse), "line": line, "group": group.upper(),
+        "genotype": nwb.subject.genotype, "subject_description": nwb.subject.description, "sex": nwb.subject.sex,
+        "strain": nwb.subject.strain, "age_days": (nwb.session_start_time - nwb.subject.date_of_birth).days,
+        "session_start": nwb.session_start_time.isoformat(), "experimenter": nwb.experimenter,
+        "location": sorted(set(nwb.lab_meta_data["fiber_photometry"].fiber_photometry_table["location"][:])),
+        "t": dff.timestamps[:], "dff": dff.data[:], "iso": iso.data[:], "unit": dff.unit,
+        "epochs": nwb.intervals["OptogeneticEpochsTable"].to_dataframe()[
+            ["start_time", "stop_time", "pulse_length_in_ms", "period_in_ms", "number_pulses_per_pulse_train",
+             "intertrain_interval_in_ms", "power_in_mW", "wavelength_in_nm"]].reset_index(drop=True),
+        "series": sorted(nwb.acquisition) + sorted(ophys.data_interfaces),
     }
-    return md5, tables
+    if checks:
+        opto = nwb.acquisition["RawOptoStimulationVoltage"]
+        out["raw_trains"] = raw_trains(opto.data[:], opto.rate)
+        cam = nwb.acquisition["RawCameraTriggerVoltage"]
+        v = cam.data[:]
+        out["camera_edges"] = (np.flatnonzero((v[1:] > 2) & (v[:-1] <= 2)) + 1) / cam.rate      # > 2 V (code)
+        raw = nwb.acquisition["FiberPhotometryResponseSeriesRawSignal"]
+        rt, rv = raw.timestamps[:], raw.data[:]
+        # Bin the raw 470 nm samples in the 10 ms from each camera trigger, as the code does.
+        a, b = np.searchsorted(rt, out["t"] - 1e-6), np.searchsorted(rt, out["t"] + 0.01 - 1e-6)
+        c = np.r_[0.0, np.cumsum(rv, dtype=float)]
+        out["binned470"] = np.where(b > a, (c[b] - c[a]) / np.maximum(b - a, 1), np.nan)
+    h5.close()
+    return out
+
+
+def _retry(asset):
+    for k in range(4):
+        try:
+            return load_session(asset)
+        except Exception:
+            if k == 3:
+                raise
+            time.sleep(3 * (k + 1))
+
+
+def load_all(workers: int = 4) -> list[dict]:
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(_retry, list_assets()))
+
+
+# --- measures on the photometry (the claims file's opening comment, unless said otherwise) ----------------------
+
+def onsets(s: dict) -> np.ndarray:
+    """First 100 Hz sample at or after each epoch's start_time."""
+    return np.searchsorted(s["t"], s["epochs"].start_time.to_numpy() - 1e-9)
+
+
+def window(s: dict, onset: int, a: int = -100, b: int = 150) -> np.ndarray:
+    """Samples a to b around an onset, NaN where the recording has ended."""
+    x = s["dff"][onset + a:onset + b]
+    return np.pad(x.astype(float), (0, b - a - len(x)), constant_values=np.nan)
+
+
+def code_integral(x: np.ndarray) -> float:
+    """The code's measure on a 250-sample window: samples 91 to 200 minus the mean of samples 1 to 90, trapezoid in
+    samples."""
+    return np.trapezoid(x[90:200] - x[:90].mean())
+
+
+def evoked(sessions: list[dict]) -> pd.DataFrame:
+    """Evoked integrals in % dF/F times s, one row per train. main: the light-on period. code: the window of the code
+    as intended (-0.1 to 1.0 s). as_written: the window chunking_index.m computes, which starts 1 s after onset."""
+    rows = []
+    for s in sessions:
+        for o, e in zip(onsets(s), s["epochs"].itertuples()):
+            last = np.searchsorted(s["t"], e.stop_time + 1e-9, "right")
+            assert s["t"][-1] >= e.stop_time
+            base = s["dff"][o - 100:o - 10].mean()
+            rows.append({"mouse": s["mouse"], "line": s["line"], "group": s["group"], "power": e.power_in_mW,
+                         "period": round(e.period_in_ms), "main": np.trapezoid(s["dff"][o:last] - base) / FS,
+                         "code": code_integral(window(s, o)) / FS,
+                         "as_written": code_integral(window(s, o, 100, 350)) / FS})
+    return pd.DataFrame(rows)
+
+
+def transients(s: dict, a: int = -100, b: int = 150) -> pd.DataFrame:
+    """Spontaneous transients: samples a to b around every onset removed, the rest concatenated and z-scored; runs
+    above z = -1 that reach z = 1. integral: % dF/F times s. per_duration: the published values' measure (source-data-link),
+    the integral divided by the run's number of samples and scaled to 0.5 s."""
+    keep = np.ones(len(s["dff"]), bool)
+    for o in onsets(s):
+        keep[max(0, o + a):o + b] = False
+    v = s["dff"][keep]
+    z = (v - v.mean()) / v.std(ddof=1)
+    step = np.diff((z > LOW_Z).astype(int))
+    up, down = np.flatnonzero(step == 1) + 1, np.flatnonzero(step == -1) + 1
+    down = down[np.searchsorted(down, up[0]):] if len(up) else down        # a run touching either end is dropped
+    rows = [(np.trapezoid(v[i:j]), j - i) for i, j in zip(up, down) if (z[i:j] > HIGH_Z).any()]
+    d = pd.DataFrame(rows, columns=["samples_sum", "n"])
+    d["integral"], d["per_duration"] = d.samples_sum / FS, d.samples_sum / d.n * 0.5
+    return d.assign(mouse=s["mouse"], line=s["line"], group=s["group"])
+
+
+# --- statistics -------------------------------------------------------------------------------------------------
+
+READINGS = {"a Welch one-tailed": (False, "less"), "b Welch two-tailed": (False, "two-sided"),
+            "c Student two-tailed": (True, "two-sided"), "d Student one-tailed": (True, "less")}
+
+
+def cohens_d(wt, gs) -> float:
+    """(WT mean - G2019S mean) / pooled SD."""
+    wt, gs = np.asarray(wt, float), np.asarray(gs, float)
+    s2 = ((len(wt) - 1) * wt.var(ddof=1) + (len(gs) - 1) * gs.var(ddof=1)) / (len(wt) + len(gs) - 2)
+    return (wt.mean() - gs.mean()) / np.sqrt(s2)
+
+
+def compare(d: pd.DataFrame, col: str) -> dict:
+    """Pooled one-tailed Student t-test, G2019S lower. Windows cut by the end of a recording are dropped and counted."""
+    wt, gs = d[d.group == "WT"][col].dropna(), d[d.group == "GS"][col].dropna()
+    return {"n GS": len(gs), "n WT": len(wt), "dropped": int(d[col].isna().sum()), "mean GS": gs.mean(), "mean WT": wt.mean(),
+            "p": stats.ttest_ind(gs, wt, alternative="less").pvalue, "d": cohens_d(wt, gs)}
+
+
+def per_mouse(d: pd.DataFrame, col: str) -> tuple[pd.DataFrame, pd.Series]:
+    """Each G2019S mouse against all WT values under the four readings; significant: mean lower and p < 0.05/n mice."""
+    wt = d[d.group == "WT"][col].dropna()
+    rows = {}
+    for m, x in d[d.group == "GS"].groupby("mouse")[col]:
+        x = x.dropna()
+        rows[m] = {"n": len(x), "mean": x.mean(), "WT mean": wt.mean(), "d": cohens_d(wt, x),
+                   **{k: stats.ttest_ind(x, wt, equal_var=ev, alternative=alt).pvalue
+                      for k, (ev, alt) in READINGS.items()}}
+    t = pd.DataFrame(rows).T
+    lower = t["mean"] < t["WT mean"]
+    return t, pd.Series({k: int((lower & (t[k] < 0.05 / len(t))).sum()) for k in READINGS})
+
+
+def sidak_contrast(a, b, s2: float, df: int, pairs: int) -> tuple[float, float]:
+    """Difference of means a - b and its Sidak-adjusted two-sided p on a pooled variance."""
+    d = np.mean(a) - np.mean(b)
+    p = 2 * stats.t.sf(abs(d) / np.sqrt(s2 * (1 / len(a) + 1 / len(b))), df)
+    return d, 1 - (1 - p) ** pairs
+
+
+def pooled(groups) -> tuple[float, int]:
+    """Residual variance and degrees of freedom of the cell-means model (one-way, or two-way with interaction)."""
+    df = sum(len(g) for g in groups) - len(groups)
+    return sum(((np.asarray(g) - np.mean(g)) ** 2).sum() for g in groups) / df, df
+
+
+# --- the paper's other deposits (claims with data: elsewhere) ---------------------------------------------------
+
+SOURCE_DATA = "https://zenodo.org/api/records/19930567/files/Source%20data.xlsx/content"      # 10.5281/zenodo.19930567
+SUPPLEMENT = "https://zenodo.org/api/records/19930567/files/Supplementary%20files.zip/content"
+PRIDE = "https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/05/"
+PHOSPHO = PRIDE + "PXD065006/020623-Loukia-mouse-synaptosome-phos-quant_phosphopeptides.xlsx"
+PULLDOWN = PRIDE + "PXD065125/FilteredDataset.pg_matrix.Brain_Rab3A.csv"
+LIMMA = PRIDE + "PXD065125/Brain_Rab3A.DifferentialAbundance_volcano.csv"
+
+
+def sheets(content: bytes) -> dict[str, list]:
+    """Every sheet of a workbook as a list of rows; empty cells are ''."""
+    wb = CalamineWorkbook.from_filelike(io.BytesIO(content))
+    return {n: wb.get_sheet_by_name(n).to_python(skip_empty_area=False) for n in wb.sheet_names}
+
+
+def column(rows: list, first: int, last: int, col: int) -> np.ndarray:
+    """The numbers in a column of a source data sheet, rows first to last - 1 (counted from 0)."""
+    return np.array([r[col] for r in rows[first:last] if col < len(r) and isinstance(r[col], (int, float))], float)
+
+
+def image_list(accession: str) -> list[dict]:
+    """Files of a BioImage Archive study, with path and size."""
+    out = []
+    while True:
+        for k in range(5):
+            r = requests.post(f"https://www.ebi.ac.uk/biostudies/api/v1/files/{accession}",
+                              data={"start": len(out), "length": 100}, timeout=120)
+            if r.ok:
+                break
+            time.sleep(2 * (k + 1))
+        r.raise_for_status()
+        j = r.json()
+        out += j["data"]
+        if len(out) >= j["recordsTotal"] or not j["data"]:
+            assert len(out) == j["recordsTotal"]
+            return out
+
+
+def _image(f: dict) -> bytes:
+    acc = "S-BIAD2074"
+    url = f"https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/{acc}/Files/{quote(f['path'])}"
+    why = ""
+    for k in range(15):                                     # the server drops some connections at random
+        try:
+            r = requests.get(url, timeout=(20, 40))
+            if r.ok and len(r.content) == f["Size"]:
+                return r.content
+            why = f"status {r.status_code}, {len(r.content)} of {f['Size']} bytes"
+        except requests.RequestException as e:
+            why = repr(e)
+        time.sleep(min(2 * (k + 1), 15))
+    raise IOError(f"{f['path']}: {why}")
+
+
+def synaptosome_images(files: list[dict], workers: int = 4) -> pd.DataFrame:
+    """fiji.analyse on every image: 12 downloads at once (the server refuses many more), 4 processes."""
+    rows = []
+    with ThreadPoolExecutor(12) as net, ProcessPoolExecutor(workers) as cpu:
+        def one(f):
+            return f, cpu.submit(fiji.analyse, _image(f)).result()
+        for f, r in net.map(one, files):
+            _, folder, name = f["path"].split("/")
+            m = re.match(r"Export_(ki|wt)(\d+)_BSN(\d+)", name, re.I)
+            r.pop("levels")
+            rows.append({"folder": folder, "group": {"ki": "GS", "wt": "WT"}[m[1].lower()], "mouse": int(m[2]),
+                         "area": int(m[3]), **r})
+    return pd.DataFrame(rows)
+
+
+@functools.lru_cache(maxsize=1)
+def source_data() -> dict[str, list]:
+    """The paper's Source Data workbook (28 MB), read once per session."""
+    return sheets(get(SOURCE_DATA).content)
+
+
+# Where each published table sits: sheet, first row, column of the mouse; then group, power, 250 samples at 100 Hz.
+PUBLISHED_TRACES = {"6C": ("Fig. 6c-d", 2, 0), "S7B": ("Suppl. Fig. 7b-c", 1, 1), "S8D": ("Suppl. Fig. 8b-e", 1, 12)}
+
+
+def published_traces(panel: str) -> pd.DataFrame:
+    """Published triggered traces: mouse, group, power, rank within mouse and power, trace."""
+    sheet, first, c = PUBLISHED_TRACES[panel]
+    rows = [r for r in source_data()[sheet][first:] if len(r) > c and r[c] != ""]
+    d = pd.DataFrame({"mouse": [int(r[c]) for r in rows], "group": [r[c + 1] for r in rows],
+                      "power": [float(r[c + 2]) for r in rows],
+                      "trace": [np.array(r[c + 3:c + 253], float) for r in rows]})
+    d["rank"] = d.groupby(["mouse", "power"]).cumcount()
+    return d
+
+
+def published_values(sheet: str, first: int, mouse: int, group: int, value: int, power: int | None = None) -> pd.DataFrame:
+    """Published integrals: mouse, group, value, and power where the table has one."""
+    rows = [r for r in source_data()[sheet][first:] if len(r) > value and r[mouse] != ""]
+    d = pd.DataFrame({"mouse": [int(r[mouse]) for r in rows], "group": [r[group] for r in rows],
+                      "value": [float(r[value]) for r in rows]})
+    return d if power is None else d.assign(power=[float(r[power]) for r in rows])
+
+
+def best_match(signal: np.ndarray, trace: np.ndarray) -> tuple[float, int]:
+    """Highest correlation of a trace with any stretch of a signal, and where that stretch starts."""
+    x, n = trace - trace.mean(), len(trace)
+    c = fftconvolve(signal, x[::-1], "valid")
+    s1, s2 = np.cumsum(np.r_[0, signal]), np.cumsum(np.r_[0, signal ** 2])
+    var = (s2[n:] - s2[:-n]) - (s1[n:] - s1[:-n]) ** 2 / n
+    r = c / np.sqrt(np.maximum(var, 1e-9) * (x ** 2).sum())
+    return float(r.max()), int(r.argmax())
+
+
+def load_mouse(mouse: int, version: str = DANDISET_VERSION) -> dict:
+    return _retry(next(a for a in list_assets(version) if f"{mouse}-" in a["path"]))
+
+
+def trigger_by_power(mouse: int, version: str) -> pd.Series:
+    """Median voltage of the raw LED trigger's trains (from DANDISET_VERSION, the only one that holds the trigger) at
+    each power as a version labels it."""
+    (h5, new), (old_h5, labelled) = (open_nwb(next(a for a in list_assets(v) if f"{mouse}-" in a["path"]))
+                                     for v in (DANDISET_VERSION, version))
+    trigger = new.acquisition["RawOptoStimulationVoltage"]
+    trains = raw_trains(trigger.data[:], trigger.rate)
+    trains = trains[(trains.stop - trains.start).between(0.2, 1)]
+    epochs = labelled.intervals["OptogeneticEpochsTable"]
+    power, start = epochs["power_in_mW"][:], epochs["start_time"][:]
+    h5.close(), old_h5.close()
+    assert len(trains) == len(power) and np.abs(trains.start.to_numpy() - start).max() < 0.05
+    return trains.volts.groupby(np.asarray(power)).median()
