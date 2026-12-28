@@ -1,24 +1,40 @@
-I stopped before writing any claims: the paper's SI Appendix is missing, and the results rest on it. `claims/wu-2025.yaml` does not exist and I changed nothing in the repository.
+I've written `claims/wu-2025.yaml` with 37 claims. It passes the checker with 0 problems when the SI Appendix text is supplied alongside the main text.
 
-**Text read**
-- `paper/10.1073-pnas.2410768122.txt` is the only file under `paper/`. It is the version of record (PMC11912477, flattened JATS XML), read in full.
-- It has the main text, figure legends and a two-paragraph "Summary Methods".
-- There is no PDF, and the supplement appears only as the label "Appendix 01 (PDF)".
+**Two quotes fail against the main text alone.** `figs2cd-opposite-directions` and `appendix2-space-time-symmetric-null` quote the SI Appendix, and `paper/` holds that only as a PDF. The second reader will need its extracted text.
 
-**What is missing**
+## Text and code read
+- **Paper:** the version of record (PMC11912477) and the full 26-page SI Appendix. I extracted the SI text with a PDF library in a temporary directory.
+- **Code:** ClarkLabCode/TimeReversalSymmetry, commit `7ebd6d6`.
+- **Data exposure:** that repository includes a copy of the NWB files, and listing it showed me their names. I opened no data files or notebook outputs. The Figure 1 and 4 panel images I read do show individual-fly points.
 
-1. **SI Appendix (PDF), the blocking item.** The Summary Methods send the reader there for the behavioral acquisition, the edge-tile stimuli, and model architecture, training and testing. The main text cites it for:
-   - **Response measure:** the full definition of the fly response (half the clockwise turning minus half the counterclockwise turning). The main text says turning is averaged over the presentation period, but gives no further processing details, such as any baseline or fly exclusions.
-   - **Stimuli:** how the edge-tile stimuli are made, the definitions of the symmetry operators, and the phase shifts used to check them. The main text describes only some features of a few patterns, such as S2, S14 and S20, and does not define all 24.
-   - **Figs. S1 to S4:** other sawtooth versions, further stimuli that break the symmetry, per-stimulus mean responses, and the full ranking of symmetry metrics. Main Fig. 5 shows only the five strongest and five weakest stimuli.
-   - **Figs. S5 and S6, Appendices 1 and 2:** model performance, parameter dependence and the analytical results.
-2. **Main article PDF or figures.** The text has only the legends. The symmetry table (Fig. 3), the net edge counts, the per-panel significance marks in Figs. 1, 4 and 5, and the fitted weights in Fig. 5 cannot be read from it.
-3. **Movie S1.** It shows the 24 edge-tile stimuli. It would help, but the SI Appendix matters more.
+## Counts
 
-The paper's availability statement names no analysis code. It lists only the behavioral data in DANDI:001063, so code cannot fill these gaps.
+| | Claims |
+|---|---|
+| Total | 37 |
+| With quotes | 35 (the other 2 are marked `inferred`) |
+| With statistics | 20 |
+| With criteria | 37 |
+| With expected values | 11 |
+| Marked `data: elsewhere` | 12 (9 network, 2 analytical, 1 on stimulus definitions) |
 
-**Counts:** 0 claims, 0 quotes, 0 statistics and 0 criteria. I did not run the quote checker because there is no claims file. I name no open details or readings, since the SI Appendix may settle them.
+By the code that writes it, the deposit covers only the 24 edge-tile stimuli. The Figure 1 and S2 claims may therefore not be testable on it.
 
-**To proceed:** put the SI Appendix, as text or PDF, and the main article PDF under `paper/`, then rerun the `claims` role.
+## Details left open, with readings named
+- **Holm-Bonferroni correction:** the legend says 6 comparisons per stimulus; the code uses fewer after pooling. Both are readings.
+- **S20 time metric:** either tested separately (Figure 4B, not significant) or pooled (Figure S4A, p < 0.05).
+- **"Typical" network fit:** the median r² over all models, or only over those above 0.8.
+- **Number of network initializations:** 500 (Results and code) or 100 (SI Methods).
+- **No threshold or test given:** "many" stimuli, "negligible" or "nonzero" network responses, and the depth trend. I used figure counts, signs or rank order. The cut-off of 6 of 8 cases for the depth trend is mine and is labelled so.
 
-I did not look at the dataset's data or files.
+The code settled the 50 ms window offset, the handling of pooled values and the regression details; alternatives are listed as variants.
+
+## Where the paper contradicts itself
+- The Discussion says S4 strongly breaks time symmetry, but Figure S4A shows no significance mark for it.
+- The Results say the six strongest contrast-time responses have no net edges, but the sixth in Figure S4B is S8, with +2 and +2.
+- Two sentences disagree on whether Gaussian-trained networks break symmetry for S14.
+
+## Missing from the supplied paper
+- **Main figures:** these were not supplied. I read the Figure 1E–H and 4A–B significance marks from the repository's images, which may differ from print.
+- **Edge-tile means:** the paper gives these only graphically, so I read them by eye from Figures S3 and S4, with the drawn SEM as tolerance.
+- **Figures 6 and 7:** the text gives no numbers for symmetry breaking in the networks.
