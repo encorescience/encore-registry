@@ -3,7 +3,8 @@
 The data set is not versioned (docs/archives.md, CRCNS). Its files are tar.gz archives in the public
 bucket crcnsarchive, under bf-2/live/. A gzip stream cannot be read at random, so each archive is
 streamed once from start to end (tarfile mode "r|gz") and only the members the analysis needs are
-kept in memory; the raw .rhd files and the videos are skipped without being stored.
+kept in memory. The raw .rhd files are skipped, except in NE48 and NE69, where the pulses on their
+digital inputs are counted as they stream by; the videos are skipped.
 
 Parameters and where they come from:
 
@@ -22,12 +23,15 @@ Parameters and where they come from:
 - Percent change: (mean normalized rate over the pulse - 1) x 100 (claims file, opening comment).
 - Bin convention "stored": the one that reproduces the data set's own cross-correlograms (column 6
   of data_correlation.mat) exactly, found by reconstructing them in the notebook; used as a variant.
+  Column 6 is raw spikes per pulse per bin, so it does not show which normalization (n1 or n2) the
+  authors used; both are run under this convention.
 - Exponential fits (fig1e): windows w1 and w2 from the claims file criterion, w1 read as the first
   local extremum in the direction of the response; w1max (the round-1 reading of w1) kept as a
   variant. The bound on the time constant (1 ms to 20 s) and the starting values are standard
   choices.
 """
 import io
+import struct
 import tarfile
 
 import fsspec
@@ -106,11 +110,60 @@ def _read_corr(raw):
     return header, units
 
 
-def stream_animal(animal, folder="Electrophysiology/VP"):
+def rhd_layout(f):
+    """Layout of a raw Intan recording from the header of its .rhd file (Intan's RHD2000 data file
+    format), leaving f at the first data block: the names of the enabled digital inputs, the size of
+    a data block in bytes, and the offset of the digital input words in it."""
+    def get(fmt):
+        return struct.unpack("<" + fmt, f.read(struct.calcsize("<" + fmt)))
+
+    def qstring():
+        n, = get("I")
+        return "" if n == 0xFFFFFFFF else f.read(n).decode("utf-16le")
+
+    magic, major, minor = get("Ihh")
+    if magic != 0xC6912702 or major != 1:
+        raise ValueError("not an Intan RHD2000 file of format 1.x")
+    f.read(4 + 26 + 2 + 8)  # sampling rate, DSP and bandwidths, notch filter, impedance frequencies
+    for _ in range(3):
+        qstring()  # notes
+    n_temp = get("h")[0] if minor >= 1 else 0
+    if minor >= 3:
+        get("h")  # board mode
+    names = {t: [] for t in range(6)}  # signal types: amplifier, auxiliary, supply, ADC, digital in, digital out
+    for _ in range(get("h")[0]):
+        qstring(), qstring()  # group name and prefix
+        enabled, n_channels, _ = get("3h")
+        for _ in range(n_channels if enabled else 0):
+            native, _ = qstring(), qstring()
+            v = get("10h2f")  # v[2]: signal type, v[3]: channel enabled
+            if v[3]:
+                names[v[2]].append(native)
+    n = {t: len(x) for t, x in names.items()}
+    offset = 60 * 4 + 120 * n[0] + 30 * n[1] + 2 * n[2] + 2 * n_temp + 120 * n[3]
+    return names[4], offset + 120 * bool(n[4]) + 120 * bool(n[5]), offset
+
+
+def rhd_ttl_pulses(f, blocks=4000):
+    """Rising edges on each enabled digital input of a raw Intan recording (.rhd), read as a stream."""
+    names, size, offset = rhd_layout(f)
+    count, last = np.zeros(16, int), np.zeros(16, int)
+    while raw := f.read(size * blocks):
+        b = np.frombuffer(raw[: len(raw) // size * size], np.uint8).reshape(-1, size)
+        words = b[:, offset: offset + 120].copy().view("<u2").ravel()
+        for bit in range(16):
+            x = np.r_[last[bit], (words >> bit) & 1].astype(int)
+            count[bit] += (np.diff(x) == 1).sum()
+            last[bit] = x[-1]
+    return {nm: int(count[int(nm.split("-")[1])]) for nm in names}
+
+
+def stream_animal(animal, folder="Electrophysiology/VP", raw_ttl=()):
     """Stream one animal's archive once; return its unit table and per-recording fields.
 
     Keeps data_correlation.mat, bad_channel.mat, and for each recording the LAN fields of
-    recxx_lan500.mat and the name (with depth and laser setting) of its .rhd file.
+    recxx_lan500.mat and the name (with depth and laser setting) of its .rhd file. For the animals in
+    raw_ttl, the pulses on each digital input of the raw .rhd file are counted too.
     """
     url = f"{BUCKET}/{folder}/{animal}.tar.gz"
     recs, header, units, bad = {}, None, None, None
@@ -132,6 +185,8 @@ def stream_animal(animal, folder="Electrophysiology/VP"):
                         rec["lan"] = _read_lan(tf.extractfile(m).read())
                     elif base.endswith(".rhd"):
                         rec["rhd"] = base
+                        if animal in raw_ttl:
+                            rec["raw_ttl"] = rhd_ttl_pulses(tf.extractfile(m))
     return {"animal": animal, "header": header, "units": units, "recs": recs, "bad_channel": bad}
 
 
@@ -285,3 +340,14 @@ def fit_tau(curve, centres, window, pulse=5.0):
     except (RuntimeError, ValueError):
         return np.nan
     return p[2] * 1000
+
+
+def tie_bounds(tau):
+    """Time constants (ms) with every fit at a bound set to the bound itself (above 19900 ms to 20000,
+    below 1.01 ms to 1), so that the rank-sum test treats them as ties. The optimiser stops at slightly
+    different values just inside a bound, which differ between machines and carry no information; ranked
+    as they are, they change the p-values from run to run."""
+    tau = np.asarray(tau, dtype=float).copy()
+    tau[tau > 19900] = 20000.0
+    tau[tau < 1.01] = 1.0
+    return tau
