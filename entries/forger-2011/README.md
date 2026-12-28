@@ -12,7 +12,7 @@ current of 8 squid giant axons in 170 trials. The paper's claims on the Hodgkin 
 | Stimuli made of synaptic conductances are similar | Reproduced |
 | The similarity index is near Gaussian | Reproduced |
 | Every spike follows a segment above 2 SD | Reproduced, on an assumption (six spikes, two axons) |
-| Two phases, hyperpolarizing then depolarizing | Reproduced, on an assumption (two axons) |
+| Two phases, hyperpolarizing then depolarizing | Reproduced, on an assumption (two axons); a change to not reproduced is proposed |
 | The maximum comes within a few msec of the spike | Reproduced, on an assumption (two axons) |
 | Early depolarization in some axons only | Not reproduced, on an assumption (both axons have it) |
 | The results of Figure 3 hold in all seven axons | Partially reproduced (two axons, two of four parts) |
@@ -27,13 +27,17 @@ current of 8 squid giant axons in 170 trials. The paper's claims on the Hodgkin 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
 
-Most axons in the dataset fire on their own, and only nine noise trials have the paper's rate of 0.05 to 1 Hz. The averages rest on
+All eight axons in the dataset fire on their own, and only nine noise trials have the paper's rate of 0.05 to 1 Hz. The averages rest on
 the six spikes in them that followed a silence in axons with at least two. The claims on spikes above 2 SD, the two phases
 and the time of the maximum hold under this rule and fail, or hold in half of the axons, when every spike of the same trials counts. The
 notebook also shows a wider selection of 143 spikes in all eight axons.
 
+The noise starts again after 10.004 sec in nearly every long trial, and two of the four spikes of axon 2 follow the same stretch of it. With
+that stretch counted once, the trough of axon 2 is 1.8 SEM deep in place of 2.8, only one of two axons has the two phases, and that claim
+would not be reproduced. The change is proposed in the attempt record and waits for a third verification round. No other outcome changes.
+
 Checks made: the SHA-256 of every file; sampling rates, units and ranges; the decay constants against the autocorrelation of the
-current; the balance of the current; the listed RMS currents against the traces; repeated stimuli; the spike detector's settings, the
+current; the balance of the current; the listed RMS currents against the traces; repeated stimuli, between and within trials; the spike detector's settings, the
 limits of the noise and the voltage around the six spikes.
 
 The attempt record is [`attempts/forger-2011-01.yaml`](../../attempts/forger-2011-01.yaml).

@@ -159,9 +159,9 @@ def segments(T, ends):
     return np.array([T[n]["i"][q - W:q] for n, q in ends], float)
 
 
-def phases(X):
-    """Average, its SEM, and the two-phase test: a minimum below -2 SEM followed by a maximum above 2 SEM."""
-    m = X.mean(0); se = X.std(0, ddof=1) / np.sqrt(len(X))
+def phases(X, se=None):
+    """Average, its SEM (unless one is given), and the two-phase test: a minimum below -2 SEM, then a maximum above 2 SEM."""
+    m = X.mean(0); se = X.std(0, ddof=1) / np.sqrt(len(X)) if se is None else se
     lo = int(np.argmin(m)); hi = lo + int(np.argmax(m[lo:])); g = int(np.argmax(m))
     return dict(mean=m, sem=se, tmin=(W - lo) * MS, tmax=(W - hi) * MS, tglobal=(W - g) * MS, min=m[lo], max=m[hi],
                 zmin=m[lo] / se[lo], zmax=m[hi] / se[hi], ratio=-m[lo] / m[hi],
@@ -182,6 +182,17 @@ def distinct(X):
     while left:
         g = [k for k in left if np.corrcoef(X[left[0]], X[k])[0, 1] > 0.95]; groups.append(g); left = [k for k in left if k not in g]
     return groups
+
+
+def once(X):
+    """The segments with each stretch of repeated noise counted once: the mean of the segments that share it."""
+    return np.array([X[g].mean(0) for g in distinct(X)])
+
+
+def clustered_sem(X):
+    """SEM of the plain average of all segments when those on one stretch are taken as one cluster."""
+    m, g = X.mean(0), distinct(X)
+    return np.sqrt(len(g) / (len(g) - 1) * sum((X[k] - m).sum(0)**2 for k in g)) / len(X)
 
 
 def unit(s):
@@ -211,15 +222,18 @@ def scores(T, ends, X, leave_out=False):
     return np.array(out)
 
 
-def null(T, ends, rng, repeats=300):
-    """The same two tests with as many random times in the same trials: how often each is passed by chance."""
+def null(T, ends, rng, repeats=300, count="each"):
+    """The same two tests with random times in the same trials: how often each is passed by chance. One random time is
+    drawn for each distinct stretch of noise, and its segment enters as often as the spikes shared that stretch
+    (count 'each', or 'cluster' to use `clustered_sem`), or a single time ('once')."""
+    groups = distinct(segments(T, ends)); names = [ends[g[0]][0] for g in groups]; times = [1 if count == "once" else len(g) for g in groups]
     cov = {}
-    for n in {n for n, _ in ends}:
+    for n in set(names):
         x = T[n]["i"][T[n]["a"]:T[n]["b"]].astype(float); x = x - x.mean()
         cov[n] = toeplitz(np.fft.irfft(np.abs(np.fft.rfft(x, 2 * len(x)))**2)[:W] / len(x))
     two = above = 0
     for _ in range(repeats):
-        e = [(n, int(rng.integers(T[n]["a"] + W, T[n]["b"]))) for n, _ in ends]
-        X = segments(T, e); two += phases(X)["two"]; s = unit(X.mean(0))
-        above += all(x @ s > 2 * np.sqrt(s @ cov[n] @ s) for (n, _), x in zip(e, X))
+        X = segments(T, [(n, int(rng.integers(T[n]["a"] + W, T[n]["b"]))) for n in names]); Y = np.repeat(X, times, 0)
+        two += phases(Y, clustered_sem(Y) if count == "cluster" else None)["two"]; s = unit(Y.mean(0))
+        above += all(x @ s > 2 * np.sqrt(s @ cov[n] @ s) for n, x in zip(names, X))
     return two / repeats, above / repeats
