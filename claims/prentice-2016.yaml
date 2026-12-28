@@ -7,15 +7,17 @@
 # and Methods, and the supplement (S1 Text, pcbi.1005148.s001.pdf, 18 pages, with Figures S1 to S4
 # and Table 1), read from text extracted from its PDF and, for Figures S2 and S4, the page images.
 # The main figures themselves were not available, only their legends, so nothing here is read off a
-# main figure. A publisher correction exists (10.1371/journal.pcbi.1005855); a search summary says it
-# concerns the size of four figures, and its text was not read.
+# main figure. A publisher correction exists (10.1371/journal.pcbi.1005855); it says the
+# article was republished to correct the dimensions of Figures 2, 3, 7 and 9, a typesetting error.
 #
 # Code: the paper links none (Data Availability names only the Dryad deposit), the Dryad page lists
 # none, and a web search found none. Every method below is from the Methods, legends or supplement.
 #
 # Data the paper used. Spike trains of larval tiger salamander retinal ganglion cells on a
 # 252-electrode array, spike-sorted. Four recordings are described:
-#   (1) natural movie, non-repeated, 152 cells (Figures 1 to 8, S1; 70 modes);
+#   (1) natural movie, non-repeated, 152 cells (Figures 1 to 8, S1; 70 modes). A 7 minute movie was
+#       looped with a different pixel centered on the recording area each time, so that the retinal
+#       input was effectively non-repeated (Methods, Visual stimulation);
 #   (2) natural movie, 60 s of non-repeated movie alternating with an identical 60 s clip, 170
 #       cells, 73 repeats (Figure 11; 100 modes);
 #   (3) dark bar in a random walk with a restoring force, 140 cells, 108 repeats (Figure 11; 30
@@ -83,14 +85,15 @@ claims:
   quote: periods of high population spike count ( k = ∑ i σ i ) generally corresponded to well-defined
     modes ( P of one mode near 1, with sharp temporal transitions between modes), while periods when
     P was smeared across several modes coincided with the population being more quiescent
-  criterion: Common fit to recording (1), the 152-cell non-repeated natural movie, M = 70. The posterior
-    of each mode in each bin given all the data (Figure 1 legend; Supplement Eq. 6); its maximum over
-    modes is compared with k. The paper gives no test or cutoff for "high" or "near 1", so this is
-    open. The readings are (a) the median maximum posterior in bins with k of 10 or more (the size
-    of the groups in Results paragraph 1) against bins with k of 2 or less (the paper's definition
-    of quiescence); (b) the same with bins of k above 2 against 2 or less. Reproduced when under both
-    the high-count median is above 0.9 and the maximum posterior is lower in the quiescent bins. The
-    silent bins are also shown apart, as the silent mode may be well defined.
+  criterion: Common fit to recording (1), the 152-cell non-repeated natural movie, M = 70. The
+    posterior of each mode in each bin given all the data (Figure 1 legend; Supplement Eq. 6); its
+    maximum over modes is compared with k. The paper gives no test or cutoff for "high" or "near 1",
+    so this is open. The readings are (a) the median maximum posterior in bins with k of 10 or more
+    (the size of the groups in Results paragraph 1) against bins with k of 2 or less (the paper's
+    definition of quiescence); (b) the same with bins of k above 2 against 2 or less. Reproduced
+    when under both the high-count median is above 0.9 (a cutoff that is not the paper's) and the
+    maximum posterior is lower in the quiescent bins. The silent bins are also shown apart, as the
+    silent mode may be well defined.
 - id: fig2d-number-of-modes
   statement: For the non-repeated natural movie, 70 modes maximize the 2-fold cross-validated likelihood,
     fewer than the 152 cells; the optimum is shallow, over roughly 30 to 100 modes.
@@ -102,12 +105,13 @@ claims:
     value: 70
     tolerance: 40
   criterion: In recording (1), the 152-cell non-repeated natural movie, the common fit for a range
-    of M, with 2 folds and the test likelihood averaged over them (Methods, Model fitting). Reproduced
-    when the maximum lies at an M from 30 to 100, the range the Figure 2 legend gives as equivalent,
-    which is the reason for the tolerance, and below the number of cells. The grid of M is not given;
-    it must reach well below 30 and above 152. The test likelihood is open between (a) the full HMM
-    likelihood of the test sequence and (b) the likelihood under the stationary mixture, which the
-    paper uses for Figure 6. Both are run, with both ways of forming the folds.
+    of M, with 2 folds and the test likelihood averaged over them (Methods, Model fitting).
+    Reproduced when the maximum lies at an M from 30 to 100, the range the Figure 2 legend gives as
+    equivalent, and below the number of cells. The range is not symmetric about 70, so the tolerance
+    of 40 is its wider, lower side; above 70 the limit is 100 and not 110. The grid of M is not
+    given; it must reach well below 30 and above 152. The test likelihood is open between (a) the
+    full HMM likelihood of the test sequence and (b) the likelihood under the stationary mixture,
+    which the paper uses for Figure 6. Both are run, with both ways of forming the folds.
 - id: fig3a-one-dominant-mode
   statement: One mode has a much higher probability than the others, the one with the highest emission
     probability for the all-silent state; the remaining modes have roughly similar probability.
@@ -130,11 +134,12 @@ claims:
   quote: Notably, the high-activity modes appeared to pack less densely than the low-activity modes
   criterion: Common fit to recording (1), the 152-cell non-repeated natural movie, M = 70. The paper
     shows this by eye in a two-dimensional multidimensional scaling of the mode mean vectors that
-    approximately preserves Euclidean distance (Results, same paragraph), and gives no density measure,
-    so the measure is open. Density is read from the Euclidean distance of each mode to its nearest
-    other mode (a) in the two-dimensional MDS plane and (b) in the full space of mean vectors. Reproduced
-    when the distance rises with the mode's average spike count (Spearman correlation above 0 at p
-    < 0.05, a standard choice that is not the paper's) under both.
+    preserves the location of the zero point and approximately preserves Euclidean distance
+    (Results, same paragraph), and gives no density measure, so the measure is open. Density is read
+    from the Euclidean distance of each mode to its nearest other mode (a) in the two-dimensional
+    MDS plane and (b) in the full space of mean vectors. Reproduced when the distance rises with the
+    mode's average spike count (Spearman correlation above 0 at p < 0.05, a standard choice that is
+    not the paper's) under both.
 - id: fig3c-entropy-increases-with-count
   statement: The entropy of a mode's emission distribution increases with the mode's average population
     spike count.
@@ -205,11 +210,13 @@ claims:
     tolerance: 0.5
     unit: bits
   criterion: Common fit to recording (1), the 152-cell non-repeated natural movie, M = 70; entropy
-    in bits of the outgoing transitions of each mode, with and without the diagonal (Methods, Transition
-    entropy; the off-diagonal probabilities are divided so that each starting mode's sum to 1). The
-    summary over modes is not named, so (a) the median and (b) the mean are read. Reproduced when
-    both values are within tolerance under one reading. The tolerance is half a bit because the paper
-    prints both values as approximate whole numbers.
+    in bits of the outgoing transitions of each mode, with and without the diagonal (Methods,
+    Transition entropy; the off-diagonal probabilities are divided so that each starting mode's sum
+    to 1, which is what "renormalized" in the Results means; the Methods formula prints the divisor
+    as 1 - p(a|a), with the index of the arriving mode, where this needs that of the starting mode,
+    and is taken as a misprint). The summary over modes is not named, so (a) the median and (b) the
+    mean are read. Reproduced when both values are within tolerance under one reading. The tolerance
+    is half a bit because the paper prints both values as approximate whole numbers.
 - id: fig4c-no-strong-sequences
   statement: The transition entropy is roughly constant across modes, with no modes of exceptionally
     low value, so no strong sequences of modes are seen.
@@ -220,11 +227,13 @@ claims:
   - fig4c-transition-entropy
   criterion: Common fit to recording (1), the 152-cell non-repeated natural movie, M = 70. A claim
     of absence for which the paper names no test or threshold, so "exceptionally low" is open. The
-    readings, on the renormalized off-diagonal entropy that bears on sequences and on the full entropy
-    as well, are (a) no mode below the lower box-plot outlier bound (first quartile minus 1.5 interquartile
-    ranges, a standard choice); (b) no mode below 1 bit, that is with fewer than two accessible modes
-    by the paper's own 2 to the power H. The range and the correlation with average spike count are
-    reported.
+    readings, on the renormalized off-diagonal entropy that bears on sequences and on the full
+    entropy as well, are (a) no mode below the lower box-plot outlier bound (first quartile minus
+    1.5 interquartile ranges, a standard choice); (b) no mode below 1 bit, that is with fewer than
+    two accessible modes by the paper's own 2 to the power H. Reproduced when no mode is low under
+    either reading for both entropies; partially when that holds for the renormalized off-diagonal
+    entropy only. "Roughly constant" has no measure in the paper; the range, the interquartile range
+    and the correlation with average spike count are reported for it.
 - id: fig5b-cells-per-mode
   statement: At a participation threshold of 3, the number of cells in a mode is highly skewed with
     an average of 13; the majority of modes have 10 or fewer cells and less than 30% have more than
@@ -283,17 +292,18 @@ claims:
   source: Results, The model accurately captures the statistics, paragraph 2; Figure 6B
   quote: Our model was as good as the RI model (with a word-count threshold parameter n RI = 2 counts)
     in reproducing the probabilities of words appearing at least two times in the data
-  criterion: In recording (1), the 152-cell non-repeated natural movie, 10 random 50% train-test splits,
-    M = 70, log-likelihood on the test half as the sum over unique words of the empirical frequency
-    times the natural log of the model probability, with the stationary distribution of the HMM (Results,
-    The model accurately captures, paragraph 1; Figure 6 legend), with the sum taken only over words
-    occurring at least twice (Figure 6 legend). The legend has the RI model constrained on words occurring
-    at least twice in the training set and the sum over words occurring at least twice "in the data";
-    the latter can be read as (a) the test half, (b) the training half, (c) the whole recording. The
-    RI model follows the paper's reference 51 and is not described here. The paper gives no test of
-    "as good as". Reproduced when, under one reading, the HMM's median over the 10 splits is not below
-    the lowest value of the RI model over the same splits, or is above its median. The K-pairwise
-    model on the same words is shown when it was fitted.
+  criterion: In recording (1), the 152-cell non-repeated natural movie, 10 random 50% train-test
+    splits, M = 70, log-likelihood on the test half as the sum over unique words of the empirical
+    frequency times the natural log of the model probability, with the stationary distribution of
+    the HMM (Results, The model accurately captures, paragraph 1; Figure 6 legend), with the sum
+    taken only over words occurring at least twice (Figure 6 legend). The legend has the RI model
+    constrained on words occurring at least twice in the training set and the sum over words
+    occurring at least twice "in the data"; the latter can be read as (a) the test half, (b) the
+    training half, (c) the whole recording. The RI model follows the paper's reference 51 and is not
+    described here. The paper gives no test of "as good as". Reproduced when, under one reading, the
+    HMM's median over the 10 splits is not below the lowest value of the RI model over the same
+    splits, or is above its median (a rule that is not the paper's). The K-pairwise model on the
+    same words is shown when it was fitted.
 - id: fig7bc-moments-reproduced
   statement: The model reproduces held-out low-order statistics; the coefficient of determination
     between predicted and measured values is 0.95 for pairwise correlations and 0.80 for triplet correlations.
@@ -422,14 +432,14 @@ claims:
   expected:
   - quantity: power-law exponent of frequency against rank
     value: -0.99
-    tolerance: 0.099
+    tolerance: 0.01
   criterion: In recording (1), the 152-cell non-repeated natural movie, words ranked by frequency,
-    the silent state and words with fewer than 3 counts left out (Figure S1 legend). The fitting method
-    is not given; the readings are (a) least squares on log frequency against log rank and (b) maximum
-    likelihood for a discrete power law, converted to a rank exponent. Reproduced when the exponent
-    is within tolerance under one reading. The tolerance is 10% and not the paper's interval of 0.01,
-    which is the error of the fitted line on one set of points and not of the exponent; whether the
-    value also falls in that interval is reported.
+    the silent state and words with fewer than 3 counts left out (Figure S1 legend). The fitting
+    method is not given; the readings are (a) least squares on log frequency against log rank and
+    (b) maximum likelihood for a discrete power law, converted to a rank exponent. The tolerance is
+    the paper's own 95% confidence interval, -1.0 to -0.98. Reproduced when the exponent, to two
+    decimals, is within it under one reading; partially when it is within 10% of -0.99 (-1.089 to
+    -0.891) but outside the interval.
 - id: fig8c-nearest-neighbour-dprime
   statement: Every mode is separated from its nearest neighbour by a d' of at least 1.5, and many
     modes by more than 2.
@@ -598,23 +608,26 @@ claims:
     value: 1
     tolerance: 1
   criterion: Recording (4) with its stimulus, common fit with M = 50. Mode receptive field as the
-    average of the stimuli preceding bins in which the mode is active; spatial part by singular value
-    decomposition over time; smoothing with a Gaussian of 1 check standard deviation, interpolation
-    by 4, and restriction to the 29 x 29 interpolated region on the extremal point (Supplement 3).
-    The number of stimulus frames averaged is not given (at least the 100 ms kernel width the Results
-    cite), nor whether repeats are left out for this figure; the Figure 11 fit uses the non-repeated
-    data only, which is listed first, then the whole recording. Noise modes have an extremum below
-    4.5 times the root mean squared error of the best of 100 unconstrained difference-of-Gaussians
-    fits (Supplement 3.a.1). Dipoles have a ratio of second to first extremum of that fit below -0.4
-    (3.a.2). For the others, the radius is the semi-major axis of the 95% ellipse of the best of 100
-    single Gaussian fits, and it is compared with the average cell radius weighted by firing probability
-    in the mode (Eqs. 37 and 38). Intersection modes are smaller, and union modes larger, by more
-    than twice the radius's standard deviation from error propagation (Eqs. 39 to 43; the main text's
-    counts are those of this threshold in Table 1). Reproduced when all five counts are within tolerance;
-    partially when all three of intersection, union and dipole occur and intersection is the most
-    common. Counts below 10 have a tolerance of 1, the smallest step. The supplement's text gives
-    7 union modes where its Table 1 and the main text give 8; 8 makes the total 50. The threshold
-    of one standard deviation (33 intersection, 11 union, 2 independent) is shown as a variant.
+    average of the stimuli preceding bins in which the mode is active; spatial part by singular
+    value decomposition over time; smoothing with a Gaussian of 1 check standard deviation,
+    interpolation by 4, and restriction to the 29 x 29 interpolated region on the extremal point
+    (Supplement 3). The number of stimulus frames averaged is not given (at least the 100 ms kernel
+    width the Results cite), nor whether repeats are left out for this figure; the Figure 11 fit
+    uses the non-repeated data only, which is listed first, then the whole recording. Noise modes
+    have a largest extremum of the observed smoothed field below 4.5 times the root mean squared
+    error of the best of 100 unconstrained difference-of-Gaussians fits (Supplement 3.a.1). Dipoles
+    have a ratio of second to first extremum of that fit below -0.4 (3.a.2). For the others, the
+    radius is the semi-major axis of the 95% ellipse of the best of 100 single Gaussian fits, and it
+    is compared with the average cell radius weighted by firing probability in the mode (Eqs. 37 and
+    38). Intersection modes are smaller, and union modes larger, by more than twice the radius's
+    standard deviation from error propagation (Eqs. 39 to 43; the main text's counts are those of
+    this threshold in Table 1). Reproduced when all five counts are within tolerance; partially when
+    all three of intersection, union and dipole occur and intersection is the most common. Counts
+    below 10 have a tolerance of 1, the smallest step. The supplement's text gives 7 union modes
+    where its Table 1 and the main text give 8; 8 makes the total 50, and the p of 0.0039 given for
+    this class is the smallest a one-sided signed-rank test can give with 8 pairs (1/256), which 7
+    pairs cannot reach. The threshold of one standard deviation (33 intersection, 11 union, 2
+    independent) is shown as a variant.
 - id: fig10-union-intersection-size
   statement: Union modes have receptive fields 16% larger, and intersection modes 19% smaller, than
     the average of their contributing cells (medians), both significant.
@@ -819,17 +832,20 @@ claims:
   source: Results, Collective modes are robust to noise, paragraph 5; Figure 11C
   quote: Individual words were highly variable, with reproducibility decreasing with k and dropping
     to its minimal possible level by k = 5
-  criterion: Recording (2), 73 repeats, 20 ms words. The Figure 11 legend defines reproducibility
-    as the fraction of the 73 repeats on which the word or mode occurs within 80 ms of an occurrence
-    on a different repeat, averaged over all times at which it occurs at least once; the text as the
+  criterion: Recording (2), 73 repeats, 20 ms words. The Figure 11 legend defines reproducibility as
+    the fraction of the 73 repeats on which the word or mode occurs within 80 ms of an occurrence on
+    a different repeat, averaged over all times at which it occurs at least once; the text as the
     fraction of repeats on which it is active at a time bin, given that it occurred within 80 ms on
-    a different repeat. The readings are (a) for each occurrence, the fraction of the 73 repeats with
-    the same word or mode within 80 ms, itself included; (b) the same over the other 72 repeats. All
-    words with the same count k are averaged (legend). The minimum possible level is one occurrence,
-    1/73 under (a) and 0 under (b). Reproduced when, under one reading, the average falls from k =
-    1 to 5 and at k = 5 and above lies within 0.01 of the minimum (less than one further repeat in
-    73, a cutoff that is not the paper's). Partially reproduced when it falls with k but reaches that
-    level only at a higher count.
+    a different repeat. The readings are (a) for each occurrence, the fraction of the 73 repeats
+    with the same word or mode within 80 ms, itself included; (b) the same over the other 72
+    repeats; (c) the text's, for each time bin in which the word or mode occurs and also occurs
+    within 80 ms on a different repeat, the fraction of the 73 repeats on which it is active in that
+    same bin. All words with the same count k are averaged (legend). The minimum possible level is
+    one occurrence, 1/73 under (a) and (c) and 0 under (b). Under (c) words that never recur within
+    80 ms on another repeat have no value; their share at each k is reported. Reproduced when, under
+    one reading, the average falls from k = 1 to 5 and at k = 5 and above lies within 0.01 of the
+    minimum (less than one further repeat in 73, a cutoff that is not the paper's). Partially
+    reproduced when it falls with k but reaches that level only at a higher count.
 - id: fig11c-modes-reliable
   statement: Mode reproducibility is substantially higher than that of words and increases slightly
     with activity level.
@@ -839,16 +855,18 @@ claims:
   - fig11c-words-unreliable
   criterion: Recording (2), common fit with M = 100 and Viterbi modes. The Figure 11 legend defines
     reproducibility as the fraction of the 73 repeats on which the word or mode occurs within 80 ms
-    of an occurrence on a different repeat, averaged over all times at which it occurs at least once;
-    the text as the fraction of repeats on which it is active at a time bin, given that it occurred
-    within 80 ms on a different repeat. The readings are (a) for each occurrence, the fraction of
-    the 73 repeats with the same word or mode within 80 ms, itself included; (b) the same over the
-    other 72 repeats. The activity level given to a mode's value is open. It is read as (i) the mode's
-    average spike count, one point per mode, or (ii) the spike count in the bin; values are averaged
-    in bins of it (legend). The bins are a standard choice. Reproduced when, under one combination,
-    the mode average exceeds the word average in every bin of count from 1 up and rises with count
-    (Spearman correlation above 0; the paper gives no test); partially when it is higher but does
-    not rise. The silent mode is shown apart.
+    of an occurrence on a different repeat, averaged over all times at which it occurs at least
+    once; the text as the fraction of repeats on which it is active at a time bin, given that it
+    occurred within 80 ms on a different repeat. The readings are (a) for each occurrence, the
+    fraction of the 73 repeats with the same word or mode within 80 ms, itself included; (b) the
+    same over the other 72 repeats; (c) the text's, for each time bin in which the word or mode
+    occurs and also occurs within 80 ms on a different repeat, the fraction of the 73 repeats on
+    which it is active in that same bin. The activity level given to a mode's value is open. It is
+    read as (i) the mode's average spike count, one point per mode, or (ii) the spike count in the
+    bin; values are averaged in bins of it (legend). The bins are a standard choice. Reproduced
+    when, under one combination, the mode average exceeds the word average in every bin of count
+    from 1 up and rises with count (Spearman correlation above 0; the paper gives no test);
+    partially when it is higher but does not rise. The silent mode is shown apart.
 - id: fig11d-hamming-distance
   statement: The average Hamming distance between words at the same time on different repeats exceeds
     the spike count and increases with activity.
@@ -895,18 +913,19 @@ claims:
   - quantity: median efficiency, shuffled means
     value: 0.37
     tolerance: 0.037
-  criterion: Recording (2), M = 100. An HMM with independent emissions is fitted, the cell labels
-    of each mode's mean vector are permuted independently for each mode, and the transition matrix
-    alone is fitted again with the means fixed (Methods, Shuffled means). Model fitted to the non-repeated
-    part and applied to the repeated part by the Viterbi path (Results, Collective modes are robust
-    to noise, paragraph 2). For each mode, r(t) is the fraction of repeats on which it is active in
-    bin t, and its efficiency is (output entropy minus noise entropy) / output entropy (Methods, Information
-    efficiency). Modes never active in the repeats have no efficiency and are counted. Open is whether
-    the path is found for each repeat alone or through the whole recording in order; the second is
-    listed first, as each repeat follows other stimulation. The true modes are those of the full tree
-    model. Reproduced when the median is within tolerance and a two-sided Mann-Whitney U test against
-    the true modes gives p < 0.001 with the true modes higher; partially when the test holds but the
-    median is out.
+  criterion: Recording (2), M = 100. An HMM with independent emissions is fitted, the cell labels of
+    each mode's mean vector are permuted independently for each mode, and the transition matrix
+    alone is fitted again with the means fixed (Methods, Shuffled means). Model fitted to the
+    non-repeated part and applied to the repeated part by the Viterbi path (Results, Collective
+    modes are robust to noise, paragraph 2). For each mode, r(t) is the fraction of repeats on which
+    it is active in bin t, and its efficiency is (output entropy minus noise entropy) / output
+    entropy (Methods, Information efficiency). Modes never active in the repeats have no efficiency
+    and are counted. Open is whether the path is found for each repeat alone or through the whole
+    recording in order; the second is listed first, as each repeat follows other stimulation. The
+    true modes are those of the full tree model. Reproduced when the median is within tolerance and
+    a Mann-Whitney U test against the true modes (two-sided, a standard choice, as the paper does
+    not give the side) gives p < 0.001 with the true modes higher; partially when the test holds but
+    the median is out.
 - id: fig11e-random-partition
   statement: Modes defined by a random partition of the words have very poor information efficiency,
     a median of 0.17, near the chance value of 0.14, and significantly below the true modes.
@@ -928,20 +947,24 @@ claims:
   - quantity: median efficiency, chance
     value: 0.14
     tolerance: 0.014
-  criterion: Recording (2), M = 100. Each mode starts with a capacity equal to its probability; words,
-    from the most probable down, go to a random mode whose remaining capacity exceeds the word's probability,
-    which is then subtracted; words that fit nowhere go to a random mode (Methods, Random partition).
-    Model fitted to the non-repeated part and applied to the repeated part by the Viterbi path (Results,
-    Collective modes are robust to noise, paragraph 2). For each mode, r(t) is the fraction of repeats
-    on which it is active in bin t, and its efficiency is (output entropy minus noise entropy) / output
-    entropy (Methods, Information efficiency). Modes never active in the repeats have no efficiency
-    and are counted. Open is whether the path is found for each repeat alone or through the whole
-    recording in order; the second is listed first, as each repeat follows other stimulation. Chance
-    is the efficiency of the original modes after permuting the time bins within each repeat (Results,
-    same paragraph). Word probabilities are read as (a) empirical frequencies or (b) the model's stationary
-    probabilities, over the repeated part or the whole recording. Reproduced when both medians are
-    within tolerance under one reading and a two-sided Mann-Whitney U test against the true modes
-    gives p < 0.001 with the true modes higher; partially when the test holds but a median is out.
+  criterion: Recording (2), M = 100. Each mode starts with a capacity equal to its probability;
+    words, from the most probable down, go to a random mode whose remaining capacity exceeds the
+    word's probability, which is then subtracted; words that fit nowhere go to a random mode
+    (Methods, Random partition). The partition is a fixed mapping from words to modes, so a random
+    mode is active in a bin when the word there is mapped to it, with no Viterbi path. The true
+    modes come from the model fitted to the non-repeated part and applied to the repeated part by
+    the Viterbi path (Results, Collective modes are robust to noise, paragraph 2). For each mode,
+    r(t) is the fraction of repeats on which it is active in bin t, and its efficiency is (output
+    entropy minus noise entropy) / output entropy (Methods, Information efficiency). Modes never
+    active in the repeats have no efficiency and are counted. Open is whether the path of the true
+    modes is found for each repeat alone or through the whole recording in order; the second is
+    listed first, as each repeat follows other stimulation. Chance is the efficiency of the original
+    modes after permuting the time bins within each repeat (Results, same paragraph). Word
+    probabilities are read as (a) empirical frequencies or (b) the model's stationary probabilities,
+    over the repeated part or the whole recording. Reproduced when both medians are within tolerance
+    under one reading and a Mann-Whitney U test against the true modes (two-sided, a standard
+    choice, as the paper does not give the side) gives p < 0.001 with the true modes higher;
+    partially when the test holds but a median is out.
 - id: mode-entropy-rate
   statement: For the non-repeated natural movie with 70 modes, the sequence of modes carries 2.0 bits/s
     per neuron of entropy.
@@ -972,10 +995,65 @@ claims:
     value: 0.63
     tolerance: 0.063
   criterion: Nested random subsets of 30, 40 and so on to 150 cells, the optimal number of modes of
-    each by 2-fold cross-validation as in fig2d-number-of-modes, 10 repetitions, a straight line through
-    the averages (Figure S2 legend). The recording is not named; the 152-cell natural movie is the
-    first reading, as the legend refers to the main text's 2-fold procedure and goes up to 150 cells,
-    then the other recordings with at least 150 cells. Reproduced when the slope is within tolerance;
-    partially when it is above 0 and below 1. The figure disagrees with the text. It shows about six
-    sizes from 34 to 115 cells and not 30 to 150, and about 163 modes at 115 cells, where the main
-    text has 70 modes for 152 cells. The intercept is therefore not an expected value, and is reported.
+    each by 2-fold cross-validation as in fig2d-number-of-modes, 10 repetitions, a straight line
+    through the averages (Figure S2 legend). The recording is not named; the 152-cell natural movie
+    is the first reading, as the legend refers to the main text's 2-fold procedure and goes up to
+    150 cells, then the other recordings with at least 150 cells. Reproduced when the slope is
+    within tolerance; partially when it is above 0 and below 1. The figure disagrees with the text.
+    It shows about six sizes from 34 to 115 cells and not 30 to 150, and about 163 modes at 115
+    cells, where the main text has 70 modes for 152 cells and says the optimal number of modes was
+    less than the number of neurons. The intercept is therefore not an expected value, and is
+    reported.
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. The correction notice (10.1371/journal.pcbi.1005855) was looked up through a web page
+    summary. It concerns only the dimensions of Figures 2, 3, 7 and 9, so no claim changes; the
+    comment now says so.
+  - Header, recording (1). Added how the movie was made non-repeated (a 7 minute movie looped with a
+    different center pixel, Methods, Visual stimulation), which helps to identify the recording.
+  - fig1c-sharp-modes-at-high-count, fig6b-hmm-matches-reliable-interactions. The 0.9 cutoff and the
+    rule for "as good as" are not in the paper and were not marked so; now marked.
+  - fig2d-number-of-modes. The tolerance of 40 allowed 110 modes while the Figure 2 legend's range
+    ends at 100; the criterion now says the upper limit is 100.
+  - fig3b-active-modes-less-dense. Added that the scaling preserves the location of the zero point
+    (Results, Qualitative structure of the model, paragraph 2), a stated part of the method that was
+    missing.
+  - fig4c-transition-entropy. The printed Methods formula divides by 1 - p(a|a), the arriving mode's
+    self-transition, which does not normalize; the criterion departed from it without saying so, and
+    now does.
+  - fig4c-no-strong-sequences. The criterion listed readings but no rule for the outcome; added one,
+    and named "roughly constant" as having no measure.
+  - figs1-zipf. The tolerance was 10%, on the ground that the paper's interval is not the error of
+    the exponent; the Figure S1 legend gives it as the 95% CI of the exponent, and the protocol
+    takes the paper's interval first. Tolerance now 0.01, with 10% as partial.
+  - fig10-mode-types. The noise rule uses the extremum of the observed field, not of the fit
+    (Supplement 3.a.1); now said. Added that p = 0.0039 fits 8 union modes and not 7.
+  - fig11c-words-unreliable, fig11c-modes-reliable. The criterion quoted the definition in the text
+    (active at a particular time bin, Results, Collective modes are robust to noise, paragraph 5)
+    but both readings followed the legend; added reading (c) for the text's.
+  - fig11e-random-partition. The criterion applied the Viterbi path to the random modes, but
+    Methods, Random partition, makes them a deterministic mapping from words; corrected.
+  - fig11e-shuffled-means, fig11e-random-partition. The paper does not say whether the Mann-Whitney
+    U test is two-sided; now marked as a standard choice.
+  - figs2-modes-against-cells. Added that the figure also conflicts with the main text's statement
+    that modes were fewer than neurons.
+  - Confirmed by reading. The three values the quote checker does not find (-0.98, 5.96e-08, 0.0039)
+    are printed in the supplement PDF (Figure S1 legend; Supplement 3.c, Table 1 and Figure S4C),
+    which the text file does not hold.
+  - Open. Figure S2 cannot be squared with its legend or the main text (sizes 34 to 115 and not 30
+    to 150, more modes than cells), so which recording and settings gave the slope of 0.63 is
+    unknown.
+  - Open. The paper does not give the number of Baum-Welch iterations, the block length of the
+    splits, the grid of mode numbers, or the length of the stimulus filter; the header and criteria
+    name them as open.
+  - Open. The bar repeat is 60 s in Methods and 10 s in the Figure 11A legend.
+  - Open. The main figures were not available to this check either, only their legends, so nothing
+    drawn only in a main figure was checked.
+  - Not given a claim, as minor. Nearest-neighbor modes typically use non-overlapping cells
+    (Results, Modes correspond to discriminable clusters, paragraph 2), and the only random modes as
+    informative as true ones hold the silent and very low count words (Results, Collective modes are
+    robust to noise, paragraph 8).
