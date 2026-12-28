@@ -56,6 +56,7 @@ The record, with the reasons and the differences from the paper's method, is
 [`attempts/dunn-2025-02.yaml`](../../attempts/dunn-2025-02.yaml).
 
 - `reproduce_dunn_2025.ipynb`: the analysis. About 26 minutes, a good part of it streaming the Zenodo files.
+- `earlier_findings.ipynb`: the one finding of the earlier attempt that this one did not report, checked. About 1 minute.
 - `zenodo_recs.py`: reads the authors' pickled recordings by byte ranges with a restricted unpickler.
 - `dandi_link.py`: the NWB survey and the comparison of images with traces.
 - `dunn.py`: projections, trials, phases, sine fits, decoders and the oscillator model.

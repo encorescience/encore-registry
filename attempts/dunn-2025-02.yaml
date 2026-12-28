@@ -816,6 +816,17 @@ findings:
     gives 3.
   notebook: reproduce_dunn_2025.ipynb
   output: claim:fig2f-headswing-complex
+- kind: metadata_error
+  severity: minor
+  found: on_prompt
+  statement: In the authors' Zenodo files (17353307), the free-text acquisition notes of seven recordings name
+    another strain than the paper's code. Three FC121 recordings (20221106-21-00-09, 20221106-21-23-19, 20221106-21-47-31)
+    say FC114, two FC111 recordings (20230506-15-01-45, 20230506-15-33-51) say FC121 and speak of one stimulation
+    where none is stored, and two FC134 recordings (20240724-14-26-00, 20240724-15-07-00) say FC133. The strain
+    field of the same metadata agrees with the code's lists in all 95 recordings, so the strain can be read
+    from there. The NWB files of these seven sessions hold no notes.
+  notebook: earlier_findings.ipynb
+  output: finding-notes-strain
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -1338,3 +1349,138 @@ verifications:
       12, in these 27 files only. It is now printed and stated in the finding. The rating is kept: the
       field contradicts the array and does not say that the axis is time, and shape and rate alone look
       valid. A reader who takes the field as enough warning would rate the finding major.'
+reconciliation:
+  earlier: dunn-2025-01
+  date: '2026-12-28'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same, 95 files with only CalciumImageSeries and, in 87, NeuroPALImageRaw, and
+      the processed recordings on Zenodo 17353307.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same 27 half-brain files, the same array shapes and the same `dimension` field
+      of 4 planes. It corrects the reading, as the 12 entries of the last axis are 12 consecutive volumes with
+      one image each (r 0.941 to 0.999 with the deposited dF/F), so the quarter of the planes that the earlier
+      attempt counted spans the whole recording.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same template subject metadata in all 95 files, strain Unknown and date of
+      birth 2000-01-01 included.
+  - finding: 4
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same FC121 turn states, 13 of 15 recordings with only ventral turns and 1 with
+      only dorsal turns, and adds that 26 of 27 turns labelled dorsal by hand are stored as ventral.
+  - finding: 5
+    status: still_present
+    now: 22
+    note: Not reported by the blind attempt. Checked in earlier_findings.ipynb, the notes of the same seven
+      recordings still name another strain, while the strain field beside them agrees with the code's lists
+      in all 95.
+  - finding: 6
+    status: still_present
+    now: 13
+    note: Finding 13 asks for the unpublished Figure 4 fitting code; finding 5 lists the same three missing
+      tables, finding 16 the Figure 5K fit and its 167 reversals, and finding 18 the sign of the Figure 5I
+      loading. The state before a REV is not asked again, as this attempt recovered it from the paper's trial
+      table (note of fig3ef-awa-shifts-rev-timing), and the scaling before the peak search of Figure 2J is
+      only in its notes.
+  - finding: 7
+    status: still_present
+    now: 12
+    note: Finding 12 reports the same RIV values, D = 0.248 in the paper against 0.368 in the data at p 0.078,
+      and adds that 0.248 is the D of nrV.
+  - finding: 8
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same 0.5 added in figure_6.ipynb before the KS test and in the histogram.
+      The Figure 3C window that starts at -10 s is in the deviations of fig3c-awa-response and not in a finding.
+  outcomes:
+  - claim: fig2j-period-nesting
+    earlier: partially_reproduced
+    cause: reading
+    choice: Which headswing trace is searched for peaks when the projections table is not deposited; the earlier
+      attempt took the summed projection of the derivatives, scaled from 0 to 1, and this one a projection
+      computed on dF/F, unscaled.
+    note: D is 0.124 there (272 ratios) and 0.158 or 0.142 here, against a band of 0.135 to 0.165. In a check,
+      the earlier code with only its headswing trace replaced by this attempt's dF/F projection gives D 0.142,
+      within the band. The criterion names dF/F projections for both traces; the shifted-peak control of this
+      attempt (finding 8) still limits what a match shows.
+    supports: reproduced
+    confidence: high
+  - claim: fig4bc-fwd-rev-amplitude-frequency
+    earlier: not_reproduced
+    cause: reading
+    choice: How the unpublished sine fit is run; the earlier attempt kept the best of four starting phases
+      with amplitudes free in size and sign, and this one started once from the paper's values with bounded
+      amplitudes, on both headswing projections.
+    note: With the Methods' projection the amplitude correlation misses in both (0.244 and 0.283), and the
+      frequency correlation is -0.050 (48 pairs) there and 0.252 (78 pairs) here. In a check, this attempt's
+      code started from the best point of a grid gives 0.194, and 0.131 with the amplitudes free as well, so
+      the start and the bounds explain part of the gap; scaling and the variance measure behind the trial filter
+      differ too. The amplitude match here (0.446) is with the code's projection, which the earlier attempt
+      did not run (0.191 with its own fits, in a check).
+    confidence: medium
+  - claim: rev-headswing-internalized
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: Only part 1 differs, the sine beating a line in 41.9% of REVs there and 0.80 here. The earlier notebook
+      (cell tagged claim:rev-headswing-internalized, `allr`) takes all 418 REVs for part 1, where the criterion
+      asks for the trial filters it applies to parts 2 and 3, and scores the sine by a centred R squared where
+      the paper's tables hold an uncentred share. In a check on its own fits, the filters alone give 0.705
+      (95 REVs) and the uncentred share alone 0.711 (418 REVs), both above one half.
+    supports: reproduced
+    confidence: medium
+  - claim: fig4jk-phase-stratifies-turn
+    earlier: partially_reproduced
+    cause: label
+    note: The recorded statistics are close, 1.546 and 1.066 there against 1.45 and 1.10 here, all below the
+      tolerance of 2.11 and 1.77, with the REV test at p < 0.05 in both. The earlier attempt read the partial
+      clause, the REV test alone holds, as significance only, and this one as significance with the statistic
+      within tolerance.
+    confidence: high
+  - claim: fig5i-termination-loading
+    earlier: partially_reproduced
+    cause: label
+    note: Both take the loading in magnitude and find r within 0.465 to 0.569 at p < 0.05, 0.557 (p 0.020,
+      17 neurons) there and 0.508 (p 0.002, 34 classes) here. Both counts miss 23 plus or minus 2.3; the earlier
+      attempt lowered its outcome for that, and the criterion judges r alone.
+    supports: reproduced
+    confidence: high
+  - claim: fig5ij-command-neurons-predict-halt
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    note: OLQV decides it, 0.500 there and 0.805 here on the same 74 trials. The earlier `per_neuron` (code
+      cell before claim:fig5i-termination-loading) keeps the first row per trial with drop_duplicates, so where
+      both sides of a class are identified the one listed first is used, by column order and not stated. In
+      a check, its own SVM gives 0.500 with that neuron and 0.823 with the one nearest the objective. RMEV
+      holds and URX fails in both.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig5m-headswing-predicts-turn
+    earlier: not_reproduced
+    cause: reading
+    choice: Which headswing signal the decoder reads at stimulation; the earlier attempt gave it the summed
+      projection of the derivatives, and this one the projection of dF/F, each with the derivative projection.
+    note: On the same 59 halts the projection gives 0.527 there and 0.67 here against a threshold of 0.54,
+      while SMDV agrees (0.863 and 0.85). In a check at 5 folds, the earlier kind of SVM gives 0.552 with the
+      summed projection and 0.625 with the dF/F one, and this attempt's linear SVM 0.590 and 0.672, so the
+      signal explains most of the gap and the SVM the rest. The earlier value is at the threshold (0.527 to
+      0.549 over five seeds), and the code's projection fails here too (0.46).
+    confidence: medium
+  - claim: fig6c-model-nesting
+    earlier: reproduced
+    cause: label
+    note: The model runs agree, D 0.372 there and 0.343 here with the code's 0.5 shift, 0.197 to 0.238 and
+      0.188 to 0.237 without it, and in both the coupled durations cluster near half-integers (peaks at 0.7,
+      1.5 and 2.5 there). The earlier attempt judged the peaks near integers on the ratios as plotted, with
+      0.5 added, and this one on the durations themselves, which the criterion names.
+    supports: not_reproduced
+    confidence: high
