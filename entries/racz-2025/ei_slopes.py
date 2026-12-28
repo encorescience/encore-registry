@@ -17,7 +17,8 @@ github.com/samuelracz/schizophrenia_EI_variability at CODE_COMMIT.
   stop at 1e-7, at most 512 steps). The starting learning rate is a deviation. The first two notebooks use
   runica's own default, 0.00065/log(channels) = 0.00016. script_00_preproc_ec_mara.m calls pop_runica, which
   passes 0.001 (POP_LRATE; pop_runica.m, line 419 at EEGLAB tag eeglab2021.0). ica_learning_rate.ipynb repeats
-  the analysis with 0.001 (`participant_lrate`).
+  the analysis with 0.001 (`participant_lrate`) and decides the claims on DA and VN. The factor for the restart
+  after a blow-up is a second deviation, 0.8 in the first two notebooks and the 0.9 of runica.m (line 174) there.
 - MARA: features and linear discriminant written after MARA.m at MARA_COMMIT, trained on the plugin's own
   files fv_training_MARA.mat and inv_matrix_icbm152.mat, which are read from its repository. The curve
   fit uses SciPy's least squares in place of MATLAB's lsqcurvefit.
