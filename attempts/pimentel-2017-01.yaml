@@ -55,34 +55,40 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-reference-rr-range
   notes: In the adopted reading the reference rates run from 4.15 to 25.78, with 99.99% in 4.5 to 27.5
-    and 99.27% in 5 to 25 (n 7089). One window, of bidmc05 at 4.15, is outside the widened range. Four
-    of the 24 readings that keep windows drop it and give reproduced.
+    and 99.27% in 5 to 25 (n 7116). One window, of bidmc05 at 4.15, is outside the widened range, with
+    or without the SQI. Four of the 29 readings drop it through the SQI and give reproduced.
   deviations:
   - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
-    under 4 of 24 readings, which discard the one window outside the range.
+    under 4 of 29 readings (the header's first readings, peaks within 75 ms, the wabp detector, any repeated
+    value as flat), which discard the one window outside the range.
 - claim: bidmc-proposed-retention
   outcome: reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-proposed-retention
   measured:
-  - 95.6
-  - 96.6
-  notes: The SQI keeps 95.6% of the windows at 32 s and 96.6% at 64 s (SD 13.5 and 14.5), against 94 at
-    both (SD 16 and 18 in the paper), and all three denominators are within tolerance. 22 of 24 readings
-    give this. The two that count any repeated value as flat keep 71 to 76% and do not reproduce it. The
-    tolerance accepts 100%, so the claim cannot fail for keeping too many windows. The loss comes mostly
-    from bidmc47 (13% kept) and bidmc40 (51%). Question for the paper's authors, what were the flat-line
-    threshold and the matched points of the beats?
+  - 96.0
+  - 97.0
+  notes: The SQI keeps 96.0% of the windows at 32 s and 97.0% at 64 s (SD 12.0 and 12.9), against 94 at
+    both (SD 16 and 18 in the paper), and all three denominators are within tolerance. 27 of 29 readings
+    give this. The two that count any repeated value as flat keep 67 to 77% and do not reproduce it. The
+    flat-line part alone puts no window under 0.9, and it changes the decision in 16 of 11660 windows.
+    The tolerance accepts 100%, so the claim cannot fail for keeping too many windows. The loss comes
+    mostly from bidmc47 (26% kept) and bidmc40 (52%). Question for the paper's authors, what were the
+    flat-line threshold and the matched points of the beats?
   deviations:
   - S2, assumed. The beats' peaks are matched, not troughs with onsets, because Section III-A speaks of
-    "two different PPG peak detectors". The header's first reading (troughs with onsets) is run as a variant.
-  - S3, assumed. A flat line is a run of at least 1 s with no change at all. The header's first reading,
-    taken sample by sample, counts every repeated value as flat, and the PPG is stored in coarse steps
-    (0.001), so clean pulses repeat values at their peaks and troughs. Section III-A says the limit of
-    0.9 discards a window when 10% of it "corresponds to a flat-line", which a clean pulse does not. Runs
-    of 0.2 and 0.5 s, and single repeated values, are run as variants. The 1% and 5% thresholds leave
-    no window at all.
+    "two different PPG peak detectors". An onset detector's peak is the highest sample in the 0.5 s after
+    its onset, which is lenient, as it removes most timing differences between the detectors; the F1 is
+    then close to a comparison of beat counts. The header's first reading (troughs with onsets) is run
+    as a variant.
+  - S3, assumed. A flat line is a run of at least 1 s with no change at all, a duration the paper does
+    not give. K is then about 1 and the flat-line part removes almost no window, so the SQI is in effect
+    the F1. The header's first reading, taken sample by sample, counts every repeated value as flat, and
+    the PPG is stored in coarse steps (0.001), so clean pulses repeat values at their peaks and troughs.
+    Section III-A says the limit of 0.9 discards a window when 10% of it "corresponds to a flat-line",
+    which a clean pulse does not. Runs of 0.2 and 0.5 s, and single repeated values, are run as variants.
+    The 1% and 5% thresholds leave no window at all.
   - S2, assumed. The second detector (reference 19, wabp) has thresholds in units of blood pressure, so
     its published adaptation to the PPG (qppg.m) is used. The original on the PPG scaled to 80 to 120
     is run as a variant.
@@ -95,18 +101,27 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-karlen-retention
   measured:
-  - 38.1
-  - 36.3
-  notes: Karlen (2013) keeps 38.1% at 32 s and 36.3% at 64 s (denominator a; 37.4 and 35.5 for b, 35.1
-    and 34.4 for c), against 35 and 34, and fewer than the proposed method (95.6 and 96.6). 20 of 24 readings
-    give reproduced. The other four (repeated values flat, twice; no FFT padding, 46.1 and 41.0; SD with
-    divisor 3, 45.6 and 43.2) give partially reproduced.
+  - 36.4
+  - 35.8
+  notes: Karlen (2013) keeps 36.4% at 32 s and 35.8% at 64 s when a window counts as kept only if its
+    reference is valid too (denominator c), against 35 and 34, and fewer than the proposed method. Only
+    this denominator is within tolerance; denominator a gives 39.3 and 37.7, and b 38.8 and 37.0. 25 of
+    29 readings give reproduced. The other four (the header's first readings, any repeated value as flat,
+    SD with divisor 3, and the range cut out before peaks are sought) give partially reproduced. With
+    the FFT padded it is 38.2 and 36.4 (a), 35.2 and 34.6 (c). The round-1 verifier gives partially reproduced
+    from the first version's unpadded numbers (42.7 to 46.1 and 39.1 to 41.0), which came from cutting
+    the range out first, so that a peak at the lowest point in range (5.6 per minute at 32 s) could not
+    be found. Question for the paper's authors, which divisor has the SD, and are peaks or largest values
+    taken?
   deviations:
   - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
-    under 2 of its readings, both counting any repeated value as flat.
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants. No padding and divisor
-    3 change this outcome.
+    when any repeated value is flat.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants. Divisor 3 changes this outcome under every
+    form of the FFT. So does cutting the range out of the spectrum before peaks are sought, also run as
+    a variant.
 - claim: bidmc-proposed-mae-32s
   outcome: partially_reproduced
   assumed: true
@@ -115,14 +130,14 @@ outcomes:
   measured:
   - 5.43
   - 3.69
-  - 8.35
-  notes: Median 5.43 (quartiles 3.69 and 8.35) over 53 recordings, against 4.0 (1.8 and 5.5). It is outside
-    the tolerance but inside the paper's interquartile range, by 0.07. Three of 24 readings (RIIV from
+  - 8.85
+  notes: Median 5.43 (quartiles 3.69 and 8.85) over 53 recordings, against 4.0 (1.8 and 5.5). It is outside
+    the tolerance but inside the paper's interquartile range, by 0.07. Three of 29 readings (RIIV from
     troughs 5.88, no noise term 5.54, range from 3.3 5.88) put it outside, which is not reproduced. No
-    reading comes within tolerance (lowest 5.06). With one value per subject the median is 5.52. RIIV
-    alone gives a lower error (2.95 with its median AR spectrum) than the fused spectrum, and RIAV (6.14)
-    and RIFV (8.03) higher. Question for the paper's authors, was the noise term used, and was RIIV taken
-    from the peaks?
+    reading comes within tolerance (lowest 5.06). With one value per subject the median is 5.52, just
+    outside the interquartile range. RIIV alone gives a lower error (2.95 with its median AR spectrum)
+    than the fused spectrum, and RIAV (6.14) and RIFV (8.03) higher. Question for the paper's authors,
+    was the noise term used, and was RIIV taken from the peaks?
   deviations:
   - A2, A3, A5, A7. RIIV is the peaks, the spectrum carries the noise term, and the range is 4 to 65.
     The 4 Hz series cover the whole window and hold the first and last beat's value at its ends, which
@@ -139,7 +154,7 @@ outcomes:
   - 6.39
   - 4.23
   - 8.81
-  notes: Median 6.39 (quartiles 4.23 and 8.81) over 53 recordings, against 2.7 (1.5 and 5.3). All 24 readings
+  notes: Median 6.39 (quartiles 4.23 and 8.81) over 53 recordings, against 2.7 (1.5 and 5.3). All 29 readings
     give a median from 6.03 to 7.10, above the paper's upper quartile. With one value per subject it is
     6.32.
   deviations:
@@ -150,103 +165,131 @@ outcomes:
     outcome.
 - claim: bidmc-comparators-mae-32s
   outcome: not_reproduced
+  assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-comparators-mae-32s
   measured:
-  - 4.46
+  - 3.15
   - 4.45
-  - 2.84
-  - 1.44
-  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 4.46, 4.45, 2.84 and 1.44, against 5.8,
-    5.2, 3.5 and 5.4; none is within tolerance, and all are lower than the paper's. No reading brings
-    two within tolerance. Differences from the proposed method (95% interval, Bonett and Price) are -0.97
-    (-2.93 to 0.98), -0.98 (-2.43 to 0.47), -2.59 (-4.77 to -0.42) and -3.99 (-5.41 to -2.57), where the
-    paper has 1.8, 1.2, -0.5 and 1.4. Question for the paper's authors, how was the rate taken from Nilsson's
-    filtered signal, and which filter was used for Fleming?
+  - 2.97
+  - 1.45
+  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 3.15, 4.45, 2.97 and 1.45, against 5.8,
+    5.2, 3.5 and 5.4; none is within tolerance, and all are lower than the paper's. Changed one at a time,
+    none of 29 readings brings two within tolerance. All combinations of the open details of the four
+    compared methods (K2, K3, F1, L1, L2, N2) were also run, and 48 of 576 bring in two, which is partially
+    reproduced. All of them take Karlen's largest value from a padded FFT, peak or not, together with
+    Fleming on the RIIV series, readings the paper supports less. Differences from the proposed method
+    (95% interval, Bonett and Price) are -2.28 (-3.80 to -0.75), -0.98 (-2.41 to 0.45), -2.46 (-4.56 to
+    -0.36) and -3.99 (-5.39 to -2.59), where the paper has 1.8, 1.2, -0.5 and 1.4. Question for the paper's
+    authors, how was the rate taken from Nilsson's filtered signal, and which filter was used for Fleming?
   deviations:
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
     At 1 Hz no rate above 30 per minute can be found. The filter of its Section IV (Kaiser, 0.4 to 0.8
     Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants.
-  - L2. The Hann window covers each analysis window; an 82 s one centred on it is run as a variant.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
 - claim: bidmc-comparators-mae-64s
-  outcome: partially_reproduced
+  outcome: not_reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-comparators-mae-64s
   measured:
-  - 5.17
   - 3.4
-  - 2.28
+  - 3.4
+  - 2.38
   - 1.56
-  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 5.17, 3.40, 2.28 and 1.56, against 5.7,
-    5.5, 2.3 and 4.6; Karlen and Shelley are within tolerance. 17 of 24 readings give partially reproduced
-    and 7 not reproduced, as Karlen or Shelley moves out of tolerance. Differences from the proposed method
-    are -1.22 (-4.06 to 1.62), -2.99 (-4.28 to -1.69), -4.11 (-5.69 to -2.53) and -4.83 (-6.10 to -3.56).
+  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 3.40, 3.40, 2.38 and 1.56, against 5.7,
+    5.5, 2.3 and 4.6; only Shelley is within tolerance. 28 of 29 readings give not reproduced. With the
+    FFT padded, the first version's choice, Karlen is 5.23 and within tolerance, which is partially reproduced.
+    All combinations of the open details of the four compared methods (K2, K3, F1, L1, L2, N2) were also
+    run, and 180 of 576 give partially reproduced. Differences from the proposed method are -2.99 (-4.96
+    to -1.01), -2.99 (-4.28 to -1.69), -4.01 (-5.58 to -2.44) and -4.83 (-6.10 to -3.56).
   deviations:
-  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
-    under 5 of its readings (troughs with onsets, the wabp detector, repeated values as flat with either
-    match, and beats found on the whole recording). The other two that change it are RIIV from troughs
-    and no FFT padding.
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants.
+  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); no reading of it
+    alone changes this outcome.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
     At 1 Hz no rate above 30 per minute can be found. The filter of its Section IV (Kaiser, 0.4 to 0.8
     Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants.
-  - L2. The Hann window covers each analysis window; an 82 s one centred on it is run as a variant.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
 - claim: bidmc-methods-no-difference-32s
   outcome: not_reproduced
+  assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-methods-no-difference-32s
-  notes: Kruskal-Wallis chi-square 41.77, p 1.9e-08, against 8.75 and 0.068 in the paper. The medians
-    are 5.43 (proposed), 4.46, 4.45, 2.84 and 1.44. All 24 readings give p below 0.05. The closest is
-    Nilsson (2000) by its spectral peak (chi-square 9.72, p 0.045), so the size of the difference depends
-    mainly on how that method is automated.
+  notes: Kruskal-Wallis chi-square 45.29, p 3.5e-09, against 8.75 and 0.068 in the paper. The medians
+    are 5.43 (proposed), 3.15, 4.45, 2.97 and 1.45. Changed one at a time, all 29 readings give p below
+    0.05, the closest being Nilsson (2000) by its spectral peak (chi-square 12.83, p 0.012). All combinations
+    of the open details of the four compared methods (K2, K3, F1, L1, L2, N2) were also run, with the
+    proposed method's, and 252 of 2880 give p of 0.05 or more (up to 0.315), which is reproduced. Those
+    with the fewest changes combine Nilsson's spectral peak with Karlen's FFT padded or its largest value.
+    So the outcome rests on how Nilsson (2000) is automated. With one value per subject (46) it is chi-square
+    41.47, p 2.1e-08.
   deviations:
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
   - The test treats 53 recordings as independent, as the paper does; they come from 46 patients.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
 - claim: bidmc-methods-differ-64s
   outcome: reproduced
+  assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-methods-differ-64s
-  notes: Kruskal-Wallis chi-square 38.85, p 7.5e-08, against 10.87 and 0.028 in the paper; p is below
-    0.05 in all 24 readings. The pattern is not the paper's. Here the proposed method has the highest
-    median (6.39) and Nilsson the lowest (1.56), where the paper has 2.7 and 4.6.
+  notes: Kruskal-Wallis chi-square 40.12, p 4.1e-08, against 10.87 and 0.028 in the paper; p is below
+    0.05 in all 29 readings changed one at a time, and in 2877 of 2880 combinations (the other three have
+    p up to 0.056). With one value per subject (46) p is 9.7e-08. This shows only that some difference
+    exists. The pattern is not the paper's. Here the proposed method has the highest median (6.39) and
+    Nilsson the lowest (1.56), where the paper has 2.7 and 4.6.
   deviations:
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
   - The test treats 53 recordings as independent, as the paper does; they come from 46 patients.
 - claim: bidmc-proposed-better-than-nilsson-64s
   outcome: not_reproduced
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-proposed-better-than-nilsson-64s
-  notes: The proposed method differs from Nilsson (2000) (corrected p 2.2e-08) but with the higher error,
-    the reverse of the claim. It also has the higher error against Fleming (p 0.014) and Shelley (p 0.0049),
-    and does not differ from Karlen (p 0.66). All 24 readings give not reproduced, with corrected and
-    uncorrected p. The open detail is the automation of Nilsson (2000), asked under bidmc-comparators-mae-32s.
+  notes: The proposed method differs from Nilsson (2000) (corrected p 4.8e-09) but with the higher error,
+    the reverse of the claim. It also has the higher error against Fleming (p 0.010) and Shelley (p 0.0032),
+    and does not differ from Karlen (p 0.14). All 29 readings and all 2880 combinations of readings give
+    not reproduced, with corrected p; so do the 29 with uncorrected p, and one value per subject. The
+    open detail is the automation of Nilsson (2000), asked under bidmc-comparators-mae-32s.
   deviations:
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
 - claim: bidmc-window-size-no-difference
   outcome: reproduced
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-window-size-no-difference
-  notes: Kruskal-Wallis chi-square 0.84, p 0.359 (paper 2.33, 0.127), with medians over the five methods
-    of 4.01 at 32 s and 3.52 at 64 s; p is 0.05 or more in all 24 readings. Within methods, only Fleming
-    differs between sizes (p 0.013, uncorrected).
+  notes: Kruskal-Wallis chi-square 0.49, p 0.482 (paper 2.33, 0.127), with medians over the five methods
+    of 3.71 at 32 s and 3.37 at 64 s; p is 0.05 or more in all 29 readings and all 576 combinations of
+    the compared methods' readings, and with one value per subject (0.632). Within methods, only Fleming
+    differs between sizes (p 0.011, uncorrected).
   deviations:
   - The test treats the two sizes as independent groups, as the paper does, though the recordings are
     the same.
@@ -256,29 +299,41 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-larger-window-trend
   notes: Two of five methods have the lower error at 64 s, by medians and by means. The changes in the
-    median are 0.96 (proposed), 0.71 (Karlen), -1.05 (Fleming), -0.56 (Shelley) and 0.12 (Nilsson). 14
-    of 24 readings give not reproduced, 7 partially and 3 reproduced. The proposed method's error is higher
-    at 64 s in every reading, and several other changes are near zero.
+    median are 0.96 (proposed), 0.25 (Karlen), -1.05 (Fleming), -0.59 (Shelley) and 0.12 (Nilsson). 23
+    of 29 readings give not reproduced, 5 partially and 1 reproduced. Of 2880 combinations of readings,
+    975 give not reproduced, 1725 partially and 180 reproduced, so the outcome rests on the adopted readings
+    and is not stable. The proposed method's error is higher at 64 s in every reading. One value per subject
+    gives the same outcome.
   deviations:
   - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
     under some of its readings, and so do other details; the outcome is not stable.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
 - claim: bidmc-karlen-larger-error
   outcome: not_reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-karlen-larger-error
-  notes: Karlen (2013) has the lower median error at both sizes, 4.46 against 5.43 at 32 s and 5.17 against
-    6.39 at 64 s. The 95% intervals of the difference include zero (-2.93 to 0.98 and -4.06 to 1.62).
-    On the windows both estimate, the medians are 4.46 and 5.36, and 5.17 and 5.56. 23 of 24 readings
-    give this. With the largest value in the range taken whether or not it is a peak, Karlen is higher
-    at 32 s (6.17), which is partially reproduced.
+  notes: Karlen (2013) has the lower median error at both sizes, 3.15 against 5.43 at 32 s and 3.40 against
+    6.39 at 64 s. The 95% intervals of the difference leave out zero (-3.80 to -0.75 and -4.96 to -1.01).
+    On the windows both estimate, the medians are 3.15 and 4.69, and 3.40 and 5.67. All 29 readings changed
+    one at a time give this, and so does one value per subject. Of 2880 combinations, 432 give partially
+    reproduced and 144 reproduced, all with the FFT padded and the largest value taken whether or not
+    it is a peak.
   deviations:
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants. The outcome rests on taking
-    a local peak, as the claims file's K2 says "the largest FFT peak within the range".
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
   - A2, A3, A5, A7. RIIV is the peaks, the spectrum carries the noise term, and the range is 4 to 65.
     The 4 Hz series cover the whole window and hold the first and last beat's value at its ends, which
     the paper does not specify. The other readings, and series cut at the end beats, are run as variants.
@@ -287,10 +342,10 @@ outcomes:
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-proposed-underestimates
-  notes: Of 6737 windows with a reference of 12 to 25, 57.0% are underestimated by more than 2 breaths
-    per minute and 3.3% overestimated. At thresholds of 1 and 5 it is 69.6 against 5.6%, and 45.3 against
-    2.2%. The mean error is -5.31 and the median -3.46. The windows come from 51 recordings, and each
-    has an underestimated window. All 24 readings agree.
+  notes: Of 6764 windows with a reference of 12 to 25, 57.1% are underestimated by more than 2 breaths
+    per minute and 3.3% overestimated. At thresholds of 1 and 5 it is 69.6 against 5.6%, and 45.4 against
+    2.2%. The mean error is -5.32 and the median -3.48. The windows come from 51 recordings, and each
+    has an underestimated window. All 29 readings agree.
   deviations:
   - The thresholds (2 breaths per minute, 10% of windows) are the claims file's, as the paper gives none;
     the outcome rests on them.
@@ -299,9 +354,13 @@ outcomes:
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-underestimation-low-frequency
-  notes: Of 3843 underestimated windows, 61.1% have an estimate of at most 9 per minute (0.15 Hz), and
-    all 24 readings are above half. The share is 44.5% at 7.2 and 52.2% at 8. The share is over half in
-    32 of 51 recordings. This is consistent with the paper's explanation and does not show the cause.
+  notes: Of 3862 underestimated windows, 61.2% have an estimate of at most 9 per minute (0.15 Hz), and
+    all 29 readings are above half (lowest 51.7%, without the noise term). An underestimate must lie between
+    4 and the reference minus 2, so many fall under 9 by chance; estimates spread evenly over that interval
+    would do so in 43.3%. The share exceeds this in 34 of 51 recordings (Wilcoxon p 0.0007), and is over
+    half in 33. The share is 44.5% at 7.2 and 52.3% at 8. The variations near 0.05 Hz (3 per minute) lie
+    below the search range and cannot be seen. This is consistent with the paper's explanation, is weak
+    evidence for it, and does not show the cause.
   deviations:
   - The bound of 9 per minute and the share of one half are the claims file's, as the paper gives no test;
     the outcome rests on them.
@@ -311,9 +370,10 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-spectrum-magnitude-weights-noise
   notes: The signal whose peak is farthest from the reference has a lower peak than the nearest in a median
-    69.2% of a recording's windows (quartiles 57.9 and 79.6; Wilcoxon against one half p 3.3e-06; 53 recordings,
-    7088 windows). The 11 readings of the SQI and the spectrum agree (67.3 to 72.2%). RIFV is the farthest
-    in 3650 windows, RIAV in 2439 and RIIV in 1000.
+    69.0% of a recording's windows (quartiles 57.9 and 79.6; Wilcoxon against one half p 3.6e-06; 53 recordings,
+    7115 windows). With one value per subject it is 69.1% (p 1.2e-05, 46). The 14 readings of the SQI
+    (S2 to S4), the series (A2, A3) and the spectrum (A5, A7) agree (67.3 to 71.3%). RIFV is the farthest
+    in 3657 windows, RIAV in 2455 and RIIV in 1004.
   deviations:
   - The paper shows this on one unnamed example window and gives no measure of noise. The test is the
     claims file's; the outcome rests on it.
@@ -322,42 +382,48 @@ outcomes:
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:bidmc-fleming-order-11-best
-  notes: With the PPG at 1 Hz, order 11 gives 4.45 at 32 s against 4.24 for the best (order 12), and 3.40
+  notes: With the PPG at 1 Hz, order 11 gives 4.45 at 32 s against 4.27 for the best (order 12), and 3.40
     at 64 s against 3.28 for the best (order 3), so it is within 10% and not within 0.1. With the Kaiser
-    filter at 2 Hz (4.45 against 2.11, order 3) and with the RIIV series at 4 Hz (5.29 against 2.80, order
-    2) it is not reproduced. With wabp as the second detector of the SQI, order 11 is within 0.1 of the
-    best at 64 s (2.83 against 2.75, order 9), which is reproduced; the other SQI readings give this outcome.
-    AIC and BIC give 5.51 and 5.61 at 32 s, worse than order 11, and 3.70 and 3.37 at 64 s. Question for
-    the paper's authors, at which sampling rate were the orders compared?
+    filter at 2 Hz (4.09 against 2.11, order 3) and with the RIIV series at 4 Hz (5.29 against 2.80, order
+    2) it is not reproduced. Two readings of the SQI put order 11 within 0.1 of the best at 64 s, which
+    is reproduced; they are wabp as the second detector (2.83 against 2.75, order 9) and beats found on
+    the whole recording (3.38 against 3.28, order 3). The others give this outcome. AIC and BIC give 5.51
+    and 5.61 at 32 s, worse than order 11, and 3.70 and 3.37 at 64 s. Question for the paper's authors,
+    at which sampling rate were the orders compared?
   deviations:
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
     At 1 Hz no rate above 30 per minute can be found. The filter of its Section IV (Kaiser, 0.4 to 0.8
     Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants. The outcome rests on the main reading,
     as the other two give not reproduced.
-  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); one of its readings,
-    the wabp detector, changes this outcome to reproduced.
+  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); the wabp detector,
+    and beats found on the whole recording (S4), change this outcome to reproduced.
 - claim: capnobase-proposed-retention
   outcome: reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-proposed-retention
   measured:
-  - 95.8
+  - 95.9
   - 96.7
-  notes: 'The SQI keeps 95.8% of the windows at 32 s and 96.7% at 64 s (SD 14.2 and 14.6), against 92.
-    This rests on the reading: with troughs matched to onsets it keeps 77.4 and 77.3%, within 75 ms 64.7
-    and 64.3%, and with any repeated value as flat 33 to 35%, all not reproduced (4 of 25 readings). The
-    tolerance accepts 100%, so the claim cannot fail for keeping too many windows.'
+  notes: The SQI keeps 95.9% of the windows at 32 s and 96.7% at 64 s (SD 14.2 and 14.6), against 92.
+    This rests on the reading. With troughs matched to onsets it keeps 77.5 and 77.3%, within 75 ms 64.8
+    and 64.3%, and with any repeated value as flat 33 to 36%, all not reproduced (4 of 30 readings). The
+    flat-line part alone puts 0.5% of windows under 0.9. The tolerance accepts 100%, so the claim cannot
+    fail for keeping too many windows.
   deviations:
   - S2, assumed. The beats' peaks are matched, not troughs with onsets, because Section III-A speaks of
-    "two different PPG peak detectors". The header's first reading (troughs with onsets) is run as a variant.
-  - S3, assumed. A flat line is a run of at least 1 s with no change at all. The header's first reading,
-    taken sample by sample, counts every repeated value as flat, and the PPG is stored in coarse steps
-    (0.001), so clean pulses repeat values at their peaks and troughs. Section III-A says the limit of
-    0.9 discards a window when 10% of it "corresponds to a flat-line", which a clean pulse does not. Runs
-    of 0.2 and 0.5 s, and single repeated values, are run as variants. The 1% and 5% thresholds leave
-    no window at all.
+    "two different PPG peak detectors". An onset detector's peak is the highest sample in the 0.5 s after
+    its onset, which is lenient, as it removes most timing differences between the detectors; the F1 is
+    then close to a comparison of beat counts. The header's first reading (troughs with onsets) is run
+    as a variant.
+  - S3, assumed. A flat line is a run of at least 1 s with no change at all, a duration the paper does
+    not give. K is then about 1 and the flat-line part removes almost no window, so the SQI is in effect
+    the F1. The header's first reading, taken sample by sample, counts every repeated value as flat, and
+    the PPG is stored in coarse steps (0.001), so clean pulses repeat values at their peaks and troughs.
+    Section III-A says the limit of 0.9 discards a window when 10% of it "corresponds to a flat-line",
+    which a clean pulse does not. Runs of 0.2 and 0.5 s, and single repeated values, are run as variants.
+    The 1% and 5% thresholds leave no window at all.
   - S2, assumed. The second detector (reference 19, wabp) has thresholds in units of blood pressure, so
     its published adaptation to the PPG (qppg.m) is used. The original on the PPG scaled to 80 to 120
     is run as a variant.
@@ -370,17 +436,20 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-karlen-retention
   measured:
-  - 65.2
-  - 66.9
-  notes: Karlen (2013) keeps 65.2% at 32 s and 66.9% at 64 s, against 61 and 64, and fewer than the proposed
-    method (95.8 and 96.7). Five of 25 readings (the four that change capnobase-proposed-retention, and
-    the SD with divisor 3) give partially reproduced. Disagreement of the three estimates alone removes
-    31.3% at 32 s and 30.2% at 64 s, where the Discussion says 36%.
+  - 63.3
+  - 65.3
+  notes: Karlen (2013) keeps 63.3% at 32 s and 65.3% at 64 s, against 61 and 64, and fewer than the proposed
+    method (95.9 and 96.7). Five of 30 readings (the four that change capnobase-proposed-retention, and
+    the SD with divisor 3) give partially reproduced. The FFT's padding does not change this outcome (65.2
+    and 66.9). Disagreement of the three estimates alone removes 33.5% at 32 s and 31.8% at 64 s, where
+    the Discussion says 36%.
   deviations:
   - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
     under 4 of its readings.
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
 - claim: capnobase-proposed-mae-32s
   outcome: partially_reproduced
   notebook: reproduce_pimentel_2017.ipynb
@@ -390,7 +459,7 @@ outcomes:
   - 0.49
   - 4.22
   notes: Median 2.35 (quartiles 0.49 and 4.22) over 42 recordings, against 1.5 (0.3 and 3.3); outside
-    the tolerance and inside the paper's interquartile range. All 25 readings give this outcome, with
+    the tolerance and inside the paper's interquartile range. All 30 readings give this outcome, with
     medians from 1.86 to 2.58.
   deviations:
   - A2, A3, A5, A7. RIIV is the peaks, the spectrum carries the noise term, and the range is 4 to 65.
@@ -404,7 +473,7 @@ outcomes:
   - 2.44
   - 0.41
   - 3.99
-  notes: Median 2.44 (quartiles 0.41 and 3.99) over 42 recordings, against 1.9 (0.3 and 3.4). All 25 readings
+  notes: Median 2.44 (quartiles 0.41 and 3.99) over 42 recordings, against 1.9 (0.3 and 3.4). All 30 readings
     give this outcome. As in the paper, the median is slightly higher at 64 s than at 32 s.
   deviations:
   - A2, A3, A5, A7. RIIV is the peaks, the spectrum carries the noise term, and the range is 4 to 65.
@@ -412,125 +481,190 @@ outcomes:
     the paper does not specify. The other readings, and series cut at the end beats, are run as variants.
 - claim: capnobase-comparators-mae-32s
   outcome: not_reproduced
+  assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-comparators-mae-32s
   measured:
-  - 1.11
+  - 0.94
   - 3.21
-  - 12.8
+  - 10.55
   - 0.45
-  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 1.11, 3.21, 12.80 and 0.45, against 1.2,
-    1.4, 4.5 and 10.5; only Karlen is within tolerance, and no reading brings a second in. Nilsson is
-    the most accurate method here and the least accurate in the paper. Shelley's error is bimodal (quartiles
-    0.30 and 44.47).
+  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 0.94, 3.21, 10.55 and 0.45, against 1.2,
+    1.4, 4.5 and 10.5; none is within tolerance. All 576 combinations of the four methods' readings give
+    this outcome, with at most one within tolerance. The header's first readings together, which keep
+    windows in half of the recordings, bring in two (Karlen 1.16, Shelley 4.41), which is partially reproduced.
+    Nilsson is the most accurate method here and the least accurate in the paper, so the paper's version
+    of it was probably different. Shelley's error is bimodal (quartiles 0.95 and 40.96). In 18.3% of windows
+    its largest value is at the top of the range, probably the edge of a heart rate peak above 65, and
+    in 13.6% it is within 1.9 of the beat rate. With the largest local peak the first falls to 7.3% and
+    the median to 7.85, still outside tolerance.
   deviations:
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
     At 1 Hz no rate above 30 per minute can be found. The filter of its Section IV (Kaiser, 0.4 to 0.8
     Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants.
-  - L2. The Hann window covers each analysis window; an 82 s one centred on it is run as a variant.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
+  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
+    only under the header's first readings taken together.
 - claim: capnobase-comparators-mae-64s
   outcome: not_reproduced
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-comparators-mae-64s
   measured:
-  - 1.06
+  - 0.95
   - 2.15
-  - 12.03
+  - 11.01
   - 0.36
-  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 1.06, 2.15, 12.03 and 0.36, against 0.8,
-    1.1, 2.2 and 10.2; none is within tolerance, and all 25 readings give not reproduced.
+  notes: Medians for Karlen, Fleming, Shelley and Nilsson are 0.95, 2.15, 11.01 and 0.36, against 0.8,
+    1.1, 2.2 and 10.2; none is within tolerance, and all 30 readings and all 576 combinations of the four
+    methods' readings give not reproduced. Shelley's largest value is at the top of the range in 12.1%
+    of windows; with the largest local peak its median is 8.92.
   deviations:
-  - K2, K3. The FFT is zero-padded, the largest local peak is taken, and the SD has divisor 2; no padding,
-    the largest value whether or not a peak, and divisor 3 are run as variants.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
     At 1 Hz no rate above 30 per minute can be found. The filter of its Section IV (Kaiser, 0.4 to 0.8
     Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants.
-  - L2. The Hann window covers each analysis window; an 82 s one centred on it is run as a variant.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
 - claim: capnobase-methods-differ-32s
   outcome: reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-methods-differ-32s
-  notes: Kruskal-Wallis chi-square 34.51, p 5.8e-07, against 46.26 and p below 0.001 in the paper, so
-    it is below 0.001 too. Two of 25 readings, those with any repeated value as flat, keep windows in
-    only 21 and 23 recordings and give p 0.15 and 0.11.
+  notes: Kruskal-Wallis chi-square 46.60, p 1.8e-09, against 46.26 and p below 0.001 in the paper, so
+    it is below 0.001 too. All 30 readings changed one at a time give p below 0.05; the two with any repeated
+    value as flat keep windows in only 21 and 23 recordings and give 0.021 and 0.023. All 2880 combinations
+    under the adopted SQI agree. Under other SQI readings some combinations do not (48 of 576 with troughs
+    and onsets within 75 ms, 429 of 576 with any repeated value as flat). This shows only that some difference
+    exists; Nilsson is the most accurate method here and the least accurate in the paper.
   deviations:
   - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
-    under 2 of its readings.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+    under two of its readings when they are combined with others of the compared methods.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
 - claim: capnobase-proposed-posthoc-32s
-  outcome: not_reproduced
+  outcome: partially_reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-proposed-posthoc-32s
-  notes: With corrected p the proposed method differs from none of the four (Karlen 0.28, Fleming 1, Shelley
-    0.10, Nilsson 0.42), so two of the four comparisons, Karlen and Fleming, come out as in the paper.
-    With uncorrected p (reading b) it differs from Shelley with the lower error (p 0.010), but also from
-    Karlen (0.029) and Nilsson (0.042) with the higher. All 25 readings give not reproduced with corrected
-    p, the one the Methods state; 4 give partially reproduced with uncorrected p.
+  notes: With corrected p the proposed method differs from Shelley (p 0.0016) with the lower error, and
+    not from Karlen (1), Fleming (0.95) or Nilsson (0.37), so three of the four comparisons come out as
+    in the paper. The fourth does not, and Nilsson has the lower error, the reverse of the paper. With
+    uncorrected p (reading b) also three do. 24 of 30 readings give this with corrected p and 25 with
+    uncorrected; the others give not reproduced. The outcome rests on Shelley's spectrum not being padded.
+    With it padded, the first version's choice, Shelley's corrected p is 0.084 and the outcome not reproduced,
+    as it is with an 82 s Hann window (0.18). Of 2880 combinations, 1183 give partially reproduced and
+    1697 not reproduced.
   deviations:
-  - Corrected p is taken, as Section IV-B states Bonferroni comparisons; the outcome rests on it where
-    uncorrected p gives partially reproduced (4 of 25 readings).
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - Corrected p is taken, as Section IV-B states Bonferroni comparisons; uncorrected p gives the same
+    outcome in the adopted reading.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
+    under three of its readings.
 - claim: capnobase-methods-differ-64s
   outcome: partially_reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-methods-differ-64s
-  notes: The five methods differ (chi-square 25.35, p 4.3e-05; paper 38.12, below 0.001). The proposed
-    method differs from none of the others with corrected p (Nilsson 0.20), and its error is higher than
-    Nilsson's, not lower. With uncorrected p it differs from Nilsson (0.020, higher) and Shelley (0.037,
-    lower). The two readings with any repeated value as flat give a Kruskal-Wallis p of 0.38 and 0.31,
-    which is not reproduced.
+  notes: The five methods differ (chi-square 32.53, p 1.5e-06; paper 38.12, below 0.001). The proposed
+    method differs from none of the others with corrected p (Nilsson 0.13, Shelley 0.056), and its error
+    is higher than Nilsson's, not lower. With uncorrected p it differs from Nilsson (0.013, higher) and
+    Shelley (0.0056, lower). The two readings with any repeated value as flat give a Kruskal-Wallis p
+    of 0.15 and 0.25, which is not reproduced. All 2880 combinations under the adopted SQI agree with
+    the outcome.
   deviations:
   - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
     under 2 of its readings.
-  - N2. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated. The
-    rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak and
-    a filter applied to each window are run as variants.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
 - claim: capnobase-window-size-no-difference
-  outcome: reproduced
-  notebook: reproduce_pimentel_2017.ipynb
-  output: claim:capnobase-window-size-no-difference
-  notes: Kruskal-Wallis chi-square 0.86, p 0.354 (paper 2.61, 0.106), with medians of 2.05 at 32 s and
-    1.75 at 64 s; p is 0.05 or more in all 25 readings and within each method.
-  deviations:
-  - The test treats the two sizes as independent groups, as the paper does, though the recordings are
-    the same.
-- claim: capnobase-larger-window-trend
   outcome: reproduced
   assumed: true
   notebook: reproduce_pimentel_2017.ipynb
+  output: claim:capnobase-window-size-no-difference
+  notes: Kruskal-Wallis chi-square 2.09, p 0.148 (paper 2.61, 0.106), with medians of 1.98 at 32 s and
+    1.65 at 64 s; p is above 0.05 within each method. Two of 30 readings, both of Nilsson (2000), find
+    a difference, which is not reproduced. They are its spectral peak without padding (p 0.024) and a
+    filter applied to each window (p 0.036). Of 576 combinations of the compared methods' readings, 21
+    do.
+  deviations:
+  - The test treats the two sizes as independent groups, as the paper does, though the recordings are
+    the same.
+  - N2, assumed. The paper does not say how Nilsson (2000), whose breaths were counted by eye, was automated.
+    The rate is 60 over the mean interval between peaks of the filtered PPG; the largest spectral peak
+    (padded or not) and a filter applied to each window are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+- claim: capnobase-larger-window-trend
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-larger-window-trend
-  notes: Four of five methods have the lower median error at 64 s, as in the paper's Table I, with the
-    same exception. The changes are 0.09 (proposed), -0.05 (Karlen), -1.06 (Fleming), -0.77 (Shelley)
-    and -0.09 (Nilsson); three of them are under 0.1. Four of 25 readings give partially reproduced.
+  notes: Two of five methods, Fleming and Nilsson, have the lower error at 64 s, by medians and by means.
+    The changes in the median are 0.093 (proposed), 0.008 (Karlen), -1.058 (Fleming), 0.457 (Shelley)
+    and -0.094 (Nilsson). The outcome is not stable. 16 of 30 readings give not reproduced, 9 partially
+    and 5 reproduced, and of 2880 combinations 1280, 1240 and 360. With Karlen's FFT not padded and Shelley's
+    spectrum padded, the round-1 verifier's reading, three methods improve, which is partially reproduced.
+    With both padded, the first version's choice, four do, which is reproduced. Karlen's change is close
+    to zero either way (0.008 and -0.047).
   deviations:
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
     At 1 Hz no rate above 30 per minute can be found. The filter of its Section IV (Kaiser, 0.4 to 0.8
-    Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants. With either variant, or with no FFT padding
-    or the PPG at 125 Hz, only three methods improve.
+    Hz) at 2 Hz and the RIIV series at 4 Hz are run as variants.
+  - K2, K3, assumed. The FFT is not padded, as Section IV-B says the window sizes "were selected as they
+    did not need zero padding (for frequency-based analysis)"; the largest local peak within the range
+    is taken, and the SD has divisor 2. Padding (listed first in the claims file, K2), the largest value
+    whether or not a peak, and divisor 3 are run as variants.
+  - L1, L2, assumed. Shelley's spectrum is not padded, by the same sentence of Section IV-B, and the largest
+    value in the range is taken, as Section II-B says "the maximum frequency in the range". The Hann window
+    covers each analysis window. Padding, the largest local peak and an 82 s window centred on the analysis
+    window are run as variants.
+  - The SQI rests on the assumptions listed under bidmc-proposed-retention (S2, S3); this outcome changes
+    under most of its readings.
 - claim: capnobase-reference-rr-range
   outcome: reproduced
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-reference-rr-range
-  notes: 78.8% of the 5973 windows have a reference of 9 to 22 (57.5% of 10 to 20), and the highest is
-    43.70. The lowest is 1.9. All 25 readings agree.
+  notes: 78.8% of the 5974 windows have a reference of 9 to 22 (57.5% of 10 to 20), and the highest is
+    43.70. The lowest is 1.9. All 30 readings agree.
   deviations:
   - The breath times are the start of inspiration in the file's capnogram labels, which also hold the
     start of expiration; the paper does not say which it used, and both mark one breath each.
@@ -540,7 +674,7 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:capnobase-largest-errors-low-rr
   notes: Of the 299 windows with the largest errors (5%), from 20 recordings, 35.1% have a reference below
-    the median of 11.7. For the largest 1% it is 28.3% and for the largest 10% it is 55.2%. All 25 readings
+    the median of 11.7. For the largest 1% it is 28.3% and for the largest 10% it is 55.2%. All 30 readings
     give not reproduced. The largest errors come from few recordings.
   deviations:
   - The definitions (largest 5%, below the median reference) are the claims file's, as the paper gives
@@ -552,7 +686,7 @@ outcomes:
   notes: With the PPG at 1 Hz, order 11 gives 3.21 at 32 s against 1.80 for the best (order 7), and 2.15
     at 64 s against 0.59 for the best (order 5). BIC does better than order 11 at both sizes (2.44 and
     0.88). The Kaiser filter at 2 Hz and the RIIV series at 4 Hz give the same outcome, and so does every
-    reading of the SQI.
+    reading of the SQI, with beats found on the whole recording and the PPG at 125 Hz among them.
   deviations:
   - F1. The paper leaves Fleming (2007)'s filter and sampling rate to reference 25, whose Section II-C
     decimates the PPG to 1 Hz, detrends it, and finds order 11 best at 1 Hz. That is the main reading.
@@ -564,7 +698,7 @@ outcomes:
   notebook: reproduce_pimentel_2017.ipynb
   output: claim:controlled-vs-spontaneous-no-difference
   notes: Per-record error does not differ between 21 controlled and 20 spontaneous recordings, p 0.715
-    at 32 s (medians 2.19 and 2.14) and 0.566 at 64 s (2.49 and 2.08). All 25 readings agree, and so does
+    at 32 s (medians 2.19 and 2.14) and 0.566 at 64 s (2.49 and 2.08). All 30 readings agree, and so does
     counting the one assisted recording as controlled.
   deviations:
   - The supplement that holds this analysis was not available; dataset and test are the claims file's
@@ -623,15 +757,16 @@ findings:
   statement: The signal quality index cannot be rebuilt from the paper alone. The hysteresis threshold
     of the flat-line detector has no value, and the paper does not say whether the 150 ms window joins
     peaks or onsets, or how the blood pressure detector of reference 19 was scaled to the PPG. Read sample
-    by sample, the flat-line rule keeps 71% of BIDMC and 34% of CapnoBase windows, and a threshold of
-    1% of the range keeps none. Questions for the authors, what was the threshold, was a minimum duration
+    by sample, the flat-line rule keeps 71 to 76% of BIDMC and 33 to 36% of CapnoBase windows, and a threshold
+    of 1% of the range keeps none. Questions for the authors, what was the threshold, was a minimum duration
     required, and which points of the beats were matched?
 - kind: methods_unavailable
   statement: The paper does not say how Nilsson (2000), whose authors counted breaths by eye, was automated.
     With the interval between peaks of the filtered PPG it is the most accurate method on both datasets
-    here (1.44 and 0.45 at 32 s, against 5.4 and 10.5 in the paper), and with the largest spectral peak
-    it gives 4.15 and 0.26. Question for the authors, how was the rate taken from the filtered signal,
-    and on which signal was the filter run?
+    here (1.45 and 0.45 at 32 s, against 5.4 and 10.5 in the paper), and with the largest spectral peak
+    it gives 4.23 and 0.78, or 4.15 and 0.26 with a padded spectrum. Whether the five methods differ on
+    BIDMC at 32 s depends on this choice. Question for the authors, how was the rate taken from the filtered
+    signal, and on which signal was the filter run?
 - kind: methods_unavailable
   statement: The paper does not give the filter and the sampling rate used for Fleming (2007), or the
     orders compared when 11 was found best (footnote 1 leaves the analysis out). Reference 25 pairs order
@@ -643,3 +778,270 @@ findings:
     series are filled before the first and after the last beat of a window. No reading brings the median
     error on BIDMC near the paper's (5.06 to 5.88 at 32 s against 4.0, 6.03 to 7.10 at 64 s against 2.7).
     Question for the authors, can the code or the per-window estimates be shared?
+- kind: methods_unavailable
+  statement: The paper does not say how the rate is read from the Fourier spectra of Karlen (2013) and
+    Shelley (2006). Section IV-B says the windows "did not need zero padding", but not whether the largest
+    local peak or the largest value is taken, or which divisor the SD of Karlen's three estimates has.
+    With divisor 3, Karlen keeps 43 to 47% of BIDMC windows, outside the paper's 35 and 34%. Shelley's
+    largest value on CapnoBase is at the top of the range in 18% of the 32 s windows, and padding its
+    spectrum changes the comparison with the proposed method (corrected p 0.0016 without, 0.084 with).
+    Questions for the authors, were any spectra padded, was a local peak required, and which divisor was
+    used?
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules and the claims file, with the paper's text. The verifier did not re-run the notebook
+    or download recordings; it ran helper functions on synthetic inputs and checked the hash of SHA256SUMS.txt
+    and the file list of the CapnoBase benchmark. `agrees` compares its outcome with the first version's.
+    It could not compare the ports of the beat detectors with their MATLAB sources. In reply the sources
+    were run in GNU Octave, outside the notebook, on 80 windows of 32 s from 20 recordings (56 windows
+    of BIDMC, 24 of CapnoBase). This showed a slip in the port of qppg.m near the start of a window, now
+    corrected; qppg and wabp then give the source's beats in every window tried. The port of delineator.m
+    gives its peaks in 79 of 80 and its troughs in 75 of 80, and the rest are in stretches where the PPG
+    is flat and rounding decides. Its report is transcripts/pimentel-2017/verifier-1-report.md.
+  results:
+  - claim: bidmc-valid-reference-windows
+    agrees: true
+    outcome: not_reproduced
+    reason: 92.94 to 92.98% under all four readings, against 97.5 ± 1 (cell 18).
+    response: No change.
+  - claim: bidmc-reference-rr-range
+    agrees: true
+    outcome: partially_reproduced
+    reason: 99.99% of windows are inside 4.5 to 27.5. One window (bidmc05, 4.15) is outside under both
+      window readings (cell 20). Four SQI variants drop it and give reproduced.
+    response: No change of outcome.
+  - claim: bidmc-proposed-retention
+    agrees: true
+    outcome: reproduced
+    reason: 95.6 / 96.6% against 94 ± 9.4 (cell 22). This depends on the S3 assumption, 70.8 / 70.9% under
+      the header's first readings. (Problem 3) The flat-line rule is the author's own. I find it reasonable,
+      but it makes K about 1.0, so the flat-line part of the SQI does almost nothing. (Problem 4) Matching
+      peaks is supported by the text ("two different PPG peak detectors") but lenient, because each onset
+      is moved to the highest sample in the next 0.5 s; F1 becomes close to a comparison of beat counts.
+    response: Outcome kept. The SQI check cell now prints how many windows each part drops and how the
+      F1 compares with one from the beat counts alone (same decision in 98.5% of BIDMC and 98.7% of CapnoBase
+      windows), and the deviations say that the flat-line part does almost nothing and that the matching
+      is lenient. The values are now 96.0 and 97.0%. The numbers moved slightly because a slip in the
+      port of the second beat detector was corrected.
+  - claim: bidmc-karlen-retention
+    agrees: false
+    outcome: partially_reproduced
+    reason: Unpadded FFT gives 42.7 to 46.1% and 39.1 to 41.0%, outside 35 ± 3.5 and 34 ± 3.4, but far
+      below the proposed method (cell 24). The adopted padded FFT gives 38.1 / 36.3%, which is reproduced.
+      (Problem 1) Section IV-B says the window sizes "were selected as they did not need zero padding
+      (for frequency-based analysis)". When readings differ, the header's own rule is to adopt the one
+      the paper best supports, which is the unpadded FFT.
+    response: The unpadded FFT is adopted, as the verifier asks, and the question whether the claims file
+      misreads the sentence is put to a reader. The outcome is kept all the same, and the disagreement
+      stands. The unpadded numbers the verifier saw came from a mistake in the helper, which cut the range
+      out of the spectrum before looking for peaks, so that a peak at the lowest point in range could
+      never be found. A peak is now judged against its neighbours in the whole spectrum. Karlen then keeps
+      36.4 and 35.8% with denominator c, within tolerance, and 39.3 and 37.7% with a, outside at 32 s.
+      The first computation is shown as a variant, and gives partially reproduced.
+  - claim: bidmc-proposed-mae-32s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Median 5.43, outside 4.0 ± 0.4 but just inside the printed 1.8 to 5.5 (cell 26). Three variants
+      (5.54, 5.88, 5.88) give not_reproduced.
+    response: No change of outcome. The notes now say that the median over subjects, 5.52, falls just
+      outside the printed range.
+  - claim: bidmc-proposed-mae-64s
+    agrees: true
+    outcome: not_reproduced
+    reason: Median 6.39 against 2.7 (1.5 to 5.3). All 24 readings agree (cell 28).
+    response: No change.
+  - claim: bidmc-comparators-mae-32s
+    agrees: true
+    outcome: not_reproduced
+    reason: Medians 4.46 / 4.45 / 2.84 / 1.44, none within tolerance (cell 31). Unpadded, Karlen is 2.72,
+      still none. (Problem 2) Readings are varied only one at a time. Karlen by largest value gives 6.17
+      and Fleming on RIIV gives 5.29. Both are within tolerance, and together they give partially_reproduced,
+      not the "24 of 24 not_reproduced" shown.
+    response: Outcome kept. All 576 combinations of K2, K3, F1, L1, L2 and N2 are now run, under each
+      reading of the SQI. 48 of them give partially reproduced, all by the pair the verifier names. The
+      outcome is marked as resting on an assumption.
+  - claim: bidmc-comparators-mae-64s
+    agrees: false
+    outcome: not_reproduced
+    reason: Unpadded, Karlen is 2.99 and only Shelley (2.28) is within tolerance (cell 33). The adopted
+      padded FFT gives Karlen 5.17, so two are within tolerance and the outcome is partial.
+    response: Changed to not reproduced. With the unpadded FFT adopted, Karlen is 3.40 and only Shelley
+      (2.38) is within tolerance.
+  - claim: bidmc-methods-no-difference-32s
+    agrees: true
+    outcome: not_reproduced
+    reason: χ² 41.77, p 1.9e-8. The closest variant (Nilsson by spectral peak) has p 0.045 (cell 35).
+      (Problem 2) Combined with other permitted readings, p could pass 0.05. The unanimous "not_reproduced"
+      is overstated.
+    response: Outcome kept. The combinations are now run, and the verifier is right that p can pass 0.05.
+      It does in 252 of 2880, up to 0.315. The conclusion says so, and the outcome is marked as resting
+      on an assumption. A test with one value per subject was added (p 2.1e-08).
+  - claim: bidmc-methods-differ-64s
+    agrees: true
+    outcome: reproduced
+    reason: χ² 38.85, p 7.5e-8. All readings agree (cell 37), but the method ordering is not the paper's.
+      (Problem 10) "Reproduced" for the methods-differ claims means only that some difference exists.
+    response: No change of outcome. The conclusion now says that it shows only that some difference exists.
+      Combinations and a test per subject were added; three of 2880 combinations give p just above 0.05,
+      so the outcome is marked as resting on an assumption.
+  - claim: bidmc-proposed-better-than-nilsson-64s
+    agrees: true
+    outcome: not_reproduced
+    reason: The difference is significant but reversed; the proposed method has the higher error in every
+      reading (cell 39).
+    response: No change of outcome. Combinations and a test per subject were added, and all agree.
+  - claim: bidmc-window-size-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p 0.359, and all readings are above 0.05 (cell 41).
+    response: No change of outcome. Combinations and a test per subject were added, and all agree.
+  - claim: bidmc-larger-window-trend
+    agrees: true
+    outcome: not_reproduced
+    reason: Only Fleming and Shelley improve at 64 s (cell 43). Fragile; three readings give reproduced
+      and seven give partial.
+    response: No change of outcome. The conclusion now says that more combinations of readings give partially
+      reproduced (1725 of 2880) than this outcome (975).
+  - claim: bidmc-karlen-larger-error
+    agrees: true
+    outcome: not_reproduced
+    reason: Karlen's median is lower than the proposed method's at both sizes, padded or not (cell 45).
+    response: No change of outcome. With the unpadded FFT the intervals of the difference now leave out
+      zero.
+  - claim: bidmc-proposed-underestimates
+    agrees: true
+    outcome: reproduced
+    reason: 57.0% of windows are under by more than 2, and 3.3% over (cell 47).
+    response: No change.
+  - claim: bidmc-underestimation-low-frequency
+    agrees: true
+    outcome: reproduced
+    reason: 61.1% of underestimates are at or below 9 per minute (cell 49). This shows consistency only,
+      not cause. (Problem 8) It has no chance comparison. Underestimates of a rate of 12 to 25 must fall
+      between 4 and the reference minus 2, so many fall below 9 anyway. The 0.05 Hz component (3 per minute)
+      lies below the search range and cannot be seen. Without the noise term the share is only 51.6%,
+      and the share exceeds half in only 32 of 51 recordings.
+    response: Outcome kept, as the criterion decides it. A chance comparison was added (43.3% expected
+      against 61.2% found, above chance in 34 of 51 recordings), and the conclusion and notes now state
+      each of these limits.
+  - claim: bidmc-spectrum-magnitude-weights-noise
+    agrees: true
+    outcome: reproduced
+    reason: Median share 0.692, p 3.3e-6. Without the noise term, 0.673, p 0.0003 (cell 51). (Problem
+      6) Cell 51 omits A2, A3, A7 and S4, although all four can change the spectra or the windows kept.
+    response: No change of outcome. The four readings were added (0.685 to 0.700), and a test per subject;
+      all agree.
+  - claim: bidmc-fleming-order-11-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: Order 11 gives 4.45 against a best of 4.24, and 3.40 against 3.28. Both are within 10% but
+      not within 0.1 (cell 53). Both alternative inputs give not_reproduced. (Problem 6) Cells 53 and
+      82 omit S4. The outcome is close; the `wabp` variant gives reproduced.
+    response: No change of outcome. S4 was added and does change it. With beats found on the whole recording
+      order 11 is within 0.1 of the best at 64 s (3.38 against 3.28), which is reproduced. The conclusion
+      and notes say so.
+  - claim: capnobase-proposed-retention
+    agrees: true
+    outcome: reproduced
+    reason: 95.8 / 96.7% against 92 ± 9.2 (cell 56). Depends on S2 and S3; 34% under the header's first
+      readings, 77% matching troughs with onsets.
+    response: No change of outcome. See bidmc-proposed-retention for the outputs added on S2 and S3.
+  - claim: capnobase-karlen-retention
+    agrees: true
+    outcome: reproduced
+    reason: 65.2 / 66.9% padded and 63.8 / 66.9% unpadded, against 61 ± 6.1 and 64 ± 6.4 (cell 58).
+    response: No change of outcome. With the unpadded FFT adopted and its peak search corrected, it keeps
+      63.3 and 65.3%.
+  - claim: capnobase-proposed-mae-32s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Median 2.35, outside 1.5 ± 0.15 but inside 0.3 to 3.3 (cell 60).
+    response: No change.
+  - claim: capnobase-proposed-mae-64s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Median 2.44, outside 1.9 ± 0.19 but inside 0.3 to 3.4 (cell 62).
+    response: No change.
+  - claim: capnobase-comparators-mae-32s
+    agrees: true
+    outcome: not_reproduced
+    reason: Medians 1.11 / 3.21 / 12.80 / 0.45. At most one is within tolerance (cell 64). (Problem 5)
+      Shelley takes the largest value in the band, including its edge. A local-peak reading was run for
+      Karlen but not for Shelley, and no unpadded Shelley was run.
+    response: Outcome kept. Shelley is now run with a local peak, without padding and with both, and the
+      cell counts the windows at the top of the range and near the beat rate. The verifier is right that
+      the edge matters. On CapnoBase 18.3% of estimates are at the top of the range, and a local peak
+      lowers the median from 10.55 to 7.85, still outside tolerance. By the sentence that decides Karlen's
+      FFT, Shelley's spectrum is now unpadded too.
+  - claim: capnobase-comparators-mae-64s
+    agrees: true
+    outcome: not_reproduced
+    reason: Medians 1.06 / 2.15 / 12.03 / 0.36. None is within tolerance, and one is with the unpadded
+      FFT (cell 66).
+    response: No change of outcome. None of the 576 combinations brings two within tolerance.
+  - claim: capnobase-methods-differ-32s
+    agrees: true
+    outcome: reproduced
+    reason: χ² 34.51, p 5.8e-7 (cell 68). Counting any repeated value as flat gives p 0.11 to 0.15, with
+      only 21 to 23 recordings left.
+    response: No change of outcome. Counting any repeated value as flat now gives p 0.02, as Shelley's
+      spectrum is not padded. The conclusion says that this shows only that some difference exists.
+  - claim: capnobase-proposed-posthoc-32s
+    agrees: true
+    outcome: not_reproduced
+    reason: Two of four comparisons match. Shelley has corrected p 0.10, and Nilsson has the lower error
+      (cell 70).
+    response: Changed to partially reproduced, beyond what the verifier asked. It follows from taking
+      Shelley's spectrum without padding, by the same sentence of Section IV-B that the verifier cites
+      for Karlen. The proposed method then differs from Shelley (corrected p 0.0016) with the lower error,
+      and three of four comparisons match. With Shelley padded it is 0.084 and the outcome would stay
+      not reproduced. Round 2 is asked to review this.
+  - claim: capnobase-methods-differ-64s
+    agrees: true
+    outcome: partially_reproduced
+    reason: Kruskal-Wallis p 4.3e-5, but Nilsson does not differ after correction (p 0.2) and has the
+      lower error (cell 72).
+    response: No change of outcome.
+  - claim: capnobase-window-size-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p 0.354, and all readings agree (cell 74).
+    response: Outcome kept (p now 0.148), but the readings no longer all agree. Two readings of Nilsson
+      (2000) give p 0.024 and 0.036, so the outcome is marked as resting on an assumption.
+  - claim: capnobase-larger-window-trend
+    agrees: false
+    outcome: partially_reproduced
+    reason: Unpadded, Karlen's median change prints as 0.00 and the rule counts three of five methods
+      improving (cell 76). The adopted padded FFT gives -0.05, so four of five and reproduced.
+    response: Changed to not reproduced, which is not the verifier's outcome either. Karlen's unrounded
+      change is now printed (0.008, a rise). Shelley's spectrum is also taken without padding, by the
+      same sentence, and its median then rises by 0.457, so two of five methods improve. With Shelley
+      padded, three do, the verifier's outcome. The conclusion says that the outcome is not stable. Round
+      2 is asked to review this.
+  - claim: capnobase-reference-rr-range
+    agrees: true
+    outcome: reproduced
+    reason: 78.8% of windows are in 9 to 22, and the maximum is 43.70 (cell 78).
+    response: No change.
+  - claim: capnobase-largest-errors-low-rr
+    agrees: true
+    outcome: not_reproduced
+    reason: 35.1% of the largest 5% of errors lie below the median rate. The largest 1% gives 28.3% and
+      the largest 10% gives 55.2% (cell 80).
+    response: No change.
+  - claim: capnobase-fleming-order-11-best
+    agrees: true
+    outcome: not_reproduced
+    reason: Order 11 gives 3.21 against 1.80 (order 7), and 2.15 against 0.59 (order 5) (cell 82). (Problem
+      6) Cell 82 omits S4. (Problem 9) Fleming at 1 Hz cannot exceed 30 per minute; the choice is cited
+      to reference 25, the limit is disclosed, and a 2 Hz variant was run.
+    response: No change of outcome. S4 and the PPG at 125 Hz were added and agree.
+  - claim: controlled-vs-spontaneous-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: p 0.715 at 32 s and 0.566 at 64 s (cell 84). This rests on the claims file's assumed test
+      and dataset.
+    response: No change.

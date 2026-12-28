@@ -16,12 +16,17 @@ the paper; its labels (R1, S2, A5 ...) are used here.
 - Fleming (2007): the paper leaves the filter and sampling rate to reference 25 (header, F1). Reference 25,
   Section II-C: the PPG is decimated (filtered and downsampled) and detrended, and "the lowest error was found
   with an 11th order model and a downsampled frequency of 1 Hz".
-- Standard choices that cannot change a result: 0.1 breaths per minute between spectrum points; zero-padding of
-  Fourier spectra to the same spacing.
+- Fourier spectra (Karlen, Shelley) are not zero-padded: Section IV-B, the window sizes "were selected as they did not
+  need zero padding (for frequency-based analysis)". The header lists the padded FFT first for Karlen (K2); the
+  sentence it quotes supports the unpadded one, which is adopted. Variant: padded to 0.1 breaths per minute.
+- Shelley (2006): Section II-B, "the maximum frequency in the range", read as the largest value in it (header, L1).
+  Variant: the largest local peak.
+- Standard choice that cannot change a result: 0.1 breaths per minute between points of the AR spectra.
 """
 import concurrent.futures as cf
 import hashlib
 import io
+import itertools
 import json
 
 import h5py
@@ -240,9 +245,12 @@ def pole_rate(y, fs, p, lo=LO, hi=HI, coef=None):
 _CZT = {}
 
 
-def fft_rate(y, fs, pad=True, taper=False, peak=True):
-    """Rate at the largest peak (a local maximum) of the Fourier spectrum in the range, or with peak=False at the
-    largest value in it. Zero-padded spectra are computed at 0.1 breaths per minute (a chirp z-transform)."""
+def fft_rate(y, fs, pad=False, taper=False, peak=True, cut=False):
+    """Rate at the largest peak (a local maximum) of the Fourier spectrum within the range, or with peak=False at the
+    largest value in it; without a peak, also at the largest value. Not padded, the spectrum has one point every 60/w
+    per minute (1.875 at 32 s), and a point is a peak when it exceeds its neighbours, in the range or not; with
+    cut=True the range is cut out first, so its end points cannot be peaks. Padded spectra (a reading of K2) are
+    computed at 0.1 breaths per minute (a chirp z-transform)."""
     y = y - y.mean()
     if taper:
         y = y * signal.windows.hann(len(y), sym=False)
@@ -252,11 +260,15 @@ def fft_rate(y, fs, pad=True, taper=False, peak=True):
             _CZT[key] = signal.CZT(len(y), len(GRID), np.exp(-2j * np.pi * 0.1 / 60 / fs),
                                    np.exp(2j * np.pi * LO / 60 / fs))
         g, s = GRID, np.abs(_CZT[key](y))
-    else:
-        g, s = np.fft.rfftfreq(len(y), 1 / fs) * 60, np.abs(np.fft.rfft(y))
-        k = (g >= LO) & (g <= HI)
-        g, s = g[k], s[k]
-    return peak_of(g, s) if peak else g[np.argmax(s)]
+        return peak_of(g, s) if peak else g[np.argmax(s)]
+    g, s = np.fft.rfftfreq(len(y), 1 / fs) * 60, np.abs(np.fft.rfft(y))
+    k = np.flatnonzero((g >= LO) & (g <= HI))
+    if peak and cut:
+        return peak_of(g[k], s[k])
+    if peak:
+        q = k[(s[k] > s[k - 1]) & (s[k] >= s[k + 1])]
+        k = q if len(q) else k
+    return g[k[np.argmax(s[k])]]
 
 
 def kaiser_2hz(x, fs):
@@ -308,6 +320,17 @@ def ref_rate(b, t0, w):
     return 60 * (len(b) - 1) / (b[-1] - b[0]) if len(b) > 1 else np.nan
 
 
+def orders(r, tag, y, fs):
+    """Fleming (2007) with every AR order from 2 to 19, and with the order AIC or BIC picks for the window."""
+    a, e = burg(y, 19)
+    for k in ORDERS:
+        r[f"{tag}_{k}"] = pole_rate(None, fs, k, coef=a[k])
+    with np.errstate(divide="ignore"):
+        ll = len(y) * np.log(np.maximum(e[2:], 1e-300))
+    r[f"{tag}_AIC"] = r[f"{tag}_{2 + int(np.argmin(ll + 2 * np.arange(2, 20)))}"]
+    r[f"{tag}_BIC"] = r[f"{tag}_{2 + int(np.argmin(ll + np.log(len(y)) * np.arange(2, 20)))}"]
+
+
 def analyse(rec, w, full=True, **opt):
     """Every window of one recording. Returns a table with the reference, the SQI parts and the rate under each
     reading, one column each. `full` adds the readings that change one detail; `opt` changes MAIN."""
@@ -350,10 +373,12 @@ def analyse(rec, w, full=True, **opt):
         d = signal.detrend(signal.decimate(signal.decimate(s, 25 if fs == 125 else 15, ftype="fir", zero_phase=True),
                                            5 if fs == 125 else 20, ftype="fir", zero_phase=True))
         r["shelley"] = fft_rate(s, fs, taper=True, peak=False)
+        r["beat_rate"] = 60 * fs / np.median(np.diff(p)) if len(p) > 1 else np.nan
         q = nil[a:b]
         k = signal.argrelmax(q)[0]
         r["nilsson"] = 60 * fs * (len(k) - 1) / (k[-1] - k[0]) if len(k) > 1 else np.nan
         r["fleming"] = pole_rate(d, 1.0, 11)
+        orders(r, "o1", z(d), 1.0)
         if y is None:
             rows.append(r)
             continue
@@ -382,10 +407,22 @@ def analyse(rec, w, full=True, **opt):
             if min(map(len, y3)) > 20:
                 r["proposed|series cut at end beats"] = peak_of(g, np.median(np.concatenate(
                     [ar_spectra(v) for v in y3]), 0))
-            for k, v in zip(("riiv", "riav", "rifv"), y):
-                r["fftn_" + k] = fft_rate(v, FS_R, pad=False)
+            for k, v in zip(("riiv", "riav", "rifv", "riivT"), [*y, y2[0]]):
                 r["fftm_" + k] = fft_rate(v, FS_R, peak=False)
+                r["fftc_" + k] = fft_rate(v, FS_R, cut=True)
+                r["fftp_" + k] = fft_rate(v, FS_R, pad=True)
+                r["fftpm_" + k] = fft_rate(v, FS_R, pad=True, peak=False)
             r["fft_riivT"] = fft_rate(y2[0], FS_R)
+            # Each signal's peak and height under the other readings of the spectrum (magnitude claim)
+            for pre, ys, lo in (("T", y2, LO), ("C", y3, LO), ("L", y, 3.3)):
+                for k, v in zip(("riiv", "riav", "rifv"), ys):
+                    if len(v) > 20:
+                        gg, m = _basis(lo)[0], np.median(ar_spectra(v, lo=lo), 0)
+                        r[pre + "pk_" + k] = peak_of(gg, m)
+                        r[pre + "ht_" + k] = m[np.argmin(np.abs(gg - r[pre + "pk_" + k]))]
+            r["shelley|padded"] = fft_rate(s, fs, pad=True, taper=True, peak=False)
+            r["shelley|local peak"] = fft_rate(s, fs, taper=True)
+            r["shelley|padded, local peak"] = fft_rate(s, fs, pad=True, taper=True)
             r["fleming|RIIV at 4 Hz"] = pole_rate(y[0], FS_R, 11)
             d2 = signal.detrend(x2[t0 * 2:(t0 + w) * 2])
             r["fleming|Kaiser filter, 2 Hz"] = pole_rate(d2, 2.0, 11)
@@ -394,21 +431,14 @@ def analyse(rec, w, full=True, **opt):
             seg = x[lo_:hi_] - x[lo_:hi_].mean()
             han = 0.5 + 0.5 * np.cos(2 * np.pi * (np.arange(lo_, hi_) / fs - c) / (2 * m))
             r["shelley|82 s Hann"] = fft_rate(seg * han, fs, peak=False)
+            r["shelley|82 s Hann, padded"] = fft_rate(seg * han, fs, pad=True, peak=False)
             qw = signal.sosfiltfilt(sos, s - s.mean())
             k = signal.argrelmax(qw)[0]
             r["nilsson|filter each window"] = 60 * fs * (len(k) - 1) / (k[-1] - k[0]) if len(k) > 1 else np.nan
             r["nilsson|spectral peak"] = fft_rate(q, fs, peak=False)
-            A, E = burg(z(d), 19)
-            A4, E4 = burg(y[0], 19)
-            A2, E2 = burg(z(d2), 19)
-            for tag, aa, ee, nn, f in (("o1", A, E, len(d), 1.0), ("o2", A2, E2, len(d2), 2.0),
-                                       ("o4", A4, E4, len(y[0]), FS_R)):
-                for k in ORDERS:
-                    r[f"{tag}_{k}"] = pole_rate(None, f, k, coef=aa[k])
-                with np.errstate(divide="ignore"):
-                    ll = nn * np.log(np.maximum(ee[2:], 1e-300))
-                r[f"{tag}_AIC"] = r[f"{tag}_{2 + int(np.argmin(ll + 2 * np.arange(2, 20)))}"]
-                r[f"{tag}_BIC"] = r[f"{tag}_{2 + int(np.argmin(ll + np.log(nn) * np.arange(2, 20)))}"]
+            r["nilsson|spectral peak, padded"] = fft_rate(q, fs, pad=True, peak=False)
+            orders(r, "o2", z(d2), 2.0)
+            orders(r, "o4", y[0], FS_R)
         rows.append(r)
     df = pd.DataFrame(rows)
     df["w"] = w
@@ -482,10 +512,11 @@ ADOPTED = "adopted"
 # ASSUMPTIONS in the adopted reading, where the header's first reading is not used:
 #   S2  the beats' peaks are matched, as Section III-A speaks of "two different PPG peak detectors";
 #   S3  a flat line is a run of at least 1 s with no change at all. Repeated single values are not flat lines: the
-#       PPG is stored in coarse steps, so clean pulses repeat values at every peak and trough.
+#       PPG is stored in coarse steps, so clean pulses repeat values at every peak and trough;
+#   K2  the FFT is not padded, as Section IV-B says the windows "did not need zero padding".
 READINGS = {
     ADOPTED: ("main", "F1_peak", "K1s", {}),
-    "header's first readings (S2a, S3a)": ("main", "F1", "K0", {}),
+    "header's first readings (S2a, S3a, K2a)": ("main", "F1", "K0", {"karlen": "karlen|padded"}),
     "S2: troughs with onsets": ("main", "F1", "K1s", {}),
     "S2: within 75 ms": ("main", "F1_peak_75", "K1s", {}),
     "S2: troughs with onsets, within 75 ms": ("main", "F1_75", "K1s", {}),
@@ -505,25 +536,57 @@ READINGS = {
     "A7: range from 3.3": ("main", "F1_peak", "K1s", {"proposed": "proposed|range from 3.3"}),
     "A7: no estimate without a local peak": ("main", "F1_peak", "K1s", {
         "proposed": "proposed|no estimate without a peak"}),
-    "K2: FFT not padded": ("main", "F1_peak", "K1s", {"karlen": "karlen|not padded"}),
+    "K2: FFT padded": ("main", "F1_peak", "K1s", {"karlen": "karlen|padded"}),
     "K2: largest value, peak or not": ("main", "F1_peak", "K1s", {"karlen": "karlen|largest value"}),
+    "K2: range cut before peaks are sought": ("main", "F1_peak", "K1s", {"karlen": "karlen|range cut first"}),
     "K3: SD with divisor 3": ("main", "F1_peak", "K1s", {"karlen": "karlen|SD divisor 3"}),
     "F1: RIIV series at 4 Hz": ("main", "F1_peak", "K1s", {"fleming": "fleming|RIIV at 4 Hz"}),
     "F1: Kaiser filter, 2 Hz": ("main", "F1_peak", "K1s", {"fleming": "fleming|Kaiser filter, 2 Hz"}),
+    "L1: spectrum padded": ("main", "F1_peak", "K1s", {"shelley": "shelley|padded"}),
+    "L1: largest local peak": ("main", "F1_peak", "K1s", {"shelley": "shelley|local peak"}),
+    "L1: padded, largest local peak": ("main", "F1_peak", "K1s", {"shelley": "shelley|padded, local peak"}),
     "L2: 82 s Hann window": ("main", "F1_peak", "K1s", {"shelley": "shelley|82 s Hann"}),
     "N2: spectral peak": ("main", "F1_peak", "K1s", {"nilsson": "nilsson|spectral peak"}),
+    "N2: spectral peak, padded": ("main", "F1_peak", "K1s", {"nilsson": "nilsson|spectral peak, padded"}),
     "N2: each window filtered": ("main", "F1_peak", "K1s", {"nilsson": "nilsson|filter each window"}),
 }
 
 
+# Every column of each method for the joint readings (`joint`): all combinations of these are tried. Karlen's are K2
+# (padded or not, local peak or largest value) by K3 (divisor 2 or 3).
+JOINT = {
+    "proposed": ["proposed", "proposed|series cut at end beats", "proposed|H without noise term",
+                 "proposed|range from 3.3", "proposed|no estimate without a peak"],
+    "karlen": ["karlen", "karlen|SD divisor 3", "karlen|largest value", "karlen|largest value, divisor 3",
+               "karlen|padded", "karlen|padded, divisor 3", "karlen|padded, largest value",
+               "karlen|padded, largest value, divisor 3"],
+    "fleming": ["fleming", "fleming|RIIV at 4 Hz", "fleming|Kaiser filter, 2 Hz"],
+    "shelley": ["shelley", "shelley|padded", "shelley|local peak", "shelley|padded, local peak", "shelley|82 s Hann",
+                "shelley|82 s Hann, padded"],
+    "nilsson": ["nilsson", "nilsson|filter each window", "nilsson|spectral peak", "nilsson|spectral peak, padded"]}
+
+
 def add_karlen(df):
     df["karlen"] = fuse(df)
-    if "fftn_riiv" in df:
-        df["karlen|not padded"] = fuse(df, "fftn_")
-        df["karlen|largest value"] = fuse(df, "fftm_")
-        df["karlen|SD divisor 3"] = fuse(df, ddof=0)
+    if "fftp_riiv" in df:
         df["karlen|RIIV from troughs"] = fuse(df, riiv="riivT")
-    return df
+        df["karlen|range cut first"] = fuse(df, "fftc_")
+        for pre, name in (("fft_", ""), ("fftm_", "largest value"), ("fftp_", "padded"), ("fftpm_", "padded, largest value")):
+            if name:
+                df["karlen|" + name] = fuse(df, pre)
+            df["karlen|" + ", ".join(q for q in (name, "divisor 3" if name else "SD divisor 3") if q)] = fuse(df, pre, ddof=0)
+    return df.copy()
+
+
+def joint(table, sizes, rule, name=ADOPTED, proposed=False):
+    """A rule under every combination of the readings in JOINT, with the SQI of the reading `name`. The proposed
+    method's readings are varied too when asked. Yields the columns that differ from the first, and the result."""
+    f, k = READINGS[name][1:3]
+    keep = table[f] * table[k] >= 0.9 - 1e-12
+    opts = [v if m != "proposed" or proposed else v[:1] for m, v in JOINT.items()]
+    M = [{c: mae(q, c, keep[q.index]) for v in opts for c in v} for q in (table[table.w == w] for w in sizes)]
+    for combo in itertools.product(*opts):
+        yield [c for c in combo if "|" in c], rule(*({m: d[c] for m, c in zip(METHODS, combo)} for d in M))
 
 
 def under(tables, name, w):
@@ -554,7 +617,13 @@ def retention(d, method=None):
 
 
 def maes(d):
-    return {m: mae(d, m, d.keep) for m in METHODS}
+    """Per-record errors of the five methods (a dictionary of them passes through)."""
+    return d if isinstance(d, dict) else {m: mae(d, m, d.keep) for m in METHODS}
+
+
+def by_subject(m, subject):
+    """One value per subject: the mean of the subject's recordings, for each method."""
+    return {k: v.groupby(subject).mean() for k, v in maes(m).items()}
 
 
 def within(x, value, tol):

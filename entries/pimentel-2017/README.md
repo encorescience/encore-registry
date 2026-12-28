@@ -13,10 +13,10 @@ paper also used.
 | `bidmc-karlen-retention` | Reproduced (rests on an assumption) |
 | `bidmc-proposed-mae-32s` | Partially reproduced (rests on an assumption) |
 | `bidmc-proposed-mae-64s` | Not reproduced |
-| `bidmc-comparators-mae-32s` | Not reproduced |
-| `bidmc-comparators-mae-64s` | Partially reproduced (rests on an assumption) |
-| `bidmc-methods-no-difference-32s` | Not reproduced |
-| `bidmc-methods-differ-64s` | Reproduced |
+| `bidmc-comparators-mae-32s` | Not reproduced (rests on an assumption) |
+| `bidmc-comparators-mae-64s` | Not reproduced (rests on an assumption) |
+| `bidmc-methods-no-difference-32s` | Not reproduced (rests on an assumption) |
+| `bidmc-methods-differ-64s` | Reproduced (rests on an assumption) |
 | `bidmc-proposed-better-than-nilsson-64s` | Not reproduced |
 | `bidmc-window-size-no-difference` | Reproduced |
 | `bidmc-larger-window-trend` | Not reproduced (rests on an assumption) |
@@ -29,13 +29,13 @@ paper also used.
 | `capnobase-karlen-retention` | Reproduced (rests on an assumption) |
 | `capnobase-proposed-mae-32s` | Partially reproduced |
 | `capnobase-proposed-mae-64s` | Partially reproduced |
-| `capnobase-comparators-mae-32s` | Not reproduced |
+| `capnobase-comparators-mae-32s` | Not reproduced (rests on an assumption) |
 | `capnobase-comparators-mae-64s` | Not reproduced |
 | `capnobase-methods-differ-32s` | Reproduced (rests on an assumption) |
-| `capnobase-proposed-posthoc-32s` | Not reproduced (rests on an assumption) |
+| `capnobase-proposed-posthoc-32s` | Partially reproduced (rests on an assumption) |
 | `capnobase-methods-differ-64s` | Partially reproduced (rests on an assumption) |
-| `capnobase-window-size-no-difference` | Reproduced |
-| `capnobase-larger-window-trend` | Reproduced (rests on an assumption) |
+| `capnobase-window-size-no-difference` | Reproduced (rests on an assumption) |
+| `capnobase-larger-window-trend` | Not reproduced (rests on an assumption) |
 | `capnobase-reference-rr-range` | Reproduced |
 | `capnobase-largest-errors-low-rr` | Not reproduced (rests on an assumption) |
 | `capnobase-fleming-order-11-best` | Not reproduced |
@@ -51,7 +51,15 @@ rate); that the PPG, the monitor's numerics and the breath marks are consistent 
 deposited twice; that the CSV and MATLAB breath marks are the same; for CapnoBase, the breath labels against the files'
 own reference rate.
 
-- `reproduce_pimentel_2017.ipynb`: the analysis. It takes about nine minutes, a few of them streaming the files.
+The claims file lists a zero-padded FFT first for Karlen (2013). The attempt does not pad, because Section IV-B of the
+paper says the windows "did not need zero padding"; a question to a reader is in
+[`questions/pimentel-2017.yaml`](../../questions/pimentel-2017.yaml). Several outcomes depend on choices like this one,
+and the notebook runs the comparisons of methods under every combination of them.
+
+The ports in `beats.py` were compared with their MATLAB sources in GNU Octave on 80 windows (not run in the notebook);
+its docstring gives the result.
+
+- `reproduce_pimentel_2017.ipynb`: the analysis. It takes about 14 minutes, a few of them streaming the files.
 - `ppgrr.py`: loading both datasets, the reference rate, the signal quality index, the five methods, the readings of
   the details the paper leaves open, and the criteria as rules.
 - `beats.py`: two published beat detectors, ported from MATLAB. They keep their sources' licences (BSD 2-clause, and GNU

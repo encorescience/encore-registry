@@ -14,6 +14,11 @@ Each port follows its source line by line, and keeps its source's licence:
 - `wabp`: the same algorithm for arterial pressure. Source: run_wabp.m, James Sun (2005), GNU General Public
   License, version 3 or later, same repository and commit (Tools/BP_Tools).
 
+The ports were compared with these sources run in GNU Octave 11.3, on 80 windows of 32 s (56 from 14 BIDMC recordings, 24
+from 6 CapnoBase recordings). `smooth` and `besself`, which Octave's core lacks, were written for it. `qppg` gives the
+source's beats in all 80 and `wabp` in the 56 at 125 Hz. `delineator` gives its peaks in 79 and its troughs in 75; the
+others have stretches where the PPG does not change, and there rounding errors of 1e-16 decide which sample is taken.
+
 BSD 2-clause licence of `delineator`. Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
 * Redistributions of source code must retain the above copyright notice, this list of conditions and the following
@@ -138,14 +143,21 @@ def delineator(x, fs):
 
 
 @njit(cache=False)
+def _round(v):
+    """MATLAB round for positive numbers: halves go up."""
+    return int(np.floor(v + 0.5))
+
+
+@njit(cache=False)
 def _qppg(x, z, fs):
     # x is the scaled signal and z the slope sum, both 1-based (index 0 unused).
+    # Before the first sample the source reads empty slots of its buffer, so the slope sum is 0 there.
     n = len(x) - 1
-    eye, expect, learn = int(round(fs * 0.34)), int(round(fs * 2.5)), fs * 8
+    eye, expect, learn = _round(fs * 0.34), _round(fs * 2.5), fs * 8
     m = min(1 + 8 * fs, n)
     t0 = z[1:m + 1].mean()
     ta, t1, learning, timer = 3 * t0, 2 * t0, True, 0
-    r4, r24, r16 = int(round(0.04 * fs)), int(round(0.024 * fs)), int(round(0.016 * fs))
+    r4, r24, r16 = _round(0.04 * fs), _round(0.024 * fs), _round(0.016 * fs)
     out, t = [0], 1
     while t <= n:
         if learning:
@@ -163,25 +175,27 @@ def _qppg(x, z, fs):
             if hi == v:
                 t += 1
                 continue
-            lo, a = v, max(int(np.ceil(t - eye / 2 + 1)), 1)
+            lo, a = v, int(np.ceil(t - eye / 2 + 1))
             for k in range(tmax, a - 1, -1):
-                if z[k] < lo:
-                    lo = z[k]
+                zk = z[k] if k > 0 else 0.0
+                if zk < lo:
+                    lo = zk
             if hi > lo + 10:
                 onset, tpq, lim = (hi - lo) / 100 + 2, t - r4, (hi - lo) * 2 / 3
                 k = tmax
-                while k > a and z[k] >= lim:
+                while k > a and (z[k] if k > 0 else 0.0) >= lim:
                     k -= 1
-                b = max(int(np.ceil(t - eye / 2 + r24)), r24 + 1)
+                b = int(np.ceil(t - eye / 2 + r24))
                 while k >= b:
-                    if z[k] - z[k - r24] < onset:
+                    if (z[k] if k > 0 else 0.0) - (z[k - r24] if k > r24 else 0.0) < onset:
                         tpq = k - r16
                         break
                     k -= 1
-                val = max(tpq, 1)
-                for q in range(max(2, tpq - int(round(0.20 * fs))), min(tpq + int(round(0.05 * fs)), n - 1) + 1):
-                    if x[val] > x[q] and x[q] <= x[q - 1] and x[q] <= x[q + 1]:
-                        val = q
+                val = tpq                      # before the first sample: the source records no beat
+                if val > 0:
+                    for q in range(max(2, tpq - _round(0.20 * fs)), min(tpq + _round(0.05 * fs), n - 1) + 1):
+                        if x[val] > x[q] and x[q] <= x[q - 1] and x[q] <= x[q + 1]:
+                            val = q
                 if not learning and val > out[-1]:
                     out.append(val)
                 ta += (hi - ta) / 10
@@ -209,7 +223,7 @@ def qppg(x, fs):
     if np.ptp(x) == 0:
         return np.array([], int)
     y = (x - x.min()) / np.ptp(x) * 4000 - 2000
-    z = np.r_[0.0, 0.0, _slope_sum(y, int(round(fs * 0.17)))[:-1]]    # the source's slope sum lags one sample
+    z = np.r_[0.0, 0.0, _slope_sum(y, _round(fs * 0.17))[:-1]]    # the source's slope sum lags one sample
     return _qppg(np.r_[0.0, y], z, fs) - 1
 
 
