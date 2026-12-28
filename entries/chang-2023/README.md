@@ -62,18 +62,23 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 "Depends on the seed" means that the five seeds tried do not all give the outcome shown, which is
 that of the claim's own seed. For `fig6s1b-prestim-hit-rate`, the claim not reproduced, the other
-four seeds do reproduce it. One interval bound sits at 0.
+four seeds do reproduce it, and so does the same bootstrap with 10000 samples. One interval bound
+sits at 0, so this outcome is sampling noise and no evidence against the paper.
 
 Checks made on the data are the counts of mice, sessions and neurons, the response codes against the
 licks, the trial outcomes, the clock shared by spikes and trials, the behavioral filter of the
-Methods, and the laser times. The reasons, the differences from the paper's method, and the problems
+Methods, and the laser times. The authors' processed data at Zenodo hold the same number of trials of
+every type in all 49 recordings and the same lick outcome for every trial compared in all 130
+inhibition sessions, so the files hold the trials the paper analysed. Leaving out the units above the
+paper's limit of interval violations changes no outcome of part 2. The reasons, the differences from the paper's method, and the problems
 found in the files are in the attempt record,
 [`attempts/chang-2023-02.yaml`](../../attempts/chang-2023-02.yaml).
 
 - `1_behavior_and_single_neurons.ipynb`: Figures 1 and 2 and the numbers of the Discussion.
 - `2_populations.ipynb`: Figures 3 to 5, decoding, trajectories, subspaces, coding dimensions and
   block transitions. For the first hit after a switch it also reads the authors' processed data at
-  [Zenodo](https://doi.org/10.5281/zenodo.11176244), which hold trial numbers the dandiset lacks.
+  [Zenodo](https://doi.org/10.5281/zenodo.11176244), which hold trial numbers the dandiset lacks. The
+  other two notebooks read them only to check the trials.
 - `3_inhibition.ipynb`: Figure 6.
 - `cross_modal.py`: loading, binning, trial types, and the measures. Other notebooks on this
   dandiset can import it.

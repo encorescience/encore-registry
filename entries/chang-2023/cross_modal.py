@@ -10,6 +10,9 @@ its code (github.com/YitingChang/cross_modal_task at commit 227631e). "Code" is 
 - Trial types: block (touch, light) x stimulus (tactile, visual) x response (right, left, none), as in the
   code. Index b*6 + s*3 + d. Trials of block type "Change" (the free drop) belong to none.
 - Early and late transition, and trials from the first hit on: +CM/Process.m, GetTransitionInfo.
+- Laser-only trials of the simple task: the change plotted by the code for Figure 6j is line 219 of
+  Figure_6/photoinhibition_analysis_tactileDetection.m, lick_prob(2,2) - lick_prob(4,1) ("iti vs. window after laser
+  offset"). `inhibition_counts` gives both terms as T_split_after and T_split_before.
 - Spike times are binned with a 1 microsecond guard against floating point error at bin edges (a standard
   choice; it cannot matter beyond single spikes on an edge).
 - Minimal regularisation of the full discriminant: see `transition_boot`.
@@ -187,11 +190,23 @@ def load_all():
     return out
 
 
+def without_units(s, bad):
+    """The recording without the units where `bad` is true."""
+    out = {**s, "n_units": int((~bad).sum())}
+    for k in ("raw", "fr", "pre", "post", "isi_violation"):
+        out[k] = s[k][~bad]
+    return out
+
+
 def zenodo_table(name):
     """A MATLAB table of the authors' processed data: {column: list of cells}. The reader needs a file, so the few
     megabytes pass through a temporary one."""
     from matio import load_from_mat
-    data = _retry(lambda: requests.get(f"{ZENODO}/{name}/content", timeout=300).content)
+    def get():
+        r = requests.get(f"{ZENODO}/{name}/content", timeout=300)
+        r.raise_for_status()                                       # Zenodo answers 429 when asked too often
+        return r.content
+    data = _retry(get, 8)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         with tempfile.NamedTemporaryFile(suffix=".mat") as f:
@@ -646,15 +661,18 @@ def cd_boot(flat, off, N, K, mice, nboot, seed, by_mouse=False):
     """|dot product| between the coding dimensions of the two block types in a bootstrap of sessions, neurons and
     trials (within each neuron and type), and after permuting trials among types within each neuron
     (CM_coding_dimension_bootstrapping.m, CM_coding_dimension_lick_trials.m, Statistics.m).
-    Returns nboot x 2 (constant 5, 0.01) x 3 (stimulus; choice, lick against none; choice, right against left)
-    x 2 (true, shuffled), averaged over sessions."""
+    Returns nboot x drawn sessions x 2 (constant 5, 0.01) x 3 (stimulus; choice, lick against none; choice, right
+    against left) x 2 (true, shuffled). Average over the second axis (nanmean: with mice drawn first the number of
+    sessions varies, and the rest is missing)."""
     T, S = 25, len(N)
-    out = np.zeros((nboot, 2, 3, 2))
+    most = S * (mice.max() + 1) if by_mouse else S
+    out = np.full((nboot, most, 2, 3, 2), np.nan)
     for b in nb.prange(nboot):
         np.random.seed((seed + 7919 * b) % 4294967296)
         draw = _draw_sessions(S, mice, by_mouse)
-        acc = np.zeros((2, 3, 2))
-        for s in draw:
+        for g in range(len(draw)):
+            s = draw[g]
+            acc = np.zeros((2, 3, 2))
             Kt = K[s].sum()
             X = flat[off[s]:off[s] + N[s] * Kt * T].reshape((N[s], Kt, T))
             v = np.zeros((2, 3, 2, 2, N[s]))                    # constant, dimension, shuffle, block, neuron
@@ -698,7 +716,21 @@ def cd_boot(flat, off, N, K, mice, nboot, seed, by_mouse=False):
                     for q in range(2):
                         x, y = v[c, d, q, 0], v[c, d, q, 1]
                         acc[c, d, q] += abs((x * y).sum()) / np.sqrt((x * x).sum() * (y * y).sum())
-        out[b] = acc / len(draw)
+            out[b, g] = acc
+    return out
+
+
+def carry_over(samples, last=-1):
+    """What CM_coding_dimension_bootstrapping.m returns if it runs through the areas in one go. Its arrays DP_stim and
+    DP_choice hold one value per drawn session and are not cleared between areas (line 117 clears others), so an area
+    with fewer sessions than an earlier one averages in values left from that area's last bootstrap sample.
+    samples: {area: bootstraps x sessions x (true, shuffled)} in the code's order; last: which sample was the last."""
+    held, used, out = np.zeros((99, 2)), 0, {}
+    for a, x in samples.items():
+        n = x.shape[1]
+        used = max(used, n)
+        out[a] = (x.sum(1) + held[n:used].sum(0)) / used
+        held[:n] = x[last]
     return out
 
 
@@ -917,14 +949,39 @@ def inhibition_counts(s):
                 port = rl if bl == "T" else ll
                 out[f"{bl}_{name}{tag}_before"] = licked(port, -w - 2, -w)[m]
                 out[f"{bl}_{name}{tag}_after"] = licked(port, 0, 2)[m]
-    # The simple-task code (GetBehavInfo_tDetection) counts licks of the short trains from the laser onset, and
-    # removes trials with a lick around it.
+    # The simple-task code (GetBehavInfo_tDetection) gives the short trains two versions. Its rows 3 to 5 count licks
+    # from the laser onset and remove trials with a right lick around the onset (`_code`). Figure 6j is made from line
+    # 219 of photoinhibition_analysis_tactileDetection.m, which takes "after" from the laser offset, trials with a lick
+    # around the offset removed, and "before" as in `_code`, trials with a lick around the onset removed (`_split`).
     near = licked(rl, -1.0, -0.8) | licked(rl, -0.8, -0.7)
     m = nostim & opto[1] & touch if s["task"] == "cross-modal" else nostim & opto[1]
     out["T_short_code_before"], out["T_short_code_after"] = licked(rl, -2.8, -0.8)[m & ~near], licked(rl, -0.8, 1.2)[m & ~near]
+    out["T_split_before"], out["T_split_after"] = licked(rl, -2.8, -0.8)[m & ~near], licked(rl, 0, 2)[m & ok]
+    # The same trials one by one, for the paired bootstrap, and with the licks of the whole session: a row holds the
+    # licks from its own trial's start only, and a trial can start less than 2 s before the laser.
+    at = s["on"] + shift
+    every = np.sort(np.concatenate([x + o for x, o in zip(s["rlick"], s["on"])]))
+    inside = lambda a, z: np.searchsorted(every, at + z, "left") > np.searchsorted(every, at + a, "right")
+    s["laser_only"] = {"before": licked(rl, -2.8, -0.8)[m], "after": licked(rl, 0, 2)[m], "ok_offset": ok[m], "ok_onset": ~near[m],
+                       "before_all_rows": inside(-2.8, -0.8)[m], "after_all_rows": inside(0, 2)[m],
+                       "ok_onset_all_rows": ~inside(-1, -0.7)[m]}
+    q = s["laser_only"]
+    out["T_rows_split_before"], out["T_rows_split_after"] = q["before_all_rows"][q["ok_onset_all_rows"]], q["after_all_rows"][q["ok_offset"]]
+    out["T_rows_short_before"], out["T_rows_short_after"] = q["before_all_rows"][q["ok_offset"]], q["after_all_rows"][q["ok_offset"]]
     for w in ("before", "after"):
         out[f"T_all_code_{w}"] = np.r_[out[f"T_short_code_{w}"], out[f"T_long_{w}"]]
     return out
+
+
+def _draw_mice(sessions, rng, nboot):
+    """Mice, then sessions within a mouse: session indices (nboot x mice x sessions), which are used, and how many."""
+    mice = sorted({s["mouse"] for s in sessions})
+    groups = [[i for i, s in enumerate(sessions) if s["mouse"] == m] for m in mice]
+    size, most = np.array([len(g) for g in groups]), max(map(len, groups))
+    table = np.array([(g * most)[:most] for g in groups])
+    m = rng.integers(0, len(mice), (nboot, len(mice)))
+    k = np.floor(rng.random((nboot, len(mice), most)) * size[m][..., None]).astype(int)
+    return table[m[..., None], k], np.arange(most) < size[m][..., None], size[m], groups
 
 
 def change_boot(sessions, terms, rng, nboot=1000, fixed=()):
@@ -932,21 +989,32 @@ def change_boot(sessions, terms, rng, nboot=1000, fixed=()):
     condition; averaged over sessions within a mouse, then over mice. terms: [(sign, condition)]. Resampling n
     yes/no trials is a binomial draw. `fixed` conditions are not resampled. Returns the samples and the point
     value (same averages, no resampling)."""
-    mice = sorted({s["mouse"] for s in sessions})
-    groups = [[i for i, s in enumerate(sessions) if s["mouse"] == m] for m in mice]
+    idx, used, size, groups = _draw_mice(sessions, rng, nboot)
     p = {c: np.array([np.mean(s["counts"][c]) for s in sessions]) for _, c in terms}
     n = {c: np.array([len(s["counts"][c]) for s in sessions]) for _, c in terms}
     point = np.mean([np.mean([sum(sg * p[c][i] for sg, c in terms) for i in g]) for g in groups])
-    size, most = np.array([len(g) for g in groups]), max(map(len, groups))
-    table = np.array([(g * most)[:most] for g in groups])
-    m = rng.integers(0, len(mice), (nboot, len(mice)))
-    k = np.floor(rng.random((nboot, len(mice), most)) * size[m][..., None]).astype(int)
-    idx = table[m[..., None], k]
-    used = np.arange(most) < size[m][..., None]
     v = 0.0
     for sg, c in terms:
         v = v + sg * (p[c][idx] if c in fixed else rng.binomial(n[c][idx], p[c][idx]) / n[c][idx])
-    return ((v * used).sum(-1) / size[m]).mean(-1), point
+    return ((v * used).sum(-1) / size).mean(-1), point
+
+
+def paired_boot(sessions, removal, rng, nboot=1000):
+    """As change_boot for the short laser-only trials, but a trial is drawn with both its windows, so that "before" and
+    "after" stay paired. removal: "split" (each window with its own trials removed, as line 219 of the code), "offset"
+    (both without the trials with a lick around the laser offset) or "none". Returns the samples."""
+    idx, used, size, _ = _draw_mice(sessions, rng, nboot)
+    share = []
+    for s in sessions:                                              # joint shares of 0 no lick, 1 lick, 2 removed
+        q = s["laser_only"]
+        keep = {"split": (q["ok_onset"], q["ok_offset"]), "offset": (q["ok_offset"],) * 2, "none": (True, True)}[removal]
+        b, a = np.where(keep[0], q["before"], 2), np.where(keep[1], q["after"], 2)
+        share.append(np.bincount(3 * b + a, minlength=9) / len(b))
+    n = np.array([len(s["laser_only"]["before"]) for s in sessions])
+    c = rng.multinomial(n[idx], np.array(share)[idx]).reshape(*idx.shape, 3, 3)
+    rate = lambda q: q[..., 1] / np.maximum(q[..., 0] + q[..., 1], 1)
+    v = rate(c.sum(-2)) - rate(c.sum(-1))
+    return ((v * used).sum(-1) / size).mean(-1)
 
 
 if os.environ.get("NUMBA_NUM_THREADS") is None:
