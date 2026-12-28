@@ -218,7 +218,7 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     last_run=$id; st=$(wait_run "$id"); [ "$st" = stale-tls ] && stale; log "$role $st (run $id)"
     [ "$st" = success ] && return 0
     runlog=$(gh run view "$id" --log-failed 2>/dev/null || gh run view "$id" --log 2>/dev/null)
-    if echo "$runlog" | grep -qE "$NOT_KEPT"; then
+    if grep -qE "$NOT_KEPT" <<<"$runlog"; then
       # Put the branch back where the run started, and run the role, and the rest, on the verified account.
       reset_branch "$start" || { last_why="could not reset $br after the flag"; log "STOPPED: $last_why"; return 1; }
       why=$(echo "$runlog" | grep -oE "$NOT_KEPT.*" | head -n 1 | sed 's/^##\[error\]//' | cut -c1-200)
@@ -242,7 +242,7 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
       account=verified; recorder_account=verified; touch "$STATE/verified-$d"
       continue
     fi
-    if echo "$runlog" | grep -qE "session limit|weekly limit" && [ $tries -lt 100 ]; then
+    if grep -qE "session limit|weekly limit" <<<"$runlog" && [ $tries -lt 100 ]; then
       tries=$((tries+1))
       reset_branch "$start" || { last_why="could not reset $br after the usage limit"; log "STOPPED: $last_why"; return 1; }
       log "$role hit a usage limit; branch reset, retry $tries in 30 minutes"
@@ -254,7 +254,7 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     # chain waits for the same run, rather than running the agent again.
     # Only GitHub's own errors count, never an error the agent met on another service, so that a failed agent is
     # not run again for hours.
-    if echo "$runlog" | grep -qE "$GITHUB_DOWN" \
+    if grep -qE "$GITHUB_DOWN" <<<"$runlog" \
        && [ $outage -lt "${OUTAGE_TRIES:-24}" ]; then
       outage=$((outage+1))
       # The job is `commit`, or `attempt / commit` and `papers / commit` since the run is encore-protocol's,
@@ -275,8 +275,8 @@ run_role(){ local role=$1 tries=0 flaky=0 outage=0 start before id st runlog acc
     fi
     # A failure of the network or of the machine, not of the agent: a connection dropped or timed out, the runner
     # was shut down, or the run left no log. Tried twice more; an agent that ran out of time is not.
-    if { [ -z "$runlog" ] || echo "$runlog" | grep -qE "ReadTimeout|ConnectionError|Connection (reset|aborted)|exit code 143|shutdown signal|lost communication|Temporary failure resolving|Could not resolve host|Unable to fetch some archives"; } \
-       && ! echo "$runlog" | grep -q "timed out after" && [ $flaky -lt 2 ]; then
+    if { [ -z "$runlog" ] || grep -qE "ReadTimeout|ConnectionError|Connection (reset|aborted)|exit code 143|shutdown signal|lost communication|Temporary failure resolving|Could not resolve host|Unable to fetch some archives" <<<"$runlog"; } \
+       && ! grep -q "timed out after" <<<"$runlog" && [ $flaky -lt 2 ]; then
       flaky=$((flaky+1))
       reset_branch "$start" || { last_why="could not reset $br after a failed run"; log "STOPPED: $last_why"; return 1; }
       log "$role failed on the network or the machine (run $id); branch reset, retry $flaky in 5 minutes"
