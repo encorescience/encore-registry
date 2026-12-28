@@ -40,6 +40,8 @@ from urllib.parse import quote
 import fsspec
 import numpy as np
 import pandas as pd
+import pypdf
+import requests
 import xlrd
 from scipy import stats
 
@@ -293,3 +295,31 @@ def load_sessions():
         parts = list(pool.map(session, names))
     return pd.concat([p[0] for p in parts], ignore_index=True), {
         (p[0].case[0], p[0]["stack"][0]): p[1] for p in parts if p[1] is not None}
+
+
+def descriptor():
+    """The text of the dataset's data descriptor (a PDF), with line breaks and runs of spaces as single spaces."""
+    name = next(o["name"] for o in list_files() if o["name"].startswith("DataDescriptor"))
+    return " ".join(" ".join(p.extract_text() for p in pypdf.PdfReader(io.BytesIO(read(name))).pages).split())
+
+
+def archive_record():
+    """The public record of this dataset version in the EBRAINS Knowledge Graph."""
+    r = requests.get(f"https://search.kg.ebrains.eu/api/groups/public/documents/{KG_ID}", timeout=60)
+    r.raise_for_status()
+    return r.json()
+
+
+def search_ebrains(query):
+    """Number of public EBRAINS datasets a search finds, and their titles (at most 50)."""
+    r = requests.post("https://search.kg.ebrains.eu/api/search", json={}, timeout=60,
+                      params={"q": query, "type": "Dataset", "from": 0, "size": 50, "group": "public"})
+    r.raise_for_status()
+    return r.json()["total"], [x["fields"]["title"]["value"] if "title" in x["fields"] else x["title"] for x in r.json()["hits"]]
+
+
+def search_datacite(query):
+    """Number of DataCite records a search finds, and their distinct titles (from at most 100 records)."""
+    r = requests.get("https://api.datacite.org/dois", params={"query": query, "page[size]": 100}, timeout=60)
+    r.raise_for_status()
+    return r.json()["meta"]["total"], sorted({d["attributes"]["titles"][0]["title"] for d in r.json()["data"]})

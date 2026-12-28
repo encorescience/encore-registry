@@ -53,9 +53,10 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made on the data: number of cases, stacks and synapses; units and voxel size; whether sizes are corrected for
 shrinkage (they are not); repeated synapses (none by size or position); the tags against the paper's counts by case; the counting
-frame of each spreadsheet, from the frames' geometry; and the types, tags and notes of all 15 EspINA sessions against the spreadsheets.
+frame of each spreadsheet, from the frames' geometry (the orthogonal frame in all 15 stacks, the adaptive one in 14, as the session of
+AB1 stack 1 does not store the tissue edges); what the data descriptor says and omits; the archives' records for a deposit of the AD cases; and the types, tags and notes of all 15 EspINA sessions against the spreadsheets.
 
 - `reproduce_dominguez_alvaro_2019.ipynb`: the analysis, about a minute, most of it reading files.
-- `tec_synapses.py`: loading, tags, chi-square, Kruskal-Wallis and Dunn's tests, shared spines, counting frames and EspINA sessions.
+- `tec_synapses.py`: loading, tags, chi-square, Kruskal-Wallis and Dunn's tests, shared spines, counting frames, EspINA sessions, the data descriptor and archive searches.
 
 The record is [`attempts/dominguez-alvaro-2019-01.yaml`](../../attempts/dominguez-alvaro-2019-01.yaml).
