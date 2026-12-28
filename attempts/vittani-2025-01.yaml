@@ -2,7 +2,7 @@ schema_version: 3
 id: vittani-2025-01
 datasets:
 - archive: dandi
-  id: "001414"
+  id: '001414'
   version: 0.250603.1324
   doi: 10.48324/dandi.001414/0.250603.1324
   relation: primary
@@ -22,399 +22,1337 @@ provenance:
     url: https://github.com/catalystneuro/encore/actions/runs/42859995122
 outcomes:
 - claim: fig1k-astrocyte-expression
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: The dandiset holds one slice image for this panel (sub-PF519-IP3R2-WT, session
-    fig1k-PinkFlamindo-bPAC-brain-slices), two 8-bit frames of 1600 x 1200 pixels in one series with
-    no channel names, no scale and no description of which frame is bPAC and which Pink Flamindo.
-    Viewed while preparing (not shown in the notebook), both frames show cell-sized fluorescent
-    patches, but neither the channel of each frame nor astrocyte morphology can be established from
-    the file, so the criterion cannot be applied.
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig1k-astrocyte-expression
+  notes: >-
+    One frame shows what the claim says and the other does not show it clearly. Frame 0 has many cells
+    with a bright body and fine radiating processes, some around vessels, as astrocytes in cortex look.
+    Frame 1 shows diffuse cell-sized patches on a bright background, some at the places of frame 0, without
+    visible processes (correlation of the two frames 0.58). The image is 8-bit and compressed, and the
+    file does not say which frame is bPAC and which Pink Flamindo. "Throughout the brain" cannot be judged
+    from one cortical slice.
+  deviations:
+  - Judged by eye by an agent, from the image as deposited.
 - claim: fig1b-camp-dose-dependent
   outcome: reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig1b-camp-dose-dependent
-  notes: Under all four baseline and peak readings the bPAC mean peak is above zero at every length
-    and rises from 0.2 s to 1 s to 3 s (79.6, 104.7 and 113.1% with baseline (a) and filtered peaks;
-    4 mice, 1 s the mean of recordings 1 and 4 per mouse). At 1 s the bPAC mice (104.7%) are far
-    above the 5 controls (2.5%, t = 11.44). One mouse (PF1) has a lower 3 s than 1 s peak (87.9
-    against 93.8%).
+  notes: >-
+    The bPAC mean peak is above zero at every length and rises from 0.2 s to 1 s to 3 s under all 32 readings,
+    all ROIs, all Blood Offsets and with the across-recording correction (79.6, 104.7 and 113.1% under
+    the adopted reading, 4 mice). At 1 s the bPAC mice (104.7%) are far above the 5 controls (2.5%, t
+    = 11.44). One mouse (PF1) has a lower 3 s than 1 s peak (87.9 against 93.8%).
   deviations:
-  - The thinned-skull ROI and the dark-vessel ROI are not in the files. ASSUMPTION, a central disc of
-    radius 160 pixels for the signal and the darkest 0.5% of its pixels in the first frame for the
-    Blood Offset (SI Image Data Analysis describes both ROIs as drawn by hand).
-  - No motion correction (SI Image Data Analysis applies TurboReg "when needed").
-  - The across-recording "Corrected dF/F0" (an exponential fitted to recordings 1 and 4) is not
-    applied; the passage does not say what is fitted against what.
-  - LED frames are found from the step the light leaves in the red channel (frames 325 or 326,
-    lengths matching 0.2, 1 and 3 s), and removed, as SI Image Data Analysis says.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    No motion correction of the astrocyte movies (SI Image Data Analysis applies TurboReg "when needed").
+    The displacement of every movie is measured and printed.
+  - >-
+    The across-recording "Corrected dF/F0" is not in the main result, as the passage does not say how
+    the fit to recordings 1 and 4 is applied. A version that assumes an exponential through the peaks
+    of recordings 1 and 4 is shown.
+  - >-
+    LED frames are found from the step the light leaves in the recording and removed (SI Image Data Analysis).
+    At most the nominal number of frames plus two is removed.
 - claim: fig1g-j-camp-kinetics-anesthetized
   outcome: reproduced
+  assumed: true
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig1g-j-camp-kinetics-anesthetized
   measured: [79.59, 104.71, 113.11, 6.35, 4.35, 0.25, 29.25, 62.13, 91.65, 35.6, 66.47, 91.9]
-  notes: Under F0a-peakf-decayb-t0a (baseline the whole 65 s, peak on the median-filtered trace, decay
-    to 20% of the peak, time from the first frame after the LED) the ordering holds for all four
-    parameters and 9 of 12 values are within tolerance; the 1 s peak (104.7 against 94.4%) and the
-    0.2 s and 1 s rise times (6.35 and 4.35 s against 7.9 and 6.3) are outside. Baseline (b) gives 9
-    of 12 too; with decay read as the fall to 80% of the peak, at most 3 match, so Table S1's decay
-    values fit reading (b) of "80% decay time". Paired t tests with Benjamini-Hochberg correction find
-    every pair of different lengths to differ in decay and duration (q at most 0.0067) and 0.2 s to
-    differ from 1 s and 3 s in peak (q 0.0052). The values measured are those of
-    F0a-peakf-decayb-t0a.
+  notes: >-
+    Under F0a-peakf-decayb-t0a the ordering holds for all four parameters and 9 of 12 values are within
+    tolerance, the number the criterion asks for. The match is fragile. The 0.2 s peak (79.6%), the 0.2
+    s duration (35.6 s) and the 3 s rise (0.25 s) sit at the edge of their tolerance, and the count depends
+    on the ROI and Blood Offset chosen here. It is 9 or 10 with the 220-pixel disc and the lower Blood
+    Offsets, and 6 to 8 with the 100-pixel disc, the whole frame, the higher Blood Offsets and the across-recording
+    correction, which would make the claim partially reproduced. The match also rests on reading "80%
+    decay time" as the fall to 20% of the peak; as the fall to 80% of the peak, the wording of the Figure
+    1E legend, at most 3 values match. Every pair of different lengths differs in decay and duration (q
+    at most 0.0067), and 0.2 s differs from 1 s and 3 s in peak.
   deviations:
-  - ROI, Blood Offset, motion correction, Corrected dF/F0 and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    The across-recording "Corrected dF/F0" is not in the main result, as the passage does not say how
+    the fit to recordings 1 and 4 is applied. A version that assumes an exponential through the peaks
+    of recordings 1 and 4 is shown.
+  - >-
+    No motion correction of the astrocyte movies (SI Image Data Analysis applies TurboReg "when needed").
+    The displacement of every movie is measured and printed.
 - claim: fig1f-camp-reproducible
   outcome: reproduced
   assumed: true
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig1f-camp-reproducible
-  notes: Under the adopted reading F0a-peakf-decayb-t0a no parameter differs between recording 1 and
-    recording 4 in the 3 mice with both (smallest q 0.20 for family (a), 0.21 for family (b)); the peak
-    is 13.4% lower in recording 4, decay and duration 1.9 and 1.5 s shorter. Under 4 of the 16
-    readings (decay to 80% of the peak, filtered peak) decay and duration differ at q 0.03 to 0.05 in
-    family (a), so the outcome depends on the reading of "80% decay time". Question for the paper's
-    authors, does "80% decay time" mean the time for the signal to fall by 80% (to 20% of the peak)?
+  notes: >-
+    Under the adopted reading no parameter differs between recording 1 and recording 4 (smallest q 0.20
+    in family a, 0.21 in family b). The peak is 13.4 points lower in recording 4, and decay and duration
+    are 1.9 and 1.5 s shorter. In 8 of 32 readings of family a and 4 of family b, all with filtered peaks
+    and decay to 80% of the peak, a parameter differs at q below 0.05. Those readings match at most 3
+    of the 12 values of Table S1. With 3 mice, a difference would have to be large to be found.
   deviations:
-  - ASSUMPTION, the open details of the claims header (baseline, filtered or unfiltered peak, meaning of
-    80% decay, time origin) are taken as F0a-peakf-decayb-t0a, the reading under which the
-    anesthetized cAMP values best match Table S1 (9 of 12, fig1g-j-camp-kinetics-anesthetized). Every
+  - >-
+    ASSUMPTION, the open details of the claims header are taken as F0a-peakf-decayb-t0a, the reading under
+    which the anesthetized cAMP values best match Table S1 (9 of 12). Its decay is the fall to 20% of
+    the peak, although the Figure 1E legend describes the time "to decay to 80% of its peak value". Every
     reading is shown.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
 - claim: figs1n-startle-camp-awake-higher
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: The 12 awake startle recordings (Mlc1-PinkFlamindo mice, 7440 frames, about 25 min each) and
-    the 3 anesthetized ones (Lck-PinkFlamindo, 1860 frames) carry no stimulus times (no stimulus or
-    intervals groups). The SI gives one tail shock after a 30 s baseline, which does not fit the
-    25-minute awake recordings, and in a survey of the mean traces made while preparing (not run in the
-    notebook) no step or response was evident at 30 s. Without shock times the peak cannot be
-    measured without choosing it from the response itself.
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs1n-startle-camp-awake-higher
+  notes: >-
+    The awake peak is above the anesthetized peak under every reading (unpaired t test, df 13, p at most
+    0.022). One of the two means is within tolerance under some readings and never both. With the unfiltered
+    trace, awake and anesthetized peaks are 12.1 and 1.3% (no correction, mean of six shocks), 12.9 and
+    5.0% (corrected, mean of six) and 15.4 and 4.2% (corrected, first shock), against 12 and 4%. The six
+    movements are 60.2 s apart and the first is at 36.1 s, if the awake files were taken at 20 Hz. Their
+    metadata say 5 Hz, which would make them 25 min long; at 20 Hz they last 372 s, as the anesthetized
+    ones do. The awake response is longer without the correction (7.2 against 3.0 s) and shorter with
+    it (9.6 against 24.7 s), so the "for longer" of the statement is not settled.
+  deviations:
+  - >-
+    ASSUMPTION, six shocks 60 s apart from 36 s, read from the shared movement of the awake mice and used
+    for the anesthetized mice too, whose recordings have the same length. The SI says only that the shock
+    follows a 30 s baseline.
+  - ASSUMPTION, the awake startle files are read at 20 Hz.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
 - claim: figs1p-whisker-camp-length
-  outcome: not_reproduced
+  outcome: partially_reproduced
+  assumed: true
   notebook: reproduce_vittani_2025.ipynb
   output: claim:figs1p-whisker-camp-length
-  measured: [6.7, 4.74, 6.7]
-  notes: With onset at 65 s and the photobleaching correction, the mean peaks for 0.5, 1 and 2 min are
-    5.74, 4.74 and 6.70% (3, 4 and 4 mice; F0a-peakf), not rising with length (ANOVA p = 0.55); the 2
-    min mean is above 5 +/- 0.5%. The 0.5 min mean rests on 3 mice, one at 10.45%. The response
-    persists through the puffs (mean trace above zero from the first peak to the end of the puffs,
-    minimum 1.66 to 2.53%). Without the photobleaching correction the peaks rise with length (ANOVA
-    p 0.0003 to 0.0017) but the 0.5 min peaks are negative, as the bleaching drift exceeds the
-    response.
+  measured: [6.42, 3.71, 6.42]
+  notes: >-
+    The response lasts through the puffs at every length (mean trace above zero from its peak to the end
+    of the puffs). During the puffs the mean peaks rise with length (3.7, 4.7 and 6.4% for 0.5, 1 and
+    2 min), but the ANOVA gives p 0.09 and the 2 min mean is above 5 +/- 0.5%. The rest depends on two
+    choices made here. With the 220-pixel disc and the peak looked for during the puffs the whole criterion
+    is met (2.7, 3.5 and 4.9%, p 0.031). With the peak looked for in the whole recording the order is
+    lost (5.7, 4.7 and 6.7%, p 0.55), because one 0.5 min recording has a late maximum, long after its
+    puffs. Without the photobleaching correction the peaks rise with p below 0.002, but the 0.5 min peaks
+    are negative, so that order reflects bleaching. The first round searched the whole recording only
+    and called the claim not reproduced.
   deviations:
-  - The files carry no puff times; the onset is taken at 65 s as the SI states. The baseline of the
-    claim is the 65 s before the puffs (reading a).
-  - ROI and Blood Offset as in fig1b-camp-dose-dependent.
+  - >-
+    ASSUMPTION, the peak is looked for during the puffs, as the claim is about the response during stimulation.
+    The whole recording and the first 60 s are shown.
+  - >-
+    The files carry no puff times. The onset is taken at 65 s, as SI In Vivo One-Photon Macroscopic Imaging
+    states.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
 - claim: figs1k-twophoton-camp
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: The dandiset holds, for this panel, one file (sub-Mlc1-PF1, figS1jk-2P-Mlc1-PF) with a baseline
-    image and a post-LED image, each stored as 2 frames of which the second is blank, and no astrocyte
-    ROIs and no time series. The per-astrocyte comparison of the criterion cannot be made.
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs1k-twophoton-camp
+  notes: >-
+    In every setting all regions (4 to 22 of them) are brighter after the LED, by 11 to 21% on average
+    (paired t tests p at most 0.014), while the whole image gains 4.2%. The criterion asks for astrocyte
+    ROIs and the peak after the LED. The regions are bright areas chosen here and not outlined astrocytes,
+    and the comparison is between two images of one field in one mouse.
+  deviations:
+  - >-
+    ASSUMPTION, astrocyte regions are the connected areas above a percentile of the smoothed average image.
+    The file holds no ROIs and no time series, so the post-LED image stands for the peak.
 - claim: fig2b-arteriole-biphasic
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time. The arteriole data are 177 files (114.9 GB). The kymograph rectangles
-    (image_mask) were drawn on the "rotated" copies of each movie, and those copies hold only the
-    values 0 and 1 (0 to 2 in some files), so the rectangles must be placed on the raw movies by
-    recovering each rotation, for which no angle is stored. The attempt got as far as surveying the
-    files and checking the rotated copies; streaming the movies (about 20 minutes at the 100 MB/s
-    reached here) and building and checking the rotation recovery did not fit the run after the
-    astrocyte notebook (32 minutes per run).
+  outcome: reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig2b-arteriole-biphasic
+  notes: >-
+    For every length the mean trace rises after the LED, falls below baseline and moves back toward it
+    before the end, and the peak dilation grows from 0.2 to 1 to 3 s (1.8, 2.6 and 4.0%; 1.4, 2.9 and
+    5.1% with the 30 s baseline). The return is incomplete for 0.2 and 1 s (-2.0 and -2.8% at the end).
+    The up, down and back of the criterion is weak evidence by itself, as the control traces meet it too
+    with peaks below 1%. The size of the peaks and their order separate the groups.
+  deviations:
+  - >-
+    The kymograph rectangles are placed on the raw movies by recovering the rotation of each "rotated"
+    copy from its empty corners, the multiple of 90 degrees from the direction of the vessels. The width
+    is the full width at half maximum of the profile averaged along each rectangle, and rectangles with
+    no vessel across them or no half-height crossing in 90% of frames are dropped (53 of 1119).
+  - >-
+    Relative diameter smoothed with the paper's 20-frame mean filter and averaged over the rectangles
+    of an arteriole.
 - claim: fig2d-auc-anesthetized
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig2d-auc-anesthetized
+  measured: [-107.07, 299.18, 629.65]
+  notes: >-
+    With the 30 s baseline (reading b) and the sum over frames in percent (unit reading a), the three
+    means are -107, 299 and 630, all within tolerance of -207, 333 and 633, in the paper's order, with
+    p 0.022 in the one-way ANOVA. With the 65 s baseline the order and the negative 0.2 s mean hold (-41,
+    248 and 423), the ANOVA gives p 0.075 and no value matches. The repeated-measures variant gives p
+    0.038, or 0.083 with the Geisser-Greenhouse correction. Three arterioles of two mice enter.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
 - claim: fig2gh-dilation-duration-rate-anesthetized
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig2gh-dilation-duration-rate-anesthetized
+  measured: [10.4, 23.2, 23.8, 0.0493, 0.1079, 0.1713]
+  notes: >-
+    Both measures rise with stimulation length and both ANOVAs are significant (duration 10.4, 23.2 and
+    23.8 s, p 0.020; rate 0.049, 0.108 and 0.171% per frame, p 0.009). Of the durations only the 3 s one
+    is within tolerance. The rates are 2 to 6 times those of Table S2 in percent per frame and match in
+    no other unit but for one accidental value. A further 20-frame median filter on the differential brings
+    them to 0.019, 0.050 and 0.131, against 0.008, 0.030 and 0.076. With the strict definition of the
+    first dilation the duration does not rise with length.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - >-
+    ASSUMPTION, the first dilation runs from the first positive to the first negative differential. The
+    100-frame median filter leaves flat steps where the differential is zero, and these do not end the
+    dilation. A strict version, which ends at the first differential that is not positive, is shown (duration_strict).
 - claim: figs2-cohort2-1s-dilation
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs2-cohort2-1s-dilation
+  measured: [576.9, 21.44, 0.2155]
+  notes: >-
+    bPAC exceeds control in all three measures (AUC 577 against 17, duration 21.4 against 10.6 s, rate
+    0.216 against 0.042% per frame, all p at most 0.0002, 25 and 22 arterioles). AUC and duration are
+    within tolerance of 568 and 20.4 s. The rate is four times the paper's 0.053 (0.103 after a further
+    20-frame filter) and matches in no unit reading, so 2 of 3 values match. With the strict definition
+    of the first dilation the duration is 11.7 s and the test still holds.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - >-
+    ASSUMPTION, the first dilation runs from the first positive to the first negative differential. The
+    100-frame median filter leaves flat steps where the differential is zero, and these do not end the
+    dilation. A strict version, which ends at the first differential that is not positive, is shown (duration_strict).
+  - The dandiset gives 25 and 22 measurable arterioles, against 27 and 24 in the legend.
 - claim: figs1q-whisker-arteriole
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic. The whisker arteriole files (14, 9.5 GB) have
-    the same rotated copies.
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs1q-whisker-arteriole
+  measured: [2.68, 2.89, 4.15]
+  notes: >-
+    With the 30 s baseline the mean traces peak at 2.68% for whisker stimulation and 2.89% for LED cohort
+    1, both within their ranges, and at 4.15% for cohort 2, above the 3.96% limit. With the 65 s baseline
+    the values are 2.24, 2.63 and 4.02%, all outside. As the mean of the peaks per arteriole whisker stimulation
+    gives 3.8 to 4.2%. The whisker dilation peaks 5.8 s after the first puff. The criterion gives no partial
+    outcome; the whisker value and one of the two cohorts match.
+  deviations:
+  - >-
+    The kymograph rectangles are placed on the raw movies by recovering the rotation of each "rotated"
+    copy from its empty corners, the multiple of 90 degrees from the direction of the vessels. The width
+    is the full width at half maximum of the profile averaged along each rectangle, and rectangles with
+    no vessel across them or no half-height crossing in 90% of frames are dropped (53 of 1119).
+  - Onset of the puffs taken at 65 s, as in figs1p-whisker-camp-length.
 - claim: fig2i-camp-predicts-dilation
-  outcome: blocked
-  blocked_by: too_large
-  notes: Depends on fig2gh-dilation-duration-rate-anesthetized, blocked for time.
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig2i-camp-predicts-dilation
+  notes: >-
+    Both rank orders match under the adopted reading (0.2 s below 1 s below 3 s for cAMP duration 35.6,
+    66.5 and 91.9 s, dilation duration 10.4, 23.2 and 23.8 s, cAMP peak 79.6, 104.7 and 113.1% and dilation
+    rate 0.049, 0.108 and 0.171). They match in 48 of the 64 combinations that use the main definition
+    of the first dilation. The exceptions take the unfiltered cAMP peak with decay to 80% of the peak.
+    With the strict definition the dilation durations are not in order and no combination matches. The
+    dilation durations at 1 and 3 s differ by 0.6 s only.
+  deviations:
+  - >-
+    ASSUMPTION, the open details of the claims header are taken as F0a-peakf-decayb-t0a, the reading under
+    which the anesthetized cAMP values best match Table S1 (9 of 12). Its decay is the fall to 20% of
+    the peak, although the Figure 1E legend describes the time "to decay to 80% of its peak value". Every
+    reading is shown.
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - >-
+    ASSUMPTION, the first dilation runs from the first positive to the first negative differential. The
+    100-frame median filter leaves flat steps where the differential is zero, and these do not end the
+    dilation. A strict version, which ends at the first differential that is not positive, is shown (duration_strict).
 - claim: fig2j-timing-anesthetized
-  outcome: blocked
-  blocked_by: too_large
-  notes: Needs the arteriole traces, not tested for time (fig2b-arteriole-biphasic).
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig2j-timing-anesthetized
+  measured: [14.0, 28.0, 15.6, 15.6, 4.8, 11.4, 4.6, 12.0]
+  notes: >-
+    The arteriole peak follows the cAMP peak in all four cases (14.0, 28.0, 15.6 and 15.6 s against cAMP
+    peaks at 0 to 7 s). Only 1 of the 8 values is within tolerance, the time to peak at 3 s (15.6 against
+    15.4 s). The 1 s cohort 1 trace has two maxima, at about 19 and 28 s, and the later is slightly higher.
+    Delays between the peaks of the differentials are 4.8, 11.4, 4.6 and 12.0 s against 1.8, 7.4, 3.8
+    and 8.6 s, longer but in the same order of lengths within cohort 1. The two readings that use the
+    arteriole onset give 0 s, as the filtered differential is already above zero at the LED.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
 - claim: fig3b-camp-awake
   outcome: partially_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig3b-camp-awake
   measured: [90.26, 5.72, 75.7, 81.43]
-  notes: The bPAC peak is far above the control peak under every reading (90.3 against 7.3%, t = 14.34,
-    p < 0.001, 5 and 5 mice). At most one of the four values is within tolerance under any reading;
-    under F0a-peakf-decayb-t0a the duration (81.4 s) matches, the decay (75.7 s) and peak (90.3%) are
-    just outside, and the rise time (5.7 against 3.3 s) is outside. Six of the 39 files duplicate
-    others and are left out (see the findings).
+  notes: >-
+    The bPAC peak is far above the control peak under every reading (90.3 against 7.6%, t = 14.27, 5 and
+    5 mice). At most 1 of the 4 values is within tolerance with the 160-pixel disc and at most 2 with
+    the 100-pixel disc. Under the adopted reading the duration (81.4 s) matches, the peak (90.3%) and
+    decay (75.7 s) are just outside, and the rise (5.7 against 3.3 s) is slower. With every file kept
+    as deposited no value matches and the bPAC effect stays (84.9 against 7.3%).
   deviations:
-  - Six duplicate files are left out (the second of each pair in path order), so PF3, PF4, PF6 and PF9
-    lose recordings.
-  - ROI, Blood Offset and the Corrected dF/F0 as in fig1b-camp-dose-dependent.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
+  - >-
+    The across-recording "Corrected dF/F0" is not in the main result, as the passage does not say how
+    the fit to recordings 1 and 4 is applied. A version that assumes an exponential through the peaks
+    of recordings 1 and 4 is shown.
 - claim: fig3cd-camp-awake-stable
-  outcome: not_reproduced
+  outcome: reproduced
+  assumed: true
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig3cd-camp-awake-stable
-  notes: The paper's test, a mixed-effects model across recordings (REML, mouse random), finds the
-    recordings to differ under 10 of the 16 readings. Under F0a-peakf-decayb-t0a the peak (recording
-    means 91.9, 93.2, 86.0 and 84.2%), the rise time and the decay time differ (p 0.0031, 0.0025 and
-    0.018), and the duration does not (p 0.17). After removing the duplicate files only one mouse has
-    all four recordings, so the repeated-measures ANOVA cannot be run. With every file kept, the
-    repeated-measures ANOVA on 4 mice finds no difference (p 0.096 to 0.35) and the mixed model finds
-    only the rise time to differ (p 0.0008; recording 4 at 11.6 s against 2.9 to 4.4 s). The result
-    may reflect the duplicated deposits.
+  notes: >-
+    Under the adopted reading no parameter differs across the four recordings (p 0.12 for the peak, 0.15
+    for the rise, 0.18 for the decay and 0.27 for the duration, 15 recordings of 5 mice). The recording
+    means run from 84.2 to 93.2%, 2.2 to 11.6 s, 70.7 to 83.3 s and 79.0 to 85.5 s. With every file kept,
+    no reading gives a p below 0.05 (0.30, 0.076, 0.34 and 0.32 under the adopted one). In 4 of 32 readings
+    without the duplicates (unfiltered peak, whole baseline, decay b) the duration differs (p 0.037).
+    Without the correction the peak would differ (p 0.035), so the result rests on it. Only one mouse
+    has all four recordings once duplicates are left out, and the test has little power. The first round's
+    opposite outcome came from an uncorrected Wald test and is withdrawn.
   deviations:
-  - The mixed model is statsmodels MixedLM with recording as a fixed factor and a random intercept per
-    mouse, tested by a Wald test of the recording terms; Prism's mixed model and its
-    Geisser-Greenhouse correction are not reproduced exactly. Several fits did not converge cleanly.
-  - Duplicate files left out, as in fig3b-camp-awake.
+  - >-
+    ASSUMPTION, the open details of the claims header are taken as F0a-peakf-decayb-t0a, the reading under
+    which the anesthetized cAMP values best match Table S1 (9 of 12). Its decay is the fall to 20% of
+    the peak, although the Figure 1E legend describes the time "to decay to 80% of its peak value". Every
+    reading is shown.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
+  - >-
+    The mixed model is computed as the within-mouse F with an estimated Geisser-Greenhouse epsilon. GraphPad
+    Prism's REML fit is not reproduced digit for digit. The p values for the smallest and the largest
+    possible epsilon are printed.
 - claim: fig3f-auc-awake
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig3f-auc-awake
+  measured: 380.74
+  notes: >-
+    bPAC exceeds control (380.7 +/- 125.9 against 47.7 +/- 42.3, t = 2.57, df 60, p 0.013), and the bPAC
+    mean is within tolerance of 401.7 in percent summed over frames. The 30 s baseline gives 419.9 and
+    p 0.007. The effect comes from three of the five bPAC mice (means 777 to 906), while the other two
+    are below zero. With mice as units p is 0.11.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - 30 and 32 arterioles, against 33 and 31 in the legend.
 - claim: fig3h-duration-awake-ns
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
-- claim: fig3i-rate-awake
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
-- claim: figs3h-control-brief-dilation
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
-- claim: awake-vs-anesthetized-camp-kinetics
   outcome: not_reproduced
   assumed: true
   notebook: reproduce_vittani_2025.ipynb
-  output: claim:awake-vs-anesthetized-camp-kinetics
-  notes: Under the adopted reading F0a-peakf-decayb-t0a the awake decay is longer (75.7 against 62.1 s),
-    but the rise is slower in awake mice (5.7 against 4.35 s) and the peaks differ by 13.8% of the
-    anesthetized peak (90.3 against 104.7%). All three parts hold under the 4 readings that take the
-    peak on the unfiltered trace with decay (b) (rise 4.5 against 5.7 s, decay 73.4 against 60.4 s,
-    peaks 103.0 and 106.4%, 3.2% apart). The outcome depends on whether peaks are read on the filtered
-    trace, with its 10 s median filter for awake data.
+  output: claim:fig3h-duration-awake-ns
+  measured: 17.09
+  notes: >-
+    The claim is that the difference is not significant. Here it is, with 17.1 s in bPAC against 11.1
+    s in control arterioles (t = 2.44, df 60, p 0.018, 30 and 32 arterioles). The bPAC mean is within
+    tolerance of the paper's 18.1 s. The direction is the paper's. The outcome depends on how the first
+    dilation is measured. With the strict definition the durations are 4.1 and 3.6 s (p 0.49), which would
+    agree with the claim but is far from 18.1 s.
   deviations:
-  - ASSUMPTION, the reading F0a-peakf-decayb-t0a, as in fig1f-camp-reproducible.
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - >-
+    ASSUMPTION, the first dilation runs from the first positive to the first negative differential. The
+    100-frame median filter leaves flat steps where the differential is zero, and these do not end the
+    dilation. A strict version, which ends at the first differential that is not positive, is shown (duration_strict).
+- claim: fig3i-rate-awake
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig3i-rate-awake
+  measured: 0.2757
+  notes: >-
+    bPAC exceeds control (0.276 against 0.132% per frame, t = 2.66, df 60, p 0.0099). The mean matches
+    the paper's 0.05 +/- 0.01 in no unit reading. A further 20-frame median filter on the differential
+    gives 0.084 against 0.026 (p 0.0007), closer but still outside.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+- claim: figs3h-control-brief-dilation
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs3h-control-brief-dilation
+  notes: >-
+    Awake controls dilate briefly after the LED. The mean trace peaks at 2.85% at 2.0 s, above its largest
+    excursion before the LED (1.80%), and is back at zero after 8 s, against 69 s in bPAC mice. Two parts
+    of the criterion are not met cleanly. The control peak is about as high as the bPAC peak (2.85 against
+    2.79%; 2.95 against 2.99% with the 30 s baseline), so the dilation is brief but not minor. The anesthetized
+    controls peak at 0.32%, nine times less than awake controls but just above their own largest excursion
+    (0.27%).
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+- claim: awake-vs-anesthetized-camp-kinetics
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:awake-vs-anesthetized-camp-kinetics
+  notes: >-
+    The claim has three parts. Under the adopted reading one holds. The awake decay is longer (75.7 against
+    62.1 s), the awake rise is slower (5.7 against 4.35 s), and the peaks differ by 13.8% of the anesthetized
+    peak, above the 10% of the criterion and close to the SEMs (10.1 and 5.6 points). All three parts
+    hold under the 8 of 32 readings that take the peak on the unfiltered trace with decay b (rise 4.5
+    against 5.7 s, decay 70.7 against 60.2 s, peaks 3.2% apart), with every ROI and Blood Offset. The
+    awake filter of 50 frames, 10 s long, moves and lowers the awake peak. The criterion gives no partial
+    outcome; partially reproduced is used as docs/protocol.md defines it, an effect that holds in part.
+  deviations:
+  - >-
+    ASSUMPTION, the open details of the claims header are taken as F0a-peakf-decayb-t0a, the reading under
+    which the anesthetized cAMP values best match Table S1 (9 of 12). Its decay is the fall to 20% of
+    the peak, although the Figure 1E legend describes the time "to decay to 80% of its peak value". Every
+    reading is shown.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
 - claim: fig3k-timing-awake
-  outcome: blocked
-  blocked_by: too_large
-  notes: Needs the arteriole traces, not tested for time (fig2b-arteriole-biphasic).
+  outcome: not_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig3k-timing-awake
+  measured: [4.6, 33.4]
+  notes: >-
+    Neither value is within tolerance under any reading. The mean arteriole trace has several maxima of
+    similar height between 9 and 45 s, and the highest within 38.6 s is at 33.4 s, against the paper's
+    9 s. The delay is 4.6 s between the peaks of the differentials and 0 s with the two onset readings,
+    against 1.8 s. The arteriole onset is not before the peak of the cAMP differential, as the paper describes,
+    but both are at the first frame after the LED.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
 - claim: fig4a-e-camp-ip3r2-no-difference
   outcome: reproduced
   assumed: true
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig4a-e-camp-ip3r2-no-difference
-  notes: Under F0a-peakf-decayb-t0a the two-way ANOVA (genotype between, recording within, 11 mice with
-    all four recordings after the duplicate is left out) finds no genotype effect on any parameter (p
-    0.44 to 0.96, df 1, 9), and t tests on the per-mouse means of all 12 mice agree (p 0.59 to 0.98).
-    With decay read as the fall to 80% of the peak and the unfiltered peak (4 of 16 readings), the
-    duration differs between genotypes (p 0.022 to 0.027).
+  notes: >-
+    Under the adopted reading no parameter differs between genotypes (two-way ANOVA p 0.44 to 0.96, df
+    1 and 9; t tests on all 12 mice p 0.59 to 0.98). In 8 of 32 readings, all with the unfiltered peak
+    and decay to 80% of the peak, the duration differs (p 0.038 to 0.039). In those readings the decay
+    is a fall of 20% from a single noisy frame. No t test on the 12 mice reaches 0.05 under any reading,
+    nor does the ANOVA when every file is kept.
   deviations:
-  - ASSUMPTION, the reading F0a-peakf-decayb-t0a, as in fig1f-camp-reproducible.
-  - The two-way ANOVA is pingouin's mixed ANOVA, without a Geisser-Greenhouse correction of the
-    between-mice term (it does not apply to it).
-  - The movie of PF584 recording 2 is stored with time as the last axis and is read with its axes moved.
+  - >-
+    ASSUMPTION, the open details of the claims header are taken as F0a-peakf-decayb-t0a, the reading under
+    which the anesthetized cAMP values best match Table S1 (9 of 12). Its decay is the fall to 20% of
+    the peak, although the Figure 1E legend describes the time "to decay to 80% of its peak value". Every
+    reading is shown.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
 - claim: fig4-camp-ip3r2-values
   outcome: not_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig4-camp-ip3r2-values
-  measured: [57.44, 7.68, 41.53, 49.22, 63.21, 8.03, 41.62, 49.65]
-  notes: At most 2 of the 8 values are within tolerance under any reading. Under F0a-peakf-decayb-t0a
-    the IP3R2-/- and IP3R2+/+ peaks are 57.4 and 63.2% (expected 62.2 and 54.4, so the genotypes are in
-    the reverse order), rise times 7.7 and 8.0 s (both within tolerance), decay 41.5 and 41.6 s and
-    duration 49.2 and 49.7 s, below the 62 to 85 s of Table S1. One pair of files is identical across
-    an IP3R2-/- and an IP3R2+/+ mouse.
+  measured: [57.45, 7.68, 41.53, 49.22, 63.2, 8.03, 41.62, 49.65]
+  notes: >-
+    At most 2 of the 8 values are within tolerance under any reading, ROI or Blood Offset, and 3 with
+    the across-recording correction made under an assumption. Under the adopted reading the IP3R2-/- and
+    IP3R2+/+ peaks are 57.4 and 63.2% (expected 62.2 and 54.4, the reverse order), the rise times 7.7
+    and 8.0 s (both within tolerance), the decays 41.5 and 41.6 s and the durations 49.2 and 49.6 s, below
+    the 62 to 85 s of Table S1. Keeping the duplicated file changes nothing of this.
   deviations:
-  - ROI, Blood Offset and the Corrected dF/F0 as in fig1b-camp-dose-dependent.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
+  - >-
+    The across-recording "Corrected dF/F0" is not in the main result, as the passage does not say how
+    the fit to recordings 1 and 4 is applied. A version that assumes an exponential through the peaks
+    of recordings 1 and 4 is shown.
+  - >-
+    The movie of PF584 recording 2 is stored with time as the last axis and is read with its axes moved.
 - claim: fig4g-i-arteriole-ip3r2-no-difference
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig4g-i-arteriole-ip3r2-no-difference
+  measured: [-17.89, -60.12, 9.04, 14.2, 0.1036, 0.0942]
+  notes: >-
+    After the vasomotion exclusion (df 30, the closest to the paper's 34) none of the three tests is significant
+    (AUC p 0.59, duration p 0.14, rate p 0.76, 16 and 16 arterioles). This is the reading the criterion
+    names, and the support for the claim is weak. With all arterioles (35 and 39, close to the legend's
+    75) the dilation is shorter in IP3R2-/- than in IP3R2+/+ mice (8.5 against 13.8 s, p 0.008), while
+    AUC (170 against 264, p 0.42) and rate (0.169 against 0.189, p 0.52) do not differ. After the exclusion
+    the mean AUC is not above zero in either genotype (-18 and -60), so what is alike there is the absence
+    of a dilation. The means are below the paper's 333, 334, 16.4 s and 18.9 s under both readings. With
+    mice as units no measure differs (p 0.14 to 0.67).
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - >-
+    ASSUMPTION, the first dilation runs from the first positive to the first negative differential. The
+    100-frame median filter leaves flat steps where the differential is zero, and these do not end the
+    dilation. A strict version, which ends at the first differential that is not positive, is shown (duration_strict).
+  - >-
+    ASSUMPTION, large vasomotion as the claims header reads it, a maximum in the 30 s before the LED above
+    the peak of the group's mean trace after it. The paper gives no threshold.
 - claim: fig4k-timing-ip3r2
-  outcome: blocked
-  blocked_by: too_large
-  notes: Needs the arteriole traces, not tested for time (fig2b-arteriole-biphasic).
+  outcome: not_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig4k-timing-ip3r2
+  measured: [1.6, 15.8, 1.4, 19.2]
+  notes: >-
+    None of the 4 values is within tolerance under any of the 24 combinations of readings. The IP3R2-/-
+    mean trace peaks at 1.4 s, a brief dilation like that of the awake controls, against 22.4 s. The IP3R2+/+
+    trace peaks at 19.2 s against 23.6 s. The delays between the peaks of the differentials are 1.6 and
+    15.8 s, against 2.8 and 9.4 s.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
 - claim: fig4j-ip3r2-lower-than-wt
-  outcome: blocked
-  blocked_by: too_large
-  notes: Depends on fig3i-rate-awake and fig4g-i-arteriole-ip3r2-no-difference, blocked for time. On the
-    cAMP part alone, the notebook's values do not support it under the adopted reading (awake WT
-    90.3%, IP3R2-/- 57.4%, IP3R2+/+ 63.2%, from fig3b-camp-awake and fig4-camp-ip3r2-values); this is
-    reported, not judged.
+  outcome: reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig4j-ip3r2-lower-than-wt
+  notes: >-
+    Both IP3R2 groups have a lower mean cAMP peak than awake wild type mice (57.4 and 63.2 against 90.3%),
+    under every reading, ROI and Blood Offset. Both have a lower mean dilation rate (0.169 and 0.189 against
+    0.276% per frame), with and without the vasomotion exclusion. The differences are larger than the
+    "slightly" of the statement. The IP3R2 mice are also older (10 to 18 weeks against 6 to 7).
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    Eight files that repeat another file's movie are left out. The vessels show which mouse each movie
+    belongs to. Results with every file kept are shown.
 - claim: fig5b-d-ca-anesthetized
   outcome: partially_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig5b-d-ca-anesthetized
-  measured: [225.13, 153.54, 181.29, 17.56, 25.8, 16.12]
-  notes: The bPAC RCaMP3 peak exceeds the control peak in every recording (controls -14 to 3%), and
-    recording 4 is below recording 1. The repeated-measures ANOVA finds the peak to change across
-    recordings under every reading (p 0.017 to 0.028); the duration changes under 8 of the 16
-    readings, including the four with the unfiltered peak and decay (b) (p 0.0016 to 0.040), not
-    under F0a-peakf-decayb-t0a (p 0.085). At most 2 of 6 values are within tolerance under any
-    reading (the 0.2 s peak, 225.1%, and the 1 s peak, 181.3%); the 3 s peak (153.5%) and the
-    durations (16 to 26 s against 27 to 52 s) are lower. The tests hold under one reading
-    (F0a-peaku-decayb-t0a) with fewer values matching, which the criterion calls partial.
+  measured: [239.0, 161.15, 188.03, 17.72, 22.08, 15.46]
+  notes: >-
+    The bPAC RCaMP3 peak exceeds the control peak in every recording, recording 4 is below recording 1,
+    and the ANOVAs find peak and duration to change across recordings under all 32 readings (p at most
+    0.03). At most 2 of 6 values are within tolerance (0.2 s and 1 s peaks, 239.0 and 188.0%). The 3 s
+    peak (161.2 against 192.3%) and the durations (15 to 22 s against 27 to 52 s) are lower. The stronger
+    result than in the first round comes from two repairs, LED frames limited to the length of the pulse
+    and decay read on the same trace as the peak.
   deviations:
-  - ROI and Blood Offset as in fig1b-camp-dose-dependent; no photobleaching correction, as the SI says
-    for Ca2+. dF/F0 is divided by the Adjusted Offset (first 10 frames minus the Blood Offset).
-  - In most 1 s Ca2+ recordings the LED step merges with the rising response, so the LED end is not
-    found; the nominal 5 frames from frame 325 are removed.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent. No photobleaching correction,
+    as SI Image Data Analysis says for Ca2+.
 - claim: figs4f-g-ca-rise-decay-anesthetized
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:figs4f-g-ca-rise-decay-anesthetized
-  measured: [1.88, 0.0, 1.08, 15.68, 25.8, 15.04]
-  notes: At most 1 of the 6 values is within tolerance under any reading; the 3 s decay time is at most
-    30.3 s under any reading, against 49.4 s. Both repeated-measures ANOVAs give p < 0.05 under 4 of
-    16 readings. Under the reading that matches one value, rise time grows with stimulation length
-    (2.68, 2.82 and 3.12 s for 0.2, 1 and 3 s), the direction of the sentence, not of Table S4.
+  measured: [2.16, 0.0, 1.08, 15.56, 22.08, 14.38]
+  notes: >-
+    Rise and decay time differ across the recordings in both ANOVAs under 20 of 32 readings, the adopted
+    one included (p below 0.05), but none of the six values is within tolerance under those readings,
+    and at most 1 under any. The 3 s decay is at most 26 s against 49.4 s. Counted from the end of the
+    light (origin a), rise time falls with stimulation length, as in Table S4 (2.16, 1.08 and 0.00 s for
+    0.2, 1 and 3 s). Counted from LED onset (origin b), it neither falls nor grows. No reading gives the
+    direction of the sentence in the text, faster rise with shorter stimulation. The criterion gives no
+    partial outcome; the tests hold and the values do not, which docs/protocol.md calls partial.
   deviations:
-  - As in fig5b-d-ca-anesthetized.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent. No photobleaching correction,
+    as SI Image Data Analysis says for Ca2+.
 - claim: fig5e-g-ca-awake
   outcome: not_reproduced
+  assumed: true
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig5e-g-ca-awake
-  measured: [70.07, 0.7, 24.92, 25.62]
-  notes: The bPAC response is present (filtered peak 70.1% against 15.4% in controls; 210.5% on the
-    unfiltered trace) but the peak does not change significantly across recordings under any reading
-    (p 0.054 to 0.145), though recording 4 is below recording 1, and at most one of the four values is
-    within tolerance (rise time 1.70 s under time origin b). Decay and duration (24.9 and 26.6 s) are
-    shorter than Table S4's 37.9 and 39.7 s. The 50-frame median filter of the awake pipeline lowers
-    the peak of a Ca2+ transient lasting about 20 s, which may explain part of the gap.
+  measured: [71.33, 0.5, 25.0, 25.5]
+  notes: >-
+    The bPAC response is present (filtered peak 71.3 against 15.4% in controls, unfiltered 214.4 against
+    56.3%) and recording 4 is below recording 1, but the peak does not change significantly across recordings
+    under any of the 32 readings (smallest p 0.057), and no value is within tolerance. The decay (25.0
+    s) is shorter than the 37.9 s of Table S4. The outcome depends on the ROI. With the whole frame the
+    tests hold under 8 readings with at most 1 value matching, which would be partially reproduced; with
+    the other ROIs and Blood Offsets they never hold. The unfiltered peaks of the awake controls (24 to
+    115% per recording) show how much movement and light left after the pulse add in awake mice.
   deviations:
-  - As in fig5b-d-ca-anesthetized.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent. No photobleaching correction,
+    as SI Image Data Analysis says for Ca2+.
 - claim: fig5h-j-ca-ip3r2-reduced
   outcome: partially_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig5h-j-ca-ip3r2-reduced
-  measured: [7.34, 38.3, 0.66, 2.38, 5.99, 19.48]
-  notes: Under F0b-peakf-decayb-t0b the genotype effects on decay and duration are significant with
-    IP3R2-/- shorter (p 0.0003 and 0.0006; durations 7.8 and 22.3 s, both within tolerance) and the
-    IP3R2-/- peak is below the IP3R2+/+ peak (11.0 against 41.9%); 2 of 6 values match under that
-    reading, so partially reproduced. The peaks are far below Table S4 (28.7 and 115.2%). The genotype
-    effect on peak is significant here (p 0.022), where the paper's is not. The rise time is shorter in
-    IP3R2-/- mice (1.66 against 3.38 s, p 0.022), the reverse of "slightly delayed". The recording
-    effect on peak is significant (p 0.0039), recording 4 below recording 1 in both genotypes. The
-    values measured are those of F0a-peakf-decayb-t0a.
+  measured: [7.34, 38.3, 0.66, 2.38, 6.0, 19.48]
+  notes: >-
+    The genotype effects on decay and duration are significant with IP3R2-/- shorter and the IP3R2-/-
+    peak lower under 12 of 32 readings, the adopted one among them (p at most 0.0006 under F0b-peakf-decayb-t0b,
+    where the durations 7.8 and 22.3 s match and 2 of 6 values are within tolerance). Peaks fall from
+    recording 1 to 4 in both genotypes. Two parts differ from the paper. The peaks are far below Table
+    S4 (7.3 and 38.3% filtered, 33.8 and 91.6% unfiltered, against 28.7 and 115.2%). The IP3R2-/- rise
+    is faster with filtered peaks (0.7 against 2.4 s, p 0.02), the reverse of "slightly delayed", and
+    slower but not significantly with unfiltered peaks (2.05 against 1.33 s, p 0.07). The genotype effect
+    on the peak is significant here (p 0.02 to 0.03) and is not in the paper (p 0.12).
   deviations:
-  - As in fig5b-d-ca-anesthetized. The two-way ANOVA is pingouin's mixed ANOVA; the paper used a
-    mixed-effects model for peak.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent. No photobleaching correction,
+    as SI Image Data Analysis says for Ca2+.
+  - >-
+    The two-way ANOVA is pingouin's mixed ANOVA. The paper used a mixed-effects model for the peak.
 - claim: figs4z-startle-ca-ip3r2
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: The 7 startle Ca2+ recordings (1860 frames) carry no shock times; see
-    figs1n-startle-camp-awake-higher.
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs4z-startle-ca-ip3r2
+  notes: >-
+    The claim needs an IP3R2-/- peak that is above zero and below the IP3R2+/+ peak. With the paper's
+    Ca2+ pipeline (no photobleaching correction) no reading gives both. After the first shock the IP3R2-/-
+    mean is below the IP3R2+/+ mean but not above zero (-1.3 against 1.6% on the unfiltered trace), and
+    as the mean of six shocks on the unfiltered trace it is above (5.0 against 3.4%). With the correction
+    the first shock gives the claimed order (4.8 against 5.6% unfiltered, 1.0 against 3.0% filtered) and
+    the mean of six the reverse. No difference is significant (p 0.13 to 0.75, 4 and 3 mice). The frame-to-frame
+    noise is 1.5 to 2.5%, as large as the differences, so these data do not settle the claim.
+  deviations:
+  - >-
+    ASSUMPTION, shock times as in figs1n-startle-camp-awake-higher. These mice are anesthetized and show
+    no movement of their own that would confirm them.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
 - claim: figs5a-d-ca-transient-camp-sustained
-  outcome: blocked
-  blocked_by: too_large
-  notes: Depends on fig2j-timing-anesthetized, fig3k-timing-awake and fig4k-timing-ip3r2, blocked for
-    time.
+  outcome: not_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs5a-d-ca-transient-camp-sustained
+  notes: >-
+    The three conditions hold together in none of the four groups. The Ca2+ peak (1.0 to 1.8 s) does not
+    come before the arteriole onset, because the filtered arteriole differential is already above zero
+    at the first frame in three groups and becomes so at 1.2 s, with the Ca2+ peak, in the fourth. This
+    onset reading catches the vasomotion that is under way when the light comes. The other two conditions
+    hold in three groups. Ca2+ falls between onset and arteriole peak and is then far below cAMP (0.04
+    to 0.13 against 0.68 to 0.86 of the maximum). In IP3R2-/- mice the arteriole peaks at 1.4 s, with
+    the Ca2+. With an onset defined as a differential above any before the LED, which is not a reading
+    of the criterion, all three conditions hold in anesthetized wild type, awake wild type and IP3R2+/+
+    mice with the 65 s baseline and in two groups with the 30 s one.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
+  - >-
+    ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent. No photobleaching correction,
+    as SI Image Data Analysis says for Ca2+.
 - claim: figs5i-twophoton-ca-camp-correlation
-  outcome: blocked
-  blocked_by: metadata_insufficient
-  notes: The 12 two-photon files hold two stacks per region, ChanA and ChanB, with astrocyte ROIs
-    (pixel_mask; 9 or 12 per mouse), but nothing says which channel is GCaMP6f and which Pink Flamindo
-    (one optical channel, indicator "astrocytic_cAMP_and_calcium_indicators"). The regression of cAMP
-    peak on GCaMP6f peak depends on that assignment. The files also carry no LED times. Region 1 of
-    PF-GCaMP2 holds no stacks.
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:figs5i-twophoton-ca-camp-correlation
+  measured: [0.684, 0.14]
+  notes: >-
+    Astrocytes with a higher GCaMP6f peak have a higher Pink Flamindo peak, but slope and R2 do not match
+    the paper's 3.2 and 0.387. With the median filter of 100 frames as written the slope over all 33 astrocytes
+    is 0.68 (R2 0.14, p 0.032), and over the 9 that pass 3 baseline SD it is 0.69 (p 0.36). With a 3-frame
+    filter, the length of 100 frames at the stated 30 Hz, the slope is 0.26 (R2 0.49, p below 0.0001).
+    Within the mice the correlation is strong in two of three with the short filter (0.97) and weak in
+    the third (0.29). GCaMP6f is transient, but Pink Flamindo is above half its peak while GCaMP6f is
+    below for only one frame, so the sustained cAMP rise of the statement is not seen in these stacks.
+  deviations:
+  - >-
+    The frame rate in the files (30 Hz) cannot be right, as the LED comes at frame 36 to 40 after a 1
+    min baseline. Frames are counted from the LED and no time in seconds is used.
+  - >-
+    All 33 outlined astrocytes are used in reading (b). The paper reports 22 after leaving out those with
+    no activity.
+  - Region 1 of PF-GCaMP2 holds no stacks.
 - claim: fig6c-e-camp-mild
   outcome: partially_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig6c-e-camp-mild
-  measured: [7.98, 27.25, 16.8, 44.05]
-  notes: The dandiset holds recordings 1 and 6 (the pair Table S1 names, "#1 and 6"), not four
-    recordings, so readings (a) and (b) of the criterion cannot be formed; recordings 1 and 6 are
-    used. Four mice have both. Under F0a-peakf-decaya-t0a the peak (7.98%) and the duration (31.2 s)
-    are within tolerance, 2 of the 4 values; no reading matches more. The rise time is 27 s under every
-    reading, against 5.7 s. None of the four paired t tests finds recording 1 and 6 to differ (p 0.31
-    to 0.50 under F0a-peakf-decayb-t0a). The 8% peak is close to the whisker peaks (4.7 to 6.7%).
-    Measured values are those of F0a-peakf-decayb-t0a.
+  measured: [7.98, 27.08, 16.8, 43.88]
+  notes: >-
+    Mild stimulation raises cAMP by about 8% (7.98%), and none of the paired t tests finds recordings
+    1 and 6 to differ (p at least 0.24). At most 2 of the 4 values are within tolerance, which the criterion
+    calls partial, but the second match is accidental. It pairs a rise of 27 s with a decay of 3.9 s.
+    The 27 s comes from one recording (PF9 recording 1), which has no visible response and whose maximum
+    is noise at 182 s. With the peak looked for in the first 60 s the rise is 4.85 s, the decay 15.9 s
+    and the duration 20.8 s, against 5.73, 22.4 and 28.2 s, and only the peak matches. The 8% peak is
+    above the whisker peaks found here (3.7 to 6.4%) and between the startle peaks of anesthetized and
+    awake mice.
   deviations:
-  - Recordings 1 and 6 in place of the criterion's readings (recordings 1 and 4, or all four), as the
-    dandiset holds no others. The fifth mouse (PF5) has only recording 1, its recording 6 movie being
-    2 frames.
-  - The LED step of the 25 ms, 1 mW pulse is not visible in 8 of 9 files; frame 325 is taken.
+  - >-
+    Recordings 1 and 6 in place of the criterion's readings (1 and 4, or all four). The dandiset holds
+    no others, and Table S1 names "#1 and 6". Asked in questions/vittani-2025.yaml.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    The 25 ms, 1 mW pulse leaves no visible step in 8 of 9 files, so frames 325 and 326 are both removed
+    there.
 - claim: fig6f-h-ca-mild
   outcome: partially_reproduced
   notebook: reproduce_vittani_2025.ipynb
   output: claim:fig6f-h-ca-mild
-  measured: [99.73, 6.83, 7.75, 14.58]
-  notes: The 4 bPAC mice respond (peak 99.7%) and the 5 controls do not (-7.6%), and peak and duration
-    change across recordings (repeated-measures ANOVA p 0.014 and 0.0004). None of the four values is
-    within tolerance under any reading; the peak (99.7 to 111.5%) is higher and the rise (6.8 to 7.7
-    s) and duration (10.2 to 15.0 s) shorter than Table S4 gives. The dandiset holds 4 bPAC mice, the
-    count of Figure 6; the 5 of Figure S6 cannot be formed.
+  measured: [99.73, 6.62, 7.75, 14.38]
+  notes: >-
+    The 4 bPAC mice respond (peak 99.7%) and the 5 controls do not (-7.5%), and peak and duration change
+    across recordings under every reading (p at most 0.014 and 0.004). No value is within tolerance with
+    the 160-pixel disc. The peak is above the 72.5% of Table S4 (the 220-pixel disc gives 70.3%, within
+    tolerance), and the duration (14.4 against 17.2 s) is shorter.
   deviations:
-  - As in fig5b-d-ca-anesthetized; LED onset taken at frame 325, as no step is visible.
+  - >-
+    ASSUMPTION, a central disc of radius 160 pixels for the signal ROI and the darkest 0.5% of its pixels
+    in the first frame for the Blood Offset. SI Image Data Analysis describes both ROIs as drawn by hand
+    and the files hold neither. Discs of 100 and 220 pixels, the whole frame and four other Blood Offsets
+    are shown as variants.
+  - >-
+    ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent. No photobleaching correction,
+    as SI Image Data Analysis says for Ca2+.
+  - The dandiset holds the 4 bPAC mice of Figure 6. The 5 of Figure S6 cannot be formed.
 - claim: fig6j-auc-mild
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: not_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig6j-auc-mild
+  measured: 55.78
+  notes: >-
+    bPAC is above control but not significantly (55.8 against 20.5, t = 1.84, df 20, p 0.081; 45.6 against
+    16.3, p 0.067 with the 30 s baseline, where the bPAC mean is within tolerance of 42.5). The dandiset
+    gives 11 and 11 arterioles, against 13 and 14 in the paper. One control recording is deposited twice
+    and counted once. The vasomotion exclusion as the claims header reads it leaves 3 bPAC and no control
+    arterioles, as the dilation is no larger than the vasomotion before it, so the test cannot be run
+    there.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - Mean filter of 5 frames, as SI Image Data Analysis gives for 1 mW.
 - claim: fig6kl-duration-rate-mild-ns
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: not_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig6kl-duration-rate-mild-ns
+  measured: [4.75, 0.077]
+  notes: >-
+    The claim is that neither measure differs significantly. The duration does not (4.7 s in bPAC against
+    6.2 s in control, p 0.38, the reverse of the paper's direction), but the maximum dilation rate is
+    higher in bPAC mice (0.077 against 0.030% per frame, t = 3.26, df 20, p 0.004). The paper's own rate
+    test is near the threshold (p 0.054). With a further 20-frame filter the bPAC rate is 0.0144, within
+    tolerance of the paper's 0.015, and the test still gives p 0.018. No control arterioles are left after
+    the vasomotion exclusion, so the reading the paper describes for Figure 6 cannot be tested.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - >-
+    ASSUMPTION, the first dilation runs from the first positive to the first negative differential. The
+    100-frame median filter leaves flat steps where the differential is zero, and these do not end the
+    dilation. A strict version, which ends at the first differential that is not positive, is shown (duration_strict).
 - claim: fig6b-timing-mild
-  outcome: blocked
-  blocked_by: too_large
-  notes: Needs the arteriole time-to-peak, not tested for time (fig2b-arteriole-biphasic).
+  outcome: reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:fig6b-timing-mild
+  measured: [2.4, 6.2, 7.2]
+  notes: >-
+    The order arteriole, cAMP, Ca2+ holds, with the cAMP peak at 6.2 s and the Ca2+ peak at 7.2 s, both
+    within tolerance of 6.2 and 7.6 s. The arteriole maximum is at 2.4 s with all arterioles (expected
+    1.2 s) and at 1.2 s in the 3 left by the vasomotion exclusion; the onset reading gives 0 s. The order
+    holds in 14 of 16 combinations. It fails with the exclusion and the 30 s baseline, where 2 arterioles
+    are left. The arteriole time is the least certain of the three, as the mean trace has later maxima
+    of nearly the same height. The mean rise times per mouse are 4.85 s for cAMP (peak in the first 60
+    s) and 6.6 s for Ca2+, against 5.73 and 8.5 s in Tables S1 and S4.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
+  - ROI, Blood Offset, motion and LED frames as in fig1b-camp-dose-dependent.
 - claim: mild-dilation-size
-  outcome: blocked
-  blocked_by: too_large
-  notes: Not tested for time; see fig2b-arteriole-biphasic.
+  outcome: partially_reproduced
+  notebook: reproduce_vittani_2025.ipynb
+  output: claim:mild-dilation-size
+  measured: [1.46, 2.63, 4.02]
+  notes: >-
+    Mild stimulation dilates less than 1 s and 3 s at 5 mW, as claimed, but by 1.5% (1.3% with the 30
+    s baseline) and not 2.2%. The 5 mW groups of reading (a) lie in the 2.7 to 5.5% range with the 30
+    s baseline (2.9, 5.1 and 4.2%); with the 65 s baseline the 1 s cohort 1 peak is just below (2.6%).
+    The 0.2 s group (1.4 to 1.8%) is below 3% under both, so reading (b) never holds. Whisker stimulation
+    gives 2.2 to 2.7%, more than the mild light here. The criterion gives no partial outcome; the smaller
+    size of the mild dilation and the range of the stronger ones hold, the 2.2% does not.
+  deviations:
+  - Arteriole traces as in fig2b-arteriole-biphasic.
 findings:
 - kind: format_error
-  statement: The "rotated" arteriole movies, the copies on which the kymograph rectangles (image_mask)
-    were drawn, hold only the values 0 and 1 (0 to 2 in some files), in each of the four arteriole
-    files the notebook checks (one per experiment) and in those surveyed while preparing; the
-    background-corrected ratio images appear to have been cast to integers. No rotation angle is stored, so the rectangles cannot be placed on
-    the raw movies without recovering each rotation.
-- kind: other
-  statement: Eight pairs of files hold identical movies. In the awake cAMP data (Figure 3), PF2 recording
-    4 equals PF3 recording 1, PF4 recordings 1, 2 and 3 are one movie, PF5 recordings 3 and 4 equal PF6
-    recording 1 (a control and a bPAC mouse), and PF10 recording 1 equals PF9 recording 4; in Figure 4,
-    PF507 (IP3R2-/-) recording 4 equals PF594 (IP3R2+/+) recording 1; in Figure 1, the control PF5's 1 s
-    and 0.2 s files are one movie. The files the movies truly belong to cannot be told.
+  statement: >-
+    The "rotated" arteriole movies, the copies on which the kymograph rectangles (image_mask) were drawn,
+    hold only the integers 0 to 3 in the first and middle frame of all 272 copies in the 177 arteriole
+    files (184 have a maximum of 1, 82 of 2 and 6 of 3). The background-corrected ratio images appear
+    to have been cast to integers. No rotation angle is stored. It can be recovered from the empty corners
+    of the turned frame, which this attempt does.
 - kind: data_missing
-  statement: The movie of recording 6 of mouse 25ms-PF5 (Figure 6) is stored inside its recording 1 file
-    with only 2 frames, and its own file holds no movie.
+  statement: >-
+    Seven arteriole files hold rectangles but no rotated copy (KX-alb3 ROI2 for 1 s and 0.2 s, KX-alb8
+    ROI6, alb13 ROI3, alb493 ROI4, alb590 ROI2, whisk-alb7 ROI4). The rectangles in them had to be placed
+    by the direction of the vessels alone.
+- kind: other
+  statement: >-
+    Six astrocyte movies are deposited under more than one file, which leaves 8 files that repeat another.
+    The vessel pattern of the first frame shows whose they are (correlation 0.87 to 0.96 with one mouse,
+    at most 0.24 with any other). In the awake cAMP data (Figure 3), PF2 recording 4 equals PF3 recording
+    1 and shows PF2, PF4 recordings 1, 2 and 3 are one movie, PF5 recordings 3 and 4 equal PF6 recording
+    1 and show PF5 (a control and a bPAC mouse), and PF10 recording 1 equals PF9 recording 4 and shows
+    PF9. In Figure 4, PF507 (IP3R2-/-) recording 4 equals PF594 (IP3R2+/+) recording 1 and shows PF507.
+    In Figure 1, the 1 s and 0.2 s files of the control PF5 are one movie, lit for 1 s. The mice that
+    lost their own recording this way are PF3, PF5, PF6, PF10 and PF594, and PF4 lost two.
+- kind: other
+  statement: The arteriole movies of 25ms-alb20 ROI3 and ROI4 (Figure 6, control) are the same movie.
+- kind: data_missing
+  statement: >-
+    The movie of recording 6 of mouse 25ms-PF5 (Figure 6) is stored inside its recording 1 file with only
+    2 frames, and its own file holds no movie. Region 1 of PF-GCaMP2 (Figure S5) holds no stacks.
 - kind: format_error
-  statement: The movie of PF584-IP3R2-WT recording 2 is stored as 512 x 512 x 1600 (time last), in a
-    series named only "OnePhotonSeries", unlike every other movie (frames first).
+  statement: >-
+    The movie of PF584-IP3R2-WT recording 2 is stored as 512 x 512 x 1600 (time last), in a series named
+    only "OnePhotonSeries", unlike every other movie (frames first).
 - kind: metadata_insufficient
-  statement: The files hold raw movies only. There are no stimulus times (LED onsets, whisker puffs, tail
-    shocks), no ROIs for the astrocyte signals or the Blood Offset, and no traces or results. The LED
-    onsets can be recovered from the light's step in most recordings, but not for the 25 ms pulses, the
-    startle shocks or the whisker puffs.
-- kind: metadata_insufficient
-  statement: The two-photon stacks (Figure S5) have channels ChanA and ChanB without saying which holds
-    GCaMP6f and which Pink Flamindo, and the slice and two-photon images (Figures 1K and S1J) store two
-    frames without saying what each is; in the Figure S1J images the second frame is blank.
+  statement: >-
+    The files hold raw movies and no stimulus times (LED onsets, whisker puffs, tail shocks), no ROIs
+    for the one-photon astrocyte signals or the Blood Offset, and no traces or results. The LED onsets
+    can be read from the light's step in most recordings. The shock times can be read from the movement
+    of the awake mice.
 - kind: metadata_error
-  statement: In a survey of the files' metadata made while preparing, the subject age of
-    sub-Ca581-IP3R2-WT recording 4 is P14.3W, where its other recordings give P20.3W.
+  statement: >-
+    The awake startle recordings (Figure S1N, 7440 frames) give an imaging rate of 5 Hz. Six movements
+    shared by the 12 mice are 1205 frames apart. At 20 Hz that is 60 s, and the recordings last 372 s,
+    as long as the anesthetized ones (1860 frames at 5 Hz). The rate was most likely 20 Hz.
+- kind: metadata_error
+  statement: >-
+    The two-photon stacks (Figure S5) give an imaging rate of 30 Hz. They hold 180 to 299 frames, and
+    the LED comes at frame 36 to 40 after a baseline of 1 min (SI), so a frame took about 1.5 to 1.7 s.
+    The optical channel description, "607/70 for R(A), 525/50 for G(B)", names both channels in one object,
+    and the two series ChanA and ChanB do not point to it.
+- kind: other
+  statement: >-
+    In one control recording (PF5, 3 s, Figure S1) the LED comes on at frame 304, not at frame 325 or
+    326 as in every other file.
+- kind: metadata_insufficient
+  statement: >-
+    The slice image of Figure 1K stores two frames without saying which is bPAC and which Pink Flamindo.
+    In the two images of Figure S1J the second frame is blank.
+- kind: metadata_error
+  statement: >-
+    In a survey of the files' metadata made while preparing, the subject age of sub-Ca581-IP3R2-WT recording
+    4 is P14.3W, where its other recordings give P20.3W.
+- kind: paper_inconsistency
+  statement: >-
+    The Figure 1E legend describes the decay time as the time "to decay to 80% of its peak value". The
+    decay times of Table S1 match these data only when read as the time to fall by 80%, to 20% of the
+    peak (9 of 12 anesthetized cAMP values, against at most 3).
 - kind: methods_unavailable
-  statement: Question for the paper's authors. Does "80% decay time" (SI Image Data Analysis) mean the
-    time from the peak until the signal has fallen by 80%, to 20% of the peak? Under that reading the
-    anesthetized cAMP values match Table S1 (9 of 12); read as the fall to 80% of the peak, 3 of 12
-    match. The outcomes of fig1f-camp-reproducible and fig4a-e-camp-ip3r2-no-difference depend on it.
+  statement: >-
+    Question for the paper's authors. Does "80% decay time" (SI Image Data Analysis) mean the time from
+    the peak until the signal has fallen by 80%, to 20% of the peak? The outcomes of fig1g-j-camp-kinetics-anesthetized
+    and fig1f-camp-reproducible depend on it.
 - kind: methods_unavailable
-  statement: Question for the paper's authors. Are peaks and rise times read on the median-filtered trace
-    (20 frames anesthetized, 50 awake) or on the unfiltered one? With the 50-frame filter of the awake
-    data the peaks are lower; the comparison of awake and anesthetized kinetics holds only with
-    unfiltered peaks.
+  statement: >-
+    Question for the paper's authors. Are peaks and rise times read on the median-filtered trace (20 frames
+    anesthetized, 50 awake) or on the unfiltered one? The comparison of awake and anesthetized kinetics
+    holds in full only with unfiltered peaks.
 - kind: methods_unavailable
-  statement: Question for the paper's authors. Where were the signal ROI and the dark-vessel ROI drawn,
-    and how was the across-recording "Corrected dF/F0" fitted? The dandiset holds neither ROI, and the
-    Ca2+ values of Table S4 (decay and duration) are not reached with the central-disc ROI used here.
+  statement: >-
+    Question for the paper's authors. Where were the signal ROI and the dark-vessel ROI drawn? Peaks scale
+    with both. fig1g-j-camp-kinetics-anesthetized, figs1p-whisker-camp-length and fig5e-g-ca-awake change
+    outcome with the ROI.
+- kind: methods_unavailable
+  statement: >-
+    Question for the paper's authors. How was the across-recording "Corrected dF/F0" computed from the
+    exponential fitted to recordings 1 and 4, and was it used for the values of Table S1?
+- kind: methods_unavailable
+  statement: >-
+    Question for the paper's authors. How is the end of the first dilation found on the differential?
+    After the 100-frame median filter the differential is zero on many frames. The outcomes of fig3h-duration-awake-ns
+    and fig2i-camp-predicts-dilation depend on whether such a frame ends the dilation.
+- kind: methods_unavailable
+  statement: >-
+    Question for the paper's authors. What are the units of the maximum dilation rate, and was the differential
+    filtered again? The rates found here are two to six times those of Table S2 in percent per frame,
+    and further away in the other units.
+- kind: methods_unavailable
+  statement: >-
+    Question for the paper's authors. What threshold defined the large vasomotion for which arterioles
+    were excluded in Figures 4 and 6, and how many were excluded in each group? fig4g-i-arteriole-ip3r2-no-difference
+    depends on it.
+- kind: methods_unavailable
+  statement: >-
+    Question for the paper's authors. When were the tail shocks given, and were the peaks of Figure S1N
+    and S4Z taken from the first shock or averaged over shocks? The recordings show six movements 60 s
+    apart from 36 s.
+- kind: methods_unavailable
+  statement: >-
+    Question for the paper's authors. In which part of the whisker recordings was the peak looked for?
+    figs1p-whisker-camp-length depends on it.
+verifications:
+- date: 2026-12-28
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper, and the archive for the blocked claims. The verifier did not
+    re-run the notebook or download movies, and tested the helper functions on synthetic traces. Report
+    in transcripts/vittani-2025/verifier-1-report.md. For the two startle claims it gave no outcome, only
+    that they are not blocked. For the 20 arteriole claims it agreed with "blocked" and not with the reason
+    "too_large".
+  results:
+  - claim: fig1k-astrocyte-expression
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient; partly testable. A slice image exists (2 x 1600 x 1200, series `mouse519_bPAC_PF`).
+      The criterion is judgement by eye, so it could have been displayed.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The image is shown with a detail of each frame
+      and judged by eye.
+  - claim: fig1b-camp-dose-dependent
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 10: peaks of 79.6, 104.7 and 113.1% for 0.2, 1 and 3 s, against 2.5% in controls at 1 s. The
+      order holds under all four readings. The fig1b criterion names Corrected dF/F0. The notebook's cells
+      never mention the omission (B3).
+    response: >-
+      Outcome unchanged. Added the ROI and Blood Offset variants (B2) and a corrected version under a
+      stated assumption (B3). The order holds in all of them. The omission is now stated in the notebook.
+  - claim: fig1g-j-camp-kinetics-anesthetized
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced (fragile). Cell 13: the ordering holds and 9 of 12 values match under F0a/F0b-peakf-decayb-t0a,
+      exactly the threshold. Three matches sit at the edge of tolerance (B3).
+    response: >-
+      Outcome unchanged, now marked as resting on an assumption. The 12 values are shown for every ROI,
+      Blood Offset and the correction. The count is 6 to 10, and the text says under which choices the
+      claim would be partially reproduced. The text also says that the match rests on decay reading b,
+      against the words of the Figure 1E legend (B13).
+  - claim: fig1f-camp-reproducible
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 16: the smallest q is 0.20 (family a) and 0.21 (family b) under the reading that best fits
+      Table S1. Significance appears only in filtered, decay-(a) readings (4 of 16 in family a, 2 in family
+      b), which match at most 3 of 12 Table S1 values. n = 3, and the peak falls by 13.4 points.
+    response: >-
+      Outcome unchanged. The notebook now prints how many values of Table S1 the significant readings
+      match.
+  - claim: figs1n-startle-camp-awake-higher
+    agrees: false
+    reason: >-
+      Not blocked; untested. Yes. The 3 anesthetized files have 1860 frames at 5 Hz. The 12 awake files
+      have 7440 frames, also labelled 5 Hz. That is exactly four times as many, so the true rate may be
+      20 Hz. Both rates can be run, with the shock at 30 s.
+    response: >-
+      Outcome changed from blocked to partially_reproduced, on an assumption. The claim is now tested
+      at 20 Hz. The 5 Hz rate was not run, as the shared movements are 60 s apart and the recordings as
+      long as the anesthetized ones only at 20 Hz. The shocks are taken at the movements, the first at
+      36 s.
+  - claim: figs1p-whisker-camp-length
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 40: with the paper's bleaching correction the peaks are 5.7, 4.7 and 6.7%, not rising, with
+      p = 0.55. One uncorrected reading meets the numbers, but its 0.5 min "peak" is negative (-2.9%),
+      so that order reflects bleaching. The outcome may depend on the peak window (B6).
+    response: >-
+      Outcome changed from not_reproduced to partially_reproduced, on an assumption, so it now differs
+      from the verifier's. A window limited to the puffs was added, as B6 asks. In it the peaks rise with
+      length (3.7, 4.7 and 6.4%, p 0.09), and with the 220-pixel disc the whole criterion is met. The
+      whole-recording window is kept beside it.
+  - claim: figs1k-twophoton-camp
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient; partly testable. Labelled baseline and post-LED images exist, without
+      ROIs. A whole-image or hand-drawn ROI comparison is possible.
+    response: >-
+      Outcome changed from blocked to reproduced, on an assumption. The whole image and automatically
+      outlined bright regions are compared, for nine settings.
+  - claim: fig2b-arteriole-biphasic
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to reproduced. The angle of each rotated copy is recovered from its
+      empty corners (at least 97% of pixels explained in all 272 copies) and its multiple of 90 degrees
+      from the direction of the vessels. In the 50 copies that keep bright pixels these fall on the bright
+      pixels of the raw movie for the chosen angle and for no other multiple as well. The values 0 to
+      2 were checked on all 177 files; 6 copies reach 3. The rectangles are drawn on the raw movies in
+      the notebook.
+  - claim: fig2d-auc-anesthetized
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to reproduced. The rotation of each copy can be recovered from its
+      empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic for
+      the method and the notes for the result.
+  - claim: fig2gh-dilation-duration-rate-anesthetized
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced, on an assumption. The rotation of each copy
+      can be recovered from its empty corners, so the claim is now tested on all arteriole files. See
+      fig2b-arteriole-biphasic for the method and the notes for the result.
+  - claim: figs2-cohort2-1s-dilation
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced, on an assumption. The rotation of each copy
+      can be recovered from its empty corners, so the claim is now tested on all arteriole files. See
+      fig2b-arteriole-biphasic for the method and the notes for the result.
+  - claim: figs1q-whisker-arteriole
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig2i-camp-predicts-dilation
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored. The cAMP ranks
+      need no arteriole data.
+    response: >-
+      Outcome changed from blocked to reproduced, on an assumption. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig2j-timing-anesthetized
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig3b-camp-awake
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 18: bPAC exceeds control (90.3 against 7.3%, t = 14.3), but at most 1 of 4 means is within
+      tolerance.
+    response: >-
+      Outcome unchanged. Added ROI and Blood Offset variants, every file kept as deposited (B9), and per-mouse
+      values. Duplicated movies now go to the mouse whose vessels they show.
+  - claim: fig3cd-camp-awake-stable
+    agrees: false
+    outcome: reproduced
+    reason: >-
+      Reproduced (low confidence). Cell 20: the only Geisser-Greenhouse test that ran gives p = 0.30,
+      0.096, 0.34 and 0.35, but it includes duplicated and misassigned files. After de-duplication, the
+      paper's test was never run. The mixed-model p-values below 0.05 come from a different, anti-conservative
+      test (B1).
+    response: >-
+      Outcome changed from not_reproduced to reproduced, on an assumption. The uncorrected Wald test is
+      gone. The within-mouse F with a Geisser-Greenhouse correction now runs with missing recordings and
+      gives p 0.12, 0.15, 0.18 and 0.27 after de-duplication. Per-mouse, per-recording values, the uncorrected
+      p, the p at the smallest epsilon and the run with every file kept are printed.
+  - claim: fig3f-auc-awake
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to reproduced. The rotation of each copy can be recovered from its
+      empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic for
+      the method and the notes for the result.
+  - claim: fig3h-duration-awake-ns
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to not_reproduced, on an assumption. The rotation of each copy can
+      be recovered from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig3i-rate-awake
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: figs3h-control-brief-dilation
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: awake-vs-anesthetized-camp-kinetics
+    agrees: false
+    outcome: partially_reproduced
+    reason: >-
+      Partially reproduced (my reading; the criterion defines no partial outcome). Cell 22: all three
+      parts hold in 4 of 16 readings (unfiltered peak, decay b). Under the reading that best fits Table
+      S1, awake decay is slower, but the rise is also slower (5.7 against 4.35 s) and the peaks differ
+      by 13.8%.
+    response: >-
+      Outcome changed from not_reproduced to partially_reproduced, as docs/protocol.md uses it for an
+      effect that holds in part. Added ROI and Blood Offset variants and every file kept.
+  - claim: fig3k-timing-awake
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to not_reproduced. The rotation of each copy can be recovered from
+      its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig4a-e-camp-ip3r2-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 26: under the best readings of fig4-camp-ip3r2-values, every genotype p is at least 0.36. The
+      4 of 16 significant readings all use the mixed-filter decay (B5).
+    response: >-
+      Outcome unchanged. Decay is now read on the same trace as the peak (B5). The 8 of 32 readings that
+      remain significant (p 0.038 to 0.039) take a fall of 20% from the unfiltered peak.
+  - claim: fig4-camp-ip3r2-values
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 24: at most 2 of 8 values match, below the 3 needed for partial. The genotype order of the
+      peaks is reversed (KO 57.4, WT 63.2%).
+    response: >-
+      Outcome unchanged. Added the ROI, Blood Offset, correction and all-files variants. At most 3 values
+      match, and only with the assumed correction.
+  - claim: fig4g-i-arteriole-ip3r2-no-difference
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to reproduced, on an assumption. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig4k-timing-ip3r2
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to not_reproduced. The rotation of each copy can be recovered from
+      its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig4j-ip3r2-lower-than-wt
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored. The cAMP half
+      already holds in cells 18 and 24 (57 and 63% against 90%).
+    response: >-
+      Outcome changed from blocked to reproduced. The rotation of each copy can be recovered from its
+      empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic for
+      the method and the notes for the result.
+  - claim: fig5b-d-ca-anesthetized
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 28: bPAC exceeds control in every recording and recording 4 is below recording 1. The peak
+      and duration ANOVAs give p = 0.028 and 0.013 under F0a-peakf-decaya-t0a. Only 2 of 6 means match.
+    response: >-
+      Outcome unchanged. With the LED removal repaired (B4) and one trace for peak and decay (B5) the
+      tests hold under every reading.
+  - claim: figs4f-g-ca-rise-decay-anesthetized
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 30: at most 1 of 6 means matches. Both ANOVAs are significant in 4 of 16 readings, and none
+      of those matches any mean.
+    response: >-
+      Outcome changed from not_reproduced to partially_reproduced, so it now differs from the verifier's.
+      After the repairs of B4 and B5 both ANOVAs are significant under 20 of 32 readings, the adopted
+      one included, where the first round had 4 of 16. No mean matches under them. The direction of rise
+      time is printed for both time origins (B11). It falls with stimulation length under origin a, as
+      in Table S4.
+  - claim: fig5e-g-ca-awake
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 32: the peak ANOVA is never below 0.05 (minimum 0.054), "tests hold" is False in all 16 readings,
+      and at most 1 of 4 means matches.
+    response: >-
+      Outcome unchanged, now marked as resting on an assumption. With the repaired LED removal and filtering
+      the smallest p is 0.057. The new ROI variants show that the tests hold with the whole frame, which
+      the text says.
+  - claim: fig5h-j-ca-ip3r2-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 34, F0b-peakf-decayb-t0b: genotype p = 0.0006 for duration and 0.0003 for decay. KO is smaller
+      and shorter, and peaks fall over recordings. Only 2 of 6 means match, and the rise-time effect is
+      reversed (KO 1.7, WT 3.4 s).
+    response: >-
+      Outcome unchanged. Added the ROI and Blood Offset variants. The text says the rise is reversed with
+      filtered peaks and in the paper's direction, not significantly, with unfiltered ones.
+  - claim: figs4z-startle-ca-ip3r2
+    agrees: false
+    reason: >-
+      Not blocked; untested. Yes, in full. There are 4 KO and 3 WT files, each 1860 frames at 5 Hz, 5.1
+      GB in total. The SI gives a 30 s baseline, so the shock is at frame 150.
+    response: >-
+      Outcome changed from blocked to not_reproduced, on an assumption. The claim is now tested. The movement
+      of the awake mice puts the first shock at 36 s, not 30 s, and shows six shocks 60 s apart. Every
+      reading is shown, and the data do not settle the claim.
+  - claim: figs5a-d-ca-transient-camp-sustained
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored. Ca2+ against
+      cAMP decay needs no arteriole data.
+    response: >-
+      Outcome changed from blocked to not_reproduced. The rotation of each copy can be recovered from
+      its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: figs5i-twophoton-ca-camp-correlation
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked, metadata_insufficient; partly testable. 11 of 12 files hold both channels, and all have
+      ROIs (9, 12 and 12 per mouse). The channels are identified: "607/70 for R(A), 525/50 for G(B)".
+      The stated 30 Hz is impossible for 180 to 299 frames over about 5 min, so timing must be assumed.
+      Peak-against-peak regression needs little timing.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The regression is now run with the channels
+      as named, counted in frames from the dark frames that mark the LED. The false statement that the
+      channels are unnamed is removed (B12).
+  - claim: fig6c-e-camp-mild
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Partially reproduced (weak). Cell 36: 2 of 4 means match and all paired tests are non-significant.
+      The duration match is accidental: a 27.3 s rise (paper 5.73) plus a 3.9 s decay (paper 22.4).
+    response: >-
+      Outcome unchanged. Added every trace with the chosen peak marked and a 60 s peak window (B6). The
+      late rise comes from one recording without a visible response. The text says the second match is
+      accidental. The substitution of recordings 1 and 6 is asked as a question for a reader (B13).
+  - claim: fig6f-h-ca-mild
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 38: bPAC 99.7% against control -7.6%, with peak p = 0.014 and duration p < 0.001. None of the
+      4 means matches.
+    response: >-
+      Outcome unchanged. Added the ROI and Blood Offset variants. The 220-pixel disc brings the peak within
+      tolerance.
+  - claim: fig6j-auc-mild
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to not_reproduced. The rotation of each copy can be recovered from
+      its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig6kl-duration-rate-mild-ns
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to not_reproduced. The rotation of each copy can be recovered from
+      its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
+  - claim: fig6b-timing-mild
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored. The cAMP and
+      Ca2+ times-to-peak need no arteriole data.
+    response: >-
+      Outcome changed from blocked to reproduced. The rotation of each copy can be recovered from its
+      empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic for
+      the method and the notes for the result.
+  - claim: mild-dilation-size
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Blocked; "too_large" is not supported. The arteriole files total 114.9 GB. The notebook streamed
+      190.6 GB in 26.8 min, so size is not the obstacle. The real one is methods_underspecified: the rotated
+      copies in the sampled files hold only values 0 to 2, and no rotation angle is stored.
+    response: >-
+      Outcome changed from blocked to partially_reproduced. The rotation of each copy can be recovered
+      from its empty corners, so the claim is now tested on all arteriole files. See fig2b-arteriole-biphasic
+      for the method and the notes for the result.
