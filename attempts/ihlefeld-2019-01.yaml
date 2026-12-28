@@ -1,0 +1,461 @@
+schema_version: 3
+id: ihlefeld-2019-01
+datasets:
+- archive: dryad
+  id: t8c381f
+  version: '41502'
+  doi: 10.5061/dryad.t8c381f
+  relation: primary
+paper: doi:10.7554/elife.47027
+date: 2026-12-28
+entry: ihlefeld-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52250146326
+outcomes:
+- claim: fig1c-labelled-line-invariant
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:fig1c-labelled-line-invariant
+  notes: With the code's levels (10, 30, 50, 70, 90 dB SPL) and 70 dB as reference, the RMS difference
+    has no significant trend with level (Spearman -0.80, exact p = 0.33), and the SEM of predicted laterality
+    is 15.9 us at 10 dB against 5.0 us at 70 dB. This holds for three ways of matching the published correlations,
+    for a reference of 90 dB, and under all five seeds. The test has little power with so few levels.
+    The RMS difference is larger at 10 dB (19.1 us; 16.5 to 22.1 over the five seeds) than at 30 dB (9.9
+    us; 9.6 to 11.3), but at each level it is about what sampling 100 repetitions gives with no shift
+    of the mean (17.2 and 10.3 us), and the slope of the mean curve is 1.01 to 1.03. On a grid of 10 to
+    70 dB in 10 dB steps, one of the three readings gives a significant fall (p = 0.017). Reading (b)
+    holds with the SEM of laterality and mostly fails with the smaller SE of the RMS difference.
+  deviations:
+  - The Matlab model is ported to Python with other random draws.
+  - The reference is 70 dB SPL (highest level of the Methods) or 90 dB (highest of the code); the legend's
+    80 dB is simulated in neither.
+  - The code sets a Pearson correlation equal to the published R2 and keeps the least correlated of ten
+    noise tokens, while the Methods match "Pearson correlation coefficients" and the code's comment says
+    the closest token. Three readings are run and agree.
+  - The reference level is left out of the trend test, as its own difference is zero, and the p-value
+    is exact by permutation.
+- claim: fig1d-rate-medial-bias
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:fig1d-rate-medial-bias
+  assumed: true
+  notes: 'With the Methods'' parameters, the slope of predicted angle against ITD is 0.020 and 0.021 deg/us
+    at the two lowest intensities and 0.089 at 80 dB SPL. The RMS difference from 80 dB falls with intensity
+    (Spearman -0.80, p = 7e-19 over 1 dB steps; -0.82 to -0.67 over the five seeds), and at the two highest
+    intensities it is 1.8 and 1.9 deg against two SEM of 4.3 deg. The code''s parameters give the same
+    (Spearman -0.87), and so do all five seeds with either set. With 10 dB steps the trend is not significant
+    in three of five seeds with the Methods'' parameters. With only the four levels the code plots it
+    cannot be significant, and part (1) fails in some seeds. With the SD of the RMS difference over resampled
+    units in place of the SEM of the curve, part (3) fails in every run. Question for the paper''s authors:
+    which intensities and which standard error do Figure 1D and its inset show?'
+  deviations:
+  - Assumption. The paper does not say which intensities are compared; the 1 dB steps the code simulates
+    are used, with 10 dB steps and the code's plotted levels as variants.
+  - Assumption. The bootstrap standard error of part (3) is the SEM of the curve over the 100 units drawn
+    with replacement, as in the deposited code and the figure's ribbons.
+  - Thresholds, spontaneous rates and level range differ between the Methods (0 to 10 dB SPL, 2 to 10
+    spikes/s, 0 to 80 dB) and the code (-10 to 25 dB, mean 5, 5 to 90 dB). Both are run, the Methods first.
+  - The Matlab model is ported to Python with other random draws.
+- claim: training-criterion
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: training-ten-listeners
+  notes: The two listeners who failed the criterion are in none of the dataset's files (audiograms, thresholds,
+    matching, lateralization), so their values and the count of ten of twelve cannot be tested. The ten
+    who were tested all reach r of at least 0.9 in the final session, with 22 pairs (lowest 0.912) and
+    with 11 means (lowest 0.937).
+- claim: design-trial-count
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:design-trial-count
+  measured:
+  - 10
+  - 1100
+  - 10986
+  notes: Ten listeners, the same in both experiments, each have 1100 trials per experiment (20 blocks
+    of 55, 20 per ITD and intensity). Equation 1 as printed has 10986 degrees of freedom in both experiments;
+    with a fixed asymptote (O3 b) 10985.
+  deviations:
+  - Degrees of freedom are computed as nlme does for this model, trials minus listeners minus fixed effects
+    plus one.
+- claim: fig2c-exp1-medial-bias
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:fig2c-exp1-medial-bias
+  notes: The score rises with ITD at every intensity (Spearman 1.0). The folded score of the raw means
+    rises from 0.446 at 5 dB SL to 0.503 at 25 dB SL over the ten nonzero ITDs, and from 0.574 to 0.637
+    at +/-300 and +/-375 us, with Spearman 1 over the five levels in both. The fitted curves give the
+    same order. It is higher at 25 than at 5 dB SL in 9 of 10 listeners (not TCV).
+  deviations:
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp1-nlme-variance
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp1-nlme-variance
+  measured:
+  - 80.58
+  notes: Squared correlation over trials 80.58%; all 16 readings over trials are within tolerance (78.95
+    to 80.59%). The PTA times intensity variant gives 80.63%. Over cell means the model explains 96 to
+    98%, outside the tolerance.
+  deviations:
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+  - O4 is settled by the R script, which computes the squared correlation of responses and fitted values
+    over trials.
+- claim: exp1-itd-slope
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp1-itd-slope
+  measured:
+  - 2.446
+  - 46.08
+  assumed: true
+  notes: αx1 = 2.446 (SE 0.053), t = 46.08, p < 0.001. With the SD of the distinct ITDs it is 2.56, outside
+    the tolerance. Equation 1 to the letter gives 3.33 to 3.49 (t about 51), so the match rests on the
+    place of the -0.5. ITD is significant in every reading.
+  deviations:
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp1-intensity-laterality
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp1-intensity-laterality
+  measured:
+  - 0.0458
+  - 7.58
+  assumed: true
+  notes: αy1 = 0.0458 (SE 0.0060), t = 7.58, p = 4e-14. It is positive with p < 0.001 in all 16 readings.
+    Equation 1 to the letter gives 0.019 to 0.027 (t 3.7 to 4.1), outside the tolerance.
+  deviations:
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp1-audibility
+  outcome: not_reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp1-audibility
+  measured:
+  - 0.116
+  - 4.6
+  notes: 'No reading of Equation 1 gives αy2 = 0.01 with t = 4.86. Without a fixed asymptote αy2 is 0.10
+    to 0.12 (0.116, t = 4.60, p = 4e-06 in the main reading), where PTA stands in for the missing mean
+    asymptote; with a fixed asymptote it is 0.0039 or less in size (p 0.44 to 0.87), and with PTA centred
+    p = 0.85. The table''s numbers come back (0.0082, SE 0.0017, t = 4.86) with the script''s commented-out
+    PTA times intensity term, which measures how PTA changes the effect of intensity. Question for the
+    paper''s authors: were Tables 1 and 2 fitted with PTA times intensity, using normalized hearing levels,
+    and not with the PTA term of Equation 1?'
+  deviations:
+  - The paper's model has PTA as a main effect (Equation 1); the deposited script has PTA times intensity
+    in a commented-out model. The Methods are followed and the script's form is a variant.
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp1-no-intensity-slope
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp1-no-intensity-slope
+  measured:
+  - 0.018
+  - 1.46
+  notes: αx2 = 0.018 (SE 0.012), t = 1.46, p = 0.14. p is 0.14 to 0.52 in the 16 readings.
+  deviations:
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+  - The place of the -0.5 in Equation 1 is run both ways and does not change the outcome.
+- claim: exp1-no-response-bias
+  outcome: not_reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp1-no-response-bias
+  measured:
+  - 0.102
+  - 2.86
+  notes: 'In the main reading αx0 = 0.102 (SE 0.036), t = 2.86, p = 0.004, and p is below 0.005 in all
+    16 readings. The table''s value comes back with the PTA times intensity model (0.056, t = 1.57, p
+    = 0.12), but there it depends on the correlation of the zero-mean random asymptote with the random
+    midline. With uncorrelated random effects, or a fixed asymptote, the same model gives 0.108, t = 3.04.
+    With PTA centred in Equation 1 it is 0.027, p = 0.44, for the same reason. Question for the paper''s
+    authors: were Tables 1 and 2 fitted with PTA times intensity, using normalized hearing levels, and
+    not with the PTA term of Equation 1?'
+  deviations:
+  - The paper's model has PTA as a main effect (Equation 1); the deposited script has PTA times intensity
+    in a commented-out model. The Methods are followed and the script's form is a variant.
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: fig2d-exp2-medial-bias
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:fig2d-exp2-medial-bias
+  notes: The score rises with ITD at every intensity (Spearman at least 0.991). The folded score of the
+    raw means rises from 0.460 to 0.515 over the ten nonzero ITDs and from 0.584 to 0.646 at the outer
+    ones, with Spearman 1 over the five levels. The fitted curves give the same order. It is higher at
+    25 than at 5 dB SL in 9 of 10 listeners (not TCV).
+  deviations:
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp2-nlme-variance
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp2-nlme-variance
+  measured:
+  - 80.37
+  notes: Squared correlation over trials 80.37%; all 16 readings over trials are within tolerance (78.91
+    to 80.41%). Over cell means 97 to 99%, outside the tolerance.
+  deviations:
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+  - O4 is settled by the R script, which computes the squared correlation of responses and fitted values
+    over trials.
+- claim: exp2-response-bias
+  outcome: not_reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp2-response-bias
+  measured:
+  - 0.084
+  - 2.51
+  notes: 'In the main reading αx0 = 0.084 (SE 0.033), t = 2.51, p = 0.012, and it is positive in all 16
+    readings. The table''s value comes back with the PTA times intensity model (-0.594, SE 0.031, t =
+    -19.28). There the zero-mean random asymptote is almost perfectly correlated with the random midline
+    (0.991), the random midlines average 0.685, and the midline of the fitted curves is -0.594 + 0.685
+    = 0.091. With uncorrelated random effects, or a fixed asymptote, the same model gives 0.091 (t = 2.7).
+    A midline of -0.60 would be at -142 us, while the listeners'' mean responses cross zero at +22 us
+    on average. A positive αx0 is a slight leftward bias (mean response -0.085 at 0 us), so the words
+    of the claim fit the data, but not its number or sign. Question for the paper''s authors: were Tables
+    1 and 2 fitted with PTA times intensity, using normalized hearing levels, and not with the PTA term
+    of Equation 1?'
+  deviations:
+  - The paper's model has PTA as a main effect (Equation 1); the deposited script has PTA times intensity
+    in a commented-out model. The Methods are followed and the script's form is a variant.
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp2-itd-slope
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp2-itd-slope
+  measured:
+  - 2.567
+  - 46.22
+  assumed: true
+  notes: αx1 = 2.567 (SE 0.056), t = 46.22, p < 0.001. With the SD of the distinct ITDs it is 2.69, outside
+    the tolerance. Equation 1 to the letter gives 3.46 to 3.64.
+  deviations:
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp2-intensity-slope
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp2-intensity-slope
+  measured:
+  - 0.065
+  - 5.0
+  assumed: true
+  notes: αx2 = 0.065 (SE 0.013), t = 5.00, p = 6e-07. The four readings in dB SPL and the two with the
+    SD of the distinct values keep p < 0.001 but leave the tolerance (0.073 to 0.117). Equation 1 to the
+    letter gives 0.023 to 0.035 with p of 0.31 or more, so the finding rests on the place of the -0.5.
+  deviations:
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp2-intensity-laterality
+  outcome: reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp2-intensity-laterality
+  measured:
+  - 0.0433
+  - 7.09
+  assumed: true
+  notes: αy1 = 0.0433 (SE 0.0061), t = 7.09, p = 1e-12. It is positive with p < 0.001 in all 16 readings.
+    Equation 1 to the letter gives 0.026 to 0.048 with t of 5.4 to 6.4, outside the tolerance.
+  deviations:
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+- claim: exp2-audibility
+  outcome: not_reproduced
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: claim:exp2-audibility
+  measured:
+  - 0.117
+  - 4.65
+  notes: 'As in experiment 1, no reading of Equation 1 gives αy2 = 0.01 with t = 3.30. Without a fixed
+    asymptote αy2 is 0.10 to 0.12 (0.117, t = 4.65, p = 3e-06 in the main reading); with one it is 0.0044
+    or less in size (p 0.033 to 0.76). The table''s numbers come back (0.0056, SE 0.0017, t = 3.30, p
+    = 0.00097) with the script''s commented-out PTA times intensity term. Question for the paper''s authors:
+    were Tables 1 and 2 fitted with PTA times intensity, using normalized hearing levels, and not with
+    the PTA term of Equation 1?'
+  deviations:
+  - The paper's model has PTA as a main effect (Equation 1); the deposited script has PTA times intensity
+    in a commented-out model. The Methods are followed and the script's form is a variant.
+  - Assumption. Equation 1 as printed subtracts 0.5 from the whole fraction; the deposited R script multiplies
+    the asymptote by (logistic - 0.5). The script's form is adopted because the text gives the score as
+    running "from left (−1) to right (1)", which the printed form cannot do (it stops at -0.5, and 28
+    to 30% of responses are lower), and because it fits better. The printed form is run as well.
+  - O1, O2 and O3 are open and all eight combinations are run. The main reading is the SD over trials
+    (R's scale(), as in the script), intensity in dB SL (the script's Level), and no fixed asymptote,
+    which the 10986 degrees of freedom of the tables imply.
+  - Fitted with a Python implementation of the algorithm of R's nlme (maximum likelihood, the package
+    default), as the entry's environment has no R. While preparing, it gave the same estimates as nlme
+    3.1.170 to about three digits; that comparison is not in the notebook.
+findings:
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The two listeners who failed the training criterion are in none of the files, although the
+    paper says all raw data are deposited. The dataset holds the ten who were tested.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-failed-listeners
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The two CSVs have no description of their columns, Hemisphere and Training hold one value
+    each, and the audiogram columns that the R script's commented-out models read (AUD_L500, AUD_R500,
+    AUD_L1000, AUD_R1000) are not in them. The hearing levels can be read from the audiogram files.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-csv-columns
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The threshold file SENS-TCW-170303-172902.mat holds the listener name TCY; every other file's
+    name field agrees with its file name.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-failed-listeners
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The 25 dB SL matching run of listener TCV's last training session (MATCH-TCV-170215-180417.mat)
+    carries the label itd-noise-train3 and the reversal setting 2 of an earlier session; the other nine
+    listeners have itd-noise-train5 and 6.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-matching-labels
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: Listener TDK has a run of 10 blocks of experiment 1 (LAT-TDK-170330-170421.mat) that the
+    CSV leaves out, with no note why. The other listeners' unused runs have 5 blocks each, as the practice
+    runs of the Methods.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-unused-runs
+- kind: other
+  about: data
+  severity: minor
+  statement: The adaptive tracks differ from the Methods. The matching runs of the last training session
+    have 9 reversals where the paper says 5, the stored matched ITD averages the last two reversals and
+    the end point where the paper says the last two reversals, and the threshold files are set to 20 reversals
+    where the paper says 10.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-matching-labels
+- kind: code_mismatch
+  about: paper
+  statement: Tables 1 and 2 are not from Equation 1. All their coefficients and t values come back, to
+    rounding, from a model with PTA times intensity, normalized hearing levels and a fixed αx0. The interaction
+    is commented out in the deposited script, whose active model has neither PTA nor αx0. The αy2 of the
+    tables is then an interaction, not the contribution of PTA the text describes.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-tables-from-interaction
+- kind: other
+  about: paper
+  statement: The intercept of Table 2 (αx0 = -0.60, t = -19.28) comes from modelling the asymptote as
+    a random effect with zero mean that may correlate with the random midline. The mean of the random
+    midlines (+0.685) cancels it. With uncorrelated random effects or a fixed asymptote it is +0.091,
+    which agrees with where the listeners' responses cross zero.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-intercept
+- kind: paper_inconsistency
+  about: paper
+  statement: Equation 1 as printed subtracts 0.5 from the whole fraction, so it cannot give scores below
+    -0.5, although the text says the score runs from -1 to 1. The deposited script multiplies the asymptote
+    by (logistic - 0.5), and only that form gives the table's αx1.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-equation-form
+- kind: code_mismatch
+  about: paper
+  statement: The deposited Matlab models differ from the paper. The labelled-line code simulates 10 to
+    90 dB SPL without the legend's 80 dB, sets a correlation equal to a published R2, and keeps the least
+    correlated noise token where its comment says the closest. The rate code draws thresholds from -10
+    to 25 dB where the Methods say 0 to 10. Both draw ribbons of 1.96 standard errors where the legend
+    says one.
+  notebook: reproduce_ihlefeld_2019.ipynb
+  output: finding-model-code
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the paper's authors. Were Tables 1 and 2 fitted with PTA times intensity, using
+    normalized hearing levels? Is the -0.5 of Equation 1 meant to be inside the product, as in the script?
+    Which intensities, reference level and standard errors do Figure 1C and D and their insets show?
