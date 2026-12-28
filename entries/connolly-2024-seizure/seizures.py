@@ -52,9 +52,13 @@ MARK_ON = {"KP": "chan39", "Dory": "chan5"}
 # ASSUMPTION: the marking rule. RMS of the 5-45 Hz signal in 0.25 s bins; a bin is active above
 # `threshold` times the recording's median bin; active bins separated by at most `gap` s are joined; a
 # seizure is a joined run of at least `shortest` s with at least 70% active bins. The variants show how the
-# results depend on it.
-MARKING = {"main": dict(threshold=4.0, shortest=10.0), "threshold 3": dict(threshold=3.0, shortest=10.0),
-           "threshold 6": dict(threshold=6.0, shortest=10.0), "shortest 5 s": dict(threshold=4.0, shortest=5.0)}
+# results depend on it. chan5 may be a contact of the chronic HPC lead or an ECoG contact over SI: nothing in
+# the files tells them apart.
+MARKING = {"main": dict(threshold=4.0, shortest=10.0), "threshold 2": dict(threshold=2.0, shortest=10.0),
+           "threshold 3": dict(threshold=3.0, shortest=10.0), "threshold 6": dict(threshold=6.0, shortest=10.0),
+           "shortest 5 s": dict(threshold=4.0, shortest=5.0)}
+# The main marks with every start moved this many seconds earlier, in case the rule marks a gradual start late.
+EARLIER = (1, 2, 3, 4, 5)
 BIN_S, GAP_S, MIN_ACTIVE = 0.25, 0.75, 0.70
 LIVE_R = 0.5                                # correlation that joins two contacts of an electrode (`live_contacts`)
 
@@ -76,6 +80,11 @@ def text(x):
 
 def number(name):
     return int(name[4:])
+
+
+def at_limit(x):
+    """1 where an int16 sample is at the limit of the converter."""
+    return ((x == 32767) | (x <= -32767)).astype(np.uint8)
 
 
 def ring(name):
@@ -143,16 +152,24 @@ def load_recording(asset):
     blocks = [np.corrcoef(np.diff(slow[s:s + 10000], axis=0).T) for s in range(0, len(slow) - 1000, 10000)]
     corr = np.nanmedian(blocks, 0)
     count, total, square = n, np.zeros(x.shape[1]), np.zeros(x.shape[1])
+    kept, total_kept, square_kept = np.zeros(x.shape[1]), np.zeros(x.shape[1]), np.zeros(x.shape[1])
     for s in range(0, n, 200000):
         b = x[s:s + 200000].astype(np.float64)
         total += b.sum(0)
         square += (b ** 2).sum(0)
+        inside = at_limit(x[s:s + 200000]) == 0
+        kept += inside.sum(0)
+        total_kept += (b * inside).sum(0)
+        square_kept += (b ** 2 * inside).sum(0)
     mean = total / count
     sd = np.sqrt(square / count - mean ** 2)
+    sd_kept = np.sqrt(square_kept / kept - (total_kept / kept) ** 2)          # without the samples at the ADC limit
 
     subject = text(f["general/subject/subject_id"][()])
     trace = slow[:, names_n.index(MARK_ON[subject])]
     marks = {k: mark(trace, 100, **v) for k, v in MARKING.items()}
+    for k in EARLIER:
+        marks[f"start {k} s earlier"] = [(start - k, end, a) for start, end, a in marks["main"][0]], []
     cuts, extracts = {}, {}
     pad = int(PAD_S * FS)
     for events, _ in marks.values():
@@ -169,7 +186,7 @@ def load_recording(asset):
         sex=text(f["general/subject/sex"][()]), start=text(f["session_start_time"][()]), minutes=n / FS / 60,
         rate=float(series["starting_time"].attrs["rate"]), unit=text(data.attrs["unit"]), all_names=names,
         names=names_n, uv=uv, uv_range=(float((x.min(0) * uv).min()), float((x.max(0) * uv).max())),
-        clipped=int((np.abs(x.astype(np.int32)) >= 32767).sum()),
+        clipped=dict(zip(names_n, (count - kept).astype(int).tolist())), sd_kept=sd_kept,
         locations=sorted({text(v) for v in electrodes["location"][:]}),
         electrode_columns=[text(c) for c in electrodes.attrs["colnames"]],
         electrode_groups=sorted(k for k in f["general/extracellular_ephys"] if k != "electrodes"),
@@ -221,6 +238,13 @@ def period_windows(cut, first, windows):
     return np.stack([cut[i:i + int(WIN_S * FS)] for i in i0])
 
 
+def coherence_floor(taper):
+    """Mean coherence magnitude of two independent Gaussian signals with K tapers, gamma(3/2) gamma(K) /
+    gamma(K + 1/2): the squared magnitude is then Beta(1, K - 1) distributed."""
+    k = TAPERS[taper][1]
+    return float(special.gamma(1.5) * special.gamma(k) / special.gamma(k + 0.5))
+
+
 def spectra(a, b, taper, windows):
     """Band means for the four periods from the bipolar traces around the start and the end mark.
     a, b: (trace at start, trace at end) of two signals. Returns power a, power b, coherence, each [4, 3]."""
@@ -236,11 +260,11 @@ def spectra(a, b, taper, windows):
     return out
 
 
-def measure(recordings, marking="main", norm="recording", taper="3/5", windows="inside", hpc="electrode",
-            swap=(), live_only=True):
-    """One row per seizure: animal, session, start, end, and HPC power, SN power and coherence [3, 4, 3].
-    swap: the animals for which the HPC and SN electrodes are exchanged."""
-    rows = []
+def traces(recordings, marking="main", norm="recording", hpc="electrode", swap=(), live_only=True):
+    """One row per seizure: animal, session, start, end, and the HPC and the SN signal, each as the pair of
+    traces around the start and the end mark. swap: the animals for which the HPC and SN electrodes are
+    exchanged. hpc="lead": chan5 stands for the chronic lead of NHP 2 (ASSUMPTION: it is the one contact outside
+    the two 12-contact electrodes that shows the seizures, and it could be an ECoG contact instead)."""
     for rec in recordings:
         parity = HPC_PARITY[rec["subject"]]
         parity = 1 - parity if rec["animal"] in swap else parity
@@ -252,12 +276,28 @@ def measure(recordings, marking="main", norm="recording", taper="3/5", windows="
             cuts = rec["cuts"][start], rec["cuts"][end]
             sn = [bipolar(c, rec, mean, sd, pair_s) for c in cuts]
             if hpc == "lead" and rec["animal"] == "NHP 2":
-                i = rec["names"].index("chan5")     # the only lead contact that can be told from the signal
+                i = rec["names"].index("chan5")
                 h = [(c[:, i].astype(np.float64) - mean[i]) / sd[i] for c in cuts]
             else:
                 h = [bipolar(c, rec, mean, sd, pair_h) for c in cuts]
-            rows.append((rec["animal"], rec["session"], start, end, spectra(h, sn, taper, windows)))
-    return rows
+            yield rec["animal"], rec["session"], start, end, h, sn
+
+
+def measure(recordings, taper="3/5", windows="inside", **choices):
+    """One row per seizure: animal, session, start, end, and HPC power, SN power and coherence [3, 4, 3].
+    choices: the arguments of `traces`."""
+    return [(*row, spectra(h, sn, taper, windows)) for *row, h, sn in traces(recordings, **choices)]
+
+
+def mismatched_coherence(recordings, taper="3/5"):
+    """Coherence [seizure, 4, 3] per animal of the HPC signal of each seizure with the SN signal of the next
+    seizure of that animal: a floor for signals with these spectra that do not share a source in time."""
+    rows = list(traces(recordings))
+    out = {}
+    for animal in ("NHP 1", "NHP 2"):
+        own = [r for r in rows if r[0] == animal]
+        out[animal] = np.stack([spectra(a[4], b[5], taper, "inside")[2] for a, b in zip(own, own[1:] + own[:1])])
+    return out
 
 
 # --- tests (claims items M6 and M7) ---------------------------------------------------------------------
