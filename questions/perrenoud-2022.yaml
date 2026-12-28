@@ -1,0 +1,21 @@
+schema_version: 1
+paper: doi:10.1371/journal.pone.0270981
+questions:
+- claim: fig2abc-three-clusters
+  question: The header of the claims file says 'Silhouettes with Euclidean distance'. Should it be squared
+    Euclidean distance, as Script1 and Script2 run it?
+  passage: Script1 calls silhouette(db2ZData_Pop, in1CluKM) and Script2 silhouette(db2ZData_PSel_1, in1CluKM),
+    with no distance. MathWorks documents the default of silhouette as 'sqEuclidean' (https://www.mathworks.com/help/stats/silhouette.html).
+    The Methods say only 'the average distance between i and the neurons of the same cluster'.
+  why: With Euclidean distance the mean silhouette is 0.172 and one value is negative; with squared Euclidean
+    distance it is 0.294 with none negative, as in the paper. It also decides the silhouettes of fig2f-parameter-subsets
+    (0.137 and 0.067 against 0.234 and 0.104) and the significant markers of fig2e-scrambling.
+- claim: fig2f-parameter-subsets
+  question: Open detail K of the header says that Matlab's kmeans runs an online phase after the batch
+    phase, and the header calls this the default. Should reading (b), the batch phase only, be the code's
+    reading?
+  passage: The scripts call kmeans(X, k, 'start', centroids) and do not set OnlinePhase. MathWorks documents
+    OnlinePhase as 'off' by default (https://www.mathworks.com/help/stats/kmeans.html).
+  why: The two readings give different outcomes for fig2f-parameter-subsets (reassignments 0, 14, 12,
+    15, 5 against 1, 14, 7, 14, 4) and fig4c-projection, which now rest on an assumption. Only the batch
+    phase gives the paper's cluster sizes.
