@@ -17,7 +17,8 @@ Where the parameters come from
   0.05 cross it), the immobility thresholds, and the baseline of the second z-score reading (6 to 4 s
   before the touch, the 2 s before the earliest window of either reading; other baselines are run).
 - Choices whose effect the notebook shows (cell `pose-settings`): DeepLabCut points below 0.9
-  confidence are interpolated, and steps faster than 1500 px/s (tracking jumps) are left out.
+  confidence are interpolated, and steps faster than 1500 px/s (tracking jumps) are left out, for the mean
+  of six points in each point before the mean is taken.
 - The Sidak family is every comparison of its kind in the ANOVA (Prism's "one family for all
   comparisons"); other families are shown where they matter.
 """
@@ -157,8 +158,8 @@ def load_session(asset):
         s["snout"] = clean(*_raw(f, "Snout"))[0]
         s["tail"] = clean(*_raw(f, "Tailbase"))[0]
         raw = {p: _raw(f, p) for p in SIX + ["Body"]}
-        s["six"] = np.mean([clean(*raw[p])[0] for p in SIX], axis=0)
         if s["cohort"] == "tmaze_anxa1_tet" and s["day"] in ("day01", "day04"):
+            s["six"] = np.array([clean(*raw[p])[0] for p in SIX])
             s["raw"] = raw                    # kept for the days the claims use, to vary the settings
         s["contents"] = [k for k in f["processing/behavior"]] + [k for k in f.get("intervals", [])]
     if s["task"] in ("reach", "water") and REACH + "label" in f:
@@ -399,12 +400,21 @@ def maze_moves(xy, radius):
 
 
 def track_speed(xy, smooth=3, cap=1500):
-    """Speed in px/s of a tracked point; steps above `cap` (tracking jumps) are left out."""
-    k = np.ones(smooth) / smooth
-    v = np.hypot(*np.diff(np.c_[np.convolve(xy[:, 0], k, "valid"), np.convolve(xy[:, 1], k, "valid")], axis=0).T) * 30
+    """Speed in px/s of a tracked point (frames x 2), or of the mean of several (points x frames x 2).
+
+    Steps above `cap` (tracking jumps) are left out point by point, before the mean over the points is taken:
+    a jump of one point divided by the number of points would pass under the cap.
+    """
+    k, d = np.ones(smooth) / smooth, []
+    for p in (xy if xy.ndim == 3 else xy[None]):
+        d.append(np.diff(np.c_[np.convolve(p[:, 0], k, "valid"), np.convolve(p[:, 1], k, "valid")], axis=0) * 30)
+    d = np.array(d)
+    ok = np.isfinite(d).all(2)
     if cap:
-        v[v > cap] = np.nan
-    return v
+        ok &= np.hypot(d[..., 0], d[..., 1]) <= cap
+    n = ok.sum(0)
+    with np.errstate(invalid="ignore"):
+        return np.hypot(*(np.where(ok[..., None], d, 0).sum(0) / np.where(n, n, np.nan)[:, None]).T)
 
 
 # --- reaching ---------------------------------------------------------------------------------------
