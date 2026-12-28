@@ -408,7 +408,10 @@ def stimulation_response(dff, trace, on, off, fs, rng, n_iter=N_NULL):
     Mean DF/F over one frame to 0.5 s after offset, averaged over trials; significant when the
     triggered average leaves the 0.5 to 99.5 percentile band of `n_iter` averages at as many random
     frames (laser periods, the 0.5 s before each onset and the end of the session left out) for 3
-    consecutive frames. Returns the response, significant increase and significant decrease per fiber.
+    consecutive frames. The code's null leaves out frames above 0.5, not 0.4 (getNullDist_stim.m); the
+    claims file gives 0.4. Returns, per fiber, the response, significant increase, significant decrease, the
+    response minus the median of the null, and the smallest constant that would have to be added to the
+    triggered average for a significant increase (negative where there is one).
     """
     frames = np.arange(1, round(0.5 * fs) + 1)
     n = len(dff)
@@ -423,18 +426,21 @@ def stimulation_response(dff, trace, on, off, fs, rng, n_iter=N_NULL):
     draws = free[rng.integers(len(free), size=(n_iter, len(off)))]
     pick = sparse.csr_matrix((np.full(draws.size, 1 / len(off)),
                               (np.repeat(np.arange(n_iter), len(off)), draws.ravel())), (n_iter, n))
-    lower, upper = np.empty_like(mean), np.empty_like(mean)
+    lower, middle, upper = np.empty_like(mean), np.empty_like(mean), np.empty_like(mean)
     for i, k in enumerate(frames):
         shifted = np.vstack([dff[k:], np.zeros((k, dff.shape[1]))])
-        lower[i], upper[i] = np.percentile(pick @ shifted, [0.5, 99.5], axis=0, method="hazen")
-    return mean.mean(0), runs_of_three(mean > upper), runs_of_three(mean < lower)
+        lower[i], middle[i], upper[i] = np.percentile(pick @ shifted, [0.5, 50, 99.5], axis=0, method="hazen")
+    gap = upper - mean
+    missing = np.maximum(np.maximum(gap[:-2], gap[1:-1]), gap[2:]).min(0)
+    return mean.mean(0), runs_of_three(mean > upper), runs_of_three(mean < lower), (mean - middle).mean(0), missing
 
 
 # --- analyses shared by several claims --------------------------------------------
 
-def salient_model(s, name="green", fs=30, tones=None, code_lags=False):
+def salient_model(s, name="green", fs=30, tones=None, code_lags=False, moves=None):
     """The GLM of one session and the coordinates of its fibers. `tones`: indices of the tone
-    presentations to use (default all). The tone's onset is shifted by the speaker's delay."""
+    presentations to use (default all). `moves`: frames to add to each light and each tone onset, a pair
+    of lists (default none). The tone's onset is shifted by the speaker's delay."""
     y, coordinates, _ = channel(s, name)
     n = min(len(y), len(s["velocity"]))
     s = {**s, "velocity": s["velocity"][:n], "angular": s["angular"][:n]}
@@ -442,10 +448,27 @@ def salient_model(s, name="green", fs=30, tones=None, code_lags=False):
     light, tone = onsets(s, "Light"), onsets(s, "Tone")
     ends = {e: np.sort(s["event_stop"][s["event_type"] == e]) for e in ("Light", "Tone")}
     stops = np.concatenate([np.searchsorted(s["behavior_t"], ends[e] - 1e-3) for e in ("Light", "Tone")])
-    used = tone if tones is None else tone[tones]
-    model = SalientGLM(y[:n], vel, acc, [light, used + round(TONE_SHIFT_S * fs)],
+    used = tone if tones is None else tone[list(tones)]
+    cues = [light, used + round(TONE_SHIFT_S * fs)]
+    if moves is not None:
+        cues = [c + np.array(m) for c, m in zip(cues, moves)]
+    model = SalientGLM(y[:n], vel, acc, cues,
                        (np.concatenate([light, tone]), stops), fs, code_lags)
     return model, coordinates
+
+
+def matched_tones(s, published):
+    """The tone presentation of session `s` each published tone trial comes from: the one whose DF/F, over
+    all fibers, has the highest correlation with the trial's published activity (`cue2_loco_regr_act` of
+    glm_spline_results.mat, DF/F with locomotion regressed out). Returns the presentations, and the
+    highest and second highest correlation of each trial."""
+    model = salient_model(s)[0]
+    windows = model.windows(model.y, 1).transpose(1, 0, 2)                # trials x frames x fibers
+    a = np.nan_to_num(windows - windows.mean(1, keepdims=True)).reshape(len(windows), -1)
+    b = np.nan_to_num(np.moveaxis(published.cue2_loco_regr_act, 2, 0))
+    b = (b - b.mean(1, keepdims=True)).reshape(len(b), -1)
+    r = (b @ a.T) / np.sqrt((b * b).sum(1)[:, None] * (a * a).sum(1))
+    return r.argmax(1), np.sort(r, 1)[:, ::-1][:, :2]
 
 
 def salient_task(task):
@@ -496,8 +519,10 @@ def stimulation_task(task):
     out = dict(stimulated=fiber, flagged=flagged, largest_artefact=int(on_laser.argmax()), crossing=crossing, gates=len(gate),
                epochs=len(on), included=s["included"], coordinates=s["coordinates"], up=[], down=[])
     for x in seeds:
-        response, up, down = stimulation_response(dff, dff[:, fiber], on, off, fs, np.random.default_rng(x))
+        response, up, down, effect, missing = stimulation_response(dff, dff[:, fiber], on, off, fs, np.random.default_rng(x))
         out["response"] = response
+        out.setdefault("effect", effect)           # these two under the first seed
+        out.setdefault("missing", missing)
         out["up"].append(up)
         out["down"].append(down)
     return out

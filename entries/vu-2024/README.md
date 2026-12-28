@@ -11,7 +11,7 @@ single fibers. The findings whose data are only in the paper's Zenodo deposit
 | Transients under 470 nm that are absent under 405 nm (Figure 1C) | Reproduced |
 | Signal correlations fall with distance in the brain (Figure S2D) | Reproduced |
 | No cross-talk between neighbours in the bundle (Figure S2E, F) | Reproduced |
-| Reward responses are stable over 12 weeks (Figure 1D) | Reproduced |
+| Reward responses are stable over 12 weeks (Figure 1D) | Reproduced for weeks 5 to 12 after implantation; week 13 is outside the band |
 | The dandiset holds the data behind the published responses (link) | Reproduced |
 | The light evokes widespread increases (Figure 4E) | Reproduced |
 | Light responses are smaller and rarer in the tail (Figure 4E) | Partially reproduced |
@@ -29,11 +29,11 @@ single fibers. The findings whose data are only in the paper's Zenodo deposit
 | Release spreads further dorsally (Figure 6G) | Partially reproduced |
 | No response in tdTomato mice (Figure 6G) | Reproduced |
 | Photoswitching only at the stimulated site (Figure S7A) | Reproduced |
-| No loss of neurons around the fibers (Figure S1) | Reproduced |
+| No loss of neurons around the fibers (Figure S1) | Reproduced by the paper's test, which cannot find a reduction |
 | Targeting errors vary between mice and fibers (Figure S3) | Reproduced |
-| Signals in freely moving mice (Figure 3) | Partially reproduced, on an assumption |
+| Signals in freely moving mice (Figure 3) | Partially reproduced, on an assumption; the calcium part has no public data |
 | Ventral, not dorsal, stimulation moves the jaw (Figure 7D) | Reproduced |
-| One ventral fiber per mouse moves the jaw (Figure 7E, F) | Reproduced (depends on the seed) |
+| One ventral fiber per mouse moves the jaw (Figure 7E, F) | Partially reproduced (two of three mice; the third has p = 0.0105) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -41,6 +41,9 @@ reasoning and the differences from the paper's method.
 Four claims (Figures 1D, S2D, S2F and S3B) were amended by a reader in answer to questions of this attempt
 ([`questions/vu-2024.yaml`](../../questions/vu-2024.yaml)) and are tested as amended. The planned fiber positions for Figure S3B are
 not in the deposit and were read from the figure.
+
+After the first verification round the outcome for Figure 7E changed from reproduced to partially reproduced, because the first p of one fiber (0.0096) was off by chance.
+The difference between dorsal and ventral spread (Figure 6G) is significant only without three fibers that the paper's code leaves out.
 
 Checks made on the files: counts of mice, sessions, fibers and events; the clock of imaging and behaviour, frame by frame; the ranges of
 DF/F, positions and speed; duplicated recordings; whether fluorescence follows the light at its stated times; and the fiber

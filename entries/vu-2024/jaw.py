@@ -110,3 +110,20 @@ def bootstrap(velocity, n_trials, fs, rng, n=10000):
     inside = (at - w >= 0) & (at + w < len(velocity))
     index[inside] = change_index(velocity, at[inside], fs)
     return np.nanmean(index, 1)
+
+
+def bootstrap_p(velocity, n_trials, fs, mean, rng, n=5_000_000, block=100_000):
+    """The null of `bootstrap` with many more draws, for a p near the threshold: the share of null means
+    above `mean`, and the share at least as far from 0 on either side. The change index of every possible
+    time is computed once and looked up."""
+    w = round(WINDOW * fs)
+    at_all = np.arange(w, len(velocity) - w)
+    index = np.full(len(velocity), np.nan)
+    index[at_all] = change_index(velocity, at_all, fs)
+    above = beyond = 0
+    for _ in range(n // block):
+        at = rng.integers(0, len(velocity) - round(10 * fs), (block, n_trials)) + round(5 * fs)
+        null = np.nanmean(index[at], 1)
+        above += (null > mean).sum()
+        beyond += (np.abs(null) >= abs(mean)).sum()
+    return above / n, beyond / n
