@@ -182,8 +182,11 @@ outcomes:
     frame was used (Results, Synaptic density, paragraph 1), so the lab's other frames are the best guide
     to its size. AB2 S4 has no edge distances and is left out. Reading (a), which decides the outcome,
     needs no frame.
-  - Positions are centroids of the SAS in SO, dSP and SLM, whose files hold no others, and of the synaptic
-    junction in sSP and SR. SAS centroids in sSP give the same result.
+  - Positions are centroids of the SAS in SO, dSP and SLM, whose spreadsheets give no others, and of the
+    synaptic junction in sSP and SR. SAS centroids in sSP give the same result, with no stack changed
+    by more than 2.0 nm. The .seg files of SO, dSP and SLM were read in full for one stack only, SO AB2
+    S2. It holds the junction centroids too, and they change its mean distance by 2.0 nm (688.8 against
+    686.8).
 - claim: density-distance-correlation
   outcome: reproduced
   notebook: reproduce_montero_crespo_2020.ipynb
@@ -561,7 +564,7 @@ outcomes:
   measured:
   - 1458.5
   - 1394.1
-  notes: Mean perimeters are 1,458 nm for AS and 1,394 for SS, both within tolerance, and do not differ
+  notes: Mean perimeters are 1,459 nm for AS and 1,394 for SS, both within tolerance, and do not differ
     over all layers (MW p = 0.42) or within SO, dSP, sSP or SLM (p = 0.84, 1.0, 0.70 and 0.15). The test
     within SR cannot be made, and the one within sSP has three subjects a side, too few to reach p < 0.05.
     The outcome is partial because layers are missing from the datasets, not because a held layer disagrees.
@@ -859,8 +862,9 @@ findings:
   about: data
   statement: The SAS positions of stack SO AB2 S2 are those of stack S1. AB2-mCA1-Or-S2-Spatial.xls and
     AB2-mCA1-Or-S2-Spatial.txt are byte-identical to the files of S1, with 390 rows where S2's own spreadsheet
-    has 338 SAS, and the text file names S1's image stack. Any spatial analysis of S2 from its spreadsheet
-    would analyse S1 twice. The right positions are in S2's .seg file.
+    has 338 SAS, and the text file names S1's image stack. Any spatial analysis of S2 from its -Spatial
+    spreadsheet would analyse S1 twice. The right positions are in S2's .seg file, whose 338 SAS have
+    the areas of S2's own spreadsheet.
   severity: critical
   datasets:
   - ebrains-nrfb-7n5
@@ -921,8 +925,8 @@ findings:
   statement: The Synapse column of the SAS sheets keeps the class a synapse had before it was reclassified.
     In the sSP spreadsheets 48 SAS name an asymmetric or symmetric synapse that the sheets of the same
     file list as the other type, against 105 symmetric synapses in all, and 7 more in SR AB3 S4. Taking
-    the type from this column misclassifies them. The synapse sheets and the .seg files agree with each
-    other.
+    the type from this column misclassifies them. The synapse sheets and the .seg files agree on the type
+    of every synapse measured in both (3,706 in sSP, 416 in SR).
   severity: major
   datasets:
   - ebrains-6hre-f2y
@@ -952,8 +956,10 @@ findings:
   output: finding-undocumented-tags
 - kind: data_missing
   about: data
-  statement: The sSP spreadsheets hold only synapses inside the counting frame, and five of the nine lack
-    the Perimeter and Area Ratio columns. The .seg files hold both, for all synapses.
+  statement: The synapse sheets of the sSP spreadsheets hold only the synapses flagged as inside the counting
+    frame (3,706), and their SAS sheets do not match them exactly. They have 17 SAS of synapses that are
+    not flagged and lack 23 that are. Five of the nine lack the Perimeter and Area Ratio columns. The
+    .seg files hold both, for every SAS inside and outside the frame.
   severity: minor
   datasets:
   - ebrains-6hre-f2y
@@ -962,9 +968,11 @@ findings:
 - kind: format_error
   about: data
   statement: Four SAS, all outside the counting frame, have areas of about -1e30 to -1e31 square nm. Another
-    38 have a curvature of exactly 0 or just below, 15 of them in the frame.
+    38 have a curvature of exactly 0 or just below, 15 of them in the frame. The four are in NRFB-7N5.
+    Of the 38, 21 are in NRFB-7N5 (SO 9, dSP 8, SLM 4) and 17 in 6HRE-F2Y (sSP 16, SR 1).
   severity: minor
   datasets:
+  - ebrains-6hre-f2y
   - ebrains-nrfb-7n5
   notebook: reproduce_montero_crespo_2020.ipynb
   output: finding-invalid-sas-values
@@ -1001,8 +1009,8 @@ findings:
   about: paper
   statement: 'The F, G and K analysis is not specified (edge correction, range, kind of envelope, treatment
     of the shifted sections, which synapses, and whether each layer''s plot is one stack). With spatstat''s
-    defaults 61 of 62 stacks leave the envelope. Question for the authors: which settings and stacks give
-    the published plots?'
+    defaults, as reimplemented here and not compared with spatstat, 61 of 62 stacks leave the envelope.
+    Question for the authors: which settings and stacks give the published plots?'
 - kind: methods_unavailable
   about: paper
   statement: 'The input of the KS tests on size and curvature is not stated. The Methods give the number
@@ -1032,7 +1040,8 @@ verifications:
     claim are answered here. A count of synapse numbers used twice in a stack was added (none), with a
     comparison of the SAS areas from the .seg files with the spreadsheets, which found one .seg file that
     holds most SAS twice (last finding). The reference to finding-dsp-ss-targets (problem 13) now names
-    the section. The verifier found no misreading in the claims file, so no question was added for a reader.'
+    the section. The verifier found no misreading in the claims file in the passages and tables it checked,
+    which it said was not all of them, so no question was added for a reader.'
   results:
   - claim: link-per-case-counts
     agrees: true
@@ -1166,8 +1175,8 @@ verifications:
       S3 (cell 46) does not restore the `fig5` rank.'
     response: No change of outcome. A table by stack and target was added. The mean SAS area the paper
       prints for SS on shafts in dSP (Supplementary file 1M) is the one the files give with all 92 synapses
-      of AB2, so the difference lies in the paper's count tables. The finding on this is now one about
-      the paper. The broken reference was replaced.
+      of AB2, so the paper's sizes used all 92 while its counts give 44. This does not show which count
+      is right. The finding on this is now one about the paper. The broken reference was replaced.
   - claim: sup1c-axodendritic-more-in-slm
     agrees: true
     outcome: partially_reproduced
@@ -1433,3 +1442,378 @@ verifications:
     outcome: blocked
     reason: AB4 and M17 have no sSP stacks.
     response: No change.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook of the first revision with its conclusions, the helper
+    module, the claims file, the attempt record and the README, against the report of round 1. The verifier
+    agreed with all 59 outcomes and with the eight marked as resting on an assumption, and found every
+    point of round 1 resolved. It found no misreading in the claims file that affects a test, and said
+    it did not repeat a full check against the paper in this round, so no question was added for a reader.
+    Its report gives reasons for some claims only. The others carry its general statement. Sentence and
+    point numbers in the reasons are those of its report, and cell numbers those of the notebook, which
+    are unchanged. It listed 14 sentences that the outputs did not support or that went too far, none
+    of which changes an outcome. All were corrected. Those on no single claim are answered here. (1, 2,
+    3) The README now says that eight of the nine SR stacks lack a counting frame, that one SR stack has
+    shapes, and which densities use the printed volumes. (4, 8) Cell 25 now compares the sSP sheets with
+    the flags and checks the Area Ratio column. The synapse sheets hold exactly the flagged synapses.
+    The SAS sheets have 17 SAS that are not flagged and lack 23 that are, and five lack both columns.
+    Finding 10 was reworded. (6) Cell 21 now prints the five duplicated synapses in the counting frame.
+    (7) Cell 17 now compares the synapse sheets with the .seg files. No type differs among the 3,706 sSP
+    and 416 SR synapses measured in both. Finding 7 gives these numbers. (9) Cell 15 now shows that S2''s
+    .seg file holds S2''s own SAS (see the finding below). (11) Cell 12 and the README now limit the comparison
+    of SAS areas to sSP, and cell 13 prints the largest difference, which is 0. (13) Cell 23 now splits
+    the 38 SAS with zero curvature by layer. 17 are in 6HRE-F2Y, so finding 11 now names both datasets.
+    The limit the verifier put on its round-1 check of the claims file was restored in the text of round
+    1.'
+  results:
+  - claim: link-per-case-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      The rule agrees with 95% of the flags and is the best of the 64 tried (cell 8). Its 5.5% surplus
+      is disclosed. (Point 7) Resolved. It is quantified, and all 64 rules are printed.
+    response: No change.
+  - claim: fig1b-layer-thickness
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: figs1-2-neuropil-over-90
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1a-neuropil-neurons-by-layer
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: synapse-counts
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: density-overall
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      The shrinkage-only volumes are stated wherever they are used, with the direction of their bias.
+      (Sentence 3) README: "so densities rest on the volumes the paper prints". This holds for `density-overall`
+      and `fig2a`.'
+    response: No change to the claim. The README now says which claims use the printed volumes and which
+      the shrinkage-only ones.
+  - claim: fig2a-density-by-layer
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. Now partially reproduced, which was my round-1 outcome.
+      Adopting reading (b) is right (cell 33). (Point 2) Resolved. It is relabelled, the artifact factor
+      is printed, and the `fig2a` outcome changed.
+    response: No change.
+  - claim: figs2-1-random-distribution
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 59 stated outcomes. `figs2-1-random-distribution` rests on F, G and K functions
+      not checked against spatstat. This is disclosed. The gap between 1 and about 42 of 62 stacks makes
+      a reversal unlikely. (Sentence 12) Finding 16 and Summary: "With spatstat''s defaults 61 of 62 stacks
+      leave the envelope". This comes from a reimplementation never compared with spatstat, as the Summary
+      itself says elsewhere. (Point 9) Resolved (cells 45 and 46).'
+    response: No change to the claim. Finding 16 and the Summary now say that the functions are reimplemented
+      here and were not compared with spatstat.
+  - claim: fig2b-intersynaptic-distance
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 59 stated outcomes. `fig2b-intersynaptic-distance` is rightly unflagged,
+      because its deciding reading needs no frame. (Sentence 10) Cell 36 output and the `fig2b` deviation:
+      the files of SO, dSP and SLM "hold no others" (centroids). No output shows this for their .seg files.
+      The effect in sSP is at most 2.0 nm. (Point 8) Resolved (cell 36).'
+    response: The sentence was wrong and was corrected. Cell 36 now shows that none of the 45 spreadsheets
+      has another centroid, and that the one .seg file of these layers read in full, SO AB2 S2, does hold
+      those of the synaptic junction. They change its mean distance by 2.0 nm.
+  - claim: density-distance-correlation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      The shrinkage-only volumes are stated wherever they are used, with the direction of their bias.
+      (Sentence 3) The headline R² of 0.885 for `density-distance-correlation` and the SR part of `density-differences-between-cases`
+      use shrinkage-only volumes (cells 41 and 121).
+    response: No change to the claim. The README sentence on volumes was corrected.
+  - claim: fig2c-as-ss-ratio
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      The rule agrees with 95% of the flags and is the best of the 64 tried (cell 8). Its 5.5% surplus
+      is disclosed.
+    response: No change.
+  - claim: fig2c-ss-more-in-slm
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      The rule agrees with 95% of the flags and is the best of the 64 tried (cell 8). Its 5.5% surplus
+      is disclosed.
+    response: No change.
+  - claim: fig2c-as-lower-in-dsp
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      (Point 1) Resolved. Over the 45 frames p runs from 0.0032 to 0.041, never below 0.001 (cell 48).
+      My statement that the outcome turns on the frame does not hold for any deposited frame.
+    response: No change.
+  - claim: sup1b-most-synapses-on-spines
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1b-spiny-over-aspiny-shafts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig5-axospinous-as-most-abundant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 59 stated outcomes. `fig5-axospinous-as-most-abundant` and `sup1d-so-against-dsp`
+      depend on the unresolved dSP AB2 count. This is disclosed. (Sentence 14) Response under `fig5`:
+      "so the difference lies in the paper''s count tables". Cell 55 shows that the paper''s sizes used
+      all 92 synapses. It does not show which count is right. Finding 8 words this correctly, as a question.
+      (Point 5) Resolved as far as the files allow. The mean area of 82,319.21 matches only with all 92
+      synapses (cell 55). Which count is right remains a question for the authors.'
+    response: No change to the claim. The author's round-1 response was corrected as the verifier says.
+  - claim: sup1c-axodendritic-more-in-slm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1c-ssp-axospinous-as
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1d-so-against-dsp
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. `fig5-axospinous-as-most-abundant` and `sup1d-so-against-dsp`
+      depend on the unresolved dSP AB2 count. This is disclosed.
+    response: No change.
+  - claim: sup1c-axospinous-ss-dsp-slm
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig4l-as-prefer-spines
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig4m-ss-prefer-shafts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: as-shaft-preference-by-layer
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: target-association
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: shaft-types-as-ss
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. The criterion's bar of eight directions cannot be reached
+      with six testable ones. This is disclosed.
+    response: No change.
+  - claim: figs5-1c-multisynaptic-spines
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. The criterion has no partial grade. Read strictly it
+      would be not reproduced (1.897 against a bound of 1.899). The record says so, and I accept the grade.
+    response: No change.
+  - claim: fig2ef-macular-most
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig2e-complex-as-in-slm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: figs2-2e-slm-complex-on-shafts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig2e-perforated-so-dsp
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig2f-ss-shapes-same-across-layers
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: horseshoe-more-in-ss
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig6a-as-larger-than-ss
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 59 stated outcomes. Not reproduced is correct by the criterion. Cell 84 shows
+      that the missing SR data decide it. (Point 4) Resolved. p = 0.032, 0.056 and 0.032 are reproduced
+      in cell 84.
+    response: No change.
+  - claim: fig6a-as-ss-area-by-layer
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: size-same-across-layers
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: perimeter-as-ss-no-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 59 stated outcomes. (Sentence 5) Cell 88 and its note: "1,458 nm for AS".
+      Cell 84 prints 1,458.51, which rounds to 1,459.'
+    response: No change of outcome. The conclusion and the notes now give 1,459 nm.
+  - claim: area-perimeter-correlated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: size-distribution-skewed
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig6b-size-distributions-overlap
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 59 stated outcomes. (Point 12) Binned KS tests. Resolved.
+    response: No change.
+  - claim: figs6-2-lognormal-fit
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig6c-axodendritic-as-larger-only-slm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig6d-axodendritic-ss-larger-only-slm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig6e-macular-as-smaller
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: fig6f-macular-ss-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: shape-size-same-across-layers
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: curvature-weakly-correlated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: figs6-3a-curvature-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 59 stated outcomes. Marginal (p = 0.048), and it rests on three sSP cases.
+      This is stated.
+    response: No change.
+  - claim: figs6-1cd-curvature-distribution
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. (Point 12) Binned KS tests. Resolved.
+    response: No change.
+  - claim: figs6-3cd-curvature-targets
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: figs6-3e-fragmented-as-curved
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: figs6-3f-fragmented-ss-curved-slm
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: figs6-3e-curvature-shape-by-layer
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sas-area-tracks-junction-size
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1o-lm-differences-between-cases
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: density-differences-between-cases
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes. The SR counting frame is stated in each and is reasonable.
+      (Sentence 3) The headline R² of 0.885 for `density-distance-correlation` and the SR part of `density-differences-between-cases`
+      use shrinkage-only volumes (cells 41 and 121).
+    response: No change to the claim. The README sentence on volumes was corrected.
+  - claim: sup1t-m17-more-ss-in-slm
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1y-slm-targets-between-cases
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: ab4-perforated-as
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  - claim: sup1r-ab4-larger-as-in-ssp
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 59 stated outcomes.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Does its cell show it? Yes. The MD5 hashes of S1 and S2 are identical for both -Spatial.xls
+      and -Spatial.txt, while the main .xls files differ. The one part not shown is that the right positions
+      are in the .seg file. "From its spreadsheet" should read "from its -Spatial spreadsheet", because
+      S2's main .xls is its own. Is `critical` right? Yes, though it is borderline. One stack's positions
+      are filed under another, and an analysis that loads the -Spatial file runs without error and counts
+      S1 twice. The files do hold two traces, the stack name in the text file and the row mismatch. Both
+      appear only on cross-checking, and nothing flags the problem. A strict reading of "nothing in the
+      files shows it" would make it `major`.
+    response: Severity kept. The wording was corrected, and cell 15 now shows that the .seg file of S2
+      holds 338 SAS with centroids. All 338 have the areas of S2's own spreadsheet, and 4 of the 298 numbers
+      shared with S1 have the areas of S1's.

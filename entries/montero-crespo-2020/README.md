@@ -4,7 +4,8 @@ Tests the findings of [Montero-Crespo et al. (2020)](https://doi.org/10.7554/eLi
 datasets, [6HRE-F2Y](https://doi.org/10.25493/6HRE-F2Y) (superficial pyramidal layer and stratum radiatum of three
 cases) and [NRFB-7N5](https://doi.org/10.25493/NRFB-7N5) (stratum oriens, deep pyramidal layer and stratum
 lacunosum-moleculare of five cases), both in version v1. They hold the synapses segmented in 63 of the paper's 75
-FIB/SEM stacks. Targets and shapes are held for the three layers of NRFB-7N5 only, and light microscopy not at all.
+FIB/SEM stacks. Targets are held for the
+three layers of NRFB-7N5 only, shapes for those and one stack of stratum radiatum, and light microscopy not at all.
 
 Of 59 claims 12 are reproduced, 30 partially reproduced, 7 not reproduced and 10 blocked. Many of the partial
 outcomes are partial because layers are missing from the datasets, not because the layers held disagree.
@@ -77,11 +78,14 @@ and the differences from the paper's method.
 Checks made, all shown in the notebook: the synapse counts of the 15 case and layer pairs of NRFB-7N5 equal the
 paper's; its frame volumes sum to Table 1's uncorrected totals; SAS measures match the paper's per case after the
 paper's shrinkage correction; the counting frame rule agrees with 95% of the files' own flags; synapse numbers are unique
-within each stack, and the SAS areas joined by them equal the spreadsheets'; every tag of 6HRE-F2Y was listed, and none names a
+within each stack, and the SAS areas read from the .seg files of the superficial pyramidal layer are those of its spreadsheets; every tag of 6HRE-F2Y was listed, and none names a
 target; and the test of spatial randomness keeps about two thirds of random patterns inside its envelope.
 
-The files of stratum radiatum have no counting frame, so one was assumed from the other layers. The
-files hold uncorrected volumes, so densities rest on the volumes the paper prints. The reasons, the
+Eight of the nine stacks of stratum radiatum have no counting frame, so one was assumed from the other layers
+(for seven of them; the eighth lacks the distances it needs). The files hold uncorrected volumes. `density-overall` and
+`fig2a-density-by-layer` rest on the volumes the paper prints. The R² of `density-distance-correlation`, and the
+stratum radiatum part of `density-differences-between-cases`, use the files' volumes corrected for shrinkage
+only, which makes those densities too low. The reasons, the
 assumptions and the problems found in the data are in
 [`attempts/montero-crespo-2020-01.yaml`](../../attempts/montero-crespo-2020-01.yaml).
 
