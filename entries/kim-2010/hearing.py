@@ -19,6 +19,9 @@ Where the parameters come from:
   910 men it cannot be told from Student's t.
 - Significance: two-sided, uncorrected (opening comment of the claims file).
 - Asymmetric hearing: more than 15 dB between the ears at 0.5, 1 or 2 kHz (Subjects, paragraph 2).
+- Checks of the ANCOVA (`sex_effect_checks`): HC3 standard errors, a standard choice that allows the residual
+  variance to differ between subjects, and models with age as a grouping factor, after the caption of Table 2
+  ("with sex as a grouping factor and age as a covariate and vice versa"). They decide nothing.
 - PAPER_COUNTS: subjects per decade in the paper's Table 1, as the claims file's opening comment gives
   them. They are used only to draw subsamples of the paper's size and age composition.
 - The grading functions apply each claim's criterion as written, so that one rule serves the main
@@ -108,6 +111,24 @@ def measures(d: pd.DataFrame, columns=MEAN) -> dict:
     return out
 
 
+def sex_effect_checks(d: pd.DataFrame) -> dict:
+    """The sex coefficient and its p-value under other models: HC3 errors, and age as a factor by decade or by year."""
+    Y = d[MEAN].to_numpy(float)
+    code = np.where(d.sex == "men", 1.0, 2.0)
+    X = np.column_stack([np.ones(len(d)), code, d.age.to_numpy(float)])
+    b, _, _, df = ols(X, Y)
+    inv = np.linalg.inv(X.T @ X)
+    leverage = np.einsum("ij,jk,ik->i", X, inv, X)
+    scaled = (Y - X @ b) / (1 - leverage)[:, None]
+    se = np.sqrt((((X @ inv)[:, 1] ** 2)[:, None] * scaled ** 2).sum(0))
+    out = {"HC3 standard errors": (b[1], 2 * stats.t.sf(np.abs(b[1] / se), df))}
+    for name, groups in (("age as a factor, by decade", d.decade), ("age as a factor, by year", d.age)):
+        F = np.column_stack([code, pd.get_dummies(groups).to_numpy(float)])
+        b, _, p, _ = ols(F, Y)
+        out[name] = (b[0], p[0])
+    return out
+
+
 def grade(m: dict, expected: dict) -> dict:
     """The outcome of each claim that rests on `measures`, by its criterion. `expected` holds (value, tolerance)."""
     def near(x, key):
@@ -147,18 +168,14 @@ def rng(claim: str, offset: int = 0):
 
 
 def pools(d: pd.DataFrame) -> list:
-    """(row positions, number to draw) for each sex and decade of the paper's Table 1; all there are if fewer."""
-    out = []
-    for sex, counts in PAPER_COUNTS.items():
-        for decade, n in counts.items():
-            rows = np.flatnonzero((d.sex == sex) & (d.decade == decade))
-            out.append((rows, min(n, len(rows))))
-    return out
+    """(row positions, number to draw) for each sex and decade of the paper's Table 1."""
+    return [(np.flatnonzero((d.sex == sex) & (d.decade == decade)), n)
+            for sex, counts in PAPER_COUNTS.items() for decade, n in counts.items()]
 
 
 def subsample(d: pd.DataFrame, drawn_from: list, generator) -> pd.DataFrame:
-    """Subjects drawn without replacement with the paper's number per sex and decade (`pools`)."""
-    return d.iloc[np.concatenate([generator.choice(rows, n, replace=False) for rows, n in drawn_from])]
+    """Subjects drawn with replacement with the paper's number per sex and decade (`pools`)."""
+    return d.iloc[np.concatenate([generator.choice(rows, n) for rows, n in drawn_from])]
 
 
 def decade_means(d: pd.DataFrame, sex: str, decades) -> np.ndarray:
