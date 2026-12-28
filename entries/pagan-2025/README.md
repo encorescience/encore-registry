@@ -22,7 +22,7 @@ repository, and the network claims on the three trained networks in its second r
 | Location and frequency slope indices are not correlated across rats | Reproduced |
 | Slope indices of the two halves of the trials correlate (r = 0.58) | Reproduced |
 | Bilateral silencing of FOF impairs performance | Partially reproduced |
-| The published cells can be linked to the sessions | Not reproduced by the claim's matching rule |
+| The published cells can be linked to the sessions | Not reproduced |
 | 3,495 units, by rat and region | Reproduced |
 | Neural slope indices of the two features are not correlated | Reproduced |
 | Behavioural and neural slope indices are anti-correlated (r = -0.73) | Reproduced, depends on the seed |
@@ -35,13 +35,16 @@ repository, and the network claims on the three trained networks in its second r
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
 the differences from the paper's method.
 
-The published cells do belong to the dandiset's sessions: matched by the times of their trials, all
-3,495 find exactly one session. The claim's rule asks for a contiguous run of trials, and the cell files
-leave some trials out. The attempt record, with the reasons and the differences from the paper's method,
+The claim that links the published cells to sessions asks for a contiguous run of a session's valid trials, which
+67.8% of the cells meet. That rule is the claims file's and has no source in the paper; a reader was asked and kept
+it. Matched by the times of their trials, a variant, 97.7% of the cells find exactly one session of the three
+task protocols, and all 3,495 do when three TaskSwitch4repeat sessions of P100 are added.
+
+The attempt record, with the reasons and the differences from the paper's method,
 is [`attempts/pagan-2025-02.yaml`](../../attempts/pagan-2025-02.yaml).
 
-- `reproduce_pagan_2025.ipynb`: the analysis. It takes about 27 minutes on 4 cores: 8 to stream the
-  files, 10 to fit the behavioural kernels and 6 to simulate the networks.
+- `reproduce_pagan_2025.ipynb`: the analysis. It takes 18 to 27 minutes on 4 cores: 3 to 8 to stream the
+  files, 8 to 10 to fit the behavioural kernels and 5 to 6 to simulate the networks.
 - `flexrats.py`: loading the sessions, the session selection, the behavioural kernels and slope indices,
   the paper's published tables and the matching of cells to sessions. Other notebooks on this dandiset
   can import it.

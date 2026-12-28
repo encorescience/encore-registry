@@ -19,6 +19,9 @@ https://github.com/Brody-Lab/flexible_decision_making_rats at the commit in `COD
   compute_logistic_regression.m.
 - The looser selection `EPHYS_*` (0.65, 0.6): compute_logistic_regression_all_ephys_rats.m.
 - `neural_slopes`: get_neural_slope.m. `context_axis_angles`: ExtDataFigure5ag.m.
+- `match_cells`: the contiguous run is the criterion's rule (claims file, neural-link), which has no source
+  in the paper or its code. The match by centre poke times, with its 2 ms tolerance, is this attempt's
+  variant and decides no outcome; the times are `behav.tim` in the paper's cell files.
 - Numerical details that cannot change a result (standard choices): logistic regressions are solved
   by Newton's method on the same objective the code gives to fminunc; the session index is fitted on
   the counts of right choices per combination of evidence strengths, which has the same likelihood

@@ -193,16 +193,32 @@ outcomes:
   output: claim:neural-link
   measured: 177
   notes: By the criterion's rule 2,368 of 3,495 cells (67.8%) match exactly one session and none matches
-    more than one, in 177 distinct sessions, which is within tolerance of 199. The seven rats are in
-    the dandiset. The fraction is below 80%, so the outcome is not reproduced. The failure is of the
-    rule. The cells it leaves unmatched and that can be matched by time (1,073) all skip valid trials
-    within their session (median 9), so their trials are not a contiguous run. By the centre poke times,
-    which the cell files also hold, 3,415 cells (97.7%) match exactly one task session. With the TaskSwitch4repeat
-    sessions of P100 added, all 3,495 do, in 197 distinct sessions, with context, strengths and choice
-    equal on every trial. Judged that way the link would hold. Whether the criterion should use the
-    times is asked in questions/pagan-2025.yaml.
+    more than one. The fraction is below 80%, so the outcome is not reproduced. The matched cells come
+    from 177 distinct sessions, just outside 199 plus or minus 19.9. The seven rats are in the dandiset.
+    With the TaskSwitch4repeat sessions of P100 added the rule matches 2,422 cells (69.3%) in 180 sessions,
+    and the outcome is the same. As a variant, by the centre poke times that the cell files also hold,
+    3,415 cells (97.7%) match exactly one task session, in 194 distinct sessions, and with the TaskSwitch4repeat
+    sessions all 3,495 do, in 197, with context, strengths and choice equal on every trial. Both variants
+    would meet the thresholds of the criterion, so the outcome rests on the matching rule. The 1,073 cells
+    that only the times match all leave out valid trials within their session (median 9), so their trials
+    are not a contiguous run. A reader was asked (questions/pagan-2025.yaml) whether cells should be matched
+    by the times and whether the TaskSwitch4repeat sessions count. The answer is that the contiguous run
+    is the claims file's own rule, with no source in the paper or its code, that nothing in the paper
+    contradicts it, and that the criterion stands. The answer changed no outcome (not reproduced before
+    and after). It added the contiguous run with the TaskSwitch4repeat sessions as a full variant, the
+    second deviation below and a question for the paper's authors. The re-run also corrected an error
+    in these notes, which had called 177 sessions within tolerance. Question for the paper's authors.
+    From which session does each published cell come, which valid trials were left out of the cell files
+    and why, and do the 199 sessions include TaskSwitch4repeat sessions?
   deviations:
-  - Matching by centre poke times is a variant that does not decide the outcome.
+  - Matching by centre poke times, and adding the TaskSwitch4repeat sessions, are variants that do not
+    decide the outcome.
+  - The criterion's rule, that a cell's trials are a contiguous run of a session's valid trials, has no
+    source in the paper. The paper gives only the count, "n = 199 sessions from n = 7 rats" (Results,
+    Flexible evidence accumulation in rats, paragraph 2), and the function that made the cell files (loadcell_rat,
+    named in the header of build_matrix_regressors.m) is not in the paper's repository.
+  - The paper does not name the protocols of the recorded sessions. The header of build_matrix_regressors.m
+    names TaskSwitch4 and TaskSwitch6. The outcome uses the claims file's three task protocols.
 - claim: units-per-rat
   outcome: reproduced
   notebook: reproduce_pagan_2025.ipynb
@@ -238,8 +254,11 @@ outcomes:
     selection thresholds and penalty r = -0.767, and with the paper's own saved behavioural indices
     r = -0.768. The dandiset's indices, computed as in the code, equal the saved ones to within 0.0101,
     so the difference from the paper's -0.73 is not in the behaviour. The claim depends on neural-link,
-    which fails by its rule. It was tested all the same, since it needs only that the seven rats are
-    the dandiset's, and the cells' trial times show that they are.
+    which is not reproduced by its criterion. The reader's answer on that claim (questions/pagan-2025.yaml)
+    left its criterion and outcome as they were, so nothing in this test changed, and it gives the same
+    values as before. It is tested all the same, since the indices are matched by rat and not by session.
+    The seven rats of the cell files are in the dandiset, and the criterion's own rule matches between
+    50% and 100% of the cells of each of them to a session of that rat.
   deviations:
   - The penalty is the code's (squared differences of neighbouring weights) with its weight chosen by
     3-fold cross-validation over 20, 200 and 2000, as the claims file fixes it. The Methods say ridge
@@ -314,7 +333,7 @@ outcomes:
   output: claim:fig3a-trained-rnn-svm
   notes: The claim is about the distribution of 1,000 trained networks. The repository holds three of
     them, and no other public copy was found through the paper or its repositories. Training them again
-    does not fit. One forward pass of 256 trials takes about 16 ms here, and train_model.py runs 120,000
+    does not fit. One forward pass of 256 trials takes 14 to 16 ms here, and train_model.py runs 120,000
     batches per network, so 1,000 networks need about 5 days on 4 cores for forward passes alone. The
     three public networks are placed for information (SVM share 0.42, 0.44 and 0.62 for location, 0.38,
     0.57 and 0.08 for frequency) and do not show a distribution.
@@ -437,3 +456,12 @@ findings:
     settings?
   notebook: reproduce_pagan_2025.ipynb
   output: claim:fig5c-engineered-rnn
+- kind: methods_unavailable
+  statement: Question on the recorded sessions. The paper reports 3,495 neurons from 199 sessions of 7
+    rats, and neither it nor its code says which session a published cell comes from, or that the cell
+    files leave out some valid trials. The function that made the files (loadcell_rat) is not in the repository.
+    By the centre poke times the cells match 194 task sessions, and 197 with three TaskSwitch4repeat sessions
+    of P100. From which session does each cell come, which trials were left out and why, and do the 199
+    sessions include TaskSwitch4repeat sessions?
+  notebook: reproduce_pagan_2025.ipynb
+  output: claim:neural-link
