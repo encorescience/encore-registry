@@ -1,600 +1,546 @@
-# 001038 · recorder · run 39127106782
+# azcorra-2023 · recorder · run 52315734244
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-python tools/readme_row.py 001038 --write; git diff; ls claims/001038 transcripts/001038; grep -n '^### ' docs/pilot-notes.md | tail -6; wc -l docs/pilot-notes.md
-```
-
-```
-diff --git a/README.md b/README.md
-index 8414da7..6056d4d 100644
---- a/README.md
-+++ b/README.md
-@@ -90,6 +90,7 @@ please [open an issue](https://github.com/catalystneuro/reproduction-registry/is
- | [000727](https://dandiarchive.org/dandiset/000727) | [Brezovec et al. 2022](https://doi.org/10.1101/2022.03.20.485047) | 8 | 5 | 1 | 6 | [`000727-brezovec-2022`](entries/000727-brezovec-2022) |
- | [000947](https://dandiarchive.org/dandiset/000947) | [Schwab et al. 2020](https://doi.org/10.1371/journal.pbio.3000829) | 6 (+1) | 4 | 7 | 1 | [`000947-schwab-2020`](entries/000947-schwab-2020) |
- | [000971](https://dandiarchive.org/dandiset/000971) | [Seiler et al. 2022](https://doi.org/10.1016/j.cub.2022.01.055) | 17 | 9 | 6 | 5 | [`000971-seiler-2022`](entries/000971-seiler-2022) |
-+| [001038](https://dandiarchive.org/dandiset/001038) | [Azcorra et al. 2023](https://doi.org/10.1038/s41593-023-01401-9) | 16 | 7 | 1 | 0 | [`001038-azcorra-2023`](entries/001038-azcorra-2023) |
- 
- Counts are of claims that rest on the dandiset, including those that take
- names for its own codes from elsewhere. Claims that also use data from
-claims/001038:
-10.1038-s41593-023-01401-9.yaml
-
-transcripts/001038:
-author-report.md
-author-revise-1-report.md
-author-revise-1.md
-author-revise-2-report.md
-[... 13 more lines not kept]
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-sed -n 2764,3231p docs/pilot-notes.md; sed -n 60,90p README.md
+for f in $(git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5) docs/pilot-notes/knierim-2000-02.md; do echo "=== $f"; cat $f; done; python tools/readme_row.py azcorra-2023; ls -R transcripts/azcorra-2023 summaries docs/pilot-notes | head -80; wc attempts/azcorra-2023* claims/azcorra-2023.yaml transcripts/azcorra-2023/*.md; git status --short
 ```
 
 ```
 <persisted-output>
-Output too large (38.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/59a637cb-c5f2-42bf-a31e-8bcb87ed4dbd/tool-results/be1b9ziz6.txt
+Output too large (41.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/bh6u46lzl.txt
 
 Preview (first 2KB):
-### 000718, Zaki et al. 2024
+=== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
 
-Two claims reproduced, two not reproduced and twenty-one blocked on the
-dandiset. With outside data, counted apart: one reproduced. Round 1 gave its
-own outcome for each claim from the notebook with its conclusions removed and
-agreed with 25 of the 26; it gave not reproduced for
-`offline-bursts-above-shuffle`, as the criterion is written, and suggested
-blocking it as `methods_underspecified`, which the record already did, as
-round 1 had not seen the record. Round 1 agreed that
-`fig5c-wake-overlap-neutral-coburst` was partially reproduced by the letter of
-the criterion, but argued that the Methods' scoring has no quiet-wake class;
-applied to Ca_EEG2-1's EMG it puts 94.1% of quiet-wake frames and all 87
-bursts in wake, and under that reading the overlap ensemble co-bursts less
-with the neutral than with the aversive ensemble (26.4 against 35.6%, McNemar
-p = 0.13), so the author changed the claim to not reproduced and recorded the
-departure from the criterion as a deviation. Round 2 agreed with all 26 and
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
 [... 14 more lines not kept]
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/59a637cb-c5f2-42bf-a31e-8bcb87ed4dbd/tool-results/be1b9ziz6.txt"
-}
-```
-
-```
-1	### 000718, Zaki et al. 2024
-2	
-3	Two claims reproduced, two not reproduced and twenty-one blocked on the
-4	dandiset. With outside data, counted apart: one reproduced. Round 1 gave its
-5	own outcome for each claim from the notebook with its conclusions removed and
-6	agreed with 25 of the 26; it gave not reproduced for
-7	`offline-bursts-above-shuffle`, as the criterion is written, and suggested
-8	blocking it as `methods_underspecified`, which the record already did, as
-9	round 1 had not seen the record. Round 1 agreed that
-10	`fig5c-wake-overlap-neutral-coburst` was partially reproduced by the letter of
-11	the criterion, but argued that the Methods' scoring has no quiet-wake class;
-12	applied to Ca_EEG2-1's EMG it puts 94.1% of quiet-wake frames and all 87
-13	bursts in wake, and under that reading the overlap ensemble co-bursts less
-14	with the neutral than with the aversive ensemble (26.4 against 35.6%, McNemar
-15	p = 0.13), so the author changed the claim to not reproduced and recorded the
-16	departure from the criterion as a deviation. Round 2 agreed with all 26 and
-17	nothing was proposed, so there was no third round. The paper reports that a
-18	strong aversive experience links fear to a neutral context experienced two
-19	days before, that neutral and aversive ensembles in CA1 co-reactivate in
-20	offline population bursts, mostly during wake, and that this co-bursting of
-[... 480 more lines not kept]
-```
-
 **Agent calls Bash**
 
 ```bash
-sed -n 50,60p README.md; cat attempts/001038-azcorra-2023-01.yaml; python - <<'E'
-import json;d=json.load(open('targets/dandisets.json'))
-items=d if isinstance(d,list) else d.get('dandisets',d)
-for x in (items if isinstance(items,list) else items.values()):
-    if '001038' in json.dumps(x)[:200]: print(json.dumps(x,indent=1))
-E
+cat attempts/azcorra-2023-02.yaml; python -c "
+import json
+d=json.load(open('targets/dandisets.json'))
+def w(x):
+    if isinstance(x,dict):
+        if any(v in ('001038','DANDI:001038') for v in x.values() if isinstance(v,str)): print(json.dumps(x,indent=1))
+        for k,v in x.items():
+            if k=='001038': print(json.dumps(v,indent=1))
+            w(v)
+    elif isinstance(x,list):
+        for v in x: w(v)
+w(d)"
 ```
 
 ```
 <persisted-output>
-Output too large (46.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/59a637cb-c5f2-42bf-a31e-8bcb87ed4dbd/tool-results/b7ipleo9p.txt
+Output too large (80.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/bqsvldg54.txt
 
 Preview (first 2KB):
-|---|---|---|---|---|---|---|
-| [000582](https://dandiarchive.org/dandiset/000582) | [Sargolini et al. 2006](https://doi.org/10.1126/science.1125572) | 2 | 1 | 0 | 0 | [`000582-sargolini-2006`](entries/000582-sargolini-2006) |
-| [000127](https://dandiarchive.org/dandiset/000127) | [Chowdhury et al. 2020](https://doi.org/10.7554/eLife.48198) | 4 | 2 | 0 | 4 | [`000127-chowdhury-2020`](entries/000127-chowdhury-2020) |
-| [000207](https://dandiarchive.org/dandiset/000207) | [Zheng et al. 2022](https://doi.org/10.1038/s41593-022-01020-w) | 5 | 1 | 0 | 14 | [`000207-zheng-2022`](entries/000207-zheng-2022) |
-| [000147](https://dandiarchive.org/dandiset/000147) | [Guan et al. 2022](https://doi.org/10.7554/eLife.74478) | 9 (+3) | 0 | 1 | 4 (+3) | [`000147-guan-2022`](entries/000147-guan-2022) |
-| [001097](https://dandiarchive.org/dandiset/001097) | [Liu et al. 2024](https://doi.org/10.1038/s41586-024-07916-w) | 7 | 2 | 3 | 12 | [`001097-liu-2024`](entries/001097-liu-2024) |
-| [000625](https://dandiarchive.org/dandiset/000625) | [Geiller et al. 2020](https://doi.org/10.1016/j.neuron.2020.09.013) | 4 | 4 | 6 | 12 | [`000625-geiller-2020`](entries/000625-geiller-2020) |
-| [000035](https://dandiarchive.org/dandiset/000035) | [Scala et al. 2021](https://doi.org/10.1038/s41586-020-2907-3) | 3 (+2) | 1 (+1) | 0 | 9 (+1) | [`000035-scala-2021`](entries/000035-scala-2021) |
-| [001453](https://dandiarchive.org/dandiset/001453) | [Fouke et al. 2025](https://doi.org/10.1016/j.cub.2025.04.027) | 7 | 1 | 2 | 10 | [`001453-fouke-2025`](entries/001453-fouke-2025) |
-| [000006](https://dandiarchive.org/dandiset/000006) | [Economo et al. 2018](https://doi.org/10.1038/s41586-018-0642-9) | 3 | 1 | 1 | 4 | [`000006-economo-2018`](entries/000006-economo-20
-[... 5 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat attempts/001038-azcorra-2023-01.yaml | head -c 20000
-```
-
-```
-schema_version: 1
-id: 001038-azcorra-2023-01
-dandiset: "001038"
-dandiset_version: 0.241111.1719
+schema_version: 3
+id: azcorra-2023-02
+datasets:
+- archive: dandi
+  id: 001038
+  version: 0.261209.0921
+  doi: 10.48324/dandi.001038/0.261209.0921
+  relation: primary
 paper: doi:10.1038/s41593-023-01401-9
-date: 2026-10-18
-entry: 001038-azcorra-2023
+date: 2026-12-28
+entry: azcorra-2023
 provenance:
   kind: agent
   accountable:
     name: CatalystNeuro
   agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-    protocol: pilot-7
-inputs:
-- what: snRNA-seq count matrices of the two samples (barcodes, features and matrix files of
-    GSM6926026 and GSM6926027), used only by the claims with data elsewhere.
-  source: GEO GSE222558, https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM6926nnn/ (files dated
-    2023-01-09)
-[... 385 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json;d=json.load(open('targets/dandisets.json'))
-def walk(x):
-    if isinstance(x,dict):
-        if any('001038' == str(v) for v in x.values()): print(json.dumps(x,indent=1)); return
-        for v in x.values(): walk(v)
-    elif isinstance(x,list):
-        for v in x: walk(v)
-walk(d)
-E
-grep -n "Reproduced\|Partially\|^| Dandiset" README.md | head
-```
-
-```
-{
- "dandiset": "001038",
- "name": "Unique functional responses differentially map onto genetic subtypes of dopamine neurons",
- "published_version": "0.241111.1719",
- "asset_count": 1238,
- "size_gb": 22.75,
- "data_standards": [
-  "Neurodata Without Borders (NWB)"
- ],
- "species": [
-  "Mus musculus - House mouse"
- ],
- "approaches": [],
- "papers": [
-  {
-   "doi": "10.1038/s41593-023-01401-9",
-   "title": "Unique functional responses differentially map onto genetic subtypes of dopamine neurons",
-   "relation": "IsDescribedBy",
-   "resource_type": "JournalArticle",
-   "preprint": false
-[... 8 more lines not kept]
-```
-
-**Agent**
-
-The README row is written (16 reproduced, 7 partially, 1 not reproduced, 0 blocked). Next I'm reading the rest of the attempt record, the claims file and the reports.
-
-**Agent calls Bash**
-
-```bash
-tail -c +20000 attempts/001038-azcorra-2023-01.yaml; grep -n "^- id:\|data:\|source\|uses\|dandiset" claims/001038/*.yaml | head -80
-```
-
-```
-Results give reward P = 2e-5 for Calb1 and 0.001 for Vglut2; the Figure 4g legend
-    gives them the other way round. The Figure 2f legend gives 10 Anxa1 mice, the Methods 9.
-    Extended Data Figure 9k gives striatal PCs explaining 52.4% and 25.2% of SNc variance, the
-    Methods 53.2% and 24.3%.
-verifications:
-- date: '2026-10-18'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
-    helper module and the claims file, with the paper (PMC10545540). The verifier queried the archive's
-    asset list and tested the helper functions on synthetic inputs. Its report had no attempt record
-    and gave its own outcome for each claim; all 29 outcomes agree with the record, and for the three
-    blocked claims it gave other reasons.
-  results:
-  - claim: recording-counts-locomotion
-    agrees: true
-    outcome: not_reproduced
-    reason: 0 of 5 within tolerance, 50/28/82/89/85 against 42/22/47/74/75; Anxa1 is 74% over. The four
-      Methods criteria do not account for the difference and the excess is unevenly spread (Calb1 in
-      the overlap region 17 against 5, the k-means Anxa1 set 35 against 16). The stimulus counts match
-[... 490 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "paper_inconsistency" -A4 attempts/001038-azcorra-2023-01.yaml | head; grep -n "^findings\|^verifications\|^summary\|^[a-z_]*:" attempts/001038-azcorra-2023-01.yaml; sed -n 1,37p claims/001038/*.yaml
-```
-
-```
-404:- kind: paper_inconsistency
-405-  statement: The Results give reward P = 2e-5 for Calb1 and 0.001 for Vglut2; the Figure 4g legend
-406-    gives them the other way round. The Figure 2f legend gives 10 Anxa1 mice, the Methods 9.
-407-    Extended Data Figure 9k gives striatal PCs explaining 52.4% and 25.2% of SNc variance, the
-408-    Methods 53.2% and 24.3%.
---
-653:    the asset-summary fields and the paper_inconsistency items appear in no output; cell 13 now prints the
-654-    value counts of normalized_fluorescence and the related resources and asset summary of the published
-655-    and draft versions, cells 46 and 73 print the paper's conflicting P-values and percentages (checked
-656-    against the paper's text, saved under paper/), and the Figure 2f legend and Methods mouse counts were
-1:schema_version: 1
-2:id: 001038-azcorra-2023-01
-3:dandiset: "001038"
-4:dandiset_version: 0.241111.1719
-5:paper: doi:10.1038/s41593-023-01401-9
-6:date: 2026-10-18
-7:entry: 001038-azcorra-2023
-8:provenance:
-16:inputs:
-21:outcomes:
-[... 39 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/001038; wc -w *-report.md; cat author-report.md
-```
-
-```
-969 author-report.md
-  630 author-revise-1-report.md
-  605 author-revise-2-report.md
- 1901 verifier-1-report.md
- 1053 verifier-2-report.md
- 5158 total
-I did steps 1 to 6 for dandiset 001038 and ran the handover. The entry passes `check` and runs in 182 s from a clean environment, and the executed numbers match the conclusions. I used the paper's full text (open access, PMC10545540), saved under `paper/`. I pinned version 0.241111.1719: it is the only published version, the paper cites none, and the draft has the same files and differs only in metadata.
-
-**1. Outcomes per claim**
-
-| Claim | Outcome |
-|---|---|
-| recording-counts-locomotion | not reproduced (50/28/82/89/85 vs 42/22/47/74/75) |
-| recording-counts-stimuli | reproduced (all 8 counts exact) |
-| fig2f-xcorr-direction | reproduced |
-| fig2i-trough-lag | partially reproduced (Calb1 0.140 s; the code's timing gives 0.160 s) |
-| fig2jk-pca-variance | reproduced (58.32 / 22.09%, both just inside tolerance) |
-| fig2l-pc-angles | reproduced |
-| fig2g-event-counts | reproduced |
-| ed7f-prob-transient-after-event | reproduced |
-[... 56 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/001038; cat author-revise-1-report.md author-revise-2-report.md; head -c 6000 verifier-2-report.md
-```
-
-```
-No outcome changed in round 1. The verifier's 29 outcomes all agree with the record; the only disagreements are the reasons given for the three blocked claims. The entry re-ran cleanly with `python tools/entry.py all` (0 check errors, 107 s), and every number in the updated conclusions and notes matches the new executed notebook. Round 1 is recorded under `verifications` in `attempts/001038-azcorra-2023-01.yaml`, one result per claim, with the verifier's reasons in its own words and a response to each.
-
-**What I corrected**
-- **fig5ab-transient-scaling:** the main result now uses only the recomputed onsets that also appear in the file's stored onsets. The stored ones already exclude the 5 s after every reward, as the paper's code does, so this is a closer match to the code. The new ratios are 241, 246 and 232%, against 239, 266 and 222% before; the old onsets are kept as a variant. Vglut2 and Anxa1 are now outside tolerance, so the outcome stays partially reproduced, and the measured values, notes and deviation are updated. The ratio over recordings with both quintiles, which the verifier asked about, is the same.
-- **Blocked claims:** the header and summary now name the blocked reasons by their category names (`not_runnable`, `other`).
-
-**Output added at the verifier's request**
-- **Locomotion overcount:** counts after each step split by location, by single or dual fiber, and by sessions with or without stimuli, plus recordings per mouse and two variant counts. The extra recordings are spread across every split, and no variant gives the paper's counts. The paper's preprocessing code also excludes and crops some recordings by hand, which can't be repeated, so the cause is still not found.
-- **ed9k denominator:** the 160 striatal components capture 100.00% of the SNc data's total variance, so the percentages are not inflated.
-- **RewardNoRest:** each rest row is its reward row shifted 0.01 s with the same duration. The 2647 onsets left equal rewards minus rest reward
-[... 95 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "statement:" -A3 claims/001038/*.yaml | head -120
-```
-
-```
-39:  statement: The striatal recordings that pass the locomotion criteria number 42 from 12
-40-    Vglut2 mice, 22 from 6 Calb1 mice, 47 from 10 Anxa1 mice, 74 from 14 DAT mice and 75 from
-41-    14 Aldh1a1 mice.
-42-  source: Figure 2f legend; Extended Data Figure 6c legend; Methods, Analysis of signaling
---
-65:  statement: The striatal recordings in the reward analysis number 28 (Vglut2), 17 (Calb1), 51
-66-    (Anxa1) and 63 (DAT), and in the air puff analysis 29, 17, 57 and 69.
-67-  source: Figure 4d and 4f legends; Methods, Criteria for recording inclusion
-68-  expected:
---
-97:  statement: Cross-correlations between dF/F and acceleration show a trough at positive lags
-98-    for Calb1 and Vglut2 axons (transients after decelerations) and a peak at positive lags
-99-    for Anxa1 axons (transients after accelerations).
-100-  source: Figure 2d,f; Results, Genetic subtypes show different signaling patterns during
---
-111:  statement: Calb1 transients follow decelerations with a shorter lag than Vglut2 transients;
-112-    the trough of the cross-correlation is at 0.42 s for Vglut2 and 0.17 s for Calb1 on
-113-    average (P = 1e-6).
-114-  source: Figure 2i
---
-[... 100 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 485,540p claims/001038/*.yaml
-```
-
-```
-- id: snrna-nuclei-qc
-  statement: Single-nucleus RNA-seq of dopamine neurons from five DAT-Cre, Sun1-GFP mice
-    yields 12,065 nuclei after quality control, with a mean of 3,435 UMIs and 1,683 genes per
-    nucleus.
-  source: Methods, Analysis of snRNA-seq data; Figure 1a,b
-  data: elsewhere
-  where: GEO GSE222558 (samples GSM6926026 and GSM6926027)
-  expected:
-  - quantity: Nuclei after quality control
-    value: 12065
-    tolerance: 1206.5
-  - quantity: Mean UMI count per nucleus
-    value: 3435
-    tolerance: 343.5
-  - quantity: Mean number of detected genes per nucleus
-    value: 1683
-    tolerance: 168.3
-  criterion: Nuclei with 500 or more detected genes, as the Methods filter, from the two
-    samples' count matrices. Reproduced when the three values are within tolerance, partially
-    reproduced when the count is and a mean is not.
 [... 33 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat >> docs/pilot-notes.md <<'EOF'
-
-### 001038, Azcorra et al. 2023
-
-Sixteen claims reproduced, seven partially and one not reproduced on the
-dandiset, none blocked. Five claims on data in other archives: two
-reproduced, on the snRNA-seq count matrices in GEO (GSE222558), and three
-blocked. Round 1 gave its own outcome for each claim from the notebook with
-its conclusions removed and agreed with all 29, giving other reasons only for
-the three blocked claims; the author kept `not_runnable` for the two claims
-that need Seurat and LIGER in R and `other` for the histology claim, which
-rests on manual cell counts that are not deposited, as the images are public
-on Zenodo. After round 1, `fig5ab-transient-scaling` uses the recomputed onsets
-that are also stored, which carry the code's exclusion after every reward
-(241, 246 and 232% against 239, 266 and 222% before), and stays partially
-reproduced. Round 2 agreed with all 29 and nothing was proposed, so there was
-no third round. The paper reports that genetic subtypes of dopamine neurons
-signal differently: Vglut2 and Calb1 axons in striatum show transients after
-decelerations and respond to rewards and air puffs, Anxa1 axons show
-transients after accelerations, have almost no reward response and decrease
-to air puffs, the subtypes can be clustered from these responses, and somas in
-SNc track their axons. The recording counts, the cross-correlations with
-acceleration and their lags, PCA and angles, triggered averages and transient
-scaling, the reward and air puff responses, the k-means clustering, the soma
-and axon correlations, the SNc responses, Aldh1a1 heterogeneity, the overlap
-region and two snRNA-seq claims were tested; the snRNA-seq clustering and the
-integration of four published datasets are blocked as `not_runnable`.
-`recording-counts-locomotion` is not reproduced: the Methods' criteria select
-50, 28, 82, 89 and 85 striatal recordings for Vglut2, Calb1, Anxa1, DAT and
-Aldh1a1, against 42, 22, 47, 74 and 75, and no variant gives the paper's
-counts. Some outcomes rest on weak ground: the 18 claims that use the
-locomotion selection are tested on this larger set; `fig2jk-pca-variance` is
-inside tolerance by 0.5 and 0.02 points; in `fig2l-pc-angles` the Anxa1 mean
-depends on where the circle is cut (circular mean 301.3 against 233.3
-degrees); `fig4g-reward-response` is partially reproduced with the Methods'
-windows, while the code's windows give the paper's 7.90, 12.40 and 5.88; the
-cause of the Vglut2 peak timing in `ed6f-dec-peak-timing` and of the DAT air
-puff mean (2.69 against 5.3) is not found; and the deep band of
-`ed1h-aldh1a1-depth` holds 5 recordings. The author used the open access full
-text (PMC10545540) and took what the Methods leave open from the paper's code
-at commit fad12b2.
-
-The dandiset was converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb).
-The files carry the signal-to-noise ratio and 405 nm cross-correlation but not
-the other exclusion flags (running time, 405 nm artifacts) or which recordings
-each figure uses; recomputed with the paper's code, the stimulus analyses give
-the paper's counts exactly, but the locomotion criteria select more striatal
-recordings than Figure 2 reports (Anxa1 82 against 47, Vglut2 50 against 42).
-The Events table lists consumed rewards only, and rewards the mouse did not
-lick for are only in the raw 4 kHz Reward trace, so 911 acceleration and 767
-deceleration onsets recomputed from the processed data are not in the stored
-WheelEvents. The `coordinates` column of the fiber table is described as (AP,
-ML, DV) but holds (ML, AP, DV), and 785 of 790 SNc fibers and 1281 of 2137
-fibers overall have no coordinates. The column
-`cross_correlation_with_acceleration` holds the peak cross-correlation of the
-405 nm control with acceleration, not of dF/F, and is missing where running
-was under 100 s. The dF/F series are normalized so that the largest transient
-is 1, which the files do not state, and the normalization factor in
-`normalized_fluorescence` holds two values per row in 123 files. Other
-findings: three subject ids ending in L are left-hemisphere recordings of mice
-that also have ids without it, so the archive's 105 subjects are 102 mice, and
-the age is a range (P8W/P16W) in every file; the published version's link to
-the paper is malformed (fixed in the draft) and its asset summary lists only
-"analytical technique" and "ProcessingModule"; the code integrates responses
-over windows that differ from the Methods', and the paper's reward means equal
-those of the code's windows to the decimal, as do its Vglut2, Calb1 and Anxa1
-air puff means within tolerance, while its DAT air puff mean (5.3) does not
-(2.46); the code reports trough and peak times 0.02 and 0.01 s later than the
-Methods define, prints uncorrected p-values for Figures 2i and 7f, whose
-legends state Bonferroni correction, and marks 405 nm artifacts from the last
-noisy section to the end of a recording and from the start to the first; and
-the paper swaps the Calb1 and Vglut2 reward P-values between the Results and
-the Figure 4g legend, gives 10 Anxa1 mice in the Figure 2f legend and 9 in the
-Methods, and gives different SNc variance values in Extended Data Figure 9k
-and the Methods. No recording is deposited twice.
-
-The notebook ran in 182 s in the first clean run, `tools/entry.py all` took
-107 s after round 1 and 2.3 minutes after round 2. The first metadata scan
-took 30 minutes, as h5py serializes calls across threads and every download
-URL needed its own API request, and was sped up with a process pool, the bulk
-asset listing and BLAS limited to one thread; early runs crashed on the files
-with two `normalized_fluorescence` values per row; and the paper's 4.4 GB
-MATLAB table on Zenodo, which carries the exclusion flags, was not practical
-to parse. Round 2 found statements the outputs did not support, among them
-that the Calb1 trough lag with the code's timing equals the paper's, that the
-response means match to the decimal, which fails for the DAT air puff mean,
-and that the overlap recordings come from the same mice, as well as findings
-with no output behind them, and these were corrected. Untracked files in the
-repository root that the author did not create were left alone. The author's
-points on the protocol: Methods and code that disagree where the code gives
-the paper's numbers; a count claim that fails while other claims use its
-selection; whether analysis parameters taken from the paper's code count as
-inputs; `not_runnable` for software in R and no category for manual cell
-counting; a 10% tolerance for a value near zero and for angles; a MATLAB
-k-means seed that cannot be repeated; and selection counts and one session's
-values seen before the criteria were written.
-EOF
-grep -c "—\|rather" <(tail -95 docs/pilot-notes.md)
+cat claims/azcorra-2023.yaml
 ```
 
 ```
-0
+<persisted-output>
+Output too large (39.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/b4cpz9hrh.txt
+
+Preview (first 2KB):
+# Claims for Azcorra, Gaertner et al. (2023), Nature Neuroscience, on dandiset 001038.
+# Source: the full text (open access, CC BY 4.0) from PubMed Central (PMC10545540), read from
+# its Results, figure legends, Extended Data legends and Methods.
+#
+# When these criteria were written, the author had seen the data check only: the file list
+# and archive metadata, the contents of every file (fiber tables, events, series), checks of
+# acceleration, movement bouts, acceleration onsets and the 405 nm cross-correlation recomputed
+# against the stored values, a clock check around rewards, and the number of recordings and
+# mice that pass the paper's selection for each analysis (striatum and SNc, locomotion and
+# stimuli, simultaneous SNc and striatum pairs). While testing the loader, the per-event values
+# of one session (Vglut2 mouse 2298, session 20220324-0003) were printed. No claim's analysis
+# (cross-correlations, responses, PCA, timing, clustering, snRNA-seq values) had been run.
+#
+# The paper's code (github.com/DombeckLab/Azcorra2023 at commit fad12b2) settles what the
+# Methods leave open, and the analysis follows it, with these choices fixed here:
+# - A recording is one fiber at one depth; both fibers of a dual-fiber file count, as the code
+[... 10 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-git status --short
+cd transcripts/azcorra-2023; for f in *report.md; do echo "=== $f"; cat "$f"; done
 ```
 
 ```
-M README.md
- M docs/pilot-notes.md
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
+<persisted-output>
+Output too large (41.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/b6gsmd4rs.txt
+
+Preview (first 2KB):
+=== answer-report.md
+There was one question, on `recording-counts-locomotion`. It is answered and dated 2026-12-28. The claim stands, but I corrected the opening comment of the claims file.
+
+**Should the criterion use the stored running time and artifact flags?** No change.
+- Neither the paper nor its code says whether to use stored or recomputed values, so recomputing them does not misread the paper.
+- That choice was fixed before the analysis. The only new reason to change it is that the stored values give the paper's counts, which is a result and not a reading of the paper.
+- The answer asks the author to keep the stored values as a variant and to say in the notes that they give the legend's counts.
+
+**Should the first fiber's artifact flag judge the second fiber?** Yes, and the comment already implied it by following the code.
+- `LocomotionAnalysis.m` line 68 tests `Bad405All(:,1)` after the fibers are swapped, and `flipRG.m` does not swap that flag.
+- The flag is NaN when the first fiber's signal-to-noise ratio is not above 10, so the second fiber is then excluded too. The author should check that the notebook does this.
+
+**What changed in the claims file:** only the opening comment. It called the selection the code's "with every criterion in the Methods", which is wrong in two places:
+- **Noise threshold:** the Methods use "the maximum absolute value of this noise trace", while the code uses the 99.5th percentile.
+- **Artifact flag:** the Methods judge each recording by its own 405 nm trace, while the code uses the first fiber's flag.
+
+[... 7 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/bh6u46lzl.txt"
+}
+```
+
+```
+1	=== docs/pilot-notes/abramson-2023-01.md
+2	# abramson-2023, Abramson et al. 2023
+3	
+4	Ten claims reproduced on the dataset, three partially and three not
+5	reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+6	keeping cells, which the paper leaves open: all 12 combinations of its readings
+7	were run, and where they differ the one whose counts are closest to the paper's
+8	444 and 235 cells (acb) decides, as the claims file directs. Both verification
+9	rounds agreed with all 16 outcomes and nothing was proposed after the second,
+10	so there was no third round. It pins version 288013. The paper, Abramson,
+11	Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+12	distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+13	Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+14	fixed distance, and reports that distance cells are the majority in
+15	fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+16	claims were written from the version of record and the authors' code, without
+17	the figure images, so counts printed only in figures are not held to a value.
+18	Every claim could be tested, but on 15 of the paper's 18 sessions, and rat
+19	BK49's own dependence on session type could not. Cell type depends on session
+20	type in every reading (chi-square 28.2, p = 1.1e-07 in the adopted one, against
+[... 648 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/bqsvldg54.txt",
+ "allow_large": true
+}
+```
+
+```
+1	schema_version: 3
+2	id: azcorra-2023-02
+3	datasets:
+4	- archive: dandi
+5	  id: 001038
+6	  version: 0.261209.0921
+7	  doi: 10.48324/dandi.001038/0.261209.0921
+8	  relation: primary
+9	paper: doi:10.1038/s41593-023-01401-9
+10	date: 2026-12-28
+11	entry: azcorra-2023
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-6
+19	    protocol: pilot-20
+20	  runner:
+[... 1277 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/b4cpz9hrh.txt"
+}
+```
+
+```
+1	# Claims for Azcorra, Gaertner et al. (2023), Nature Neuroscience, on dandiset 001038.
+2	# Source: the full text (open access, CC BY 4.0) from PubMed Central (PMC10545540), read from
+3	# its Results, figure legends, Extended Data legends and Methods.
+4	#
+5	# When these criteria were written, the author had seen the data check only: the file list
+6	# and archive metadata, the contents of every file (fiber tables, events, series), checks of
+7	# acceleration, movement bouts, acceleration onsets and the 405 nm cross-correlation recomputed
+8	# against the stored values, a clock check around rewards, and the number of recordings and
+9	# mice that pass the paper's selection for each analysis (striatum and SNc, locomotion and
+10	# stimuli, simultaneous SNc and striatum pairs). While testing the loader, the per-event values
+11	# of one session (Vglut2 mouse 2298, session 20220324-0003) were printed. No claim's analysis
+12	# (cross-correlations, responses, PCA, timing, clustering, snRNA-seq values) had been run.
+13	#
+14	# The paper's code (github.com/DombeckLab/Azcorra2023 at commit fad12b2) settles what the
+15	# Methods leave open, and the analysis follows it, with these choices fixed here:
+16	# - A recording is one fiber at one depth; both fibers of a dual-fiber file count, as the code
+17	#   duplicates and flips such files. Mice are subject ids with a trailing L removed, as the
+18	#   code does (a mouse recorded once from the left hemisphere).
+19	# - Locomotion selection is the code's (LocomotionAnalysis.m, line 68): striatal fiber,
+20	#   signal-to-noise ratio above 10 (from the file), peak 405 nm cross-correlation with
+[... 772 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/2542fe34-55d4-433c-87e2-65ecb076fd57/tool-results/b6gsmd4rs.txt"
+}
+```
+
+```
+1	=== answer-report.md
+2	There was one question, on `recording-counts-locomotion`. It is answered and dated 2026-12-28. The claim stands, but I corrected the opening comment of the claims file.
+3	
+4	**Should the criterion use the stored running time and artifact flags?** No change.
+5	- Neither the paper nor its code says whether to use stored or recomputed values, so recomputing them does not misread the paper.
+6	- That choice was fixed before the analysis. The only new reason to change it is that the stored values give the paper's counts, which is a result and not a reading of the paper.
+7	- The answer asks the author to keep the stored values as a variant and to say in the notes that they give the legend's counts.
+8	
+9	**Should the first fiber's artifact flag judge the second fiber?** Yes, and the comment already implied it by following the code.
+10	- `LocomotionAnalysis.m` line 68 tests `Bad405All(:,1)` after the fibers are swapped, and `flipRG.m` does not swap that flag.
+11	- The flag is NaN when the first fiber's signal-to-noise ratio is not above 10, so the second fiber is then excluded too. The author should check that the notebook does this.
+12	
+13	**What changed in the claims file:** only the opening comment. It called the selection the code's "with every criterion in the Methods", which is wrong in two places:
+14	- **Noise threshold:** the Methods use "the maximum absolute value of this noise trace", while the code uses the 99.5th percentile.
+15	- **Artifact flag:** the Methods judge each recording by its own 405 nm trace, while the code uses the first fiber's flag.
+16	
+17	The comment now states both differences. The code's rule is still the one judged, because its selection is what the legends count, and the Methods' rule is named as a variant. Protocol step 2 normally puts the Methods first, so this is a judgement call a verifier may want to look at.
+18	
+19	No statement, quote, expected value or criterion changed, so the attempt's partially reproduced ou
+[... 447 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  head -n 1 docs/pilot-notes/*-0[2-9].md | grep '^#'; ls summaries | head -5; for f in $(ls summaries/*.md | head -3); do echo "== $f"; cat $f; done; sed -n 1,60p tools/readme_row.py; grep -rn "converted by CatalystNeuro" docs/pilot-notes | head -4
+```
+
+```
+# amjad-2025, Amjad et al. 2025, second attempt
+# arbabi-2023, Arbabi et al. 2023, second attempt
+# asari-2009, Asari et al. 2009, second attempt
+# bakker-2025, Bakker et al. 2025, second attempt
+# barzo-2025, Barzo et al. 2025, second attempt
+# boran-2022, Boran et al. 2022, again (blind repeat of boran-2022-01)
+# calvigioni-2023, Calvigioni et al. 2023, second attempt
+# 001933 again, Chen et al. 2026, under pilot-7 (2026-10-15)
+# choi-2025, Choi et al. 2025, second attempt
+# 000138, Churchland et al. 2010
+# 000139, Churchland et al. 2010
+# 000140, Churchland et al. 2010
+# churchland-2012, Churchland et al. 2012, second attempt
+# dard-2022, Dard et al. 2022, second attempt
+# 000006, Economo et al. 2018, second attempt
+# even-chen-2019, Even-Chen et al. 2019, third attempt
+# findley-2021, Findley et al. 2021, second attempt
+# 001785, Fujimoto et al. 2026
+# crcns-pfc-2, Fujisawa et al. 2008
+# fujisawa-2008, Fujisawa et al. 2008, third attempt
+[... 174 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > docs/pilot-notes/azcorra-2023-02.md <<'E'
+# azcorra-2023, Azcorra et al. 2023, second attempt
+
+Eighteen claims reproduced on the dataset, six partially, none not reproduced
+and none blocked. The four claims on RNA sequencing data held elsewhere are
+counted apart: two reproduced on the paper's own GEO deposit (GSE222558) and
+two, `snrna-clusters` and `scrna-meta-integration`, are blocked as
+`not_runnable`, as they need Seurat and SCTransform in R, which the entry's
+locked Python environment cannot install. One outcome,
+`ed9k-snc-variance-explained`, rests on an assumption, that the percentages
+cover the Vglut2, Calb1 and Anxa1 recordings, as in the paper's code; over all
+five groups it would be partial. Both verification rounds agreed with all 28
+outcomes and no change was proposed after the second, so there was no third
+round. It pins version 0.261209.0921. The paper, Azcorra, Gaertner et al.,
+"Unique functional responses differentially map onto genetic subtypes of
+dopamine neurons" (Nature Neuroscience, doi:10.1038/s41593-023-01401-9),
+records calcium signals from dopamine axons in striatum and somas in SNc of
+mice by fiber photometry, and reports that Vglut2 and Calb1 axons signal after
+decelerations and respond to rewards and air puffs, while Anxa1 axons, a
+subtype within Aldh1a1, signal after accelerations and do not respond to
+rewards. Every claim on the photometry could be tested. The signs of the
+cross-correlations with acceleration hold in all three subtypes, k-means
+matches the subtypes with a median accuracy of 90.0% against 91%, and somas and
+axons correlate more within subtypes (0.65, 0.672 and 0.54) than in DAT
+recordings (0.365). In all six partial claims the direction of the effect or
+most of the counts hold and a value is outside tolerance.
+`fig2i-trough-lag` misses by 0.001 s for Calb1 (0.152 s), and it,
+`fig4g-reward-response` and `fig4i-reward-size` would reproduce with the lag or
+response windows of the paper's code, where the criteria follow the Methods.
+`fig4g-airpuff-response` has a DAT mean of 2.69 against 5.3, and
+`ed6f-dec-peak-timing` gives 0.46 and 0.315 s against 0.35 and 0.23 s.
+`recording-counts-locomotion` gives 42, 22, 43, 64 and 73 recordings against
+42, 22, 47, 74 and 75, with DAT outside tolerance. It and
+`fig5ab-transient-scaling` depend on judging the second fiber of a dual
+recording by the first fiber's artifact flag, as the code does; by the
+Methods' rule they would be not reproduced and partially reproduced. The author
+put the selection to a reader in `questions/azcorra-2023.yaml`, who kept the
+rule judged and corrected the claims file's opening comment, and the two
+outcomes are no longer marked as assumed. Some reproduced claims have weak
+support: the comparison of rewards at rest has 8 recordings per subtype, the
+negative mean of ventral Aldh1a1 recordings rests on four and cannot be told
+from zero, and in tests over means per mouse several effects, mostly in Calb1,
+do not reach p = 0.05. Round 1 found that the published artifact code does not
+reproduce the stored flags, that its inverted edge conditions had not been
+separated from its noise bound, that the SNc variance has two readings and that
+tests treat recordings as independent; in reply the two were crossed, the
+assumption was marked and tests across mice were added. Round 2 found sentences
+the outputs did not support, which were corrected, and suggested that the paper
+exchanged the means of Extended Data Figures 6f and 6g; the measure of panel g,
+then computed, supports this. Against the first attempt three outcomes changed:
+`recording-counts-locomotion` from not reproduced to partially reproduced and
+`fig5ab-transient-scaling` from partially reproduced to reproduced, both from
+the reading of the second-fiber rule, and `ed1h-aldh1a1-depth` from partially
+reproduced to reproduced, as the first attempt had counted a recording at
+exactly 3.0 mm as below 3 mm. The attempt is recorded as not blind, because the
+author read the start of the archive's release notes, which name one finding of
+the first attempt; no earlier outcome or measured value appears in the
+transcripts. The notebook ran in 254 s at first and 286 s after round 2. No
+check or run of the author's failed, but the paper's source data for Figure 4
+could not be downloaded, so the DAT air puff gap stays open.
+
+The dataset was converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb).
+In 18 of the 1190 files with a raw 100 Hz fluorescence series, the starting
+time of the processed series is wrong with respect to the raw one by 5.13 to
+299.51 s (critical); the processed velocity is off by the same amount in all 18
+and the reward events in the 14 files that have them, so analyses of the
+processed series alone, such as the paper's, are not affected. On 19 dates from
+2022-05-09 to 2022-10-30, 547 of 773 small rewards are tagged `long` like the
+large ones (major): the tags follow a threshold in the paper's code that the
+files do not state, and the stored pulse lengths show the true size. 1281 of
+2137 fibers have no coordinates, 785 of 790 in SNc and 496 of 1347 in striatum,
+with no reason given, and the five SNc fibers that have them are placed in a
+slice of the striatum (major). The other findings on the data are minor. Eight
+files hold only 3 to 22 s of processed traces for recordings of 740 to 1,050 s;
+none enters the paper's analyses, and the finding was lowered from major in
+round 2. `running_time_in_s` counts running in the 5 s after stimuli, which the
+Methods exclude, without saying so. The raw air puff and velocity voltages
+contain infinite values that no description mentions, 48 of 1238 files have no
+raw 100 Hz fluorescence series, the age is the same range, P8W/P16W, in every
+file, and the archive's asset summary does not say that the data are fiber
+photometry. Of the first attempt's twelve findings, five are fixed in this
+version (coordinate order, description of the 405 nm cross-correlation column,
+dF/F normalization, exclusion flags, unconsumed rewards), two are partly fixed
+(subject ids and ages, paper link and asset summary) and five are still
+present, four of them on the paper or its code. In the paper's code, the
+artifact procedure marks more than 5% of samples in 42 of 832 recordings where
+the stored flag marks 1, the response windows and lags differ from the Methods
+and give the printed values, and the minimum transient rate would exclude all
+832 recordings, so the stored signal-to-noise ratios were made with another
+minimum. The files' stored running times and flags, with the first fiber's
+flag, give the paper's five locomotion counts exactly. In the paper, the
+printed PCA variances (64.2 and 20.1%) are recovered only when the 5 s after
+stimuli are kept, against the Methods; the DAT air puff mean equals the Calb1
+one and may be a repeated number; the Figure 3a legend gives 5 Calb1 and 16
+Anxa1 recordings where the region in the code holds 16 and 9; and the Figure 2f
+legend gives 10 Anxa1 mice where the Methods and the data give 9. Three
+questions are put to the paper's authors: whether second fibers were meant to
+be judged by the first fiber's flag and whether the final analysis used the
+stored running times and flags, whether the means of Extended Data Figures 6f
+and 6g were exchanged, and which groups the SNc variance percentages cover.
+
+The author's points on the protocol: the archive's release notes, which step 1
+asks for as metadata, can break blindness, as here they describe an earlier
+attempt; the claims file's locomotion rule has more than one reading, as it
+calls the selection the code's but describes each recording's own artifact
+share, and the code was followed with the other readings shown; the criteria use
+the Methods' windows and lags where the printed values follow the code's, which
+alone decides three claims, and they were kept as written; "no artifact
+exclusion" in `fig7f-soma-axon-correlation` can be read two ways, and both were
+run and select the same pairs; the severity guide is unclear on mislabelled
+rewards whose stored pulse lengths reveal the error, and they were rated major;
+and `entry.py check` passed before the attempt record and README existed, so the
+record was also validated against its schema.
+E
+cat > summaries/azcorra-2023-02.md <<'E'
+The paper's main findings on dopamine neuron subtypes held up in this data. Vglut2 and Calb1 axons signaled after decelerations and responded to rewards and air puffs, while Anxa1 axons signaled after accelerations and showed no significant reward response. Clustering recordings by these responses recovered the genetic subtypes with 90% accuracy, against 91% in the paper, and axons tracked cell bodies within subtypes. Some response sizes and timings differed from the printed values though their directions held, mostly because the paper's code uses other time windows than its Methods describe. Sequencing counts supported Anxa1 as a subset of Aldh1a1 neurons, but the clustering that defines the subtypes could not be tested because its R software could not be installed.
+E
+wc -w summaries/azcorra-2023-02.md docs/pilot-notes/azcorra-2023-02.md; grep -nP '—|–|\brather\b|\*\*' summaries/azcorra-2023-02.md docs/pilot-notes/azcorra-2023-02.md; awk 'length>80' docs/pilot-notes/azcorra-2023-02.md; git status --short docs summaries; git diff --stat
+```
+
+```
+119 summaries/azcorra-2023-02.md
+1353 docs/pilot-notes/azcorra-2023-02.md
+1472 total
+?? docs/pilot-notes/azcorra-2023-02.md
+?? summaries/azcorra-2023-02.md
 ```
 
 **Agent**
 
-I ran `tools/readme_row.py 001038 --write`, which added the 001038 row to README.md (16, 7, 1, 0), and added the subsection below to the end of docs/pilot-notes.md. Nothing is committed; those are the only two files I changed. The untracked dotfiles and `scripts` directory in the repository root were already there and I left them alone.
+# azcorra-2023, Azcorra et al. 2023, second attempt
 
-### 001038, Azcorra et al. 2023
+Eighteen claims reproduced on the dataset, six partially, none not reproduced
+and none blocked. The four claims on RNA sequencing data held elsewhere are
+counted apart: two reproduced on the paper's own GEO deposit (GSE222558) and
+two, `snrna-clusters` and `scrna-meta-integration`, are blocked as
+`not_runnable`, as they need Seurat and SCTransform in R, which the entry's
+locked Python environment cannot install. One outcome,
+`ed9k-snc-variance-explained`, rests on an assumption, that the percentages
+cover the Vglut2, Calb1 and Anxa1 recordings, as in the paper's code; over all
+five groups it would be partial. Both verification rounds agreed with all 28
+outcomes and no change was proposed after the second, so there was no third
+round. It pins version 0.261209.0921. The paper, Azcorra, Gaertner et al.,
+"Unique functional responses differentially map onto genetic subtypes of
+dopamine neurons" (Nature Neuroscience, doi:10.1038/s41593-023-01401-9),
+records calcium signals from dopamine axons in striatum and somas in SNc of
+mice by fiber photometry, and reports that Vglut2 and Calb1 axons signal after
+decelerations and respond to rewards and air puffs, while Anxa1 axons, a
+subtype within Aldh1a1, signal after accelerations and do not respond to
+rewards. Every claim on the photometry could be tested. The signs of the
+cross-correlations with acceleration hold in all three subtypes, k-means
+matches the subtypes with a median accuracy of 90.0% against 91%, and somas and
+axons correlate more within subtypes (0.65, 0.672 and 0.54) than in DAT
+recordings (0.365). In all six partial claims the direction of the effect or
+most of the counts hold and a value is outside tolerance.
+`fig2i-trough-lag` misses by 0.001 s for Calb1 (0.152 s), and it,
+`fig4g-reward-response` and `fig4i-reward-size` would reproduce with the lag or
+response windows of the paper's code, where the criteria follow the Methods.
+`fig4g-airpuff-response` has a DAT mean of 2.69 against 5.3, and
+`ed6f-dec-peak-timing` gives 0.46 and 0.315 s against 0.35 and 0.23 s.
+`recording-counts-locomotion` gives 42, 22, 43, 64 and 73 recordings against
+42, 22, 47, 74 and 75, with DAT outside tolerance. It and
+`fig5ab-transient-scaling` depend on judging the second fiber of a dual
+recording by the first fiber's artifact flag, as the code does; by the
+Methods' rule they would be not reproduced and partially reproduced. The author
+put the selection to a reader in `questions/azcorra-2023.yaml`, who kept the
+rule judged and corrected the claims file's opening comment, and the two
+outcomes are no longer marked as assumed. Some reproduced claims have weak
+support: the comparison of rewards at rest has 8 recordings per subtype, the
+negative mean of ventral Aldh1a1 recordings rests on four and cannot be told
+from zero, and in tests over means per mouse several effects, mostly in Calb1,
+do not reach p = 0.05. Round 1 found that the published artifact code does not
+reproduce the stored flags, that its inverted edge conditions had not been
+separated from its noise bound, that the SNc variance has two readings and that
+tests treat recordings as independent; in reply the two were crossed, the
+assumption was marked and tests across mice were added. Round 2 found sentences
+the outputs did not support, which were corrected, and suggested that the paper
+exchanged the means of Extended Data Figures 6f and 6g; the measure of panel g,
+then computed, supports this. Against the first attempt three outcomes changed:
+`recording-counts-locomotion` from not reproduced to partially reproduced and
+`fig5ab-transient-scaling` from partially reproduced to reproduced, both from
+the reading of the second-fiber rule, and `ed1h-aldh1a1-depth` from partially
+reproduced to reproduced, as the first attempt had counted a recording at
+exactly 3.0 mm as below 3 mm. The attempt is recorded as not blind, because the
+author read the start of the archive's release notes, which name one finding of
+the first attempt; no earlier outcome or measured value appears in the
+transcripts. The notebook ran in 254 s at first and 286 s after round 2. No
+check or run of the author's failed, but the paper's source data for Figure 4
+could not be downloaded, so the DAT air puff gap stays open.
 
-Sixteen claims reproduced, seven partially and one not reproduced on the
-dandiset, none blocked. Five claims on data in other archives: two
-reproduced, on the snRNA-seq count matrices in GEO (GSE222558), and three
-blocked. Round 1 gave its own outcome for each claim from the notebook with
-its conclusions removed and agreed with all 29, giving other reasons only for
-the three blocked claims; the author kept `not_runnable` for the two claims
-that need Seurat and LIGER in R and `other` for the histology claim, which
-rests on manual cell counts that are not deposited, as the images are public
-on Zenodo. After round 1, `fig5ab-transient-scaling` uses the recomputed onsets
-that are also stored, which carry the code's exclusion after every reward
-(241, 246 and 232% against 239, 266 and 222% before), and stays partially
-reproduced. Round 2 agreed with all 29 and nothing was proposed, so there was
-no third round. The paper reports that genetic subtypes of dopamine neurons
-signal differently: Vglut2 and Calb1 axons in striatum show transients after
-decelerations and respond to rewards and air puffs, Anxa1 axons show
-transients after accelerations, have almost no reward response and decrease
-to air puffs, the subtypes can be clustered from these responses, and somas in
-SNc track their axons. The recording counts, the cross-correlations with
-acceleration and their lags, PCA and angles, triggered averages and transient
-scaling, the reward and air puff responses, the k-means clustering, the soma
-and axon correlations, the SNc responses, Aldh1a1 heterogeneity, the overlap
-region and two snRNA-seq claims were tested; the snRNA-seq clustering and the
-integration of four published datasets are blocked as `not_runnable`.
-`recording-counts-locomotion` is not reproduced: the Methods' criteria select
-50, 28, 82, 89 and 85 striatal recordings for Vglut2, Calb1, Anxa1, DAT and
-Aldh1a1, against 42, 22, 47, 74 and 75, and no variant gives the paper's
-counts. Some outcomes rest on weak ground: the 18 claims that use the
-locomotion selection are tested on this larger set; `fig2jk-pca-variance` is
-inside tolerance by 0.5 and 0.02 points; in `fig2l-pc-angles` the Anxa1 mean
-depends on where the circle is cut (circular mean 301.3 against 233.3
-degrees); `fig4g-reward-response` is partially reproduced with the Methods'
-windows, while the code's windows give the paper's 7.90, 12.40 and 5.88; the
-cause of the Vglut2 peak timing in `ed6f-dec-peak-timing` and of the DAT air
-puff mean (2.69 against 5.3) is not found; and the deep band of
-`ed1h-aldh1a1-depth` holds 5 recordings. The author used the open access full
-text (PMC10545540) and took what the Methods leave open from the paper's code
-at commit fad12b2.
+The dataset was converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb).
+In 18 of the 1190 files with a raw 100 Hz fluorescence series, the starting
+time of the processed series is wrong with respect to the raw one by 5.13 to
+299.51 s (critical); the processed velocity is off by the same amount in all 18
+and the reward events in the 14 files that have them, so analyses of the
+processed series alone, such as the paper's, are not affected. On 19 dates from
+2022-05-09 to 2022-10-30, 547 of 773 small rewards are tagged `long` like the
+large ones (major): the tags follow a threshold in the paper's code that the
+files do not state, and the stored pulse lengths show the true size. 1281 of
+2137 fibers have no coordinates, 785 of 790 in SNc and 496 of 1347 in striatum,
+with no reason given, and the five SNc fibers that have them are placed in a
+slice of the striatum (major). The other findings on the data are minor. Eight
+files hold only 3 to 22 s of processed traces for recordings of 740 to 1,050 s;
+none enters the paper's analyses, and the finding was lowered from major in
+round 2. `running_time_in_s` counts running in the 5 s after stimuli, which the
+Methods exclude, without saying so. The raw air puff and velocity voltages
+contain infinite values that no description mentions, 48 of 1238 files have no
+raw 100 Hz fluorescence series, the age is the same range, P8W/P16W, in every
+file, and the archive's asset summary does not say that the data are fiber
+photometry. Of the first attempt's twelve findings, five are fixed in this
+version (coordinate order, description of the 405 nm cross-correlation column,
+dF/F normalization, exclusion flags, unconsumed rewards), two are partly fixed
+(subject ids and ages, paper link and asset summary) and five are still
+present, four of them on the paper or its code. In the paper's code, the
+artifact procedure marks more than 5% of samples in 42 of 832 recordings where
+the stored flag marks 1, the response windows and lags differ from the Methods
+and give the printed values, and the minimum transient rate would exclude all
+832 recordings, so the stored signal-to-noise ratios were made with another
+minimum. The files' stored running times and flags, with the first fiber's
+flag, give the paper's five locomotion counts exactly. In the paper, the
+printed PCA variances (64.2 and 20.1%) are recovered only when the 5 s after
+stimuli are kept, against the Methods; the DAT air puff mean equals the Calb1
+one and may be a repeated number; the Figure 3a legend gives 5 Calb1 and 16
+Anxa1 recordings where the region in the code holds 16 and 9; and the Figure 2f
+legend gives 10 Anxa1 mice where the Methods and the data give 9. Three
+questions are put to the paper's authors: whether second fibers were meant to
+be judged by the first fiber's flag and whether the final analysis used the
+stored running times and flags, whether the means of Extended Data Figures 6f
+and 6g were exchanged, and which groups the SNc variance percentages cover.
 
-The dandiset was converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb).
-The files carry the signal-to-noise ratio and 405 nm cross-correlation but not
-the other exclusion flags (running time, 405 nm artifacts) or which recordings
-each figure uses; recomputed with the paper's code, the stimulus analyses give
-the paper's counts exactly, but the locomotion criteria select more striatal
-recordings than Figure 2 reports (Anxa1 82 against 47, Vglut2 50 against 42).
-The Events table lists consumed rewards only, and rewards the mouse did not
-lick for are only in the raw 4 kHz Reward trace, so 911 acceleration and 767
-deceleration onsets recomputed from the processed data are not in the stored
-WheelEvents. The `coordinates` column of the fiber table is described as (AP,
-ML, DV) but holds (ML, AP, DV), and 785 of 790 SNc fibers and 1281 of 2137
-fibers overall have no coordinates. The column
-`cross_correlation_with_acceleration` holds the peak cross-correlation of the
-405 nm control with acceleration, not of dF/F, and is missing where running
-was under 100 s. The dF/F series are normalized so that the largest transient
-is 1, which the files do not state, and the normalization factor in
-`normalized_fluorescence` holds two values per row in 123 files. Other
-findings: three subject ids ending in L are left-hemisphere recordings of mice
-that also have ids without it, so the archive's 105 subjects are 102 mice, and
-the age is a range (P8W/P16W) in every file; the published version's link to
-the paper is malformed (fixed in the draft) and its asset summary lists only
-"analytical technique" and "ProcessingModule"; the code integrates responses
-over windows that differ from the Methods', and the paper's reward means equal
-those of the code's windows to the decimal, as do its Vglut2, Calb1 and Anxa1
-air puff means within tolerance, while its DAT air puff mean (5.3) does not
-(2.46); the code reports trough and peak times 0.02 and 0.01 s later than the
-Methods define, prints uncorrected p-values for Figures 2i and 7f, whose
-legends state Bonferroni correction, and marks 405 nm artifacts from the last
-noisy section to the end of a recording and from the start to the first; and
-the paper swaps the Calb1 and Vglut2 reward P-values between the Results and
-the Figure 4g legend, gives 10 Anxa1 mice in the Figure 2f legend and 9 in the
-Methods, and gives different SNc variance values in Extended Data Figure 9k
-and the Methods. No recording is deposited twice.
+The author's points on the protocol: the archive's release notes, which step 1
+asks for as metadata, can break blindness, as here they describe an earlier
+attempt; the claims file's locomotion rule has more than one reading, as it
+calls the selection the code's but describes each recording's own artifact
+share, and the code was followed with the other readings shown; the criteria use
+the Methods' windows and lags where the printed values follow the code's, which
+alone decides three claims, and they were kept as written; "no artifact
+exclusion" in `fig7f-soma-axon-correlation` can be read two ways, and both were
+run and select the same pairs; the severity guide is unclear on mislabelled
+rewards whose stored pulse lengths reveal the error, and they were rated major;
+and `entry.py check` passed before the attempt record and README existed, so the
+record was also validated against its schema.
 
-The notebook ran in 182 s in the first clean run, `tools/entry.py all` took
-107 s after round 1 and 2.3 minutes after round 2. The first metadata scan
-took 30 minutes, as h5py serializes calls across threads and every download
-URL needed its own API request, and was sped up with a process pool, the bulk
-asset listing and BLAS limited to one thread; early runs crashed on the files
-with two `normalized_fluorescence` values per row; and the paper's 4.4 GB
-MATLAB table on Zenodo, which carries the exclusion flags, was not practical
-to parse. Round 2 found statements the outputs did not support, among them
-that the Calb1 trough lag with the code's timing equals the paper's, that the
-response means match to the decimal, which fails for the DAT air puff mean,
-and that the overlap recordings come from the same mice, as well as findings
-with no output behind them, and these were corrected. Untracked files in the
-repository root that the author did not create were left alone. The author's
-points on the protocol: Methods and code that disagree where the code gives
-the paper's numbers; a count claim that fails while other claims use its
-selection; whether analysis parameters taken from the paper's code count as
-inputs; `not_runnable` for software in R and no category for manual cell
-counting; a 10% tolerance for a value near zero and for angles; a MATLAB
-k-means seed that cannot be repeated; and selection counts and one session's
-values seen before the criteria were written.
+---
+
+The paper's main findings on dopamine neuron subtypes held up in this data. Vglut2 and Calb1 axons signaled after decelerations and responded to rewards and air puffs, while Anxa1 axons signaled after accelerations and showed no significant reward response. Clustering recordings by these responses recovered the genetic subtypes with 90% accuracy, against 91% in the paper, and axons tracked cell bodies within subtypes. Some response sizes and timings differed from the printed values though their directions held, mostly because the paper's code uses other time windows than its Methods describe. Sequencing counts supported Anxa1 as a subset of Aldh1a1 neurons, but the clustering that defines the subtypes could not be tested because its R software could not be installed.
 
 ## End of run
 
-15 turns, 2 minutes, result: success.
+11 turns, 1 minutes, $1.15 at API prices, result: success.
