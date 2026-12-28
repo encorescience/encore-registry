@@ -240,6 +240,19 @@ EXPERIMENTS = {
 }
 
 
+def displayed(paths, experiment):
+    """What the screen showed in an experiment, by epoch: intensity 0 to 1 [frame, degree of space], from the frames
+    the rig recorded (raw_data/xtplot, xtPlot.xtp: time, frame, epoch, then one value per degree; GetXtPlot.m and
+    AnalyzeXtPlot.m, which plot space from left to right). Also the frame rate."""
+    stimulus = EXPERIMENTS[experiment][0].split("/")[-1]
+    path = next(p for p in paths if p.startswith(f"raw_data/xtplot/{stimulus}/") and p.endswith("xtPlot.xtp"))
+    table = pd.read_csv(io.BytesIO(fetch(path)), header=None).to_numpy(float)
+    epoch, frames = table[:, 2].astype(int), table[:, 3:]
+    out = {int(e): frames[epoch == e] for e in np.unique(epoch)}
+    time = table[epoch == epoch.max(), 0]          # the last epoch, shown once and without a break
+    return {e: x[:, ~np.isnan(x).any(axis=0)] for e, x in out.items()}, round((len(time) - 1) / (time[-1] - time[0]))
+
+
 def experiment_trials(flies, seconds, lag=2):
     """Trial means of every fly, by epoch."""
     return [trial_means(x, epochs, seconds, seconds, lag=lag) for x, epochs, _ in flies.values()]
