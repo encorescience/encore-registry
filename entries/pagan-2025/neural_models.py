@@ -13,7 +13,10 @@ Where the methods come from:
   orthogonalised in the order choice, location, frequency, context).
 - `heldout_separation`: a test added here, as the paper gives none for the claim. Like the Methods'
   comparison ("Statistical methods") it works in the subspace orthogonal to the choice encoding.
-- Networks: `linearise` ports subsample_fixed_points.m, analysis_fixed_points.m; `components`
+- `choice_weights`: the regression of the Methods' "Trial-based TDR analysis", without its rank limit.
+- `training_step`: train_model.py, to time it only.
+- Networks: `fixed_points` and `linearise` port subsample_fixed_points.m, analysis_fixed_points.m;
+  the choice of fixed point for an engineered network is that of plot_handcrafted_RNNs.m; `components`
   localize_model.m; `engineer` handcraft_model.m; `pulse_response` plot_pulse_response.m; `simulate`
   create_stim.m and compute_model_psychometrics.m.
 """
@@ -86,6 +89,20 @@ def figure_projections(m: dict) -> dict:
     return out
 
 
+def keep_units(m: dict, keep: np.ndarray) -> dict:
+    """The arrays of `load_mtdr` that `heldout_separation` uses, for some units only."""
+    i = np.flatnonzero(keep)
+    return {"time": m["time"], **{k: [m[k][j] for j in i] for k in ("session", "X", "Y", "correct")}}
+
+
+def choice_weights(m: dict) -> np.ndarray:
+    """Each unit's choice weight in every time bin, (units, time): least squares on the four task variables.
+
+    The regression that the TDR model constrains to low rank, without that constraint.
+    """
+    return np.array([np.linalg.lstsq(np.c_[np.ones(len(x)), x], y, rcond=None)[0][2] for x, y in zip(m["X"], m["Y"])])
+
+
 def heldout_separation(m: dict, rng: np.random.Generator) -> pd.DataFrame:
     """Per recording session, how far held-out responses move along each sensory axis per unit of evidence.
 
@@ -130,6 +147,39 @@ def heldout_separation(m: dict, rng: np.random.Generator) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- recurrent networks
 
+def training_step(net: dict, rng: np.random.Generator, batch: int = 256, steps: int = 130) -> float:
+    """One gradient step of train_model.py for a network of this size, to time it; returns the loss.
+
+    A batch of pulse trains, the forward pass, backpropagation through time, and an Adam update of a copy
+    of the weights, with the script's batch size, learning rate, clipping and loss.
+    """
+    p = {k: np.array(net[k], np.float32) for k in ("h0", "wI", "wR", "wO", "bR")}
+    left, high = 0.25 + 0.5 * rng.random((2, batch))
+    lh, ll, rh, rl = (rng.poisson(np.repeat((0.4 * a)[:, None], steps, 1)).astype(np.float32)
+                      for a in (left * high, left * (1 - high), (1 - left) * high, (1 - left) * (1 - high)))
+    loc, frq, context = lh + ll - rh - rl, lh - ll + rh - rl, rng.random(batch) < 0.5
+    ones = np.ones(steps, np.float32)
+    x = np.stack([loc, frq, np.outer(context, ones), np.outer(~context, ones)], 2).transpose(1, 0, 2).astype(np.float32)
+    drive = x @ p["wI"].T + p["bR"]
+    h = np.empty((steps + 1, batch, len(p["bR"])), np.float32)
+    h[0] = p["h0"].ravel()
+    for t in range(steps):
+        h[t + 1] = np.tanh(h[t] @ p["wR"].T + drive[t])
+    e = h[-1] @ p["wO"] + np.float32(net["bO"]) - np.sign(np.where(context, loc.sum(1), frq.sum(1)))
+    d = np.outer(2 * e / batch / steps, p["wO"]).astype(np.float32)
+    back = np.empty_like(h[1:])
+    for t in range(steps - 1, -1, -1):
+        back[t] = d * (1 - h[t + 1] ** 2)
+        d = back[t] @ p["wR"]
+    flat = back.reshape(-1, back.shape[2])
+    grads = {"h0": d.sum(0), "wI": flat.T @ x.reshape(-1, 4), "wR": flat.T @ h[:-1].reshape(flat.shape),
+             "wO": 2 * e @ h[-1] / batch / steps, "bR": flat.sum(0)}
+    clip = min(1.0, 10.0 / np.sqrt(sum((g ** 2).sum() for g in grads.values())))
+    for k, g in grads.items():
+        p[k] = p[k].reshape(g.shape) - 0.002 * g * clip / (np.abs(g * clip) + 0.1)      # Adam's first update
+    return float((e ** 2).mean() / steps)
+
+
 def load_networks() -> dict:
     blob = fr.fetch(f"https://codeload.github.com/{RNN_REPO}/tar.gz/{RNN_COMMIT}")
     nets = {}
@@ -143,8 +193,8 @@ def load_networks() -> dict:
     return nets
 
 
-def linearise(net: dict, context: int) -> dict:
-    """Linearised dynamics at the fixed point with the smallest output, in one context (0 LOC, 1 FRQ)."""
+def fixed_points(net: dict, context: int) -> np.ndarray:
+    """The slow points of one context, one per bin of the output (subsample_fixed_points.m)."""
     f, ctx = net["f1" if context == 0 else "f2"], net["wI"][:, 2 + context]
     o = f @ net["wO"] + net["bO"]
     loss = np.sqrt(((np.tanh(f @ net["wR"].T + net["bR"] + ctx) - f) ** 2).mean(1))
@@ -154,15 +204,26 @@ def linearise(net: dict, context: int) -> dict:
         j = np.flatnonzero((o >= lo) & (o < hi))
         if len(j) and loss[j].min() < 0.01:
             keep.append(j[loss[j].argmin()])
-    fp = f[keep][np.abs(o[keep]).argmin()]
-    gain = 1 - np.tanh(net["wR"] @ fp + net["bR"] + ctx) ** 2
+    return f[keep]
+
+
+def linearise(net: dict, context: int, points: np.ndarray | None = None) -> dict:
+    """Linearised dynamics at the fixed point with the smallest output, in one context (0 LOC, 1 FRQ).
+
+    `points` are the fixed points to choose from, by default those of `net`. An engineered network keeps
+    the points of the network it was made from, and the choice among them is made again with its own
+    readout, as plot_handcrafted_RNNs.m does before plot_pulse_response.m.
+    """
+    points = fixed_points(net, context) if points is None else points
+    fp = points[np.abs(points @ net["wO"] + net["bO"]).argmin()]
+    gain = 1 - np.tanh(net["wR"] @ fp + net["bR"] + net["wI"][:, 2 + context]) ** 2
     ev, V = np.linalg.eig(gain[:, None] * net["wR"])
     k = np.argmax(ev.real)
     right, left = V[:, k].real, np.linalg.inv(V)[k].real
     left = left / np.linalg.norm(left)
     if np.corrcoef(right, net["wO"])[0, 1] < 0:
         right, left = -right, -left
-    return {"fp": fp, "gain": gain, "right": right, "left": left, "eigenvalue": float(ev[k].real)}
+    return {"fp": fp, "gain": gain, "right": right, "left": left, "eigenvalue": float(ev[k].real), "points": points}
 
 
 def components(net: dict, loc: dict, frq: dict, feature: int) -> np.ndarray:
@@ -202,7 +263,12 @@ def engineer(net: dict, loc: dict, frq: dict, weights) -> dict:
 
 
 def pulse_response(net: dict, loc: dict, frq: dict, feature: int, steps: int = 50) -> np.ndarray:
-    """Differential response (relevant minus irrelevant context) to one pulse, on the choice axis, 10 ms steps."""
+    """Differential response (relevant minus irrelevant context) to one pulse, on the choice axis, 10 ms steps.
+
+    `loc` and `frq` are the linearisations of `net` itself. The choice axis is the mean of their line
+    attractors, as in plot_pulse_response.m.
+    """
+    axis = (loc["right"] + frq["right"]) / 2
     out = []
     for c, lin in enumerate((loc, frq)):
         x = np.arctanh(lin["fp"])
@@ -210,7 +276,7 @@ def pulse_response(net: dict, loc: dict, frq: dict, feature: int, steps: int = 5
         for i in range(1, steps):
             u = net["bR"] + net["wI"][:, 2 + c] + (net["wI"][:, feature] if i == 1 else 0)
             x = 0.9 * x + 0.1 * (net["wR"] @ np.tanh(x) + u)
-            track.append((np.tanh(x) - lin["fp"]) @ net["wO"])
+            track.append((np.tanh(x) - lin["fp"]) @ axis)
         out.append(np.array(track))
     return out[0] - out[1] if feature == 0 else out[1] - out[0]
 
@@ -255,12 +321,15 @@ def network_indices(args) -> dict:
         fixed.append(fr.fit_kernel(X, y, fr.CODE_LAMBDA, P))
         lams.append(lam)
     out = {"DIM": dim, "acc_LOC": acc[0], "acc_FRQ": acc[1], "lam_LOC": lams[0], "lam_FRQ": lams[1]}
+    own = [linearise(e, c, lin["points"]) for c, lin in enumerate((loc, frq))]
     t = 0.65 * np.arange(1, 50) / 49
     for k, name in enumerate(("location", "frequency")):
-        z = pulse_response(e, loc, frq, k)
+        z = pulse_response(e, *own, k)
         d = fr.differential(*theta)[k]
         out[f"share_{name}"] = components(e, loc, frq, k)[1]
         out[f"neural_{name}"] = float(np.polyfit(t, z / np.abs(z).max(), 1)[0])
+        z = pulse_response(e, loc, frq, k)          # from the base network's fixed points, shown for comparison
+        out[f"neural0_{name}"] = float(np.polyfit(t, z / np.abs(z).max(), 1)[0])
         out[f"behaviour_{name}"] = fr.slope_index(d)
         out[f"behaviour2_{name}"] = fr.slope_index(d, 13)
         out[f"behaviour200_{name}"] = fr.slope_index(fr.differential(*fixed)[k])

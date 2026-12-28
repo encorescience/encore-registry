@@ -20,12 +20,12 @@ repository, and the network claims on the three trained networks in its second r
 | Most rats learned the task in two to five months | Reproduced |
 | Differential behavioural kernels converge | Reproduced |
 | Location and frequency slope indices are not correlated across rats | Reproduced |
-| Slope indices of the two halves of the trials correlate (r = 0.58) | Reproduced |
+| Slope indices of the two halves of the trials correlate (r = 0.58) | Reproduced, on an assumption |
 | Bilateral silencing of FOF impairs performance | Partially reproduced |
 | The published cells can be linked to the sessions | Not reproduced |
 | 3,495 units, by rat and region | Reproduced |
 | Neural slope indices of the two features are not correlated | Reproduced |
-| Behavioural and neural slope indices are anti-correlated (r = -0.73) | Reproduced, depends on the seed |
+| Behavioural and neural slope indices are anti-correlated (r = -0.73) | Reproduced, on an assumption, depends on the seed |
 | Choice activity evolves along a line (81.3% and 73.3% of variance) | Reproduced, on an assumption |
 | Choice axes of the two contexts are parallel (1.6 degrees) | Not reproduced |
 | Irrelevant evidence is encoded in FOF | Reproduced, on an assumption |
@@ -35,16 +35,21 @@ repository, and the network claims on the three trained networks in its second r
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
 the differences from the paper's method.
 
+Two outcomes rest on the form of the penalty in the behavioural regression. The Methods describe a ridge regression, and the
+code penalises differences of neighbouring weights. The claims file takes the code's form, which gives the paper's
+saved kernels. With a plain ridge the correlation of the two halves (r = 0.687) and the correlation of behavioural and
+neural indices (r = -0.606) would be partially reproduced. The notebook shows both.
+
 The claim that links the published cells to sessions asks for a contiguous run of a session's valid trials, which
-67.8% of the cells meet. That rule is the claims file's and has no source in the paper; a reader was asked and kept
+67.8% of the cells meet. The outcome is a failure of that rule and not of the link. That rule is the claims file's and has no source in the paper; a reader was asked and kept
 it. Matched by the times of their trials, a variant, 97.7% of the cells find exactly one session of the three
 task protocols, and all 3,495 do when three TaskSwitch4repeat sessions of P100 are added.
 
 The attempt record, with the reasons and the differences from the paper's method,
 is [`attempts/pagan-2025-02.yaml`](../../attempts/pagan-2025-02.yaml).
 
-- `reproduce_pagan_2025.ipynb`: the analysis. It takes 18 to 27 minutes on 4 cores: 3 to 8 to stream the
-  files, 8 to 10 to fit the behavioural kernels and 5 to 6 to simulate the networks.
+- `reproduce_pagan_2025.ipynb`: the analysis. It takes about 25 to 40 minutes on 4 cores: 3 to 8 to stream the
+  files, 12 to 20 to fit the behavioural kernels and 5 to 6 to simulate the networks.
 - `flexrats.py`: loading the sessions, the session selection, the behavioural kernels and slope indices,
   the paper's published tables and the matching of cells to sessions. Other notebooks on this dandiset
   can import it.

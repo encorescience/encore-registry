@@ -15,6 +15,9 @@ https://github.com/Brody-Lab/flexible_decision_making_rats at the commit in `COD
   correct 0.7, feature selection index 0.7), the 26 bins of 50 ms, the log ratio of counts plus
   machine epsilon, the penalty on squared differences of neighbouring weights, its candidate weights
   and the slope index: the claims file, which cites the Methods and the code.
+- `RIDGE_LAMBDAS` and the "ridge" fits: the Methods' wording ("ridge regression", its weight chosen by
+  cross-validation), shown beside the claims file's fit. The paper gives no grid.
+- `smoothed_index`: save_training_all.m and ExtDataFigure2g.m.
 - `CODE_LAMBDA = 200` and the scaling of the penalty against the mean log loss: costFunction.m and
   compute_logistic_regression.m.
 - The looser selection `EPHYS_*` (0.65, 0.6): compute_logistic_regression_all_ephys_rats.m.
@@ -260,6 +263,19 @@ def passes(s: dict, min_hit: float = MIN_HIT, min_index: float = MIN_INDEX) -> b
     return s["n_valid"] >= MIN_VALID and s["hit"] >= min_hit and s["index"] >= min_index
 
 
+def smoothed_index(sessions: list[dict], span: int = 13) -> tuple[list[dict], np.ndarray]:
+    """The feature selection index as Extended Data Figure 2g plots it, and the sessions it is given for.
+
+    save_training_all.m keeps sessions with more than 100 valid trials and passes each relative weight
+    through MATLAB's smooth with a span of 14, which that function lowers to 13; near the ends the
+    window shrinks symmetrically. ExtDataFigure2g.m averages the two. Undefined weights are left out.
+    """
+    q = [s for s in sessions if s["n_valid"] > MIN_VALID and np.isfinite(s["index"])]
+    x = np.array([s["index"] for s in q])
+    h = [min(span // 2, i, len(x) - 1 - i) for i in range(len(x))]
+    return q, np.array([x[i - k:i + k + 1].mean() for i, k in enumerate(h)])
+
+
 def block_starts(s: dict) -> np.ndarray:
     """Index of the first trial of every run of trials with one context, over all trials."""
     return np.flatnonzero(np.r_[True, s["loc"][1:] != s["loc"][:-1]])
@@ -460,32 +476,32 @@ def rat_trials(sessions: list[dict], min_hit: float = MIN_HIT, min_index: float 
             "right": np.concatenate([s["right"][s["valid"]] for s in q])}
 
 
-RIDGE_LAMBDAS = (1e-5, 1e-4, 1e-3, 1e-2)     # variant only: a plain ridge, its weights spanning under- to over-smoothing
+RIDGE_LAMBDAS = (0.1, 1.0, 10.0, 100.0, 1000.0)     # the plain-ridge reading; a standard grid that contains every optimum
 
 
 def rat_kernels(args) -> dict:
-    """Every kernel fit of one rat. `args`: its trials, whether to fit halves and variants, and {name: fold seeds}.
+    """Every kernel fit of one rat. `args`: its trials, whether to fit halves, and {penalty: fold seeds}.
 
-    Returns the weights for each penalty weight on all trials ("all"), and on the first and second half
-    of each context's trials ("half0", "half1"), and per fold seed the penalty weight with the lowest
-    cross-validated log loss, per context.
+    For each penalty form, "smooth" (squared differences of neighbouring weights, the claims file's main
+    fit) and "ridge" (squared weights, the Methods' wording), returns the weights for each candidate
+    weight on all trials ("all") and on the first and second half of each context's trials ("half0",
+    "half1"), and per fold seed the candidate with the lowest cross-validated log loss, per context.
     """
-    data, full, seeds = args
-    P, R = smoothness_penalty(), ridge_penalty()
-    out = {"theta": {}, "chosen": {}, "ridge": {}, "n": len(data["right"])}
+    data, halves, seeds = args
+    forms = {"smooth": (smoothness_penalty(), LAMBDAS), "ridge": (ridge_penalty(), RIDGE_LAMBDAS)}
+    out = {form: {"theta": {}, "chosen": {}} for form in seeds}
     for c in (True, False):
         k = data["loc"] == c
         X, y = design(data["counts"][:, k]), data["right"][k]
         half = np.arange(len(y)) < round(len(y) / 2)
-        parts = {"all": slice(None), "half0": half, "half1": ~half} if full else {"all": slice(None)}
-        for part, sel in parts.items():
-            for lam in LAMBDAS:
-                out["theta"][part, c, lam] = fit_kernel(X[sel], y[sel], lam, P)
-        for s in seeds:
-            out["chosen"][s, c] = choose_lambda(X, y, P, np.random.default_rng(s + (0 if c else 1)))[0]
-        if full:
-            lam, _ = choose_lambda(X, y, R, np.random.default_rng(seeds[0] + (0 if c else 1)), RIDGE_LAMBDAS)
-            out["ridge"][c] = (lam, fit_kernel(X, y, lam, R))
+        parts = {"all": slice(None), "half0": half, "half1": ~half} if halves else {"all": slice(None)}
+        for form, form_seeds in seeds.items():
+            P, lambdas = forms[form]
+            for part, sel in parts.items():
+                for lam in lambdas:
+                    out[form]["theta"][part, c, lam] = fit_kernel(X[sel], y[sel], lam, P)
+            for s in form_seeds:
+                out[form]["chosen"][s, c] = choose_lambda(X, y, P, np.random.default_rng(s + (0 if c else 1)), lambdas)[0]
     return out
 
 
