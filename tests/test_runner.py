@@ -514,3 +514,21 @@ def test_a_failed_commit_job_is_found_by_its_name_in_a_called_workflow():
     only_commit = lambda log: subprocess.run(["bash", "-c", f"runlog=$'{log}'; {test}"]).returncode == 0
     assert only_commit("commit\tx") and only_commit("attempt / commit\tx\npapers / commit\ty")
     assert not only_commit("attempt / run\tx\nattempt / commit\ty") and not only_commit("run\tx")
+
+
+def test_a_long_log_is_searched_to_its_end():
+    # 2026-12-28: vittani-2025's verifier was flagged on the unverified account, and the chain did not see it. With
+    # pipefail, `echo "$runlog" | grep -q` fails on a long log that does match: grep stops at the match, echo gets a
+    # broken pipe, and the pipe's status is echo's. The log is given to grep as a here-string instead.
+    import re
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    assert "pipefail" in chain and not re.search(r'echo "\$runlog" \| grep -q', chain)
+    not_kept = re.search(r"^NOT_KEPT='(.*)'$", chain, re.M).group(1)
+    test = re.search(r'^    if (grep -qE "\$NOT_KEPT".*); then$', chain, re.M).group(1)
+    script = f"set -uo pipefail; NOT_KEPT='{not_kept}'; runlog=$(cat)\nif {test}; then echo found; else echo missed; fi"
+    def look(log):
+        return subprocess.run(["/bin/bash", "-c", script], input=log, capture_output=True, text=True).stdout.strip()
+    rest = "attempt / run\tUNKNOWN STEP\t2026-12-28T00:00:00Z a line of the notebook's output\n" * 40000
+    flag = "attempt / run\tUNKNOWN STEP\t2026-12-28T00:00:00Z ##[error]FLAGGED on the unverified account: a reason\n"
+    assert look(flag + rest) == "found"
+    assert look(rest) == "missed"
