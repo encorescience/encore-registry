@@ -222,6 +222,30 @@ def nlme(y, itd, lev, pta, listener, form="outside", pta_term="main", fixed_y0=F
                 explained=1 - ((y - f) ** 2).sum() / ((y - y.mean()) ** 2).sum())
 
 
+def simulate_midline(args):
+    """Fit four models to one simulated experiment whose listeners' midlines are known.
+
+    args: seed sequence, the trial table (ITD, Level scaled; PTA; SID), truth (ay0, ax0, ax1, ax2, ay1, the
+    two random effects' SDs and the residual SD), and {model name: (PTA values, nlme keywords)}. The random
+    asymptote and midline are drawn independently, so the true correlation is zero. Returns one row per
+    model: the mean of the listeners' true midlines, and the estimates."""
+    seed_sequence, d, true, models = args
+    rng = np.random.default_rng(seed_sequence)
+    g = pd.factorize(d.SID)[0]
+    n = g.max() + 1
+    by, bx = rng.normal(0, true["sd_y0"], n), rng.normal(0, true["sd_x0"], n)
+    m = true["ay0"] + by[g] + true["ay1"] * d.lev
+    y = m * (1 / (1 + np.exp(-(true["ax1"] * (d.itd - true["ax0"] - bx[g]) + true["ax2"] * d.lev))) - 0.5)
+    y = y + rng.normal(0, true["sd_residual"], len(d))
+    rows = []
+    for name, (pta, kw) in models.items():
+        f = nlme(y, d.itd, d.lev, pta, d.SID, **kw)
+        r = f["table"].loc["ax0"]
+        rows.append(dict(model=name, true_midline=true["ax0"] + bx.mean(), ax0=r.value, t=r.t, mean_bx=f["random"][:, 1].mean(),
+                         corr=f["corr"], converged=f["converged"], p=r.p))
+    return rows
+
+
 # ---------------------------------------------------------------- Figure 1C, labelled-line model
 FS, N_T, N_FFT = 100_000, 30_001, 30_720     # sampling rate and 300 ms as in the code; FFT length >= N_T + lags
 OWL_ITD = np.arange(-375, 376, 20)           # us, code and Methods
@@ -311,8 +335,13 @@ def rate_weights(model_zip):
     return np.loadtxt(io.BytesIO(model_zip.read("zwiersdata.csv")), delimiter=",").T
 
 
-def rate_model(weights, seed, version):
+def rate_model(weights, seed, version, spontaneous="each level"):
     """Predicted angle (deg) by level and source ITD, for the bootstrap sample of 100 units.
+
+    Returns the levels, the mean curves, their SEM, the curves of 100 bootstrap samples of the 81 units, and
+    `floor`: the RMS difference (deg) of 100 curves at 80 dB, each with the spontaneous rates of that level
+    drawn anew, from the curve at 80 dB. It is what the noise alone gives between two equal levels.
+    spontaneous: "each level", as the code draws it; "same at all levels" uses one draw per unit and ITD.
 
     version "code": levels 5 to 90 dB, thresholds -10 to 25 dB (integers), spontaneous rate normal with
     mean and variance 5. version "methods": levels 0 to 80 dB, thresholds uniform 0 to 10 dB, spontaneous
@@ -334,17 +363,28 @@ def rate_model(weights, seed, version):
         low, high = rate[u].min(0), rate[u].max(0)
         rate[u] = (high - low) * s[:, None] + low
     noise = np.sqrt(5) * rng.standard_normal(rate.shape) + 5 if code else rng.uniform(2, 10, rate.shape)
+    if spontaneous == "same at all levels":
+        noise = np.repeat(noise[:, :1], len(levels), axis=1)
+    driven = rate[:, levels == 80]
     rate = rate + noise
     rate = np.where(rate < 0, noise, rate)
     pooled = rate.mean(1)
     searched = 10 + int(np.floor(len(AZIMUTH) / 2 + 0.5))            # the code searches azimuths 1 to 86
-    est = np.stack([AZIMUTH[np.abs(rate[u][:, :, None] - pooled[u][None, None, :searched]).argmin(2)]
-                    for u in range(n)])
 
-    def curve(units):
+    def decode(rate):
+        return np.stack([AZIMUTH[np.abs(rate[u][:, :, None] - pooled[u][None, None, :searched]).argmin(2)]
+                         for u in range(n)])
+    est = decode(rate)
+
+    def curve(units, est=est):
         m = est[units].mean(0)
         return m - m[:, ::-1]
     units = rng.integers(0, n, 100)
     sem = est[units].std(0, ddof=1) / np.sqrt(99)
     resampled = [curve(rng.integers(0, n, n)) for _ in range(100)]
-    return levels, curve(units), sem, resampled
+    shape = (n, 100, len(AZIMUTH))        # 100 redraws of the spontaneous rates at 80 dB
+    again = np.sqrt(5) * rng.standard_normal(shape) + 5 if code else rng.uniform(2, 10, shape)
+    redrawn = driven + again
+    redrawn = curve(units, decode(np.where(redrawn < 0, again, redrawn)))
+    floor = np.sqrt(((redrawn - curve(units)[levels == 80]) ** 2).mean(1))
+    return levels, curve(units), sem, resampled, floor

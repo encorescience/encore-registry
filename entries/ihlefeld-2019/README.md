@@ -7,8 +7,8 @@ Matlab and R code.
 
 | Claim | Outcome |
 |---|---|
-| Labelled-line model predicts the same mean laterality at every intensity (Figure 1C) | Reproduced |
-| Rate model predicts a bias to the midline at low intensity (Figure 1D) | Reproduced, on an assumption |
+| Labelled-line model predicts the same mean laterality at every intensity (Figure 1C) | Reproduced, on a weak test |
+| Rate model predicts a bias to the midline at low intensity (Figure 1D) | Partially reproduced, on an assumption |
 | Ten of twelve listeners reach the training criterion | Blocked: data missing |
 | Trials, listeners and degrees of freedom | Reproduced |
 | Softer sounds are perceived closer to the midline, experiments 1 and 2 (Figure 2C, D) | Reproduced |
@@ -18,13 +18,17 @@ Matlab and R code.
 | No effect of intensity on the slope, experiment 1 | Reproduced |
 | Effect of intensity on the slope, experiment 2 | Reproduced, on an assumption |
 | Effect of pure tone thresholds, experiments 1 and 2 | Not reproduced |
-| No response bias in experiment 1, a leftward one (-0.60) in experiment 2 | Not reproduced |
+| No response bias in experiment 1, a leftward one (-0.60) in experiment 2 | Not reproduced, on an assumption |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The numbers of Tables 1 and 2 that Equation 1 does not give come back with another model, which is
-commented out in the deposited R script and has the pure tone threshold multiplied by intensity.
+The numbers of Tables 1 and 2 that Equation 1 does not give come back with another model. It has the pure tone
+threshold multiplied by intensity, as in a model commented out in the deposited R script, and a fixed intercept, which
+was added here. The intercept of -0.60 is best read as an artefact of that model: simulated data with a known midline show the same.
+
+The rate model of Figure 1D shows the bias to the midline at low intensity. It misses the test of invariance at high
+intensity because its spontaneous rates are drawn anew at each level: that noise alone gives the difference found.
 
 Checks made on the data: every trial of the CSVs was found in the raw Matlab runs with an equal response,
 trial counts, ITDs and levels match the design, and the audiograms are within the limits the paper states.
