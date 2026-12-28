@@ -21,8 +21,12 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 In the model, fields with theta last 3.01 theta cycles at half their peak rate, right at the claims file's
-threshold of three, which is why Fig. 3c is only partially reproduced. The model otherwise behaves as the
-paper's supplementary figures show.
+threshold of three, which is why Fig. 3c is only partially reproduced. Over
+25 seeds the mean is again 3.01, above three in 14. The model does not match the paper's supplementary figures
+everywhere: at the high nonspecific input of Supp. Fig. 10b the paper's bump circles the ring in about 0.07 s
+(read by eye, 85 to 90 rad/s), while here it moves at 14.8 rad/s at I = 10 and 57.6 rad/s at I = 100. This gap
+is unexplained. Fig. 3d holds with noise independent in each unit, the reading adopted; with one noise process
+of s.d. 5 shared by all units it is borderline.
 
 The notebook streams all 130 GB of the data set's archives to list their contents and read each
 session's processed file; nothing is written to disk. The attempt record, with the reasons and the
