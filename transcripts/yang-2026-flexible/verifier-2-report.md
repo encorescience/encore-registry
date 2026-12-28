@@ -1,79 +1,60 @@
-# Round 2 verifier report: yang-2026-flexible-01
+**Round-2 verification: Yang (2026) on DANDI:000020, attempt yang-2026-flexible-02**
 
-The claims file has 30 claims, and the attempt record has 30 outcomes: 21 reproduced, 2 partially reproduced, 7 blocked.
+**1. Outcomes**
 
-## 1. Outcomes
+The claims file has 30 claims. The attempt record has 30 outcomes: 25 reproduced, 4 partially reproduced and 1 blocked. I agree with all 30.
 
-I agree with all 30 stated outcomes.
+- **join-link** (partially reproduced): Long-pulse membership agrees for 0.9813 of rows, below the criterion's 99% (cell 29).
+- **split-half-reliability** (now reproduced): I agree with the change. The criterion fixes the random candidate at "random (seed 0)". Under seed 0 every value is within tolerance (cell 51), and the record correctly sets `seed_sensitive`.
+- **table2-alignment-ttype and ttype-beyond-cre** (partially reproduced): Every p is 0.0099, but the values are out of tolerance. The spread over the five seeds is wider than the tolerances (cells 59 and 62).
+- **fig4ab-rna-tracks-shared-map** (partially reproduced): The rank-range correlation is 0.095 against 0.083 ± 0.0083 (cell 99).
+- **fig4-alternative-panels** (reproduced): The criterion's "reproduced" condition holds as written (cell 102).
+- **wgcna-mobility-within-type** (blocked): I agree with the outcome. On the code `not_runnable`, the author cites protocol author step 1.5. I cannot check that against docs/protocol.md here, so I withdraw my round-1 objection, which depends on that step.
 
-- **split-half-reliability (now reproduced).** I agree. Under seed 0, cell 35 shows 3,598 cells, identical to the paper's list (0 only here, 0 only there). The splits are odd/even 3,112, interleaved 128 and random 358. The within-regime value is 0.1090, chance 0.002581, adjusted 0.1064. Same-pool values are 0.02537, 0.02411 and 0.02011 on 3,276, 3,509 and 3,351 cells. Every value is within the claims file's tolerance.
-  - The criterion itself says "random (seed 0)", so using seed 0 is not an assumption.
-  - `seed_sensitive: true` is correct: other seeds give pools of 3,256 to 4,100 cells.
-- **table2-alignment-ttype and ttype-beyond-cre (partially reproduced).** I agree.
-  - Table 2: all A_t have p = 0.0099, and none falls in its tolerance under any of the five seeds.
-  - Cre-residual A_t: under the code's own seed-0 draws, long-pulse 0.0113 and brief-pulse 0.0040 are in tolerance; ramp 0.0054 is not.
-- **The 7 blocked claims.** I agree they are blocked. `blocked_by: other` is defensible, since the server failed rather than the data being absent. I accept the response on my data_missing label.
-- **Assumptions.** Only table1-phenotype-spaces has `assumed: true`. Its two assumptions are stated in its deviations: the meaning of `extract_ok`, and IPFX 2.1.2 through the per-regime functions. Both are reasonable. The cell sets this gives equal the join's regime membership exactly, and the feature lists and k80 equal the paper's (cell 15).
+**Assumptions.** The sweep-filter assumption (leave out long squares stopped during the stimulus) is stated in each outcome that rests on it, and it is reasonable. The literal filter fails in all 680 sampled cells. That leaves at most 3,746 long-pulse cells, and only 2,389 of the join's 4,344 long-pulse cells fall in that space (cell 26), so the literal reading cannot give the paper's cohort either. The `extract_ok` = any-regime rule and the rule of keeping the lower session id of the duplicate pair are also stated and reasonable.
 
-## 2. Sentences the printed outputs do not support
+One gap: **cohort-label-join** has no `assumed: true`, and its deviations do not mention the sweep assumption. Its per-regime counts are taken from the table1 spaces. Under the literal filter, the long-pulse t-typed count would fall far below 4,183 − 418, so this outcome rests on the assumption too. join-link's long-pulse membership also rests on it, but its outcome would stay partially reproduced either way.
 
-**Notebook**
+**2. Sentences against the outputs**
 
-- **Cell 36:** "The within-regime mean exceeds the three same-pool values under every seed shown (0.1076 to 0.1107 …)". The table in cell 35 includes 0.10714 under the claim's seed, so the range is 0.1071 to 0.1107.
-- **Cell 42:**
-  - "A_t minus the null mean there, 0.0264, 0.0261 and 0.0161, equals the paper's printed … 0.0264, 0.0266 and 0.0166". Two of the three differ by 0.0005, so "nearly equals" is the most the numbers support.
-  - "that changes with the machine's sort of tied ranks". Nothing in the notebook shows any dependence on the machine; this is an inference.
-- **Cell 51:** "The files hold two Sst-IRES-Cre lines". The two lines come from the join's `cre_line`, which includes the reporter. In the files' own genotypes, cell 7 counts one Sst-IRES-Cre driver.
-- **Cell 10:** the claim quoted for join-link says "Cre line". The claims file's statement says "genotype". The test in cell 11 checks both, so this is wording only.
+Every "**Result:" paragraph (cells 27 to 116) and the Summary (cell 118) agree with the printed numbers. The exceptions:
 
-**Summary (cell 82)**
+- **README:** "The partial outcomes are values outside the claims file's 10% tolerances while the effect the claim states holds." This does not fit join-link, whose partial outcome comes from the 99% membership threshold (0.9813, cell 29), not from a 10% tolerance.
+- **README:** "The notebook runs in about 61 minutes on 4 CPUs." Cell 117 prints 59.0 min, and cell 5 runs `workers=6`. No CPU count is printed anywhere.
+- **Finding 2 (`finding-truncated-long-squares`):** "In 1,958 of 4,430 cells". Cell 25 gives 1,958 of 4,427 long-pulse cells, and cell 7 gives 1,960 over all processed files. This is a small difference in denominators.
+- **ttype-beyond-cre (record and cell 63):** the brief-pulse residual eta² is 0.040, its null mean is 0.0153, and its null maximum is 0.1291 (cell 62). The text is correct under reading (b), which compares against the null mean, and reading (a) holds anyway. But the heavy null tail means the brief-pulse residual eta² would not be clearly "detectable" if tested as a p-value.
 
-- "The notebook ran 78 minutes here". Cell 80 prints 74.9 minutes.
-- "4,435 NWB files, one cell each". By finding 1, two of these files hold one recording.
+The round-1 reasons in `verifications` are fair restatements of my report in my own words for every claim. My round-1 problems 3, 4 and 9 do not appear there, because they were not tied to a claim. They are answered elsewhere: cells 17 and 19 and finding 1.
 
-**README**
+**3. Round-1 points**
 
-- "4,435 interneurons". The description printed in cell 1 says most are GABAergic interneurons, plus a small number of glutamatergic neurons.
-- "about 45 to 78 minutes". Neither figure is printed: the run was 74.9 minutes and the extraction 69.9 (cells 80 and 3).
+Resolved:
 
-**Attempt record notes and responses**
+- **Point 1, the literal filter:** now run on a fixed sample of 680 cells (cells 25 and 26).
+- **Point 3, the reader check:** 12 of 12 files give identical features under both readers (cell 19).
+- **Point 4, the error source:** both readers fail on the four files of subject 636828314 (cell 17).
+- **Point 5, the three lost cells:** all 4,430 join files are now processed (cell 29).
+- **Point 6, ties in A_t:** the stable-sort variant shows the spread comes from pair sampling (cell 59).
+- **Point 7, the mislabelled variant:** removed (cell 62).
+- **Point 8, the random split:** with seed 0 the split counts match the paper (cell 51).
+- **Point 9, the duplicate recording:** one file is left out (cell 15).
+- **Point 10:** the two cell counts are now computed (cell 115).
+- **Could-not-check items:** the 11-component variant leaves every outcome unchanged (cell 67), the IPFX version is printed (cell 1), and the reasons the unsplit cells fail are printed (cell 51).
 
-- **fig2ab-ttype-structure-within-cre:** "Of the 15 lines tested, 10 have within-Cre A_t with p < 0.05". Cell 50 shows 12, counting the two rows at p = 0.0495.
-- **wgcna-mobility-within-type notes, and the responses on all seven blocked claims:** "got a 502 and two time-outs". Cell 80 shows three 502 answers.
-- **table2-alignment-ttype notes:** "the first version's run, on another runner, gave 0.0337, 0.0278 and 0.0137".
-  - In round 1 I read 0.0336, 0.0276 and 0.0135 in the first version, the same as this run. The record's own verification entry repeats those values.
-  - The only evidence offered for machine dependence is therefore contradicted. The residual A_t values (0.0083, 0.0065, 0.0103; ramp seed 2000 −0.0018) are also unchanged between the two runs.
-  - The same unsupported claim carries into findings 6 and 7 ("differs between machines", "sort implementation").
-- Every other checked sentence matches the printed outputs: the "**Result:**" cells 16–78, the remaining notes, and the counts and ranges.
+Remaining, bearing on a conclusion:
 
-**Are my round-1 reasons stated in my own words?** Yes, faithfully, as condensed paraphrases. Problems 4, 5 and 7 are folded into the reasons for table1-phenotype-spaces, pair-tag-threshold-sensitivity and fig2ab-ttype-structure-within-cre. Problems 6 and 8 appear in no reason, only in the author's responses. My data_missing labels are kept.
+- **Point 2:** the 83 extra long-pulse cells are described (cell 31) but not explained, and the IPFX version of the Allen pipeline was not run. These bear on join-link (partially reproduced) and on long-pulse k80 (10 against 11) in table1.
+- **The missing `assumed: true` on cohort-label-join** (section 1).
+- **A new observation on split-half-reliability:** the exact match of 3,598 split cells comes from a different pool. This attempt's long-pulse pool includes the 83 cells the join excludes, and 97.6% of them split. Only about 81% of the join's own long-pulse cells split here (cell 31). The match is therefore not evidence that the same cells were split, though every value is within tolerance.
 
-## 3. Round-1 points
+**4. Critical findings**
 
-**Resolved**
+Finding **1** (duplicate recording) is the only one rated `critical`. It names cell 13 through the tag `finding-duplicate-recording`. Cell 13 shows that sub-673135474_ses-680563483 (Vip-IRES-Cre/wt;Ai14) and sub-673135516_ses-680897463 (Ndnf-IRES2-dgCre/wt;Slc32a1-IRES2-FlpO/wt;Ai65) have the same session start time, 2018-03-28T17:17:30.137Z. Each has 24 acquisition series, and all 24 are byte-identical between the two files.
 
-- **Problem 1 (split-half seed):** the seed-0 run reproduces the paper's pool exactly.
-- **Problem 3 (WGCNA counts):** 3,906 and 3,902 are now printed (cell 81).
-- **Problem 4 (IPFX version):** now printed (2.1.2, cell 1).
-- **A_t checks I asked for:** A_t minus null mean is now shown for every seed, and the code's seed-0 draws on both sets of scores (cell 41).
-- **Problems 5–8:** answered and acceptable.
+The finding's other statements are shown in other cells, not cell 13:
+- the identical IPFX features: cell 11;
+- that the paper's join holds both files: cell 29, where both match join rows and neither is among the five files without one.
 
-**What remains that bears on a conclusion**
+The finding lists only version 0.210913.1639, which is the dandiset's only version, and gives no `fixed_in`.
 
-- **A_t (table2-alignment-ttype, ttype-beyond-cre).** The code's own draws on the paper's own scores give 0.0368, 0.0318 and 0.0105, against the printed 0.0214, 0.0250 and 0.0213.
-  - Why they differ is not shown; "machine sort" is unproven, as above.
-  - Under the code's draws, this attempt's A_t minus null mean is 0.0188 for brief-pulse, against the paper's 0.0166 (about 13% off).
-  - Neither outcome changes, but the record presents the cause as established when it is an inference.
-
-## 4. Critical findings
-
-Finding **1** is the only one rated `critical`: two files hold the same recording but carry different labels.
-
-- **Do the outputs show it?** Yes.
-  - Cell 9: the two files share an identical fingerprint, an identical long-square hash and identical IPFX feature vectors. No other pair of files matches.
-  - Cell 11: the join gives them different Cre lines, t-types (Vip Lmo1 Myl1 / Lamp5 Lsp1), layers (VISp2/3 / VISp4) and transcriptomic samples (S010 / S012).
-  - The subjects differ by path (cell 7).
-  - Not printed: the "all 93 of their IPFX features" count for this particular pair.
-- **Is `critical` the right rating?** Yes. One file carries another cell's recording under different metadata, and nothing in the files flags it. The effect on any statistic here is negligible, but the rating depends on the kind of error, not on its effect.
-
-The other findings (format_error, metadata_insufficient: both minor; finding 4: none) are not critical. I did not assess them further.
+`critical` is the right rating. One recording is deposited as two, under two subjects and two Cre lines. Nothing marks this except a session timestamp that would have to be compared across files, so an analysis that takes the files as given counts one cell twice under two different labels.
