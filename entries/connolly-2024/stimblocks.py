@@ -45,9 +45,9 @@ def get_json(url):
         return json.load(r)
 
 
-def list_assets(version=DANDISET_VERSION):
+def list_assets(version=DANDISET_VERSION, dandiset=DANDISET_ID):
     """Path, size, S3 address and blob of every file of a version, from the DANDI API."""
-    url, out = f"{API}{version}/assets/?page_size=1000&metadata=true", []
+    url, out = f"{API.replace(DANDISET_ID, dandiset)}{version}/assets/?page_size=1000&metadata=true", []
     while url:
         page = get_json(url)
         out += page["results"]
@@ -107,12 +107,14 @@ def survey(asset):
         el = f["general/extracellular_ephys/electrodes"]
         text = {n: f[n][()].decode() for n in names if f[n].shape == () and f[n].dtype.kind == "O"}
         series = [f["acquisition"][s] for s in series_names(f)]
+        ends = [float(s["starting_time"][()]) + s["data"].shape[0] / RATE for s in series]
         factor = [s["data"].attrs["conversion"] * s["channel_conversion"][:] if "channel_conversion" in s
                   else np.array([s["data"].attrs["conversion"]]) for s in series]
         return {"path": asset["path"], "session": session_of(asset["path"]), "names": names, "text": text,
                 "subject": text["general/subject/subject_id"], "sex": text["general/subject/sex"],
                 "age": text["general/subject/age"], "start": text["session_start_time"],
                 "n_series": len(series), "samples": sum(s["data"].shape[0] for s in series),
+                "end_s": max(ends),                      # last sample on the file's clock, with any gaps between series
                 "rates": sorted({float(s["starting_time"].attrs["rate"]) for s in series}),
                 "unit": sorted({s["data"].attrs["unit"] for s in series}),
                 "microvolt_per_count": sorted({round(float(x) * 1e6, 3) for y in factor for x in y}),
