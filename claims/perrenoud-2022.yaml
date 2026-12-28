@@ -49,11 +49,14 @@
 # the k (2 to 10) that maximizes the shorter of the two branch lengths below the (k-1)th highest
 # node (Thorndike's method, utility ClusterDist). Ward clusters are renumbered by size, smallest
 # first (SortClusterBySize), and k-means is started at their centroids (Matlab kmeans, one start,
-# default batch and online phases). Silhouettes with Euclidean distance. Random seed 1984.
+# batch phase only, the default; see K). Silhouettes with squared Euclidean distance, the default
+# of Matlab silhouette, which the scripts call without a distance; the Methods say only "average
+# distance". Silhouettes with Euclidean distance are a variant. Random seed 1984.
 # Open details shared by several claims:
-#   K. Matlab kmeans runs an online update phase after the batch phase; a reimplementation may
-#      lack it. Readings (a) batch then online phase as Matlab, (b) batch (Lloyd) phase only. The
-#      outcome is the one both give.
+#   K. Settled by the code (amended 2026-12-28, questions/perrenoud-2022.yaml). The scripts call
+#      kmeans(X, k, 'start', centroids) without OnlinePhase, which Matlab documents as 'off' by
+#      default, so k-means is the batch (Lloyd) phase only, and claims are judged on it. Batch
+#      then online phase is shown as a variant, not part of the judgement.
 #   P. Whether RMP and Csat are in the parameter set of the cortex against hilus tests (Fig 4D,
 #      Fig 5, the PC1 variance). The Results say they "were excluded from the parameter sets for
 #      subsequent analyses"; Script6 runs both sets ('All' and 'NoRMP_NoCSat', which drops loaded
@@ -273,8 +276,9 @@ claims:
   criterion: Methods common to the clustering claims (header), as Script1 runs them on the GAD
     population. Reproduced when the cut gives 3 clusters, the mean silhouette is within tolerance,
     no silhouette is negative, and the Ward and k-means partitions differ by one cell; partially
-    reproduced when the cluster count and silhouette hold but the reassignment count differs. The
-    k-means readings of open detail K are both run.
+    reproduced when the cluster count and silhouette hold but the reassignment count differs. K-means is
+    the batch phase only (header, K) and silhouettes use squared Euclidean distance, the defaults
+    of the Matlab calls in Script1; the online phase and Euclidean distance are variants.
 - id: fig2d-pca
   statement: On the first two principal components of the hilar GABAergic neurons, cluster 1 is
     strongly separated from the rest while clusters 2 and 3 lie in closer continuity; the two
@@ -663,7 +667,7 @@ claims:
   depends_on:
   - cortex-sample-268
   criterion: As Script5. The 268 cells z-scored on the 24 parameters, Ward linkage, k-means
-    started at the Ward centroids (open detail K). The Results say the clustering approach
+    started at the Ward centroids (header, K). The Results say the clustering approach
     described previously was repeated, which picks the cluster count by Thorndike's method
     (ClusterDist, k from 2 to 10); Script5 computes that curve but fixes 4. The cluster count is
     judged on the Thorndike count (Methods); the values are computed at 4 clusters (code). The code does not sort cortical clusters by
