@@ -43,7 +43,10 @@ outcomes:
     210121a, 210122a, 210224a; P189 210204a, 210226a). The trials passing the selection equal the paper's
     table for 23 of 26 rats and differ for P187 (153,441 against 151,999), P189 (128,309 against 127,700)
     and P059 (25,847 against 25,634). The P059 difference is one session, 170331a, whose location weight
-    is 1.112 here and 1.000 in the paper's table.
+    is 1.112 here and 1.000 in the paper's table. The published weights all lie between 0 and 1, and 927
+    are exactly 1, so they appear to have been limited to that range, which neither the Methods nor the
+    code says. With the weights here limited in the same way that session drops out of the selection and
+    no other changes.
 - claim: subjects
   outcome: partially_reproduced
   notebook: reproduce_pagan_2025.ipynb
@@ -144,8 +147,9 @@ outcomes:
     and the median is -0.425 to -0.431. With the code's fixed penalty of 200 the median is -0.491 and
     the range -0.774 to -0.225, and all 36 lie within the axes. With the Methods' plain ridge the median
     is -0.347 and 35 of 36 are negative, with chosen weights of 1 and 10 from a grid of 0.1 to 1000. At
-    penalty 200 the fits on the dandiset give the paper's saved weights to within 0.006 or better for
-    the 24 rats compared.
+    penalty 200 the fits on the dandiset give the paper's saved kernels to within 0.00001 in the 22 rats
+    whose sessions are the same (the largest kernel weight is about 0.006). P187 and P189 have sessions
+    here that the paper's tables lack.
   deviations:
   - The penalty is the code's (squared differences of neighbouring weights) with its weight chosen by
     3-fold cross-validation over 20, 200 and 2000, as the claims file fixes it. The Methods say ridge
@@ -173,9 +177,11 @@ outcomes:
     five seeds r is 0.599 to 0.611. With the code's fixed penalty of 200 r = 0.578 and p = 1.7e-05, against
     0.58 and 1.3e-05 in the paper. For location alone r = 0.516, for frequency alone 0.770. With the Methods'
     plain ridge r = 0.687 (p = 6.9e-08) under the claim's seed and 0.687, 0.649, 0.628, 0.665 and 0.680
-    over the five, above the tolerance in four, so the claim would be partially reproduced. Question for
-    the paper's authors. Were the published behavioural kernels fitted with a plain ridge and a cross-validated
-    weight, or with the code's smoothness penalty at 200?
+    over the five, above the tolerance in four, where the claim would be partially reproduced, and within
+    it under seed + 2000, where it would be reproduced. With one fixed ridge weight for every rat it would
+    be partially reproduced at 0.1, 1 and 10 (r = 0.655, 0.655 and 0.640) and reproduced at 100 and 1000
+    (0.597 and 0.601). Question for the paper's authors. Were the published behavioural kernels fitted
+    with a plain ridge and a cross-validated weight, or with the code's smoothness penalty at 200?
   deviations:
   - Assumed that the penalty has the code's form (squared differences of neighbouring weights), with its
     weight chosen by 3-fold cross-validation over 20, 200 and 2000, as the claims file fixes it. The Methods
@@ -270,22 +276,31 @@ outcomes:
     The three candidate weights are a factor of ten apart, and the choice among them changes between the
     seeds. With the code's fixed penalty of 200 nothing is drawn, and r = -0.748 (p = 0.0021). With the
     code's selection thresholds and penalty r = -0.767, and with the paper's own saved behavioural indices
-    r = -0.768. The dandiset's indices, computed as in the code, equal the saved ones to within 0.0101,
-    so the difference from the paper's -0.73 is not in the behaviour. The claim depends on neural-link,
-    which is not reproduced by its criterion. The reader's answer on that claim (questions/pagan-2025.yaml)
-    left its criterion and outcome as they were, so nothing in this test changed, and it gives the same
-    values as before. It is tested all the same, since the indices are matched by rat and not by session.
-    The seven rats of the cell files are in the dandiset, and the criterion's own rule matches between
-    50% and 100% of the cells of each of them to a session of that rat. With the Methods' plain ridge
-    r = -0.606 (p = 0.022) under the claim's seed, a partial reproduction, and -0.606, -0.606, -0.595,
-    -0.606 and -0.440 over the five, the last with p = 0.12. Frequency alone is then -0.046. With one
-    ridge weight for all rats r is -0.372 to -0.665, and only a weight of 10 meets the criterion (p =
-    0.0095). The p values treat the two features of a rat as independent, as the paper does. When whole
-    rats are permuted the main result has p = 0.008. The neural kernels use pulses of the first half of
-    the stimulus, as the paper says. compute_all_kernels.m keeps pulses from 0 to 0.65 s, and the settings
-    saved with the per-context kernels give the same window. Question for the paper's authors. Were the
-    published behavioural kernels fitted with a plain ridge and a cross-validated weight, or with the
-    code's smoothness penalty at 200?
+    r = -0.768. The dandiset's indices, computed as in the code, equal the saved ones to within 0.0101.
+    The difference between -0.748 and the paper's -0.73 comes from one session of P059, 170331a (213 trials).
+    It passes the selection here with a location weight of 1.112 and not in the paper's tables, whose
+    weights are limited to 1. Without it penalty 200 gives r = -0.731 (p = 0.0030). With the penalty chosen
+    r is then -0.733, -0.674, -0.699, -0.674 and -0.676 over the five seeds, and all five meet the criterion.
+    The session is kept in the main result, because the criterion applies the Methods' selection, which
+    states no limit. The claim depends on neural-link, which is not reproduced by its criterion. The reader's
+    answer on that claim (questions/pagan-2025.yaml) left its criterion and outcome as they were, so nothing
+    in this test changed, and it gives the same values as before. It is tested all the same, since the
+    indices are matched by rat and not by session. The seven rats of the cell files are in the dandiset,
+    and the criterion's own rule matches between 50% and 100% of the cells of each of them to a session
+    of that rat. With the Methods' plain ridge r = -0.606 (p = 0.022) under the claim's seed, a partial
+    reproduction, and -0.606, -0.606, -0.595, -0.606 and -0.440 over the five. The last has p = 0.12,
+    which the criterion calls not reproduced. Frequency alone is -0.046 under the claim's seed. With one
+    ridge weight for all rats r is -0.372 to -0.665. A weight of 10 meets the criterion (p = 0.0095),
+    0.1 and 1 give r within tolerance with p just above 0.01 (counted as partially reproduced), 100 would
+    be partially reproduced and 1000 not reproduced. Without P059 170331a the plain ridge is partially
+    reproduced under all five seeds (r = -0.573 to -0.599), and no fixed ridge weight meets the criterion.
+    At 10 r = -0.622 (p = 0.018). The p values treat the two features of a rat as independent, as the
+    paper does. When whole rats are permuted the main result has p = 0.008. The neural kernels use pulses
+    of the first half of the stimulus, as the paper says. compute_all_kernels.m keeps pulses from 0 to
+    0.65 s, and the settings saved with the per-context kernels give the same window. The file used here,
+    combined_kernels.mat, holds no settings, so for it the window is known from the code only. Question
+    for the paper's authors. Were the published behavioural kernels fitted with a plain ridge and a cross-validated
+    weight, or with the code's smoothness penalty at 200?
   deviations:
   - Assumed that the penalty has the code's form (squared differences of neighbouring weights), with its
     weight chosen by 3-fold cross-validation over 20, 200 and 2000, as the claims file fixes it. The Methods
@@ -295,6 +310,9 @@ outcomes:
     not the same with a plain ridge, which is shown for every seed and for fixed weights.
   - Tested although the link claim it depends on is not reproduced by its criterion, for the reason in
     the notes. A strict reading of docs/protocol.md, Author, step 1.4 would block it.
+  - The sessions are those that pass the Methods' selection with the relative weights as fitted. The paper's
+    tables limit these weights to 0 to 1, which its Methods and code do not say, and so leave out P059
+    170331a. The result without it is shown as a variant and meets the criterion under all five seeds.
   seed_sensitive: true
   assumed: true
 - claim: fig1e-choice-axis
@@ -358,8 +376,11 @@ outcomes:
     p 3.4e-05), and location when relevant has p = 0.0024 under the claim's seed and 0.069 under one other.
     Without P100, which has 1,565 of the 2,355 units, 48 FOF sessions remain, frequency when irrelevant
     is significant under every seed (largest p 0.013) and location when irrelevant under one of five (p
-    = 0.034 to 0.085). So the result leans on P100. P055, a FOF rat with 258 units, is not in the arrays.
-    Question for the paper's authors. Was the separation along the irrelevant axes tested, and how?
+    = 0.034 to 0.085). Location when relevant is not significant under any seed (p = 0.078 to 0.49, once
+    with a negative slope), and frequency when relevant is not under two of five (p = 0.085 and 0.13).
+    So without P100 the four tests are not all significant under any seed, and the result leans on P100.
+    P055, a FOF rat with 258 units, is not in the arrays. Question for the paper's authors. Was the separation
+    along the irrelevant axes tested, and how?
   deviations:
   - Assumed that the claim holds when the slope against signed strength, within choice, is positive with
     p < 0.05 for both features in both contexts, on trials not used to find the axes. The paper shows
@@ -378,33 +399,45 @@ outcomes:
   notes: The claim is about the distribution of 1,000 trained networks. The repository holds three of
     them, and no other public copy was found through the paper or its repositories. Training does not
     fit, for all of them or for a smaller sample. One training step (256 trials, forward and backward)
-    takes about 40 ms on one core in the NumPy port, and train_model.py runs 120,000 steps, so one network
-    takes more than an hour, longer than a notebook may run, and 1,000 take about two weeks on 4 cores.
-    Fewer steps would be another method. The three public networks are placed for information (SVM share
-    0.42, 0.44 and 0.62 for location, 0.38, 0.57 and 0.08 for frequency). SVM has the largest share in
-    3 of the 6 pairs of network and feature, which does not settle the direction.
+    takes 39 ms on one core in the NumPy port, and train_model.py runs 120,000 steps, so one network takes
+    more than an hour, longer than a notebook may run, and 1,000 take 14 days on 4 cores (46 ms and 16
+    days in the run the second verification round read, as the time depends on the machine). Fewer steps
+    would be another method. The three public networks are placed for information (SVM share 0.42, 0.44
+    and 0.62 for location, 0.38, 0.57 and 0.08 for frequency). SVM has the largest share in 3 of the 6
+    pairs of network and feature, which does not settle the direction.
 - claim: fig5c-engineered-rnn
   outcome: partially_reproduced
   notebook: reproduce_pagan_2025.ipynb
   output: claim:fig5c-engineered-rnn
   notes: Thirty networks engineered from the code's base network (model 12) give r = -0.927 (p = 1.8e-13)
     between neural and behavioural slope indices for location and r = 0.061 (p = 0.75) for frequency.
-    Over the five seeds r is -0.915 to -0.956 for location and 0.061 to 0.421 for frequency. Pooled over
+    Over the five seeds r is -0.915 to -0.956 for location and 0.061 to 0.421 for frequency, which under
+    seed + 1000 is significantly positive (r = 0.421, p = 0.02), the opposite of the claim. Pooled over
     the two features r = -0.070 (p = 0.59), and -0.114 to -0.009 over the seeds. With the behavioural
-    index over the second half of the stimulus the pooled r is -0.298 (p = 0.021). With penalty 200 the
-    values under the claim's seed are -0.956 and -0.276, and over the second half of the stimulus -0.879
-    and -0.115. From model 249 r is -0.430 (p = 0.018) and -0.854, and from model 70 -0.623 and -0.656,
-    with pooled values of -0.507 and -0.587. So the anti-correlation holds for both features from two
-    of three base networks, loosely, and for location alone, tightly, from the code's own. The pulse is
-    given at the fixed point chosen with the engineered readout, as in the code. At the base network's
-    own fixed point single neural indices differ by up to 1.38, the pooled r is -0.626, and the values
-    by feature (-0.916 and 0.112) give the same outcome. Question for the paper's authors. Which base
-    networks, features, evidence strengths, number of trials and penalty were used for Figure 5c?
+    index over the second half of the stimulus the pooled r is -0.298 (p = 0.021). The weight of the behavioural
+    penalty is chosen from 0.02, 0.2, 2, 20 and 200, and is 2 in 3 of the 420 fits and 20 or 200 in the
+    rest. With the grid used for the rats (20, 200 and 2000) the values under the claim's seed are -0.925
+    and 0.095, and with the weight fixed at 200 they are -0.956 and -0.276 (p = 0.14), so the frequency
+    value depends on the penalty and the outcome does not. With the chosen penalty and the index over
+    the second half of the stimulus they are -0.879 and -0.115, and frequency is significantly negative
+    under seed + 1000 alone (r = -0.370, p = 0.044). From model 249 r is -0.430 (p = 0.018) and -0.854,
+    and from model 70 -0.623 and -0.656, with pooled values of -0.507 and -0.587. So with the chosen penalty
+    and the whole stimulus the anti-correlation holds for both features from two of three base networks,
+    loosely, and for location alone, tightly, from the code's own. It does not hold for both in every
+    variant. At penalty 200 location from model 249 has r = 0.271 (p = 0.15), and over the second half
+    of the stimulus location from model 249 (p = 0.19) and frequency from model 70 (p = 0.1) are not significant.
+    The pulse is given at the fixed point chosen with the engineered readout, as in the code. At the base
+    network's own fixed point single neural indices differ by up to 1.38, the pooled r is -0.626, and
+    the values by feature (-0.916 and 0.112) give the same outcome. Question for the paper's authors.
+    Which base networks, features, evidence strengths, number of trials and penalty were used for Figure
+    5c?
   deviations:
   - Assumed that the base network is the one handcraft_model.m loads (model 12), that the 30 networks
     run evenly over the share of direct input modulation (Figure 5c legend, engineered RNNs spanning the
-    vertical axis), and that each is simulated for 20,000 trials. The paper and its code do not state
-    these settings for the figure.
+    vertical axis), that each is simulated for 20,000 trials, and that the weight of the behavioural penalty
+    is chosen by 3-fold cross-validation from 0.02, 0.2, 2, 20 and 200, a grid that reaches lower than
+    the rats' 20, 200 and 2000. Both other choices, the rats' grid and a fixed 200, are shown and give
+    the same outcome. The paper and its code do not state these settings for the figure.
   - The claims file gives no criterion, and the paper does not say whether Figure 5c shows one feature
     or pools both. Reproduced is taken as r < 0 with p < 0.05 for both features in the code's base network,
     and partially reproduced for one. The pooled value is shown.
@@ -475,14 +508,17 @@ findings:
   statement: The Results (text for Fig. 5b) give a converging differential behavioural kernel a slope
     index above 0, while the Methods define a slope index below 0 as a decreasing difference. The code
     and the values of Figure 4 follow the Methods.
+  notebook: reproduce_pagan_2025.ipynb
+  output: claim:fig4-converging
 - kind: code_mismatch
   statement: The Methods say the behavioural kernels are fitted by ridge regression with a regulariser
     chosen by cross-validation. The published code penalises squared differences of neighbouring weights
     with a fixed weight of 200, and at that weight it gives the paper's saved kernels. The difference
-    matters. With a plain ridge the half-split correlation of Extended Data Figure 3g (r = 0.687) and
-    the correlation of Figure 5d (r = -0.606) fall outside 10% of the paper's values.
+    matters. With a plain ridge, its weight chosen by cross-validation under the claims' own seeds, the
+    half-split correlation of Extended Data Figure 3g (r = 0.687) and the correlation of Figure 5d (r
+    = -0.606) fall outside 10% of the paper's values.
   notebook: reproduce_pagan_2025.ipynb
-  output: claim:fig4-converging
+  output: finding-penalty-form
 - kind: code_mismatch
   statement: The computation of ExtDataFigure5ag.m on the paper's published kernels gives an average angle
     between the choice axes of the two contexts of 4.73 degrees, where the paper states 1.6.
@@ -507,8 +543,8 @@ findings:
   statement: Question on Figure 5c. The paper and its code do not say from which trained networks the
     30 engineered RNNs were made, whether one feature is shown or both are pooled, or the evidence strengths,
     number of trials and regression penalty of the simulated behaviour. This attempt used the code's base
-    network and 20,000 trials, and found the anti-correlation for location, and not for frequency or for
-    both pooled. What were the settings?
+    network, 20,000 trials and a cross-validated penalty, and found the anti-correlation for location,
+    and not for frequency or for both pooled. What were the settings?
   notebook: reproduce_pagan_2025.ipynb
   output: claim:fig5c-engineered-rnn
 - kind: methods_unavailable
@@ -524,7 +560,9 @@ findings:
   statement: Question on the behavioural kernels. The Methods describe a ridge regression with a cross-validated
     weight, and the code a penalty on differences of neighbouring weights fixed at 200. Which of them
     gave the published values of Extended Data Figure 3g (r = 0.58) and Figure 5d (r = -0.73)? This attempt
-    used the code's form, with which both are reproduced. With a plain ridge both would be partially reproduced.
+    used the code's form, with which both are reproduced. With a plain ridge both would be partially reproduced
+    under the claims' own seeds. Under one other seed the first would be reproduced, and under another
+    the second would not be reproduced.
   notebook: reproduce_pagan_2025.ipynb
   output: claim:fig5d-behaviour-neural
 - kind: code_mismatch
@@ -540,6 +578,15 @@ findings:
     say which units were left out.
   notebook: reproduce_pagan_2025.ipynb
   output: claim:fig1f-irrelevant-encoded
+- kind: selection_undocumented
+  about: paper
+  statement: The relative weights in the paper's per-session tables (bdir, bfreq in data/Sessions_trials)
+    all lie between 0 and 1, with 927 values exactly 1 and 39 exactly 0, so they appear to have been limited
+    to that range before the feature selection index was taken. Neither the Methods nor the published
+    code says so. It removes one session that the Methods' rule keeps, P059 170331a (location weight 1.112),
+    and with it r of Figure 5d at the code's penalty is -0.731 instead of -0.748.
+  notebook: reproduce_pagan_2025.ipynb
+  output: claim:session-link
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -657,8 +704,10 @@ verifications:
     outcome: not_reproduced
     reason: Under the criterion's contiguous-run rule, 67.8% of cells match one session, over 177 sessions.
       The rule causes this, not the data. (Problem 3, affects a conclusion) The contiguous-run rule has
-      no source in the paper, and it fails because 1,073 cells skip valid trials (median 9). "Not reproduced"
-      should be reported as a failure of the rule, not of the link.
+      no source in the paper, and it fails because 1,073 cells skip valid trials (median 9). Matching
+      by centre-poke time links 97.7% of cells to one session (194 sessions). With TaskSwitch4repeat added
+      it links 100% (197 sessions). "Not reproduced" should be reported as a failure of the rule, not
+      of the link.
     response: No change of outcome. The conclusion, notes, summary and README now say that it is a failure
       of the rule and not of the link. The rule was already put to a reader (questions/pagan-2025.yaml),
       who kept the criterion, so no new question was added.
@@ -681,12 +730,13 @@ verifications:
     outcome: reproduced
     reason: r = -0.741, p = 0.0024, within -0.73 +/- 0.073. The result is fragile. (Problem 1, affects
       a conclusion) Plain ridge gives r = -0.59 with cross-validated weights and about -0.62 at fixed
-      weights from 0.001 to 10, which is partially reproduced. (Problem 2, affects a conclusion) The outcome
-      depends on the fold seed. Seed + 2000 gives r = -0.567, p = 0.034, which is partially reproduced.
-      The cause is the three-value penalty grid, whose choice changes between seeds. (Problem 12) The
-      14-point correlation treats two features of one rat as independent, as the paper does, so its p
-      value is optimistic. It could not confirm that the neural measure uses pulses from the first half
-      of the stimulus.
+      weights from 0.001 to 10, which is partially reproduced. Frequency alone falls to about -0.2 to
+      -0.28. The code's penalty of 200 gives -0.73 on the same trials. (Problem 2, affects a conclusion)
+      The outcome depends on the fold seed. Seed + 2000 gives r = -0.567, p = 0.034, which is partially
+      reproduced. The cause is the three-value penalty grid, whose choice changes between seeds. (Problem
+      12) The 14-point correlation treats two features of one rat as independent, as the paper does, so
+      its p value is optimistic. It could not confirm that the neural measure uses pulses from the first
+      half of the stimulus.
     response: Outcome kept, now marked as resting on an assumption as well as on the seed. The plain ridge
       is shown under five seeds (r = -0.440 to -0.606, -0.606 under the claim's seed) and with fixed weights
       (-0.372 to -0.665; at 10 it meets the criterion), the chosen weights are printed per seed, and the
@@ -722,8 +772,9 @@ verifications:
     reason: Held-out slopes are positive with p < 0.05 for both features in both contexts, in all five
       seeds. (Problem 4, does not affect a conclusion) The claim is about FOF, but the test pools 163
       sessions that include the mPFC rats. P055 is absent from the array file, and this is not stated.
-      In FOF only, location in LOC gives p = 0.002, 0.018 and 0.069. Without P100 location in LOC is not
-      significant (p = 0.08 to 0.49). The result rests largely on one rat.
+      In FOF only, three of the four tests stay at p < 0.0001. Location in LOC gives p = 0.002, 0.018
+      and 0.069. Without P100 location in LOC is not significant (p = 0.08 to 0.49). The result rests
+      largely on one rat.
     response: No change of outcome. The FOF-only test and the one without P100 are now in the notebook
       under the five seeds and agree with the verifier's values, the absence of P055 is printed and recorded
       as a finding, and the conclusion says that the result leans on P100. The pooled test stays the main
@@ -737,8 +788,8 @@ verifications:
       the direction of the claim. SVM is the largest share in only 3 of 6 network-feature pairs.
     response: Still blocked. The reason stays not_runnable, as the claim is data elsewhere and the protocol
       keeps data_missing for claims on the dataset. The notebook now times a full training step, forward
-      and backward, which takes about 40 ms, so one network takes more than an hour and a smaller sample
-      does not fit the notebook limit either. It also prints the 3 of 6.
+      and backward, which takes 39 to 46 ms depending on the machine, so one network takes more than an
+      hour and a smaller sample does not fit the notebook limit either. It also prints the 3 of 6.
   - claim: fig5c-engineered-rnn
     agrees: true
     outcome: partially_reproduced
@@ -752,3 +803,186 @@ verifications:
       every network and seed. With the corrected fixed point it is -0.070 (p = 0.59) from the code's base
       network, and -0.626 at the earlier one, so the verifier's negative pooled value belongs to the uncorrected
       indices. Both are shown.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions, the helper modules, the claims file
+    and the attempt record. The dataset was not downloaded and the notebook not re-run; some checks were
+    run on the paper's GitHub files. docs/protocol.md and questions/pagan-2025.yaml were not in the verifier's
+    materials. It agreed with all 23 outcomes. No finding is rated critical, so none was reviewed as such;
+    it agreed with the severity of the six findings about the data and would not raise any to critical.
+    Report in transcripts/pagan-2025/verifier-2-report.md.
+  results:
+  - claim: session-link
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated. (Items 1 and 3.1) The P059 session 170331a passes only
+      because its location weight is 1.112 here and 1.000 in the paper's table. No published weight lies
+      outside 0 to 1, and 927 values are exactly 1, so the tables appear to be clipped. The notebook prints
+      both weights but does not give this reason. (Items 9 and 10, do not bear on a conclusion) The README's
+      3 to 8 minutes to stream and 5 to 6 to simulate were 8.8 each in this run. The data check says that
+      in one session of each rat the side port entered is the recorded choice, and for P167 the agreement
+      is 0.992.
+    response: No change of outcome. The notebook now prints the range of the published weights and the
+      selection with the weights here limited in the same way, which drops that session and no other.
+      The conclusion, the notes and a new finding (19) say so. The README's times are widened to 3 to
+      9 and 5 to 12 minutes, and the data check gives the 99.2% of P167.
+  - claim: subjects
+    agrees: true
+    outcome: partially_reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: trials-per-session
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: blocks-per-session
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: session-duration
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: block-min-30
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated. (Item 6, does not bear on a conclusion) The notebook
+      prints 1.0000, so the figure "99.998% of blocks" is not shown.
+    response: No change of outcome. The cell now prints the percentage to three decimals and the number
+      of blocks below 30 trials.
+  - claim: fig1c-20-rats
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: fig1c-context-selection
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: ed1e-switch-four-trials
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: ed2g-learning-2-5-months
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: fig4-converging
+    agrees: true
+    outcome: reproduced
+    reason: Holds under every seed and penalty shown. (Item 7, does not bear on a conclusion) The notebook
+      says the saved weights matched to within 0.004 and the record's fig4 notes say "0.006 or better",
+      and the cell prints at most 0.003, so the texts disagree. The large differences are in the intercepts,
+      or come from the extra P187 and P189 sessions. Printing kernels and intercepts separately would
+      fix this. (Section 4) Finding 9 names no cell, and finding 10 names one that shows neither the match
+      to the saved kernels nor r = 0.687 nor r = -0.606.
+    response: No change of outcome. Kernels and intercepts are printed apart, with P187 and P189 apart
+      from the 22 other rats, and the texts now give one figure, kernels to within 0.00001 in the 22 rats.
+      Finding 9 now names the cell with the slope indices of Figure 4. Finding 10 names a new cell, finding-penalty-form,
+      that prints the match and both correlations under each form.
+  - claim: fig4-loc-frq-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: Holds under every seed and penalty shown.
+    response: No change.
+  - claim: ed3g-halfsplit
+    agrees: true
+    outcome: reproduced
+    reason: The assumption on the penalty form is stated and reasonable. With the paper's own trials and
+      penalty 200, the kernels match the saved ones to within 4e-6 in all 24 rats. (Item 3) "Would be
+      partially reproduced with the plain ridge" holds under the claim's seed only. Seed + 2000 and fixed
+      weights of 100 and 1000 give reproduced. The conclusion covers the seed but not the fixed weights.
+    response: No change of outcome. The conclusion, summary, notes, README and findings 10 and 16 now
+      limit the statement to the claim's seed and give the seed and the fixed weights that differ.
+  - claim: ed4-bilateral-fof-impairs
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial. All 42,596 epochs are on at 25 mW. (C2) Which three optogenetic rats the paper used
+      stays open, as the information is only in figure images.
+    response: No change. The figure images are not in the text given to this attempt.
+  - claim: neural-link
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced. This is a failure of the criterion's rule, and it is now reported that way.
+      The contiguous-run rule has no source in the paper, as already recorded. The round 1 finding that
+      centre-poke times link 97.7% of cells, or 100% with TaskSwitch4repeat, was left out of the recorded
+      reason.
+    response: No change of outcome. The missing sentence was added to the round 1 reason.
+  - claim: units-per-rat
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: fig3h-neural-uncorrelated
+    agrees: true
+    outcome: reproduced
+    reason: Outputs meet the criteria as stated.
+    response: No change.
+  - claim: fig5d-behaviour-neural
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is reasonable, and the claim is correctly marked seed_sensitive. (Item 1, bears
+      on a conclusion) The record's "so the difference from the paper's -0.73 is not in the behaviour"
+      is not shown and is contradicted. The Methods' thresholds, penalty 200 and the paper's own session
+      selection give r = -0.732, p = 0.0029, against -0.748. The whole difference is one P059 session,
+      170331a (213 trials). (Item 2) "Only a weight of 10 meets the criterion" depends on that same session.
+      Without it, a ridge weight of 10 gives r = -0.623, p = 0.017. (Item 3) With the plain ridge, seed
+      + 4000 gives p = 0.116, which the criterion calls not reproduced, and the notebook gives the p value
+      without saying so. (Item 12) The record leaves out that combined_kernels.mat holds no settings.
+    response: No change of outcome. The sentence is removed. The notebook now repeats every fit without
+      170331a. Penalty 200 gives r = -0.731 (p = 0.0030), a ridge weight of 10 gives -0.622 (p = 0.018),
+      and all five seeds of the main fit meet the criterion. The verdict of the criterion is printed on
+      every line, the texts say that the plain ridge is not reproduced under seed + 4000, and the notes
+      say that the file holds no settings. The two missing sentences were added to the round 1 reason.
+  - claim: fig1e-choice-axis
+    agrees: true
+    outcome: reproduced
+    reason: Reasonable, low confidence. The Results name TDR for the 81.3%. By that wording only the first
+      value matches, and the record says so.
+    response: No change.
+  - claim: choice-axes-parallel
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced, 4.73° against 1.6°. (C4, C5) The per-rat angles stay open, as the information
+      is only in figure images, and so does the test of the angles against 0, which the criterion excludes.
+    response: No change.
+  - claim: fig1f-irrelevant-encoded
+    agrees: true
+    outcome: reproduced
+    reason: The assumption (held-out slope test) is reasonable. The outcome leans on P100. (Item 5) The
+      sentences on the test without P100 are correct but leave something out. Location when relevant is
+      not significant under any seed (p = 0.078 to 0.49, once with a negative slope), and frequency when
+      relevant fails under two of five. The recorded round 1 reason left out that three of the four FOF-only
+      tests stay at p < 0.0001.
+    response: No change of outcome. The conclusion and the notes now give the result for all four tests
+      without P100, and the missing sentence was added to the round 1 reason.
+  - claim: fig3a-trained-rnn-svm
+    agrees: true
+    outcome: blocked
+    reason: Blocked. not_runnable is reasonable given the timing. (Item 8, does not bear on a conclusion)
+      The record says a step takes "about 40 ms", and the notebook prints 46 ms. "About two weeks" is
+      printed as 16 days.
+    response: No change of outcome. The notes and the round 1 response now give the values the notebook
+      prints, 39 ms and 14 days in the last run, beside the 46 ms and 16 days of the run reviewed.
+  - claim: fig5c-engineered-rnn
+    agrees: true
+    outcome: partially_reproduced
+    reason: The assumptions are reasonable, but one choice is not stated. The behavioural penalty is chosen
+      from 0.02, 0.2, 2, 20 and 200, not from the 20, 200 and 2000 used elsewhere. The frequency result
+      depends on it, with r = 0.061 as run and -0.276 at penalty 200. (Item 4) "The anti-correlation holds
+      for both features from two of three base networks" holds only with the chosen penalty. At penalty
+      200, model 249 gives r = +0.271 for location. Over the second half of the stimulus, location in
+      model 249 (p = 0.19) and frequency in model 70 (p = 0.1) are not significant. No text says that
+      frequency in the main network is significantly positive under seed + 1000 (r = 0.421, p = 0.02).
+      (Item 11) The wording suggests that the second-half values use penalty 200.
+    response: No change of outcome. The grid is stated in the notebook, the helper and a deviation, and
+      the values with the rats' grid were added (-0.925 for location and 0.095 for frequency, so the same
+      outcome). The conclusion and the notes now give the limits of the sentence on the other base networks,
+      the positive value under seed + 1000 and the penalty of each value.

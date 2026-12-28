@@ -37,8 +37,13 @@ the differences from the paper's method.
 
 Two outcomes rest on the form of the penalty in the behavioural regression. The Methods describe a ridge regression, and the
 code penalises differences of neighbouring weights. The claims file takes the code's form, which gives the paper's
-saved kernels. With a plain ridge the correlation of the two halves (r = 0.687) and the correlation of behavioural and
-neural indices (r = -0.606) would be partially reproduced. The notebook shows both.
+saved kernels. With a plain ridge and the claims' own seeds the correlation of the two halves (r = 0.687) and the correlation of
+behavioural and neural indices (r = -0.606) would be partially reproduced. That varies with the seed. Of the four other
+seeds one gives reproduced for the first, and one gives not reproduced for the second. The notebook shows all of them.
+
+One session decides the last digits of the correlation of behavioural and neural indices. Session 170331a of P059 passes the
+selection here and not with the paper's published relative weights, which are limited to 0 to 1. Without it the code's
+penalty of 200 gives r = -0.731, the paper's -0.73, and all five seeds meet the criterion.
 
 The claim that links the published cells to sessions asks for a contiguous run of a session's valid trials, which
 67.8% of the cells meet. The outcome is a failure of that rule and not of the link. That rule is the claims file's and has no source in the paper; a reader was asked and kept
@@ -48,8 +53,8 @@ task protocols, and all 3,495 do when three TaskSwitch4repeat sessions of P100 a
 The attempt record, with the reasons and the differences from the paper's method,
 is [`attempts/pagan-2025-02.yaml`](../../attempts/pagan-2025-02.yaml).
 
-- `reproduce_pagan_2025.ipynb`: the analysis. It takes about 25 to 40 minutes on 4 cores: 3 to 8 to stream the
-  files, 12 to 20 to fit the behavioural kernels and 5 to 6 to simulate the networks.
+- `reproduce_pagan_2025.ipynb`: the analysis. It takes about 25 to 45 minutes on 4 cores: 3 to 9 to stream the
+  files, 12 to 20 to fit the behavioural kernels and 5 to 12 to simulate the networks.
 - `flexrats.py`: loading the sessions, the session selection, the behavioural kernels and slope indices,
   the paper's published tables and the matching of cells to sessions. Other notebooks on this dandiset
   can import it.

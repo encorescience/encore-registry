@@ -302,8 +302,15 @@ def simulate(net: dict, pulses: list, context: int) -> np.ndarray:
     return np.tanh(x) @ net["wO"] + net["bO"] > 0
 
 
+NETWORK_LAMBDAS = (0.02, 0.2, 2.0, 20.0, 200.0)     # an assumption: the paper gives no penalty for the simulated behaviour
+
+
 def network_indices(args) -> dict:
-    """Neural and behavioural slope indices of one engineered network, per feature."""
+    """Neural and behavioural slope indices of one engineered network, per feature.
+
+    The weight of the behavioural penalty is chosen from `NETWORK_LAMBDAS` ("behaviour"), and, on the same
+    folds, from the rats' `fr.LAMBDAS` ("behaviour_rats"); "behaviour200" has it fixed at the code's 200.
+    """
     net, loc, frq, dim, n_trials, seed = args
     rng = np.random.default_rng(seed)
     e = engineer(net, loc, frq, ((1 - dim) / 2, dim, (1 - dim) / 2))
@@ -311,14 +318,18 @@ def network_indices(args) -> dict:
     b = [p.reshape(n_trials, fr.N_BINS, 5).sum(2) for p in pulses]
     X = fr.design(np.stack([b[0] + b[1], b[2] + b[3], b[0] + b[2], b[1] + b[3]]))
     P = fr.smoothness_penalty()
-    theta, fixed, acc, lams = [], [], [], []
+    grid = NETWORK_LAMBDAS + (2000.0,)
+    theta, fixed, rats, acc, lams = [], [], [], [], []
     for c in (0, 1):
         y = simulate(e, pulses, c)
         ev = sum(s * p.astype(int).sum(1) for s, p in zip((1, 1, -1, -1) if c == 0 else (1, -1, 1, -1), pulses))
         acc.append(((y == (ev > 0))[ev != 0]).mean())
-        lam, _ = fr.choose_lambda(X, y, P, rng, lambdas=(0.02, 0.2, 2.0, 20.0, 200.0))
-        theta.append(fr.fit_kernel(X, y, lam, P))
-        fixed.append(fr.fit_kernel(X, y, fr.CODE_LAMBDA, P))
+        _, loss = fr.choose_lambda(X, y, P, rng, lambdas=grid)
+        lam, lam_rats = (min(g, key=lambda w: loss[grid.index(w)]) for g in (NETWORK_LAMBDAS, fr.LAMBDAS))
+        fit = {w: fr.fit_kernel(X, y, w, P) for w in {lam, lam_rats, fr.CODE_LAMBDA}}
+        theta.append(fit[lam])
+        rats.append(fit[lam_rats])
+        fixed.append(fit[fr.CODE_LAMBDA])
         lams.append(lam)
     out = {"DIM": dim, "acc_LOC": acc[0], "acc_FRQ": acc[1], "lam_LOC": lams[0], "lam_FRQ": lams[1]}
     own = [linearise(e, c, lin["points"]) for c, lin in enumerate((loc, frq))]
@@ -332,5 +343,6 @@ def network_indices(args) -> dict:
         out[f"neural0_{name}"] = float(np.polyfit(t, z / np.abs(z).max(), 1)[0])
         out[f"behaviour_{name}"] = fr.slope_index(d)
         out[f"behaviour2_{name}"] = fr.slope_index(d, 13)
+        out[f"behaviour_rats_{name}"] = fr.slope_index(fr.differential(*rats)[k])
         out[f"behaviour200_{name}"] = fr.slope_index(fr.differential(*fixed)[k])
     return out
