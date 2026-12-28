@@ -1,0 +1,1794 @@
+schema_version: 3
+id: huszar-2026-01
+datasets:
+- archive: dandi
+  id: 001880
+  version: 0.261007.1849
+  doi: 10.48324/dandi.001880/0.261007.1849
+  relation: primary
+- archive: dandi
+  id: '000552'
+  version: 0.261113.1035
+  doi: 10.48324/dandi.000552/0.261113.1035
+  relation: reuses
+paper: doi:10.1016/j.neuron.2026.07.023
+date: '2026-12-25'
+entry: huszar-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51786003536
+inputs:
+- what: The paper's analysis code, followed where the Methods are silent (contrastive PCA, subspace expression,
+    decoder, attributions, demixed PCA, stereotyped trajectories).
+  source: https://github.com/rhuszar/optotag_ca1ca3 at commit 4417252309eb1a858834fd1bebf4cbe5f4266f9e
+- what: gcPCA.m, orthogonal version 4.1, ported to Python.
+  source: https://github.com/SjulsonLab/generalized_contrastive_PCA at commit 23aa41db64b15c5c0889563656ccc91f6c6c6377
+- what: Details of the monosynaptic test that the Methods do not give (bz_cch_conv.m, bz_MonoSynConvClick.m).
+  source: https://github.com/buzsakilab/buzcode at commit e615663b2b100782d1f378580f6d7aaa35c12937
+- what: The spatial alternation recordings of Huszar et al. (2022), for figs4d-alternation-grows and figs4e-alternation-no-distance,
+    read from their NWB copy, dandiset 000552.
+  source: https://doi.org/10.48324/dandi.000552/0.261113.1035
+outcomes:
+- claim: cell-counts
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:cell-counts
+  measured:
+  - 5193
+  - 4212
+  - 976
+  - 3710
+  - 3059
+  - 651
+  notes: The files hold 5193 CA1 units (4212 pyramidal cells, 976 interneurons, 5 of unknown type) and
+    3710 CA3 units (3059 and 651). The CA3 counts are exact and the CA1 counts differ by at most 5.
+- claim: light-responsive-counts
+  outcome: partially_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:light-responsive-counts
+  measured:
+  - 379
+  - 276
+  notes: The stored labels mark 276 CA3 pyramidal cells, within tolerance of 277, and 379 in CA1, above
+    330 +- 33. The criterion names full reproduction only; one count of two within tolerance is recorded
+    as partly reproduced, a rule of the author's. Without the 17 cells flagged long_response_optoTag,
+    CA1 has 362, inside the tolerance, but the flag exists in 8 sessions only and the paper's count includes
+    long-latency cells. The labels are also set on 798 interneurons. In the 21 sessions with pulses, tests
+    recomputed here find 202 of the 219 labelled cells responsive to at least one light source and 20
+    of 1851 unlabelled cells. Whether the labels rest on a response to the cell's own source or to any
+    source is not settled. Among labelled CA1 cells the two give the same count in mouse 2 (50 of 52)
+    and mouse 6 (27 of 31), and in mouse 3 the cell's own source gives 4 of 16 and any source 15.
+  deviations:
+  - Stored labels are used, as the criterion says. Which of its two readings of the light sources they
+    follow, the cell's own shank or any source, could not be settled. The source names leave out shanks
+    of the CA3 units in 17 of the 21 sessions with pulses, 14 of the 35 sessions with labels have no pulses,
+    and only mouse 3 clearly tells the readings apart among CA1 cells.
+  - Partially reproduced is recorded because one of the two counts is within tolerance, a rule of the
+    author's; the criterion names only full reproduction.
+  assumed: true
+- claim: latency-classes
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-missing-pulses
+  notes: Not testable. Of 655 light-responsive pyramidal cells, 219 are in the 21 sessions whose files
+    hold light pulses, and all of them have two or more spikes within 20 ms of the light source that drives
+    them most. The other 14 sessions with labels have no pulses, and the stored flag for long latency
+    exists in 8 sessions. The mixture model on the 219 cells gives 151 short and 68 longer latencies with
+    the SD as jitter, and 121 and 98 with the interquartile range (paper 441 and 165). It is shown for
+    information and decides nothing. The paper's other data address, a lab server, no longer leads to
+    the data (fig8a-pv-sst-fractions).
+- claim: fig1d-sbd-correlation-behavior
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig1d-sbd-correlation-behavior
+  notes: At 100 ms the SBD minus DBD difference is 0.0034 [0.0020, 0.0049] in CA1, 0.0021 [0.0008, 0.0034]
+    for CA3-CA1 and 0.0062 [0.0036, 0.0088] in CA3. SBD is above DBD in all 30 smoothing windows in each.
+    By mouse the difference is positive in 20 of 21 cases. The effect is small, against mean correlations
+    of 0.002 to 0.036. The pairs are pooled, as in the paper. With one value per session the difference
+    stays above zero in CA1 (0.017 [0.003, 0.034]) and includes zero for CA3-CA1 (0.0006 [-0.0026, 0.0039])
+    and CA3 (0.0039 [-0.0004, 0.0085]).
+  deviations:
+  - Learning data are cut to trials, as the criterion says.
+- claim: figs1gh-sbd-correlation-spwr
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs1gh-sbd-correlation-spwr
+  notes: With all ripples of a rest, the differences are 0.0107, 0.0088 and 0.0112 in Rest 1 (CA1, CA3-CA1,
+    CA3) and 0.0098, 0.0110 and 0.0144 in Rest 2, with every interval above zero. With NREM ripples only
+    they are 0.0078 to 0.0118, again all above zero. With one value per session all six stay above zero,
+    and leaving out session 2_221102, whose ripple times are late, changes none of them.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - One session, 2_221102, has ripple times 3.34 s late; it is used as stored.
+- claim: figs1gh-spwr-correlation-unchanged
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs1gh-spwr-correlation-unchanged
+  notes: The interaction of birthdate and rest over all pairs has F(1,283579) = 2.53, p = 0.11 with all
+    ripples, and p = 0.55 with NREM ripples. The outcome rests on this test, which the criterion assumes
+    and which treats the two rests of a pair as independent. With rest as a repeated measure the same
+    data give F(1,140850) = 4.82, p = 0.028 with all ripples, and p = 0.39 with NREM ripples, so a paired
+    test on all ripples would not support the claim. The bootstrapped change over all pairs, also paired,
+    is 0.0011 [0.0001, 0.0020]. By region, with all ripples the difference grows in CA3-CA1 pairs (0.0021
+    [0.0007, 0.0035], p = 0.034 unpaired and 0.003 paired) and in CA3 pairs (0.0031 [0.0004, 0.0058],
+    p = 0.11 and 0.029). With NREM ripples it falls in CA1 pairs (-0.0022 [-0.0037, -0.0007], p = 0.045
+    unpaired and 0.005 paired). With one value per session the change over all pairs is 0.0045 [-0.0007,
+    0.0109].
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The choice of a two-way ANOVA is an assumption named in the criterion, and the outcome rests on it.
+    With rest as a repeated measure, a variant, the interaction is significant with all ripples (p = 0.028).
+  - One session, 2_221102, has ripple times 3.34 s late; it is used as stored.
+  assumed: true
+- claim: figs1ij-robust-sample-firing
+  outcome: partially_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs1ij-robust-sample-firing
+  notes: The difference stays above zero in 15 of 18 comparisons. The criterion names full reproduction
+    only; some comparisons holding is recorded as partly reproduced, a rule of the author's. In ripples
+    all 12 hold. In behavior, in the draw of the claim's seed, CA1 holds under both controls, CA3 only
+    with equal numbers, and CA3-CA1 under neither (0.0013 [-0.0005, 0.0030] with equal numbers, 0.0017
+    [-0.00003, 0.0035] matched for rate). Both controls draw DBD pairs at random. Over 200 draws with
+    equal numbers, the interval in behavior is above zero in 99% of draws for CA1, 71% for CA3-CA1 and
+    98% for CA3, with mean differences equal to those of all pairs, so the CA3-CA1 failure there is one
+    of power. Over 20 draws matched for rate it is above zero in 65%, 85% and none, so with matched rates
+    the results for CA1 and CA3-CA1 depend on the draw. With speed from the positions 4 of the 6 comparisons
+    in behavior hold.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The two controls, random DBD pairs to the number of SBD pairs and DBD pairs matched in geometric mean
+    rate, are the criterion's readings; the paper does not describe its own.
+  - Partially reproduced is recorded because some of the comparisons hold, a rule of the author's; the
+    criterion names only full reproduction.
+  assumed: true
+- claim: figs1efk-short-latency-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-missing-pulses
+  notes: 'Not testable in full: it needs the latency classes, which cannot be made for 14 of the 35 sessions
+    (latency-classes). Two partial tests are shown and decide nothing. In the 21 sessions with pulses,
+    with the SD as jitter, short-latency SBD pairs are above DBD pairs in ripples in all three regions
+    and both rests, and in behavior in CA1 (0.022 [0.015, 0.029]) and CA3 (0.013 [0.007, 0.019]) and not
+    for CA3-CA1 (0.0014 [-0.0015, 0.0043]). In the 8 sessions with the flag, 36 to 52 SBD pairs per region,
+    no interval leaves out zero.'
+- claim: trials-per-session
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:trials-per-session
+  measured: 34.19
+  notes: Completed trials average 34.2 per session (SEM 1.4), within 34.8 +- 2.5. With aborted trials
+    the mean is 34.8 (SEM 1.3), the paper's value. The paper's SEM of 2.5 is not matched by either.
+- claim: fig2c-learning-curve
+  outcome: partially_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig2c-learning-curve
+  notes: Four of six comparisons hold. The path falls from 7.0 m in trials 1-2 to 4.4 m in 3-4 and 2.8
+    m in 15-16. The rewarded fraction of bouts rises from 0.30 to 0.56 by trials 15-16, and the heading
+    angle falls by 7.9 degrees [3.2, 12.3]. At trials 3-4 neither the rewarded fraction (+0.05 [-0.02,
+    0.13]) nor the angle (-1.4 degrees [-5.3, 2.3]) has changed. With speed computed from the positions
+    three comparisons hold.
+  deviations:
+  - The files hold no bout labels, so a bout counts as rewarded when a consumption falls in it or before
+    the next bout (criterion, iii).
+  - The stored speed lags the positions by about half a second; speed from the positions is a variant.
+- claim: fig2d-memory-retrieval
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig2d-memory-retrieval
+  notes: Mice spend 16.2 s near the reward locations in Probe 2 and 9.8 s in Probe 1, a difference of
+    6.4 s [4.1, 8.7], positive in 33 of 42 sessions and on average in every mouse.
+- claim: figs2abc-previous-day-memory
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs2abc-previous-day-memory
+  notes: The 42 sessions give 13 pairs of consecutive days. Time near the previous day's locations is
+    1.7 s longer [-0.7, 4.0] in Probe 1 of the next day, with 92.5% of resamples above zero and 8 of 13
+    pairs positive. With speed from the positions it is 0.9 s [-1.3, 3.1]. The direction is the paper's,
+    and 13 pairs may be too few to show it.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The 23 further sessions the paper used for consecutive days are not in the dandiset.
+- claim: fig3a-new-old-subspaces
+  outcome: partially_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig3a-new-old-subspaces
+  measured: 11
+  notes: 'Contrastive PCA finds components for both rests in most sessions, 42 of 42 with the Methods''
+    rule and 39 of 42 with the code''s. With the 95th percentile rule, 446 of 7018 components exceed the
+    null in both rests, in 41 sessions, so the two sets are not separate. With the code''s rule none is
+    in both, and this holds by construction, as the rule gives a component to the rest where it explains
+    more: before that step 337 components are more than 2 SD above the null in both rests, in 39 sessions.
+    The partial outcome therefore rests on both subspaces being found and not on their separation. Fewer
+    than five are significant in 11 (Methods) and 14 (code) sessions, against the paper''s 6. These sessions
+    are all from three mice with few cells.'
+  deviations:
+  - The measured count is that of the Methods' rule, the first listed.
+  - A component above the null in both rests is given to the rest where it explains more, a tie-break
+    the Methods do not state (run_gcpca.m has it).
+  - gcPCA.m 4.1 was ported to Python with one whitening in place of repeated decompositions; the vectors
+    are the same.
+  - One session, 2_221102, has ripple times 3.34 s late; it is used as stored.
+  - Under the code's rule no component can be significant in both rests, by construction; the partial
+    outcome rests on that rule.
+  assumed: true
+- claim: figs3e-no-arousal-information
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs3e-no-arousal-information
+  notes: 'Classifiers on the new and old components do no better than on the shuffled PCA: for running,
+    -0.2 points [-0.4, 0.02] and -0.1 [-0.3, 0.1]; for NREM, 0.4 [-0.5, 1.6] and 0.1 [-0.7, 1.2]. PCA
+    is above the control in both (3.3 and 12.6 points). With balanced classes neither contrastive subspace
+    is above the control.'
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+  - The four further seeds and the balanced variant use 25 classifiers in place of 100, to save time.
+  - A linear kernel and random points, as the criterion says.
+- claim: fig4b-new-subspace-grows
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4b-new-subspace-grows
+  notes: Mean z rises from 0.095 in trials 1-15 to 0.282 in trials 15-30, by 0.196 [0.142, 0.251], in
+    38 of 40 sessions and in every mouse. The result is the same with the code's rule for significance
+    (0.192) and with speed from the positions (0.197).
+  deviations:
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+  - Two sessions with fewer than 15 trials give no late value.
+- claim: fig4c-probe-expression
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4c-probe-expression
+  notes: Mean z is -0.071 [-0.109, -0.037] in Probe 1, 0.152 [0.108, 0.194] in Learning and 0.120 [0.081,
+    0.159] in Probe 2. Two of eight mice have a positive mean in Probe 1. Both variants agree.
+  deviations:
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+- claim: fig4e-near-reward-learning
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4e-near-reward-learning
+  notes: For bouts that end in reward, z is 0.325 within 5 cm of the reward and 0.170 beyond 30 cm, a
+    difference of 0.155 [0.079, 0.225]. For all running bins it is 0.248 [0.194, 0.303]. One of eight
+    mice shows no difference in the first reading.
+  deviations:
+  - Which running bouts enter the distance measure is open (M7); bouts that end in a consumption, reading
+    (a), are the main result as the claims file advises, and all running bins of a trial, reading (b),
+    are shown.
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+- claim: fig4d-backward-shift
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4d-backward-shift
+  notes: 'The farthest 5 cm bin with z above zero moves out with trial (rho 0.51, p = 0.004), and z at
+    25-30 cm is 0.128 higher [0.037, 0.217] in late than in early trials. Both hold for all running bins
+    too. The rise is not specific to far bins: it is 0.226 at 0-5 cm and smaller, 0.128, at 25-30 cm,
+    so the map shows growth at every distance.'
+  deviations:
+  - Which running bouts enter the distance measure is open (M7); bouts that end in a consumption, reading
+    (a), are the main result as the claims file advises, and all running bins of a trial, reading (b),
+    are shown.
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+  - The paper gives no measure for the shift; both readings of the criterion are run.
+  assumed: true
+- claim: fig4d-no-interaction
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4d-no-interaction
+  notes: With mouse averages the interaction has F(145,1258) = 0.52, p = 1, close to the paper's F(145,1260)
+    = 0.42. For all running bins it is F(145,1260) = 0.47, the paper's degrees of freedom. Session averages
+    also give none.
+  deviations:
+  - Which running bouts enter the distance measure is open (M7); bouts that end in a consumption, reading
+    (a), are the main result as the claims file advises, and all running bins of a trial, reading (b),
+    are shown.
+  - Values are mouse averages, as the paper's degrees of freedom imply (M11).
+- claim: fig4f-retrieval-correlation
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4f-retrieval-correlation
+  measured:
+  - 0.005
+  - 4.0
+  notes: 'Retrieval does not follow z in Probe 2: slope 4.0 s per unit [-14.9, 22.9], R2 0.005 (paper
+    52.1 [4.8, 99.5] and 0.11). In percent of the 4 minutes the slope is 1.7 [-6.2, 9.5]. The variants
+    give R2 of 0.006 and 0.002, and leaving out one mouse at a time gives slopes from -10 to 10 s.'
+  deviations:
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+  - The unit of retrieval is not stated; seconds is given as measured.
+- claim: figs4b-no-correlation-other-subsessions
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs4b-no-correlation-other-subsessions
+  notes: The slope of retrieval on z is 15.8 s [-3.9, 35.5] for Probe 1 and -1.0 s [-18.3, 16.3] for Learning,
+    and both intervals include zero. As no relation is found in Probe 2 either (fig4f-retrieval-correlation),
+    this does not set the probes apart as the paper does.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+- claim: fig4f-near-reward-probe2
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig4f-near-reward-probe2
+  notes: In Probe 2 z is higher by 0.188 [0.099, 0.280] within 5 cm of the learned locations than beyond
+    30 cm, over 41 sessions and in every mouse on average. The same places show no such difference in
+    Probe 1 (-0.058 [-0.147, 0.028]).
+  deviations:
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+  - One session has no bins in one of the ranges.
+- claim: figs4d-alternation-grows
+  outcome: reproduced
+  notebook: alternation.ipynb
+  output: claim:figs4d-alternation-grows
+  notes: In the alternation task z is 0.076 higher [0.049, 0.106] in the second than in the first half
+    of the trials, in 52 of 64 sessions and on average in all 11 mice. The regression of z on trial number
+    has a slope of 0.0056 [0.0048, 0.0064]. The 42 sessions whose home cage periods are listed in the
+    files give 0.087 [0.051, 0.126], and the 59 sessions with 20 or more rewarded trials 0.078 [0.049,
+    0.109].
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The data are read from DANDI:000552, the NWB copy of the recordings, in place of the Zenodo record
+    the paper names; 64 sessions qualify where the paper used 52, whose list is not given.
+  - Where the files list no home cage epoch, the time between the maze and the neighbouring epochs, or
+    the first light pulses, is taken.
+  - Speed is computed from the positions, as none is stored.
+  - Sessions with fewer than 100 ripples in a rest are left out, a floor of the author's for a stable
+    correlation matrix (one session). Five sessions have fewer than the paper's 20 trials; leaving them
+    out changes nothing.
+- claim: figs4e-alternation-no-distance
+  outcome: reproduced
+  notebook: alternation.ipynb
+  output: claim:figs4e-alternation-no-distance
+  notes: Along the track z is 0.306 within 5 cm of the upcoming reward and 0.328 beyond 30 cm, a difference
+    of -0.023 [-0.085, 0.042]. In the plane it is -0.031 [-0.098, 0.035]. In the 59 sessions with 20 or
+    more rewarded trials it is -0.034 [-0.098, 0.031].
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The data are read from DANDI:000552, in place of the Zenodo record the paper names; 64 sessions where
+    the paper used 52.
+  - The reward position of a trial is where the mouse was at the stored reward event, and only bins before
+    it count.
+- claim: figs4ij-reward-component-probe2
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs4ij-reward-component-probe2
+  notes: The reward component is higher near the reward locations in Probe 2 (6.3 Hz [3.7, 9.2]) and also
+    in Probe 1 (2.8 Hz [1.7, 4.0]), where the claim expects no effect. The Probe 2 effect is the larger.
+    The trial component shows no such effect in Probe 2 (-0.7 Hz [-1.9, 0.7]). Trajectories to the first
+    reward give the same result.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The "forward arm" of a trial is not defined for this task; both readings of M16 are run and agree.
+  - The mean stereotyped path is taken over paths resampled to 100 points, a choice the paper does not
+    state.
+- claim: figs4l-reward-component-rest2
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs4l-reward-component-rest2
+  notes: Energy of the reward component is 0.057 higher in Rest 2 than in Rest 1 for trajectories to the
+    second reward [-0.025, 0.138], and 0.067 for trajectories to the first [-0.002, 0.133]. The direction
+    is the paper's, and both intervals include zero. The trial component falls (-0.067 [-0.142, -0.0004])
+    or does not change (0.002).
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - Reading (a) of M16, trajectories to the second consumption, is adopted for all seeds because it covers
+    the whole trial as the claims file defines it.
+  - One session, 2_221102, has ripple times 3.34 s late; it is used as stored.
+  assumed: true
+- claim: figs4k-reward-component-overlap
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs4k-reward-component-overlap
+  notes: The overlap of the reward encoder with the new subspace exceeds shuffled identities by 0.105
+    [0.079, 0.131], and that with the old subspace does not (-0.011 [-0.032, 0.010]). Random vectors as
+    chance and the other trajectories agree. The trial component overlaps with neither.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - Both readings of the trajectories (M16) and of chance are run and agree.
+- claim: figs5b-components-not-place-tuned
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs5b-components-not-place-tuned
+  notes: 'Cells with high weights on one principal component have more similar maps than other pairs (0.024,
+    or 0.105 for weights beyond 2 SD). For the new and old components the difference is much smaller but
+    above zero: 0.0039 [0.0031, 0.0047] and 0.0026 [0.0018, 0.0033], or 0.0106 and 0.0048 beyond 2 SD.
+    With one value per session, the new subspace shows none (0.0008 [-0.0028, 0.0042]) and the old a small
+    one. The contrast with PCA is present; the absence is not, over some 766,000 pairs.'
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The four further seeds use 1000 resamples in place of 5000, to save time.
+- claim: figs3fh-remapping
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs3fh-remapping
+  notes: Of 1175 cells with a place field in either probe, 26.7% have a map correlation between probes
+    no higher than the 95th percentile of different cells, and 79.7% have a field in one probe only. Both
+    are above a quarter, the first by little. A control within a probe tells the two apart. Between halves
+    of one probe 2.3% and 2.9% of cells have a correlation no higher than chance, against 34% and 27%
+    between halves of the two probes, so the first measure shows a change between probes. A field in one
+    half only occurs in 93% and 90% within a probe and 95% and 94% between probes, so with this field
+    criterion the second measure mostly reflects noisy maps.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - '"Many" is read as more than a quarter, the criterion''s assumption.'
+  - The outcome rests on the first measure, the map correlation. The second, a field in one probe only,
+    is as frequent between halves of one probe.
+  assumed: true
+- claim: figs3i-learning-map-like-probe2
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs3i-learning-map-like-probe2
+  notes: The Learning map of a cell correlates 0.017 more [0.006, 0.029] with its Probe 2 map than with
+    its Probe 1 map (0.515 against 0.498, 1577 cells). The difference is small, and the population vector
+    correlation shows none (-0.001 [-0.032, 0.028]).
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The criterion accepts either of two measures; they disagree, and the cell-wise map correlation, listed
+    first, carries the outcome.
+  assumed: true
+- claim: figs3j-remapping-unrelated-to-retrieval
+  outcome: reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs3j-remapping-unrelated-to-retrieval
+  notes: The slope of retrieval on the Probe 2 minus Probe 1 map similarity is -2.7 s [-42.1, 36.6], R2
+    0.000. With the population vector correlation it is 6.8 s [-17.8, 31.4].
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+- claim: figs2d-old-subspace-previous-day
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:figs2d-old-subspace-previous-day
+  notes: Over 13 pairs of days the slope of exploration on old-subspace expression is -2.1 s [-35.5, 31.2],
+    R2 0.002. The interval is wide, and this small sample could not rule out a relation.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The 23 further sessions the paper added for this analysis are not in the dandiset.
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+- claim: figs5a-pca-decodes-better
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:figs5a-pca-decodes-better
+  notes: Mean test error is 17.1 cm for the new subspace, 18.2 for the old and 12.1 for PCA. The new decoder
+    is worse than PCA by 5.0 cm [4.4, 5.5] and the old by 6.1 [5.3, 6.8], in every mouse. Training and
+    test bins are drawn at random from smoothed activity, as in the paper's code, so neighbouring bins
+    fall in both and the errors are optimistic for all three.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - The hyperparameters of the Gaussian processes come from 2000 random training bins, the active set
+    MATLAB's fitrgp takes by default for this fit method. Session 2_221102 is trained on 4469 bins in
+    place of 5000.
+- claim: fig5c-new-decoder-near-reward
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:fig5c-new-decoder-near-reward
+  notes: Near rewards the new decoder's error is lower than the old one's by 2.7 cm [2.0, 3.4], and lower
+    than its own error far from rewards by 2.8 cm [1.7, 3.8]. The criterion does not test the claim's
+    word "only". The old decoder's error is also lower near rewards (-1.0 cm [-2.2, 0.06], and -3.0 [-4.3,
+    -1.7] over all running bins), and so is that of PCA (-1.7 [-2.7, -0.8]). Compared directly, the drop
+    near rewards is larger for the new decoder than for the old by 1.7 cm [1.0, 2.5] and than for PCA
+    by 1.1 [0.5, 1.7].
+  deviations:
+  - Which running bouts enter the distance measure is open (M7); bouts that end in a consumption, reading
+    (a), are the main result as the claims file advises, and all running bins of a trial, reading (b),
+    are shown.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - The hyperparameters of the Gaussian processes come from 2000 random training bins, the active set
+    MATLAB's fitrgp takes by default for this fit method. Session 2_221102 is trained on 4469 bins in
+    place of 5000.
+- claim: fig5d-no-interaction
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:fig5d-no-interaction
+  notes: With mouse averages the interaction has F(145,1258) = 0.19 for the new and 0.25 for the old decoder,
+    p = 1 for both. Over all running bins they are 0.13 and 0.16 with the paper's degrees of freedom,
+    against its 0.14 and 0.12.
+  deviations:
+  - Which running bouts enter the distance measure is open (M7); bouts that end in a consumption, reading
+    (a), are the main result as the claims file advises, and all running bins of a trial, reading (b),
+    are shown.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - Values are mouse averages, as the paper's degrees of freedom imply (M11).
+- claim: fig6a-sbd-coordinated-new
+  outcome: not_reproduced
+  notebook: decoders.ipynb
+  output: claim:fig6a-sbd-coordinated-new
+  notes: In the last decile of z the importance weights of SBD pairs correlate no more than those of DBD
+    pairs (0.1686 against 0.1712, difference -0.0026 [-0.0053, 0.00001]). Over all test bins the difference
+    is -0.0048 [-0.0075, -0.0023]. SBD is higher in one of seven mice. By seed of the decoder the difference
+    in the decile is -0.0026, 0.0035, 0.0010, 0.0026 and 0.0021, and the claim is reproduced under the
+    second and fourth. The baseline decides the result. With numerical zero in place of each cell's minimum
+    the difference is 0.0046 [0.0021, 0.0073] and the claim is reproduced under all five seeds. With one
+    value per session neither baseline shows it (-0.0005 [-0.0156, 0.0186] and -0.0074 [-0.0153, 0.0004]).
+  deviations:
+  - The baseline is each cell's minimum reconstructed value, as in the paper's code (M9; getAttribution_hpc.m,
+    lines 11-12 and 68-70). The Methods say zero population activity. Numerical zero is a variant and
+    gives reproduced under all five seeds.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  seed_sensitive: true
+  assumed: true
+- claim: figs6b-no-difference-old
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:figs6b-no-difference-old
+  notes: In the first decile of z the old decoder's weights show no difference, -0.0014 [-0.0038, 0.0009],
+    nor over all test bins (-0.0001 [-0.0025, 0.0023]). The difference between the new and the old decoder's
+    effects is -0.0012 [-0.0047, 0.0024], so the two decoders are not told apart here. By seed the difference
+    is -0.0014, -0.0059, 0.0010, 0.0009 and -0.0006, and under the second its interval leaves out zero,
+    with SBD below DBD. With a baseline of numerical zero it is 0.0035 [0.0011, 0.0059] and the claim
+    is not reproduced under any of the five seeds.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - The baseline of the importance weights is each cell's minimum reconstructed value, as in the paper's
+    code (M9); with numerical zero, a variant, the claim is not reproduced under any of the five seeds.
+  seed_sensitive: true
+  assumed: true
+- claim: figs6cd-similar-loadings
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:figs6cd-similar-loadings
+  notes: 'Among SBD cells the absolute loadings on new and old components do not differ (-0.0002 [-0.0010,
+    0.0006]), nor do the correlations of reconstructed activity (0.0016 [-0.0053, 0.0085]). Read as SBD
+    against DBD, loadings do differ: light-responsive cells load less on both subspaces (-0.0030 and -0.0028),
+    while the correlations do not.'
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - Reading (a), new against old within SBD cells, is judged, as the criterion says.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces.
+- claim: fig6b-coordination-expands
+  outcome: not_reproduced
+  notebook: decoders.ipynb
+  output: claim:fig6b-coordination-expands
+  notes: 'Early in Learning SBD pairs are not more coordinated at 0-5 cm: -0.0089 [-0.0134, -0.0044] in
+    the new-subspace decile and -0.0055 [-0.0089, -0.0022] over all test bins. No distance bin has SBD
+    above DBD, early or late, in either. For distances over all running bins, the other reading of M7,
+    the result is the same under the claim''s seed. Under the five seeds the decile gives partially reproduced
+    once (the third) with bouts that end in reward, and three times (the second, third and fifth) with
+    all running bins. With a baseline of numerical zero the claim is partially reproduced under the claim''s
+    seed in both, again without the early effect. The far bins rest on few sessions in the decile, 4 to
+    10 of 35 at 20-30 cm early for bouts that end in reward.'
+  deviations:
+  - No test is given in the paper; the criterion's readings are run. A distance bin counts when the interval
+    of its difference lies above zero.
+  - Which running bouts enter the distance measure is open (M7); bouts that end in a consumption, reading
+    (a), are the main result as the claims file advises, and all running bins of a trial, reading (b),
+    are shown.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - The baseline of the importance weights is each cell's minimum reconstructed value, as in the paper's
+    code (M9); with numerical zero, a variant, it is partially reproduced under the claim's seed.
+  assumed: true
+  seed_sensitive: true
+- claim: fig6c-ca1-not-ca3
+  outcome: not_reproduced
+  notebook: decoders.ipynb
+  output: claim:fig6c-ca1-not-ca3
+  notes: Under the claim's seed SBD pairs are not more coordinated in CA1 (0.0016 [-0.0028, 0.0060]) or
+    across CA3-CA1 (-0.0062 [-0.0100, -0.0022]); CA3 shows no effect either (-0.0039 [-0.0111, 0.0030]).
+    The outcome depends on the seed. The CA1 difference is 0.0016, 0.0113, 0.0085, 0.0123 and 0.0085,
+    and under the other four seeds the claim is partially reproduced, as CA1 is above zero and CA3 is
+    not; CA3-CA1 is negative under all five. The CA1 effect is positive in two of seven mice, and with
+    one value per session it is -0.027 [-0.061, 0.0003]. With a baseline of numerical zero CA1 (0.0079
+    [0.0038, 0.0121]) and CA3 (0.0113 [0.0041, 0.0187]) are both above zero, and the claim is not reproduced
+    under any seed.
+  deviations:
+  - The baseline of the importance weights is each cell's minimum reconstructed value, as in the paper's
+    code (M9); with numerical zero, a variant, CA1 and CA3 are above zero, and the claim is not reproduced
+    under any seed.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  seed_sensitive: true
+- claim: figs1l-short-latency-coordination
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-missing-pulses
+  notes: 'Not testable in full: it needs the latency classes, which cannot be made for 14 of the 35 sessions
+    (latency-classes). Two partial tests are shown in decoders.ipynb and decide nothing. In the 21 sessions
+    with pulses, with the SD as jitter, short-latency SBD pairs are less coordinated than DBD pairs (-0.019
+    [-0.037, -0.001]), and more with a baseline of numerical zero (0.035 [0.018, 0.052]). In the 8 sessions
+    with the flag, 115 SBD pairs, neither interval leaves out zero.'
+- claim: fig6d-region-order
+  outcome: not_reproduced
+  notebook: decoders.ipynb
+  output: claim:fig6d-region-order
+  notes: Among SBD pairs the mean correlation is highest in CA1 (0.1747), and CA3-CA1 (0.1639) and CA3
+    (0.1670) do not differ (-0.0031 [-0.0108, 0.0047]). The paper has CA3-CA1 highest and CA3 lowest.
+    CA1 is highest under all five seeds; under the second, third and fourth CA3 is lowest, by less than
+    0.005, which counts as partially reproduced. With a baseline of numerical zero CA3-CA1 is lowest under
+    all five seeds.
+  deviations:
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - The baseline of the importance weights is each cell's minimum reconstructed value, as in the paper's
+    code (M9); with numerical zero, a variant, it is not reproduced under any seed.
+  seed_sensitive: true
+- claim: figs6e-shuffle-error
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:figs6e-shuffle-error
+  notes: Against shuffles of nonresponsive cells of either region, shuffling SBD CA1 cells gives a lower
+    error (-0.23 cm [-0.36, -0.13]) and shuffling SBD CA3 cells a similar one (0.02 [-0.02, 0.06]). Against
+    cells of the same region both are lower (CA1 -0.072 [-0.118, -0.025], CA3 -0.073 [-0.139, -0.008]),
+    so the CA1 effect holds in both readings and the CA3 part in one.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - The control is not described; both readings of the criterion are run and the outcome rests on the
+    second, controls from either region.
+  - Error is measured on 500 random test bins per session, and the further seeds use 30 shuffles, to save
+    time.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  assumed: true
+- claim: figs6fg-error-growth
+  outcome: reproduced
+  notebook: decoders.ipynb
+  output: claim:figs6fg-error-growth
+  notes: In the 24 sessions with a slope for both regions, error grows by 0.026 cm per cell less [0.010,
+    0.044] for SBD CA1 than for SBD CA3 cells. One slope over all sessions gives the same direction without
+    significance (-0.011 [-0.036, 0.011]), as does the unpaired comparison of sessions.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - How growth is measured is not stated; the slope per session, paired, carries the outcome.
+  - Ten shuffles per number of cells (five for the further seeds) on 500 random test bins, to save time.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  assumed: true
+- claim: fig7b-interneuron-modulation
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig7b-interneuron-modulation
+  measured:
+  - 45.7
+  - 57.0
+  - 43.0
+  - 50.1
+  - 49.9
+  notes: 'With Learning bins 45.7% of interneurons are modulated by z, just below the tolerance of 51.1
+    +- 5.1. Of these 57.0% are in CA1 and 43.0% in CA3, and 50.1% are positively modulated, all within
+    tolerance. With the bins of all three subsessions 52.9% are modulated, within tolerance, but 48.1%
+    positively, 0.9 points below the tolerance of 54.5 +- 5.5, and 51.9% negatively, 1.8 points above
+    that of 45.5 +- 4.6. The result is marginal, and it changes with the lag of the stored speed corrected.
+    With speed from the positions the bins of all three subsessions give 52.7% modulated, 58.3% of them
+    in CA1 and 41.7% in CA3, 52.2% positive and 47.8% negative, all within tolerance, so the claim would
+    be reproduced, and the same holds under all five seeds. The outcome is that of the stored speed, which
+    every claim here is judged on. With the stored speed the outcome depends on the seed of the contrastive
+    PCA null: under the five seeds it is not reproduced three times, reproduced once and partially reproduced
+    once, with 45.7 to 47.2% modulated and 48.8 to 50.7% positive for Learning bins, and 52.4 to 53.6%
+    and 47.2 to 48.3% for all three.'
+  deviations:
+  - Both readings of the period (M14) are run; the first is given as measured.
+  - The subspaces are those of the permutation seed of fig3a-new-old-subspaces, which the claims share;
+    its four further seeds stand in for this claim's in the subspaces, and this claim's own seeds drive
+    the bootstrap.
+  - The stored speed is used, for the running threshold and as the covariate of the GLM, though it lags
+    the positions by half a second. Speed from the positions is a variant, and with it the claim would
+    be reproduced under all five seeds.
+  seed_sensitive: true
+- claim: fig7d-convergence-by-modulation
+  outcome: partially_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig7d-convergence-by-modulation
+  notes: 'With Learning bins and the recording before the light pulses, the order is as in the paper for
+    CA3-CA1 (0.6 points on positive, -0.6 on negative interneurons) and for CA3 (-3.7 and -0.6). In CA1
+    it is the reverse: SBD pairs converge less on positively modulated interneurons (-4.2 [-5.7, -2.6])
+    and more on negatively modulated ones (3.9 [2.4, 5.5]). With the GLM on all subsessions only CA3 keeps
+    the order. With a stricter connection threshold (p < 0.0001) CA3-CA1 pairs converge more on positive
+    interneurons (3.5 [2.6, 4.3]). With speed from the positions the order holds for the same two regions,
+    and the outcome is the same.'
+  deviations:
+  - Readings (a) of M12 and M14, the first listed and the one the claims file judges elsewhere, are adopted;
+    the other readings give a different outcome for the GLM on all subsessions.
+  - Connections follow the Methods as written, with the hollow fraction (0.6), edge reflection and treatment
+    of same-shank pairs taken from buzcode; the recording period is open and both readings are run.
+  assumed: true
+- claim: interneurons-with-sbd-input
+  outcome: partially_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:interneurons-with-sbd-input
+  measured:
+  - 69.4
+  - 74.4
+  notes: 'More CA3 than CA1 interneurons receive SBD input under every reading, as in the paper, but the
+    percentages are far higher: 69.4% and 74.4% against 38.4% and 47.5%. The test as written connects
+    16.9% of all pairs, and 9% to 47% by session. The rate is highest on one shank: on average over sessions
+    53.8% of same-shank pairs are connected and 15.6% of pairs on different shanks. Most connected pairs,
+    64.0%, are still on different shanks, as 87% of the pairs tested are. Correlograms mirrored in time
+    give 2.1%, and leaving out the spikes in ripples 19.4% against 20.5%, so neither chance nor ripples
+    explain it. By region the test connects 22.6% of CA1 pairs, 35.5% of CA3 pairs, 7.5% from CA3 to CA1
+    and 1.9% from CA1 to CA3. Requiring p < 1e-6 in both tests gives SBD input to 45.3% and 50.6%. The
+    cause of the excess was not found.'
+  deviations:
+  - Connections follow the Methods as written, with the hollow fraction (0.6), edge reflection and treatment
+    of same-shank pairs taken from buzcode; the recording period is open and both readings are run.
+- claim: fig7e-ca1-indegree
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig7e-ca1-indegree
+  measured:
+  - 0.003
+  - -0.02
+  notes: 'Gain does not rise with SBD in-degree in CA1: slope -0.020 % per input [-0.153, 0.114], R2 0.003,
+    and no reading or connection threshold gives a positive slope whose interval leaves out zero. Limited
+    to in-degrees with five or more interneurons it is 0.026 [-0.112, 0.164], and with speed from the
+    positions 0.034 [-0.088, 0.156]. In-degree reaches 31 here, where the paper''s intervals fit about
+    6 to 8 points, so the connections differ from the paper''s.'
+  deviations:
+  - Connections follow the Methods as written, with the hollow fraction (0.6), edge reflection and treatment
+    of same-shank pairs taken from buzcode; the recording period is open and both readings are run.
+  - Slope in percent gain per input.
+- claim: fig7e-ca3-indegree
+  outcome: not_reproduced
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:fig7e-ca3-indegree
+  notes: The averages per in-degree give a positive slope in CA3, 0.129 [0.050, 0.207], R2 0.34, where
+    the paper finds none. The slope rests on high in-degrees with few interneurons each, mostly one to
+    four. Limited to the 12 in-degrees with five or more it is -0.006 [-0.134, 0.122], which agrees with
+    the paper. A fit to the 601 single interneurons gives 0.097 [-0.060, 0.253], and at connection thresholds
+    of p < 1e-5 and stricter the slope's interval includes zero. With speed from the positions the slope
+    is 0.103 [0.033, 0.172]. The outcome follows the criterion's first reading, one point per in-degree.
+  deviations:
+  - Connections follow the Methods as written, with the hollow fraction (0.6), edge reflection and treatment
+    of same-shank pairs taken from buzcode; the recording period is open and both readings are run.
+  - Every in-degree enters the regression with equal weight, as the criterion says, also those with one
+    interneuron; limited to in-degrees with five or more the slope's interval includes zero.
+- claim: figs7d-convergence-coordination
+  outcome: partially_reproduced
+  notebook: decoders.ipynb
+  output: claim:figs7d-convergence-coordination
+  notes: Outside the light-responsive cells, highly convergent CA1 pairs have more correlated weights
+    than pairs without convergence (0.019 [0.017, 0.021]), and CA3 pairs do not (-0.0013 [-0.0036, 0.0011]),
+    as in the paper. CA3-CA1 pairs do not either (-0.0030 [-0.0117, 0.0061]); only 794 of them reach the
+    high range, a Jaccard index of 0.8. The five seeds agree. The outcome depends on the percentile. The
+    claims file takes the 80th percentile of the indices above zero, which gives cutoffs of 0.80 and 0.75,
+    where the paper says roughly 0.5. An index of 0.5 or more is reached by 50.5% of the pairs above zero
+    and by 18.1% of all pairs with an index, so the paper's cutoff fits a percentile over all pairs with
+    an index better. Taken over those it is 0.40, CA3-CA1 pairs then show the effect (0.0081 [0.0046,
+    0.0115]), and the claim is reproduced under all five seeds. With a baseline of numerical zero it is
+    not reproduced under any, and with speed from the positions (third notebook) it is reproduced.
+  deviations:
+  - The supplementary panel was not supplied, so its test and numbers are not known.
+  - Connections follow the Methods as written, with the hollow fraction (0.6), edge reflection and treatment
+    of same-shank pairs taken from buzcode; the recording period is open and both readings are run.
+  - Pairs in which neither cell projects to a positively modulated interneuron have no Jaccard index and
+    are left out; counting them as zero is a variant.
+  - The subspaces are those of the first permutation seed of fig3a-new-old-subspaces; the five seeds vary
+    the decoder's random draws (shared by the decoder claims, from the seed of fig5c-new-decoder-near-reward)
+    and the bootstrap.
+  - High convergence is the 80th percentile of the indices above zero, as the claims file says (cutoffs
+    of 0.80 and 0.75). The assumption is doubtful, as the paper's cutoff of about 0.5 fits a percentile
+    over all pairs with an index better. Taken over those it is 0.40, and the claim is reproduced under
+    all five seeds. A reader is asked (questions/huszar-2026.yaml).
+  - The baseline of the importance weights is each cell's minimum reconstructed value, as in the paper's
+    code (M9); with numerical zero, a variant, it is not reproduced under any seed.
+  assumed: true
+- claim: fig8a-pv-sst-fractions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+- claim: fig8b-pv-convergence
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+- claim: fig8b-sst-convergence
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+- claim: pv-sst-with-sbd-input
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+- claim: fig8c-pv-ca1-indegree
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+- claim: fig8c-pv-ca3-indegree
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+- claim: fig8d-sst-indegree
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+  notes: 'Not testable from the dandiset: the files hold no PV or SST labels, and no waveforms from which
+    the classifier''s features could be computed; the paper links no trained classifier. The paper also
+    names a lab server, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/. On 2026-12-25 the
+    address redirected to a general page of the lab''s shared data that does not list this dataset.'
+findings:
+- kind: other
+  severity: critical
+  about: data
+  statement: In session iuvE14_cagCre_ef1aDIOchr2_2_221102 the ripple times are 3.34 s late against the
+    spikes. At the stored times the units fire no more than at other times (304 to 363 Hz over all units);
+    with the ripples moved 3.34 s earlier they fire at 1255 to 1484 Hz, with the same shift in each quarter
+    of the recording. Position is aligned with the spikes to about half a second (the notebook's data
+    check), so the ripples table is displaced. The problem shows only when the ripples are compared with
+    the spikes, and an analysis of ripple activity in this session measures activity outside ripples.
+  datasets: &id001
+  - 001880
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-ripple-clock
+- kind: other
+  severity: major
+  about: data
+  statement: The stored speed (VelocitySeries) lags the position in every session. It matches the speed
+    computed from the positions best when taken 15 camera frames, half a second, later (r = 0.98 against
+    0.83 at no shift in the session shown). Thresholds on running are applied to the wrong moments by
+    that amount. The files do not say how the speed was computed. With speed computed from the positions,
+    two outcomes of this attempt would change to reproduced, those of fig7b-interneuron-modulation and
+    figs7d-convergence-coordination.
+  datasets: *id001
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-speed-lag
+- kind: data_missing
+  severity: major
+  statement: 14 of the 35 sessions with light-response labels have no light pulses. They are all sessions
+    of mice E14_tbr2Cre_Ai32_1, iuvE14_cagCre_ef1aDIOchr2_7 and iuvE14_cagCre_ef1aDIOchr2_8, and session
+    iuvE14_cagCre_ef1aDIOchr2_5_230203. The labels and the latency classes cannot be checked there.
+  datasets: *id001
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-missing-pulses
+- kind: data_missing
+  severity: major
+  statement: The units have no PV or SST label, no waveform and no quality measure. The paper's Figure
+    8 rests on a classification of the interneurons into PV and SST cells that cannot be made from the
+    files.
+  datasets: *id001
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-no-interneuron-classes
+- kind: metadata_insufficient
+  severity: major
+  statement: The light-response labels (CA1_optoTag, CA3_optoTag) mark 379 CA1 pyramidal cells where the
+    paper counts 330 (CA3 276 against 277). They are also set on 798 interneurons. The flag for a long-latency
+    response is in 8 sessions only, where the paper counts 165 such cells. How the labels were made is
+    not described.
+  datasets: *id001
+  notebook: subspaces_and_interneurons.ipynb
+  output: claim:light-responsive-counts
+- kind: metadata_error
+  severity: minor
+  statement: The genotype is "Wild type" in every file, for the Tbr2-CreER x Ai32 mouse too. Session iuvE14_cagCre_ef1aDIOchr2_6_230307
+    gives strain Long Evans, a rat strain, and sex M, where the other sessions of the same mouse give
+    C57BL/6 and F. The electrode locations are "unknown" in every file.
+  datasets: *id001
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-metadata
+- kind: data_missing
+  severity: minor
+  statement: The 23 further sessions, sorted with Kilosort4, that the paper used for the analysis of consecutive
+    days are not in the dandiset. The paper does not say where they are.
+  datasets: *id001
+- kind: metadata_insufficient
+  severity: minor
+  statement: In 22 of the 64 alternation sessions used, the epochs table does not list a home cage period
+    beside the maze, though ripples and sleep are recorded in it.
+  datasets:
+  - '000552'
+  notebook: alternation.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Which running bouts enter the distance to the upcoming
+    reward (Figures 4D, 4E, 5C, 5D and 6B)? The code measures the distance to the reward a bout's rewID
+    names, and the script that sets rewID is not released. Both readings were run; over all running bins
+    the degrees of freedom equal the paper's, F(145,1260).
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Which part of the recording enters the cross-correlograms
+    of the monosynaptic test, and was the result screened further? The test as the Methods give it connects
+    16.9% of all pairs and gives SBD input to 69% of CA1 and 74% of CA3 interneurons, where the paper
+    has 38.4% and 47.5%. On average 53.8% of the pairs on one shank and 15.6% of those on different shanks
+    are connected. The detection code is not released.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Which bins and subsessions enter the Poisson GLM of the
+    interneurons (Figure 7B)? With Learning bins 45.7% are modulated, and with those of all three subsessions
+    52.9%; the paper has 51.1%.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. What is the forward arm of a trial in the demixed PCA,
+    in a task without arms? Two readings, the trial to its first and to its second consumption, were run.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Which time samples enter the correlations of importance
+    weights in Figures 6A and 6B? The Results say all predictions, and the Methods those in which the
+    subspace is expressed (the last or first decile of z).
+- kind: code_mismatch
+  statement: The Methods give the baseline of the integrated gradients as zero population activity. getAttribution_hpc.m
+    names its baseline 'zero', notes that it "was used in the study", and computes each cell's minimum
+    reconstructed value. On z-scored activity the two differ, and Figure 6 depends on the choice. With
+    the code's baseline the SBD minus DBD difference of Figure 6A is -0.0026 [-0.0053, 0.00001], and with
+    numerical zero 0.0046 [0.0021, 0.0073]; with numerical zero the old decoder also shows a difference
+    (0.0035 [0.0011, 0.0059]), where the paper finds none.
+- kind: code_mismatch
+  statement: The Methods call a contrastive component significant above the 95th percentile of the shuffle.
+    run_gcpca.m asks for more than 2 SD above the shuffle mean, more variance in the preferred rest, and
+    a place among the top 20% of components. Under the Methods' rule alone 446 of 7018 components exceed
+    the null in both rests, where the paper says that new components were absent in Rest 1. Neither rule
+    gives the paper's 6 sessions with fewer than five components (11 and 14).
+- kind: paper_inconsistency
+  statement: The Results give 1644 interneurons and the Methods 979 + 651 = 1630. The Methods give 607
+    light-responsive neurons and split them into 441 and 165, which makes 606. The Methods cite Figure
+    S4A-C for the previous-day memory that the Results show in Figure S2A-C.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The names of the light sources (ledIDs of the light pulses, such as S1_S2_S3_S4 and S5_S6_S7_S8)
+    leave out shanks of the CA3 units in 17 of the 21 sessions with pulses. In all 14 such sessions of
+    mice iuvE14_cagCre_ef1aDIOchr2_2, 3 and 5 no CA3 shank is named, and in sessions 6_230302, 6_230303
+    and 6_230307 shanks 13 to 16 are not. A cell cannot be matched to its light source from the names;
+    100 of the 110 labelled CA3 cells respond to at least one of the two sources. The files do not say
+    which fiber or region each name stands for.
+  datasets: *id001
+  notebook: subspaces_and_interneurons.ipynb
+  output: finding-led-names
+- kind: other
+  about: paper
+  statement: The paper gives a second address for its data, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/
+    (Data and code availability; key resources table). On 2026-12-25 it redirected to https://buzsakilab.com/wp/datasets/,
+    a general page of the lab's shared data that does not list this dataset. What it held beyond the dandiset,
+    such as PV and SST labels, waveforms or the missing light pulses, could not be checked.
+verifications:
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebooks with the conclusion cells and the summaries removed,
+    the helper module cheeseboard.py, the claims file and the paper's text. The verifier checked the helpers
+    against independent calculations and synthetic data, and the archive's listing of both dandisets.
+    It did not have the paper's code or open the NWB files. Its report is transcripts/huszar-2026/verifier-1-report.md,
+    and the problem numbers are its own.
+  results:
+  - claim: cell-counts
+    agrees: true
+    outcome: reproduced
+    reason: All six counts are within tolerance; the largest difference is 5 units (S16).
+    response: No change.
+  - claim: light-responsive-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: CA3 is 276 (paper 277). CA1 is 379, outside 330 ± 33. Dropping flagged long-latency cells
+      gives 362, just inside (S18). (Problem 7) The criterion defines no partial outcome; the rule is
+      the author's and is not stated. I reached the same outcome.
+    response: The rule is now stated in the notebook, the code and the deviations. Tests recomputed in
+      the 21 sessions with pulses find 202 of 219 labelled cells and 20 of 1851 unlabelled cells responsive
+      to at least one light source.
+  - claim: latency-classes
+    agrees: true
+    outcome: blocked
+    reason: 14 of the 35 labelled sessions have no pulses, and the long-latency flag exists in 8 files
+      (S14, S20). (Problem 14) 91 of 219 light-responsive cells show fewer than two spikes within 20 ms
+      of light on their own shank. That is implausible for cells that passed the tests, and suggests a
+      shank-to-LED mapping error.
+    response: There was an error in the author's mapping. Cells were matched to light sources by the shanks
+      in the source's name, and these names leave out the CA3 shanks in 17 of 21 sessions. Cells are now
+      matched to the source that drives them most, and all 219 have a latency. The naming is recorded
+      as a new finding. Still blocked, as 14 sessions have no pulses.
+  - claim: fig1d-sbd-correlation-behavior
+    agrees: true
+    outcome: reproduced
+    reason: The intervals are above zero in CA1, CA3-CA1 and CA3, under all seeds (S24).
+    response: 'Outcome unchanged. Added values per session and per mouse (Problem 16): with one value
+      per session CA3-CA1 and CA3 include zero, and the notes say so.'
+  - claim: figs1gh-sbd-correlation-spwr
+    agrees: true
+    outcome: reproduced
+    reason: All 12 contrasts are above zero (S26).
+    response: Outcome unchanged. Added values per session and per mouse, and a variant without session
+      2_221102 (Problem 15); all six contrasts stay above zero in both.
+  - claim: figs1gh-spwr-correlation-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Interaction p = 0.112 and 0.545. This is fragile, see B3. (Problem 3) The ANOVA treats the
+      same pairs in Rest 1 and Rest 2 as independent, which loses power. The paired bootstrap for reading
+      (a) excludes zero (0.0011 [0.0001, 0.0020]), as do CA3-CA1 and CA3. "Unchanged" depends on the claims
+      file's assumed test.
+    response: Outcome unchanged, as the criterion names the unpaired test. Added the test with rest as
+      a repeated measure (p = 0.028 with all ripples, 0.39 with NREM ripples); the notes and deviations
+      now say that the outcome rests on the assumed test.
+  - claim: figs1ij-robust-sample-firing
+    agrees: true
+    outcome: partially_reproduced
+    reason: 15 of 18 contrasts are above zero. The failures are behavior in CA3-CA1 (both controls) and
+      CA3 (rate-matched) (S30). (Problem 7) The criterion defines no partial outcome; the rule is the
+      author's and is not stated. I reached the same outcome. (Problem 8) Control (a) uses one random
+      draw of DBD pairs per seed. Averaging over many draws would separate lost power from a lost effect.
+    response: The rule is now stated in the notebook, the code and the deviations. Added 200 draws of
+      control (a) and 20 of control (b). In behavior with equal numbers CA3-CA1 is above zero in 71% of
+      draws with an unchanged mean difference, so that failure is lost power; matched for rate, CA3 is
+      above zero in none. Outcome unchanged.
+  - claim: figs1efk-short-latency-correlation
+    agrees: true
+    outcome: blocked
+    reason: It needs the latency classes. A partial test is possible, see B14. (Problem 14) It could be
+      tested in part, on the 21 sessions with pulses or the 8 with the flag. The notebook does not say
+      so.
+    response: Added both partial tests as information. Still blocked.
+  - claim: trials-per-session
+    agrees: true
+    outcome: reproduced
+    reason: 34.19 completed trials and 34.79 with aborted ones, against 34.8 ± 2.5 (S32).
+    response: No change.
+  - claim: fig2c-learning-curve
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 6 comparisons hold. Rewarded fraction and angle do not change by trials 3-4 (S34). (C)
+      A full listing of one file's groups would show whether stored bout labels exist, which the criterion
+      prefers.
+    response: Added a listing of every group of one file. It has no bout labels, and the learning trials
+      hold only the order and times of the rewards. Outcome unchanged.
+  - claim: fig2d-memory-retrieval
+    agrees: true
+    outcome: reproduced
+    reason: +6.39 s [4.12, 8.69] (S36).
+    response: No change.
+  - claim: figs2abc-previous-day-memory
+    agrees: true
+    outcome: not_reproduced
+    reason: +1.68 s [-0.66, 4.05] with only 13 day pairs, so power is low (S38).
+    response: No change.
+  - claim: fig3a-new-old-subspaces
+    agrees: true
+    outcome: partially_reproduced
+    reason: Rule (b) finds both subspaces in 39 of 42 sessions, but 14 sessions have fewer than five components
+      (paper 6). Rule (a) fails, with 446 components significant in both rests. See B1. (Problem 1) Under
+      rule (b), "none significant in both rests" cannot fail. The code gives each component to one rest
+      and hard-codes the overlap as zeros. The notebook should say the condition is met by construction.
+      (Problem 15) Session 221102 still has fewer than five components after correction of its ripple
+      times, so the count does not change.
+    response: The notebook, notes and deviations now say that the condition holds by construction under
+      rule (b), and the cell prints the 337 components that are above 2 SD in both rests before the rule
+      assigns them. The outcome is marked as assumed. Outcome unchanged.
+  - claim: figs3e-no-arousal-information
+    agrees: true
+    outcome: reproduced
+    reason: No contrastive subspace exceeds shuffled PCA, and PCA does (S42). (Problem 9) The corrected-speed
+      variant is not run for the decoders, importance weights, shuffles, rate maps, demixed PCA or arousal
+      classifiers.
+    response: The running classifier is repeated with speed from the positions in the new notebook speed.ipynb;
+      the outcome is the same. The classifier of sleep does not use speed.
+  - claim: fig4b-new-subspace-grows
+    agrees: true
+    outcome: reproduced
+    reason: Late minus early 0.196 [0.142, 0.251] (S46).
+    response: No change. Added a variant without session 2_221102 (Problem 15); the outcome is the same.
+  - claim: fig4c-probe-expression
+    agrees: true
+    outcome: reproduced
+    reason: Probe 1 is -0.071 and Probe 2 is +0.120; both intervals leave out zero (S48).
+    response: No change. Added a variant without session 2_221102 (Problem 15); the outcome is the same.
+  - claim: fig4e-near-reward-learning
+    agrees: true
+    outcome: reproduced
+    reason: 0.155 [0.079, 0.225], and it holds under every reading (S50).
+    response: No change. Added a variant without session 2_221102 (Problem 15); the outcome is the same.
+  - claim: fig4d-backward-shift
+    agrees: true
+    outcome: reproduced
+    reason: Both measures hold under both bout readings (S52). z rises at every distance, so a general
+      increase would also pass.
+    response: No change.
+  - claim: fig4d-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: F = 0.516, p = 1 (S54).
+    response: No change.
+  - claim: fig4f-retrieval-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: Slope 4.0 s [-14.9, 22.9], R2 0.005. The paper gives 52.1 and 0.11 (S56).
+    response: No change. Added a variant without session 2_221102 (Problem 15); the outcome is the same.
+  - claim: figs4b-no-correlation-other-subsessions
+    agrees: true
+    outcome: reproduced
+    reason: Both slope intervals include zero (S58). This carries little weight, as the Probe 2 relation
+      is also absent.
+    response: No change.
+  - claim: fig4f-near-reward-probe2
+    agrees: true
+    outcome: reproduced
+    reason: 0.188 [0.099, 0.280], 41 sessions (S60).
+    response: No change.
+  - claim: figs4d-alternation-grows
+    agrees: true
+    outcome: reproduced
+    reason: Both readings are above zero (A6). (Problem 12) The notebook uses 64 sessions where the paper
+      uses 52, and does not explain the difference. Five have fewer than the paper's minimum of 20 trials.
+      The 100-ripple minimum is the author's own.
+    response: The notebook now says that the paper gives no list of its 52 sessions and that the ripple
+      floor is the author's, and repeats the claim without the five sessions with fewer than 20 trials
+      (0.078 [0.049, 0.109]). Outcome unchanged.
+  - claim: figs4e-alternation-no-distance
+    agrees: true
+    outcome: reproduced
+    reason: -0.023 [-0.085, 0.042] (A8). (Problem 12) The notebook uses 64 sessions where the paper uses
+      52, and does not explain the difference.
+    response: Same additions as for figs4d-alternation-grows; without the five sessions the difference
+      is -0.034 [-0.098, 0.031]. Outcome unchanged.
+  - claim: figs4ij-reward-component-probe2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The reward component is also above zero in Probe 1: 2.84 (a) and 2.31 (b) (S62). The Probe
+      2 effect is larger.'
+    response: No change. Repeated with speed from the positions in the new notebook speed.ipynb; the outcome
+      is the same.
+  - claim: figs4l-reward-component-rest2
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The intervals include zero: [-0.025, 0.138] and [-0.002, 0.133] (S64). Reading (b) is borderline,
+      at 97.1% one-sided.'
+    response: No change. Added a variant without session 2_221102 (Problem 15), in which both intervals
+      still include zero. Repeated with speed from the positions in the new notebook speed.ipynb; the
+      outcome is the same.
+  - claim: figs4k-reward-component-overlap
+    agrees: true
+    outcome: reproduced
+    reason: New is above chance and old is not, under all four readings and all seeds (S66).
+    response: No change. Repeated with speed from the positions in the new notebook speed.ipynb; the outcome
+      is the same.
+  - claim: figs5b-components-not-place-tuned
+    agrees: true
+    outcome: not_reproduced
+    reason: New and old are both above zero under both readings (S68). The PCA effect is about 6 to 22
+      times larger. (Problem 16) Pooled pairs are treated as independent, as in the paper. The new-subspace
+      effect disappears with one value per session.
+    response: The value per session was already in the notes and is now also in the summary. Repeated
+      with speed from the positions in the new notebook speed.ipynb; the outcome is the same.
+  - claim: figs3fh-remapping
+    agrees: true
+    outcome: reproduced
+    reason: 26.7% (a) and 79.7% (b), against an assumed 25% threshold (S70). (Problem 17) There is no
+      within-session reliability control, so "a field in one probe only" may partly reflect noisy maps.
+    response: Added a control between halves of each probe. The map correlation is at chance in 2 to 3%
+      of cells within a probe and 27 to 34% between probes, so it shows remapping. A field in one half
+      only is as frequent within a probe (90 to 93%) as between probes, so the verifier's concern holds
+      for that measure, and the outcome now rests on the first. Repeated with speed from the positions
+      in the new notebook speed.ipynb; the outcome is the same.
+  - claim: figs3i-learning-map-like-probe2
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) is 0.017 [0.006, 0.029]. Reading (b) shows nothing (S72).
+    response: No change. Repeated with speed from the positions in the new notebook speed.ipynb; the outcome
+      is the same.
+  - claim: figs3j-remapping-unrelated-to-retrieval
+    agrees: true
+    outcome: reproduced
+    reason: Slope -2.7 [-42, 37] (S74).
+    response: No change. Repeated with speed from the positions in the new notebook speed.ipynb; the outcome
+      is the same.
+  - claim: figs2d-old-subspace-previous-day
+    agrees: true
+    outcome: not_reproduced
+    reason: Slope -2.1 [-35.5, 31.2], n = 13 (S76). The interval is too wide to argue against the paper.
+    response: No change.
+  - claim: figs5a-pca-decodes-better
+    agrees: true
+    outcome: reproduced
+    reason: New is +4.93 cm and old +6.06 cm over PCA (D6). (Problem 11) Session 221102 trains on 4469
+      bins, not 5000, and this is not stated. Mean test data is 7.3 min per session, against the paper's
+      9.4. The docstring gives an active set of 1000 as the fitrgp default; MathWorks documents min(2000,
+      n) for this fit method. Random splits of smoothed, adjacent bins leak between training and test.
+      This is the paper's own method, so absolute errors are optimistic.
+    response: The active set was wrong and is now 2000; all decoder results were computed again. The notebook
+      prints the training bins of 2_221102 and the test minutes, and the notes say that the errors are
+      optimistic. Repeated with speed from the positions in the new notebook speed.ipynb; the outcome
+      is the same.
+  - claim: fig5c-new-decoder-near-reward
+    agrees: true
+    outcome: reproduced
+    reason: Both parts hold under every reading (D8). "Only" the new decoder is weaker, see B10. (Problem
+      10) The statement says "only" the new decoder, but the criterion does not test this. Under reading
+      (b) the old decoder is also better near reward. PCA is too, under reading (a).
+    response: 'Added the direct contrast behind "only": the drop near rewards is larger for the new decoder
+      than for the old by 1.7 cm [1.0, 2.5]. Asked a reader whether the criterion should test it (questions/huszar-2026.yaml).
+      Numbers changed slightly with the corrected active set; outcome unchanged. Repeated with speed from
+      the positions in the new notebook speed.ipynb; the outcome is the same.'
+  - claim: fig5d-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: p = 1 for both decoders (D10).
+    response: Numbers changed slightly with the corrected active set; outcome unchanged. Repeated with
+      speed from the positions in the new notebook speed.ipynb; the outcome is the same.
+  - claim: fig6a-sbd-coordinated-new
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.0014 [-0.0013, 0.0040]; one seed of five passes (D12). See B2. (Problem 2) The integrated-gradients
+      baseline decides fig6a. The paper says "zero activity"; the claims file follows the code's per-cell
+      minimum. With numerical zero, fig6a becomes positive, 0.0045 [0.0019, 0.0072]. CA3 also becomes
+      positive in fig6c, which would then fail. The variant is run under one seed only and has no stated
+      outcome.
+    response: The code's lines are quoted in cheeseboard.py; they call the minimum 'zero' and say it was
+      used in the study, so it stays the main analysis. Numerical zero is now run under all five seeds
+      and is reproduced under each. The outcome is marked as assumed, and the finding on the code was
+      rewritten. With the corrected active set the difference is -0.0026 [-0.0053, 0.00001], and two of
+      five seeds pass. Outcome unchanged.
+  - claim: figs6b-no-difference-old
+    agrees: true
+    outcome: reproduced
+    reason: '[-0.0005, 0.0045]. Two of five seeds exclude zero, on the negative side (D14).'
+    response: Numerical zero is now run under all five seeds and gives not reproduced under each. With
+      the corrected active set one of five seeds leaves out zero. Outcome unchanged.
+  - claim: figs6cd-similar-loadings
+    agrees: true
+    outcome: reproduced
+    reason: Both intervals of reading (a) include zero (D16).
+    response: No change to the outcome or the numbers. Repeated with speed from the positions in the new
+      notebook speed.ipynb; the outcome is the same.
+  - claim: fig6b-coordination-expands
+    agrees: true
+    outcome: not_reproduced
+    reason: The early 0-5 cm effect is slightly negative, and the bin counts do not grow under distance
+      reading (a) (D18). See B5. (Problem 5) fig6b is judged only on distance reading (a) of M7. Reading
+      (b), which the paper also allows, gives partially reproduced in the decile. It rests on one late
+      bin of six.
+    response: Reading (b) is now run under all five seeds, and the sample sizes behind each bin are printed.
+      With the corrected active set neither reading has a bin with SBD above DBD under the claim's seed;
+      reading (b) gives partially reproduced under three other seeds and reading (a) under one. The claims
+      file advises reading (a) as the main result, so it carries the outcome. Outcome unchanged.
+  - claim: fig6c-ca1-not-ca3
+    agrees: true
+    outcome: partially_reproduced
+    reason: CA1 is above zero, CA3-CA1 is not, and CA3 shows no effect. Four of five seeds agree (D20).
+      (Problem 2) With numerical zero CA3 also becomes positive, and the claim would then fail. (Problem
+      16) The CA1 effect is negative in 5 of 7 mice while the pooled effect is positive.
+    response: Outcome changed from partially_reproduced to not_reproduced. The verifier's Problem 11 showed
+      that the Gaussian processes used an active set of 1000 where fitrgp takes 2000. With this corrected,
+      the CA1 difference under the claim's seed is 0.0016 [-0.0028, 0.0060]. The other four seeds still
+      give partially reproduced, and the outcome stays marked as seed sensitive. Added numerical zero
+      under five seeds (not reproduced under each) and values per session and mouse.
+  - claim: figs1l-short-latency-coordination
+    agrees: true
+    outcome: blocked
+    reason: It needs the latency classes. See B14. (Problem 14) It could be tested in part, on the 21
+      sessions with pulses or the 8 with the flag. The notebook does not say so.
+    response: Added both partial tests to decoders.ipynb as information. Still blocked.
+  - claim: fig6d-region-order
+    agrees: true
+    outcome: not_reproduced
+    reason: CA1 0.171, CA3 0.158, CA3-CA1 0.157, so CA3 is not lowest. Two seeds give partial (D22).
+    response: With the corrected active set three seeds give partially reproduced. Added numerical zero
+      under five seeds (not reproduced under each). Outcome unchanged.
+  - claim: figs6e-shuffle-error
+    agrees: true
+    outcome: reproduced
+    reason: Only control (b) passes. Under (a), CA3 is also below control (D24).
+    response: Numbers changed slightly with the corrected active set; outcome unchanged. Repeated with
+      speed from the positions in the new notebook speed.ipynb; the outcome is the same.
+  - claim: figs6fg-error-growth
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) is -0.026 [-0.044, -0.011]. Reading (b) and the unpaired version include zero
+      (D26).
+    response: Numbers changed slightly with the corrected active set; outcome unchanged. Repeated with
+      speed from the positions in the new notebook speed.ipynb; the outcome is the same.
+  - claim: fig7b-interneuron-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: (a) gives 45.7% modulated, 0.3 points under the limit. (b) gives 52.9%, but 48.1% positive.
+      Seeds give N, N, N, R, P (S78).
+    response: No change.
+  - claim: fig7d-convergence-by-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The order holds in CA3-CA1 and CA3. CA1 is reversed: -4.2 positive, +4.0 negative (S80).
+      (Problem 4) It inherits the excess of connections.'
+    response: The rates that locate the excess are printed with interneurons-with-sbd-input. Outcome unchanged.
+  - claim: interneurons-with-sbd-input
+    agrees: true
+    outcome: partially_reproduced
+    reason: 69.4% and 74.4%, against 38.4% and 47.5%. Only the order holds (S82). (Problem 4) The detector
+      finds far more connections than the paper implies. 16.9% of pairs count as connected. On independent
+      synthetic trains I got about 1 to 2% false positives, so the function runs as designed. The cause
+      of the excess is unknown.
+    response: Added the rate per session, by shank and by region, a test on mirrored correlograms (2.1%),
+      one without ripple spikes (19.4% against 20.5%) and ten example correlograms. The rate is highest
+      on one shank, and neither chance nor ripples explain the excess. Its cause is still unknown. Outcome
+      unchanged.
+  - claim: fig7e-ca1-indegree
+    agrees: true
+    outcome: not_reproduced
+    reason: Slope -0.020 [-0.153, 0.114]; all four readings fail (S86). (Problem 4) It inherits the excess
+      of connections. In-degree reaches 38, and the paper's fits imply about 6 to 8 points.
+    response: Added the fit to in-degrees with five or more interneurons, 0.026 [-0.112, 0.164]. Outcome
+      unchanged.
+  - claim: fig7e-ca3-indegree
+    agrees: true
+    outcome: not_reproduced
+    reason: Slope 0.129 [0.050, 0.207] excludes zero (S88). See B4. (Problem 4) The CA3 slope rests on
+      many in-degrees with one interneuron each. It includes zero at p < 1e-5 and in the reading (a, a)
+      fit to single interneurons.
+    response: Added the fit to in-degrees with five or more interneurons, -0.006 [-0.134, 0.122], which
+      agrees with the paper; the notes say so. The outcome follows the criterion, one point per in-degree,
+      and is unchanged.
+  - claim: figs7d-convergence-coordination
+    agrees: true
+    outcome: partially_reproduced
+    reason: Only CA1 is above zero, and CA3 shows no effect. Seeds give P, P, P, R, N (D28). See B6. (Problem
+      6) The high-convergence cutoff comes out at 0.80 and 0.75, against the paper's "roughly > 0.5".
+      Taking the percentile over all pairs gives 0.40, which is closer, and that variant meets the full
+      criterion. The claims file's reason for its choice is not borne out.
+    response: The percentile over all pairs is now run under all five seeds and is reproduced under each.
+      The claims file fixes the percentile over the indices above zero, so the outcome is kept, marked
+      as assumed, and a reader is asked about it (questions/huszar-2026.yaml). With the corrected active
+      set the five seeds agree on partially reproduced. With speed from the positions the claim would
+      be reproduced, and the notes say so.
+  - claim: fig8a-pv-sst-fractions
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13. (Problem 13) The
+      paper names a second data source, https://buzsakilab.nyumc.org/datasets/HuszarR/optotagCA1CA3/.
+      Neither the claims file nor the notebooks mention it. "Blocked" is right for the DANDI version only.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked. The dead address is a new finding about the paper, and a reader is asked to add the
+      source to the claims file's header (questions/huszar-2026.yaml).
+  - claim: fig8b-pv-convergence
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked.
+  - claim: fig8b-sst-convergence
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked.
+  - claim: pv-sst-with-sbd-input
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked.
+  - claim: fig8c-pv-ca1-indegree
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked.
+  - claim: fig8c-pv-ca3-indegree
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked.
+  - claim: fig8d-sst-indegree
+    agrees: true
+    outcome: blocked
+    reason: The units tables have no PV or SST labels and no waveforms (S14). See B13.
+    response: The notes now name the lab server. Its address redirects to a general page that does not
+      list this dataset. A listing of every group of one file confirms that there are no labels or waveforms.
+      Still blocked.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks of the first revision with their conclusions, the helper
+    module cheeseboard.py, the claims file, the attempt record, the README and the paper's text. The verifier
+    read the printed outputs and the helper code and did not run anything. Its report is transcripts/huszar-2026/verifier-2-report.md.
+    S, D, A and V with a number are its names for cells of the four notebooks.
+  results:
+  - claim: cell-counts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: light-responsive-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the outcome. It rests on the author's own rule for "partial", as figs1ij does,
+      but only figs1ij is marked `assumed`; they should be treated alike. "So the stored labels follow
+      a response to any source" is not shown. The own-source test fails for most CA3 cells because the
+      source names omit their shanks. In the four sessions where every CA3 shank is named the own-shank
+      and any-source counts are equal. In mouse 2, 50 cells pass on their own shank, against 52 labelled
+      CA1 cells. Only mouse 3 and session 5_230127 point towards "any source". The supported statement
+      is that 202 of 219 labelled cells respond to at least one source.
+    response: Outcome unchanged. The sentence was removed from the conclusion, the notes, the deviation
+      and the round-1 response, which now give the supported statement and say that the two readings are
+      not settled. The notebook prints the counts by mouse and region. The outcome is now marked as assumed.
+  - claim: latency-classes
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig1d-sbd-correlation-behavior
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs1gh-sbd-correlation-spwr
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs1gh-spwr-correlation-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: This rests on the unpaired ANOVA. The paired test gives p = 0.028 with all ripples, which
+      is now stated. The notes name the CA3-CA1 change with all ripples. They do not name the opposite
+      change in CA1 with NREM ripples (p = 0.045 unpaired, 0.005 paired).
+    response: Outcome unchanged. The conclusion and the notes now give the changes by region, the fall
+      in CA1 with NREM ripples among them. The round-1 reason has its missing words back, that the paired
+      intervals for CA3-CA1 and CA3 also excluded zero.
+  - claim: figs1ij-robust-sample-firing
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the outcome. The percentages are misreported. S38 prints 65% for CA1, 85% for
+      CA3-CA1 and 0% for CA3, where the text says 70%, 65% and none. CA1 therefore holds in only 65% of
+      rate-matched draws, so "CA1 holds under both controls" depends on the draw. The outcome does not
+      change.
+    response: Corrected in the conclusion and the notes, which now say that CA1 holds under both controls
+      in the draw of the claim's seed and that with matched rates the results for CA1 and CA3-CA1 depend
+      on the draw. The 70% and 65% came from the author's own run. Pairs with equal rates were sorted
+      in an order that differs between processors, which changed the matched draws. Ties now keep their
+      order, and the percentages are 65%, 85% and none. Added the six comparisons in behavior with speed
+      from the positions, of which 4 hold as in the main run. Outcome unchanged.
+  - claim: figs1efk-short-latency-correlation
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: trials-per-session
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig2c-learning-curve
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig2d-memory-retrieval
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs2abc-previous-day-memory
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed. The corrected
+      speed was not tried for figs2abc.
+    response: Added speed from the positions, 0.9 s [-1.3, 3.1]. Outcome unchanged.
+  - claim: fig3a-new-old-subspaces
+    agrees: true
+    outcome: partially_reproduced
+    reason: The non-overlap condition is met by construction, which is now stated.
+    response: No change.
+  - claim: figs3e-no-arousal-information
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4b-new-subspace-grows
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4c-probe-expression
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4e-near-reward-learning
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4d-backward-shift
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4d-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4f-retrieval-correlation
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs4b-no-correlation-other-subsessions
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig4f-near-reward-probe2
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs4d-alternation-grows
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs4e-alternation-no-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs4ij-reward-component-probe2
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs4l-reward-component-rest2
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs4k-reward-component-overlap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs5b-components-not-place-tuned
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs3fh-remapping
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed. The 25%
+      threshold matters, as reading (a) gives 26.7%.
+    response: No change. The notes say that the first measure is above a quarter by little.
+  - claim: figs3i-learning-map-like-probe2
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs3j-remapping-unrelated-to-retrieval
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs2d-old-subspace-previous-day
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs5a-pca-decodes-better
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig5c-new-decoder-near-reward
+    agrees: true
+    outcome: reproduced
+    reason: I agree with the outcome. The criterion does not test the word "only". Resolved in the analysis;
+      the drop near rewards is larger for the new decoder by 1.7 cm [1.0, 2.5].
+    response: No change. The question to a reader was asked in round 1 (questions/huszar-2026.yaml).
+  - claim: fig5d-no-interaction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig6a-sbd-coordinated-new
+    agrees: true
+    outcome: not_reproduced
+    reason: Using the code's baseline is defensible. The paper's wording is "zero activity in the population",
+      so the variant deserves the prominence it now has. "No baseline gives the paper's pattern" is true
+      under the claim's seed only. Under the fourth seed the code's baseline gives fig6a reproduced and
+      figs6b reproduced.
+    response: Outcome unchanged. The summary now limits the sentence to the claims' own seeds and names
+      the fourth seed, and a cell prints under which seeds each baseline gives the pattern. The round-1
+      reason has its missing words back, on what the baseline does to fig6c.
+  - claim: figs6b-no-difference-old
+    agrees: true
+    outcome: reproduced
+    reason: Using the code's baseline is defensible. The paper's wording is "zero activity in the population",
+      so the variant deserves the prominence it now has. Under the fourth seed the code's baseline gives
+      fig6a reproduced and figs6b reproduced.
+    response: Outcome unchanged. Same correction as for fig6a-sbd-coordinated-new.
+  - claim: figs6cd-similar-loadings
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig6b-coordination-expands
+    agrees: true
+    outcome: not_reproduced
+    reason: Using the code's baseline is defensible. The paper's wording is "zero activity in the population",
+      so the variant deserves the prominence it now has.
+    response: No change.
+  - claim: fig6c-ca1-not-ca3
+    agrees: true
+    outcome: not_reproduced
+    reason: I gave partially_reproduced in round 1. With the corrected active set, CA1 is 0.0016 [-0.0028,
+      0.0060] under the claim's seed, so I accept the change. The other four seeds still give partially
+      reproduced, so this is weak evidence against the claim.
+    response: No change. The notes give the outcome under each seed.
+  - claim: figs1l-short-latency-coordination
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig6d-region-order
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs6e-shuffle-error
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: figs6fg-error-growth
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig7b-interneuron-modulation
+    agrees: true
+    outcome: not_reproduced
+    reason: The result is marginal, and an unreported variant meets the full criterion. With speed from
+      the positions, bins (b) give 52.7% modulated, 58.3% in CA1 (so 41.7% in CA3) and 52.2% positive
+      (so 47.8% negative). All five values are within tolerance, so the criterion would be met under the
+      claim's seed. "Each reading misses by one point or less on at least one value" is literally true
+      but incomplete. Reading (b) also misses on the negative share, 51.9% against an upper limit of 50.1%,
+      a miss of 1.8 points.
+    response: The conclusion, the notes, a deviation, the summaries and the README now state the variant.
+      It was run under all five seeds and meets the criterion under each. The misses of both readings
+      are given in full. The outcome is kept and no change is proposed, as the claims file names the stored
+      speed (M3) and every claim is judged on it. Changing it for this claim alone, after seeing the result,
+      would select on the outcome.
+  - claim: fig7d-convergence-by-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed. The unexplained
+      excess of connections affects this claim. The corrected speed was not tried for fig7d.
+    response: Added speed from the positions, with the same outcome. The cause of the excess is still
+      unknown.
+  - claim: interneurons-with-sbd-input
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with the outcome. "The excess is mostly on one shank" is not supported. The connection
+      rate is higher on one shank (53.8% against 15.6%), but most connected pairs are not on one shank.
+      I estimate that about 36% of connected pairs share a shank and 64% do not. The cause of the excess
+      is still unknown.
+    response: The notebook now prints the share, 36.0% on one shank and 64.0% on different shanks. The
+      conclusion, the summary, the notes and the round-1 response were corrected. Outcome unchanged.
+  - claim: fig7e-ca1-indegree
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed. The unexplained
+      excess of connections affects this claim. The corrected speed was not tried for fig7e.
+    response: Added speed from the positions, 0.034 [-0.088, 0.156]. Outcome unchanged.
+  - claim: fig7e-ca3-indegree
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed. The unexplained
+      excess of connections affects this claim. The corrected speed was not tried for fig7e.
+    response: Added speed from the positions, 0.103 [0.033, 0.172]. Outcome unchanged.
+  - claim: figs7d-convergence-coordination
+    agrees: true
+    outcome: partially_reproduced
+    reason: This holds only because the claims file fixes the percentile over indices above zero, and
+      that choice does not fit the paper. An index of 0.5 or more is reached by 50.5% of pairs above zero,
+      but by 18.1% of all pairs with an index. A cutoff of 0.5 therefore sits near the 80th percentile
+      of all pairs with an index. Under that reading the claim is reproduced under all five seeds. Following
+      the claims file is reasonable, but the assumption itself is doubtful. The unexplained excess of
+      connections affects this claim.
+    response: Outcome kept, as the claims file fixes the percentile. The two shares are now in the conclusion,
+      the notes and the question to a reader, and the deviation says that the assumption is doubtful.
+  - claim: fig8a-pv-sst-fractions
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig8b-pv-convergence
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig8b-sst-convergence
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: pv-sst-with-sbd-input
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig8c-pv-ca1-indegree
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig8c-pv-ca3-indegree
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  - claim: fig8d-sst-indegree
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 57 outcomes, judged by the claims file under the claim's own seed.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: The named cell shows it. All units fire at 304 to 363 Hz in the stored ripples, close to the
+      median over shifts, and at 1255 to 1484 Hz with the ripples moved by -3.34 s, and the shift is the
+      same in all four quarters. The comparison session 2_221103 peaks at zero shift. That position is
+      aligned with the spikes is shown in S4, not S9; that check has a resolution of about 0.5 s, enough
+      to exclude 3.34 s. "Nothing in the file shows it" is a judgment and no cell tests it, but the problem
+      appears only when ripples are compared with spikes. `critical` is right. Two signals are on different
+      clocks, and an analysis that takes the ripple times as given measures activity outside ripples.
+    response: Severity kept. The statement now says where the alignment of position is shown and to what
+      resolution, and that the problem shows only when the ripples are compared with the spikes, in place
+      of "Nothing in the file shows it".

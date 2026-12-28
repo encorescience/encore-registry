@@ -1,0 +1,46 @@
+# Questions from attempt moeinzadeh-2020-01 (author revision after verifier round 1, 2026-12-21)
+# about the claims file claims/moeinzadeh-2020.yaml. Each is asked under docs/protocol.md, "Hand
+# over for verification", on a point the verifier reported or that the revision found. The attempt
+# applied the criteria as written.
+dataset: physionet:wctecgdb
+paper: doi:10.3390/s20113275
+questions:
+- claim: table4-correlation
+  asked: 2026-12-21
+  question: The claims file describes one dataset and names no version, and its opening comment
+    takes the cleaning from Section 2 ("0.05 to 149 Hz"), which is the cleaning of PhysioNet version
+    1.0.1. The paper's Table 2 and Table 4 match version 1.0.0 (cleaned at 0.05 to 20 Hz) and not
+    1.0.1. Should the claims file say which version the paper's tables were computed on, or name
+    both versions as readings, for table2-diagnoses, table4-correlation and table4-sprague-geers?
+  passage: Section 2, Dataset Characterization ("a bandpass filter (0.05-149 Hz)"); Table 2;
+    Section 3, paragraph 2 and Table 4. The paper cites the dataset without a version.
+  why: On 1.0.1 the three claims are not reproduced. On 1.0.0, Table 2 matches on all 32 rows
+    (grouped reading) and Table 4's correlations are all within 0.005 (cleaned, averaged over
+    segments), which would make table2-diagnoses and table4-correlation reproduced there; the
+    Sprague and Geers M values are below 0.05 but outside tolerance (partially reproduced). The
+    verifier reported this as a gap in the claims file.
+- claim: fig3-patient32-large-wct
+  asked: 2026-12-21
+  question: Reading (b) of the criterion is "above the mean over patients (0.78 in Figure 7a)". Is
+    the threshold the mean over patients measured the same way as patient 32's ratio, with 0.78
+    the paper's value of it, or the fixed value 0.78?
+  passage: Section 4, paragraph 1, "Figure 3 is an example of a large WCT amplitude in relation to
+    lead II"; Figure 7a legend, "the WCT/lead II is in the range of [0.11, 2.47] with an average of
+    0.78".
+  why: Patient 32's ratio is 0.665 to 0.698 under the eight readings, above the mean measured the
+    same way (0.535 to 0.651) and below 0.78. The attempt took the measured mean and gave partially
+    reproduced; with the fixed 0.78 the outcome is not reproduced.
+- claim: wct-p-and-t-waves
+  asked: 2026-12-21
+  question: The criterion's detection rule (largest deflection of the beat-averaged WCT above three
+    times the SD of the WCT in the TP segment) finds a P wave in 43 to 50 of 77 patients and a T
+    wave in 62 to 72 of 92 when the WCT is averaged at random times, not on the beats, which is
+    also "most patients". Should the criterion say which SD is meant (of the averaged WCT, of its
+    TP level across beats, or of the single beats), or compare the detections with a control,
+    so that the rule can fail?
+  passage: Section 4, paragraph 1, "Our recordings demonstrated that the WCT had ECG
+    characteristics such as p -wave and t -wave"; the paper gives no measure.
+  why: With the SD of the averaged WCT (the attempt's reading) the waves are found in 73 of 77 and
+    84 of 92 patients and the claim is reproduced. With the SD across beats, or the pooled
+    single-beat SD, they are found in 25 of 77 and 31 of 92, or 18 and 24, while lead II passes in
+    most patients and the random alignment in 0 to 8, and the claim would be not reproduced.

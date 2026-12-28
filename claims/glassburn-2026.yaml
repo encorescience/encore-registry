@@ -1,0 +1,1092 @@
+# Claims for Glassburn, Havener, Stangler, Marron Fernandez de Velasco & Krook-Magnuson (2026),
+# "Hippocampal long-range GABAergic neurons target hippocampal-projecting cells of the
+# supramammillary area", The Journal of Physiology, doi:10.1113/jp291809, tested on DANDI:001510
+# ("Whole-Cell Patch-Clamp and Fluorescence Imaging of SuM Neurons in Mouse Brain Slices").
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The version of record (paper/10.1113-jp291809.txt, JATS XML of PMC13577689): main text,
+# figure legends, Materials and methods, and the appendix (Tables A1 and A2, legends of Figures A1
+# to A5). The only supplement is the peer review history, read in the same file; it adds no method.
+# No PDF of the article was supplied, so the figures themselves were not seen: panels were read from
+# their legends and the Results sentences that cite them.
+#
+# Code. The paper links none. It says that data and analysis are available on request and that the
+# imaging files for the SypEGFP+ synapses and the slice electrophysiology are on DANDI 001510 (Data
+# availability statement). It gives no dandiset version. Tests were run in MATLAB R2024b, traces
+# measured in Clampfit 11.4, and puncta counted in a custom Nikon Elements pipeline that is not
+# published.
+#
+# Data the paper describes. Adult mice of both sexes, older than P45.
+# - Terminals (Figure 2). 16 mice, 4 per scheme: SST-Cre or NOS-Cre, injected in dorsal (dHi) or
+#   ventral (vHi) hippocampus with one of two Cre-dependent SypEGFP viruses (phSyn1 or mDlx). Per
+#   mouse one anterior (2.8 mm posterior to bregma) and one posterior (3.0 mm) SuM section, five ROIs
+#   each: ipsilateral 1, 2, 6, 7; medial 3, 8; contralateral 4, 5, 9, 10. Confocal stacks, 60x,
+#   0.1 um pixels, 20 um deep in 0.1 um steps.
+# - Patch clamp, ChR2 across the hippocampus (Figure 3). 7 Tac1-Cre x tdTomato mice (22 Tac1+ and 16
+#   Tac1- cells, 12 sections) and 2 PV-Cre mice (13 PV+ cells, 4 sections).
+# - Patch clamp, ChR2 in dHi (14 mice) or vHi (27 mice), rg-mCherry in dHi or vHi (Figures 4, 5): 71
+#   labelled cells (dHi to SuM->dHi 14, dHi to SuM->vHi 15, vHi to SuM->dHi 22, vHi to SuM->vHi 20)
+#   and 113 non-fluorescent cells, 77 sections, 41 mice.
+# - Patch clamp, firing only: 17 NOS+ cells (6 NOS-Cre mice) and 11 cells projecting to the medial
+#   septum (4 mice).
+# - Measured: resting potential at break-in; 500 ms current steps from -150 pA in steps of 25 or 5
+#   pA, at rest and from about -60 mV; voltage clamp at -60 mV with pairs of 5 ms blue light pulses,
+#   20 ms apart, every 10 s; gabazine (5 uM) in a subset. Series resistance above 30 MOhm excluded.
+# - Fluorogold tracing, immunohistochemistry and intersectional tracing (Figures 1, A1, A3) are not
+#   among the data the paper says it deposited. Their claims are listed with the default data.
+#
+# Counts that do not add up in the paper. It reports 290 patched cells from 65 mice, 22 of them
+# burst-wave. The groups it names sum to 263 cells, 60 mice and 20 burst-wave cells; the other 27
+# cells and 5 mice are not described. The burst-wave comparison has 184 cells (17 + 167), the
+# rebound comparison 183 (91 + 92).
+#
+# Definitions used by the criteria. OPEN marks a detail that neither the paper nor any code fixes.
+# - Response. Electrophysiology analysis, paragraph 1: light-evoked PSCs were "identified visually as
+#   evoked responses with consistent onset latency after blue light pulses, repeatedly evoked on at
+#   least five separate sweeps", at -60 mV. Inward and outward currents both count (Results,
+#   Light-evoked inward and outward postsynaptic currents). OPEN: no amplitude threshold, latency
+#   window or allowed jitter is given. Readings: (R1) the authors' own call for each cell, where the
+#   dataset records it, since that call is the paper's method; (R2) a call made from the traces, an
+#   evoked deflection of either sign after the light pulse on at least five sweeps at a consistent
+#   latency, with the threshold and window stated as assumptions. R1 is the reading the paper best
+#   supports.
+# - Amplitude. Measured in averaged traces at -60 mV, absolute value, one value per responding cell;
+#   "including failed release" averages all sweeps, "excluding failed release" only the sweeps with
+#   an evoked current (Figure 3 legend; Electrophysiology analysis, paragraph 1). The paper does not
+#   say which pulse; the first is taken, as the second serves the paired pulse ratio.
+#   OPEN: how a sweep is called a failure. Readings: the authors' values where recorded; a sweep
+#   with no deflection beyond the baseline noise at the cell's latency, the noise threshold stated
+#   as an assumption.
+# - Paired pulse ratio. (A2 - A1) / (A2 + A1), amplitudes including failed release (Electrophysiology
+#   analysis, paragraph 1), so depression is a value below 0.
+# - Rebound firing. Action potentials "after release from a hyperpolarizing current step" (Results,
+#   burst-wave section, paragraph 4). OPEN: which step and which baseline. Readings: (a) after any
+#   hyperpolarizing step; (b) after the -100 pA step, the one the figures show; and, where recorded,
+#   the authors' own call. Each on the recording from rest or from -60 mV.
+# - Burst-wave firing. At the first positive current step evoking two or more action potentials, two
+#   or more with a short interspike interval followed by an extended afterhyperpolarization
+#   (Electrophysiology analysis, paragraph 1), identified by eye. OPEN: no interval or
+#   afterhyperpolarization threshold. Readings: (B1) the authors' call where the dataset records it,
+#   the reading the paper best supports; (B2) a call from the traces, its thresholds stated as
+#   assumptions. OPEN: which recording is read, from rest or from about -60 mV (Slice
+#   electrophysiology recordings, paragraph 4, says both were made where possible). Both are readings,
+#   for the pattern and for the first interspike interval.
+# - Proportions. Electrophysiology analysis, paragraph 2: Fisher's exact test when the count of
+#   light-evoked PSCs is below 10, chi-square test when it is 10 or more. The count is taken as the
+#   total over the two groups compared, the reading that fits the tests the paper reports (chi-square
+#   for 13 + 9 and 5 + 17 responding cells, Fisher for 6 + 2 and 5 + 2). The printed counts give the
+#   printed P values with a chi-square test without continuity correction (checked by the reader), so
+#   that form is used. Threshold P < 0.05 (figure legends), two-sided.
+# - MWU is the two-tailed Mann-Whitney U test (Electrophysiology analysis, paragraph 2).
+# - Puncta. EGFP+ puncta in each 20 um stack, denoised, above a pixel threshold set per mouse and
+#   constant across its ROIs, minimum diameter 0.10 um (Terminal quantification, paragraph 1). OPEN:
+#   the denoising and the thresholds. Readings: the authors' counts per ROI where the dataset
+#   records them, the reading the paper best supports; a recount from the stacks, its threshold rule
+#   stated as an assumption. Automated counts are used for Figure 2D. For comparisons between SuM
+#   regions the NOS-Cre counts are manual and the SST-Cre counts automated (Figure 2 legend; Terminal
+#   quantification, paragraph 1).
+# - Puncta ANOVA. Repeated-measures, mixed-effects ANOVA; between subjects sex, virus, mouse line,
+#   injection location, and line by location; within subjects anterior against posterior and
+#   ipsilateral, medial, contralateral (Terminal quantification, paragraph 2; Table A1; error df 10
+#   and 20). OPEN: how the ten ROIs enter the within-subjects design. Readings: (a) the ten ROIs as
+#   repeated measures, each labelled by its two factors; (b) ROIs averaged within the six cells of
+#   the two factors. The between-subjects sums of squares of Table A1 follow from the group means of
+#   Table A2 with ten automated values per mouse (reader's arithmetic, 79,924, 24,206 and 32,262
+#   against the printed 80,058, 24,182 and 32,291), which supports (a) and the automated counts there.
+#   OPEN: which NOS-Cre counts, manual or automated, enter the within-subjects rows; both are
+#   readings.
+# - Post hoc. Tukey-Kramer tests (Table A2). OPEN: the model they are taken from. Readings: (a)
+#   comparisons of the fitted repeated-measures model's marginal means, by group; (b) Tukey-Kramer
+#   after a one-way ANOVA on the per-mouse values of the group. Reading (a) is the one the
+#   paper best supports, as Terminal quantification names post hoc testing with its ANOVA.
+# - Tolerances. For a mean the paper gives with its SEM, the SEM; otherwise 10% of the value.
+# - Claims of absence are judged on the paper's test alone; the values it reports are given in the
+#   criterion for comparison and do not decide the outcome.
+schema_version: 2
+paper: doi:10.1113/jp291809
+claims:
+- id: fig1b-fg-cells-all-subregions
+  statement: Hippocampal cells projecting to the SuM, labelled retrogradely with Fluorogold, are found
+    in CA1, CA2, CA3 and the hilus of the dentate gyrus.
+  source: Results, Inhibitory neurons from across hippocampal subregions project to the SuM, paragraph
+    1; Figure 1A, 1B
+  quote: Instead we identified FG + neurons across CA1, CA2, CA3 and the DG hilus ( n = 5 mice)
+  criterion: Fluorogold-positive (FG+) cells counted in every fourth 50 um section, 14 sections per
+    mouse, and assigned to subregion, layer and AP location with the Franklin and Paxinos atlas (Methods,
+    Counting hippocampal cells projecting to the SuM). Reproduced when FG+ cells are present in all
+    four subregions, pooled over the 5 mice; the count per mouse is reported.
+- id: fig1a-fg-cells-stratum-oriens
+  statement: The hippocampal cells projecting to the SuM are especially numerous in the stratum oriens.
+  source: Results, Inhibitory neurons from across hippocampal subregions project to the SuM, paragraph
+    1; Figure 1A
+  quote: Hi→SuM neurons were especially numerous in the stratum oriens
+  criterion: Fluorogold-positive (FG+) cells counted in every fourth 50 um section, 14 sections per
+    mouse, and assigned to subregion, layer and AP location with the Franklin and Paxinos atlas (Methods,
+    Counting hippocampal cells projecting to the SuM). The paper gives no counts or test by layer. Reproduced
+    when the stratum oriens holds more FG+ cells than any other layer, pooled over mice and subregions.
+- id: fig1c-fg-cells-increase-posterior
+  statement: The projecting cells are spread along the anterior-posterior axis of the hippocampus, with
+    more of them in more posterior sections.
+  source: Results, Inhibitory neurons from across hippocampal subregions project to the SuM, paragraph
+    1; Figure 1C
+  quote: FG + cells were distributed across the AP axis of the hippocampus, with increasing numbers
+    found in more posterior sections
+  criterion: Fluorogold-positive (FG+) cells counted in every fourth 50 um section, 14 sections per
+    mouse, and assigned to subregion, layer and AP location with the Franklin and Paxinos atlas (Methods,
+    Counting hippocampal cells projecting to the SuM). Each point is the count in two sections at their
+    average AP distance from bregma (Methods, same section, paragraph 2). The paper reports no test.
+    Reproduced when the count, averaged over mice, is higher in the posterior half of the sampled range
+    than in the anterior half and rises with posterior distance (positive rank correlation). Both measures
+    are the reader's way of judging increasing numbers, not the paper's.
+- id: fig1d-sst-positive-fraction
+  statement: A substantial percentage of the hippocampal cells projecting to the SuM are SST immunopositive
+    in every subregion, from about 31% in CA3 to 57% in the dentate gyrus.
+  source: Results, Inhibitory neurons from across hippocampal subregions project to the SuM, paragraph
+    2; Figure 1D, 1E
+  quote: 'Across all hippocampal subregions, a substantial percentage of FG + Hi→SuM cells were SST
+    immunopositive (CA1: 32.4 ± 6.5% [SD: 14.6%]; CA2: 47.3 ± 14% [SD: 31.3%]; CA3: 31.4 ± 4.2% [SD:
+    9.5%]; DG: 57.1 ± 3.9% [SD: 8.7%]; n = 5 mice'
+  expected:
+  - quantity: SST+ share of FG+ cells, CA1
+    value: 32.4
+    tolerance: 6.5
+    unit: '%'
+  - quantity: SST+ share of FG+ cells, CA2
+    value: 47.3
+    tolerance: 14.0
+    unit: '%'
+  - quantity: SST+ share of FG+ cells, CA3
+    value: 31.4
+    tolerance: 4.2
+    unit: '%'
+  - quantity: SST+ share of FG+ cells, DG
+    value: 57.1
+    tolerance: 3.9
+    unit: '%'
+  criterion: Percentage of FG+ cells that are SST immunopositive, per mouse and subregion, then the
+    mean over 5 mice (Figure 1 legend, bars are the mean across animals). Tolerances are the paper's
+    SEM.
+- id: fig1d-m2r-pv-vip-rare
+  statement: Almost none of the hippocampal cells projecting to the SuM are immunopositive for M2R or
+    PV, and none are for VIP.
+  source: Results, Inhibitory neurons from across hippocampal subregions project to the SuM, paragraph
+    2; Figure 1D, 1E
+  quote: In contrast, almost no FG + Hi→SuM cells were immunopositive for M2R ... or PV ... and no FG
+    + Hi→SuM cells were immunopositive for VIP
+  expected:
+  - quantity: M2R+ share of FG+ cells, CA1
+    value: 1.5
+    tolerance: 1.5
+    unit: '%'
+  - quantity: M2R+ share of FG+ cells, CA2
+    value: 7.9
+    tolerance: 5.9
+    unit: '%'
+  - quantity: M2R+ share of FG+ cells, CA3
+    value: 8.2
+    tolerance: 4.0
+    unit: '%'
+  - quantity: M2R+ share of FG+ cells, DG
+    value: 0.0
+    tolerance: 0.0
+    unit: '%'
+  - quantity: PV+ share of FG+ cells, CA1
+    value: 7.4
+    tolerance: 4.1
+    unit: '%'
+  - quantity: PV+ share of FG+ cells, CA2
+    value: 5.6
+    tolerance: 5.6
+    unit: '%'
+  - quantity: PV+ share of FG+ cells, CA3
+    value: 6.6
+    tolerance: 1.8
+    unit: '%'
+  - quantity: PV+ share of FG+ cells, DG
+    value: 0.0
+    tolerance: 0.0
+    unit: '%'
+  - quantity: VIP+ share of FG+ cells, all subregions
+    value: 0.0
+    tolerance: 0.0
+    unit: '%'
+  criterion: As fig1d-sst-positive-fraction, for M2R (4 mice), PV (3 mice) and VIP (3 mice). Tolerances
+    are the paper's SEM.
+- id: fig1f-inhibitory-fibres-lateral
+  statement: Inhibitory fibres from the hippocampus (mDlx-GFP) innervate the ipsilateral SuM densely,
+    the contralateral SuM more sparsely and the medial SuM very sparsely.
+  source: Results, Inhibitory neurons from across hippocampal subregions project to the SuM, paragraph
+    3; Figure 1F
+  quote: we observed fibres densely innervating the ipsilateral SuM, more sparsely innervating the contralateral
+    SuM, and showing very sparse innervation of the medial SuM
+  criterion: Shown by example images of mice with AAV9-mDlx-GFP at several hippocampal sites, with no
+    measure or test in the paper. Reproduced when GFP fibre density in SuM sections is ordered ipsilateral,
+    contralateral, medial. The density measure is open and would be an assumption.
+- id: fig2d-sst-more-than-nos
+  statement: Hippocampal SST+ cells innervate the SuM more than NOS+ cells do, as counted by SypEGFP+
+    puncta.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    2; Figure 2D; Table A1
+  quote: Overall there was significantly greater innervation of the SuM by hippocampal SST + neurons,
+    reflected as a greater number of SypEGFP+ puncta
+  statistics:
+  - about: main effect of cell type, SST+ against NOS+
+    test: repeated measures, mixed-effects ANOVA
+    statistic: F(1,10) = 76.58
+    p: 0.001
+    p_relation: <
+    n: 8 SST-Cre and 8 NOS-Cre mice
+  criterion: Automated puncta counts per ROI, ten ROIs per mouse, 16 mice (Figure 2D legend; Methods,
+    Terminal quantification). The puncta ANOVA of the header, under its readings of the within-subjects
+    design. Reproduced when the main effect of mouse line has P < 0.05 and the SST-Cre mean is higher.
+- id: fig2d-ventral-sst-densest
+  statement: Innervation of the SuM is stronger from ventral than dorsal hippocampus, and this depends
+    on cell type, so that ventral SST+ cells give the densest innervation of the four schemes.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    2; Figure 2D; Tables A1 and A2
+  quote: SST + vHi inhibitory projections showed the densest innervation of the SuM relative to all
+    other schemes
+  statistics:
+  - about: main effect of region, dHi against vHi
+    test: repeated measures, mixed-effects ANOVA
+    statistic: F(1,10) = 23.13
+    p: 0.001
+    p_relation: <
+    n: 8 dHi and 8 vHi mice
+  - about: interaction of cell type and region
+    test: repeated measures, mixed-effects ANOVA
+    statistic: F(1,10) = 30.89
+    p: 0.001
+    p_relation: <
+    n: 16 mice
+  - about: SST+ vHi against each of the other three schemes
+    test: Tukey-Kramer post hoc
+    p: 0.001
+    p_relation: <
+    corrected: Tukey-Kramer
+    n: 4 mice per scheme
+  expected:
+  - quantity: puncta per ROI, SST+ vHi
+    value: 79.0
+    tolerance: 5.7
+    unit: puncta
+  - quantity: puncta per ROI, SST+ dHi
+    value: 26.0
+    tolerance: 7.1
+    unit: puncta
+  - quantity: puncta per ROI, NOS+ dHi
+    value: 9.7
+    tolerance: 2.5
+    unit: puncta
+  - quantity: puncta per ROI, NOS+ vHi
+    value: 5.9
+    tolerance: 1.6
+    unit: puncta
+  criterion: Counts and ANOVA as in fig2d-sst-more-than-nos; each mouse's mean over its ten ROIs, then
+    the mean over the 4 mice of a scheme (Figure 2D legend; Table A2). Tolerances are the paper's SEM.
+    Reproduced when the four means are within tolerance, the region effect and the interaction have
+    P < 0.05, and SST+ vHi exceeds each other scheme by Tukey-Kramer at P < 0.05 under the header's
+    post hoc readings. Partially reproduced when SST+ vHi is highest and the interaction holds but a
+    mean or a post hoc test fails.
+- id: fig2-no-sex-effect
+  statement: Sex has no significant effect on hippocampal innervation of the SuM.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    2; Table A1
+  quote: There was no significant effect of sex on SuM innervation
+  statistics:
+  - about: main effect of sex
+    test: repeated measures, mixed-effects ANOVA
+    statistic: F(1,10) = 0.24
+    p: 0.637
+    n: 8 female and 8 male mice
+  criterion: A claim of absence. The puncta ANOVA of the header on the automated counts. Reproduced
+    when the main effect of sex has P of 0.05 or more.
+- id: fig2g-anterior-posterior-similar
+  statement: Hippocampal innervation does not differ between anterior and posterior SuM, overall or
+    for SST+ or NOS+ cells taken alone.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    4; Figure 2G; Tables A1 and A2
+  quote: Overall we found no significant difference in hippocampal innervation of anterior vs . posterior
+    SuM
+  statistics:
+  - about: main effect, anterior against posterior
+    test: repeated measures, mixed-effects ANOVA
+    statistic: F(1,10) = 0.28
+    p: 0.607
+    n: 16 mice
+  - about: SST+, anterior against posterior
+    test: Tukey-Kramer post hoc
+    p: 0.68
+    corrected: Tukey-Kramer
+    n: 8 mice
+  - about: NOS+, anterior against posterior
+    test: Tukey-Kramer post hoc
+    p: 0.571
+    corrected: Tukey-Kramer
+    n: 8 mice
+  criterion: A claim of absence. Puncta summed over the five ROIs of the anterior and of the posterior
+    section per mouse for Figure 2G and the post hoc tests, NOS-Cre counts manual (Figure 2 legend;
+    Terminal quantification). The puncta ANOVA and Tukey-Kramer tests of the header. Reproduced when
+    none of the three has P < 0.05. Values for comparison, from Table A2, are 248.8 and 276.5 puncta
+    for SST+ and 128.6 and 166.9 for NOS+, anterior and posterior.
+- id: fig2hi-mediolateral-effect
+  statement: Hippocampal innervation differs across the ipsilateral, medial and contralateral SuM.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    4; Figure 2H, 2I; Table A1
+  quote: In contrast we did find significant differences in hippocampal innervation across medial–lateral
+    subregions of the SuM
+  statistics:
+  - about: main effect of ipsilateral, medial and contralateral SuM
+    test: repeated measures, mixed-effects ANOVA
+    statistic: F(2,20) = 92.32
+    p: 0.001
+    p_relation: <
+    n: 16 mice; 4 ipsilateral, 2 medial and 4 contralateral ROIs per mouse
+  criterion: The puncta ANOVA of the header, with its readings for the within-subjects design and for
+    the NOS-Cre counts. Reproduced when the main effect of the mediolateral factor has P < 0.05.
+- id: fig2h-dorsal-medial-sparse
+  statement: Dorsal hippocampal SST+ and NOS+ cells both innervate the medial SuM more sparsely than
+    the ipsilateral or the contralateral SuM.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    4; Figure 2E, 2H; Table A2
+  quote: Both dHi SST + and dHi NOS + cells showed sparser innervation of medial SuM relative to both
+    ipsilateral and contralateral SuM
+  statistics:
+  - about: SST+ dHi, ipsilateral against medial
+    test: Tukey-Kramer post hoc
+    p: 0.0149
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: SST+ dHi, contralateral against medial
+    test: Tukey-Kramer post hoc
+    p: 0.0438
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: NOS+ dHi, ipsilateral against medial
+    test: Tukey-Kramer post hoc
+    p: 0.00543
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: NOS+ dHi, contralateral against medial
+    test: Tukey-Kramer post hoc
+    p: 0.0164
+    corrected: Tukey-Kramer
+    n: 4 mice
+  expected:
+  - quantity: puncta per ROI, SST+ dHi, ipsilateral
+    value: 38.8
+    tolerance: 10.7
+    unit: puncta
+  - quantity: puncta per ROI, SST+ dHi, medial
+    value: 2.1
+    tolerance: 1.4
+    unit: puncta
+  - quantity: puncta per ROI, SST+ dHi, contralateral
+    value: 25.3
+    tolerance: 9.0
+    unit: puncta
+  - quantity: puncta per ROI, NOS+ dHi, ipsilateral
+    value: 47.7
+    tolerance: 14.3
+    unit: puncta
+  - quantity: puncta per ROI, NOS+ dHi, medial
+    value: 4.9
+    tolerance: 3.3
+    unit: puncta
+  - quantity: puncta per ROI, NOS+ dHi, contralateral
+    value: 32.6
+    tolerance: 6.9
+    unit: puncta
+  criterion: Average puncta per ROI in the ipsilateral (1, 2, 6, 7), medial (3, 8) and contralateral
+    (4, 5, 9, 10) ROIs of each mouse, then over mice (Figure 2 legend; Table A2). SST-Cre counts automated,
+    NOS-Cre counts manual. Tolerances are the paper's SEM. Reproduced when the six means are within
+    tolerance and the four Tukey-Kramer comparisons (readings in the header) have P < 0.05 with medial
+    lower. Partially reproduced when medial is lowest for both cell types but a mean or a test fails.
+- id: fig2h-dorsal-ipsi-contra-similar
+  statement: Dorsal hippocampal cells, SST+ or NOS+, innervate the ipsilateral and contralateral SuM
+    to a similar degree.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    4; Figure 2E, 2H; Table A2
+  quote: dorsal hippocampal projections, regardless of the cell type, showed similar innervation of
+    ipsi- and contralateral SuM
+  statistics:
+  - about: SST+ dHi, ipsilateral against contralateral
+    test: Tukey-Kramer post hoc
+    p: 0.574
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: NOS+ dHi, ipsilateral against contralateral
+    test: Tukey-Kramer post hoc
+    p: 0.505
+    corrected: Tukey-Kramer
+    n: 4 mice
+  criterion: A claim of absence. Average puncta per ROI in the ipsilateral (1, 2, 6, 7), medial (3,
+    8) and contralateral (4, 5, 9, 10) ROIs of each mouse, then over mice (Figure 2 legend; Table A2).
+    Reproduced when neither Tukey-Kramer comparison (header) has P < 0.05. The means are those of fig2h-dorsal-medial-sparse.
+- id: fig2i-ventral-sst-ipsilateral
+  statement: Ventral hippocampal SST+ cells preferentially innervate the ipsilateral SuM, over both
+    the medial and the contralateral SuM.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    4; Figure 2F, 2I; Table A2
+  quote: In contrast vHi SST + cells showed strong preferential innervation of ipsilateral SuM
+  statistics:
+  - about: SST+ vHi, ipsilateral against medial
+    test: Tukey-Kramer post hoc
+    p: 0.001
+    p_relation: <
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: SST+ vHi, ipsilateral against contralateral
+    test: Tukey-Kramer post hoc
+    p: 0.001
+    p_relation: <
+    corrected: Tukey-Kramer
+    n: 4 mice
+  expected:
+  - quantity: puncta per ROI, SST+ vHi, ipsilateral
+    value: 146.6
+    tolerance: 12.2
+    unit: puncta
+  - quantity: puncta per ROI, SST+ vHi, medial
+    value: 19.6
+    tolerance: 3.3
+    unit: puncta
+  - quantity: puncta per ROI, SST+ vHi, contralateral
+    value: 41.2
+    tolerance: 8.7
+    unit: puncta
+  criterion: Average puncta per ROI in the ipsilateral (1, 2, 6, 7), medial (3, 8) and contralateral
+    (4, 5, 9, 10) ROIs of each mouse, then over mice (Figure 2 legend; Table A2). Automated counts.
+    Tolerances are the paper's SEM. Reproduced when the three means are within tolerance and both Tukey-Kramer
+    comparisons (header) have P < 0.05 with ipsilateral higher. Partially reproduced when ipsilateral
+    is highest but a mean or a test fails.
+- id: tablea2-ventral-nos-no-region-preference
+  statement: Ventral hippocampal NOS+ cells show no significant difference in innervation between the
+    ipsilateral, medial and contralateral SuM.
+  source: Table A2, NOS+ hippocampal cells, from ventral hippocampus; Figure 2F, 2I
+  inferred: Read from the three non-significant comparisons in Table A2; no sentence of the Results
+    states it.
+  statistics:
+  - about: NOS+ vHi, ipsilateral against contralateral
+    test: Tukey-Kramer post hoc
+    p: 0.199
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: NOS+ vHi, ipsilateral against medial
+    test: Tukey-Kramer post hoc
+    p: 0.151
+    corrected: Tukey-Kramer
+    n: 4 mice
+  - about: NOS+ vHi, medial against contralateral
+    test: Tukey-Kramer post hoc
+    p: 0.968
+    corrected: Tukey-Kramer
+    n: 4 mice
+  criterion: A claim of absence. Average puncta per ROI in the ipsilateral (1, 2, 6, 7), medial (3,
+    8) and contralateral (4, 5, 9, 10) ROIs of each mouse, then over mice (Figure 2 legend; Table A2).
+    Manual counts. Reproduced when none of the three Tukey-Kramer comparisons (header) has P < 0.05.
+    Values for comparison are 40.1, 18.0 and 15.9 puncta, ipsilateral, medial and contralateral.
+- id: figa1e-sst-nos-overlap
+  statement: Among retrogradely labelled hippocampal cells projecting to the SuM, about half are SST+
+    only, about 16% NOS+ only and about a fifth both, so there are at least three neurochemical populations.
+  source: Results, Dorsal and ventral hippocampal SST+ and NOS+ cells project to the SuM, paragraph
+    6; Figure A1C to A1E
+  quote: Overall the largest category of cells was solely SST immunopositive (25/51, 49.0% of all cells
+    counted) and fewer were SST immunopositive and NOS + (10/51, 19.6% of all cells) or SST immunonegative
+    and NOS + (8/51, 15.7% of all cells)
+  expected:
+  - quantity: FG+ cells that are SST+ only
+    value: 49.0
+    tolerance: 4.9
+    unit: '%'
+  - quantity: FG+ cells that are SST+ and NOS+
+    value: 19.6
+    tolerance: 1.96
+    unit: '%'
+  - quantity: FG+ cells that are NOS+ only
+    value: 15.7
+    tolerance: 1.57
+    unit: '%'
+  - quantity: FG+ cells that are neither
+    value: 15.7
+    tolerance: 1.57
+    unit: '%'
+  criterion: 51 FG+ cells pooled over 3 NOS-Cre mice, counted only where viral spread was adequate (Figure
+    A1D, A1E legend; Methods, Counting hippocampal cells projecting to the SuM, paragraph 2).
+- id: figa2c-tac1-negative-rebound
+  statement: Rebound firing is more common in Tac1- than in Tac1+ SuM cells.
+  source: Results, Hippocampal inhibitory neurons target neurochemically diverse SuM cells, paragraph
+    1; Figure A2C
+  quote: Tac1 − cells more commonly displaying rebound firing (8/22, 36.4% of Tac1 + cells vs . 11/16,
+    68.8% of Tac1 − cells with rebound firing, χ 2 = 3.89, P = 0.0487
+  statistics:
+  - test: chi-square test
+    statistic: chi-square = 3.89
+    p: 0.0487
+    n: 22 Tac1+ and 16 Tac1- cells, 12 sections, 7 mice
+  expected:
+  - quantity: Tac1+ cells with rebound firing
+    value: 36.4
+    tolerance: 3.64
+    unit: '%'
+  - quantity: Tac1- cells with rebound firing
+    value: 68.8
+    tolerance: 6.88
+    unit: '%'
+  criterion: Rebound firing under the readings of the header, then the chi-square test of the header.
+    Reproduced when both percentages are within tolerance and P < 0.05. Partially reproduced when the
+    Tac1- share is higher but a percentage or the test fails. On the paper's own counts Fisher's exact
+    test gives P = 0.099 and the chi-square test with continuity correction P = 0.100; both are shown
+    as variants.
+- id: figa2e-tac1-rmp-similar
+  statement: Tac1+ and Tac1- SuM cells do not differ in resting membrane potential.
+  source: Figure A2E legend; Results, Hippocampal inhibitory neurons target neurochemically diverse
+    SuM cells, paragraph 1
+  quote: When comparing Tac1 + and Tac1 − neurons, there was no significant difference between populations
+    (−61.8 ± 2.7 mV, n = 11 Tac1 + cells, vs . −62.6 ± 2.2 mV, n = 12 Tac1 − cells, P = 0.95, Mann–Whitney
+    U test)
+  statistics:
+  - test: Mann-Whitney U test, two-tailed
+    p: 0.95
+    n: 11 Tac1+ and 12 Tac1- cells
+  criterion: A claim of absence. Resting potential at break-in, cells that fire at rest excluded (Figure
+    A2E legend). Reproduced when the MWU has P of 0.05 or more. Means for comparison are -61.8 mV for
+    Tac1+ and -62.6 mV for Tac1-.
+- id: figa2h-tac1-evoked-rate-similar
+  statement: Tac1+ and Tac1- SuM cells do not differ in their evoked firing rate across current steps.
+  source: Figure A2F to A2H legend; Results, Hippocampal inhibitory neurons target neurochemically diverse
+    SuM cells, paragraph 1
+  quote: There was no significant difference between the populations (repeated-measures ANOVA, F (1,27)
+    = 1.23, P = 0.28)
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(1,27) = 1.23
+    p: 0.28
+    n: 15 Tac1+ and 14 Tac1- cells
+  criterion: 'A claim of absence. Evoked firing rate at each current step (500 ms), from a baseline
+    held at -60 mV; repeated-measures ANOVA with cell group between cells and current step within (Electrophysiology
+    analysis, paragraph 2). The rate is taken as spikes over the 500 ms step, which the paper does not
+    spell out. OPEN: the range of steps in the ANOVA. Readings: all steps shared by every cell; the
+    positive steps only. Reproduced when the group effect has P of 0.05 or more. The paper does not
+    say how the 15 and 14 cells were chosen from 22 and 16; cells with recordings from -60 mV are taken.'
+- id: fig3j-connectivity-neurochemical
+  statement: Tac1+, Tac1- and PV+ SuM cells all receive direct hippocampal inhibition, each in about
+    20% of patched cells.
+  source: Results, Hippocampal inhibitory neurons target neurochemically diverse SuM cells, paragraph
+    2 to 4; Figure 3F, 3J
+  quote: approximately 20% of the patched Tac1 + , Tac1 − , and PV + cells receiving hippocampal inhibitory
+    input
+  expected:
+  - quantity: Tac1+ cells with light-evoked IPSCs
+    value: 18.2
+    tolerance: 1.82
+    unit: '%'
+  - quantity: Tac1- cells with light-evoked IPSCs
+    value: 18.8
+    tolerance: 1.88
+    unit: '%'
+  - quantity: PV+ cells with light-evoked IPSCs
+    value: 23.1
+    tolerance: 2.31
+    unit: '%'
+  criterion: Cells with a response (header, R1 and R2) over cells patched, with ChR2 expressed across
+    the hippocampus. The paper's counts are 4/22, 3/16 and 3/13. Reproduced when the three percentages
+    are within tolerance; partially reproduced when responses occur in all three groups but a percentage
+    is outside.
+- id: fig3j-tac1-no-preference
+  statement: Hippocampal inhibition does not favour Tac1+ or Tac1- cells.
+  source: Results, Hippocampal inhibitory neurons target neurochemically diverse SuM cells, paragraph
+    2; Figure 3J
+  quote: There was no preferential innervation of one population over the other, with a comparable proportion
+    of patched Tac1 + and Tac1 − cells showing light-evoked inhibitory postsynaptic currents
+  statistics:
+  - test: Fisher's exact test
+    p: 1
+    n: 22 Tac1+ and 16 Tac1- cells
+  depends_on:
+  - fig3j-connectivity-neurochemical
+  criterion: A claim of absence. Fisher's exact test, two-sided, on the responding cells of fig3j-connectivity-neurochemical.
+    Reproduced when P is 0.05 or more.
+- id: fig3gh-tac1-amplitude-similar
+  statement: Light-evoked IPSC amplitudes are similar in Tac1+ and Tac1- cells, with or without failed
+    release events.
+  source: Results, Hippocampal inhibitory neurons target neurochemically diverse SuM cells, paragraph
+    2; Figure 3G, 3H
+  quote: Light-evoked IPSC amplitudes were also similar between patched Tac1 + and Tac1 − cells in lateral
+    SuM
+  statistics:
+  - about: including failed release
+    test: Mann-Whitney U test, two-tailed
+    p: 0.857
+    n: 4 Tac1+ and 3 Tac1- responding cells
+  - about: excluding failed release
+    test: Mann-Whitney U test, two-tailed
+    p: 1
+    n: 4 Tac1+ and 3 Tac1- responding cells
+  depends_on:
+  - fig3j-connectivity-neurochemical
+  criterion: A claim of absence. Amplitudes as defined in the header, compared by MWU. Reproduced when
+    neither test has P < 0.05. Means for comparison, Tac1+ and Tac1-, are 18.0 and 20.8 pA including
+    failures and 20.3 and 21.0 pA excluding them. With 4 and 3 cells the two-sided exact test can reach
+    P = 0.057 at the lowest, so it cannot find a difference; the notes should say so.
+- id: fig3i-paired-pulse-depression
+  statement: All light-evoked responses in Tac1+, Tac1- and PV+ cells show paired pulse depression.
+  source: Figure 3I legend; Results, Hippocampal inhibitory neurons target neurochemically diverse SuM
+    cells, paragraph 2
+  quote: All responses recorded in Tac1 + , Tac1 − , and PV + cells showed paired pulse depression
+  depends_on:
+  - fig3j-connectivity-neurochemical
+  criterion: Paired pulse ratio as in the header, per responding cell. Reproduced when it is below 0
+    in every responding cell of the three groups; partially reproduced when it is below 0 in most. The
+    Methods and Results give a 20 ms interval between pulses and the Figure 3I legend 25 ms, which agrees
+    with 5 ms pulses 20 ms apart measured onset to onset.
+- id: fig3e-pv-fast-spiking
+  statement: SuM PV+ cells are mostly fast-spiking, with a mean maximum firing rate of 200 Hz.
+  source: Results, Hippocampal inhibitory neurons target neurochemically diverse SuM cells, paragraph
+    3; Figure 3E, A2I
+  quote: 'We found that the majority of SuM PV + cells are indeed fast-spiking (maximum firing: 200
+    ± 25 Hz [SD: 90 Hz], n = 13 cells from four sections in two mice)'
+  expected:
+    quantity: mean maximum firing rate of PV+ cells
+    value: 200
+    tolerance: 25
+    unit: Hz
+  criterion: 'Maximum firing rate of each PV+ cell over its current steps (500 ms), then the mean over
+    13 cells. The tolerance is the paper''s SEM. OPEN: how the maximum is computed. Readings: (a) the
+    largest spike count in a step divided by 0.5 s; (b) the largest inverse interspike interval in any
+    step. OPEN: the baseline. Readings: recordings from rest; recordings from -60 mV, the baseline of
+    the evoked firing rates in Figure A2I, which shows 10 of the 13 cells. The paper gives no rate above which a cell is fast-spiking, so the word majority is not judged;
+    the distribution over cells is reported.'
+- id: figa3-separate-dorsal-ventral-populations
+  statement: SuM neurons projecting to the dorsal hippocampus are largely distinct from those projecting
+    to the ventral hippocampus.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 1; Figure A3C, A3G, A3J, A3K
+  quote: SuM neurons projecting to the dHi were largely distinct from those projecting to the vHi; retrograde
+    labelling from the dorsal DG resulted in strong labelled SuM innervation of the dHi but only sparse
+    fibres in the vHi
+  criterion: Shown by example images of mice with AAVrg-Flp in dorsal or ventral dentate gyrus and a
+    Flp-dependent fluorophore in the SuM, with no measure or test. Reproduced when labelled fibres are
+    denser in the injected pole than in the other pole in both schemes. The density measure is open
+    and would be an assumption.
+- id: figa3-dg-and-ca2-fibres
+  statement: SuM neurons labelled retrogradely from the dentate gyrus also consistently send fibres
+    to CA2.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 1; Figure A3D to A3F, A3L to A3N
+  quote: although we targeted retrograde AAV-Flp to the DG, we consistently saw projection fibres also
+    to CA2
+  criterion: Same mice as figa3-separate-dorsal-ventral-populations, shown by images with no measure
+    or test. Reproduced when labelled fibres are present in CA2 of every mouse examined.
+- id: fig4g-dorsal-ventral-cross-talk
+  statement: Dorsal and ventral hippocampus each inhibit both SuM cells projecting to dorsal hippocampus
+    and SuM cells projecting to ventral hippocampus.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 3; Figure 4E to 4G
+  quote: Moreover it does so across dorsal–ventral projection patterns, with both dorsal hippocampus
+    and ventral hippocampus inhibiting SuM→dHi and SuM→vHi cells
+  expected:
+  - quantity: dHi to SuM→dHi cells with light-evoked IPSCs
+    value: 14.3
+    tolerance: 1.43
+    unit: '%'
+  - quantity: dHi to SuM→vHi cells with light-evoked IPSCs
+    value: 20.0
+    tolerance: 2.0
+    unit: '%'
+  - quantity: vHi to SuM→dHi cells with light-evoked IPSCs
+    value: 27.3
+    tolerance: 2.73
+    unit: '%'
+  - quantity: vHi to SuM→vHi cells with light-evoked IPSCs
+    value: 10.0
+    tolerance: 1.0
+    unit: '%'
+  criterion: Labelled (rg-mCherry) cells with a response (header, R1 and R2) over labelled cells patched,
+    per scheme. The paper's counts are 2/14, 3/15, 6/22 and 2/20. Reproduced when the four percentages
+    are within tolerance; partially reproduced when all four schemes have responding cells but a percentage
+    is outside.
+- id: fig4g-rates-do-not-differ-by-target
+  statement: For either source, dorsal or ventral hippocampus, the connection rate does not differ between
+    SuM cells projecting to dorsal and to ventral hippocampus.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 3; Figure 4G
+  quote: Interestingly there was no significant difference in the connectivity rate across profiles
+  statistics:
+  - about: dHi input, SuM→dHi against SuM→vHi
+    test: Fisher's exact test
+    p: 1
+    n: 14 and 15 cells
+  - about: vHi input, SuM→dHi against SuM→vHi
+    test: Fisher's exact test
+    p: 0.243
+    n: 22 and 20 cells
+  depends_on:
+  - fig4g-dorsal-ventral-cross-talk
+  criterion: A claim of absence. Two-sided Fisher's exact tests on the responding cells of fig4g-dorsal-ventral-cross-talk,
+    one for each source. Reproduced when neither has P < 0.05.
+- id: fig4h-bias-to-hippocampal-projecting
+  statement: Hippocampal inhibition reaches a larger share of SuM cells that project back to the hippocampus
+    than of non-fluorescent cells of unknown projection.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 4; Figure 4Hi
+  quote: overall hippocampal inhibition was significantly biased towards the SuM→Hi population (13/71,
+    18.3% of SuM→Hi cells collapsed across injection schemes displayed light-evoked IPSCs vs . only
+    9/113, 8.0% of non-fluorescent cells, χ 2 = 4.43, P = 0.0353, from 77 sections in 41 mice
+  statistics:
+  - test: chi-square test
+    statistic: chi-square = 4.43
+    p: 0.0353
+    n: 71 labelled and 113 non-fluorescent cells, 77 sections, 41 mice
+  expected:
+  - quantity: labelled SuM→Hi cells with light-evoked IPSCs
+    value: 18.3
+    tolerance: 1.83
+    unit: '%'
+  - quantity: non-fluorescent cells with light-evoked IPSCs
+    value: 8.0
+    tolerance: 0.8
+    unit: '%'
+  criterion: Cells with a response (header, R1 and R2), pooled over the four schemes; chi-square test
+    of the header, without continuity correction. Reproduced when both percentages are within tolerance
+    and P < 0.05 with the labelled share higher. Partially reproduced when the labelled share is higher
+    but a percentage or the test fails. With continuity correction the paper's own counts give P = 0.061,
+    shown as a variant.
+- id: fig4g-bias-in-every-scheme
+  statement: In every viral scheme the share of cells receiving hippocampal inhibition is higher for
+    labelled cells than for non-fluorescent cells.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 4; Figure 4G
+  quote: For all viral vector schemes we consistently found that the proportion of cells receiving hippocampal
+    inhibition was higher for labelled SuM→Hi cells compared to non-fluorescent cells with unknown projection
+    identity
+  depends_on:
+  - fig4h-bias-to-hippocampal-projecting
+  criterion: In each of the four schemes, the responding share of labelled cells against that of the
+    non-fluorescent cells patched in the same scheme (Figure 4G legend). The paper reports no test per
+    scheme. Reproduced when the labelled share is higher in all four; partially reproduced in three.
+- id: fig4h-amplitude-similar
+  statement: When a response is present, IPSC amplitude does not differ between labelled and non-fluorescent
+    cells.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 4; Figure 4Hii, 4Hiii
+  quote: When a postsynaptic response was present, the amplitude of IPSCs was not significantly different
+  statistics:
+  - about: including failed release
+    test: Mann-Whitney U test, two-tailed
+    p: 0.462
+    n: 13 labelled and 9 non-fluorescent responding cells
+  - about: excluding failed release
+    test: Mann-Whitney U test, two-tailed
+    p: 0.57
+    n: 13 labelled and 9 non-fluorescent responding cells
+  depends_on:
+  - fig4h-bias-to-hippocampal-projecting
+  criterion: A claim of absence. Amplitudes as defined in the header, compared by MWU. Reproduced when
+    neither test has P < 0.05. Means for comparison, labelled and non-fluorescent, are 27.6 and 25.6
+    pA including failures and 32.1 and 29.9 pA excluding them.
+- id: fig4ef-paired-pulse-depressing
+  statement: Responses in SuM cells projecting to the hippocampus typically show paired pulse depression.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 3; Figure 4Eiv, 4Fiv
+  quote: the paired pulse responses were typically depressing
+  depends_on:
+  - fig4g-dorsal-ventral-cross-talk
+  criterion: Paired pulse ratio as in the header, per labelled responding cell with paired pulses; one
+    SuM→dHi cell had none (Figure 4 legend). The paper gives no count or test. Reproduced when more
+    than half of the cells are below 0 and the median is below 0.
+- id: fig4i-responses-anterior-and-posterior
+  statement: Light-evoked responses are found in both the anterior and the posterior SuM.
+  source: Results, Hippocampal inhibitory neurons preferentially target SuM neurons which project back
+    to the hippocampus, paragraph 3; Figure 4I
+  quote: Light-evoked responses were recorded from neurons in both the anterior and posterior SuM
+  depends_on:
+  - fig4h-bias-to-hippocampal-projecting
+  criterion: 'Positions of responding cells in the schemes of Figure 4. The paper sets no border for
+    patched cells. Readings: the level the dataset records for the cell or section; the nearer of 2.8
+    mm (anterior) and 3.0 mm (posterior) from bregma, as in Terminal quantification. Reproduced when
+    at least one responding cell lies in each.'
+- id: figa5c-inward-outward-latency-similar
+  statement: At -60 mV both inward and, less often, outward light-evoked currents occur, and their onset
+    latencies do not differ.
+  source: Results, Light-evoked inward and outward postsynaptic currents show similar properties, paragraph
+    1; Figure A5A, A5C
+  quote: the observed light-evoked outward currents showed short latencies, with comparable onset latencies
+    to those observed for light-evoked inward currents
+  statistics:
+  - about: onset latency, inward against outward
+    test: Mann-Whitney U test, two-tailed
+    p: 0.224
+    n: 23 inward and 9 outward responses
+  depends_on:
+  - fig3j-connectivity-neurochemical
+  - fig4h-bias-to-hippocampal-projecting
+  criterion: A claim of absence for the latency. Responses of Figures 3 and 4 pooled (32 in all), classed
+    by the sign of the current at -60 mV; onset latency read from the averaged trace (Electrophysiology
+    analysis, paragraph 1). Reproduced when both signs occur and the MWU has P of 0.05 or more. Latency
+    is taken from the start of the first light pulse; the paper does not say so, and the choice shifts
+    all values by the same 5 ms at most and cannot change the test. Means for comparison are 4.3 ms
+    (inward) and 4.9 ms (outward).
+- id: figa5e-gabazine-blocks-all
+  statement: Gabazine abolishes every light-evoked response tested, inward and outward, so these are
+    GABA-A currents.
+  source: Results, Light-evoked inward and outward postsynaptic currents show similar properties, paragraph
+    1; Figure A5E
+  quote: 16/16 light-evoked responses were eliminated by gabazine application; 11 inward currents, 5
+    outward currents
+  expected:
+    quantity: responses eliminated by gabazine
+    value: 100
+    tolerance: 10.0
+    unit: '%'
+  criterion: 'Responding cells recorded before and after gabazine (5 uM). OPEN: when a response counts
+    as eliminated. Readings: the authors'' call where recorded; no response by the definition in the
+    header after gabazine. Reproduced when every tested response is eliminated, inward and outward;
+    partially reproduced when at least 90% are. The number tested is reported against the paper''s 16.'
+- id: figa5b-rmp-inward-outward-similar
+  statement: Resting membrane potential does not differ between cells with inward and with outward responses.
+  source: Figure A5B legend
+  quote: RMP is not different between cells with inward responses vs . outward responses
+  statistics:
+  - test: Mann-Whitney U test, two-tailed
+    p: 0.53
+    n: 21 inward and 9 outward responses
+  depends_on:
+  - figa5c-inward-outward-latency-similar
+  criterion: A claim of absence. Resting potential after break-in, responding cells of Figures 3 and
+    4 pooled. Reproduced when the MWU has P of 0.05 or more. Means for comparison are -66.0 mV (inward)
+    and -63.1 mV (outward). The paper does not say why 21 of the 23 inward responses are used.
+- id: figa5d-latency-amplitude-uncorrelated
+  statement: Onset latency is not correlated with response amplitude.
+  source: Figure A5D legend
+  quote: Onset latency is not correlated with relative amplitude of responses (Pearson's R = −0.08,
+    n = 31 responses, P = 0.68)
+  statistics:
+  - test: Pearson correlation
+    statistic: R = -0.08
+    p: 0.68
+    n: 31 responses
+  depends_on:
+  - figa5c-inward-outward-latency-similar
+  criterion: 'A claim of absence. Pearson correlation of onset latency and average amplitude at -60
+    mV over responses. OPEN: whether amplitude is signed or absolute, and with or without failures.
+    The paper''s words relative amplitude best fit the signed value; the first reading is signed amplitude
+    including failures, and the others are shown. Reproduced when P is 0.05 or more under the first
+    reading. The paper has 31 responses here and 32 in Figure A5C and does not say which is left out.'
+- id: fig5-burst-wave-subset
+  statement: A small subset of SuM cells, 7.6%, fires in a burst-wave pattern near threshold, with a
+    first interspike interval of about 10 ms followed by a slow afterhyperpolarization.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 1; Figure 5B
+  quote: 'characterized by a short interspike interval (first interspike interval: 9.98 ± 1.30 ms [SD:
+    6.11 ms], n = 22 cells) followed by a slow-wave afterhyperpolarization (Venkadesh et al., 2019 )
+    (22/290 cells from 116 sections in 65 mice, 7.6%, of all patched SuM cells displayed a burst-wave
+    firing pattern)'
+  expected:
+  - quantity: patched SuM cells with burst-wave firing
+    value: 7.6
+    tolerance: 0.76
+    unit: '%'
+  - quantity: mean first interspike interval of burst-wave cells
+    value: 9.98
+    tolerance: 1.3
+    unit: ms
+  criterion: Burst-wave cells (header, B1 and B2) over all patched SuM cells with current steps. The
+    first interval is that between the first two action potentials at the first positive step evoking
+    two or more, averaged over burst-wave cells; the paper names that step for identifying the cells
+    (Electrophysiology analysis, paragraph 1) and does not say that the interval was measured there,
+    so this is an assumption. The interval's tolerance is the paper's SEM. The paper's denominator is
+    all 290 patched cells; cells without current steps cannot be classed and their number is reported. Reproduced when both
+    values are within tolerance; partially reproduced when one is.
+- id: fig5-burst-wave-no-marker
+  statement: Burst-wave firing is rare in Tac1+, Tac1- and NOS+ cells and absent in PV+ cells, so none
+    of these markers predicts it.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 2
+  quote: Therefore of the neurochemical markers examined none were predictive of a burst-wave firing
+    pattern
+  statistics:
+  - about: Tac1+ against Tac1-
+    test: Fisher's exact test
+    p: 1
+    n: 22 Tac1+ and 16 Tac1- cells
+  depends_on:
+  - fig5-burst-wave-subset
+  expected:
+  - quantity: Tac1+ cells with burst-wave firing
+    value: 4.5
+    tolerance: 0.45
+    unit: '%'
+  - quantity: Tac1- cells with burst-wave firing
+    value: 6.3
+    tolerance: 0.63
+    unit: '%'
+  - quantity: PV+ cells with burst-wave firing
+    value: 0
+    tolerance: 0
+    unit: '%'
+  - quantity: NOS+ cells with burst-wave firing
+    value: 5.9
+    tolerance: 0.59
+    unit: '%'
+  criterion: Burst-wave cells (header) in each group; the paper's counts are 1/22, 1/16, 0/13 and 1/17.
+    Reproduced when the four percentages are within tolerance and Fisher's exact test of Tac1+ against
+    Tac1- has P of 0.05 or more. Partially reproduced when that test finds no difference and burst-wave
+    firing stays below 10% in each group, but a percentage is outside.
+- id: fig5d-burst-wave-ventral-projecting
+  statement: Burst-wave firing occurs in SuM cells projecting to dorsal and to ventral hippocampus,
+    in a larger share of the ventral-projecting cells, though well below half.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 3; Figure 5D
+  quote: 'A notably larger percentage of SuM→vHi cells displayed a burst-wave firing pattern, but this
+    remained well below a majority (SuM→vHi: 5/35 cells, 14.3% burst-wave firing)'
+  depends_on:
+  - fig5-burst-wave-subset
+  expected:
+  - quantity: SuM→dHi cells with burst-wave firing
+    value: 5.5
+    tolerance: 0.55
+    unit: '%'
+  - quantity: SuM→vHi cells with burst-wave firing
+    value: 14.3
+    tolerance: 1.43
+    unit: '%'
+  criterion: Burst-wave cells (header) over labelled cells of each projection, pooled over ChR2 site;
+    the paper's counts are 2/36 and 5/35. It reports no test. Reproduced when both percentages are within
+    tolerance; partially reproduced when the SuM→vHi share is higher and below 50% but a percentage
+    is outside.
+- id: fig5-septal-projecting-no-burst-wave
+  statement: None of the SuM cells projecting to the medial septum fire in a burst-wave pattern.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 3
+  quote: However none of these displayed a burst-wave firing pattern (0/11 patched SuM→MS cells)
+  depends_on:
+  - fig5-burst-wave-subset
+  expected:
+    quantity: SuM→MS cells with burst-wave firing
+    value: 0
+    tolerance: 0
+    unit: cells
+  criterion: Burst-wave cells (header) among cells labelled by rg-mCherry injected in the medial septum.
+    Reproduced when there are none; the number of cells is reported against the paper's 11.
+- id: fig5e-burst-wave-preferred
+  statement: Burst-wave cells are more likely than other SuM cells to receive hippocampal inhibition.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 4; Figure 5E
+  quote: burst-wave cells were preferentially targeted by hippocampal inhibition compared to non-burst-wave
+    firing cells (5/17, 29.4% of burst-wave cells displayed light-evoked IPSCs; vs 17/167, 10.2% of
+    non-burst-wave cells displayed a light-evoked IPSC; χ 2 = 5.4, P = 0.0199)
+  statistics:
+  - test: chi-square test
+    statistic: chi-square = 5.4
+    p: 0.0199
+    n: 17 burst-wave and 167 other cells
+  depends_on:
+  - fig5-burst-wave-subset
+  - fig4h-bias-to-hippocampal-projecting
+  expected:
+  - quantity: burst-wave cells with light-evoked IPSCs
+    value: 29.4
+    tolerance: 2.94
+    unit: '%'
+  - quantity: other cells with light-evoked IPSCs
+    value: 10.2
+    tolerance: 1.02
+    unit: '%'
+  criterion: Cells of the schemes of Figure 4, labelled and non-fluorescent; burst-wave cells and responses
+    as in the header; chi-square test of the header, without continuity correction. Reproduced when
+    both percentages are within tolerance and P < 0.05 with the burst-wave share higher. Partially reproduced
+    when that share is higher but a percentage or the test fails. With continuity correction the paper's
+    own counts give P = 0.053, and Fisher's exact test P = 0.036; both are shown as variants.
+- id: fig5f-rebound-not-predictive
+  statement: Rebound firing does not predict hippocampal inhibition in the schemes with ChR2 in dorsal
+    or ventral hippocampus.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 4; Figure 5F
+  quote: we found that rebound spiking was not predictive of hippocampal innervation
+  statistics:
+  - test: chi-square test
+    statistic: chi-square = 0.23
+    p: 0.63
+    n: 91 rebound and 92 other cells
+  depends_on:
+  - fig4h-bias-to-hippocampal-projecting
+  criterion: A claim of absence. Cells of the schemes of Figure 4; rebound firing and responses as in
+    the header; chi-square test of the header. Reproduced when P is 0.05 or more. Shares for comparison
+    are 12/91 (13.2%) of rebound cells and 10/92 (10.9%) of the others. This comparison has 183 cells
+    and the burst-wave one 184; the paper does not say which cell is left out.
+- id: figa2d-rebound-not-predictive-tac1
+  statement: Rebound firing does not predict hippocampal inhibition among Tac1+ and Tac1- cells with
+    ChR2 across the hippocampus.
+  source: Results, Hippocampal inhibitory neurons preferentially target burst-wave firing neurons of
+    the SuM, paragraph 4; Figure A2D
+  quote: There was no significant difference in innervation of these cell populations ( P = 0.405, Fisher's
+    exact test)
+  statistics:
+  - test: Fisher's exact test
+    p: 0.405
+    n: 19 rebound and 19 other cells
+  depends_on:
+  - figa2c-tac1-negative-rebound
+  - fig3j-connectivity-neurochemical
+  criterion: A claim of absence. Tac1+ and Tac1- cells pooled; rebound firing and responses as in the
+    header; two-sided Fisher's exact test. Reproduced when P is 0.05 or more. Shares for comparison
+    are 5/19 (26.3%) of rebound cells and 2/19 (10.5%) of the others.
+- id: figa4k-projection-rmp-similar
+  statement: SuM cells projecting to dorsal and to ventral hippocampus do not differ in resting membrane
+    potential.
+  source: Figure A4K legend
+  quote: There was no significant difference between populations (−63.3 ± 1.7 mV, n = 35 SuM→dHi cells
+    vs . −63.9 ± 1.8 mV, n = 34 SuM→vHi cells, P = 0.86, Mann–Whitney U test)
+  statistics:
+  - test: Mann-Whitney U test, two-tailed
+    p: 0.86
+    n: 35 SuM→dHi and 34 SuM→vHi cells
+  criterion: A claim of absence. Resting potential at break-in of labelled cells, pooled over ChR2 site.
+    Reproduced when the MWU has P of 0.05 or more. Means for comparison are -63.3 mV and -63.9 mV. The
+    paper patched 36 and 35 such cells and does not say why one of each is left out; exclusion of cells
+    firing at rest, stated for Figure A2E, is shown as a variant.
+- id: figa4n-projection-evoked-rate-similar
+  statement: SuM cells projecting to dorsal and to ventral hippocampus do not differ in evoked firing
+    rate, with or without the largest outlier.
+  source: Figure A4L to A4O legend
+  quote: There was no significant difference between the populations (repeated-measures ANOVA, F (1,34)
+    = 0.03, P = 0.86)
+  statistics:
+  - about: all cells
+    test: repeated-measures ANOVA
+    statistic: F(1,34) = 0.03
+    p: 0.86
+    n: 16 SuM→dHi and 20 SuM→vHi cells
+  - about: without the maximum outlier among SuM→dHi cells
+    test: repeated-measures ANOVA
+    statistic: F(1,33) = 1.03
+    p: 0.32
+    n: 15 SuM→dHi and 20 SuM→vHi cells
+  criterion: 'A claim of absence. Evoked firing rate at each current step (500 ms), from a baseline
+    held at -60 mV; repeated-measures ANOVA with cell group between cells and current step within (Electrophysiology
+    analysis, paragraph 2). The rate is taken as spikes over the 500 ms step, which the paper does not
+    spell out. OPEN: the range of steps in the ANOVA. Readings: all steps shared by every cell; the
+    positive steps only. Run on all cells and again without the SuM→dHi cell with the highest rate (Figure
+    A4O legend). Reproduced when neither group effect has P < 0.05. The paper used a subset of 16 and
+    20 cells and does not say how it was chosen; labelled cells with recordings from -60 mV are taken.'
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, burst-wave firing. Named the baseline (rest or about -60 mV) as open with both readings; the Methods say both recordings were made where possible and do not say which was used to identify the cells.
+  - Header, proportions. Said that the count deciding between Fisher and chi-square is the total over both groups; the Methods wording is ambiguous, and only the total fits the chi-square tests reported with 9 and 5 responding cells in one group.
+  - figa2c-tac1-negative-rebound. Added as variants that the paper's own counts give P = 0.099 by Fisher's exact test and 0.100 with continuity correction, as the other chi-square claims near 0.05 already do. The criterion still uses the paper's chi-square test.
+  - fig3e-pv-fast-spiking. Named the baseline of the current steps as open; the Results give 13 cells and Figure A2I shows 10 from -60 mV.
+  - fig5-burst-wave-subset. The criterion took the step at which the first interspike interval is measured as given; the paper names that step only for identifying the cells, so it is now marked as an assumption. Also said that the paper's denominator is all 290 patched cells.
+  - fig1c-fg-cells-increase-posterior. Said that the comparison of halves and the rank correlation are the reader's measures, as the paper reports none.
+  - figa5c-inward-outward-latency-similar. Added depends_on for the responding cells of Figures 3 and 4, which the criterion pools.
+  - fig2g-anterior-posterior-similar, fig2h-dorsal-ipsi-contra-similar, tablea2-ventral-nos-no-region-preference. Recorded Tukey-Kramer under corrected, as for the other post hoc tests of Table A2.
+  - Open. The figures were not seen, as no PDF of the article was supplied; claims on panels rest on the legends and the Results.
+  - Open. The paper gives no numeric rule for a light-evoked response, a failed release, rebound firing or burst-wave firing; the header's readings from the traces rest on thresholds the author must state as assumptions.
+  - Open. 27 of the 290 patched cells, 5 of the 65 mice and 2 of the 22 burst-wave cells belong to no group the paper describes.
+  - Open. The paper does not say whether the amplitudes of Figure A5D are signed or absolute; the preference for signed in figa5d-latency-amplitude-uncorrelated rests only on the words relative amplitude.
+  - Open. Table A1 also reports interactions of the mediolateral factor with cell type, hippocampal region and virus, and the Methods report no effect of virus; they have no claim of their own, as the paper does not present them as main findings.

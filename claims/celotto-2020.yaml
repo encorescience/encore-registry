@@ -1,0 +1,399 @@
+# Claims for Celotto, De Luca, Muratore et al. (2020), "Analysis and Model of Cortical Slow
+# Waves Acquired with Optical Techniques", Methods and Protocols 3(1) 14, doi:10.3390/mps3010014,
+# tested on EBRAINS:QFZK-FXS.
+#
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-17, protocol as stated in docs/protocol.md (version pilot-20). The reader has not seen
+# the dataset's data.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC7189682, JATS
+# flattened to paper/10.3390-mps3010014.txt). The paper has no supplement. No PDF was
+# available. The flattened text lacks the displayed equations 4 to 6 (the lognormal response
+# function, the rise-time condition on its mode, and the kernel with t_step); everything else,
+# including Table 1, is legible. The paper links no code: CaImanSWAP is described as released but
+# no repository is given, and WaveHunt is a MATLAB pipeline cited to its reference 29 without a
+# link. So no code was read, and every method below comes from the text.
+#
+# Data the paper used (Section 2.1). Two Thy1-GCaMP6f mice (C57BL/6J-Tg(Thy1GCaMP6f)GP5.17Dkim/J),
+# named Keta1 and Keta2, under ketamine (100 mg/kg) and xylazine (10 mg/kg), imaged by wide-field
+# fluorescence through the skull over one hemisphere right after surgery. Each mouse has eight
+# sets of 1000 frames of 100 x 100 pixels at 25 Hz (40 s per set, about 5 min per mouse); a pixel
+# is 50 um x 50 um and an image covers 5 mm x 5 mm. The measured variable is the GCaMP6f
+# fluorescence per pixel. The paper says the right hemisphere was exposed (Surgery) and that the
+# left hemisphere is visible in every image (Section 2.1, last paragraph); the dataset's title says
+# right hemisphere. The archive describes two folders, GCaMP6f_Ketamine I and II, which the
+# author is to match to Keta1 and Keta2. The paper does not say which of the eight sets its
+# single-set figures (Figures 5, 6, 7 to 10, 17, 18) show.
+#
+# Pipeline shared by the claims (Section 2.2 and Section 3.1 unless stated).
+#  1. Crop each set to the hemisphere and mask the black background, the mask edge found with
+#     skimage.measure.find_contours, pixels outside set to NaN; the same mask for all frames of a
+#     set. This step is manual in the paper.
+#  2. Subtract each pixel's mean over the set; average 2 x 2 blocks into macro-pixels (100 um).
+#  3. Spectrum: real Fourier transform per macro-pixel, averaged over macro-pixels per set.
+#  4. Band-pass 0.5 to 3 Hz with a sixth-order Butterworth filter from scipy. The Discussion says
+#     the Butterworth filter used introduces phase distortion and names bidirectional filtering as
+#     a possible improvement, so the paper's filter is a single forward pass.
+#  5. Normalize each macro-pixel by its maximum (F/Fmax).
+#  6. Minima: a frame lower than the frames before and after it. A parabola is fitted to the five
+#     frames centred on each minimum; its vertex time is the transition time and its quadratic
+#     coefficient is the excitability (unit t^-2 F/Fmax).
+#  7. WaveHunt splits transition times into waves. An initial maximum time lag between
+#     transitions of one wave is reduced by 25% per iteration until no wave contains a pixel twice
+#     (unicity); only waves recruiting at least 75% of the pixels are kept (global waves).
+#  8. Origin points: the first N = 30 pixels of each wave. Velocity: per pixel 1/|grad T| with
+#     central differences over the four neighbours at spacing d, only pixels with four valid
+#     neighbours, averaged per wave; a histogram over waves.
+#
+# Details the paper leaves open, with the readings it allows. The criteria refer to them by
+# number.
+#  O1 Filter order. "6° order" (Section 2.2) and "6th order" (Section 3.1). Readings (a)
+#     scipy.signal.butter with N = 6 and btype band (a band-pass of order 12), (b) N = 3 (a
+#     band-pass of order 6). Single forward pass in both; a zero-phase pass is a variant.
+#  O2 Normalization order. Section 2.2 normalizes after the filter; Section 3.1 normalizes
+#     before the spectrum and the filter. Readings (a) after, (b) before. Transition times do not
+#     depend on it; excitability values do.
+#  O3 Spectrum measure. "mean of single pixels' RFT". Readings (a) mean of the magnitude, (b)
+#     mean of the power. The peak frequency hardly depends on it.
+#  O4 Mask and macro-pixels. The contour level and crop are not given. A mask covering the visible
+#     cortex is the standard choice; Figure 5 gives counts for one set (5564 of 8000 pixels, 1391
+#     macro-pixels). For blocks that straddle the mask edge, readings (a) the mean of the
+#     non-NaN pixels, (b) only blocks with four valid pixels.
+#  O5 WaveHunt. The initial time lag is not given and the code is not linked. Readings (a) the
+#     wave period at the spectral peak (about 0.55 s), (b) 1 s, (c) the longest interval the
+#     0.5 Hz low cut allows (2 s). The 75% is read as 75% of the set's valid macro-pixels.
+#  O6 Velocity. d is the macro-pixel spacing, 100 um (Section 2.2 prints "100 μs", read as um).
+#     Pixels with zero gradient (infinite speed) are not mentioned; readings (a) left out, (b)
+#     waves with any such pixel left out. Waves are pooled over the eight sets of a mouse
+#     (reading a) or the mean over per-set means is taken (reading b). The "±" is read as the SD
+#     over waves.
+#  O7 Excitability scale. The printed means are 1.0 ± 0.6 × 10^-3 s^-2 (Keta1) and 1.5 ± 0.5 ×
+#     10^2 s^-2 (Keta2), called compatible, and the histograms are said to centre "close to the
+#     unit". The exponents cannot both be right. Readings (a) as printed; (b) both share one
+#     power of ten, with time in s, in frames (40 ms) or in ms, and with O2 (a) or (b). The
+#     histogram is over all minima (Section 2.2 says it can be built before WaveHunt; reading a)
+#     or over minima in global waves (reading b).
+#  O8 Orientation. Anterior, posterior and the named areas come from the atlas overlay of Figure
+#     1; the file orientation is for the author to establish from the data's documentation.
+#  O9 Toy Model (Section 2.3, Table 1). Equations 4 to 6 are missing from the text read. The
+#     kernel is read as a lognormal density in t/t_step with mu = 2.2 and sigma = 0.91, whose
+#     mode exp(mu - sigma^2) is about 3.9 steps (158 ms), inside the 150 to 200 ms rise time the
+#     paper requires; Figure 11 uses mu = 2.5 and sigma = 0.5, shown as a variant. The Down
+#     firing rate is not given, only the ratio Up/Down = 5; readings (a) 1 spike per neuron per
+#     second Down, (b) 5 spikes per second Down. Neurons per pixel are drawn from N(10, 2). A
+#     pixel is set Up at each experimental transition time and its neurons stay Up for 200 ms.
+#     The first second is discarded, the mean subtracted and the signal normalized to its
+#     maximum. The kernel length is not given; it decays to about zero after 1 s, so 2 s is the
+#     standard choice. The random seed is a standard choice; several seeds are run and reported.
+#     The set simulated is one 40 s set of Keta2 (Figure 17b is Figure 12b, of Keta2); which set
+#     is open, so all eight are run.
+#
+# No claim uses outside data. The literature speeds the paper compares with (its reference 31)
+# are not data of this paper and are not tested. The paper reports no statistical tests.
+schema_version: 2
+paper: doi:10.3390/mps3010014
+claims:
+- id: fig5-mask-counts
+  statement: In the example set of Figure 5, cropping to the hemisphere leaves a 100 x 80 pixel
+    image in which 5564 of 8000 pixels lie inside the mask, giving 1391 macro-pixels.
+  source: Figure 5 legend, panels b and d
+  quote: only the left hemisphere has been selected ... 100 × 80 pixels) and a mask has
+    been created (specifically, 5564 out of 8000 original pixels were within the contour
+  expected:
+  - quantity: pixels inside the mask
+    value: 5564
+    tolerance: 556
+  - quantity: macro-pixels
+    value: 1391
+    tolerance: 139
+  criterion: Mask built as in pipeline step 1, macro-pixels as in step 2 and O4. The set shown is
+    not named, so every set of both mice is computed. Reproduced when, for at least one set, both
+    counts are within tolerance. The mask is drawn by hand in the paper (Section 2.2, Image
+    initialization), so this claim checks that the author's mask covers the same area; a
+    failure is reported as a difference of masks and the other claims proceed with the
+    author's mask.
+- id: fig12a-keta1-peak
+  statement: The mean frequency spectrum of Keta1 has its main peak at about 1.7 Hz, in the
+    delta band.
+  source: Section 3.3, paragraph 1; Figure 12a (also Figure 6)
+  quote: For the Keta1 mouse, the main peak in the frequency spectrum is found at f max ≃ 1.7 Hz
+  expected:
+    quantity: peak frequency of the mean spectrum, Keta1
+    value: 1.7
+    tolerance: 0.17
+    unit: Hz
+  criterion: Spectrum per pipeline step 3, of the background-subtracted macro-pixel signal (O2,
+    O3). Figure 6 shows one set of 1000 frames and the set is not named. Readings (a) any single
+    set of Keta1; (b) the spectrum averaged over the eight sets. The paper does not say how it
+    treated frequencies below the band; the peak is taken above 0.5 Hz, the lower edge of the
+    delta band (Section 1) and of the filter (Section 3.1), and the peak over all frequencies
+    is reported next to it. Reproduced when the peak above 0.5 Hz is within tolerance under a
+    reading; the peak of every set is reported.
+- id: fig12b-keta2-peak
+  statement: The mean frequency spectrum of Keta2 has its main peak at about 1.9 Hz, in the
+    delta band.
+  source: Section 3.3, paragraph 1; Figure 12b
+  quote: for the Keta2 mouse, the most intense frequency component is observed at f max ≃ 1.9 Hz
+  expected:
+    quantity: peak frequency of the mean spectrum, Keta2
+    value: 1.9
+    tolerance: 0.19
+    unit: Hz
+  criterion: As fig12a-keta1-peak, for Keta2.
+- id: fig12-spectra-similar
+  statement: Both mice show an oscillation in the delta band with spectral peaks at similar
+    frequencies.
+  source: Section 3.3, paragraph 1; Figure 12 legend
+  quote: Both samples present a peak at similar frequency values in the delta band
+  depends_on:
+  - fig12a-keta1-peak
+  - fig12b-keta2-peak
+  criterion: With the spectra of fig12a-keta1-peak and fig12b-keta2-peak, reproduced when both
+    peaks lie in the delta band (0.5 to 4 Hz, Section 1) and differ by no more than the
+    0.2 Hz the paper reports between them, widened by 10% of each peak (0.2 + 0.17 + 0.19 =
+    0.56 Hz). The paper gives no measure of similarity, so this threshold is a reading. Under
+    reading (a) the eight per-set peaks of each mouse are compared by their medians.
+- id: sec31-low-frequency-band
+  statement: In both mice the spectral content above 3 Hz is small, so the activity of interest
+    lies in 0.5 to 3 Hz, below the upper edge of the delta band, which the authors attribute to
+    deep anesthesia.
+  source: Section 3.1, paragraph 1
+  quote: outside this passband, in the range ν high < ν < ν Nyq = 12.5 Hz ... the spectral
+    contribution appears small, thus associable with noise
+  criterion: Spectra as in fig12a-keta1-peak, per set and mouse. The paper judged this by eye and
+    gives no measure, so readings are named. Reproduced when, for both mice, (a) the mean
+    spectrum stays below half its peak at every frequency from 3 to 12.5 Hz, or (b) the power
+    from 3 to 12.5 Hz is less than the power from 0.5 to 3 Hz. Both readings are reported for
+    every set; the attribution to anesthesia depth is not tested.
+- id: fig10-collective-waves
+  statement: The transition times show a global, repeated, not stereotyped activity across
+    pixels, which WaveHunt splits into global waves.
+  source: Section 3.1, paragraphs 2 and 3; Figures 9 and 10
+  quote: Here, the presence of a collective and periodic, yet not stereotyped, activity stands
+    out.
+  criterion: Transition times per pipeline steps 1 to 6 (O1, O4); waves per step 7 (O5). The
+    paper gives no count of waves. Reproduced when global waves are found in each mouse and the
+    median interval between successive global waves of a mouse lies between 0.3 s and 2 s, the
+    periods of the 0.5 to 3.3 Hz sub-band in which Section 2.2 says transitions are
+    detectable. The number of waves per set and the fraction of transition times in global
+    waves are reported under each O5 reading. "Not stereotyped" has no measure in the paper
+    (Figure 10 legend, different dynamics per signal); it is not part of the verdict and is
+    shown by the raster plot and the spread of wave durations.
+- id: fig13-origin-frontal
+  statement: In both mice most waves start in the prefrontal cortex; Keta1 also has an origin
+    spot in the posterior cortex, near the retrosplenial area, and a wider spread of origins in
+    the frontal cortex.
+  source: Section 3.3, paragraph 2; Figure 13
+  quote: In both samples, in fact, there was a prevalence of waves that start from the prefrontal
+    cortex, although in Keta1 there was a spot of origin also in the posterior cortex
+  depends_on:
+  - fig10-collective-waves
+  criterion: Origin map as in Section 2.2 (Origin Points) and the Figure 13 legend, from the
+    first 30 pixels of each global wave, per pixel count divided by the number of waves, pooled
+    over the eight sets of each mouse (the paper does not say whether Figure 13 pools sets; the
+    per-set maps are shown as a variant). Anterior and posterior per O8. "Prevalence" is read as
+    more than half of all origin pixel entries lying in the anterior third of the hemisphere
+    along the anterior-posterior axis (reading a) or in the anterior half (reading b).
+    Reproduced when that holds in both mice and Keta1 also has a local maximum of the map in
+    the posterior medial third (retrosplenial); the wider frontal spread is reported as the
+    number of anterior pixels with nonzero counts in each mouse and is not part of the verdict. Partially reproduced when the
+    frontal prevalence holds in both but the Keta1 posterior spot is absent. Run under each O5
+    reading.
+- id: fig14a-keta1-speed
+  statement: The mean wave propagation speed in Keta1 is 26 ± 8 mm/s.
+  source: Section 3.3, paragraph 3; Figure 14a
+  quote: For Keta1, the average propagation speed is 〈 v 〉 Keta 1 = 26 ± 8 mm/s
+  depends_on:
+  - fig10-collective-waves
+  expected:
+    quantity: mean over global waves of the per-wave average speed, Keta1
+    value: 26
+    tolerance: 8
+    unit: mm/s
+  criterion: Speed per pipeline step 8 and Equations 1 to 3, with O1, O5 and O6. Tolerance is
+    the paper's stated spread. Reproduced when the mean is within tolerance under a reading;
+    the SD over waves is reported next to the paper's 8 mm/s.
+- id: fig14b-keta2-speed
+  statement: The mean wave propagation speed in Keta2 is 30 ± 8 mm/s.
+  source: Section 3.3, paragraph 3; Figure 14b
+  quote: for Keta2, the average speed is 〈 v 〉 Keta 2 = 30 ± 8 mm/s
+  depends_on:
+  - fig10-collective-waves
+  expected:
+    quantity: mean over global waves of the per-wave average speed, Keta2
+    value: 30
+    tolerance: 8
+    unit: mm/s
+  criterion: As fig14a-keta1-speed, for Keta2.
+- id: fig14-speeds-consistent
+  statement: The mean wave speeds of the two mice are consistent with each other.
+  source: Section 3.3, paragraph 3
+  quote: Not only these results are consistent with each other
+  depends_on:
+  - fig14a-keta1-speed
+  - fig14b-keta2-speed
+  criterion: The paper calls 26 ± 8 and 30 ± 8 mm/s consistent, which is read as the two means
+    differing by less than the SD of either mouse. Reproduced when the difference of the two
+    means is smaller than the smaller of the two SDs over waves, under the same O5 and O6
+    reading for both. The agreement with the literature values the paper cites is not tested.
+- id: fig15-excitability-means
+  statement: The mean excitability is 1.0 ± 0.6 (× 10^-3 s^-2 as printed) in Keta1 and 1.5 ± 0.5
+    (× 10^2 s^-2 as printed) in Keta2, values the authors call compatible.
+  source: Section 3.3, paragraph 4; Figure 15
+  quote: For Keta1, the average excitability was ε Keta 1 = 1.0 ± 0.6 × 10 − 3 s − 2 , whereas for
+    Keta2 the average excitability was ε Keta 2 = 1.5 ± 0.5 × 10 2 s − 2 ; these two values are
+    compatible with each other
+  expected:
+  - quantity: mean excitability, Keta1, as printed
+    value: 0.001
+    tolerance: 0.0006
+    unit: s^-2 (F/Fmax)
+  - quantity: mean excitability, Keta2, as printed
+    value: 150
+    tolerance: 50
+    unit: s^-2 (F/Fmax)
+  criterion: Excitability per pipeline step 6, the mean over minima of the quadratic
+    coefficient, with O1, O2 and O7. Tolerances are the paper's stated spreads. The printed
+    exponents differ by five orders of magnitude while the text calls the values compatible and
+    near the unit, so the scale is read per O7. Reproduced when, under one reading of the time
+    unit and of O2, applied alike to both mice, the Keta1 mean is within 0.6 of 1.0 and the
+    Keta2 mean within 0.5 of 1.5 on a common power of ten (reading b), or both match as printed
+    (reading a). The compatibility is read as the two means differing by less than the sum of
+    their SDs. Every reading's values are reported.
+- id: fig15-excitability-skewed
+  statement: In both mice most pixels have excitability close to the unit, with an asymmetric
+    distribution that has a non-negligible tail of high excitability.
+  source: Section 3.3, paragraph 4; Figure 15
+  quote: The histograms also present a characteristic pattern with most of the neuronal
+    population sharing excitability close to the unit, but with an evident asymmetry that
+    denotes the presence of non-negligible high excitability tails.
+  depends_on:
+  - fig15-excitability-means
+  criterion: Distribution of excitability over minima as in fig15-excitability-means (O7 for the
+    set of minima). The asymmetry is read as positive sample skewness. Reproduced when the
+    skewness is positive in both mice and the median lies below the mean; the skewness, the
+    median and the 95th percentile are reported. "Close to the unit" rests on the scale of O7
+    and is judged under fig15-excitability-means.
+- id: fig16-excitability-map-central
+  statement: Both mice show a peak of mean excitability in the central part of the imaged
+    cortex.
+  source: Section 3.3, paragraph 5; Figure 16
+  quote: Both Keta1 and Keta2 showed a peak of excitability in the central part of the inspected
+    cortex.
+  depends_on:
+  - fig15-excitability-means
+  criterion: Map of the mean excitability per macro-pixel (Section 2.2, Excitability Map), pooled
+    over the eight sets of each mouse. "Central part" is read as the middle third of the
+    masked hemisphere along both image axes. Reproduced when, in both mice, (a) the pixel of
+    highest mean excitability, or (b) the centroid of the top decile of pixels, lies in that
+    region under either O7 set of minima. Orientation per O8 is not needed for this claim.
+- id: fig17-simulated-spectrum
+  statement: The mean frequency spectrum of the Toy Model signal, driven by the experimental
+    transition times of one 40 s set, agrees with the spectrum of the experimental data.
+  source: Section 3.4, paragraph 1; Figure 17
+  quote: the agreement between the average frequency spectrum of the experimental data and the
+    one obtained from the Toy Model is very good
+  depends_on:
+  - fig12b-keta2-peak
+  criterion: Toy Model per Section 2.3, Section 3.2 and Table 1, with O9, driven by the
+    transition times of a Keta2 set from pipeline steps 1 to 6; the simulated signal is then
+    passed through steps 2 and 3 (Section 3.2 says it goes through the same pipeline). The paper
+    gives no measure of agreement. Readings (a) the simulated peak frequency within 10% of the
+    experimental peak of the same set; (b) the Pearson correlation of the two mean spectra from
+    0.5 to 12.5 Hz above 0.9. Reproduced when (a) holds for the set or sets run, with (b)
+    reported; reproduced under (b) alone is recorded as partial. Run for each O9 reading and
+    every Keta2 set.
+- id: fig18-simulated-signal
+  statement: The simulated signal of a pixel agrees closely with the recorded signal, after a
+    shift of 2.93 ms found from their correlation function.
+  source: Section 3.4, paragraph 1; Figure 18
+  quote: the simulated signal shows a very convincing agreement with the one recorded in vivo
+    from the mouse's cortex (the signal produced by the simulation has been shifted by 2.93 ms
+    to obtain Figure 18 ; this value follows by calculating the correlation function between
+    the two signals
+  depends_on:
+  - fig17-simulated-spectrum
+  expected:
+    quantity: lag of the peak of the cross-correlation between simulated and recorded signal
+    value: 2.93
+    tolerance: 0.293
+    unit: ms
+  criterion: Simulation as in fig17-simulated-spectrum; both signals F/Fmax. The paper does not
+    say whether Figure 18 shows filtered signals; readings (i) both filtered as in pipeline
+    step 4, (ii) both unfiltered after mean subtraction. The pixel is not named, so the lag and
+    the Pearson correlation at that lag are computed for every pixel. A lag of 2.93 ms is below
+    the 40 ms frame step, so the lag is read as (a) the peak of the cross-correlation refined
+    by a parabola through the three samples around it, or (b) the peak of the
+    cross-correlation of signals upsampled by interpolation. The paper gives no direction for
+    the shift, so the absolute lag is compared. Reproduced when the median absolute lag over
+    pixels is within tolerance under a reading and the median correlation is positive; the distribution of lags and correlations
+    over pixels and seeds is reported, and "very convincing" is judged on it by the reader of
+    the notebook.
+- id: fig19b-simulated-speed
+  statement: The Toy Model signal analysed by the full pipeline gives a mean wave speed of
+    18 ± 6 mm/s, lower than Keta2 but compatible with it within one sigma.
+  source: Section 3.4, paragraph 1; Figure 19b
+  quote: the outcome of the Toy Model exhibited a different mean value, 〈 v 〉 = 18 ± 6 mm/s, with a
+    result nonetheless compatible with the average speed of Keta2 within 1 σ error
+  depends_on:
+  - fig17-simulated-spectrum
+  - fig14b-keta2-speed
+  expected:
+    quantity: mean wave speed of the simulated signal
+    value: 18
+    tolerance: 6
+    unit: mm/s
+  criterion: The simulated signal of fig17-simulated-spectrum through the full pipeline (steps 2
+    to 8; O1, O5, O6). Tolerance is the paper's stated spread. The paper compares with the
+    Keta2 histogram of Figure 14b, so the Keta2 mean and SD are those of fig14b-keta2-speed
+    under the same O6 reading; the set that drove the simulation is shown as a variant. "Within
+    1 σ" is read as the intervals mean ± SD overlapping, the difference of the means being less
+    than the sum of the two SDs, the only common reading under which the paper's own 18 ± 6 and
+    30 ± 8 mm/s qualify (12 < 14). Reproduced when the mean is within tolerance, is below the
+    Keta2 mean, and differs from it by less than the sum of the two SDs over waves.
+- id: fig19a-simulated-excitability-gaussian
+  statement: The excitability histogram of the simulated signal is closer to Gaussian than that
+    of Keta2.
+  source: Section 3.4, paragraph 1; Figure 19a
+  quote: whose shape appears more Gaussian if compared to the distribution obtained with Keta2
+    data
+  depends_on:
+  - fig17-simulated-spectrum
+  - fig15-excitability-skewed
+  criterion: Excitability distributions as in fig15-excitability-skewed for the simulated signal
+    and for Keta2. The paper compares with Figure 15b, the Keta2 histogram of
+    fig15-excitability-skewed; readings (a) that distribution, (b) the Keta2 set that drove the simulation. Reproduced when the absolute skewness and the absolute
+    excess kurtosis of the simulated distribution are both smaller than those of Keta2; the
+    paper names no test, so a Kolmogorov-Smirnov distance to a fitted normal is reported as a
+    variant.
+- id: sim-excitability-map-random
+  statement: The excitability map of the simulated signal shows no spatial structure, only a
+    random pattern.
+  source: Section 3.4, paragraph 1
+  quote: we do not include the excitability map of simulated data because, as expected, it did
+    not present any spatial features
+  depends_on:
+  - fig17-simulated-spectrum
+  criterion: Map of mean excitability per macro-pixel for the simulated signal. The paper names
+    no measure; spatial structure is read as Moran's I of the map with the four nearest
+    neighbours, tested against 1000 random permutations of pixel values. A claim of absence
+    with no test in the paper, so it is judged on this reading. Reproduced when the simulated
+    map's Moran's I is not significant at p < 0.05; Moran's I of the Keta2 map is reported next
+    to it.
+checks:
+- date: 2026-12-17
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig19b-simulated-speed, the criterion read "within 1 σ" as a difference below the larger SD, under which the paper's own 18 ± 6 and 30 ± 8 mm/s fail (12 > 8); now read as the mean ± SD intervals overlapping (difference below the sum of SDs, 12 < 14), and the Keta2 reference is the Figure 14b value of fig14b-keta2-speed (Section 3.4 compares with Figure 14b), with the driving set as a variant.
+  - fig12-spectra-similar, the threshold 0.2 Hz widened by 10% of each peak was given as 0.38 Hz; the sum is 0.56 Hz. Also said the threshold is a reading, since the paper gives no measure of similarity.
+  - fig12a-keta1-peak (and fig12b by reference), the restriction of the peak to above 0.5 Hz is not in the paper; now named as a choice tied to the delta band and filter edge, with the unrestricted peak reported.
+  - fig10-collective-waves, required global waves in every set of both mice, more than the paper says (Figure 10 shows one set); now per mouse. "Not stereotyped" has no measure in the paper and is now stated to be outside the verdict.
+  - fig13-origin-frontal, pooling over sets was stated as the method; the paper does not say it, so it is now named as a reading with per-set maps as a variant. The Keta1 wider frontal spread is stated to be reported and not judged.
+  - fig18-simulated-signal, filtering of the compared signals was stated as fact; Figure 18 and Section 3.4 do not say, so filtered and unfiltered are named as readings. The paper gives no direction for the 2.93 ms shift, so the absolute lag is compared.
+  - fig19a-simulated-excitability-gaussian, compared only with the Keta2 set that drove the simulation; Section 3.4 compares with Figure 15b, so that distribution is reading (a) and the driving set reading (b).
+  - Open, fig18-simulated-signal. A 2.93 ms lag with a 10% tolerance is far below the 40 ms frame step and depends on the simulation's noise and kernel; the paper names neither the pixel nor how the sub-frame lag was found, so the outcome rests on the readings given.
+  - Open, fig15-excitability-means. The printed exponents (10^-3 and 10^2) cannot both be right; O7 names the readings, and no reading can be preferred from the text.
+  - Open, sim-excitability-map-random and sec31-low-frequency-band. The paper names no test or measure (absence and "small" judged by eye); the criteria use readings (Moran's I, half-peak and power ratio) that are not from the paper and are marked as such.
+  - Open, Toy Model details (O9). Equations 4 to 6 are missing from the text read and the Down firing rate is not given; the readings in O9 stand.

@@ -1,29 +1,29 @@
-I wrote `claims/jacobsen-2022.yaml` with 27 claims. All 24 quotes pass the checker. The checker still reports 2 problems: two p-values it cannot find in the text file. Both are in the Figure S2A legend, which exists only as an image in the PDF. I read them on PDF page 24 and noted this in the file header. Nothing is committed.
+I've updated `claims/jacobsen-2022.yaml` to the current protocol. It has 29 claims; 26 have quotes and 3 rest on `inferred` notes. Four carry statistics and 28 have criteria. The quote checker passes except for two values it can't find (below). The file validates against the claims schema once YAML dates are read as strings.
 
-**Text read**
-- Version of record (Cell Reports Methods 2, 100221), with STAR Methods and Supplementary Tables S1 and S2 from the `.txt` file.
-- Figures S1 to S4 and their legends are images only, so I read them from PDF pages 23 to 26. I also read the values printed in Figures 3, 4 and 5C from the PDF.
-- The paper says "This paper does not report original code", so there was no repository to read. The Methods send the electrophysiology analysis, including the head direction score and mean vector length, to Rowland et al. 2018 (eLife). The criteria point the author there for those definitions, and I did not read that paper.
+**Text read.** The version of record, from the open-access JATS of PMC9142754, with the supplement's text appended: Document S1 (holding Tables S1 and S2) and Document S2 (the typeset article). Nothing the claims need is missing. Figures S1 to S4 and their legends are only images in the supplement PDF, and I couldn't open PDF pages in this run because no PDF renderer is installed. So these values are carried over from the previous reader's reading of the PDF (2026-11-15), and the opening comment says so:
+- the Figure S2A statistics;
+- the numbers printed in Figures 5C, S3B and S4;
+- the pie-chart fractions in Figures 3 and 4.
 
-**Claims**
-- 27 claims: 24 with quotes, 3 marked `inferred`. Those three hold values read from figures: Fig 2A starter-count distribution, Fig 5C example cells, Fig S4 non-responsive cells.
-- 4 claims carry statistics:
-  - two Spearman correlations: R = 0.58, p = 0.0014; r = 0.54, p = 0.0036
-  - two Wilcoxon rank-sum tests: p = 0.0159 and p = 0.0317
-- 26 claims have criteria.
-- Topics covered: success rates, the starter-count distribution, rabies spread over time and against controls, input cell composition for the single starter cells in Figs 3 and 4, specificity controls (S1), cytotoxicity, the optogenetic tagging results (Figs 5C, S3, S4), and the two imaging examples (Figs 6B, 7B).
+For the same reason the checker can't find p = 0.0036 and p = 0.0317 (Figure S2A legend), as before. I checked the Table S1 counts in the new text against every claim, and they agree.
 
-**Details the paper leaves open, with the readings named**
-- **Pulse time for latency and fidelity:** (a) TTL onset, (b) TTL offset.
-- **What makes a cell "responsive":** (R-a) latency 2 to 4 ms and fidelity at least 11.64%, the lowest fidelity among the cells Figure 5C shows as responsive; (R-b) latency 2 to 4 ms and significantly more spikes in the 10 ms after pulses than in the 10 ms before.
-- **Grid, head direction and border cell classification:** this paper gives no scores or thresholds of its own, so the criteria defer to Rowland et al. 2018, as its Methods do.
-- **Units in the figures:** the cells are labelled by tetrode and cell ID (T1 C89 etc.). If the dandiset does not keep those labels, the fallback is a rate match on the same tetrode. Which of a day's two sessions is meant is also unstated, so each is tried.
-- **Tracking one cell across sessions (Fig S3):** not described. The readings are the same cluster label in all sessions, or a waveform match, marked as an assumption.
-- **MEC count against days (Fig S2B):** no test is reported. Readings: (a) Spearman p < 0.05, as for the parallel panels; (b) no MEC cells before 22 days.
-- **"Detected from about 2 weeks":** the text does not say whether this means by recording or by histology. I read it as by recording.
-- **Other:** the Hanning window length for dF/F is not given (a standard choice is allowed). Table S1's "EC" counts are taken to be the same as Figure S2B's "MEC" counts, which the paper does not state.
+**Code.** The paper reports no original code and links no repository. The Methods point to Rowland et al. (2018) for the analysis code and the scores.
 
-**Missing**
-- Nothing a claim needs is missing from the paper.
-- Data: the paper says it deposited only the electrophysiology on DANDI. The histology counts, starter-cell classification and imaging data are not said to be deposited anywhere. So the 18 histology and 2 imaging claims will likely not be testable on 000230; only the 7 electrophysiology claims are expected to be.
-- The per-animal counts for the no-Cre controls (rabies cells and spread) are not tabulated anywhere. They appear only as points in Figures 2B and S2A.
+**What changed**
+- **Datasets:** every claim now lists both `000230` and `ebrains-ph62-jrd`. The EBRAINS record holds the same electrophysiology files as DANDI:000230 (mice sub-58313 and sub-70375). Neither archive's description mentions the histology or imaging data, and the paper deposits them nowhere. Those claims list both datasets as the paper's only deposits, and the author blocks them as data_missing if neither holds the data.
+- **Opening comment:** new provenance, the new source of the text, and a paragraph on the two deposits. The old prose noted that the paper doesn't name the EBRAINS deposit.
+- **New claim:** `fig2b-inconclusive-similar-trend`, from Discussion paragraph 4: rabies spread over time followed a similar trend in conclusive and inconclusive animals.
+- All existing ids, statements, quotes, expected values and criteria are kept; the new text gave no reason to change them.
+
+**Details the paper leaves open, and the readings named**
+- **Pulse time for latency:** (a) the start of the TTL pulse, or (b) its end, 1 ms later.
+- **What counts as "responsive":** the paper gives no threshold. The reading is a latency of 2 to 4 ms (widened to 1.8 to 4.4) with fidelity of at least 11.64%, the lowest value among the Figure 5C example cells. A comparison with spikes before the pulse is shown as a variant only.
+- **"Similar trend" (new claim):** (a) Spearman's rho is positive in both groups for the hippocampal count; (b) it is positive for the count, the spread and the MEC count together. Leaving out the low-count inconclusive animals is a variant.
+- **No test reported for MEC inputs rising with time (Figure S2B):** (a) Spearman's rho is positive with p < 0.05; (b) no animal below 22 days has MEC cells.
+- **Which session of the day** the Figure 5C example cells come from (there can be two per day): each is tried.
+- **Matching the Figure S3 cell across sessions:** the same cluster label if the dataset keeps one, otherwise the best waveform match, marked as an assumption.
+- **"Input cells detected from about 2 weeks":** read as detection by recording.
+- **Spread measure (Figure S2A):** the number of sections times 40 µm.
+- **Grid, head direction and border cells:** classified with Rowland et al. (2018), which neither reader has read; the author takes the definitions and thresholds from it.
+
+**Missing from the paper.** No deposit for the histology counts or the imaging data. The paper also gives no counts for the background-control animals: the only background figure is "18 background cells", the highest control count, in the Results text.
