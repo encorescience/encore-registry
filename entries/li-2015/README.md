@@ -49,5 +49,8 @@ differences from the paper's method, is
 [`attempts/li-2015-03.yaml`](../../attempts/li-2015-03.yaml).
 
 - `reproduce_li_2015.ipynb`: the analysis. It takes twelve to sixteen minutes, most of it streaming the files.
+- `earlier_findings.ipynb`: four findings of the earlier attempt `li-2015-02` that this one did not
+  report, checked on alm-1 and DANDI:000010. It takes about six minutes.
+- `earlier.py`: loading for that notebook.
 - `alm.py`: loading each deposit into one form, the comparison of the deposits, and the measures of the
   paper. Other notebooks on these datasets can import it.
