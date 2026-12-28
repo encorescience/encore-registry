@@ -92,7 +92,8 @@ def contents(asset_id):
     images = f["acquisition/CalciumImageSeries"]
     other = [g + "/" + k for g in ("processing", "stimulus/presentation", "stimulus/templates", "analysis", "intervals")
              if g in f for k in f[g]]
+    dimension = tuple(images["dimension"][()].tolist()) if "dimension" in images else None
     rate = images["starting_time"].attrs["rate"] if "starting_time" in images else np.nan
-    return dict(acquisition=" + ".join(sorted(f["acquisition"])), other=", ".join(other), shape=images["data"].shape, rate=float(rate),
+    return dict(acquisition=" + ".join(sorted(f["acquisition"])), other=", ".join(other), shape=images["data"].shape, dimension=dimension, rate=float(rate),
                 strain=text("general/subject/strain"), sex=text("general/subject/sex"), date_of_birth=text("general/subject/date_of_birth"),
                 subject_description=text("general/subject/description"), session_description=text("session_description"))

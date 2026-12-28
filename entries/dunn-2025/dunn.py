@@ -194,7 +194,36 @@ def command_pca(x, rec, crop=(None, None), standardize=False):
     return (x - mu) @ w[0] * sign, w[0] * sign, mu
 
 
-def headswing_pca(x, rec, how="methods", crop=(None, None), scale_segments=False):
+def smdv_related(x, rec, threshold, crop=(None, None), smooth=0):
+    """Mask of the neurons whose residual after PC1 correlates with SMDV's at |r| above threshold, over the
+    whole recording (Methods, Neural time series derivatives and embeddings: "in some cases ... first
+    filtering neurons with thresholded (0.3-0.5) normalized covariance to SMDV", the cases not named).
+    smooth: box width in volumes, passed twice, before correlating (code, dv_oscillation.py: 5)."""
+    w, mu = pca(detrend(x[slice(*crop)]))
+    res = x - mu - ((x - mu) @ w[0])[:, None] * w[0]
+    res = fastsmooth(res, smooth, 2) if smooth else res
+    s = rec.index("SMDV")
+    z = (res - res.mean(0)) / np.maximum(res.std(0), 1e-12)
+    return np.abs(z.T @ z[:, s] / len(z)) > threshold
+
+
+def decoder_headswing(x, rec, crop=(None, None), threshold=0.5):
+    """The headswing projection of the paper's Figure 5 decoder code (dv_oscillation.py, calculate_dv_head_pca):
+    residuals of x after PC1, only the neurons whose derivative residual correlates with SMDV's at |r|
+    above 0.5 (lowered by a tenth until 3 pass), each scaled to unit variance, PC1 over every volume,
+    SMDV negative. Returns scores and the number of neurons."""
+    keep = smdv_related(rec.derivs, rec, threshold, crop, 5)
+    while keep.sum() < 3:
+        threshold *= 0.9
+        keep = smdv_related(rec.derivs, rec, threshold, crop, 5)
+    w, mu = pca(detrend(x[slice(*crop)]))
+    res = (x - mu - ((x - mu) @ w[0])[:, None] * w[0])[:, keep]
+    res = (res - res.mean(0)) / np.maximum(res.std(0), 1e-12)
+    v = pca(res)[0][0]
+    return res @ v * (-1 if v[np.flatnonzero(keep).tolist().index(rec.index("SMDV"))] > 0 else 1), int(keep.sum())
+
+
+def headswing_pca(x, rec, how="methods", crop=(None, None), scale_segments=False, keep=None):
     """The headswing projection of a frames by neurons matrix x. Returns scores, loadings, residuals.
 
     methods: residuals after PC1; FWD states of at least 4 s, each detrended, concatenated, PCA; the full
@@ -202,6 +231,7 @@ def headswing_pca(x, rec, how="methods", crop=(None, None), scale_segments=False
     code: as piecewise_pca_wrapper: 'high' states over 10 s, their first 10 s clipped, stimulation
       frames plus 10 s removed, no cropping; dF/F (scale_segments) is detrended before everything,
       derivatives are not detrended.
+    keep: mask of the neurons the second PCA uses (smdv_related); the others get loading 0.
     """
     if how == "code":
         crop = (None, None)
@@ -233,7 +263,8 @@ def headswing_pca(x, rec, how="methods", crop=(None, None), scale_segments=False
             seg = seg / seg.max()
             seg = seg - seg.mean(0)
         rows.append(seg[~stim[on:off]])
-    v, m = pca(np.concatenate(rows))
+    rows = np.concatenate(rows)
+    v, m = pca(rows if keep is None else rows * keep)
     s = rec.index("SMDV")
     sign = -1 if s is not None and v[0, s] > 0 else 1
     return (res - m) @ v[0] * sign, v[0] * sign, res
@@ -448,7 +479,7 @@ def fit_recording(rec, how, setting, search=False):
             w, phi, amp = sine_fit(t, seg, a0, wb, c["amp"], search)
             ev, lin = variance_explained(t, y[a:b] if c["amp"] is None else seg, w, phi)
             row.update({f"w_{k}": w, f"phi_{k}": phi, f"amp_{k}": np.abs(amp * peak).mean(),
-                        f"ampn_{k}": np.abs(amp).mean()})
+                        f"ampn_{k}": np.abs(amp).mean(), f"cost_{k}": ((seg - np.sin(w * t + phi)[:, None] * amp) ** 2).sum()})
             for lab in ("PC_DV", near):
                 if lab in ids:
                     q = "smdv" if lab == near else "pcdv"

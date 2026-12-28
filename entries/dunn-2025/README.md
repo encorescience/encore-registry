@@ -45,16 +45,17 @@ reasoning and the differences from the paper's method.
 Checks made on the data: both deposits hold the same 95 recordings, none twice; frame counts,
 durations and neuron counts agree with the paper; stimulation times share the clock of the
 traces, as AWA rises after its stimulation onset and not after earlier, shifted times; AVA is
-higher in reversal than in forward states; and image brightness at a neuron's position follows
-the deposited dF/F, above r = 0.9 in 90 of the 95 recordings.
+higher in reversal than in forward states in 91 of 92 recordings; and image brightness at a
+neuron's position follows the deposited dF/F, above r = 0.9 in 92 of the 95 recordings.
 
 Using the dandiset directly: in the 27 half-brain files the axis labelled z holds 12 consecutive
-volumes in time. `dandi_link.py` shows how to read them.
+volumes in time, one image per volume. Their `dimension` field says 4 planes. `dandi_link.py`
+shows how to read them.
 
 The record, with the reasons and the differences from the paper's method, is
 [`attempts/dunn-2025-02.yaml`](../../attempts/dunn-2025-02.yaml).
 
-- `reproduce_dunn_2025.ipynb`: the analysis. About 20 minutes, a good part of it streaming the Zenodo files.
+- `reproduce_dunn_2025.ipynb`: the analysis. About 26 minutes, a good part of it streaming the Zenodo files.
 - `zenodo_recs.py`: reads the authors' pickled recordings by byte ranges with a restricted unpickler.
 - `dandi_link.py`: the NWB survey and the comparison of images with traces.
 - `dunn.py`: projections, trials, phases, sine fits, decoders and the oscillator model.
