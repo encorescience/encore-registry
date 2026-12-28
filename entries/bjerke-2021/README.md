@@ -69,7 +69,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Most claims on numbers and densities start from the authors' counts per section, so agreement shows that the deposited counts give the printed results. It does not test the segmentation or the atlas registration. The dorsoventral gradients, the comparisons with other studies and the reliability measures were rebuilt here.
 
-**Checks made.** Every count in the three spreadsheets was compared with the raw Nutil reports, sections were compared for duplicates, and the profile diameters were checked against the object sizes. Each claim was also run with the diameter of the authors' spreadsheet and without the section corrections, and broken down by animal.
+**Checks made.** Every count in the three spreadsheets was compared with the raw Nutil reports, sections were compared for duplicates, and the profile diameters were checked against the object sizes. The mouse region volumes were compared with the paper's Table S1, and the volumes of the hippocampal regions in both species with the areas of the sections. For the gradients, the number of animals behind each level is shown, with the test repeated for levels of at least two, three and four animals. Each claim was also run with the diameter of the authors' spreadsheet and without the section corrections, and broken down by animal.
 
 The attempt record, with the reasons and the differences from the paper's method, is [`attempts/bjerke-2021-01.yaml`](../../attempts/bjerke-2021-01.yaml).
 

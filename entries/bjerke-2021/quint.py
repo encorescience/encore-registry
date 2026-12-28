@@ -292,19 +292,29 @@ def rename_reports(der, reports):
 
 
 def uncorrected(der, reports):
-    """Counts with the authors' corrections undone (a variant, not a reading): a doubled side goes
-    back to the counted value, a neighbour mean to the raw report's count (0 without a report)."""
+    """Counts with the authors' corrections undone (a variant, not a reading). A doubled side goes back to
+    the counted value. A neighbour mean, and a cell of kind 'other', go back to the reported count: that of
+    a separate re-run where the section has one, else the main report's (0 without a report). A sum such as
+    '=161+3' holds the cells of LA moved to BLA (mouse 81267), so LA gets its reported count back too.
+    A cell the authors excluded would also go back to its reported count; none of these sheets has one."""
     out = {}
     for a in der.animals:
         c = der.counts[a].copy()
-        raw = reports[(report_key(a), "Output_dir")][1]
+        key = report_key(a)
+        raw = reports[(key, "Output_dir")][1]
+        extra = [t for (an, fo), (_, t) in reports.items() if an == key and fo != "Output_dir"]
         k = der.kinds[a]
         for s in c.columns:
-            for r in c.index[k[s].isin(["x", "mean"]).values]:
+            source = next((t for t in extra if s in t.columns), raw)
+            back = lambda r: source.loc[r, s] if s in source.columns else 0.0
+            for r in c.index[k[s].isin(["x", "mean", "other", "excluded"]).values]:
+                formula = str(der.formula[a].loc[r, s]).replace(" ", "")
                 if k.loc[r, s] == "x":
-                    c.loc[r, s] = float(re.match(r"=([\d.]+)\*", str(der.formula[a].loc[r, s]).replace(" ", ""))[1])
+                    c.loc[r, s] = float(re.match(r"=([\d.]+)\*", formula)[1])
                 else:
-                    c.loc[r, s] = raw.loc[r, s] if s in raw.columns else 0.0
+                    c.loc[r, s] = back(r)
+                    if r == "BLA" and "+" in formula:
+                        c.loc["LA", s] = back("LA")
         out[a] = c
     return out
 
