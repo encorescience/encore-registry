@@ -587,6 +587,15 @@ findings:
     and with it r of Figure 5d at the code's penalty is -0.731 instead of -0.748.
   notebook: reproduce_pagan_2025.ipynb
   output: claim:session-link
+- kind: other
+  about: data
+  statement: Six TaskSwitch6 sessions of 2021 are in the dandiset and not in the paper's per-session tables
+    (P187 210117a, 210121a, 210122a and 210224a; P189 210204a and 210226a), and nothing in the files marks
+    them. Five pass the paper's selection and add 1,442 valid trials to P187 and 609 to P189.
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -986,3 +995,138 @@ verifications:
       the values with the rats' grid were added (-0.925 for location and 0.095 for frequency, so the same
       outcome). The conclusion and the notes now give the limits of the sentence on the other base networks,
       the positive value under seed + 1000 and the penalty of each value.
+reconciliation:
+  earlier: pagan-2025-01
+  date: '2026-12-28'
+  blind: false
+  blind_note: The author's transcripts show it opening no record, entry, notebook, question, summary or
+    transcript of pagan-2025-01. The audit lines are links in the protocol and README it was given, its
+    instructions, its own run's address, and directory listings that show the name of summaries/pagan-2025-01.md,
+    which it says it did not open. Two inputs the protocol gives the author did carry earlier results.
+    The claims file, written by the earlier author, says in the criterion of choice-axes-parallel that
+    both readings of the angle are outside the tolerance, and its opening comment gives results seen before
+    the criteria were set (the agreement with the paper's session tables, 20 rats above 120,000 trials,
+    and r = -0.77 between the paper's saved behavioural indices and the neural ones). The release notes
+    of 0.261214.1353, which the author says it read, list corrections that match earlier findings 3, 6,
+    7 and 9, without naming an attempt. The author disclosed the claims file and the release notes in
+    its report, and the first also in its record.
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: None of the 16,116 files of this version holds units, electrodes or an ElectricalSeries, and
+      the release notes say the electrophysiology is still left out.
+  - finding: 2
+    status: still_present
+    now: 15
+    note: The cell files still name no session, though the blind attempt places 3,415 of 3,495 cells in 194
+      task sessions by centre poke times, and all of them in 197 with TaskSwitch4repeat. The earlier counts
+      of 110 and 112 sessions are too low, because cell 52 of its notebook counts session names without
+      the rat, and rats recorded on one day share names (a check outside the entry's notebooks gives 110
+      by name and 177 by rat and name for the contiguous rule).
+  - finding: 3
+    status: fixed
+    note: All 42,596 epochs in the 237 files that have them give 450 nm, as does the laser's device model
+      in each, and the release notes list the correction from 473 nm.
+  - finding: 4
+    status: still_present
+    now: 6
+    note: Epochs are still present for four rats (P116, P124, P127 and P131) where the paper reports three,
+      and the files do not say which sessions belong to its experiment.
+  - finding: 5
+    status: still_present
+    now: 3
+    note: The dates of birth are unchanged, and selected sessions still run from 3.1 to 39.1 months against
+      6 to 24 in the paper. Finding 3 reports the ages and finding 2 the birth date of P189, probably
+      a year early.
+  - finding: 6
+    status: fixed
+    note: All 15,414 task sessions now have result_history. The 104 without hit_history hold only violations,
+      for which it would be empty, and 12 sessions of 1 to 3 trials still lack a pulse column, which the
+      column descriptions now say means that no trial has pulses of that type.
+  - finding: 7
+    status: fixed
+    note: sub-P189_ses-TaskSwitch6-210516a.nwb is in this version with 31 trials, of which 27 are valid
+      with 0.8148 correct, the same as in the paper's table.
+  - finding: 8
+    status: still_present
+    now: 20
+    note: The same six sessions are in this version and not in the paper's tables, and five pass the selection
+      with 1,442 and 609 valid trials. The blind attempt lists them in its notes on session-link and not
+      as a finding.
+  - finding: 9
+    status: fixed
+    note: HistorySection_gammafreq_history and HistorySection_gammadir_history are float64 in all 15,414
+      task sessions, and equal to gamma_freq and gamma_dir in each.
+  - finding: 10
+    status: still_present
+    now: 19
+    note: Finding 19 reports the limit on the relative weights and the one P059 session it removes. It
+      does not mention the `good` flag, which compute_logistic_regression.m still requires at the same
+      commit and which is 1 for all 8,843 sessions that pass the paper's selection.
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same mismatch between the Methods' ridge regression and the code's fixed
+      penalty of 200, and adds what it changes. The looser selections (0.65 and 0.6 for the recorded rats,
+      0.65 for Extended Data Figure 1e) are still in the code, and the blind attempt uses them as variants
+      without a finding.
+  - finding: 12
+    status: still_present
+    now: 11
+    note: Both attempts get a mean of 4.73 degrees from the code of ExtDataFigure5ag.m on the paper's
+      kernels, against 1.6. That the permutation test is not in the code is not part of the new finding.
+  - finding: 13
+    status: still_present
+    now: 8
+    note: Finding 8 reports the unit counts, with 3,285 units in FOF and 3,495 only with mPFC, and finding
+      9 the opposite signs given to a converging kernel.
+  outcomes:
+  - claim: fig1e-choice-axis
+    earlier: blocked
+    cause: reading
+    choice: Of what the 81.3% and 73.3% are a share, which the paper and Figure1e.m do not say. The earlier
+      attempt found no defined quantity and blocked the claim, and this one took them as shares of the
+      variance of the per-neuron choice kernels in the two decompositions Figure1e.m computes.
+    note: The earlier attempt computed nothing and blocked the claim as methods_underspecified, while
+      this one gets 78.3% and 76.9% from the kernels, within tolerance, and marks the outcome assumed.
+      The Results name TDR for the 81.3%, and under the TDR readings the line holds 88.3%, 89.7% or 57.8%,
+      outside 73.3 plus or minus 7.33, so the outcome rests on the choice.
+    confidence: high
+  - claim: fig1f-irrelevant-encoded
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: The earlier record blocked the claim as not_runnable because it needs the mTDR fits of the MATLAB
+      toolbox with minFunc, but the paper's repository holds the fitted parameters (data/Arrays_Pagan/Pars_mTDR_rank3_AllData.mat)
+      and Figure1f.m loads them without fitting. This attempt read them in Python (load_mtdr in neural_models.py)
+      and found held-out slopes for the irrelevant features with p = 4.8e-07 and 1.2e-06, by a test it
+      chose itself, and a result that leans on P100.
+    supports: reproduced
+    confidence: high
+  - claim: fig5c-engineered-rnn
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: The earlier record blocked the claim as not_runnable because the MATLAB scripts cannot run in
+      the entry's environment, and says they were not ported. This attempt ported them to NumPy (engineer,
+      pulse_response and simulate in neural_models.py) and ran 210 networks in 507 s, so the claim could
+      be run. Its result, r = -0.927 for location and 0.061 for frequency, varies with the base network
+      and the penalty, which the paper does not give, so no outcome is marked as supported.
+    confidence: medium
+  protocol: The earlier attempt was made under pilot-7 and this one under pilot-20. docs/pilot-notes.md
+    has headings for pilot-8, 9, 10, 12, 13 and 14 and none for pilot-11 or pilot-15 to 20. pilot-8 added
+    quotes and statistics to the claims, and the header of this claims file dates its quotes to 2026-10-19.
+    pilot-9 and pilot-10 take every method from the paper and have a reader write the claims, which the
+    author may not change. This claims file is still the earlier author's, so the criteria are the same,
+    and fig1e-choice-axis, fig1f-irrelevant-encoded and fig5c-engineered-rnn have none. pilot-12 made
+    repeat attempts blind and added this block. pilot-13 raised the notebook limit from 30 to 60 minutes,
+    which this attempt's notebook of up to 45 minutes needs. pilot-14 files records by paper, and with
+    one dataset only the layout changed. The later rules are read from docs/protocol.md and tools/entry.py.
+    An author may adopt the best supported reading as an assumption and mark it, which let the three claims
+    without a criterion be tested. Draws are repeated under five seeds, which marked fig5d-behaviour-neural
+    as seed sensitive. A finding says whether it is about the data or the paper (pilot-15), findings about
+    the data carry a severity (pilot-18), a critical or major one names the cell that shows it (pilot-19),
+    and a check that passed is not a finding (pilot-20). No rule changed the outcome of a claim both attempts
+    tested. The assumption rule helps explain why the blocked claims were taken up, but it is not the
+    main reason given for any of them.

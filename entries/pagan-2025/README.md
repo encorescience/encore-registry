@@ -55,6 +55,8 @@ is [`attempts/pagan-2025-02.yaml`](../../attempts/pagan-2025-02.yaml).
 
 - `reproduce_pagan_2025.ipynb`: the analysis. It takes about 25 to 45 minutes on 4 cores: 3 to 9 to stream the
   files, 12 to 20 to fit the behavioural kernels and 5 to 12 to simulate the networks.
+- `earlier_findings.ipynb`: the findings of the earlier attempt (pagan-2025-01) that this one did not report,
+  checked on this version. It streams every file once.
 - `flexrats.py`: loading the sessions, the session selection, the behavioural kernels and slope indices,
   the paper's published tables and the matching of cells to sessions. Other notebooks on this dandiset
   can import it.
