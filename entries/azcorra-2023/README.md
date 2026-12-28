@@ -26,10 +26,10 @@ single-nucleus RNA-seq use the paper's deposit, GEO GSE222558.
 | k-means finds the subtypes with 91% accuracy (`fig6c-kmeans`) | Reproduced | 90.0% |
 | Somas and axons correlate within subtypes (0.65, 0.67, 0.58) more than in DAT (0.37) (`fig7f-soma-axon-correlation`) | Reproduced | 0.650, 0.672, 0.540 against 0.365 |
 | Vglut2 and Calb1 somas respond to rewards and air puffs, Anxa1 somas not to rewards (`ed9c-snc-stimulus-responses`) | Reproduced | all five parts hold |
-| Striatal PCs explain 77.6% of the SNc variance (`ed9k-snc-variance-explained`) | Reproduced | 74.5% |
-| Aldh1a1 signals turn from acceleration to deceleration with depth (`ed1h-aldh1a1-depth`) | Reproduced | rho -0.61; 4 recordings below 3 mm |
-| In Aldh1a1, larger reward responses go with deceleration signals (`ed1i-aldh1a1-reward-locomotion`) | Reproduced | rho -0.52 |
-| Calb1 and Anxa1 differ where their axons overlap, locomotion (`fig3a-overlap-locomotion`) | Reproduced | -0.027 against +0.024 |
+| Striatal PCs explain 77.6% of the SNc variance (`ed9k-snc-variance-explained`) | Reproduced, on an assumption | 74.5% in the three pure subtypes; with all five groups 72.2%, and the split does not match |
+| Aldh1a1 signals turn from acceleration to deceleration with depth (`ed1h-aldh1a1-depth`) | Reproduced | rho -0.61; the signal is lost with depth, and a reversal is not shown (4 recordings below 3 mm) |
+| In Aldh1a1, larger reward responses go with deceleration signals (`ed1i-aldh1a1-reward-locomotion`) | Reproduced | rho -0.52; the mean integral of large responders is still positive |
+| Calb1 and Anxa1 differ where their axons overlap, locomotion (`fig3a-overlap-locomotion`) | Reproduced | -0.027 against +0.024; recording counts differ from the legend's |
 | Calb1 and Anxa1 differ where their axons overlap, stimuli (`fig4l-overlap-stimuli`) | Reproduced | rewards +14.3 against +0.9 |
 | 12,065 nuclei, 3,435 UMIs and 1,683 genes each (`snrna-nuclei-qc`) | Reproduced | 12,065, 3,436 and 1,684 |
 | Anxa1 is limited to a subset of Aldh1a1 neurons (`snrna-anxa1-within-aldh1a1`) | Reproduced | odds ratio 8.2; 77% and 11% |
@@ -41,7 +41,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 The locomotion selection follows the rule the claims file sets, that of the paper's code. A reader answered a
 question on it (`questions/azcorra-2023.yaml`) and left the rule as it was. The Methods' rule is run as a variant: it
 gives 50, 28, 81, 93 and 85 recordings, and of the claims that use the selection it would change the outcome of
-`recording-counts-locomotion` (not reproduced) and `fig5ab-transient-scaling` (partially reproduced).
+`recording-counts-locomotion` (not reproduced) and `fig5ab-transient-scaling` (partially reproduced). The published
+artifact code does not reproduce the flags stored in the files, because both its noise bound and its edge conditions
+differ from the Methods.
+
+The two blocked claims are blocked by the environment. Their methods are given and their GEO data are public, so an
+attempt that can run R could test them. Tests across mice, where the paper's tests take recordings as independent, are
+in the notebook before its summary; several Calb1 effects do not reach p = 0.05 there.
 
 Checks made on the data: the stored acceleration, movement bouts, acceleration onsets, running time and
 405 nm cross-correlation against values recomputed from the traces; the events against licking and

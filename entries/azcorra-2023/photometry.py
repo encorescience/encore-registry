@@ -278,15 +278,17 @@ def artifact_mask(iso, norm, how="code"):
     """Samples of a 405 nm trace marked as movement artifact.
 
     "code": exclusionCriteria_allFigs.m as published. The noise bound is the 99.5th percentile of the
-    absolute noise, and two edge conditions are inverted: the samples from the last onset to the end are
-    marked when that onset is NOT near the end, and those from the start to the first offset when that is
-    NOT near the start.
-    "edges": the same with the edge conditions as the code's comment describes them.
-    "methods": the bound is the maximum absolute noise, as the Methods state, with "edges"."""
+    absolute noise (line 210), and two edge conditions (lines 237 and 240) are inverted against the code's
+    own comment ("If some bad sections are too close to edge, remove even if short"): the samples from the
+    last onset to the end are marked when that onset is NOT near the end, and those from the start to the
+    first offset when that is NOT near the start.
+    "edges": the code's bound, with the edge conditions as that comment describes them.
+    "bound": the maximum absolute noise as the bound, as the Methods state, with the published edge conditions.
+    "methods": both, the maximum as the bound and the edge conditions as described."""
     x = fill_next(iso * norm)
     n = len(x)
     noise = np.abs(x - fastsmooth(x, 10))
-    bound = noise.max() if how == "methods" else np.sort(noise)[mround(n * (1 - 0.005)) - 1]
+    bound = noise.max() if how in ("bound", "methods") else np.sort(noise)[mround(n * (1 - 0.005)) - 1]
     very = np.abs(x) > 3 * bound
     bad = (np.abs(x) > bound).astype(int)
     d = np.diff(bad)
@@ -300,7 +302,7 @@ def artifact_mask(iso, norm, how="code"):
             off, on = off[1:], on[:-1]
         if len(on) and len(off):
             late, early = on[-1] + 1 <= n - 20, off[0] + 1 >= 20
-            if how != "code":
+            if how in ("edges", "methods"):
                 late, early = not late, not early
             if late:
                 very[on[-1]:] = True
@@ -369,10 +371,13 @@ def response(ev, which):
 
 # ---------------------------------------------------------------- one file, reduced to measures
 
-def stim_vector(s):
+def stim_vector(s, reward="RewardAll"):
+    """All stimuli: every reward, consumed or not, every air puff and every light. The Methods exclude 5 s "after
+    any stimulus"; the code (excludeRew in selectSignals_paper.m) uses only the consumed rewards (`Reward`),
+    which `reward` can choose."""
     if not s["stim"]:
         return None
-    return s["stim"]["RewardAll"] | s["stim"]["AirPuff"] | s["stim"]["Light"]
+    return s["stim"][reward] | s["stim"]["AirPuff"] | s["stim"]["Light"]
 
 
 def running_cc(acc, x, run, keep, win=WIN):
@@ -382,7 +387,8 @@ def running_cc(acc, x, run, keep, win=WIN):
 
 def quintile_amplitudes(x, a, stim):
     """AccDecSizeAnalysis.m for one recording: per direction, the amplitude of the averaged dF/F in each
-    quintile of peak size. 'code' is the largest excursion of either sign, 'methods' the maximum."""
+    quintile of peak size. The first row is the largest excursion of either sign (code), the second the maximum.
+    Artifact samples are not removed here, as AccDecSizeAnalysis.m does not remove them."""
     on, pk = select_acc_dec(a)
     keep = exclude_after(np.ones(len(a), bool), stim)[on] if len(on) else np.zeros(0, bool)
     on, pk = on[keep], pk[keep]
@@ -447,7 +453,8 @@ def reduce_file(f, asset):
     run, run_all = run_mask(s["v"], stim), run_mask(s["v"], None)
     snr = f[TABLE + "signal_to_noise_ratio"][:s["dff"].shape[1]]
     loc = text(f[TABLE + "location"])
-    file_out = {"path": asset["path"], "run_s": run.sum() / HZ, "run_all_s": run_all.sum() / HZ, "t0": s["t0"], "samples": n,
+    file_out = {"path": asset["path"], "run_s": run.sum() / HZ, "run_all_s": run_all.sum() / HZ,
+                "run_consumed_s": run_mask(s["v"], stim_vector(s, "Reward")).sum() / HZ, "t0": s["t0"], "samples": n,
                 "nan_v": int(np.isnan(s["v"]).sum()), "v_range": (np.nanmin(s["v"]), np.nanmax(s["v"])),
                 "a_range": (np.nanmin(s["a"]), np.nanmax(s["a"])), "reward_rows": s.get("reward_rows", [])}
     # stored acceleration against the velocity, stored bouts and stored onsets against the ports
@@ -480,7 +487,7 @@ def reduce_file(f, asset):
              "dff_max": float(np.nanmax(x)), "dff_median": float(np.nanmedian(x))}
         for k, m in (("", run), ("_all", run_all)):
             r["acc405_again" + k] = float(np.abs(running_cc(s["a"], iso, m, ~np.isnan(x), 50)).max())
-        for h in ("code", "edges", "methods"):
+        for h in ("code", "edges", "bound", "methods"):
             masks[c, h] = artifact_mask(iso, s["norm"][c], h)
             r["bad_" + h] = float(masks[c, h].mean())
         r["quintiles"] = quintile_amplitudes(x, s["a"], stim)
