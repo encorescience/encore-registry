@@ -770,7 +770,10 @@ def rm_mixed(d: pd.DataFrame, dv: str) -> dict:
                     B = S[np.ix_(u, o)] @ np.linalg.pinv(S[np.ix_(o, o)])
                     fill[i, u] = mu[u] + B @ (x[i, o] - mu[o])
                     C[np.ix_(u, u)] += S[np.ix_(u, u)] - B @ S[np.ix_(o, u)]
-            mu = fill.mean(0); S = ((fill - mu).T @ (fill - mu) + C) / n
+            mu, last = fill.mean(0), S
+            S = ((fill - mu).T @ (fill - mu) + C) / n
+            if np.abs(S - last).max() < 1e-9 * np.trace(S):
+                break
     c = np.eye(k) - 1 / k
     A = c @ S @ c
     eps = float(np.clip(np.trace(A) ** 2 / ((k - 1) * (A ** 2).sum()), 1 / (k - 1), 1))

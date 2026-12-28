@@ -23,7 +23,8 @@ reduced to the profile across the vessel in the paper's rectangles.
 | Ca2+ rise and decay times (Figure S4F, G) | Partially reproduced |
 | Ca2+ in awake mice (Figure 5E to G) | Not reproduced, on an assumption |
 | Ca2+ reduced in IP3R2-/- mice (Figure 5H to J) | Partially reproduced |
-| mild stimulation, cAMP and Ca2+ (Figure 6C to H) | Partially reproduced (two claims) |
+| mild stimulation, cAMP (Figure 6C to E) | Partially reproduced, on an assumption |
+| mild stimulation, Ca2+ (Figure 6F to H) | Partially reproduced |
 | whisker cAMP grows with stimulation length (Figure S1P) | Partially reproduced, on an assumption |
 | startle cAMP higher in awake mice (Figure S1N) | Partially reproduced, on an assumption |
 | startle Ca2+ reduced in IP3R2-/- mice (Figure S4Z) | Not reproduced, on an assumption |
@@ -44,7 +45,7 @@ reduced to the profile across the vessel in the paper's rectangles.
 | timing in awake mice (Figure 3K) | Not reproduced |
 | arterioles alike in IP3R2 genotypes (Figure 4G to I) | Reproduced, on an assumption |
 | timing in IP3R2 mice (Figure 4K) | Not reproduced |
-| transient Ca2+, sustained cAMP (Figure S5A to D) | Not reproduced |
+| transient Ca2+, sustained cAMP (Figure S5A to D) | Not reproduced, on an assumption |
 | mild stimulation, area under the curve (Figure 6J) | Not reproduced |
 | mild stimulation, duration and rate not different (Figure 6K, L) | Not reproduced |
 | mild stimulation, order of events (Figure 6B) | Reproduced |
@@ -52,6 +53,11 @@ reduced to the profile across the vessel in the paper's rectangles.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
+
+Two outcomes turn on one choice each. For Figure S5A to D the filtered arteriole trace already rises at the first
+frame after the LED, before the Ca2+ peak. With two other definitions of the onset the claim holds in three of the four
+groups (65 s baseline), which would be partially reproduced. For the cAMP response to mild stimulation the peak is looked
+for in the whole recording. In the first 60 s only one of four values matches, which would be not reproduced.
 
 The files hold raw movies only: no ROIs for the astrocyte signals, stimulus times or traces. The
 ROIs were chosen here, and results are shown for several. LED onsets are found from the light's step in the recording,
@@ -61,8 +67,8 @@ rectangles are placed on the raw movies. Eight files repeat an astrocyte movie o
 attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/vittani-2025-01.yaml`](../../attempts/vittani-2025-01.yaml).
 
-- `reproduce_vittani_2025.ipynb`: the analysis. It streams all 500 files (351 GB) and takes about 45
-  minutes, nearly all of it streaming.
+- `reproduce_vittani_2025.ipynb`: the analysis. It streams all 500 files (351 GB) and takes about 30
+  minutes, most of it streaming.
 - `vittani.py`: parallel chunk streaming of the movies, the astrocyte signal pipeline and its
   readings, the recovery of the rotation and the arteriole diameters, the startle and two-photon measures.
   Other notebooks on this dandiset can import it.
