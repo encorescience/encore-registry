@@ -19,6 +19,8 @@ the paper; its labels (R1, S2, A5 ...) are used here.
 - Fourier spectra (Karlen, Shelley) are not zero-padded: Section IV-B, the window sizes "were selected as they did not
   need zero padding (for frequency-based analysis)". The header lists the padded FFT first for Karlen (K2); the
   sentence it quotes supports the unpadded one, which is adopted. Variant: padded to 0.1 breaths per minute.
+  For Shelley this rests on less: the spectrum is of the raw PPG, whose windows (4000 or 9600 samples at 32 s) are not a
+  power of two, as Karlen's 4 Hz series are (128 and 256), so the sentence may speak only of the latter. ASSUMPTION.
 - Shelley (2006): Section II-B, "the maximum frequency in the range", read as the largest value in it (header, L1).
   Variant: the largest local peak.
 - Standard choice that cannot change a result: 0.1 breaths per minute between points of the AR spectra.
@@ -79,6 +81,27 @@ def parse_header(text):
     return fs, int(length), sig
 
 
+def read_marks(raw):
+    """The breath marks in a WFDB annotation file, from its bytes: the sample numbers of each annotator's marks.
+    Each two-byte word holds a code (6 bits) and a time step or length (10 bits); code 59 is followed by a four-byte
+    step, 63 by a text of that length (here the annotator, ann1 or ann2), and 60 to 62 carry no time (WFDB, annot(5))."""
+    out, t, i = {"ann1": [], "ann2": []}, 0, 0
+    while i + 1 < len(raw):
+        word = raw[i] | raw[i + 1] << 8
+        code, step, i = word >> 10, word & 1023, i + 2
+        if word == 0:
+            break
+        if code == 59:
+            t += int.from_bytes(raw[i:i + 2], "little", signed=True) * 65536 + int.from_bytes(raw[i + 2:i + 4], "little")
+            i += 4
+        elif code == 63:
+            out[raw[i:i + step].decode().strip("\x00 ")].append(t)
+            i += step + step % 2
+        elif code < 60:
+            t += step
+    return [np.array(out[k]) for k in ("ann1", "ann2")]
+
+
 def load_bidmc_one(s, sums, i):
     r, c = f"bidmc{i:02d}", f"bidmc_csv/bidmc_{i:02d}"
     raw = {}
@@ -98,6 +121,7 @@ def load_bidmc_one(s, sums, i):
     csv = [ann.iloc[:, k].dropna().values.astype(int) for k in (0, 1)]
     return dict(id=r, fs=fs, ppg=v["PLETH"], resp=v["RESP"], signals=[q[0] for q in sig], unit=sig[[
         q[0] for q in sig].index("PLETH")][3], numerics=num, csv_marks=csv, wfdb_raw=raw[r + ".breath"],
+        notes=raw[c + "_Fix.txt"].decode(), header=raw[r + ".hea"].decode(),
         breaths=[np.unique(q) / fs for q in csv], age=fix["Age"], sex=fix["Gender"],
         subject=fix["MIMIC II matched wdb ID"], segment=fix["MIMIC II data segment"],
         sha={p: hashlib.sha256(b).hexdigest() for p, b in raw.items()})
@@ -398,11 +422,23 @@ def analyse(rec, w, full=True, **opt):
                 r["Upk_" + k] = peak_of(g, m)
                 r["Uht_" + k] = m[np.argmin(np.abs(g - r["Upk_" + k]))]
             g3 = _basis(3.3)[0]
-            r["proposed|range from 3.3"] = peak_of(g3, np.median(np.concatenate(
-                [ar_spectra(v, lo=3.3) for v in y]), 0))
+            G = [ar_spectra(v, lo=3.3) for v in y]
+            r["proposed|range from 3.3"] = peak_of(g3, np.median(np.concatenate(G), 0))
             r["proposed|no estimate without a peak"] = peak_of(g, np.median(H.reshape(-1, len(g)), 0), False)
             y2 = series(p, tr, x, fs, t0, w, "troughs", o["clip"])
-            r["proposed|RIIV from troughs"] = peak_of(g, np.median(np.concatenate([ar_spectra(v) for v in y2]), 0))
+            v2 = y2[0]                                              # RIAV and RIFV are the same under both readings of A2
+            HT = np.concatenate([ar_spectra(v2), *H[1:]])
+            r["proposed|RIIV from troughs"] = peak_of(g, np.median(HT, 0))
+            # RIIV from troughs with each other detail of the proposed method, for the joint readings
+            r["proposed|H without noise term, troughs"] = peak_of(g, np.median(np.concatenate(
+                [ar_spectra(v2, noise=False), *U[1:]]), 0))
+            r["proposed|range from 3.3, troughs"] = peak_of(g3, np.median(np.concatenate([ar_spectra(v2, lo=3.3), *G[1:]]), 0))
+            r["proposed|no estimate without a peak, troughs"] = peak_of(g, np.median(HT, 0), False)
+            y4 = series(p, tr, x, fs, t0, w, "troughs", True)
+            if min(map(len, y4)) > 20:
+                r["proposed|series cut at end beats, troughs"] = peak_of(g, np.median(np.concatenate(
+                    [ar_spectra(v) for v in y4]), 0))
+            r["fleming|RIIV at 4 Hz, troughs"] = pole_rate(y2[0], FS_R, 11)
             y3 = series(p, tr, x, fs, t0, w, o["riiv"], True)
             if min(map(len, y3)) > 20:
                 r["proposed|series cut at end beats"] = peak_of(g, np.median(np.concatenate(
@@ -564,29 +600,42 @@ JOINT = {
     "shelley": ["shelley", "shelley|padded", "shelley|local peak", "shelley|padded, local peak", "shelley|82 s Hann",
                 "shelley|82 s Hann, padded"],
     "nilsson": ["nilsson", "nilsson|filter each window", "nilsson|spectral peak", "nilsson|spectral peak, padded"]}
+A2T = "A2: RIIV from troughs"
+
+
+def from_troughs(col):
+    """The column that holds the same reading with RIIV taken from the troughs (A2, reading b). RIIV enters the proposed
+    method, Karlen (2013) and the RIIV reading of Fleming (2007), and is changed in all of them together."""
+    if col in ("proposed", "karlen"):
+        return col + "|RIIV from troughs"
+    return col + ", troughs" if col.startswith(("proposed", "karlen")) or col == "fleming|RIIV at 4 Hz" else col
 
 
 def add_karlen(df):
     df["karlen"] = fuse(df)
     if "fftp_riiv" in df:
-        df["karlen|RIIV from troughs"] = fuse(df, riiv="riivT")
         df["karlen|range cut first"] = fuse(df, "fftc_")
-        for pre, name in (("fft_", ""), ("fftm_", "largest value"), ("fftp_", "padded"), ("fftpm_", "padded, largest value")):
-            if name:
-                df["karlen|" + name] = fuse(df, pre)
-            df["karlen|" + ", ".join(q for q in (name, "divisor 3" if name else "SD divisor 3") if q)] = fuse(df, pre, ddof=0)
+        for col in JOINT["karlen"]:
+            pre = "fft" + ("p" if "padded" in col else "") + ("m" if "largest" in col else "") + "_"
+            for riiv, name in (("riiv", col), ("riivT", from_troughs(col))):
+                df[name] = fuse(df, pre, riiv, ddof=0 if "divisor 3" in col else 1)
     return df.copy()
 
 
 def joint(table, sizes, rule, name=ADOPTED, proposed=False):
-    """A rule under every combination of the readings in JOINT, with the SQI of the reading `name`. The proposed
-    method's readings are varied too when asked. Yields the columns that differ from the first, and the result."""
+    """A rule under every combination of the readings in JOINT and of A2 (RIIV from peaks or troughs), with the SQI of
+    the reading `name`. The proposed method's other readings are varied too when asked. Yields the readings that differ
+    from the first, and the result."""
     f, k = READINGS[name][1:3]
     keep = table[f] * table[k] >= 0.9 - 1e-12
     opts = [v if m != "proposed" or proposed else v[:1] for m, v in JOINT.items()]
-    M = [{c: mae(q, c, keep[q.index]) for v in opts for c in v} for q in (table[table.w == w] for w in sizes)]
-    for combo in itertools.product(*opts):
-        yield [c for c in combo if "|" in c], rule(*({m: d[c] for m, c in zip(METHODS, combo)} for d in M))
+    cols = {c for v in opts for q in v for c in (q, from_troughs(q))}
+    M = [{c: mae(q, c, keep[q.index]) for c in cols} for q in (table[table.w == w] for w in sizes)]
+    for troughs in (False, True):
+        for combo in itertools.product(*opts):
+            use = [from_troughs(c) for c in combo] if troughs else combo
+            yield ([A2T] if troughs else []) + [c for c in combo if "|" in c], rule(
+                *({m: d[c] for m, c in zip(METHODS, use)} for d in M))
 
 
 def under(tables, name, w):

@@ -52,14 +52,16 @@ deposited twice; that the CSV and MATLAB breath marks are the same; for CapnoBas
 own reference rate.
 
 The claims file lists a zero-padded FFT first for Karlen (2013). The attempt does not pad, because Section IV-B of the
-paper says the windows "did not need zero padding"; a question to a reader is in
+paper says the windows "did not need zero padding". By the same sentence it does not pad Shelley (2006), which the
+sentence supports less well, as that spectrum is of the PPG itself. A question to a reader is in
 [`questions/pimentel-2017.yaml`](../../questions/pimentel-2017.yaml). Several outcomes depend on choices like this one,
-and the notebook runs the comparisons of methods under every combination of them.
+and the notebook runs the comparisons of methods under every combination of the methods' readings. Two readings of the
+signal, beats found on the whole recording and the PPG at 125 Hz, are run only on their own.
 
 The ports in `beats.py` were compared with their MATLAB sources in GNU Octave on 80 windows (not run in the notebook);
 its docstring gives the result.
 
-- `reproduce_pimentel_2017.ipynb`: the analysis. It takes about 14 minutes, a few of them streaming the files.
+- `reproduce_pimentel_2017.ipynb`: the analysis. It takes about 12 minutes, a few of them streaming the files.
 - `ppgrr.py`: loading both datasets, the reference rate, the signal quality index, the five methods, the readings of
   the details the paper leaves open, and the criteria as rules.
 - `beats.py`: two published beat detectors, ported from MATLAB. They keep their sources' licences (BSD 2-clause, and GNU
