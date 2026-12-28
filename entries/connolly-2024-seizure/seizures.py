@@ -46,7 +46,8 @@ ANIMAL = {"KP": "NHP 1", "Dory": "NHP 2"}
 # the exchanged assignment too.
 HPC_PARITY = {"KP": 1, "Dory": 0}
 # Contact on which seizures are marked. sub-KP: chan39, the odd-numbered contact that is usable in all four
-# recordings. sub-Dory: chan5, the one contact outside the two electrodes that shows the seizures.
+# recordings. sub-Dory: chan5, the contact outside the two electrodes whose signal grows most in the seizures in
+# five of its six recordings.
 MARK_ON = {"KP": "chan39", "Dory": "chan5"}
 
 # ASSUMPTION: the marking rule. RMS of the 5-45 Hz signal in 0.25 s bins; a bin is active above
@@ -263,8 +264,8 @@ def spectra(a, b, taper, windows):
 def traces(recordings, marking="main", norm="recording", hpc="electrode", swap=(), live_only=True):
     """One row per seizure: animal, session, start, end, and the HPC and the SN signal, each as the pair of
     traces around the start and the end mark. swap: the animals for which the HPC and SN electrodes are
-    exchanged. hpc="lead": chan5 stands for the chronic lead of NHP 2 (ASSUMPTION: it is the one contact outside
-    the two 12-contact electrodes that shows the seizures, and it could be an ECoG contact instead)."""
+    exchanged. hpc="lead": chan5 stands for the chronic lead of NHP 2 (ASSUMPTION: it is the contact
+    outside the two 12-contact electrodes that shows the seizures most clearly, and it could be an ECoG contact instead)."""
     for rec in recordings:
         parity = HPC_PARITY[rec["subject"]]
         parity = 1 - parity if rec["animal"] in swap else parity
