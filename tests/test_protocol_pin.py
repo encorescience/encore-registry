@@ -10,7 +10,7 @@ CALL = re.compile(r"uses: encorescience/encore-protocol/\.github/workflows/[a-z-
 def test_every_call_of_the_protocol_names_the_version_in_protocol_lock():
     lock = (ROOT / "protocol.lock").read_text().strip()
     calls = {path.name: CALL.findall(path.read_text()) for path in (ROOT / ".github" / "workflows").glob("*.yml")}
-    assert {name for name, refs in calls.items() if refs} == {"attempt.yml", "papers.yml", "attempt-sequence.yml"}
+    assert {name for name, refs in calls.items() if refs} == {"attempt.yml", "papers.yml"}
     assert {name: set(refs) for name, refs in calls.items() if refs and set(refs) != {lock}} == {}
 
 

@@ -66,7 +66,7 @@ To try a change to the protocol against the records, set `ENCORE_PROTOCOL` to yo
 
 The registry's workflows run `tools/protocol.sh` after their checkout. The agent runs are encore-protocol's `attempt.yml` and `papers.yml`, called from the workflows of the same names here.
 
-A new protocol version is a tag in encore-protocol. The tag opens the pull request here that moves the registry to it. To move by hand, run `tools/bump_protocol.sh <tag>`. It changes `protocol.lock` and the version written in `attempt.yml`, `papers.yml` and `attempt-sequence.yml`, which must agree (`tests/test_protocol_pin.py`).
+A new protocol version is a tag in encore-protocol. The tag opens the pull request here that moves the registry to it. To move by hand, run `tools/bump_protocol.sh <tag>`. It changes `protocol.lock` and the version written in `attempt.yml` and `papers.yml`, which must agree (`tests/test_protocol_pin.py`).
 
 ## Attempts so far
 Every attempt, with its outcomes and its findings about the data, is on the registry's site: <https://encorescience.org/datasets/?status=attempted>. Each dataset's page says which of the paper's findings rest on the dataset alone and which also use other data, and shows the registry's checks that the dataset is the data behind the paper. Attempts are no longer listed here: a table that every attempt added a row to made their pull requests conflict.
@@ -96,11 +96,10 @@ a reader about a suspected misreading in the claims file, `verifier-1`, `author-
 `author-revise-2`, then `verifier-3` and `author-revise-3` when the final
 revision proposed a change of outcome. The papers are kept in a private
 repository that only these workflows can read, from `main` ([docs/pipeline.md](https://github.com/encorescience/encore-protocol/blob/main/docs/pipeline.md)).
-To run whole attempts on several datasets at once, each going through the
-roles in order:
+The queue runner makes a whole attempt, each role in order. For one paper, from a clone of this repository:
 
 ```bash
-gh workflow run pipeline.yml -f datasets="000628 000939 DANDI:001075" -f max_parallel=3
+tools/runner/chain.sh guan-2022
 ```
 
 All runs share the subscription's usage limits, so more in parallel reaches
