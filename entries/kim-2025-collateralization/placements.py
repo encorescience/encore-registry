@@ -732,3 +732,12 @@ LEFT_OUT = {
     ("sub-IH23R31", "S7e"): "behind the posterior level, at the caudal end of the lateral ventricle",
     ("sub-IH23R31", "S7f"): "behind the posterior level, at the caudal end of the lateral ventricle",
 }
+
+# The eight mirrored points as they were in the first run, reflected about the middle of the section's bounding box.
+# Kept to show how far the correction moved the densities; the points in AXON are the ones used.
+FIRST_MIRRORS = {
+    "sub-OU23I2": {"PL": (42440, 17302), "IL": (42749, 18627), "VMH": (23811, 8599)},
+    "sub-OU23I3": {"PL": (33899, 17126), "IL": (33918, 18373), "VMH": (40511, 20759)},
+    "sub-IH23R21": {"IL": (18329, 11338)},
+    "sub-IH23R24": {"IL": (42061, 11707)},
+}

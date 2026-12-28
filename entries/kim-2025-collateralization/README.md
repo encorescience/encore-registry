@@ -51,6 +51,8 @@ shows each result under the other readings, thresholds and distances. Two correc
 background and the circles in the hippocampal layers); they moved three claims to reproduced, and the results before them are shown.
 After a first independent verification the stria terminalis was outlined again and the cell detector was checked against 396 cells
 marked by eye, which changed its main threshold. Two claims on the VMH went from reproduced to partially reproduced.
+A second verification agreed with all outcomes. Of the cell-count claims only the one on 41% of NLOT cells (Figure 7B) depends on the
+cell threshold. It is judged at the threshold fixed before overlaps were counted, 5, and would be reproduced at the later main one, 8.
 
 Checks made on the data: rats, groups, strategies and tracers against the README; the label colour at the BLA against the
 strategy; the confocal sidecars' colours against the pixels; files deposited twice; pixel sizes; the channel of a tracer that two
@@ -58,7 +60,7 @@ rats never received, as a control for false cells; the alignment of the confocal
 sizes; count marks in the overlay images. The problems found are in the attempt record,
 [`attempts/kim-2025-collateralization-01.yaml`](../../attempts/kim-2025-collateralization-01.yaml).
 
-- `reproduce_kim_2025_collateralization.ipynb`: the analysis. It takes about 11 minutes and streams parts of the images.
+- `reproduce_kim_2025_collateralization.ipynb`: the analysis. It takes 11 to 14 minutes and streams parts of the images.
 - `bla.py`: streaming, fibre density, cells in the thalamus and in the confocal fields, with the source of each choice.
 - `placements.py`: the region circles, nucleus outlines and section levels set by eye, the traced stria terminalis, the fields left out,
   and the cells marked by eye.

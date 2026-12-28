@@ -14,6 +14,8 @@ Where each choice comes from
 - Stria terminalis in the CeA: traced by eye on the bundle (placements.STRIA), an ASSUMPTION; the first run's strip is kept
   as a variant.
 - Weighting: legend of Figure 3 and Methods, Imaging; the readings are those of the claims file.
+- Bodies in the thalamus: ASSUMPTION (bodies(), thal_bodies()); the count depends on the crop the detector is given, as its
+  background and noise come from it. Both crops tried are shown in the notebook.
 - Cells: Methods, Imaging, paragraph 2, says nothing on detection. ASSUMPTION: blobs at soma scale (difference of
   Gaussians, 4 and 12 um) above CELL_K times the noise; two tracers share a cell when their blobs are mutual
   nearest neighbours within 7.5 um (half a soma). The distance was fixed before overlaps were counted. CELL_K was 5 in
@@ -236,8 +238,11 @@ def seg_dist(X, Y, pts):
 
 
 def _axon_rat(a):
-    rat, coarse, tissue = a
+    rat, coarse, tissue, first_mirrors = a
     places = [p for p in axon_places(rat) if "m" in p]
+    if first_mirrors:
+        old = placements.FIRST_MIRRORS[rat]
+        places = [dict(p, m=old.get(p["name"], p["m"])) for p in places]
     jobs = [(p, side) for p in places for side in ("c", "m")]
 
     def load(j):
@@ -324,11 +329,12 @@ def densities(t, meas="area", weight="b", site="BLA", k=RIDGE_K, bnst="vL", slm=
     return d[REGIONS]
 
 
-def axon_table(coarse=False, tissue=True):
-    """tissue=False takes bare glass into the section background, as the first version of this helper did."""
+def axon_table(coarse=False, tissue=True, first_mirrors=False):
+    """tissue=False takes bare glass into the section background, as the first version of this helper did.
+    first_mirrors=True gives the four rats of placements.FIRST_MIRRORS only, with the first run's mirrored points."""
     import pandas as pd
     with ProcessPoolExecutor(4) as ex:
-        t = [r for x in ex.map(_axon_rat, [(r, coarse, tissue) for r in RATS]) for r in x]
+        t = [r for x in ex.map(_axon_rat, [(r, coarse, tissue, first_mirrors) for r in (placements.FIRST_MIRRORS if first_mirrors else RATS)]) for r in x]
     return pd.DataFrame(t)
 
 
@@ -648,6 +654,14 @@ def soma_table():
         return pd.DataFrame([r for x in ex.map(_soma, [f for f in fields() if f["three"]]) for r in x])
 
 
+def thumbnail(name, step=140):
+    """A slide from every step-th row and column (native pixels; a third of that on the small slides)."""
+    h = header(name)
+    f = step // (3 if h["w"] < 12000 else 1)
+    with ThreadPoolExecutor(24) as ex:
+        return np.concatenate(list(ex.map(lambda y: rows(name, y, y + 1)[:, ::f], range(0, h["h"] - 1, f))))
+
+
 def pixel_colour(name):
     """Colour the pixels of a confocal image are stored in, from three strips."""
     h = header(name)
@@ -661,24 +675,35 @@ def pixel_colour(name):
 
 
 # ---------------------------------------------------------------- midline thalamus
-def _thal(a):
-    """Bodies per nucleus and slide of one rat, for several thresholds, and in the thalamus beside the midline."""
-    rat, ks = a
-    ps, out = [p for p in axon_places(rat) if p["name"][0] == "t"], []
-    for s in sorted({p["slide"] for p in ps}):
-        q = [p for p in ps if p["slide"] == s]
-        pts = [(p["c"][0] + sx * p["r"], p["c"][1] + sy * p["r"]) for p in q for sx, sy in ((-1, -1), (1, 1))]
-        for k in ks:
-            x, y, g, _ = bodies(slide(rat, s), pts, k)
-            for p in q:
-                n = int((np.hypot(x - p["c"][0], y - p["c"][1]) <= p["r"]).sum())
-                out.append(dict(rat=rat, group=RATS[rat][0], strategy=RATS[rat][1], slide=s, k=k,
-                                nucleus=p["name"][1:], n=n, mm2=np.pi * (p["r"] / 1000) ** 2))
+def thal_bodies(rat, s, k=8.0, per_circle=False):
+    """Bodies in the thalamic circles of one slide: a list of (circle, x, y, crop, (X, Y)). The detector takes its
+    background and noise from the crop it is given. The main counts use one crop over all circles of the slide;
+    per_circle=True gives each circle its own crop, to show how far the counts depend on this."""
+    q = [p for p in axon_places(rat) if p["name"][0] == "t" and p["slide"] == s]
+    box = lambda P: [(p["c"][0] + d * p["r"], p["c"][1] + d * p["r"]) for p in P for d in (-1, 1)]
+    whole = None if per_circle else bodies(slide(rat, s), box(q), k)
+    out = []
+    for p in q:
+        x, y, g, xy = bodies(slide(rat, s), box([p]), k) if per_circle else whole
+        i = np.hypot(x - p["c"][0], y - p["c"][1]) <= p["r"]
+        out.append((p, x[i], y[i], g, xy))
     return out
 
 
-def thalamus(ks=(6.0, 8.0, 12.0)):
+def _thal(a):
+    """Bodies per nucleus and slide of one rat, for several thresholds."""
+    rat, ks, per_circle = a
+    out = []
+    for s in sorted({p["slide"] for p in axon_places(rat) if p["name"][0] == "t"}):
+        for k in ks:
+            for p, x, _, _, _ in thal_bodies(rat, s, k, per_circle):
+                out.append(dict(rat=rat, group=RATS[rat][0], strategy=RATS[rat][1], slide=s, k=k,
+                                nucleus=p["name"][1:], n=len(x), mm2=np.pi * (p["r"] / 1000) ** 2))
+    return out
+
+
+def thalamus(ks=(6.0, 8.0, 12.0), per_circle=False):
     import pandas as pd
     with ProcessPoolExecutor(4) as ex:
-        t = [r for x in ex.map(_thal, [(r, ks) for r in RATS if RATS[r][0] in FIRST]) for r in x]
+        t = [r for x in ex.map(_thal, [(r, ks, per_circle) for r in RATS if RATS[r][0] in FIRST]) for r in x]
     return pd.DataFrame(t)
