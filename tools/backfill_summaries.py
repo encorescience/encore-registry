@@ -87,7 +87,7 @@ def write(attempt_id: str, model: str) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--model", default="claude-opus-5-5")
+    ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--model", default="claude-opus-5-6")
     ap.add_argument("--limit", type=int, default=0); args = ap.parse_args()
     ids = args.ids or sorted(p.stem for p in (ROOT / "attempts").glob("*.yaml")
                              if not (ROOT / "summaries" / f"{p.stem}.md").exists())
