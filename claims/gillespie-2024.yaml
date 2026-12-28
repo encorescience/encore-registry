@@ -1,0 +1,1399 @@
+# Claims for Gillespie, Astudillo Maya, Denovellis, Desse & Frank (2024), "Neurofeedback training
+# can modulate task-relevant memory replay rate in rats", eLife 12, RP90944,
+# doi:10.7554/elife.90944, tested on DANDI:000629 (neurofeedback cohort) and DANDI:000115 (control
+# cohort).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-28,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader). It brings the file of
+# 2026-11-26 (pilot-19, read for 000115 alone) up to that protocol and keeps all of its claim ids.
+#
+# Text read. The version of record (eLife RP90944, PMC11221834), paper/10.7554-elife.90944.txt, with
+# main text, Methods, the legends of Figures 1 to 5 and of all figure supplements (inline), the eLife
+# assessment, public reviews and author response. The paper has no other supplement on which a result
+# rests. No PDF was supplied, so no value was read from a figure. The author response is not used for
+# claims.
+#
+# Seen of the datasets: titles, descriptions and version numbers. No file list, file or data was
+# opened. The open question in questions/gillespie-2024.yaml (on fig1s1c-prereward-dwell-matched)
+# was seen, and it quotes one measured value; see that claim. The earlier attempt was not read.
+#
+# What changed from the file of 2026-11-26.
+#   - Datasets. Every claim now names its datasets. The manipulation cohort's claims were "data
+#     elsewhere" and are now claims on 000629, alone or with 000115.
+#   - Replay. The rule was left as two readings (0.8 probability, or max_state "computed upstream").
+#     The code that computes max_state is public (Gillespie_Neuron_2021) and uses the 0.8 threshold,
+#     so there is one rule. "Remote" is now defined, with the strict majority as a variant.
+#   - SWR threshold. The mean and sd over immobile times is no longer a reading that can decide a
+#     claim, as the Methods say "behavioral epoch mean"; it is a variant.
+#   - Limits that no source gives are gone from fig2s1a, fig2s1b, fig2b-manipulation-timecourse,
+#     fig2s1g, trialwise-pre-post-correlation and fig4g-manipulation-replay-glm. Each now uses a
+#     measure or limit cited from the paper or its code, or names its readings.
+#   - fig2s1b and fig2s1d follow the Methods and the code in detail, with their differences named.
+#   - Figure 5 claims define search, redundant, repeat and error trials from the Results and
+#     label_trial_interval.m.
+#   - New claim, trialwise-rate-dwell-correlation (it was listed as missing by the last check).
+#   - The check of 2026-11-26 at the end is of the earlier file; that of 2026-12-28 is of this one.
+#
+# Data the paper used. Eight male Long-Evans rats in two cohorts, each implanted with 30 tetrodes
+# in dorsal CA1, performing the same spatial memory task. A trial starts with a nosepoke at the
+# home port, then a nosepoke held at whichever of two center ports lights until a tone and small
+# reward (the "pre-reward" period, reward delivery, then the "post-reward" period until the rat
+# leaves the port), then a visit to one of eight arms, one of which (the goal) gives a large
+# reward; the goal changes after a number of rewards. A departure from this order gives a timeout
+# (lockout).
+#   - Control cohort, 000115 (rats jaq, roquefort, despereaux and montague, in that order in every
+#     legend according to the code). Both center ports impose a random delay. These are the rats of
+#     Gillespie et al. 2021. The paper uses "trials from all days of reliable post-implant task
+#     performance". 2490, 2629, 2027 and 3021 trials (Figure 2C).
+#   - Manipulation (neurofeedback) cohort, 000629 (remy, gus, bernard and fievel, rat1 to rat4). One
+#     center port is the neurofeedback (NF) port, where reward follows the first online-detected
+#     suprathreshold SWR; the other is a delay port whose delay is drawn from the 8 previous NF
+#     latencies. Which port is which is counterbalanced over rats. The online threshold rises over
+#     14 to 20 days from 4 sd to 16 to 20 sd and then stays at its maximum for 7 to 10 days, the
+#     "stable period". Only that period is analysed, except in Figure 2-figure supplement 1A and B.
+#     1892, 684, 1157 and 1602 NF trials and 2022, 640, 1201 and 1552 delay trials (Figure 2C); 37,
+#     14, 18 and 26 epochs (Figures 4D and 5).
+# Measured variables: CA1 LFP and spike marks (30 kHz), online SWR trigger times, port beam breaks,
+# reward delivery, head LED position. Processed outputs are on figshare
+# (doi:10.6084/m9.figshare.24919590.v1); no claim relies on them.
+#
+# Code read.
+#   - github.com/LorenFrankLab/Gillespie_eLife_2024, commit ad5801a28a0cf2a0ea97a1e25328db1c8376086c
+#     (the head, and the revision the paper cites). MATLAB scripts in the Frank lab filter framework.
+#     The README maps figure panels to script parts; for Figure 2-figure supplement 1F to H it is out
+#     of date (dfs_rips_vsctrlrats.m part 11 makes 1F, part 9 makes 1G, part 10 makes 1H).
+#   - github.com/LorenFrankLab/Gillespie_Neuron_2021, commit
+#     48108d8d76084ac07e93f0280023eec41ebeb316, the code of the study whose decoder and trial labels
+#     the Methods say were used unchanged. It holds label_trial_interval.m and
+#     dfa_makeFFripdecodes.m, which the 2024 code needs.
+#   - filterframework_shared and trodes2ff_shared, which the README names and which hold the SWR
+#     detector, the position processing and the trial parser, are not public.
+#
+# Shared methods, used by the criteria below.
+#   - Epochs. Control cohort, Figures 2 and 3 and their supplements, run epochs with ripthresh 0,
+#     environment "goal" and forageassist 0 (dfs_rips_vsctrlrats.m). Figures 4 and 5, the same with
+#     gooddecode 1 (dfs_ripcontent_vsctrlrats.m). Manipulation cohort, cond_phase "plateau" and
+#     environment "goal"; Figures 4 and 5, "plateau" and gooddecode 1. These flags are in the
+#     authors' task structures. Open, if the files do not carry them, which epochs are the stable
+#     period. Readings (a) every epoch from the first day at the rat's maximum online threshold on
+#     (Methods, Online SWR detection; Figure 1-figure supplement 1E), (b) the last 7 to 10 days of
+#     neurofeedback training (Methods). The trial and epoch counts above say which holds.
+#   - Trials (dfa_ripquantpertrial_allphase_NF.m). Trials with no lockout and leavehome > 0, or with
+#     a successful center port visit followed by a lockout; trials with no pre-reward time are
+#     dropped. Pre-reward period from center port entry (RWstart) to reward delivery (RWend);
+#     post-reward period from RWend to leaving the port (leaveRW). Control trials are of both ports
+#     (type >= 1); manipulation type 1 is NF, type 2 delay.
+#   - SWRs (Methods, Offline SWR detection). LFP of all CA1 cell layer tetrodes filtered at 150 to
+#     250 Hz, squared, summed over tetrodes, smoothed with a 4 ms sd gaussian, square root; events 2
+#     sd above the behavioral epoch mean for at least 15 ms, start and end where the trace crosses
+#     the epoch mean. Size is the peak in sd. The code keeps SWRs whose start and end both fall in
+#     immobility (head speed below 4 cm/s, no buffer). An SWR belongs to a period when its start
+#     falls in it. Rate per trial is count over period duration. Variants, never deciding, are the
+#     median across tetrodes (Figure 1-figure supplement 1A legend, against the Methods' sum), and
+#     the mean and sd over immobile times. Open, as only "smoothed" is said (Figure 3A legend), the
+#     smoothing of the head speed; see fig3a-control-speed.
+#   - Excluding suprathreshold events (Methods, SWR size quantification; excltrigger 1 in
+#     dfa_ripquantpertrial_allphase_NF.m). Every offline SWR that contains an online trigger time is
+#     removed, on NF and on delay trials.
+#   - Tests. Within a rat, NF against delay by Wilcoxon rank-sum, Benjamini-Hochberg over the four
+#     rats (fdr_bh). Cohort comparisons (allrat_lmeplot.m) are two separate models, control trials
+#     with NF trials and control trials with delay trials, Variable ~ Cohort + (1|Indiv), linear for
+#     rates, durations, sizes and fractions, Poisson for counts; the p-value is that of the Cohort
+#     fixed effect. The inset ratio is the ratio of the means over rats of each rat's median.
+#   - Decoding (Methods, Clusterless decoding). The state space decoder of Denovellis et al. 2021 on
+#     CA1 spike marks, 5 cm position bins, 2 ms time bins, encoding model from times above 4 cm/s, a
+#     continuous and a fragmented movement state.
+#   - Replay (Methods, Replay content analysis; dfa_makeFFripdecodes.m; dfs_ripcontent_vsctrlrats.m,
+#     contentthresh .3). For each SWR, count the time bins in which each movement state has
+#     probability above 0.8. The SWR is replay (interpretable) when the continuous state has the
+#     most such bins, and at least one, and when at least 30% of the posterior summed over the event
+#     is in one maze segment (the box or one of 8 arms). The Methods say only "during the event";
+#     the 2021 code settles how the bins are counted. It is local when the segment with the largest
+#     share is the rat's own (the box, at the center ports) and remote when it is an arm. The Methods
+#     say "majority"; the code takes the largest share. Variants, never deciding, are any one
+#     continuous bin above 0.8 (valid_states) and remote as less than half the posterior in the box.
+#   - Goals and trial kinds (Results, Neurofeedback does not alter behavioral performance;
+#     label_trial_interval.m), on trials without a lockout. Within a goal block of an epoch, search
+#     trials run up to and including the first rewarded visit to the goal (phase <= 1); a search
+#     trial is redundant when its arm was already visited in that block. Repeat trials follow (phase
+#     > 1); a repeat trial is an error when the arm is not the goal. A visit to the goal that is
+#     unrewarded because the goal has just changed is not an error (phase fraction .9).
+# Details none of the sources fix are named as open in the criteria.
+#
+# A discrepancy no claim rests on. The trigger delay is 75, 100, 50 and 50 ms for rat1 to rat4 in the
+# Methods and in the code (ratoffset), and 100, 50, 75 and 75 ms in the Figure 1-figure supplement 1B
+# legend.
+schema_version: 2
+paper: doi:10.7554/elife.90944
+claims:
+- id: control-cohort-trial-counts
+  kind: link
+  statement: The control cohort data used for the center port analyses comprise 2490, 2629, 2027
+    and 3021 trials for the four control rats.
+  source: Figure 2C legend (the same counts in Figure 1-figure supplement 1C, Figure 2-figure
+    supplement 1E and F)
+  quote: control cohort n=2490, 2629, 2027, and 3021 trials
+  datasets:
+  - '000115'
+  expected:
+  - quantity: jaq trials
+    value: 2490
+    tolerance: 249
+  - quantity: roquefort trials
+    value: 2629
+    tolerance: 263
+  - quantity: despereaux trials
+    value: 2027
+    tolerance: 203
+  - quantity: montague trials
+    value: 3021
+    tolerance: 302
+  criterion: Trials selected as in the header (Shared methods, Epochs and Trials), counting
+    trials with a pre-reward period, per rat in the order jaq, roquefort, despereaux, montague
+    (dfs_rips_vsctrlrats.m). If the dandiset does not mark the epoch flags (ripthresh,
+    environment, forageassist), the readings are (a) all run epochs of the full delay task and
+    (b) those epochs minus any the dandiset or Gillespie et al. 2021 marks as forage assist or no
+    delay. Reproduced when all four counts are within tolerance under one reading; partially
+    reproduced when two or three are.
+- id: control-decode-counts
+  kind: link
+  statement: The control cohort data used for the replay and behavior analyses comprise 24, 32,
+    23 and 33 behavioral epochs, 2058, 2509, 1879 and 2795 trials for remote replay rate, and
+    1458, 1636, 1464 and 2181 trials for the replay GLM.
+  source: Figure 4D, 4E and 4G legends; Figure 5 legend
+  quote: control cohort n=24, 32, 23, and 33 behavioral epochs
+  datasets:
+  - '000115'
+  expected:
+  - quantity: jaq epochs
+    value: 24
+    tolerance: 2.4
+  - quantity: roquefort epochs
+    value: 32
+    tolerance: 3.2
+  - quantity: despereaux epochs
+    value: 23
+    tolerance: 2.3
+  - quantity: montague epochs
+    value: 33
+    tolerance: 3.3
+  - quantity: jaq trials, Figure 4E
+    value: 2058
+    tolerance: 206
+  - quantity: roquefort trials, Figure 4E
+    value: 2509
+    tolerance: 251
+  - quantity: despereaux trials, Figure 4E
+    value: 1879
+    tolerance: 188
+  - quantity: montague trials, Figure 4E
+    value: 2795
+    tolerance: 280
+  - quantity: jaq trials, Figure 4G
+    value: 1458
+    tolerance: 146
+  - quantity: roquefort trials, Figure 4G
+    value: 1636
+    tolerance: 164
+  - quantity: despereaux trials, Figure 4G
+    value: 1464
+    tolerance: 146
+  - quantity: montague trials, Figure 4G
+    value: 2181
+    tolerance: 218
+  criterion: Epochs as in the header (Epochs, with gooddecode 1). Figure 4E trials are
+    trials with a task phase (non-lockout trials with leavehome > 0, dfa_ripcontent_nf.m).
+    Figure 4G trials are those with a task phase and a previous goal (from the second goal block
+    on, Methods, Replay content analysis). If the dandiset does not mark gooddecode, the reading
+    is the epochs of control-cohort-trial-counts, and the epoch counts are then reported as not
+    comparable. Reproduced when the epoch counts and at least one of the two trial-count sets are
+    within tolerance for all four rats; partially reproduced when the trial counts match for
+    at least two rats under either reading.
+- id: fig2s1c-control-prereward-swr-counts
+  statement: The control cohort has 2660, 581, 2192 and 5429 SWRs in the pre-reward period at the
+    center ports.
+  source: Figure 2-figure supplement 1C legend
+  quote: control cohort n=2660, 581, 2192, and 5429 SWRs
+  datasets:
+  - '000115'
+  expected:
+  - quantity: jaq pre-reward SWRs
+    value: 2660
+    tolerance: 266
+  - quantity: roquefort pre-reward SWRs
+    value: 581
+    tolerance: 58
+  - quantity: despereaux pre-reward SWRs
+    value: 2192
+    tolerance: 219
+  - quantity: montague pre-reward SWRs
+    value: 5429
+    tolerance: 543
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: SWRs detected and assigned as in the header (SWRs, Trials), summed over the trials of
+    control-cohort-trial-counts (dfs_rips_vsctrlrats_excltrig.m part 2). The Methods fix the
+    threshold, "2 sd above the behavioral epoch mean"; the variants of the header, and SWR
+    detections the dandiset may hold, are shown and do not decide. Reproduced when all four counts
+    are within tolerance; partially reproduced when at least two are.
+- id: fig2s1a-trigger-size-increase
+  statement: Over neurofeedback training, as the detection threshold rose, manipulation subjects
+    produced increasingly large trigger SWRs at the NF port.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 1; Figure 2-figure supplement 1A
+  quote: subjects in the manipulation cohort successfully produced increasingly large trigger events
+    at the neurofeedback port over the course of training
+  datasets:
+  - '000629'
+  criterion: Per rat and epoch, the size (sd) of the trigger SWR, taken as the last SWR before
+    reward on each NF trial, over the second half of the epoch's trials (Figure 2-figure
+    supplement 1A legend; dfs_rips_timecourse.m part 1). The epoch's value is the mean (legend);
+    the code's median is a variant. Epochs are those of the rising threshold, before the stable
+    period (legend); all neurofeedback epochs, as the code takes, are a variant. The paper reports
+    no test. "Increasingly" is measured as the paper's code measures change over epochs elsewhere,
+    by the Pearson correlation with epoch order (dfs_rips_vsctrlrats.m part 10). Reproduced when r
+    is positive in all four rats; partially reproduced in three. Each r and p is reported.
+- id: fig2s1b-faster-than-predicted
+  statement: Manipulation subjects produced large SWRs much faster than predicted from the
+    prevalence of similar-sized events before and early in training.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 1; Figure 2-figure supplement 1B; Methods, Neurofeedback wait time prediction
+  quote: subjects produced large SWR events much faster than would have been predicted based on the
+    initial prevalence of similarly sized events
+  datasets:
+  - '000629'
+  criterion: Baseline (Methods, Neurofeedback wait time prediction), SWRs at the center ports
+    before and after reward in the first ~7 days of pretraining and in early neurofeedback
+    training, binned by size in 1 sd bins (dfs_RWsimulation.m part 1), count over total center
+    port time, bins with at least 10 events. For each later NF trial, the predicted wait is the
+    inverse of the occurrence rate for the size of its trigger SWR; triggers without a valid bin
+    are dropped. Actual and predicted waits are concatenated and smoothed with a 200-trial moving
+    average. Open, whether "the occurrence rate calculated for that size" is (a) the rate of that
+    bin (Methods) or (b) the rate of events of that size or larger (cumprev in the code); and
+    where early training ends, read as (i) the first 5 days with neurofeedback (the comment "early
+    conditioning days (first 5)" in dfs_RWsimulation.m part 1) or (ii) the epochs with cond_phase
+    "early", if the files mark them. Later NF trials are all those after the baseline ("For later
+    days", Methods). The code's other departures (baseline from pre-reward time only and from
+    early epochs only, a 100-trial window, waits plotted over the "early" and "late" phases
+    without the stable period) are variants. The paper gives no test and does
+    not quantify "much faster". Reproduced when, in all four rats, the mean actual wait over the
+    later trials is below the mean predicted wait; partially reproduced in three. The ratio of the
+    two, and the fraction of later trials on which the smoothed actual wait lies below the
+    prediction, are reported.
+- id: fig2s1c-swr-size-not-increased
+  statement: SWR size in the pre-reward period was not consistently larger on NF than on delay
+    trials (two of four rats showed very slight significant increases), and neither trial type
+    differed in size from the control cohort.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 3; Figure 2-figure supplement 1C
+  quote: subjects did not consistently increase SWR size ... only two out of four subjects showed
+    very slight but significant increases
+  statistics:
+  - about: NF against delay SWR size, rat1
+    test: ranksum
+    p: 1.734e-16
+    corrected: Benjamini-Hochberg
+    n: 13209 NF and 8716 delay SWRs
+  - about: NF against delay SWR size, rat2
+    test: ranksum
+    p: 7.389e-9
+    corrected: Benjamini-Hochberg
+    n: 3060 NF and 1618 delay SWRs
+  - about: NF against delay SWR size, rat3
+    test: ranksum
+    p: 0.921
+    corrected: Benjamini-Hochberg
+    n: 5369 NF and 2535 delay SWRs
+  - about: NF against delay SWR size, rat4
+    test: ranksum
+    p: 0.921
+    corrected: Benjamini-Hochberg
+    n: 7165 NF and 3855 delay SWRs
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.234
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.184
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig2s1c-control-prereward-swr-counts
+  criterion: SWR size (maximum threshold in sd) of pre-reward SWRs, all suprathreshold events
+    excluded on both trial types (online triggers matched to the SWR containing them, Methods,
+    SWR size quantification; dfa_ripquantpertrial_allphase_NF.m with excltrigger 1). Tests as in
+    the header. Claims of absence, judged on the paper's tests. Reproduced when at most two of
+    the four corrected ranksums have p < 0.05 and neither mixed model finds a cohort effect at
+    p < 0.05; the size differences are reported.
+- id: fig2s1d-twice-events-all-sizes
+  statement: Within the manipulation cohort, NF trials contained roughly twice as many pre-reward
+    SWRs as delay trials per unit time, at every SWR size.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 3; Figure 2-figure supplement 1D
+  quote: neurofeedback trials contained roughly twice as many events relative to delay trials for
+    all SWR sizes
+  datasets:
+  - '000629'
+  expected:
+    quantity: NF over delay occurrence rate, per size bin
+    value: 2
+    tolerance: 0.5
+  criterion: Per epoch, pre-reward SWRs of each trial type binned by size in 1 sd bins from 2 sd,
+    divided by the summed pre-reward duration of that type, suprathreshold events excluded; fold
+    change NF over delay in bins filled on both types; mean over the epochs that fill the bin, for
+    bins filled in more than 5 epochs (dfs_rips_vsctrlrats_excltrig.m part 4; binnedsemcurve.m).
+    "All SWR sizes" are the bins from 2 to 14 sd, the range the code plots. The tolerance is wider
+    than 10% because the paper gives a rounded word, "roughly twice"; 1.5 to 2.5 rounds to twice.
+    Reproduced when the fold change of every such bin lies in that range for all four rats;
+    partially reproduced when it exceeds 1 in every such bin but leaves the range.
+- id: fig2c-prereward-rate
+  statement: In the pre-reward period SWR rate was about twice as high on NF as on delay trials,
+    and both manipulation trial types had higher rates than control cohort trials.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 5; Figure 2C, left
+  quote: during the pre-reward period, SWR rates were approximately twice as high on neurofeedback
+    compared to delay trials, and both trial types from the manipulation cohort had much higher
+    rates than trials from the control cohort
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 4.382e-258
+    corrected: Benjamini-Hochberg
+    n: 1892 NF and 2022 delay trials
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 7.111e-83
+    corrected: Benjamini-Hochberg
+    n: 684 NF and 640 delay trials
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 5.689e-214
+    corrected: Benjamini-Hochberg
+    n: 1157 NF and 1201 delay trials
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 3.285e-191
+    corrected: Benjamini-Hochberg
+    n: 1602 NF and 1552 delay trials
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 1.126e-16
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.009
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  expected:
+    quantity: NF over delay pre-reward SWR rate
+    value: 2
+    tolerance: 0.3
+  criterion: Per-trial pre-reward rate, trigger SWR included (dfs_rips_vsctrlrats.m part 1), tests
+    as in the header. The paper does not say how the factor of two is taken. Readings (a) the
+    code's inset ratio (mean over rats of per-rat medians, NF over delay), (b) the ratio of means
+    of per-trial rates, (c) the mean of per-rat ratios of medians. The tolerance of 0.3 is wider
+    than 10% because the paper gives a rounded word, "approximately twice". Reproduced when all
+    four corrected ranksums have p < 0.05 with NF higher, both mixed models give p < 0.05 with the
+    manipulation trials higher, and the ratio is within tolerance under one reading; partially
+    reproduced when the tests hold and the ratio does not.
+- id: fig2s1e-prereward-rate-excluding-suprathreshold
+  statement: The pre-reward SWR rate effect did not depend on the trigger SWR; excluding
+    suprathreshold events from both NF and delay trials gave the same result.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 5; Figure 2-figure supplement 1E
+  quote: This effect was not dependent on the trigger SWR, as excluding suprathreshold events from
+    both neurofeedback and delay trials did not change the result
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 9.873e-136
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 2.562e-34
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 4.017e-91
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 7.171e-49
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 5.574e-8
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.040
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig2c-prereward-rate
+  criterion: As fig2c-prereward-rate, with suprathreshold events excluded on both trial types
+    (dfs_rips_vsctrlrats_excltrig.m part 1). Reproduced when all six tests give p < 0.05 in the
+    direction of fig2c-prereward-rate.
+- id: fig2c-postreward-rate
+  statement: After reward, SWR rate was slightly but significantly higher on delay than on NF
+    trials, and did not differ between the cohorts.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 6; Figure 2C, middle
+  quote: SWR rate was slightly but significantly higher during delay trials compared to
+    neurofeedback trials in the manipulation cohort subjects but was overall indistinguishable
+    between the cohorts
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 3.646e-127
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 0.038
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 6.538e-11
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 2.768e-23
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.142
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.691
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: Per-trial post-reward rate (dfs_rips_vsctrlrats.m part 2), tests as in the header.
+    Reproduced when all four corrected ranksums give p < 0.05 with delay higher and neither mixed
+    model finds a cohort effect at p < 0.05 (the absence part judged on the paper's test).
+- id: fig2s1f-rate-change-post-minus-pre
+  statement: Relative to the pre-reward period, SWR rate stayed at a high level after reward on NF
+    trials, while it increased substantially on delay and control trials.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 6; Figure 2-figure supplement 1F
+  quote: Relative to the pre-reward period, SWR rates were maintained at a high level during
+    neurofeedback trials, while they increased substantially during delay and control trials
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 0
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 2.132e-36
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 4.528e-117
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 3.821e-139
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 1.352e-5
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.139
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig2s1f-control-rate-increase
+  criterion: Per-trial post-reward minus pre-reward rate (dfs_rips_vsctrlrats.m part 11), tests as
+    in the header. The paper does not quantify "substantially" or "maintained"; the comparison
+    between trial types is what its tests address. Reproduced when NF differences are lower than
+    delay differences in all four rats (corrected ranksum p < 0.05), the NF-control mixed model
+    gives p < 0.05 with NF lower, and each rat's median difference is positive on delay and on
+    control trials. The NF medians are reported.
+- id: fig2s1f-control-rate-increase
+  statement: In the control cohort, SWR rate increased substantially from the pre-reward to the
+    post-reward period at the center ports.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 6; Figure 2-figure supplement 1F
+  quote: Relative to the pre-reward period, SWR rates were maintained at a high level during
+    neurofeedback trials, while they increased substantially during delay and control trials
+  datasets:
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: For each control rat, the per-trial post-reward rate minus pre-reward rate, over
+    the trials of control-cohort-trial-counts (dfs_rips_vsctrlrats.m part 11). The paper reports
+    no test on the control cohort alone; "substantially" is not quantified. Reproduced when the
+    median and the mean of the difference are positive in all four control rats; partially
+    reproduced in three. The per-rat median and mean differences are reported.
+- id: fig2b-control-timecourse
+  statement: Control cohort subjects rarely generated SWRs during the pre-reward period.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 4; Figure 2B, bottom row
+  quote: subjects in the control cohort rarely generated SWRs during the pre-reward period but
+    showed much higher SWR rates than the manipulation cohort after reward delivery
+  datasets:
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: Rate in 0.5 s bins from -20 to 20 s around reward delivery, each trial's SWR times
+    from center port entry to exit, mean over trials that cover the bin, bins with at least 100
+    contributing trials (Methods, Timewise SWR rate quantification; dfs_rips_vsctrlrats.m part 5).
+    The comparison with the manipulation cohort after reward is in fig2b-manipulation-timecourse.
+    The paper does not quantify "rarely"; it is read here against the control rats' own
+    post-reward rate, as Figure 2B shows the two periods side by side. Reproduced when, in all
+    four control rats, the mean over the valid pre-reward bins is below the mean over the valid
+    post-reward bins; partially reproduced in three. Both means and their ratio are reported.
+- id: fig2b-manipulation-timecourse
+  statement: Manipulation cohort subjects showed high, stable SWR rates before reward delivery,
+    higher on NF than on delay trials, while control subjects had much higher rates than the
+    manipulation cohort after reward delivery.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 4; Figure 2B
+  quote: Subjects in the manipulation cohort all showed high, stable SWR rates before reward
+    delivery, with neurofeedback trials showing higher SWR rate than delay trials
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig2b-control-timecourse
+  criterion: Rates in 0.5 s bins aligned to reward as in fig2b-control-timecourse, for each trial
+    type, the trigger SWR of NF trials excluded (Methods, Timewise SWR rate quantification; Figure
+    2B legend), bins with at least 100 trials. As a variant, the online-detected SWRs of delay
+    trials are excluded too, as in the code's version of this plot without triggers
+    (dfs_rips_vsctrlrats_excltrig.m, the part after part 4). The paper does not quantify "high";
+    it is read here against the control cohort, which the next sentence contrasts. Part 1, in each manipulation rat the mean over the
+    valid pre-reward bins is higher on NF than on delay trials, and higher on both than in the
+    control rats' mean. Part 2, after reward the control cohort is higher than the manipulation
+    cohort on both trial types. Open, which bins and which rats part 2 compares. Bins, (a) every
+    valid post-reward bin of each rat, or (b) the post-reward bins valid in all eight rats. Rats,
+    (i) the mean over the four control rats against the mean over the four manipulation rats, or
+    (ii) every control rat above every manipulation rat. Reproduced when both parts hold;
+    partially reproduced when one does. The paper gives no measure of "stable"; the range of the
+    valid pre-reward bins is reported and does not decide.
+- id: fig2c-combined-rate
+  statement: Over the pre- and post-reward periods combined, NF trials still had higher SWR rates
+    than delay trials, but neither trial type differed from the control cohort.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 6; Figure 2C, right
+  quote: the neurofeedback trials still showed higher SWR rates than delay trials within the
+    manipulation cohort, but the differences between each trial type and the control cohort were
+    not significant
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 3.324e-64
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 3.136e-40
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 2.996e-69
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 9.066e-50
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.237
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.504
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: Per-trial rate over pre plus post (total count over total duration,
+    dfs_rips_vsctrlrats.m part 4), tests as in the header. Reproduced when all four corrected
+    ranksums give p < 0.05 with NF higher and neither mixed model gives p < 0.05.
+- id: fig2d-swr-counts
+  statement: SWR counts matched the rates before reward, but after reward NF trials had fewer
+    SWRs than delay trials and both had far fewer than control trials; over the whole port time
+    the cohorts did not differ.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 7; Figure 2D
+  quote: neurofeedback trials contained fewer SWRs than delay trials, and both trial types
+    contained far fewer SWRs post-reward than trials from the control cohort
+  statistics:
+  - about: pre-reward, NF against delay, rat1
+    test: ranksum
+    p: 3.133e-96
+    corrected: Benjamini-Hochberg
+  - about: pre-reward, NF against delay, rat2
+    test: ranksum
+    p: 8.936e-37
+    corrected: Benjamini-Hochberg
+  - about: pre-reward, NF against delay, rat3
+    test: ranksum
+    p: 1.266e-106
+    corrected: Benjamini-Hochberg
+  - about: pre-reward, NF against delay, rat4
+    test: ranksum
+    p: 6.024e-65
+    corrected: Benjamini-Hochberg
+  - about: pre-reward, manipulation NF against control
+    test: Poisson mixed-effects model
+    p: 6.790e-7
+  - about: pre-reward, manipulation delay against control
+    test: Poisson mixed-effects model
+    p: 0.0018
+  - about: post-reward, NF against delay, rat1
+    test: ranksum
+    p: 1.797e-137
+    corrected: Benjamini-Hochberg
+  - about: post-reward, NF against delay, rat2
+    test: ranksum
+    p: 6.100e-10
+    corrected: Benjamini-Hochberg
+  - about: post-reward, NF against delay, rat3
+    test: ranksum
+    p: 6.688e-13
+    corrected: Benjamini-Hochberg
+  - about: post-reward, NF against delay, rat4
+    test: ranksum
+    p: 2.152e-130
+    corrected: Benjamini-Hochberg
+  - about: post-reward, manipulation NF against control
+    test: Poisson mixed-effects model
+    p: 2.361e-12
+  - about: post-reward, manipulation delay against control
+    test: Poisson mixed-effects model
+    p: 5.820e-9
+  - about: pre plus post, NF against delay, rat1
+    test: ranksum
+    p: 1.534e-19
+    corrected: Benjamini-Hochberg
+  - about: pre plus post, NF against delay, rat2
+    test: ranksum
+    p: 5.828e-14
+    corrected: Benjamini-Hochberg
+  - about: pre plus post, NF against delay, rat3
+    test: ranksum
+    p: 6.735e-32
+    corrected: Benjamini-Hochberg
+  - about: pre plus post, NF against delay, rat4
+    test: ranksum
+    p: 0.083
+    corrected: Benjamini-Hochberg
+  - about: pre plus post, manipulation NF against control
+    test: Poisson mixed-effects model
+    p: 0.366
+  - about: pre plus post, manipulation delay against control
+    test: Poisson mixed-effects model
+    p: 0.299
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: Per-trial counts (dfs_rips_vsctrlrats.m parts 1, 2 and 4), Poisson mixed models and
+    ranksums as in the header. Reproduced when the pre-reward ranksums give p < 0.05 with NF
+    higher and the post-reward ranksums give p < 0.05 with delay higher in all four rats, both
+    pre-reward mixed models give p < 0.05 with manipulation higher, both post-reward mixed models
+    give p < 0.05 with control higher, and neither pre plus post mixed model gives p < 0.05. The
+    pre plus post ranksums are reported; the paper calls them "largely consistent" with the
+    rates (three of four significant).
+- id: fig2e-postreward-dwell
+  statement: Post-reward dwell time was slightly but significantly shorter on NF than on delay
+    trials, and manipulation subjects stayed at the port about half as long as control subjects.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraphs 7 and 8; Figure 2E
+  quote: subjects in the manipulation cohort remained at the port for approximately half as long as
+    subjects in the control cohort
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 1.397e-23
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 8.588e-49
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 6.180e-4
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 7.127e-257
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 4.075e-18
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 1.835e-18
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  expected:
+    quantity: manipulation over control post-reward dwell time, each trial type
+    value: 0.5
+    tolerance: 0.1
+  criterion: Per-trial post-reward duration, RWend to leaveRW (dfs_rips_vsctrlrats.m part 3),
+    tests as in the header. The ratio is that of the code's inset means of per-rat medians (NF
+    over control and delay over control); as a variant the ratio of means of per-trial durations.
+    The tolerance of 0.1 is wider than 10% because the paper gives a rounded word, "approximately
+    half". Reproduced when all four corrected ranksums give p < 0.05 with NF shorter, both mixed
+    models give p < 0.05 with control longer, and both inset ratios are within tolerance (the text
+    cites the inset for "approximately half").
+- id: fig2s1h-control-dwell-increases
+  statement: In the control cohort, the time spent at the center port after reward delivery
+    tended to increase as subjects gained experience with the task.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 8; Figure 2-figure supplement 1H
+  quote: For the control cohort, the amount of time spent post reward delivery at the center well
+    tends to increase as subjects gain more experience with the task
+  datasets:
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: Per control rat, the mean post-reward duration of each epoch's trials, against the
+    epoch's order (1 to N over the rat's selected epochs in chronological order), Pearson
+    correlation (dfs_rips_vsctrlrats.m part 10, which prints r squared and p; the sign is that of
+    r). The paper reports no statistic. Reproduced when r is positive in all four rats; partially
+    reproduced in three. Each rat's r and p are reported.
+- id: fig2s1g-no-refractory
+  statement: The slightly lower post-reward SWR rate on NF trials is not explained by a refractory
+    period after the trigger SWR; SWR rate after suprathreshold events on delay trials shows no
+    extended suppression.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 6; Figure 2-figure supplement 1G
+  quote: shows no extended suppression of SWR rate following suprathreshold events
+  datasets:
+  - '000629'
+  criterion: Delay trials with an online suprathreshold event before reward and at least 2 s left
+    after it; SWR rate in 0.5 s bins from 0 to 10 s after the event, taken as the largest
+    pre-reward SWR of the trial, with S.E.M., bins with more than 10 trials (Figure 2-figure supplement 1G legend;
+    dfs_rips_vsctrlrats.m part 9). The event itself falls in the first bin, which is left out. The
+    paper gives no test and does not say what the rate is compared with. "Extended" is read
+    against the 2 s that every such trial has left (legend). Suppression is not extended when the
+    rate plus its S.E.M. reaches the reference in at least one bin between 0.5 and 2 s; this rule
+    is a reading, not the paper's, and an outcome that rests on it rests on an assumption. Open, the
+    reference. Readings (a) the rat's mean pre-reward rate on all delay trials, (b) the mean of
+    the same curve over its valid bins after 2 s. Reproduced when this holds in all four rats;
+    partially reproduced in three.
+- id: fig3a-speed-below-immobility
+  statement: Mean head speed while nosepoked before reward was below the 4 cm/s immobility cutoff
+    for all trial types, and slightly but significantly lower on NF trials than on delay and
+    control trials.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 10; Figure 3A
+  quote: The mean speeds of the head-mounted LEDs while the subjects were nosepoked were below our
+    cutoff for immobility (4 cm/s) for all trial types
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 2.447e-223
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 2.760e-85
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 3.247e-80
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 9.077e-36
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 1.260e-7
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 1.121e-4
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig3a-control-speed
+  criterion: Per-trial mean speed over the pre-reward period (speed as in fig3a-control-speed;
+    dfs_rips_vsctrlrats.m part 7), tests as in the header. Reproduced when every rat and trial
+    type is below 4 cm/s under a reading of fig3a-control-speed, all four corrected ranksums give
+    p < 0.05 with NF slower, and the NF-control mixed model gives p < 0.05 with NF slower.
+- id: fig3a-control-speed
+  statement: In the control cohort, mean head speed during the pre-reward nosepoke was below the
+    4 cm/s immobility cutoff.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 10; Figure 3A
+  quote: The mean speeds of the head-mounted LEDs while the subjects were nosepoked were below our
+    cutoff for immobility (4 cm/s) for all trial types
+  datasets:
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  criterion: Per-trial mean of the smoothed head speed over the pre-reward period
+    (dfa_ripquantpertrial_allphase_NF.m, meanvel, column 9 of the position structure; Figure 3A
+    legend, "Mean head velocity (smoothed)"). Open, as the position processing is not public, the
+    speed. Readings (i) the speed the dandiset provides for the head position, if any, (ii) the
+    speed from the head LED position with a standard gaussian smoothing, its width stated and the
+    unsmoothed speed shown beside it. Open, the mean speed of a rat. Readings (a) the median over
+    trials of the per-trial means (the centre of the box plot), (b) the mean over trials.
+    Reproduced when all four control rats are below 4 cm/s; the values under every reading are
+    reported.
+- id: fig3bc-speed-matched-rates
+  statement: The quartile of NF trials with the highest mean speeds still had higher pre-reward
+    SWR rates than the slowest quartiles of delay and control trials, so movement does not
+    explain the increase.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 10; Figure 3B and C
+  quote: Even with much higher mean speeds ( Figure 3B ), the neurofeedback trials showed higher
+    SWR rates than control and delay trials ( Figure 3C )
+  statistics:
+  - about: mean speed of the selected trials, NF against delay, rat1
+    test: ranksum
+    p: 1.342e-160
+    corrected: Benjamini-Hochberg
+  - about: mean speed of the selected trials, NF against delay, rat2
+    test: ranksum
+    p: 1.053e-55
+    corrected: Benjamini-Hochberg
+  - about: mean speed of the selected trials, NF against delay, rat3
+    test: ranksum
+    p: 9.488e-98
+    corrected: Benjamini-Hochberg
+  - about: mean speed of the selected trials, NF against delay, rat4
+    test: ranksum
+    p: 4.751e-130
+    corrected: Benjamini-Hochberg
+  - about: mean speed of the selected trials, manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.989
+  - about: mean speed of the selected trials, manipulation delay against control
+    test: linear mixed-effects model
+    p: 4.196e-4
+  - about: SWR rate, NF against delay, rat1
+    test: ranksum
+    p: 3.923e-11
+    corrected: Benjamini-Hochberg
+  - about: SWR rate, NF against delay, rat2
+    test: ranksum
+    p: 1.155e-8
+    corrected: Benjamini-Hochberg
+  - about: SWR rate, NF against delay, rat3
+    test: ranksum
+    p: 1.902e-18
+    corrected: Benjamini-Hochberg
+  - about: SWR rate, NF against delay, rat4
+    test: ranksum
+    p: 5.081e-6
+    corrected: Benjamini-Hochberg
+  - about: SWR rate, manipulation NF against control
+    test: linear mixed-effects model
+    p: 1.019e-6
+  - about: SWR rate, manipulation delay against control
+    test: linear mixed-effects model
+    p: 7.958e-3
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig3a-speed-below-immobility
+  criterion: Per rat, NF trials with mean speed above the 75th percentile of NF trial speeds, and
+    delay trials below the 25th percentile of delay trial speeds; for control rats, trials of all
+    types (type >= 1) below the 25th percentile of the speeds of type 1 trials only
+    (dfs_rips_vsctrlrats.m part 8, rinds = type>=1 & vel<prctile(vel(type==1),25)); this explains
+    control subsets that are not a quarter of the trials. As a variant, control trials below the
+    25th percentile of all control trials. Pre-reward rates and tests as in the header. Expected
+    subset sizes 473, 171, 289 and 400 NF, 505, 160, 300 and 388 delay, 624, 794, 423 and 913
+    control trials (Figure 3B legend). Reproduced when all four corrected ranksums and the
+    NF-control mixed model give p < 0.05 with NF higher.
+- id: trialwise-pre-post-correlation
+  statement: Across single trials, pre-reward and post-reward SWR counts were only weakly
+    correlated, positively in some manipulation subjects and negatively in others.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 11
+  quote: the correlation coefficients between pre-reward and post-reward SWR counts were positive in
+    some subjects and negative in others, and always very small in magnitude
+  statistics:
+  - about: rat1
+    test: correlation
+    statistic: r = -0.084
+    p: 1.47e-7
+  - about: rat2
+    test: correlation
+    statistic: r = 0.130
+    p: 3.84e-6
+  - about: rat3
+    test: correlation
+    statistic: r = 0.118
+    p: 8.60e-9
+  - about: rat4
+    test: correlation
+    statistic: r = -0.061
+    p: 6.01e-4
+  datasets:
+  - '000629'
+  expected:
+  - quantity: r, rat1
+    value: -0.084
+    tolerance: 0.0084
+  - quantity: r, rat2
+    value: 0.130
+    tolerance: 0.013
+  - quantity: r, rat3
+    value: 0.118
+    tolerance: 0.0118
+  - quantity: r, rat4
+    value: -0.061
+    tolerance: 0.0061
+  criterion: Pearson correlation (corrcoef) of per-trial pre-reward and post-reward SWR counts,
+    per rat, over the trials of both types pooled across the epochs that have more than 10 NF and
+    more than 10 delay trials, trials with both periods only (dfs_rips_vsctrlrats.m, the last
+    part, "trialwise", nums_both; the code prints this value under the label r2 but it is r). As
+    variants, NF trials alone and delay trials alone (nums_rip, nums_wait). Reproduced when the
+    four r values are within tolerance; partially reproduced when they have the signs of the paper
+    and none exceeds in magnitude the paper's largest (0.130, plus 10%).
+- id: trialwise-rate-dwell-correlation
+  statement: Across single trials, pre-reward and post-reward SWR rates were not consistently
+    correlated, nor were pre-reward and post-reward dwell times.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 11
+  quote: Similarly, we did not find consistent correlations between pre-and post-reward SWR rate nor
+    dwell time
+  datasets:
+  - '000629'
+  depends_on:
+  - trialwise-pre-post-correlation
+  criterion: Per rat, Pearson correlations over the trials of trialwise-pre-post-correlation, of
+    pre-reward with post-reward SWR rate, and of pre-reward with post-reward duration
+    (dfs_rips_vsctrlrats.m, the last part). The paper prints no values. For dwell time the code's
+    pooled line (durs_both) correlates pre-reward duration with post-reward rate, not duration;
+    the text's dwell time is followed and the code's line is a variant. A consistent correlation
+    is read from the sentence on counts just before, where "positive in some subjects and negative
+    in others" is the lack of one. A claim of absence judged on the paper's test. Reproduced when
+    neither measure is correlated at p < 0.05 with the same sign in all four rats. Every r and p
+    is reported.
+- id: fig4d-fraction-replay-preserved
+  statement: The fraction of pre-reward SWRs that qualified as replay did not differ between the
+    cohorts, nor consistently between NF and delay trials.
+  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 3;
+    Figure 4D
+  quote: there was no difference in the fraction of SWRs that qualified as replay between the two
+    cohorts, and within each manipulation cohort subject, there was no consistent difference
+    between neurofeedback and delay trials
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 0.1813
+    corrected: Benjamini-Hochberg
+    n: 37 epochs
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 0.5978
+    corrected: Benjamini-Hochberg
+    n: 14 epochs
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 0.0273
+    corrected: Benjamini-Hochberg
+    n: 18 epochs
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 0.6738
+    corrected: Benjamini-Hochberg
+    n: 26 epochs
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.5523
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.2098
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-decode-counts
+  criterion: Per epoch, replay SWRs over all decoded SWRs in the pre-reward period, on trials
+    without a lockout (dfs_ripcontent_vsctrlrats.m part 1), decoding and replay as in the header;
+    tests as in the header, on epochs. A claim of absence judged on the paper's tests. Reproduced
+    when neither mixed model gives p < 0.05 and at most one rat's corrected ranksum gives p <
+    0.05, as in the paper. The fractions are reported.
+- id: fig4e-remote-replay-prereward
+  statement: Remote replay rate in the pre-reward period was much higher on NF than on delay
+    trials, and low on control cohort trials.
+  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 4;
+    Figure 4E
+  quote: we find much higher rates of remote replay during the pre-reward period in neurofeedback
+    trials compared to delay trials within the manipulation cohort, and low rates of remote replay
+    during this time in trials from the control cohort
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 6.507e-126
+    corrected: Benjamini-Hochberg
+    n: 1843 NF and 1982 delay trials
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 9.703e-30
+    corrected: Benjamini-Hochberg
+    n: 558 NF and 535 delay trials
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 2.991e-79
+    corrected: Benjamini-Hochberg
+    n: 1011 NF and 1038 delay trials
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 6.293e-55
+    corrected: Benjamini-Hochberg
+    n: 1513 NF and 1447 delay trials
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 9.073e-4
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.4304
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-decode-counts
+  criterion: Per-trial count of remote replay SWRs over pre-reward duration, on trials without a
+    lockout (dfs_ripcontent_vsctrlrats.m part 1), decoding, remote replay and tests as in the
+    header. Reproduced when all four corrected ranksums give p < 0.05 with NF higher and the
+    NF-control mixed model gives p < 0.05 with NF higher. The paper does not quantify the "low"
+    control rate; the per-rat rates are reported.
+- id: fig4f-remote-replay-combined
+  statement: Over pre- and post-reward periods combined, remote replay rate did not differ between
+    the cohorts for either trial type, and NF trials had slightly but significantly higher rates
+    than delay trials.
+  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 4;
+    Figure 4F
+  quote: if we consider both the pre-and post-reward periods combined, we find no difference in
+    remote replay rate between the two cohorts for either trial type
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 7.666e-47
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 1.573e-6
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 1.044e-16
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 5.768e-6
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.6644
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.1477
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig4e-remote-replay-prereward
+  criterion: As fig4e-remote-replay-prereward over pre plus post (dfs_ripcontent_vsctrlrats.m
+    part 2). Reproduced when neither mixed model gives p < 0.05 and all four corrected ranksums
+    give p < 0.05 with NF higher.
+- id: fig4g-control-replay-glm
+  statement: In the control cohort, pre-reward remote replay over-represents the previous goal
+    arm, under-represents the immediately previously visited arm and slightly over-represents the
+    upcoming choice arm.
+  source: Figure 4G; Results, Neurofeedback training preserves replay content during SWRs,
+    paragraph 5
+  inferred: Figure 4G plots the control rats' GLM coefficients, and the Results describe the
+    manipulation cohort's pattern as the one "previously seen in the control cohort"; no sentence
+    states the control values. The statement reads the pattern of the manipulation cohort
+    sentence onto the control cohort.
+  datasets:
+  - '000115'
+  depends_on:
+  - control-decode-counts
+  criterion: Per control rat, a Poisson GLM (fitglm) of each arm's remote replay count per trial
+    on three binary predictors (previous arm, counting visits during lockouts; future arm;
+    previous goal arm), one row per arm per trial, search and repeat trials from the second goal
+    block on, pre-reward SWRs; fold change exp(beta) (Methods, Replay content analysis) with 99%
+    intervals (coefCI(mdl, .01), dfs_ripcontent_vsctrlrats.m part 3). Decoding and remote replay
+    as in the header. Reproduced when, in all four rats, the previous goal interval lies above 1
+    and the previous arm interval below 1, and the future arm fold change exceeds 1 (the paper
+    calls that increase slight and does not call it significant); partially reproduced when this
+    holds in three rats, or when only the future arm part fails. Each fold change and interval is
+    reported.
+- id: fig4g-manipulation-replay-glm
+  statement: Within the manipulation cohort, on both NF and delay trials, pre-reward replay
+    over-represented previous goal locations, under-represented the immediately previously visited
+    arm and slightly over-represented the upcoming choice arm, as in the control cohort.
+  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 5;
+    Figure 4G
+  quote: we observed consistently enhanced representation of previous goal locations in replay
+    events during the pre-reward period in both neurofeedback and delay trials within the
+    manipulation cohort ... we replicated the reduced prevalence of replay representing the
+    immediately previously visited arm and a slightly increased prevalence of replay of the arm
+    associated with the upcoming choice in both trial types of the manipulation cohort
+  datasets:
+  - '000629'
+  depends_on:
+  - fig4g-control-replay-glm
+  criterion: As fig4g-control-replay-glm, separately for NF and delay trials of each manipulation
+    rat (expected trial counts 1661, 392, 866 and 1281 NF and 1705, 367, 894 and 1213 delay,
+    Figure 4G legend). Previous goal and previous arm, the interval lies above 1 and below 1
+    respectively in all eight fits ("consistently"). Future arm, open whether the slight increase
+    "in both trial types" is meant (a) in every rat or (b) over the cohort, the mean over the four
+    rats of the fold change exceeding 1 on each trial type. Reproduced when all three parts hold;
+    partially reproduced when the previous goal part holds and another fails.
+- id: fig4s1-replay-glm-pre-post
+  statement: The replay GLM results are unchanged when replay during both pre- and post-reward
+    time at the center ports is included.
+  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 5;
+    Figure 4-figure supplement 1
+  quote: These results also remain unchanged when we analyzed replay events during both pre- and
+    post-reward time at the center ports
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - fig4g-manipulation-replay-glm
+  criterion: As fig4g-control-replay-glm and fig4g-manipulation-replay-glm with the SWRs of the
+    pre- and post-reward periods together (dfs_ripcontent_vsctrlrats.m part 4). The paper gives no
+    test of "unchanged". Reproduced when the previous goal, previous arm and future arm fold
+    changes are each on the same side of 1 as in the pre-reward fits, in all twelve rat and trial
+    type fits. The control and manipulation fits are also reported separately.
+- id: fig5a-search-efficiency
+  statement: Manipulation subjects showed a slight improvement in search efficiency over control
+    subjects, significant only on delay trials, with no difference between NF and delay trials.
+  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,
+    paragraphs 2 and 3; Figure 5A
+  quote: The manipulation cohort subjects show a slight improvement in search efficiency compared to
+    control subjects, which only reached significance on delay trials
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 0.9562
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 0.7509
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 0.7509
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 0.9562
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.5425
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.0069
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-decode-counts
+  criterion: Per epoch and trial type, the fraction of search trials that are not redundant
+    (header, Goals and trial kinds; dfs_ripcontent_vsctrlrats.m part 5), tests as in the header on
+    epochs. Reproduced when no corrected ranksum gives p < 0.05, the delay-control mixed model
+    gives p < 0.05 with the manipulation cohort higher, and the NF-control mixed model does not.
+- id: fig5s1-control-search-efficiency-increases
+  statement: In the control cohort, search efficiency tends to increase over behavioral epochs.
+  source: Figure 5-figure supplement 1; Results, Neurofeedback does not alter behavioral
+    performance in a trial-by-trial manner, paragraph 2
+  quote: For the control cohort, search efficiency tends to increase over behavioral epochs
+  datasets:
+  - '000115'
+  depends_on:
+  - control-decode-counts
+  criterion: Per control rat, each epoch's fraction of search trials that are not redundant
+    (header, Goals and trial kinds), against the epoch's order over the selected epochs
+    (gooddecode epochs, as the figure is made from the content analysis output), Pearson
+    correlation (dfs_ripcontent_vsctrlrats.m part 5, which prints r squared and p). The paper
+    reports no statistic; the text calls it "a subtle but consistent increase". Reproduced when r
+    is positive in all four rats; partially reproduced in three. As a variant, the epochs of
+    control-cohort-trial-counts.
+- id: fig5b-redundant-search-balanced
+  statement: Redundant search trials were not biased toward either trial type; NF trials made up
+    about half of them in each subject.
+  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,
+    paragraph 3; Figure 5B
+  quote: neurofeedback trials accounted for approximately half of redundant search trials for each
+    subject
+  statistics:
+  - about: rat1
+    test: two-sided sign test against 0.5
+    p: 0.1102
+    n: 37 epochs
+  - about: rat2
+    test: two-sided sign test against 0.5
+    p: 0.2668
+    n: 14 epochs
+  - about: rat3
+    test: two-sided sign test against 0.5
+    p: 1
+    n: 18 epochs
+  - about: rat4
+    test: two-sided sign test against 0.5
+    p: 1
+    n: 26 epochs
+  datasets:
+  - '000629'
+  criterion: Per epoch, the fraction of redundant search trials (header, Goals and trial kinds)
+    that are NF trials; two-sided sign test against 0.5 over the rat's epochs (Figure 5B legend;
+    dfs_ripcontent_vsctrlrats.m part 5). A claim of absence judged on the paper's test. Reproduced
+    when no rat gives p < 0.05. The median fractions are reported.
+- id: fig5c-repeat-accuracy-unchanged
+  statement: On repeat trials the fraction of correct goal visits did not differ between the
+    cohorts or between NF and delay trials.
+  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,
+    paragraph 4; Figure 5C
+  quote: We also saw no difference between the two cohorts or between neurofeedback and delay trials
+    on this measure
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 0.7202
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 0.7202
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 0.8123
+    corrected: Benjamini-Hochberg
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 0.7202
+    corrected: Benjamini-Hochberg
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 0.6946
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 0.2857
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-decode-counts
+  criterion: Per epoch and trial type, the fraction of repeat trials that are not errors (header,
+    Goals and trial kinds; dfs_ripcontent_vsctrlrats.m part 5); tests as in the header on epochs.
+    A claim of absence judged on the paper's tests. Reproduced when no test gives p < 0.05.
+- id: fig5d-repeat-errors-balanced
+  statement: Within the manipulation cohort, repeat error trials were equally distributed between
+    NF and delay trials.
+  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,
+    paragraph 4; Figure 5D
+  quote: error trials, when subjects do not choose to visit a known goal arm, were equally
+    distributed between neurofeedback and delay trials
+  statistics:
+  - about: rat1
+    test: two-sided sign test
+    p: 0.3770
+  - about: rat2
+    test: two-sided sign test
+    p: 0.7744
+  - about: rat3
+    test: two-sided sign test
+    p: 1
+  - about: rat4
+    test: two-sided sign test
+    p: 0.0227
+  datasets:
+  - '000629'
+  criterion: Per epoch, the fraction of repeat error trials (header, Goals and trial kinds) that
+    are NF trials; two-sided sign test against 0.5 over the rat's epochs (Figure 5D legend;
+    dfs_ripcontent_vsctrlrats.m part 5). The paper states equality while one rat's uncorrected p
+    is 0.0227. Judged on the paper's test as printed. Reproduced when the same pattern holds, at
+    most one rat with p < 0.05; the fractions are reported.
+- id: fig1s1c-prereward-dwell-matched
+  statement: Time spent at the center ports before reward was approximately matched between NF
+    and delay trials by the yoked delay design.
+  source: Results, A neurofeedback paradigm to promote SWRs, paragraph 3; Figure 1-figure
+    supplement 1C
+  quote: such that the amount of time spent waiting at each of the center ports was approximately
+    matched
+  statistics:
+  - about: NF against delay, rat1
+    test: ranksum
+    p: 0.228
+  - about: NF against delay, rat2
+    test: ranksum
+    p: 0.690
+  - about: NF against delay, rat3
+    test: ranksum
+    p: 0.005
+  - about: NF against delay, rat4
+    test: ranksum
+    p: 0.002
+  - about: manipulation NF against control
+    test: linear mixed-effects model
+    p: 2.936e-9
+  - about: manipulation delay against control
+    test: linear mixed-effects model
+    p: 2.178e-5
+  datasets:
+  - '000629'
+  - '000115'
+  depends_on:
+  - control-cohort-trial-counts
+  expected:
+    quantity: NF over delay median pre-reward duration, each rat
+    value: 1
+    tolerance: 0.1
+  criterion: Per-trial pre-reward duration, RWstart to RWend (dfs_rips_vsctrlrats.m part 6). The
+    paper does not quantify "approximately matched", and its own ranksums differ in two rats, so
+    they cannot decide. A match is a ratio of 1, with the protocol's default tolerance of 10%.
+    Reproduced when the ratio of the median NF to the median delay duration is within tolerance in
+    all four rats. The code's inset ratio (means over rats of the medians) is a variant, and the
+    ranksum and mixed model p-values are reported. A question on this limit is open in
+    questions/gillespie-2024.yaml; the reader saw the value it quotes, and so left the measure and
+    the limit of the earlier file as they were.
+checks:
+- date: 2026-11-26
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - trialwise-pre-post-correlation. The criterion said the code computes r per epoch and listed three readings. The code (dfs_rips_vsctrlrats.m, trialwise correlation part after part 11) pools trials of both types across epochs with more than 10 NF and 10 delay trials and computes one r per rat (nums_both, printed under the label r2). The criterion now follows the code, with NF only and delay only as variants.
+  - fig3bc-speed-matched-rates. The control quartile was described as trials below their own 25th percentile. The code (part 8) takes control trials of all types below the 25th percentile of type 1 trials only, which is why the Figure 3B control n are not a quarter of the trials. The criterion now follows the code, the other reading as a variant. Added the Figure 3B speed tests, which support the "much higher mean speeds" part of the quote.
+  - fig2b-control-timecourse. The statement said control rats had much higher rates after reward; the paper says much higher than the manipulation cohort, which fig2b-manipulation-timecourse tests. The statement now says what the paper says of the control cohort alone (rarely generated SWRs pre-reward), and the criterion says how "rarely" is read.
+  - fig2d-swr-counts. The statement covers pre-reward counts and the whole port time, but the Figure 2D legend's pre-reward and pre plus post ranksums were missing. Added them, and the pre-reward ranksums to the criterion.
+  - fig5s1-control-search-efficiency-increases and header, task phase. "Fractional phase below 0.85" misdescribed an error trial; the code (dfs_ripcontent_vsctrlrats.m part 5) marks an error by a fractional part above 0 and below 0.85.
+  - Checker. Six p-values were reported not found (6.790e-7, 6.100e-10, 5.820e-9, 6.180e-4, 1.260e-7, 8.60e-9); each is in the text as printed, with trailing zeros the checker does not match.
+  - Open. The epoch flags (ripthresh, forageassist, gooddecode) that select the control epochs may not be in the dandiset; the link claims name the readings, and the trial and epoch counts will show which holds.
+  - Open. Whether the offline SWR threshold is taken over the whole epoch or over immobile times, and whether replay is classed by the 0.8 continuous probability of the Methods or by the code's max_state; both are named as readings in the claims that use them.
+  - Open. The trigger delays per rat in the Methods and code (75, 100, 50, 50 ms) disagree with the Figure 1-figure supplement 1B legend (100, 50, 75, 75 ms); no claim rests on them.
+  - Open. The sentence that pre- and post-reward SWR rates and dwell times were not consistently correlated across trials (Results, paragraph 11) has no claim; the paper gives no values for it.
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig2s1b-faster-than-predicted. Reading (i) of early training was "the first 7 days with neurofeedback". The Methods give ~7 days for pretraining only and no length for early neurofeedback training; the code comment gives "early conditioning days (first 5)". Reading (i) is now the first 5 days, from the code.
+  - fig2s1b-faster-than-predicted. The criterion did not say which later trials are compared. They are now all NF trials after the baseline (Methods, "For later days"), and the code's range (phases "early" and "late", without the stable period) is named as a variant.
+  - fig2b-manipulation-timecourse. Added as a variant that the code's version of the plot without triggers also removes online-detected SWRs on delay trials, where the Methods and legend exclude only the NF trigger. The comparison of the pre-reward rates with the control cohort is now marked as the reading of "high", which the paper does not quantify.
+  - fig2e-postreward-dwell. The outcome could be decided by a ratio the criterion calls a variant ("under one reading"), against the header's rule that variants never decide. The text cites the Figure 2E inset for "approximately half", so the inset ratio now decides alone.
+  - fig2s1g-no-refractory. "Largest SWR of the trial" is now "largest pre-reward SWR", as the code takes it. The rule of one bin reaching the reference is now marked as a reading the paper does not give.
+  - fig4g-manipulation-replay-glm. The quote covered only the previous goal; the sentence on the previous and upcoming arms, which the statement also rests on, is added.
+  - Header. The note that this file awaited its check is updated.
+  - Checked without change. All p-values, r values and n were read against the legends and the Results, in rat order. The six p-values the checker reports as not found (6.790e-7, 6.100e-10, 5.820e-9, 6.180e-4, 1.260e-7, 8.60e-9) are in the text as printed, with trailing zeros the checker does not match. The code parts cited were read at the two commits in the header.
+  - Open. fig1s1c-prereward-dwell-matched. The paper gives no limit for "approximately matched", and a question on the 10% limit is unanswered. This check read that question, with the one measured value it quotes, and so left the measure and the limit as they were.
+  - Open. The tolerances for rounded words are choices, not the paper's (0.3 for "approximately twice" in fig2c-prereward-rate, 0.5 for "roughly twice" in fig2s1d-twice-events-all-sizes, 0.1 for "approximately half" in fig2e-postreward-dwell). Each states its reason and they were not changed.
+  - Open. The paper gives no test or measure for "extended" suppression (fig2s1g-no-refractory), "much faster" (fig2s1b-faster-than-predicted) or "rarely" (fig2b-control-timecourse); the criteria name their readings.
+  - Open. The paragraph numbers in the sources could not be confirmed, as the text supplied has no paragraph breaks and there is no PDF; the section and the quote locate each passage.
+  - Open. The statement in the header that the shared Frank lab repositories are not public was not checked.

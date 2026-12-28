@@ -1,0 +1,785 @@
+schema_version: 3
+id: ciaramelli-2021-01
+datasets:
+- archive: dryad
+  id: w3r2280qf
+  version: '134318'
+  doi: 10.5061/dryad.w3r2280qf
+  relation: primary
+paper: doi:10.7554/elife.67387
+date: '2026-12-28'
+entry: ciaramelli-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52287798273
+inputs:
+- what: Brodmann area template in MNI space (Resources/templates/brodmann.nii.gz), used only for lesion-overlap
+  source: https://github.com/neurolabusc/MRIcron at commit ac40c6acb2ea15d57ac13311954a2d7a579b8d25
+outcomes:
+- claim: sample-matching
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:sample-matching
+  measured:
+  - 12
+  - 41
+  - 8
+  - 35
+  - 56.17
+  - 60.84
+  - 13.42
+  - 13.2
+  notes: Counts are exact. Education t(51) = -0.22, p = 0.824; sex chi2 = 2.12, p = 0.145; age, on the
+    decade codes, t(51) = 1.95, p = 0.057, where the paper has 1.61 and 0.11 on exact ages. Whatever the
+    exact ages, the mean lies between 51.67 and 60.67 years in patients and between 56.34 and 65.34 in
+    controls. The decades alone do not settle the age test. With ages drawn at random within them, p is
+    0.05 or more in 69%, 68%, 69%, 71% and 68% of 2,000 draws under the five seeds (median p 0.073 to
+    0.076). The outcome rests on the test on the codes, and 29 to 32% of the draws would not meet the
+    criterion.
+  deviations:
+  - Age is deposited as the first year of a decade. Mean ages use the middle of each decade (code plus
+    4.5 years), and the age test runs on the codes.
+  - Assumed that the test on the decade codes stands for the test on the exact ages, which are not deposited.
+    It uses every deposited age as it is, and adding a constant to every code leaves it unchanged.
+  assumed: true
+- claim: r2-condition
+  outcome: partially_reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:r2-condition
+  measured:
+  - 0.387
+  - -0.198
+  - 0.351
+  - 0.066
+  - 0.507
+  - -1.079
+  - 10.616
+  - 5.131
+  notes: On the seven subjective values, as the criterion has it, with R2 as 1 - SSres/SStot, R2 is lower
+    in EFT (F = 10.62, p = 0.0020) and falls more in patients (interaction F = 5.13, p = 0.028), but R2
+    goes down to -14.8 and all six means and both F values are outside tolerance. Unlike in the paper,
+    where the other effects all have p > 0.09, Group by Magnitude is also significant in this reading
+    (F = 5.05, p = 0.029), and Magnitude has p = 0.053. Patients are fitted worse for small than for large
+    rewards (0.347 against 0.667 in Standard, -1.726 against -0.432 in EFT). With R2 as a squared correlation
+    the Condition effect is not significant (F = 2.44, p = 0.124; interaction p = 0.036; smallest other
+    p = 0.124). The two readings of delays in days agree, and so do delays in weeks as in the paper's
+    figure source data (F = 10.62, interaction p = 0.027; squared correlation p = 0.126). The outcome
+    is decided on these fits. The deposited R2 column shows how the paper's values were made, by fits
+    that include the point (delay 0, value 1) with negative R2 set to 0 (206 of 212 values within 0.01).
+    Those fits give means 0.639 and 0.527 (controls 0.620 and 0.564, patients 0.702 and 0.401), Condition
+    F = 7.79 (p = 0.0074) and interaction F = 3.65, all within tolerance, with interaction p = 0.062,
+    outside the criterion's 0.04 to 0.06. With delays in weeks they give interaction F = 3.71, p = 0.0598,
+    and every value in tolerance. The paper describes neither the added point nor the floor, the rule
+    was found by matching the deposited column, and the criterion does not allow it, so it does not raise
+    the outcome. Weeks are not how the deposited values were made, as 41 of 212 agree within 0.0001 against
+    149 with average months. The deposited column itself gives the printed F = 7.20 and 3.997 (p = 0.0509),
+    and with its five square roots corrected 6.97 and 3.82 (p = 0.056). Question for the paper's authors
+    - did the fits include the point (0, 1), and were negative R2 set to 0? The Methods (Assessment of
+    DD rates, paragraph 1) say neither.
+  deviations:
+  - Assumed that R2 is 1 - SSres/SStot, the usual definition for a nonlinear fit and the one the deposited
+    column follows. The readings differ, as the squared correlation gives no significant Condition effect.
+  - C14's EFT curve for large rewards is flat, so its R2 is undefined and C14 is left out (52 participants).
+    With that R2 set to 0 the outcome is the same.
+  - The variant with the point (0, 1) and a floor at 0 is taken from the deposited R2 column, not from
+    the paper.
+  - Fits by bounded least squares in Python, where the paper used Statistica.
+  - Delays in weeks (1, 4, 14, 28, 52, 156, 520), from the row under the delay names in Figure 3 source
+    data 1 and Figure 3 figure supplement 1 source data 1, are run as a variant beside the two readings
+    in days the claims file names.
+  assumed: true
+- claim: fig3-nonmonotonic-curves
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:fig3-nonmonotonic-curves
+  notes: Share of curves with any rise, patients EFT 23 of 24 (0.958) and Standard 20 of 24 (0.833), controls
+    EFT 62 of 82 (0.756) and Standard 72 of 82 (0.878). Rises are common in every cell.
+- claim: auc-magnitude-effect
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-magnitude-effect
+  measured:
+  - 13.17
+  - 0.205
+  notes: F(1,51) = 13.17, p = 0.00066, large minus small 0.111; 39 of 53 participants positive. Reading
+    (a) gives F = 13.18.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: auc-group-by-magnitude
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-group-by-magnitude
+  measured:
+  - 9.49
+  - 0.157
+  notes: F(1,51) = 9.49, p = 0.0033. Magnitude effect 0.141 in controls and 0.011 in patients. Reading
+    (a) gives F = 9.48.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: auc-controls-magnitude
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-controls-magnitude
+  notes: 0.527 for large against 0.387 for small rewards, Fisher p = 4.5e-09, paired t-test p = 3.6e-08.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: auc-patients-no-magnitude
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-patients-no-magnitude
+  notes: 0.365 for large against 0.354 for small rewards, difference 0.011, Fisher p = 0.757 (the paper's
+    0.76), paired t-test p = 0.720.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: auc-group-large
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-group-large
+  notes: Patients lower by 0.162. p = 0.0071 with the pooled error, 0.0090 by t-test, 0.040 with the between-subject
+    error, the printed value. It is asked of a reader whether the claims file's pooled error term is the
+    one the paper used.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+  - The Fisher error term follows the claims file's readings. The post hoc tables of the paper's Source
+    data 1 (Statistical analyses) follow from the between-subject error alone for comparisons between
+    groups, which is shown as a further variant.
+- claim: auc-group-small-none
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-group-small-none
+  notes: Patients lower by 0.033. p = 0.573 with the pooled error, 0.564 by t-test, 0.669 with the between-subject
+    error, the printed value. It is asked of a reader whether the claims file's pooled error term is the
+    one the paper used.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+  - The Fisher error term follows the claims file's readings. The post hoc tables of the paper's Source
+    data 1 (Statistical analyses) follow from the between-subject error alone for comparisons between
+    groups, which is shown as a further variant.
+- claim: auc-eft-effect
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-eft-effect
+  measured:
+  - 54.33
+  - 0.516
+  notes: F(1,51) = 54.33, p = 1.4e-09. EFT minus Standard is 0.261 in controls (39 of 41 positive) and
+    0.174 in patients (11 of 12 positive).
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: auc-no-group-by-condition
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-no-group-by-condition
+  notes: Group by Condition F = 2.18, p = 0.146, partial eta2 0.041. Group p = 0.079, Condition by Magnitude
+    p = 0.389, three-way p = 0.715.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: bayes-eft-effect
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:bayes-eft-effect
+  measured:
+  - 0.174
+  - 0.214
+  - 0.261
+  - 0.169
+  - 0.742
+  notes: BF10 0.742 with the JASP default prior (scale 0.707) and 0.610 with scale 1.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+  - The Bayes factor is the JZS integral computed in Python, not JASP.
+- claim: bayes-magnitude-effect
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:bayes-magnitude-effect
+  measured:
+  - 0.011
+  - 0.108
+  - 0.141
+  - 0.132
+  - 11.46
+  notes: BF10 11.46 with the JASP default prior and 11.42 with scale 1.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+  - The Bayes factor is the JZS integral computed in Python, not JASP.
+- claim: auc-without-lateral
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:auc-without-lateral
+  measured:
+  - 0.527
+  - 0.387
+  - 0.359
+  - 0.394
+  - 4.8
+  - 13.32
+  - 33.84
+  - 2.89
+  notes: The workbook marks P3, P6, P7 and P8 as extending into lateral prefrontal cortex. Without them
+    Magnitude p = 0.033, Group by Magnitude p = 0.00066, Condition p = 5.1e-07, Group by Condition p =
+    0.096, all others p of 0.23 or more. Post hoc p = 3.7e-09 in controls and 0.429 in patients.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: lateral-vs-confined-magnitude
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:lateral-vs-confined-magnitude
+  measured:
+  - -0.035
+  - 0.105
+  - -2.6
+  notes: t(10) = -2.60, p = 0.026, 8 confined patients against P3, P6, P7 and P8.
+  deviations:
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+- claim: inconsistent-preferences
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:inconsistent-preferences
+  measured:
+  - 0.75
+  - 0.939
+  - 1.125
+  - 0.61
+  - 5.01
+  notes: Group by Condition F(1,51) = 5.01, p = 0.030. Patients against controls p = 0.358 in Standard
+    and 0.013 in EFT with the pooled error, 0.372 and 0.013 by t-test, 0.312 and 0.0075 with the between-subject
+    error, the printed values. Other effects have p of 0.137 or more. The counts equal the deposited ones
+    in all 212 curves. It is asked of a reader whether the claims file's pooled error term is the one
+    the paper used.
+  deviations:
+  - The printed means are per amount, averaged over the two amounts (reading a). Counts summed over amounts
+    (reading b) are twice as large and do not match.
+  - The Fisher error term follows the claims file's readings. The post hoc tables of the paper's Source
+    data 1 (Statistical analyses) follow from the between-subject error alone for comparisons between
+    groups, which is shown as a further variant.
+  - Not marked as resting on an assumption, although reading (b) misses tolerance, because the criterion
+    names both readings of the count and accepts a match under one. In r2-condition no reading meets the
+    criterion in full, and the criterion does not say which R2 decides a partial outcome.
+- claim: site-control
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:site-control
+  measured:
+  - 12.93
+  - 7.97
+  - 45.84
+  - 1.44
+  - 0.527
+  - 0.387
+  - 0.365
+  - 0.354
+  notes: Type III sums of squares, Magnitude p = 0.00075, Group by Magnitude p = 0.0068, Condition p =
+    1.5e-08, Group by Condition p = 0.236, site p = 0.829, smallest p of an interaction with site 0.143.
+    Post hoc p = 7.9e-09 in controls and 0.760 in patients. Least squares means (0.528, 0.384, 0.371,
+    0.354) are also within tolerance, and Fisher tests on them give the same pattern (differences 0.144,
+    p = 1.5e-08, in controls and 0.017, p = 0.663, in patients). Type II gives the same pattern with Magnitude
+    F = 39.17 and Condition F = 93.62, outside tolerance.
+  deviations:
+  - The testing site is read from the currency of the rewards (euro in Italy, dollars in Canada; DD task,
+    paragraph 1). It gives 27 and 14 controls and 4 and 8 patients, as in the paper's Source data 1.
+  - Reported under type III sums of squares, the first reading. The measured means are raw means.
+  - The first point of the AuC curve is open in the paper. Both readings give this outcome. The measured
+    values are those of reading (b), from the 1 week delay, which is how the dataset's own AuC column
+    is computed.
+  - Not marked as resting on an assumption, although type II sums of squares miss tolerance, because the
+    criterion names both readings and accepts a match under one. In r2-condition no reading meets the
+    criterion in full, and the criterion does not say which R2 decides a partial outcome.
+- claim: lesion-overlap
+  outcome: reproduced
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: claim:lesion-overlap
+  measured:
+  - 12.5
+  - 5.7
+  - 3.71
+  - 10
+  notes: SDs are 10.79, 6.46 and 3.64 cc, as printed. Over the whole map, all 51 voxels shared by 9 patients
+    are in BA 11, and those shared by 8 or more are in BAs 11 (223) and 10 (16). Those shared by 7 or
+    more are in BAs 11 (651), 32 (422) and 10 (187), apart from 2 in BA 25, which also reaches 7, and
+    21 outside every labelled area. Exactly 7 patients share 428, 422 and 171 voxels in BAs 11, 32 and
+    10. Ten lesions have voxels on both sides of the midline. When the smaller side must hold more than
+    1%, 2% or 10% of the lesion the count is 9, 8 or 7, and the claim would not meet its criterion. The
+    statement's "left-lateralized in 2", which the criterion does not test, is not reproduced. P5 is only
+    left and P3 only right, so the match on 10 may be a coincidence. Mirroring all the maps would still
+    leave one on each side. Mirroring P3 alone would give the paper's 10 and 2, but then the volumes are
+    12.486, 5.721 and 3.725 cc (SD 10.786, 6.490 and 3.653), slightly off the printed ones, and the largest
+    overlaps fall to 8, 7 and 6. The paper's volumes therefore come from maps with P3 on the right, and
+    the files cannot show whether that side is correct. The maps and the Brodmann template share one affine,
+    and the volumes equal the paper's as deposited but not when mirrored (12.40, 5.70 and 3.73 cc). It
+    is asked of a reader whether the criterion should test the sides. Question for the paper's authors
+    - how was a lesion classed as bilateral, which two are left-lateralized, and is the lesion of P3,
+    only on the right in the files, on its correct side? Participants, paragraph 1, gives only the counts.
+  deviations:
+  - Assumed that a lesion is bilateral when it has any voxel on each side of x = 0, the plain meaning
+    of the word. The paper does not define it.
+  - The Brodmann areas are those of the template distributed with MRIcron, as the paper names no atlas.
+  - The lesion files are decoded as MRIcro ROIs. Moving P1 to P4 by one voxel to fit the overlap map gives
+    12.52, 5.70 and 3.71 cc.
+  assumed: true
+- claim: eft-ability-italy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no cue-word scores for patients or controls; no sheet, column or README line
+    mentions them. They are not in the paper's source data files either, and Table 1 gives only the patients'
+    z scores. Brief searches of Dryad and Zenodo for the cue-word data, made while preparing the attempt
+    and not run in the notebook, found none. Table 2 gives group means and SDs, from which the ANOVA cannot
+    be run. The 11 controls are those of Bertossi et al. (2016b).
+- claim: eft-ability-canada
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no cue-word scores for patients or controls; no sheet, column or README line
+    mentions them. They are not in the paper's source data files either, and Table 1 gives only the patients'
+    z scores. Brief searches of Dryad and Zenodo for the cue-word data, made while preparing the attempt
+    and not run in the notebook, found none. Table 2 gives group means and SDs, from which the ANOVA cannot
+    be run. The 18 controls are a subset of Kwan et al. (2016).
+findings:
+- kind: metadata_error
+  severity: major
+  statement: The R2 columns of the sheet "data DD" mix two quantities. Of 212 values, 206 are the R2 of
+    a hyperbolic fit that includes the point (delay 0, value 1), with negative values set to 0. Five (P11
+    in all four cells and P12, Standard, large) are R, the square root of R2. One (C35, EFT, large, 0.937)
+    does not follow from the curve, whose R2 is 0. The README does not mention the columns. With the five
+    corrected, the paper's Group by Condition interaction goes from p = 0.051 to 0.056.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-r2-column
+- kind: format_error
+  severity: major
+  statement: The 12 patient lesion files P1.nii to P12.nii are not NIfTI files, though the README says
+    they were converted to NIfTI. They are MRIcro ROI files (run lengths per slice, no header), and NIfTI
+    readers reject them. Decoded as ROIs they give the paper's lesion volumes. Only overlap.nii is NIfTI.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-roi-format
+- kind: other
+  about: data
+  severity: minor
+  statement: The lesions of P1 to P4, the Italian patients, are displaced by one voxel (1 mm) in x from
+    the deposited overlap map. The 12 files sum to a map that differs from overlap.nii in 15,491 voxels,
+    and in 1 voxel after moving these four.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-roi-offset
+- kind: other
+  about: data
+  severity: minor
+  statement: The lesion maps do not fit the paper's count of 10 bilateral and 2 left-lateralized lesions.
+    P5 is only on the left, P10 94% on the left, P3 only on the right, and P7 and P11 98.9% or more on
+    the right. The paper mentions no right-lateralized lesion. Mirroring all the maps would still leave
+    one lesion on each side. Mirroring P3 alone would give the paper's counts, but the paper's lesion
+    volumes are those of the maps as deposited. The files do not show whether P3 is on its correct side.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-laterality
+- kind: data_missing
+  severity: major
+  statement: The scores of the Galton-Crovitz cue-word test (internal and external details, past and future)
+    are not in the dataset for the 10 patients or the 29 comparison controls. Two of the paper's findings,
+    on the patients' impaired future thinking, cannot be tested.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-missing-scores
+- kind: data_missing
+  severity: minor
+  statement: The six choices behind each subjective value are not deposited, so the subjective values
+    cannot be recomputed.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-missing-scores
+- kind: metadata_insufficient
+  severity: minor
+  statement: The testing site has no column and the README does not mention it, although the paper analyses
+    it. It can be read from the currency in the participant sheets.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-missing-scores
+- kind: metadata_insufficient
+  severity: minor
+  statement: Age is given by decade, for privacy as the README says, so the paper's mean ages and age
+    test cannot be checked exactly.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-age-coded
+- kind: other
+  about: data
+  severity: minor
+  statement: Subjective values of the Italian participants in the EFT condition are whole euros, and 88%
+    are off the grid of the adjusting procedure, while their Standard values are kept to the cent. Three
+    Italian Standard values are off the grid by 0.02 to 0.60 euro (C3 large 1 year, C6 large 10 years,
+    C15 small 6 months). The README does not mention the rounding.
+  notebook: reproduce_ciaramelli_2021.ipynb
+  output: finding-off-grid
+- kind: methods_unavailable
+  statement: The paper does not say that the hyperbolic fits include the point (delay 0, value 1) or that
+    negative R2 were set to 0, and without both its R2 values are not obtained. Question for the authors
+    - is this how the fits were made, and are the values of P11 and P12 (Standard, large) meant to be
+    R2?
+- kind: methods_unavailable
+  statement: The paper does not define a bilateral lesion or name the two left-lateralized ones, and it
+    does not name the Brodmann atlas. Question for the authors - how were lesions classed, which two are
+    left-lateralized, and is the lesion of P3, only on the right in the deposited map, on its correct
+    side?
+- kind: paper_inconsistency
+  statement: The text gives the patients' age range as 49 to 76 years, while Table 1 lists P2 as 46.
+- kind: paper_inconsistency
+  statement: For the analysis with testing site, Appendix 1 gives post hoc p = 0.001 in controls and 0.70
+    in patients, while the tables of Source data 1 give 0.000000 and 0.760, as this attempt does (7.9e-09
+    and 0.760).
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's full text and source data. It did not download the dataset
+    or re-run the notebook. It recomputed the subjective-value claims with the helper module on the values
+    in the paper's source data, and tested fit_r2 and decode_roi on synthetic inputs. Its problem 9 lists
+    deposited data anomalies (R2 values, the 1 mm offset of P1 to P4, three values off the grid) as all
+    disclosed and not affecting a conclusion. The cell numbers in its reasons are those of that first
+    notebook, and later cells have moved since. Its problem 6, not affecting a conclusion, is that the
+    claims file's opening comment says the source data files were not supplied, but they are in paper/,
+    and repeats the paper's age range of 49 to 78, while Table 1 lists P2 as 46, an inconsistency that
+    is the paper's own. In reply both points were added to questions/ciaramelli-2021.yaml, under sample-matching.
+    Its report is transcripts/ciaramelli-2021/verifier-1-report.md.
+  results:
+  - claim: sample-matching
+    agrees: true
+    outcome: reproduced
+    reason: Cell 14 gives 12/41 participants, 8/35 men, education 13.42/13.20, chi2 = 2.12. Mid-decade
+      ages of 56.17/60.84 are within 10%, and all three p >= 0.05. Age is only known by decade, so its
+      t (1.95, p = 0.057) is approximate. (Problem 7, not affecting a conclusion) The age p of 0.057 is
+      close to the threshold because of decade coding. The exact patient ages in Table 1 (mean 57.42,
+      SD 8.21), with the paper's printed control mean and SD, give t = 1.61, p = 0.11. The notebook could
+      have shown this.
+    response: The test from Table 1 and the printed control mean and SD is not added, as it would use
+      only the paper's own printed numbers and the notebook computes every result from the data. In its
+      place, ages are drawn at random within the deposited decades under the claim's five seeds, which
+      gives p >= 0.05 in 68 to 71% of draws. The conclusion and notes now say that the decades alone do
+      not settle the age test.
+  - claim: r2-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 16, under the allowed reading "7 points, R2 a", Condition has p = 0.002 with EFT lower,
+      and the patients' drop is larger. The means (0.39/-0.20) and F values (10.6, 5.1) are out of tolerance.
+      Under R2 b, Condition is not significant (p = 0.12). The deposited R2 column gives the paper's F
+      = 7.20 and 4.00, but it is not a recomputation under a permitted reading. (Problem 1, affects a
+      conclusion) The paper's values are approached only by adding the point (0, 1) and flooring R2 at
+      0, a recipe found by matching the deposited R2 column. The notebook says openly that the paper does
+      not describe it, so it should not lift the outcome above partial. Even then the recomputed interaction
+      p is 0.062, outside the 0.04 to 0.06 window. (Problem 3, not affecting a conclusion) The paper's
+      figure source data list delays as 1, 4, 14, 28, 52, 156 and 520 weeks, and the notebook ran only
+      the two readings in the claims file. Run with weeks, the seven-point readings still give partial;
+      with (0, 1) and the floor every value is in tolerance (F = 7.72 and 3.71, interaction p = 0.0598),
+      which still relies on the undescribed recipe.
+    response: The outcome stays partially reproduced. The conclusion now says that it is decided on the
+      seven-point fits and that the (0, 1) and floor rule, found by matching the deposited column, is
+      not in the paper or the criterion and does not raise it. Delays in weeks are added to every reading
+      and give the numbers the verifier found. A count added to the R2 finding's cell shows that the deposited
+      values follow average months (149 of 212 within 0.0001), not weeks (41).
+  - claim: fig3-nonmonotonic-curves
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18, 23/24 patient EFT curves rise somewhere (0.96), against 0.83, 0.88 and 0.76 in the
+      other cells. I found patients' EFT share still highest when only rises above 0.1%-10% of the amount
+      count.
+    response: No change.
+  - claim: auc-magnitude-effect
+    agrees: true
+    outcome: reproduced
+    reason: F = 13.17, p = 0.00066, partial eta2 = 0.205, large higher (cells 20, 22).
+    response: No change.
+  - claim: auc-group-by-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: F = 9.49, p = 0.0033, partial eta2 = 0.157; difference 0.141 in controls, 0.011 in patients.
+    response: No change.
+  - claim: auc-controls-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Fisher p = 4.5e-9, paired t-test p = 3.6e-8, large higher.
+    response: No change.
+  - claim: auc-patients-no-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Fisher p = 0.757 (paper 0.76); difference 0.011.
+    response: No change.
+  - claim: auc-group-large
+    agrees: true
+    outcome: reproduced
+    reason: Patients are lower by 0.162. p = 0.007 (pooled error), 0.009 (t-test), 0.040 (between-subject
+      error, the paper's value). (Problem 4, not affecting a conclusion) The claims file's Fisher reading
+      (a) says Statistica uses a pooled between and within error for group comparisons. Source data 1
+      shows the paper used the between-subject error alone (p = .040143, .669291, .312151, .007542). The
+      notebook adds this as p_between_error and cites its source. Every verdict holds under all three
+      versions.
+    response: No change to the analysis. The point about the claims file is added to questions/ciaramelli-2021.yaml.
+  - claim: auc-group-small-none
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.57 (pooled), 0.56 (t-test), 0.669 (between-subject error; paper 0.67).
+    response: No change to the analysis. The question on the error term (auc-group-large) covers this
+      claim.
+  - claim: auc-eft-effect
+    agrees: true
+    outcome: reproduced
+    reason: F = 54.33, p = 1.4e-9, partial eta2 = 0.516; EFT effect +0.261 in controls, +0.174 in patients.
+    response: No change.
+  - claim: auc-no-group-by-condition
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F = 2.18, p = 0.146. The other three effects have p = 0.079, 0.39 and 0.72.
+    response: No change.
+  - claim: bayes-eft-effect
+    agrees: true
+    outcome: reproduced
+    reason: BF10 = 0.742 at scale 0.707; means and SDs are within tolerance (cell 38).
+    response: No change.
+  - claim: bayes-magnitude-effect
+    agrees: true
+    outcome: reproduced
+    reason: BF10 = 11.46; patients 0.0115 (SD 0.108), controls 0.1405 (SD 0.132) (cell 40).
+    response: No change.
+  - claim: auc-without-lateral
+    agrees: true
+    outcome: reproduced
+    reason: Cell 42, F = 4.80, 13.32, 33.84 and 2.89. Means are 0.527/0.387 and 0.359/0.394; post hoc
+      p = 3.7e-9 and 0.43. All other effects have p >= 0.23. (Could not check) The "extending into LPFC"
+      labels for P3, P6, P7 and P8 rest on cell 3. Cell 50 supports them, with lateral shares of 4.6-7.0%
+      in those four, against the paper's ~5%. Printing the label cells would settle it.
+    response: 'A cell in the data check now prints the label at the foot of each patient''s sheet. P3,
+      P6, P7 and P8 read "LESION: VMPFC, extending into LPFC" and the other eight "LESION: VMPFC".'
+  - claim: lateral-vs-confined-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: -0.035 against 0.105, t(10) = -2.60, p = 0.026 (cell 44).
+    response: No change to the test. The labels that define the two groups are now printed (auc-without-lateral).
+  - claim: inconsistent-preferences
+    agrees: true
+    outcome: reproduced
+    reason: Cell 46, F = 5.01, p = 0.030. Reading (a) means are 0.75/0.94/1.125/0.61. The EFT post hoc
+      is p < 0.05 and the Standard one p > 0.3 under every error term. All other effects have p >= 0.137.
+    response: No change to the analysis. The question on the error term (auc-group-large) covers this
+      claim.
+  - claim: site-control
+    agrees: true
+    outcome: reproduced
+    reason: Cell 48, type III, F = 12.93, 7.97, 45.84 and 1.44; every site term has p >= 0.14. Raw and
+      least squares means are both within tolerance. (Problem 8, not affecting a conclusion) Fisher tests
+      were run on raw means only; least squares means are printed without a test. The differences are
+      0.144 in controls and 0.017 in patients, so the pattern would not change.
+    response: Fisher tests on the least squares means are added (p = 1.5e-08 in controls and 0.663 in
+      patients).
+  - claim: lesion-overlap
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on the criterion. Cell 50 gives 12.50/5.70/3.71 cc, with SDs also equal to the
+      paper's. Peak overlap is 9, 8 and 7 patients in BAs 11, 10 and 32. Ten lesions are bilateral if
+      any voxel on each side counts. The statement's "left-lateralized in 2" is not reproduced. (Problem
+      2, affects a conclusion) The count of 10 depends on the any-voxel definition; it falls to 9 at a
+      1% minor-side share, 8 at 2% and 7 at 10%. The two unilateral lesions are P5 (left only) and P3
+      (right only, 42,330 voxels), where the paper says both are left-lateralized, and a left-right flip
+      would still give one of each. The conclusion should state this mismatch. (Problem 5) The statement
+      includes "left-lateralized in 2", but the criterion never tests it. (Problem 10) BA 25 also reaches
+      an overlap of 7, equal to BA 32, but in 2 voxels against 422. (Could not check) The notebook does
+      not print the affines of overlap.nii and the Brodmann template; printing both would settle orientation
+      and alignment.
+    response: The outcome is kept, as the criterion decides it. The conclusion now opens with the mismatch,
+      says that the criterion would not be met under the stricter definitions, and mentions BA 25. Both
+      affines are printed and are equal. Volumes with the maps mirrored are added (12.40, 5.70 and 3.73
+      cc) and do not equal the paper's. The untested part of the statement is added to questions/ciaramelli-2021.yaml.
+  - claim: eft-ability-italy
+    agrees: true
+    outcome: blocked
+    reason: Dryad's API lists three files for version 134318, the workbook, the README and the lesion
+      zip. The abstract mentions only SVs, AuC and inconsistent choices. The keyword search (cell 11)
+      finds no cue-word or detail scores. Table 2's group means and SDs, and the patients' z-scores in
+      Table 1, cannot supply the within-subject ANOVA. No part can be tested from the dataset. (Could
+      not check) Printing the full README and the contents of Sheet1 would let a reader confirm it.
+    response: The data check now prints the README in full and the size of every summary sheet. Sheet1
+      is empty.
+  - claim: eft-ability-canada
+    agrees: true
+    outcome: blocked
+    reason: As eft-ability-italy. No part can be tested from the dataset.
+    response: As eft-ability-italy.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision with its conclusions and summary,
+    the attempt record, the README and the claims file. It did not download the dataset or re-run the
+    notebook. No finding is rated critical and it would raise none to it on the present evidence, so the
+    round has no findings to record. It agrees with the severities, calls major defensible for finding
+    1 (R2 column), and says that finding 4 (lesion sides) becomes critical if the authors confirm that
+    P3 is mirrored. It noted that finding 6 (the six choices) named no cell and that the site counts behind
+    finding 7 were in another cell. In reply the cell finding-missing-scores now prints the text of a
+    participant sheet, which has no column for the choices, and the counts by currency, and finding 6
+    names it. It noted that the summary did not state the assumptions the outcomes rest on, and the summary
+    now states each. It found the round-1 reasons faithful with two gaps, the notebook their cell numbers
+    refer to and problem 6, and both are now under round 1. It counted the claims file's opening comment
+    as not addressed, as it could not see the questions file, where both points are asked. The README's
+    run time was not a printed output, and the notebook now prints it. The cell numbers in its reasons
+    are those of the notebook it reviewed, and no cell has moved since. Its report is transcripts/ciaramelli-2021/verifier-2-report.md.
+  results:
+  - claim: sample-matching
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16, counts exact, means within 10%, p = 0.057, 0.824 and 0.145. The record says "The
+      outcome rests on the test on the codes", and 29 to 32% of the random draws give p < 0.05. I would
+      set `assumed: true`.'
+    response: The outcome is now marked as resting on an assumption, stated in the deviations, the conclusion,
+      the summary and the README.
+  - claim: r2-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 19, Condition p = 0.0020 and interaction p = 0.028 with R2 as 1 - SSres/SStot. All means
+      and both F values are out of tolerance. The assumption is stated and reasonable, and the flag is
+      needed, because the squared correlation gives no Condition effect (p = 0.124). (Omission) In the
+      deciding reading another effect of the R2 ANOVA is significant (min_p_other = 0.029), where the
+      claims file says the paper's other effects were all p > 0.09. The conclusion should say so and name
+      the effect. The outcome stays partial.
+    response: The full ANOVA table of the deciding reading and the mean R2 by cell are now printed. The
+      effect is Group by Magnitude (F = 5.05, p = 0.029), and the conclusion and notes say so.
+  - claim: fig3-nonmonotonic-curves
+    agrees: true
+    outcome: reproduced
+    reason: Cell 22, 0.958 against 0.833, 0.878 and 0.756.
+    response: No change.
+  - claim: auc-magnitude-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cells 27 and 30, F = 13.17 and 9.49.
+    response: No change.
+  - claim: auc-group-by-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Cells 27 and 30, F = 13.17 and 9.49.
+    response: No change.
+  - claim: auc-controls-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Cells 33 and 36, Fisher p = 4.5e-9 and 0.757.
+    response: No change.
+  - claim: auc-patients-no-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Cells 33 and 36, Fisher p = 4.5e-9 and 0.757.
+    response: No change.
+  - claim: auc-group-large
+    agrees: true
+    outcome: reproduced
+    reason: Cells 39 and 42, the verdict is the same under all three error terms. (Claims file) Fisher
+      reading (a) gives a pooled error for between-group comparisons. Source data 1 used the between-subject
+      error alone. No verdict changes.
+    response: No change to the analysis. The point is already a question for a reader in questions/ciaramelli-2021.yaml,
+      which the verifier could not see.
+  - claim: auc-group-small-none
+    agrees: true
+    outcome: reproduced
+    reason: Cells 39 and 42, the verdict is the same under all three error terms.
+    response: No change. The question on the error term (auc-group-large) covers this claim.
+  - claim: auc-eft-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cells 45 and 48, F = 54.33 and 2.18.
+    response: No change.
+  - claim: auc-no-group-by-condition
+    agrees: true
+    outcome: reproduced
+    reason: Cells 45 and 48, F = 54.33 and 2.18.
+    response: No change.
+  - claim: bayes-eft-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cells 51 and 54, BF10 = 0.742 and 11.46.
+    response: No change.
+  - claim: bayes-magnitude-effect
+    agrees: true
+    outcome: reproduced
+    reason: Cells 51 and 54, BF10 = 0.742 and 11.46.
+    response: No change.
+  - claim: auc-without-lateral
+    agrees: true
+    outcome: reproduced
+    reason: Cells 57 and 60. The patient labels are now printed in cell 5.
+    response: No change.
+  - claim: lateral-vs-confined-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Cells 57 and 60. The patient labels are now printed in cell 5.
+    response: No change.
+  - claim: inconsistent-preferences
+    agrees: true
+    outcome: reproduced
+    reason: Cell 63, F = 5.01, p = 0.030; means match under reading (a). Counts summed over amounts would
+      miss tolerance. The alternative is disclosed and the criterion accepts one reading, so the outcome
+      stands. The record should say why this is not flagged when r2-condition is.
+    response: The deviations and the notebook's summary now say why. The criterion names the readings
+      and accepts a match under one, while in r2-condition no reading meets the criterion in full and
+      the criterion does not say which R2 decides a partial outcome.
+  - claim: site-control
+    agrees: true
+    outcome: reproduced
+    reason: Cell 66, type III F = 12.93, 7.97, 45.84 and 1.44. Type II sums of squares would miss tolerance.
+      The alternative is disclosed and the criterion accepts one reading, so the outcome stands. The record
+      should say why this is not flagged when r2-condition is.
+    response: The deviations and the notebook's summary now say why. The criterion names the readings
+      and accepts a match under one, while in r2-condition no reading meets the criterion in full and
+      the criterion does not say which R2 decides a partial outcome.
+  - claim: lesion-overlap
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on the criterion only. Cell 69, volumes match and the any-voxel count is 10. The
+      assumption is stated and reasonable, but fragile. P11 counts as bilateral on 0.4% of its lesion
+      and P7 on 1.1%, and the two lesions left over are not the paper's two left-lateralized ones, so
+      the match on 10 may be a coincidence. (Sentences not supported) "The two lesions mostly on the left
+      are P5 and P10 (94% left)" is wrong, as P2 is 69.9% left and P4 64.2% left. The voxel counts given
+      for overlap of 7 are counts of 7 or more; exactly 7 gives 428, 422 and 171. That all 8- and 9-patient
+      overlap lies in BAs 11 and 10 is not shown for unlabelled voxels and small areas. (What remains)
+      P3 alone may be mirrored. If it were flipped, P3 and P5 would both be left only, which gives exactly
+      the paper's 10 and 2. It is a possibility, not a demonstrated error. Recomputing the BA volumes
+      with only P3 mirrored would be a useful check, and the question to the authors should ask about
+      P3's side directly.
+    response: The three sentences are corrected, and overlap counts over the whole map, unlabelled voxels
+      included, are now printed; they show all 9-patient overlap in BA 11 and all 8-patient overlap in
+      BAs 11 and 10. The volumes with only P3 mirrored are added (12.486, 5.721 and 3.725 cc). They miss
+      the printed values slightly, where the maps as deposited give them exactly, so P3 was on the right
+      when the paper's volumes were computed. This does not show that the side is correct. The question
+      to the authors now asks about P3. The untested part of the statement is already a question for a
+      reader.
+  - claim: eft-ability-italy
+    agrees: true
+    outcome: blocked
+    reason: Cells 5 and 13, no scores in the README, sheets or columns. (Sentence not supported) "Searches
+      of Dryad and Zenodo for the cue-word data found none". No notebook output shows these searches.
+    response: The notes now say that the searches were brief, made while preparing the attempt and not
+      run in the notebook.
+  - claim: eft-ability-canada
+    agrees: true
+    outcome: blocked
+    reason: Cells 5 and 13, no scores in the README, sheets or columns. (Sentence not supported) "Searches
+      of Dryad and Zenodo for the cue-word data found none". No notebook output shows these searches.
+    response: The notes now say that the searches were brief, made while preparing the attempt and not
+      run in the notebook.

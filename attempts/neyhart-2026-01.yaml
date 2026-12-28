@@ -1,0 +1,1233 @@
+schema_version: 3
+id: neyhart-2026-01
+datasets:
+- archive: dandi
+  id: "001865"
+  version: 0.260610.2136
+  doi: 10.48324/dandi.001865/0.260610.2136
+  relation: primary
+paper: doi:10.64898/2026.03.29.715097
+date: 2026-12-13
+entry: neyhart-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49053617391
+inputs:
+- what: GRAB-ACh (GACh3.0) and rACh1.4 scans with treadmill speed from Neyhart et al. 2024 (the paper's
+    reference 23, from which Supplemental Figure 1D is reproduced), DANDI:001176 at its only published
+    version, used for supp1d-ach-artifact-small (data elsewhere).
+  source: doi:10.48324/dandi.001176/0.260610.2204
+outcomes:
+- claim: supp1a-uncorrected-run-dip
+  outcome: reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1a-uncorrected-run-dip
+  notes: Over 1,225 runs from 114 legacy GRAB-NE scans (16 mice), the mean trace falls below the
+    pre-onset baseline after run onset (minimum -0.0147 dF/F at 2.5 s, SEM band clear) and rises after
+    run offset (+0.0034 at offset to +0.0143 at 20 s, SEM clear). With the 874 runs followed by 20 s
+    without running the dip is -0.0163 and the offset rise is kept. The dip is followed within the
+    onset window by a rise above baseline (+0.0084 at 9.9 s). On the raw speed (2,906 runs) the dip is
+    -0.0026 and with the 5 s smoothing of round 1 (981 runs) -0.0153, both SEM clear, and the offset
+    rise is kept. The paper counts 1,414 runs from 120 ROIs and 18 mice.
+  deviations:
+  - Runs follow Neyhart et al. 2024 (reference 23), whose Methods the paper cites for the details of
+    locomotion ("Full methodological details have been described previously"), Locomotion and
+    pupillometry, "Treadmill traces were processed with a 0.5 second median filter. Running periods
+    were defined as running at a speed of least 1cm/sec for at least 1 second. Periods less than 3
+    seconds apart were grouped together into a single period."
+  - Three legacy files of sub-22708 with a wrong fluorescence clock and 13 scans failing the Methods'
+    exclusions are left out.
+- claim: supp1a-uncorrected-dilation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1a-uncorrected-dilation
+  notes: At the assumed pupil scale (140 px/mm) and the 2 s window of the claims header, the mean
+    GRAB-NE trace rises to +0.0030 and then falls to -0.0030 after onset (4,723 dilations, quiescence
+    reading a), a fall equal to the rise, so the pattern does not hold in that setting under either
+    quiescence reading. Over the 5 s before to 10 s after window the fall is larger (+0.0033 then
+    -0.0042, both SEM clear), and at 70 px/mm the pattern holds under every reading and window (+0.0022
+    then -0.0029 over 11,337 dilations, 2 s window). At 280 px/mm (about 400 dilations) it holds only
+    over the whole wider window. The outcome rests on the scale or the window. The paper counts 18,382
+    dilations from 101 ROIs.
+  deviations:
+  - The pupil radius is in pixels with no conversion to mm, and dilations need a speed over 0.02 mm/s
+    (Methods, Locomotion and pupillometry). Assumed scale 140 px/mm, the one at which the median
+    dilation amplitude in the rNE + NE-mut scans equals the paper's median quartile edge, 29.19 um
+    (Supplemental Figure 3B); 70 and 280 px/mm are shown. At 140 px/mm far fewer dilations are found
+    than the paper reports (366 against 3,787 in the rNE + NE-mut scans), so the paper's detection
+    differs in a way the scale alone does not capture. Reference 23 converts with the eyelid
+    corner-to-corner distance, taken as 2.757 mm, which the files do not hold.
+  - The pupil radius is low-passed at 1 Hz before dilations are found, as reference 23 says ("this
+    trace was 1hz lowpass filtered").
+  - Reference 23 drops dilations made of more than 15% missing pupil frames; here missing frames are
+    interpolated over.
+- claim: supp1b-artifact-depth
+  outcome: reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1b-artifact-depth
+  notes: With each run counted once per depth (the three fields at each depth of the 15-field file
+    averaged), the post-onset dip is 0.0084, 0.0112, 0.0156, 0.0255 and 0.0348 dF/F at 100 to 500 um,
+    each SEM clear. Both readings hold, (a) monotonic growth and (b) the deepest larger than the
+    shallowest. One mouse, 22 runs at 100 to 300 um and 16 at 400 and 500 um; the paper counts 44.
+    The clock of the multi-depth files is consistent with the treadmill's (20 of 23 fields have their
+    speed-fluorescence correlation extreme within 5 s of zero lag), not shown per run.
+  deviations:
+  - Three multi-depth files are pooled by depth (one with five planes, one with 15 fields at five
+    depths, one with three planes); the paper shows one recording of five planes, which the files do
+    not identify.
+- claim: supp1c-static-fluorophores
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1c-static-fluorophores
+  notes: Each control dips after run onset with the SEM band clear of baseline, GFP -0.0500 (22 runs, 3
+    scans, one mouse), mApple -0.0075 (120 runs, 13 scans) and NE-mut -0.0475 (401 runs, 30 scans), as
+    GRAB-NE does. The mean dilation-triggered trace of each shows a rise and a larger fall under at
+    least one reading at 140 and at 70 px/mm (at 140 px/mm, quiescence a, GFP +0.0012 then -0.0069,
+    mApple +0.0006 then -0.0015, NE-mut +0.0002 then -0.0099). At 140 px/mm the rise is SEM clear only
+    in GFP, and the NE-mut rise is small (+0.0002). At 70 px/mm the mApple rise is SEM clear too, but
+    its trace then does not fall below baseline under quiescence reading a (minimum +0.0002), and the
+    NE-mut rise stays within the SEM. The criterion judges the mean. After offset GFP stays below baseline (-0.0356 to -0.0076) and mApple
+    and NE-mut rise (to +0.0023 and +0.0132). The paper's counts are runs mApple 108, NE-mut 418, GFP
+    15; dilations 1,517, 6,267 and 801.
+  deviations:
+  - The dilation part rests on the assumed pupil scale (supp1a-uncorrected-dilation).
+  - NE-mut is taken from the rNE + NE-mut scans, whose run count matches the paper's NE-mut count; the
+    NE-mut fields of the segregated-ROI scans are not used.
+- claim: supp1c-artifact-wavelength
+  outcome: reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1c-artifact-wavelength
+  notes: The post-onset dip is 0.0500 dF/F in GFP and 0.0475 in NE-mut, against 0.0075 in mApple; the
+    dilation-triggered deflection is 0.0069, 0.0099 and 0.0015. The GFP value rests on 22 runs from one
+    mouse.
+- claim: supp1d-ach-artifact-small
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1d-ach-artifact-small
+  notes: On DANDI:001176, uncorrected GRAB-ACh rises after run onset in 97 scans (996 runs, maximum
+    +0.0801 at 4.7 s, never below baseline after onset), and rACh rises in 26 scans (229 runs, maximum
+    +0.0734). DANDI:001176 holds no ACh-mut scans, so the second half of the criterion, the ACh-mut
+    deflection smaller than the rise, could not be tested; the outcome is partial for that reason and
+    not because a part failed.
+  deviations:
+  - Tested on DANDI:001176, the dataset of the paper's reference 23, which the claims file names as the
+    source of the panel without an archive identifier.
+  - The ACh-mut recordings of the panel are not in DANDI:001176.
+- claim: supp1e-mapple-undercorrection
+  outcome: not_reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp1e-mapple-undercorrection
+  notes: In 13 GRAB-NE + mApple scans (120 runs, 3 mice), the corrected GRAB-NE does not dip after onset
+    under either regression direction (minimum +0.0041 or +0.0012, no SEM-clear dip), so reading (a)
+    fails. The mApple dip (0.0075) is larger than the GRAB-NE dip in the same scans (0.0016), so
+    reading (b) fails. In these scans uncorrected GRAB-NE rises after onset (+0.0175 at 8.7 s). Whether
+    reading (b) should compare mApple with a static green reporter in place of the net GRAB-NE dip is
+    asked of a reader (questions/neyhart-2026.yaml); against GFP and NE-mut the mApple dip is the
+    smaller, but reading (a) fails either way. The clock of the mApple scans could not be established
+    per session (the speed-fluorescence correlation peaks within 5 s of zero lag in 3 of 14 GRAB-NE
+    series and 6 of 13 mApple series), so the result for these scans rests on a clock that was not
+    shown. The paper counts 141 runs from 14 ROIs.
+- claim: fig1d-corrected-run
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig1d-corrected-run
+  notes: In 27 rNE + NE-mut scans (362 runs, 5 mice), corrected NE rises after onset (maximum +0.0306 at
+    5.5 s, SEM clear) under both regression directions, and uncorrected rNE (rise to +0.0211) and
+    NE-mut (dip to -0.0212) show run-locked deflections. With the 265 runs followed by 20 s without
+    running, corrected NE falls after offset from +0.0338 to +0.0000 ± 0.0036 at 20 s, within its SEM
+    of baseline (+0.0041 ± 0.0049 with the other direction). With all runs it ends at +0.0092 ± 0.0035
+    (+0.0117 ± 0.0044), outside its SEM. With runs on the raw speed the return fails under both
+    selections (-0.0202 ± 0.0036 with quiet after); with the 5 s smoothing of round 1 it holds with
+    quiet after in the sensor-on-control direction only. Three scans have a beta outside 0 to 3
+    (27032_1_1 -0.04 with a quiescent sensor-control correlation of -0.05, 27135_5_2 -0.93 with -0.46,
+    27195_2_1 7.08 with +0.68); they are kept, as the Methods give no exclusion on beta. The paper
+    counts 422 runs, 31 ROIs and 6 animals. The support for the offset selection is circumstantial,
+    and with fewer runs the SEM band is wider, so the within-SEM test is easier to pass.
+  deviations:
+  - Offset traces count runs followed by 20 s without running (assumption). The paper does not say
+    which runs enter offset traces, but gives separate onset and offset counts where it gives both
+    (Figure 3C, 1,010 and 698; Figure 4C, 224 and 169, ratios 0.69 and 0.75); the share of runs with
+    20 s free of running after offset is 0.71 in the legacy scans and 0.76 in the axon scans, and
+    Figure 4D uses such runs. Figure 2D, whose 56 to 57 runs per quartile are about 226 of the 422
+    runs, gives a lower ratio (0.54, against 0.73 in these scans), so the counts are consistent with
+    the selection without settling it. All runs are shown as the other reading.
+  - Both regression directions of the claims header are run in every corrected claim. Reading (b),
+    the control regressed on the sensor and then F_sensor - beta * F_control, multiplies the control
+    by a slope in control per unit sensor, which is dimensionally inconsistent with the subtraction;
+    it is run as the header gives it, and whether to drop or reformulate it is asked of a reader
+    (questions/neyhart-2026.yaml).
+  - The 20 s post-offset window is the claims header's reading; the paper's axis could not be read.
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig1e-corrected-dilation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig1e-corrected-dilation
+  notes: Corrected NE rises after dilation onset with the SEM band clear under both regression
+    directions and both quiescence readings at 140 px/mm (366 dilations, maximum +0.0074 at 1.45 s) and
+    at 70 px/mm (2,052 dilations, +0.0058). At 280 px/mm only 6 dilations remain and the rise is not SEM
+    clear. The paper counts 3,787 dilations, 27 ROIs and 5 animals.
+  deviations:
+  - Rests on the assumed pupil scale (supp1a-uncorrected-dilation).
+- claim: fig2a-regions
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig2a-regions
+  notes: With runs followed by 20 s without running, corrected NE rises after onset and returns to
+    within its SEM of baseline 20 s after offset in each region under both directions, V1 +0.0008 ±
+    0.0062 (47 runs), SS1 -0.0014 ± 0.0080 (111), M1 +0.0011 ± 0.0020 (107) with the regression of
+    sensor on control, and +0.0014 ± 0.0061, +0.0085 ± 0.0111 and +0.0008 ± 0.0031 with the other
+    direction. With all runs it stays above baseline beyond its SEM in all three (V1 +0.0105 ± 0.0054,
+    SS1 +0.0086 ± 0.0083, M1 +0.0090 ± 0.0021). Under the other direction SS1 ends at +0.0141 ±
+    0.0104 with all runs and +0.0085 ± 0.0111 with the selected runs, so there the return rests as
+    much on the wider SEM as on the lower mean. On the raw speed the return fails in every region with
+    quiet after; with the 5 s smoothing of round 1 it holds in V1 and SS1 and fails in M1. The paper
+    counts VIS 115 runs (3 mice), SS 144 (2) and MO 165 (3); the dataset has 2, 2 and 3 mice.
+  deviations:
+  - The offset selection of fig1d-corrected-run (assumption).
+- claim: fig2b-run-duration-scaling
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig2b-run-duration-scaling
+  notes: 362 runs, duration quartile edges 3.75, 8.8 and 14.55 s (paper 5.42, 10.53, 16.51). With the
+    peak from onset to offset (reading a), the median peaks rise from Q1 to Q4 (0.0218, 0.0359, 0.0487,
+    0.0686 dF/F); of the five pairs the paper finds significant, four are (Q1-Q2 p = 0.0001, Q1-Q3
+    4.7e-08, Q1-Q4 2.2e-16, Q2-Q4 9.2e-07, Bonferroni, Mann-Whitney; Kruskal-Wallis the same) and Q2-Q3
+    is not (p = 0.43); Q3-Q4 is significant (p = 0.00019) where the paper's is not. With the 0 to 10 s
+    window (reading b) only Q1-Q4 is significant (p = 0.0018). Readings (e) and (f) of the printed
+    p-values give the same decision. Under reading (a) NE-mut also rises with duration (supp2a), as the
+    onset-to-offset peak grows with the window. On the raw speed (869 runs, edges 1.3, 1.95, 3.45 s)
+    only Q1-Q4 and Q2-Q4 of the five are significant; with the 5 s smoothing of round 1 four of five.
+  deviations:
+  - The peak window from onset to offset (reading a) is adopted; a fixed 0 to 10 s window cannot follow
+    runs longer than 10 s, which make up the upper quartiles.
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip); 414 runs are found in the rNE + NE-mut
+    scans against the paper's 422.
+- claim: supp2a-scaling-in-uncorrected
+  outcome: not_reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp2a-scaling-in-uncorrected
+  notes: No reading satisfies both halves. With the peak from onset to offset, uncorrected rNE median
+    peaks rise from Q1 to Q4 (0.0224, 0.0328, 0.0362, 0.0692), but NE-mut peaks also rise monotonically
+    (0.0151, 0.0155, 0.0243, 0.0341) with Q1 against Q4 significant (Bonferroni p = 0.00027), so the
+    NE-mut half fails. With the 0 to 10 s window, rNE peaks do not rise (Q3 0.0362 below Q1 0.0420), so
+    the rNE half fails, while NE-mut is not monotonic. With the 5 s smoothing of round 1 the result is
+    the same; on the raw speed (869 runs, edges 1.3 to 3.45 s) both halves hold under reading (a),
+    rNE rising (0.0162 to 0.0223) and NE-mut not monotonic (0.0150, 0.0162, 0.0176, 0.0138).
+  deviations:
+  - The run definition and peak windows of fig2b-run-duration-scaling.
+- claim: fig2c-dilation-scaling
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig2c-dilation-scaling
+  notes: At 140 px/mm, quiescence reading (a), regression of sensor on control and the dilation-period
+    peak (366 dilations, radius quartile edges 25.9, 30.5 and 36.2 um against the paper's 20.11, 29.19
+    and 44.95), median peaks rise from Q1 to Q4 (0.0101, 0.0104, 0.0146, 0.0191), and Q1-Q4 (p =
+    0.00046), Q2-Q4 (0.00058) and Q3-Q4 (0.045) are significant while Q1-Q3 is not (0.78), which is the
+    partial criterion. At 140 px/mm this is the only one of eight combinations of direction,
+    quiescence reading and peak window that gives partial; the other seven fall short (with the other
+    direction or quiescence reading (b), Q3-Q4 is not significant, p = 1). At 70 px/mm (2,052
+    dilations) five combinations give partial, including all four with quiescence reading (a) (Q2-Q3
+    or Q1-Q2 significant), two give the full outcome (quiescence reading (b) with sensor on control
+    and the dilation-period peak, and with control on sensor and the 0 to 2 s peak), and one falls
+    short. The outcome thus ranges from short of partial to reproduced across scale and readings.
+    Radius and diameter give the same quartiles.
+  deviations:
+  - Rests on the assumed pupil scale; the 140 px/mm scale finds a tenth of the paper's dilations.
+  - Regression of sensor on control (the reading the claims header says Figure 1C and the Discussion
+    support), quiescence reading (a) and the dilation-period peak are adopted; the others are shown.
+- claim: supp2b-nemut-no-dilation-scaling
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp2b-nemut-no-dilation-scaling
+  notes: NE-mut peaks over the dilation period rise from Q1 to Q4 (0.0083 to 0.0154 dF/F) and the
+    Bonferroni-corrected Q1 against Q4 test finds it (Mann-Whitney p = 0.0026, Kruskal-Wallis p =
+    0.0026; 140 px/mm, quiescence reading a). Of eight combinations of quiescence reading, scale (140
+    and 70 px/mm) and peak window, two (quiescence b at 140 px/mm, p = 0.11 and 0.36) give p above
+    0.05; the effect is in the same direction in all.
+  deviations:
+  - Rests on the assumed pupil scale.
+- claim: fig2d-sustained-after-offset
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig2d-sustained-after-offset
+  notes: With runs free of running for 20 s after offset (reading a, 265 runs, 65 to 68 per quartile,
+    edges 4.15, 9.1 and 15.4 s against the paper's 56 to 57 runs and 6.01, 10.67 and 16.42 s), both
+    measures rise from Q1 to Q4 under both regression directions, the mean corrected NE over 0 to 20 s
+    after offset (-0.0015, 0.0074, 0.0159, 0.0346 dF/F) and the half-decay time (2.9, 4.3, 9.75, 10.1
+    s), regression of sensor on control. With all runs (reading b) the mean level is ordered (0.0094 to
+    0.0457) and the half-decay time is not (Q1 8.8 s, Q2 4.85 s) in that direction. On the raw speed
+    neither is ordered; with the 5 s smoothing of round 1 the mean level is ordered with reading (a).
+    The run-rule variants compute only the mean level, not the half-decay time.
+  deviations:
+  - Runs (a) are adopted, the reading the paper's bin counts support (56 to 57 runs per bin, a subset of
+    the 422) and the one Figure 4D uses.
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig3b-hemodynamic-model-performance
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig3b-hemodynamic-model-performance
+  notes: Reading (b) needs the held-out recordings marked, and nothing marks them (the verifier checked
+    all asset metadata; the notebook shows a file with no intervals or scratch data). Reading (a) retrains the four LSTMs, and the files
+    hold every input, including the 10 brightness-bin traces (in all 27 rNE + NE-mut scans with pupil).
+    The notebook times training steps of the paper's architecture (LSTM of 256 units, 2-minute windows
+    at 20 fps, batch 32) with PyTorch on the runner's 4 CPUs, 1.12 to 1.17 s per batch for the four
+    input sets, so 50 epochs over the paper's 267 training segments take 8 to 9 minutes per model and
+    35 minutes for the four, for one split and seed, where the reading asks for several splits and
+    seeds compared by their median; this is over the notebook limit. A single split was not run, as it
+    would not give the median over splits that the reading compares. Scored over all 315 segments, pooling training and held-out data, the deposited
+    predictions give median r 0.546, 0.629, 0.569 and 0.668 for models 0 to 3 and median RMSE 0.022 to
+    0.028 dF/F, which fits models 0, 1 and 3 being the rNE-only, binned and full models (paper
+    training values 0.55, 0.62 and 0.69).
+- claim: fig3c-model-correction-run
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig3c-model-correction-run
+  notes: In 96 legacy scans (1,154 runs, 15 mice), the uncorrected post-onset minimum of -0.0116 becomes
+    -0.0015 after correction with the deposited model 3 prediction (regression of sensor on control),
+    and the corrected mean rises to +0.0319 at 3.1 s, so the artifact is much reduced. The corrected
+    mean dips below baseline, SEM clear, just after onset (at 0.3 s) and 97% of post-onset samples are
+    above baseline, so the second condition, above baseline over the post-onset window, fails. With
+    the other regression direction the minimum is -0.0009 and 89% of samples are above baseline. On the
+    raw speed the corrected mean dips to -0.0049; with the 5 s smoothing of round 1 it stays above
+    baseline throughout. The paper counts 1,010 onsets, 99 ROIs and 15 animals; 99 legacy files hold
+    model 3.
+  deviations:
+  - The deposited predicted_NEmut_model3 is assumed to be the full model (rNE + bins + behaviour); the
+    files do not say. It fits recorded NE-mut best of the four (median r 0.668), and the legacy files
+    without pupil hold only models 0 and 1, the variants without behaviour.
+  - The deposited predictions are used as they are, not retrained.
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig3d-model-correction-dilation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig3d-model-correction-dilation
+  notes: The model-corrected legacy GRAB-NE rises after dilation onset with the SEM band clear under
+    both directions, both quiescence readings and all three pupil scales (+0.0079 at 140 px/mm over
+    4,722 dilations, regression of sensor on control). The paper counts 18,317 dilations.
+  deviations:
+  - Rests on model 3 being the full model (fig3c-model-correction-run); the outcome does not change
+    with the pupil scale.
+- claim: fig4c-axon-ne-run
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig4c-axon-ne-run
+  notes: In 34 axon + rNE scans (7 mice), axon activity rises at onset (+0.1627 at 0.1 s, 233 runs) and
+    model-corrected NE rises (+0.0235 at 3.8 s, 206 runs) and falls back after offset (from +0.0179 to
+    -0.0014). The axon trace is at baseline at offset (-0.0007) and falls below it (-0.0363 at 20 s;
+    minimum after onset -0.0523 at 7.9 s), so it does not decline toward baseline from above. With
+    runs followed by 20 s without running the same holds (axon -0.0007 to -0.0265, NE +0.0192 to
+    -0.0028). The criterion defines no partial outcome; three of its four parts hold (both rises and
+    the NE decline), which is recorded as partial under the protocol's definition, a result that holds
+    only in part. The paper counts 224 onsets, 169 offsets, 35 ROIs and 7 animals.
+  deviations:
+  - NE corrected with the deposited model 3 prediction, assumed to be the full model.
+  - Fewer NE runs than axon runs are kept, as the predictions do not cover the first and last seconds
+    of some scans.
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig4c-ne-lags-axons
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig4c-ne-lags-axons
+  notes: The mean NE trace reaches half its post-onset maximum 1.00 s after onset against 0.00 s for
+    axons (reading a), and exceeds its baseline by 2 SEM at -1.60 s against -2.00 s for axons (reading
+    b); the axon latency in (b) is the first time searched, so it is censored there and the axon lead
+    may be longer, which does not change the order. With the other regression direction NE gives 0.75 s
+    and -0.80 s. On the raw speed the half-maximum latencies are equal (0.00 s) and the 2-SEM reading
+    keeps the order.
+  deviations:
+  - NE corrected with the deposited predicted_NEmut_model3, assumed to be the full model
+    (fig3c-model-correction-run).
+  - Reading (b) compares each trace with its own baseline, the first 3 s of the pre-onset window for
+    axons and the whole window for NE (Methods).
+- claim: fig4d-offset-decay
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig4d-offset-decay
+  measured:
+  - 3.27
+  - 0.55
+  notes: Fits with a free offset to the mean offset traces give a slower decay for NE than for axons
+    (10 s window, 197 runs, tau 3.27 against 0.55 s; 20 s window, 176 runs, 4.71 against 0.44 s). The
+    20 s axon tau is within tolerance of 0.4 s, but no reading puts both within 0.05 s of 3.8 and 0.4
+    s. Without an offset the axon fit reaches its 200 s bound over 10 s and gives 60.7 s over 20 s, as
+    the axon trace falls below baseline after offset (NE 3.13 and 2.99 s). Per-run fits give median
+    taus of 2.78 (NE) and 2.22 s (axon) over 10 s with an offset; 22 to 54 per-run fits reach the
+    bound in each reading, and the notebook prints the means without them. The order NE slower than
+    axons, which the partial outcome needs, holds only in the fits with a free offset; without an
+    offset the axon tau is the longer, and on the raw speed the 10 s fit gives NE 2.91 s against axon
+    3.48 s (20 s, 5.76 against 2.04 s). Measured is the first reading the criterion lists (10 s, mean
+    trace, with offset).
+  deviations:
+  - NE corrected with the deposited predicted_NEmut_model3, assumed to be the full model
+    (fig3c-model-correction-run).
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig4e-peak-timing
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig4e-peak-timing
+  measured:
+  - 14.7
+  - 63.0
+  notes: Over 206 runs the median peak location is 14.7% of run duration for axons and 63.0% for NE
+    (Kruskal-Wallis H = 83.2, p = 7.3e-20), so NE peaks significantly later, but both medians are
+    outside tolerance (1.1 ± 1.0% and 45.4 ± 4.54%). The criterion defines no partial outcome; the
+    effect it tests is present with values outside tolerance, which is recorded as partial. With the
+    other regression direction NE is 64.6%; on the raw speed the medians are 25.0% and 52.9%. The
+    median run duration is 4.10 s against the paper's 4.69 s.
+  deviations:
+  - NE corrected with the deposited predicted_NEmut_model3, assumed to be the full model
+    (fig3c-model-correction-run).
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig4e-peak-timing-by-duration
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig4e-peak-timing-by-duration
+  notes: By run-duration quartile (edges 1.75, 4.1 and 7.7 s against the paper's 2.60, 4.69 and 8.93; 51
+    or 52 runs each), the median NE peak time after onset rises from 0.9 to 1.6, 3.02 and 6.98 s, and
+    the axon median is below it in each quartile (0.3, 0.35, 0.82, 0.98 s) and rises less (0.68 s
+    against 6.08 s). The other regression direction gives NE 0.8, 1.3, 3.22 and 7.4 s. On the raw speed
+    (edges 1.16, 1.5 and 2.3 s) the axon median is above NE in Q1 (0.38 against 0.30 s), so the
+    criterion fails there; with the 5 s smoothing of round 1 it holds.
+  deviations:
+  - NE corrected with the deposited predicted_NEmut_model3, assumed to be the full model
+    (fig3c-model-correction-run).
+  - Runs follow reference 23 (supp1a-uncorrected-run-dip).
+- claim: fig4f-dilation-axon-phasic
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig4f-dilation-axon-phasic
+  notes: Outside running, both mean traces rise after dilation onset with the SEM band clear at 140
+    px/mm (196 dilations; axon +0.2558, NE +0.0051) and at 70 px/mm (1,577 dilations), and the NE
+    response is wider, full width at half maximum 1.95 to 2.00 s (the whole 2 s window, so capped)
+    against 0.55 to 0.65 s for axons; over a 5 s before to 10 s after window, 9.85 to 9.95 s against
+    0.55 to 0.65 s. Both quiescence readings agree. The paper counts 4,312 dilations.
+  deviations:
+  - NE corrected with the deposited predicted_NEmut_model3, assumed to be the full model
+    (fig3c-model-correction-run).
+  - Dilations at the assumed pupil scale (supp1a-uncorrected-dilation).
+  - The paper judges the shape by eye; the full width at half maximum is the claims file's reading.
+- claim: supp5b-deconvolved-peak-timing
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp5b-deconvolved-peak-timing
+  notes: The axon dF/F, unfiltered at its native rate, is deconvolved by a reimplementation of
+    CaImAn's constrained_foopsi with OASIS (ne.constrained_foopsi_ar1, not CaImAn itself; AR
+    coefficients 0.883 to 0.996, decay times 0.27 to 7.55 s, median 0.56 s, the longest far beyond
+    GCaMP8s kinetics) and then low-passed at 1 Hz; corrected NE by Wiener deconvolution at the lambda
+    of reference 23 and a decade either side. The median axon peak location is 23.2% of the run and the
+    NE median 44.9% to 52.3% under every lambda and T_off assignment, Kruskal-Wallis p from 9.4e-08 to
+    8.9e-07 (206 runs).
+  deviations:
+  - CaImAn's CNMF default temporal model is AR(2); AR(1) is used, with the noise level and AR
+    coefficient estimated as CaImAn does and the sparsest spike train within the noise level, solved
+    by bisection on the L1 penalty (ne.constrained_foopsi_ar1). The files hold one axon trace per scan,
+    so there is no spatial factorization to run. The notebook checks it on a synthetic AR(1) trace.
+  - Wiener lambda per scan by the rule of reference 23 (Deconvolution), "we first standardized the
+    signal, then varied lambda until the absolute reconstruction error was 10% of its maximum", and a
+    decade either side as the claims file reads it. This departs from the claims file, which centres
+    the range on the value that minimizes ringing; it gives no rule for that value, and ringing falls
+    as lambda grows, so reference 23's rule is used for the centre (assumption). T_off is 1.5 s for VIS and 3.1 s for SS/MO scans
+    as the Methods give it; the swapped assignment implied by the files' indicator labels is also run.
+- claim: supp5c-deconvolved-dilation
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp5c-deconvolved-dilation
+  notes: Both deconvolved traces rise after dilation onset under every lambda and T_off assignment, and
+    the NE response is wider than the axon response, full width at half maximum after onset 0.80 to
+    2.00 s against 0.15 s in the 2 s window and 0.85 to 3.40 s against 0.20 s in the wider window
+    (196 and 194 dilations). Measured over the whole window, as the axon peak (-0.15 s) precedes onset,
+    the widths are 0.90 to 4.00 s against 0.60 s.
+  deviations:
+  - The deconvolution of supp5b-deconvolved-peak-timing.
+- claim: supp5d-deconvolved-fast-clearance
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:supp5d-deconvolved-fast-clearance
+  notes: At the lambda of reference 23 with T_off by area, the deconvolved NE offset trace decays faster
+    than the raw corrected NE in every fit. With a free offset tau is 0.49 s over 10 s and 3.33 s over
+    20 s (raw 3.27 and 4.71 s), above 0.45 s; without an offset 0.35 and 0.38 s, at or below it. With
+    a free offset only lambda x0.1 over 10 s (0.33 s) and the swapped T_off at lambda x0.1 and x1 over
+    10 s (0.21 and 0.23 s) give 0.45 s or less, and every 20 s fit with a free offset gives 3.26 to
+    8.55 s. Without an offset, lambda x10 gives 0.72 and 0.87 s. At lambda x1 with T_off by area the
+    mean trace falls from +0.0189 at 0 s to -0.0004 at 1 s. 156 to 174 runs.
+  deviations:
+  - The deconvolution of supp5b-deconvolved-peak-timing, with its lambda centre (reference 23's rule in
+    place of the claims file's value that minimizes ringing).
+  - The fits with a free offset are adopted (assumption), as without one the axon fit of fig4d reaches
+    its bound. The round-2 revision proposed changing the adoption (see proposed); the round-3 verifier
+    did not agree, as the fit without an offset passes at lambda x1 and x0.1 but not at x10.
+  proposed:
+    outcome: reproduced
+    reason: The verifier pointed out, and this revision agrees, that the bound reached without an offset
+      concerns the axon fit of fig4d, not the deconvolved NE fit, and that the fig4d criterion, which
+      this claim's fit follows, counts a fit without an offset as a reading and is met under a reading.
+      Without an offset, at the lambda of reference 23 with T_off by area, tau is 0.35 s over 10 s and
+      0.38 s over 20 s, at most 0.45 s, and the mean deconvolved trace falls from +0.0189 at offset to
+      -0.0004 at 1 s (notebook, supp5d cell), so the free-offset 20 s fits (3.26 to 8.55 s) describe a
+      small slow component left after that fall. The outcome would be reproduced, still resting on the
+      deconvolution assumptions (assumed); at lambda x10 the fit without an offset gives 0.72 and 0.87 s.
+      In round 3 the verifier did not agree and would keep partially reproduced (assumed). The lambda
+      comes from supp5b, whose criterion is met only under all its readings, a decade either side; at
+      lambda x10 with T_off by area the fit without an offset gives 0.72 and 0.87 s, above 0.45 s and
+      below the raw NE tau. The lambda centre departs from the claims file's value that minimizes
+      ringing, which would probably lie higher, where tau is longer, and tau is at most 0.45 s at every
+      lambda only under the swapped T_off. Under a reading of the criterion that judges one lambda, the
+      outcome would be reproduced at x1 and x0.1.
+- claim: fig5b-behavior-model-performance
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig5b-behavior-model-performance
+  notes: The criterion's reading retrains the behaviour LSTM on random splits, and the files hold its
+    inputs. At the 1.15 s per batch of 32 timed in the notebook (fig3b section), 50 epochs over the
+    paper's 1,290 training segments take about 39 minutes for one split and seed, and the reading asks
+    for several splits and seeds and judges the median split; this is over the notebook limit. The deposited predicted_NE, scored over all segments
+    with training and held-out data pooled (held-out recordings are not marked), gives median r 0.352
+    and RMSE 1.194 SD for legacy GRAB-NE (1,040 segments) and 0.590 and 1.303 SD for rNE (315
+    segments), against the paper's 0.40 and 1.22 (training) and 0.33 and 1.34 (held-out).
+- claim: fig5cd-behavior-model-triggered
+  outcome: blocked
+  blocked_by: too_large
+  notes: The claim is about the held-out recordings of a retrained model (fig5b-behavior-model-performance),
+    blocked for the training time; the files do not mark the paper's held-out recordings.
+- claim: fig5e-aged-cohort
+  outcome: partially_reproduced
+  notebook: reproduce_neyhart_2026.ipynb
+  output: claim:fig5e-aged-cohort
+  notes: Over the 24 recordings of the 12-month cohort (6 mice, 335 to 457 days), the deposited
+    predictions give a median r of 0.323 and a median RMSE of 1.591 SD, both within tolerance of the
+    paper's 0.33 ± 0.033 and 1.58 ± 0.158. The 20-month cohort is not in the dataset, so its two values
+    could not be tested; no measured values are recorded, as only two of the four expected values exist.
+    With the prediction z-scored as well, the median RMSE is 1.163 SD; the unscaled RMSE is compared,
+    as the Methods z-score the recorded NE only. The paper has 29 recordings at 12 months. The claim
+    depends on fig5b, which is blocked for retraining; it is tested here with the deposited model
+    output, which is the model the paper applied to the aged cohort.
+  deviations:
+  - The deposited predicted_NE of the aged files is used as the model's output; that it comes from the
+    raw-NE model (not the corrected-NE model of supp6) is inferred from its fit, which matches the raw
+    model's values. In the rNE + NE-mut scans predicted_NE correlates more with corrected NE (median r
+    0.619) than with raw rNE (0.541), so the files do not settle it.
+  - 24 recordings where the paper has 29.
+- claim: supp6-corrected-ne-model
+  outcome: blocked
+  blocked_by: too_large
+  notes: Testing the claim needs the corrected-NE behaviour model retrained (its predictions are not
+    deposited). At the 1.17 s per batch of 32 timed in the notebook (fig3b section), 50 epochs over the
+    paper's 1,605 training segments take about 50 minutes for one split and seed, and the criterion,
+    as in fig5b, asks for several splits and seeds; this is over the notebook limit. The aged part
+    cannot be tested in any case, as the 20-month cohort is not in the dataset.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: Three files labelled as legacy GRAB-NE scans of sub-22708 (sessions 1-2, 1-3 and 1-4, objects
+    sk9h8l, 1czl16p and wvwc2c) hold one plane of a multi-depth scan that is also deposited in its own
+    file (raw traces identical), with fluorescence timestamps 5, 5 and 3 times too dense. Their
+    fluorescence ends at 620, 650 and 814 s while their treadmill, pupil and predictions run to 1,808,
+    1,604 and 1,769 s, so the fluorescence is on a different clock from the behaviour and the deposited
+    predictions in those files.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-legacy-plane-clock
+  versions:
+  - 0.260610.2136
+- kind: other
+  about: data
+  severity: critical
+  statement: The GRAB-NE field of each of the six segregated-ROI files (GRAB-NE and NE-mut in separate
+    fields, sub-25673 and sub-25733) is deposited again as a separate legacy GRAB-NE file with identical
+    raw data, so pooling the dandiset's GRAB-NE recordings counts these six fields twice.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-duplicate-fields
+  versions:
+  - 0.260610.2136
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: Pupil radius is given in pixels with no conversion to mm, and the eyelid corner points
+    the paper's reference 23 uses to convert it (their median distance taken as 2.757 mm) are not in
+    the files, which hold only the pupil position; the paper's dilation rule is an average speed over
+    0.02 mm/s, so dilations cannot be found as the paper defines them without assuming a scale. 23
+    files (19 legacy, 3 multi-depth, 1 mApple) have no pupil series.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-pupil-pixels
+  versions:
+  - 0.260610.2136
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The LSTM predictions are not described well enough to use. predicted_NEmut_model0 to model3
+    are each described as "from behavioral model (model_id=k)" with no mapping to the paper's four input
+    sets (two of which use no behaviour), predicted_NE does not say whether it predicts raw or corrected
+    NE (in the rNE + NE-mut scans it correlates more with corrected NE, median r 0.619, than with raw
+    rNE, 0.541, while its fit in the aged scans matches the paper's raw-NE model), and nothing marks
+    which recordings were held out of training, which the paper's performance figures rest on.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-predictions-unlabelled
+  versions:
+  - 0.260610.2136
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The aged cohort holds 24 recordings from 6 mice aged 335 to 457 days; the paper's 20-month
+    cohort (25 recordings) is missing, and the 12-month cohort has 24 recordings where the paper has 29.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-aged-cohort
+  versions:
+  - 0.260610.2136
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The axon + rNE scans label the rNE variant as rNE1.0 in V1 and rNE0.3 in SS/MO, where the
+    paper's Methods give rNE0.5 in VIS and rNE1.0 in SS/MO. The variant sets the sensor kinetics used for
+    deconvolution (T_off 1.5 or 3.1 s), and the result of supp5d-deconvolved-fast-clearance changes with
+    the assignment; which is right could not be told from the data.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-axon-indicator
+  versions:
+  - 0.260610.2136
+- kind: format_error
+  about: data
+  severity: minor
+  statement: In every file the treadmill_velocity timestamps begin with NaN values (2 to 119 per file),
+    which a reader has to drop before interpolating.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-treadmill-nan
+  versions:
+  - 0.260610.2136
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The rNE + NE-mut scans come from 5 mice (30 scans), where the paper reports 6 animals and 31
+    ROIs (Figure 1D) and 3, 2 and 3 mice in VIS, SS and MO (Figure 2A); the dataset has 2 mice in V1.
+  notebook: reproduce_neyhart_2026.ipynb
+  output: finding-dual-counts
+  versions:
+  - 0.260610.2136
+- kind: methods_unavailable
+  about: paper
+  statement: Which runs enter the run-offset traces is not said. The paper gives separate onset and
+    offset counts (Figure 3C, 1,010 and 698; Figure 4C, 224 and 169), which fits keeping only runs
+    followed by 20 s without running (here 0.71 and 0.76 of runs), and the return to baseline of
+    Figures 1D and 2A holds with that selection and fails with all runs. The run rule itself is given
+    in reference 23 (0.5 s median filter, runs less than 3 s apart grouped), not in this paper's
+    Methods. Question for the authors, which runs enter the offset traces of Figures 1D, 2A, 3C and 4C?
+- kind: methods_unavailable
+  about: paper
+  statement: The dilation rule cannot be repeated from the paper. The pixel-to-mm conversion
+    (eyelid corner distance, reference 23) is not given per scan; no single scale matches both the
+    paper's dilation counts (3,787 in the rNE + NE-mut scans) and its amplitude quartiles (median
+    29.19 um). Question for the authors, what conversion applies to each scan?
+- kind: methods_unavailable
+  about: paper
+  statement: The CNMF settings for the axon traces are not given (AR order, noise and sparsity), and
+    the lambda of each scan is not given beyond the rule of reference 23; the deconvolved decay
+    (supp5d) changes with lambda and with the fit. Question for the authors, which CNMF settings and
+    which lambda per scan were used?
+- kind: paper_inconsistency
+  about: paper
+  statement: The test of Figures 2B and 2C is named Mann-Whitney in the Results and Kruskal-Wallis in the
+    legends, and the Figure 2C legend says all pairs differ "except Q1 vs Q2" while printing p = 0.062
+    for Q2 against Q3 as well.
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module ne.py and the claims file, with the paper's full text. The verifier checked the
+    blocked claims against the archive API (asset keywords, ages and session descriptions of all 245
+    assets; titles, paths and keywords of DANDI:001176) and tested ne.find_runs, ne.correct,
+    ne.cnmf_like with oasis_ar1, and ne.wiener_deconvolve on synthetic inputs. It had no attempt
+    record. Its report is transcripts/neyhart-2026/verifier-1-report.md.
+  results:
+  - claim: supp1a-uncorrected-run-dip
+    agrees: true
+    outcome: reproduced
+    reason: Cell 23 shows a post-onset dip clear of the SEM band (min -0.0153 at 2.7 s, n=981) and an
+      SEM-clear rise after offset. It holds with the raw-speed run rule too (cell 84).
+    response: Runs now follow the rule of the paper's reference 23 (0.5 s median filter, runs less than
+      3 s apart grouped), which the Methods cite for the details; 1,225 runs, dip -0.0147, offset rise
+      kept, also with runs followed by 20 s without running. Outcome unchanged.
+  - claim: supp1a-uncorrected-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 25 shows a rise then a larger fall at k=140 and k=70 under most readings. It fails only
+      at k=280 in the header's window.
+    response: Rerun with the new run rule. At 140 px/mm and the 2 s window the fall now equals the rise
+      (+0.0030 and -0.0030), so there the pattern does not hold; it holds over the wider window and at
+      70 px/mm under every reading. Outcome kept, marked as resting on the scale or the window, with
+      the dependence stated in the notes and the result cell.
+  - claim: supp1b-artifact-depth
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) holds (500 um dip 0.0349 against 0.0090 at 100 um); reading (a) fails at 100 to
+      200 um. Weak base, one mouse and 16 distinct runs (paper 44).
+    response: The three same-depth fields of the 15-field file are now averaged, so each run counts once
+      (problem 11). The dips are 0.0084, 0.0112, 0.0156, 0.0255 and 0.0348, so both readings hold. The
+      notes give the counts (22 and 16 runs per depth) and the clock check of the depth files.
+  - claim: supp1c-static-fluorophores
+    agrees: true
+    outcome: reproduced
+    reason: Cell 29 shows an SEM-clear onset dip in GFP, mApple and NE-mut, and the mean dilation
+      pattern holds. The small rise is not SEM-clear for mApple or NE-mut (problem 9).
+    response: The notebook now prints the dilation pattern with both rise and fall SEM clear, and the
+      70 px/mm scale; the notes say the rise is SEM clear only in GFP and that the criterion judges the
+      mean. Outcome unchanged.
+  - claim: supp1c-artifact-wavelength
+    agrees: true
+    outcome: reproduced
+    reason: Cell 31 gives dips of GFP 0.048 and NE-mut 0.051, both above mApple 0.007.
+    response: Rerun with the new run rule (0.0500, 0.0475 against 0.0075). Outcome unchanged.
+  - claim: supp1d-ach-artifact-small
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 74 (DANDI:001176) shows uncorrected GRAB-ACh and rACh rising at run onset, SEM clear.
+      The ACh-mut half is blocked (data_missing); the archive confirms no ACh-mut assets in 001176.
+    response: No change beyond the rerun; the header table no longer calls it blocked (problem 8).
+  - claim: supp1e-mapple-undercorrection
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 33 shows that (a) the mApple-corrected GRAB-NE does not dip in either regression
+      direction, and (b) the mApple dip (0.0072) is larger than the GRAB-NE dip (0.0036). The verifier
+      also reported that reading (b) compares mApple with the net GRAB-NE dip, which includes the NE
+      rise, so it does not measure sensitivity to the artifact.
+    response: Outcome unchanged (0.0075 against 0.0016 after the rerun). The misreading of reading (b) is
+      asked of a reader in questions/neyhart-2026.yaml; the notes say reading (a) fails either way.
+  - claim: fig1d-corrected-run
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 35 shows corrected NE rising, and rNE and NE-mut run-locked deflections. The return to
+      baseline fails in both directions (+0.0118 ± 0.0037; +0.0186 ± 0.0056 at 20 s). Offset traces
+      include runs followed by more running within 20 s; the return was not tested under the Figure 4D
+      quiet-after selection, an open detail that can change the outcome (problem 6).
+    response: Both selections are now run. The paper's separate onset and offset counts (Figure 3C 1,010
+      and 698; Figure 4C 224 and 169) fit keeping only runs followed by 20 s without running (0.71 and
+      0.76 of runs here), so that selection is adopted as an assumption. Under it corrected NE returns
+      to +0.0000 ± 0.0036 (+0.0041 ± 0.0049 in the other direction), within its SEM; with all runs it
+      fails. Outcome changed to reproduced, marked assumed; a methods_unavailable finding asks the
+      authors.
+  - claim: fig1e-corrected-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 37 shows an SEM-clear rise in both directions and both quiescence readings at k=140 and
+      k=70. At k=280 there are only 6 dilations.
+    response: No change beyond the rerun.
+  - claim: fig2a-regions
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 39 shows the return to baseline failing in all three regions in both directions; the
+      partial outcome needs the full test to hold in two regions. The quiet-after selection was not
+      tested (problem 6).
+    response: With the offset selection adopted for fig1d the return holds in V1, SS1 and M1 under both
+      directions; with all runs it fails in all three. Outcome changed to reproduced, marked assumed.
+  - claim: fig2b-run-duration-scaling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under peak reading (a) the medians rise and 4 of 5 pairs are significant (Q2-Q3 not), and
+      Q3-Q4 is significant where the paper's is not; reading (b) gives 0 of 5; with raw speed 2 of 5, so
+      not partial. The run rule (5 s median filter) was the author's own choice, picked to match the
+      quartile edges, so the edge agreement is by construction, and it deletes runs shorter than about
+      2.5 s (problem 2). The onset-to-offset peak grows with window length, and NE-mut scales under it
+      (problem 7).
+    response: The run rule is now the one of reference 23, which the Methods cite, not a choice fitted to
+      the edges; it finds 414 runs in these scans against the paper's 422, and the edges are 3.75, 8.8
+      and 14.55 s. The result is again four of five pairs under reading (a), so the outcome is
+      unchanged; the notes now say that NE-mut also rises under reading (a). Raw speed and the round-1
+      smoothing are shown as variants for every run-based claim.
+  - claim: supp2a-scaling-in-uncorrected
+    agrees: false
+    outcome: not_reproduced
+    reason: Under (a), NE-mut also rises monotonically (Q1-Q4 p=5.9e-5). Under (b), uncorrected rNE is
+      not monotonic. No reading satisfies both halves.
+    response: Agreed. Outcome changed to not_reproduced; under the new run rule no reading satisfies both
+      halves either. The notes add that on the raw-speed variant both halves hold under reading (a).
+  - claim: fig2c-dilation-scaling
+    agrees: false
+    outcome: partially_reproduced
+    reason: Partial only at k=70 (Q1-Q2 or Q2-Q3 significant); not reproduced at the notebook's own
+      scale, k=140. It depends on an assumed pupil scale, tuned so one median matches the paper's, which
+      yields 4 to 10 times fewer dilations than the paper; k=70 is closer (problem 3).
+    response: With the new run rule the 140 px/mm result is also partial under the adopted readings
+      (Q3-Q4 p = 0.045), and 70 px/mm is partial under every direction and peak window. Outcome changed
+      to partially_reproduced. The 140 px/mm scale is kept as the assumption, with 70 px/mm shown for
+      every dilation claim; reference 23 converts by an eyelid distance the files do not hold, and the
+      notebook prints the per-file bound that distance sets.
+  - claim: supp2b-nemut-no-dilation-scaling
+    agrees: true
+    outcome: not_reproduced
+    reason: NE-mut Q1-Q4 is significant with Q4 above Q1 in 7 of 8 combinations of reading and scale.
+    response: Rerun; 6 of 8 combinations are significant, all in the same direction. Outcome unchanged.
+  - claim: fig2d-sustained-after-offset
+    agrees: false
+    outcome: partially_reproduced
+    reason: It holds only for quiet-after runs, mean dF/F and sensor-on-control (0.0036 to 0.0272). The
+      half-decay measure fails in every combination, and so does the other regression direction.
+    response: Under the run rule of reference 23 both measures and both directions are ordered with the
+      quiet-after runs (mean -0.0015 to 0.0346; half-decay 2.9 to 10.1 s), the selection the paper's
+      bin counts support. The outcome stays reproduced, marked assumed; the disagreement is recorded,
+      and the notes give the all-runs reading, under which the half-decay time is not ordered.
+  - claim: fig3b-hemodynamic-model-performance
+    agrees: true
+    outcome: blocked
+    reason: Held-out recordings are not marked (all asset metadata checked), and the intensity-bin traces
+      are absent (350 series in total, two per dual file). Pooled deposited predictions fall within every
+      tolerance in the paper's order but mix training and test data. The notebook never states that the
+      bin traces are missing, the real obstacle to retraining the binned and full models; the rNE-only
+      and rNE+behaviour models could have been retrained (problem 5).
+    response: The bin traces are in the files, under processing/brightness_binned_fluorescence (10 per
+      file in every legacy, rNE + NE-mut and axon file), which the notebook now shows; the series count
+      the verifier used covers only the Fluorescence series. Retraining was timed while preparing
+      (1.6 s per batch, about 12 minutes per model and split), over the notebook limit for the four
+      models and several splits, so the claim is blocked as too_large in place of
+      metadata_insufficient.
+  - claim: fig3c-model-correction-run
+    agrees: true
+    outcome: reproduced
+    reason: In cell 54, sensor-on-control, the dip is removed and corrected NE stays above 0 over 0 to 10
+      s. Control-on-sensor gives above baseline at only 91% of samples. With raw speed it fails.
+    response: Under the run rule of reference 23 the corrected mean dips below baseline just after onset
+      (-0.0015 at 0.3 s, SEM clear) and 97% of post-onset samples are above baseline, so the second
+      condition fails while the dip is much reduced (from -0.0116). Outcome changed to
+      partially_reproduced.
+  - claim: fig3d-model-correction-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Cell 56 shows an SEM-clear rise in every combination.
+    response: No change beyond the rerun.
+  - claim: fig4c-axon-ne-run
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both traces rise and NE declines after offset. The axon trace is below baseline at offset
+      (-0.009) and falls to -0.068, so it does not return toward baseline.
+    response: Rerun, with the quiet-after selection also shown; the axon trace is at baseline at offset
+      and falls below it under both. Outcome unchanged.
+  - claim: fig4c-ne-lags-axons
+    agrees: true
+    outcome: reproduced
+    reason: NE is later under (a) (0.80 against 0.00 s) and (b). The axon latency in (b) is censored at
+      -2 s, and the 2-SEM latency compares traces with different baselines, but the order holds
+      (problem 10).
+    response: The notes now say the axon latency is censored and the baselines differ, as the Methods
+      give them. Outcome unchanged (1.00 against 0.00 s after the rerun).
+  - claim: fig4d-offset-decay
+    agrees: true
+    outcome: partially_reproduced
+    reason: NE tau 3.1 to 4.5 s against axon 0.7 to 0.8 s with a free offset; none within ±0.05 s. Axon
+      fits without an offset hit the 200 s bound. Bound hits are not flagged and dominate the per-run
+      mean taus (problem 12).
+    response: Fits at the bound are now counted and the per-run means printed without them. After the
+      rerun the 20 s axon tau is 0.44 s, within tolerance, and NE 4.71 s is not. Outcome unchanged;
+      measured is now 3.27 and 0.55 s.
+  - claim: fig4e-peak-timing
+    agrees: true
+    outcome: partially_reproduced
+    reason: NE is later, p=4.1e-11. Medians are axon 25.3% (expected 1.1 ± 1) and NE 64.5% (45.4 ±
+      4.54). Read strictly, the criterion gives not_reproduced.
+    response: Rerun (axon 14.7%, NE 63.0%, p = 7.3e-20). Partial is kept, as the effect the criterion
+      tests is present and the values fall outside tolerance; the notes say the criterion defines no
+      partial outcome.
+  - claim: fig4e-peak-timing-by-duration
+    agrees: true
+    outcome: reproduced
+    reason: NE medians rise each quartile (1.48 to 7.82 s); the axon is below NE in each quartile and
+      rises less. Holds in both directions. The fig4e Q1 edge of 2.60 s conflicts with the notebook's
+      3.6 s, as the 5 s median filter deletes short runs (problem 2).
+    response: With the run rule of reference 23 the edges are 1.75, 4.1 and 7.7 s (paper 2.60, 4.69,
+      8.93) and the result holds. Outcome unchanged.
+  - claim: fig4f-dilation-axon-phasic
+    agrees: true
+    outcome: reproduced
+    reason: Both rise. NE FWHM is 2.0 s (capped by the window) or 9.95 s, against 0.55 to 0.60 s for the
+      axon. k=70 was not shown for this claim.
+    response: 70 px/mm added; the result holds there too. Outcome unchanged.
+  - claim: supp5b-deconvolved-peak-timing
+    agrees: false
+    outcome: not_reproduced
+    reason: The NE median is below the axon's (40 to 42% against 52.3%) or not significant at lambda 1,
+      but the axon deconvolution is mis-specified, so the result should not stand. It deconvolves the
+      preprocessed trace, already low-passed at 1 Hz, where the Methods deconvolve and then low-pass; it
+      uses OASIS with no sparsity or noise constraint where the claims file names the CaImAn defaults;
+      the AR(1) coefficients (0.96 to 0.999) come from the low-pass filter (problem 1). The lambda grid
+      was not centred on the value that minimizes ringing (problem 4).
+    response: The axon deconvolution now runs on the unfiltered native-rate dF/F, with the noise level
+      and AR coefficient estimated as CaImAn's constrained_foopsi does and the sparsest spike train
+      within the noise level, then the 1 Hz low-pass; the notebook checks it on a synthetic trace. AR(1)
+      is kept, CaImAn's CNMF default being AR(2), stated as an assumption. Lambda now follows the rule
+      of reference 23 per scan, with a decade either side. The NE median is 44.9% to 52.3% against the
+      axon's 23.2% with p below 1e-6 under every setting. Outcome changed to reproduced, marked assumed.
+  - claim: supp5c-deconvolved-dilation
+    agrees: true
+    outcome: reproduced
+    reason: The criterion is met in all variants, but with the same axon deconvolution problem. An axon
+      FWHM of 0.10 s is impossible after a 1 Hz low-pass unless the response peaks before onset, so the
+      width comparison is truncated.
+    response: Rerun with the new deconvolution; the width is now also measured over the whole window
+      (axon peak at -0.15 s), NE 0.90 to 4.00 s against axon 0.60 s. Outcome unchanged.
+  - claim: supp5d-deconvolved-fast-clearance
+    agrees: true
+    outcome: partially_reproduced
+    reason: With T_off assigned by area, the deconvolved tau is mostly shorter than raw but never at most
+      0.45 s; values at most 0.45 s appear only with swapped T_off, which rests on file labels that
+      contradict the paper, whose mouse counts per area match the by-area assignment (problem 4).
+    response: With the new lambda rule and T_off by area, fits without an offset give 0.35 and 0.38 s and
+      fits with a free offset 0.49 and 3.33 s. The fits with an offset are adopted, as without one the
+      axon fit of fig4d reaches its bound, so the outcome stays partially_reproduced, marked assumed.
+  - claim: fig5b-behavior-model-performance
+    agrees: false
+    outcome: blocked
+    reason: Not attempted. The criterion's reading retrains on random splits, which needs no held-out
+      marks, and the inputs are in the files. The notebook's stated reason does not apply (blocked
+      other).
+    response: Agreed that the held-out marks do not block the criterion's reading. Retraining was timed
+      (about 56 minutes for one split and seed over 1,290 segments, several splits asked), so the claim
+      is blocked as too_large.
+  - claim: fig5cd-behavior-model-triggered
+    agrees: false
+    outcome: blocked
+    reason: Depends on retraining for fig5b, which was not attempted (blocked other).
+    response: Blocked as too_large with fig5b.
+  - claim: fig5e-aged-cohort
+    agrees: true
+    outcome: partially_reproduced
+    reason: For the 12-month cohort, median r 0.323 and RMSE 1.591 are within tolerance. The 20-month
+      half is data_missing; all 24 aged assets are keyworded "12 mo", ages 335 to 457 days. Two RMSE
+      versions are reported, unscaled 1.59 and with the prediction z-scored 1.16; the unscaled one is
+      defensible but was not fixed in advance (problem 14).
+    response: The notes and result cell now say why the unscaled RMSE is compared (the Methods z-score
+      the recorded NE only), and what predicted_NE correlates with in the dual scans. Outcome unchanged.
+  - claim: supp6-corrected-ne-model
+    agrees: false
+    outcome: blocked
+    reason: Training was not attempted, though the targets (recorded or predicted NE-mut) are present
+      (blocked other). The aged part cannot be done, as there are no 20-month data and no NE-mut
+      predictions in the aged files.
+    response: Blocked as too_large (about 70 minutes for one split and seed over 1,605 segments); the
+      notes add that the aged part cannot be tested.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the round-1 revision, the helper module ne.py, the
+    claims file and the attempt record, with the paper's full text. Its report is transcripts/neyhart-2026/verifier-2-report.md.
+  results:
+  - claim: supp1a-uncorrected-run-dip
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 23); the assumption is stated and reasonable.
+    response: No change to the outcome or the analysis.
+  - claim: supp1a-uncorrected-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 26). At 140 px/mm the result needs the wider window. At 70 px/mm it holds everywhere.
+      The header leaves the window open.
+    response: No change to the outcome or the analysis.
+  - claim: supp1b-artifact-depth
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 29). Both readings hold, but the base is one mouse with 22 or 16 runs per depth.
+    response: No change; the notes already give the counts and the single mouse.
+  - claim: supp1c-static-fluorophores
+    agrees: true
+    outcome: reproduced
+    reason: Agree with the letter of the criterion (cell 32). The NE-mut rise is +0.0002, which is weak.
+      The sentence that the rise is clear of the SEM only in GFP is true at 140 px/mm only; at 70 px/mm
+      the mApple rise is SEM clear (cell 32).
+    response: The notes and the result cell now say the rise is SEM clear only in GFP at 140 px/mm, that
+      at 70 px/mm the mApple rise is SEM clear but its trace then does not fall below baseline under quiescence
+      reading a, and that the NE-mut rise is small (+0.0002). Outcome unchanged.
+  - claim: supp1c-artifact-wavelength
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 35).
+    response: No change to the outcome or the analysis.
+  - claim: supp1d-ach-artifact-small
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 97).
+    response: No change to the outcome or the analysis.
+  - claim: supp1e-mapple-undercorrection
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 38). Among the remaining points, the mApple clock is not established (3 of 14
+      GRAB-NE series within 5 s, cell 5), which affects supp1e.
+    response: The notes now give the per-session clock counts (3 of 14 GRAB-NE and 6 of 13 mApple series
+      within 5 s of zero lag) and say the result rests on a clock that was not shown. Outcome unchanged.
+  - claim: fig1d-corrected-run
+    agrees: true
+    outcome: reproduced
+    reason: Agree, but the assumed offset selection is fragile and its support circumstantial. The ratios
+      match Figures 3C and 4C (cell 41), but Figure 2D's 56 to 57 runs per bin imply a ratio of about
+      0.54 of 422, against 0.73 here; the within-SEM test gets easier as n falls; the return fails under
+      the raw-speed rule. Cell 42's 'so the paper's offset traces count such runs only' is an inference
+      stated as fact. The second half of round-1 problem 15 (the control-on-sensor regression followed
+      by subtracting beta times the control is dimensionally inconsistent) is not recorded anywhere in
+      the attempt record.
+    response: Cell 41 now prints the Figure 2D ratio (226 of 422, 0.54) beside the 0.73 here. Cell 42,
+      the deviation and the helper's docstring now say the counts are consistent with the selection without
+      settling it, and that the wider SEM of a smaller sample makes the test easier to pass. A deviation
+      now records that reading (b) of the regression direction is dimensionally inconsistent, run as the
+      claims header gives it and asked of a reader in questions/neyhart-2026.yaml. Outcome unchanged,
+      marked assumed.
+  - claim: fig1e-corrected-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 44).
+    response: No change to the outcome or the analysis.
+  - claim: fig2a-regions
+    agrees: true
+    outcome: reproduced
+    reason: Agree, but the assumed offset selection is fragile, as for fig1d. For example, SS1 control-on-sensor
+      is +0.0086 ± 0.0083 with all runs and +0.0085 ± 0.0111 with quiet-after runs, the same mean, and
+      only the SEM changed. Under the 5 s rule the return fails in M1 and in one direction (cell 111).
+    response: The notes and the result cell now say that under the control-on-sensor direction SS1 ends
+      at +0.0141 ± 0.0104 with all runs and +0.0085 ± 0.0111 with the selected runs, so the return there
+      rests as much on the wider SEM as on the lower mean (the +0.0086 ± 0.0083 value is the all-runs
+      sensor-on-control one), and give the raw-speed and 5 s variants. Outcome unchanged, marked assumed.
+  - claim: fig2b-run-duration-scaling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree under reading (a) (cell 50). NE-mut also scales under that reading.
+    response: No change; the notes already say NE-mut also rises under reading (a).
+  - claim: supp2a-scaling-in-uncorrected
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 53). Under the raw-speed variant both halves hold (cell 111). The record states
+      this.
+    response: No change to the outcome or the analysis.
+  - claim: fig2c-dilation-scaling
+    agrees: true
+    outcome: partially_reproduced
+    reason: Accept partial, but the result depends on the readings. At 140 px/mm, 1 of 8 combinations
+      is partial and 7 are not (cell 57). At 70 px/mm, two combinations meet the full criterion (quiescence
+      b; cell 57). The record does not mention this; the sentence that at 70 px/mm the result is partial
+      under both peak windows and both directions holds for quiescence (a) only.
+    response: The notes and the result cell now give the count of combinations at each scale (140 px/mm,
+      one partial and seven short; 70 px/mm, five partial, two reproduced under quiescence reading b,
+      one short) and say the outcome ranges from short of partial to reproduced across scale and readings.
+      Outcome unchanged, marked assumed.
+  - claim: supp2b-nemut-no-dilation-scaling
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 60).
+    response: No change to the outcome or the analysis.
+  - claim: fig2d-sustained-after-offset
+    agrees: true
+    outcome: reproduced
+    reason: Seven of eight combinations are ordered (cell 63), so I now agree. The variants compute only
+      the mean level, not the half-decay time.
+    response: The notes now say the run-rule variants compute only the mean level. Outcome unchanged.
+  - claim: fig3b-hemodynamic-model-performance
+    agrees: false
+    outcome: blocked
+    reason: The reason is plausible, but the timing (1.6 s per batch) was measured outside the notebook
+      and no printed output shows it. The arithmetic checks out, about 12, 56 and 70 minutes. One fig3b
+      model (about 12 minutes) or one fig5b split would test part of the criterion.
+    response: 'The notebook now times training steps of the paper''s architecture with PyTorch (CPU) on
+      the runner, 1.12 to 1.17 s per batch of 32, and prints the estimates: 35 minutes for one split and
+      seed of the four models, 39 for fig5b and 50 for supp6. The criterion compares the four models and
+      the median over several splits and seeds, so one model or one split would not decide it, and several
+      splits are over the notebook limit; the claim stays blocked as too_large.'
+  - claim: fig3c-model-correction-run
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree with partial (cell 68).
+    response: No change to the outcome or the analysis.
+  - claim: fig3d-model-correction-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 71).
+    response: No change to the outcome or the analysis.
+  - claim: fig4c-axon-ne-run
+    agrees: false
+    outcome: not_reproduced
+    reason: The criterion does not define a partial outcome. Read strictly, it is not reproduced, as the
+      axon trace is -0.0007 at offset and falls below baseline (cell 74). Partial is acceptable only if
+      the protocol allows it where a criterion does not define one. The README and the Summary leave '(assumed)'
+      off, though the record has assumed true.
+    response: Kept as partially_reproduced and the disagreement recorded. The protocol defines partially_reproduced
+      as an effect present but weaker or holding only in part, and three of the criterion's four parts
+      hold (both rises and the NE decline); the notes and the result cell say so. '(assumed model 3)'
+      added in the README and the Summary.
+  - claim: fig4c-ne-lags-axons
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 77).
+    response: No change to the outcome or the analysis.
+  - claim: fig4d-offset-decay
+    agrees: true
+    outcome: partially_reproduced
+    reason: Accept partial with a caveat. The criterion asks for NE tau > axon tau under the readings.
+      The fits without an offset give axon > NE (200 and 60.7 s, cell 80), and the raw-speed rule gives
+      NE 2.91 against axon 3.48 s over 10 s (cell 111). The fig4d notes leave out the raw-speed result.
+      The README and the Summary leave '(assumed)' off.
+    response: The notes and the result cell now say the order holds only with a free offset, and give
+      the no-offset and raw-speed results (NE 2.91 against axon 3.48 s over 10 s; 5.76 against 2.04 s
+      over 20 s). '(assumed model 3)' added in the README and the Summary. Outcome unchanged.
+  - claim: fig4e-peak-timing
+    agrees: false
+    outcome: not_reproduced
+    reason: Neither criterion defines a partial outcome. Read strictly, it is not reproduced, with medians
+      14.7% and 63.0%, both outside tolerance (cell 83). Partial is acceptable only if the protocol allows
+      it where a criterion does not define one. The README and the Summary leave '(assumed)' off.
+    response: Kept as partially_reproduced and the disagreement recorded. The protocol defines partially_reproduced
+      as an effect present but weaker or holding only in part; the significant order the criterion tests
+      holds (NE later, p = 7.3e-20) and both values fall outside tolerance, as the notes and the result
+      cell say. '(assumed model 3)' added in the README and the Summary.
+  - claim: fig4e-peak-timing-by-duration
+    agrees: true
+    outcome: reproduced
+    reason: The report does not list this claim in its review of outcomes and raises no disagreement with
+      it. It says the notes leave out a variant result that changes it, as under raw speed the axon
+      median is above NE in Q1 (0.38 against 0.30 s), so the criterion fails (cell 111). The README and
+      the Summary leave '(assumed)' off.
+    response: The notes and the result cell now give the raw-speed result, under which the criterion fails
+      in Q1, and the 5 s variant, under which it holds. '(assumed model 3)' added in the README and the
+      Summary. Outcome unchanged.
+  - claim: fig4f-dilation-axon-phasic
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 89). The README and the Summary leave '(assumed)' off.
+    response: '''(assumed model 3 and pupil scale)'' added in the README and the Summary. Outcome unchanged.'
+  - claim: supp5b-deconvolved-peak-timing
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 102). The result holds under every lambda and T_off. The Summary's 'the axon deconvolution
+      is CaImAn's OASIS method' is not right, as it is a reimplementation in ne.py (constrained_foopsi_ar1),
+      not CaImAn itself. Reference 23's rule replaces the claims file's 'minimizes ringing' lambda centre
+      and the record does not flag the departure; the axon AR decay times run up to 7.55 s, which is implausible
+      for GCaMP8s.
+    response: The Summary, the deconvolution cell and the helper's docstring now call it a reimplementation.
+      A deviation now records the lambda centre as a departure from the claims file (it gives no rule
+      for the value that minimizes ringing), adopted as an assumption, and the notes give the decay-time
+      range and say the longest are far beyond GCaMP8s kinetics. Outcome unchanged.
+  - claim: supp5c-deconvolved-dilation
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 105).
+    response: No change to the outcome or the analysis.
+  - claim: supp5d-deconvolved-fast-clearance
+    agrees: false
+    outcome: reproduced
+    reason: I would record reproduced (assumed deconvolution), not partial. The fit without an offset
+      is a reading the fig4d criterion allows. Under it, lambda x1 with T_off by area gives 0.35 and 0.38
+      s, which is at most 0.45 s (cell 108). The mean trace falls from +0.0189 at 0 s to -0.0004 at 1
+      s. The stated reason for adopting free-offset fits (the axon fit in fig4d hits its bound) concerns
+      the axon, not the deconvolved NE fit. The record itself says 'without an offset the outcome would
+      be reproduced'.
+    response: Agreed. As no outcome may change in round 2, the verified outcome stays partially_reproduced
+      and reproduced is written under proposed, with the reason; the result cell sets out the analysis
+      and the numbers are those of the supp5d cell. The notes add that at lambda x10 the fit without an
+      offset gives 0.72 and 0.87 s.
+  - claim: fig5b-behavior-model-performance
+    agrees: false
+    outcome: blocked
+    reason: The reason is plausible, but the timing (1.6 s per batch) was measured outside the notebook
+      and no printed output shows it. The arithmetic checks out, about 12, 56 and 70 minutes. One fig3b
+      model (about 12 minutes) or one fig5b split would test part of the criterion.
+    response: The notebook now prints the timing (1.15 s per batch; about 39 minutes for one split and
+      seed). The criterion judges the median over several splits and seeds, which is over the notebook
+      limit, and one split would not give it; the claim stays blocked as too_large.
+  - claim: fig5cd-behavior-model-triggered
+    agrees: false
+    outcome: blocked
+    reason: The reason is plausible, but the timing (1.6 s per batch) was measured outside the notebook
+      and no printed output shows it. The arithmetic checks out, about 12, 56 and 70 minutes. One fig3b
+      model (about 12 minutes) or one fig5b split would test part of the criterion.
+    response: Blocked with fig5b, whose timing is now printed in the notebook.
+  - claim: fig5e-aged-cohort
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 92).
+    response: No change to the outcome or the analysis.
+  - claim: supp6-corrected-ne-model
+    agrees: false
+    outcome: blocked
+    reason: The reason is plausible, but the timing (1.6 s per batch) was measured outside the notebook
+      and no printed output shows it. The arithmetic checks out, about 12, 56 and 70 minutes. One fig3b
+      model (about 12 minutes) or one fig5b split would test part of the criterion.
+    response: The notebook now prints the timing (1.17 s per batch; about 50 minutes for one split and
+      seed), and the criterion asks, as fig5b, for several splits and seeds, so the claim stays blocked
+      as too_large.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Shown, and critical is right. Cell 8 shows the three sub-22708 legacy files with raw data
+      identical to one depth field (r = 1.000), frame intervals 5.00, 5.00 and 3.00 times shorter than
+      the depth file, and fluorescence 328-620, 416-650 and 348-814 s against treadmill to 1,808, 1,604
+      and 1,769 s and predictions to 1,785, 1,583 and 1,748 s; cell 7 shows the duplication. This is one
+      recording deposited as two, with signals on different clocks, and nothing labels it. Version 0.260610.2136
+      is the version run; no fixed_in is given. The output label finding-legacy-plane-clock does not exist
+      in the notebook, the cells having no tags. The statement says the pupil runs to 1,808, 1,604 and
+      1,769 s, but cell 8 prints the treadmill and prediction spans, not the pupil span.
+    response: Severity kept. The tag is in the cell's metadata in the entry and in the executed notebook;
+      the cell now also names it in a first comment line. Cell 8 now prints the pupil span (317-1808,
+      406-1604 and 336-1769 s) and that each plane is identical over its whole raw series to the depth
+      field, not only over the first 3,000 samples. No fixed_in, as 0.260610.2136 is the only published
+      version of the dandiset and the draft has not changed since it was published.
+  - finding: 2
+    agrees: true
+    reason: Shown, and critical is right. Cells 7 and 13 show six segregated-ROI GRAB-NE fields identical
+      to six legacy files (rank r 1.0, identical True). The identity check covers only the first 3,000
+      raw samples, where the statement says identical raw data. One recording deposited as two inflates
+      pooled counts silently. Version 0.260610.2136 is the version run; no fixed_in is given. The output
+      label finding-duplicate-fields does not exist in the notebook, the cells having no tags.
+    response: Severity kept. Cell 13 now compares a digest of each whole raw series, and all six pairs
+      are identical over every sample with equal frame counts (6,800 to 28,000). The tag is in the cell's
+      metadata and is now also named in a first comment line. No fixed_in, for the reason given for finding
+      1.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. Only the proposed change of outcome for supp5d-deconvolved-fast-clearance and the
+    analysis behind it in the full executed notebook of the round-2 revision (cells 81, 100 and 108 to
+    110), with the helper module, the claims file and the attempt record. Nothing else was reviewed. Its
+    report is transcripts/neyhart-2026/verifier-3-report.md.
+  results:
+  - claim: supp5d-deconvolved-fast-clearance
+    agrees: false
+    outcome: partially_reproduced
+    reason: I would keep partially_reproduced (assumed). The fit without an offset is allowed, as the
+      fig4d criterion counts a result under a reading, and the reason for free-offset fits concerns the
+      axon fit. But the deconvolved traces come from the supp5b criterion, which leaves lambda open over
+      a decade either side and counts as reproduced only under all readings, and the supp5d criterion
+      does not narrow the range. At lambda x10 with T_off by area the fit without an offset gives 0.72
+      s (10 s window) and 0.87 s (20 s window), above 0.45 s but below the raw NE tau, the claims file's
+      definition of partially reproduced. The proposal mentions the x10 result but does not let it
+      count. The lambda centre departs from the claims file, which centres it on the value that
+      minimizes ringing; as ringing falls with lambda, that centre would probably be higher, where tau
+      is longer, so the departure favours the proposed result. Tau is at most 0.45 s without an offset
+      at every lambda only under the swapped T_off (0.19 to 0.32 s), which I argued against in round 1.
+      This replaces my round-2 recommendation, made on the x1 result alone. The supp5d criterion says
+      neither under a reading nor under the readings; if only one lambda is to be judged, the outcome
+      would be reproduced (assumed) at x1 and x0.1 with T_off by area, without an offset.
+    response: Outcome kept at partially_reproduced and the proposal left, with the verifier's view added
+      to its reason. The deviation, the result cell, the summary and the README now say the proposal was
+      not agreed and why. The ambiguity in the criterion (one lambda or all) is added to
+      questions/neyhart-2026.yaml for a reader.

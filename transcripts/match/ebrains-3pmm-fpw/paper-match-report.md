@@ -1,0 +1,6 @@
+I gave the one paper a verdict of **primary**. The match file passes `python tools/paper_match.py validate`.
+
+**doi:10.1162/netn_a_00202** ("Parcellation-induced variation of empirical and simulated brain connectomes at group and subject levels")
+- **Deciding evidence:** the paper's Methods say "connectome data have been made available elsewhere ( … https://doi.org/10.25493/81EV-ZVT …)". DataCite shows that DOI is the 2021 first release of this same EBRAINS dataset. It has the same title ("Parcellation-based structural and resting-state functional brain connectomes of a healthy cohort") and the same authors (Domhof, Jung, Eickhoff, Popovych). 3PMM-FPW is the v1.2 release from 2025, and its DataCite record lists the paper as `IsDocumentedBy`.
+- **Fit with the metadata:** the paper uses connectomes from 200 subjects in the HCP S1200 release, built with 19 parcellations. The dataset holds connectomes for 200 Human Connectome Project subjects in 20 parcellation zip files. The extra one is Julich-Brain (414 regions), which the paper's text never mentions.
+- **Uncertain:** the v1.2 files may differ in detail from the 2021 release the paper used. I did not open any data file to check, and I noted this in the `reason` field.

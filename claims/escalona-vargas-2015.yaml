@@ -1,0 +1,346 @@
+# Claims for Escalona-Vargas, Govindan, Furdea, Murphy, Lowery & Eswaran (2015), PLoS ONE
+# 10(10):e0140894, on PhysioNet mmgdb (1.0.0).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-03, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC4624716, JATS
+# flattened to paper/10.1371-journal.pone.0140894.txt). Main text, Methods, Table 1, the
+# figure legends and the Discussion. The paper has no supplement. No PDF was supplied, so
+# Figures 1 to 6 were not seen, only their legends and the sentences that cite them. The
+# table of average delays and speeds for subject 202 (Fig 3c) is printed only in the figure
+# and its values are not in the text; no claim rests on them.
+#
+# Code read: none. The paper links no code and names no software. The box plot legends
+# ("whiskers extensions are the most extreme data points", "+" markers for outliers) and the
+# phrase "Tukey's least significant difference correction" read like MATLAB's boxplot and
+# multcompare, but the paper does not say so.
+#
+# Data the paper used: 36 women at term (37 to 40 weeks) presenting at the Labor and
+# Delivery triage unit of UAMS, each recorded once for about 20 minutes, seated and leaning
+# forward into the 151 channel SARA magnetometer array, at 250 Hz. 25 recordings were
+# processed; 11 were excluded (5 without detectable uterine burst activity, 6 for technical
+# reasons). Table 1 lists the 25 by subject ID (202 to 237) with gestational age, minutes of
+# data analyzed after processing, cervical dilation, effacement and station, and days to
+# delivery. Measured: uterine MMG on 151 channels, with sensor positions needed for the
+# centers of gravity. The PhysioNet record describes uterine MMG from 25 subjects recorded
+# with SARA at UAMS, about 20 minutes each, matching the 25 processed recordings.
+#
+# The pipeline (Methods, Recordings, paragraphs 1 to 3): downsample to 32 Hz; band pass
+# 0.1 to 1 Hz; notch 0.25 to 0.35 Hz; exclude maternal movement (Govindan et al., ref 25);
+# detect contractile patterns per sensor with wavelet and Hilbert transforms (ref 26); split
+# the sensors into four quadrants; non-overlapping 30 s windows; a window is active in a
+# quadrant when more than 20% of its sensors show a contractile pattern; in each active
+# window a center of gravity (CoG) per sample per quadrant; delay between the CoG of two
+# quadrants by time shifted cross-correlation (Furdea et al., ref 24), tested by bootstrap
+# (ref 27); delays within -0.5 to 0.5 s are "without delay" and get no speed; speed is the
+# distance between the average CoGs of the two quadrants divided by the absolute delay.
+# Comparisons between quadrant pairs use Kruskal-Wallis and "Tukey's least significant
+# difference correction with 99% CI".
+#
+# Quadrant layout, read from the text: Q1-Q2 and Q3-Q4 are horizontal pairs, Q1-Q4 and
+# Q2-Q3 vertical, Q1-Q3 and Q2-Q4 crossed (Results, paragraph 4), and Q3-Q4 is the lower
+# horizontal pair (Discussion, paragraph 5). So Q1 and Q2 are upper, Q3 and Q4 lower, Q1
+# above Q4 and Q2 above Q3.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Left and right of the quadrants. Fig 3a ("Front view of the SARA sensors") fixes it but
+#     was not seen. Readings: (a) Q1 upper on the subject's right; (b) Q1 upper on the
+#     subject's left. This swaps Q1-Q4 with Q2-Q3 and Q1-Q3 with Q2-Q4.
+#   - Where the quadrants are split. Readings: (a) at the midpoints of the range of sensor
+#     positions in the two in-plane axes; (b) at the medians of sensor positions, so each
+#     quadrant has about the same number of sensors.
+#   - Filter design for the band pass and notch (type, order, phase). A standard choice
+#     (zero-phase Butterworth); it is unlikely to change the outcome.
+#   - Movement exclusion (ref 25) and contraction detection (ref 26) are given only by
+#     citation. The author follows the cited methods where they can be read; where they
+#     cannot be applied, readings are (a) the cited method as far as it is described; (b) no
+#     movement exclusion, and burst detection by thresholding the Hilbert envelope of the
+#     filtered signal, with the threshold stated.
+#   - What the CoG time series is that is cross-correlated. The abstract and Methods call it
+#     the "signal strength at each sample" and a weighted average of location. Readings: (a)
+#     the quadrant's activity weighted by sensor, a scalar time series of signal strength,
+#     as in ref 24; (b) the CoG coordinates over time. And the weights: (i) absolute signal
+#     amplitude; (ii) squared amplitude.
+#   - Maximum lag of the cross-correlation. Not given; the example delays reach 16 s, so the
+#     lag range must allow at least that. Readings: (a) up to 20 s; (b) the whole 30 s window.
+#   - Whether the bootstrap test (ref 27) must pass for a delay to count, and at what level.
+#     Readings: (a) delays kept only when significant at 0.05 by the bootstrap; (b) all
+#     cross-correlation peaks kept.
+#   - Active windows for a pair: the Methods need the 20% condition in each quadrant of the
+#     pair ("from both quadrants"); that reading is used. The "< 20%" class is "at least one
+#     but less than 20% of the sensors from both quadrants". Readings: (a) each quadrant has at
+#     least one active sensor and at least one quadrant is at or below 20%; (b) both quadrants
+#     have at least one active sensor and both are under 20%, mixed windows falling in neither
+#     class.
+#   - Distance. The CoG positions are averaged over each active window (Fig 3b plots a
+#     distance per connection). Readings: (a) Euclidean distance in 3D sensor coordinates;
+#     (b) in the 2D projection onto the array plane.
+#   - The grand average speed per subject (Fig 4a). Readings: (a) mean over all segments with
+#     delay of all pairs; (b) mean of the six pair means.
+#   - The post hoc test. Readings: (a) Tukey-Kramer comparisons of Kruskal-Wallis mean ranks
+#     at family-wise alpha 0.01; (b) Fisher's least significant difference on mean ranks at
+#     alpha 0.01, uncorrected.
+#
+# Tolerances. No spread is printed for the reported numbers, so 10% of the value is used; for
+# ranges, 10% of each bound. Counts of subjects are exact.
+#
+# Statistics. The paper prints no p-values. The bound 0.01 recorded for its three tests is the
+# level implied by its "99% CI" for the pairwise comparisons.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0140894
+claims:
+- id: cohort
+  statement: Of 36 recordings, 25 were processed (5 excluded for no detectable uterine burst
+    activity, 6 for technical reasons); the 25 subjects were at 37 to 40 weeks of gestation,
+    15 of them delivering 3 days or fewer (as printed, "≤ 3 days") after the recording.
+  source: Results, paragraph 1; Table 1
+  quote: Out of the 36 recordings from pregnant subjects, we successfully processed 25 data sets.
+    Eleven datasets were excluded for the following reasons ... The gestation ages ranged from 37
+    weeks to a maximum of 40 weeks with 15 subjects delivering ≤ 3 days from the SARA measurement
+  expected:
+  - quantity: subjects processed
+    value: 25
+    tolerance: 0
+  - quantity: subjects delivering within 3 days
+    value: 15
+    tolerance: 0
+  criterion: The 25 subjects of Table 1 are matched to the dataset by subject ID and
+    gestational age (Table 1). The count within 3 days is taken from Table 1 where the
+    dataset lacks days to delivery. Table 1 itself lists 16 subjects at 3 days or fewer and 15
+    at fewer than 3; readings (a) at most 3 days, giving 16 from Table 1, and (b) fewer than 3
+    days, giving 15. The 11 excluded recordings are not described as deposited.
+- id: example-subject-202
+  statement: In subject 202, most connections with a delay link Q1, Q3 and Q4; the crossed
+    pairs have larger CoG distances than the horizontal and vertical pairs; delays range from 1
+    to 16 s and distances from 11 to 26 cm.
+  source: Results, paragraph 2; Figure 3a and 3b; Discussion, paragraph 2
+  quote: In this example majority of the connections appears to link quadrants Q1, Q3 and Q4 ...
+    It can be seen from the figure that the across quadrant pairs had the higher values of
+    distances as compared to the horizontal and vertical pairs. The delay values ranged from 1-16 s
+    and the distances of propagation ranged from 11-26 cm in this example
+  expected:
+  - quantity: shortest delay, subject 202
+    value: 1
+    tolerance: 0.1
+    unit: s
+  - quantity: longest delay, subject 202
+    value: 16
+    tolerance: 1.6
+    unit: s
+  - quantity: shortest CoG distance, subject 202
+    value: 11
+    tolerance: 1.1
+    unit: cm
+  - quantity: longest CoG distance, subject 202
+    value: 26
+    tolerance: 2.6
+    unit: cm
+  criterion: Pipeline as in the opening comment, on subject 202, segments with delay only.
+    Reproduced when the delay and distance ranges fall within the widened ranges (0.9 to 17.6 s,
+    9.9 to 28.6 cm), the pairs among Q1, Q3 and Q4 (Q1-Q3, Q1-Q4, Q3-Q4) hold more than half of
+    the segments with delay, and the crossed pairs have the larger distances. The paper gives no
+    measure for the last part; readings (a) the median distance of each crossed pair exceeds that
+    of every horizontal and vertical pair; (b) the crossed-pair distances exceed 20 cm and the
+    horizontal and vertical ones do not, as Discussion paragraph 2 describes this example
+    ("greater than 20 cm as compared to the horizontal or the vertical ones"). "Majority" is read
+    as more than half. Partially reproduced when the ranges hold and one of
+    the other two parts fails. The readings of the opening comment apply.
+- id: fig4a-speed-range
+  statement: The per-subject average propagation speeds over all quadrant pairs range from 1.3 to
+    9.5 cm/s.
+  source: Results, paragraph 4; Figure 4a
+  quote: The grand average and standard deviation of speed for each of the 25 subjects for all the
+    pairwise combinations are shown in Fig 4a . The average values ranged from 1.3-9.5 cm/s
+  expected:
+  - quantity: lowest subject average speed
+    value: 1.3
+    tolerance: 0.13
+    unit: cm/s
+  - quantity: highest subject average speed
+    value: 9.5
+    tolerance: 0.95
+    unit: cm/s
+  criterion: Speed per segment with delay as the distance between the window-averaged CoGs over
+    the absolute delay; per subject the grand average under readings (a) and (b) of the opening
+    comment. Reproduced when the smallest and largest subject averages are within tolerance
+    (all averages inside 1.17 to 10.45 cm/s) under one reading.
+- id: fig4b-median-speeds
+  statement: The medians across subjects of the average speed per quadrant pair are 4.03 (Q1-Q2),
+    4.44 (Q1-Q3), 2.36 (Q1-Q4), 3.30 (Q2-Q3), 4.06 (Q2-Q4) and 2.36 (Q3-Q4) cm/s.
+  source: Results, paragraph 4; Figure 4b
+  quote: 'Fig 4b shows the average speed in each quadrant pair across subjects and the median of
+    this quantity as marked in the box plot has the following values in cm/s: 4.03 (Q1-Q2); 4.44 (
+    Q1-Q3 ); 2.36 ( Q1-Q4 );3.30 ( Q2-Q3 ); 4.06 ( Q2-Q4 ); 2.36 ( Q3-Q4 )'
+  expected:
+  - quantity: median speed Q1-Q2
+    value: 4.03
+    tolerance: 0.403
+    unit: cm/s
+  - quantity: median speed Q1-Q3
+    value: 4.44
+    tolerance: 0.444
+    unit: cm/s
+  - quantity: median speed Q1-Q4
+    value: 2.36
+    tolerance: 0.236
+    unit: cm/s
+  - quantity: median speed Q2-Q3
+    value: 3.30
+    tolerance: 0.33
+    unit: cm/s
+  - quantity: median speed Q2-Q4
+    value: 4.06
+    tolerance: 0.406
+    unit: cm/s
+  - quantity: median speed Q3-Q4
+    value: 2.36
+    tolerance: 0.236
+    unit: cm/s
+  criterion: Per subject and pair the mean speed over that pair's segments with delay; subjects
+    without such a segment for a pair have no speed and are left out of that pair (the paper
+    does not say so, but no speed is defined for them). The median over subjects per
+    pair. Reproduced when all six are within tolerance under one combination of the readings
+    in the opening comment (the left-right reading relabels the pairs); partially reproduced
+    when four or five are.
+- id: fig4b-no-difference-within-orientation
+  statement: Speeds do not differ significantly between the two horizontal pairs (Q1-Q2 and
+    Q3-Q4), the two vertical pairs (Q1-Q4 and Q2-Q3) or the two crossed pairs (Q1-Q3 and
+    Q2-Q4).
+  source: Results, paragraph 4; Figure 4b; Discussion, paragraph 2
+  quote: After the multiple pairwise test (99% CI), we found no significant differences between
+    horizontal (i.e., Q 1 − Q 2 and Q 3 − Q 4), vertical (i.e., Q 1 − Q 4 and Q 2 − Q 3) or
+    crossed pairwise combinations (i.e., Q 1 − Q 3 and Q 2 − Q 4)
+  statistics:
+  - test: Kruskal-Wallis with Tukey's least significant difference correction
+    p: 0.01
+    p_relation: ">"
+    corrected: Tukey's least significant difference, 99% CI
+    n: per-subject average speeds of 25 subjects in six quadrant pairs
+  depends_on:
+  - fig4b-median-speeds
+  criterion: A claim of absence, judged on the paper's test. A Kruskal-Wallis test over the six
+    pairs of per-subject average speeds (as in fig4b-median-speeds), followed by pairwise
+    comparisons of mean ranks with 99% intervals. As a claim of absence it is judged on one
+    test, post hoc reading (a) of the opening comment, Tukey-Kramer, the reading that matches
+    "Tukey's" and "correction"; reading (b) is shown as a variant. Reproduced when none of the
+    three within-orientation comparisons (Q1-Q2 against Q3-Q4, Q1-Q4 against Q2-Q3, Q1-Q3
+    against Q2-Q4) is significant at 0.01; not reproduced when any is. The mean rank
+    differences are reported either way. The left-right reading only relabels pairs within
+    an orientation and does not change this outcome.
+- id: fig4b-crossed-differ
+  statement: Speeds in the vertical pair Q1-Q4 and in the horizontal pair Q3-Q4 differ
+    significantly from both crossed pairs (Q1-Q3 and Q2-Q4).
+  source: Results, paragraph 4; Figure 4b
+  quote: However, significant differences can be observed between one of the vertical pair Q 1 − Q
+    4 with the crossed pair combinations, Q 1 − Q 3 and Q 2 − Q 4. Also, one of the horizontal
+    pairwise Q 3 − Q 4 combination is significantly different from both the crossed combinations
+  statistics:
+  - test: Kruskal-Wallis with Tukey's least significant difference correction
+    p: 0.01
+    p_relation: "<"
+    corrected: Tukey's least significant difference, 99% CI
+    n: per-subject average speeds of 25 subjects in six quadrant pairs
+  depends_on:
+  - fig4b-median-speeds
+  criterion: The same test as fig4b-no-difference-within-orientation. Reproduced when all four
+    comparisons (Q1-Q4 against Q1-Q3 and Q2-Q4; Q3-Q4 against Q1-Q3 and Q2-Q4) are significant
+    at 0.01 with the crossed pairs faster (the direction is read from the medians of Fig 4b,
+    Results paragraph 4), under one post hoc reading; partially reproduced
+    when two or three are. Under left-right reading (b) the vertical pair is the one labelled
+    Q2-Q3 in reading (a).
+- id: fig5-more-active-q3q4
+  statement: Segments with contractile activity in more than 20% of sensors of both quadrants
+    are most numerous in the lower horizontal pair Q3-Q4.
+  source: Results, paragraph 5; Figure 5
+  quote: For the case of>20% of active sensors (dark bars) we observed a higher number of
+    segments with contractile activity in Q 3 − Q 4
+  criterion: Per subject and pair, the count of 30 s windows with more than 20% of sensors active
+    in both quadrants. No test is reported. Readings for "higher" (a) the total over subjects
+    is larger for Q3-Q4 than for each other pair; (b) the median over subjects is. Reproduced
+    when it holds under one reading; the counts of the "< 20%" class are reported as well.
+- id: fig6a-more-delay-q3q4
+  statement: Segments with a detectable delay are most numerous in the lower horizontal pair
+    Q3-Q4, indicating more propagation along the lower abdomen.
+  source: Results, paragraph 6; Figure 6a; Discussion, paragraph 5
+  quote: Again in this case, we observed higher number of segments with delay (light bars) in Q 3
+    − Q 4 combination
+  criterion: Per subject and pair, counts of active segments with |delay| over 0.5 s (with
+    delay) and of those with |delay| of 0.5 s or less (without delay; "in the interval of -0.5 to
+    0.5 s", Methods, Recordings, paragraph 3). No test is reported for this panel. Reproduced when the total over
+    subjects of segments with delay is larger for Q3-Q4 than for every other pair (reading (a)),
+    or the median over subjects is (reading (b), the quantity of Fig 6b), under one combination
+    of the readings in the opening comment.
+- id: fig6b-delay-count-test
+  statement: The number of segments with delay per subject differs significantly between Q3-Q4
+    and every other pair except Q1-Q4.
+  source: Results, paragraph 6; Figure 6b
+  quote: Based on the multiple pairwise test (99% CI), we found significant difference in the
+    number of segments with delay between Q 3 − Q 4 and all other quadrant pairs except with Q 1
+    − Q 4 combination
+  statistics:
+  - test: Kruskal-Wallis with Tukey's least significant difference correction
+    p: 0.01
+    p_relation: "<"
+    corrected: Tukey's least significant difference, 99% CI
+    n: counts of segments with delay of 25 subjects in six quadrant pairs
+  depends_on:
+  - fig6a-more-delay-q3q4
+  criterion: Kruskal-Wallis over the six pairs of per-subject counts of segments with delay
+    (zeros included), then pairwise comparisons of mean ranks at 0.01 (post hoc readings (a)
+    and (b)). Reproduced when Q3-Q4 differs significantly, with more segments, from Q1-Q2,
+    Q1-Q3, Q2-Q3 and Q2-Q4, and not from Q1-Q4; partially reproduced when it differs from at
+    least two of those four. Under left-right reading (b) the exception is the pair labelled
+    Q2-Q3 in reading (a), the vertical pair sharing a quadrant with Q3-Q4 on the same side.
+- id: multidirectional-propagation
+  statement: Propagation with delay is observed between both vertical and horizontal quadrant
+    pairs, consistent with multidirectional propagation.
+  source: Discussion, paragraph 1; Figure 6a
+  quote: With our four-quadrant approach the average values of speed in our MMG recordings fall
+    within the same range as reported by them with propagation observed between both vertical
+    and horizontal quadrants confirming their report on multidirectional propagation
+  depends_on:
+  - fig6a-more-delay-q3q4
+  criterion: No measure is given beyond the counts of Fig 6a and the speeds of Fig 4b, which has
+    a median for every pair. Reproduced when, summed over subjects, every horizontal and
+    vertical pair (Q1-Q2, Q3-Q4, Q1-Q4, Q2-Q3) has segments with delay. The counts are reported
+    as they are.
+- id: high-speed-outliers
+  statement: Two segments gave high speeds of up to 40 cm/s, both with delays close to the 0.5 s
+    boundary and about 20 cm between the centers of activity.
+  source: Discussion, paragraph 4
+  quote: Even with the current threshold settings there were two instances where we observed
+    relatively high speed up 40 cm/sec and a closer inspection showed that the delays were close to
+    the 0.5 s boundary with a distance of 20 cm between the centers of activity
+  expected:
+  - quantity: segments with high speed
+    value: 2
+    tolerance: 0
+  - quantity: highest segment speed
+    value: 40
+    tolerance: 4
+    unit: cm/s
+  criterion: Over all segments with delay of all subjects. The paper does not say what "relatively
+    high" means or how close "close to the 0.5 s boundary" is; the bounds below are the
+    reader's, not the paper's. Readings (a) speeds above 20 cm/s, twice the highest subject
+    average; (b) above 30 cm/s. Reproduced when, under one reading, exactly two segments
+    qualify, the highest speed is within tolerance, and both have |delay| under 1 s and a
+    distance of 18 to 22 cm (20 cm with 10%).
+checks:
+- date: 2026-12-03
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig6a-more-delay-q3q4. Counted a |delay| of exactly 0.5 s as with delay; the Methods (Recordings, paragraph 3) put the interval -0.5 to 0.5 s in the without-delay class and compute speed only outside it. Now over 0.5 s is with delay, 0.5 s or less without.
+  - fig6a-more-delay-q3q4. Added reading (b), the median over subjects, which is the quantity Fig 6b plots, as fig5-more-active-q3q4 already allows.
+  - multidirectional-propagation. Removed the one-tenth bound on vertical pairs, a threshold the criterion said was the reader's; the paper states only that propagation was observed between both vertical and horizontal quadrants.
+  - fig4b-no-difference-within-orientation. A claim of absence is judged on one test, and the criterion ran both post hoc readings without saying how they combine. Now judged on reading (a), Tukey-Kramer, which matches "Tukey's ... correction", with (b) shown as a variant.
+  - example-subject-202. The median comparison of distances was written as if it were the paper's method; it is now named as a reading, with reading (b) from Discussion paragraph 2 (crossed distances over 20 cm in this example), and Discussion paragraph 2 is added to the source.
+  - fig4a-speed-range. Dropped "within the physiological range" from the statement; it comes from the Abstract, not the quoted Results sentence, and nothing tests it.
+  - cohort. The statement said "within 3 days"; the paper prints "≤ 3 days". Wording aligned; the 15 against 16 from Table 1 stays in the criterion's readings.
+  - fig4b-crossed-differ. Said where "crossed pairs faster" comes from (the Fig 4b medians), since the Results state only that the pairs differ.
+  - fig4b-median-speeds. Said that leaving out subjects without a segment with delay in a pair is not stated in the paper.
+  - high-speed-outliers. Said that the 20 and 30 cm/s readings and the 1 s bound on delay are the reader's, not the paper's.
+  - Opening comment. The "< 20%" class had one reading; added reading (b), both quadrants under 20%.
+  - Open. The paper prints no p-values; the 0.01 bounds under statistics are the level implied by its "99% CI", as the opening comment says. Kept, since the schema needs p or ci.
+  - Open. Fig 3a, which fixes the left and right of the quadrants and shows the subject 202 example, was not available (no PDF), so the left-right readings remain.

@@ -1,0 +1,177 @@
+# Questions from attempt valero-2022-02 (author, 2026-12-03) about the claims file claims/valero-2022.yaml.
+# Each is asked under docs/protocol.md, Author, step 1.6. The claims file was written without the supplement
+# (Materials and Methods, figs. S1 to S15), which is now under paper/, and when the dandiset held pulse times in
+# two sessions and no cell types. The attempt applied the criteria as written and showed the supplement's readings
+# as variants where they could be run.
+dandiset: "000568"
+paper: doi:10.1126/science.abm1891
+questions:
+- claim: fig2b-theta-trough-gain
+  asked: 2026-12-03
+  question: The criterion takes theta phase from the LFP channel with the largest ripple power, filtered at 6 to 10
+    Hz. The supplement takes it from the stratum oriens channel with the highest theta power, filtered at 6 to 12
+    Hz, and groups the pulses in 45 degree bins classified as trough or peak. Should the criterion follow the
+    supplement?
+  passage: Supplement, Materials and Methods, Theta phase locking, "LFP from CA1 stratum oriens (highest theta power
+    channel above the CA1 pyramidal layer) was band-pass filtered (6-12 Hz)"; Optogenetic light stimulation
+    analysis, "pulses were grouped in 45 deg phase bins, and subsequently classified as 'Trough' or 'Peak'".
+  why: The phase reference decides which half of the cycle is the trough. As written the trough gain is not higher
+    (p = 0.097); with the highest-theta channel at 6 to 12 Hz the peak half is higher (p = 1.7e-3). Neither
+    reproduces the claim, but the criterion's channel is not the paper's.
+  answer: Changed. The supplement fixes the phase reference the criterion lacked, "LFP from CA1 stratum oriens
+    (highest theta power channel above the CA1 pyramidal layer) was band-pass filtered (6-12 Hz)", and the
+    grouping, "pulses were grouped in 45 deg phase bins, and subsequently classified as 'Trough' or 'Peak'".
+    The criterion now takes phase from that channel at 6 to 12 Hz, at each pulse onset (the Methods take the
+    phase "for each timestamp where ... a light pulse occurred"), puts the four 45 degree bins beyond +-90
+    degrees from the filtered peak in the trough half, and uses the high light-responsive cells (see the fig1i
+    answer). The test, two-sided Wilcoxon signed-rank at p < 0.05 with trough gain higher, is unchanged.
+  answered: 2026-12-03
+- claim: figs11-place-cell-fraction
+  asked: 2026-12-03
+  question: The claims header fixes place fields by the buzcode defaults (peak at least 2 Hz, 5% to 60% of the
+    track). The supplement defines them as fields of 8.75 to 75 cm with a peak of at least 3 Hz and a spatial
+    coherence above 0.7, from maps of times with speed above 1 cm/s. Should the header and the criteria of the
+    place-field claims (figs11, fig2e, figs12, fig3a, fig3c, fig3e, fig3f, fig3g, fig4c, fig4d) use the
+    supplement's rule?
+  passage: Supplement, Materials and Methods, Place field analysis, "Place fields cleared all criteria when they
+    were between 8.75 cm and 75 cm wide, had a minimum peak firing rate of 3 Hz and a spatial coherence > 0.7".
+  why: The place-cell fractions are 64.5% and 58.9% with the header's rule and 49.5% and 46.7% with the
+    supplement's, against 73% and 71%; the outcome of figs11 is partially reproduced either way, but every claim
+    that splits place and non-place cells rests on the rule.
+  answer: Changed. The header followed buzcode defaults because the supplement was missing; its Place field
+    analysis now sets the rule, "Place fields cleared all criteria when they were between 8.75 cm and 75 cm
+    wide, had a minimum peak firing rate of 3 Hz and a spatial coherence > 0.7", with 2.2 cm bins, 2-bin
+    smoothing, speed above 1 cm/s and boundaries at 20% of the peak. The header now states this rule, which
+    every place-field claim inherits; coherence is not defined there, so the usual neighbour-correlation
+    definition is named. The expected values and the chi-squared rule of figs11 are unchanged.
+  answered: 2026-12-03
+- claim: cohort-counts
+  asked: 2026-12-03
+  question: The header takes pyramidal cells as units below 5 Hz in the first epoch because the files carried no
+    cell type, and several criteria say "the two sessions with pulse times". This version of the dandiset carries
+    the lab's CellExplorer types (the paper's classification, fig. S4A) and pulse times, uLED codes and laps in 24
+    sessions; its description says the paper's counts come from the 19 fCamk1 and fCamk3 sessions. Should the
+    criteria use the deposited types and those sessions?
+  passage: Supplement, fig. S4A, "Units (n = 966, n = 4 mice) were classified ... putative excitatory cells
+    (n = 822, PYR cells) and inhibitory interneurons (n = 144, INT)"; main text, paragraph 2, "n = 822 pyramidal
+    neurons in four mice; 43.3 ± 8.37 pyramidal neurons per session".
+  why: The rate rule gives 1275 cells over 27 sessions; the deposited types give exactly 822, 43.26 ± 8.38 per
+    session, over the 19 sessions of two mice. The attempt used the deposited types and those sessions for every
+    later claim, as a stated deviation.
+  answer: Changed. The rate rule stood in for a classification the files lacked; the paper's own is in the
+    supplement (Unit clustering and neuron classification) and fig. S4A, "putative excitatory cells (n = 822,
+    PYR cells) and inhibitory interneurons (n = 144, INT)". The header now takes pyramidal cells and
+    interneurons from the deposited types, keeping the rate rule only where none is deposited, as a deviation,
+    and criteria no longer name the two sessions of the first data check, only the sessions with pulse times
+    and laps. The paper does not name its sessions, but 822 over 43.3 per session implies 19, so cohort-counts
+    gains reading (c), the sessions the dandiset's description names as those of the paper's counts. The
+    expected values, including 4 mice, are unchanged.
+  answered: 2026-12-03
+- claim: fig1i-swr-decrease
+  asked: 2026-12-03
+  question: The criterion uses every light-responsive pyramidal cell. The supplement says that only the cells that
+    doubled their rate during stimulation ("high light-responsive", 485 of 611) went into further analysis, which
+    matches the n = 485 of Fig. 1I. Should this criterion, and those of the later light analyses (fig2e, figs12,
+    fig3c, fig3e to fig3g, fig4d), use that subset?
+  passage: Supplement, fig. S4D and fig. S11E, "Of the 611 responsive cells, those cells that doubled their rate
+    during μLED stimulation (evoked rate/ control rate > 2) were classified as 'High light-responsive' neurons and
+    were included in further analysis, whereas the remaining weakly light-responsive cells (n = 126) ... were
+    excluded".
+  why: The subset is 542 of 608 cells here; fig1i is reproduced either way, but the population of the later claims
+    differs from the paper's.
+  answer: Changed. Fig. S4D and fig. S11E say the cells with "evoked rate/ control rate > 2" were "included in
+    further analysis", and 611 minus 126 is the n = 485 of Fig. 1I, so the criterion misread the population.
+    The header now defines high light-responsive cells, and fig1i, fig2b, fig2e, figs12 (through fig2e),
+    fig3c, fig3e to fig3g, fig3h and fig4d use them. fig3c now reads the denominator per running direction as
+    well, since 2 x 485 minus the 553 place fields of fig. S11E is the paper's 417. fig1e and figs11 keep all
+    responsive cells, as the main text counts 611 and splits light-responsive and nonresponsive neurons; fig3a
+    keeps every tested cell.
+  answered: 2026-12-03
+- claim: figs9-excitatory-vs-inhibitory-swr
+  asked: 2026-12-03
+  question: The criteria of figs9, fig3h-position-decoding, fig4ef-assemblies and fig4gh-replay say only that the
+    claim needs methods "in the supplement" (or cell types, for figs9). The supplement and the cell types are now
+    available. Can the reader write their criteria from the supplement?
+  passage: Supplement, Materials and Methods, Position prediction analysis, Assembly analysis and Bayesian decoding;
+    fig. S9B legend.
+  why: The attempt tested these four claims with criteria it wrote from the paper and marked them as resting on
+    assumptions; a reader's criteria would bind the next attempt.
+  answer: Changed. The four criteria now come from the supplement. figs9 compares the SPW-R peak fold change
+    (rate at the peak over the rate 0.5 to 0.1 s before, fig. S9B) of the paper's pyramidal cells and
+    interneurons by Kruskal-Wallis, with the fig. S9B test recorded (P < 1e-7). fig3h follows Position
+    prediction analysis (single-neuron Max Corr, 70/30 lap splits, mean squared error) and the Fig. 3H tests.
+    fig4ef follows Assembly analysis (25 ms bins, Marchenko-Pastur, fast ICA, members above mean + 2 SD), with
+    chance as non-partner pairs (fig. S14A) and the Fig. 4F two-way ANOVA. fig4gh follows Bayesian decoding
+    (events of at least 100 ms with 5 cells, 20 ms bins, 1000 circular shuffles, the Methods' number over the
+    legend's 500) and the Fig. 4H Friedman and Tukey tests. Choices the supplement leaves open (the window at
+    the ripple peak, the significance cutoff of an event, the Friedman blocks) are named in each criterion.
+  answered: 2026-12-03
+- claim: fig3c-unmasked-fields
+  asked: 2026-12-03
+  question: The amended header finds light fields "by the same rule as the control fields", which includes a spatial
+    coherence above 0.7. The supplement gives that rule in Place field analysis, for rate maps of all running time,
+    and says in Optogenetic light stimulation analysis that for the place field analysis pulses were grouped in 5 cm
+    bins and the rate computed per uLED site. Should the light fields of fig3c (and of fig3e to fig3g, fig4d and
+    fig4gh, which rest on them) be found with the coherence rule on 2.2 cm light maps, or from pulse-based maps in 5
+    cm bins, with or without the coherence rule?
+  passage: Supplement, Materials and Methods, Optogenetic light stimulation analysis, "For the place field analysis,
+    pulses were grouped in 5 cm bins independently for left and right travels and the trial number. The firing rate
+    per cell and per μLED site was then computed (CCG)"; Place field analysis, "Place fields cleared all criteria
+    when they were between 8.75 cm and 75 cm wide, had a minimum peak firing rate of 3 Hz and a spatial coherence >
+    0.7".
+  why: A light map rests on the time inside the pulses of a cell's effective sites, about a quarter of the lap time.
+    On the unsmoothed map its coherence is rarely above 0.7 (median 0.123 for non-place cells) and 2.4% of high
+    light-responsive non-place cells have a light field; on the smoothed map nearly every map passes and 64.4% do,
+    against the paper's 69.3%; with 5 cm light maps 3.5% and 31.8%. The outcome of fig3c turns on the map and its bins,
+    and fig3e to fig3g, fig4d and fig4gh rest on the unmasked fields. The attempt took coherence on the smoothed map
+    (revised after the first verification round). The second verifier accepted fig3c and fig3e as reproduced only on
+    the condition of the smoothed map and the header's 2.2 cm bins; with 5 cm bins fig3c is not reproduced under
+    either coherence reading.
+- claim: fig1c-pulse-protocol
+  asked: 2026-12-03
+  question: The criterion asks the median interval of "each uLED with at least 1000 pulses" to lie within 0.27 to 0.66
+    s. The supplement says one shank per session was not stimulated and its pulses served as control epochs. In three
+    fCamk1 sessions uLED 8 of shank 3 has 1026 to 1541 pulses at intervals of 4.4 to 4.8 s, on a shank with 1376 to
+    2156 pulses against 37,000 to 59,000 on each other shank; two of the sessions label shank 3 non-stimulated. Should
+    the criterion count only the uLEDs of stimulated shanks?
+  passage: Supplement, Materials and Methods, Stimulation, "To generate equal number of stimulation and control epochs
+    in each daily session, one of the four shanks, randomly chosen in each session, was not stimulated"; main text,
+    paragraph 2, "so that stimulation of each site reccurred at ~0.3- to 0.6-s intervals".
+  why: As written the third part fails for these three uLEDs and the claim is partially reproduced; without the uLEDs
+    of the sparse shanks every uLED is within the range (216 of 216) and the claim would be reproduced. The verifier
+    of round 1 would give reproduced.
+- claim: figs11-place-cell-fraction
+  asked: 2026-12-03
+  question: The criteria of the light and place-field claims use "the sessions with pulse times and laps", which in
+    this version are 24 sessions of fCamk1, fCamk3 and fCamk5. The dandiset's description says the paper's unit
+    counts come from the fCamk1 and fCamk3 sessions, and their deposited types give exactly the paper's 822 pyramidal
+    cells. Should these criteria (figs11, fig3a and the other claims after fig1e) use the 19 fCamk1 and fCamk3
+    sessions?
+  passage: Main text, paragraph 2, "n = 822 pyramidal neurons in four mice; 43.3 ± 8.37 pyramidal neurons per
+    session"; supplement, fig. S4A, "putative excitatory cells (n = 822, PYR cells)"; the dandiset's description, "The
+    paper's unit counts (966 classified units, 822 putative pyramidal cells and 144 putative interneurons) come from
+    the fCamk1 and fCamk3 sessions".
+  why: The session set decides figs11, where the 24 sessions show a difference between responsive and non-responsive
+    cells (p < 0.0001) and the 19 sessions none (p = 0.28), because the fCamk5 sessions respond less and few of their
+    non-responsive cells are place cells. fig3a is p = 1.0e-6 over the 24 sessions and p = 0.045 over the 19.
+- claim: fig4d-light-unmasked-cofiring
+  asked: 2026-12-03
+  question: The statement says the relationship between SPW-R cofiring and spatial overlap "appears" with light for
+    pairs that include non-place cells, and fig4c says it is absent with control maps. The criterion asks only that
+    the correlation with the light maps be positive at p < 0.05. Should it also ask that the light-map correlation
+    exceed the control-map correlation of the same pairs?
+  passage: Main text, paragraph 7, "during optogenetic stimulation, the relationship between cofiring during SPW-Rs
+    and spatial overlap was revealed for unmasked place fields of non-place field pairs (Fig. 4C)".
+  why: With the light maps rho = 0.033 (p = 0.0498), which meets the criterion; the control maps of the same pairs
+    give rho = 0.054 (p = 1.0e-3), so the relationship is there without light and does not appear with it.
+- claim: cohort-counts
+  asked: 2026-12-03
+  question: The header's lines 2 to 6 still say that the supplement "could not be obtained" and that method details
+    come from the legends, buzcode and the lab's later code, while the amendment of 2026-12-03 (line 20) says the
+    criteria now follow the supplement, which is under paper/. Should the header's opening lines be brought in line
+    with the amendment?
+  passage: Supplement, Materials and Methods (the file under paper/), which the amended header cites for the cell
+    classification, place-field rule, high light-responsive subset, theta phase reference and the criteria of figs9,
+    fig3h, fig4ef and fig4gh.
+  why: No outcome turns on it, but a reader of the claims file is told that methods come from sources the amended
+    criteria no longer use. The second verifier reported the contradiction; the attempt does not edit the claims file.
