@@ -31,7 +31,7 @@
 #   - Figure 5 claims define search, redundant, repeat and error trials from the Results and
 #     label_trial_interval.m.
 #   - New claim, trialwise-rate-dwell-correlation (it was listed as missing by the last check).
-#   - The check of 2026-11-26 at the end is of the earlier file; this one awaits its own.
+#   - The check of 2026-11-26 at the end is of the earlier file; that of 2026-12-28 is of this one.
 #
 # Data the paper used. Eight male Long-Evans rats in two cohorts, each implanted with 30 tetrodes
 # in dorsal CA1, performing the same spatial memory task. A trial starts with a nosepoke at the
@@ -269,9 +269,12 @@ claims:
     are dropped. Actual and predicted waits are concatenated and smoothed with a 200-trial moving
     average. Open, whether "the occurrence rate calculated for that size" is (a) the rate of that
     bin (Methods) or (b) the rate of events of that size or larger (cumprev in the code); and
-    where early training ends, read as (i) the first 7 days with neurofeedback or (ii) the epochs
-    with cond_phase "early", if the files mark them. The code's other departures (pre-reward time
-    only, early epochs only, a 100-trial window) are variants. The paper gives no test and does
+    where early training ends, read as (i) the first 5 days with neurofeedback (the comment "early
+    conditioning days (first 5)" in dfs_RWsimulation.m part 1) or (ii) the epochs with cond_phase
+    "early", if the files mark them. Later NF trials are all those after the baseline ("For later
+    days", Methods). The code's other departures (baseline from pre-reward time only and from
+    early epochs only, a 100-trial window, waits plotted over the "early" and "late" phases
+    without the stable period) are variants. The paper gives no test and does
     not quantify "much faster". Reproduced when, in all four rats, the mean actual wait over the
     later trials is below the mean predicted wait; partially reproduced in three. The ratio of the
     two, and the fraction of later trials on which the smoothed actual wait lies below the
@@ -562,7 +565,10 @@ claims:
   - fig2b-control-timecourse
   criterion: Rates in 0.5 s bins aligned to reward as in fig2b-control-timecourse, for each trial
     type, the trigger SWR of NF trials excluded (Methods, Timewise SWR rate quantification; Figure
-    2B legend), bins with at least 100 trials. Part 1, in each manipulation rat the mean over the
+    2B legend), bins with at least 100 trials. As a variant, the online-detected SWRs of delay
+    trials are excluded too, as in the code's version of this plot without triggers
+    (dfs_rips_vsctrlrats_excltrig.m, the part after part 4). The paper does not quantify "high";
+    it is read here against the control cohort, which the next sentence contrasts. Part 1, in each manipulation rat the mean over the
     valid pre-reward bins is higher on NF than on delay trials, and higher on both than in the
     control rats' mean. Part 2, after reward the control cohort is higher than the manipulation
     cohort on both trial types. Open, which bins and which rats part 2 compares. Bins, (a) every
@@ -741,8 +747,8 @@ claims:
     over control and delay over control); as a variant the ratio of means of per-trial durations.
     The tolerance of 0.1 is wider than 10% because the paper gives a rounded word, "approximately
     half". Reproduced when all four corrected ranksums give p < 0.05 with NF shorter, both mixed
-    models give p < 0.05 with control longer, and both ratios are within tolerance under one
-    reading.
+    models give p < 0.05 with control longer, and both inset ratios are within tolerance (the text
+    cites the inset for "approximately half").
 - id: fig2s1h-control-dwell-increases
   statement: In the control cohort, the time spent at the center port after reward delivery
     tended to increase as subjects gained experience with the task.
@@ -769,12 +775,13 @@ claims:
   datasets:
   - '000629'
   criterion: Delay trials with an online suprathreshold event before reward and at least 2 s left
-    after it; SWR rate in 0.5 s bins from 0 to 10 s after the event, taken as the largest SWR of
-    the trial, with S.E.M., bins with more than 10 trials (Figure 2-figure supplement 1G legend;
+    after it; SWR rate in 0.5 s bins from 0 to 10 s after the event, taken as the largest
+    pre-reward SWR of the trial, with S.E.M., bins with more than 10 trials (Figure 2-figure supplement 1G legend;
     dfs_rips_vsctrlrats.m part 9). The event itself falls in the first bin, which is left out. The
     paper gives no test and does not say what the rate is compared with. "Extended" is read
     against the 2 s that every such trial has left (legend). Suppression is not extended when the
-    rate plus its S.E.M. reaches the reference in at least one bin between 0.5 and 2 s. Open, the
+    rate plus its S.E.M. reaches the reference in at least one bin between 0.5 and 2 s; this rule
+    is a reading, not the paper's, and an outcome that rests on it rests on an assumption. Open, the
     reference. Readings (a) the rat's mean pre-reward rate on all delay trials, (b) the mean of
     the same curve over its valid bins after 2 s. Reproduced when this holds in all four rats;
     partially reproduced in three.
@@ -1132,7 +1139,9 @@ claims:
     Figure 4G
   quote: we observed consistently enhanced representation of previous goal locations in replay
     events during the pre-reward period in both neurofeedback and delay trials within the
-    manipulation cohort
+    manipulation cohort ... we replicated the reduced prevalence of replay representing the
+    immediately previously visited arm and a slightly increased prevalence of replay of the arm
+    associated with the upcoming choice in both trial types of the manipulation cohort
   datasets:
   - '000629'
   depends_on:
@@ -1370,3 +1379,21 @@ checks:
   - Open. Whether the offline SWR threshold is taken over the whole epoch or over immobile times, and whether replay is classed by the 0.8 continuous probability of the Methods or by the code's max_state; both are named as readings in the claims that use them.
   - Open. The trigger delays per rat in the Methods and code (75, 100, 50, 50 ms) disagree with the Figure 1-figure supplement 1B legend (100, 50, 75, 75 ms); no claim rests on them.
   - Open. The sentence that pre- and post-reward SWR rates and dwell times were not consistently correlated across trials (Results, paragraph 11) has no claim; the paper gives no values for it.
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig2s1b-faster-than-predicted. Reading (i) of early training was "the first 7 days with neurofeedback". The Methods give ~7 days for pretraining only and no length for early neurofeedback training; the code comment gives "early conditioning days (first 5)". Reading (i) is now the first 5 days, from the code.
+  - fig2s1b-faster-than-predicted. The criterion did not say which later trials are compared. They are now all NF trials after the baseline (Methods, "For later days"), and the code's range (phases "early" and "late", without the stable period) is named as a variant.
+  - fig2b-manipulation-timecourse. Added as a variant that the code's version of the plot without triggers also removes online-detected SWRs on delay trials, where the Methods and legend exclude only the NF trigger. The comparison of the pre-reward rates with the control cohort is now marked as the reading of "high", which the paper does not quantify.
+  - fig2e-postreward-dwell. The outcome could be decided by a ratio the criterion calls a variant ("under one reading"), against the header's rule that variants never decide. The text cites the Figure 2E inset for "approximately half", so the inset ratio now decides alone.
+  - fig2s1g-no-refractory. "Largest SWR of the trial" is now "largest pre-reward SWR", as the code takes it. The rule of one bin reaching the reference is now marked as a reading the paper does not give.
+  - fig4g-manipulation-replay-glm. The quote covered only the previous goal; the sentence on the previous and upcoming arms, which the statement also rests on, is added.
+  - Header. The note that this file awaited its check is updated.
+  - Checked without change. All p-values, r values and n were read against the legends and the Results, in rat order. The six p-values the checker reports as not found (6.790e-7, 6.100e-10, 5.820e-9, 6.180e-4, 1.260e-7, 8.60e-9) are in the text as printed, with trailing zeros the checker does not match. The code parts cited were read at the two commits in the header.
+  - Open. fig1s1c-prereward-dwell-matched. The paper gives no limit for "approximately matched", and a question on the 10% limit is unanswered. This check read that question, with the one measured value it quotes, and so left the measure and the limit as they were.
+  - Open. The tolerances for rounded words are choices, not the paper's (0.3 for "approximately twice" in fig2c-prereward-rate, 0.5 for "roughly twice" in fig2s1d-twice-events-all-sizes, 0.1 for "approximately half" in fig2e-postreward-dwell). Each states its reason and they were not changed.
+  - Open. The paper gives no test or measure for "extended" suppression (fig2s1g-no-refractory), "much faster" (fig2s1b-faster-than-predicted) or "rarely" (fig2b-control-timecourse); the criteria name their readings.
+  - Open. The paragraph numbers in the sources could not be confirmed, as the text supplied has no paragraph breaks and there is no PDF; the section and the quote locate each passage.
+  - Open. The statement in the header that the shared Frank lab repositories are not public was not checked.
