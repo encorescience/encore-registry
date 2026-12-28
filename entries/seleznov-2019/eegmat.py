@@ -39,7 +39,7 @@ Where each parameter comes from:
   Fourier phases of one signal of the pair shifted by a uniform random number in -pi..pi, 100
   times: paper, Methods, Coherence. Fixed here: the second signal of each pair (j in i < j) is
   the one randomized, and one set of 100 surrogates is drawn per channel and used for every pair
-  it is the second signal of (the paper draws per pair; the surrogate coherence of independent
+  it is the second signal of, under both segment readings (the paper draws per pair; the surrogate coherence of independent
   signals has the same distribution either way). Validity: the claims file header's one-sample
   t-test of the 100 surrogate coherences against the observed one, observed higher, p < 0.05.
 """
@@ -241,7 +241,10 @@ def phase_surrogates(x, n_sur, rng):
     ph[:, 0] = 0
     if x.size % 2 == 0:
         ph[:, -1] = 0
-    return np.fft.irfft(fx[None, :] * np.exp(1j * ph), n=x.size, axis=-1)
+    rot = np.empty(ph.shape, complex)  # exp(i ph)
+    rot.real, rot.imag = np.cos(ph), np.sin(ph)
+    rot *= fx
+    return np.fft.irfft(rot, n=x.size, axis=-1)
 
 
 def _segment_ffts(x, nperseg, window):
@@ -249,47 +252,55 @@ def _segment_ffts(x, nperseg, window):
     step = nperseg - nperseg // 2
     nseg = (x.shape[-1] - nperseg) // step + 1
     idx = np.arange(nperseg)[None, :] + step * np.arange(nseg)[:, None]
-    seg = x[..., idx]
-    seg = seg - seg.mean(axis=-1, keepdims=True)
-    w = signal.get_window(window, nperseg)
-    return np.fft.rfft(seg * w, axis=-1), np.fft.rfftfreq(nperseg, 1 / FS)
+    seg = x[..., idx]  # a copy, so the steps below can work in place
+    seg -= seg.mean(axis=-1, keepdims=True)
+    seg *= signal.get_window(window, nperseg)
+    return np.fft.rfft(seg, axis=-1), np.fft.rfftfreq(nperseg, 1 / FS)
 
 
-def coherence_with_surrogates(x, reading, rng, n_sur=100):
-    """Band coherence of all 171 pairs, the 100 surrogate coherences, and validity.
+def coherence_with_surrogates(x, readings, rng, n_sur=100, chunk=10):
+    """Band coherence of all 171 pairs, the 100 surrogate coherences, and validity, per reading.
 
-    Returns coh (pairs x bands), sur (pairs x bands x n_sur), valid (pairs x bands, bool), with
-    NaN for bands with no bin at this segment length. The coherence equals
-    scipy.signal.coherence with the same window and segment length.
+    Returns a dict reading -> (coh (pairs x bands), sur (pairs x bands x n_sur), valid (pairs x
+    bands, bool)), with NaN for bands with no bin at this segment length. The coherence equals
+    scipy.signal.coherence with the same window and segment length. One set of surrogates serves
+    every reading. They are made a few at a time, which keeps the arrays small and the random
+    stream the same as drawing all at once.
     """
-    par = WELCH[reading]
-    X, f = _segment_ffts(x, par["nperseg"], par["window"])  # ch x seg x freq
-    masks = [band_mask(f, b) for b in BANDS]
-    keep = np.any(masks, axis=0)
-    X = X[..., keep]
-    fk = f[keep]
-    bm = [band_mask(fk, b) for b in BANDS]
-    pxx = np.mean(np.abs(X) ** 2, axis=1)  # ch x freq
     nb = len(BANDS)
-    coh = np.full((len(PAIRS), nb), np.nan)
-    sur = np.full((len(PAIRS), nb, n_sur), np.nan)
-    sur_spec = []
+    spec, bins, sur_spec = {}, {}, {}
+    for r in readings:
+        X, f = _segment_ffts(x, WELCH[r]["nperseg"], WELCH[r]["window"])  # ch x seg x freq
+        keep = np.any([band_mask(f, b) for b in BANDS], axis=0)
+        spec[r] = X[..., keep]
+        bins[r] = (keep, [band_mask(f[keep], b) for b in BANDS])
+        sur_spec[r] = []
     for j in range(x.shape[0]):
-        s = phase_surrogates(x[j], n_sur, rng)
-        S, _ = _segment_ffts(s, par["nperseg"], par["window"])
-        sur_spec.append(S[..., keep])  # n_sur x seg x freq
-    for p, (i, j) in enumerate(PAIRS):
-        cxy = np.abs(np.mean(X[i] * np.conj(X[j]), axis=0)) ** 2 / (pxx[i] * pxx[j])
-        S = sur_spec[j]
-        pss = np.mean(np.abs(S) ** 2, axis=1)
-        cs = np.abs(np.mean(X[i][None] * np.conj(S), axis=1)) ** 2 / (pxx[i][None] * pss)
-        for b in range(nb):
-            if bm[b].any():
-                coh[p, b] = cxy[bm[b]].mean()
-                sur[p, b] = cs[:, bm[b]].mean(axis=1)
-    t, pv = stats.ttest_1samp(sur, coh[..., None], axis=-1, alternative="less")
-    valid = (pv < 0.05) & np.isfinite(coh)
-    return coh, sur, valid
+        parts = {r: [] for r in readings}
+        for start in range(0, n_sur, chunk):
+            s = phase_surrogates(x[j], min(chunk, n_sur - start), rng)
+            for r in readings:
+                S, _ = _segment_ffts(s, WELCH[r]["nperseg"], WELCH[r]["window"])
+                parts[r].append(S[..., bins[r][0]])
+        for r in readings:
+            sur_spec[r].append(np.concatenate(parts[r]))  # n_sur x seg x freq
+    out = {}
+    for r in readings:
+        X, bm = spec[r], bins[r][1]
+        pxx = np.mean(np.abs(X) ** 2, axis=1)  # ch x freq
+        pss = [np.mean(np.abs(S) ** 2, axis=1) for S in sur_spec[r]]
+        coh = np.full((len(PAIRS), nb), np.nan)
+        sur = np.full((len(PAIRS), nb, n_sur), np.nan)
+        for p, (i, j) in enumerate(PAIRS):
+            cxy = np.abs(np.mean(X[i] * np.conj(X[j]), axis=0)) ** 2 / (pxx[i] * pxx[j])
+            cs = np.abs(np.mean(X[i][None] * np.conj(sur_spec[r][j]), axis=1)) ** 2 / (pxx[i][None] * pss[j])
+            for b in range(nb):
+                if bm[b].any():
+                    coh[p, b] = cxy[bm[b]].mean()
+                    sur[p, b] = cs[:, bm[b]].mean(axis=1)
+        t, pv = stats.ttest_1samp(sur, coh[..., None], axis=-1, alternative="less")
+        out[r] = (coh, sur, (pv < 0.05) & np.isfinite(coh))
+    return out
 
 
 def seed(paper_claim):
@@ -318,10 +329,10 @@ def dfa_record(x):
 
 
 def coherence_task(args):
-    """Worker for a process pool: (x, reading, seed) -> (coh, valid, mean surrogate coherence)."""
-    x, reading, sd = args
-    coh, sur, valid = coherence_with_surrogates(x, reading, np.random.default_rng(sd))
-    return coh, valid, sur.mean(axis=-1)
+    """Worker for a process pool: (x, seed) -> dict reading -> (coh, valid, mean surrogate coherence)."""
+    x, sd = args
+    res = coherence_with_surrogates(x, list(WELCH), np.random.default_rng(sd))
+    return {r: (coh, valid, sur.mean(axis=-1)) for r, (coh, sur, valid) in res.items()}
 
 
 def wilcoxon_sites(rest, count):
@@ -337,6 +348,26 @@ def wilcoxon_sites(rest, count):
         if ok.sum() >= 2 and np.any(r[ok] != c[ok]):
             p[k] = stats.wilcoxon(r[ok], c[ok]).pvalue
     return p, np.nanmedian(count, axis=0) - np.nanmedian(rest, axis=0)
+
+
+def signed_rank_direction(rest, count):
+    """Matched-pairs rank-biserial correlation per site or pair, and the numbers of subjects up and down.
+
+    (sum of the ranks of the increases minus that of the decreases) / sum of all ranks, on the
+    subjects and nonzero differences the Wilcoxon test uses; its sign is the direction the test
+    itself finds. A check only: the outcomes take the direction from the group medians
+    (wilcoxon_sites), as the paper and the claims file header do.
+    """
+    n = rest.shape[1]
+    r, up, down = np.zeros(n), np.zeros(n, int), np.zeros(n, int)
+    for k in range(n):
+        d = count[:, k] - rest[:, k]
+        d = d[np.isfinite(d) & (d != 0)]
+        up[k], down[k] = np.sum(d > 0), np.sum(d < 0)
+        if len(d):
+            ranks = stats.rankdata(np.abs(d))
+            r[k] = (ranks[d > 0].sum() - ranks[d < 0].sum()) / ranks.sum()
+    return r, up, down
 
 
 def mwu_sites(a, b):
