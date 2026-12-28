@@ -14,6 +14,9 @@ paper's Methods and its Matlab code (Zenodo 10.5281/zenodo.6723946, Script1 to S
   (AssociationTest, PCAPermTest, PCAAngleTest, CentroidMahalDistTest, CCAxeProjection).
 - Seeds: zlib.crc32 of "<paper key>/<claim id>" plus 0, 1000, 2000, 3000 and 4000 (docs/protocol.md, Author, step 3);
   the seeds of the Matlab code (1984 and 1949) do not carry over to another generator.
+- Added after verification round 1, all checks beside the claims' own tests: `workbook_blocks` (the workbook's own sums, means
+  and percentages), `scramble_blocks` (many runs of Script1's scrambling), `relabel_test` and `split_calibration` (how
+  Script6's two resampling tests behave when there is no difference). Their draw counts are standard choices.
 - Histology (`load_histology`): bins 0 to 31 run from the outer blade (cg sup) through the outer and inner hilus to the
   inner blade (cg inf), the order of the Fig 1 legend; the depth rows of each table run the same way, because the
   workbook's own "sub CG" cells name rows 6-7 of the blade above and 0-1 of the blade below.
@@ -115,6 +118,34 @@ def load_histology():
     table["value"] = pd.to_numeric(table.value)
     table["layer"] = np.where(table.region.str.startswith("cg"), "GCL", "hilus")
     return table
+
+
+def workbook_blocks(table):
+    """The workbook's own summary blocks beside the parsed tables as deposited: "sum c/m/r" on the "X %" sheets and
+    "mean c/m/r" on the density sheets, one row per cell of a block (GCL NeuN densities aside, which the claims do not
+    use); and its own percentages."""
+    book, used, cells, percents = workbook("CellCounts_Histology.xlsx"), table[table.used], [], []
+    for marker in MARKERS:
+        for sheet, name, word, how in (("count", f"{marker} %", "sum", "sum"), ("density", marker, "mean", "mean")):
+            rows = [list(r) + [None] * 12 for r in book[name].iter_rows(values_only=True)]
+            for position in "cmr":
+                i, j = next((i, j) for i, r in enumerate(rows) for j, v in enumerate(r) if v == f"{word} {position}")
+                start = next(k for k in range(i, i + 5) if all(isinstance(v, (int, float)) for v in rows[k][j + 1:j + 3]))
+                x = used[(used.marker == marker) & (used.sheet == sheet) & (used.position == position)]
+                parsed = x.groupby(["kind", "region", "bin"]).value.agg(how)
+                for column, (kind, region) in _columns(marker, sheet == "count").items():
+                    if (marker, sheet, kind, region[:2]) == ("NeuN", "density", "marker", "cg"):
+                        continue
+                    for depth in range(8):
+                        cells.append((marker, sheet, position, kind, region, depth, rows[start + depth][j + column],
+                                      parsed[kind, region, FIRST_BIN[region] + depth]))
+            if sheet == "count":
+                for r in rows[:8]:
+                    k = next((k for k, v in enumerate(r) if v == "total" and k > 10), None)
+                    if k is not None:
+                        percents.append((marker, *[v for v in r[k + 1:k + 4] if isinstance(v, (int, float))]))
+    cells = pd.DataFrame(cells, columns="marker sheet position kind region depth workbook parsed".split())
+    return cells.assign(workbook=pd.to_numeric(cells.workbook)), percents
 
 
 # --- clustering ---------------------------------------------------------------
@@ -221,8 +252,13 @@ def explained(z):
     return 100 * s / s.sum()
 
 
+TIE = 1e-9  # permuted values within this fraction of the observed one are the same value, apart by rounding only
+
+
 def pca_perm_test(x, seed, draws=10000):
-    """PCAPermTest: the variance of the percents explained, against each column permuted on its own."""
+    """PCAPermTest: the variance of the percents explained, against each column permuted on its own. p is the fraction of
+    permuted values above the observed (criterion; `>` in the code). With few cells and yes-or-no markers many permutations
+    give the observed value itself; compared without a tolerance, rounding decides which of these ties count."""
     rng, z = np.random.default_rng(seed), zscore(x)
     keep = min(len(z) - 1, z.shape[1])
     null = np.empty(draws)
@@ -232,7 +268,7 @@ def pca_perm_test(x, seed, draws=10000):
         s = np.linalg.svd(block, compute_uv=False)[:, :keep] ** 2
         null[start:start + m] = (100 * s / s.sum(1, keepdims=True)).var(1, ddof=1)
     observed = explained(z).var(ddof=1)
-    return observed, null, float((null > observed).mean())
+    return observed, null, float((null > observed + TIE * observed).mean())
 
 
 def pca(z):
@@ -274,6 +310,37 @@ def mahalanobis_test(reference, test, seed, draws=10000):
     null = distance(np.array([zr[rng.choice(len(zr), len(zt), replace=False)].mean(0) for _ in range(draws)]))
     observed = float(distance(zt.mean(0)))
     return observed, null, float((null > observed).mean())
+
+
+def relabel_test(reference, test, statistic, seed, draws=2000):
+    """A check, not in the paper: the statistic ("distance" or "cosine") when the labels cortex and hilus are dealt out at
+    random over the pooled cells, group sizes kept, so that observed and null values are computed the same way.
+    p = (1 + draws at least as extreme) / (1 + draws): large for the distance, small for the cosine."""
+    rng, x, n = np.random.default_rng(seed), np.vstack([np.asarray(reference, float), np.asarray(test, float)]), len(reference)
+
+    def value(order):
+        zr, zt = to_reference(x[order[:n]], x[order[n:]])
+        if statistic == "cosine":
+            return abs(pca(zr)[0][:, 0] @ pca(zt)[0][:, 0])
+        c = zt.mean(0)
+        return np.sqrt(c @ np.linalg.pinv(np.cov(zr, rowvar=False)) @ c)
+
+    observed = float(value(np.arange(len(x))))
+    null = np.array([value(rng.permutation(len(x))) for _ in range(draws)])
+    extreme = (null >= observed).sum() if statistic == "distance" else (null <= observed).sum()
+    return observed, null, float((1 + extreme) / (1 + draws))
+
+
+def split_calibration(reference, size, test, seed, splits=200, draws=300):
+    """A check, not in the paper: p-values of `test` (`mahalanobis_test` or `pc1_angle_test`) when `size` cells of the
+    reference itself play the hilar sample and the rest stay the reference. An exact test gives p < 0.05 in 5%."""
+    rng, out = np.random.default_rng(seed), []
+    for _ in range(splits):
+        i = rng.permutation(len(reference))
+        rest, taken = reference.iloc[i[size:]], reference.iloc[i[:size]]
+        if (rest.std() > 0).all():
+            out.append(test(rest, taken, int(rng.integers(2 ** 32)), draws)[2])
+    return np.array(out)
 
 
 def cc_projection(reference, test):
@@ -348,3 +415,14 @@ def scramble(z, start, observed, seed, online=False, draws=1000):
         out[p] = np.quantile(values, 0.95, axis=0) - observed
     out[np.abs(out) < 1e-12] = 0.0
     return out
+
+
+def scramble_blocks(z, start, observed, column, seed, blocks, draws=1000):
+    """`blocks` separate runs of Script1's scrambling of one parameter (batch phase, squared Euclidean silhouettes): the 95th
+    percentile less the observed mean silhouette in each run, and over all draws together."""
+    rng, values = np.random.default_rng(seed), np.empty(blocks * draws)
+    for i in range(len(values)):
+        x = z.copy()
+        x[:, column] = rng.permutation(x[:, column])
+        values[i] = silhouette(x, kmeans(x, start)).mean()
+    return np.quantile(values.reshape(blocks, draws), 0.95, axis=1) - observed, float(np.quantile(values, 0.95) - observed)
