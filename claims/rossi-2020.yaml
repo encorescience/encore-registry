@@ -36,7 +36,8 @@
 #    incomplete windows are dropped is open (see data-5min-windows). Ultra-short windows "randomly
 #    selected" in each 5 min window. Readings (a) a contiguous window with a uniformly random start
 #    inside the 5 min window; (b) the first part of the 5 min window, as a variant. The random seed is a
-#    standard choice that cannot change the outcome.
+#    standard choice; several seeds are run and the spread of each value is reported, because some
+#    tolerances (rMSSD bias, 0.056 ms at 4 min) are finer than the placement noise may be.
 #  - Gilbert burst model (Methods 2.2): transition probabilities and burst length are not given; the
 #    paper points to Morelli et al. (ref 23, Healthcare Technology Letters), not read here, an outside
 #    source. Readings (a) the procedure and parameters of ref 23; (b) where ref 23 does not fix them, a
@@ -50,9 +51,11 @@
 #    (b) only differences between beats adjacent in the original series. The Lomb-Scargle periodogram
 #    uses the remaining beats at their times.
 #  - Effect size (Equation 2, absent from the text): readings in the criteria. Unit of analysis: the
-#    window, pooled across subjects, as the tables imply; per-subject means a variant.
+#    window, pooled across subjects; per-subject means a variant. The paper does not say so, but Table 4
+#    supports it: its means and SEMs with n = 6130 give an ES near 0.11 for VLF at 4 min and 0%, marked
+#    trivial, where n = 22 would give an ES far above 0.8.
 #  - Periodogram normalization and frequency grid (Methods 2.3): not given; readings in
-#    table4-5min-spectrum.
+#    table3-spearman-5min and table4-5min-spectrum.
 #  - Tables 1 and 2 are not internally consistent: the difference of the printed means (for example
 #    72.70 - 69.32 = 3.38 ms) does not equal the printed bias (-6.92 ms), so the descriptive means may
 #    come from a different set of windows than the paired statistics; readings in the descriptive claims.
@@ -179,16 +182,18 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. The table's means are not consistent with its bias under one set of paired windows (5
-    min mean minus 4 min mean is 3.38 ms against a bias of -6.92 ms), so the means are compared under
-    readings (a) mean and SD over all windows; (b) mean and SD over the 22 per-subject means. Reproduced
-    when at least 80% of the values are within tolerance under one reading and the means fall monotonically
-    from 5 min to 30 s at 0%; partially reproduced when the order holds but fewer values match.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. The table's means are not consistent with its bias under
+    one set of paired windows (5 min mean minus 4 min mean is 3.38 ms against a bias of -6.92 ms), so
+    the means are compared under readings (a) mean and SD over all windows; (b) mean and SD over the 22
+    per-subject means. Reproduced when every value is within tolerance under one reading, the means fall
+    from 5 min to 30 s at 0%, and the mean at 70% is below the mean at 0% in every window; partially reproduced
+    when both orders hold but some value is out of tolerance.
 - id: table1-sdnn-agreement-no-missing
   statement: Without missing values, ultra-short SDNN agrees less with 5 min SDNN as the window shortens;
     r falls from 0.79 at 4 min to 0.53 at 30 s, RMSE rises from 23.17 to 34.18 ms, bias from -6.92 to
@@ -272,16 +277,17 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Tolerance is 10% of each value, and at least 0.01 for r and ES, which the table prints
-    to two decimals. Reproduced when at least 16 of the 20 values are within tolerance under one combination
-    of readings and r falls and RMSE, absolute bias and ES rise from 4 min to 30 s (one inversion allowed
-    between adjacent windows, as the table shows for RMSE between 4 and 3 min); partially reproduced when
-    the trends hold but fewer values match.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Tolerance is 10% of each value, and at least 0.01 for r
+    and ES, which the table prints to two decimals. Reproduced when all 20 values are within tolerance
+    under one combination of readings and, from 4 min to 30 s, r falls and absolute bias and ES rise at
+    every step and RMSE is higher at 30 s than at 4 min (Table 1 itself has RMSE slightly lower at 3 min
+    than at 4 min); partially reproduced when these trends hold but some value is out of tolerance.
 - id: table1-sdnn-agreement-70-missing
   statement: With 70% missing values, ultra-short SDNN agrees slightly less with 5 min SDNN than without
     them in every window; r ranges from 0.74 at 4 min to 0.48 at 30 s and ES from 0.23 to 0.77.
@@ -364,20 +370,21 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Tolerance as in table1-sdnn-agreement-no-missing. Reproduced when at least 16 of the
-    20 values are within tolerance under one combination of readings and, in every window, r is lower
-    and RMSE and ES higher at 70% than at 0%; partially reproduced when the comparison with 0% holds but
-    fewer values match.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Tolerance as in table1-sdnn-agreement-no-missing. Reproduced
+    when all 20 values are within tolerance under one combination of readings and, in every window, r
+    is lower and RMSE and ES higher at 70% than at 0%; partially reproduced when the comparison with 0%
+    holds but some value is out of tolerance.
   depends_on:
   - table1-sdnn-agreement-no-missing
 - id: table2-rmssd-descriptive
-  statement: Mean rMSSD is 42.49 ± 20.75 ms in 5 min windows and changes little as the window shortens,
-    to 38.73 ± 24.13 ms at 30 s without missing values; at 70% missing values it is lower in every window.
+  statement: Mean rMSSD is 42.49 ± 20.75 ms in 5 min windows and, without missing values, falls from 42.34
+    ± 22.12 ms at 4 min to 38.73 ± 24.13 ms at 30 s; at 70% missing values it is lower in every window.
   source: Table 2, rMSSD column
   inferred: Numbers from Table 2; no sentence of the text states them.
   expected:
@@ -455,20 +462,23 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Readings of the descriptive statistics as in table1-sdnn-descriptive. Reproduced when
-    at least 80% of the values are within tolerance under one reading; partially reproduced when at least
-    50% are.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Readings of the descriptive statistics as in table1-sdnn-descriptive.
+    Reproduced when every value is within tolerance under one reading, the means at 0% fall from 4 min
+    to 30 s, and the mean at 70% is below the mean at 0% in every window; partially reproduced when both
+    orders hold but some value is out of tolerance.
 - id: table2-rmssd-agreement-no-missing
-  statement: Without missing values, ultra-short rMSSD agrees closely with 5 min rMSSD down to 30 s; r
-    falls from 0.93 at 4 min to 0.79 at 30 s, RMSE rises from 7.87 to 15.13 ms, and ES stays trivial (0.03
-    to 0.11).
-  source: Table 2, rows at 0% missing values
-  inferred: Numbers from Table 2; no sentence of the text states them all.
+  statement: Without missing values, ultra-short rMSSD is accurate against 5 min rMSSD in every window;
+    r falls from 0.93 at 4 min to 0.79 at 30 s, RMSE rises from 7.87 to 15.13 ms, and ES stays trivial
+    (0.03 to 0.11).
+  source: Table 2, rows at 0% missing values; Discussion, paragraph 3
+  quote: rMSSD is found to be accurate for all the IBI timeseries without missing values (ES < 0.11, RMSE
+    < 15.13 ms, r < 0.79 and bias <−2.34 ms)
   expected:
   - quantity: rMSSD 4 min 0% Pearson r
     value: 0.93
@@ -546,14 +556,17 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Tolerance is 10% of each value, and at least 0.01 for r and ES. Reproduced when at least
-    16 of the 20 values are within tolerance under one combination of readings and every ES is below 0.2;
-    partially reproduced when every ES is below 0.2 but fewer values match.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Tolerance is 10% of each value, and at least 0.01 for r
+    and ES. The bounds in the quoted sentence are the 30 s values of Table 2; r < 0.79 is read as r at
+    least 0.79. Reproduced when all 20 values are within tolerance under one combination of readings and
+    every ES is below 0.2 (trivial, Methods 2.4); partially reproduced when every ES is below 0.2 but
+    some value is out of tolerance.
 - id: table2-rmssd-agreement-70-missing
   statement: With 70% missing values, ultra-short rMSSD agrees less with 5 min rMSSD than without them;
     r ranges from 0.72 at 4 min to 0.53 at 30 s, RMSE from 18.34 to 27.14 ms and ES from 0.16 to 0.31.
@@ -636,15 +649,16 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Tolerance as in table2-rmssd-agreement-no-missing. Reproduced when at least 16 of the
-    20 values are within tolerance under one combination of readings and, in every window, r is lower
-    and RMSE and ES higher at 70% than at 0%; partially reproduced when the comparison with 0% holds but
-    fewer values match.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Tolerance as in table2-rmssd-agreement-no-missing. Reproduced
+    when all 20 values are within tolerance under one combination of readings and, in every window, r
+    is lower and RMSE and ES higher at 70% than at 0%; partially reproduced when the comparison with 0%
+    holds but some value is out of tolerance.
   depends_on:
   - table2-rmssd-agreement-no-missing
 - id: sdnn-2min-small-es
@@ -676,17 +690,18 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. The bounds the text gives are reached by the table at 2 min and 70% (ES 0.38, r 0.69),
-    so "longer than 2 min" is read as 2 min or longer. ES classes are those of Methods 2.4 (below 0.2
-    trivial, 0.2 to 0.5 small, 0.5 to 0.8 medium, above 0.8 large). Reproduced when all 21 rows of 4,
-    3 and 2 min have ES at most 0.5 and r above 0.6, and the four extremes are within tolerance under
-    one combination of readings; partially reproduced when the ES class holds but an extreme is out of
-    tolerance.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. The bounds the text gives are reached by the table at 2
+    min and 70% (ES 0.38, r 0.69), so "longer than 2 min" is read as 2 min or longer. ES classes are those
+    of Methods 2.4 (below 0.2 trivial, 0.2 to 0.5 small, 0.5 to 0.8 medium, above 0.8 large). Reproduced
+    when all 21 rows of 4, 3 and 2 min have ES at most 0.5 (small or trivial, Methods 2.4) and the four
+    extremes are within tolerance under one combination of readings; partially reproduced when the ES
+    class holds but an extreme is out of tolerance.
 - id: sdnn-1min-larger-es
   statement: For SDNN, windows of 1 min and 30 s give a larger ES (above 0.45, called moderate) against
     the 5 min value.
@@ -702,33 +717,39 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. "Shorter than 1 min" is read as 1 min and 30 s, as Table 1 has ES 0.45 to 0.52 at 1 min
-    and 0.67 to 0.77 at 30 s (Table 1 itself marks 1 min at 0 to 50% as small). Reproduced when every
-    1 min and 30 s row has ES at least 0.45 within tolerance (so at least 0.40) and every 30 s row has
-    ES above 0.5; partially reproduced when only the 30 s rows hold.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. "Shorter than 1 min" is read as 1 min and 30 s, as Table
+    1 has ES 0.45 to 0.52 at 1 min and 0.67 to 0.77 at 30 s (Table 1 itself marks 1 min at 0 to 50% as
+    small). Reproduced when every 1 min and 30 s row has ES at least 0.45 within tolerance (so at least
+    0.405) and every 30 s row has ES above 0.5; partially reproduced when only the 30 s rows hold.
 - id: sdnn-no-systematic-error
-  statement: Ultra-short SDNN shows no statistically significant systematic error against 5 min SDNN (systematic
-    error, the Pearson correlation between the means and the differences, from -0.01 to 0.10 in Table
-    1).
+  statement: In windows of 2 min or longer, ultra-short SDNN shows no statistically significant systematic
+    error against 5 min SDNN (systematic error, the Pearson correlation between the means and the differences,
+    from 0.03 to 0.10 in those rows of Table 1).
   source: Results, paragraph 2; Table 1, Systematic Error column
-  quote: without a statistically significant systematic error
+  quote: are detected for ultra-short SDNN values with a time window longer than 2 min showing a bias
+    lower than 10.70 ms (RMSE < 26.84 ms) without a statistically significant systematic error
   expected:
-  - quantity: largest SDNN systematic error (r between means and differences)
+  - quantity: largest SDNN systematic error (r between means and differences), windows of 2 min or longer
     value: 0.1
     tolerance: 0.01
   criterion: A claim of absence. The test is the significance of Pearson's correlation between the Bland-Altman
     means and differences (Methods 2.4); the paper gives no p-value, no alpha and no n for it. The conventional
-    alpha 0.05 is used (a standard choice). The unit of the test is not stated; the windows pooled across
-    subjects are the unit of the paper's other statistics and are used, with per-subject means shown as
-    a variant. Reproduced when no row of Table 1 (35 rows) has a significant correlation; not reproduced
-    when any does; the r and p of every row are reported. The values of r are compared with the table
-    as well (largest within tolerance). With thousands of windows even r = 0.08 would be significant,
-    which the author reports with the result.
+    alpha 0.05 is used (a standard choice). The unit of the test is not stated, and it can decide the
+    outcome. Readings (a) the 22 participants' means, n = 22, where |r| must exceed 0.42 to be significant;
+    (b) the windows pooled across subjects, about 6130, the unit of the other statistics, where any |r|
+    above 0.03 is significant. Under (b) the r values printed in Table 1 would themselves be significant,
+    against the text; under (a) they would not. Each reading is run; when they disagree, the outcome is
+    decided as docs/protocol.md says for readings that disagree and is marked as resting on an assumption.
+    Under a reading the claim is reproduced when none of the 21 rows of 4, 3 and 2 min has a significant
+    correlation, and not reproduced when any does. The r and p of every row of Table 1 are reported, those
+    of 1 min and 30 s (-0.01 to 0.04) unjudged because the sentence covers only the longer windows. The
+    largest r over pooled windows is compared with the table and reported.
 - id: rmssd-30s-trivial-es
   statement: For rMSSD, almost all windows down to 30 s and missing-value percentages give a trivial ES
     (below 0.20) and moderate to strong correlation (r above 0.75) with the 5 min value, with absolute
@@ -755,22 +776,55 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. "Almost all" is read from the next sentence of the text as every row except 1 min and
-    30 s at 70%. The text's RMSE bound 21.47 ms is not in Table 2, whose largest such RMSE is 21.41 ms
-    (30 s, 50%); the table value is used. The text's r > 0.75 does not hold in Table 2 for every such
-    row (4 min at 70% has 0.72, 30 s at 50% has 0.65), so r is reported and not judged. Reproduced when
-    all 33 rows have ES below 0.2 and the three extremes are within tolerance under one combination of
-    readings; partially reproduced when ES is below 0.2 at 0 to 50% missing values in every window but
-    some 70% row other than 1 min and 30 s exceeds it.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. "Almost all" is read from the next sentence of the text
+    as every row except 1 min and 30 s at 70%. The text's RMSE bound 21.47 ms is not in Table 2, whose
+    largest such RMSE is 21.41 ms (30 s, 50%); the table value is used. The text's r > 0.75 does not hold
+    in Table 2 for every such row (4 min at 70% has 0.72, 30 s at 50% has 0.65), so r is reported and
+    not judged. The systematic error in the quoted sentence is judged in rmssd-no-systematic-error. Reproduced
+    when all 33 rows have ES below 0.2 and the three extremes are within tolerance under one combination
+    of readings; partially reproduced when ES is below 0.2 in every window at 0 to 50% missing values
+    but some 70% row other than 1 min and 30 s reaches it, or an extreme is out of tolerance.
+- id: rmssd-no-systematic-error
+  statement: For almost all windows and missing-value percentages, rMSSD shows a small systematic error
+    against 5 min rMSSD that is not statistically significant (r between the means and the differences
+    from 0.16 to 0.39 in Table 2, leaving out 1 min and 30 s at 70%).
+  source: Results, paragraph 2; Table 2, Systematic Error column
+  quote: for almost all of the time windows showing a bias lower than 4.83 ms (RMSE < 21.47 ms) with a
+    small systematic error (not statistically significant)
+  expected:
+  - quantity: smallest rMSSD systematic error (r between means and differences), rows other than 1 min
+      and 30 s at 70%
+    value: 0.16
+    tolerance: 0.016
+  - quantity: largest rMSSD systematic error (r between means and differences), rows other than 1 min
+      and 30 s at 70%
+    value: 0.39
+    tolerance: 0.039
+  criterion: A claim of absence. The test is the significance of Pearson's correlation between the Bland-Altman
+    means and differences (Methods 2.4); the paper gives no p-value, no alpha and no n for it. The conventional
+    alpha 0.05 is used (a standard choice). The unit of the test is not stated, and it can decide the
+    outcome. Readings (a) the 22 participants' means, n = 22, where |r| must exceed 0.42 to be significant;
+    (b) the windows pooled across subjects, about 6130, the unit of the other statistics, where any |r|
+    above 0.03 is significant. Under (b) every r printed in Table 2 would itself be significant, against
+    the text; under (a) none of the 33 judged rows would be. Each reading is run; when they disagree,
+    the outcome is decided as docs/protocol.md says for readings that disagree and is marked as resting
+    on an assumption. "Almost all" is read as in rmssd-30s-trivial-es, every row except 1 min and 30 s
+    at 70% (0.44 and 0.47 in Table 2), which are reported and not judged. Under a reading the claim is
+    reproduced when none of the 33 rows has a significant correlation, and not reproduced when any does.
+    The r and p of every row are reported, and the smallest and largest r over pooled windows are compared
+    with the table and reported.
+  depends_on:
+  - rmssd-30s-trivial-es
 - id: rmssd-70-short-small-es
   statement: For rMSSD, only 70% missing values in 1 min and 30 s windows give a small ES (above 0.20)
-    with lower correlation (r at most 0.62) and absolute bias above 5.37 ms; other combinations give trivial
-    ES.
+    with lower correlation (r at most 0.62) and absolute bias of at least 5.37 ms (RMSE at least 24.01
+    ms); other combinations give trivial ES.
   source: Results, paragraph 2; Table 2
   quote: In particular, only 70% of the missing values in 1 min and 30 s windows show small ES and moderate
     correlation (i.e., ES > 0.20, r < 0.62) with a bias higher than 5.37 ms (RMSE > 24.01 ms)
@@ -781,26 +835,40 @@ claims:
   - quantity: rMSSD ES, 30 s at 70%
     value: 0.31
     tolerance: 0.031
+  - quantity: largest rMSSD r, 1 min and 30 s at 70%
+    value: 0.62
+    tolerance: 0.062
+  - quantity: smallest absolute rMSSD bias, 1 min and 30 s at 70%
+    value: 5.37
+    tolerance: 0.537
+    unit: ms
+  - quantity: smallest rMSSD RMSE, 1 min and 30 s at 70%
+    value: 24.01
+    tolerance: 2.401
+    unit: ms
   criterion: Windows, missing values and measures follow Methods 2.2 to 2.4. Gold standard is the 5 min
     window without added missing values; each ultra-short window lies inside its 5 min window. Bias is
     the mean and SD of the difference ultra-short minus 5 min (negative in Tables 1 and 2); RMSE is the
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. ES classes of Methods 2.4. Reproduced when ES is at least 0.2 at 1 min and 30 s with
-    70% missing values, both within tolerance, and below 0.2 in every other row; partially reproduced
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. ES classes of Methods 2.4. The text's strict bounds are
+    the 1 min values of Table 2, so they are read as inclusive. Reproduced when ES is above 0.2 at 1 min
+    and 30 s with 70% missing values and below 0.2 in every other row, and the five values are within
+    tolerance; partially reproduced when this pattern of ES holds but a value is out of tolerance, or
     when the 30 s row alone crosses 0.2.
   depends_on:
   - rmssd-30s-trivial-es
 - id: sdnn-bias-grows-shorter-window
   statement: Because shorter windows cannot resolve very low frequencies, the SDNN error grows as the
     window shortens, while rMSSD, which reflects high frequencies, stays accurate.
-  source: Results, paragraph 3 (Figure 1); Conclusions
+  source: Results, paragraph 3 (Figure 1); Conclusions; Abstract
   quote: Due to the fact that rMSSD reflects the HF ... it is possible to accurately estimate rMSSD even
     if the length of the time series decreases due to the fact that all HF could be assessed. On the contrary,
     missing very low frequencies negatively affect SDNN estimation as the length of the time series decreases
@@ -810,37 +878,73 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Judged on the Table 1 and 2 measures. Reproduced when, at each missing-value percentage,
-    SDNN absolute bias and ES increase from 4 min to 30 s (one inversion between adjacent windows allowed)
-    and the SDNN ES at 30 s exceeds the rMSSD ES at 30 s by more than 0.3, as in the tables (0.67 to 0.77
-    against 0.11 to 0.31).
-- id: missing-values-small-effect
-  statement: Missing values have a small effect on both measures; the error grows slightly as the percentage
-    of missing values rises, with trivial differences for rMSSD and small ones for SDNN.
-  source: Conclusions; Discussion, paragraphs 2 and 3; Tables 1 and 2
-  quote: the higher the missing values, the higher the bias in both rMSSD and SDNN showing trivial and
-    small magnitudes of the differences, respectively
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Judged on the Table 1 and 2 measures; the cause the paper
+    gives, the lost very low frequencies, is an interpretation whose spectral part is tested in table3-spearman-5min
+    and fig1-ultrashort-lose-vlf. Reproduced when, at each missing-value percentage, SDNN absolute bias
+    and ES increase at every step from 4 min to 30 s and SDNN ES exceeds rMSSD ES in every window, as
+    in every row of Tables 1 and 2, and rMSSD ES without missing values is below 0.2 in every window (trivial,
+    Methods 2.4; Discussion, paragraph 3); partially reproduced when these hold at 0% but not at every
+    percentage.
+- id: sdnn-window-length-over-missing
+  statement: SDNN is more affected by the length of the time window than by missing values.
+  source: Discussion, paragraph 2; Table 1
+  quote: Hence, SDNN is more affected by the length of the time window than the missing values that could
+    be detected throughout the IBI time series
   criterion: Windows, missing values and measures follow Methods 2.2 to 2.4. Gold standard is the 5 min
     window without added missing values; each ultra-short window lies inside its 5 min window. Bias is
     the mean and SD of the difference ultra-short minus 5 min (negative in Tables 1 and 2); RMSE is the
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Reproduced when, for both measures and every window, absolute bias and RMSE at 70% exceed
-    those at 0%, the Spearman correlation over the seven missing-value levels of absolute bias against
-    the percentage is positive in every window, and the ES change from 0% to 70% is below 0.2 (less than
-    one ES class width, Methods 2.4) for SDNN in every window; partially reproduced when the direction
-    holds in at least 8 of the 10 window and measure pairs.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. The paper gives no test for the comparison; it rests on
+    ES (the sentence before the quote gives the change in ES from 0 to 70%). Reproduced when the rise
+    in SDNN ES from 4 min to 30 s, at every missing-value percentage, is larger than the rise in SDNN
+    ES from 0% to 70%, in every window (0.47 to 0.54 against 0.03 to 0.10 in Table 1); not reproduced
+    otherwise. The same comparison on absolute bias and RMSE is reported.
+  depends_on:
+  - table1-sdnn-agreement-no-missing
+  - table1-sdnn-agreement-70-missing
+- id: missing-values-small-effect
+  statement: Missing values have a small effect on both measures; the error grows slightly as the percentage
+    of missing values rises, with trivial differences for rMSSD and small ones for SDNN.
+  source: Abstract; Conclusions; Discussion, paragraphs 2 and 3; Tables 1 and 2
+  quote: the missing values have a small effect on rMSSD and SDNN estimation. As a matter of fact, the
+    HRV parameter errors increase slightly as the percentage of missing values increase ... the higher
+    the missing values, the higher the bias in both rMSSD and SDNN showing trivial and small magnitudes
+    of the differences, respectively
+  criterion: Windows, missing values and measures follow Methods 2.2 to 2.4. Gold standard is the 5 min
+    window without added missing values; each ultra-short window lies inside its 5 min window. Bias is
+    the mean and SD of the difference ultra-short minus 5 min (negative in Tables 1 and 2); RMSE is the
+    root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
+    ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
+    (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. The Abstract calls the effect small for both measures;
+    the Conclusions call it low for SDNN and "moderate" for rMSSD, so the size is judged for SDNN and
+    only reported for rMSSD. The paper gives no bound for a small change in ES; the bound of a trivial
+    ES, 0.2 (Methods 2.4), is used, a choice of this file. The classes in the quote (trivial for rMSSD,
+    small for SDNN) are judged in rmssd-30s-trivial-es and sdnn-2min-small-es. Reproduced when, for both
+    measures and every window, absolute bias and RMSE at 70% exceed those at 0% and the Spearman correlation
+    of absolute bias with the missing-value percentage over the seven levels is positive, and the SDNN
+    ES rises by less than 0.2 from 0% to 70% in every window; partially reproduced when the directions
+    hold but the bound on SDNN ES does not.
 - id: es-change-rmssd-vs-sdnn
   statement: rMSSD is more affected by missing values than SDNN; the change in ES with missing values
     is 0.12 ± 0.04 for rMSSD against 0.04 ± 0.03 for SDNN.
@@ -866,22 +970,26 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. The paper does not say how the change is computed. Readings (a) ES at 70% minus ES at
-    0%, mean and SD over the five windows (the Discussion, paragraph 2, describes the SDNN figure as the
-    change "between 0 to 70% of missing values in all the time windows"); (b) the mean over 5 to 70% of
-    the ES increase over 0%, mean and SD over windows; (c) all 30 increases over 0% pooled. Taken from
-    Table 1 and 2 by arithmetic, reading (a) gives about 0.05 ± 0.03 for SDNN and 0.15 ± 0.03 for rMSSD,
-    so no reading reproduces the printed rMSSD figure from the tables themselves. Reproduced when the
-    rMSSD change exceeds the SDNN change and both means are within tolerance under one reading; partially
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. The paper does not say how the change is computed. Readings
+    (a) ES at 70% minus ES at 0%, mean and SD over the five windows (the Discussion, paragraph 2, describes
+    the SDNN figure as the change "between 0 to 70% of missing values in all the time windows"); (b) the
+    mean over 5 to 70% of the ES increase over 0%, mean and SD over windows; (c) all 30 increases over
+    0% pooled. Taken from Table 1 and 2 by arithmetic, reading (a) gives about 0.05 ± 0.03 for SDNN and
+    0.15 ± 0.03 for rMSSD, (b) about 0.02 ± 0.01 and 0.04 ± 0.01, and (c) about 0.02 ± 0.02 and 0.04 ±
+    0.05, so no reading gives either printed mean from the tables themselves. Reproduced when the rMSSD
+    change exceeds the SDNN change and all four values are within tolerance under one reading; partially
     reproduced when only the order holds.
   depends_on:
   - table1-sdnn-agreement-no-missing
+  - table1-sdnn-agreement-70-missing
   - table2-rmssd-agreement-no-missing
+  - table2-rmssd-agreement-70-missing
 - id: rmssd-es-increase-50-70
   statement: For rMSSD, ES rises slightly with missing values up to 50% (0.05 ± 0.02 over the windows),
     and by about 0.15 ± 0.03 at 70%.
@@ -907,15 +1015,20 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Increase over the ES at 0%, mean and SD over the five windows. "Up to 50%" readings (a)
-    ES at 50% minus ES at 0%; (b) the mean of the increases at 5 to 50%. Reproduced when both means are
-    within tolerance under one reading; partially reproduced when the 70% increase exceeds the 50% increase
-    in every window but a mean is out of tolerance.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Increase over the ES at 0%, mean and SD over the five windows.
+    "Up to 50%" readings (a) ES at 50% minus ES at 0%; (b) the mean of the increases at 5 to 50%. From
+    Table 2 by arithmetic, (a) gives 0.06 ± 0.02 and (b) 0.02 ± 0.01, and the increase at 70% is 0.15
+    ± 0.03. Reproduced when all four values are within tolerance under one reading; partially reproduced
+    when the 70% increase exceeds the 50% increase in every window but a value is out of tolerance.
+  depends_on:
+  - table2-rmssd-agreement-no-missing
+  - table2-rmssd-agreement-70-missing
 - id: table3-spearman-5min
   statement: In 5 min windows SDNN correlates most with total power (0.73) and more with VLF (0.62) than
     with LF (0.51) and HF (0.45), while rMSSD correlates most with HF (0.80).
@@ -955,16 +1068,19 @@ claims:
   - quantity: Spearman rMSSD with total power
     value: 0.45
     tolerance: 0.045
-  criterion: 'Spearman rank correlation (Methods 2.4) over all 5 min windows pooled. Band powers from
-    the Lomb-Scargle periodogram of the IBI values at their beat times (Methods 2.3) from 1/300 Hz to
-    0.4 Hz, VLF up to 0.04 Hz, LF 0.04 to 0.15 Hz, HF 0.15 to 0.4 Hz, total power up to 0.4 Hz, each by
-    integrating the spectrum over the band (Equation 1 is not in the text read). Open, a rank correlation
-    is insensitive to them: the frequency grid and the periodogram normalization (standard choices, astropy
-    LombScargle with PSD normalization on a 0.001 Hz grid; the hrv-analysis get_frequency_domain_features
-    with method lomb and its VLF band set to start at 1/300 Hz as a variant). Tolerance 10% and at least
-    0.01; for SDNN with LF/HF 0.05, as 10% of -0.04 is below the printed precision and the claim is that
-    it is near zero. Reproduced when at least 8 of the 10 values are within tolerance and the orders stated
-    (total power above VLF above LF and HF for SDNN; HF highest for rMSSD) hold.'
+  criterion: Spearman rank correlation (Methods 2.4) over all 5 min windows pooled. Band powers from the
+    Lomb-Scargle periodogram of the IBI values at their beat times (Methods 2.3) from 1/300 Hz to 0.4
+    Hz, VLF up to 0.04 Hz, LF 0.04 to 0.15 Hz, HF 0.15 to 0.4 Hz, total power up to 0.4 Hz, each by integrating
+    the spectrum over the band (Equation 1 is not in the text read). Open, the periodogram normalization
+    and the frequency grid. A constant factor cannot change a rank correlation, but a normalization that
+    differs between windows can (division by the window's variance, or a scale that grows with the number
+    of beats), so these are run as readings (a) astropy LombScargle with PSD normalization; (b) the hrv-analysis
+    get_frequency_domain_features with method lomb, its VLF band set to start at 1/300 Hz; (c) the standard
+    normalization, divided by the window's variance. The grid is a standard choice (0.001 Hz or finer).
+    Tolerance 10% and at least 0.01; for SDNN with LF/HF 0.05, as 10% of -0.04 is below the printed precision
+    and the claim is that it is near zero. Reproduced when all 10 values are within tolerance under one
+    reading and the orders stated (total power above VLF above LF and HF for SDNN; HF highest for rMSSD)
+    hold; partially reproduced when the orders hold but some value is out of tolerance.
 - id: table4-5min-spectrum
   statement: In 5 min windows the mean powers are VLF 1891.44, LF 1208.11, HF 689.49 and total power 3907.50,
     with LF/HF 3.31; VLF holds 49.92% of the summed band power, LF 31.88% and HF 18.20%.
@@ -1001,13 +1117,15 @@ claims:
     unit: '%'
   criterion: Spectrum as in table3-spearman-5min; means over all 5 min windows (Table 4 gives mean ± SEM).
     The shares are of the sum of the three band means (49.92% is 1891.44 over 1891.44 + 1208.11 + 689.49).
-    Units are not printed; ms^2 is read. The absolute powers depend on the periodogram normalization and
-    frequency grid, which the paper does not fix; readings (a) astropy LombScargle with PSD normalization,
-    integrated over the band; (b) the hrv-analysis get_frequency_domain_features with method lomb, VLF
-    band starting at 1/300 Hz. LF/HF is the mean of the per-window ratio (it is not the ratio of the means,
-    1.75). Tolerance 10% of each value, not the SEM, because the values also rest on these open choices.
-    Reproduced when the shares and LF/HF are within tolerance under one reading; the absolute powers are
-    reported and a match under a reading is noted, their mismatch alone making the claim partially reproduced.
+    Total power is integrated over the whole range and is not the sum of the bands (3907.50 against 3789.04
+    in Table 4). The quote's "several orders of magnitude" does not fit its own percentages (VLF is 1.6
+    times LF) and is not judged. Units are not printed; ms^2 is read. The absolute powers depend on the
+    periodogram normalization and frequency grid, which the paper does not fix; the readings are (a) to
+    (c) of table3-spearman-5min, (c) for the shares and LF/HF only, as it has no units. LF/HF is the mean
+    of the per-window ratio (it is not the ratio of the means, 1.75). Tolerance 10% of each value, not
+    the SEM, because the values also rest on these open choices. Reproduced when the shares and LF/HF
+    are within tolerance under one reading; the absolute powers are reported and a match under a reading
+    is noted, their mismatch alone making the claim partially reproduced.
 - id: fig1-ultrashort-lose-vlf
   statement: Shorter windows lose the very low frequencies (below 1/length Hz) while LF and HF can still
     be assessed; in Table 4, LF and HF show trivial or small ES against 5 min for all windows and almost
@@ -1022,23 +1140,26 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Spectrum as in table4-5min-spectrum, for each window from 1/length Hz to 0.4 Hz (Methods
-    2.3), missing beats left out of the periodogram. ES of each band against the 5 min band power as for
-    Tables 1 and 2. Table 4 marks LF at 30 s with 70% as neither trivial nor small, and HF there as small.
-    Reproduced when LF and HF have ES at most 0.5 in every row except 30 s at 70% and, without missing
-    values, VLF power falls with window length while LF power stays within 20% of its 5 min value (1043
-    against 1208 in Table 4); partially reproduced when at most three other rows exceed 0.5.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Spectrum as in table4-5min-spectrum, for each window from
+    1/length Hz to 0.4 Hz (Methods 2.3), missing beats left out of the periodogram. ES of each band against
+    the 5 min band power as for Tables 1 and 2. Table 4 marks LF at 30 s with 70% as neither trivial nor
+    small, and HF there as small. The exception is reported and not required, because its size is not
+    printed. Reproduced when LF and HF have ES at most 0.5 in every row except 30 s at 70% and, without
+    missing values, mean VLF power falls at every step from 5 min to 1 min (30 s has no VLF in Table 4)
+    while LF and HF have ES below 0.2 in every window (all marked trivial in Table 4); partially reproduced
+    when only one of these two parts holds.
   depends_on:
   - table4-5min-spectrum
 - id: table4-vlf-totalpower-es
   statement: Total power shows trivial or small ES against 5 min for windows longer than 1 min, and VLF
-    for 4 min windows; only total power of 4 min windows at every missing-value percentage and of 3 min
-    without missing values is trivial.
+    for 4 min windows; for total power, only 4 min windows at every missing-value percentage and 3 min
+    windows without missing values are trivial.
   source: Results, paragraph 4; Table 4
   quote: Moreover, trivial and small ES for time series longer than 1 min and of 4 min were detected for
     total power and VLF, respectively. In particular, only total power of 4 min time series with all of
@@ -1049,18 +1170,21 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Spectrum and ES as in fig1-ultrashort-lose-vlf. Table 4 and the text differ in places
-    (VLF at 4 min with 70% is unmarked; VLF at 3 and 2 min is marked small down to 30% and 15%; total
-    power at 1 min is marked small at 0 to 50%). Readings (a) the text, total power ES at most 0.5 in
-    every 4, 3 and 2 min row and VLF in every 4 min row; (b) the marks of Table 4 cell by cell. Reproduced
-    when the trivial rows (total power, 4 min at all levels and 3 min at 0%) have ES below 0.2 and one
-    reading's other classes match in at least 80% of its cells; partially reproduced when only the class
-    pattern of one reading holds.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Spectrum and ES as in fig1-ultrashort-lose-vlf. Table 4
+    and the text differ in places (VLF at 4 min with 70% is unmarked; VLF at 3 and 2 min is marked small
+    down to 30% and 15%; total power at 1 min is marked small at 0 to 50%). Readings (a) the text, total
+    power ES at most 0.5 in every 4, 3 and 2 min row and VLF in every 4 min row; (b) the marks of Table
+    4 cell by cell. "Only" in the text is read as among the total power rows, as Table 4 also marks VLF
+    at 4 min with 0 to 15% as trivial. Reproduced when total power has ES below 0.2 at 4 min at all levels
+    and at 3 min with 0%, and at least 0.2 in every other row, and the classes of one reading hold in
+    every cell it covers; partially reproduced when the classes of reading (a) hold but the trivial rows
+    differ.
   depends_on:
   - table4-5min-spectrum
 - id: table4-missing-shifts-bands
@@ -1086,16 +1210,88 @@ claims:
     root mean squared difference; r is Pearson's correlation between the 5 min and ultra-short values;
     ES is Cohen's d as Methods 2.4 describes it in words (Equation 2 is not in the text read). ES readings
     (a) absolute mean paired difference over sqrt((SD1^2 + SD2^2)/2), (b) difference of the two group
-    means over the same pooled SD. All statistics are over windows pooled across the 22 subjects (the
-    6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject means are a variant.
-    Details the paper leaves open, each run under the readings named in the opening comment (window placement,
-    Gilbert model parameters, how HRV is computed across removed beats, artifact detection settings);
-    the claim holds when its values are within tolerance under one combination of readings, and the combination
-    is reported. Spectrum and ES as in fig1-ultrashort-lose-vlf. Reproduced when, in every window, VLF
-    (where computed) and LF fall and HF rises from 0% to 70% with a positive or negative Spearman correlation
-    over the seven levels as stated, LF/HF has ES at most 0.5 only at 4 min with 0% (the one LF/HF cell
-    Table 4 marks), and the three LF/HF values are within tolerance under one reading; partially reproduced
-    when the directions hold but the LF/HF class pattern or values do not. Table 4 prints LF and HF at
-    4 min with 0% identical to 5 min, which the author notes but does not judge.
+    means over the same pooled SD, each mean over every window where that value can be computed; (a) and
+    (b) are equal when both groups hold the same windows. All statistics are over windows pooled across
+    the 22 subjects (the 6130 windows of Methods 2.2), the unit the paper's tables imply; per-subject
+    means are a variant. Details the paper leaves open, each run under the readings named in the opening
+    comment (window placement, Gilbert model parameters, how HRV is computed across removed beats, artifact
+    detection settings); the claim holds when its values are within tolerance under one combination of
+    readings, and the combination is reported. Spectrum and ES as in fig1-ultrashort-lose-vlf. Reproduced
+    when, in every window, mean VLF (where computed), LF and LF/HF are lower and mean HF is higher at
+    70% than at 0%, with a negative Spearman correlation with the missing-value percentage over the seven
+    levels for VLF, LF and LF/HF and a positive one for HF, LF/HF has ES at most 0.5 only at 4 min with
+    0% (the one LF/HF cell Table 4 marks), and the three LF/HF values are within tolerance under one reading;
+    partially reproduced when the directions hold but the LF/HF class pattern or values do not. The LF/HF
+    marks do not follow from the means and SEMs of Table 4 over 6130 windows (3 min with 0%, unmarked,
+    would have ES near 0.03), and Table 4 prints LF, HF and LF/HF at 4 min with 0% the same as at 5 min
+    (HF differs by 0.01), which a separate 4 min window would not give; the author reports both and does
+    not judge them.
   depends_on:
   - table4-5min-spectrum
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, window placement. The random seed was said to be unable to change the outcome; the rMSSD bias
+    tolerances (0.056 ms at 4 min) are fine enough that it may, so several seeds are run and the spread
+    reported.
+  - Header, unit of analysis. Added that the paper does not state the unit, and the Table 4 arithmetic
+    that supports pooled windows.
+  - Every criterion with ES. Readings (a) and (b) are the same number when both groups hold the same windows;
+    the criterion now says so and says when they differ.
+  - table1-sdnn-descriptive, table1-sdnn-agreement-no-missing, table1-sdnn-agreement-70-missing, table2-rmssd-descriptive,
+    table2-rmssd-agreement-no-missing, table2-rmssd-agreement-70-missing, table3-spearman-5min. Removed
+    the made-up leniency rules (80% or 50% of values, 16 of 20, 8 of 10, one inversion allowed); every
+    value must now be within tolerance, otherwise partially reproduced when the stated order holds.
+  - table1-sdnn-descriptive, table2-rmssd-descriptive. The criteria now also judge that the mean is lower
+    at 70% than at 0%, which the statements say. "Changes little" in the rMSSD statement was not in the
+    paper and is replaced by the Table 2 values.
+  - table2-rmssd-agreement-no-missing. It said no sentence states the finding; Discussion paragraph 3
+    does, and is now the quote. "Agrees closely" now reads "is accurate", the paper's word.
+  - sdnn-2min-small-es. Removed the bound r above 0.6, which is not in the paper; the smallest r is judged
+    by its expected value.
+  - sdnn-1min-larger-es. The lower limit was rounded to 0.40; 0.45 less its tolerance is 0.405.
+  - sdnn-no-systematic-error. The sentence covers only windows of 2 min or longer; the statement, quote
+    and judged rows (21, r 0.03 to 0.10) now do too. The unit of the test is now an open detail with two
+    readings, since over pooled windows the printed r values would themselves be significant.
+  - rmssd-no-systematic-error. Added. Results paragraph 2 says the rMSSD systematic error is small and
+    not significant, and no claim judged it.
+  - rmssd-30s-trivial-es. The outcome was undefined when every ES is trivial but an extreme is out of
+    tolerance; now partially reproduced. The systematic error in its quote is pointed to the new claim.
+  - rmssd-70-short-small-es. The statement's r and bias had no expected values; added with the RMSE of
+    the quote (Table 2, 1 min at 70%). Bounds now read as inclusive, as the 1 min row equals them.
+  - sdnn-bias-grows-shorter-window. Removed the 0.3 margin and the allowed inversion, which are not in
+    the paper; now judged on the order every row of Tables 1 and 2 shows and the trivial class of Methods
+    2.4. Source now names the Abstract.
+  - sdnn-window-length-over-missing. Added. Discussion paragraph 2 concludes that SDNN is more affected
+    by window length than by missing values, and no claim covered it.
+  - missing-values-small-effect. The small effect on both measures is in the Abstract, now quoted and
+    cited; the Conclusions call the rMSSD effect moderate, now named. Removed the rule of 8 of 10 pairs.
+    The 0.2 bound on the ES change is now marked as this file's choice.
+  - es-change-rmssd-vs-sdnn. The arithmetic was given for reading (a) only and said to miss only the rMSSD
+    figure; it is now given for all three readings, and none gives either printed mean. All four expected
+    values are judged. The 70% claims were added to depends_on.
+  - rmssd-es-increase-50-70. Added the Table 2 arithmetic for both readings (0.06 and 0.02 up to 50%)
+    and depends_on; all four expected values are judged.
+  - table3-spearman-5min. It said a rank correlation is insensitive to the periodogram normalization,
+    which is wrong for a normalization that differs between windows (by variance or number of beats);
+    the normalizations are now readings.
+  - table4-5min-spectrum. The readings now follow table3-spearman-5min. Noted that total power is not
+    the sum of the bands and that "several orders of magnitude" does not fit the paper's own percentages.
+  - fig1-ultrashort-lose-vlf. Removed the 20% bound on LF and the allowance of three rows, which are not
+    in the paper; LF and HF without missing values are now held to the trivial class Table 4 marks.
+  - table4-vlf-totalpower-es. "Only" now applies to total power alone, as Table 4 marks VLF at 4 min with
+    0 to 15% as trivial. Removed the rule of 80% of cells.
+  - table4-missing-shifts-bands. The directions are now stated for each band, and LF/HF falling, which
+    the statement says, is judged. Noted that the LF/HF marks do not follow from the printed means and
+    SEMs, and that LF/HF is also copied from 5 min to 4 min.
+  - Open. The Gilbert model's parameters are in Morelli et al. (ref 23), not supplied; every claim at
+    more than 0% missing values rests on that source or on the header's assumption.
+  - Open. Equations 1 and 2 and Figure 1 are not in the text supplied, and no PDF was; the ES formula
+    rests on the words of Methods 2.4.
+  - Open. The unit and n of the systematic error test are not in the paper, and the two readings are likely
+    to disagree.
+  - Open. The printed means of Tables 1 and 2 do not fit the printed bias, and the ES changes of Discussion
+    paragraph 1 do not follow from the tables; the claims keep the paper's values.
