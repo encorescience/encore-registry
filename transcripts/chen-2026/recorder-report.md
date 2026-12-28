@@ -1,71 +1,126 @@
-I ran `python tools/readme_row.py 001933 --write`. The README already had a row for 001933 from attempt -01, and the script replaced it: the counts are now 6 / 2 / 1 (+1) / 0, where the old row had 8 blocked. I added the subsection below at the end of `docs/pilot-notes.md` and committed nothing.
+I wrote `docs/pilot-notes/chen-2026-03.md` and `summaries/chen-2026-03.md`. The attempt, claims and entry are unchanged, and nothing is committed. `git status` also lists `scripts` and some dotfiles in the repository root, such as `.bashrc` and `.mcp.json`. I didn't create them, so stage only the two files by name.
 
-Every run of `tools/entry.py all` stopped at its check, on 8 errors in the earlier record `001933-chen-2026-01.yaml`. That record was left unchanged, so the workflow's check will likely fail the same way until someone exempts old records or changes the rule.
+---
 
-### 001933 again, Chen et al. 2026, under pilot-7 (2026-10-15)
+# chen-2026, Chen et al. 2026, third attempt
 
-The second attempt, made because pilot-7 changed the protocol; the dandiset
-(0.260825.1457), the paper's code and the paper are unchanged. Six claims
-reproduced, two partially and one not reproduced on the dandiset, plus the
-link claim using the paper's source data, not reproduced, and eight claims
-on data in other archives, of which four reproduced, three partially and
-one not reproduced; before, the dandiset's counts were the same and the
-eight were blocked. Round 1 disagreed on one outcome,
-`fig3d-rim-binds-unphosphorylated`, which the author had decided with an
-imputation the criterion lists as a variant, because RILPL2 is found only
-in the p-RAB3A pulldowns and the paired test has no pairs for it; the
-author changed it to partially reproduced (3 of 4), round 2 agreed with all
-18 outcomes and nothing was proposed, so there was no third round. The
-paper reports that LRRK2 impairs the release sites of dopamine axons
-vulnerable in Parkinson's disease, in G2019S mice. The ten photometry claims of Figure 6 and
-Supplementary Figures 7 and 8 were tested on the dandiset as before, and the
-eight claims of Figures 1 to 5 on Zenodo, PRIDE and BioImage Archive data,
-starting from the deposited per-section and per-blot values, since the
-Imaris analyses and the blot quantification cannot be rerun. Two outcomes
-rest on weak ground: `supp8c-calb1-spontaneous-not-reduced` has p = 0.0509
-and would be below 0.05 in 59 of 121 nearby exclusion windows, and part B
-of `fig4d-fewer-active-zones` fails on a re-implementation of the FIJI
-analysis that keeps a median of 183 VAMP2 particles per image against the
-legend's about 1000.
+Six claims reproduced on the dataset, two partially and one not reproduced, and
+none is blocked; the eight claims whose data are in other archives are counted
+apart, with four reproduced and four partially, and the link claim
+`source-data-link` is left out of these counts and not reproduced. One outcome,
+`fig2b-rab3-phosphorylation`, rests on an assumption, that each sample's median
+is subtracted from the phosphopeptide abundances. Both verification rounds
+agreed with all 18 outcomes, and nothing was proposed after the second, so
+there was no third round. It pins version 0.261203.1325. The paper, Chen, He et
+al., "Leucine-rich repeat kinase 2 impairs the release sites of Parkinson's
+disease vulnerable dopamine axons" (Nature Communications,
+doi:10.1038/s41467-026-75194-3), reports that in LRRK2-G2019S mice dopamine
+release is reduced in the striatal projection region of Anxa1+ axons and much
+less in that of Calb1+ axons, that LRRK2 phosphorylates RAB3 and so weakens its
+binding to RIM1 and RIM2, and that vulnerable dopamine axons have fewer and
+larger bassoon clusters. Every claim could be tested: the dandiset holds only
+the fiber photometry and optogenetics of Figure 6 and Supplementary Figures 7
+and 8 (15 Anxa1-iCre and 12 Calb1-Cre mice), and the claims of Figures 1 to 5
+were tested on the paper's deposits in Zenodo, PRIDE and the BioImage Archive,
+where the Imaris segmentations and the blot quantification were not re-run.
+Evoked release at 0.5 mW is lower in Anxa1 G2019S mice (p = 1.3e-20, d = 2.05),
+at all four powers and in 7 of 8 mice, and so are the spontaneous transients,
+with the paper's counts of 1064 and 798, though in 5 of 8 mice against the
+paper's 6. The Calb1 evoked reduction reproduces, but in 4 of 7 mice at the best
+reading against 2, and `cohens-d-anxa1-larger` is not reproduced, with a Calb1 d
+of 1.40 against 0.76 and a ratio of 1.47 where the criterion asks for 2.
+`supp8c-calb1-spontaneous-not-reduced` reproduces narrowly (p = 0.051), and with
+the integral divided by duration, as in the published values, it would not (p =
+2.5e-9). In the link claim all 27 mice match, 519 of 984 traces and evoked
+integrals (53%) do, and no mouse matches on the plain spontaneous integral,
+against 15 of 27 with the division. On the other deposits, LRRK2 enrichment in
+Aldh1a1+ neurons, the rise of p-RAB3A and p-RAB3C, the loss of synaptosomal RIM1
+and the unchanged TH volume reproduce. `fig2b-rab3-phosphorylation` is partial
+with 282 altered peptides against 289 but RAB3 T86 higher with MLi-2, the
+opposite of the claim; `fig3d-rim-binds-unphosphorylated` because RILPL2 has no
+RAB3A value for the paired test; `fig4d-fewer-active-zones` because the
+deposited values show both effects and the re-analysed images neither (51.7
+against 46.2% with bassoon, p = 0.24), weak evidence against the effect as the
+procedure gives more than twice the published percentages; and
+`fig5-bassoon-vulnerable-axons` because one wild-type section is entered twice
+and, counted once, the Aldh1a1+ density has p = 0.058. The author put two
+questions to a reader, who left the claims file unchanged: the plain integral
+stands, and the normalisation is for the author to take from the paper, which
+moved `fig2b-rab3-phosphorylation` from not reproduced to partially reproduced,
+a choice made after both results were known. Round 1 found that the record
+claimed more than it had shown in saying that the Calb1 recordings are not the
+ones behind the figure, that three outcomes depend on the spontaneous measure
+and that the image re-analysis had not been compared with the published level;
+in reply a search for exact copies of the traces, a comparison with the raw 470
+nm signal and mouse-level tests for Figure 5D and 5E were added. Round 2 found
+that the integration window also contributes to the Calb1 mouse count, the
+code's window giving 2 of 7 under one reading, and several statements without an
+output behind them, which were corrected. A question added after round 1,
+whether RIM1 and RILPL2 should be judged by the paper's linear model, is
+unanswered; if it is accepted `fig3d-rim-binds-unphosphorylated` would be
+reproduced. The reconciliation with `chen-2026-02` records the attempt as not
+blind, since the claims file's header and the release notes carried some earlier
+findings, though the author saw none of the earlier outcomes. Of 23 earlier
+findings five are fixed and 18 still present, nine findings were added on
+prompt, and one outcome changed, `fig2b-rab3-phosphorylation` from not
+reproduced, because the earlier attempt tested the abundances as deposited. The
+first full run stopped on a failed image download, and the clean run after the
+reader's answers failed because Zenodo refused the machine's downloads with a
+403 from 07:46 to at least 11:26 UTC; in the round 1 revision two more runs
+failed on a cut-off copy of one Figure 4 image, and the clean runs after both
+rounds passed. The notebook took 232 s at the end of the author's first session
+and 503 s in the last clean run.
 
-The dandiset was converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb).
-None of the earlier findings is fixed. The most consequential is still that
-the Calb1 dF/F is not the trace behind Supplementary Figure 8 (0 of 384
-published traces match, and recomputing dF/F from the raw signal with the
-published code gives the dandiset's series, not the paper's), so the Calb1
-claims are results on the dandiset's processing. The finding that Figures 1
-to 5 are not in the dandiset is now that the dandiset's description and
-related resources do not name the deposits that hold them. The published
-spontaneous values are now known exactly: 0.005 times the trapezoid
-integral divided by the number of samples in the transient, to 2.2e-15 in
-every Anxa1 mouse, where the Methods give the integral. The new findings
-concern the other archives. In PRIDE PXD065006 the RAB3 T86 phosphopeptide
-is higher in the samples labelled MLi-2, and the paper's volcano table
-holds MLi-2 minus vehicle (to within 1.6e-06 up to a constant) while the
-Figure 2B legend reads a positive difference as higher with vehicle, so
-either the labels or the figure's direction is swapped; with swapped labels
-`fig2b-rab3-phosphorylation` would reproduce. That table gives 254
-phosphopeptides at the legend's thresholds where the text gives 289; the
-Figure 3 counts of 69 and 16 are those at adjusted p < 0.05; the Figure 1D
-p = 0.0008 matches a paired test or a test of mouse means, not the legend's
-test (4.65e-06); one WT section appears twice in the Figure 5D and 5E source
-data, and counted once one comparison moves from p = 0.0344 to 0.058;
-counts in the source data and legends differ (51 G2019S areas against 57 in
-Figure 4E); the G2019S animals of Figures 5G, 5H and 5J are not identified
-in the source data; the image studies hold images the figures do not use
-without saying which were used; and three synaptosome images give 488 nm
-for all channels in their OME metadata.
+The dataset was converted by CatalystNeuro (catalystneuro/dombeck-lab-to-nwb).
+The published Calb1 traces of Supplementary Figure 8D are not in it (major):
+none of the 384 has an exact copy in any of the 27 files, and the number of
+spontaneous transients differs in 11 of 12 mice, while 479 of the 480 published
+Anxa1 traces are in the files exactly. The Calb1 traces do not follow the raw
+470 nm signal of the matched trains either (median correlation 0.941, against
+0.9999 for the files' own dF/F), so they probably come from other recordings,
+which the files cannot prove. In version 0.260825.1457 all 64 power labels of
+each of mice 3742 and 4885 are wrong, and that version lacks the trigger that
+shows it (critical); they were corrected in 0.261203.1325. The other findings on
+the data are minor. The recording of mouse 4398 ends 0.8 s after the onset of
+its last train, which cuts the window of the published trace. The files hold
+eight powers where the Methods give four, the four extra powers in the Anxa1
+mice use trains of 0.33 s in place of 500 ms, 32 of the 63 trains that follow
+another start less than 20 s after it, and intertrain_interval_in_ms is empty in
+all files. The archive's summary lists only a behavioral approach and
+BehavioralTimeSeries, so a search by approach or variable does not find the
+photometry and optogenetics. In the paper, Figure 6 and Supplementary Figure 7
+show mice 3742 and 4885 at the wrong powers, their traces at 0.1, 0.5, 1 and 4
+mW being those evoked at 3, 0.25, 2 and 1.5 mW, and the reductions hold with the
+corrected labels. The published spontaneous integrals are divided by the
+transient's number of samples, which neither the Methods nor the code says. The
+code as written starts the triggered window 1 s after onset, where the published
+traces start 1 s before it, and plots the 4 mW trains for Figure 6E, where the
+legend has 0.5 mW. The direction of the volcano plot of Figure 2B is the reverse
+of the sample names in PRIDE PXD065006 (correlation -1.000 over 5366 peptides),
+the normalisation is not described, and the paper's own table has 254 altered
+peptides where the text gives 289. The unpaired test named for Figure 1D gives p
+= 4.6e-6, not the reported 0.0008, the legend of Figure 4E gives 57 G2019S areas
+where the source data hold 51, and the paper does not name the dandiset. The
+questions put to the paper's authors include which recordings are behind
+Supplementary Figure 8D, whether division by the duration was intended, how the
+phosphopeptide abundances were normalised and with which t-test, whether the
+column names or the plot of Figure 2B are reversed, which test was used for
+Figure 1D, and how a synaptosome was scored as containing bassoon.
 
-`tools/entry.py all` stopped at its check in every run, on 8 errors in the
-earlier record `001933-chen-2026-01.yaml`, whose blocks with `data_missing`
-fail the pilot-7 rule; the record was left unchanged and the notebook run
-with `entry.py run`. The author's points on the protocol: the check applies
-the current claims file to every attempt of an entry, with no exemption by
-protocol version; one claims file serves both attempts, so updating it
-changes the claims the earlier attempt points to; the rules for a repeat
-attempt assume a changed dandiset and have none for an earlier finding
-whose kind a new protocol makes invalid; findings are defined as about the
-dandiset, and the schema has no field for the archive a finding concerns;
-and the criteria for the eight new claims were written after seeing the
-deposited values, though before any statistic, and for `fig2b` the
-criterion did not fix the normalisation that decided the outcome.
+The author's points on the protocol: it covers missing details and misreadings
+but not a criterion that differs from the paper's evident method, so the
+criteria were applied as written, with the paper's method as a variant and a
+question to a reader; part 4 of the link claim leaves the measure of "integrals
+computed here" open, and the plain integral was used; problems in the paper's
+other deposits have no place among the findings, and were recorded as `about:
+paper`; a finding seen only in an old version needs data that version lacks, so
+its cell reads the LED trigger from the newer files; it does not cover a protein
+absent from one condition, so that the paired test cannot run, and RILPL2 was
+counted as not holding with a note that the absence agrees with the claim; and
+the paper should be listed on its Zenodo record, as Zenodo is an archive the
+registry reads, while PRIDE and the BioImage Archive have no page under
+`docs/archives`.
+
+---
+
+The paper's main finding held up in this data: evoked and spontaneous dopamine release in the striatal region of Anxa1+ axons is reduced in LRRK2-G2019S mice. That the evoked reduction is far smaller for Calb1+ axons did not hold up (Cohen's d 1.40 against 0.76), most likely because the published Calb1 traces are not in the dataset. In the paper's other deposits, LRRK2 enrichment in vulnerable neurons, raised RAB3 phosphorylation and RIM's preference for unphosphorylated RAB3A held up. The loss of bassoon release sites held up in part, as one section is entered twice and re-analysed images showed no significant loss. Phosphoproteomics showed the LRRK2 inhibitor's effect on RAB3 reversed, but its sample names conflict with the published plot.

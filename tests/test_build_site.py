@@ -3096,3 +3096,16 @@ def test_a_papers_page_leads_with_the_problems_in_its_data():
 
 def test_no_list_ranks_papers_by_their_failures():
     assert not any("not reproduced" in label.lower() for spec in site.LISTS.values() for _, label, *_ in spec["sorts"])
+
+
+def test_an_attempt_on_a_preprint_is_on_the_page_of_its_published_paper(built):
+    # brezovec-2022-01 and chang-2023-01 tested preprints that have since been published.
+    data, out = built
+    for name, doi, preprint in (("brezovec-2022", "10.1016/j.cub.2023.12.063", "10.1101/2022.03.20.485047"),
+                                ("chang-2023", "10.7554/elife.92620", "10.1101/2023.08.21.554194")):
+        attempt = next(a for a in data["attempts"] if a["id"] == f"{name}-01")
+        assert (attempt["paper"], attempt["read_from"]) == (doi, preprint)
+        assert "dynamics of locomotion" in attempt["paper_title"].lower() or attempt["paper_title"].startswith("Rule-based")
+        paper = next(q for q in site.papers_of(data) if q["key"] == name)
+        assert paper["doi"] == doi and paper["attempts"]
+    assert all(a["read_from"].lower() != a["paper"].lower() for a in data["attempts"] if "read_from" in a)
