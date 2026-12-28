@@ -511,6 +511,24 @@ def analyse(job):
     return res
 
 
+def analyse_seeds(job):
+    """k-means on the covariance matrix with many random seeds (kmeans_seeds.ipynb), one dict per seed. Seeds
+    0, 1 and 2 are those of analyse(). `job` holds path, asset_id, start, end, the number of seeds and the
+    numbers of runs per cluster number (O3)."""
+    d = load_dataset(job["path"], job["asset_id"], job["start"], job["end"])
+    E = d["events"]
+    base = seed_for(job["path"])
+    M = clusters.covariance_matrix(E)
+    out = []
+    for s in range(job["seeds"]):
+        res = {"path": job["path"], "start": job["start"], "end": job["end"], "seed": s}
+        for runs in job["runs"]:
+            labels, _, _ = clusters.kmeans_opt(M, runs, (base + 7919 * s + runs) % 2**31)
+            res.update(describe(E, d["xy"], labels, f"r{runs}"))
+        out.append(res)
+    return out
+
+
 def analyse_methods(job):
     """The six clustering methods of Figures S7 and S8 on one dataset. The remaining steps are those
     of k-means (Methods: "the remaining analysis steps were performed in the same manner")."""
