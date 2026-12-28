@@ -3,7 +3,7 @@
 Data access. The data set is 13 tar.gz files in the public S3 bucket
 ``crcnsarchive`` (docs/archives.md, "CRCNS"). A tar.gz cannot be read at an
 offset, so each file is streamed once from the start (``tarfile`` mode
-``r|gz`` over an HTTP response) and only the members needed are kept in
+``r|`` over parallel range requests) and only the members needed are kept in
 memory; nothing is written to disk. The processed file of each session
 (``*_BehavElectrData.mat``, MATLAB 5, or ``*_BehavElectrDataLFP.mat``,
 MATLAB 7.3) comes within the first ~1 GB of each tar, so reading it stops
@@ -34,10 +34,15 @@ Parameters and where they come from:
   and from the Results ("Without the synchronized change in the network
   excitability, neurons in the network were activated randomly"); one
   process common to all units (noise="common", the equation as printed)
-  is run as a variant. sigma is read as the stationary standard deviation
-  of the process (an assumption).
-- Model measures, fixed in the claims file's criterion and so a deviation
-  from the paper (which gives none): the bump's position is the population
+  is run as a variant. "Driven by white noise with a standard deviation
+  sigma = 5" does not say what has the standard deviation 5. It is read as
+  the stationary standard deviation of the process (an assumption); the
+  notebook also runs the other readings (SIGMA_READINGS): 5/sqrt(2), the
+  stationary value of eta' = -eta/tau_n + sigma sqrt(1/tau_n) xi; 0.354,
+  that of tau_n eta' = -eta + sigma xi with xi redrawn at each 0.1 ms step;
+  and 35.4, that of tau_n eta' = -eta + sigma xi with xi white in seconds.
+- Model measures. The claims file fixes them in the criterion (its text says
+  the paper gives none for the model): the bump's position is the population
   vector angle; within each theta cycle (the cycles of the theta input) the
   bump's displacement is measured between the first and last time the
   population rate is at least half its peak in that cycle; a unit's field
@@ -49,9 +54,21 @@ Parameters and where they come from:
   ring). The theta modulation of the population rate (the ratio of the
   population rate's minimum to its maximum, per cycle) tells whether the
   activity is chunked into theta cycles at all.
+- The paper's figures do plot model measures, without a definition of the
+  field's edge: firing field duration (Supplementary Fig. 9g, top, and 10f),
+  the ratio of theta sequence speed to field sequence speed (Supplementary
+  Fig. 9b, right, and 9g, bottom), and speed and coherence against DC and
+  noise (Supplementary Fig. 10c). For comparison, not for the outcome,
+  model_measures also gives the field at edges of 20, 10 and 5% of the peak
+  and the theta sequence speed (displacement over the time between the two
+  half-peak times of the cycle).
+- Cell counts (count_cells): Online Methods, "Episode cell firing fields"
+  and "Firing fields of place cells in the alternation task"; the constants
+  and the choices made for this rat's maze are listed at the function.
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import re
 import tarfile
@@ -79,9 +96,75 @@ FILES = [
 _SORT_FILES = re.compile(r"\.(clu|res|fet|spk|mm|m1m2|threshold)\.\d+(\.orig)?$")
 
 
-def open_stream(fname: str) -> tarfile.TarFile:
-    """Open one tar.gz of the bucket as a forward-only stream."""
-    return tarfile.open(fileobj=urllib.request.urlopen(BUCKET + fname), mode="r|gz")
+class _Ranged:
+    """An S3 object read forward through parallel range requests (one connection
+    gives about 30 MB/s). Parts are fetched ahead and returned in order; at most
+    `ahead` parts of 16 MB are in memory."""
+
+    def __init__(self, fname, ahead=6, part=16 << 20):
+        from concurrent.futures import ThreadPoolExecutor
+        self.url = BUCKET + fname
+        with urllib.request.urlopen(urllib.request.Request(self.url, method="HEAD")) as r:
+            self.size = int(r.headers["Content-Length"])
+        self.part, self.ahead, self.next = part, ahead, 0
+        self.pool, self.queue, self.buf, self.pos = ThreadPoolExecutor(ahead), [], b"", 0
+
+    def _get(self, start):
+        end = min(start + self.part, self.size)
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(self.url, headers={"Range": f"bytes={start}-{end - 1}"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    b = r.read()
+                if len(b) == end - start:
+                    return b
+            except OSError:
+                pass
+            time.sleep(2 ** attempt)
+        raise OSError(f"could not read bytes {start}-{end} of {self.url}")
+
+    def read(self, n=-1):
+        assert n >= 0, "forward reads of a given size only"
+        if self.pos == len(self.buf):
+            while len(self.queue) < self.ahead and self.next < self.size:
+                self.queue.append(self.pool.submit(self._get, self.next))
+                self.next += self.part
+            if not self.queue:
+                return b""
+            self.buf, self.pos = self.queue.pop(0).result(), 0
+        b = self.buf[self.pos: self.pos + n]
+        self.pos += len(b)
+        return b
+
+    def close(self):
+        self.pool.shutdown(wait=True, cancel_futures=True)
+
+
+class _Hashed:
+    """A readable stream that hashes and counts the bytes read through it."""
+
+    def __init__(self, f):
+        self.f, self.md5, self.n = f, hashlib.md5(), 0
+
+    def read(self, n=-1):
+        b = self.f.read(n)
+        self.md5.update(b)
+        self.n += len(b)
+        return b
+
+    def readinto(self, buf):
+        b = self.read(len(buf))
+        buf[: len(b)] = b
+        return len(b)
+
+
+def open_stream(fname: str):
+    """Open one tar.gz of the bucket as a forward-only stream. Returns the tar
+    and the hashed raw stream (close raw.f when stopping early). isal (igzip)
+    decompresses, faster than Python's gzip."""
+    from isal import igzip
+    raw = _Hashed(_Ranged(fname))
+    return tarfile.open(fileobj=igzip.IGzipFile(fileobj=raw, mode="rb"), mode="r|", bufsize=1 << 20), raw
 
 
 def read_text(url_tail: str) -> str:
@@ -91,20 +174,24 @@ def read_text(url_tail: str) -> str:
 def inventory(fname: str) -> dict:
     """Stream a whole tar: every member's name and size, and the text of the
     small parameter members (.xml, .meta, .cat.evt, .ParamWheel, .AddLedCoord).
-    Keeps nothing large in memory."""
+    The MD5 of the compressed bytes is computed as they stream, to be compared
+    with the data set's checksums.md5. Keeps nothing large in memory."""
     t0 = time.time()
     members, texts = [], {}
-    tf = open_stream(fname)
+    tf, raw = open_stream(fname)
     for m in tf:
         members.append((m.name, m.size))
         if m.name.endswith((".xml", ".meta", ".cat.evt", ".ParamWheel", "maze_param", ".AddLedCoord")):
             texts[m.name] = tf.extractfile(m).read().decode(errors="replace")
+    while raw.read(1 << 20):  # anything after the end of the archive
+        pass
+    raw.f.close()
     xml = next((v for k, v in texts.items() if k.endswith(".xml")), "")
     def tag(t):
         r = re.findall(rf"<{t}>(.*?)</{t}>", xml, re.S)
         return r[0].strip() if r else None
     return dict(
-        file=fname, seconds=time.time() - t0, members=members, texts=texts,
+        file=fname, seconds=time.time() - t0, md5=raw.md5.hexdigest(), n_bytes=raw.n, members=members, texts=texts,
         xml_date=tag("date"), xml_description=tag("description"), xml_notes=tag("notes"),
         xml_nchannels=int(tag("nChannels")) if tag("nChannels") else None,
         xml_lfp_rate=tag("lfpSamplingRate"),
@@ -113,10 +200,13 @@ def inventory(fname: str) -> dict:
 
 def processed_bytes(fname: str) -> tuple[str, bytes]:
     """Return the name and bytes of the session's processed file, stopping the stream there."""
-    tf = open_stream(fname)
-    for m in tf:
-        if re.search(r"_BehavElectrData(LFP)?\.mat$", m.name):
-            return m.name, tf.extractfile(m).read()
+    tf, raw = open_stream(fname)
+    try:
+        for m in tf:
+            if re.search(r"_BehavElectrData(LFP)?\.mat$", m.name):
+                return m.name, tf.extractfile(m).read()
+    finally:
+        raw.f.close()
     raise FileNotFoundError(f"no processed file in {fname}")
 
 
@@ -176,6 +266,9 @@ def load_session(fname: str) -> dict:
             thetaph=g(T, "thetaPh", "thetaPhHilb").astype(np.float32),
             whl_speed=g(L, "WhlSpeedCW").astype(np.float32), nlap_cw=g(L, "NLapCW").astype(int),
             res=S.res.astype(np.int64), totclu=S.totclu.astype(int),
+            # only the alternation sessions have laps and maze sections
+            maze_section=L.MazeSection.astype(np.int16) if hasattr(L, "MazeSection") else None,
+            nlap=L.NLap.astype(int) if hasattr(L, "NLap") else None,
             spike_x=g(S, "X", "xPix"), spike_thph=g(S, "thPhase", "thPhaseHilb"),
             clu_isintern=C.isIntern.astype(int), clu_shank=C.shank.astype(int),
             behav_type=bt if bt.size else None,
@@ -215,45 +308,81 @@ def theta_summary(eeg: np.ndarray, mask: np.ndarray, win_s: float = 2.0) -> dict
 
 # ---------------------------------------------------------------- the model
 
-def simulate(I=2.0, I_theta=0.0, I_L=0.0, f_theta=7.0, cue_speed=2 * np.pi / 5, T=10.0, dt=1e-4,
-             N=100, seed=0, noise="common", tau=0.01, J1=15.0, J0=30.0, tau_R=0.1, tau_F=0.3, U=0.05,
-             g=1.5, k=2.5, delta=0.2, sigma=5.0, tau_n=0.01, rec_dt=1e-3):
-    """Euler integration of Supplementary Modeling equations 1-3 (1D ring).
+SIGMA_READINGS = {  # stationary s.d. of eta under each reading of "standard deviation sigma = 5"
+    "5 (stationary s.d.)": 5.0,
+    "5/sqrt(2)": 5.0 / np.sqrt(2),
+    "0.354 (per 0.1 ms step)": 5.0 * np.sqrt(1e-4 / (2 * 0.01)),
+    "35.4 (white in s)": 5.0 / np.sqrt(2 * 0.01),
+}
+
+
+def simulate_batch(conds, T=10.0, dt=1e-4, N=100, tau=0.01, J1=15.0, J0=30.0, tau_R=0.1, tau_F=0.3,
+                   U=0.05, g=1.5, k=2.5, delta=0.2, tau_n=0.01, rec_dt=1e-3):
+    """Euler integration of Supplementary Modeling equations 1-3 (1D ring) for
+    several conditions at once; each has its own random generator, so a
+    condition's result does not depend on what it is run with.
 
     tau m' = -m + g[I_R + I_E]+, I_R = (1/N) sum W m x u,
     W = J1 exp(k cos(theta - theta' - delta)) / I0(k) - J0,
     x' = (1 - x)/tau_R - u x m, u' = (U - u)/tau_F + U (1 - u) m,
     I_E = I + I_theta cos(2 pi f t) + I_L cos(theta - theta_ext(t)) + eta(t),
-    theta_ext(t) = cue_speed * t. Returns rates (Hz) sampled every rec_dt."""
+    theta_ext(t) = cue_speed * t.
+    conds: dicts with any of I, I_theta, I_L, f_theta, cue_speed, sigma (the
+    stationary s.d. of eta), noise ("unit", the adopted reading, or "common")
+    and seed. Returns rates (Hz), conditions x time (every rec_dt) x units."""
     from scipy.special import i0
-    rng = np.random.default_rng(seed)
-    th = 2 * np.pi * np.arange(N) / N
-    W = J1 * np.exp(k * np.cos(th[:, None] - th[None, :] - delta)) / i0(k) - J0
-    m = 1.0 + 0.1 * rng.random(N)
-    x = np.ones(N)
-    u = np.full(N, U)
-    eta = np.zeros(N if noise == "unit" else 1)
+    base = dict(I=2.0, I_theta=0.0, I_L=0.0, f_theta=7.0, cue_speed=2 * np.pi / 5, sigma=5.0, noise="unit", seed=0)
+    C = [{**base, **c} for c in conds]
+    B = len(C)
+    col = lambda name: np.array([c[name] for c in C], float)
+    I, It, IL, f, v, sig = (col(n) for n in ("I", "I_theta", "I_L", "f_theta", "cue_speed", "sigma"))
+    rngs = [np.random.default_rng(c["seed"]) for c in C]
+    size = [N if c["noise"] == "unit" else 1 for c in C]
+    th = 2 * np.pi * np.arange(N)[:, None] / N
+    W = (J1 * np.exp(k * np.cos(th - th.T - delta)) / i0(k) - J0) / N
+    m = np.column_stack([1.0 + 0.1 * r.random(N) for r in rngs])
+    x, u, eta = np.ones((N, B)), np.full((N, B), U), np.zeros((N, B))
     a = np.exp(-dt / tau_n)
-    b = sigma * np.sqrt(1 - a * a)
-    nstep = int(round(T / dt))
-    every = int(round(rec_dt / dt))
-    R = np.empty((nstep // every, N))
+    b = sig * np.sqrt(1 - a * a)
+    nstep, every, chunk = int(round(T / dt)), int(round(rec_dt / dt)), 500
+    R = np.empty((B, nstep // every, N), np.float32)
+    has_cue = np.any(IL != 0)
     for s in range(nstep):
+        if s % chunk == 0:
+            nc = min(chunk, nstep - s)
+            Z = np.empty((nc, N, B))
+            for j, r in enumerate(rngs):
+                Z[:, :, j] = r.standard_normal((nc, size[j]))
+            Z *= b
         t = s * dt
-        IR = W @ (m * x * u) / N
-        IE = I + I_theta * np.cos(2 * np.pi * f_theta * t) + I_L * np.cos(th - cue_speed * t) + eta
-        m_new = m + dt / tau * (-m + g * np.maximum(IR + IE, 0.0))
-        x = x + dt * ((1 - x) / tau_R - u * x * m)
-        u = u + dt * ((U - u) / tau_F + U * (1 - u) * m)
+        ux = u * x
+        ux *= m
+        cur = W @ ux + eta + (I + It * np.cos(2 * np.pi * f * t))
+        if has_cue:
+            cur += IL * np.cos(th - v * t)
+        m_new = m + dt / tau * (g * np.maximum(cur, 0.0) - m)
+        x += dt * ((1 - x) / tau_R - ux)
+        u += dt * ((U - u) / tau_F + U * (1 - u) * m)
         m = m_new
-        eta = a * eta + b * rng.standard_normal(eta.shape)
+        eta = a * eta + Z[s % chunk]
         if s % every == 0:
-            R[s // every] = m
+            R[:, s // every] = m.T
     return R
 
 
-def model_measures(R, f_cycle, rec_dt=1e-3, burn=1.0, cue_speed=None):
+def simulate(T=10.0, dt=1e-4, **cond):
+    """One condition of simulate_batch; returns time x units."""
+    return simulate_batch([cond], T=T, dt=dt)[0]
+
+
+def model_measures(R, f_cycle, rec_dt=1e-3, burn=1.0, cue_speed=None, start_at="trough"):
     """Measures of the claims file's criterion (see the module docstring).
+
+    Cycles run from trough to trough of the theta input I_theta cos(2 pi f t),
+    so that the burst of activity around its peak lies inside one window.
+    start_at="peak" gives windows that begin at the peak and cut each burst in
+    two; it was used before round 1 of verification and is kept only to show
+    what the correction changes.
 
     f_cycle: the theta frequency of the condition; for a condition without
     theta, the frequency of the matching theta condition, so that windows of
@@ -265,26 +394,34 @@ def model_measures(R, f_cycle, rec_dt=1e-3, burn=1.0, cue_speed=None):
     pos = np.angle((R * np.exp(1j * th)).sum(1))
     upos = np.unwrap(pos)
     L = int(round(1 / f_cycle / rec_dt))
-    ncyc = len(R) // L
-    sweeps, mod = [], []
+    # burn is a whole number of cycles for 7 and 8 Hz, but not for every frequency run
+    phase = (burn * f_cycle + (0.5 if start_at == "trough" else 0.0)) % 1.0
+    first = ((1.0 - phase) % 1.0) / f_cycle
+    ncyc = int((len(R) * rec_dt - first) * f_cycle + 1e-9)
+    edges_i = np.round((first + np.arange(ncyc + 1) / f_cycle) / rec_dt).astype(int)
+    sweeps, speeds, mod = [], [], []
     for c in range(ncyc):
-        sl = slice(c * L, (c + 1) * L)
+        sl = slice(edges_i[c], edges_i[c + 1])
         tt = tot[sl]
         mod.append(tt.min() / tt.max() if tt.max() > 0 else np.nan)
         act = np.where(tt >= 0.5 * tt.max())[0]
-        sweeps.append(upos[sl][act[-1]] - upos[sl][act[0]] if (tt.max() > 0 and len(act) > 1) else np.nan)
+        ok = tt.max() > 0 and len(act) > 1
+        sweeps.append(upos[sl][act[-1]] - upos[sl][act[0]] if ok else np.nan)
+        speeds.append(sweeps[-1] / ((act[-1] - act[0]) * rec_dt) if ok else np.nan)
     sweeps = np.array(sweeps)
     # mean travel of the bump (rad/s): the slope of the unwrapped rate-weighted
     # position of each window, so that near-silent samples between cycles do not
     # enter; the concentration |sum m e^{i theta}| / sum m is 1 for activity at
     # one place and near 0 for activity spread over the ring
-    zc = np.array([(R[c * L:(c + 1) * L] * np.exp(1j * th)).sum() for c in range(ncyc)])
+    zt = (R * np.exp(1j * th)).sum(1)
+    zc = np.array([zt[edges_i[c]:edges_i[c + 1]].sum() for c in range(ncyc)])
     wpos = np.unwrap(np.angle(zc))
-    drift = float(np.polyfit(np.arange(ncyc) * L * rec_dt, wpos, 1)[0])
+    drift = float(np.polyfit(np.arange(ncyc) / f_cycle, wpos, 1)[0])
     conc = np.abs((R * np.exp(1j * th)).sum(1)) / np.maximum(tot, 1e-12)
     concentration = float(np.average(conc, weights=tot))
     ker = np.ones(L) / L
     peak_field, all_runs = [], []
+    field_edges = {0.2: [], 0.1: [], 0.05: []}
     for i in range(N):
         r = np.convolve(R[:, i], ker, mode="same")
         if r.max() <= 0:
@@ -297,6 +434,10 @@ def model_measures(R, f_cycle, rec_dt=1e-3, burn=1.0, cue_speed=None):
         ip = int(np.argmax(r))
         j = np.where((on <= ip) & (off > ip))[0]
         peak_field.append(dur[j[0]])
+        for q in field_edges:
+            lo = np.where(r < q * r.max())[0]
+            left, right = lo[lo < ip], lo[lo > ip]
+            field_edges[q].append(((right[0] if len(right) else len(r)) - (left[-1] + 1 if len(left) else 0)) * rec_dt)
     out = dict(
         mean_rate_hz=float(R.mean()),
         cycle_s=1 / f_cycle,
@@ -305,15 +446,21 @@ def model_measures(R, f_cycle, rec_dt=1e-3, burn=1.0, cue_speed=None):
         sweep_rad=float(np.nanmedian(np.abs(sweeps))),
         frac_cycles_forward=float(np.nanmean(np.sign(drift) * sweeps > 0)),
         drift_rad_s=float(drift),
+        # slope of the position sample by sample: unlike drift_rad_s it does not
+        # wrap when the bump covers more than half the ring in one window
+        fast_drift_rad_s=float(np.polyfit(np.arange(len(upos)) * rec_dt, upos, 1)[0]),
+        sweep_speed_rad_s=float(np.nanmedian(speeds)),
         field_peak_s=float(np.median(peak_field)),
         field_peak_cycles=float(np.median(peak_field) * f_cycle),
         field_all_s=float(np.median(all_runs)),
         field_all_cycles=float(np.median(all_runs) * f_cycle),
+        **{f"field_{int(100 * q)}pct_s": float(np.median(v)) for q, v in field_edges.items()},
     )
+    out["speed_ratio"] = out["sweep_speed_rad_s"] / drift if drift else np.nan
     if cue_speed is not None:
         cue = cue_speed * (np.arange(len(R)) * rec_dt + burn)
         lag = np.angle(np.exp(1j * (pos - cue)))
-        out["bump_cue_lag_mad_rad"] = float(np.abs(np.angle(np.exp(1j * (lag - np.angle(np.exp(1j * lag).mean())))).mean()))
+        out["bump_cue_lag_mad_rad"] = float(np.abs(np.angle(np.exp(1j * (lag - np.angle(np.exp(1j * lag).mean()))))).mean())
         out["drift_over_cue_speed"] = float(drift / cue_speed)
     return out
 
@@ -370,6 +517,7 @@ def summarize_session(fname: str) -> dict:
     """
     s = load_session(fname)
     n = len(s["eeg"])
+    counts = count_cells(s) if s["task"] == "LRalternation" else []
     out = dict(file=fname, member=s["member"], layout=s["layout"], task=s["task"],
                header=s["header"], minutes=n / FS / 60, n_channels=s.get("n_channels"),
                n_clusters=len(s["clu_isintern"]), n_interneurons=int(s["clu_isintern"].sum()),
@@ -418,5 +566,127 @@ def summarize_session(fname: str) -> dict:
         out["spike_phase_matches_track"] = float(np.mean(np.abs(np.angle(np.exp(1j * (s["spike_thph"] - s["thetaph"][r])))) < 1e-3))
     else:
         out["spike_phase_matches_track"] = None
+    out["cell_counts"] = counts
     out["res_range"] = (int(s["res"].min()), int(s["res"].max()), n)
     return out
+
+
+# ------------------------------------------- cell counts (variant, rat i01)
+
+# Online Methods, "Episode cell firing fields" (default values)
+SMOOTH_S = 0.075       # "smoothed with a Gaussian function (s.d. = 75 ms)"
+MIN_RATE, TH_P2M = 0.1, 3.0   # "FRm >= 0.1 Hz"; "Thp2m = 3" (read as FRp2m >= 3, claims file)
+TH_HI, TH_LO = 0.9, 0.3       # "Thl = 0.3*FRm, and Thh = 0.9*FRm"
+MAX_FIELD_S, MIN_SPK_PER_TRIAL, MIN_TRIAL_FRAC = 4.0, 2.0, 0.4
+WHEEL_S = 10.0         # "the 9 or 10 s of running before the doors opened"; rat i01 ran longer
+MARGINS_S = (0.5, 1.0)  # "small" field margin: the claims file's readings
+EC_SHANKS = (1, 2, 3, 4)  # .xml groups 1-4 hold channels 0-31, the descriptor's "Right EC: channels 1-32"
+
+
+def has_field(trials, dur_s, margin_s, edge_ok=False, fs=FS):
+    """Whether one neuron has a firing field on one trajectory.
+
+    trials: one array of spike times (s from onset) per trial; dur_s: the
+    length of each trial. The rate is the smoothed spike count over trials
+    divided, at each time, by the number of trials still running; times
+    reached by fewer than half of the trials are not used. edge_ok: whether a
+    field may run to the start or end of the profile, where the rate has not
+    been seen to fall below Thl (the Methods do not say)."""
+    from scipy.ndimage import gaussian_filter1d
+    nt = len(trials)
+    dur_s = np.asarray(dur_s)
+    n = int(np.median(dur_s) * fs)
+    if nt == 0 or n < 2:
+        return False
+    cnt = np.zeros(n)
+    for tr in trials:
+        i = (np.asarray(tr) * fs).astype(int)
+        np.add.at(cnt, i[(i >= 0) & (i < n)], 1)
+    occ = (dur_s[:, None] * fs > np.arange(n)[None]).sum(0)
+    rate = gaussian_filter1d(cnt, SMOOTH_S * fs, mode="nearest") / occ * fs
+    frm = rate.mean()
+    if frm < MIN_RATE or rate.max() < TH_P2M * frm:
+        return False
+    for a, b in zip(*_runs(rate >= TH_P2M * frm)):
+        edges = []
+        for step, start in ((-1, a), (1, b - 1)):
+            seg = rate[start::step]
+            hi, lo = np.where(seg < TH_HI * frm)[0], np.where(seg < TH_LO * frm)[0]
+            if len(lo) == 0 and edge_ok:
+                edges.append(start + step * (len(seg) - 1))
+                continue
+            if len(lo) == 0 or (lo[0] - hi[0]) / fs > margin_s:
+                break
+            edges.append(start + step * lo[0])
+        if len(edges) < 2 or (edges[1] - edges[0]) / fs > MAX_FIELD_S:
+            continue
+        inside = np.array([np.sum((np.asarray(tr) * fs >= edges[0]) & (np.asarray(tr) * fs <= edges[1])) for tr in trials])
+        if inside.mean() >= MIN_SPK_PER_TRIAL and np.mean(inside > 0) >= MIN_TRIAL_FRAC:
+            return True
+    return False
+
+
+def count_cells(s: dict) -> list[dict]:
+    """Episode and place cells of one alternation session of rat i01.
+
+    Units: Clu.isIntern == 0 (the data set's label), all shanks or CA1 only.
+    Episode fields: the first WHEEL_S seconds of each wheel run (Laps.NLapCW),
+    split by the arm entered next. Place fields: this maze is a figure of
+    eight (stem, side arm, return arm to the water area, then the wheel), so
+    there is no inbound run on the arm; a maze run goes from entering the stem
+    (Laps.MazeSection 1), or in a second reading the side arm (3 or 4), to
+    entering the water area (7 or 8). The two arms are the trajectories. The
+    section numbers were read from the tracked positions, since the files do
+    not describe them. All laps are used, errors included."""
+    ms, nlap, cw = s["maze_section"], s["nlap"], s["nlap_cw"]
+    runs = {"stem": {3: [], 4: []}, "arm": {3: [], 4: []}}
+    side_of_lap, lap_start = {}, {}
+    for lap in range(1, nlap.max() + 1):
+        i = np.where(nlap == lap)[0]
+        sec = ms[i]
+        side = np.where((sec == 3) | (sec == 4))[0]
+        water = np.where((sec == 7) | (sec == 8))[0]
+        stem = np.where(sec == 1)[0]
+        lap_start[lap] = i[0]
+        if not len(side):
+            continue
+        sd = int(sec[side[0]])
+        side_of_lap[lap] = sd
+        water = water[water > side[0]]
+        if len(water):
+            runs["arm"][sd].append((i[side[0]], i[water[0]]))
+            if len(stem) and stem[0] < side[0]:
+                runs["stem"][sd].append((i[stem[0]], i[water[0]]))
+    wheel = {3: [], 4: []}
+    n_unassigned = 0
+    for a, b in zip(*_runs(cw > 0)):
+        nxt = int(nlap[a]) + 1  # the wheel run ends the lap; the next lap holds the choice
+        if nxt in side_of_lap:
+            wheel[side_of_lap[nxt]].append((a, min(b, a + int(WHEEL_S * FS))))
+        else:
+            n_unassigned += 1
+    res, clu = s["res"] - 1, s["totclu"]
+    order = np.argsort(clu, kind="stable")
+    res, clu = res[order], clu[order]
+    units = [(c + 1, sh) for c, (sh, it) in enumerate(zip(s["clu_shank"], s["clu_isintern"])) if it == 0]
+    def fields(trajs, margin, edge_ok):
+        got = {}
+        for c, sh in units:
+            t = np.sort(res[np.searchsorted(clu, c): np.searchsorted(clu, c, "right")])
+            got[c, sh] = [has_field([(t[np.searchsorted(t, a): np.searchsorted(t, b)] - a) / FS for a, b in tr],
+                                    [(b - a) / FS for a, b in tr], margin, edge_ok) for tr in trajs.values()]
+        return got
+    rows = []
+    for margin, edge_ok in [(mg, e) for mg in MARGINS_S for e in (False, True)]:
+        ep = fields(wheel, margin, edge_ok)
+        pl = {k: fields(v, margin, edge_ok) for k, v in runs.items()}
+        for region in ("all shanks", "CA1 shanks"):
+            keep = [u for u in units if region == "all shanks" or u[1] not in EC_SHANKS]
+            for maze in ("stem", "arm"):
+                rows.append(dict(
+                    file=s["file"].replace(".tar.gz", ""), margin_s=margin, edge_ok=edge_ok, units=region, maze_run=maze, n_units=len(keep),
+                    wheel_runs=(len(wheel[3]), len(wheel[4])), wheel_runs_unassigned=n_unassigned,
+                    maze_runs=(len(runs[maze][3]), len(runs[maze][4])),
+                    episode_a=sum(any(ep[u]) for u in keep), episode_b=sum(sum(ep[u]) for u in keep),
+                    place_a=sum(any(pl[maze][u]) for u in keep), place_b=sum(sum(pl[maze][u]) for u in keep)))
+    return rows

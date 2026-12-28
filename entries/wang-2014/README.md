@@ -3,10 +3,11 @@
 Tests the findings of [Wang et al. (2015)](https://doi.org/10.1038/nn.3904), "Theta sequences are
 essential for internally generated hippocampal firing fields", on
 [CRCNS hc-5](https://doi.org/10.6080/K0KS6PHF). The data set names the paper, but it holds 13 sessions
-of one rat (i01) recorded in June 2008 without any injection: alternation sessions with 15-20 s wheel
-runs, home-cage wheel running and open-platform exploration. None of the paper's medial septum
-muscimol or saline recordings, its linear track or its platform experiments are in it, so every
-claim on recorded data is blocked. The three claims about the paper's network model need no data and
+of one rat (i01) recorded in June 2008, none labelled as an injection session: alternation sessions with
+wheel runs of 12 s and more (median about 20 s), home-cage wheel running and open-platform exploration.
+None of the paper's medial septum muscimol or saline recordings, its linear track or its platform
+experiments could be identified in it, so every claim on recorded data is blocked. The paper's cell
+detection is run on this rat as a description only. The three claims about the paper's network model need no data and
 are tested by simulation.
 
 | Claim | Outcome |
@@ -18,6 +19,10 @@ are tested by simulation.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
+
+In the model, fields with theta last 3.01 theta cycles at half their peak rate, right at the claims file's
+threshold of three, which is why Fig. 3c is only partially reproduced. The model otherwise behaves as the
+paper's supplementary figures show.
 
 The notebook streams all 130 GB of the data set's archives to list their contents and read each
 session's processed file; nothing is written to disk. The attempt record, with the reasons and the
