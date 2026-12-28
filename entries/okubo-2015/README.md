@@ -10,9 +10,9 @@ paper's own model code.
 |---|---|
 | Neuron counts, stages and ages; protosyllable participation; latency shift from subsong to later stages; bird 1's protosequence; HVCRA and HVCX alike | Reproduced (7) |
 | Shared and specific neurons of bird 1 early and late; shared fraction falling across birds and in bird 2; B/D sharing in bird 1; bias; shared proportions of HVCRA and HVCX; the IBI of shared and specific neurons; bird 2 before beta | Reproduced, resting on a rule standing in for the paper's visual window adjustment or on another stated assumption (9) |
-| Locking and rhythm rising through development; protosequence latencies; simultaneous pairs (a change to not reproduced is proposed); skipping cycles | Partially reproduced (5) |
+| Locking and rhythm rising through development; protosequence latencies; skipping cycles | Partially reproduced (4) |
 | Coverage; latency correlations of bird 1; totals over all pairs; bird 2 after beta | Partially reproduced, resting on a stated assumption (4) |
-| Subsong locking (19 of 39); rhythmic neurons in subsong and the protosyllable stage; bird 4's protosyllable-stage rhythms | Not reproduced (3) |
+| Subsong locking (19 of 39); rhythmic neurons in subsong and the protosyllable stage; bird 4's protosyllable-stage rhythms; independence of simultaneous pairs (median r^2 0.119 against 0.072, still low) | Not reproduced (4) |
 | Bout-related counts; latency correlations of the other pairs | Not reproduced, resting on a stated assumption (2) |
 | Burst width against adults (adult neurons missing); bird 3's phase analysis and the motif strategy (bird 3's labels missing); acoustic differences (the acoustic features were not computed in this attempt) | Blocked (4) |
 | Model (8 claims) | 7 reproduced (one, the new chain at bout onset, on an assumption), 1 not reproduced (three-group motif strategy, on an assumption) |
