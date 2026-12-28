@@ -8,10 +8,11 @@ two standard deviations of that error (3.c, Eqs. 41 to 43). 100 random starts fo
 
 Not the paper's: the difference of Gaussians is minimized by Levenberg-Marquardt from 100 random starts, where the paper used
 a genetic algorithm; both look for the least-squares minimum. The interpolation is a cubic spline, a standard choice. The
-derivatives of Eq. 40 are taken numerically. The parameter variances are those of the least-squares fit,
-MSE (J'J)^-1, as the paper says "estimated via our fitting procedure" (3.b, after Eq. 39) and fits by ordinary least squares,
-and as it takes the points of a smoothed field as independent with one noise variance (3.a.1, Eq. 35). The points are
-not independent after the smoothing and the interpolation, so this error is several times too small. `bootstrap` gives
+derivatives of Eq. 40 are taken numerically. The parameter variances are those of the least-squares fit, MSE (J'J)^-1.
+This is an assumption: the paper says only "estimated via our fitting procedure" (3.b, after Eq. 39) and fits by ordinary
+least squares. Its Eq. 35 (3.a.1) equates the noise variance with the MSE if the points of the field are independent, but
+as a condition in the test for noise modes, so it is weaker support. The points are not independent after the smoothing
+and the interpolation, so this error is several times too small. `bootstrap` gives
 the sampling error of the radius without that assumption; it is not the paper's method and is shown as a second reading.
 """
 

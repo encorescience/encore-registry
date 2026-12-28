@@ -104,8 +104,9 @@ outcomes:
   notes: The ratio of maximum to mode entropy does not rise significantly with spike count (Spearman 0.20,
     p = 0.096; p from 0.059 to 0.147 over five starts), and that reading decides. The difference of the
     two does rise (0.82). The authors' deposited fit gives a weak but significant rise of the ratio (0.29,
-    p = 0.017), so the result sits near the threshold. The effect has the paper's sign and is close to
-    significance, so this is a weak failure.
+    p = 0.017), so the test over all modes sits near the threshold. The weak rise comes from the few modes
+    with an average count below 1 (6 of 70). Among the modes with an average count of 1 or more there
+    is none, with a correlation of -0.02 (p = 0.85), at most 0.10 over the five starts.
   deviations:
   - The number of Baum-Welch iterations is not in the paper (Supplement 2.a.2 says only a fixed total
     number). 150 is used, the count stored with the authors' deposited fit of this recording; a fit of
@@ -133,10 +134,10 @@ outcomes:
   - 43.8
   - 103
   notes: Average dwell times run from 43.8 to 103 ms as 20 ms / (1 - p), and from 45.4 to 148 ms in the
-    Viterbi path, outside 20 to 77 ms at both ends. The paper's numbers come from another formula. With
-    p / (1 - p) times 20 ms, which leaves out the first bin, the deposited fit gives 19.8 to 76.7 ms.
-    The shortest dwell time possible in 20 ms bins is 20 ms, and that needs a self-transition of 0. The
-    question for the authors is whether p / (1 - p) was used. On the fit made here that formula gives
+    Viterbi path, outside 20 to 77 ms at both ends. The paper's numbers probably come from another formula.
+    With p / (1 - p) times 20 ms, which leaves out the first bin, the deposited fit gives 19.8 to 76.7
+    ms. The shortest dwell time possible in 20 ms bins is 20 ms, and that needs a self-transition of 0.
+    The question for the authors is whether p / (1 - p) was used. On the fit made here that formula gives
     23.8 to 83.2 ms, so that only the longest would be within tolerance and the outcome would be partial.
     The claims file does not list it, and a reader is asked whether it should (questions/prentice-2016.yaml).
   deviations:
@@ -282,7 +283,9 @@ outcomes:
   - 44.5
   notes: 90.8% of unique words occur once, as in the paper (90%), but they hold 44.5% of the time bins,
     above the 38% and its tolerance of 3.8. No combination of readings brings the mass into tolerance.
-    The mass falls as the recording gets longer. 40 minutes of this presentation still give 42.0%.
+    The criterion has no rule for a partial outcome. This is called partial because one of its two expected
+    values is met and the other is not, where fig7f-spike-count-distribution has a single rule and fails
+    it. The mass falls as the recording gets longer. 40 minutes of this presentation still give 42.0%.
 - claim: figs1-zipf
   outcome: partially_reproduced
   notebook: 1_movie_modes.ipynb
@@ -317,18 +320,20 @@ outcomes:
   output: claim:fig6a-hmm-beats-k-pairwise
   measured: -0.0127
   notes: The HMM's test log-likelihood is below that of the K-pairwise model in all 10 splits (median
-    difference -0.013 nats per bin of about -13.06). The K-pairwise fit matches its constraints before
-    it is compared. The two models are within 0.1% of each other, and the order rests on an algorithm
-    the paper does not describe. With random single bins as halves (4 splits, for time) the difference
-    is larger, -0.026. The question for the authors is how their K-pairwise model was fitted, stopped
-    and normalized. In two splits run with 100 to 1600 steps the HMM is lower at every number of steps,
-    by 0.001 to 0.025, and the shorter fits score higher on the test half, not lower. In one of them the
-    smallest gaps (0.001 and 0.002) are below the error of the normalization (0.004 to 0.006). The HMM
-    at 75 iterations gives the same order in all splits.
+    difference -0.013 nats per bin of about -13.06). The K-pairwise fit matches the means and pairs it
+    is constrained to within the sampling error, but the spike-count distribution, its third constraint,
+    only to a largest log ratio of 0.06 to 0.27 over the splits. The two models are within 0.1% of each
+    other, and the order rests on an algorithm the paper does not describe. With random single bins as
+    halves (4 splits, for time) the difference is larger, -0.026. The question for the authors is how
+    their K-pairwise model was fitted, stopped and normalized. In two splits run with 100 to 1600 steps
+    the HMM is lower at every number of steps, by 0.001 to 0.025, and the shorter fits score higher on
+    the test half, not lower. In one of them the smallest gaps (0.001 and 0.002) are below the error of
+    the normalization (0.004 to 0.006). The HMM at 75 iterations gives the same order in all splits.
   deviations:
   - The K-pairwise fit is assumed, as the paper describes none. It is gradient ascent on the likelihood
     with persistent Gibbs chains, normalized by the frequency of the silent word in samples. It matches
-    its constraints on the training half within the sampling error (means 0.6, pairs 0.5 of it).
+    the means and pairs of the training half within the sampling error (0.6 and 0.5 of it). The spike-count
+    distribution is off by up to 0.27 in log ratio.
   - Halves are made of random 10 s blocks; random single bins are shown as a variant. The paper does not
     say how bins are assigned.
   - The number of Baum-Welch iterations is not in the paper (Supplement 2.a.2 says only a fixed total
@@ -346,7 +351,8 @@ outcomes:
   notes: For words seen at least twice in the test half, the HMM's median of -3.013 is not below the lowest
     value of the reliable interactions model, -3.039, and its median is -3.000. The reading over the whole
     recording agrees; over words seen twice in the training half the HMM is lower (-2.476 against a lowest
-    -2.473).
+    -2.473). The HMM at 75 iterations gives the same answer under each reading (-3.014 over words seen
+    twice in the test half).
   deviations:
   - Halves are made of random 10 s blocks; random single bins are shown as a variant. The paper does not
     say how bins are assigned.
@@ -480,16 +486,18 @@ outcomes:
     folds the likelihood still rises at 200 modes, the edge of the grid, because repeats of the test data
     are in the training data. With the repeats kept together (four of ten folds) the curve is flat from
     70 to 130, with the best at 70 for the full HMM and 100 for the mixture. The four further seeds are
-    one fold each, for time. They give 70 to 85 (full HMM) and 60 to 85 (mixture), so some are outside
-    30 to 70. The question for the authors is which data, folds and likelihood Figure 9 used.
+    one fold each, for time. They give 85, 70, 85 and 70 (full HMM) and 85, 70, 60 and 60 (mixture), so
+    two of four and one of four are outside 30 to 70. The outcome is fragile. The question for the authors
+    is which data, folds and likelihood Figure 9 used.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
   - The non-repeated stimulation is adopted as an assumption. The Results call the recording with repeats
     "the white noise checkerboard stimulus analyzed above (155 cells, 50 modes, 69 repeats)" and say "We
-    fit the model to the non-repeated data" (Collective modes are robust to noise, paragraph 2). The whole
-    recording, which the claims file lists first, is in 7_movie_and_whole_checkerboard.ipynb, on one ordinary
-    fold and on four folds that keep the repeats together.
+    fit the model to the non-repeated data" (Collective modes are robust to noise, paragraph 2). The passage
+    is about Figure 11, so it supports the choice for Figure 9 but does not prove it. The whole recording,
+    which the claims file lists first, is in 7_movie_and_whole_checkerboard.ipynb, on one ordinary fold
+    and on four folds that keep the repeats together.
   - Folds of 10 s blocks are adopted as an assumption, as the paper does not say how folds are formed
     and single bins break the order of time that the full HMM likelihood describes. Single bins are run
     on three folds.
@@ -504,13 +512,14 @@ outcomes:
   - 20
   notes: With folds of blocks the best number of modes for the simulated data is 25 for the full HMM and
     20 for the mixture, less than half of the real data's 60 but outside 3 to 9, so the outcome is partial.
-    The curve is flat from 20 to 30. Single folds under the four other seeds give 30, 25, 30 and 20 for
-    the full HMM and 25, 15, 25 and 20 for the mixture. Where the full HMM gives 30, that is not less
-    than half of 60, and the claim would not be reproduced. With folds of single bins (all ten) the full
-    HMM has its best at 6 modes, the paper's number, against 20 for the real data, and the mixture at
-    20 against 70. That reading reproduces this claim but not the 50 modes of the real data, and no reading
-    gives both of the paper's numbers. The first run had no point between 20 and 30 and gave 30 for the
-    full HMM, hence the earlier outcome of not reproduced.
+    The outcome is marginal, as 20, 25 and 30 modes differ by less than 0.001 under the full HMM. Single
+    folds under the four other seeds give 30, 25, 30 and 20 for the full HMM and 25, 15, 25 and 20 for
+    the mixture. Where the full HMM gives 30, that is not less than half of 60, and the claim would not
+    be reproduced. With folds of single bins (all ten) the full HMM has its best at 6 modes, the paper's
+    number, against 20 for the real data, and the mixture at 20 against 70. That reading reproduces this
+    claim but not the 50 modes of the real data, and no reading gives both of the paper's numbers. The
+    first run had no point between 20 and 30 and gave 30 for the full HMM, hence the earlier outcome of
+    not reproduced.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
@@ -528,9 +537,9 @@ outcomes:
   output: claim:fig9-shuffled-1-mode
   measured: 1
   notes: With each cell's bins permuted, one mode has the highest average test likelihood over the 10
-    folds of the non-repeated stimulation. The printed table also gives the whole recording and four more
-    seeds of two folds each. One mode is best in every fold, for both likelihoods, on the whole recording
-    too, with folds of single bins, at half the iterations, and under all five seeds.
+    folds of the non-repeated stimulation. It is also best in every fold, for both likelihoods, on the
+    whole recording (10 folds), with folds of single bins (2 folds) and under the four further seeds (2
+    folds each), and at half the iterations on average over the folds.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
@@ -542,19 +551,21 @@ outcomes:
   measured:
   - -0.483
   - -0.183
-  notes: The best number of modes falls with the number of cells, with a slope of -0.48 modes per cell
-    for the full HMM and -0.18 for the mixture, where the paper has 0.63. At half the iterations the slopes
-    are -0.63 and -0.23. The likelihood of small sets is very flat, and for 30 cells the full HMM's best
-    is at 100 modes, inside the grid. The slopes of the two repetitions are -0.45 and -0.52 (full HMM),
-    -0.40 and 0.03 (mixture). The two other recordings with 150 cells or more, run in a reduced form,
-    have no slope above 0 (-0.46 and -0.17; -0.92 and 0.00). The five-seed rule was not applied; the repetitions
-    are the only spread.
+  notes: The best number of modes does not grow with the number of cells. The slope is -0.48 modes per
+    cell for the full HMM and -0.18 for the mixture, where the paper has 0.63. At half the iterations
+    the slopes are -0.63 and -0.23. The likelihood of small sets is very flat, and for 30 cells the full
+    HMM's best is at 100 modes, inside the grid. The slopes of the two repetitions are -0.45 and -0.52
+    (full HMM), -0.40 and 0.03 (mixture), so the fall is clear for the full HMM only, and for the mixture
+    rests on one set of 30 cells. The two other recordings with 150 cells or more, run in a reduced form,
+    have no slope above 0 (full HMM and mixture, -0.38 and -0.17 for the checkerboard, -0.83 and -0.08
+    for the movie with repeats). With 90 and 150 cells the best there is 20 or 30 modes, inside a grid
+    of 5 to 130. The five-seed rule was not applied; the repetitions are the only spread.
   deviations:
   - Reduced for time to five sizes (30, 60, 90, 120, 150 cells), two repetitions and 100 iterations, where
     the legend has steps of 10 cells and 10 repetitions and the authors' deposited fit of this recording
     has 150 iterations.
   - The recording is not named; the 152-cell movie is used, the claims file's first reading. The two others
-    with at least 150 cells were run with three sizes, four numbers of modes, one repetition and 20 minutes
+    with at least 150 cells were run with three sizes, seven numbers of modes, one repetition and 20 minutes
     of data.
 - claim: cell-types-off-on
   outcome: reproduced
@@ -583,7 +594,11 @@ outcomes:
     modes. The paper's formula for the error of the radius gives a median of 1.5 um, which is too small.
     On known fields the true scatter is 11 to 15 times the formula's error, and a bootstrap over each
     mode's visits gives 8.3 um. With the bootstrap error the counts are 27, 3, 2, 18 and 0, and the outcome
-    is the same, in all five starts. At 10 times the formula's error they would be 26, 7, 2, 15 and 0.
+    is the same, in all five starts. The size of the error decides how many counts match. At a bound of
+    10 sd of the formula's error, which is the paper's 2 sd with an error 5 times larger, the counts are
+    26, 7, 2, 15 and 0, all within tolerance, and the claim would be fully reproduced. At 8 sd (33, 7,
+    2, 8, 0) and at 12 sd (21, 7, 2, 20, 0) they are not. The bootstrap error is about 6 times the formula's
+    (12 sd). At the 11 and 15 times of the known fields (22 and 30 sd) 38 and 44 modes are independent.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
@@ -593,10 +608,11 @@ outcomes:
     and closest to the paper's median cell radius (153 um against 143; 169 um with a full kernel). The
     paper gives no kernel size, so this is assumed, and both are shown.
   - The error of the radius uses the variances of an ordinary least-squares fit, MSE (J'J)^-1. This is
-    assumed from the supplement, which takes the variances "estimated via our fitting procedure" (3.b,
-    Eq. 39) and each point of the smoothed field as "independently distributed" (3.a.1, Eq. 35). It is
-    too small, as smoothed and interpolated points are not independent. A bootstrap over the mode's visits,
-    not the paper's method, is shown as a second reading.
+    assumed. The supplement says only that the variances are "estimated via our fitting procedure" (3.b,
+    Eq. 39). It takes points as "independently distributed" with one noise variance (3.a.1, Eq. 35) only
+    as a condition in the test for noise modes, which is weaker support. The error is too small, as smoothed
+    and interpolated points are not independent. A bootstrap over the mode's visits, not the paper's method,
+    is shown as a second reading.
   assumed: true
 - claim: fig10-union-intersection-size
   outcome: partially_reproduced
@@ -610,7 +626,9 @@ outcomes:
     tolerance. Five starts give 23 to 38% and -12 to -16%. The classes are defined by the sign of this
     difference, so the tests say little by themselves; over all monopole modes the median is -9.8%. With
     the bootstrap error only 3 union modes are left (42.1% larger, p = 0.12) and 27 intersection modes
-    (13.5% smaller, p = 7.5e-9), and under that reading the claim would not be reproduced.
+    (13.5% smaller, p = 7.5e-9), and under that reading the claim would not be reproduced. With bounds
+    of 4 to 16 sd of the formula's error it stays partial, and at 22 sd, with 4 union modes, their p is
+    0.06.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
@@ -620,10 +638,11 @@ outcomes:
     and closest to the paper's median cell radius (153 um against 143; 169 um with a full kernel). The
     paper gives no kernel size, so this is assumed, and both are shown.
   - The error of the radius uses the variances of an ordinary least-squares fit, MSE (J'J)^-1. This is
-    assumed from the supplement, which takes the variances "estimated via our fitting procedure" (3.b,
-    Eq. 39) and each point of the smoothed field as "independently distributed" (3.a.1, Eq. 35). It is
-    too small, as smoothed and interpolated points are not independent. A bootstrap over the mode's visits,
-    not the paper's method, is shown as a second reading.
+    assumed. The supplement says only that the variances are "estimated via our fitting procedure" (3.b,
+    Eq. 39). It takes points as "independently distributed" with one noise variance (3.a.1, Eq. 35) only
+    as a condition in the test for noise modes, which is weaker support. The error is too small, as smoothed
+    and interpolated points are not independent. A bootstrap over the mode's visits, not the paper's method,
+    is shown as a second reading.
   assumed: true
 - claim: fig10-radii
   outcome: not_reproduced
@@ -635,11 +654,13 @@ outcomes:
   - 169
   - 153
   notes: The median radii are 250 um for union, 145 for intersection, 169 for independent modes and 153
-    for cells. Union modes are too large, and independent modes come out larger than cells, so neither
-    the values nor the full order holds. The independent median rests on 4 modes. Union modes are the
-    largest and intersection modes the smallest, as in the paper. The order fails in all five starts,
-    and with the full kernel. With the bootstrap error the medians are 250, 141 and 166 um (18 independent
-    modes), and the outcome is the same.
+    for cells. The cell median is within tolerance and the three medians of modes are not. Independent
+    modes come out larger than cells, so the order fails too. The independent median rests on 4 modes.
+    Union modes are the largest and intersection modes the smallest, as in the paper. The order also fails
+    in starts 1 to 3 and with the full kernel, and cannot be judged in start 4, which has no independent
+    mode. With the bootstrap error the medians are 250, 141 and 166 um (18 independent modes), the order
+    fails in all five starts, and the outcome is the same. With bounds of 16 sd of the formula's error
+    or more, which is an error at least 8 times larger, the order holds and the outcome would be partial.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
@@ -649,10 +670,11 @@ outcomes:
     and closest to the paper's median cell radius (153 um against 143; 169 um with a full kernel). The
     paper gives no kernel size, so this is assumed, and both are shown.
   - The error of the radius uses the variances of an ordinary least-squares fit, MSE (J'J)^-1. This is
-    assumed from the supplement, which takes the variances "estimated via our fitting procedure" (3.b,
-    Eq. 39) and each point of the smoothed field as "independently distributed" (3.a.1, Eq. 35). It is
-    too small, as smoothed and interpolated points are not independent. A bootstrap over the mode's visits,
-    not the paper's method, is shown as a second reading.
+    assumed. The supplement says only that the variances are "estimated via our fitting procedure" (3.b,
+    Eq. 39). It takes points as "independently distributed" with one noise variance (3.a.1, Eq. 35) only
+    as a condition in the test for noise modes, which is weaker support. The error is too small, as smoothed
+    and interpolated points are not independent. A bootstrap over the mode's visits, not the paper's method,
+    is shown as a second reading.
   assumed: true
 - claim: figs4-independent-modes-match-cells
   outcome: blocked
@@ -664,8 +686,11 @@ outcomes:
     with 4), so it could not fail. The median difference is -0.3% (p = 0.62). Too few units for the claim's
     own test. With the bootstrap error, which is not the paper's method, 18 modes are independent and
     do not differ from their cells (-2.6%, p = 0.87; p from 0.32 to 0.87 over the five starts), which
-    agrees with the paper. With 6, 8 and 10 times the formula's error 6, 8 and 15 modes are independent,
-    with p = 0.16, 0.25 and 0.01.
+    agrees with the paper. With bounds of 6, 8, 10 and 12 sd of the formula's error (3 to 6 times the
+    error at 2 sd) 6, 8, 15 and 20 modes are independent, with p = 0.16, 0.25, 0.005 and 0.0003, and from
+    10 sd on the claim would not be reproduced. The block rests on the assumed error of the radius, like
+    the outcomes of fig10-mode-types and its neighbours. The record's `assumed` mark is not allowed on
+    a blocked outcome, so it is stated here.
   deviations:
   - The receptive field claims share one fit with M = 50 on the non-repeated data, started from the seed
     of fig10-mode-types, with four more starts at plus 1000 to 4000.
@@ -673,10 +698,11 @@ outcomes:
     and closest to the paper's median cell radius (153 um against 143; 169 um with a full kernel). The
     paper gives no kernel size, so this is assumed, and both are shown.
   - The error of the radius uses the variances of an ordinary least-squares fit, MSE (J'J)^-1. This is
-    assumed from the supplement, which takes the variances "estimated via our fitting procedure" (3.b,
-    Eq. 39) and each point of the smoothed field as "independently distributed" (3.a.1, Eq. 35). It is
-    too small, as smoothed and interpolated points are not independent. A bootstrap over the mode's visits,
-    not the paper's method, is shown as a second reading.
+    assumed. The supplement says only that the variances are "estimated via our fitting procedure" (3.b,
+    Eq. 39). It takes points as "independently distributed" with one noise variance (3.a.1, Eq. 35) only
+    as a condition in the test for noise modes, which is weaker support. The error is too small, as smoothed
+    and interpolated points are not independent. A bootstrap over the mode's visits, not the paper's method,
+    is shown as a second reading.
 - claim: fig10-mode-polarity
   outcome: partially_reproduced
   notebook: 5_receptive_fields.ipynb
@@ -697,10 +723,11 @@ outcomes:
     and closest to the paper's median cell radius (153 um against 143; 169 um with a full kernel). The
     paper gives no kernel size, so this is assumed, and both are shown.
   - The error of the radius uses the variances of an ordinary least-squares fit, MSE (J'J)^-1. This is
-    assumed from the supplement, which takes the variances "estimated via our fitting procedure" (3.b,
-    Eq. 39) and each point of the smoothed field as "independently distributed" (3.a.1, Eq. 35). It is
-    too small, as smoothed and interpolated points are not independent. A bootstrap over the mode's visits,
-    not the paper's method, is shown as a second reading.
+    assumed. The supplement says only that the variances are "estimated via our fitting procedure" (3.b,
+    Eq. 39). It takes points as "independently distributed" with one noise variance (3.a.1, Eq. 35) only
+    as a condition in the test for noise modes, which is weaker support. The error is too small, as smoothed
+    and interpolated points are not independent. A bootstrap over the mode's visits, not the paper's method,
+    is shown as a second reading.
   assumed: true
 - claim: fig10c-dipole-modes
   outcome: not_reproduced
@@ -733,16 +760,13 @@ outcomes:
   notes: The main peak is wider for modes, 179 ms against 145 ms for cells (p = 0.0025), and the time
     to the peak is the same, 150 ms. No mode profile has a second extremum above 0.4 of the first, and
     6% of cell profiles do. In start 3 the time to the peak is shorter for modes (133 against 150 ms),
-    which the criterion does not allow.
+    which the criterion does not allow. The temporal profiles are taken before any smoothing, so the assumed
+    kernel does not enter.
   deviations:
   - Fits run for 100 Baum-Welch iterations, the count stored with the authors' deposited fits of this
     recording, as the paper gives none.
   - The receptive field claims share one fit with M = 50 on the non-repeated data, started from the seed
     of fig10-mode-types, with four more starts at plus 1000 to 4000.
-  - The Gaussian of 1 check standard deviation is cut to 3 x 3 checks, the default size of MATLAB's fspecial
-    and closest to the paper's median cell radius (153 um against 143; 169 um with a full kernel). The
-    paper gives no kernel size, so this is assumed, and both are shown.
-  assumed: true
   seed_sensitive: true
 - claim: fig11b-information-efficiency
   outcome: partially_reproduced
@@ -864,9 +888,9 @@ findings:
   severity: critical
   statement: The second presentation of the non-repeated movie is a copy of the first. The spikes of each
     cell in the second (386,891 in all, against 387,205) lie within 0.1 ms of those in the first for a
-    median of 99.2% over cells, at one shift for all cells. The description says the movie was presented
-    twice, which reads as two independent recordings. The deposited word counts count every bin twice
-    (their sum is 180,001 for 90,001 bins).
+    median of 99.2% over cells (lowest cell 79.5%), at one shift for all cells. The description says the
+    movie was presented twice, which reads as two independent recordings. The deposited word counts count
+    almost every bin twice (their sum is 180,001 for 90,001 bins).
   notebook: 1_movie_modes.ipynb
   output: finding-duplicate-presentation
   versions:
@@ -1067,9 +1091,10 @@ verifications:
     outcome: not_reproduced
     reason: 'The HMM is lower in 10 of 10 block splits (median −0.0127 nats per bin) and 4 of 4 bin splits
       (NB2 [7]). Problem 8: the algorithm is the author''s own, stated as an assumption. It fits its constraints
-      to within about 0.6 sampling errors. The smallest single-split gap (0.0023) is within its normalization
-      error (about 0.005), but the other evidence is consistent. Whether the result depends on convergence
-      could not be checked.'
+      to within about 0.6 sampling errors. In my 8-cell test its probabilities summed to 1.003, too small
+      to explain a 0.013 nat gap. The smallest single-split gap (0.0023) is within its normalization error
+      (about 0.005), but the other evidence is consistent. Whether the result depends on convergence could
+      not be checked.'
     response: No change of outcome. Two splits were run with 100 to 1600 steps. The HMM is lower at each,
       though in one split by less than the normalization error at two of them. The earlier note that a
       less converged fit would score lower was wrong and is corrected. The HMM at 75 iterations was added.
@@ -1164,9 +1189,10 @@ verifications:
     reason: 'The non-repeated data give a best M of 60 over 10 folds, which is in range. The first-listed
       whole recording gives 130, the edge of its grid, on one fold. The criterion does not say one reading
       suffices (NB3 [7]). Problem 2: the first-listed whole-recording reading was run on one of ten folds,
-      and its best M is the top of the grid, so the optimum is not located. Problem 7: single-bin folds
-      were not run for the Figure 9 claims, and this is not stated. Problem 6: the notebook gives no result
-      at half the iterations, which the claims file requires.'
+      and its best M is the top of the grid, so the optimum is not located. The notebook does disclose
+      that repeats leak between training and test folds. Problem 7: single-bin folds were not run for
+      the Figure 9 claims, and this is not stated. Problem 6: the notebook gives no result at half the
+      iterations, which the claims file requires.'
     response: Kept as reproduced, resting on an assumption, and the disagreement is recorded. The paper
       describes the 50-mode fit of this recording as a fit to the non-repeated data, and there both likelihoods
       agree over ten folds; the notes and the notebook now give this reason. The whole recording was run
@@ -1335,3 +1361,335 @@ verifications:
       30 cells is 100, inside the grid. The slopes are -0.48 and -0.18. Results at 50 iterations and a
       reduced run of the two other recordings were added, with no slope above 0. Thirteen sizes, ten repetitions
       and 150 iterations were not run, for time.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The seven executed notebooks after the first revision, with their conclusions and
+    summaries, the helper modules, the claims file, the README and this record, with the paper under paper/.
+    The verifier did not re-run anything or download the data. Its report is transcripts/prentice-2016/verifier-2-report.md.
+    NB1 to NB7 are the notebooks and [n] is the cell index in the versions it read.
+  results:
+  - claim: fig1-synchronous-bouts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig1c-sharp-modes-at-high-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig3a-one-dominant-mode
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig3b-active-modes-less-dense
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig3c-entropy-increases-with-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig3c-capacity-grows-faster
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 47 stated outcomes. Overstated: "The effect has the paper''s sign and is
+      close to significance, so this is a weak failure." The correlation for modes with an average count
+      of 1 or more is −0.02 (p = 0.85) for start 0 and at most 0.10 over the five starts. The weak rise
+      therefore comes from the modes with an average count below 1. Neither the note nor NB1 [37] says
+      so.'
+    response: No change of outcome. The sentence was removed, and the note and the notebook now say where
+      the weak rise comes from. The number of modes with an average count below 1 (6 of 70) was added
+      to the output.
+  - claim: fig4a-self-transition
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig4a-dwell-times
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 47 stated outcomes. Overstated: "The paper''s numbers come from another
+      formula." The outputs show only a match on the deposited fit (19.8 to 76.7 ms). NB1 [43] correctly
+      says "probably". It would be partial if p/(1 − p) were accepted as a reading. The claims file does
+      not list p/(1 − p), which is a gap and no plain misreading.'
+    response: No change of outcome. The note now says "probably". The question to a reader, asked after
+      round 1, stands.
+  - claim: fig4c-transition-entropy
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig4c-no-strong-sequences
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig5b-cells-per-mode
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig5c-modes-per-cell
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig8c-nearest-neighbour-dprime
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig8c-dprime-increases-with-count
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig8d-all-pairs-dprime
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig8-shuffled-modes-overlap
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: rare-words-share
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes. The criterion has no partial rule, and the note does
+      not say so. For fig7f the same absence is given as the reason for not reproduced. The difference
+      can be defended, since one of two expected values passes here, but it should be stated.
+    response: No change of outcome. The note and the notebook now state it, with the difference from fig7f.
+  - claim: figs1-zipf
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: mode-entropy-rate
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig6a-hmm-beats-k-pairwise
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 47 stated outcomes. The assumed K-pairwise fitting algorithm is reasonable.
+      The order holds from 100 to 1600 steps in two splits (NB2 [8]). "Matches its constraints" covers
+      means and pairs. The spike-count distribution, also a constraint, is off by up to 0.27 in log ratio
+      (NB2 [5]), and this is not mentioned.
+    response: No change of outcome. The note, the deviation and the notebook now say that the means and
+      pairs are matched and give the error of the spike-count distribution.
+  - claim: fig6b-hmm-matches-reliable-interactions
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 47 stated outcomes. Not supported: "fits of 75 iterations are shown beside
+      it." NB2 [11] prints no 75-iteration result for this claim. The values are computed in [5] but never
+      shown.'
+    response: No change of outcome. The result at 75 iterations was added and gives the same answer under
+      each reading.
+  - claim: fig7bc-moments-reproduced
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig7-tree-improves-moments
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig7d-word-probabilities
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig7f-spike-count-distribution
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. All seven tree fits fail at k ≥ 19 (NB2 [23]).
+    response: No change.
+  - claim: fig7e-low-count-words-underestimated
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig2d-number-of-modes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig9-checkerboard-50-modes
+    agrees: true
+    outcome: reproduced
+    reason: 'I now agree, but only on the stated assumption. The quoted passage ties the 50-mode checkerboard
+      model to a fit on "the non-repeated data". It is about Figure 11, so it supports the choice for
+      Figure 9 but does not prove it. On that reading both likelihoods peak at 60 over ten folds (NB3
+      [5]). The result is fragile. These readings fall outside 30 to 70: single-bin folds with the full
+      HMM (20); ordinary folds on the whole recording (200, the edge of the grid); repeats kept together,
+      with the mixture (100); two of the four further seeds with the full HMM (85), and one with the mixture
+      (85). The README shows "Reproduced" with no sign that it rests on an assumption and that other readings
+      fail. The claims file says the choice of data "is not said" and does not mention the Figure 11 passage.'
+    response: No change of outcome. The note, the notebook and the README now say that the outcome is
+      fragile and list the readings that fail, and the deviation says that the passage is about Figure
+      11. The gap in the claims file was put to a reader in questions/prentice-2016.yaml.
+  - claim: fig9-ln-model-6-modes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. The best M is 25 and 20, against 60 for the data, over ten folds (NB3 [8]). It is
+      marginal: 20, 25 and 30 differ by less than 0.001 under the full HMM, and two of four further seeds
+      give 30. It sits at the "less than half" boundary.'
+    response: No change of outcome. The note and the notebook now call it marginal and give this difference.
+  - claim: fig9-shuffled-1-mode
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 47 stated outcomes. Overstated: "One mode is best in every fold … with folds
+      of single bins … and under all five seeds." Per-fold results are printed only for the non-repeated
+      and whole data (NB3 [11]). The others show averages only.'
+    response: No change of outcome. The results per fold are now printed for every variant, and one mode
+      is best in each.
+  - claim: figs2-modes-against-cells
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 47 stated outcomes. The slope of "0.00" for the movie with repeats is offered
+      as evidence of no growth, but all three sizes peak at 20 modes, the lowest point of the grid (NB4
+      [7]), so that slope is uninformative. The best M for 150 cells sits at the same floor in all four
+      fits of these two recordings. "The best number of modes falls with the number of cells" is weak
+      for the mixture. It rests on one 30-cell set, and the second repetition has a slope of +0.03 (NB4
+      [5]). Sizes, repetitions and iterations are still reduced.
+    response: No change of outcome. The grid of the two other recordings now has 5, 10 and 30 modes as
+      well. The best for 90 and 150 cells is 20 or 30, inside it, and no slope is above 0. The conclusion
+      now says that the number does not grow, and that the fall is clear for the full HMM only. Thirteen
+      sizes, ten repetitions and 150 iterations were not run, for time.
+  - claim: cell-types-off-on
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig10-mode-types
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes. The assumption (radius error by the formula; 3x3 kernel)
+      is reasonable as a reading of the supplement. The error is shown to be too small. Eq. 35 is a conditional
+      statement in the noise-mode test, not about the radius error, so it is weaker support than Eq. 39.
+      At 10 times the formula's error, all five counts are within tolerance (26, 7, 2, 15, 0), and the
+      claim would be fully reproduced. The record gives the counts without saying this. The known-field
+      test puts the error at 11 to 15 times too small, although the bootstrap on the real modes gives
+      about 6 times.
+    response: No change of outcome. The note and the notebook now say this. They also correct how the
+      attempt had put it. The bound is 10 sd of the formula's error, which is the paper's 2 sd with an
+      error 5 times larger, not 10 times. Bounds of 12, 16, 22 and 30 sd were added. At those that match
+      the bootstrap (12) and the known fields (22 to 30) the counts are not all within tolerance. The
+      deviation now says that Eq. 35 is a condition in another test.
+  - claim: fig10-union-intersection-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes. The assumption (radius error by the formula; 3x3 kernel)
+      is reasonable as a reading of the supplement. The error is shown to be too small. Eq. 35 is a conditional
+      statement in the noise-mode test, not about the radius error, so it is weaker support than Eq. 39.
+      It depends on the size of the radius error, and ranges from partial to not reproduced.
+    response: No change of outcome. The result under wider bounds was added to the note and the notebook.
+      The deviation now says that Eq. 35 is a condition in another test.
+  - claim: fig10-radii
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with all 47 stated outcomes. The assumption (radius error by the formula; 3x3 kernel)
+      is reasonable as a reading of the supplement. The error is shown to be too small. Eq. 35 is a conditional
+      statement in the noise-mode test, not about the radius error, so it is weaker support than Eq. 39.
+      Not supported: "The order fails in all five starts." Start 4 has no independent mode under the deciding
+      error, and its median is `nan` (NB5 [15]). The order cannot be judged there. It does fail in all
+      five starts under the bootstrap error. Also not supported: "neither the values nor the full order
+      holds." The cell median (153 µm) is within tolerance. Three of the four values fail.'
+    response: No change of outcome. Both sentences were corrected, and the cell now prints for each fit
+      whether the order holds. The added bounds show that the order holds from 16 sd of the formula's
+      error on, where the outcome would be partial, and this is stated. The deviation now says that Eq.
+      35 is a condition in another test.
+  - claim: figs4-independent-modes-match-cells
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 47 stated outcomes. I still agree with blocked. It is blocked only because
+      the formula's error leaves 4 independent modes. It rests on the same assumption as its neighbours
+      but is not marked. It would be reproduced under the bootstrap. At 10 times the formula's error it
+      would not be reproduced (p = 0.01).
+    response: No change of outcome. The record's format does not allow the `assumed` mark on a blocked
+      outcome, so the note, the notebook and the README say that it rests on the assumption. The bound
+      is given as 10 sd, an error 5 times larger, and 12 sd was added (p = 0.0003). The deviation now
+      says that Eq. 35 is a condition in another test.
+  - claim: fig10-mode-polarity
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes. The assumption (radius error by the formula; 3x3 kernel)
+      is reasonable as a reading of the supplement. The error is shown to be too small. Eq. 35 is a conditional
+      statement in the noise-mode test, not about the radius error, so it is weaker support than Eq. 39.
+    response: No change of outcome. The deviation now says that Eq. 35 is a condition in another test.
+  - claim: fig10c-dipole-modes
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 47 stated outcomes. The 3x3 kernel is a reasonable assumption. The outcome
+      depends on it, and this is stated. It would be reproduced with the full kernel.
+    response: No change.
+  - claim: mode-temporal-profiles-slower
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes. The flag looks wrong. `rf.separable` takes the temporal
+      profile before any smoothing, so the kernel does not enter this outcome.
+    response: No change of outcome. The mark and the deviation on the kernel were removed. The notebook
+      now prints that the profiles are identical under the two kernels.
+  - claim: fig11b-information-efficiency
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11-modes-exceed-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11c-words-unreliable
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11c-modes-reliable
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11d-hamming-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11a-reproducibility-drops
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11e-shuffled-means
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  - claim: fig11e-random-partition
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 47 stated outcomes.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'Shown by the outputs: yes, in NB1 [5]. The cell prints 387,205 and 386,891 spikes, a median
+      of 99.22% of spikes within 0.1 ms, using one shift for all cells, a median of 0.0000 and a maximum
+      of 0.002 when the second presentation is moved by 0.5 s, and word counts summing to 180,001 for
+      90,001 bins. Corrections to the statement: add the lowest cell (79.5%), and change "every bin twice"
+      to "almost every bin". `critical` is right. One recording is deposited as two. The description says
+      the movie "was presented twice", and nothing in the files says the second is a copy. The copy is
+      also offset by 0.65 s from its listed start, which helps to hide it. Pooling the two would double-count
+      the data, and comparing them would give false reproducibility. The description does say that only
+      one presentation was used for analysis, which limits the harm but does not reveal the copy.'
+    response: Both corrections were made, in the record and in the notebook. The cell now also prints
+      that the lowest cell has 262 spikes and that 7 of 152 cells are below 95%.
