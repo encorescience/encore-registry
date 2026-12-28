@@ -1,0 +1,911 @@
+schema_version: 3
+id: majumder-2026-01
+datasets:
+- archive: dandi
+  id: "001848"
+  version: 0.260705.1606
+  doi: 10.48324/dandi.001848/0.260705.1606
+  relation: primary
+paper: doi:10.1038/s41467-026-74869-1
+date: '2026-12-28'
+entry: majumder-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52227982841
+inputs:
+- what: The paper's Source Data file (41467_2026_74869_MOESM4_ESM.xlsx, MD5 23478b817d6d56d54771f0e0ff1b6473),
+    with the behavioural values per mouse and day of Figs. 1 and 2 and Supplementary Figs. 1 and 13a.
+    Used for the claims on behaviour without recording, and to check the mice and training days of the
+    dataset.
+  source: doi:10.1038/s41467-026-74869-1, read from the PubMed Central open access copy, https://pmc-oa-opendata.s3.amazonaws.com/PMC13473605.1/41467_2026_74869_MOESM4_ESM.xlsx
+- what: The two-attractor model (Two_attarctors_model.m), ported to Python, and the trial and unit selection
+    of the example code (plotNWBdata.m).
+  source: https://github.com/inagaki-lab/Majumder_et_al at commit b9a84be5, also cited as doi:10.5281/zenodo.20314082
+outcomes:
+- claim: fig1b-delay-learning
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1b-delay-learning
+  measured: 1.343
+  notes: Every mouse without a manipulation that trained for six days (41 mice) has a mean day 6 lick
+    time of 1.343 s (SEM 0.108), against 1.36 (0.11). With the unconjugated SuperNova controls it is
+    1.344 s (57 mice). The 34 light-off and unconjugated controls of Fig. 2h alone give 1.308 s (SEM
+    0.104). None of these mice was recorded, so readings (a) and (b) are the same mice.
+  deviations:
+  - Fig. 1b has no sheet in the Source Data file. The mice are pooled from the sheets of Fig. 2g, 2h
+    and 2j, and the paper does not say which mice form its 34.
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: figs1f-withholding-movement
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the videography tracking of tongue and jaw. It is not in the dataset, and the
+    paper names no other public source for it.
+- claim: fig1c-alm-paaip2-blocks-learning
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1c-alm-paaip2-blocks-learning
+  notes: Light-on mice lick earlier than light-off mice on day 2 (by 0.397 s) and day 3 (by 0.729 s),
+    p = 0.0002 on both. Day 0 does not differ (p = 0.91) and day 1 does not (p = 0.32).
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+  - The workbook has 7 light-off mice where Supplementary Table 3 says 6.
+- claim: fig1c-light-alone-no-effect
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1c-light-alone-no-effect
+  notes: No day passes 0.0125. The p-values for days 0 to 3 are 0.77, 0.36, 0.32 and 0.036, near the
+    paper's 0.77, 0.36, 0.32 and 0.042. On day 3 the light-on mice lick 0.429 s later.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: fig1c-m1-no-block
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1c-m1-no-block
+  notes: The three readings agree. M1 light-on mice (n = 4) do not differ from control light off (smallest
+    p 0.29) or control light on (smallest p 0.16) on any day, and lick later than ALM light-on mice
+    on days 2 and 3 (p = 0.0002, by 0.537 s on day 3).
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+  - The paper gives no test for M1, so the three comparisons the criterion lists are shown together.
+- claim: figs1k-after-reward-light
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs1k-after-reward-light
+  notes: Mice with light only after the reward (n = 4) lick earlier than ALM light-off mice (n = 7)
+    on day 3, by 0.742 s (p = 0.0002), and on day 2 (p = 0.0002). Days 0 and 1 do not differ.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: figs1gi-variability-unchanged
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs1gi-variability-unchanged
+  notes: No group and day passes 0.0125 for the CV of lick time. The smallest p is 0.029, for ALM on
+    day 0. For the number of trials, PTupper on day 2 passes (p = 0.0012), one of the changes Supplementary
+    Table 3 highlights.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: figs1j-weber
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs1j-weber
+  measured:
+  - 0.492
+  - 0.542
+  - 1.906
+  notes: The slope of the standard deviation on the mean is 0.492 during learning (expected 0.49) and
+    0.542 for paAIP2 mice (0.53), both within tolerance. The expert slope is 1.906 on the paper's own
+    values, against 1.00 with a tolerance of 0.35. The bootstrap 5 to 95% interval of the expert slope
+    is 1.55 to 2.21.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+  - The points are the authors' block means and standard deviations from the sheet of Supplementary
+    Fig. 1j.
+- claim: fig1d-cue-association
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1d-cue-association
+  notes: Light-on (n = 3) and light-off (n = 5) mice do not differ in the median first lick time in
+    cue trials (rank sum p = 0.30, exact p = 0.39). The mean gives the same p. The paper prints p =
+    0.571.
+  deviations:
+  - The Source Data sheet holds a lick-time histogram per mouse in 50 ms bins. Medians and means are
+    computed from it, so they differ from the trial values by up to a bin.
+- claim: fig1e-expert-execution
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1e-expert-execution
+  assumed: true
+  notes: Over 20 sessions the median lick time falls by 0.044 s on average after light onset. The bootstrap
+    of the mean change gives p = 0.033 (0.031 to 0.036 over the seeds), below 0.05, where the paper
+    prints 0.117. The effect is small and rests on two sessions (changes of -0.48 and -0.25 s). Without
+    them the mean change is -0.008 s. The bootstrap of the median change (p = 0.19), the two blocks
+    resampled apart (p = 0.52), the comparison with the light-off reference (p = 0.25) and the signed-rank
+    test (p = 0.12) find no change.
+  deviations:
+  - The paper says only 'bootstrap'. A bootstrap of the mean within-session change is assumed, since
+    the legend plots the mean and compares lick times 'within a session', and the behavioural tests
+    of Supplementary Table 3 resample means. The outcome depends on this choice. The question is put
+    to the paper's authors in the findings.
+  - The workbook does not name the mice, so reading (b), mice and then sessions, could not be run.
+- claim: figs3-expert-spiking-unperturbed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the 4 expert mice with paAIP2 in ALM (20 sessions) and their light times. No
+    file has an expert paAIP2 mouse. It is not in the dataset, and the paper names no other public source
+    for it.
+- claim: fig1f-camk2a-cko
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig1f-camk2a-cko
+  notes: Knockout mice lick earlier than control on day 2 (by 0.352 s, p = 0.004) and day 3 (by 0.440
+    s, p = 0.006), and day 0 does not differ (p = 0.85).
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: fig2c-pt-required
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2c-pt-required
+  notes: On day 3 light-on mice lick earlier than light-off mice in all PT (by 0.672 s), PTupper (0.668
+    s) and PTlower (0.949 s) neurons, p = 0.0002 in each.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: fig2c-it-ct-not-required
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2c-it-ct-not-required
+  notes: No day from 1 to 3 passes 0.0125 in layer 2/3 IT, layer 5 IT or CT neurons. The smallest p
+    is 0.033 (CT, day 1). On day 3 the p-values are 0.93, 0.84 and 0.063.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: figs6-manipulated-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the histology counts of paAIP2-expressing cells. It is not in the dataset,
+    and the paper names no other public source for it.
+- claim: fig2e-sltp-blocked
+  outcome: blocked
+  blocked_by: other
+  notes: The claim names the paper's Source Data file, which has no sheet for Fig. 2e or Supplementary
+    Fig. 4 (sheets for Figs. 1c to 1f, 2c, 2g, 2h and 2j and Supplementary Figs. 1 and 13a). No other
+    public source is named. The reason is missing data, but the claims file lists this claim as data
+    elsewhere, for which data_missing is not allowed.
+- claim: fig2g-crispr-ko
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2g-crispr-ko
+  notes: PTupper knockout mice lick earlier than control on day 6 (by 0.929 s, p = 0.0002) and do not
+    differ on day 0 (p = 0.27). No IT day passes 0.05/7 (smallest p 0.045, day 4).
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: fig2h-cofilin-ptupper
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2h-cofilin-ptupper
+  notes: On day 6 mice with Cofilin-SN and light in PTupper neurons lick earlier than light-off mice
+    (by 0.882 s) and than mice with unconjugated SuperNova (by 1.015 s), p = 0.0002 in both.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: fig2h-cofilin-it-ct
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2h-cofilin-it-ct
+  notes: No single comparison passes 0.05/14 in IT or CT neurons. The smallest p is 0.017 (CT against
+    light off, day 1).
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+- claim: fig2j-pt-cortexwide-cko
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2j-pt-cortexwide-cko
+  notes: PT knockout mice (n = 7) lick 1.363 s earlier than control (n = 11) on day 6, p = 0.0002. They
+    differ on every day from 2 to 6.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+  - The exclusion of mice by their cue and no-cue lick distributions cannot be repeated from the workbook.
+    Its mice are taken as those kept.
+- claim: fig2j-it-cortexwide-cko
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig2j-it-cortexwide-cko
+  notes: No day passes 0.05/21. The smallest p is 0.16, on day 6, when IT knockout mice lick 0.518 s
+    later than control. The p-values of Supplementary Table 3 (0.004 on day 6) do not follow from the
+    values in the sheet.
+  deviations:
+  - The values per mouse and day are the authors' own, from the paper's Source Data file. The trial
+    selection of M13 could not be repeated.
+  - The exclusion of mice by their cue and no-cue lick distributions cannot be repeated from the workbook.
+    Its mice are taken as those kept.
+- claim: figs3-4-excitability-spines
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the slice recordings and spine imaging. Neither the dataset nor the Source
+    Data file has them.
+- claim: recording-counts
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:recording-counts
+  measured:
+  - 1628
+  - 1665
+  - 833
+  - 996
+  - 934
+  - 10
+  - 5
+  - 6
+  - 7
+  - 10
+  notes: Expert (1665 cells, 5 mice), PTupper (833, 6 mice) and PTlower (996, 7 mice) are within 10%
+    of the paper's counts. Control mice in training are 10 of 30 with 1628 of 8251 cells, and IT mice
+    give 934 cells where the paper has 741. Leaving out IT mouse SM252 gives exactly 741 cells and the
+    paper's three daily counts.
+  deviations:
+  - The files hold sorted units only, so the quality metrics of M1 other than the rate could not be
+    applied again.
+- claim: figs9a-task-modulated-stable
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs9a-task-modulated-stable
+  notes: The proportion of task-modulated cells is 0.72 on day 0, 0.79 on days 1-2, 0.72 on day 3 and
+    0.69 in experts. No stage differs from day 0 (p = 0.19, 0.95 and 0.56). The Kruskal-Wallis test
+    gives p = 0.005 over sessions and 0.15 over animals.
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3ce-cue-response-predicts-lick
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3ce-cue-response-predicts-lick
+  notes: On days 1-2 and on day 3 the cue response falls with lick time (slopes -9.0 and -10.1 spikes/s
+    per s, 95% intervals -14.4 to -3.8 and -14.4 to -5.7), and the response in no-lick trials (5.74
+    and 5.76 spikes/s) is below that of every lick bin. Both hold under all five seeds. The third stage,
+    days 5-6, is not in the dataset. The slope is negative in each of the 10 mice.
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+- claim: fig3i-slope-days12
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3i-slope-days12
+  measured: -8.62
+  notes: The slope on days 1-2 is -8.6 spikes/s per s (bootstrap mean, SEM 2.6), of the same sign as
+    the paper's -11.4 and outside its SEM of 1.7. Over the five seeds it is -9.2 to -8.3. With all trials
+    in place of 10 it is -6.9. The 95% interval, -13.7 to -3.6, includes the paper's value.
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The paper's days 1-2 have more mice (30 against 10).
+- claim: fig3i-slope-flattens
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3i-slope-flattens
+  notes: The expert slope (-5.0 spikes/s per s) is closer to zero than that of days 1-2 (-9.0), but
+    not at the claim's level (p = 0.33, 0.17 to 0.33 over the seeds, against 0.0167). The day 3 slope
+    is -9.3 (p = 0.93).
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3h-intercept-falls
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3h-intercept-falls
+  seed_sensitive: true
+  notes: The intercept falls from 13.5 spikes/s on days 1-2 to 7.6 in experts (p = 0.008, level 0.0167).
+    Under the other four seeds p is 0.002, 0.024, 0.012 and 0.030, so three of five pass. Days 5-6 could
+    not be tested. Day 3 does not differ (14.9, p = 0.73).
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3j-max-lick-time-grows
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim compares days 1-2 with days 5-6. The control sessions in the dataset end on day 3.
+- claim: figs10c-prelick-invariant
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs10c-prelick-invariant
+  notes: The intercept of the pre-lick rate does not differ across stages (Kruskal-Wallis p = 0.76 over
+    sessions and 0.75 over animals), and the slope on day 3 does not differ from days 1-2 (-3.1 against
+    -2.8, p = 0.86). The expert slope is positive (5.9, interval 3.2 to 9.5) and differs from days 1-2
+    (p = 0.002).
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested. The claim of absence is judged on the
+    stages the dataset has.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3f-expert-cue-response
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3f-expert-cue-response
+  seed_sensitive: true
+  notes: The expert intercept (7.3 spikes/s) is lower than that of days 1-2 (13.4), p = 0.014, and the
+    expert slope (-4.3) is the closest to zero of days 1-2 (-8.7), day 3 (-8.4) and expert. The fourth
+    stage, days 5-6, is missing. Under the other seeds the p-value of the intercept is 0.014, 0.022,
+    0.038 and 0.022, so two of five pass. The 95% interval of the expert slope is -8.8 to 0.3.
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+  - The four stages are read as days 1-2, 3-4, 5-6 and expert, those of Fig. 3g to 3i. Day 0 has only
+    two lick bins.
+- claim: fig3f-expert-temporal-scaling
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3f-expert-temporal-scaling
+  notes: Neither reading separates experts from days 1-2 as the paper does. The error bands of all lick
+    bins above 0.3 s overlap in 8% of the scaled interval in experts and 17% on days 1-2, and the scaled
+    cue response depends on lick time in both (slopes 8.4 and 9.2, intervals without 0). With counts
+    divided by real time, the overlap is 28% and 70%, and the slope is much smaller in experts (-3.0
+    against -12.5) with an interval that still leaves out 0 (-4.8 to -0.8). Under one other seed that
+    interval includes 0.
+  deviations:
+  - The Methods scale spike times and do not say whether rates are per scaled or per real second. Both
+    are shown, and neither meets the criterion under the claim's seed. The question is put to the paper's
+    authors in the findings.
+  - More than half of the scaled interval is read as 'most' of it.
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3l-lick-time-encoding
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3l-lick-time-encoding
+  assumed: true
+  notes: The proportion of cells that encode lick time rises from 0.045 on day 0 to 0.135 on days 1-2
+    (p = 0.008) and is 0.047 in experts (p = 0.97 against day 0). All five seeds agree. The rise is
+    threefold where the paper says nearly doubled. With task-modulated cells only, the paired test gives
+    the same order with p = 0.028 under the claim's seed and p of 0.006 or less under the others.
+  deviations:
+  - All pyramidal cells are assumed (O3 a), as the n of Fig. 5i shows for the same measure. Task-modulated
+    cells with the paired test give a partial result under the claim's seed. The question is put to
+    the paper's authors in the findings.
+  - The paired t-test across folds is the main test and the two-sample test a variant (O2). Both reproduce
+    the claim.
+  - The paper draws chance at 0.05. With shuffled trials this procedure marks 0.24% of cells. The paper's
+    own bars go well below 0.05 (Supplementary Fig. 9h and 9l, day 0), so its line is read as the nominal
+    level and not as the rate of a shuffle.
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3m-trial-encoding-stable
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3m-trial-encoding-stable
+  assumed: true
+  notes: The Kruskal-Wallis test over sessions finds a difference in the proportion of cells that encode
+    trial number (p below 0.001, and about 0.001 or less under the other seeds). The proportion is 0.18
+    on day 0, 0.25 on days 1-2, 0.21 on day 3 and 0.11 in experts. No stage differs from day 0 by the
+    bootstrap (p = 0.18, 0.72 and 0.18), and over animals the Kruskal-Wallis p is 0.07.
+  deviations:
+  - The unit of the Kruskal-Wallis test is open (O4). Sessions are assumed, the main reading of the
+    criterion. With animals as the unit neither test finds a difference under the claim's seed. The
+    question is put to the paper's authors in the findings.
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3n-bias-decays
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3n-bias-decays
+  seed_sensitive: true
+  notes: The mean bias is 3.71 spikes/s on day 0, 3.14 on days 1-2, 3.46 on day 3 and 1.30 in experts.
+    The expert value is lower than day 0 with p = 0.016, just above the claim's level of 0.0125. The
+    other seeds give p of 0.020, 0.018, 0.010 and 0.022, so one of five passes. Days 5-6 could not be
+    tested.
+  deviations:
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3o-lick-time-coefficient-shrinks
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3o-lick-time-coefficient-shrinks
+  notes: The spread (MAD) of the lick-time coefficient is 4.84 on day 0, 2.03 on days 1-2, 1.36 on day
+    3 and 1.40 in experts. Every later stage is below day 0 (p = 0.002 each). It falls from days 1-2
+    to day 3 without significance (p = 0.21), and the further fall to days 5-6 could not be tested.
+  deviations:
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: fig3o-shuffle-control
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3o-shuffle-control
+  notes: On days 1 to 3 the MAD of the coefficients is larger in the data than after shuffling the trials,
+    1.80 against 0.76 for lick time and 1.45 against 0.51 for trial number (p = 0.002 each).
+  deviations:
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+- claim: fig3p-trial-coefficient-expert
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig3p-trial-coefficient-expert
+  notes: The trial-number coefficient is smaller in experts than on day 0 under both readings, MAD 0.96
+    against 2.26 and mean absolute value 1.98 against 4.15 spikes/s (p = 0.002 each).
+  deviations:
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: figs10i-motion-energy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the motion energy of tongue, jaw and nose from the videography, and sessions
+    of days 5-6. Neither is in the dataset.
+- claim: figs9e-cv-stable
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs9e-cv-stable
+  assumed: true
+  notes: With the CV as the standard deviation over the absolute mean, it differs across stages (Kruskal-Wallis
+    p below 0.001 over cells). Its median rises from 1.99 on day 0 to 2.08, 2.25 and 3.72 in experts,
+    and a stage differs from day 0 (smallest p = 0.002). With the signed mean, the literal reading,
+    the test finds nothing (p = 0.32), but 57.5% of the task-modulated cells have a negative mean response
+    and so a negative CV. The upward trend agrees with the legend of Supplementary Fig. 9e, which calls
+    it slight.
+  deviations:
+  - The paper does not say how the CV is taken when the mean change of rate is negative. The absolute
+    mean is assumed, since the panel plots only positive values, of about 1.7 to 2.5. Under the signed
+    ratio the claim would be reproduced. The question is put to the paper's authors in the findings.
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: figs9-baseline-prelick
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs9-baseline-prelick
+  notes: The level part and the trial-number part hold. Neither baseline (4.56, 3.58, 3.85 and 3.65
+    spikes/s) nor pre-lick activity (2.55, 2.62, 2.55 and 3.07) differs across stages over sessions
+    (p = 0.15 and 0.80), and the cells that encode trial number are above 0.05 in every stage. The lick-time
+    part does not hold. On days 1-2 the proportion encoding lick time is 0.112 for baseline (interval
+    0.060 to 0.175) and 0.119 for pre-lick activity (0.066 to 0.180), above 0.05.
+  deviations:
+  - The unit of the Kruskal-Wallis test is open (O4). Sessions are used. With cells as the unit both
+    levels differ (p = 0.005 and 0.008), which leaves the outcome as it is.
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - The expert group is all 5 deposited mice. Light trials of mouse ZY93, which the paper does not mention,
+    are left out.
+- claim: figs10d-population-correlation
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs10d-population-correlation
+  notes: The mean correlation across cells between times after the cue is 0.78, 0.80, 0.79 and 0.80
+    for the four pairs of lick bins. Between those times and times before the cue it is 0.48 to 0.50.
+  deviations:
+  - 10 of the 30 control mice are in the dataset (1288 of 3018 cells or fewer per pair).
+- claim: fig4a-predictive-mode
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig4a-predictive-mode
+  assumed: true
+  seed_sensitive: true
+  notes: In control mice the projection at 0.2 s falls with lick time (1.03, 0.83, 0.41, 0.30, slope
+    below 0 in 97% of iterations), and its spread shrinks from 0.73 at 0.2 s to 0.42 at the lick. The
+    no-lick projection (0.33) is not below the latest bin (0.30). The other four seeds give the full
+    pattern twice, and twice a slope share of 0.93 or less, below the 0.95 required. Scaled once for
+    the pooled cells, all three parts hold under every seed.
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT). Reading (a), all pyramidal
+    cells, gives the full pattern under the claim's seed.
+  - Projections are scaled within each session, as the criterion (M10) and the Methods say. The legends
+    of Figs. 4a and 6g say that neurons were pooled, so one scaling for the pooled cells is shown as
+    a variant. The question is put to the paper's authors in the findings.
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+- claim: fig4b-invariant-mode
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig4b-invariant-mode
+  assumed: true
+  seed_sensitive: true
+  notes: The projection at 0.2 s varies less across lick bins along the invariant mode (range 0.38)
+    than along the predictive mode (0.53). The second part is not shown, since the 95% interval at the
+    lick includes the baseline for licks at 0.675 s (-0.12 to 0.99) and that of the fall from the peak
+    includes 0 for licks at 0.525 s. Three other seeds give the same result and one fails both parts.
+    Scaled once for the pooled cells, both parts hold under every seed.
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - Projections are scaled within each session, as the criterion (M10) and the Methods say. The legends
+    of Figs. 4a and 6g say that neurons were pooled, so one scaling for the pooled cells is shown as
+    a variant. The question is put to the paper's authors in the findings.
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+- claim: figs12-two-modes-variance
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs12-two-modes-variance
+  measured: 69.7
+  notes: The two modes explain 69.7% of activity (interval 60.4 to 76.7), over half as the paper says
+    but above its 55.1% with a tolerance of 7.6. The five seeds give 69.7 to 70.2. All 12 readings of
+    cells, window and rates are above the range, from 67.4 to 85.8%.
+  deviations:
+  - The window and the rates of the measure are open (O7). All readings were run and none matches.
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+  - The untagged cells of Supplementary Fig. 12 cannot be told apart, so only the control cells were
+    run.
+- claim: figs13de-uncued-licks
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs13de-uncued-licks
+  seed_sensitive: true
+  notes: At 0.5 s before the lick, cued licks show more activity than uncued ones along the predictive
+    mode (23.4% against 11.7%, p = 0.022) and the invariant mode (55.2% against 25.3%, p = 0.003). All
+    readings agree under the claim's seed. Under one other seed the predictive mode does not pass with
+    rates as they are (p = 0.105). With baseline subtracted, every seed passes.
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - Rates are used as they are (O7 i), and with baseline subtracted as a variant.
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+- claim: fig4d-angle-amplitude
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig4d-angle-amplitude
+  assumed: true
+  seed_sensitive: true
+  notes: The state 0.2 s after the cue turns away from the lick state with later licks (slope 1.24 rad/s)
+    and shrinks (slope -0.67 per s), but neither passes 0.05 (p = 0.133 and 0.175). Under the other
+    seeds the angle gives p of 0.109, 0.071, 0.049 and 0.055, so one passes, and the amplitude never
+    does. Scaled once for the pooled cells, both pass under every seed (angle p = 0.001, amplitude p
+    = 0.005 to 0.046).
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - Projections are scaled within each session, as the criterion (M10) and the Methods say. The legends
+    of Figs. 4a and 6g say that neurons were pooled, so one scaling for the pooled cells is shown as
+    a variant. The outcome depends on this choice. The question is put to the paper's authors in the
+    findings.
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+- claim: fig4eh-two-attractor-model
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig4eh-two-attractor-model
+  notes: The first five inputs give licks at 0.449, 0.557, 0.682, 0.837 and 1.026 s as the input weakens,
+    while the angle at 0.2 s grows from 0.23 to 0.37 rad. The weakest input gives no lick and returns
+    to baseline. With an input held constant for 200 ms, as the Methods word it, every input leads to
+    a lick.
+  deviations:
+  - The code ramps the cue input down after 40 ms, while the Methods say it is constant for 200 ms.
+    The code is followed, since the criterion takes its parameters.
+  - Ported from MATLAB to Python.
+- claim: figs13h-model-angle-limits-lick-time
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs13h-model-angle-limits-lick-time
+  notes: The longest lick time rises with the input angle, 0.904 s at 0, 0.973 s at 0.075 pi and 1.154
+    s at 0.15 pi. With an input held constant for 200 ms it also rises (0.954, 1.034 and 2.234 s).
+  deviations:
+  - Amplitudes from 20 to 299.5 in steps of 0.5 (standard choice).
+  - The code's ramped cue input is used, as for fig4eh-two-attractor-model.
+- claim: fig5-tagged-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the opto-tagged PTupper and PTlower neurons. The dataset has no label for them,
+    no light-pulse times and no waveforms, and the 20 opto-tagging mice do not appear in it.
+- claim: fig5g-pt-more-modulated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the opto-tagged PTupper and PTlower neurons. The dataset has no label for them,
+    no light-pulse times and no waveforms, and the 20 opto-tagging mice do not appear in it.
+- claim: fig5h-pt-patterns
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the opto-tagged PTupper and PTlower neurons. The dataset has no label for them,
+    no light-pulse times and no waveforms, and the 20 opto-tagging mice do not appear in it.
+- claim: fig5i-ptlower-encode-lick-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the opto-tagged PTupper and PTlower neurons. The dataset has no label for them,
+    no light-pulse times and no waveforms, and the 20 opto-tagging mice do not appear in it.
+- claim: fig5jk-modes-in-pt
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the opto-tagged PTupper and PTlower neurons. The dataset has no label for them,
+    no light-pulse times and no waveforms, and the 20 opto-tagging mice do not appear in it.
+- claim: figs12a-ptlower-low-dimensional
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the opto-tagged PTupper and PTlower neurons. The dataset has no label for them,
+    no light-pulse times and no waveforms, and the 20 opto-tagging mice do not appear in it.
+- claim: figs13a-behaviour-in-recordings
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs13a-behaviour-in-recordings
+  notes: On day 3 mice with paAIP2 in PTupper (0.312 s) and PTlower (0.326 s) neurons lick earlier than
+    control (0.786 s), p = 0.0002 and 0.0024 against a level of 0.0042. IT mice (0.688 s) do not differ
+    (p = 0.58). All five seeds agree.
+  deviations:
+  - Control mouse MI91 has no day 0 file.
+  - The end of the engaged window follows M13. In one session its rule left no window and the session's
+    end was used.
+- claim: figs9r-proportions-unchanged
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs9r-proportions-unchanged
+  assumed: true
+  seed_sensitive: true
+  notes: The three proportions do not differ between conditions on day 3 (task-modulated p = 0.99, lick
+    time p = 0.81, trial number p = 0.22, over sessions). Over cells the cue response does (p = 0.036;
+    3.37 spikes/s in control, 1.99 PTupper, 4.77 PTlower, 2.78 IT), and the CV gives p = 0.049. Two
+    of the other four seeds have all five measures above 0.05. Over sessions the cue response gives
+    p = 0.49.
+  deviations:
+  - The unit of the Kruskal-Wallis test is open (O4). Cells are assumed for the two measures defined
+    per cell, the main reading of the criterion. With sessions as the unit all five measures pass. The
+    question is put to the paper's authors in the findings.
+  - The CV is taken over the absolute mean, as for figs9e-cv-stable. The signed ratio gives p = 0.41.
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+- claim: fig6c-ptlower-lick-time-coefficient
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig6c-ptlower-lick-time-coefficient
+  seed_sensitive: true
+  notes: On day 3 the lick-time coefficient is spread more widely in PTlower mice than in control (MAD
+    2.72 against 1.35, p = 0.012, level 0.0167). PTupper (p = 0.092) and IT (p = 0.33) do not differ.
+    Under the other seeds PTlower gives p of 0.010, 0.014, 0.022 and 0.018, so two of five fail. Within
+    the PTlower group the spread is largest in mice that lick early (5.63 at a median of 0.20 s) and
+    smallest in the slowest mouse (0.84 at 0.70 s), so the narrow range of lick times may contribute.
+  deviations:
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+- claim: fig6d-trial-coefficient-similar
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig6d-trial-coefficient-similar
+  notes: No condition differs from control in the trial-number coefficient on day 3 (PTupper p = 0.098,
+    PTlower 0.182, IT 0.558). The smallest p over the seeds is 0.068.
+  deviations:
+  - Cells with fewer than 60 trials are left out of the regression (standard choice, 3 of 7051 cells).
+- claim: fig6e-predictive-mode-preserved
+  outcome: reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig6e-predictive-mode-preserved
+  notes: The predictive mode explains 31.7% of activity in control, 42.7% in PTupper (p = 0.55), 32.2%
+    in PTlower (p = 0.94) and 32.4% in IT mice (p = 1.00). No condition differs in any of the 12 readings
+    under any seed.
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+- claim: fig6f-invariant-mode-reduced
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig6f-invariant-mode-reduced
+  assumed: true
+  notes: The invariant mode explains 13.0% of activity in PTupper mice against 39.3% in control, but
+    p = 0.022 misses the claim's level of 0.0167, and all five seeds miss it (0.022 to 0.062). PTlower
+    (39.1%, p = 0.95) and IT (28.1%, p = 0.34) do not differ. The direction is that of the paper in
+    every reading and seed, and 10 of the 12 readings pass under the claim's seed.
+  deviations:
+  - The window and the rates of the measure are open (O7). The mean from cue to lick over the lick bins
+    with rates as they are is assumed, the main reading the claims file gives for fig6e and the nearest
+    to the printed 55.1%. Every reading with baseline subtracted passes. The question is put to the
+    paper's authors in the findings.
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+  - 4 of the 6 PTupper mice have cells that enter the modes.
+- claim: fig6h-ptupper-angle-flat
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig6h-ptupper-angle-flat
+  seed_sensitive: true
+  notes: The contrast with control is not found. In PTupper mice the slope of the angle on lick time
+    is 0.83 rad/s with p = 0.050 (0.050 to 0.277 over the seeds), and in control it is 1.50 with p =
+    0.100, which also does not pass. One other seed gives the paper's pattern. Scaled once for the pooled
+    cells, both groups pass (p = 0.001 under the claim's seed), so the angle rises with lick time in
+    PTupper mice too.
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - Projections are scaled within each session, as the criterion (M10) and the Methods say. The legends
+    of Figs. 4a and 6g say that neurons were pooled, so one scaling for the pooled cells is shown as
+    a variant. Both give the same outcome.
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+  - 4 PTupper mice and 9 sessions have cells that enter the modes.
+- claim: figs13g-ptlower-it-angle
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs13g-ptlower-it-angle
+  assumed: true
+  notes: The angle rises with lick time in PTlower mice (slope 0.68 rad/s, p = 0.019). In IT mice it
+    rises without passing (0.49, p = 0.078, 0.056 to 0.176 over the seeds). Scaled once for the pooled
+    cells, both pass (p = 0.001 and 0.003).
+  deviations:
+  - The paper gives no rule for the cells that enter the modes (O6). Reading (b), task-modulated cells
+    with at least 10 trials in every lick bin and in no-lick trials, is assumed because its counts are
+    nearer to the paper's (Fig. 6 legend, 384 PTupper, 253 PTlower, 510 IT).
+  - Projections are scaled within each session, as the criterion (M10) and the Methods say. The legends
+    of Figs. 4a and 6g say that neurons were pooled, so one scaling for the pooled cells is shown as
+    a variant. The outcome depends on this choice. The question is put to the paper's authors in the
+    findings.
+  - A cell also needs one lick in a no-cue trial, for the lick state, and 20 trials left for the regression
+    (standard choices). 10 of the paper's 30 control mice are in the dataset.
+- claim: fig6i-it-dimensionality
+  outcome: not_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:fig6i-it-dimensionality
+  notes: IT mice have the lowest variance on the first component (21.8% against 26.3% in control, 25.5%
+    in PTupper and 25.8% in PTlower) and the highest participation ratio (10.8 against 8.9 to 9.5),
+    as in the paper, but not at the claim's level (p = 0.054 against control). The number of components
+    for 90% of the variance does not differ (15.9 against 15.2, p = 0.63). When cells are resampled
+    and animals are kept, the first component differs from every group (p = 0.004).
+  deviations:
+  - The cells are open. All pyramidal cells with 10 trials in the bin, and task-modulated ones, give
+    the same outcome.
+- claim: figs14-fast-spiking-similar
+  outcome: partially_reproduced
+  notebook: reproduce_majumder_2026.ipynb
+  output: claim:figs14-fast-spiking-similar
+  notes: Fast-spiking cells show the pattern on days 1-2, with a slope of -19.1 spikes/s per s (interval
+    -42.5 to 9.3) and a no-lick response (12.1) below every lick bin. On day 3 the slope is -12.3, but
+    the no-lick response (16.5) is above the latest bin (13.6). Under three other seeds day 3 holds
+    as well. Days 5-6 could not be tested.
+  deviations:
+  - The dataset holds 10 of the paper's 30 control mice in training, on days 0 to 3 only. Day 3 stands
+    for the paper's days 3-4, and days 5-6 could not be tested.
+  - 70 cells on days 1-2 and 39 on day 3, against the paper's 157 and 172.
+findings:
+- kind: data_missing
+  statement: The paper says its electrophysiology is in this dandiset, but a large part is not. 10 of
+    the 30 control mice in training are there, on days 0 to 3 of the paper's 0 to 6. The 20 opto-tagging
+    mice behind Fig. 5 are missing, as are the tag labels and light-pulse times, the 4 expert mice with
+    paAIP2 (20 sessions) and the videography. 12 claims are blocked by this or by other undeposited
+    data.
+  severity: major
+  notebook: reproduce_majumder_2026.ipynb
+  output: finding-recordings-missing
+- kind: metadata_insufficient
+  statement: 28 files labelled WT hold 4229 light trials, about a quarter of the trials of those sessions,
+    in mice ZY62, ZY64, ZY65, ZY93, ZY152, ZY154 and ZY155. The light description and location are 'NA',
+    and the paper does not mention light in these mice (Supplementary Table 1 lists its Vgat-ChR2-EYFP
+    expert controls as light off). In ZY93 (strain given as C57Bl/6J) the light lowers the multi-unit
+    rate just after the cue, for example from 39 to 6 spikes/s in one session. An analysis that takes
+    all trials as control would be wrong for them.
+  severity: major
+  notebook: reproduce_majumder_2026.ipynb
+  output: finding-light-trials
+- kind: selection_undocumented
+  about: data
+  statement: The IT group holds 934 putative pyramidal cells on days 1 to 3 where the paper has 741.
+    Without mouse SM252 the total and the three daily counts equal the paper's exactly. The expert group
+    holds 1665 where the paper has 1623, and 1624 without mouse ZY93. The paper gives 10 IT and 5 expert
+    mice, so it appears to count these mice and not their cells.
+  severity: minor
+  notebook: reproduce_majumder_2026.ipynb
+  output: finding-counts
+- kind: metadata_error
+  statement: The light fields do not describe the experiment. All 199 files give the stimulus as 'paAIP2
+    manipulations in ALM' and light of 637 nm, control mice included. The paper used 470 nm light for
+    paAIP2 and 637 nm for opto-tagging, which the files do not hold. The files of paAIP2 mice mark no
+    light trials and do not say when the light was on.
+  severity: minor
+  notebook: reproduce_majumder_2026.ipynb
+  output: finding-light-fields
+- kind: metadata_insufficient
+  statement: The times in the files are on a made-up clock with one trial every 20 s, and spikes are
+    kept from 7 s before to 7 s after a trial's start. The files do not say so; the authors' example
+    code does. The descriptions of the trial columns do not state that FirstLick is measured from the
+    cue. The training day of a session is not given either and has to be worked out from the dates and
+    the delays.
+  severity: minor
+  notebook: reproduce_majumder_2026.ipynb
+  output: finding-made-up-clock
+- kind: metadata_insufficient
+  statement: 89 cue trials in 14 files have neither a lick time nor the no-lick flag, and 308 trials
+    in 19 files have no cue onset. The files do not say why.
+  severity: minor
+  notebook: reproduce_majumder_2026.ipynb
+  output: finding-trial-flags
+- kind: paper_inconsistency
+  statement: The p-values of Supplementary Table 3 for Fig. 2j do not follow from the values in the
+    Source Data sheet. For PT knockout against control the table has 0.8357 on day 2 and 0.8125 on day
+    4, where the sheet gives 0.0002 on both. For IT knockout against control it has 0.004 on day 6,
+    where the sheet gives 0.16. The sheet agrees with the figure's conclusion.
+- kind: paper_inconsistency
+  statement: The Source Data of Supplementary Fig. 1j give a slope of 1.91 for the expert mice, where
+    the legend prints 1.00 (tolerance 0.35 from its interval). The other two slopes agree.
+- kind: paper_inconsistency
+  statement: Supplementary Fig. 14 counts about 10 components for 90% of the variance, while its cumulative
+    curve reaches about 65 to 70% at 10 components (read from the plot). This attempt needs 15 to 16
+    for 90%.
+- kind: paper_inconsistency
+  statement: The Source Data sheet of Fig. 1c has 7 ALM light-off mice, where Supplementary Table 3
+    says 6, and gives a day 0 p-value of 0.91 where the table has 0.4956.
+- kind: code_mismatch
+  statement: The Methods say the cue input of the two-attractor model is constant for 200 ms. The published
+    code holds it for 40 ms and then ramps it to 0 at 200 ms. With a constant input the weakest input
+    of Fig. 4 also leads to a lick, so the no-lick case of the figure needs the ramp.
+- kind: methods_unavailable
+  statement: Question for the authors. Were the projections of Figs. 4 and 6 scaled within each session
+    and then averaged, as the Methods say, or once for the pooled neurons, as the legends of Figs. 4a
+    and 6g suggest? And which cells and sessions entered (2135 control, 384 PTupper, 253 PTlower, 510
+    IT)? The results for Figs. 4a, 4b and 4d and Supplementary Fig. 13g depend on the scaling. This
+    attempt scaled per session and used task-modulated cells with 10 trials in every lick bin.
+- kind: methods_unavailable
+  statement: Question for the authors. How is activity explained by a mode reduced to one number (55.1%,
+    Figs. 5j, 5k, 6e and 6f)? The window, the trials and whether the baseline is subtracted are not
+    given. None of 12 readings gives 55.1% (they give 67 to 86%), and the reduction of the invariant
+    mode in PTupper mice passes in 10 of 12.
+- kind: methods_unavailable
+  statement: Question for the authors. What is the unit of the Kruskal-Wallis tests of Fig. 3 and Supplementary
+    Fig. 9, cells, sessions or animals? The results for trial-number encoding and for the cue response
+    on day 3 of the manipulations depend on it.
+- kind: methods_unavailable
+  statement: Question for the authors. How is the CV of the cue response taken when the mean change
+    of rate is near zero or negative, as in 57.5% of task-modulated cells here? The panels plot positive
+    values only. The CV rises with training when the absolute mean is used and does not differ when
+    the sign is kept.
+- kind: methods_unavailable
+  statement: Question for the authors. What does the bootstrap of Fig. 1e resample, and which statistic
+    does it test? On the Source Data the mean within-session change gives p = 0.033 and the median 0.19,
+    where the legend prints 0.117.
+- kind: methods_unavailable
+  statement: Question for the authors. In the temporally scaled activity of Fig. 3b to 3f, are rates
+    per scaled or per real second? Scaling spike times alone changes the rate with lick time.
+- kind: methods_unavailable
+  statement: Question for the authors. Were the encoding proportions of Fig. 3l and 3m taken over all
+    pyramidal cells or over task-modulated cells, and was the t-test across folds paired? The figures
+    draw chance at 0.05, but with shuffled trials the paired test marks 0.24% of cells.
