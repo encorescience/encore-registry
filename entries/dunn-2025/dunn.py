@@ -1,720 +1,588 @@
-"""Loading and measures for Dunn et al. (2025), Curr Biol, on DANDI:001623 and Zenodo 17353307.
+"""Analysis helpers for the reproduction of Dunn et al. (2025), doi:10.1016/j.cub.2025.10.018.
 
-DANDI:001623 holds the raw volumetric GCaMP and NeuroPAL images only (no traces, identities,
-command states or stimulation times). The paper's processed recordings (dF/F, NeuroPAL
-identities, the AVA command states and the stimulation events) are the pickled data-class
-objects the authors deposited for this paper on Zenodo, record 17353307, one file per
-recording, named by the same recording id as the dandiset's subjects. They are read here in
-memory, without the authors' class: the pickle's state is restored onto a plain object.
-
-Where parameters come from:
-- Frame rate, z size, stimulation frames and the side of the worm near the objective follow the
-  authors' data class (lib/wbliveDataClass.py at commit 98016334: get_fps, get_zsize,
-  get_stim_dataframe, get_worm_side_near_objective, get_state_matched_onsets_offsets), which the
-  claims' criteria cite through the figure notebooks.
-- Command states are the AVA trace state of the AVA neuron on the side near the objective, codes
-  1 to 5 = low, rise, high, fall1 (V), fall2 (D) (tracestate_names in each pickle).
-- Recording lists per strain and the stimulation-target dictionary are from
-  shared_globals_and_stylization_paper_20250915.py at the same commit (claims file, "Code read").
+"Code" below is github.com/focolab/2025-dunn-et-al-curr-biol at COMMIT; "Methods" is the STAR
+Methods of the paper. Recordings are read by zenodo_recs.py. Times are in volumes (frames) unless a
+name ends in _s. Command state codes (stored per recording): 1 low (FWD), 2 rise and 3 high (REV),
+4 fall1 (ventral TURN), 5 fall2 (dorsal TURN).
 """
-import io
-import pickle
-import zlib
-from concurrent.futures import ThreadPoolExecutor
+import ast
 
 import numpy as np
 import requests
+import scipy.signal
+import scipy.stats
+from scipy.ndimage import gaussian_filter1d
+from scipy.optimize import minimize
 
-DANDISET = "001623"
-DANDI_VERSION = "0.251015.0312"
-ZENODO_RECORD = "17353307"
-CODE_COMMIT = "98016334b89ef087bdf39de938dad52a2cc8a47a"
-STATE_NAMES = ["low", "rise", "high", "fall1 (V)", "fall2 (D)"]  # codes 1..5
-
-# Recording lists, shared_globals_and_stylization_paper_20250915.py lines 63 to 78.
-FC121_recs = ['20221106-21-00-09', '20221106-21-23-19', '20221106-21-47-31', '20221215-22-02-55', '20230412-20-15-17', '20230502-20-05-02', '20230502-20-41-23', '20230506-12-56-00', '20230506-13-32-08', '20230506-14-24-57', '20230510-12-53-34', '20230510-13-25-46', '20230909-16-14-25', '20230909-16-48-09', '20230921-17-15-33']
-FC128_recs = ['20230322-21-09-13', '20230322-21-41-10', '20230322-22-12-12', '20230322-22-43-03', '20230510-15-49-47', '20230510-16-36-46', '20230604-15-10-44', '20230604-15-50-12', '20230604-16-22-56', '20230604-17-09-01', '20230903-18-20-19', '20230903-19-07-30', '20230904-15-59-40', '20230909-14-26-56', '20230909-15-40-07']
-FC111_recs = ['20230322-18-57-04', '20230322-20-16-50', '20230506-15-01-45', '20230506-15-33-51', '20220426-11-26-14', '20220426-11-32-18', '20220316-15-34-20', '20220302-11-45-51', '20230903-16-32-28', '20230903-17-18-45', '20230904-15-09-05', '20230904-14-30-52', '20230903-15-10-21']
-FC111_20240628 = ['20220426-11-32-18', '20230317-12-27-51', '20230317-12-51-42', '20230322-18-57-04', '20230322-20-16-50', '20230506-15-01-45', '20230506-15-33-51', '20230903-17-18-45', '20230904-14-30-52', '20230904-15-09-05']
-FC134_recs = ['20240426-22-49-55', '20240426-23-12-40', '20240427-12-43-44', '20240430-20-31-05', '20240430-21-04-44', '20240526-17-36-55', '20240526-18-19-39', '20240526-19-18-14', '20240526-19-51-22']
-FC134_recs_20240801 = ['20240626-12-35-05', '20240626-13-22-25', '20240626-13-55-40', '20240626-14-30-55', '20240626-15-08-33', '20240629-14-14-08', '20240629-14-48-32', '20240629-17-55-55', '20240629-20-22-10', '20240629-20-59-45', '20240714-15-24-26', '20240714-16-04-26', '20240714-17-28-58', '20240724-14-26-00', '20240724-15-07-00', '20240724-15-48-55', '20240724-16-28-26', '20240724-17-40-58']
-FC134_recs_20240829 = ['20240828-14-16-29', '20240828-14-57-38', '20240828-15-51-58', '20240828-16-23-54', '20240828-17-07-39', '20240829-13-00-31', '20240829-13-39-15']
-FC134_recs_IAA = ['20240902-15-36-41', '20240902-16-12-10', '20240902-16-53-12', '20240902-17-33-24', '20240902-18-09-07', '20240902-18-51-10', '20240902-20-11-40', '20240904-14-55-14', '20240904-15-32-57', '20240904-16-13-38', '20240904-16-51-21', '20240904-17-29-27']
-FC134_recs_20240917 = ['20240917-20-18-26', '20240917-20-52-20', '20240917-21-32-57', '20240917-22-37-14']
-FC134_recs_all = FC134_recs + FC134_recs_20240801 + FC134_recs_20240829 + FC134_recs_IAA + FC134_recs_20240917
-FC134_recs_osc_fit_20241103 = ['20240626-13-55-40', '20240626-14-30-55', '20240629-17-55-55', '20240629-20-59-45', '20240714-17-28-58', '20240724-15-07-00', '20240724-16-28-26', '20240828-14-16-29', '20240828-14-57-38', '20240828-15-51-58', '20240828-16-23-54', '20240829-13-39-15', '20240902-15-36-41', '20240902-16-12-10', '20240902-16-53-12', '20240902-17-33-24', '20240902-18-09-07', '20240902-20-11-40', '20240904-14-55-14', '20240904-16-13-38', '20240904-16-51-21', '20240904-17-29-27', '20240917-20-18-26', '20240917-20-52-20', '20240917-21-32-57']
-
-# stim_localization_dict, shared_globals_and_stylization_paper_20250915.py line 635: the target of
-# each stimulation (by its index in the recording) in the FC121 and FC128 recordings.
-STIM_TARGETS = {
-    '20221106-21-00-09': {'SMDV': [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 17, 18, 19], 'SMDD': [9, 11, 12, 13, 14, 15]},
-    '20221106-21-23-19': {'SMDV': [0, 1, 4, 5, 10, 11, 12, 13, 14, 15, 16, 17, 22, 23, 24, 25, 26, 27, 28, 29], 'RIV': [2, 3], 'SMDD': [6, 7, 8, 9, 18, 19, 20, 21]},
-    '20221106-21-47-31': {'SMDV': [0, 1, 2, 3, 4, 5, 6, 15, 16, 17, 18, 19, 20], 'SMDD': [7, 8, 9, 10, 11, 12, 13, 14, 21, 22, 23]},
-    '20221215-22-02-55': {'SMDV': [0, 4, 7], 'SMDD': [1, 5], 'RIV': [2], 'wf': [3, 8, 9], '': [6]},
-    '20230412-20-15-17': {'wf': [0, 1], 'SMDV': [2, 3, 10, 11, 12, 13, 14, 15, 22, 23, 26, 27], 'SMDD': [4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 20, 21, 24, 25, 28, 29]},
-    '20230502-20-05-02': {'wf': [0, 1], 'SMDV': [2, 3, 4, 5, 6, 7], 'SMDD': [8, 9, 10]},
-    '20230502-20-41-23': {'wf': [0], 'SMDV': [1, 2, 3, 7, 8], 'SMDD': [4, 5, 6, 9, 10]},
-    '20230506-12-56-00': {'wf': [0], 'SMDV': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]},
-    '20230506-13-32-08': {'wf': [0], 'SMDV': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]},
-    '20230506-14-24-57': {'wf': [0], 'SMDV': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]},
-    '20230510-12-53-34': {'SMDV': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]},
-    '20230510-13-25-46': {'SMDV': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]},
-    '20230909-16-14-25': {'wf': [1], 'SMDV': [0, 11], 'SMDD': [5, 6, 12, 14], 'RIV': [2, 3, 4, 7, 8, 9, 10, 13, 15, 16]},
-    '20230909-16-48-09': {'wf': [], 'SMDV': [0, 3, 8, 13], 'SMDD': [6, 7, 9, 10, 16], 'RIV': [1, 2, 4, 5, 11, 12, 14, 15]},
-    '20230921-17-15-33': {'wf': [1], 'SMDV': [0], 'SMDD': [], 'RIV': [2, 3, 4, 5, 6]},
-    '20230322-21-09-13': {'wf': [0, 17, 28], 'nrD': [1, 2, 3, 4, 5, 11, 12, 13, 23, 24, 25, 26, 27], 'nrV': [6, 7, 8, 9, 10, 14, 15, 16, 18, 19, 20, 21, 22]},
-    '20230322-21-41-10': {'wf': [0, 1, 11], 'nrD': [2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23], 'nrV': [5, 6, 7, 8, 9, 10, 12, 13, 14, 24, 25, 26, 27]},
-    '20230322-22-12-12': {'nrD': [0, 1, 2, 3, 5, 6, 7, 17, 18, 19, 20, 21, 22, 28, 29], 'wf': [4], 'nrV': [8, 9, 10, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27]},
-    '20230322-22-43-03': {'nrD': [0, 1, 7, 8, 9, 10, 18, 19, 20, 21, 22, 23, 24, 31, 32, 33, 34, 35, 36], 'wf': [2, 11, 37], 'nrV': [3, 4, 5, 6, 12, 13, 14, 15, 16, 17, 25, 26, 27, 28, 29, 30]},
-    '20230510-15-49-47': {'wf': [0, 4], 'nrD': [1], 'nrV': [2, 3, 5, 6, 7, 8, 9]},
-    '20230510-16-36-46': {'nrV': [0, 1, 2, 3, 4, 5]},
-    '20230604-15-10-44': {'nrD': list(range(20))},
-    '20230604-15-50-12': {'nrD': list(range(23))},
-    '20230604-16-22-56': {'nrD': [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], 'nrV': [9, 10, 11]},
-    '20230604-17-09-01': {'nrD': list(range(18)), 'nrV': [18, 19, 20, 21]},
-    '20230903-18-20-19': {'wf': [], 'nrD': list(range(10)), 'nrV': []},
-    '20230903-19-07-30': {'wf': [], 'nrD': [0, 1, 2, 4, 5, 6, 7, 8, 9, 10], 'nrV': [3]},
-    '20230904-15-59-40': {'wf': [], 'nrD': list(range(15)), 'nrV': []},
-    '20230909-14-26-56': {'wf': [7], 'nrD': [0, 1, 2, 3, 4, 5, 6, 8, 9, 19, 20, 21], 'nrV': [10, 11, 12, 13, 14, 15, 16, 17, 18]},
-    '20230909-15-40-07': {'wf': [], 'nrD': [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13], 'nrV': [3], 'SMDV': [4]},
-}
+COMMIT = "98016334b89ef087bdf39de938dad52a2cc8a47a"
+GLOBALS = ("https://raw.githubusercontent.com/focolab/2025-dunn-et-al-curr-biol/" + COMMIT +
+           "/20250915_paper_submission/shared_globals_and_stylization_paper_20250915.py")
+LOW, RISE, HIGH, VENTRAL, DORSAL = 1, 2, 3, 4, 5
 
 
-# halt_continue_dict, shared_globals_and_stylization_paper_20250915.py line 269: the manual label of
-# each stimulation during REV (halt: REV terminated right after it; continue).
-HALT_CONTINUE = {
-    '20221106-21-00-09': {'halt_stim_ndxs': [2, 3, 4, 5, 6, 7, 9, 13, 16, 18, 19], 'continue_stim_ndxs': [8, 10, 11, 12, 14, 15, 17]},
-    '20221106-21-23-19': {'halt_stim_ndxs': [1, 5, 11, 12, 17, 20, 27, 29], 'continue_stim_ndxs': [0, 3, 6, 7, 8, 9, 10, 14, 15, 16, 18, 19, 22, 23, 26, 28]},
-    '20221106-21-47-31': {'halt_stim_ndxs': [1, 3, 6, 8, 10, 12, 15, 16, 19, 21], 'continue_stim_ndxs': [0, 2, 4, 5, 7, 9, 11, 13, 14, 18, 20]},
-    '20221215-21-39-45': {'halt_stim_ndxs': [0, 1, 3, 5, 9, 11, 13, 15, 17], 'continue_stim_ndxs': [2, 4, 6, 7, 8, 10, 12, 14]},
-    '20221215-22-02-55': {'halt_stim_ndxs': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'continue_stim_ndxs': []},
-    '20220412-19-06-33': {'halt_stim_ndxs': [3, 11, 15], 'continue_stim_ndxs': [1, 2, 7, 8, 9, 10, 13, 14, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]},
-    '20230412-19-41-04': {'halt_stim_ndxs': [0, 4, 7, 16, 19], 'continue_stim_ndxs': [1, 2, 3, 5, 6, 9, 10, 11, 12, 13, 14, 17, 18, 21, 22]},
-    '20230412-20-15-17': {'halt_stim_ndxs': [0, 3, 5, 11, 15, 17], 'continue_stim_ndxs': [2, 4, 6, 8, 9, 10, 12, 13, 14, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]},
-    '20230502-20-05-02': {'halt_stim_ndxs': [3, 8], 'continue_stim_ndxs': [4, 5, 6, 7, 9]},
-    '20230502-20-41-23': {'halt_stim_ndxs': [0], 'continue_stim_ndxs': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]},
-    '20230506-12-56-00': {'halt_stim_ndxs': [1, 2, 4, 6, 8, 9, 10], 'continue_stim_ndxs': [3, 5, 7, 11, 12, 13, 14]},
-    '20230506-13-32-08': {'halt_stim_ndxs': [1, 2, 3, 4, 5, 6, 7, 8, 10, 14], 'continue_stim_ndxs': [11, 12, 13]},
-    '20230506-14-24-57': {'halt_stim_ndxs': [1, 2, 3, 4, 6, 8, 11, 13], 'continue_stim_ndxs': [5, 7, 10, 12, 14]},
-    '20230510-12-53-34': {'halt_stim_ndxs': [2, 4, 10, 11, 12], 'continue_stim_ndxs': [0, 1, 3, 5, 6, 7, 8, 9]},
-    '20230510-13-25-46': {'halt_stim_ndxs': [0, 1, 2, 3, 8, 12], 'continue_stim_ndxs': [4, 5, 7, 9, 10, 11, 13]},
-    '20230909-16-14-25': {'halt_stim_ndxs': [], 'continue_stim_ndxs': []},
-    '20230909-16-48-09': {'halt_stim_ndxs': [5, 12, 15], 'continue_stim_ndxs': [0, 1, 4, 11]},
-    '20230921-17-15-33': {'halt_stim_ndxs': [0], 'continue_stim_ndxs': [2, 3, 4, 5, 6]},
-    '20230322-21-09-13': {'halt_stim_ndxs': [2, 5, 16, 22], 'continue_stim_ndxs': [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 23, 24, 25, 26, 27]},
-    '20230322-21-41-10': {'halt_stim_ndxs': [3, 8, 14, 17, 23, 27], 'continue_stim_ndxs': [4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25, 26]},
-    '20230322-22-12-12': {'halt_stim_ndxs': [13, 19], 'continue_stim_ndxs': [0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29]},
-    '20230322-22-43-03': {'halt_stim_ndxs': [1, 3, 6, 15, 16, 22, 25, 28, 30, 32, 34], 'continue_stim_ndxs': [0, 4, 5, 7, 8, 9, 12, 13, 14, 16, 17, 18, 19, 21, 24, 27, 29, 31, 33]},
-    '20230510-15-49-47': {'halt_stim_ndxs': [1, 7], 'continue_stim_ndxs': [2, 3, 5, 6, 8]},
-    '20230510-16-36-46': {'halt_stim_ndxs': [], 'continue_stim_ndxs': [0, 1, 2, 3, 4, 5]},
-    '20230604-15-10-44': {'halt_stim_ndxs': [12], 'continue_stim_ndxs': [9, 11, 13, 14, 15, 16, 18, 19]},
-    '20230604-15-50-12': {'halt_stim_ndxs': [5], 'continue_stim_ndxs': [4, 11, 18, 19, 21]},
-    '20230604-16-22-56': {'halt_stim_ndxs': [1, 5, 9, 11, 18], 'continue_stim_ndxs': [3, 7, 13, 15, 17, 19]},
-    '20230604-17-09-01': {'halt_stim_ndxs': [2, 8, 12, 13, 17], 'continue_stim_ndxs': [7, 9, 11, 16, 20]},
-    '20230903-18-20-19': {'halt_stim_ndxs': [0, 2, 5, 6, 7, 9], 'continue_stim_ndxs': [3, 4, 8]},
-    '20230903-19-07-30': {'halt_stim_ndxs': [0, 1, 4, 10], 'continue_stim_ndxs': [6, 8]},
-    '20230904-15-59-40': {'halt_stim_ndxs': [0, 4], 'continue_stim_ndxs': [1, 8]},
-    '20230909-14-26-56': {'halt_stim_ndxs': [0, 2, 4, 8, 9, 12, 15, 18], 'continue_stim_ndxs': [6, 11, 17]},
-    '20230909-15-40-07': {'halt_stim_ndxs': [9, 13], 'continue_stim_ndxs': [3, 8, 11, 12]},
-}
+def load_globals():
+    """Recording lists and manual labels typed into the paper's code. Parsed, never executed."""
+    source = requests.get(GLOBALS, timeout=60).text
+    out = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            try:
+                out[node.targets[0].id] = ast.literal_eval(node.value)
+            except ValueError:  # an expression over other names
+                pass
+    out["FC134_recs_all"] = sorted({r for k in ("FC134_recs", "FC134_recs_20240801", "FC134_recs_20240829",
+                                                "FC134_recs_IAA", "FC134_recs_20240917") for r in out.get(k, [])})
+    return out
 
 
-# dorsal_ventral_dict, shared_globals_and_stylization_paper_20250915.py line 417: the manual label of
-# the turn after each halt stimulation (D, V, or a 'maybe' D or V), by stimulation index.
-DORSAL_VENTRAL = {
-    '20221106-21-00-09': {'dorsal_stim_ndxs': [2, 3, 7, 16], 'dorsal_maybe_stim_ndxs': [9], 'ventral_stim_ndxs': [4, 6, 18], 'ventral_maybe_stim_ndxs': [5, 13, 19]},
-    '20221106-21-23-19': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [5, 12, 17], 'ventral_maybe_stim_ndxs': [1, 11, 20, 27, 29]},
-    '20221106-21-47-31': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [6, 12, 15, 19], 'ventral_stim_ndxs': [1, 3, 10, 16], 'ventral_maybe_stim_ndxs': [8, 21]},
-    '20221215-22-02-55': {'dorsal_stim_ndxs': [1, 4], 'dorsal_maybe_stim_ndxs': [0], 'ventral_stim_ndxs': [7], 'ventral_maybe_stim_ndxs': [5]},
-    '20230412-20-15-17': {'dorsal_stim_ndxs': [3, 5, 17], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [11], 'ventral_maybe_stim_ndxs': [15]},
-    '20230502-20-05-02': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230502-20-41-23': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230506-12-56-00': {'dorsal_stim_ndxs': [4, 9], 'dorsal_maybe_stim_ndxs': [4], 'ventral_stim_ndxs': [1, 2, 6, 8, 10], 'ventral_maybe_stim_ndxs': []},
-    '20230506-13-32-08': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [6, 14], 'ventral_stim_ndxs': [1, 4, 5, 8], 'ventral_maybe_stim_ndxs': [2, 3, 7, 10]},
-    '20230506-14-24-57': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [8], 'ventral_stim_ndxs': [1, 6, 11, 13], 'ventral_maybe_stim_ndxs': [2, 3, 4]},
-    '20230510-12-53-34': {'dorsal_stim_ndxs': [12], 'dorsal_maybe_stim_ndxs': [2, 4, 12], 'ventral_stim_ndxs': [10], 'ventral_maybe_stim_ndxs': [11]},
-    '20230510-13-25-46': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [1, 3, 8], 'ventral_stim_ndxs': [0], 'ventral_maybe_stim_ndxs': [2, 12]},
-    '20230909-16-14-25': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230909-16-48-09': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [5, 12, 15], 'ventral_maybe_stim_ndxs': []},
-    '20230921-17-15-33': {'dorsal_stim_ndxs': [0], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230322-21-09-13': {'dorsal_stim_ndxs': [22], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [2, 3, 5, 16], 'ventral_maybe_stim_ndxs': []},
-    '20230322-21-41-10': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [3, 8, 14, 17, 23, 27], 'ventral_maybe_stim_ndxs': []},
-    '20230322-22-12-12': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [13], 'ventral_maybe_stim_ndxs': [19]},
-    '20230322-22-43-03': {'dorsal_stim_ndxs': [1], 'dorsal_maybe_stim_ndxs': [16, 22, 32, 34], 'ventral_stim_ndxs': [3, 6, 15, 25, 28, 30], 'ventral_maybe_stim_ndxs': []},
-    '20230510-15-49-47': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [1, 7], 'ventral_maybe_stim_ndxs': []},
-    '20230510-16-36-46': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230604-15-10-44': {'dorsal_stim_ndxs': [12], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230604-15-50-12': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [5], 'ventral_maybe_stim_ndxs': []},
-    '20230604-16-22-56': {'dorsal_stim_ndxs': [1, 5, 9, 11, 18], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [], 'ventral_maybe_stim_ndxs': []},
-    '20230604-17-09-01': {'dorsal_stim_ndxs': [2], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [8, 12, 13, 17], 'ventral_maybe_stim_ndxs': []},
-    '20230903-18-20-19': {'dorsal_stim_ndxs': [6, 7], 'dorsal_maybe_stim_ndxs': [0, 9], 'ventral_stim_ndxs': [2, 5], 'ventral_maybe_stim_ndxs': []},
-    '20230903-19-07-30': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [10], 'ventral_stim_ndxs': [0, 1, 4], 'ventral_maybe_stim_ndxs': []},
-    '20230904-15-59-40': {'dorsal_stim_ndxs': [4], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [0], 'ventral_maybe_stim_ndxs': []},
-    '20230909-14-26-56': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [0, 12], 'ventral_maybe_stim_ndxs': [2, 4, 8, 9, 15, 18]},
-    '20230909-15-40-07': {'dorsal_stim_ndxs': [], 'dorsal_maybe_stim_ndxs': [], 'ventral_stim_ndxs': [9, 13], 'ventral_maybe_stim_ndxs': []},
-}
+# ---------------------------------------------------------------- smoothing and scaling
+def fastsmooth(y, w, npass=1):
+    """O'Haver's sliding box of round(w) samples with tapered ends (code: thirdparty/fastsmooth, ends=1)."""
+    y = np.asarray(y, float)
+    for _ in range(npass):
+        y = _box(y, w)
+    return y
 
 
-def manual_turn(rec, ndx):
-    """get_stim_response_turn_label: 'D' or 'V' (a 'maybe' label counts, as the code takes its
-    first letter), None when the stimulation is not labelled."""
-    e = DORSAL_VENTRAL.get(rec, {})
-    for lab in ('dorsal', 'ventral', 'dorsal_maybe', 'ventral_maybe'):
-        if ndx in e.get(lab + '_stim_ndxs', []):
-            return lab[0].upper()
-    return None
+def _box(y, w):
+    k, n = int(round(w)), len(y)
+    if k < 2:
+        return y.copy()
+    half = int(round(k / 2))
+    c = np.concatenate([np.zeros((1,) + y.shape[1:]), np.cumsum(y, 0)])
+    s = np.zeros_like(y)
+    m = np.arange(n - k + 1)
+    s[m + half - 1] = (c[m + k] - c[m]) / k
+    s[0] = (y[0] + y[1]) / 2
+    for i in range(1, int((w + 1) / 2)):
+        s[i] = (c[2 * i + 1] - c[0]) / (2 * i + 1)
+        s[n - 1 - i] = (c[n] - c[n - 2 * i - 1]) / (2 * i + 1)
+    s[-1] = (y[-1] + y[-2]) / 2
+    return s
 
 
-def strain_of(rec):
-    """Strain by the code's recording lists."""
-    for name, lst in [('FC121', FC121_recs), ('FC128', FC128_recs), ('FC134', FC134_recs_all),
-                      ('FC111', FC111_recs + FC111_20240628)]:
-        if rec in lst:
-            return name
-    return None
+def butter_lowpass(y, fps, high=0.1):
+    """Code, lib/wbliveDataClass.py: 2nd-order causal Butterworth, the cutoff divided by Nyquist twice."""
+    sos = scipy.signal.butter(2, high / (0.5 * fps), "lowpass", output="sos", fs=fps)
+    return scipy.signal.sosfilt(sos, y, axis=0)
 
 
-def stim_target(rec, ndx):
-    for tgt, lst in STIM_TARGETS.get(rec, {}).items():
-        if ndx in lst:
-            return tgt
-    return None
+def minmax(y):
+    return (y - y.min(0)) / (y.max(0) - y.min(0))
 
 
-def seed(paper_claim, k=0):
-    """Seed of a claim's generator (protocol, author step 3)."""
-    return zlib.crc32(paper_claim.encode()) + k
+def plus_minus_one(y):
+    """Positive values scaled to 0..1 and negative values to -1..0 (Methods, Correlation to linear projection)."""
+    y = np.asarray(y, float).copy()
+    p, n = y > 0, y < 0
+    if p.any():
+        y[p] = (y[p] - y[p].min()) / max(np.ptp(y[p]), 1e-12)
+    if n.any():
+        y[n] = (y[n] - y[n].max()) / max(np.ptp(y[n]), 1e-12)
+    return y
 
 
-class _State:
-    def __setstate__(self, s):
-        self.__dict__.update(s)
+def detrend(y):
+    return scipy.signal.detrend(y, axis=0)
 
 
-class _Unpickler(pickle.Unpickler):
-    def find_class(self, mod, name):
-        if mod == 'wbliveDataClass':
-            return type(name, (_State,), {})
-        return super().find_class(mod, name)
+def pca(x, n=1):
+    """Loadings (n, neurons) and mean of a frames by neurons matrix."""
+    mu = x.mean(0)
+    _, _, vt = np.linalg.svd(x - mu, full_matrices=False)
+    return vt[:n], mu
 
 
-def zenodo_files():
-    r = requests.get(f"https://zenodo.org/api/records/{ZENODO_RECORD}", timeout=60)
-    r.raise_for_status()
-    return {f['key']: f for f in r.json()['files']}
+# ---------------------------------------------------------------- recordings
+def runs(mask):
+    """Onsets and offsets (exclusive) of the runs of True that both start and end inside the array."""
+    d = np.diff(np.asarray(mask, int))
+    on, off = np.where(d == 1)[0] + 1, np.where(d == -1)[0] + 1
+    if len(off) and len(on):
+        off = off[off > on[0]]
+        on = on[on < off[-1]] if len(off) else on[:0]
+    return list(zip(on[:len(off)], off[:len(on)]))
 
 
-def _fetch(rec):
-    url = f"https://zenodo.org/api/records/{ZENODO_RECORD}/files/{rec}.pkl/content"
-    for attempt in range(4):
-        try:
-            r = requests.get(url, timeout=600)
-            r.raise_for_status()
-            return r.content
-        except requests.RequestException:
-            if attempt == 3:
-                raise
+def family(name):
+    """Neuron class: identity without '?' and L/R suffix (code, figure_2 cell 12)."""
+    q = name.rstrip("?").strip("()")
+    q = {"REMV": "RMEV", "OLQR": "OLQV"}.get(q, q)
+    if q in ("AVL", "AQR", "PQR", "RIR", "ALA", "RIH", "RIS", "RID", "AVM", "AVG"):
+        return q
+    return q[:-1] if q[-1:] in "LR" else q
 
 
-def side_near_objective(md):
-    """get_worm_side_near_objective: from nose and VNC orientation; default L."""
-    ga = md.get('gooey_args', {})
-    nose, vnc = ga.get('nose_orientation', 'other'), ga.get('vnc_orientation', 'other')
-    return {('right', 'up'): 'L', ('right', 'down'): 'R', ('left', 'up'): 'R',
-            ('left', 'down'): 'L'}.get((nose, vnc), 'L')
+class Rec:
+    """One recording: dF/F (frames by neurons), derivatives, identities, command states, stimulations."""
+
+    def __init__(self, name, o):
+        self.name, self.dff = name, np.asarray(o["dff"], float)
+        self.T, self.N = self.dff.shape
+        self.duration_s = float(o["t_last"])
+        self.fps = self.T / self.duration_s
+        self.derivs = np.asarray(o["md_derivs"], float) if "md_derivs" in o else None
+        if self.derivs is not None and self.derivs.shape != self.dff.shape:
+            self.derivs = self.derivs.T
+        self.ids = [q if isinstance(q, str) and q.strip() else None for q in o["ID1"]]
+        g = o["md"]["gooey_args"]
+        self.zsize, self.strain = g["zsize"], g.get("subject_strain")
+        nose, vnc = g.get("nose_orientation"), g.get("vnc_orientation")
+        # side of the animal nearest the objective (code, wbliveDataClass.get_worm_side_near_objective)
+        self.side = "R" if (nose, vnc) in (("right", "down"), ("left", "up")) else "L"
+        ts = (o["md"]["postprocessing"].get("tracestate") or {}).get("ava_tracestate")
+        self.state = None if ts is None else np.asarray(ts, int)
+        self.stims = [(int(e["stim_on"]) // self.zsize, int(e["stim_off"]) // self.zsize)
+                      for e in o["stim_param_list"]]
+
+    def index(self, cls, near=True):
+        """Column of a class, near side first, else the other side, else an uncertain label; None if absent."""
+        other = "L" if self.side == "R" else "R"
+        for q in ([cls + self.side] + ([] if near == "only" else [cls + other, cls, cls + self.side + "?", cls + other + "?"])):
+            if q in self.ids:
+                return self.ids.index(q)
+        return None
+
+    def segments(self, codes):
+        return [] if self.state is None else runs(np.isin(self.state, codes))
+
+    def revs(self):
+        """Every REV (rise plus high): dict of onset, offset, turn (V, D or None), onset of the preceding
+        FWD state (None if there is none) and of the TURN before that FWD state."""
+        out = []
+        for on, off in self.segments([RISE, HIGH]):
+            prev = fall = None
+            if self.state[on - 1] == LOW:
+                prev = on - 1
+                while prev > 0 and self.state[prev - 1] == LOW:
+                    prev -= 1
+                fall = prev
+                while fall > 0 and self.state[fall - 1] in (VENTRAL, DORSAL):
+                    fall -= 1
+            out.append(dict(rec=self.name, on=on, off=off, fwd=prev, fall=fall,
+                            turn={VENTRAL: "V", DORSAL: "D"}.get(self.state[off]),
+                            complete=HIGH in self.state[on:off] and RISE in self.state[on:off]))
+        return out
+
+    def smooth_derivs(self, seconds, npass=1):
+        """Stored TV derivatives, box smoothed (code replaces the first and last sample by their neighbours)."""
+        d = fastsmooth(self.derivs, round(self.fps, 2) * seconds, npass)
+        d[0], d[-1] = d[1], d[-2]
+        return d
 
 
-def slim(o):
-    """Reduce a data-class object to what the analyses use."""
-    md = o.md
-    T = o.dff.shape[0]
-    zsize = int(md['gooey_args']['zsize']) if 'zsize' in md.get('gooey_args', {}) else 10
-    fps = T / md['frame_time_list'][-1]
-    ids = [i if isinstance(i, str) and i not in ('', 'marker') else None for i in o.ID1]
-    side = side_near_objective(md)
-    ava_id = 'AVA' + side
-    ava_ndx = ids.index(ava_id) if ava_id in ids else -1
-    has_states = 'tracestate' in md.get('postprocessing', {}) or o.quant_method != 'gcamp-extractor'
-    states = (np.asarray(o.tracestates[:, ava_ndx]).astype(int)
-              if ava_ndx >= 0 and has_states and o.tracestates is not None else None)
-    stims = []
-    for k, sp in enumerate(o.stim_param_list or []):
-        if 'event' not in sp:
-            etype = 'widefield'
+# ---------------------------------------------------------------- projections
+def command_pca(x, rec, crop=(None, None)):
+    """PC1 of the detrended matrix, raw matrix projected, AVA positive (code, analysis_utils.pca_wrapper)."""
+    w, mu = pca(detrend(x[slice(*crop)]))
+    a = rec.index("AVA")
+    sign = -1 if a is not None and w[0, a] < 0 else 1
+    return (x - mu) @ w[0] * sign, w[0] * sign, mu
+
+
+def headswing_pca(x, rec, how="methods", crop=(None, None), scale_segments=False):
+    """The headswing projection of a frames by neurons matrix x. Returns scores, loadings, residuals.
+
+    methods: residuals after PC1; FWD states of at least 4 s, each detrended, concatenated, PCA; the full
+      residual series projected on component 1 (Methods, Neural time series derivatives and embeddings).
+    code: as piecewise_pca_wrapper: 'high' states over 10 s, their first 10 s clipped, stimulation
+      frames plus 10 s removed.
+    """
+    w, mu = pca(detrend(x[slice(*crop)]))
+    res = x - mu - ((x - mu) @ w[0])[:, None] * w[0]
+    rows, segs = [], []
+    a, b = crop[0] or 0, crop[1] or rec.T
+    stim = np.zeros(rec.T, bool)
+    if how == "code":
+        for on, off in rec.stims:
+            stim[on:off + int(round(10 * rec.fps))] = True
+    for on, off in rec.segments([LOW] if how == "methods" else [HIGH]):
+        on, off = max(on, a), min(off, b)
+        if how == "methods":
+            if (off - on) / rec.fps < 4:
+                continue
         else:
-            et = sp['event']['event_type']
-            etype = 'widefield' if et == 'full-field-button' else 'localized'
-        if sp['stim_off'] / zsize > len(o.timevec):  # get_stim_param_list drops these
+            if off - on <= round(10 * rec.fps):
+                continue
+            on += int(round(10 * rec.fps))
+        if off - on < 3:
             continue
-        stims.append(dict(ndx=k, on=sp['stim_on'] // zsize, off=sp['stim_off'] // zsize,
-                          etype=etype, raw_on=sp['stim_on']))
-    return dict(rec=o.fname_root, T=T, fps=fps, zsize=zsize, ids=ids, side=side,
-                dff=np.asarray(o.dff, dtype=np.float64),
-                derivs=(np.asarray(o.derivs, dtype=np.float64) if o.derivs is not None else None),
-                states=states, stims=stims, notes=md.get('gooey_args', {}).get('experimental_notes'),
-                quant_method=o.quant_method, n_stim_md=len(md.get('stim_metadata', {}).get('stim_on_list', [])))
+        seg = detrend(res[on:off])
+        if scale_segments:  # code, for dF/F only
+            seg = seg - seg.min(0)
+            seg = seg / seg.max()
+            seg = seg - seg.mean(0)
+        rows.append(seg[~stim[on:off]])
+    v, m = pca(np.concatenate(rows))
+    s = rec.index("SMDV")
+    sign = -1 if s is not None and v[0, s] > 0 else 1
+    return (res - m) @ v[0] * sign, v[0] * sign, res
 
 
-def load_one(rec):
-    o = _Unpickler(io.BytesIO(_fetch(rec))).load()
-    return slim(o)
+# ---------------------------------------------------------------- phase
+def extrema_phase(trace, sigma, prominence=0.05):
+    """Gaussian smoothing, find_peaks, phase 0 at peaks and pi at valleys, linear between (Methods;
+    code, figure_2 cell 11). Returns phase in 0 to 2 pi, peaks and valleys."""
+    f = gaussian_filter1d(trace, sigma)
+    peaks = scipy.signal.find_peaks(f, prominence=prominence)[0]
+    valleys = scipy.signal.find_peaks(-f, prominence=prominence)[0]
+    n = len(f)
+    if not len(peaks) or not len(valleys):
+        return np.full(n, np.nan), peaks, valleys
+    pts = sorted([(p, 0) for p in peaks] + [(v, 1) for v in valleys])
+    pts = [(0, 1 - pts[0][1])] + pts + [(n - 1, 1 - pts[-1][1])]
+    x, y, level = [pts[0][0]], [pts[0][1]], pts[0][1]
+    for (_, k0), (f1, k1) in zip(pts[:-1], pts[1:]):
+        level += 1 if k1 != k0 else 2
+        x.append(f1)
+        y.append(level)
+    return (np.interp(np.arange(n), x, y) * np.pi) % (2 * np.pi), peaks, valleys
 
 
-def load_all(recs, workers=8):
-    with ThreadPoolExecutor(workers) as ex:
-        return {d['rec']: d for d in ex.map(load_one, recs)}
+# ---------------------------------------------------------------- statistics
+def control_durations(durations, elapsed):
+    """Methods, Evaluating the effect of neuron stimulation: every duration >= t, minus t, pooled over t."""
+    durations = np.asarray(durations)
+    return np.concatenate([durations[durations >= t] - t for t in elapsed]) if len(elapsed) else np.array([])
 
 
-def onsets_offsets(states, code):
-    """get_state_matched_onsets_offsets: onset = first frame of a run of `code`, offset = first
-    frame after it; a run open at either end is dropped."""
-    p = (states == code).astype(int)
-    on = np.where(np.diff(p) == 1)[0] + 1
-    off = np.where(np.diff(p) == -1)[0] + 1
-    if len(on) == 0 or len(off) == 0:
-        return np.array([], int), np.array([], int)
-    if off[0] < on[0]:
-        off = off[1:]
-    if len(off) and len(on) and off[-1] < on[-1]:
-        on = on[:-1]
-    n = min(len(on), len(off))
-    return on[:n], off[:n]
+def regress(x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    r = scipy.stats.linregress(x, y)
+    return dict(n=len(x), r=r.rvalue, p=r.pvalue, slope=r.slope)
 
 
-def rev_epochs(states):
-    """REV epochs: a run of rise (2) and/or high (3) frames. Returns (onset, offset, next state code)."""
-    rev = np.isin(states, [2, 3]).astype(int)
-    on = np.where(np.diff(rev) == 1)[0] + 1
-    off = np.where(np.diff(rev) == -1)[0] + 1
+def circular_corr(a, b):
+    """Jammalamadaka and SenGupta circular correlation."""
+    ma, mb = (np.angle(np.exp(1j * q).mean()) for q in (a, b))
+    sa, sb = np.sin(a - ma), np.sin(b - mb)
+    return (sa * sb).sum() / np.sqrt((sa**2).sum() * (sb**2).sum())
+
+
+def permutation_p(a, b, n, rng, two_sided=False):
+    """Mean of a minus mean of b with a label-permutation p, the observed labelling counted once.
+
+    The pooled values take few distinct levels (fold accuracies), so each permutation is drawn exactly
+    from the multivariate hypergeometric distribution over the levels.
+    """
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d, na, nb = a.mean() - b.mean(), len(a), len(b)
+    levels, counts = np.unique(np.round(np.concatenate([a, b]), 9), return_counts=True)
+    total = (levels * counts).sum()
+    s = rng.multivariate_hypergeometric(counts, na, size=n, method="marginals") @ levels
+    diff = s / na - (total - s) / nb
+    hits = (np.abs(diff) >= abs(d) - 1e-9) if two_sided else (diff >= d - 1e-9)
+    return d, (hits.sum() + 1) / (n + 1)
+
+
+# ---------------------------------------------------------------- decoders
+def knn_cv(x, y, seed, shuffle=False, n_iter=100, folds=20, k=5):
+    """Per-fold balanced accuracies of k nearest neighbours (unscaled, as cross-validated in the code,
+    figure_3 cell 13) over n_iter stratified fold assignments. Returns accuracies and mean predictions."""
+    from sklearn.model_selection import StratifiedKFold
+    rng = np.random.default_rng(seed)
+    order = np.argsort(((x[:, None] - x[None]) ** 2).sum(-1), 1, kind="stable")
+    acc, pred = [], np.zeros(len(y))
+    for _ in range(n_iter):
+        t = rng.permutation(y) if shuffle else y
+        fold = np.zeros(len(y), int)
+        cv = StratifiedKFold(folds, shuffle=True, random_state=int(rng.integers(2**31)))
+        for f, (_, test) in enumerate(cv.split(x, t)):
+            fold[test] = f
+        ok = fold[order] != fold[:, None]
+        ok &= np.cumsum(ok, 1) <= k
+        votes = (t[order] * ok).sum(1) / k
+        guess = (votes > 0.5).astype(int)
+        pred += guess
+        hit = guess == t
+        for f in range(folds):
+            m = fold == f
+            acc.append(np.mean([hit[m & (t == c)].mean() for c in (0, 1) if (m & (t == c)).any()]))
+    return np.array(acc), pred / n_iter
+
+
+def svm_cv(x, y, seed, folds=20, repeats=100, scale=True, shuffle=False, weight=None):
+    """Mean balanced accuracy of a linear SVM over repeated stratified cross-validation (Methods, Linear
+    predictive modeling framework; code, linear_modeling_haltcont_dv.py)."""
+    import warnings
+    from sklearn.metrics import balanced_accuracy_score
+    from sklearn.model_selection import StratifiedKFold
+    from sklearn.svm import LinearSVC
+    warnings.simplefilter("ignore")
+    rng = np.random.default_rng(seed)
+    folds = min(folds, np.bincount(y).min())
     out = []
-    for a in on:
-        b = off[off > a]
-        if len(b) == 0:
-            continue
-        b = b[0]
-        prev = states[a - 1]
-        nxt = states[b] if b < len(states) else None
-        out.append((a, b, prev, nxt))
-    return out
+    for _ in range(repeats):
+        t = rng.permutation(y) if shuffle else y
+        cv = StratifiedKFold(folds, shuffle=True, random_state=int(rng.integers(2**31)))
+        acc = []
+        for train, test in cv.split(x, t):
+            mu, sd = (x[train].mean(0), x[train].std(0) + 1e-12) if scale else (0, 1)
+            m = LinearSVC(class_weight=weight, random_state=0, dual=not scale).fit((x[train] - mu) / sd, t[train])
+            acc.append(balanced_accuracy_score(t[test], m.predict((x[test] - mu) / sd)))
+        out.append(np.mean(acc))
+    return float(np.mean(out))
 
 
-# ---------------------------------------------------------------------------------------------
-# Measures
-
-def box(x, w, axis=0):
-    """Sliding-average smoothing of width w frames with shrinking windows at the ends (fastsmooth
-    type 1, ends=1, in the authors' lib/thirdparty/fastsmooth.py; scipy's nearest-edge box filter
-    is used as a standard equivalent, a detail that cannot change a result)."""
-    from scipy.ndimage import uniform_filter1d
-    w = max(int(w), 1)
-    return uniform_filter1d(np.asarray(x, float), size=w, axis=axis, mode='nearest')
-
-
-def command_projection(d, reading='a', smooth_s=5.0):
-    """Command state projection of fig2c-command-projection.
-
-    PCA as analysis_utils.pca_wrapper does it: per-neuron TV-regularized derivatives (the
-    pickles' precomputed `derivs`), box-smoothed over `smooth_s` seconds (claim criterion),
-    linearly detrended, standard-scaled (USE_STANDARD_SCALER=True by default in pca_wrapper),
-    first component. Sign set so that the AVA loading (side near the objective, else either AVA)
-    is positive. Reading (a): cumulative sum of the PC1 projection of the derivatives (Kato et al.
-    2015). Reading (b): PC1 of the detrended, smoothed dF/F, standard-scaled.
-    Returns (projection, loadings) or (None, None) when there is no AVA or no derivatives."""
-    from scipy.signal import detrend
-    from sklearn.decomposition import PCA
-    from sklearn.preprocessing import StandardScaler
-    ids = d['ids']
-    ava = [i for i, n in enumerate(ids) if n in ('AVA' + d['side'],)] or \
-          [i for i, n in enumerate(ids) if n in ('AVAL', 'AVAR')]
-    if not ava:
-        return None, None
-    w = int(round(smooth_s * round(d['fps'], 2)))
-    if reading == 'a':
-        if d['derivs'] is None:
-            return None, None
-        X = box(d['derivs'], w)
-    else:
-        X = box(d['dff'], w)
-    X = detrend(X, axis=0)
-    X = StandardScaler().fit_transform(X)
-    pca = PCA(n_components=1).fit(X)
-    load = pca.components_[0].copy()
-    proj = X @ load
-    if load[ava[0]] < 0:
-        load, proj = -load, -proj
-    if reading == 'a':
-        proj = np.cumsum(proj)
-    return proj, load
-
-
-def minmax(x):
-    x = np.asarray(x, float)
-    return (x - x.min()) / (x.max() - x.min())
-
-
-def turn_table(d):
-    """One row per turn (fall1 (V) or fall2 (D) run), as figure_supplemental.ipynb cell 2 builds
-    it: whether a stimulation began in the preceding high state (fall onset equal to a high
-    offset; stim onset within [high onset, high offset])."""
-    st = d['states']
-    if st is None:
-        return []
-    hon, hoff = onsets_offsets(st, 3)
-    stim_on = [s['on'] for s in d['stims']]
-    rows = []
-    for code, lab in ((4, 'V'), (5, 'D')):
-        on, off = onsets_offsets(st, code)
-        for a in on:
-            k = np.where(hoff == a)[0]
-            stim_high = False
-            if len(k):
-                h0, h1 = hon[k[0]], hoff[k[0]]
-                stim_high = any(h0 <= s <= h1 for s in stim_on)
-            rows.append(dict(rec=d['rec'], onset=int(a), turn=lab, stim_in_high=stim_high))
-    return rows
-
-
-def shifted_control(durations, times):
-    """Computational control of the Methods (Evaluating the effect of neuron stimulation on global
-    state transition) as figure_3.ipynb cell 7 and figure_5.ipynb cell 3 code it: for each
-    stimulation at time t into its state, every control state duration >= t, minus t, pooled."""
-    durations = np.asarray(durations, float)
-    out = [durations[durations >= t] - t for t in times]
-    return np.concatenate(out) if out else np.array([])
-
-
-def state_durations(d, code, min_s=1.0):
-    """compute_state_duration_data: durations (s) of complete runs of a state, longer than 1 s."""
-    fps = round(d['fps'], 2)
-    on, off = onsets_offsets(d['states'], code)
-    dur = (off - on) / fps
-    return on, off, dur, dur > min_s
-
-
-def rev_durations_rise_high(d):
-    """figure_5.ipynb cell 3: reversals as a 'high' run preceded by a 'rise' run (both > 1 s),
-    duration = rise + high, in seconds (frames / unrounded fps)."""
-    st = d['states']
-    ron, roff, rdur, rok = state_durations(d, 2)
-    hon, hoff, hdur, hok = state_durations(d, 3)
-    out = []
-    for i in np.where(hok)[0]:
-        j = np.where((roff == hon[i]) & rok)[0]
-        if len(j):
-            j = j[0]
-            out.append(dict(rise_on=int(ron[j]), high_on=int(hon[i]), high_off=int(hoff[i]),
-                            dur_s=((roff[j] - ron[j]) + (hoff[i] - hon[i])) / d['fps']))
-    return out
-
-
-# ---------------------------------------------------------------------------------------------
-# Figure 6 model (fig6c-model-nesting): figure_6.ipynb cells 2 to 4 and 7 at commit 98016334,
-# ported as written: two Morris-Lecar half-center oscillators (HCOs), Euler integration, an
-# Ornstein-Uhlenbeck current into unit 1 of the slow HCO and the coupling k (V1 - V2) of the fast
-# HCO. Parameters are the notebook's (cell 4). The Euler loop is compiled with numba, which does not
-# change the arithmetic.
-
-from numba import njit
-
-
-@njit(cache=False)
-def _ml_rhs(V1, V2, N1, N2, Iext0, Iext1, IextJ, Cap, phiN, V_slope, g_Syn):
-    V_Ca, V_K, V_L, V_Syn = 100e-3, -80e-3, -50e-3, -30e-3
-    V_1, V_2, V_3, V_4, V_thresh = 0.0, 15e-3, 0.0, 15e-3, 0.0
-    g_K, g_Ca, g_L = 20e-6, 15e-6, 5e-6
-    Minf1 = 0.5 * (1 + np.tanh((V1 - V_1) / V_2))
-    Ninf1 = 0.5 * (1 + np.tanh((V1 - V_3) / V_4))
-    Lambda1 = phiN * np.cosh((V1 - V_3) / (2 * V_4))
-    Sinf1 = 0.5 * (1 + np.tanh((V2 - V_thresh) / V_slope))
-    Minf2 = 0.5 * (1 + np.tanh((V2 - V_1) / V_2))
-    Ninf2 = 0.5 * (1 + np.tanh((V2 - V_3) / V_4))
-    Lambda2 = phiN * np.cosh((V2 - V_3) / (2 * V_4))
-    Sinf2 = 0.5 * (1 + np.tanh((V1 - V_thresh) / V_slope))
-    V1dot = (1 / Cap) * (Iext0 + IextJ - g_L * (V1 - V_L) - g_Ca * Minf1 * (V1 - V_Ca)
-                         - g_K * N1 * (V1 - V_K) - g_Syn * Sinf1 * (V1 - V_Syn))
-    V2dot = (1 / Cap) * (Iext1 + IextJ - g_L * (V2 - V_L) - g_Ca * Minf2 * (V2 - V_Ca)
-                         - g_K * N2 * (V2 - V_K) - g_Syn * Sinf2 * (V2 - V_Syn))
-    return V1dot, V2dot, Lambda1 * (Ninf1 - N1), Lambda2 * (Ninf2 - N2)
-
-
-@njit(cache=False)
-def _euler_fast(n, dt, y0):
-    """generate_hco_fast: the fast HCO with its fixed parameters."""
-    v1 = np.empty(n); v2 = np.empty(n)
-    V1, V2, N1, N2 = y0[0], y0[1], y0[2], y0[3]
-    v1[0], v2[0] = V1, V2
-    for i in range(1, n):
-        a, b, c, d = _ml_rhs(V1, V2, N1, N2, 0.1e-6, 0.0, 2.2e-6, 25.1e-6, 0.0181, 16e-3, 60e-6)
-        V1 += dt * a; V2 += dt * b; N1 += dt * c; N2 += dt * d
-        v1[i], v2[i] = V1, V2
-    return v1, v2
-
-
-@njit(cache=False)
-def _euler_slow(iext0_total, dt, y0, IextJ, Cap, phiN, V_slope, g_Syn):
-    n = iext0_total.shape[0]
-    v1 = np.empty(n)
-    V1, V2, N1, N2 = y0[0], y0[1], y0[2], y0[3]
-    v1[0] = V1
-    for i in range(1, n):
-        a, b, c, d = _ml_rhs(V1, V2, N1, N2, iext0_total[i - 1], 0.0, IextJ, Cap, phiN, V_slope, g_Syn)
-        V1 += dt * a; V2 += dt * b; N1 += dt * c; N2 += dt * d
-        v1[i] = V1
-    return v1
-
-
-@njit(cache=False)
-def _ou(dW, n, dt, mu, tau):
-    x = np.empty(n)
-    x[0] = mu
-    theta = 1 / tau
-    for i in range(1, n):
-        x[i] = x[i - 1] + theta * (mu - x[i - 1]) * dt + dW[i - 1]
-    return x
-
-
-MODEL_PARAMS = dict(dt=0.02, t_end=100000, iext0_mean=0.4, iext0_std=0.1, iext0_tau=8.2,
-                    k=4.0, iextJ=0.4, cap=1.1, phiN=0.0021, V_slope=16, g_Syn=30)
-MODEL_Y0 = np.array([5e-3, -5e-3, 0.7, 0.06])
-
-
-def run_model(k, rng, p=MODEL_PARAMS):
-    """run_sim of figure_6.ipynb cell 3 with coupling k (hco_fast_amp); the OU noise is drawn from
-    `rng` (the notebook used np.random.seed(42); the seed here is the claim's). Returns the slow
-    unit's V1 and the fast drive k (v1_fast - v2_fast), both in volts / amperes as coded."""
-    dt = p['dt']
-    t = np.arange(0, p['t_end'] + dt, dt)
-    n = len(t)
-    dW = rng.normal(0, 1, n - 1) * (p['iext0_std'] * 1e-6) * np.sqrt(dt)
-    iext0 = _ou(dW, n, dt, p['iext0_mean'] * 1e-6, p['iext0_tau'])
-    v1f, v2f = _euler_fast(n, dt, MODEL_Y0)
-    hco_fast = k * 1e-6 * (v1f - v2f)
-    v1 = _euler_slow(iext0 + hco_fast, dt, MODEL_Y0, p['iextJ'] * 1e-6, p['cap'] * 1e-6,
-                     p['phiN'], p['V_slope'] * 1e-3, p['g_Syn'] * 1e-6)
-    return t, v1, v1f - v2f
-
-
-def positive_intervals(x, dt):
-    """calculate_positive_intervals: durations of runs of x > 0 (a run open at the end counts)."""
-    pos = (x > 0).astype(np.int8)
-    d = np.diff(np.concatenate([[0], pos, [0]]))
-    on, off = np.where(d == 1)[0], np.where(d == -1)[0]
-    return (off - on) * dt
-
-
-def mean_peak_period(x, t):
-    """estimate_period: mean interval between peaks of x above 0 (scipy find_peaks)."""
-    from scipy.signal import find_peaks
-    pk, _ = find_peaks(x, height=0)
-    return np.mean(np.diff(t[pk]))
-
-
-def plusminusone(x):
-    """Nonlinear normalization of the Methods (Correlation to linear projection analysis) and
-    compute_normalized_trace('plusminusone'): positive values min-max scaled to [0, 1], negative
-    values to [-1, 0]."""
-    x = np.array(x, float)
-    for sgn in (1, -1):
-        i = sgn * x > 0
-        if i.sum() > 1:
-            v = sgn * x[i]
-            x[i] = sgn * (v - v.min()) / (v.max() - v.min())
-    return x
-
-
-def headswing_projection(d, reading='methods', smooth_s=5.0, min_fwd_s=4.0):
-    """proj(headswing) of fig2f-headswing-complex.
-
-    Methods (Neural time series derivatives and embeddings): from the derivative time series
-    (precomputed TV-regularized `derivs`, box-smoothed over 5 s, detrended) subtract the PC1
-    reconstruction; keep FWD ('low') segments of at least 4 s (reading 'methods') or, as
-    piecewise_pca_wrapper does (variant 'code'), REV plateau ('high') segments over 10 s with their
-    first 10 s clipped and stimulation frames plus 10 s removed; detrend each segment, concatenate,
-    PCA; project the full residual series on the first component; sign so that SMDV loads negative.
-    Returns (projection, residuals, loadings) or (None, None, None)."""
-    from scipy.signal import detrend
-    from sklearn.decomposition import PCA
-    if d['derivs'] is None or d['states'] is None:
-        return None, None, None
-    ids = d['ids']
-    smdv = [i for i, n in enumerate(ids) if n == 'SMDV' + d['side']] or \
-           [i for i, n in enumerate(ids) if n in ('SMDVL', 'SMDVR')]
-    if not smdv:
-        return None, None, None
-    fps = round(d['fps'], 2)
-    X = detrend(box(d['derivs'], int(round(smooth_s * fps))), axis=0)
-    p1 = PCA(n_components=1).fit(X)
-    R = X - p1.inverse_transform(p1.transform(X))
-    st = d['states']
-    segs = []
-    if reading == 'methods':
-        on, off = onsets_offsets(st, 1)
-        segs = [(a, b) for a, b in zip(on, off) if (b - a) / fps >= min_fwd_s]
-    else:
-        on, off = onsets_offsets(st, 3)
-        bad = np.zeros(len(st), bool)
-        for s in d['stims']:
-            bad[s['on']:min(len(st), s['off'] + int(10 * fps))] = True
-        for a, b in zip(on, off):
-            if (b - a) / fps > 10:
-                idx = np.arange(a + int(10 * fps), b)
-                idx = idx[~bad[idx]]
-                if len(idx) > 2:
-                    segs.append(idx)
-    if not segs:
-        return None, None, None
-    parts = [detrend(R[a:b], axis=0) for a, b in segs] if reading == 'methods' else \
-            [detrend(R[idx], axis=0) for idx in segs]
-    p2 = PCA(n_components=1).fit(np.concatenate(parts))
-    load = p2.components_[0].copy()
-    proj = (R - p2.mean_) @ load
-    if load[smdv[0]] > 0:
-        load, proj = -load, -proj
-    return proj, R, load
-
-
-def phase_from_extrema(x, sigma, prominence=0.05):
-    """Phase of the Methods (Proj(command) ramping and phase analysis): Gaussian smoothing, peaks and
-    valleys by scipy.signal.find_peaks, linear interpolation between them, peak = 0, valley = pi
-    (claim fig3h-phase-biases-turn). The signal is min-max scaled before find_peaks so that the
-    prominence 0.05 of fig2j-period-nesting applies; frames outside the first and last extremum
-    are NaN."""
-    from scipy.ndimage import gaussian_filter1d
-    from scipy.signal import find_peaks
-    y = minmax(gaussian_filter1d(np.asarray(x, float), sigma))
-    pk, _ = find_peaks(y, prominence=prominence)
-    vl, _ = find_peaks(-y, prominence=prominence)
-    ev = sorted([(i, 0.0) for i in pk] + [(i, np.pi) for i in vl])
-    ph = np.full(len(y), np.nan)
-    for (i0, p0), (i1, p1) in zip(ev[:-1], ev[1:]):
-        if p0 == p1:
-            continue  # two peaks or two valleys in a row: leave the gap undefined
-        target = p1 if p1 > p0 else 2 * np.pi
-        ph[i0:i1] = p0 + (target - p0) * (np.arange(i0, i1) - i0) / (i1 - i0)
-    return np.mod(ph, 2 * np.pi)
-
-
-def butter_lp(x, fps, highcut=0.1):
-    """Second-order Butterworth low-pass (lib/wbliveDataClass.py, smooth_type 'butter_lp')."""
-    from scipy.signal import butter, sosfilt
-    sos = butter(2, highcut / (0.5 * fps), btype='lowpass', output='sos')
-    return sosfilt(sos, np.asarray(x, float))
-
-
-def nesting_ratios(cmd, hs, fps, sigma_cmd0=20, sigma_hs0=8, prominence=0.05, fps_fast=3.125):
-    """Period nesting of fig2j-period-nesting, reading (a), as figure_2.ipynb cell 11 codes it.
-    Both traces are min-max scaled (an assumption: the code's traces are the unpublished
-    20250201_projections_df.csv, whose scale is not known, and prominence 0.05 needs a scale),
-    Gaussian-smoothed with sigma 20 (command) and 8 (headswing) frames divided by the rounded ratio
-    of the fastest frame rate to this one; peaks by find_peaks(prominence=0.05); first and last
-    peaks dropped; for each pair of consecutive command peaks, the interval divided by the mean
-    interval of the headswing peaks inside it plus the one before. Returns a list of
-    (ratio, command interval, mean headswing interval, n headswing peaks, command peak frame)."""
-    from scipy.ndimage import gaussian_filter1d
-    from scipy.signal import find_peaks
-    f = np.rint(fps_fast / fps)
-    pc = find_peaks(gaussian_filter1d(minmax(cmd), sigma_cmd0 / f), prominence=prominence)[0][1:-1]
-    ph = find_peaks(gaussian_filter1d(minmax(hs), sigma_hs0 / f), prominence=prominence)[0][1:-1]
-    out = []
-    for i in range(1, len(pc)):
-        a, b = pc[i - 1], pc[i]
-        nested = ph[(ph > a) & (ph < b)]
-        before = ph[ph < a]
-        if len(before):
-            nested = np.concatenate([[before[-1]], nested])
-        if len(nested) > 0:
-            m = np.nanmean(np.diff(nested)) if len(nested) > 1 else np.nan
-            out.append((((b - a) / m) if np.isfinite(m) else np.nan, b - a, m, len(nested), b))
-    return out
-
-
-# ---------------------------------------------------------------------------------------------
-# Sine fits of Figure 4 (claims fig4bc to fig4jk). The fitting code is not published; the Methods
-# (Sinusoid fitting) give the form A_i sin(w t + phi), one amplitude per trace, Nelder-Mead, initial
-# w = 0.18 and phi = pi, on box-smoothed TV-regularized derivatives of SMDVL, SMDVR, SMDDL, SMDDR, RIVL,
-# RIVR and proj(headswing). Here the amplitudes are solved by least squares for each (w, phi) inside a
-# Nelder-Mead search over (w, phi), which reaches the same optimum as the joint search (a standard
-# reformulation); each trace segment is scaled by its maximum absolute value (the Methods normalize
-# curves to [-1, 1]); time is in seconds from REV onset ("continuous time coordinates"); by the
-# Figure 4A convention the dorsal loadings (proj(headswing) and SMDD) are made positive by flipping all
-# amplitudes and adding pi to phi.
-
-FIT_IDS = ['SMDVL', 'SMDVR', 'SMDDL', 'SMDDR', 'RIVL', 'RIVR']
+# ---------------------------------------------------------------- sine fits (Figure 4)
+FIT_IDS = {"PC_DV": 1, "SMDDL": 1, "SMDDR": 1, "SMDVL": -1, "SMDVR": -1, "RIVL": -0.5, "RIVR": -0.5}
 W0 = 0.18
 
 
-def fit_sine(Y, t, wlo, whi):
-    """Y: traces x frames. Returns dict(w, phi, A, ev (per trace R^2 of the sine), ev_lin (per trace
-    R^2 of a straight line), at_bound)."""
-    from scipy.optimize import minimize
-    Y = np.asarray(Y, float)
+def sine_fit(t, y, a0, w_bounds, amp_bounds):
+    """A_i sin(w t + phi) fit to the columns of y with one w and phi (Methods, Sinusoid fitting), by
+    Nelder-Mead from w = 0.18 rad/s, phi = pi. amp_bounds: (low, high) multiples of |initial amplitude|,
+    sign kept, or None. The optimiser is what lmfit's "nelder" runs: scipy's Nelder-Mead on the sum of
+    squares, bounded parameters replaced by arcsin(2 (v - low) / (high - low) - 1), 2000 (n + 1)
+    evaluations at most. Returns w, phi and the amplitudes."""
+    n = len(a0)
+    lo, hi = np.full(n + 2, -np.inf), np.full(n + 2, np.inf)
+    lo[0], hi[0], lo[1], hi[1] = W0 * w_bounds[0], W0 * w_bounds[1], 0, 2 * np.pi
+    if amp_bounds is not None:
+        lim = np.sort(np.outer(a0, amp_bounds), 1)
+        lo[2:], hi[2:] = lim[:, 0], lim[:, 1]
+    v0 = np.concatenate([[W0, np.pi], a0])
+    bounded = np.isfinite(lo)
+    span = np.where(bounded, hi - lo, 1)
+    base = np.where(bounded, lo, 0)
+    x0 = v0.copy()
+    x0[bounded] = np.arcsin(2 * (v0 - base)[bounded] / span[bounded] - 1)
 
-    def amps(w, phi):
-        s = np.sin(w * t + phi)
-        den = (s * s).sum()
-        return (Y @ s) / den if den > 0 else np.zeros(len(Y)), s
+    def values(x):
+        return np.where(bounded, base + (np.sin(x) + 1) * span / 2, x)
 
-    def cost(p):
-        A, s = amps(p[0], p[1])
-        return ((Y - np.outer(A, s)) ** 2).sum()
+    yy = (y**2).sum()
 
-    best = None
-    for phi0 in (np.pi, np.pi / 2, 3 * np.pi / 2, 0.0):
-        r = minimize(cost, x0=[W0, phi0], method='Nelder-Mead', bounds=[(wlo, whi), (-10, 20)],
-                     options=dict(xatol=1e-5, fatol=1e-8, maxiter=4000))
-        if best is None or r.fun < best.fun:
-            best = r
-    w, phi = best.x
-    A, s = amps(w, phi)
-    if A[0] < 0:  # proj(headswing), dorsal-associated, first
-        A, phi = -A, phi + np.pi
-        s = np.sin(w * t + phi)
-    fit = np.outer(A, s)
-    ss_tot = ((Y - Y.mean(1, keepdims=True)) ** 2).sum(1)
-    ev = 1 - ((Y - fit) ** 2).sum(1) / ss_tot
-    X = np.c_[np.ones_like(t), t]
-    lin = X @ np.linalg.lstsq(X, Y.T, rcond=None)[0]
-    ev_lin = 1 - ((Y - lin.T) ** 2).sum(1) / ss_tot
-    at_bound = bool(np.isclose(w, wlo, rtol=1e-3) or np.isclose(w, whi, rtol=1e-3))
-    return dict(w=w, phi=np.mod(phi, 2 * np.pi), A=A, ev=ev, ev_lin=ev_lin, at_bound=at_bound)
+    def cost(x):
+        v = values(x)
+        s = np.sin(v[0] * t + v[1])
+        return yy - 2 * v[2:] @ (s @ y) + (s @ s) * (v[2:] @ v[2:])
+
+    r = minimize(cost, x0, method="Nelder-Mead", options=dict(maxfev=2000 * (n + 3)))
+    v = values(r.x)
+    return v[0], v[1], v[2:]
 
 
-def sine_trials(d, hs, smooth_s=9.0, turn_frames=10, scale='segment'):
-    """One row per REV with a preceding FWD state in a recording: the FWD window (the low run plus the
-    last 10 frames of the turn before it), the REV, its two halves, fitted as in fit_sine. Traces are
-    proj(headswing) first, then the FIT_IDS present in the recording. scale='segment' scales each trace
-    segment to a maximum absolute value of 1 (for frequency and phase); scale='recording' scales each
-    trace by its maximum over the recording, so that amplitudes compare across segments (an assumption:
-    the paper's 'rescaled' fits for amplitude are not described further)."""
-    fps = round(d['fps'], 2)
-    w = int(round(smooth_s * fps))
-    ids = d['ids']
-    cols = [hs] + [d['derivs'][:, ids.index(n)] for n in FIT_IDS if n in ids]
-    names = ['proj(headswing)'] + [n for n in FIT_IDS if n in ids]
-    X = np.array([box(box(c, w), w) for c in cols])
-    if scale == 'recording':
-        X = X / np.abs(X).max(1, keepdims=True)
-    st = d['states']
+def variance_explained(t, y, w, phi):
+    """Per trace, the share of (uncentred) variance along the fitted sine, and the r2 of a line."""
+    s = np.sin(w * t + phi)
+    return (y.T @ s) ** 2 / (s @ s) / (y**2).sum(0), np.array([np.corrcoef(t, q)[0, 1] ** 2 for q in y.T])
+
+
+FITS = {  # window crops in s; smoothing widths in s of (projection, neurons); bounds as multiples of the initial value
+    # the claims file's reading: 9 s box, whole FWD state (plus the 10 frames before it) and whole REV
+    "criterion": dict(proj=9, neuron=9, fwd=None, rev_on=0, rev_end=0, w=(0.5, 2.5), amp=(0.25, 1.5), halves=True),
+    # settings recorded in, or recovered from, 20241215_sine_fits_all_fastsmooth.csv ("FWD" from the preceding turn's onset)
+    "table 1215": dict(proj=5, neuron=9, fwd=8, rev_on=10, rev_end=10, w=(0.5, 1.5), amp=(0.25, 1.5), halves=False),
+    # and 20250131_all_sine_fits_fastsmooth_rescaled.csv
+    "table 0131": dict(proj=9, neuron=9, fwd=10, rev_on=10, rev_end=10, w=(0.25, 3), amp=None, halves=True),
+}
+
+
+def fit_recording(rec, how, setting):
+    """Sine fits of every REV that follows a FWD state and ends in a TURN: one dict per REV."""
+    c = FITS.get(setting, setting) if isinstance(setting, str) else setting
+    xp = rec.smooth_derivs(c["proj"], 2)
+    xn = xp if c["neuron"] == c["proj"] else rec.smooth_derivs(c["neuron"], 2)
+    s = headswing_pca(xp, rec, how)[0]
+    ids = ["PC_DV"] + [q for q in FIT_IDS if q in rec.ids]
+    y = np.column_stack([s] + [xn[:, rec.ids.index(q)] for q in ids[1:]])
+    a0 = np.array([FIT_IDS[q] for q in ids], float)
+    near = "SMDV" + rec.side
     out = []
-    for a, b, prev, nxt in rev_epochs(st):
-        if prev != 1 or nxt not in (4, 5):
+    for v in rec.revs():
+        if v["fwd"] is None or v["turn"] is None:
             continue
-        p0 = a - 1
-        while p0 > 0 and st[p0 - 1] == 1:
-            p0 -= 1
-        if p0 > 0 and st[p0 - 1] in (4, 5):
-            p0 = max(0, p0 - turn_frames)
-        row = dict(rec=d['rec'], rev_on=a, rev_off=b, rev_dur=(b - a) / d['fps'], fwd_dur=(a - p0) / d['fps'],
-                   turn={4: 'V', 5: 'D'}[nxt], names=names)
-        mid = (a + b) // 2
-        for seg, (f0, f1, lo, hi) in dict(fwd=(p0, a, 0.5, 2.5), rev=(a, b, 0.5, 2.5),
-                                           front=(a, mid, 0.25, 3.0), back=(mid, b, 0.25, 3.0)).items():
-            if f1 - f0 < 5:
-                row[seg] = None
-                continue
-            Y = X[:, f0:f1]
-            if scale == 'segment':
-                Y = Y / np.abs(Y).max(1, keepdims=True)
-            row[seg] = fit_sine(Y, (np.arange(f0, f1) - a) / d['fps'], lo * W0, hi * W0)
+        fr = lambda sec: int(sec * rec.fps)
+        fwd0 = v["fwd"] - 10 if c["fwd"] is None else v["fall"] + fr(c["fwd"])
+        end = min(v["off"] + fr(c["rev_end"]), rec.T)
+        half = v["on"] + (end - v["on"]) // 2 + (end - v["on"]) % 2
+        win = {"fwd": (max(fwd0, 0), v["on"]), "rev": (v["on"] + fr(c["rev_on"]), end)}
+        if c["halves"]:
+            win.update(front=(v["on"], half), back=(half, end))
+        if min(b - a for a, b in win.values()) < 3:
+            continue
+        row = dict(rec=rec.name, code=f"{rec.name}_{v['on']}", turn=v["turn"], dur=(v["off"] - v["on"]) / rec.fps, n_traces=len(ids))
+        for k, (a, b) in win.items():
+            peak = np.abs(y[a:b]).max(0)  # amplitudes in trace units: fitted amplitude times peak, as in the tables
+            seg = np.column_stack([plus_minus_one(q) for q in y[a:b].T])
+            wb = (0.25, 3) if k in ("front", "back") else c["w"]
+            t = (np.arange(a, b) - v["on"]) / rec.fps
+            w, phi, amp = sine_fit(t, seg, a0, wb, c["amp"])
+            ev, lin = variance_explained(t, y[a:b] if c["amp"] is None else seg, w, phi)
+            row.update({f"w_{k}": w, f"phi_{k}": phi, f"amp_{k}": np.abs(amp * peak).mean(),
+                        f"ampn_{k}": np.abs(amp).mean()})
+            for lab in ("PC_DV", near):
+                if lab in ids:
+                    q = "smdv" if lab == near else "pcdv"
+                    row.update({f"ev_{q}_{k}": ev[ids.index(lab)], f"lin_{q}_{k}": lin[ids.index(lab)]})
         out.append(row)
     return out
+
+
+# ---------------------------------------------------------------- trial features for the Figure 3 decoders
+FEATURES = {  # code, figure_3 cell 13 (numbers as in Table S2)
+    0: ["AWA_zscore_at_stim_onset"],
+    2: ["AWA_min_deriv_during_stim", "AWA_deriv_2s_pre_stim_onset", "PC_DV_deriv_7s_post_stim_onset",
+        "PC_DV_phase_deriv_2s_pre_stim_onset"],
+    4: ["PC_DV_phase_deriv_5s_pre_stim_onset", "PC_DV_phase_deriv_6s_pre_stim_onset",
+        "PC_DV_zscore_1s_pre_stim_onset", "PC_DV_zscore_7s_pre_stim_onset"],
+    5: ["PC_DV_max_deriv_during_stim", "PC_DV_deriv_at_stim_onset", "PC_DV_deriv_1s_pre_stim_onset",
+        "PC_DV_deriv_5s_pre_rev_onset"],
+    7: ["PC_DV_max_deriv_during_stim", "PC1_deriv_at_stim_offset", "SMDD_zscore_at_stim_offset",
+        "RIA_zscore_5s_pre_stim_onset", "RIA_deriv_7s_post_stim_onset"],
+    8: ["AVA_zscore_at_stim_onset"],
+    9: ["AVA_zscore_at_stim_onset", "AVA_deriv_at_rev_onset"],
+}
+
+
+def zscore(y):
+    return (y - y.mean(0)) / y.std(0)
+
+
+def trial_features(rec, trials, how):
+    """Features of the trials (dicts with on, so, sf: REV onset, last stimulation onset and offset),
+    computed from a recording by their names. Smoothing as recovered from the paper's trial table: box,
+    9 frames for neurons and 5 for projections, 2 passes (1 for dF/F); every trace z-scored."""
+    def box(y, w, k):
+        y = fastsmooth(y, w, k)
+        y[0], y[-1] = y[1], y[-2]
+        return y
+    dn, zn = box(rec.derivs, 9, 2), fastsmooth(rec.dff, 9, 1)
+    dp, zp = box(rec.derivs, 5, 2), fastsmooth(rec.dff, 5, 2)
+    traces = {}
+    for c in ("AWA", "SMDD", "RIA", "AVA"):
+        i = rec.index(c)
+        if i is not None:
+            traces[c, "deriv"], traces[c, "zscore"] = zscore(dn[:, i]), zscore(zn[:, i])
+    traces["PC1", "deriv"] = zscore(command_pca(dp, rec)[0])
+    traces["PC_DV", "deriv"] = zscore(headswing_pca(dp, rec, how)[0])
+    traces["PC_DV", "zscore"] = zscore(headswing_pca(zp, rec, how, scale_segments=how == "code")[0])
+    traces["PC_DV_phase", "deriv"] = extrema_phase(traces["PC_DV", "deriv"], 8 / (3 if rec.fps < 2 else 1))[0]
+    out = []
+    for t in trials:
+        row = {}
+        for name in {n for v in FEATURES.values() for n in v}:
+            head, tail = name.split("_deriv" if "_deriv" in name else "_zscore")
+            kind = "deriv" if "_deriv" in name else "zscore"
+            stat = None
+            if head.endswith(("_min", "_max")):
+                head, stat = head[:-4], head[-3:]
+            x = traces.get((head, kind))
+            if x is None:
+                row[name] = np.nan
+            elif stat:
+                row[name] = getattr(np, stat)(x[t["so"]:max(t["sf"], t["so"] + 1)])
+            else:
+                base = t["on"] if "rev_onset" in tail else t["sf"] if "stim_offset" in tail else t["so"]
+                lag = 0 if "_at_" in tail else int(tail.split("s_")[0].strip("_")) * (-1 if "_pre_" in tail else 1)
+                f = base + int(round(lag * rec.fps))
+                row[name] = x[f] if 0 <= f < rec.T else np.nan
+        out.append(row)
+    return out
+
+
+# ---------------------------------------------------------------- half-center oscillator model (Figure 6)
+def simulate_model(k, seed, t_end=100000.0, dt=0.02, record=None):
+    """The model of figure_6.ipynb with its parameters, by the Euler method. k is the coupling of the fast
+    oscillator to the slow one (4.0 in the paper, in units of 1e-6). Returns the durations (s) for which
+    the slow unit is above 0 V, the fast period (s), and a stretch of both traces when record is given."""
+    n = int(round(t_end / dt)) + 1
+    noise = np.random.default_rng(seed).standard_normal(n - 1) * 0.1e-6 * np.sqrt(dt)
+    a, b = (0, 0) if record is None else (int(record[0] / dt), int(record[1] / dt))
+    dur, peaks, slow, fast = _euler(n, dt, k * 1e-6, noise, a, b)
+    return np.array(dur), np.diff(peaks).mean() * dt, slow, fast
+
+
+def _model():
+    import numba
+
+    @numba.njit
+    def unit(v1, v2, n1, i, cap, phi, g_syn):
+        m = 0.5 * (1 + np.tanh(v1 / 15e-3))
+        s = 0.5 * (1 + np.tanh(v2 / 16e-3))
+        dv = (i - 5e-6 * (v1 + 50e-3) - 15e-6 * m * (v1 - 100e-3) - 20e-6 * n1 * (v1 + 80e-3)
+              - g_syn * s * (v1 + 30e-3)) / cap
+        return dv, phi * np.cosh(v1 / 30e-3) * (0.5 * (1 + np.tanh(v1 / 15e-3)) - n1)
+
+    @numba.njit
+    def euler(n, dt, k, noise, a, b):
+        v1, v2, n1, n2 = 5e-3, -5e-3, 0.7, 0.06
+        f1, f2, m1, m2 = v1, v2, n1, n2
+        ou = 0.4e-6
+        run, dur, peaks = 0, [0.0], [0]
+        p2, p1 = 0.0, 0.0
+        slow, fast = np.zeros(b - a), np.zeros(b - a)
+        for i in range(n):
+            if a <= i < b:
+                slow[i - a], fast[i - a] = v1, f1
+            if v1 > 0:
+                run += 1
+            elif run:
+                dur.append(run * dt)
+                run = 0
+            h = f1 - f2
+            if i > 1 and p1 > 0 and p1 > p2 and p1 > h:
+                peaks.append(i - 1)
+            p2, p1 = p1, h
+            if i == n - 1:
+                break
+            d1, e1 = unit(v1, v2, n1, 0.4e-6 + ou + k * h, 1.1e-6, 0.0021, 30e-6)
+            d2, e2 = unit(v2, v1, n2, 0.4e-6, 1.1e-6, 0.0021, 30e-6)
+            g1, q1 = unit(f1, f2, m1, 2.3e-6, 25.1e-6, 0.0181, 60e-6)
+            g2, q2 = unit(f2, f1, m2, 2.2e-6, 25.1e-6, 0.0181, 60e-6)
+            v1, v2, n1, n2 = v1 + dt * d1, v2 + dt * d2, n1 + dt * e1, n2 + dt * e2
+            f1, f2, m1, m2 = f1 + dt * g1, f2 + dt * g2, m1 + dt * q1, m2 + dt * q2
+            ou += (0.4e-6 - ou) / 8.2 * dt + noise[i]
+        return dur[1:], np.array(peaks[1:]), slow, fast
+
+    return euler
+
+
+def _euler(*args):
+    global _compiled
+    if "_compiled" not in globals():
+        _compiled = _model()
+    return _compiled(*args)
+
+
+# ---------------------------------------------------------------- stimulation trials
+def awa_trials(rec, start="fwd"):
+    """REVs that end in a TURN and have stimulation onsets in the FWD state before them. start="fwd": onsets
+    after the onset of the FWD state; "fall": after the onset of the TURN before it, which is what the
+    paper's trial table calls the preceding FWD state."""
+    out = []
+    for v in rec.revs():
+        if v["fwd"] is None or v["turn"] is None:
+            continue
+        s = [x for x in rec.stims if v[start] < x[0] < v["on"]]
+        if s:
+            out.append(dict(code=f"{rec.name}_{v['on']}", rec=rec.name, begin=v[start], onsets=[a for a, _ in s],
+                            so=s[-1][0], sf=s[-1][1], on=v["on"], off=v["off"], turn=v["turn"], fps=rec.fps))
+    return out
+
+
+def rev_trials(rec, g):
+    """Every stimulation of an SMD, RIV or RIA recording: target and manual labels from the paper's globals g,
+    time since REV onset and to the next TURN (code, figure_5 cell 3), and that TURN's stored direction."""
+    loc = g["stim_localization_dict"].get(rec.name, {})
+    hc = g["halt_continue_dict"].get(rec.name, {})
+    dv = g["dorsal_ventral_dict"].get(rec.name, {})
+    out = []
+    for i, (on, off) in enumerate(rec.stims):
+        low = np.where(rec.state[:on] == LOW)[0]
+        turn = np.where(np.isin(rec.state[on:], (VENTRAL, DORSAL)))[0]
+        row = dict(rec=rec.name, stim=i, on=on, state=rec.state[on], dur=(off - on) / rec.fps,
+                   target=next((k for k, v in loc.items() if i in v), None),
+                   label=next((k.split("_")[0] for k, v in hc.items() if i in v), None),
+                   manual_turn=next((k[0].upper() for k, v in dv.items() if i in v), None))
+        if len(low) and len(turn):
+            row.update(since=(on - low[-1] - 1) / rec.fps, after=turn[0] / rec.fps,
+                       turn="V" if rec.state[on + turn[0]] == VENTRAL else "D")
+        out.append(row)
+    return out
+
+
+def at_bound(w, bounds):
+    """Fitted frequencies stuck at a bound (multiples of the initial value), as figure_4.ipynb drops them."""
+    return np.isclose(w, W0 * bounds[0], rtol=1e-3) | np.isclose(w, W0 * bounds[1], rtol=1e-3)

@@ -1,55 +1,60 @@
-# Dunn, Costello, Borchardt, Sprague, Chiu, Miller, L'Etoile & Kato (2025) from DANDI:001623
+# Dunn et al. (2025) from dandiset 001623
 
 Tests the findings of [Dunn et al. (2025)](https://doi.org/10.1016/j.cub.2025.10.018) on
-[DANDI:001623](https://dandiarchive.org/dandiset/001623/0.251015.0312) and on the processed recordings the
-authors deposited for the paper on Zenodo ([record 17353307](https://doi.org/10.5281/zenodo.17353307)). The
-dandiset holds only the raw whole-brain images of 95 recordings, so every claim is computed from the processed
-recordings, one per DANDI subject.
+[DANDI:001623](https://dandiarchive.org/dandiset/001623/0.251015.0312), the images of 95
+whole-brain recordings of immobilized *C. elegans*. The dandiset has no traces, so the claims
+are tested on the authors' processed files of the same recordings, [Zenodo
+17353307](https://doi.org/10.5281/zenodo.17353307), which the first claim links to the images.
 
-| Claim | Outcome |
-|---|---|
-| Recording sample of the AWA experiments (39 worms, 16-24 min, 45-140 neurons) | Reproduced |
-| Directed turns in freely crawling worms (Figure 1B) | Blocked: data missing |
-| Ventral turn bias and its spread across worms (Figure S1) | Reproduced |
-| PC1 encodes the command state sequence (Figure 2C) | Reproduced |
-| Command complex: 10 classes above 0.77 (Figure 2D) | Reproduced |
-| Headswing complex: 6 classes above 0.45, SMDD and SMDV (Figure 2F) | Partially reproduced |
-| Turn directions split in headswing space (Figure 2H) | Reproduced |
-| Period nesting of command and headswing cycles (Figure 2J) | Partially reproduced, resting on an assumption |
-| AWA response to stimulation (Figure 3C) | Reproduced |
-| AWA stimulation shifts the time to reversal (Figure 3E-F) | Partially reproduced, resting on an assumption |
-| Turn follows the last stimulation by 30-90 s (Figure 3G) | Reproduced |
-| Headswing phase at stimulation biases the turn (Figure 3H) | Not reproduced |
-| Turn decoded from activity at stimulation (Figure 3I) | Reproduced, from the paper's trial features |
-| Adding REV-onset and neuron features improves decoding (Figure 3J) | Reproduced, from the paper's trial features |
-| Period nesting in correctly predicted trials (Figure S1D) | Not reproduced, resting on an assumption |
-| Delay from stimulation to reversal (Figure S4A) | Not reproduced |
-| FWD and REV sine amplitude and frequency correlate (Figure 4B-C) | Not reproduced, resting on assumptions |
-| Headswing oscillation persists, attenuated, during REV | Partially reproduced, resting on assumptions |
-| FWD and REV phase uncorrelated (Figure 4D) | Not reproduced, resting on assumptions |
-| Early and late REV fits correlate (Figure 4F-H) | Not reproduced, resting on assumptions |
-| Phase stratifies the turn (Figure 4J-K) | Partially reproduced, resting on assumptions |
-| Headswing complex stimulation terminates reversals (Figure 5C-F) | Reproduced |
-| RIV stimulation (Figure 5G) | Not reproduced |
-| No turn bias from headswing neuron stimulation (Figure 5L, S6A) | Reproduced |
-| Halt predictivity correlates with command loading (Figure 5I) | Partially reproduced, resting on an assumption |
-| OLQV, RMEV and URX predict halting (Figure 5I-J) | Not reproduced |
-| Ramp time constant correlates with reversal duration (Figure 5K) | Not reproduced |
-| Headswing activity predicts the evoked turn (Figure 5M) | Not reproduced |
-| Coupled oscillator model produces nesting (Figure 6C) | Reproduced |
+| Claim | Where | Outcome |
+|---|---|---|
+| The Zenodo recordings are the sessions of the dandiset | Link | Reproduced |
+| 39 AWA worms, 16 to 24 min, 10 to 30 sequences, 45 to 140 neurons | Recordings | Reproduced |
+| AWA stimulation timed to head bends biases the turn (freely crawling) | Figure 1B | Blocked: data missing |
+| More ventral turns; the turn ratio varies more than binomial | Figure S1B, S1C | Reproduced |
+| PC1 encodes the command state | Figure 2C | Reproduced |
+| Ten classes above 0.77 with the command projection | Figure 2D | Reproduced |
+| Headswing complex: SMDD positive, SMDV negative, six classes above 0.45 | Figure 2E, 2F | Partially reproduced |
+| Headswing projection splits the two turn directions | Figure 2H, 2I | Reproduced |
+| Command intervals at integer multiples of the headswing period | Figure 2J | Reproduced |
+| Nesting in correctly decoded trials only | Figure S1D | Not reproduced |
+| AWA responds to its stimulation | Figure 3C | Reproduced |
+| AWA stimulation shifts the time to the next reversal | Figure 3E, 3F | Partially reproduced |
+| The turn follows the last stimulation by 30 to 90 s | Figure 3G | Reproduced |
+| Headswing phase at stimulation predicts the turn | Figure 3H | Not reproduced |
+| Turn decoded at stimulation, better with the headswing projection | Figure 3I | Reproduced |
+| Decoding improves with REV onset and headswing neurons | Figure 3J | Reproduced |
+| 19% of reversals within 5 s, 44% after 20 s | Figure S4A | Not reproduced |
+| Sine amplitude and frequency correlate from FWD to REV | Figure 4B, 4C | Partially reproduced |
+| Headswing oscillation persists in REV, attenuated, and grows late | Figure 4A, S2 | Reproduced |
+| Sine phase does not carry over from FWD to REV | Figure 4D | Reproduced (on an assumption) |
+| Early and late REV sines correlate in amplitude, frequency and phase | Figure 4F to 4H | Not reproduced |
+| Sine phase stratifies the next turn, more in REV than in FWD | Figure 4J, 4K | Partially reproduced |
+| SMDV, SMDD, nrV and nrD stimulation ends reversals | Figure 5C to 5F | Partially reproduced |
+| RIV stimulation, D 0.248 at p 0.078 | Figure 5G | Not reproduced |
+| Stimulation in REV does not bias the turn | Figure 5L, S6A | Reproduced (on an assumption) |
+| Prediction of termination follows the command loading | Figure 5I | Not reproduced |
+| OLQV, RMEV and URX predict termination, AVA weakly | Figure 5I, 5J | Partially reproduced |
+| Ramp time constant follows reversal duration | Figure 5K | Not reproduced |
+| Headswing projection predicts the evoked turn | Figure 5M | Reproduced |
+| The coupled model nests its state durations | Figure 6C | Partially reproduced |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
-differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
 
-What was found about the data: the dandiset has no processed data and placeholder subject metadata; in 27
-half-brain recordings its image series hold a quarter of each recording's planes, shaped as 12-plane volumes;
-in the deposited processed recordings the turn states of the FC121 recordings do not record turn direction.
-Checks made: the 95 recordings match the dandiset's subjects one to one, with durations, neuron counts and
-volume rates as the Methods state; no recording is deposited twice; stimulation frames lie inside each
-recording. The record, with the reasons and the differences from the paper's method, is
-[`attempts/dunn-2025-01.yaml`](../../attempts/dunn-2025-01.yaml).
+Checks made on the data: both deposits hold the same 95 recordings, none twice; frame counts,
+durations and neuron counts agree with the paper; stimulation times share the clock of the
+traces, as AWA rises after its stimulation onset and not after earlier, shifted times; AVA is
+higher in reversal than in forward states; and image brightness at two neurons' positions
+follows the deposited dF/F in four recordings.
 
-- `reproduce_dunn_2025.ipynb`: the analysis. It takes about 38 minutes, ten of them streaming the 4.4 GB of
-  processed recordings from Zenodo.
-- `dunn.py`: loading the processed recordings without the authors' class, the recording lists and manual labels
-  of the paper's code, the command and headswing projections, the computational control, the Figure 4 sine fits and the Figure 6 model.
+Using the dandiset directly: in the 27 half-brain files the axis labelled z holds 12 consecutive
+volumes in time. `dandi_link.py` shows how to read them.
+
+The record, with the reasons and the differences from the paper's method, is
+[`attempts/dunn-2025-02.yaml`](../../attempts/dunn-2025-02.yaml).
+
+- `reproduce_dunn_2025.ipynb`: the analysis. About 35 minutes, half of it streaming the Zenodo files.
+- `zenodo_recs.py`: reads the authors' pickled recordings by byte ranges with a restricted unpickler.
+- `dandi_link.py`: the NWB survey and the comparison of images with traces.
+- `dunn.py`: projections, trials, phases, sine fits, decoders and the oscillator model.

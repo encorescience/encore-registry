@@ -1,70 +1,81 @@
-I finished steps 1 to 6 of the Author section. The entry passes `tools/entry.py check` and a clean `all` run, and the verifier's package is built in `executed/dunn-2025/handover/`. Of 29 claims, 12 are reproduced, 6 partially reproduced, 10 not reproduced and 1 blocked. Nothing is committed.
+The blind repeat attempt on `dunn-2025` is finished. Of 30 claims, 15 are reproduced, 7 partially reproduced, 7 not reproduced and 1 blocked. The entry, the record `attempts/dunn-2025-02.yaml` and the handover are written, and `entry.py check` gives 0 errors. I did not verify my own work or commit anything, and I met no earlier attempt's results.
 
-### 1. Outcomes
+## 1. Outcomes
 
-| Claim | Outcome |
-|---|---|
-| awa-recording-sample | reproduced |
-| fig1b-directed-turns | blocked: data missing (freely crawling data are in neither dataset) |
-| figs1-ventral-turn-bias | reproduced |
-| fig2c-command-projection | reproduced |
-| fig2d-command-complex | reproduced |
-| fig2f-headswing-complex | partially reproduced (3 classes above 0.45, paper 6) |
-| fig2h-turn-split | reproduced |
-| fig2j-period-nesting | partially reproduced, rests on an assumption |
-| figs1d-nesting-correct-trials | not reproduced, rests on an assumption |
-| fig3c-awa-response | reproduced (t = −8.118, p = 1.82e-09, exactly as reported) |
-| fig3ef-awa-shifts-rev-timing | partially reproduced (D 0.233 against 0.29), rests on an assumption |
-| fig3g-turn-delay | reproduced |
-| fig3h-phase-biases-turn | not reproduced |
-| fig3i-decode-at-stim | reproduced from the paper's trial features; seed-sensitive |
-| fig3j-decode-with-rev-onset | reproduced from the paper's trial features |
-| figs4a-reversal-delay | not reproduced |
-| fig4bc, fig4d, fig4fgh | not reproduced, rest on assumptions (the sine-fit code is unpublished) |
-| rev-headswing-internalized, fig4jk | partially reproduced, rest on assumptions |
-| fig5cg-stimulation-terminates-rev | reproduced (all four KS values match) |
-| fig5g-riv-terminates-rev | not reproduced (D 0.368 at the reported p) |
-| fig5l-no-turn-bias | reproduced with the code's manual turn labels (p = 0.30) |
-| fig5i-termination-loading | partially reproduced, rests on an assumption |
-| fig5ij, fig5k | not reproduced |
-| fig5m-headswing-predicts-turn | not reproduced; seed-sensitive |
-| fig6c-model-nesting | reproduced; seed-sensitive |
+| Claim | Outcome | Main result |
+|---|---|---|
+| `zenodo-recordings-link` (added by me) | reproduced | 95 of 95 names and frame counts match; pixels against dF/F r 0.990 to 0.999 in 4 recordings |
+| `awa-recording-sample` | reproduced | 39 worms with curated trials |
+| `fig1b-directed-turns` | blocked, `data_missing` | freely crawling recordings are in neither deposit |
+| `figs1-ventral-turn-bias` | reproduced | ventral share 0.669; also holds without FC121 |
+| `fig2c-command-projection` | reproduced | 50 of 50 recordings |
+| `fig2d-command-complex` | reproduced | 9 and 11 classes (paper: 10) |
+| `fig2f-headswing-complex` | partially | 3 classes above 0.45 (paper: 6) |
+| `fig2h-turn-split` | reproduced | AUROC 0.09 and 0.16 against 0.52 for the command projection |
+| `fig2j-period-nesting` | reproduced | D 0.162, but much of the enrichment appears without nesting |
+| `figs1d-nesting-correct-trials` | not reproduced | p 0.102 and 0.085; near the threshold |
+| `fig3c-awa-response` | reproduced | t -8.123 |
+| `fig3ef-awa-shifts-rev-timing` | partially | D 0.206 and 0.237 (paper: 0.29) |
+| `fig3g-turn-delay` | reproduced | median 47 s |
+| `fig3h-phase-biases-turn` | not reproduced | no reading matches in both size and p |
+| `fig3i-decode-at-stim` | reproduced, seed sensitive | only on the paper's own feature table |
+| `fig3j-decode-with-rev-onset` | reproduced | only on the paper's own feature table |
+| `figs4a-reversal-delay` | not reproduced | 25% and 30% (paper: 19% and 44%) |
+| `fig4bc-fwd-rev-amplitude-frequency` | partially | frequency r 0.252 matches in one setting; amplitude 0.283 is weaker |
+| `rev-headswing-internalized` | reproduced | the attenuation depends on the settings |
+| `fig4d-fwd-rev-phase-uncorrelated` | reproduced, on an assumption | p 0.422 and 0.783 |
+| `fig4fgh-early-late-rev` | not reproduced | at most one of three correlations within tolerance |
+| `fig4jk-phase-stratifies-turn` | partially | both tests significant, but both statistics below the paper's |
+| `fig5cg-stimulation-terminates-rev` | partially | all four D match; SMDD p 0.053 |
+| `fig5g-riv-terminates-rev` | not reproduced | D 0.365 (paper 0.248; its notebook printed 0.368) |
+| `fig5l-no-turn-bias` | reproduced, on an assumption | p 0.298 |
+| `fig5i-termination-loading` | not reproduced | r 0.02 (paper: 0.517) |
+| `fig5ij-command-neurons-predict-halt` | partially | OLQV and RMEV predict; URX does not |
+| `fig5k-ramp-time-constant` | not reproduced | r -0.08 (paper: 0.62) |
+| `fig5m-headswing-predicts-turn` | reproduced | accuracy 0.67 (paper: 0.693) |
+| `fig6c-model-nesting` | partially | D 0.343, but durations cluster between integers |
 
-### 2. The dataset, assumptions and questions
+## 2. Dataset, assumptions and questions
 
-**What DANDI:001623 holds.** I pinned 0.251015.0312, the only published version. It holds only raw image series and NeuroPAL images. There are no traces, neuron identities, command states or stimulation times, and every file has strain "Unknown" and placeholder subject metadata.
+**Dandiset (version 0.251015.0312):**
+- **Critical:** in the 27 half-brain files the axis labelled z holds 12 consecutive volumes in time. The frame counts show this in all 27; I confirmed it from pixels in two.
+- **Major:** the files hold only images, with no traces, identities, command states or stimulation times.
+- **Major:** strain, sex, birth date and descriptions are template values in every file.
 
-**Where the processed data are.** The authors deposited the processed recordings on Zenodo 17353307, one per DANDI subject, with matching recording ids. Every tested claim is computed from those, streamed and listed under `inputs`. **The paper should be listed on ZENODO:17353307.**
+**Authors' Zenodo files and code:**
+- The stored turn directions of strain FC121 are unreliable: 14 of 15 recordings have only one direction.
+- 73 of the 147 stimulations listed as "halt" start after the stored turn state has begun. 63% of these are within one volume of its onset, so their order is unclear.
+- Six curated trials carry two different turn directions.
+- Three tables that the notebooks read are not deposited.
+- The headswing projection in the paper's fit table is the code's version, not the one in the Methods.
+- The Figure 4H test gives p < 0.05 for every random pairing I tried.
 
-**Problems found in the data:**
-- **Truncated, mis-shaped volumes:** 27 half-brain recordings on DANDI hold only a quarter of each recording's planes, shaped as 12-plane volumes, although the files' own `dimension` field says 4 planes (rated major).
-- **FC121 turn labels:** in the Zenodo recordings, 13 of 15 FC121 recordings have only ventral turn states, so turn direction is not recorded there.
-- **Strain notes:** the acquisition notes of 7 recordings name a different strain from the code's lists.
-- **Missing files:** three tables that the figure code reads are not deposited.
-- No recording is deposited twice.
+**Assumptions:**
+- Figure 4D uses the fit windows recorded in the paper's own fit table. The claims file's reading gives the opposite outcome.
+- Figure 5L uses the manual turn labels. The stored states of the RIA recordings give p 0.020.
 
-**Assumptions** (also the questions for the paper's authors, in a `methods_unavailable` finding):
-- **Figure 3E-H FWD window:** includes the turn before the low state. This is the only reading that recovers the paper's counts (132 REVs; 209 trials in 39 worms against 213), and the paper's trial table supports it.
-- **Figure 2J traces:** how the projections are formed and scaled.
-- **Figure 5I loading:** taken in magnitude. With the signed loading, r is negative.
-- **Figure 4 fits:** rebuilt from the Methods, since the fitting code is unpublished.
+**Questions for the paper's authors**, recorded as findings:
+- the settings of the Figure 4 sine fits and the rule for removing recordings
+- how the Figure 3H phase was computed
+- which stimulations Figure S6A counts
+- the exponential used in Figure 5K and how its reversals were chosen
+- which trials Figure S4A holds
+- how the loadings in Figure 5I were averaged
 
-**Paper inconsistency:** Figure 5G's RIV D = 0.248 cannot give p = 0.078 at these sample sizes; the data give D = 0.368 at that p.
+I asked a reader nothing, as I found no misreading in the claims file.
 
-**Questions to a reader:** none.
+## 3. Protocol points
 
-### 3. Where the protocol was unclear
+1. **Zenodo deposit not listed.** The claims need Zenodo 17353307, but `papers/datasets/dunn-2025.yaml` lists only the dandiset. I put it under `inputs`; the paper should also be listed on ZENODO:17353307.
+2. **Findings about an unlisted deposit.** There is no place for these. I recorded them as findings about the paper, so they carry no severity.
+3. **Variants against readings.** One Figure 3E and 3F combination falls within tolerance (D 0.317), but it uses the variant control and uncurated trials. I recorded the claim as partial.
+4. **Criteria without a partial level.** Several name only "reproduced". I used the protocol's general definition of partial.
+5. **Absence claims with open methods.** The protocol says to use the paper's test as written, but the fits behind Figure 4D are not specified. I followed step 1.6.
+6. **Seeds.** Some criteria give seed 0 and the protocol gives a seed per claim. I used the protocol's.
+7. **Figure 4J and 4K wording.** "The REV test alone holds" does not say whether the statistic must also be within tolerance. I read it as the p-value only.
 
-1. **A second deposit by the authors.** Zenodo holds the data every claim needs, but the protocol says only to list it under `inputs`. That left nowhere to attach findings about it. I recorded the FC121 finding as `about: data` and named the Zenodo record in its statement.
-2. **Derived tables as the basis of a test.** "Outside data only supplies labels" conflicts with "an authors' deposit is one of the paper's datasets". I used the authors' trial-feature table for 3I/3J, added a link check against the recordings, and said so in the notes.
-3. **Blocking for time.** I nearly blocked nine claims with `other` well before the deadline. I reversed this and tested them. The protocol has no `blocked_by` value for "not reached".
-4. **`measured` under an assumed reading.** The rule "record the first reading listed" does not fit an outcome that rests on a different reading (5I). I recorded the value of the reading the outcome rests on.
-5. **Ambiguous partial clause.** For fig4jk, "partially when the REV test alone holds" could mean significance only, or significance plus a statistic within tolerance. I read it as significance only and said so in the notes.
-6. **Absence test with unusable labels.** For 5L the claims file does not say where turn labels come from. I took the code's manual labels and showed the turn-state test (p = 3.6e-06) as a variant.
-7. **Development cache.** The protocol does not say whether caching reduced arrays during development is allowed. I kept them only in TMPDIR; the notebook streams everything.
+## 4. Runtime and failures
 
-### 4. Runtime and failures
-
-- The notebook takes 38 minutes in the clean run (peak memory 1.9 GB); about 10 minutes of that is streaming 4.4 GB from Zenodo.
-- The session ran from about 21:30 to 00:30 UTC.
-- No run failed. The only errors were in my record-editing scripts (a duplicate outcome and a templating mistake), and both were fixed before the final check.
+- **Final run:** passed in 1895 s (32 minutes), of which 1147 s was loading.
+- **First full run:** failed the 60-minute limit by one minute because Zenodo was slow. I changed the loader to make fewer, larger requests with more in parallel; the results were the same.
+- **Risk for the verifier:** Zenodo's speed varies a lot, so a re-run could take much longer than 32 minutes.
