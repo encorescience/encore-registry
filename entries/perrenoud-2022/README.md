@@ -50,7 +50,8 @@ The files are read in place from the folder where Dryad datasets are staged befo
 - The SHA-256 of each file is the one Dryad lists.
 - Cm equals tau m over Rm in every cell of both matrices, so their units agree.
 - The columns the code drops as RMP and Csat are RMP and Csat in both files.
-- Every cell of the workbook's own sum and mean blocks (2,304) equals the tables as loaded, and its percentages are reproduced.
+- The workbook's own sum and mean blocks were compared with the tables as loaded. All 2,448 cells compared are equal (the 48 NeuN
+  densities of the GCL, which no claim uses, are left out), and its percentages are reproduced.
 - The slices used are those in the workbook's own sums; the further tables below the sums are left out. The six further PV tables are shown beside the result; they hold densities, not counts.
 - Every pair of slices, and every pair of cells, was compared for repeated values. Four slices and one pair of cells repeat.
 - The count and density sheets were compared through the bin areas they imply. They disagree in 33 of 141 slices.
@@ -59,7 +60,8 @@ The files are read in place from the folder where Dryad datasets are staged befo
 ## Checks made on the tests
 
 - The scrambling test of Fig 2E was repeated in 100 more runs for the two markers at its threshold.
-- In the permutation test of Fig 3E, permuted values equal to the observed one were counted both ways.
+- In the permutation test of Fig 3E, permuted values equal to the observed one were counted both ways. The outcome follows the claims
+  file and the code, which leave them out; by the rule in the paper's Methods the claim would be reproduced.
 - The resampling tests of Fig 4D and Fig 5 were run on cortical cells against cortical cells, and beside a test on relabelled cells.
 
 The findings about the data and the paper are in `attempts/perrenoud-2022-01.yaml`.

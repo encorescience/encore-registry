@@ -198,8 +198,9 @@ outcomes:
     with CCK added to the molecular set. In 100 more runs of 1000 permutations VGluT1 is significant in 97
     and CCK in 50, and 49 give both as the paper has them; the other markers never change side in 20 runs.
     Over all 100000 permutations the margin of VGluT1 is -0.00077 and that of CCK +0.00005 (standard error
-    0.00004), so CCK lies on the threshold. The verifier would call the claim partially reproduced for this
-    reason; the outcome is the one under the claim's own seed, as the protocol sets, and is marked seed
+    0.00004), so CCK lies on the threshold. In verification round 1 the verifier would have called the claim
+    partially reproduced for this reason, and in round 2 it agreed with reproduced; the outcome is the one under
+    the claim's own seed, as the protocol sets, and is marked seed
     sensitive.
   deviations:
   - Permutations are drawn with NumPy under the claim's seed, not with Matlab's generator and seed 1984.
@@ -276,8 +277,10 @@ outcomes:
     outcome. The reader's answer (questions/perrenoud-2022.yaml, 2026-12-28) made the batch phase of k-means
     the only reading the claim is judged on, with the online phase a variant. The outcome and the measured
     values are unchanged. The criterion has no partial level, and a strict reading of it gives not
-    reproduced; partial is used because the size and the markers hold and the electrophysiology, but for a
-    high input resistance, does not. The match of Script2's rows does not count towards the outcome.
+    reproduced; partial is used because the size and the markers hold, while of the electrophysiology only two
+    directions do, as input resistance and time constant are higher than in cluster 3 (56.3 against 30.5 ms, p =
+    0.0004, for the time constant, whose mean still misses the tolerance). The match of Script2's rows does not
+    count towards the outcome.
 - claim: fig3a-cluster3-heterogeneous
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
@@ -310,10 +313,17 @@ outcomes:
   notes: Reading (a), eight molecular parameters. Cluster 2 has a structure (p below 0.0001) and cluster 3 has
     none (0.35; 0.33 to 0.35 over five seeds), as claimed. In cluster 1 (7 cells) many permutations give
     exactly the observed value. Counting the values above the observed, as the criterion and the code say, p
-    = 0.041 (0.034 to 0.041 over five seeds; 0.037 in 200000 draws), so the claimed absence fails. With ties
-    counted too, the usual convention, p = 0.067 (0.055 to 0.067; 0.062 in 200000 draws) and the claim would
-    be reproduced. The outcome was reproduced until the revision after verification round 1, with p = 0.064,
-    because rounding then decided which ties counted. The same with the online phase (variant). On the six
+    = 0.041 (0.034 to 0.041 over five seeds; 0.037 in 200000 draws), so the claimed absence fails. The Methods
+    point the other way. They call the structure significant "if the real eigen value variance was superior to
+    95% or more of the H0 distribution", and in cluster 1 the observed value exceeds 93.3% of it (93.3 to 94.5%
+    over five seeds), so by that rule cluster 1 is not significant and the claim would be reproduced. As a
+    p-value, with ties counted too, this is 0.067 (0.055 to 0.067; 0.062 in 200000 draws). With 1000 draws, the
+    number in the Results, p by the first count is 0.051 under the claim's seed and 0.028 to 0.051 over five
+    seeds. The criterion has no partial level, and a strict reading of it gives not reproduced; partial is used
+    because clusters 2 and 3 are as claimed and cluster 1 is not. The outcome follows the criterion's count, and
+    whether the criterion should follow the Methods is asked of a reader (questions/perrenoud-2022.yaml). The
+    outcome was reproduced until the revision after verification round 1, because rounding then decided which
+    ties counted. The same with the online phase (variant). On the six
     classical markers cluster 1 is significant under both counts (0.007 and 0.023), and on all 24 parameters
     cluster 3 is (p below 0.0001). Question for the authors, which p did cluster 1 have, and were values
     equal to the observed counted. The reader's answer (questions/perrenoud-2022.yaml, 2026-12-28) made the
@@ -321,9 +331,12 @@ outcomes:
   deviations:
   - Assumption. Permuted values equal to the observed one, up to rounding, are not above it and do not
     count. The criterion says the fraction of permuted values above the observed, and PCAPermTest (Zenodo
-    10.5281/zenodo.6723946) has mean(db1LoadVar > dbVarVar). The paper does not mention ties; both counts
-    are shown.
-  - 10000 permutations, as the Methods and the code; the Results say 1000, shown as a variant.
+    10.5281/zenodo.6723946) has mean(db1LoadVar > dbVarVar). The rule in the Methods (Statistical comparisons,
+    "superior to 95% or more of the H0 distribution") does not say so in terms of ties, but an observed value is
+    not superior to one it equals, so it favours counting them. The criterion decides here; both counts are
+    shown.
+  - 10000 permutations, as the Methods, the legend of Fig 3E and the code; the Results say 1000, shown as a
+    variant, which gives p = 0.051 for cluster 1 under the claim's seed.
 - claim: cortex-sample-268
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
@@ -395,7 +408,8 @@ outcomes:
   output: claim:fig4d-pc1-misaligned
   notes: Cosine 0.176 (80 degrees) without RMP and Csat, null median 0.945, p = 0.0001; five seeds 0.0000 to
     0.0002. With all parameters 0.193, p below 0.0001. The test is not exact. Applied to 51 cortical cells
-    against the other 217 it gives p below 0.05 in 28% of splits and below 0.001 in 9%. With the labels
+    against the other 217 it gives p below 0.05 in 28% of splits, and in 9% none of the 300 null draws goes
+    beyond the observed value. With the labels
     cortex and hilus dealt out at random over all cells p = 0.0011.
   deviations:
   - 10000 draws, as the Methods and the code; 1000 shown as a variant.
@@ -445,16 +459,17 @@ findings:
   statement: Four histology slices of CellCounts_Histology.xlsx repeat another slice. VIP br3_c is br2_c
     in both sheets. NeuN br9_c holds the counts of br8_c and the densities of br5_c. SOM br9_c holds the
     counts of br8_c, with the hilar GFP counts changed by about one per bin, and the densities of br1_c
-    (labelled br1_c2 there). CR br2_c and br7_c have the same densities but different counts. The data
-    of the repeated slices are missing, and any total or mean over the sheets counts a slice twice.
+    (labelled br1_c2 there). CR br2_c and br7_c have the same densities but different counts. The slices' own
+    data seem to be missing. A total or mean over a sheet that holds a repeat counts one slice twice (for CR
+    only the density sheet does).
 - kind: metadata_error
   severity: critical
   notebook: reproduce_perrenoud_2022.ipynb
   output: finding-swapped-columns
   statement: In sheet 'PV %', slice br7_r has its GFP (GAD) and PV count columns exchanged. As deposited
-    it has more PV than GFP cells in 26 of 32 bins; exchanged back, every bin agrees with the density
-    sheet. The workbook's summary (42.7% PV in the GCL, 22.0% in the hilus), which are the values the
-    paper prints, becomes 35.6 and 16.5%.
+    it has more PV than GFP cells in 26 of 32 bins; exchanged back, every bin agrees with the density sheet. The
+    workbook's summary (42.7% PV in the GCL, 22.0% in the hilus), which are the values the paper prints, becomes
+    35.6 and 16.5% (also in the cell claim:histo-pv-fraction).
 - kind: other
   about: data
   severity: critical
@@ -462,7 +477,8 @@ findings:
   output: finding-shared-recording
   statement: Hilar cells CL512 and CL522 have 12 of 16 electrophysiological values identical to every
     digit, and different values only for Asat, tau sat, Csat and msat, but different marker expression.
-    No other pair shares more than 4 values. One recording seems to be entered for two cells; the file
+    No other pair of hilar cells shares more than 4 values and no pair of cortical cells more than 2, with RMP
+    counted. One recording seems to be entered for two cells; the file
     does not show which.
 - kind: other
   about: data
@@ -559,7 +575,8 @@ findings:
   statement: The resampling tests of Fig 4D and Fig 5 (PCAAngleTest and CentroidMahalDistTest) compare cells
     outside the cortical sample with subsamples of the sample that the reference is fitted to, which lie closer
     to it by construction. Cortical cells tested against other cortical cells give p below 0.05 in 28% of splits
-    for the angle and in 41 to 100% for the distances. With labels dealt out at random over all cells the differences
+    for the angle (cell check-angle-calibration, printed again in this one) and in 41 to 100% for the distances.
+    With labels dealt out at random over all cells the differences
     remain (p from 0.0001 to 0.0011), but for NOS1 only at the edge (p = 0.050).
 - kind: paper_inconsistency
   notebook: reproduce_perrenoud_2022.ipynb
@@ -570,8 +587,10 @@ findings:
 - kind: methods_unavailable
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig3e-correlational-structure
-  statement: The paper gives no p-value for hilar cluster 1 in Fig 3E and does not say how permuted values
-    equal to the observed one are counted. In this cluster of 7 cells 2.4% of permutations are such ties. PCAPermTest
+  statement: The paper gives no p-value for hilar cluster 1 in Fig 3E, and its Methods and code treat permuted
+    values equal to the observed one differently. The Methods ask that the observed value be "superior to 95% or
+    more of the H0 distribution", which a tied value does not help it to be, while the code leaves ties out of
+    p. In this cluster of 7 cells 2.4% of permutations are such ties. PCAPermTest
     counts only values above the observed, which gives p = 0.037, and with ties p = 0.062, in 200000 permutations;
     in Matlab rounding may decide which ties count. Which p did cluster 1 have, and were ties meant to count?
 verifications:
@@ -601,8 +620,9 @@ verifications:
     response: No change to the outcome. Problem 4 needed none. For problem 6, every table was searched for
       repeated or reversed columns, which found one more, NOS1 br3_r (finding 4). For problem 12, a question
       for a reader was added to questions/perrenoud-2022.yaml; the claims file is unchanged. Added the check
-      of the workbook parsing asked for in section C, a raw table per marker beside its parsed rows, all 2304
-      cells of the workbook's own sum and mean blocks, which equal the parsed tables, and its percentages beside
+      of the workbook parsing asked for in section C, a raw table per marker beside its parsed rows, 2448 cells
+      of the workbook's own sum and mean blocks, which equal the parsed tables (first given here as all 2304,
+      corrected in round 2), and its percentages beside
       reading (d).
   - claim: histo-neun-even-gad-subgranular
     agrees: true
@@ -849,3 +869,221 @@ verifications:
       circular, because the axis is fitted to the group difference. The notebook says so and adds a random-split
       comparison, which the results pass.
     response: No change. The circularity and the comparison with random splits were already stated.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions, the attempt record and the README, after the revision
+    that followed round 1. The verifier did not re-run anything. Cell numbers are positions in that notebook, from
+    0. Its report is transcripts/perrenoud-2022/verifier-2-report.md.
+  results:
+  - claim: histo-gad-fraction-hilus
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes. (Section 2, 1) "All 2,304 cells of the workbook's own sum and mean blocks
+      equal the parsed tables" is not supported by the numbers. Cell 5's table adds to 2,448 (1,152 count and 1,296
+      density), all equal. "All" and "every" also overstate the check, as workbook_blocks skips the NeuN density
+      columns of the GCL. (Claims file) The author list in the header is still wrong; no effect on any outcome.
+    response: No change to the outcome. The notebook, the README and the reply to round 1 now say 2,448. The check
+      now counts the 48 NeuN density cells of the GCL apart and says that they are left out, that the workbook has
+      0 there, and that 9 of them agree. The author list was already asked of a reader; the claims file is unchanged.
+  - claim: histo-neun-even-gad-subgranular
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: histo-pv-fraction
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. These criteria have no partial level, and the record now says so. (Round-1 point 5) Resolved.
+      No reading comes within tolerance for both fractions (cell 26).
+    response: No change.
+  - claim: histo-som-deep-hilus
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: histo-nos1-npy-fraction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes. (Round-1 point 6) Resolved. One more reversed column was found (NOS1 br3_r)
+      and tested.
+    response: No change.
+  - claim: histo-rostrocaudal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. These criteria have no partial level, and the record now says so. (Round-1 point 7) CR cells
+      with GFP, resolved (cell 39).
+    response: No change.
+  - claim: histo-vip-rare
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: hilus-sample-composition
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: hilus-51-gabaergic
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig2abc-three-clusters
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig2d-pca
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig2e-scrambling
+    agrees: true
+    outcome: reproduced
+    reason: Agree now; in round 1 I said partially reproduced. The claim's own seed meets the criterion in full.
+      The instability is now stated, 2 of 5 seeds, and 49 of 100 further runs (cells 57 and 58). I rely on the record's
+      account of the own-seed rule, because I was not given docs/protocol.md. The note "The verifier would call
+      the claim partially reproduced" was true of round 1 and should now be dated to it.
+    response: The note is dated to round 1 and says that round 2 agreed. The own-seed rule is in docs/protocol.md,
+      Author, step 3.
+  - claim: fig2f-parameter-subsets
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig3a-cluster1-mossy-like
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. These criteria have no partial level, and the record now says so. (Round-1 point 2) Resolved.
+      Both conclusions say the match does not count towards the outcome.
+    response: No change.
+  - claim: figs6-cluster1-with-glutamatergic
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes. (Round-1 point 9) CL512 and CL522 and the single-marker cells, resolved
+      (cell 69, findings 3 and 6).
+    response: No change.
+  - claim: fig3a-cluster2-som-npy
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. These criteria have no partial level, and the record now says so. (Section 2, 4) "the electrophysiology,
+      but for a high input resistance, does not [hold]" leaves out the time constant. It is also higher than in
+      cluster 3 (56.3 against 30.5 ms, p = 0.0004; cell 71), in the direction the paper describes. Its mean still
+      misses the tolerance, so the outcome stands.
+    response: Outcome unchanged. Result and notes now say that input resistance and time constant are both higher
+      than in cluster 3, with these numbers.
+  - claim: fig3a-cluster3-heterogeneous
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: s1table-no-marker-association
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig3e-correlational-structure
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, under the literal criterion. Round 1 said reproduced. Cluster 1 has p = 0.0413 when only values
+      above the observed count, and 0.0666 with ties (cell 80). The assumption is stated, and it is reasonable as
+      a reading of the criterion ("above the observed") and of the code (>). Three things are missing. The paper's
+      Methods point the other way, significant "if the real eigen value variance was superior to 95% or more of
+      the H0 distribution". A tied value is not one the observed value is superior to, and in cluster 1 the observed
+      value exceeds only about 93.3% of the null (94.5% at most over the five seeds), so by that rule the claim
+      would be reproduced. The 1000-draw variant crosses the threshold, p = 0.051, the number of draws the Results
+      give. There is no partial level in this criterion either; a strict reading gives not_reproduced. (Claims file)
+      Detail N says the legend of Fig 3E gives 1000 iterations; the legend says 10000. The criterion follows the
+      code's > and does not mention the Methods wording.
+    response: Outcome kept, and no change is proposed, because the criterion as written decides it and only a reader
+      can change the criterion. Result, notes and the assumption now quote the Methods rule, say that it favours
+      the count under which the claim is reproduced, and no longer say that the paper leaves ties open. Added to
+      the notebook the percent of the null that the observed value exceeds and p with 1000 draws, each under five
+      seeds (0.028 to 0.051 for the latter). The conclusion and the notes say that the criterion has no partial
+      level. Two questions for a reader were added to questions/perrenoud-2022.yaml, on the criterion's count and
+      on detail N; the claims file is unchanged. Finding 18 now sets the Methods beside the code.
+  - claim: cortex-sample-268
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig4ab-cortex-four-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. The criterion defines this partial level. (Round-1 point 13) msat and Csat exchange in the Methods,
+      resolved (cell 17, finding 17).
+    response: No change.
+  - claim: figs8-rmp-csat-bias
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: figs8-twelve-differences
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig4c-projection
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. These criteria have no partial level, and the record now says so. (Round-1 point 3) Resolved.
+      Corrected p is 0.24, and the SOM test is said to rest on one cell (cells 96 and 97).
+    response: No change.
+  - claim: fig4d-pc1-misaligned
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes. (Section 2, 2) "below 0.001 in 9%" is not supported. split_calibration
+      uses 300 draws, so the smallest non-zero p is 0.0033. The 9% is the share of splits with no null value beyond
+      the observed one, not a measured rate below 0.001. (Section 2, 3) "cells outside the reference always fit
+      it less well than its own subsamples"; the output shows a tendency (28% of splits below 0.05), not "always".
+      The label-shuffling check gives p = 0.0011, just above the claim's 0.001. This is already disclosed and does
+      not change the outcome, which rests on the paper's own test.
+    response: Outcome unchanged. Cell, result and notes now say that in 9% of splits none of the 300 null draws
+      goes beyond the observed value, and the cell prints the smallest p that 300 draws can give. "Always" is now
+      "tend to".
+  - claim: pc1-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes.
+    response: No change.
+  - claim: fig5-mahalanobis
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes. (Section 2, 2) The same limit of 300 draws applies to the "p < 0.001,
+      %" column in cell 107. NOS1, the label-shuffling check gives p = 0.050. This is also disclosed and does not
+      change the outcome.
+    response: Outcome unchanged. The column is now called "no null beyond" and the heading gives the 300 draws.
+  - claim: fig5bc-centroid-axis
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 28 outcomes. (Round-1 point 11) Circular axis test, no change was needed.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Yes, cell 7 shows it. The original data being missing is an inference. Critical is right. One slice
+      is deposited as two under different mice, and nothing in the files says so. The effect on the results here
+      is small. (Section 2, 6) "any total or mean over the sheets counts a slice twice" is too broad for CR, where
+      only the density table repeats and the counts differ.
+    response: Severity kept. The statement now says that the data seem to be missing, and that a slice is counted
+      twice only in a sheet that holds the repeat, for CR the density sheet.
+  - finding: 2
+    agrees: true
+    reason: Mostly, cell 10. It shows PV above GFP in 26 of 32 bins, and none after the exchange. Bin areas then
+      agree to 2.1e-6 and no zeros mismatch. The last sentence (42.7 and 22.0% becoming 35.6 and 16.5%) is not in
+      cell 10. It is in cell 25, and the finding should name that cell too. Critical is right, though it is the
+      closest call. The values do hint at it, since double-labelled cells cannot outnumber GFP cells. But the file
+      does not flag it, the data sit under the wrong label, and the workbook's own summary, whose values the paper
+      prints, carries the error.
+    response: Severity kept. The finding's cell now prints both pairs of percentages, and the statement names the
+      other cell too.
+  - finding: 3
+    agrees: true
+    reason: Yes, cell 13. 12 of 16 values are identical, the four named ones differ, and so do the markers. The
+      "more than 4 values" comparison leaves out RMP, and the finding does not say so. Critical is right. It fits
+      "one recording deposited as two", and "seems" is suitably cautious. Neither cell has GAD, so only claims that
+      use all 147 cells are touched. In figs6, removing either cell changes 6 of 7 to 7 of 7 (cell 68).
+    response: Severity kept. The cell now makes the comparison with RMP and without it. The most values any other
+      pair shares is 4 in the hilus either way, and 2 in the cortex with RMP, and the statement says so.

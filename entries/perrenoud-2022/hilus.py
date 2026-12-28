@@ -122,8 +122,8 @@ def load_histology():
 
 def workbook_blocks(table):
     """The workbook's own summary blocks beside the parsed tables as deposited: "sum c/m/r" on the "X %" sheets and
-    "mean c/m/r" on the density sheets, one row per cell of a block (GCL NeuN densities aside, which the claims do not
-    use); and its own percentages."""
+    "mean c/m/r" on the density sheets, one row per cell of a block (`aside` marks the GCL NeuN densities, which no
+    claim uses and the workbook sets to 0); and its own percentages."""
     book, used, cells, percents = workbook("CellCounts_Histology.xlsx"), table[table.used], [], []
     for marker in MARKERS:
         for sheet, name, word, how in (("count", f"{marker} %", "sum", "sum"), ("density", marker, "mean", "mean")):
@@ -134,17 +134,16 @@ def workbook_blocks(table):
                 x = used[(used.marker == marker) & (used.sheet == sheet) & (used.position == position)]
                 parsed = x.groupby(["kind", "region", "bin"]).value.agg(how)
                 for column, (kind, region) in _columns(marker, sheet == "count").items():
-                    if (marker, sheet, kind, region[:2]) == ("NeuN", "density", "marker", "cg"):
-                        continue
+                    aside = (marker, sheet, kind, region[:2]) == ("NeuN", "density", "marker", "cg")
                     for depth in range(8):
                         cells.append((marker, sheet, position, kind, region, depth, rows[start + depth][j + column],
-                                      parsed[kind, region, FIRST_BIN[region] + depth]))
+                                      parsed[kind, region, FIRST_BIN[region] + depth], aside))
             if sheet == "count":
                 for r in rows[:8]:
                     k = next((k for k, v in enumerate(r) if v == "total" and k > 10), None)
                     if k is not None:
                         percents.append((marker, *[v for v in r[k + 1:k + 4] if isinstance(v, (int, float))]))
-    cells = pd.DataFrame(cells, columns="marker sheet position kind region depth workbook parsed".split())
+    cells = pd.DataFrame(cells, columns="marker sheet position kind region depth workbook parsed aside".split())
     return cells.assign(workbook=pd.to_numeric(cells.workbook)), percents
 
 
@@ -333,7 +332,8 @@ def relabel_test(reference, test, statistic, seed, draws=2000):
 
 def split_calibration(reference, size, test, seed, splits=200, draws=300):
     """A check, not in the paper: p-values of `test` (`mahalanobis_test` or `pc1_angle_test`) when `size` cells of the
-    reference itself play the hilar sample and the rest stay the reference. An exact test gives p < 0.05 in 5%."""
+    reference itself play the hilar sample and the rest stay the reference. An exact test gives p < 0.05 in 5%.
+    With 300 draws the smallest p above 0 is 0.0033, so p = 0 means only that no null value lies beyond the observed one."""
     rng, out = np.random.default_rng(seed), []
     for _ in range(splits):
         i = rng.permutation(len(reference))
