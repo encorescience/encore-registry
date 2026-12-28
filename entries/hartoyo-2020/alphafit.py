@@ -98,7 +98,8 @@ def read_edf(raw: bytes) -> dict:
         lo, hi, a, b = (float(fields[k][i]) for k in ("pmin", "pmax", "dmin", "dmax"))
         signals[label.strip(".")] = (d[:, off[i]:off[i + 1]].ravel() - a) * (hi - lo) / (b - a) + lo
     return dict(signals=signals, rate=samples[0] / duration, seconds=records * duration, unit=fields["unit"][0],
-                digital=(float(fields["dmin"][0]), float(fields["dmax"][0])), notes=notes)
+                digital=(float(fields["dmin"][0]), float(fields["dmax"][0])),
+                physical=(float(fields["pmin"][0]), float(fields["pmax"][0])), notes=notes)
 
 
 def load_baselines(subjects=range(1, 110)) -> dict:
@@ -116,7 +117,7 @@ def load_baselines(subjects=range(1, 110)) -> dict:
         every = np.array(list(e["signals"].values()))
         filled = np.flatnonzero((every != 0).any(0))
         return key, dict(oz=e["signals"]["Oz"], rate=e["rate"], seconds=e["seconds"], unit=e["unit"], sha=sha,
-                         digital=e["digital"], channels=len(every), codes=sorted(set(c for c in ("T0", "T1", "T2") if c in e["notes"])),
+                         digital=e["digital"], physical=e["physical"], channels=len(every), codes=sorted(set(c for c in ("T0", "T1", "T2") if c in e["notes"])),
                          notes=re.findall(r"\+([\d.]+)([\d.]+)(T\d)", e["notes"]),
                          zeros_at_end=every.shape[1] - 1 - filled[-1])
 
