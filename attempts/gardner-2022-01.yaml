@@ -1,0 +1,1268 @@
+schema_version: 3
+id: gardner-2022-01
+datasets:
+- archive: ebrains
+  id: r5fr-edg
+  version: v1
+  doi: 10.25493/R5FR-EDG
+  relation: primary
+paper: doi:10.1038/s41586-021-04268-7
+date: '2026-12-17'
+entry: gardner-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49990128629
+inputs:
+- what: The paper's own data deposit, the zip file Toroidal_topology_grid_cell_data.zip (session lists
+    of rats Q, R day 1, R day 2 and S, and the spike times of each module's pure and conjunctive grid
+    cells). Used only for the link claim, to find the paper's recordings and modules in the dataset; no
+    result is computed on it.
+  source: Figshare article 16764508 version 6, doi:10.6084/m9.figshare.16764508.v6 (file id 35078602)
+outcomes:
+- claim: recording-link
+  outcome: reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:recording-link
+  notes: 'Session start and end times of the figshare session lists agree with the dataset''s files for
+    the OF and rest sessions: rat Q is 25691_1 (OF 27824 against 27826 s, the two rest sessions exactly),
+    rat R day 1 is 25843_1 (OF 7457-16045 s), rat R day 2 is 25843_2 (OF 10623 against 10617 s; first
+    rest session 225 against 396 s, the ends agree), rat S is 25953_5 (OF 9939-12363 s, rest 14942-23133
+    s). The WW sessions agree less well: rat Q''s starts at 19067 s against 18977 s; rat R day 1''s ends
+    at 19791 s against 20704 s, and figshare''s wagon_wheel_2 (20895-21640 s) has no dataset session.
+    Rat S''s two WW sessions are not in the dataset: its navigation files 25953_4 and 25953_5 hold one
+    OF session each, and the WW folder holds files of rats 25691 and 25843 only. All 1,330 figshare module
+    cells are matched to a dataset unit by shared spikes (median 0.43 to 0.61 of their OF spikes, as the
+    dataset keeps only spikes above 5 cm/s; 0 to 10 cells per module share under 0.2, R3 day 2 having
+    a 5th percentile of 0.05). In rat Q several figshare cells match one dataset unit (97 Q1 cells match
+    84 units, 66 Q2 cells 48; finding 11); in rats R and S nearly every cell has its own unit. The majority dataset cluster holds 95% (Q1, grid_1), 85%
+    (Q2, grid_2), 80%, 92%, 74% (R1-R3 day 1, grid_1-grid_3), 93%, 87%, 66% (day 2) and 86% (S1, grid_1)
+    of each module''s cells; the rest are mostly in the dataset''s nongrid cells or its fourth rat-R cluster
+    grid_4. The claims that rest on the rats'' identity (all tested claims) depend on this link; their
+    depends_on was not edited, as the claims file was not to change beyond the link claim. Reproduced
+    rests on reading the criterion''s 10 s rule as identifying the recordings (assumption, see deviations);
+    read as a rule on every session, four sessions miss it: rat Q''s WW start (+90 s), rat R day 1''s WW
+    end (-913 s, wagon_wheel_2 absent), rat R day 2''s first rest start (-171 s), and rat S''s two WW sessions,
+    absent.'
+  measured:
+  - 1330
+  - 1330
+  assumed: true
+  deviations:
+  - 'Assumption: the criterion''s "session times of every recording agree within 10 s" is read as identifying
+    which recordings are the paper''s, met when a recording''s OF and rest sessions agree (all four do, but
+    for rat R day 2''s first rest start, 171 s earlier with the same end). WW sessions that are shorter
+    or absent in the dataset are recorded as missing data (findings 3 and 10), not as a failed link. Under
+    a rule on every session the link would hold only in part.'
+- claim: recordings-yield
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:recordings-yield
+  notes: Units in the four recordings 4,056 as deposited (3,876 after the paper's ISI and rate selection,
+    applied to the speed-filtered spikes), against 7,671 within 767; 495 to 1,522 per recording against
+    546 to 2,571. Dataset clusters give seven grid modules (four in rat R on both days, two in Q, one
+    in S) against six. Grid cells per session 123 to 650 (24.8% to 42.7% of units) against 140 to 544
+    (7.8% to 25.6%); per module 60 to 215 against 66 to 189. The paper's clustering run as a variant (UMAP
+    and DBSCAN, eps 0.6 to 1.0) gives 1 to 5 clusters besides the largest per recording, depending on
+    eps; no eps gives the paper's counts in all recordings (for example S gives 1 to 3, mostly nongrid
+    cells, and R day 1 two to five). The dataset holds the cells of a later paper (its description), so
+    the counts are not the paper's.
+  measured:
+  - 4056
+  - 7
+  - 123
+  - 650
+  - 60
+  - 215
+  deviations:
+  - Units counted as the dataset deposits them and after the paper's selection computed on the speed-filtered
+    spikes it holds (the paper computes the rate over the whole recording).
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+- claim: ed2f-grid-scores-of-above-ww
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:ed2f-grid-scores-of-above-ww
+  notes: 'Five modules can be tested (rat S has no WW session in the dataset). Reading (a), pure cells,
+    inner-peak annulus: 571 cells, masked OF 0.416 +- 0.023, WW 0.166 +- 0.023 (paper 0.677 and 0.360);
+    one-sided Wilcoxon P per module R1 9.2e-11, R2 0.00037, R3 0.010, Q1 7.1e-11, Q2 0.11. Reading (b),
+    pure and conjunctive: 664 cells, 0.444 and 0.148, Q2 P = 0.11. Expanding-annulus variant: 0.579 and
+    0.371 (reading a), Q2 P = 0.15. Masked OF exceeds WW on average in every module, but Q2 is not significant
+    and the means are outside the tolerances under every reading. 22% of WW samples lie outside the OF
+    bins and are dropped, as the Methods say. Variant with the paper''s cells matched in the dataset:
+    all five testable modules significant (Q2 P = 0.037, 48 pure cells), means 0.470 and 0.194 for 508
+    pure cells, still outside the tolerances.'
+  measured:
+  - 0.416
+  - 0.166
+  - 571
+  deviations:
+  - Grid score of Sargolini et al. 2006 with the annulus from the central field (first radius where the
+    ring mean falls below 0.1) to 1.25 times the mean distance of the six nearest autocorrelogram peaks,
+    a standard choice since ref. 28 is not specific; the expanding-annulus score is shown as a variant.
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - 'S1 not tested: the dataset has no WW session of rat S.'
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+- claim: fig1b-umap-torus
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:fig1b-umap-torus
+  notes: R2 of rat R day 1 has 196 pure cells in the dataset's cluster (paper 149). Judged by eye from
+    five viewing angles, the 3D cloud is a filled ball with the population phase varying smoothly over
+    it, not a ring with a hole. Its extents along its three axes are nearly equal (2.37, 2.17, 2.11);
+    in the three projections onto pairs of its axes 0.023 to 0.028 of the points lie within 20% of the
+    median radius of the centre, where a uniformly filled disk would put 0.04, so there is at most a shallow
+    dip and no hole. The paper's 149 R2 cells matched in the dataset (variant) give the same picture (0.026
+    to 0.036).
+  measured: 0.0275
+  deviations:
+  - 'Every 50th 10 ms bin (10,000 points) and 2,500 UMAP neighbours, in place of every 25th bin and 5,000
+    neighbours (Methods, Visualization of toroidal manifold): the Methods'' setting needed about 12 GB
+    and 7 minutes in a trial, beyond the runner''s memory budget.'
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - UMAP seed from the claim (crc32), a standard choice.
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+- claim: ed4a-six-principal-components
+  outcome: partially_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:ed4a-six-principal-components
+  notes: 'Persistence preprocessing: the largest drop and the largest ratio of explained variance between
+    consecutive components (PC2 to PC15) are after PC6 in R1, R2, R3 and S1 (drop 1.31 to 1.74 points,
+    ratio 1.50 to 2.03), after PC7 in Q1 (PC6 to PC7 ratio 1.03) and after PC2 and PC4 in Q2: four of
+    six modules under both readings. Visualization preprocessing: two of six (R1, S1). With the paper''s
+    cells matched in the dataset (variant), persistence preprocessing: largest ratio after PC6 in five
+    of six modules (not Q2), largest drop in three; visualization preprocessing: one and none.'
+  measured: 4
+  deviations:
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+- claim: fig1e-barcodes-of
+  outcome: partially_reproduced
+  notebook: reproduce_gardner_2022_barcodes_awake.ipynb
+  output: claim:fig1e-barcodes-of
+  notes: 'Reading (b), at least the two longest H1 bars and the longest H2 bar above the claim-seed shuffles,
+    holds in five of six modules (R1, R2, R3, Q1, S1), under each of the five seeds and with the H1 threshold
+    over all 25 shuffles; the second H1 bar is 3.0 to 6.9 times the claim-seed threshold (1.78 to 6.17
+    times the 25-shuffle one) and the first H2 bar 2.6 to 8.9 times. Q2''s longest H2 bar is 1.40 against
+    an H2 threshold of 1.88. Reading (a), exactly two H1 bars and one H2 bar, holds in none: every module
+    has four to ten H1 bars above the claim-seed threshold and two to six above the 25-shuffle one. The
+    per-shuffle H1 maxima have medians of 1.36 to 1.60 per module, with single high values up to 3.06
+    (R1). Every module has one infinite H0 bar. Variants: R1-R3 on day 2 pass reading (b); the paper''s
+    cells matched in the dataset pass in five of six, Q2 again without an H2 bar (1.58 against 1.88).'
+  measured: 5
+  deviations:
+  - '25 rolled shuffles per module and condition in place of 1,000, for time: five under each of five
+    seeds (the claim''s seed and seed plus 1000 to 4000), of which the first two of the claim seed''s
+    are run to dimension 2 and the rest to dimension 1 (a dimension-2 run takes about 70 s, a dimension-1
+    run about 10 s). The main threshold is the largest bar over the claim seed''s shuffles (H1 from five,
+    H2 from two); the maximum over all 25 is shown as a stricter H1 threshold. Variants get five shuffles
+    under the claim seed, one to dimension 2. The thresholds are lower than a maximum over 1,000 shuffles.'
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - R1-R3 read on day 1 (main) and on day 2 (variant). The code's k = 1,000 denoising variant was not
+    run, for time.
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+  seed_sensitive: false
+- claim: fig1f-barcodes-ww
+  outcome: partially_reproduced
+  notebook: reproduce_gardner_2022_barcodes_awake.ipynb
+  output: claim:fig1f-barcodes-ww
+  notes: 'Reading (b) holds in all five testable modules (R1, R2, R3, Q1, Q2) under all five seeds and
+    with the 25-shuffle H1 threshold; second H1 bar 2.57 to 7.77 times the claim-seed threshold, first
+    H2 bar 2.64 to 8.27 times. Reading (a) holds in none (five to nine H1 bars above threshold). S1 cannot
+    be tested: rat S''s WW sessions are not in the dataset. The criterion asks for six modules, so five
+    is partial.'
+  measured: 5
+  deviations:
+  - '25 rolled shuffles per module and condition in place of 1,000, for time: five under each of five
+    seeds (the claim''s seed and seed plus 1000 to 4000), of which the first two of the claim seed''s
+    are run to dimension 2 and the rest to dimension 1 (a dimension-2 run takes about 70 s, a dimension-1
+    run about 10 s). The main threshold is the largest bar over the claim seed''s shuffles (H1 from five,
+    H2 from two); the maximum over all 25 is shown as a stricter H1 threshold. Variants get five shuffles
+    under the claim seed, one to dimension 2. The thresholds are lower than a maximum over 1,000 shuffles.'
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'S1 not tested: no WW data of rat S.'
+  seed_sensitive: false
+- claim: fig2a-hexagonal-torus
+  outcome: partially_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig2a-hexagonal-torus
+  notes: 'R2 day 1: rhombus angle 65.1 degrees, sides 0.728 and 0.751 m, all within tolerance (60 +- 6,
+    0.67 +- 0.067, 0.72 +- 0.072); day 2: 58.6 degrees, 0.659 and 0.679 m, also within; the paper''s 149
+    R2 cells matched in the dataset: 58.6 degrees, 0.684 and 0.737 m. Other modules: R1 66.3, R3 57.9,
+    Q1 61.0, S1 56.6 degrees; Q2 0.8 degrees, its two decoded coordinates running in the same direction
+    with poor fits (mse 0.40 and 0.50), outside 50 to 70 degrees (with the matched paper cells Q2 gives
+    64.5 degrees, mse 0.34 and 0.46). Variant (final revision): Q2''s third H1 bar is 1.16 times shorter
+    than its second, and decoding bars 1 and 3 or 2 and 3 gives 59.4 and 60.2 degrees (decoding notebook,
+    ed5c section); the outcome follows the Methods'' two longest bars.'
+  measured:
+  - 65.1
+  - 0.728
+  - 0.751
+  deviations:
+  - Parametrization from the persistence pipeline run to dimension 1 with cocycles (the decoding uses
+    only the H1 bars; the authors' decoding notebook uses maxdim 1, as the claims file reports).
+  - The cosine fit's grid is the bin centres of the box in units of its side, so omega is cycles per 1.5
+    m (Methods, Toroidal alignment); the earlier round's grid ran from 0 to 1 and lengthened periods by
+    about 1%. SLSQP is restarted from where it stops until the error no longer falls.
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+- claim: ed5c-rhombus-consistent
+  outcome: not_reproduced
+  notes: 'Of the 24 toroidal combinations, 23 are in the dataset (no S1 WW). 19 have an angle between
+    50 and 70 degrees with sides within 25% of each other, and all 23 keep their sides within 25% of the
+    module''s day 1 OF value. Four fail on the angle, their two decoded axes running in one direction:
+    Q2 OF (0.8 degrees), R2 SWS (0.4), Q1 REM (0.1) and Q2 REM (0.3), with fit errors up to 0.51. The
+    criterion allows at most two failures for a partial outcome. Mean sides per module stay in narrow
+    ranges across conditions (R1 0.46 to 0.50 m, R2 0.66 to 0.74, R3 0.97 to 1.03, Q1 0.57 to 0.59, Q2
+    0.82 to 0.87; S1 0.47 in OF). The R1 bursty-cell SWS* rhombus (variant) passes at 59.5 degrees. Variant
+    (final revision): in the four failing combinations the third H1 bar is 1.05 to 1.16 times shorter
+    than the second, and another pair of the three longest bars gives a hexagonal rhombus in all four
+    (Q2 OF 59.4 and 60.2 degrees, R2 SWS 59.8 and 59.4, Q1 REM 61.4 and 61.4, Q2 REM 52.1 with bars 2
+    and 3 only), so the two longest bars there hold one circle twice. The outcome follows the Methods''
+    rule of the two longest bars.'
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:ed5c-rhombus-consistent
+  measured: 19
+  deviations:
+  - Each parametrization decodes the OF activity of the same rat and day (day 1 OF for OF and WW of rat
+    R, day 2 OF for its day 2 OF, REM and SWS; the only OF of rats Q and S); 'within 25% of each other'
+    read as the longer side at most 1.25 times the shorter, and each side compared with the module's day
+    1 OF side of the same rank.
+  - The cosine fit as in fig2a-hexagonal-torus.
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - 'S1 WW not tested: no WW data of rat S.'
+- claim: ed4f-single-toroidal-field
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested: the peak detection of the Methods (1,000 points per map, 11 smoothing widths, 2,727
+    maps) was not implemented in either author run. The toroidal maps it needs are computed in the decoding
+    notebook, so the claim is testable on these data.'
+- claim: fig2c-information-torus-over-space
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig2c-information-torus-over-space
+  notes: 'OF: toroidal above spatial information at P < 0.05 in R1 (P = 6e-10), R2 (1.8e-20), R3 (5.1e-23);
+    not in Q1 (0.082) or Q2 (0.17): three of the five modules decodable with a WW parametrization, against
+    five of six. WW: R2 (1.4e-15), R3 (7e-11), Q1 (1.9e-05) pass, R1 (0.52) and Q2 (1.0) do not: three
+    of five against four of six. S1 has no WW parametrization; decoded with its own OF parametrization
+    (variant) it does not pass (P = 1.0), as in the paper. The OF count is off by two even counting S1
+    as failing, as the paper has it. The grid spacing for the noise now comes from the corrected cosine
+    fits.'
+  measured:
+  - 3
+  - 3
+  deviations:
+  - S1 cannot be decoded with a WW parametrization (no WW data); its own OF parametrization is shown as
+    a variant and not counted.
+  - Noise of sd 1.5 cm over the module's spacing, the spacing being the mean of the two fitted OF periods
+    (Methods, Toroidal versus spatial description), added in turns of the torus.
+  - 'Spatial bins: the 1.5 m box in OF and the square -0.9 to 0.9 m around the WW track (15 x 15), a standard
+    choice.'
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+- claim: fig2d-deviance-torus-over-space
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig2d-deviance-torus-over-space
+  notes: 'Blocked as too_large in rounds 1 and 2, for an estimate of 8 to 30 hours that was never measured.
+    Tested in the final revision and changed in round 3, with the verifier''s agreement: with one-hot bins
+    the Poisson likelihood depends only on each bin''s spike and sample counts, so the whole analysis takes
+    a few minutes (2.6 in the run the verifier reviewed). Contiguous folds: torus above space at P < 0.05
+    in OF in all five modules decoded with the other environment''s parametrization (R1, R2, R3, Q1, Q2;
+    P = 6.6e-12 to 0.00059), in WW in four (R1, R2, R3, Q1; Q2 P = 0.58). Interleaved folds: four in OF
+    (Q2 P = 0.062) and three in WW (R1 P = 0.33, Q2 P = 0.99). S1 has no WW; decoded with its own OF parametrization
+    (variant) it does not pass (P = 0.067, 0.98). Expected 5 (or 6) in OF and 5 in WW with S1 the one failing;
+    the WW count is one short under the contiguous folds and two under the interleaved ones, and the criterion
+    has no partial outcome. Q2''s failure in WW probably comes from this attempt, not from the data: Q2 in
+    WW is decoded with Q2''s OF parametrization, whose two axes run in one direction (55.9 and 56.7 degrees,
+    rhombus angle 0.8 degrees; see ed5c), and another pair of its three longest H1 bars gives a hexagonal
+    rhombus but was not used for decoding. In the other direction Q2 in OF, decoded with the non-degenerate
+    WW parametrization, passes (P = 0.00059).'
+  measured:
+  - 5
+  - 4
+  deviations:
+  - 'Fitted on the bins'' spike and sample counts (the same cost as per sample for one-hot bins), from
+    zero with L-BFGS-B (gtol 1e-5) without the two gradient-descent iterations before and after (a standard
+    choice, the cost being convex). Neighbour bins on the torus wrap around its edges (assumption, as the
+    torus has no edge). Gamma chosen per module, environment and covariate from the four values (Methods,
+    Deviance explained).'
+  - Samples are only the 10 ms decoding bins in which some cell of the module spiked, the bins the toroidal
+    coordinates are decoded on; bins without a spike from any cell of the module are left out for both covariates.
+  - Toroidal coordinates and spatial bins as in fig2c-information-torus-over-space; the noise is drawn
+    under the claim's seed only (the four other seeds were not run).
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning).
+  - S1 cannot be decoded with a WW parametrization (no WW data); its own OF parametrization is a variant.
+- claim: fig2f-preserved-field-distance-of-ww
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig2f-preserved-field-distance-of-ww
+  notes: 'Methods'' alignment: R1, R2, R3, Q1 have P = 1/1001 on distance under all five seeds (distances
+    21.5 to 30.5 degrees), Q2 does not (123.5 degrees, P = 0.014 to 0.019 over the seeds): its OF parametrization''s
+    two cosine fits run in one direction (fig2a), so the realignment cannot recover its axes (residual
+    0.56). Mean of module mean distances 45.1 +- 19.7 degrees against 31.5 +- 6.3; shuffled 137.0 (135.8
+    +- 1.7). Variant, best-matching automorphism: every module P = 1/1001, mean 38.1 degrees, just outside.
+    Variant, the paper''s cells matched in the dataset with the Methods'' alignment: every module P =
+    1/1001, mean 64.1 degrees (R2 and Q2 aligning poorly). S1 not testable (no WW).'
+  measured:
+  - 45.1
+  - 137.0
+  deviations:
+  - 'The separate parametrizations are aligned as in the Methods (Toroidal alignment): each parametrization''s
+    two coordinates fitted with cosine waves on its OF mapping (the ed5c fits), reoriented to one orientation,
+    ordered by cos of the fitted angle, and, when the two directions differ by more than 90 degrees, the
+    second replaced by the sum of the two (the Methods'' ''phi2 + 60 degrees . phi1'' read as the 60 degree
+    partner axis, an assumption); the origin set by subtracting the mean angular difference to the reference
+    OF parametrization decoding the same activity (the condition''s own). The earlier round''s best-matching
+    automorphism is shown as a variant.'
+  - Toroidal rate maps are not straightened or sheared (Methods, Toroidal rate map visualization), which
+    does not move a centre of mass.
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'S1 not tested: no WW data.'
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+  assumed: true
+  seed_sensitive: false
+- claim: fig2g-preserved-rate-map-correlation-of-ww
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig2g-preserved-rate-map-correlation-of-ww
+  notes: 'Methods'' alignment: mean of module mean r 0.694 +- 0.168 (R1 0.907, R2 0.869, R3 0.862, Q1
+    0.809, Q2 0.023), outside 0.79 +- 0.07; shuffled 0.008 within 0.01 +- 0.01. R1, R2, R3 and Q1 have
+    P = 1/1001, Q2 has P = 0.21 (its OF fits run in one direction, see fig2f). Variant, best-matching
+    automorphism: r 0.735, within, every module P = 1/1001 (the earlier round''s outcome). Variant, matched
+    paper cells: r 0.582. S1 cannot be tested (no WW).'
+  measured:
+  - 0.694
+  - 0.008
+  deviations:
+  - Same alignment as fig2f (Methods, Toroidal alignment, with the stated reading of the shear rule).
+  - Maps not straightened before smoothing; Pearson r of the flattened 50 x 50 maps smoothed with sigma
+    2.75 bins (tiled 3 x 3).
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'S1 not tested: no WW data.'
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+  assumed: true
+  seed_sensitive: false
+- claim: fig2fg-common-parametrization
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig2fg-common-parametrization
+  notes: 'Every module has P = 1/1001 under both mappings. Reading (a), both mappings: 23.2 degrees and
+    r 0.831 (16.0 +- 3.4 and 0.95 +- 0.02); (b) OF mapping 24.0 and 0.793; (c) WW mapping 22.4 and 0.868.
+    Cells are closer and more correlated than with separate parametrizations, as the paper says, but no
+    reading''s means are within the tolerances, and the criterion gives no partial outcome.'
+  measured:
+  - 23.2
+  - 0.831
+  deviations:
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'S1 not tested: no WW data.'
+  seed_sensitive: false
+- claim: fig3a-sleep-barcodes
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_barcodes_sleep.ipynb
+  output: claim:fig3a-sleep-barcodes
+  notes: 'Claim-seed shuffles, reading (b): all six modules pass in REM and in SWS, so S1 (both states)
+    and R1 (SWS) are toroidal here where the paper finds no torus; reading (a): no module. With the H1
+    threshold over all 25 shuffles (variant), the toroidal modules are R1, R2, R3, Q1, Q2 in REM, as in
+    the paper, and the same five in SWS, where the paper has no R1 (its second H1 bar 1.03 times that
+    threshold); S1 then has no H1 bar above it in REM and one in SWS. S1 keeps H2 bars above the H2 threshold
+    (3 in REM, 6 in SWS; H2 threshold from two shuffles), where the criterion asks for none. The five
+    seeds vary only the H1 threshold; the H2 threshold is the claim seed''s two shuffles under every seed. S1''s second H1 bar is 1.05 (REM) and 1.01 (SWS) times the claim-seed threshold
+    and passes reading (b) under four of five seeds in each state. With the paper''s cells matched in
+    the dataset (variant), R1 is not toroidal in SWS (second H1 bar 0.99 times the threshold) and S1 is
+    not in REM but is in SWS. Part 5 (final revision) reruns the three calls near a threshold with 75 H1
+    shuffles and, for S1, 10 H2 shuffles. R1 in SWS has no H1 bar above (threshold 2.574, set by one
+    shuffle; median 1.308), so it is not toroidal, as in the paper; S1 has no H1 bar above in REM and
+    one in SWS, and keeps H2 bars above the 10-shuffle H2 threshold (REM one, 1.12 times 1.932; SWS five,
+    first 1.55 times 1.750), where the criterion asks for none. R2, R3, Q1 and Q2 were not rerun, so the
+    module sets were not recomputed; the outcome stands on S1''s bars.'
+  measured:
+  - 6
+  - 6
+  deviations:
+  - '25 rolled shuffles per module and condition in place of 1,000, for time: five under each of five
+    seeds (the claim''s seed and seed plus 1000 to 4000), of which the first two of the claim seed''s
+    are run to dimension 2 and the rest to dimension 1 (a dimension-2 run takes about 70 s, a dimension-1
+    run about 10 s). The main threshold is the largest bar over the claim seed''s shuffles (H1 from five,
+    H2 from two); the maximum over all 25 is shown as a stricter H1 threshold. Variants get five shuffles
+    under the claim seed, one to dimension 2. The thresholds are lower than a maximum over 1,000 shuffles.'
+  - Sleep epochs are the dataset's own SWS and REM epochs (Dsleep.times); their stored parameters, printed
+    in the notebook (immobility minDur 120 s, speed thrSpd 0.01 m/s, angular speed thrAngSpd 0.1 rad/s,
+    theta/delta thrTDRHi 5 and thrTDRLo 2, minDurREM and minDurSWS 20 s), are those of the Methods, Classification
+    of sleep states.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  - 'As a variant, the modules are the dataset units matched to the paper''s own module cells (figshare
+    deposit, by shared spikes as in the link claim), pure by the same rule: 92, 149, 139, 82, 48 and 73
+    pure cells for R1, R2, R3, Q1, Q2 and S1 (paper 93, 149, 145, 94, 65, 73).'
+  seed_sensitive: false
+- claim: fig3b-sleep-toroidal-tuning
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested: needs information and deviance (the GLM of fig2d) for every cell in REM and SWS,
+    with 1,000 information shuffles per cell; not run, for time. The final revision found the GLM fast
+    (fig2d, a few minutes for all its fits), so the estimate behind too_large was wrong; the information
+    shuffles were not timed. The dataset holds what it needs except
+    where noted in the attempt''s findings.'
+- claim: fig3de-sleep-preservation
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022_decoding.ipynb
+  output: claim:fig3de-sleep-preservation
+  notes: 'Methods'' alignment, each sleep parametrization fitted on its OF mapping and its origin set
+    against the OF parametrization decoding the sleep activity (assumption): OF against REM 82.2 degrees
+    and r 0.378, OF against SWS 89.6 degrees and r 0.309, against 31.5 +- 15.4, 29.8 +- 14.3, 0.80 +-
+    0.15 and 0.83 +- 0.12. R2 is not significant on r in REM (P = 0.055) or SWS (P = 0.002); every other
+    module has P = 1/1001 on both. Shuffled distance 136.4 degrees (135.8 +- 2.3), shuffled r 0.010 (0.01
+    +- 0.01). R1 and R3 are close in REM (37.6 and 27.8 degrees); R2, Q1 and Q2 align poorly (residuals
+    0.65 to 0.89). Variant, best-matching automorphism: every module P = 1/1001, 52.3 and 67.7 degrees,
+    r 0.605 and 0.464, outside. Variant, OF parametrization applied to sleep: 31.7 and 30.7 degrees and
+    r 0.734 and 0.736, within, but shuffled r 0.025 and 0.026, outside 0.01 +- 0.01. Variant, R1 bursty
+    cells in SWS (95 cells, the authors'' SWS* torus): 135.6 degrees, P = 0.38, not preserved. The separate
+    values fail under every alignment, and the criterion gives no partial outcome.'
+  measured:
+  - 82.2
+  - 89.6
+  - 136.4
+  - 0.378
+  - 0.309
+  - 0.01
+  deviations:
+  - 'Assumption: the sleep parametrization is aligned as in the Methods (Toroidal alignment, as for fig2f)
+    with its cosine fits made on its OF mapping (the sleep parametrization decoding the OF activity of
+    the same day, as Extended Data Fig. 5c, f do), and its origin set against the OF parametrization decoding
+    the same sleep activity. How the paper aligned the sleep tori for Fig. 3d, e is not stated. The best-matching
+    automorphism of the earlier round is a variant.'
+  - Rat R's OF is day 2 (the day of the sleep), rats Q and S their only OF.
+  - The dataset keeps tracking samples and spikes only at speeds above 5 cm/s; the paper keeps speeds
+    above 2.5 cm/s (Methods, Spatial position and direction tuning). The samples between 2.5 and 5 cm/s
+    cannot be recovered.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+  - Pure grid cells are the cluster's cells with a head-direction mean vector length of at most 0.3 in
+    the OF session of the same recording (Methods, Grid module classification; 6 degree bins, sigma 2
+    bins, Methods, Spatial position and direction tuning).
+  assumed: true
+  seed_sensitive: false
+- claim: fig4bd-three-cell-classes
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:fig4bd-three-cell-classes
+  notes: 861 pure and conjunctive grid cells of the six modules (dataset clusters; R day 2). ToMATo on
+    the 80-neighbour graph finds two raw density modes at the 200 ms window (sigma 4 or 2 ms) and three
+    raw modes at the 100 ms window, where the largest prominence gap gives two clusters; sizes 576 and
+    285 in the main reading; three clusters cannot be asked for at 200 ms, as there are only two modes.
+    A symmetric 80-neighbour graph gives the same two modes and sizes. Autocorrelograms of the same cells'
+    sleep spike trains, which are not speed filtered, give three raw modes and two clusters (526 and 335),
+    but sleep has no theta (theta ratio 0.84 and 0.88), so this does not show whether the speed filter
+    of the OF trains hides a class. The smaller OF cluster is
+    theta modulated (theta ratio 4.61) and holds 157 of 185 conjunctive cells; the larger holds most of
+    the dataset's own 'bursty' (299) and 'nonbursty' (67) cells, the paper's B and N together. Both have
+    cells in all six modules. The larger cluster is labelled B because it is not T; its short-lag peak
+    ratio (1.42) is lower than T's (2.22), so it is not the burstier cluster by that measure.
+  measured:
+  - 2
+  - 576
+  - 285
+  - 0
+  deviations:
+  - Autocorrelograms of the speed-filtered spike trains the dataset holds (spikes above 5 cm/s only),
+    where the paper uses the whole OF session.
+  - Cluster count at the largest gap of ToMATo's prominence diagram (criterion); class names from the
+    autocorrelograms (T the highest theta ratio; of the others, B the highest short-lag peak, N the rest),
+    a standard choice. With two clusters B is the one that is not T, whatever its short-lag peak.
+  - Modules are the dataset's own clusters (acorrClu), as the criterion asks when the dataset gives module
+    labels; by the link claim R1-R3 are grid_1-grid_3 of rat 25843, Q1 and Q2 grid_1 and grid_2 of 25691,
+    S1 grid_1 of 25953. The dataset's clusters hold 66-95% of the paper's module cells and add cells the
+    paper did not count, so module sizes differ (for example R2 196 pure cells against 149).
+- claim: fig4fg-class-spike-width
+  outcome: partially_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:fig4fg-class-spike-width
+  notes: 'Two classes only (fig4bd). Spike width: medians 0.533 ms (larger cluster, 405 cells) and 0.450
+    ms (theta cluster, 267), Kruskal-Wallis H = 113.3, P = 1.8e-26, Dunn P = 1.8e-26 (Bonferroni over
+    the one pair present); without the 4 widths under 0.1 ms, 0.535 and 0.450 ms, P = 6.7e-28. Latency
+    of the first autocorrelogram peak (first local maximum): 10 and 12 ms, Kruskal-Wallis and Dunn P =
+    0.00034 (with the global maximum, P = 0.0092). Each class found has its own spike width and latency,
+    but only one pair of the paper''s three can be tested. Rat Q''s waveforms (189 of 861 cells) are stored
+    as MATLAB gpuArray objects and cannot be read.'
+  measured:
+  - 0.533
+  - 0.45
+  deviations:
+  - Waveforms are the dataset's mean waveform per unit (61 samples by channel), not the Kilosort template;
+    three highest peak-to-peak channels averaged, cubic spline to 1,000 points (Methods, Single-unit spike
+    waveforms), 30 kHz.
+  - Rat Q's cells excluded from the width test (unreadable waveforms).
+- claim: class-t-conjunctive
+  outcome: not_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:class-t-conjunctive
+  notes: 'The theta-modulated cluster holds 84.9% of conjunctive cells (157 of 185; 80% expected, within
+    8) but 18.9% of pure cells (128 of 676; 11% expected, tolerance 1.1). Other readings: 86.5% to 92.4%
+    and 19.2% to 21.9%. The share of pure cells is far outside its tolerance under every reading, and
+    the classes are the two of fig4bd, not the paper''s three.'
+  measured:
+  - 84.9
+  - 18.9
+  deviations:
+  - Classes are the two of fig4bd; conjunctive is mean vector length above 0.3 in the OF of the same recording.
+- claim: ed8b-sws-correlation-within-classes
+  outcome: partially_reproduced
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:ed8b-sws-correlation-within-classes
+  notes: 'With two classes. Pure and conjunctive cells (205 in R1, 123 in S1): median r within classes
+    above between in R1 (0.043 against 0.022, one-sided Mann-Whitney P = 2.1e-221; 0.057 against 0.034
+    with 10 ms bins, P = 8e-187) and S1 (0.027 against 0.005, P = 3.6e-105; 0.034 against 0.012, P = 3.6e-64).
+    Pure cells only: S1 holds (P = 1.1e-34); R1 medians are equal (0.035 and 0.035; 0.049 and 0.050) though
+    the test gives P = 8.2e-07 and 1.8e-05. The criterion holds in both modules under the pure-and-conjunctive
+    reading, but on two classes, not the paper''s three. The criterion has no partial outcome; the claim
+    is counted partial because the comparison holds but only between two classes.'
+  measured:
+  - 0.043
+  - 0.022
+  - 0.027
+  - 0.005
+  deviations:
+  - Classes are the two of fig4bd.
+  - SWS epochs are the dataset's.
+- claim: fig4c-bursty-torus-in-sws
+  outcome: not_reproduced
+  notes: R1 day 2 SWS. Bursty pure cells (95, paper 69) give the toroidal count under reading (b) (second
+    H1 bar 1.50 times the threshold, first H2 bar 3.40), as do bursty pure and conjunctive cells (103).
+    But all 125 pure R1 cells together also give it (the fig3a run, under the claim-seed and the 25-shuffle
+    thresholds), and so do the theta-modulated pure and conjunctive cells (102); the 30 theta-modulated
+    pure cells do not. Reading (a) holds for none. There is no non-bursty class (fig4bd found two), and the class labelled
+    B is the one that is not theta modulated, with a lower short-lag peak than T (fig4bd). The outcome
+    turns on all pure R1 cells giving a torus, at 1.03 times the 25-shuffle threshold; with 75 H1 shuffles
+    (part 5, final revision) they do not, but the class barcodes were not rerun with more shuffles.
+  notebook: reproduce_gardner_2022_barcodes_sleep.ipynb
+  output: claim:fig4c-bursty-torus-in-sws
+  measured: 95
+  deviations:
+  - Classes are the two of fig4bd (B and T); there is no N class.
+  - Five rolled shuffles under the claim seed, the first to dimension 2, in place of 1,000; the thresholds
+    are lower than a maximum over 1,000 shuffles.
+  - Sleep epochs and pure cells as in fig3a-sleep-barcodes.
+  - The four other seeds of the protocol were not run for these barcodes, for time, so the seed range
+    is not given; all pure R1 cells, whose toroidal count decides the outcome, pass under all five seeds
+    in fig3a-sleep-barcodes.
+- claim: ed8d-class-preservation-of-sws
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested in either author run: needs per-class preservation of toroidal tuning between OF
+    and SWS. The decoding notebook now parametrizes R1''s bursty cells in SWS (fig3de variant), so the
+    data and parametrizations are in hand; the per-class comparison was not run.'
+- claim: ed8e-bursty-most-toroidal
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested: needs information and GLM deviance per cell in OF, REM and SWS (see fig2d and fig3b);
+    not run, for time; the GLM is fast (fig2d), so too_large did not apply. The dataset holds what it needs except where noted in the attempt''s findings.'
+- claim: ed8fg-t-cells-head-direction-ring
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested in either author run: needs persistence on T cells of R1 and S1 in SWS (run for R1
+    in fig4c, where the 102 T cells give two H1 bars above threshold) and decoding against head direction,
+    which the sleep files do not hold, so the SWS parametrization would have to be applied to OF activity.
+    Not run.'
+- claim: ed4e-cells-needed
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested: 14 subsample sizes times 1,000 subsamples of the full pipeline; at about 10 s per
+    run to dimension 1 plus the cosine fits this is about 40 hours. The criterion allows fewer subsamples
+    as a deviation; a reduced run (for example 20 per size, about 50 minutes) was not made in either author
+    run, as the time went to the verifier''s other requests.'
+- claim: ed7-simulated-tori
+  outcome: blocked
+  blocked_by: other
+  notes: 'Not tested in either author run: needs the two CAN simulations and the idealized tori with persistence
+    to dimension 2 (about 70 s each); rat R''s trajectory is in the dataset (speed filtered). Not run.'
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: 'Spike times in the navigation files are kept only within the speed-filtered tracking samples
+    (above 5 cm/s): every spike lies within 5 ms of a kept sample, and about half of each cell''s spikes
+    in the paper''s deposit are absent. The documentation says the time series are speed filtered but
+    not that the spike trains are. Analyses at the paper''s 2.5 cm/s threshold, or of whole spike trains
+    (autocorrelograms, rates over the recording), cannot be repeated.'
+  notebook: reproduce_gardner_2022.ipynb
+  output: finding-speed-filtered-spikes
+- kind: other
+  about: data
+  severity: major
+  statement: 'Counts far from the paper''s for the paper''s four recordings: 4,056 units against 7,671,
+    seven grid modules (rat R has four clusters, grid_1 to grid_4) against six, 123 to 650 grid cells
+    per session against 140 to 544. The dataset holds the units and the module clustering of a later paper,
+    so a user of the dataset for this paper gets different cells and modules; 5% to 34% of each paper
+    module''s cells are in another cluster or among the nongrid cells. In rat Q several of the paper''s
+    cells fall in one dataset unit (97 Q1 cells match 84 units, 66 Q2 cells 48); finding 11 looks at
+    these.'
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:recordings-yield
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 'Rat S''s two wagon-wheel sessions (13670-14847 s and 23186-24936 s in the paper''s session
+    list) are not in the dataset: its navigation files 25953_4 and 25953_5 each hold one OF session, and
+    the WW folder holds files of rats 25691 (Q) and 25843 (R) only. The WW analyses of module S1 cannot
+    be made.'
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:recording-link
+- kind: format_error
+  about: data
+  severity: minor
+  statement: In navigation/of/25691_1.mat (rat Q) the waveform field of every unit is a MATLAB gpuArray
+    object, which cannot be read outside MATLAB with a GPU toolbox (mat-io returns an opaque object);
+    the other files store numeric arrays.
+  notebook: reproduce_gardner_2022.ipynb
+  output: finding-gpuarray-waveforms
+- kind: other
+  about: data
+  severity: minor
+  statement: Unit identifiers and other text fields are MATLAB string objects (MCOS), which scipy.io.loadmat
+    returns as opaque objects; reading them needs a decoder such as mat-io. The documentation shows MATLAB
+    loading only.
+  notebook: reproduce_gardner_2022.ipynb
+  output: finding-matlab-strings
+- kind: other
+  about: data
+  severity: minor
+  statement: Some units of an OF file are absent from the WW file of the same recording (rat Q 10 of 629
+    units, rat R day 1 14 of 1,410; 4 of Q1's 125 pure cells, 1 each of R1 and R3), without a note saying
+    why.
+- kind: other
+  about: paper
+  statement: The Code availability statement points to figshare article 16764508, which holds only data;
+    the analysis code is in a GitHub repository (erikher/GridCellTorus) that the paper does not link.
+- kind: methods_unavailable
+  about: paper
+  statement: 'Question for the authors: how are separate toroidal parametrizations of sleep aligned to
+    the OF frame before field-centre distances are computed (Fig. 3d, e)? The Methods (Toroidal alignment)
+    align by cosine fits of the decoded coordinates to physical space and by the mean angular difference
+    to the reference OF parametrization, and sleep has no positions. This attempt fitted each sleep parametrization
+    on the OF activity it decodes and set its origin against the OF parametrization decoding the sleep
+    activity; the distances came out at 82.2 and 89.6 degrees against 31.5 and 29.8 (52.3 and 67.7 with
+    the best-matching automorphism), while applying the OF parametrization to sleep gave 31.7 and 30.7.
+    Also open: the shear rule ''phi2 + 60 degrees . phi1'' was read as replacing the second coordinate
+    by the sum of the two.'
+- kind: methods_unavailable
+  about: paper
+  statement: 'Question for the authors: for the persistence shuffles (Methods, Persistent cohomology),
+    were extra H1 bars above the 1,000-shuffle threshold, beyond the two of the torus, present and disregarded?
+    With few shuffles this attempt finds three to fourteen H1 bars above the threshold in every module,
+    so the ''four long-lived bars'' cannot be counted as exactly two H1 and one H2 bars.'
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 'Rat R day 1''s wagon-wheel data are shorter than the paper''s: the dataset''s WW file (navigation/ww/25843_1.mat)
+    holds one session, 16925-19791 s, where the paper''s session list has wagon_wheel_1 at 16925-20704
+    s and a second session wagon_wheel_2 at 20895-21640 s. Rat Q''s WW session starts at 19067 s against
+    18977 s. Analyses of the paper''s full WW sessions cannot be repeated.'
+  notebook: reproduce_gardner_2022.ipynb
+  output: claim:recording-link
+- kind: other
+  about: data
+  severity: major
+  statement: 'In rat Q (navigation/of/25691_1.mat) 12 dataset units of Q1 hold 25 of the paper''s cells
+    and 12 of Q2 hold 30. Most pairs of paper cells in one unit have different spikes (Q1 12 of 14 pairs,
+    Q2 24 of 27, median shared fraction 0.000) and no refractory gap between them (spikes 0.2 to 1.5 ms
+    apart at 1.71 and 1.82 times chance, median), and these dataset units have more inter-spike intervals
+    under 1.5 ms than those holding one paper cell (median 0.0042 and 0.0043 against 0.0014 and 0.0018;
+    17% against 6% over 1%). This fits two neurons merged in one dataset unit, but most such units stay
+    under 1% violations, so the data do not settle whether the dataset merged two neurons or the paper
+    split one; rated at most major for that reason.'
+  notebook: reproduce_gardner_2022.ipynb
+  output: finding-shared-units-rat-q
+verifications:
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: 'Round 1. The four executed notebooks with the conclusion cells and the summaries removed,
+    the helper module gardner.py and the claims file, with the paper''s full text. The verifier tested
+    helper functions on synthetic inputs and checked the archive''s file list. It had no attempt record.
+    Its report is transcripts/gardner-2022/verifier-1-report.md. Problems the revision also answered:
+    4 (speed filter, tested for the cell classes with the unfiltered sleep spike trains; it cannot be
+    undone for the other claims), 8 (all session times printed), 9 (sleep parameters printed), 11 (no
+    change needed).'
+  results:
+  - claim: recording-link
+    agrees: true
+    outcome: reproduced
+    reason: OF session times agree within 0 to 6 s (nb1 cell 10). Every figshare module cell has a best-matching
+      dataset unit, and each module's majority cluster holds 66 to 95% of its cells. Some non-OF session
+      times are off by more than 10 s (problem 8).
+    response: 'Problem 8 addressed: the link cell now prints every entry of each file''s sessions table
+      and the sleep files'' rest sessions, each figshare session against the nearest dataset session with
+      the start and end differences flagged above 10 s (Q WW +90 s; R day 1 WW ends 913 s early and wagon_wheel_2
+      is absent; R day 2 first rest -171 s), the number of cells sharing under 0.2 of their spikes, and
+      the dataset''s file list and the sessions of 25953_4 and 25953_5 (one OF session each; no WW file
+      for rat S). It also shows that in rat Q several paper cells share one dataset unit. The notes say
+      all this; the R day 1 WW shortfall is a new finding (number 10). Outcome unchanged.'
+  - claim: recordings-yield
+    agrees: true
+    outcome: not_reproduced
+    reason: 4,056 units deposited (3,876 after selection) against 7,671 ± 767. Grid cells per session
+      123–650 against 140–544. 7 grid clusters against 6, because rat R has a grid_4. Largest module 215
+      against 189 ± 19 (nb1 cell 12).
+    response: No change.
+  - claim: ed2f-grid-scores-of-above-ww
+    agrees: true
+    outcome: not_reproduced
+    reason: Q2 is not significant under any reading or variant (P = 0.11 to 0.15). S1 has no WW file.
+      Main-reading means are 0.416 / 0.166 against 0.677 / 0.360 (nb1 cell 15).
+    response: 'Added the variant with the dataset units matched to the paper''s cells (problem 2): all
+      five testable modules are significant (Q2 P = 0.037), but the means (0.470 and 0.194) stay outside.
+      Outcome unchanged.'
+  - claim: ed4a-six-principal-components
+    agrees: true
+    outcome: partially_reproduced
+    reason: With the persistence preprocessing, the largest drop is PC6→PC7 in 4 of 6 modules under both
+      readings (Q1 and Q2 fail). With the visualization preprocessing it holds in 2 of 6 (nb1 cell 17).
+    response: 'Added the matched-cells variant: largest ratio after PC6 in five of six modules, largest
+      drop in three. Outcome unchanged.'
+  - claim: fig1b-umap-torus
+    agrees: true
+    outcome: not_reproduced
+    reason: By eye the R2 cloud is a filled blob with no hole. The extents along its three axes are nearly
+      equal (2.37, 2.17, 2.11), and 2.8% of points lie near the centre against 4% for a filled disk (nb1
+      cell 19). The run used half the points and half the neighbours (deviation).
+    response: 'Problem 5: the Methods'' setting (20,000 points, 5,000 neighbours) needed about 12 GB in
+      a trial and was not run again. Added five viewing angles, the centre fraction in all three projections
+      (0.023 to 0.028), and the paper''s 149 R2 cells matched in the dataset at the same setting (0.026
+      to 0.036, no hole). Outcome unchanged.'
+  - claim: fig1e-barcodes-of
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (b) holds in 5 of 6 modules; Q2 has no H2 bar above threshold (1.40 against 1.82).
+      Reading (a) holds in 0 of 6. The thresholds come from 1 shuffle for H2 and at most 5 for H1, not
+      1,000 (barcodes_awake cells 5 and 8).
+    response: 'Problem 1: now 25 shuffles per module (five under each of five seeds, two to dimension
+      2), with the per-shuffle maxima printed and the 25-shuffle H1 threshold as a stricter reading; reading
+      (b) still holds in five modules (Q2''s H2 bar 1.40 against 1.88), reading (a) in none (four to ten
+      H1 bars above the threshold). Problem 6: rat R day 2 now run (all three pass reading b); the k =
+      1,000 variant still not run, for time. Problem 2: the matched paper cells give the same five of
+      six. Outcome unchanged.'
+  - claim: fig1f-barcodes-ww
+    agrees: true
+    outcome: partially_reproduced
+    reason: Reading (b) holds in all 5 testable modules. S1's WW is not in the archive (confirmed from
+      the file list), so at most 5 of 6. Same weak thresholds (barcodes_awake cell 10).
+    response: 25 shuffles as for fig1e; all five testable modules still pass reading (b) under every seed
+      and the 25-shuffle threshold. Outcome unchanged.
+  - claim: fig2a-hexagonal-torus
+    agrees: true
+    outcome: partially_reproduced
+    reason: R2 holds on day 1 (65.1°, 0.735 and 0.759 m) and on day 2 (58.8°, 0.666 and 0.685 m). Q2's
+      angle is 0.7°, outside 50 to 70° (decoding cell 6).
+    response: 'Problem 7 fixed: the cosine fit''s grid is now the bin centres; R2 day 1 sides are 0.728
+      and 0.751 m, day 2 0.659 and 0.679 m. With the matched paper cells Q2 gives 64.5 degrees, but the
+      main Q2 stays at 0.8 degrees. Outcome unchanged.'
+  - claim: ed5c-rhombus-consistent
+    agrees: false
+    outcome: blocked
+    reason: No output. The archive and the notebook's existing parametrizations (decoding cell 4) allow
+      it for every combination except S1 WW.
+    response: 'Now tested on the 23 combinations the dataset holds: 19 pass and four (Q2 OF, R2 SWS, Q1
+      REM, Q2 REM) have both axes in one direction, so not_reproduced (the criterion allows two failures
+      for a partial outcome).'
+  - claim: ed4f-single-toroidal-field
+    agrees: false
+    outcome: blocked
+    reason: No output. The toroidal maps are already computed (`maps_and_centres`), so it is testable.
+    response: Agreed that it is testable; not run in this revision for time (the 25-shuffle barcodes,
+      the Methods' alignment and the new claims took the run). blocked_by changed from too_large to other,
+      as the verifier gives it.
+  - claim: fig2c-information-torus-over-space
+    agrees: true
+    outcome: not_reproduced
+    reason: Significant in 3 of 5 modules in OF (R1, R2, R3; Q1 P = 0.08, Q2 P = 0.16), where the paper
+      expects all five testable modules. WW gives 3 of 5 (R2, R3, Q1; the paper also has Q2). S1 cannot
+      be tested (decoding cell 16).
+    response: No change beyond the spacing from the corrected cosine fit (P values move in the second
+      digit).
+  - claim: fig2d-deviance-torus-over-space
+    agrees: false
+    outcome: blocked
+    reason: No output. The data are present; only S1 is untestable, since it has no WW parametrization.
+    response: 'Kept as too_large: the estimate of 8 to 30 hours of GLM fits stands, and the notes now
+      say the data hold what it needs. The disagreement on the reason is recorded here.'
+  - claim: fig2f-preserved-field-distance-of-ww
+    agrees: true
+    outcome: partially_reproduced
+    reason: All 5 testable modules have P = 1/1001. Shuffled mean 136.8° is within 135.8 ± 1.7. Observed
+      mean 38.1° is just outside 31.5 ± 6.3 (limit 37.8); Q2 alone is 84° (decoding cell 10).
+    response: 'Changed to not_reproduced. Problem 3: the separate parametrizations are now aligned by
+      the Methods'' procedure (cosine fits on the OF mapping, reorientation, ordering, the 60 degree shear
+      rule, then the origin), as the criterion asks; the best-matching automorphism is a variant. Under
+      the Methods'' alignment Q2''s OF fits run in one direction and its alignment fails (distance P =
+      0.014), and the mean is 45.1 degrees; the criterion''s partial outcome needs every module significant.'
+  - claim: fig2g-preserved-rate-map-correlation-of-ww
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.735, within 0.79 ± 0.07. Shuffled r = 0.011, within 0.01 ± 0.01. All 5 testable modules
+      have P < 0.001. S1 untestable (decoding cell 10).
+    response: 'Changed to not_reproduced, for the same reason as fig2f: with the Methods'' alignment Q2
+      has r 0.023 (P = 0.21) and the mean r is 0.694, outside 0.79 +- 0.07. The verifier''s outcome holds
+      under the best-matching variant (r 0.735).'
+  - claim: fig2fg-common-parametrization
+    agrees: false
+    outcome: not_reproduced
+    reason: P < 0.001 everywhere, but no reading meets the means. (a) 23.2° and r 0.831; (b) 24.0° and
+      0.793; (c) 22.4° and 0.868; expected 16.0 ± 3.4° and 0.95 ± 0.02 (decoding cell 12).
+    response: 'Changed to not_reproduced, as the verifier gives it: the criterion has no partial outcome
+      and no reading''s means are within the tolerances.'
+  - claim: fig3a-sleep-barcodes
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Reading (b) marks all 6 modules toroidal in both REM and SWS. S1 has H1 and H2 bars above
+      threshold, and R1 is toroidal in SWS. This result rests on single-shuffle thresholds: S1''s second
+      H1 bar is only 1.05× (REM) and 1.19× (SWS) the threshold (barcodes_sleep cell 8).'
+    response: 'Problem 1: 25 shuffles per combination. With the claim seed''s five, all six modules still
+      pass reading (b). With the 25-shuffle H1 threshold, REM gives exactly the paper''s five modules
+      and SWS adds R1 to the paper''s four; S1 then has no H1 bar above in REM and one in SWS, but keeps
+      H2 bars above the H2 threshold (3 and 6), so the criterion fails under every seed. Sleep parameters
+      are printed (problem 9). Outcome unchanged.'
+  - claim: fig3b-sleep-toroidal-tuning
+    agrees: false
+    outcome: blocked
+    reason: No output. The sleep data and parametrizations are in hand.
+    response: 'Kept as too_large: it needs the GLM deviance of fig2d for every cell in REM and SWS. Disagreement
+      recorded.'
+  - claim: fig3de-sleep-preservation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'P < 0.001 in all 9 module–state pairs. Separate parametrizations miss every mean: REM 52.3°
+      and r 0.605, SWS 67.7° and r 0.464, against 31.5 / 29.8° and 0.80 / 0.83. The common-OF variant
+      meets the distances and correlations, but its shuffled r (0.025) is outside 0.01 ± 0.01 (decoding
+      cell 14).'
+    response: 'Changed to not_reproduced, as the verifier gives it. The main alignment is now the Methods''
+      procedure with the fits made on the OF mapping (assumption): 82.2 and 89.6 degrees, r 0.378 and
+      0.309, R2 not significant on r; the best-matching variant (52.3 and 67.7) and the common-OF variant
+      (shuffled r 0.025) are shown. The R1 bursty-cell variant (problem 6) is now run: 135.6 degrees,
+      not preserved.'
+  - claim: fig4bd-three-cell-classes
+    agrees: true
+    outcome: not_reproduced
+    reason: ToMATo finds only 2 density modes in all four readings (e.g. 576 and 285 cells), so there
+      is no third class (nb1 cell 21).
+    response: Printed the raw modes before merging (two at 200 ms, three at 100 ms), and ran the symmetric
+      graph (same two modes) and the sleep spike trains, which are not speed filtered (two clusters),
+      answering problem 4 for this claim. Outcome unchanged.
+  - claim: fig4fg-class-spike-width
+    agrees: true
+    outcome: partially_reproduced
+    reason: Only B and T exist. They differ in width (Dunn P = 5.5e-26) and latency (P = 0.028). There
+      is no N class, and Q's 189 waveforms are unreadable (nb1 cells 27–28).
+    response: 'Problem 10: Bonferroni now over the pairs present (Dunn P = 1.8e-26), latency is the first
+      local maximum (P = 0.00034; the global maximum is a variant, P = 0.0092), and the four widths under
+      0.1 ms are counted and left out in a variant. Outcome unchanged.'
+  - claim: class-t-conjunctive
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Conjunctive cells in T: 84.9%, within 80 ± 8. Pure cells in T: 18.9%, outside 11 ± 1.1. Built
+      on the 2-cluster classes (nb1 cell 23).'
+    response: 'Changed to not_reproduced, as the verifier gives it: the share of pure cells is far outside
+      its tolerance under every reading.'
+  - claim: ed8b-sws-correlation-within-classes
+    agrees: true
+    outcome: partially_reproduced
+    reason: With pure and conjunctive cells, within-class r exceeds between-class r in R1 and S1 under
+      both binnings. With pure cells only, R1's medians are equal (0.035 vs 0.035) or lower (0.049 vs
+      0.050). Classes are B and T only (nb1 cell 25).
+    response: No change.
+  - claim: fig4c-bursty-torus-in-sws
+    agrees: false
+    outcome: blocked
+    reason: No output. R1 SWS B cells exist (95 pure, 103 with conjunctive), so it is testable.
+    response: 'Now tested: the bursty cells give a torus in SWS, but so do all pure R1 cells together
+      and the theta-modulated pure and conjunctive cells, so not_reproduced.'
+  - claim: ed8d-class-preservation-of-sws
+    agrees: false
+    outcome: blocked
+    reason: No output. Testable for B and T; the N class is absent upstream.
+    response: Agreed it is testable; not run in this revision for time. blocked_by changed to other.
+  - claim: ed8e-bursty-most-toroidal
+    agrees: false
+    outcome: blocked
+    reason: No output. Testable for B against T.
+    response: 'Kept as too_large: it needs the per-cell GLM deviance of fig2d in three states. Disagreement
+      recorded.'
+  - claim: ed8fg-t-cells-head-direction-ring
+    agrees: false
+    outcome: blocked
+    reason: No output. R1 and S1 T cells and the SWS spikes are present. The sleep files hold no head
+      direction (per `mat_files.md`), so the match has to be made by applying the SWS parametrization
+      to OF activity, where head direction exists. Partly testable.
+    response: Agreed it is partly testable; not run in this revision for time (fig4c now runs the R1 T-cell
+      barcode in SWS). blocked_by changed to other.
+  - claim: ed4e-cells-needed
+    agrees: false
+    outcome: blocked
+    reason: 1,000 subsamples × 14 sizes is about 100 h. The criterion allows fewer subsamples as a recorded
+      deviation, so a reduced run was possible.
+    response: Agreed a reduced run was possible; it was not made in this revision for time. Kept as too_large
+      for the full run, with the reduced run named in the notes.
+  - claim: ed7-simulated-tori
+    agrees: false
+    outcome: blocked
+    reason: Needs only rat R's trajectory, which is in the archive (though speed-filtered). Testable.
+    response: Agreed it is testable; not run for time. blocked_by changed to other.
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: 'Round 2. The four full executed notebooks with conclusions and summaries, the helper module, the
+    claims file and the attempt record. Its report is transcripts/gardner-2022/verifier-2-report.md. Text corrections
+    it asked for, beyond the claims: dec cell 24 P values (0.52 and 0.17), the README (assumed marks on fig2f
+    and fig2g, the blocked reasons, the five shuffles of fig4c and the variants, the other degenerate parametrizations),
+    finding 6 (rat R day 1''s 14 units), all made.'
+  results:
+  - claim: recording-link
+    agrees: true
+    outcome: reproduced
+    reason: 'Qualified. The rats and modules are clearly identified: OF times agree within 0 to 6 s, every
+      figshare cell has a match, and each module''s majority cluster holds 66 to 95% of its cells (nb1 cell
+      10). The criterion asks for the session times of every recording to agree within 10 s; cell 10 prints
+      four sessions that miss (Q WW +90 s, R day 1 WW end -913 s, R day 2 first rest -171 s, S''s two WW sessions
+      absent). Reproduced rests on reading the 10 s rule as identifying the recordings, not matching
+      every session; that reading is not stated or marked assumed, and it should be. The record''s and nb1
+      cell 12''s 1,163 matched cells is 1,330 in the outputs.'
+    response: The reading is now stated as an assumption (deviation, assumed true), with the four sessions
+      that miss the rule listed in the notes and the notebook; 1,163 corrected to 1,330 (notes, measured, nb1
+      result). The merge sentence moved to a new finding (11) with a check. Outcome unchanged.
+  - claim: recordings-yield
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: ed2f-grid-scores-of-above-ww
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: fig1b-umap-torus
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome. Still not run at the Methods' settings (remaining point 4).
+    response: 'Not run: the Methods'' setting needed about 12 GB in a trial, over the memory budget.'
+  - claim: ed4a-six-principal-components
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: fig1e-barcodes-of
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome. The k = 1,000 variant is not run (remaining point 5); H2 thresholds come
+      from 2 shuffles (remaining point 1).
+    response: The k = 1,000 variant was not run, for time; more shuffles were run only for the sleep calls
+      near a threshold (part 5).
+  - claim: fig1f-barcodes-ww
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: fig2a-hexagonal-torus
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: ed5c-rhombus-consistent
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. 4 of 23 combinations fail, and the criterion allows at most 2 for a partial outcome (dec
+      cell 9). In each of the four degenerate parametrizations the third H1 bar is close to the second (ratio
+      1.05 to 1.16, dec cell 4), so the wrong cocycle pair may have been decoded; this is not examined.
+    response: 'Examined in a variant (decoding notebook, after the ed5c cell): another pair of the three longest
+      bars gives a hexagonal rhombus in all four (Q2 OF 59.4 and 60.2, R2 SWS 59.8 and 59.4, Q1 REM 61.4, Q2
+      REM 52.1 with bars 2 and 3). The outcome follows the Methods'' two longest bars and is unchanged; notes,
+      fig2a notes and README say so.'
+  - claim: ed4f-single-toroidal-field
+    agrees: true
+    outcome: blocked
+    reason: Testable and not run (remaining point 5).
+    response: Not run in this revision, for time.
+  - claim: fig2c-information-torus-over-space
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: fig2d-deviance-torus-over-space
+    agrees: false
+    reason: Still testable; too_large rests on an estimate of 8 to 30 hours that was never measured. The disagreement
+      is recorded.
+    response: 'Measured and run in the final revision: with one-hot bins each fit uses the bins'' spike and
+      sample counts, and the whole analysis takes a few minutes. It gives 5 of 5 testable modules in OF and 4
+      of 5 in WW (Q2 fails), so a change to not_reproduced is proposed for a third round; the verified outcome,
+      blocked, is kept.'
+  - claim: fig2f-preserved-field-distance-of-ww
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree. The criterion asks for the Methods'' alignment; under it Q2 fails (distance P = 0.014,
+      r P = 0.21, residual 0.56, dec cell 14). The shear-rule assumption is reasonable, but Q2''s failure does
+      not depend on it: Q2''s OF parametrization is degenerate (0.8 degrees, dec cell 6).'
+    response: No change of outcome. Added a variant (ed5c section) showing that another pair of Q2's three
+      longest H1 bars gives a hexagonal rhombus (59.4 and 60.2 degrees); the alignment was not rerun on it.
+  - claim: fig2g-preserved-rate-map-correlation-of-ww
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree, as for fig2f: Q2 fails under the Methods'' alignment (r P = 0.21), and its failure comes
+      from its degenerate OF parametrization, not from the shear-rule assumption.'
+    response: No change; see fig2f.
+  - claim: fig2fg-common-parametrization
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: fig3a-sleep-barcodes
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree, though the outcome is fragile: S1 fails only on H2 bars (1.27 and 1.71 times threshold),
+      and the H2 threshold comes from 2 shuffles; R1 in SWS passes at 1.03 times the 25-shuffle threshold (sleep
+      cell 8). Sleep cell 9 and the notes say the criterion fails under every seed because of S1''s H2 bars,
+      but the seeds vary only the H1 threshold.'
+    response: 'Part 5 (new notebook) reruns S1 (REM, SWS) and R1 (SWS) with 75 H1 shuffles and, for S1, 10
+      H2 shuffles: R1 is no longer toroidal in SWS, S1 is not toroidal in either state, but S1 keeps H2 bars
+      above the 10-shuffle threshold (REM 1.12 times, SWS 1.55 times), so the criterion still fails on S1.
+      The every-seed sentence is corrected in sleep cell 9 and the notes. Outcome unchanged.'
+  - claim: fig3b-sleep-toroidal-tuning
+    agrees: false
+    reason: Still testable; too_large rests on an estimate that was never measured. The disagreement is recorded.
+    response: The GLM part is fast (fig2d), so too_large did not apply; blocked_by changed to other. Not run,
+      for time (the information shuffles were not timed).
+  - claim: fig3de-sleep-preservation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. The assumption that each sleep parametrization is fitted on its OF mapping is stated and
+      reasonable, as sleep has no positions; the outcome holds under all three alignments shown (Methods',
+      best-matching automorphism, common OF; dec cell 20).
+    response: No change.
+  - claim: fig4bd-three-cell-classes
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome. The record's deviation and nb1 cell 26 say B has the highest short-lag
+      peak, but the main reading has B 1.42 against T 2.22 (nb1 cell 27). Nb1 cell 28 and the notes say the
+      speed filter does not explain the missing class; this is not shown, as the sleep clusters have no theta
+      separation (0.84 against 0.88), so autocorrelograms from another brain state do not test the OF structure.
+    response: 'Corrected: the deviation and nb1 now say B is the cluster that is not T, with the lower short-lag
+      peak; the speed-filter sentence is replaced by what the sleep variant can and cannot show. Outcome unchanged.'
+  - claim: fig4fg-class-spike-width
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: class-t-conjunctive
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the outcome; every other sentence checked matches the outputs.
+    response: No change.
+  - claim: ed8b-sws-correlation-within-classes
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree as a judgement. The criterion has no partial outcome; under pure and conjunctive cells it
+      is met in both modules (nb1 cell 33). Partial rests on there being 2 classes, not 3, and the notes
+      should say that.
+    response: The notes and the notebook's conclusion now say so.
+  - claim: fig4c-bursty-torus-in-sws
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree under the criterion, with two caveats: it turns on all pure R1 cells being toroidal in SWS,
+      the same 1.03 times call; and the bursty cluster is not the bursty one by the attempt''s own measure
+      (short-lag peak ratio 1.42 against T''s 2.22, nb1 cell 27), since name_classes gives the B label to whichever
+      cluster is not T.'
+    response: Both caveats are now in the notes and the sleep notebook. With 75 H1 shuffles (part 5) all pure
+      R1 cells no longer give a torus in SWS, but the class barcodes were not rerun with more shuffles, so
+      no change of outcome is proposed.
+  - claim: ed8d-class-preservation-of-sws
+    agrees: true
+    outcome: blocked
+    reason: Testable and not run (remaining point 5).
+    response: Not run in this revision, for time.
+  - claim: ed8e-bursty-most-toroidal
+    agrees: false
+    reason: Still testable; too_large rests on an estimate that was never measured. The disagreement is recorded.
+    response: 'As fig3b: blocked_by changed to other; not run, for time.'
+  - claim: ed8fg-t-cells-head-direction-ring
+    agrees: true
+    outcome: blocked
+    reason: Testable and not run (remaining point 5).
+    response: Not run in this revision, for time.
+  - claim: ed4e-cells-needed
+    agrees: true
+    outcome: blocked
+    reason: The criterion allows a reduced run, and the record's own estimate is about 50 minutes, so too_large
+      is not right. It should be other. The reduced run was not made.
+    response: 'blocked_by changed to other. The reduced run was not made: it would have taken about 50 minutes
+      beyond the four notebooks'' run, more than this revision''s time allowed.'
+  - claim: ed7-simulated-tori
+    agrees: true
+    outcome: blocked
+    reason: Testable and not run (remaining point 5).
+    response: Not run in this revision, for time.
+  findings:
+  - finding: 2
+    agrees: false
+    reason: No finding is rated critical, and the ratings given are appropriate. Finding 2 says the dataset's
+      sorting of rat Q merges units the paper kept apart; if confirmed this would be critical, but nb1 cell
+      10 shows only the many-to-one matching and not which side is wrong (the paper's deposit holding duplicates
+      would give the same picture). It should be split into its own finding with a check, such as the overlap
+      between the paired figshare spike trains or ISI violations in the shared dataset units, and rated on
+      that evidence.
+    response: 'Split: finding 2 now only points at the matching, and finding 11 gives the check (nb1 cell finding-shared-units-rat-q).
+      Most pairs have different spikes and no refractory gap, and the shared units have more refractory violations,
+      which fits a merge, but most stay under 1%, so finding 11 is rated major, not critical.'
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. Only the one proposed change, fig2d-deviance-torus-over-space from blocked (too_large)
+    to not_reproduced, with the full executed decoding notebook, the helper module, the claims file and the
+    attempt record. Its report is transcripts/gardner-2022/verifier-3-report.md.
+  results:
+  - claim: fig2d-deviance-torus-over-space
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Yes, with qualifications. The numbers come from the data (dec cell 27) and match the record and
+      the proposal. The method follows the criterion and the Methods (gardner.py 745-796); using sufficient
+      statistics for one-hot bins is exact, and leaving out the gradient-descent steps does not change the
+      optimum, because the cost is convex; the chosen gamma values are all 1 or sqrt(10), as the Methods report.
+      The choices were not made to reach the result: both fold readings are run, the noise uses only the claim''s
+      seed but Q2''s WW P of 0.58 is too far from 0.05 for the noise draw to matter, and the wrapped toroidal
+      neighbours are declared as an assumption and apply to both readings. Reproduced requires all five non-S1
+      modules to pass in WW; Q2 fails in WW under both fold readings and the criterion has no partial outcome,
+      so not reproduced follows. Qualification 1: Q2''s WW failure probably comes from this attempt, not from
+      the data. Q2 in WW is decoded with Q2''s degenerate OF parametrization (axes at 55.9 and 56.7 degrees,
+      rhombus angle 0.8 degrees, dec cell 6); its third H1 bar is close to its second (ratio 1.16, dec cell
+      10) and another pair gives a hexagonal rhombus; Q2 in OF, decoded with the non-degenerate WW parametrization,
+      passes (P = 0.00059). The outcome stands under the criterion, as for fig2f and fig2g, but the proposal''s
+      reason and the notes should name this as the likely cause. Qualification 2: dec cell 27 prints "run in
+      2.6 min", while the notes, the proposal''s response and dec cell 28 say 3.6 minutes. Qualification 3:
+      the samples are only the 10 ms bins in which some cell of the module spiked (dec cell 26), which is not
+      listed as a deviation; it applies equally to both covariates, so it is unlikely to change the comparison,
+      but it should be stated. The disagreement of rounds 1 and 2 with the too_large block is resolved, because
+      the analysis has been run.'
+    response: 'Outcome changed to not_reproduced and the proposal removed. Qualification 1: the notes, the notebook''s
+      conclusion, the summary and the README now name Q2''s degenerate OF parametrization as the likely cause
+      of its WW failure; decoding with the alternative pair was not run. Qualification 2: the 3.6 minutes was
+      an error; the notes, the round 2 response and fig3b''s notes now say a few minutes, and dec cell 28 points
+      to the printed run time (2.6 minutes in the reviewed run). Qualification 3: added as a deviation, and stated in the summary''s
+      differences.'

@@ -1,0 +1,1145 @@
+# Claims for Schneider, Kemper, Emmerling, De Martino & Goebel (2019), PNAS 116(13), "Columnar
+# clusters in the human motion complex reflect consciously perceived motion axis".
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by Europe PMC (PMC6421420, open access JATS), main
+# text, figure legends and Materials and Methods, with the SI Appendix (pnas.1814504116.sapp.pdf,
+# 28 pages, SI Materials and Methods, SI Results, SI Discussion, Figs. S1 to S13 legends, Tables
+# S1 to S4) from PMC's open-data files. The main-text reference list is not in the text; refs 43
+# and 44 (data and scripts) were identified from the SI and the code repository's README. The main
+# PDF is not under paper/, so numbers drawn only in main figures (Fig. 3B intervals, Fig. 4D
+# intervals) cannot be read.
+#
+# Code read: github.com/MSchnei/motion_quartet_scripts at commit 68aa2c40b00cd66d78f1c6f73f02d5ddc1e8237a
+# (2019-02-27), archived as Zenodo record 1489246. It holds the PsychoPy stimulus scripts
+# (MotionQuartet/ambiguous.py and unambiguous.py, the hMT+ localizer, the random dot motion
+# scripts for control experiments I and II) and the preprocessing scripts per subject and
+# session (BrainVoyager slice scan time correction and high-pass filtering with a GLM Fourier
+# basis of 5 cycles, SPM12 motion correction, FSL topup, FLIRT and FNIRT). It holds no code for
+# the statistics (GLMs, permutation tests, correlations, grid sampling, Meng's test). The pRF
+# analysis uses the authors' pyprf_feature (Zenodo 10.5281/zenodo.1401465) and ViFiCov (Zenodo
+# 10.5281/zenodo.1401468). The SI states that "Where not specified otherwise, default settings
+# were used" for BrainVoyager 20.0, SPM 12 and FSL 5.0; criteria below take software defaults
+# from that sentence where the Methods are silent.
+#
+# Data the paper used (SI Materials and Methods). Nine participants were scanned at 7 T; S2, S4,
+# S5 and S6 were excluded, leaving five analysed subjects, S1, S3, S7, S8 and S9 (3 females,
+# 23 to 28 years). Per subject, over two sessions on separate days, 3 hMT+ localizer runs
+# (1.6 mm isotropic, TR 2 s, 240 volumes; moving against static dots in left, central and right
+# apertures), 5 to 6 runs of the ambiguous motion quartet (Experiment 1; 0.8 mm isotropic, TR
+# 2 s, 300 volumes; 40 s quartet blocks and 16 s flicker baseline; the subject reports the
+# perceived axis, horizontal or vertical, by button press, the button mapping swapped between
+# sessions) and 5 to 6 runs of the physical motion quartet (Experiment 2; 300 volumes; 40 s
+# blocks in which the motion axis alternates every 10 s, subjects again pressing buttons), with
+# T1w and PDw MPRAGE anatomicals (0.6 mm). Control experiment I (axis-of-motion tuning, S1 and
+# S3, 3 runs of 204 volumes, four motion axes), control experiment II (horizontal and vertical
+# dot motion in a matched square annulus aperture, S1, S3 and S9, third session, 5 to 8 runs of
+# 222 volumes) and control experiment III (pRF mapping, S3 and S7, fourth session, 6 runs of 172
+# volumes, TR 3 s). The measured variables are BOLD time series, the button-press times that
+# define horizontal and vertical perceptual periods, and stimulus timing.
+#
+# The paper deposited its data as BIDS nifti files on Zenodo (10.5281/zenodo.1489227). EBRAINS
+# WQQ0-PSR (doi 10.25493/WQQ0-PSR) carries the paper's title and abstract and names the Zenodo
+# record as its data descriptor; it is meant to hold the same deposit. Whether it holds the
+# control sessions, the button-press logs and the anatomical segmentations is the author's to
+# find. The hMT+ delineation was drawn by hand on the inflated surface and the segmentation was
+# polished by hand (SI, ROI definitions; Structural data analysis); the paper does not say those
+# images were deposited.
+#
+# Method shared by several claims, from the paper. Clusters for Experiment 1 are the voxels of
+# the subject's hMT+ ROI with a significant [q(FDR) < 0.05] preference for horizontal over
+# vertical (horizontal cluster) or vertical over horizontal (vertical cluster) motion in a GLM
+# of the physical motion runs (Results, paragraph 2; SI, Event-related signal modulations).
+# Perceptual periods come from the button presses. Details the paper leaves open, used by more
+# than one claim, are named in the criteria: the HRF (BrainVoyager's default two-gamma, by the
+# SI's default-settings sentence), serial correlation in the Experiment 1 and 2 GLMs (the SI
+# names AR(2) only for the localizer GLM, so the default, none, is the first reading and AR(2)
+# the variant), the set over which FDR is controlled (the ROI, or all voxels of the slab), and
+# how condition labels are permuted.
+schema_version: 2
+paper: doi:10.1073/pnas.1814504116
+claims:
+- id: hmt-localizer-bilateral
+  statement: Every analysed subject showed significant bilateral responses to moving dots, q(FDR)
+    < 0.05, at the posterior/dorsal limb of the inferior temporal sulcus, from which a bilateral
+    hMT+ ROI of 7361 to 10267 voxels was delineated.
+  source: Results, paragraph 1; SI Materials and Methods, ROI definitions; Table S1
+  quote: All subjects showed significant [corrected for multiple comparisons using false discovery
+    rate, q(FDR) < 0.05] bilateral responses to moving dots at the posterior/dorsal limb of the
+    inferior temporal sulcus
+  expected:
+  - quantity: localizer FDR threshold, S1
+    value: 3.00
+    tolerance: 0.30
+    unit: t(474)
+  - quantity: localizer FDR threshold, S3
+    value: 2.80
+    tolerance: 0.28
+    unit: t(474)
+  - quantity: localizer FDR threshold, S7
+    value: 2.68
+    tolerance: 0.268
+    unit: t(474)
+  - quantity: localizer FDR threshold, S8
+    value: 2.81
+    tolerance: 0.281
+    unit: t(474)
+  - quantity: localizer FDR threshold, S9
+    value: 2.75
+    tolerance: 0.275
+    unit: t(474)
+  - quantity: ROI voxels, S1
+    value: 8341
+    tolerance: 834
+    unit: voxels
+  - quantity: ROI voxels, S3
+    value: 10267
+    tolerance: 1027
+    unit: voxels
+  - quantity: ROI voxels, S7
+    value: 8394
+    tolerance: 839
+    unit: voxels
+  - quantity: ROI voxels, S8
+    value: 7923
+    tolerance: 792
+    unit: voxels
+  - quantity: ROI voxels, S9
+    value: 7361
+    tolerance: 736
+    unit: voxels
+  criterion: As in SI, ROI definitions. A single-subject voxelwise GLM of the localizer runs with
+    AR(2) correction and one predictor each for moving dots in the left, central and right
+    aperture (two-gamma HRF, the BrainVoyager default the SI's default-settings sentence implies);
+    voxels with a significant response to the central condition at q(FDR) < 0.05. The FDR set is
+    open, (a) all voxels of the functional slab mask or (b) all brain voxels of the localizer
+    volume; both are run. Reproduced when, in every subject, significant central-aperture voxels
+    form a cluster in each hemisphere at the posterior/dorsal limb of the inferior temporal
+    sulcus and the FDR threshold is within tolerance. The voxel counts rest on a manual drawing
+    and a hand-polished grey matter segmentation (SI, ROI definitions) and are compared only
+    when the authors' ROI masks are available; otherwise they are reported against Table S1
+    without deciding the claim.
+- id: physical-clusters
+  statement: In each subject, the physical motion experiment revealed hMT+ voxels with a
+    significant preference, q(FDR) < 0.05, for horizontal or for vertical motion, from which a
+    horizontal and a vertical cluster were formed.
+  source: Results, paragraph 2; SI Fig. S3
+  quote: In response to this physical motion, we observed voxels in area hMT+ with a significant
+    [q(FDR) < 0.05] preference for either horizontal or vertical motion
+  depends_on:
+  - hmt-localizer-bilateral
+  expected:
+  - quantity: FDR threshold for the horizontal against vertical contrast, S1
+    value: 2.80
+    tolerance: 0.28
+    unit: t(1492)
+  - quantity: FDR threshold, S3
+    value: 3.01
+    tolerance: 0.301
+    unit: t(1492)
+  - quantity: FDR threshold, S7
+    value: 2.69
+    tolerance: 0.269
+    unit: t(1492)
+  - quantity: FDR threshold, S8
+    value: 2.94
+    tolerance: 0.294
+    unit: t(1492)
+  - quantity: FDR threshold, S9
+    value: 2.71
+    tolerance: 0.271
+    unit: t(1792)
+  criterion: A GLM over all physical motion runs of a subject, with predictors for the horizontal
+    and vertical motion periods (10 s each within the 40 s blocks; flicker baseline implicit)
+    convolved with the BrainVoyager default two-gamma HRF, on the preprocessed data (SI,
+    Pre-processing steps). The reported degrees of freedom (1492 for five runs, 1792 for six)
+    are compared with the model's as a check that the design matches. Horizontal cluster are
+    the ROI voxels with t > threshold for horizontal > vertical, vertical cluster those with
+    t > threshold for vertical > horizontal, the threshold set by FDR at q < 0.05. The FDR set
+    is open, (a) the ROI voxels or (b) all voxels of the slab mask; both are run. Reproduced
+    when every subject has a non-empty horizontal and vertical cluster and the thresholds are
+    within tolerance under one reading.
+- id: fig1b-group-modulation
+  statement: Averaged across subjects, a reported switch to horizontal motion raised the signal in
+    horizontal clusters and lowered it in vertical clusters, and a switch to vertical motion did
+    the reverse.
+  source: Figure 1B, Top; Results, paragraph 3
+  quote: When subjects indicated a perceptual switch from vertical to horizontal motion, the
+    response increased in horizontal clusters and decreased in the vertical ones. Conversely, when
+    subjects reported a switch from horizontal to vertical motion, signal increased in the vertical
+    clusters and decreased in the horizontal ones
+  depends_on:
+  - physical-clusters
+  criterion: Event-related averages as in Materials and Methods, Functional Data and Statistical
+    Analyses. Each voxel's time series in percent signal change against its run mean; the
+    cluster mean taken per volume; for each perceptual period the six volumes from the switch
+    (0 to 10 s, TR 2 s); averaged per subject over horizontal and over vertical periods, and
+    across subjects with the inverse-variance weighted mean of equation 1. Which volume is
+    time 0 is open, (a) the volume during which the press falls or (b) the first volume after
+    it; which periods count is open, (a) only periods that follow a switch from the other axis,
+    as SI, Event-related signal modulations, says, or (b) also the first period of each 40 s
+    block. The trough-to-peak measure of SI (maximum of volumes 5 and 6 minus minimum of volumes
+    1 and 2 where a rise is expected, minimum of 5 and 6 minus maximum of 1 and 2 where a fall
+    is expected) is applied to the four weighted averages; the paper shows Fig. 1B only as a
+    figure, so applying this measure to the group average is a choice made here. Reproduced
+    when, under one reading,
+    the horizontal cluster rises for horizontal and falls for vertical percepts and the vertical
+    cluster rises for vertical and falls for horizontal percepts.
+- id: fig2a-horizontal-clusters-permutation
+  statement: During ambiguous motion, amplitude modulations reflected the perceived motion axis
+    in four of five horizontal clusters (all but S8), by 1,000-fold permutation testing of the
+    horizontal > vertical contrast.
+  source: Results, paragraph 3; Figure 2A; SI Fig. S4
+  quote: Our permutation testing revealed that in four out of five horizontal clusters
+  statistics:
+  - about: S1 horizontal cluster
+    test: 1,000-fold permutation test of GLM t, horizontal > vertical
+    statistic: t = 3.86
+    p: 0.036
+  - about: S3 horizontal cluster
+    test: 1,000-fold permutation test of GLM t, horizontal > vertical
+    statistic: t = 9.90
+    p: 0.001
+    p_relation: "<"
+  - about: S7 horizontal cluster
+    test: 1,000-fold permutation test of GLM t, horizontal > vertical
+    statistic: t = 4.21
+    p: 0.022
+  - about: S8 horizontal cluster
+    test: 1,000-fold permutation test of GLM t, horizontal > vertical
+    statistic: t = 1.63
+    p: 0.444
+  - about: S9 horizontal cluster
+    test: 1,000-fold permutation test of GLM t, horizontal > vertical
+    statistic: t = 2.73
+    p: 0.042
+  depends_on:
+  - physical-clusters
+  expected:
+  - quantity: empirical t, S1
+    value: 3.86
+    tolerance: 0.386
+  - quantity: empirical t, S3
+    value: 9.90
+    tolerance: 0.99
+  - quantity: empirical t, S7
+    value: 4.21
+    tolerance: 0.421
+  - quantity: empirical t, S8
+    value: 1.63
+    tolerance: 0.163
+  - quantity: empirical t, S9
+    value: 2.73
+    tolerance: 0.273
+  criterion: As in Materials and Methods, Functional Data and Statistical Analyses. A GLM of the
+    ambiguous motion runs with predictors for horizontal and vertical perceptual periods (from
+    the button presses, two-gamma HRF), the t value of horizontal > vertical in the horizontal
+    cluster; null distribution from 1,000 permutations of the condition labels; significant
+    when the empirical t exceeds the 97.5th percentile of the null. Open, each run as a
+    reading. Whether the GLM is fit (a) to the cluster-mean time course, as SI, Control
+    experiment II, states for the analogous test, or (b) voxelwise with t averaged over the
+    cluster. What is permuted, (a) the horizontal or vertical label of each perceptual period,
+    keeping its timing, or (b) the labels of individual volumes. Serial correlation, (a) none
+    or (b) AR(2). The reported P is read as twice the smaller of the fractions of permuted t at
+    or above and at or below the empirical t (two-sided, as the Methods say the 97.5th
+    percentile rule amounts to; every reported permutation P is a multiple of 0.002, and the S3 vertical
+    cluster of Results, paragraph 7, has t = -4.44 with P = 0.018, which only the lower tail
+    gives). Significance is decided by the 97.5th percentile rule alone. Reproduced
+    when, under one reading, four of five horizontal clusters are significant, S8 being the one
+    that is not; partially reproduced when three or four are significant with another subject
+    failing. The t values are compared with the expected values and reported.
+- id: fig2a-vertical-clusters-permutation
+  statement: During ambiguous motion, amplitude modulations reflected the perceived motion axis
+    in four of five vertical clusters (all but S1, P = 0.054), by 1,000-fold permutation testing
+    of the vertical > horizontal contrast.
+  source: Results, paragraph 3; Figure 2A; SI Fig. S4
+  quote: in four out of five vertical clusters
+  statistics:
+  - about: S1 vertical cluster
+    test: 1,000-fold permutation test of GLM t, vertical > horizontal
+    statistic: t = 3.59
+    p: 0.054
+  - about: S3 vertical cluster
+    test: 1,000-fold permutation test of GLM t, vertical > horizontal
+    statistic: t = 3.15
+    p: 0.046
+  - about: S7 vertical cluster
+    test: 1,000-fold permutation test of GLM t, vertical > horizontal
+    statistic: t = 4.20
+    p: 0.018
+  - about: S8 vertical cluster
+    test: 1,000-fold permutation test of GLM t, vertical > horizontal
+    statistic: t = 7.09
+    p: 0.001
+    p_relation: "<"
+  - about: S9 vertical cluster
+    test: 1,000-fold permutation test of GLM t, vertical > horizontal
+    statistic: t = 6.09
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - physical-clusters
+  expected:
+  - quantity: empirical t, S1
+    value: 3.59
+    tolerance: 0.359
+  - quantity: empirical t, S3
+    value: 3.15
+    tolerance: 0.315
+  - quantity: empirical t, S7
+    value: 4.20
+    tolerance: 0.42
+  - quantity: empirical t, S8
+    value: 7.09
+    tolerance: 0.709
+  - quantity: empirical t, S9
+    value: 6.09
+    tolerance: 0.609
+  criterion: As for fig2a-horizontal-clusters-permutation, with the contrast vertical >
+    horizontal in the vertical cluster, under the same readings. Reproduced when, under one
+    reading, four of five vertical clusters are significant, S1 being the one that is not;
+    partially reproduced when three or four are significant with another subject failing. S1's
+    reported P of 0.054 lies near the threshold, so its result under each reading is reported.
+- id: figs5-robust-voxel-number
+  statement: The modulation of cluster amplitude with the perceived axis during ambiguous motion
+    was robust in 7 of 10 clusters when the number of voxels in each cluster was varied (100,
+    200, 300, 400, 500 and 1,000).
+  source: Results, paragraph 3; SI Fig. S5
+  quote: This finding was robust in 7 out of 10 clusters also when we varied the number of voxels
+    included in the horizontal and vertical clusters
+  depends_on:
+  - fig2a-horizontal-clusters-permutation
+  - fig2a-vertical-clusters-permutation
+  expected:
+  - quantity: clusters with a robust effect
+    value: 7
+    tolerance: 0
+    unit: of 10 clusters
+  criterion: The permutation test of fig2a-horizontal-clusters-permutation, rerun with clusters
+    of 100, 200, 300, 400, 500 and 1,000 voxels (Materials and Methods). How the voxels are
+    chosen is not stated for this analysis; the paper's analogous step (SI, Control experiment
+    II) takes the voxels with the largest absolute t for horizontal > vertical, so the first
+    reading takes the N voxels with the largest t for horizontal > vertical (horizontal cluster)
+    and for vertical > horizontal (vertical cluster) from the physical motion GLM; the
+    variant takes them from the FDR-significant voxels only, capped at their number. What counts
+    as robust is open, (a) significant at all six sizes or (b) significant at a majority (four
+    or more) of the six. Reproduced when, under one pairing of readings, 7 of 10 clusters are
+    robust; partially reproduced for 6 or 8. Fig. S5 is shown only as a figure, so which
+    clusters are robust is not compared.
+- id: fig2b-physical-similar-pattern
+  statement: During physical motion, with clusters assigned by leave-one-run-out
+    cross-validation, the horizontal and vertical clusters showed a similar qualitative pattern
+    to that during ambiguous motion.
+  source: Results, paragraph 4; Figure 2B
+  quote: Comparison of responses during the two experiments revealed a similar qualitative pattern
+  depends_on:
+  - physical-clusters
+  criterion: As in Materials and Methods and SI, Event-related signal modulations. For each
+    left-out physical motion run, clusters formed from a GLM of the other runs (as in
+    physical-clusters), and event-related averages of the left-out run's periods taken as in
+    fig1b-group-modulation, then averaged across folds. Periods are open, (a) from the button
+    presses, as the SI says, or (b) from the times the stimulus axis changed, 10 s apart.
+    Reproduced when, under one reading, in every subject the trough-to-peak change has the
+    expected sign in all four cluster and percept combinations (rise for the preferred axis,
+    fall for the other).
+- id: tables2-ambiguous-modulation
+  statement: During ambiguous motion, the mean trough-to-peak signal change after a switch was
+    positive for each cluster's preferred percept and negative for the other percept in every
+    subject, except the S3 vertical cluster during horizontal percepts (+0.11).
+  source: SI Table S2, Ambiguous Motion columns
+  inferred: The numbers are in Table S2; no sentence of the text states them one by one. The
+    legend defines them ("Mean trough-to-peak differences ± standard error of the mean").
+  depends_on:
+  - physical-clusters
+  expected:
+  - quantity: S1 H cluster, H percept
+    value: 1.07
+    tolerance: 0.17
+    unit: percent signal change
+  - quantity: S1 H cluster, V percept
+    value: -0.42
+    tolerance: 0.26
+    unit: percent signal change
+  - quantity: S1 V cluster, H percept
+    value: -0.15
+    tolerance: 0.17
+    unit: percent signal change
+  - quantity: S1 V cluster, V percept
+    value: 0.68
+    tolerance: 0.22
+    unit: percent signal change
+  - quantity: S3 H cluster, H percept
+    value: 1.27
+    tolerance: 0.16
+    unit: percent signal change
+  - quantity: S3 H cluster, V percept
+    value: -0.89
+    tolerance: 0.15
+    unit: percent signal change
+  - quantity: S3 V cluster, H percept
+    value: 0.11
+    tolerance: 0.15
+    unit: percent signal change
+  - quantity: S3 V cluster, V percept
+    value: 0.30
+    tolerance: 0.13
+    unit: percent signal change
+  - quantity: S7 H cluster, H percept
+    value: 0.89
+    tolerance: 0.16
+    unit: percent signal change
+  - quantity: S7 H cluster, V percept
+    value: -0.65
+    tolerance: 0.19
+    unit: percent signal change
+  - quantity: S7 V cluster, H percept
+    value: -0.37
+    tolerance: 0.15
+    unit: percent signal change
+  - quantity: S7 V cluster, V percept
+    value: 0.46
+    tolerance: 0.18
+    unit: percent signal change
+  - quantity: S8 H cluster, H percept
+    value: 0.77
+    tolerance: 0.17
+    unit: percent signal change
+  - quantity: S8 H cluster, V percept
+    value: -0.43
+    tolerance: 0.18
+    unit: percent signal change
+  - quantity: S8 V cluster, H percept
+    value: -0.12
+    tolerance: 0.14
+    unit: percent signal change
+  - quantity: S8 V cluster, V percept
+    value: 0.29
+    tolerance: 0.20
+    unit: percent signal change
+  - quantity: S9 H cluster, H percept
+    value: 0.24
+    tolerance: 0.13
+    unit: percent signal change
+  - quantity: S9 H cluster, V percept
+    value: -0.75
+    tolerance: 0.16
+    unit: percent signal change
+  - quantity: S9 V cluster, H percept
+    value: -0.53
+    tolerance: 0.14
+    unit: percent signal change
+  - quantity: S9 V cluster, V percept
+    value: 0.79
+    tolerance: 0.16
+    unit: percent signal change
+  criterion: Tolerances are the standard errors Table S2 gives. As in SI, Event-related signal
+    modulations. For each perceptual period, the cluster-mean percent signal change over the six
+    volumes after the reported switch; where a rise is expected (the cluster's preferred
+    percept) the maximum of volumes 5 and 6 minus the minimum of volumes 1 and 2, where a fall
+    is expected the minimum of 5 and 6 minus the maximum of 1 and 2; mean and standard error
+    over periods. The time-0 volume and the periods counted are open as in
+    fig1b-group-modulation, and the unit of the mean is open, (a) per period, mean and standard
+    error over periods, or (b) the measure on the event-related average with the standard error
+    from the across-period spread; all are run. Reproduced when, under one reading, at least 16
+    of the 20 values are within tolerance and every sign matches the table; partially reproduced
+    when every sign matches but fewer values are within tolerance. The count of 16 is fixed
+    here; the paper gives no criterion.
+- id: tables2-physical-modulation
+  statement: During physical motion, the mean trough-to-peak change was positive for each
+    cluster's preferred axis and negative for the other axis in every subject and cluster.
+  source: SI Table S2, Physical Motion columns
+  inferred: The numbers are in Table S2; no sentence of the text states them one by one.
+  depends_on:
+  - physical-clusters
+  expected:
+  - quantity: S1 H cluster, H percept
+    value: 1.92
+    tolerance: 0.20
+    unit: percent signal change
+  - quantity: S1 H cluster, V percept
+    value: -1.23
+    tolerance: 0.21
+    unit: percent signal change
+  - quantity: S1 V cluster, H percept
+    value: -0.50
+    tolerance: 0.25
+    unit: percent signal change
+  - quantity: S1 V cluster, V percept
+    value: 1.73
+    tolerance: 0.16
+    unit: percent signal change
+  - quantity: S3 H cluster, H percept
+    value: 1.85
+    tolerance: 0.18
+    unit: percent signal change
+  - quantity: S3 H cluster, V percept
+    value: -1.08
+    tolerance: 0.16
+    unit: percent signal change
+  - quantity: S3 V cluster, H percept
+    value: -0.96
+    tolerance: 0.26
+    unit: percent signal change
+  - quantity: S3 V cluster, V percept
+    value: 1.51
+    tolerance: 0.21
+    unit: percent signal change
+  - quantity: S7 H cluster, H percept
+    value: 2.09
+    tolerance: 0.12
+    unit: percent signal change
+  - quantity: S7 H cluster, V percept
+    value: -1.23
+    tolerance: 0.15
+    unit: percent signal change
+  - quantity: S7 V cluster, H percept
+    value: -1.13
+    tolerance: 0.19
+    unit: percent signal change
+  - quantity: S7 V cluster, V percept
+    value: 1.91
+    tolerance: 0.20
+    unit: percent signal change
+  - quantity: S8 H cluster, H percept
+    value: 1.82
+    tolerance: 0.12
+    unit: percent signal change
+  - quantity: S8 H cluster, V percept
+    value: -0.97
+    tolerance: 0.12
+    unit: percent signal change
+  - quantity: S8 V cluster, H percept
+    value: -0.79
+    tolerance: 0.15
+    unit: percent signal change
+  - quantity: S8 V cluster, V percept
+    value: 1.42
+    tolerance: 0.13
+    unit: percent signal change
+  - quantity: S9 H cluster, H percept
+    value: 2.11
+    tolerance: 0.13
+    unit: percent signal change
+  - quantity: S9 H cluster, V percept
+    value: -0.98
+    tolerance: 0.13
+    unit: percent signal change
+  - quantity: S9 V cluster, H percept
+    value: -0.66
+    tolerance: 0.15
+    unit: percent signal change
+  - quantity: S9 V cluster, V percept
+    value: 2.14
+    tolerance: 0.12
+    unit: percent signal change
+  criterion: Tolerances are the standard errors Table S2 gives. The measure of
+    tables2-ambiguous-modulation, applied to the physical motion runs with clusters from
+    leave-one-run-out cross-validation (SI, Event-related signal modulations), under the
+    readings named there and in fig2b-physical-similar-pattern for the periods. Over what the
+    standard error is taken is open for physical motion, (a) perceptual periods pooled over the
+    left-out runs or (b) cross-validation folds, as the Fig. 2B legend uses for its error bars;
+    both are run. Reproduced when, under one reading, at least 16 of the 20 values are within
+    tolerance and every sign matches; partially reproduced when every sign matches but fewer
+    values are within tolerance. The count of 16 is fixed here; the paper gives no criterion.
+- id: physical-larger-than-ambiguous
+  statement: Amplitude modulations were larger for physical than for ambiguous motion.
+  source: Results, paragraph 4; SI Table S2; SI Discussion, paragraph 1
+  quote: Quantitatively, the amplitude modulations were larger for physical than for ambiguous
+    motion
+  depends_on:
+  - tables2-ambiguous-modulation
+  - tables2-physical-modulation
+  criterion: The paper reports no test; Table S2 has the absolute physical value larger than the
+    ambiguous one in all 20 subject, cluster and percept cells. With the values of the two
+    Table S2 claims, under the reading each matched with, reproduced when the absolute physical
+    modulation exceeds the absolute ambiguous modulation in at least 16 of 20 cells and in the
+    mean over the four cells of every subject; partially reproduced when it holds in the mean of
+    at least three subjects. The threshold of 16 is fixed here, as the paper gives no criterion.
+- id: fig3b-preference-consistency
+  statement: Voxel preferences (t for horizontal > vertical) during physical and ambiguous motion
+    were positively and significantly correlated across localizer-selected voxels in every
+    subject (r = 0.21 to 0.27, P < 0.001).
+  source: Results, paragraph 6; Figure 3B
+  quote: To assess the consistency in preference we computed correlations between preferences
+    during the two experiments and found significant, positive correlations
+  statistics:
+  - about: S1
+    test: Pearson correlation, two-sided
+    statistic: r = 0.25
+    p: 0.001
+    p_relation: "<"
+  - about: S3
+    test: Pearson correlation, two-sided
+    statistic: r = 0.27
+    p: 0.001
+    p_relation: "<"
+  - about: S7
+    test: Pearson correlation, two-sided
+    statistic: r = 0.27
+    p: 0.001
+    p_relation: "<"
+  - about: S8
+    test: Pearson correlation, two-sided
+    statistic: r = 0.21
+    p: 0.001
+    p_relation: "<"
+  - about: S9
+    test: Pearson correlation, two-sided
+    statistic: r = 0.22
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - hmt-localizer-bilateral
+  expected:
+  - quantity: r, S1
+    value: 0.25
+    tolerance: 0.025
+  - quantity: r, S3
+    value: 0.27
+    tolerance: 0.027
+  - quantity: r, S7
+    value: 0.27
+    tolerance: 0.027
+  - quantity: r, S8
+    value: 0.21
+    tolerance: 0.021
+  - quantity: r, S9
+    value: 0.22
+    tolerance: 0.022
+  criterion: As in Materials and Methods, third paragraph. For each selected voxel a GLM with
+    predictors for horizontal and vertical motion, the t of horizontal > vertical, separately for
+    the ambiguous (periods from button presses) and physical runs; Pearson's r across voxels,
+    two-sided test at 0.05; 20,000 bootstrap resamples of voxels for the 2.5th and 97.5th
+    percentiles. The voxel set is open, (a) the hMT+ ROI of hmt-localizer-bilateral, which the
+    legend calls voxels "selected based on independent data from the hMT+ localizer", or (b) all
+    voxels responding to the central aperture at q(FDR) < 0.05 without the anatomical and grey
+    matter restriction; both are run. Fig. 3B plots the median of the bootstrap distribution
+    while the text gives r; both are reported. The tolerance is 10% of r, as the paper's
+    intervals are only drawn. Reproduced when, under one reading, r is positive with p < 0.05 in
+    every subject and within tolerance in at least four; partially reproduced when positive and
+    significant in every subject but within tolerance in fewer.
+- id: figs6-consistency-voxel-number
+  statement: The consistency between physical and ambiguous preferences often stayed stable when
+    the number of voxels in the ROI was varied over a larger range (100 to 1,000 voxels).
+  source: Results, paragraph 6; SI Fig. S6
+  quote: This consistency often stayed stable even when we varied the number of voxels included in
+    our region of interest (ROI) over a larger range
+  depends_on:
+  - fig3b-preference-consistency
+  criterion: The correlation and bootstrap of fig3b-preference-consistency, rerun on 100, 200,
+    300, 400, 500 and 1,000 voxels (Materials and Methods). How the voxels are chosen is not
+    stated; readings are (a) the N voxels with the largest localizer t for the central
+    aperture, (b) the N voxels with the largest absolute t for horizontal > vertical in the
+    physical motion GLM, by analogy with SI, Control experiment II. "Often stayed stable" is read
+    as the 2.5th bootstrap percentile above zero at the majority of the 30 subject and size
+    combinations; the paper gives no criterion, so this one is fixed here. Reproduced when this
+    holds under one reading; the full table is reported.
+- id: figs7a-axis-tuning-control1
+  statement: In control experiment I (S1 and S3), horizontal clusters responded most to
+    horizontal, less to diagonal and least to vertical motion, and vertical clusters the
+    reverse, with rank correlations to the ideal tuning of tau = 0.91 (P < 0.001) in each.
+  source: SI Results, Control experiment I; SI Fig. S7A
+  quote: The permutation ... testing showed significant correlation for ranks in the horizontal
+    cluster and an idealized horizontally tuned cluster
+  statistics:
+  - about: S1 horizontal cluster
+    test: Kendall tau-b against idealized ranks, 1000-fold permutation
+    statistic: tau = 0.91
+    p: 0.001
+    p_relation: "<"
+  - about: S3 horizontal cluster
+    test: Kendall tau-b against idealized ranks, 1000-fold permutation
+    statistic: tau = 0.91
+    p: 0.001
+    p_relation: "<"
+  - about: S1 vertical cluster
+    test: Kendall tau-b against idealized ranks, 1000-fold permutation
+    statistic: tau = 0.91
+    p: 0.001
+    p_relation: "<"
+  - about: S3 vertical cluster
+    test: Kendall tau-b against idealized ranks, 1000-fold permutation
+    statistic: tau = 0.91
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - physical-clusters
+  expected:
+  - quantity: Kendall tau-b, each of the four clusters
+    value: 0.91
+    tolerance: 0.091
+  criterion: As in SI, Control experiment I. A GLM with four motion-axis predictors, four
+    contrasts (each axis against baseline) giving four t per voxel, t demeaned per voxel (the
+    reading of "demeaned" taken; demeaning across voxels per axis is the variant), averaged per
+    axis and cluster; responses ranked high to low and compared by Kendall tau-b with the
+    idealized ranks [1, 2.5, 3, 2.5] (horizontal) or [3, 2.5, 1, 2.5] (vertical), axes ordered
+    0, 45, 90, 135 degrees; 1000 permutations of condition labels, significant above the 97.5th
+    percentile, ties by scipy percentileofscore kind 'weak'. Clusters are those of
+    physical-clusters. Reproduced when all four clusters have tau within tolerance and are
+    significant.
+- id: figs7b-axis-tuning-control2
+  statement: In control experiment II (S1, S3, S9), with retinotopically identical horizontal and
+    vertical dot motion, horizontal clusters had larger t for horizontal than vertical motion
+    and vertical clusters the reverse, all significant by permutation.
+  source: SI Results, Control experiment II; SI Fig. S7B
+  quote: The permutation testing showed significant ... differences between average t-values for
+    the horizontal and vertical motion condition in both the horizontal
+  statistics:
+  - about: S1 horizontal cluster
+    test: 1000-fold permutation of the t difference
+    statistic: Δt = 0.43
+    p: 0.001
+    p_relation: "<"
+  - about: S3 horizontal cluster
+    test: 1000-fold permutation of the t difference
+    statistic: Δt = 0.25
+    p: 0.001
+    p_relation: "<"
+  - about: S9 horizontal cluster
+    test: 1000-fold permutation of the t difference
+    statistic: Δt = 0.27
+    p: 0.001
+    p_relation: "<"
+  - about: S1 vertical cluster
+    test: 1000-fold permutation of the t difference
+    statistic: Δt = -0.65
+    p: 0.001
+    p_relation: "<"
+  - about: S3 vertical cluster
+    test: 1000-fold permutation of the t difference
+    statistic: Δt = -1.21
+    p: 0.001
+    p_relation: "<"
+  - about: S9 vertical cluster
+    test: 1000-fold permutation of the t difference
+    statistic: Δt = -0.68
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - physical-clusters
+  expected:
+  - quantity: Δt, S1 horizontal
+    value: 0.43
+    tolerance: 0.043
+  - quantity: Δt, S3 horizontal
+    value: 0.25
+    tolerance: 0.025
+  - quantity: Δt, S9 horizontal
+    value: 0.27
+    tolerance: 0.027
+  - quantity: Δt, S1 vertical
+    value: -0.65
+    tolerance: 0.065
+  - quantity: Δt, S3 vertical
+    value: -1.21
+    tolerance: 0.121
+  - quantity: Δt, S9 vertical
+    value: -0.68
+    tolerance: 0.068
+  criterion: As in SI, Control experiment II, first analysis. A GLM with horizontal and vertical
+    dot motion predictors, two contrasts (each against baseline) giving two t per voxel; per
+    cluster the mean horizontal t minus the mean vertical t; 1000 permutations of condition
+    labels, significant beyond the 97.5th percentile (for vertical clusters, the difference
+    taken in the vertical direction). Clusters are those of physical-clusters. Reproduced when
+    all six differences have the expected sign and are significant and at least four are within
+    tolerance; partially reproduced when signs and significance hold but fewer values are within
+    tolerance.
+- id: figs7cd-retinotopically-matched-clusters
+  statement: With clusters selected from retinotopically identical horizontal and vertical motion
+    conditions (control experiment II, 100 voxels), the ambiguous-motion amplitude reflected the
+    perceived axis in three of three horizontal and two of three vertical clusters (S3's
+    vertical cluster showed t = -4.44).
+  source: Results, paragraph 7; SI Materials and Methods, Control experiment II, second
+    analysis; SI Fig. S7C and S7D
+  quote: In three out of three horizontal clusters (S1
+  statistics:
+  - about: S1 horizontal cluster
+    test: 1,000-fold permutation
+    statistic: t = 4.22
+    p: 0.002
+  - about: S3 horizontal cluster
+    test: 1,000-fold permutation
+    statistic: t = 9.35
+    p: 0.001
+    p_relation: "<"
+  - about: S9 horizontal cluster
+    test: 1,000-fold permutation
+    statistic: t = 5.26
+    p: 0.001
+    p_relation: "<"
+  - about: S1 vertical cluster
+    test: 1,000-fold permutation
+    statistic: t = 3.86
+    p: 0.048
+  - about: S3 vertical cluster
+    test: 1,000-fold permutation
+    statistic: t = -4.44
+    p: 0.018
+  - about: S9 vertical cluster
+    test: 1,000-fold permutation
+    statistic: t = 3.44
+    p: 0.014
+  depends_on:
+  - hmt-localizer-bilateral
+  expected:
+  - quantity: t, S1 horizontal
+    value: 4.22
+    tolerance: 0.422
+  - quantity: t, S3 horizontal
+    value: 9.35
+    tolerance: 0.935
+  - quantity: t, S9 horizontal
+    value: 5.26
+    tolerance: 0.526
+  - quantity: t, S1 vertical
+    value: 3.86
+    tolerance: 0.386
+  - quantity: t, S3 vertical
+    value: -4.44
+    tolerance: 0.444
+  - quantity: t, S9 vertical
+    value: 3.44
+    tolerance: 0.344
+  criterion: As in SI, Control experiment II, second analysis. Within the hMT+ ROI, a GLM of the
+    control experiment II runs; the 100 voxels with the largest absolute t for horizontal >
+    vertical, split by sign into a horizontal and a vertical cluster (the reading the text
+    supports; 100 voxels per cluster is the variant). On the cluster-mean ambiguous-motion time
+    course, t for horizontal > vertical (horizontal cluster) or vertical > horizontal (vertical
+    cluster), with 1,000 permutations as in fig2a-horizontal-clusters-permutation and its
+    readings. The S3 vertical cluster's negative t with P = 0.018 is counted by the paper as not
+    reflecting the percept; the reproduction counts it the same way when its t is negative.
+    Reproduced when, under one reading, all three horizontal clusters and the S1 and S9 vertical
+    clusters are significant with positive t, and S3's vertical t is negative; the robustness
+    over 25, 50, 75, 100, 250 and 500 voxels (Fig. S7D) is reported.
+- id: figs8-prf-no-coverage-difference
+  statement: Horizontal and vertical clusters did not differ in how much their pRFs overlapped the
+    horizontal against the vertical motion trajectory (S3 and S7).
+  source: Results, paragraph 7; SI Results, Control experiment III; SI Fig. S8
+  quote: we estimated the visual field coverage for both horizontal and vertical clusters and did
+    not find a difference in their coverage of the horizontal and vertical motion trajectory
+  statistics:
+  - about: S3, horizontal against vertical cluster, R2 > 0.05
+    test: independent samples t-test
+    statistic: t(205) = 0.066
+    p: 0.948
+  - about: S7, horizontal against vertical cluster, R2 > 0.05
+    test: independent samples t-test
+    statistic: t(729) = 1.26
+    p: 0.209
+  - about: S3, all voxels
+    test: independent samples t-test
+    statistic: t(549) = -1.56
+    p: 0.119
+  - about: S7, all voxels
+    test: independent samples t-test
+    statistic: t(1213) = 1.40
+    p: 0.163
+  depends_on:
+  - physical-clusters
+  criterion: A claim of absence, judged on the paper's test (SI, Control experiment III). pRFs
+    fitted as isotropic 2D Gaussians convolved with a canonical double-gamma HRF on a grid of 48
+    eccentricities (0 to 12 degrees), 24 polar angles and 40 sizes (0 to 22 degrees), with
+    leave-one-run-out cross-validation, as in pyprf_feature; for each voxel the overlap of its
+    peak-normalised Gaussian with binary images of the horizontal and the vertical trajectory;
+    the per-voxel difference of the two overlaps compared between horizontal and vertical
+    clusters by an independent samples t-test at 0.05, with voxels of R2 below 0.05 excluded,
+    and with all voxels as the variant. The trajectory images need the subject's quartet
+    geometry (Table S4, horizontal 3 degrees). The SI states the peak normalisation for the
+    coverage maps only and does not define the overlap or the trajectory images beyond "binary
+    images"; the readings are the overlap as (a) the sum or (b) the mean of the peak-normalised
+    Gaussian over the trajectory pixels, with each trajectory (a) the path swept by the 1 degree
+    squares between the inducer positions or (b) a line between their centres. Reproduced when the test is not significant in
+    either subject; not reproduced when it is. The difference and t are reported either way.
+- id: figs8-vertical-trajectory-bias
+  statement: All four clusters (S3 and S7) had pRFs overlapping the vertical trajectory more than
+    the horizontal one, significantly in each cluster.
+  source: SI Results, Control experiment III; SI Fig. S8B
+  quote: We found that ... clusters had more coverage of the vertical than the horizontal trajectory
+  statistics:
+  - about: S3 horizontal cluster
+    test: paired samples t-test
+    statistic: t(165) = -4.21
+    p: 0.001
+    p_relation: "<"
+  - about: S3 vertical cluster
+    test: paired samples t-test
+    statistic: t(40) = -6.35
+    p: 0.001
+    p_relation: "<"
+  - about: S7 horizontal cluster
+    test: paired samples t-test
+    statistic: t(522) = -22.15
+    p: 0.001
+    p_relation: "<"
+  - about: S7 vertical cluster
+    test: paired samples t-test
+    statistic: t(207) = -9.40
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - figs8-prf-no-coverage-difference
+  criterion: The overlaps of figs8-prf-no-coverage-difference (R2 > 0.05), compared within each
+    cluster by a paired samples t-test (horizontal minus vertical overlap). Reproduced when all
+    four clusters have more vertical overlap at p < 0.05; partially reproduced for two or three.
+    The degrees of freedom are reported against the paper's as a check of the voxel counts.
+- id: fig4d-columnarity-physical
+  statement: Physical motion preferences at corresponding deep and superficial grid points were
+    more correlated than preferences at deep grid points about 2 mm apart along the cortex, in
+    every subject (Meng's z = 3.80 to 18.11, P < 0.001).
+  source: Results, paragraph 8; Figure 4C and 4D; SI Fig. S9
+  quote: we found that physical motion preferences at corresponding points along the cortical
+    depth were more correlated to each other than preferences at grid points separated by a
+    similar distance along the cortical plane
+  statistics:
+  - about: S1
+    test: Meng's z-test, two-sided
+    statistic: z = 12.76
+    p: 0.001
+    p_relation: "<"
+  - about: S3
+    test: Meng's z-test, two-sided
+    statistic: z = 11.54
+    p: 0.001
+    p_relation: "<"
+  - about: S7
+    test: Meng's z-test, two-sided
+    statistic: z = 18.11
+    p: 0.001
+    p_relation: "<"
+  - about: S8
+    test: Meng's z-test, two-sided
+    statistic: z = 3.80
+    p: 0.001
+    p_relation: "<"
+  - about: S9
+    test: Meng's z-test, two-sided
+    statistic: z = 8.33
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - hmt-localizer-bilateral
+  expected:
+  - quantity: z, S1
+    value: 12.76
+    tolerance: 1.276
+  - quantity: z, S3
+    value: 11.54
+    tolerance: 1.154
+  - quantity: z, S7
+    value: 18.11
+    tolerance: 1.811
+  - quantity: z, S8
+    value: 3.80
+    tolerance: 0.38
+  - quantity: z, S9
+    value: 8.33
+    tolerance: 0.833
+  criterion: As in Materials and Methods, last paragraph. The t of horizontal > vertical from a
+    GLM of all physical motion runs, sampled on regular grids at relative depths 0.9 (deep) and
+    0.1 (superficial) built from the cortical thickness map over the hMT+ ROI (BrainVoyager grid
+    sampling); profiles with thickness above 1.6 mm only; r1 the Pearson correlation of deep
+    against corresponding superficial points, r2 that of each deep point against a randomly
+    chosen deep point about 2.0 mm away on average; r1 and r2 compared by Meng's z-test for
+    correlated correlations (the third correlation, superficial against the random deep point,
+    taken from the same points), two-sided at 0.05. Open, each run. The grid spacing, (a)
+    BrainVoyager's default or (b) the functional voxel size, 0.8 mm. How the random partner is
+    drawn, (a) uniformly among deep points within a distance band centred on 2.0 mm, (b) the
+    nearest-neighbour pairing that gives a 2.0 mm mean. Hemispheres, (a) pooled per subject,
+    which gives one z per subject as Fig. 4D shows, or (b) per hemisphere, as Fig. S9 plots, as a
+    variant. The random draw uses a fixed seed and is repeated to show its spread. Reproduced
+    when, under one reading, z is positive with p < 0.05 in every subject; z values are
+    compared with tolerance and reported.
+- id: figs10-directional-autocorrelation
+  statement: Spatial autocorrelation (Moran's I) of physical motion preferences was higher in the
+    cortical depth direction than along the cortical plane, across subjects and most distances
+    from 1 to 4 mm, except at small distances in S9.
+  source: Results, paragraph 8; SI Results, Directional spatial autocorrelation; SI Fig. S10
+  quote: Spatial autocorrelation is consistently higher in the ... cortical depth than in the
+    cortical plane direction, across participants and across a wide range of cortical distances
+    (with the ... exception of small distances for participant S9)
+  depends_on:
+  - fig4d-columnarity-physical
+  criterion: As in SI, Calculation of directional spatial autocorrelation. Moran's I of the
+    physical motion preference over the grid points of fig4d-columnarity-physical, in distance
+    bins from 1 to 4 mm of width 0.6 mm (five bins), with binary weights inside the bin;
+    depth-direction I using only pairs in the same grid column, plane-direction I only pairs on
+    the same depth level. Which depth levels form the grid is open, (a) the two levels of
+    fig4d-columnarity-physical (0.1 and 0.9) or (b) three levels, 0.1, 0.5 and 0.9, the one set
+    that includes the paper's two levels and gives separations of exactly 0.4 and 0.8 of
+    thickness, the bounds the SI states; both are run. Reproduced when, under one reading, depth I
+    exceeds plane I in at least four of five bins in at least four of five subjects; partially
+    reproduced in three subjects. These counts are fixed here; the paper gives no criterion.
+- id: ambiguous-columnarity-weaker
+  statement: Ambiguous motion preferences showed smaller and less consistent differences between
+    within-column and across-column correlations than physical motion preferences (positive and
+    significant in S3, S7 and S8, negative in S1, not significant in S9).
+  source: Results, paragraph 8
+  quote: Preferences during ambiguous motion showed smaller and less consistent correlation
+    differences
+  statistics:
+  - about: S1
+    test: Meng's z-test, two-sided
+    statistic: z = -3.26
+    p: 0.001
+  - about: S3
+    test: Meng's z-test, two-sided
+    statistic: z = 6.09
+    p: 0.001
+    p_relation: "<"
+  - about: S7
+    test: Meng's z-test, two-sided
+    statistic: z = 3.08
+    p: 0.002
+  - about: S8
+    test: Meng's z-test, two-sided
+    statistic: z = 7.73
+    p: 0.001
+    p_relation: "<"
+  - about: S9
+    test: Meng's z-test, two-sided
+    statistic: z = -0.21
+    p: 0.837
+  depends_on:
+  - fig4d-columnarity-physical
+  expected:
+  - quantity: z, S1
+    value: -3.26
+    tolerance: 0.326
+  - quantity: z, S3
+    value: 6.09
+    tolerance: 0.609
+  - quantity: z, S7
+    value: 3.08
+    tolerance: 0.308
+  - quantity: z, S8
+    value: 7.73
+    tolerance: 0.773
+  - quantity: z, S9
+    value: -0.21
+    tolerance: 0.021
+  criterion: The test of fig4d-columnarity-physical, under the same readings, on the t of
+    horizontal > vertical from a GLM of the ambiguous motion runs with perceptual periods from
+    the button presses. The tolerance of 10% on S9's z of -0.21 is narrower than any sampling
+    spread, so S9 is judged on its sign and non-significance. Reproduced when, under one reading,
+    the mean z over subjects is below that for physical motion and the subjects do not all show a
+    positive significant z (at least one negative or not significant); the z values are compared
+    with tolerance and reported.
+- id: behaviour-perceptual-periods
+  statement: All subjects switched regularly between horizontal and vertical percepts; mean
+    perceptual periods ranged from 7.2 to 13.3 s, horizontal and vertical periods averaged 10.8 s
+    (SD 1.9 and 2.4 s across subjects), and there was no bias toward one axis consistent across
+    subjects.
+  source: SI Results, Behavioral results; SI Fig. S13
+  quote: Across all participants, mean perceptual periods ranged from 7.2s to 13.3s. The average
+    length ... of horizontal and vertical perceptual periods was 10.8s ± 1.9s and 10.8s ± 2.4s
+  expected:
+  - quantity: range of subject mean perceptual periods, lower bound
+    value: 7.2
+    tolerance: 0.72
+    unit: s
+  - quantity: range of subject mean perceptual periods, upper bound
+    value: 13.3
+    tolerance: 1.33
+    unit: s
+  - quantity: mean horizontal period across subjects
+    value: 10.8
+    tolerance: 1.9
+    unit: s
+  - quantity: mean vertical period across subjects
+    value: 10.8
+    tolerance: 2.4
+    unit: s
+  - quantity: SD across subjects of the horizontal period means
+    value: 1.9
+    tolerance: 0.19
+    unit: s
+  - quantity: SD across subjects of the vertical period means
+    value: 2.4
+    tolerance: 0.24
+    unit: s
+  criterion: As in SI, Behavioral data analysis. Periods are the intervals between successive
+    button presses reporting different axes in the ambiguous motion runs. Open, each run. Whether
+    the last period of each 40 s block, cut off by the flicker baseline, counts, (a) yes or (b)
+    no; whether repeated presses of the same button start a new period, (a) no, merged, or (b)
+    yes. Whether the range is over subjects' means of all periods or over their horizontal and
+    vertical means separately (both are read). The tolerances on the means are the across-subject
+    SDs the paper gives; the range bounds and the SDs themselves are widened by 10%. Reproduced
+    when, under one reading, all six values are within tolerance.
+- id: behaviour-axis-bias-per-subject
+  statement: Horizontal and vertical period lengths differed in S3 (t(249) = -3.78) and S9
+    (t(336) = 4.80) and not in S1, S7 and S8.
+  source: SI Results, Behavioral results; SI Fig. S13
+  quote: For subjects ... S3 and S9 we found a statistical difference between the length of
+    horizontal and vertical periods
+  statistics:
+  - about: S3
+    test: independent-samples t-test, two-sided
+    statistic: t(249) = -3.78
+    p: 0.001
+    p_relation: "<"
+  - about: S9
+    test: independent-samples t-test, two-sided
+    statistic: t(336) = 4.80
+    p: 0.001
+    p_relation: "<"
+  - about: S1
+    test: independent-samples t-test, two-sided
+    statistic: t(252) = -0.41
+    p: 0.685
+  - about: S7
+    test: independent-samples t-test, two-sided
+    statistic: t(223) = -0.07
+    p: 0.947
+  - about: S8
+    test: independent-samples t-test, two-sided
+    statistic: t(179) = 1.14
+    p: 0.255
+  depends_on:
+  - behaviour-perceptual-periods
+  criterion: Per subject, an independent-samples t-test (two-sided, p < 0.05) of horizontal
+    against vertical period lengths (horizontal minus vertical gives the reported signs), under
+    the period readings of behaviour-perceptual-periods. The degrees of freedom are compared with
+    the paper's to pick out the reading that matches its period count. For S3 and S9 reproduced
+    when the test is significant with the reported sign; for S1, S7 and S8 (claims of absence,
+    on the same test) reproduced when it is not significant. The claim is reproduced when all
+    five hold under one reading, partially when three or four do.
+- id: tables3-cortical-thickness
+  statement: Mean cortical thickness of the hMT+ ROIs ranged from 2.56 to 2.97 mm across
+    subjects.
+  source: Materials and Methods, last paragraph; SI Table S3
+  quote: Mean cortical thickness values were between 2.56 and 2.97 mm
+  depends_on:
+  - hmt-localizer-bilateral
+  expected:
+  - quantity: lowest subject mean thickness, both hemispheres
+    value: 2.56
+    tolerance: 0.256
+    unit: mm
+  - quantity: highest subject mean thickness, both hemispheres
+    value: 2.97
+    tolerance: 0.297
+    unit: mm
+  criterion: Cortical thickness over the hMT+ ROI from the segmentation in voxel space (SI,
+    Structural data analysis and segmentation; Registration to functional images), measured as
+    BrainVoyager's thickness map; the paper's segmentation was polished by hand, so an automatic
+    segmentation of the deposited T1w and PDw images is a variant whose outcome rests on that
+    choice. Reproduced when the lowest and highest subject means (both hemispheres) are within
+    tolerance; the per-hemisphere values of Table S3 are reported alongside.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig2a-horizontal-clusters-permutation (and the claims that take its readings). The P reading was twice the fraction of permuted t at or above the empirical t; Results, paragraph 7, gives S3's vertical cluster t = -4.44 with P = 0.018, which that reading cannot give. P is now read as twice the smaller tail fraction, with significance still decided by the 97.5th percentile rule the Methods state.
+  - fig2b-physical-similar-pattern, statement. It said "the same qualitative pattern"; the paper says "a similar qualitative pattern" (Results, paragraph 4). Reworded.
+  - tables2-physical-modulation, criterion. Table S2 gives a standard error without saying over what, and the Fig. 2B legend takes the physical-motion spread over cross-validation folds; named as open, (a) periods or (b) folds.
+  - tables2-ambiguous-modulation and tables2-physical-modulation, criterion. The pass count of 16 of 20 is not the paper's; now said to be fixed here.
+  - fig1b-group-modulation, criterion. Applying the SI trough-to-peak measure to the group averages is not in the paper (Fig. 1B is shown only as a figure); now said to be a choice made here.
+  - figs6-consistency-voxel-number and figs10-directional-autocorrelation, criterion. The pass rules are not the paper's; now said to be fixed here.
+  - figs10-directional-autocorrelation, criterion. Reading (b), "several levels", was left vague; the SI's separations of at least 0.4 and at most 0.8 of thickness, with the paper's levels 0.1 and 0.9, give 0.1, 0.5 and 0.9, now named.
+  - figs8-prf-no-coverage-difference, criterion. The overlap measure and the trajectory images are not defined beyond "binary images" (SI, Control experiment III); readings for both are now named.
+  - behaviour-perceptual-periods, expected. The statement gives the across-subject SDs 1.9 and 2.4 s but expected lacked them; added (10%), and the pass rule now covers six values.
+  - Open, not settled. The Fig. 3B bootstrap intervals and the Fig. 4D confidence intervals are drawn only in the main figures; the main PDF is not under paper/, so they could not be read.
+  - Open, not settled. The DoF the paper reports for the physical motion GLM (1492 for five runs, 1792 for six) imply eight model parameters whatever the run count; the paper does not say which, so the design matrix is left to the DoF check in physical-clusters.
