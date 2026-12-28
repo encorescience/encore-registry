@@ -10,9 +10,11 @@ Where each parameter comes from:
   performance").
 - Cluster tests: cluster alpha 0.05, maximum cluster sum, 1000 permutations, minimum number of
   neighbouring electrodes zero (Methods, "Statistical analyses"). The electrode neighbourhood, the
-  independent-samples t statistic and the p-value convention (a p per tail, compared by the authors
-  with 0.025) are read from the cfg of the authors' FieldTrip outputs in the dataset
-  (Figure3C_stat.mat, Figure3D_stat.mat, Figure3E_stat.mat, Figure3B_stat.mat).
+  independent-samples t statistic are read from the cfg of the authors' FieldTrip outputs in the
+  dataset (Figure3C_stat.mat, Figure3D_stat.mat, Figure3E_stat.mat, Figure3B_stat.mat).
+- Cluster p: outcomes use the two-sided p (`p2`), as Methods, "Statistical analyses", say ("critical
+  alpha level 0.05 two-sided"). The authors' outputs, and the p values the paper prints, hold a p per
+  tail (`p`), to be compared with 0.025; `p2` is twice that.
 - Permutation p = (1 + number of permutations at least as extreme) / (1 + permutations), as in the
   deposited outputs (their smallest p is 1/1001).
 - Sums of squares (type II or III) and sphericity correction (Greenhouse-Geisser or Huynh-Feldt) are

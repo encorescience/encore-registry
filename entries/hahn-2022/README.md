@@ -16,13 +16,16 @@ sleep spindles to slow oscillations in 53 of them.
 | Changes in proficiency and learning curve correlate negatively (Figure 2F) | Reproduced |
 | Spindle-locked amplitude, adolescents and adults (Figure 3B) | Reproduced |
 | Stronger coupling in adults (Figure 3C) | Reproduced |
-| Coupling predicts proficiency gain (Figure 3D) | Reproduced |
-| Coupling predicts a flatter learning curve (Figure 3E) | Partially reproduced, depends on the seed |
+| Coupling predicts proficiency gain (Figure 3D) | Reproduced, on the threshold, depends on the seed |
+| Coupling predicts a flatter learning curve (Figure 3E) | Partially reproduced |
 | Both correlations in each age group | Partially reproduced |
-| Both correlations after outlier removal | Reproduced, on an assumption, depends on the seed |
+| Both correlations after outlier removal | Partially reproduced, on an assumption |
 | Wake-first adolescents more proficient after sleep | Reproduced |
 | Same coupling in both adolescent groups | Reproduced |
 | Vigilance, spectra, sleep architecture, event counts, NREM2, adaptation night (14 claims) | Blocked: data missing |
+
+Cluster tests are judged by the two-sided p that the paper's Methods and legends state. The p values
+the paper prints are per tail, half as large. Both are shown in the notebook.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -30,7 +33,8 @@ reasoning and the differences from the paper's method.
 Checks made on the data: the deposited line fits, pre and post values, changes and coupling subsets
 agree with each other; every participant is found once in each file; and the authors' test statistics
 are recomputed from the deposited values. The test deposited for Figure 3B matches only with three
-adolescents counted as adults; it is run again here with the right groups.
+adolescents counted as adults; it is run again here with the right groups. The electrode of Figure 3B is
+Cz in the Readme and Fz in the statistics file; the traces fit the coupling strength at Cz.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/hahn-2022-01.yaml`](../../attempts/hahn-2022-01.yaml).
