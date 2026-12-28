@@ -19,7 +19,7 @@
 # rate arrays, +CM/Process.m the trial outcomes, session filter and transitions, +CM/Inhibition.m the
 # lick data of the inhibition sessions, +CM/Statistics.m the bootstrap and shuffle. The code reads
 # the authors' own processed files, not the NWB files. The test of tactile hits against tactile false
-# alarms (claim disc-thit-tfa-similar) was not found in it.
+# alarms (claim disc-thit-tfa-similar) is the last section, "Permutation test", of Figure_1/CM_zScore.m.
 #
 # Data the paper used, as it reports them.
 # - Task. Head-fixed mice, tactile (single right whisker, 20 Hz, 0.15 s) and visual (470 nm LED,
@@ -84,8 +84,14 @@
 #   first is a variant.
 # - Soft normalization constant. The Methods add 5 to the range. The code adds nothing (Figure 4b, c),
 #   5 to the reference and 0.01 to the projected trials (Figure 4e, f), or 0.01 (coding dimensions).
-#   The Methods are used for the main result, the code's constant is a variant. The decoders use a
-#   z-score, (x - mean)/(sd + 0.01), which cannot change a linear discriminant except by rounding.
+#   The Methods are used for the main result, the code's constant is a variant. The Methods apply the
+#   soft normalization to the decoders too, but the code gives them a z-score over the single trials of
+#   all types in the decoded bin, (x - mean)/(sd + 0.01). Rescaling each neuron cannot change a linear
+#   discriminant or a forest except by rounding, but it can change a support vector machine (see
+#   fig3s1a-svm-rule-decoding).
+# - Centering in the PCA. The Methods say PCA; the Figure 4 code takes a singular value decomposition of
+#   the normalized data, whose mean over the analysed window is not 0. The code is followed; a PCA that
+#   removes that mean is a variant.
 # - Bin offset. In the Figure 4 scripts the first bin taken is number 90, which by our reading of
 #   CM_data_array.m covers -0.11 to -0.10 s, so the code's windows start 10 ms before the stated
 #   ones. The stated windows are used, the shifted ones are a variant.
@@ -240,10 +246,11 @@ claims:
     (Methods). The tolerance of 2 neurons is a counting allowance, as 10% of 0 is 0. A claim of
     absence, judged on this test. Reproduced when all four counts are within tolerance; not
     reproduced when more than 5% of the neurons of any area differ; partially reproduced between.
-    The code of this test is not in the repository. Open are the PSTH bins (10 ms, smoothed, as the
-    Methods state for evoked responses) and the number of permutations. Readings are (a) 1000, as in
-    the paper's other permutation test, where only p = 0 can pass the corrected level; (b) enough to
-    resolve it (at least 20 N/0.05). The test is one-tailed for larger distances, as in Figure 4c.
+    The Methods leave the bins, the number of permutations and the tail open; the code settles them
+    (CM_zScore.m, section "Permutation test", lick right). It uses 10 ms smoothed bins and 1000
+    shuffles, p is the share of shuffled distances at least as large (one-tailed), and a neuron counts
+    when p is below 0.05 over the number of neurons that have both trial types, so only p = 0 passes.
+    Enough permutations to resolve the corrected level (at least 20 N/0.05) are a variant.
 - id: disc-no-lick-mostly-cr
   statement: Most no-lick trials are correct rejections, 75% in respond-to-touch and 76% in
     respond-to-light blocks.
@@ -392,8 +399,13 @@ claims:
   - {quantity: "median accuracy, MM", value: 0.71, tolerance: 0.071}
   - {quantity: "median accuracy, ALM", value: 0.65, tolerance: 0.065}
   criterion: As fig3b-lda-rule-decoding with MATLAB 'fitcsvm' at its defaults (linear kernel, box
-    constraint 1), 10-fold cross-validation, on rates z-scored per neuron (Methods and the commented
-    lines of CM_Classification_correctTrials.m). Reproduced when the four true medians are within
+    constraint 1) and 10-fold cross-validation (Methods and the commented lines of
+    CM_Classification_correctTrials.m). fitcsvm does not rescale its inputs by default, so the
+    normalization matters. The main result uses the soft normalization, (response - mean)/(range + 5),
+    which the Methods state for all population analyses; the code's z-score, (x - mean)/(sd + 0.01), is
+    a variant. The Methods do not say over which responses a decoder's mean and range are taken; they
+    are taken over the values the code uses for its z-score, the single trials of all types in the
+    -100 to 0 ms bin. Reproduced when the four true medians are within
     tolerance and exceed the shuffled medians (printed as 0.53, 0.51, 0.51, 0.52); partially reproduced
     when only the order holds.
 - id: fig3s1b-random-forest-rule-decoding
@@ -654,15 +666,20 @@ claims:
   expected:
   - {quantity: "switches to respond-to-touch blocks", value: 88, tolerance: 8.8, unit: switches}
   - {quantity: "switches to respond-to-light blocks", value: 91, tolerance: 9.1, unit: switches}
-  criterion: Per block after the first of a session, the trial number of the first hit counted from the
-    block's first trial with the behavior system's trial numbers, so removed trials still count
-    (Process.m, GetFirstHitInfo); blocks without a hit are left out. Sessions are the S1, S2, MM and ALM
-    recordings. "Most" (legend) is more than half. The paper does not define "immediately after".
-    Readings are (a) up to trial 10, the trial after the cue; (b) up to trial 14, as up to 4 trials of
-    the irrelevant stimulus may come in a row before the next chance of a hit (Methods). Reproduced
-    when, under one reading, more than half of first hits fall in the range for both block types, and
-    both counts are within tolerance; partially reproduced when only the shares hold. The share before
-    the cue (trials 1 to 8) is reported.
+  criterion: Per block after the first of a session, the trial number of the first hit counted from
+    the block's first trial with the behavior system's trial numbers, so removed trials still count
+    (Process.m, GetFirstHitInfo). The shares are over the blocks that have a first hit. Sessions are
+    the S1, S2, MM and ALM recordings. What the printed counts include is open. Readings of the count
+    are (i) the blocks after the first of a session, the plain sense of "block switches"; (ii) those
+    of them with a hit; (iii) all blocks of the type, the first of a session included, as the code
+    keeps an empty entry for each of these. The bars of Figure 5b favor (iii), as they are multiples
+    of 1/88 and 1/91 but add up to only about 63 and 74 blocks. "Most" (legend) is more than half.
+    The paper does not define "immediately after". Readings are (a) up to trial 10, the trial after
+    the cue; (b) up to trial 14, as up to 4 trials of the irrelevant stimulus may come in a row
+    before the next chance of a hit (Methods). Reproduced when, under one reading of the range, more
+    than half of first hits fall in it for both block types, and under one reading of the count both
+    counts are within tolerance; partially reproduced when only the shares hold. The share before the
+    cue (trials 1 to 8) is reported.
 - id: fig5d-motor-touch-to-light
   statement: In MM and ALM the fraction of trials classified as respond-to-touch from pre-stimulus
     activity falls progressively over the transition from respond-to-touch to respond-to-light blocks
@@ -676,21 +693,22 @@ claims:
   expected:
   - {quantity: "Kendall's tau, MM", value: -0.39, tolerance: 0.28}
   - {quantity: "Kendall's tau, ALM", value: -0.29, tolerance: 0.25}
-  criterion: Per session, a linear discriminant for block type is trained on 90% of the correct trials,
-    -100 to 0 ms, and applied to the held-out 10%, split by block (before and after the transition), and to
-    the early and late transition trials (Methods). As in the code, the correct trials are those from
-    the first hit of each block on, the first block has no transition, and the held-out value of a
-    block is the mean of its two correct trial types. Early transition runs from the block's first
-    trial to its first rule false alarm (the irrelevant stimulus answered at the formerly rewarded
-    port), late transition from there to the trial before the first hit; a false alarm after the first
-    hit leaves only an early period up to that hit, and blocks without one are skipped (Process.m,
-    GetTransitionInfo). Kendall's tau ranks the four periods (before, early, late, after) per
-    session, missing periods dropped, averaged over sessions; interval and value come from 1000
-    bootstraps of sessions, neurons and trials with the full linear discriminant
+  criterion: Per session, a linear discriminant for block type is trained on 90% of the correct
+    trials, -100 to 0 ms, and applied to the held-out 10%, split by block (before and after the
+    transition), and to the early and late transition trials (Methods). As in the code, the correct
+    trials are those from the first hit of each block on, the first block has no transition, and the
+    held-out value of a block is the mean of its two correct trial types. Early transition runs from
+    the block's first trial to its first rule false alarm (the irrelevant stimulus answered at the
+    formerly rewarded port), late transition from there to the trial before the first hit; a false
+    alarm after the first hit leaves only an early period up to that hit, and blocks without one are
+    skipped (Process.m, GetTransitionInfo). Kendall's tau ranks the four periods (before, early,
+    late, after) per session, missing periods dropped, averaged over sessions; interval and value
+    come from 1000 bootstraps of sessions, neurons and trials with the full linear discriminant
     (CM_Classification_transition.m). Reproduced when the 95% interval of tau lies below 0 and the
     value is within tolerance in both areas; partially reproduced when that holds in one. The text
     and legend measure the fraction of trials classified; the code plots and ranks the mean posterior
-    probability of the respond-to-touch class. The fraction is the main result, the posterior a variant.
+    probability of the respond-to-touch class. The fraction is the main result, the posterior a
+    variant.
 - id: fig5e-motor-light-to-touch
   statement: In MM and ALM the fraction of trials classified as respond-to-touch from pre-stimulus
     activity rises progressively over the transition from respond-to-light to respond-to-touch blocks
@@ -736,11 +754,12 @@ claims:
     trials without light in the same session (Methods). Averaged over sessions within a mouse, then
     over mice, with a hierarchical bootstrap of mice, sessions and trials
     (photoinhibition_analysis_CM.m). Sessions pass the behavioral filter on trials without light and
-    have laser-only lick rates no higher than 75% and below the hit rate (Methods; the code checks each
-    block and laser duration separately). Reproduced when the 95% interval lies below 0 for MM and for
-    ALM; partially reproduced when it does for one. The paper prints intervals and no point value;
-    the attempt reports both. The code leaves the false alarm trials unresampled and uses 10000
-    iterations; the Methods' 1000 with all trials resampled is the main result, the code a variant.
+    have laser-only lick rates no higher than 75% and no higher than the hit rate (Methods; the code
+    asks for less than the hit rate, and checks each block and laser duration separately). Reproduced
+    when the 95% interval lies below 0 for MM and for ALM; partially reproduced when it does for one.
+    The paper prints intervals and no point value; the attempt reports both. The code leaves the
+    false alarm trials unresampled and uses 10000 iterations; the Methods' 1000 with all trials
+    resampled is the main result, the code a variant.
 - id: fig6c-sensory-sham-amm-prestim-tactile
   statement: Inhibiting S1 and S2, or AMM, before the stimulus, or sham inhibition, does not change the
     tactile detection sensitivity.
@@ -843,12 +862,13 @@ claims:
   - {about: "visual hit rate, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.26, high: 0}, n: "7 mice, 21 sessions"}
   - {about: "visual false alarm rate, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.38}, n: "7 mice, 21 sessions"}
   - {about: "tactile false alarm rate, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: 0, high: 0.25}, n: "7 mice, 21 sessions"}
-  criterion: Changes and bootstrap as in fig6c-motor-prestim-tactile. Hits are right licks to touch and left
-    licks to light in their blocks; false alarms are right licks to light in respond-to-touch and left
-    licks to touch in respond-to-light blocks (Methods). Two printed bounds are 0 and the paper still
-    counts these as changes ("In general"), so a bound that rounds to 0.00 is accepted for the visual hit
-    rate and the tactile false alarm rate. Reproduced when all four intervals lie on the stated side of
-    0 with that allowance; partially reproduced when two or three do.
+  criterion: Changes and bootstrap as in fig6c-motor-prestim-tactile. Hits are right licks to touch
+    and left licks to light in their blocks; false alarms are right licks to light in
+    respond-to-touch and left licks to touch in respond-to-light blocks (Methods). Two printed bounds
+    are 0 and the paper still counts these as changes ("In general"), so a bound that rounds to 0.00
+    is accepted for the visual hit rate and the tactile false alarm rate. Reproduced when all four
+    intervals lie on the stated side of 0 with that allowance; partially reproduced when two or three
+    do.
 - id: fig6f-simple-task-prestim-unaffected
   statement: In a simple tactile detection task without rule switching, inhibiting S1/S2, MM or ALM before
     the stimulus does not change the tactile sensitivity.
@@ -894,8 +914,8 @@ claims:
   - {about: "PPC, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.12, high: 0.1}, n: "3 mice, 4 sessions"}
   - {about: "AMM, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.17, high: 0.18}, n: "3 mice, 4 sessions"}
   - {about: "PPC, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.14, high: 0.3}, n: "3 mice, 4 sessions"}
-  criterion: As fig6f-simple-task-prestim-unaffected and fig6g-simple-task-poststim for AMM and PPC. A claim
-    of absence, judged on the 95% interval. Reproduced when all four intervals include 0; not
+  criterion: As fig6f-simple-task-prestim-unaffected and fig6g-simple-task-poststim for AMM and PPC.
+    A claim of absence, judged on the 95% interval. Reproduced when all four intervals include 0; not
     reproduced when any does not. The size of each change is reported.
 - id: fig6i-lick-production-cross-modal
   statement: In the cross-modal task, light alone over S1/S2, MM or ALM does not change the probability of
@@ -931,3 +951,20 @@ claims:
     (photoinhibition_analysis_tactileDetection.m). A claim of absence, judged on the 95% interval.
     Reproduced when all three intervals include 0; not reproduced when any does not. The size of each
     change is reported.
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header and disc-thit-tfa-similar, criterion. The file said the code of this test is not in the repository. It is the last section of Figure_1/CM_zScore.m. That code settles the bins, the 1000 shuffles, the tail and the corrected level, so the two readings became one method, with more permutations as a variant.
+  - Header and fig3s1a-svm-rule-decoding, criterion. The rates were z-scored, cited to the Methods. The Methods state the soft normalization for all population analyses and the z-score is only in the code, so the first is now the main result and the second a variant. The header's remark that the normalization cannot matter holds for the discriminant and the forest, not for the support vector machine.
+  - fig5b-first-hit-near-cue, criterion. It left blocks without a hit out of the counts without saying that this is a choice. The three readings of the printed 88 and 91 are now named, with the evidence from the bars of Figure 5b (read from the image in the code repository) and from GetFirstHitInfo.
+  - Header, centering in the PCA (fig4c, fig4e and fig4f claims). Added the ordinary PCA, which removes the mean, as a variant, since the Methods say PCA and only the code shows the uncentered decomposition.
+  - fig6c-motor-prestim-tactile, criterion. The Methods remove sessions with a laser catch rate above the hit rate; "below the hit rate" is the code's rule. Both are now given as such.
+  - Not settled, fig3s1a-svm-rule-decoding. Over which responses the mean and range of the soft normalization are taken for a decoder. The single trials of the decoded bin are used, by analogy with the code's z-score.
+  - Not settled, fig5b-first-hit-near-cue. Which blocks the 88 and 91 switches count, and what "immediately after" the cue means.
+  - Not settled, fig5d, fig5e and fig5s1 claims. The text and the figure's axis say fraction of trials classified, the code ranks the mean posterior probability. Resampling neurons with replacement also makes the pooled covariance singular, and the paper does not say how the full linear discriminant deals with that.
+  - Not settled, fig1g-alm-gating, fig1s1k-amm-visual and fig1s2b-rates-span-orders. The paper names no test for these sentences, so the criteria rest on the figure's intervals and on a factor of 100 for "orders of magnitude".
+  - Not settled, legends of the figure supplements. They are not in the text supplied, so the panel letters were checked only against the Results and the README files of the code.
+  - No claim was added. The variance captured by the top three components (about 90 and 85%, Methods) has none, as it is given as the reason for a choice of method.
