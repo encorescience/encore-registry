@@ -10,15 +10,18 @@ Where the parameters come from
 - Paper, Methods: 30 fps behaviour video and 60 fps photometry; "The resulting z-scored fluorescence
   signals" (Fiber photometry recordings), so the deposited dF/F is z-scored here; "detect entries into
   the corridor end zones" (Arrow maze choice task), from which the maze transitions are rebuilt.
-- Assumptions (each is stated in the notebook and the record): the size of the maze end zones (90 px
-  in the main run) and the tracked point that enters them (body), the point that gives the maze speed
-  (tail base), the immobility thresholds, and the baseline of the second z-score
-  reading (6 to 4 s before the touch, the 2 s before the earliest window of either reading).
-- Standard choices that do not change a result: DeepLabCut points below 0.9 confidence are
-  interpolated; maze positions are smoothed over 3 frames before the speed is taken, and steps faster
-  than 1500 px/s (tracking jumps) are left out; the Sidak family is every comparison of its kind
-  in the ANOVA (Prism's "one family for all comparisons"), and other families are shown where they matter.
+- Assumptions (each is stated in the notebook and the record): the size of the maze end zones (60 px
+  in the main run, the size whose transition counts agree best with Figure S6A and S6B) and the tracked
+  point that enters them (body), the point that gives the maze speed and distance (tail base), the
+  smoothing of maze positions over 3 frames before the speed is taken (without it two p-values near
+  0.05 cross it), the immobility thresholds, and the baseline of the second z-score reading (6 to 4 s
+  before the touch, the 2 s before the earliest window of either reading; other baselines are run).
+- Choices whose effect the notebook shows (cell `pose-settings`): DeepLabCut points below 0.9
+  confidence are interpolated, and steps faster than 1500 px/s (tracking jumps) are left out.
+- The Sidak family is every comparison of its kind in the ANOVA (Prism's "one family for all
+  comparisons"); other families are shown where they matter.
 """
+import collections
 import gzip
 import io
 import json
@@ -102,11 +105,14 @@ def _times(f, name):
     return float(st[()]) + np.arange(g["data"].shape[0]) / float(st.attrs["rate"])
 
 
-def _xy(f, part):
-    """A pose point, with frames below 0.9 confidence interpolated; and the fraction kept."""
-    xy = f[f"{POSE}{part}/data"][:].astype(float)
-    conf = f[f"{POSE}{part}/confidence"][:]
-    ok = (conf >= 0.9) & np.isfinite(xy).all(1)
+def _raw(f, part):
+    """A pose point as deposited: positions and confidence."""
+    return f[f"{POSE}{part}/data"][:].astype(float), f[f"{POSE}{part}/confidence"][:]
+
+
+def clean(xy, conf, cut=0.9):
+    """A pose point with frames below `cut` confidence interpolated; and the fraction kept."""
+    ok = (conf >= cut) & np.isfinite(xy).all(1)
     if ok.sum() < 100:
         return np.full(xy.shape, np.nan), ok.mean()
     i = np.arange(len(xy))
@@ -129,7 +135,8 @@ def load_session(asset):
     video = [k for k in f["acquisition"] if k.startswith("Video")]
     if video:
         v = f["acquisition"][video[0]]
-        s["video_s"] = float(v["num_samples"][()]) / float(v["starting_time"].attrs["rate"])
+        s["video_n"] = int(v["num_samples"][()])
+        s["video_s"] = s["video_n"] / float(v["starting_time"].attrs["rate"])
     if DFF in f:
         x = f[DFF + "/data"][:]
         s["dff"], s["fp_t"] = x, _times(f, DFF)
@@ -144,12 +151,15 @@ def load_session(asset):
                       for k in ("linear_velocity", "angular_velocity", "linear_acceleration")}
         s["kin_t0"] = float(f[KIN + "linear_velocity/starting_time"][()])
         s["motif"], s["motif_t0"] = f[VAME + "/data"][:], float(f[VAME + "/starting_time"][()])
-        s["tail"] = _xy(f, "Tailbase")[0]
+        s["tail"] = clean(*_raw(f, "Tailbase"))[0]
     if s["task"] == "maze":
-        s["body"], s["body_ok"] = _xy(f, "Body")
-        s["snout"] = _xy(f, "Snout")[0]
-        s["tail"] = _xy(f, "Tailbase")[0]
-        s["six"] = np.mean([_xy(f, p)[0] for p in SIX], axis=0)
+        s["body"], s["body_ok"] = clean(*_raw(f, "Body"))
+        s["snout"] = clean(*_raw(f, "Snout"))[0]
+        s["tail"] = clean(*_raw(f, "Tailbase"))[0]
+        raw = {p: _raw(f, p) for p in SIX + ["Body"]}
+        s["six"] = np.mean([clean(*raw[p])[0] for p in SIX], axis=0)
+        if s["cohort"] == "tmaze_anxa1_tet" and s["day"] in ("day01", "day04"):
+            s["raw"] = raw                    # kept for the days the claims use, to vary the settings
         s["contents"] = [k for k in f["processing/behavior"]] + [k for k in f.get("intervals", [])]
     if s["task"] in ("reach", "water") and REACH + "label" in f:
         s["events"] = pd.DataFrame({k: ([_s(v) for v in f[REACH + k][:]] if k in ("label", "paw") else f[REACH + k][:])
@@ -207,6 +217,25 @@ def rm_anova(m):
         post[(i + 1, j + 1)] = (m[:, j].mean() - m[:, i].mean(),
                                 sidak(stats.ttest_rel(m[:, j], m[:, i]).pvalue, k * (k - 1) // 2))
     return {"F": F, "df": df, "p": stats.f.sf(F, *df), "post": post, "mean": m.mean(0), "n": n}
+
+
+def rm_anova_many(m):
+    """`rm_anova` for many samples at once (samples x recordings x windows): p, and the paired differences."""
+    _, n, k = m.shape
+    c = m.mean(1, keepdims=True)
+    x = m - c
+    ss_c = n * ((c - m.mean((1, 2), keepdims=True)) ** 2).sum((1, 2))
+    ss_e = ((x - x.mean(2, keepdims=True)) ** 2).sum((1, 2))
+    h = np.eye(k) - 1 / k
+    q = h @ (np.einsum("bni,bnj->bij", x, x) / (n - 1)) @ h
+    eps = np.trace(q, axis1=1, axis2=2) ** 2 / ((k - 1) * (q * q).sum((1, 2)))
+    F = (ss_c / (k - 1)) / (ss_e / ((k - 1) * (n - 1)))
+    post = {}
+    for i, j in ((0, 1), (1, 2), (0, 2)):
+        d = m[:, :, j] - m[:, :, i]
+        raw = 2 * stats.t.sf(abs(d.mean(1)) / (d.std(1, ddof=1) / np.sqrt(n)), n - 1)
+        post[(i + 1, j + 1)] = (d.mean(1), sidak(raw, 3), raw)
+    return stats.f.sf(F, eps * (k - 1), eps * (k - 1) * (n - 1)), post
 
 
 def mixed_anova(y, group, order):
@@ -290,20 +319,23 @@ DROP_CONTACT = {"correct": ["correct"], "contact": ["correct", "drop", "semidrop
 def touch_auc(s, width, events, norm, mouth_only=False):
     """AUC (z s) in three windows of `width` s: -2w to -w, -w to 0 and 0 to w; mean over touches.
 
-    norm "session" uses the z-score over the session; "pre" the z-score against 6 to 4 s before the touch.
+    norm "session" uses the z-score over the session; "pre" the z-score against 6 to 4 s before the touch;
+    a pair such as (8, 4) the z-score against that many seconds before the touch.
     Returns the three AUCs and the number of touches used; touches whose window leaves the signal are dropped.
     """
     e = s["events"]
     use = e.label.isin(DROP_CONTACT[events]) & ((e.paw == "mouth") | (not mouth_only))
-    n, rows = int(60 * width), []
+    n, rows, base = int(60 * width), [], {"session": None, "pre": (6, 4)}.get(norm, norm)
+    pre = max(360, 60 * base[0]) if base else 360
     for t in e.timestamp[use]:
         i = np.searchsorted(s["fp_t"], t)
-        if t - 6 < s["fp_t"][0] or i < 360 or i + 120 > len(s["z"]):
+        if t - pre / 60 < s["fp_t"][0] or i < pre or i + 120 > len(s["z"]):
             continue
-        seg = s["z"][i - 360:i + 120]
-        if norm == "pre":
-            seg = (seg - seg[:120].mean()) / seg[:120].std()
-        rows.append([seg[360 + k * n:360 + (k + 1) * n].mean() * width for k in (-2, -1, 0)])
+        seg = s["z"][i - pre:i + 120]
+        if base:
+            b = seg[pre - 60 * base[0]:pre - 60 * base[1]]
+            seg = (seg - b.mean()) / b.std()
+        rows.append([seg[pre + k * n:pre + (k + 1) * n].mean() * width for k in (-2, -1, 0)])
     return (np.mean(rows, 0) if rows else None), len(rows), int(use.sum())
 
 
@@ -316,6 +348,15 @@ def peri(s, times, before, after, step=1):
             out.append(s["z"][int(i - 60 * before):int(i + 60 * after)])
     out = np.array(out)
     return out.reshape(len(out), -1, step).mean(2) if step > 1 and len(out) else out
+
+
+def stretched(s):
+    """The session with its photometry clock scaled to end with the video, where the two lengths differ by 5% or less.
+
+    If the difference in length were drift, this would correct it.
+    """
+    r = s["video_s"] / s["fp_t"][-1]
+    return {**s, "fp_t": s["fp_t"] * r} if abs(r - 1) <= 0.05 else s
 
 
 def fp_on_frames(s):
@@ -351,11 +392,18 @@ def maze_counts(xy, radius):
     return int(((a == "centre") & (b == "left")).sum()), int(((a == "centre") & (b == "right")).sum()), int((q == "centre").sum())
 
 
-def track_speed(xy, smooth=3):
-    """Speed in px/s of a tracked point."""
+def maze_moves(xy, radius):
+    """Every move from one end zone to another, counted by (from, to)."""
+    q = maze_entries(xy, radius)
+    return collections.Counter(zip(q[:-1].tolist(), q[1:].tolist()))
+
+
+def track_speed(xy, smooth=3, cap=1500):
+    """Speed in px/s of a tracked point; steps above `cap` (tracking jumps) are left out."""
     k = np.ones(smooth) / smooth
     v = np.hypot(*np.diff(np.c_[np.convolve(xy[:, 0], k, "valid"), np.convolve(xy[:, 1], k, "valid")], axis=0).T) * 30
-    v[v > 1500] = np.nan
+    if cap:
+        v[v > cap] = np.nan
     return v
 
 

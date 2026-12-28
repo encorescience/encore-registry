@@ -7,7 +7,7 @@ photometry, pose, open field kinematics and reaching events of 181 mice.
 | Claim | Outcome |
 |---|---|
 | Evoked dopamine release in dCP, lower in cCP | Reproduced, on an assumption |
-| Anxa1+ and DAT+ axons peak at the water touch, then fall | Partially reproduced |
+| Anxa1+ and DAT+ axons peak at the water touch, then fall | Not reproduced |
 | Dopamine in dCP follows the axons; in cCP it follows reward | Partially reproduced |
 | AUC changes from baseline, only dLight-cCP second window significant | Partially reproduced |
 | Anxa1+ axon activity and dCP dopamine rise with speed | Partially reproduced |
@@ -21,13 +21,16 @@ photometry, pose, open field kinematics and reaching events of 181 mice.
 | Anxa1 is down in both mitochondrial PD models (RNA-seq) | Blocked: other (no cMfn2KO data public; the MitoPark half agrees) |
 | Histology, cell counts, tracing and RT-qPCR (twelve claims) | Blocked: data missing |
 | Nosepoke tasks (three claims) | Blocked: data missing |
-| Open field motifs (ten claims) | Blocked: data missing (the files hold other motif labels) |
+| Open field motifs (ten claims) | Blocked: data missing (the files hold the labels before the paper's merging step) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
 Two outcomes rest on an assumption about a detail the paper leaves open that decides them (evoked
 release and maze efficiency), and the maze speed outcome on the choice of tracked point. The
+preference for the rewarded arm fails its criterion on one part, by the claims file's definition of
+a transition; another definition, which comes close to the paper's counts in Figure S6, meets every
+part, and a reader is asked about it (`questions/mantas-2024.yaml`). The
 attempt record, with the reasons, the differences from the paper's method and the problems found
 in the dataset, is [`attempts/mantas-2024-02.yaml`](../../attempts/mantas-2024-02.yaml).
 
