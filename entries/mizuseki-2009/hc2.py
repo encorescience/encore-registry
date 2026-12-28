@@ -25,7 +25,8 @@ Where each parameter comes from:
   assumptions, varied in the notebook.
 - CA1 pyramidal layer channel: the channel with the largest ripple-band (140-230 Hz, SEP ripple
   detection) power, agreeing with its neighbours, among sound channels where the sharp wave is
-  not negative (an assumption; the files do not say which channel is in the layer). See
+  not negative, or among all sound channels in a session where it is negative on every one (an
+  assumption; the files do not say which channel is in the layer). See
   ``pick_pyramidal_channel``.
 - Ripples: SEP, CA1 pyramidal LFP in non-theta periods, 140-230 Hz, RMS in 17 ms windows,
   threshold 7 SD above the mean.
@@ -592,7 +593,12 @@ def monosynaptic_pairs(units, rng, n_sur=1000, jitter_ms=5.0, batch=50):
     To save time a pair is dropped after the first 100 surrogates when more than 10 of them reach
     both the observed peak and the observed trough: a pair significant at 1% would do so with
     probability below 1e-6. Returns one dict per significant direction: presynaptic and postsynaptic
-    unit index, ``kind`` ("exc" or "inh") and ``same_shank``; and the number of pairs with events.
+    unit index, ``kind`` ("exc" or "inh") and ``same_shank``; the number of pairs with events; and
+    what the test can show, from the first 100 surrogates of every pair: ``chance_exc`` and
+    ``chance_inh``, the number of directions expected to pass by chance (the share of a pair's
+    surrogates that leave its own bands at [1, 5] ms, summed over pairs and directions), and
+    ``inh_possible``, the number of pairs whose lower band is above zero counts, without which no
+    trough can be significant.
     """
     t = [u["spikes"] * 1000.0 for u in units]
     nb = 40
@@ -600,6 +606,7 @@ def monosynaptic_pairs(units, rng, n_sur=1000, jitter_ms=5.0, batch=50):
     # the jitter of a unit is shared by its pairs, independent between units and surrogates
     J = [rng.uniform(-jitter_ms, jitter_ms, size=(batch, len(x))).astype(np.float32) for x in t]
     live, out, n_pairs = [], [], 0
+    power = {"chance_exc": 0.0, "chance_inh": 0.0, "inh_possible": 0}
     reach = 20.0 + 2 * jitter_ms
     for a in range(len(t)):
         for b in range(a + 1, len(t)):
@@ -621,7 +628,7 @@ def monosynaptic_pairs(units, rng, n_sur=1000, jitter_ms=5.0, batch=50):
             peak = max(obs[fwd].max(), obs[bwd].max())
             trough = min(obs[fwd].min(), obs[bwd].min())
             live.append({"a": a, "b": b, "ia": ia, "ib": ib, "lag": lag, "same": same, "use": use,
-                         "obs": obs, "peak": peak, "trough": trough, "mx": [], "mn": []})
+                         "obs": obs, "peak": peak, "trough": trough, "mx": [], "mn": [], "short": []})
     done = 0
     while done < n_sur and live:
         if done:
@@ -637,8 +644,16 @@ def monosynaptic_pairs(units, rng, n_sur=1000, jitter_ms=5.0, batch=50):
                 H += np.bincount((k + offs).ravel(), minlength=batch * (nb + 2)).reshape(batch, nb + 2)[:, 1:-1]
             q["mx"].append(H[:, q["use"]].max(1))
             q["mn"].append(H[:, q["use"]].min(1))
+            if done < 100:
+                q["short"].append(np.c_[H[:, fwd].max(1), H[:, bwd].max(1), H[:, fwd].min(1), H[:, bwd].min(1)])
         done += batch
         if done == 100:
+            for q in live:
+                up, dn = np.quantile(np.concatenate(q["mx"]), 0.99), np.quantile(np.concatenate(q["mn"]), 0.01)
+                sh = np.concatenate(q.pop("short"))
+                power["chance_exc"] += float((sh[:, :2] > up).mean(0).sum())
+                power["chance_inh"] += float((sh[:, 2:] < dn).mean(0).sum())
+                power["inh_possible"] += int(dn > 0)
             live = [q for q in live if (np.concatenate(q["mx"]) >= q["peak"]).sum() <= 10
                     or (np.concatenate(q["mn"]) <= q["trough"]).sum() <= 10]
     for q in live:
@@ -647,7 +662,7 @@ def monosynaptic_pairs(units, rng, n_sur=1000, jitter_ms=5.0, batch=50):
             for kind, sig in (("exc", (q["obs"][bins] > up).any()), ("inh", (q["obs"][bins] < dn).any())):
                 if sig:
                     out.append({"pre": pre, "post": post, "kind": kind, "same_shank": q["same"]})
-    return out, n_pairs
+    return out, n_pairs, power
 
 
 # ---------------------------------------------------------------- unit-LFP frequency shift

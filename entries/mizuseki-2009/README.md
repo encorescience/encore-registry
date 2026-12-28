@@ -29,13 +29,14 @@ reasoning and the differences from the paper's method.
 
 Most outcomes rest on assumptions the paper leaves open: the theta-epoch thresholds, the rule
 separating CA1 pyramidal cells from interneurons (hc-2 has no cell-type labels) and the choice
-of the pyramidal layer channel. The notebook shows the results under variants of each; the result
-for interneuron phase and firing rate changes with the cell-type rule. The attempt record, with
-the reasons and the differences from the paper's method, is
+of the pyramidal layer channel. The notebook shows every tested claim under variants of each. Two
+outcomes would change with them: interneuron phase and firing rate comes inside the bound under the
+strictest cell-type rule, and both CA1 modulation values come inside tolerance with a theta ratio
+above 3. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/mizuseki-2009-01.yaml`](../../attempts/mizuseki-2009-01.yaml).
 
-- `reproduce_mizuseki_2009.ipynb`: the analysis. It takes about eleven minutes, half of it streaming
-  the 21 session tarballs (about 22 GB) from the CRCNS bucket.
+- `reproduce_mizuseki_2009.ipynb`: the analysis. It takes about nine minutes, nearly half of it
+  streaming the 21 session tarballs (about 22 GB) from the CRCNS bucket.
 - `hc2.py`: streaming and reducing an hc-2 session, theta epochs and phase, circular statistics,
   instantaneous rate and burst groups, waveform features, cell types, monosynaptic pairs, the
   unit-LFP frequency shift, the choice of the pyramidal layer channel and ripple detection. Other
