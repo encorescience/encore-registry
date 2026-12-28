@@ -1,0 +1,631 @@
+# Claims for Lee, Adenekan, Gao, Zhou, Hernandez, Yorita, Haque, Kay, Scanziani & Frank (2026),
+# "A cognitive representation in primary visual cortex modulated by vision", bioRxiv,
+# doi:10.64898/2026.08.29.748029.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The bioRxiv preprint posted September 3, 2026 (a preprint, not a version of record),
+# full text with figure legends, Materials and Methods, and the supplementary figures S1 to S8 with
+# their legends (repeated in a separate supplement PDF). Numbers and significance marks that are
+# printed only inside figure panels were read from the panels; claims that rest on one say so.
+#
+# Code read. https://github.com/khl02007/v1ca1 at commit 9899abb8c6399800a8b9ce8e1a87cc847a1771fc
+# (2026-11-04, the head of the default branch). It differs from the last commit before the preprint
+# (b8683524, 2026-08-28) only in the brain-region assignment of L12 multiday sessions and its test.
+# It holds the analysis modules (src/v1ca1/task_progression, ripple, signal_dim, motor), the
+# database pipeline with the parameter presets of the manuscript (src/v1ca1/spyglass/table_specs.py
+# and populate_figures.py), and the figure builders with the published panels
+# (src/v1ca1/paper_figures, paper_figures/output/spyglass). The paper also names a Zenodo archive
+# of the code (10.5281/zenodo.22155663) and two Docker images, which were not opened.
+#
+# Data the paper describes. Four adult male Long-Evans rats (L12, L14, L15, L19), each with four
+# 128-channel polyimide probes, one per hemisphere in V1 and in dorsal CA1. Spatial alternation on a
+# W-maze with four path types (center-to-left, left-to-center, center-to-right, right-to-center).
+# A recording day has four to five 25-min run epochs separated by 25-min rest epochs; each run epoch
+# has one visual condition, a light epoch with the initial stimuli (AB), a light epoch with the
+# stimuli of the outer arms swapped (BA), a dark epoch, and a gray screen epoch that is not analysed.
+# Data are from trained animals (performance above 90%) on training days 5 to 7. Measured are sorted
+# V1 and CA1 units, head, neck-base and tail-base positions (DeepLabCut, 30 frames/s in light and 15
+# in dark), path traversals, and ripples from 6 to 10 CA1 channels. The Data availability statement
+# puts raw and intermediate data in DANDI:001958, version 0.260829.0404.
+#
+# Sessions and epochs, which the text does not give and the code does
+# (paper_figures/datasets.py, spyglass/populate_figures.py). One session per animal, L12 20240421,
+# L14 20240611, L15 20241121, L19 20250930. Light AB epoch 02_r1, swapped light BA epoch 06_r3, dark
+# epoch 08_r4 (10_r5 for L15). Every criterion below uses these, and "light" alone means 02_r1.
+#
+# Definitions used by several criteria.
+# - Movement is head speed above 4 cm/s (Methods, Tuning curve calculation). The code smooths speed
+#   with a Gaussian of sigma 0.1 s and drops the first 10 position samples of an epoch.
+# - Movement firing rate is spikes in movement over movement time. The Methods do not say whether
+#   time off the four paths counts; the code uses the whole epoch (helper/session.py,
+#   compute_movement_firing_rates), and the criteria follow it.
+# - Path progression is linearized head position over path length, 0 at the starting well and 1 at
+#   the ending well (Methods, Linearization of 2D position).
+# - Same-turn pairs are center-to-left with right-to-center, and center-to-right with left-to-center
+#   (Methods, Path-invariance across dark and light conditions).
+# - Odd-even tuning correlation is the Pearson correlation of the tuning curves of odd and even
+#   trials of one path. The code computes it from 4-cm bins without smoothing, with empty bins
+#   interpolated (preset legacy_4cm_unsmoothed).
+# - The standard V1 selection is a dark movement firing rate of at least 0.5 Hz and an odd-even
+#   correlation of at least 0.5 on at least one path in the dark (Methods, Tuning curve calculation;
+#   800 of 1262 neurons). The Methods write both "at least" and "greater than" for these thresholds;
+#   the difference concerns exact ties only.
+# - Random seeds (folds, permutations, shuffles) are not in the paper. The code uses 47 for folds of
+#   Fig. 1F, Fig. 3 and fig. S4, 0 for Fig. 1E and 45 for ripple shuffles. Any seed is a standard
+#   choice.
+# - Tolerances are 10% of the reported value, or half a unit of the last printed digit where that is
+#   larger (medians such as 0.03 are printed to two decimals).
+#
+# Differences between the Methods and the code, and inside the paper, for the author.
+# - Fig. 3, multiplicative model. The Methods transfer the source path's segment gain "including"
+#   the shared light offset delta. The code transfers the segment gain only and keeps the target
+#   path's offset (swap_glm preset, swap_light_offset False).
+# - Fig. S6C. The Results speak of neurons. The code counts neuron-path pairs, takes its additive
+#   prediction from smoothed empirical tuning curves and not from the independent GLM, and applies no
+#   tuning-stability selection.
+# - The Results give a mean of 316.5 V1 neurons per animal, which is 1266 in four animals. The
+#   Methods and fig. S1B give 1262 (mean 315.5).
+# - The 766 neurons of Fig. 2B and the 766 cells of Fig. 3C come from different selections.
+# - The numerical floors in the Methods are garbled in the extracted text. The PDF prints 1e-12 spikes
+#   per bin for the additive model and 1e-6 for the logit clip, and the code has the same values.
+schema_version: 2
+paper: doi:10.64898/2026.08.29.748029
+claims:
+- id: recorded-neurons
+  statement: Across four rats more than 1,200 V1 neurons (mean 316.5, SD 156.4 recorded
+    simultaneously) and more than 400 CA1 neurons (mean 107.3, SD 50.5) were recorded.
+  source: Results, A structured navigation task with controlled visual input, paragraph 1; total of
+    1262 V1 neurons in Methods, Tuning curve calculation and population heatmap
+  quote: >-
+    Across four animals, we recorded >1,200 V1 neurons (mean ± SD: 316.5 ± 156.4 simultaneously
+    recorded) and >400 CA1 neurons (mean ± SD: 107.3 ± 50.5 simultaneously recorded)
+  expected:
+  - {quantity: V1 neurons in all, value: 1262, tolerance: 126}
+  - {quantity: V1 neurons per animal (mean), value: 316.5, tolerance: 31.65}
+  - {quantity: V1 neurons per animal (SD), value: 156.4, tolerance: 15.64}
+  - {quantity: CA1 neurons per animal (mean), value: 107.3, tolerance: 10.73}
+  - {quantity: CA1 neurons per animal (SD), value: 50.5, tolerance: 5.05}
+  criterion: Curated units per region, one session per animal (sessions from the code, see the
+    opening comment). Reproduced when the V1 total exceeds 1,200, the CA1 total exceeds 400 and the
+    means and SDs are within tolerance. The paper does not say whether the SD is the sample or the
+    population form, so both are readings.
+- id: figs1b-dark-active-fraction
+  statement: About 73% of V1 neurons are active in darkness (movement firing rate above 0.5 Hz) and
+    about 27% are minimally active.
+  source: Results, V1 encodes a cognitive variable in darkness, paragraph 1; fig. S1B
+  quote: the remaining 73% of V1 neurons were active in darkness at this threshold
+  expected:
+  - {quantity: fraction of V1 neurons above 0.5 Hz in the dark, value: 0.73, tolerance: 0.073}
+  - {quantity: fraction of V1 neurons below 0.5 Hz in the dark, value: 0.27, tolerance: 0.027}
+  criterion: Mean firing rate of every V1 neuron (n = 1262 in the panel) in the dark epoch over
+    movement periods above 4 cm/s, with 0.5 Hz as the threshold (fig. S1B legend), pooled over
+    animals. Movement time is that of the whole epoch, as in the code. The Results also say that the
+    27% were tuned to locations with specific visual stimuli; the paper gives no measure or count for
+    that, so it is not judged here.
+- id: fig1b-visual-example
+  statement: An example V1 cell fires where stimulus B is shown, follows it when the stimuli are
+    swapped between the arms, and is nearly silent in darkness.
+  source: Figure 1B and its legend
+  quote: The cell prefers stimulus B and is nearly silent in darkness.
+  criterion: The paper does not identify the cell; the code does (L14 20240611, V1 sorting unit 229,
+    PANEL_B_VISUAL_EXAMPLE in paper_figures/figure_1.py; epochs 02_r1, 06_r3 and dark 08_r4).
+    Occupancy-normalized tuning on each path in each epoch, movement above 4 cm/s, 50
+    path-progression bins and Gaussian smoothing of 1.5 bins (Methods, Tuning curve calculation).
+    Reproduced when, on all four paths, the peak rate in the outer-arm segment is higher in the
+    epoch where that arm shows B (right arm in AB, left arm in BA, as the panel is shaded) and the
+    dark movement firing rate is below 0.5 Hz, the paper's threshold for minimal activity.
+- id: figs1c-tuning-stability
+  statement: Many V1 neurons fire reliably across repeated traversals in darkness; the fraction with
+    a split-half tuning correlation above 0.5 is 0.6 in V1 and 0.7 in CA1.
+  source: Results, V1 encodes a cognitive variable in darkness, paragraph 1; fig. S1C
+  quote: >-
+    many showed reliable firing patterns across repeated traversals of the four paths on the maze
+    ... (fig. S1C; fraction with split-half tuning correlation >0.5: V1 0.6, CA1 0.7)
+  expected:
+  - {quantity: V1 fraction with split-half correlation above 0.5, value: 0.6, tolerance: 0.06}
+  - {quantity: CA1 fraction with split-half correlation above 0.5, value: 0.7, tolerance: 0.07}
+  criterion: Correlation between tuning curves from even and odd trials in the dark epoch for each of
+    the four path types (fig. S1C legend), movement periods, 4-cm bins without smoothing (code). The
+    paper does not give the denominator and the code does not print the fraction. The readings are
+    (a) all neuron-path pairs with a finite correlation, pooled as in the panel; (b) neurons with a
+    correlation above 0.5 on at least one path, over all neurons; (c) as (a) and (d) as (b),
+    restricted to neurons above 0.5 Hz in the dark, since the sentence is about the dark-active
+    neurons. Reproduced when V1 and CA1 are both within tolerance under one reading; partially
+    reproduced when only one region is.
+- id: fig1c-path-invariant-examples
+  statement: Two example V1 cells respond alike on physically distinct paths with the same turn
+    direction in darkness.
+  source: Figure 1C and its legend; Results, V1 encodes a cognitive variable in darkness, paragraph 1
+  quote: Two V1 cells tuned to path-invariant progression, with similar responses on physically
+    distinct same-turn paths in darkness.
+  criterion: The cells are identified only by the code (L14 20240611 unit 34 and L15 20241121 unit 473,
+    PANEL_E_EXAMPLES in paper_figures/figure_1.py). Dark tuning curves on the four paths, 50 bins,
+    Gaussian smoothing of 1.5 bins (Methods, Tuning curve calculation). The paper gives no measure for
+    single examples; its own measure of same-turn similarity is the overlap of Fig. 2C (sum of bin
+    minima over sum of bin maxima, 4-cm bins). Reproduced when, in both cells, the larger same-turn
+    overlap exceeds the overlap of each of the four pairs of paths with different turns.
+- id: fig1d-same-turn-sequences
+  statement: In darkness V1 neurons tile path progression on every path, and an ordering by preferred
+    location on one path carries over to the path with the same turn direction.
+  source: Figure 1D; Results, V1 encodes a cognitive variable in darkness, paragraph 2
+  quote: >-
+    Neurons tiled the full path progression axis on each path, producing diagonal sequences in the
+    ... tuning-curve matrix, and this ordering generalized across paths with the same turn
+    direction, producing off-diagonal sequences
+  expected:
+  - {quantity: V1 neurons passing the standard selection, value: 800, tolerance: 80}
+  criterion: Dark tuning curves from odd and even trials, 50 path-progression bins, Gaussian smoothing
+    of 1.5 bins, standard V1 selection, ordering by the odd-trial peak on one path and display of
+    even-trial curves on all four (Methods, Tuning curve calculation and population heatmap). The paper
+    shows this by eye and reports no test. The code holds a measure of the same thing, not used in the
+    paper, which is adopted here (supplementary_figure_1.py,
+    compute_peak_order_preservation_score), the Spearman correlation across neurons between the
+    odd-trial peak position on the ordering path and the even-trial peak position on the displayed
+    path. The readings are (a) neurons pooled over animals, as the heatmap pools them (Methods), and
+    (b) each animal alone, averaged with equal weight, as the code does. Reproduced when, under both,
+    for each of the four ordering paths, the correlation is positive on the path itself and on its
+    same-turn partner, and the partner's exceeds that of both different-turn paths, and the neuron
+    count is within tolerance. When the two readings give different outcomes, the choice between them
+    is an assumption.
+- id: fig1e-beyond-motor
+  statement: Adding path-invariant progression to a motor model improves held-out prediction for 99%
+    of dark-active V1 neurons (median gain 0.08 bits/spike).
+  source: Results, V1 encodes a cognitive variable in darkness, paragraph 4; Figure 1E
+  quote: The expanded model improved held-out log likelihood for 99% of dark-active V1 neurons (median
+    ΔLL = 0.08 bits/spike
+  expected:
+  - {quantity: fraction of neurons with positive delta LL, value: 0.99, tolerance: 0.099}
+  - {quantity: median delta LL, value: 0.08, tolerance: 0.008, unit: bits/spike}
+  criterion: As in Methods, Comparison with motor coding. Dark epoch, movement above 4 cm/s, 50-ms bins,
+    ridge Poisson GLMs with a log link. The motor model has speed, acceleration, signed head angular
+    velocity, head angular acceleration, absolute angular velocity and sine and cosine of head
+    direction, z-scored on the training data. The full model adds a turn-direction offset and separate
+    fourth-order B-splines of progression for left- and right-turn paths. Five outer folds split by
+    trial within each path, three inner folds choosing the ridge (1e-1 to 1e-6) for each model and the
+    spatial resolution (2, 4 or 8 cm) by the median information across neurons. Delta LL is the
+    difference of log likelihoods summed over outer folds, over spikes times ln 2. Neurons have an
+    odd-even correlation above 0.5 on at least one path and a rate above 0.5 Hz in the outer training
+    laps (n = 796 in the panel). The values per animal (fig. S2A) are reported as well.
+- id: fig1f-beyond-allocentric-place
+  statement: Path-invariant progression predicts held-out dark V1 activity better than allocentric
+    place (93% of neurons, median gain 0.05 bits/spike).
+  source: Results, V1 encodes a cognitive variable in darkness, paragraph 5; Figure 1F
+  quote: the path-invariant model predicted activity better than the allocentric place model (93%
+    positive ΔLL, median ΔLL = 0.05 bits/spike)
+  expected:
+  - {quantity: fraction of neurons with positive delta LL, value: 0.93, tolerance: 0.093}
+  - {quantity: median delta LL, value: 0.05, tolerance: 0.005, unit: bits/spike}
+  criterion: As in Methods, Comparison with alternative codes. Dark epoch, movement periods, five folds
+    of trials assigned separately for each path, training tuning curves in 4-cm bins with Gaussian
+    smoothing of 1 bin, held-out Poisson log likelihood in 50-ms bins summed over folds, difference in
+    bits per spike. The progression model has one curve per turn direction; the place model has one
+    direction-independent curve on the whole W-maze, linearized as center arm, left horizontal segment
+    and arm, right horizontal segment and arm (Methods, Linearization). Standard V1 selection on the
+    complete dark epoch (n = 800 in the panel). The values per animal (fig. S2B) are reported as well.
+- id: fig1f-beyond-distance
+  statement: Path-invariant progression predicts held-out dark V1 activity better than distance
+    traveled from the start of the path (94% of neurons, median gain 0.03 bits/spike).
+  source: Results, V1 encodes a cognitive variable in darkness, paragraph 5; Figure 1F
+  quote: and the distance-traveled model (94% positive ΔLL, median ΔLL = 0.03 bits/spike
+  expected:
+  - {quantity: fraction of neurons with positive delta LL, value: 0.94, tolerance: 0.094}
+  - {quantity: median delta LL, value: 0.03, tolerance: 0.005, unit: bits/spike}
+  criterion: Same procedure and neurons as fig1f-beyond-allocentric-place, against a model with a single
+    normalized start-to-goal progression curve shared by all four paths (Methods, Comparison with
+    alternative codes). The tolerance of the median is half a unit of its last printed digit.
+- id: fig1g-cross-path-decoding
+  statement: In darkness a decoder trained on one path predicts progress on the distinct same-turn path
+    better (median normalized error 0.05) than on the opposite-turn path of the same arm (0.22) or the
+    path of the same inbound or outbound type (0.12).
+  source: Results, V1 encodes a cognitive variable in darkness, paragraph 6; Figure 1G
+  quote: >-
+    A ... Bayesian decoder trained on one path predicted the animal’s progress on a physically
+    distinct same-turn path more accurately than on paths with the opposite turn direction or the
+    same inbound/outbound type relative to the center arm (median absolute error normalized by path
+    length: 0.05 vs. 0.22 vs. 0.12
+  statistics:
+  - about: same-turn/cross-arm against opposite-turn/same-arm errors, largest p of the four animals
+    test: two-sided trial-based permutation test within animal, 100,000 permutations
+    p: 0.0001
+    p_relation: "<"
+    n: trials of each of 4 animals
+  - about: same-turn/cross-arm against same inbound-or-outbound/cross-arm errors, largest p of the four
+      animals
+    test: two-sided trial-based permutation test within animal, 100,000 permutations
+    p: 0.01
+    p_relation: "<"
+    n: trials of each of 4 animals
+  expected:
+  - {quantity: median error same-turn/cross-arm, value: 0.05, tolerance: 0.005}
+  - {quantity: median error opposite-turn/same-arm, value: 0.22, tolerance: 0.022}
+  - {quantity: median error same inbound-or-outbound/cross-arm, value: 0.12, tolerance: 0.012}
+  criterion: As in Methods, Decoding. V1 units above 0.5 Hz in dark movement, no stability selection
+    (code), Poisson Bayesian decoder with a uniform prior, bins of nominally 4 cm, 20-ms counts summed
+    over a sliding window of four bins, movement periods, tuning from all trials of the source path and
+    decoding of all trials of the target path, four directed transfers per category. Medians are over
+    all samples pooled across animals. The test takes the median error of each target traversal, uses
+    the difference of the medians of these between two categories, and permutes labels within target
+    path. Reproduced when the three medians are within tolerance and, in every animal, same-turn errors
+    are lower than each other category with p below 1e-4 (opposite turn) and 1e-2 (same type);
+    partially reproduced when the direction and p < 0.05 hold in every animal but a median or a bound
+    does not.
+- id: fig2a-gain-examples
+  statement: In example V1 neurons light often preserves the location of firing within a path while
+    enhancing or suppressing its amplitude, and the change can differ between the two same-turn paths.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 1; Figure 2A
+  quote: >-
+    Introducing visual stimuli often preserved the location of V1 firing within ... individual
+    paths, while enhancing or suppressing its amplitude
+  criterion: Illustrative cells, chosen by the authors and identified only by the code
+    (FIGURE_2_PANEL_A_EXAMPLES in paper_figures/figure_2.py), in panel order L15 unit 409, L14 34, L14 30,
+    L15 418 (center-to-left with right-to-center), L14 172, L15 473, L15 70 and L12 37 (center-to-right
+    with left-to-center). Tuning curves in the dark and light epochs with 50 bins and Gaussian smoothing of 1.5 bins
+    (Methods, Tuning curve calculation, which covers Fig. 2A). The paper gives no measure for single
+    cells; the population measure is fig2b-tuning-location-preserved. Reproduced when, for at least
+    five of the eight cells, the unit-area dark-light overlap of Fig. 2B, averaged over the two paths
+    shown, is higher at zero shift than its mean over all shifts. "Often" is read as more than half of
+    the cells, a reading and not a number from the paper. The ratio of light to dark mean rate on each
+    of the two paths is reported for every cell and does not decide the outcome, since the paper says
+    only that the changes could differ and gives no measure or size for it.
+- id: fig2b-tuning-location-preserved
+  statement: The overlap of dark and light tuning curves peaks at zero circular shift, with a median of
+    0.47 of the explainable range (IQR 0.33 to 0.66).
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 2; Figure 2B
+  quote: the dark-light overlap at zero shift reached a median of 0.47 of the explainable range across
+    neurons (IQR, 0.33–0.66)
+  expected:
+  - {quantity: median rescaled overlap at zero shift, value: 0.47, tolerance: 0.047}
+  - {quantity: lower quartile at zero shift, value: 0.33, tolerance: 0.033}
+  - {quantity: upper quartile at zero shift, value: 0.66, tolerance: 0.066}
+  criterion: As in Methods, Shift in tuning across dark and light conditions. Tuning per path in 4-cm bins
+    without smoothing, light epoch AB (code), neuron-path pairs above 0.5 Hz and with an odd-even
+    correlation above 0.5 on that path in both conditions, empty bins interpolated, unit-area curves,
+    overlap as the sum of bin minima at every circular shift of the light curve, interpolated to 101
+    shifts, rescaled by the minimum over shifts and the odd-even overlap of the dark curves, not
+    clipped, averaged over a neuron's paths. Reproduced when the median curve across neurons is highest
+    at zero shift and the three values are within tolerance; partially reproduced when only the peak
+    is. The counts (2,212 profiles from 766 neurons) are compared and reported.
+- id: fig2c-pii-correlated
+  statement: Path-invariance indices in darkness and in light are positively correlated across V1 neurons
+    (R squared 0.37).
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 4; Figure 2C
+    (R squared printed in the panel)
+  quote: Dark and light path-invariance indices were positively correlated
+  expected:
+  - {quantity: R squared of the linear fit of light on dark index, value: 0.37, tolerance: 0.037}
+  criterion: As in Methods, Path-invariance across dark and light conditions. Tuning per path in 4-cm
+    bins without smoothing (code), movement above 4 cm/s, overlap of the two same-turn curves as the sum
+    of bin minima over the sum of bin maxima of firing rate. The dark index is the larger of the left-
+    and right-turn overlaps; the light index is the overlap for that same turn direction. Neurons have
+    rates above 0.5 Hz and an odd-even correlation of at least 0.5 on at least one path in each epoch,
+    pooled over animals, ordinary least squares. Reproduced when the slope is positive and R squared is
+    within tolerance; partially reproduced when only the slope is positive. The paper reports no p-value
+    for the fit. The values per animal (fig. S3B) are reported.
+- id: fig2c-pii-lower-in-light
+  statement: Path-invariance indices are lower in light than in darkness for many V1 neurons.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 4; Figure 2C
+  quote: path-invariance indices were lower in light for many neurons, indicating that the tuning on
+    same-turn paths became less similar when visual stimuli were present
+  depends_on:
+  - fig2c-pii-correlated
+  criterion: Indices and neurons of fig2c-pii-correlated. The paper reports no test or count for "many".
+    The readings are (a) more than half of the neurons fall below the unity line and (b) the median
+    light index is below the median dark index. Reproduced when both hold. The dark index is a maximum
+    over two turn directions and the light index is not, which favours a lower light value by selection;
+    the difference with the direction chosen in light is shown as a variant.
+- id: figs4a-cross-path-worse-in-light
+  statement: Decoders trained on one path transfer less accurately to the same-turn partner in light than
+    in darkness.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 5; fig. S4A
+    left and S4C (significance marks in the panels)
+  quote: Decoders trained on one path transferred less accurately to its same-turn partner in light than
+    in darkness
+  statistics:
+  - about: cross-path error, light against dark, largest p of the four animals
+    test: two-sided trial-based permutation test within animal, 100,000 permutations
+    p: 0.0001
+    p_relation: "<"
+    n: trials of each of 4 animals
+  criterion: Decoder, sliding window, bins and permutation test of fig1g-cross-path-decoding, on the four
+    same-turn/cross-arm transfers, fitted and tested separately within the light and the dark epoch with
+    the same units, chosen by a dark movement rate above 0.5 Hz (Methods, Cross-path decoding and
+    Statistical test). Reproduced when the median error is higher in light in every animal with a
+    largest p below 1e-4; partially reproduced when the direction holds in every animal but the bound
+    does not.
+- id: figs4a-place-decoding-better-in-light
+  statement: Path-specific place decoding from V1 is more accurate in light than in darkness.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 5; fig. S4A
+    right and S4C (significance marks in the panels)
+  quote: whereas path-specific place decoding improved in light
+  statistics:
+  - about: path-specific place error, light against dark, largest p of the four animals
+    test: two-sided trial-based permutation test within animal, 100,000 permutations
+    p: 0.0001
+    p_relation: "<"
+    n: trials of each of 4 animals
+  criterion: As in Methods, Path-specific place decoding. The four paths are laid end to end on one
+    coordinate, five trial-wise folds assigned separately for each path, decoding within each epoch,
+    absolute error over the length of one path, same decoder settings and permutation test as
+    fig1g-cross-path-decoding. The Methods say "All retained V1 units were included" and do not define
+    retained. The code settles it with all curated V1 units (table_specs.py, preset
+    manuscript_5fold_20ms_window4_4cm_all_units), which decides the outcome. The units above 0.5 Hz in
+    the dark used for cross-path decoding, which the sentence on fig. S4A,C also allows, are a variant.
+    Reproduced when the median error is lower in light in every animal with a largest
+    p below 1e-4; partially reproduced when only the direction holds in every animal.
+- id: figs4b-dimensionality-higher-in-light
+  statement: The signal dimensionality of V1 progression tuning is higher in light than in darkness.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 5; fig. S4B
+  quote: >-
+    Effective ... signal dimensionality was also higher in light than in darkness
+  criterion: As in Methods, Signal dimensionality from cross-validated PCA. One light (AB) and one dark
+    epoch per animal, 4-cm bins, movement above 4 cm/s, four random folds of trials per path, bins kept
+    with at least 0.01 s occupancy in every fold of both conditions, four paths concatenated, training
+    matrix averaged over three folds, both matrices centred across bins, neurons scaled by the training
+    SD, spectrum as the covariance of training and held-out projections averaged over folds, negative
+    values set to zero, participation ratio. The Methods do not name the neurons used; the code takes
+    those with at least 0.5 Hz in both epochs, and that is followed. No test is reported. Reproduced
+    when the participation ratio is higher in light in all four animals, as the panel shows; partially
+    reproduced when in three.
+- id: figs5b-motor-similar
+  statement: Measured motor variables along the paths are similar in light and in darkness.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 5; fig. S5A
+    and S5B
+  quote: measured motor variables were similar across lighting conditions
+  criterion: As in Methods, Comparison of motor behavior in dark and light. Speed, acceleration, head
+    direction, signed head angular velocity, head angular acceleration and absolute angular speed, movement
+    above 4 cm/s, medians in 4-cm progression bins (bin size from the code), Pearson correlation of the
+    light and dark median profiles for each path and animal (16 values per variable). The paper gives no
+    threshold for "similar". Its panel shows high correlations for five variables and lower ones for head
+    angular acceleration. Reproduced when the median of the 16 correlations exceeds 0.5 for those five
+    variables and is positive for head angular acceleration. The 0.5 is the level the paper uses for
+    reliable tuning, borrowed here as an assumption.
+- id: fig3c-multiplicative-vs-independent
+  statement: A multiplicative gain model predicts activity in the stimulus-swapped light epoch better than
+    a model with independent dark and light tuning for 74% of dark-active V1 neurons (median gain 0.07
+    bits/spike).
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 8; Figure 3C
+    left
+  quote: >-
+    it predicted held-out light activity better than the independent or additive model for most
+    dark-active V1 neurons (vs. independent: 74% positive ΔLL; median ΔLL = 0.07 bits/spike
+  expected:
+  - {quantity: fraction of neurons with positive delta LL, value: 0.74, tolerance: 0.074}
+  - {quantity: median delta LL, value: 0.07, tolerance: 0.007, unit: bits/spike}
+  criterion: As in Methods, Models relating dark and light activity. Per neuron and path, ridge Poisson
+    GLMs with a log link in 50-ms movement bins, fitted to the dark and the AB light epoch, with
+    fourth-order B-splines of progression (25, 40 or 60, chosen by the median cross-validated information
+    of the independent model and shared), a standardized linear speed term, and ridges of 1e-1 to 1e-6
+    chosen per model by five-fold lap-level cross-validation. The multiplicative model has one field, a
+    light offset delta and one gain per track segment. Predictions for the BA epoch use the paired outer
+    arm (center-to-left with center-to-right at the last segment, left-to-center with right-to-center at
+    the first) and are scored on the exchanged segment only, with summed Poisson log likelihood in bits
+    per spike. The value of a neuron is its mean over the four paths (Figure 3C legend). Segment borders
+    are the track corners (code, derive_default_segment_edges). Neurons pass the standard V1 selection
+    in the dark and exceed 0.5 Hz in the AB light epoch, with finite scores on all four paths (code; the
+    Methods do not state the selection for Fig. 3; 766 cells in the panel). The main result transfers
+    the source path's gain with delta, as the Methods say. The code's choice, the gain without delta, is
+    a variant, reported beside it. For the independent model the Methods move "the local light-field
+    component" and do not say whether delta moves with it. The code settles it (delta stays with the
+    target path), which decides the outcome; moving delta too is a variant.
+- id: fig3c-multiplicative-vs-additive
+  statement: The multiplicative model predicts the stimulus-swapped light epoch better than an additive
+    model for 90% of dark-active V1 neurons (median gain 0.90 bits/spike).
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 8; Figure 3C
+    right
+  quote: >-
+    vs. additive: 90% positive ΔLL; median ΔLL = 0.90 bits/spike
+  expected:
+  - {quantity: fraction of neurons with positive delta LL, value: 0.90, tolerance: 0.09}
+  - {quantity: median delta LL, value: 0.90, tolerance: 0.09, unit: bits/spike}
+  criterion: Same models, neurons, scoring and variant as fig3c-multiplicative-vs-independent. The additive
+    prediction is the target path's dark curve plus the light-minus-dark difference of the
+    stimulus-matched source path, both from the independent model, floored at a small count per 50-ms bin
+    (Methods, Additive model; 1e-12 spikes per bin). The Methods do not give the speed at which
+    the curves are taken; the code uses the held-out speed for the target path and the reference speed
+    for the source path, and that is followed. The median depends strongly on the floor, so the number
+    of neurons that reach it is reported.
+- id: figs6ab-consistent-across-animals
+  statement: The advantage of the multiplicative model over the independent and the additive models is
+    present in every animal.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 8; fig. S6A and
+    S6B
+  quote: >-
+    This ... advantage was consistent across animals and sessions (fig. S6A–B).
+  depends_on:
+  - fig3c-multiplicative-vs-independent
+  - fig3c-multiplicative-vs-additive
+  criterion: The two differences for each of the four path types and four animals, without averaging over
+    paths (fig. S6A and S6B legends). No test is reported. Reproduced when more than half of the neurons
+    have a positive difference in each of the 32 combinations, as the fractions printed in the panels do
+    (54% to 74% against the independent model, 66% to 80% against the additive one); partially reproduced
+    when this holds for every animal after averaging over paths but not for every path.
+- id: figs6c-three-way
+  statement: In a three-way comparison the multiplicative model is best for 54% of V1 neurons, the
+    independent model for 27% and the additive model for 19%.
+  source: Results, Visual stimuli gain-modulate path-invariant progression tuning, paragraph 8; fig. S6C
+  quote: the multiplicative model outperformed both the independent and additive models in most neurons
+    (54% preferring multiplicative vs. 27% independent and 19% additive; fig. S6C)
+  expected:
+  - {quantity: fraction best fit by the multiplicative model, value: 0.54, tolerance: 0.054}
+  - {quantity: fraction best fit by the independent model, value: 0.27, tolerance: 0.027}
+  - {quantity: fraction best fit by the additive model, value: 0.19, tolerance: 0.019}
+  criterion: The best model has the highest held-out log likelihood on the exchanged segment, with models
+    and scoring as in fig3c-multiplicative-vs-independent. The text does not say how the four paths enter.
+    The readings are (a) neurons, by the mean over their four paths, with the additive model of the
+    Methods; (b) neuron-path pairs with the additive model of the Methods; (c) neuron-path pairs as the
+    code counts them (supplementary_figure_6_spyglass.py), with rates above 0.5 Hz in both training epochs
+    and no stability selection, the multiplicative gain transferred without delta, and an additive prediction from all-trial empirical tuning curves (4-cm
+    bins, Gaussian smoothing of 1 bin, target dark plus source light minus source dark). Reproduced when
+    the three fractions are within tolerance under one reading; partially reproduced when the
+    multiplicative model is the most frequent winner under all readings but no reading matches the
+    numbers.
+- id: figs7ab-ripple-modulation
+  statement: Mean firing is strongly modulated around hippocampal ripples in CA1 and only weakly in V1.
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 2;
+    fig. S7A and S7B
+  quote: CA1 neurons showed strong modulation around hippocampal ripples ... In contrast, mean firing-rate
+    modulation in V1 was weak
+  criterion: Ripples as in Methods, Sharp-wave ripple detection (Kay detector of ripple_detection 1.7.1 on 6
+    to 10 CA1 channels, 150 to 250 Hz, 2 SD for at least 15 ms, speed below 4 cm/s at onset and offset),
+    light epoch of each session (fig. S7B legend). Mean rates in 20-ms bins around onset, without smoothing
+    or baseline subtraction; index (R - B)/(R + B) with R from 0 to 100 ms and B from -500 to -300 ms, all
+    units pooled. No test or number is reported. Reproduced when the median index is higher in CA1 than in
+    V1, the median absolute index is higher in CA1 than in V1, and the median V1 index lies between -0.1
+    and 0.1, the two central bins of the panel, which hold most V1 neurons there.
+- id: fig4a-distinct-coactive-subsets
+  statement: During ripples individual CA1 neurons are co-active with distinct subsets of V1 neurons.
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 3; Figure
+    4A
+  quote: SWR-restricted cross-correlograms revealed that individual CA1 neurons were coactive with distinct
+    subsets of V1 neurons
+  criterion: As in Methods, CA1-V1 cross-correlograms. L15, light AB epoch, spikes within all ripple
+    intervals, units with at least 30 such spikes, CA1 as reference, 5-ms bins, lags to 0.5 s, V1 rate over
+    its mean rate in ripples. The three CA1 units with the strongest V1 partners are taken; the code ranks
+    CA1 units by their highest pair peak, the mean of the peak bin and its two neighbours over all lags
+    (xcorr/screen_xcorr.py, order_ca1_units_by_best_partner). V1 units are grouped by their "relatively
+    strongest" displayed CA1 partner (Methods). In the code (paper_figures/_ripple_panels.py,
+    _build_shared_v1_display_order) that is the CA1 unit for which the pair's largest three-bin mean within
+    0.3 s has the highest percentile rank among all V1 partners of that CA1 unit, not the highest raw
+    value. The paper reports no test or measure, and the grouping itself favours the finding. Reproduced
+    when each of the three groups holds V1 units whose peak with their own CA1 unit exceeds 1 (the ripple
+    baseline), and, for each CA1 unit, the median peak is higher in its own group than in either other
+    group, as the panel shows. This rule is a reading of the panel and an assumption. The outcome is
+    descriptive and does not show an effect beyond chance.
+- id: fig4d-ca1-predicts-v1
+  statement: CA1 population activity in ripples predicts held-out ripple spike counts for 55% of V1 neurons
+    with appreciable ripple activity.
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 4; Figure
+    4D
+  quote: We found that CA1 activity significantly predicted firing in 55% of all V1 neurons with appreciable
+    activity (>0.1 spikes/ripple) during held-out SWRs
+  expected:
+  - {quantity: fraction of V1 neurons predicted at p < 0.05, value: 0.55, tolerance: 0.055}
+  criterion: As in Methods, Predicting V1 from CA1 activity during ripples, on the light AB epoch of each
+    session (the epoch is from the code; the Methods say each run epoch was analysed separately). Ripples as
+    in figs7ab-ripple-modulation, with onsets at least 200 ms from their neighbours. Poisson GLM with ridge
+    0.1 from the CA1 spike-count vector to each V1 count, both 0 to 200 ms after onset, V1 units with at
+    least 0.1 spikes per ripple, CA1 predictors standardized on the training fold, divided by the square
+    root of their number and clipped at 10 in size, five contiguous folds, deviance explained against the
+    training mean and averaged over folds. Significance is one-sided against 100 refits with the training
+    responses permuted, p = (k + 1)/(100 + 1), p < 0.05. Pooled over animals (n = 992 in the panel);
+    fractions per animal (fig. S8A) are reported. Whether ripples are detected anew or taken from the
+    deposited intervals is to be stated.
+- id: figs7c-vector-beats-mean
+  statement: For V1 neurons predictable from CA1 in ripples, the full CA1 population vector predicts their
+    ripple activity better than mean CA1 activity alone.
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 4;
+    fig. S7C
+  quote: >-
+    For these predictable V1 neurons, the full CA1 population ... vector also outperformed mean CA1
+    activity alone
+  statistics:
+  - test: one-sided permutation test (100,000) on a linear mixed-effects model of the paired difference,
+      animal as random intercept
+    p: 0.001
+    p_relation: "<"
+    n: 992 V1 units from 4 animals
+  depends_on:
+  - fig4d-ca1-predicts-v1
+  criterion: As in Methods, Predicting V1 activity with CA1 population vector vs. mean CA1 activity. The
+    reduced model uses the mean spike count over retained CA1 units, standardized on the training fold,
+    with the same ripples, units, folds and ridge. The paired difference in deviance explained is modeled
+    with an intercept and a random animal intercept (maximum likelihood), and the labels are exchanged
+    within units. The Results speak of the predictable neurons and the Methods of every unit with finite
+    estimates; the test is run on the second, as the Methods say, and the first is shown as a variant.
+    Reproduced when the intercept is positive with p < 0.001; partially reproduced when p < 0.05 only.
+- id: fig4e-dark-active-enriched
+  statement: The V1 neurons predictable from CA1 in ripples are strongly enriched for dark-active neurons
+    (87% against 13% dark-inactive).
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 5; Figure
+    4E left (significance mark in the panel)
+  quote: >-
+    The SWR-predictable population was strongly enriched for dark-active neurons (87% ... vs. 13%
+    dark-inactive
+  statistics:
+  - test: two-sided within-animal permutation test (100,000) on a linear-probability mixed-effects model,
+      animal as random intercept
+    p: 0.001
+    p_relation: "<"
+    n: 473 dark-active and 71 dark-inactive predictable V1 units
+  expected:
+  - {quantity: dark-active fraction of predictable neurons, value: 0.87, tolerance: 0.087}
+  depends_on:
+  - fig4d-ca1-predicts-v1
+  criterion: Dark-active means a dark movement rate above 0.5 Hz (Methods, Relationship between SWR
+    predictability and dark-activity). Dark-active status is regressed on predictability with a random
+    animal intercept and maximum likelihood, shuffling predictability within animal. The Methods do not
+    say which units count as not predictable, in particular whether units below 0.1 spikes per ripple,
+    which were never tested, do. The code settles it with every V1 unit of the four sessions that has a
+    finite dark movement rate, a unit without a ripple-model result counting as not predictable
+    (paper_figures/_ripple_panels.py, compute_dark_activity_significance_fraction_permutation, population
+    "all_finite_dark_rate_cells_in_glm_sessions", missing_glm_policy "count_as_not_glm_positive"), which
+    decides the outcome. A comparison with only the units that entered the ripple model
+    (fig4d-ca1-predicts-v1) is a variant, reported beside it, since the ripple activity threshold may
+    itself favour dark-active units. Reproduced when the fraction is within tolerance and the coefficient
+    is positive with p < 0.001; partially reproduced when the coefficient is positive with p < 0.05 but
+    one of the two stricter conditions fails.
+- id: fig4e-dark-active-better-predicted
+  statement: Among ripple-predictable V1 neurons, deviance explained is higher for dark-active than for
+    dark-inactive cells.
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 5; Figure
+    4E right (significance mark in the panel)
+  quote: Among predictable neurons, predictive performance was higher for dark-active than dark-inactive
+    cells
+  statistics:
+  - test: two-sided within-animal permutation test (100,000) on a linear mixed-effects model, animal as
+      random intercept
+    p: 0.01
+    p_relation: "<"
+    n: 473 dark-active and 71 dark-inactive V1 units
+  depends_on:
+  - fig4d-ca1-predicts-v1
+  criterion: Cross-validated deviance explained of the predictable units regressed on dark-active status with
+    a random animal intercept, maximum likelihood, shuffling status within animal (Methods, Relationship
+    between SWR predictability and dark-activity). Reproduced when the coefficient is positive with
+    p < 0.01; partially reproduced when p < 0.05 only.
+- id: fig4f-predictable-more-path-invariant
+  statement: Dark-active V1 neurons that are predictable from CA1 in ripples have a higher dark
+    path-invariance index than dark-active neurons that are not.
+  source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 5; Figure
+    4F (significance mark in the panel)
+  quote: the dark-active neurons that were SWR-predictable showed higher path-invariance index than ones that
+    were not SWR-predictable
+  statistics:
+  - test: two-sided within-animal permutation test (100,000) on a linear mixed-effects model of the
+      logit-transformed index, animal as random intercept
+    p: 0.001
+    p_relation: "<"
+  depends_on:
+  - fig4d-ca1-predicts-v1
+  criterion: Dark index as in fig2c-pii-correlated (larger of the two same-turn overlaps), for dark-active
+    units without a tuning-stability selection (code), logit-transformed after clipping to 1e-6 and 1 - 1e-6 (Methods),
+    regressed on predictability with a random animal intercept, maximum likelihood, shuffling
+    predictability within animal (Methods, Relationship between SWR predictability and dark-activity /
+    path-invariance). The Methods do not say whether units below 0.1 spikes per ripple, which were never
+    tested, count as not predictable. The code settles it with all other dark-active units with a finite
+    index ("all_other_dark_active_finite_dppi_cells"), which decides the outcome; a comparison with only
+    the units that entered the ripple model is a variant. Reproduced when the coefficient is positive with
+    p < 0.001; partially reproduced when it is positive with p < 0.05 only.
+checks:
+- date: 2026-12-25
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header, fig3c-multiplicative-vs-additive, fig4f-predictable-more-path-invariant. The additive floor and the logit clip were credited to the code because the extracted text garbles them. The PDF prints 1e-12 spikes per bin and 1e-6 in the Methods, so the Methods are now cited.
+  - fig1d-same-turn-sequences. Two readings of the order measure (pooled, and averaged over animals) were named without saying which decides. Now both must give the outcome, as the protocol requires for a method detail, and the averaged one is named as the code's.
+  - fig2a-gain-examples. The statement said light keeps the firing location in all eight cells and changes the two paths differently. The Results say "often preserved" and "could also differ", so the statement now says that. The criterion's demand that the light to dark ratio differ between paths had no threshold and nearly any data would meet it, so the ratio is now only reported.
+  - fig2c-pii-correlated. Removed p < 0.05 from the partial rule. The paper reports no p-value for this fit.
+  - figs4a-place-decoding-better-in-light. Two readings of "retained" units were named without saying which decides. The code uses all curated units, so that decides and the dark-active units are a variant.
+  - fig3c-multiplicative-vs-independent. Two readings of delta in the independent model were named without saying which decides. The code keeps delta with the target path, so that decides and moving it is a variant.
+  - figs6c-three-way. Reading (c), the code's count, now says that the code transfers the multiplicative gain without delta, which it does for this panel as for Fig. 3.
+  - fig4a-distinct-coactive-subsets. V1 units were grouped by their highest raw peak. The Methods say "relatively strongest" partner and the code uses the percentile rank within each CA1 unit over lags to 0.3 s, so the grouping was corrected. The ranking of CA1 units was called not given, and the code gives it. The decision now compares groups within one CA1 unit, because raw peaks of different CA1 units are not on one scale under rank grouping.
+  - figs7c-vector-beats-mean. The statement now says the result is for the predictable V1 neurons, as the Results do. The criterion already explains that the Methods test every unit with finite estimates.
+  - fig4f-predictable-more-path-invariant. The claim passed if either comparison group gave p < 0.001. The code settles the group (all other dark-active units with a finite index), so that decides and the other is a variant.
+  - Checked without change. The significance marks and the numbers printed only in panels (Fig. 1E to G, 2B, 2C, 3C, 4D to F, fig. S1B, S4, S6, S7C) were read from the rendered PDF and agree with the file. The sessions, epochs, example cells and the code choices tied to the changes above were read in the code at the commit named in the header.
+  - Open. figs1c-tuning-stability. Neither the paper nor the code read here gives the denominator of the fractions 0.6 and 0.7, so four readings stand.
+  - Open. The multiplicative model of Fig. 3 differs between the Methods (gain with delta) and the code (gain without). The Methods decide and the code is a variant, but the printed numbers may come from the code.
+  - Open. figs6c-three-way. The text speaks of neurons and the code counts neuron-path pairs with another additive model, so three readings stand.
+  - Open. The cuts in figs5b-motor-similar (0.5), figs7ab-ripple-modulation (-0.1 to 0.1), fig2a-gain-examples (five of eight cells), fig2c-pii-lower-in-light (more than half) and fig4a-distinct-coactive-subsets are readings of words or panels, not numbers the paper states as criteria.
+  - Open. No claim covers the example cells of Fig. 3B and Fig. 4C, which only illustrate the population results of Fig. 3C and Fig. 4D, or the sentence that the 27% of minimally active neurons were tuned to specific visual stimuli, for which the paper gives no measure.

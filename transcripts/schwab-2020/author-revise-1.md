@@ -1,2845 +1,2660 @@
-# 000947 · author-revise-1 · run 39108227647
+# schwab-2020 · author-revise-1 · run 51887442832
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat docs/protocol.md; cat transcripts/000947/verifier-1-report.md; ls -R entries/000947-schwab-2020 | head -50
+date -u; cat transcripts/schwab-2020/verifier-1-report.md; ls -R entries/schwab-2020 transcripts/schwab-2020 paper questions | head -80; wc docs/protocol.md
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/protocol.md
 ```
 
 ```
 <persisted-output>
-Output too large (30.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/bp3oknv3q.txt
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/1a352c05-61d2-4db0-9dd8-2fdddcad8015/tool-results/bw4ikku30.txt
 
 Preview (first 2KB):
 # Protocol for an attempt
 
-Version: `pilot-7`. Record this version in the attempt's provenance.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-This is what an agent, or a person, does to attempt a target and deposit the
-result. It is written from the eight pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
-There are two roles. The **author** makes the attempt. The **verifier** checks
-it and must not be the author: for agents, a separate run with a separate
-context that has not seen the author's reasoning.
+An attempt has three roles, each a separate run with a separate context:
 
-Agent runs are made with the [Agent run](../.github/workflows/attempt.yml)
-workflow, one role at a time: `author`, `verifier-1`, `author-revise-1`,
-`verifier-2`, `author-revise-2`, and, when the last of these proposes changes
-of outcome, `verifier-3` and `author-revise-3`. Each run's transcript and final report are
-[... 25 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat transcripts/000947/verifier-1-report.md; ls -la entries/000947-schwab-2020 entries/000947-schwab-2020/*
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
 ```
 
 ```
-**A. Outcomes**
+Sat Dec 26 03:16:39 UTC 2026
+## A. Outcomes
 
-The claims file lists 21 claims. The notebook tests 18 and marks 3 blocked; no separate attempt record was in the directory. My outcomes: 6 reproduced, 5 partially reproduced, 7 not reproduced, 3 blocked.
+I tallied these from my own table against the 47 ids in the claims file: 28 reproduced, 9 partially_reproduced, 9 not_reproduced, 1 blocked. R means computed from 000947; D means the values stored in the Dryad deposit. "u[n]" is a cell in `units_and_responses.ipynb` and "p[n]" a cell in `pairs.ipynb`.
 
 | Claim | Outcome | Reason |
 |---|---|---|
-| unit-link | reproduced | 364 of 394 records found (92.4%). SDF r > 0.9 for 94.6% of 724 unit-directions (cell 17). Trial counts are equal for only 62.6%, and 25 of the matched paper-VLa units are labelled "Thalamus". |
-| table1-unit-counts | not_reproduced | 268 GPi and 279 VLa units, against 209 and 185 or 218, all outside 10% (cell 19). Counting one unit per file counts a neuron recorded across several files more than once. The channel-per-day variant gives 132 and 186. |
-| table1-rest-rate | reproduced | GPi 75.65 (tolerance band 63.1–77.1) and VLa 12.78 (12.15–14.85) spikes/s; rank sum p = 1e-171 (cell 21). The two animals differ in GPi (p = 0.04), where the paper says they are consistent. |
-| table1-ap-width | reproduced | 0.247 and 0.509 ms, both in tolerance; p = 2.9e-37 (cell 23). |
-| hold-period-ramps | partially_reproduced | The fractions, 98.5% and 98.6%, are in tolerance. The slopes differ between areas (rank sum p = 0.0415; means −0.60 and +0.23 against the paper's −0.05 and −0.14), which fails the no-difference condition (cell 25). The fraction also sits at its own chance level (problem 2). |
-| mvt-responsive-fraction | reproduced | GPi 98.5%; VLa 97.5% is outside 88.1 ± 8.8 but inside the text's 94 ± 9.4, and either reading counts (cell 27). The chance level is high (problem 1). |
-| increases-most-common | partially_reproduced | Monophasic increase is the most common form in both areas, and increases exceed 50% of changes. VLa monophasic increases (50.9 against 65.3) and VLa increases as a share of changes (60.2 against 68.8) are outside tolerance (cell 29). |
-| monophasic-more-in-vla | not_reproduced | VLa 76.7% is outside 88.9 ± 8.9, and the difference is not significant (chi-squared p 
-[... 61 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/bp3oknv3q.txt"
-}
-```
-
-```
-1	# Protocol for an attempt
-2	
-3	Version: `pilot-7`. Record this version in the attempt's provenance.
-4	
-5	This is what an agent, or a person, does to attempt a target and deposit the
-6	result. It is written from the eight pilot attempts
-7	([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-8	
-9	There are two roles. The **author** makes the attempt. The **verifier** checks
-10	it and must not be the author: for agents, a separate run with a separate
-11	context that has not seen the author's reasoning.
-12	
-13	Agent runs are made with the [Agent run](../.github/workflows/attempt.yml)
-14	workflow, one role at a time: `author`, `verifier-1`, `author-revise-1`,
-15	`verifier-2`, `author-revise-2`, and, when the last of these proposes changes
-16	of outcome, `verifier-3` and `author-revise-3`. Each run's transcript and final report are
-17	kept in [`transcripts/<dandiset>/`](../transcripts).
-18	
-19	## Author
-20	
-[... 405 more lines not kept]
+| unit-link | reproduced | 391 of 394 units found (99.2%). SDF r > 0.9 for 98.6% of unit-directions (u[10]). |
+| table1-unit-counts | reproduced | 207 GPi and 184 VLa units, both within tolerance (u[22]). |
+| recording-trials-per-unit | reproduced | Mean 135.9 trials, minimum 16 per direction. Minimum duration is 191.9 s by spike span, just inside the 192.17 s limit; the 192.2 s recording length sits on the limit (u[24]). |
+| table1-rest-rate | reproduced | 69.8 and 13.3 spikes/s, p = 9e-117 (u[26]). |
+| table1-ap-width | reproduced (sensitive) | Only pairing (a)(ii) has both means in tolerance (0.250 and 0.467 ms). The other three give only the difference (u[28]). |
+| hold-period-ramps | reproduced | 99.0% and 98.4% with a slope, 49.7% positive, p = 0.149. Fitting to the cue agrees (u[30]). |
+| behavior-rt-mt | reproduced | Mean values, sessions of the deposit's table: reaction time p = 0.14 and 0.22, both movement-duration effects present. The reaction-time interaction is absent (p = 0.096). Medians (animal p = 0.047) or all sessions break the reaction-time part (u[33]). |
+| behavior-error-rates | partially_reproduced | G 3.46% is below 3.6%; I 3.64% is within tolerance. Per-direction outliers (3.64%, 3.60%) would put both inside (u[35]). |
+| figs3-emg-onset | reproduced | Every version of rule (a) is in tolerance: G -119 to -128 ms, I -125.5 to -138 ms. Rule (b) is later and out of tolerance (u[37]). |
+| mvt-responsive-fraction | partially_reproduced | 100% and 98.9% are in tolerance, but p = 0.133 (u[41]). |
+| monophasic-more-in-vla | reproduced | 65.2% and 80.7%, p = 2e-6. The
+[... 195 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts | grep 000947; ls claims/000947; cat attempts/000947*; cat entries/000947-schwab-2020/README.md entries/000947-schwab-2020/entry.yaml; ls transcripts/000947; ls paper executed 2>/dev/null | head
+sed -n 45,460p docs/protocol.md
 ```
 
 ```
-000947-schwab-2020-01.yaml
-10.1371-journal.pbio.3000829.yaml
-schema_version: 1
-id: 000947-schwab-2020-01
-dandiset: "000947"
-dandiset_version: 0.240510.2211
-paper: doi:10.1371/journal.pbio.3000829
-date: 2026-10-18
-entry: 000947-schwab-2020
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-    protocol: pilot-7
-inputs:
-- what: The paper's per-unit result files Gaia_Analy.mat and Isis_Analy.mat, which name each analysed
-    unit by recording file, channel and sort letter and store its peri-movement SDF, trials and
-[... 372 more lines not kept]
+### 1. Get the paper
+
+The workflow puts the paper's full text, and its PDF where there is one, under
+`paper/`: the main text, the Methods, and the supplement. Read the text; open
+the PDF only to read a figure or a table the text garbles. If the full text is
+not there, or lacks the Methods or a supplement the results rest on, stop:
+write no claims, and end with a report that names what is missing, so that it
+can be supplied. Never write claims from the abstract. Do not copy figures.
+Do not look at the dataset's data: its title and description on the archive
+are enough to know which paper and which experiments it is meant to hold. A
+data descriptor under `paper/` (`<id>.data-description.txt`, the dataset's own
+documentation) is a longer description, to be read for that alone; it is not
+the paper, and no claim comes from it.
+
+### 2. Read the paper's code
+
+Read the code the paper links to before writing criteria. Say what it holds,
+and record the repository and commit read. Where the Methods leave a choice
+open and the code settles it, follow the code and say so. Where they disagree,
+follow the Methods for the main result and name the code's choice as a
+[... 396 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -l "verifications:" attempts/*.yaml | head; grep -n "verifications" -A40 $(grep -l "verifications:" attempts/*.yaml | head -1) | head -80; ls docs; cat docs/schema* 2>/dev/null | grep -n -i -A30 verification | head -80
+sed -n 460,819p docs/protocol.md
 ```
 
 ```
-attempts/000003-senzai-2017-01.yaml
-attempts/000004-chandravadia-2020-01.yaml
-attempts/000006-economo-2018-01.yaml
-attempts/000035-scala-2021-01.yaml
-attempts/000041-watson-2016-01.yaml
-attempts/000044-grosmark-2016-01.yaml
-attempts/000056-peyrache-2015-01.yaml
-attempts/000059-petersen-2020-01.yaml
-attempts/000061-girardeau-2017-01.yaml
-attempts/000067-fujisawa-2008-01.yaml
-470:verifications:
-471-- date: '2026-10-16'
-472-  kind: agent
-473-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-474-  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
-475-    helper module and the claims file, with the paper. The verifier queried the archive metadata and tested
-476-    helper functions on synthetic inputs. Its report had no attempt record and gave its own outcome for
-477-    each claim; all 31 agree with the record.
-478-  results:
-479-  - claim: unit-counts
-[... 35 more lines not kept]
+by subject, session and condition, and the ranges and units of every
+   variable used. State each check of the metadata against the data.
+3. **One section per tested claim.** Quote the claim. The cells that show the
+   result carry the tag `claim:<id>`.
+   - Print the numbers the conclusion rests on; a figure alone is not enough.
+   - Give the range of every plotted quantity, or say how many points fall
+     outside the axes.
+   - When cells or trials come from several animals, break the result down by
+     animal, or by session when there is one subject.
+   - When a threshold or criterion is a choice, show how the result changes
+     with it. Give every number its null or reference where the conclusion
+     compares it with chance.
+   - Report how much was dropped: units, trials, features, and fits that
+     failed, did not converge or had nothing to fit.
+   - Quote a bound or an effect size for every variant you show, not only the
+     main one.
+   - End with a short conclusion beginning "**Result: ...**". Every sentence
+     in it must be backed by a number printed above it. Analyses run outside
+     the notebook, while preparing, may be mentioned as not run here, but
+     never decide an outcome or supply a number in the record.
+[... 340 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/schwab-2020/schwab.py | head -420; wc entries/schwab-2020/*; ls questions/schwab* claims/schwab* records/schwab* 2>/dev/null; find . -name "*schwab*" -not -path "./.git/*"
+```
+
+```
+"""Loading and measures for Schwab et al. 2020 (doi:10.1371/journal.pbio.3000829) on DANDI:000947
+and DRYAD:0cfxpnvxm.
+
+Where the parameters come from
+------------------------------
+Unless a function says otherwise, every window, threshold and test is the one the claims file gives
+(claims/schwab-2020.yaml, its header "UNITS" and "DETECTION" and each criterion), which cites the
+Methods or the deposited MATLAB scripts. Taken from elsewhere, or assumed:
+
+- Units over several files. The deposit names a unit recorded in several files "A/B" (field `fname`);
+  its trials are pooled over those files, as its rows of `evt_spkt` show.
+- Sort code. Two units of Isis have different sort codes in RespSDFIncr and RespISIIncr; the one of
+  RespISIIncr is used, as it leaves no two records with the same file, channel and code.
+- Smoothing kernel cut at 5 SDs; spikes and intervals are taken from the whole spike train, so the
+  functions have no edges at -1500 and +1000 ms (standard choices).
+- Return to the home key: the `return_stop_time` column where a session has it. The 87 sessions of
+  Gaia without it use the start of the next trial, which the animal starts from the home key
+  (assumption; in the other sessions it follows the return by a median of 0.46 s).
+- Burst search: the published surprise method of Legendy and Salcman as Wichmann and Soares use it
+  (the Methods' references 102 and 54), written here from its description: runs of intervals shorter
+[... 416 more lines not kept]
 ```
 
 **Agent**
 
-I've read the protocol, the verifier's report and the attempt record. Next I'm reading the notebook and helper to plan the revisions.
+`summaries/schwab-2020-01.md` belongs to an earlier attempt, and the repeat-attempt rule says I must stay blind to those. I won't open it.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000947-schwab-2020; python -c "
-import json;nb=json.load(open('reproduce_schwab_2020.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print('=== cell',i,c['cell_type'],c['metadata'].get('tags'))
-    print(''.join(c['source']))
-"
+sed -n 420,820p entries/schwab-2020/schwab.py
+```
+
+```
+return b.mean(2), b.std(2, ddof=1)
+
+
+def directional(o, alpha=.005):
+    """FigS6_S8.m, "Test for directionality": spike counts per trial in 300 ms from the unit's earliest onset, left
+    against right by rank sum; preferred direction, sign of its change and its latency."""
+    N = len(o['area'])
+    early = np.nanmin(np.c_[o['inc'], o['dec'], np.full(N, np.inf)], 1)
+    p, pref, sign, lt, det = np.full(N, np.nan), np.zeros(N, int), np.zeros(N), np.full(N, np.nan), np.zeros(N)
+    for i in np.where(np.isfinite(early))[0]:
+        w0 = early[i] + 1500
+        k, ch = [], []
+        for d in (0, 1):
+            r = o['rasters'][i][d]
+            k.append(((r >= w0) & (r < w0 + 300)).sum(1))
+            ch.append(k[d].mean() / .3 - (r < w0).sum(1).mean() / (w0 / 1000))
+        p[i] = ranksum(*k)[1] if len(k[0]) and len(k[1]) and np.ptp(np.concatenate(k)) else 1.
+        pref[i] = int(abs(ch[0]) < abs(ch[1]))
+        sign[i] = np.sign(ch[pref[i]])
+        a, b = o['inc'][i, pref[i]], o['dec'][i, pref[i]]
+[... 380 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 820,1198p entries/schwab-2020/schwab.py; cat entries/schwab-2020/{README.md,entry.yaml,requirements.in}; ls -la executed executed/schwab-2020 executed/schwab-2020/handover /tmp/dryad/* questions/README.md
+```
+
+```
+Exit code 2
+
+
+@nb.njit(cache=False)
+def _logsf(n, mu):
+    """-ln P(X >= n), X Poisson with mean mu."""
+    if mu <= 0:
+        return 700.
+    lt = -mu + n * np.log(mu)
+    for k in range(2, n + 1):
+        lt -= np.log(k)
+    s, t, k = 1., 1., n
+    while True:
+        k += 1
+        t *= mu / k
+        s += t
+        if t < 1e-12 * s or k > n + 2000:
+            break
+    return min(-(lt + np.log(s)), 700.)
+
+[... 226 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+wc attempts/schwab-2020-02.yaml claims/schwab-2020.yaml; head -c 45000 attempts/schwab-2020-02.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (63.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/b4x4rglrh.txt
+Output too large (44.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/1a352c05-61d2-4db0-9dd8-2fdddcad8015/tool-results/b5mbevfe2.txt
 
 Preview (first 2KB):
-=== cell 0 markdown None
-# Reproducing Schwab et al. (2020) from dandiset 000947
-
-**Paper.** Schwab BC, Kase D, Zimnik A, Rosenbaum R, Codianni MG, Rubin JE, Turner RS (2020). Neural
-activity during a simple reaching task in macaques is counter to gating and rebound in basal
-ganglia-thalamic communication. *PLOS Biology* 18(10): e3000829.
-[doi:10.1371/journal.pbio.3000829](https://doi.org/10.1371/journal.pbio.3000829). The paper is open
-access and this attempt used its full text.
-
-**Dandiset.** [DANDI:000947](https://dandiarchive.org/dandiset/000947/0.240510.2211), version
-0.240510.2211. The paper predates the dandiset and cites no DANDI version (its data statement points
-to Dryad). 0.240510.2211 is the only published version, so it is pinned; the draft lists the same
-378 files.
-
-**What the dandiset holds.** Single-unit recordings from two monkeys (Gaia, "NHP G", and Isis,
-"NHP I") in GPi, VL thalamus, motor cortex and other areas, before and after MPTP, with trial
-[... 20 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/b4x4rglrh.txt"
-}
-```
-
-```
-1	=== cell 0 markdown None
-2	# Reproducing Schwab et al. (2020) from dandiset 000947
-3	
-4	**Paper.** Schwab BC, Kase D, Zimnik A, Rosenbaum R, Codianni MG, Rubin JE, Turner RS (2020). Neural
-5	activity during a simple reaching task in macaques is counter to gating and rebound in basal
-6	ganglia-thalamic communication. *PLOS Biology* 18(10): e3000829.
-7	[doi:10.1371/journal.pbio.3000829](https://doi.org/10.1371/journal.pbio.3000829). The paper is open
-8	access and this attempt used its full text.
-9	
-10	**Dandiset.** [DANDI:000947](https://dandiarchive.org/dandiset/000947/0.240510.2211), version
-11	0.240510.2211. The paper predates the dandiset and cites no DANDI version (its data statement points
-12	to Dryad). 0.240510.2211 is the only published version, so it is pinned; the draft lists the same
-13	378 files.
-14	
-15	**What the dandiset holds.** Single-unit recordings from two monkeys (Gaia, "NHP G", and Isis,
-16	"NHP I") in GPi, VL thalamus, motor cortex and other areas, before and after MPTP, with trial
-17	tables and raw and filtered traces. The paper uses the pre-MPTP GPi and VLa recordings. EMG,
-18	the stimulation mapping of Fig 1 and the simulations of Fig 6 are not in the dandiset.
-19	
-20	**Outside inputs.** The paper's Dryad deposit (doi:10.5061/dryad.0cfxpnvxm, read here from its
-[... 777 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/b4x4rglrh.txt",
- "offset": 798
-}
-```
-
-```
-798	        if win is None:
-799	            x, y = a, b
-800	            dur = max(a[-1], b[-1]) - min(a[0], b[0])
-801	        else:
-802	            x, y = a[g._in_windows(a, win)], b[g._in_windows(b, win)]
-803	            dur = float(np.sum(win[:, 1] - win[:, 0]))
-804	        if min(len(x), len(y)) < 100:
-805	            continue
-806	        r = g.ccf_test(x, y, dur, rng, N_SURR)
-807	        ccf_rows.append({"period": name, "subject": p.subject, "peak": r["peak"], "sign": r["sign"],
-808	                         "thr95": r["thr95"], "significant": r["significant"]})
-809	        ctrl_peaks[name].append(r["ctrl_peaks"])
-810	cc = pd.DataFrame(ccf_rows)
-811	print(f"CCFs computed in {time.time() - started:.0f} s; {N_SURR} jittered controls per pair and period")
-812	for name in ("whole", "rest", "movement"):
-813	    d = cc[cc.period == name]
-814	    k, n = int(d.significant.sum()), len(d)
-815	    ks_p = g.ks_permutation(d.peak.to_numpy(), np.vstack(ctrl_peaks[name]))
-816	    print(f"{name}: {n} pairs; significant {k} ({100 * k / n:.1f}%), binomial p against 5% (greater) = "
-817	          f"{stats.binomtest(k, n, 0.05, alternative='greater').pvalue:.3g}; signs of significant peaks "
-[... 264 more lines not kept]
-```
-
-**Agent**
-
-Now the helper module.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/000947-schwab-2020/gpivla.py"
-}
-```
-
-```
-1	"""Loading and measures for the pre-MPTP GPi and VLa recordings of dandiset 000947.
-2	
-3	Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin & Turner (2020), PLOS Biology,
-4	doi:10.1371/journal.pbio.3000829.
-5	
-6	Each NWB file holds one recording block of one monkey (Gaia or Isis): a trials table (cue onset,
-7	movement onset and end, target, and in some files error onset), the curated single units in
-8	`units` (spike times in seconds, a location label, channel id and sort letter), all sorted
-9	clusters in `processing/ecephys/units`, and raw and 200 Hz high-pass filtered traces. Files are
-10	streamed from the archive at the pinned version; nothing is written to disk. Only the curated
-11	`units` table and the trials are read, except for the action potential width, which reads one
-12	chunk of the filtered traces per unit.
-13	
-14	Where the parameters come from:
-15	
-16	- Paper's Methods: valid trials exclude errors and outliers in reaction time or movement duration
-17	  (more than 6 median absolute differences from the mean); a unit needs at least 10 valid trials
-18	  (applied here per direction); its mean rate over the recording must be at least 30 spikes/s in
-19	  GPi and 1 spike/s in VLa; spike density functions (SDF) use a Gaussian kernel of 25 ms at 1 ms
-20	  resolution; decreases are detected on the interspike interval (ISI) function, the current ISI
-[... 479 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat claims/000947/*.yaml | head -400; ls executed/ 2>/dev/null; ls paper 2>/dev/null; cat transcripts/000947/author-report.md | head -60
-```
-
-```
-# Claims for Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin & Turner (2020) on dandiset 000947.
-# Source: the full text (open access, PLOS Biology), read from its Results, tables, figure legends,
-# Methods and supporting figure legends.
-#
-# When these criteria were written, the author had seen the data check only: the file list and
-# metadata of every file, the location labels, channels, sort letters and spike counts of the
-# curated units, the trial tables, and the link of the paper's unit list (the Dryad deposit
-# doi:10.5061/dryad.0cfxpnvxm, files Gaia_Analy.mat and Isis_Analy.mat) to the dandiset's units,
-# with the agreement of this attempt's spike density functions and detected onsets with the ones
-# stored in those files (median correlation 0.999; increase detection agreeing for 91% and decrease
-# detection for 81% of unit-directions; trial counts equal for 63%). No claim's statistic had been
-# computed.
-#
-# The dandiset holds 378 files; 254 are pre-MPTP recordings, the condition of the paper. Its
-# curated `units` tables carry a location label per unit; some labels differ only in case (GPI,
-# VLA), some Gaia VLa units are labelled "Thalamus", and some Isis units have no label.
-#
-# Unit selection, fixed here for every claim on single units (the "dandiset rule"): curated units
-# in pre-MPTP files whose location label is GPi or VLa ignoring case; valid trials as the Methods
-# define them (no error, reaction time and movement duration not more than 6 median absolute
-[... 362 more lines not kept]
-```
-
-**Agent**
-
-The verifier agrees with all 21 outcomes, so this revision is about the 14 problems and 9 requested outputs. Let me set up the environment and get the paper text.
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py --help 2>&1 | head -30; ls; ls executed 2>/dev/null; which python; python --version; ls ~/.cache 2>/dev/null; cat entries/000947-schwab-2020/requirements.in
-```
-
-```
-usage: entry.py [-h] [--output-dir OUTPUT_DIR] [--timeout TIMEOUT]
-                [--max-minutes MAX_MINUTES]
-                {lock,check,run,all,handover} entry
-
-Lock, check and run one entry. This is the whole local workflow for a deposit.
-
-    python tools/entry.py lock  entries/<name>   # pin the environment
-    python tools/entry.py check entries/<name>   # validate metadata and conventions
-    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
-    python tools/entry.py all   entries/<name>   # check, then run
-    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
-
-`lock` compiles the entry's requirements.in (direct dependencies only) into
-requirements.lock.txt with every version pinned.
-
-`check` validates entry.yaml, and the claims and attempt files that mention
-the entry, against the schemas, and applies the conventions that keep a result
-tied to the data:
-
-- every notebook in the directory is listed in entry.yaml, and exists;
+  1055  10040  63171 attempts/schwab-2020-02.yaml
+  1435  13551  85951 claims/schwab-2020.yaml
+  2490  23591 149122 total
+schema_version: 3
+id: schwab-2020-02
+datasets:
+- archive: dandi
+  id: 000947
+  version: 0.261214.1219
+  doi: 10.48324/dandi.000947/0.261214.1219
+  relation: primary
+- archive: dryad
+  id: 0cfxpnvxm
+  version: '79104'
+  doi: 10.5061/dryad.0cfxpnvxm
+  relation: primary
 [... 39 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && python -m venv venv947 && ./venv947/bin/pip install -q -r entries/000947-schwab-2020/requirements.lock.txt 2>&1 | tail -3; ./venv947/bin/python -c "import dandi, h5py, remfile; print('ok')"
+tail -c +45001 attempts/schwab-2020-02.yaml
+```
+
+```
+s rare in both, and commonest
+    on neighbouring channels (10 of 49).
+  deviations:
+  - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
+    (unit-link).
+  - Assumed, pairs with c0 above 0.3 are left out as for GPi-VLa pairs, with c0 from the assumption of ccf-sensitivity
+    (5 lags); this leaves 143 of 174.
+  - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+- claim: fig5-vla-decrease-after-gpi-bursts
+  outcome: partially_reproduced
+  notebook: pairs.ipynb
+  output: claim:fig5-vla-decrease-after-gpi-bursts
+  assumed: true
+  notes: The VLa rate falls below the band after pause onsets, from 66 ms on (65 to 70 ms over the other seeds),
+    where the paper has 50 ms, and it does so by at most 0.21 percentage points under the claim's seed. It
+    does not after burst onsets or offsets, where the average is 102.03 and 101.38% of baseline over the 800
+    ms that follow and lies above the band's lower edge by at least 2.55 points. The deposit's averages fall
+    below their bands from 119, 96 and 50 ms, as printed, and stay low, at 96.62 and 96.78% after bursts. Without
+    the VLa rates of the movement periods, with jittered surrogates (reading b) or with base 10, no event is
+    followed by a decrease. Pairs are as many as in the paper for bursts (165 and 167, against 163 and 167)
+[... 286 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-mkdir -p paper && cd paper && curl -sL -o schwab2020.xml "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.3000829&type=manuscript" ; ls -la; head -c 300 schwab2020.xml
+date -u; ls -la /tmp/dryad/0cfxpnvxm/79104 | head -50; ls docs docs/archives; sed -n 60,420p attempts/schwab-2020-02.yaml
 ```
 
 ```
-ok
-Shell cwd was reset to
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-import re
-x=open('schwab2020.xml').read()
-t=re.sub(r'<[^>]+>',' ',x); t=re.sub(r'[ \t]+',' ',t)
-open('schwab2020.txt','w').write(t)
-for kw in ['c0','minimum detectable','detrend','Reaction time','reaction time','surprise','chance','noise correlation','sessions','F(','452','burst']:
-    for m in re.finditer(re.escape(kw),t):
-        print('['+kw+']', t[max(0,m.start()-300):m.start()+400].replace('\n',' '))
-        print('---')
-EOF
-```
-
-```
-<persisted-output>
-Output too large (78.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/bnasceo7j.txt
-
-Preview (first 2KB):
-[Reaction time] g2_3_S8_S9.m). GPi, globus pallidus-internus; NR, no response; SEM, standard error of the mean; VLa, ventrolateral anterior nucleus.             Task performance   Both animals performed the behavioral task in a highly stereotyped fashion with short reaction times and movement durations ( S2 Fig ). Reaction times did not differ significantly between the two animals (F[1,452] = 0, p = 0.97, ANOVA) or between the two reach directions (F[1,452] = 0.2, p = 0.68). There was a slight (7 ms), yet significant, difference between the two animals in the effect of target direction on reaction times (animal × direction interaction; F[1,452] = 9.6, p = 0.002]. Movement durations were longer for reaches t
----
-[Reaction time] I). The EMG signals were amplified (4×), band-pass filtered (100–5,000 Hz), digitized (6,104 Hz), rectified, low-pass filtered (500 Hz), and then down-sampled to 1,017 Hz.         Offline analysis     Behavior   Task performance was screened to exclude error trials and outliers in task performance. Reaction times reflected the time interval between LED lighting and subsequent offset of the home-position proximity detector. Movement durations reflected the time interval between detected departure from the home-position and detected arrival of the hand at the target. Outliers in reaction time or movement duration were defined as values &gt;6× the median absolute difference away from the mean (
----
-...
-</persisted-output>
+Sat Dec 26 03:16:53 UTC 2026
+total 282328
+drwxr-xr-x 2 runner runner      4096 Dec 26 03:01 .
+drwxr-xr-x 3 runner runner      4096 Dec 26 03:01 ..
+-rw-r--r-- 1 runner runner 107014418 Dec 26 03:01 Data_Fig4_S10.mat
+-rw-r--r-- 1 runner runner  10886610 Dec 26 03:01 Data_Fig5.mat
+-rw-r--r-- 1 runner runner    463304 Dec 26 03:01 Data_Fig6.mat
+-rw-r--r-- 1 runner runner     28736 Dec 26 03:01 Data_S11.mat
+-rw-r--r-- 1 runner runner  56091138 Dec 26 03:01 Data_S12.mat
+-rw-r--r-- 1 runner runner      1024 Dec 26 03:01 Data_S13.mat
+-rw-r--r-- 1 runner runner   4910202 Dec 26 03:01 Data_S14.mat
+-rw-r--r-- 1 runner runner   1002536 Dec 26 03:01 Data_S4.mat
+-rw-r--r-- 1 runner runner    716984 Dec 26 03:01 Data_S5.mat
+-rw-r--r-- 1 runner runner    376888 Dec 26 03:01 Data_S7.mat
+-rw-r--r-- 1 runner runner      1377 Dec 26 03:01 Decreases.mat
+-rw-r--r-- 1 runner runner     41393 Dec 26 03:01 Fig2_3_S8_S9.m
+-rw-r--r-- 1 runner runner     40215 Dec 26 03:01 Fig4_S10to13.m
+-rw-r--r-- 1 runner runner      8023 Dec 26 03:01 Fig5_S14.m
+-rw-r--r-- 1 runner runner      3842 Dec 26 03:01 Fig6.m
+-rw-r--r-- 1 runner runner       856 Dec 26 03:01 FigS2.m
+[... 411 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
-t=open('schwab2020.txt').read()
-i=t.find('Offline analysis'); j=t.find('Supporting information', i)
-print(len(t), i, j)
-print(t[i:i+30000])
-EOF
+sed -n 420,760p attempts/schwab-2020-02.yaml
 ```
 
 ```
-<persisted-output>
-Output too large (29.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/bil2gp3de.txt
-
-Preview (first 2KB):
-179530 92896 112283
-Offline analysis 
- 
- Behavior 
- Task performance was screened to exclude error trials and outliers in task performance. Reaction times reflected the time interval between LED lighting and subsequent offset of the home-position proximity detector. Movement durations reflected the time interval between detected departure from the home-position and detected arrival of the hand at the target. Outliers in reaction time or movement duration were defined as values &gt;6× the median absolute difference away from the mean (Matlab TRIM). 
- 
- 
- Spike sorting and detection of peri-movement discharge 
- The stored neuronal data were high-pass filtered (Fpass: 300 Hz, Matlab FIRPM) and thresholded, and candidate action potentials were sorted into clusters in principal components space (Off-line Sorter, Plexon). Clusters were accepted as well-isolated single units only if the unit’s action potentials were of a consistent shape and could be separated reliably from the waveforms of other neurons as well as from background noise throughout the period of recording. Times of spike occurrence were saved at millisecond accuracy. 
- Single units were accepted for further analysis if they met the following a priori criteria. A minimum of 10 valid behavioral trials was required for all task-based analyses. (Among the single units studied, the actual minimum number of trials collected—16—was greater than this a priori minimum.) The minimum firing rate, mean across the whole period of recording, was 30 Hz for GPi units and 1 Hz for VLa units. 
-...
-</persisted-output>
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/14dd882e-909c-4578-b0b5-ec770dd736a3/tool-results/bil2gp3de.txt"
-}
-```
-
-```
-1	179530 92896 112283
-2	Offline analysis 
-3	 
-4	 Behavior 
-5	 Task performance was screened to exclude error trials and outliers in task performance. Reaction times reflected the time interval between LED lighting and subsequent offset of the home-position proximity detector. Movement durations reflected the time interval between detected departure from the home-position and detected arrival of the hand at the target. Outliers in reaction time or movement duration were defined as values &gt;6× the median absolute difference away from the mean (Matlab TRIM). 
-6	 
-7	 
-8	 Spike sorting and detection of peri-movement discharge 
-9	 The stored neuronal data were high-pass filtered (Fpass: 300 Hz, Matlab FIRPM) and thresholded, and candidate action potentials were sorted into clusters in principal components space (Off-line Sorter, Plexon). Clusters were accepted as well-isolated single units only if the unit’s action potentials were of a consistent shape and could be separated reliably from the waveforms of other neurons as well as from background noise throughout the period of recording. Times of spike occurrence were saved at millisecond accuracy. 
-10	 Single units were accepted for further analysis if they met the following a priori criteria. A minimum of 10 valid behavioral trials was required for all task-based analyses. (Among the single units studied, the actual minimum number of trials collected—16—was greater than this a priori minimum.) The minimum firing rate, mean across the whole period of recording, was 30 Hz for GPi units and 1 Hz for VLa units. 
-11	 We tested for peri-movement changes in single-unit spike rate using a standard method [ 49 ] that was modified to improve the sensitivity to firing-rate decreases through use of different estimates of unit activity for the detection of increases and decreases in discharge. For increases, we used a standard SDF, which correlates directly with a neuron’s mean instantaneous firing rate. For decreases, however, we 
-[... 153 more lines not kept]
+would be partially reproduced.
+  - The GPi median matches reading (b), Table 1, and not (a), the Results.
+  - Outlier trials are found over all trials of a file, and the median cue time is taken per direction, the
+    readings the claims file uses; the other readings are shown (Methods, Behavior; Methods, Spike sorting
+    and detection).
+  - The deposit's stored values (D) are reported beside the result from 000947 (R), which decides.
+- claim: fig3c-vla-decr-lead-gpi-incr
+  outcome: not_reproduced
+  notebook: units_and_responses.ipynb
+  output: claim:fig3c-vla-decr-lead-gpi-incr
+  measured:
+  - -80.0
+  - -81.0
+  notes: VLa decreases start at a median of -80.0 ms and GPi increases at -81.0 ms, with no difference (z =
+    0.43, p = 0.67). No variant from 000947 finds the lead at p < 0.05, nor does either animal. The deposit
+    gives the paper's result (-108.0 and -62.5 ms, p = 0.010). The deposit has 113 VLa decreases where 000947
+    gives 162. The variant that follows its fits and ISI windows gives 83, at -92.0 ms (p = 0.28).
+  deviations:
+  - The units are the 391 of the paper's 394 records found in 000947 (207 GPi, 184 VLa); three are not there
+    (unit-link).
+[... 321 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-mkdir -p $TMPDIR/w && cd $TMPDIR/w && cat > load.py <<'EOF'
-import sys, pickle, time
-sys.path.insert(0, "entries/000947-schwab-2020")
-import gpivla as g
-t=time.time()
-all_files = g.asset_urls(pre_only=False)
-sessions = g.load_all()
-pickle.dump((all_files, sessions), open("sessions.pkl","wb"))
-print(len(sessions), time.time()-t)
-EOF
-$TMPDIR/venv947/bin/python load.py
+sed -n 1,230p claims/schwab-2020.yaml
+```
+
+```
+# Claims for Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin & Turner (2020), "Neural activity
+# during a simple reaching task in macaques is counter to gating and rebound in basal
+# ganglia-thalamic communication", PLoS Biol 18(10), e3000829, doi:10.1371/journal.pbio.3000829,
+# tested on DANDI:000947 and DRYAD:0cfxpnvxm.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-25,
+# protocol as stated in docs/protocol.md. It brings up to that protocol the file of 2026-10-19,
+# which was read for 000947 alone, and keeps its claim ids.
+#
+# Text read. The version of record, full text from PubMed Central (PMC7584254),
+# paper/10.1371-journal.pbio.3000829.txt: main text, Tables 1 to 3, Methods, and the legends of
+# Figs 1 to 6 and S1 to S14. Paragraphs were numbered and Table 1 checked on the JATS XML at Europe
+# PMC. The one supplement file supplied is the response to the reviewers; it adds no result. No PDF
+# was supplied, so no figure image was read (S1 to S14 are images with their legends in the text).
+#
+# Code read. The MATLAB scripts deposited with the data, doi:10.5061/dryad.0cfxpnvxm, as mirrored
+# on Zenodo record 4000719 (2020-08-24; a deposit, so no commit). Read, but for some plotting
+# lines of Fig4_S10to13.m and FigS4.m: Fig2_3_S8_S9.m, FigS6_S8.m, Fig4_S10to13.m, Fig5_S14.m, Fig6.m, FigS2.m,
+# FigS3.m, FigS4.m, FigS5.m, FigS7.m and PeriEventChange_SDF_pctchng.m (the detection function). The
+# scripts start from stored results. Not deposited is the code that builds the SDFs, fits the
+# control trend, computes the cross-correlations, noise correlations and their surrogates, sorts
+[... 210 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/w && curl -s "https://zenodo.org/api/records/4000719" | python -c "
-import json,sys; d=json.load(sys.stdin)
-for f in d['files']: print(f['key'], f['size'])
-"
-```
-
-```
-254 216.29339218139648
-Shell cwd was reset to
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && for f in Fig5_S14.m FigS2.m Gaia_MvtSum.mat Isis_MvtSum.mat; do curl -sL -o $f "https://zenodo.org/records/4000719/files/$f?download=1"; done; cat Fig5_S14.m; echo ======; cat FigS2.m
-```
-
-Result: the fetched text is not kept.
-
-**Agent**
-
-Fig5_S14.m holds no burst detector; it only plots stored averages and builds the control band. Next I'm checking what the paper's MvtSum files hold for the behaviour ANOVA.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python -c "
-import scipy.io as sio, numpy as np
-for m in ['Gaia','Isis']:
-    d=sio.loadmat(m+'_MvtSum.mat',squeeze_me=True,struct_as_record=False)['MvtSum']
-    print(m, d._fieldnames)
-    for f in d._fieldnames:
-        v=getattr(d,f); print('  ',f, type(v), np.shape(v), (v[:5] if hasattr(v,'__len__') else v))
-"
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<string>", line 5, in <module>
-    print(m, d._fieldnames)
-             ^^^^^^^^^^^^^
-AttributeError: 'MatlabOpaque' object has no attribute '_fieldnames'
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
+python3 - <<'E'
 import json
-nb=json.load(open('entries/000947-schwab-2020/reproduce_schwab_2020.ipynb'))
-src=[]
+nb=json.load(open('entries/schwab-2020/pairs.ipynb'))
 for i,c in enumerate(nb['cells']):
-    if c['cell_type']=='code':
-        src.append(f"# ---- cell {i}\n"+''.join(c['source']))
-open('cells.py','w').write('\n\n'.join(src))
-EOF
-grep -n "^# ---- cell" cells.py
+    print(f"\n#### p[{i}] {c['cell_type']} {c['metadata'].get('tags','')}\n"+''.join(c['source']))
+E
 ```
 
 ```
-1:# ---- cell 1
-30:# ---- cell 3
-61:# ---- cell 5
-98:# ---- cell 7
-117:# ---- cell 10
-149:# ---- cell 13
-192:# ---- cell 15
-231:# ---- cell 17
-265:# ---- cell 20
-282:# ---- cell 23
-302:# ---- cell 26
-338:# ---- cell 29
-366:# ---- cell 32
-383:# ---- cell 35
-406:# ---- cell 38
-417:# ---- cell 41
-427:# ---- cell 44
-454:# ---- cell 47
-462:# ---- cell 50
-470:# ---- cell 53
-[... 8 more lines not kept]
+<persisted-output>
+Output too large (40.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/1a352c05-61d2-4db0-9dd8-2fdddcad8015/tool-results/becopelcs.txt
+
+Preview (first 2KB):
+#### p[0] markdown 
+# Schwab et al. 2020: pairs of GPi and VLa units, bursts and pauses
+
+Paper: Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin and Turner (2020), "Neural activity during a simple reaching task in macaques is counter to gating and rebound in basal ganglia-thalamic communication", PLoS Biology 18(10), e3000829, [doi:10.1371/journal.pbio.3000829](https://doi.org/10.1371/journal.pbio.3000829).
+
+Datasets:
+- [DANDI:000947](https://dandiarchive.org/dandiset/000947/0.261214.1219), version 0.261214.1219 (doi:10.48324/dandi.000947/0.261214.1219), streamed. The paper cites no version, so the newest published one is pinned. The earlier version, 0.240510.2211, has other area labels for many units and no movement stop times in most sessions of one animal (compared in the units notebook).
+- [DRYAD:0cfxpnvxm](https://doi.org/10.5061/dryad.0cfxpnvxm), version 79104, the paper's own deposit of scripts and stored results. It is the version supplied to this attempt. The files are read in place and checked against the archive's digests.
+
+Claims: From `claims/schwab-2020.yaml`, written from the version of record (full text from PubMed Central, PMC7584254) and the deposited MATLAB scripts. Where a claim names both datasets, its criterion is applied twice, to the spike times and trials of 000947 (R), which decides the outcome, and to the deposit's stored values (D), which is reported beside it. The claims on single units, behaviour and the simulations of detection are in the other notebook.
+
+| Claim | Status |
+|---|---|
+| `fig4-ccf-rare` | tested |
+| `table2-ccf-fraction` | tested |
+| `ccf-direction-specific` | tested |
+[... 11 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-s=open('cells.py').read()
-parts={}
-import re
-for m in re.finditer(r"# ---- cell (\d+)\n(.*?)(?=\n\n# ---- cell|\Z)", s, re.S):
-    parts[int(m.group(1))]=m.group(2)
-c1=parts[1].replace('all_files = g.asset_urls(pre_only=False)\nsessions = g.load_all()','import pickle\nall_files, sessions = pickle.load(open("sessions.pkl","rb"))')
-hdr="import sys, matplotlib; matplotlib.use('Agg')\nsys.path.insert(0,'entries/000947-schwab-2020')\nimport os; os.chdir('%s')\n" % '.'
-base=hdr+c1+"\n"+parts[7]+"\n"+parts[13]+"\n"+parts[15]+"\n"+parts[44].split('for name, df in')[0]+"\n"+parts[59]+"""
-import pickle
-keep=dict(ud=ud, ud_paper=ud_paper, units=units, paper=paper, tr=tr, pairs=pairs)
-pickle.dump(keep, open('state.pkl','wb'))
-pickle.dump(analy, open('analy.pkl','wb'))
-"""
-open('base.py','w').write(base)
-EOF
-cd $TMPDIR/w && time $TMPDIR/venv947/bin/python base.py 2>&1 | tail -15
+cat > $TMPDIR/dump.py <<'E'
+import json,sys
+nb=json.load(open(sys.argv[1])); a,b=int(sys.argv[2]),int(sys.argv[3])
+for i,c in enumerate(nb['cells'][a:b],a):
+    print(f"\n#### [{i}] {c['cell_type']} {c['metadata'].get('tags','')}\n"+''.join(c['source']))
+print(len(nb['cells']))
+E
+python3 $TMPDIR/dump.py entries/schwab-2020/pairs.ipynb 1 24 | head -c 29500
 ```
 
 ```
-Reaction time of valid trials (s): min 0.104 median 0.239 max 0.529
-Movement duration of valid trials (s): min 0.136 median 0.196 max 0.422; trials without one: 6131 of 23350
-Valid trials with cue onset before movement onset: True
-Files with movement ends, by subject: {'G': 32, 'I': 134}
-Dandiset rule: 547 units, 1083 unit-directions (10 s)
-Left out: below the rate criterion 107 ; fewer than 10 valid trials in both directions 8
-subject  Gaia  Isis
-area               
-GPi       137   131
-VLa        78   201
-Paper's records: 406; kept by its code: 394; found in every file: 364; unit-directions analysed: 724 (81 s)
-GPi-VLa pairs in the same file: 338 in 76 files
-subject
-Gaia     88
-Isis    250
+#### [1] code 
+import os, time, warnings
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+warnings.filterwarnings("ignore", category=RuntimeWarning)
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from scipy import stats
+import schwab as sw
+start = time.time()
+np.set_printoptions(suppress=True, linewidth=150, legacy="1.25")
+S = sw.load_dandi()
+L = sw.load_list()
+R = sw.records(L, S, sw.link(L, S))
+P, PG = sw.make_pairs(R), sw.make_pairs(R, "GPi-GPi")
+who = lambda P: np.array([R[i]["animal"] for i, _ in P])
+SEEDS = range(5)                                                  # the claim's seed, and plus 1000 to 4000
+print(f"{len(R)} units of the paper found in 000947; {len(P)} GPi-VLa pairs recorded together, {len(PG)} GPi-GPi pairs on different channels ({time.time() - start:.0f} s)")
 
-real	1m37.124s
-user	0m21.094s
-sys	0m2.594s
-Shell cwd was reset to
-```
+#### [2] markdown 
+## Data check
 
-**Agent**
-
-Rebuilding the unit state from the cache takes under 2 minutes, so I can prototype quickly. Next: spike-time resolution, electrode table columns, and channel ids repeated across probes.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-import sys, pickle, numpy as np, pandas as pd
-sys.path.insert(0,'entries/000947-schwab-2020')
-import gpivla as g
-all_files, sessions = pickle.load(open('sessions.pkl','rb'))
-st = pickle.load(open('state.pkl','rb'))
-units = st['units']
-used = set(units.session)
-rows=[]
-for s in sessions:
-    if s['session_id'] not in used: continue
-    sp = np.concatenate([u['spikes'] for k,u in enumerate(s['units']) if f"{s['session_id']}/{k}" in set(units.uid)])
-    ms = sp*1000
-    rows.append({'session':s['session_id'],'n':len(sp),'int_ms':np.mean(np.abs(ms-np.round(ms))<1e-6),
-                 'int_sample':np.mean(np.abs(sp*24414.0625-np.round(sp*24414.0625))<1e-3),
-                 'min_isi_ms': np.min(np.diff(np.sort(sp)))*1000})
-    el=s['electrodes']
-    rows[-1]['dup_ch']=int(el.channel_ids.duplicated().sum())
-    rows[-1]['n_el']=len(el)
-r=pd.DataFrame(rows)
-print(r.describe().to_string())
-print("files with any dup channel ids:", (r.dup_ch>0).sum(), "of", len(r))
-# example spike times
-s=sessions[5]; print(s['session_id'], s['units'][0]['spikes'][:8])
-print(s['units'][0].keys())
-print(s['electrodes'].head(), s['electrodes'].shape)
-EOF
-```
-
-```
-n      int_ms  int_sample  min_isi_ms  dup_ch        n_el
-count     165.000000  165.000000       165.0  165.000000   165.0  165.000000
-mean    99538.078788    0.000330         1.0    0.138519     0.0   13.357576
-std     91386.675854    0.000096         0.0    0.444605     0.0   11.706237
-min      2553.000000    0.000000         1.0    0.000000     0.0    1.000000
-25%     39308.000000    0.000284         1.0    0.000000     0.0    4.000000
-50%     72787.000000    0.000326         1.0    0.000000     0.0    4.000000
-75%    120406.000000    0.000366         1.0    0.000000     0.0   20.000000
-max    488311.000000    0.000941         1.0    3.276800     0.0   32.000000
-files with any dup channel ids: 0 of 165
-pre-MPTP-G-140511-6 [0.07364608 0.2113536  0.21704704 0.2336768  0.25174016 0.35201024
- 0.35586048 0.36589568]
-dict_keys(['unit_name', 'location', 'channel_ids', 'sort_label', 'spikes', 'sorted_in_file'])
-  channel_ids location group_name
-0           1      VLa   Group VL
-1           2      VLp   Group VL
-2           3      GPi  Group GPi
-3           4      GPi  Group GPi (4, 3)
-Shell cwd was reset to
-```
-
-**Agent**
-
-Spike times sit on the 24,414 Hz sample grid in all 165 files (none are ms-quantized), and no file repeats a channel id. Now the electrode table's full columns:
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-import sys, pickle
-sys.path.insert(0,'entries/000947-schwab-2020')
-import gpivla as g
-all_files, sessions = pickle.load(open('sessions.pkl','rb'))
-for s in [sessions[5], sessions[200]]:
-    f=g._open(s['url'])
-    el=f['general/extracellular_ephys/electrodes']
-    print(s['session_id'], el.attrs['colnames'], list(el.keys()))
-    for c in el.attrs['colnames']:
-        print('  ',c, el[c][:6])
-    print(' units cols', f['units'].attrs['colnames'])
-    for k,v in f['general/extracellular_ephys'].items():
-        if k!='electrodes': print('  group',k, dict(v.attrs))
-    f.close()
-EOF
-```
-
-```
-pre-MPTP-G-140511-6 ['location' 'group' 'group_name' 'channel_name' 'gain_to_uV'
- 'offset_to_uV' 'channel_ids' 'electrode_type' 'chamber_type' 'chamber_x'
- 'chamber_y' 'chamber_z' 'acx_x' 'acx_y' 'acx_z'] ['acx_x', 'acx_y', 'acx_z', 'chamber_type', 'chamber_x', 'chamber_y', 'chamber_z', 'channel_ids', 'channel_name', 'electrode_type', 'gain_to_uV', 'group', 'group_name', 'id', 'location', 'offset_to_uV']
-   location [b'VLa' b'VLp' b'GPi' b'GPi']
-   group [<HDF5 object reference> <HDF5 object reference> <HDF5 object reference>
- <HDF5 object reference>]
-   group_name [b'Group VL' b'Group VL' b'Group GPi' b'Group GPi']
-   channel_name [b'Conx 1' b'Conx 2' b'Conx 3' b'Conx 4']
-   gain_to_uV [1. 1. 1. 1.]
-   offset_to_uV [0. 0. 0. 0.]
-   channel_ids [b'1' b'2' b'3' b'4']
-   electrode_type [b'AlphaOmega' b'AlphaOmega' b'AlphaOmega' b'AlphaOmega']
-   chamber_type [b'Sagittal' b'Sagittal' b'Sagittal' b'Sagittal']
-   chamber_x [-1. -1. -4. -4.]
-   chamber_y [-4. -3. -2.  0.]
-   chamber_z [35.41 38.62 40.8  41.25]
-   acx_x [ -8.  -8. -11. -11.]
-   acx_y [-6.86910162 -7.60807621 -7.83205081 -6.325     ]
-   acx_z [ 3.60904045  0.32909891 -2.05883647 -3.44854791]
- units cols ['spike_times' 'unit_name' 'location' 'channel_ids' 'sort_label']
-[... 24 more lines not kept]
-```
-
-**Agent**
-
-The electrode table has coordinates (acx_x/y/z and chamber_x/y/z), so a Fig 1 proxy is possible. Checking what the coordinate columns are documented as:
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-import sys, pickle
-sys.path.insert(0,'entries/000947-schwab-2020')
-import gpivla as g
-all_files, sessions = pickle.load(open('sessions.pkl','rb'))
-s=sessions[5]
-f=g._open(s['url'])
-el=f['general/extracellular_ephys/electrodes']
-for c in el.attrs['colnames']:
-    print(c, ':', el[c].attrs.get('description'))
-print(f['general'].keys())
-for k in ['experiment_description','notes','protocol','surgery']:
-    if k in f['general']: print(k, f['general'][k][()][:2000])
-f.close()
-EOF
-```
-
-```
-location : the location of channel within the subject e.g. brain region
-group : a reference to the ElectrodeGroup this electrode is a part of
-group_name : the name of the ElectrodeGroup this electrode is a part of
-channel_name : The channel names from TDT.
-gain_to_uV : The gain to apply to the traces to convert to microvolts.
-offset_to_uV : The offset to apply to the traces to convert to microvolts.
-channel_ids : The identifier of the channels.
-electrode_type : The type of electrode.
-chamber_type : The type of the chamber (either Sagittal or Coronal).
-chamber_x : The medio-lateral coordinate relative to the chamber center, lateral positive, in millimeters.
-chamber_y : The antero-posterior coordinate relative to the chamber center, posterior negative, in millimeters.
-chamber_z : The dorso-ventral coordinate relative to the chamber center, ventral positive, in millimeters.
-acx_x : Medio-lateral coordinate relative to the anterior commissure crossing, lateral positive, in millimeters.
-acx_y : Antero-posterior coordinate relative to the anterior commissure crossing, posterior negative, in millimeters.
-acx_z : Dorso-ventral coordinate relative to the anterior commissure crossing, ventral positive, in millimeters.
-<KeysViewHDF5 ['MPTPMetaData', 'devices', 'experiment_description', 'experimenter', 'extracellular_ephys', 'institution', 'keywords', 'lab', 'related_publications', 'session_id', 'subject']>
-experiment_description b'This dataset contains recordings of single-unit activity from from multiple cortical areas, \nincluding globus pallidus-internus (GPi), ventrolateral nucleus of the thalamus (VLa and VLp) and \nthe arm-related regions of primary motor cortex, including sulcus (M1-S) and gyrus (M1-G) subregions in  monkeys performing a choice\nreaction time reaching task. Small numbers of recordings were also obtained from supplementary motor area (SMA),\nexternal globus pallidus (GPe), the thalamic reticular nucleus (RTN), striatum (STR) and the region between RTN\na
-[... 1 more lines not kept]
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/000947-schwab-2020/gpivla.py",
- "old_string": "    s[\"electrodes\"] = pd.DataFrame({\"channel_ids\": [_s(x) for x in el[\"channel_ids\"][:]],\n                                    \"location\": [_s(x) for x in el[\"location\"][:]],\n                                    \"group_name\": [_s(x) for x in el[\"group_name\"][:]]})",
- "new_string": "    s[\"electrodes\"] = pd.DataFrame({\"channel_ids\": [_s(x) for x in el[\"channel_ids\"][:]],\n                                    \"location\": [_s(x) for x in el[\"location\"][:]],\n                                    \"group_name\": [_s(x) for x in el[\"group_name\"][:]],\n                                    **{c: el[c][:] for c in (\"acx_x\", \"acx_y\", \"acx_z\") if c in el}})"
-}
-```
-
-```
-The file entries/000947-schwab-2020/gpivla.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/000947-schwab-2020/gpivla.py",
- "old_string": "    def peak(c):\n        c = c - mean_ctrl\n        c = (c + np.r_[c[0], c[:-1]]) / 2       # 2 ms moving average\n        seg = c[sel]\n        k = int(np.argmax(np.abs(seg)))\n        return np.abs(seg[k]), np.sign(seg[k])\n\n    p_real, s_real = peak(real)\n    p_ctrl = np.array([peak(c)[0] for c in ctrl])\n    thr = np.percentile(p_ctrl, 95)\n    return {\"peak\": p_real, \"sign\": s_real, \"ctrl_peaks\": p_ctrl, \"thr95\": thr,\n            \"significant\": bool(p_real > thr), \"ccf\": real - mean_ctrl}",
- "new_string": "    def peak(c):\n        c = c - mean_ctrl\n        c = (c + np.r_[c[0], c[:-1]]) / 2       # 2 ms moving average\n        seg = c[sel]\n        k = int(np.argmax(np.abs(seg)))\n        return np.abs(seg[k]), np.sign(seg[k]), int(CCF_LAGS[sel][k])\n\n    p_real, s_real, lag = peak(real)\n    p_ctrl = np.array([peak(c)[0] for c in ctrl])\n    thr = np.percentile(p_ctrl, 95)\n    return {\"peak\": p_real, \"sign\": s_real, \"lag_ms\": lag, \"ctrl_peaks\": p_ctrl, \"thr95\": thr,\n            \"significant\": bool(p_real > thr), \"ccf\": real - mean_ctrl, \"expected\": expected}\n\n\ndef min_detectable(expected: float, thr95: float, rng: np.random.Generator, n_sim: int = 400,\n                   grid=np.round(np.arange(0.01, 1.001, 0.01), 2)) -> float:\n    \"\"\"Approximation of the Methods' minimum reliably detectable correlation c0: the lowest\n    injected peak correlation p for which 95% of simulated peaks exceed the pair's control 95th\n    percentile `thr95`. The paper simulates Poisson spike trains matched to each pair; its code\n    is not in the deposit. Here the simulation is made on the CCF counts: independent Poisson\n    counts with the pair's expected count per 2 ms bin (`expected`), plus an excess at a lag of\n    5 ms scaled so that the peak of the smoothed, control-subtracted CCF is p on average. Peaks are\n    measured as in `ccf_test`. Returns NaN when no p up to 1 is detectable.\"\"\"\n    sel = (CCF_LAGS >= 0) & (CCF_LAGS <= 10)\n    lam = np.full(42, expected / 2.0)                     # 1 ms bins from -21 ms\n    inj = np.zeros(42)\n    inj[[25, 26]] = expected / 2.0 / 0.75                 # 1 ms bins [4, 5) and [5, 6) ms\n\n    def p5(p):\n        c1 = rng.poisson(lam + p * inj, size=(n_sim, 42))\n        c = (c1[:, :-1] + c1[:, 1:]) / expected - 1.0\n        c = (c + np.c_[c[:, :1], c[:, :-1]]) / 2\n        return np.percentile(np.abs(c[:, sel]).max(1), 5)\n\n    lo, hi = 0, len(grid) - 1                              # bisection on the grid\n    if p5(grid[hi]) <= thr95:\n        return np.nan\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if p5(grid[mid]) > thr95:\n            hi = mid\n        else:\n            lo = mid + 1\n    return float(grid[lo])"
-}
-```
-
-```
-The file entries/000947-schwab-2020/gpivla.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Adding a log-base option to the burst and pause detectors, so the log10 variant can be shown in the notebook:
-
-**Agent calls Bash**
-
-```bash
-cd entries/000947-schwab-2020 && python - <<'EOF'
-p='gpivla.py'; s=open(p).read()
-s=s.replace('''def _poisson_surprise(n_spikes: int, duration: float, rate: float) -> float:
-    """-ln of the Poisson probability of n or more spikes in `duration` at `rate`."""
-    return -np.log(max(gammainc(n_spikes, rate * duration), 1e-300))
-
-
-def bursts(spikes: np.ndarray, rate: float, min_surprise: float = 5.0) -> list[tuple[float, float]]:
-    """Legendy and Salcman bursts: start at two consecutive ISIs below half the mean ISI, extend
-    while the surprise grows (up to 10 spikes beyond its maximum), then trim the start while it
-    grows. Kept with surprise >= 5, >= 3 spikes and an intraburst rate >= 2x the baseline."""''','''def _poisson_surprise(n_spikes: int, duration: float, rate: float, log=np.log) -> float:
-    """-log of the Poisson probability of n or more spikes in `duration` at `rate`."""
-    return -log(max(gammainc(n_spikes, rate * duration), 1e-300))
-
-
-def bursts(spikes: np.ndarray, rate: float, min_surprise: float = 5.0, log=np.log) -> list[tuple[float, float]]:
-    """Legendy and Salcman bursts: start at two consecutive ISIs below half the mean ISI, extend
-    while the surprise grows (up to 10 spikes beyond its maximum), then trim the start while it
-    grows. Kept with surprise >= 5, >= 3 spikes and an intraburst rate >= 2x the baseline.
-    `log` is the logarithm of the surprise (natural by default; np.log10 for the variant)."""''')
-s=s.replace("_poisson_surprise(3, spikes[j] - spikes[i], rate)","_poisson_surprise(3, spikes[j] - spikes[i], rate, log)")
-s=s.replace("_poisson_surprise(k - i + 1, spikes[k] - spikes[i], rate)","_poisson_surprise(k - i + 1, spikes[k] - spikes[i], rate, log)")
-s=s.replace("_poisson_surprise(best_j - a, spikes[best_j] - spikes[a + 1], rate)","_poisson_surprise(best_j - a, spikes[best_j] - spikes[a + 1], rate, log)")
-open(p,'w').write(s)
-EOF
-grep -n "_poisson_surprise" gpivla.py
-```
-
-```
-441:def _poisson_surprise(n_spikes: int, duration: float, rate: float, log=np.log) -> float:
-462:        best_j, best_s = j, _poisson_surprise(3, spikes[j] - spikes[i], rate, log)
-466:            s = _poisson_surprise(k - i + 1, spikes[k] - spikes[i], rate, log)
-471:            s = _poisson_surprise(best_j - a, spikes[best_j] - spikes[a + 1], rate, log)
+[... 191 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
-p='gpivla.py'; s=open(p).read()
-old='''def pauses(spikes: np.ndarray, rate: float, min_surprise: float = 5.0, min_len: float = 0.1):
-    """ISIs of at least 100 ms whose Poisson surprise of zero spikes is at least 5."""
-    isi = np.diff(spikes)
-    s = rate * isi                              # -ln(exp(-rate * isi))'''
-new='''def pauses(spikes: np.ndarray, rate: float, min_surprise: float = 5.0, min_len: float = 0.1, log=np.log):
-    """ISIs of at least 100 ms whose Poisson surprise of zero spikes is at least 5."""
-    isi = np.diff(spikes)
-    s = rate * isi * log(np.e)                  # -log(exp(-rate * isi))'''
-assert old in s; s=s.replace(old,new); open(p,'w').write(s)
-EOF
+python3 $TMPDIR/dump.py entries/schwab-2020/pairs.ipynb 1 60 | tail -c +29501 | head -c 29500
+```
+
+```
+:
+    b, u, lo, hi = sw.first_below(avg, sur)
+    a = avg[800:]
+    return f"{name}: first below {b}, first above {u} ms; mean 0 to 100 ms {a[:101].mean():.2f}%, 0 to 800 ms {a.mean():.2f}%, lowest {a.min():.2f}% at {a.argmin()} ms, band {lo[800:].mean():.2f} to {hi[800:].mean():.2f}%, smallest margin above its lower edge {(avg - lo)[800:].min():.2f}"
+for k, v in T.items():
+    print(label(k))
+    for x in v:
+        print("    " + (report(x["event"], x["ta"].mean(0), x["sur"]) if len(x["pairs"]) else f"{x['event']}: no pair qualifies"))
+for a in "GI":
+    print(f"R, {a} (average only)", {x["event"]: f"n = {k.sum()}, 0 to 800 ms {x['ta'][k][:, 800:].mean():.2f}%" for x in T["R", 0] for k in [who([P[i] for i in x["pairs"]]) == a]})
+print("D")
+for e, (a, s) in zip(sw.EVENTS, stored):
+    print("    " + report(e, a, s))
+fig, ax = plt.subplots(2, 3, figsize=(12, 6), sharex=True, sharey=True)
+t = np.arange(-800, 801)
+for i, v in enumerate(([(x["ta"].mean(0), x["sur"]) for x in T["R", 0]], stored)):
+    for j, (a, s) in enumerate(v):
+        _, _, lo, hi = sw.first_below(a, s)
+        ax[i, j].fill_between(t, lo, hi, color=".8"); ax[i, j].plot(t, a, "k", lw=.8); ax[i, j].axvline(0, ls="--", c="k", lw=.5)
+        ax[i, j].set_title(f"{'RD'[i]}, {sw.EVENTS[j]}"); ax[1, j].set_xlabel("ms from the event")
+[... 111 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 0 34 | head -c 29500
+```
+
+```
+#### [0] markdown 
+# Schwab et al. 2020: units, movement responses, latencies and simulations
+
+Paper: Schwab, Kase, Zimnik, Rosenbaum, Codianni, Rubin and Turner (2020), "Neural activity during a simple reaching task in macaques is counter to gating and rebound in basal ganglia-thalamic communication", PLoS Biology 18(10), e3000829, [doi:10.1371/journal.pbio.3000829](https://doi.org/10.1371/journal.pbio.3000829).
+
+Datasets:
+- [DANDI:000947](https://dandiarchive.org/dandiset/000947/0.261214.1219), version 0.261214.1219 (doi:10.48324/dandi.000947/0.261214.1219), streamed. The paper cites no version, so the newest published one is pinned. The earlier version, 0.240510.2211, has other area labels for many units and no movement stop times in most sessions of one animal (compared in the units notebook).
+- [DRYAD:0cfxpnvxm](https://doi.org/10.5061/dryad.0cfxpnvxm), version 79104, the paper's own deposit of scripts and stored results. It is the version supplied to this attempt. The files are read in place and checked against the archive's digests.
+
+Claims: From `claims/schwab-2020.yaml`, written from the version of record (full text from PubMed Central, PMC7584254) and the deposited MATLAB scripts. Where a claim names both datasets, its criterion is applied twice, to the spike times and trials of 000947 (R), which decides the outcome, and to the deposit's stored values (D), which is reported beside it. The claims on pairs of units, bursts and pauses are in the other notebook.
+
+| Claim | Status |
+|---|---|
+| `unit-link` | tested |
+| `table1-unit-counts` | tested |
+| `recording-trials-per-unit` | tested |
+| `table1-rest-rate` | tested |
+| `table1-ap-width` | tested |
+| `hold-period-ramps` | tested |
+| `behavior-rt-mt` | tested |
+[... 341 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 0 99 | tail -c +29501 | head -c 29500
+```
+
+```
+None:
+        for d in (0, 1):
+            x = t[t.valid & (t.d == d)]
+            if len(x):
+                rows.append(dict(f=f, animal=f[0], direction=d + 1, rt_mean=x.rt.mean() * 1000, rt_median=x.rt.median() * 1000, md_mean=x.md.mean() * 1000, md_median=x.md.median() * 1000))
+B = pd.DataFrame(rows)
+D2 = pd.concat([M.assign(direction=d, rt=M[f"RTm_{d}"] * 1000, md=M[f"MTm_{d}"] * 1000)[["animal", "f", "direction", "rt", "md"]] for d in (1, 2)])
+def anova(name, x, col):
+    r, df = sw.two_way(x, col)
+    m = x.groupby(["animal", "direction"])[col].mean().round(1).values
+    print(f"{name:48s} G left {m[0]}, right {m[1]}; I left {m[2]}, right {m[3]} ms | " + ", ".join(f"{k} F = {f:.3g} p = {p:.2g}" for k, (f, p) in r.items()) + f" | df {df}")
+sets = {"sessions of the deposit's table": B[B.f.isin(M.f)], "files of the paper's units": B[B.f.isin(used_files)], "all pre-MPTP sessions": B}
+for n, x in sets.items():
+    print(f"R, {n}: {x.f.nunique()} sessions")
+    for c in ("rt_mean", "rt_median", "md_mean", "md_median"):
+        anova("   " + c, x, c)
+print("D")
+anova("   reaction time", D2, "rt")
+anova("   movement duration (values present)", D2, "md")
+j = B.merge(D2, on=["f", "direction"])
+[... 353 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 0 99 | tail -c +59001 | head -c 29500
 ```
 
 ```
 (Bash completed with no output)
 ```
 
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 99 120
+```
+
+```
+#### [99] markdown 
+### Preferred direction of directional units
+
+Claim `figs8ac-preferred-direction-latencies`. "Restricted to the preferred direction of directional units, VLa changes still precede GPi changes (by a median of 28 ms) and VLa decreases precede GPi increases (29.5 ms), while the lead of VLa increases over GPi decreases (28.5 ms) is not significant."
+
+#### [100] code ['claim:figs8ac-preferred-direction-latencies']
+def leads(g, v):
+    return f"lead {np.median(g) - np.median(v):.1f} ms (GPi {np.median(g):.1f}, n = {len(g)}; VLa {np.median(v):.1f}, n = {len(v)}), p = {sw.ranksum(g, v)[1]:.3g}"
+def preferred(name, q, o, sign):
+    k = q["sig"] & np.isfinite(q["latency"])
+    s = np.where(q[sign] < 0, -1, 1)
+    L2 = lambda a, w: q["latency"][k & (o["area"] == a) & (True if w is None else s == w)]
+    print(f"{name}\n    all: {leads(L2(G, None), L2(V, None))}\n    VLa increases over GPi decreases: {leads(L2(G, -1), L2(V, 1))}\n    VLa decreases over GPi increases: {leads(L2(G, 1), L2(V, -1))}")
+for name in ("R", "D", "R cue both", "R valid b", "R fit all", "R as deposit", "000947 units"):
+    preferred(name, DIR[name], A[name], "sign")
+for name in ("R", "D"):
+    preferred(f"{name}, grouped by the sign of the detected change", DIR[name], A[name], "detected")
+for a in "GI":
+    k = A["R"]["animal"] == a
+    preferred(f"R, {a}", {x: y[k] for x, y in DIR["R"].items()}, sw.subset(A["R"], k), "sign")
+[... 222 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/pairs.ipynb 24 51 | head -c 29000
+```
+
+```
+#### [24] code ['claim:ccf-sign-balance']
+for k, v in Q.items():
+    t = []
+    for p in sw.PERIODS:
+        x = v[p]
+        a, b = int((x["peak"][x["sig"]] > 0).sum()), int((x["peak"][x["sig"]] < 0).sum())
+        t.append(f"{p}: {a} positive, {b} negative" + (f", p = {sw.chi2_equal(a, b)[1]:.2f}" if a + b else ""))
+    print(f"{label(k):36s}", "; ".join(t))
+
+#### [25] markdown 
+**Result: reproduced.** Three significant peaks are positive and three negative over whole recordings (p = 1.00), and the other seeds give 3 against 3 to 5 (p of 0.48 or more). Six pairs give the test little power. The deposit gives 8 and 7. At rest 6 are positive and 1 negative (p = 0.06).
+
+#### [26] markdown 
+### Peaks and estimation noise
+
+Claim `ccf-peak-tracks-noise`. "The size of a pair's cross-correlation peak grows with the width of its control confidence interval (r = 0.82, 0.62 and 0.61), so peaks reflect estimation noise."
+
+#### [27] code ['claim:ccf-peak-tracks-noise']
+for k, v in Q.items():
+    print(f"{label(k):36s}", "; ".join(f"{p}: r = {v[p]['r']:.3f}, p = {stats.pearsonr(abs(v[p]['peak']), v[p]['q95'])[1]:.1g}" for p in sw.PERIODS))
+[... 203 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1010,1198p entries/schwab-2020/schwab.py; head -12 entries/schwab-2020/README.md
+```
+
+```
+w = s[:, 800:901].mean(1)
+            null[e].append([(w < sl)[good[:, 0]].mean(), (w > sh)[good[:, 0]].mean()] if good.any() else [np.nan] * 2)
+    with ThreadPoolExecutor(threads) as ex:
+        for lo in range(0, len(P), 16):                             # holds 16 pairs at a time
+            for k, x in zip(range(lo, len(P)), ex.map(one, range(lo, min(lo + 16, len(P))))):
+                add(k, x)
+    return [dict(event=EVENTS[e], pairs=keep[e], ta=np.array(T[e]), sur=tot[e] / np.maximum(cn[e], 1), n_all=int(n_all[e]), null=np.array(null[e]))
+            for e in range(3)]
+
+
+def first_below(avg, sur):
+    """First ms from the event on at which the average is below the shifted band, first above it, and the band. As in
+    Fig5_S14.m, whose samples count from 1: the band is shifted over samples 800 to 1601, and the time is the sample
+    minus 800, one more than the lag of that sample on its axis."""
+    lo, hi = shifted_band(sur, slice(799, None))
+    b = np.where(avg[799:] < lo[799:])[0]
+    u = np.where(avg[799:] > hi[799:])[0]
+    return (int(b[0]) if len(b) else None), (int(u[0]) if len(u) else None), lo, hi
+
+
+[... 182 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1000,1435p claims/schwab-2020.yaml
+```
+
+```
+datasets:
+  - "000947"
+  - dryad-0cfxpnvxm
+  expected:
+  - quantity: Significant pairs, whole recordings
+    value: 3.5
+    tolerance: 0.9
+    unit: percent
+  - quantity: Significant pairs, rest
+    value: 2.2
+    tolerance: 1.1
+    unit: percent
+  - quantity: Significant pairs, movement
+    value: 5.2
+    tolerance: 1.7
+    unit: percent
+  criterion: Pairs, CCFs and surrogates as fig4-ccf-rare. A pair is significant when its peak exceeds the 95th percentile of the
+    peaks of its own 400 surrogates (Table 2 footnote; Fig4_S10to13.m). The tolerances are one binomial standard error of
+    the printed counts, since 10% of 4 pairs is less than one pair and the surrogates are random draws. Reproduced when
+    no fraction is significantly above 5% and the three are within tolerance; partially reproduced when only the first
+[... 416 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; sed -n 935,1012p entries/schwab-2020/schwab.py; grep -n -i "poisson\|jitter" paper/10.1371-journal.pbio.3000829.txt | cut -c1-1800
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+grep -n -i "c0\|c_0\|minimum reliably\|detectable\|prior to go-cue\|linear trend\|control period\|surprise\|duplicate\|same neuron" paper/10.1371-journal.pbio.3000829.txt | cut -c1-1500; python3 tools/entry.py --help | head -40; which python uv; ls questions/README.md && cat questions/README.md; tail -60 questions/adams-2017.yaml; sed -n '/^verifications/,$p' $(grep -l "^verifications" attempts/*.yaml | grep -v schwab | tail -1) | head -90
+```
+
+**Agent calls Bash**
+
+```bash
+cd /tmp/dryad/0cfxpnvxm/79104; grep -n -i "outlier\|CCFGPi\|c0\|CI\b" Fig4_S10to13.m | cut -c1-220 | head -120; echo; cat IsoutlierBCS.m
+```
+
+Result: not kept, because it reads the paper's text.
+
+```
+28:    meanpopcCCFWholeci(tt,1)=prctile(meanpopcCCFWhole(tt,:),2.5);
+29:    meanpopcCCFWholeci(tt,2)=prctile(meanpopcCCFWhole(tt,:),97.5);
+30:    meanpopcCCFRestci(tt,1)=prctile(meanpopcCCFRest(tt,:),2.5);
+31:    meanpopcCCFRestci(tt,2)=prctile(meanpopcCCFRest(tt,:),97.5);
+32:    meanpopcCCFMvtci(tt,1)=prctile(meanpopcCCFMvt(tt,:),2.5);
+33:    meanpopcCCFMvtci(tt,2)=prctile(meanpopcCCFMvt(tt,:),97.5);
+35:    meanpopcCCFWholeDiff1(tt,:)=meanpopcCCFWhole(tt,:)-meanpopcCCFWholeci(tt,1);
+36:    meanpopcCCFWholeDiff2(tt,:)=meanpopcCCFWhole(tt,:)-meanpopcCCFWholeci(tt,2);
+37:    meanpopcCCFRestDiff1(tt,:)=meanpopcCCFRest(tt,:)-meanpopcCCFRestci(tt,1);
+38:    meanpopcCCFRestDiff2(tt,:)=meanpopcCCFRest(tt,:)-meanpopcCCFRestci(tt,2);
+39:    meanpopcCCFMvtDiff1(tt,:)=meanpopcCCFMvt(tt,:)-meanpopcCCFMvtci(tt,1);
+40:    meanpopcCCFMvtDiff2(tt,:)=meanpopcCCFMvt(tt,:)-meanpopcCCFMvtci(tt,2);
+57:meanpopcCCFWholeciMC(:,1)=meanpopcCCFWholeci(:,1)+shift1Whole;
+58:meanpopcCCFWholeciMC(:,2)=meanpopcCCFWholeci(:,2)+shift2Whole;
+59:meanpopcCCFRestciMC(:,1)=meanpopcCCFRestci(:,1)+shift1Rest;
+60:meanpopcCCFRestciMC(:,2)=meanpopcCCFRestci(:,2)+shift2Rest;
+61:meanpopcCCFMvtciMC(:,1)=meanpopcCCFMvtci(:,1)+shift1Mvt;
+62:meanpopcCCFMvtciMC(:,2)=meanpopcCCFMvtci(:,2)+shift2Mvt;
+174:meanpopcCCFMvtci2neg=meanpopcCCFMvtci(:,2);
+201:    GPThalShuffledNCAllci(1,tt)=prctile(GPThalShuffledNCAll(tt,:),2.5);
+[... 54 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import re
+t=open('paper/10.1371-journal.pbio.3000829.txt').read()
+for pat in [r'[Mm]inimum[^.]{0,80}detect', r'Poisson', r'jitter', r'surprise',r'prior to go-cue',r'linear trend','before the end of a burst|before burst offset|end of a burst','Analysis of bursts','noise correlation[^.]*outlier|If the total spike']:
+    for m in re.finditer(pat,t):
+        print('##',pat,m.start(),t[max(0,m.start()-250):m.start()+450].replace('\n',' '),'\n')
+E
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+date -u; nproc; free -g | head -2; sed -n 1,400p tools/entry.py | grep -n "venv\|cache\|uv " | head -40
+```
+
+```
+Sat Dec 26 03:17:59 UTC 2026
+4
+               total        used        free      shared  buff/cache   available
+Mem:              15           1          11           0           3          14
+121:@functools.cache
+132:@functools.cache
+140:@functools.cache
+```
+
 **Agent**
 
-Now prototyping the chance-level and merged-neuron analyses on the cached state.
+Everything's read. The one outcome where the verifier and I differ is `ccf-sensitivity`. I'm setting up a working environment to develop the extra checks it asked for.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/w && python - <<'EOF'
-s=open('base.py').read()
-i=s.find('analy = {}'); j=s.find('def sort_letter')
-s=s[:i]+"import pickle\nanaly = pickle.load(open('analy.pkl','rb'))\n\n"+s[j:]
-s=s[:s.find("import pickle\nkeep=dict(")]
-open('base2.py','w').write(s)
-EOF
-cat > proto_units.py <<'EOF'
-exec(open('base2.py').read())
-import time
-# --- merged neurons
-def sort_letter2(x):
-    return {"1": "a", "2": "b", "3": "c", "4": "d", "1.0": "a", "2.0": "b", "3.0": "c", "4.0": "d"}.get(str(x), str(x))
-groups = {}
-for r in dand_records:
-    if r["uid"] not in kept: continue
-    day = r["session"].split("-")[-2]
-    key = (r["subject"], day, r["area"], r["channel"], sort_letter2(r["sort"])) if np.isfinite(r["channel"]) else (r["uid"],)
-    groups.setdefault(key, []).append(r)
-merged_records, uid2neuron = [], {}
-for n, (key, rs) in enumerate(groups.items()):
-    rs = sorted(rs, key=lambda r: r["session"])
-    nid = f"neuron/{n}"
-    for r in rs: uid2neuron[r["uid"]] = nid
-    merged_records.append({"uid": nid, "area": rs[0]["area"], "subject": rs[0]["subject"],
-                           "segments": [seg for r in rs for seg in r["segments"]], "n_files": len(rs),
-                           "files": tuple(r["key"] for r in rs)})
-ud_m = run_units(merged_records)
-print("merged neurons", len(merged_records), "analysed", ud_m.uid.nunique(), ud_m.groupby('area').uid.nunique().to_dict())
-print("files per neuron", pd.Series([r['n_files'] for r in merged_records]).value_counts().to_dict())
-# agreement with paper's multi-file records
-pf = {tuple(sorted(str(x).split('/'))) for x in paper[paper.keep].fname}
-mf = [tuple(sorted(r['files'])) for r in merged_records if r['n_files']>1]
-print("paper multi-file records", sum(len(x)>1 for x in pf), "our multi-file neurons", len(mf), "identical file sets", sum(x in pf for x in mf))
-# --- chance detection
-def null_trials(vt, spikes, rng):
-    t = vt.copy()
-    lo, hi = spikes[0] + 1.6, spikes[-1] - 1.1
-    t["movement_start_time"] = rng.uniform(lo, hi, len(t))
-    return t
-rng = np.random.default_rng(11)
-t0=time.time()
-res=[]
-for rep in range(3):
-    recs = [{**r, "segments": [(sp, null_trials(vt, sp, rng)) for sp, vt in r["segments"]]} for r in dand_records if r["uid"] in kept]
-    un = run_units(recs)
-    un["rep"]=rep
-    res.append(un)
-nul = pd.concat(res)
-print("null time", time.time()-t0)
-for name, df in (("real", ud), ("null", nul)):
-    print(name)
-    print("  unit-directions with increase", df.groupby('area').inc_onset.apply(lambda x: x.notna().mean()).round(3).to_dict(),
-          "decrease", df.groupby('area').dec_onset.apply(lambda x: x.notna().mean()).round(3).to_dict())
-    key = ["uid","area"] + (["rep"] if "rep" in df else [])
-    print("  responsive units", df.assign(r=df.form!="none").groupby(key).r.any().groupby("area").mean().round(3).to_dict())
-    print("  slope sig units", df.groupby(key).slope_sig.any().groupby("area").mean().round(3).to_dict())
-    print("  onset medians inc", df.groupby('area').inc_onset.median().to_dict(), "dec", df.groupby('area').dec_onset.median().to_dict())
-    print("  forms", (100*pd.crosstab(df.area, df.form, normalize='index')).round(1).to_dict('index'))
-import pickle
-pickle.dump(dict(ud=ud, ud_m=ud_m, nul=nul, uid2neuron=uid2neuron, ud_paper=ud_paper), open('units_state.pkl','wb'))
-EOF
-$TMPDIR/venv947/bin/python proto_units.py 2>&1 | grep -v "^Trial\|^ " | tail -30
+cd $TMPDIR && uv venv -q --python 3.13 v && VIRTUAL_ENV=$PWD/v uv pip install -q -r ~/work/encore-registry/encore-registry/entries/schwab-2020/requirements.lock.txt 2>&1 | tail -3; v/bin/python -c "import h5py,numba,remfile,matio;print('ok')"; echo $TMPDIR; date -u
+cd - ; python3 - <<'E'
+import re
+t=open('paper/10.1371-journal.pbio.3000829.txt').read()
+for pat in [r'swung sharply',r'200 ms',r'return to the home key',r'1 s\b[^.]{0,60}reach|within 1 s']:
+    for m in list(re.finditer(pat,t))[:4]:
+        print('##',pat,m.start(),t[max(0,m.start()-500):m.start()+500].replace('\n',' '),'\n')
+E
 ```
 
-```
-(start_time, stop_time, reward_start_time, reward_stop_time, movement_start_time, cue_onset_time, target)                                                                               44
-(start_time, stop_time, error_onset_time, reward_start_time, reward_stop_time, movement_start_time, cue_onset_time, target)                                                             43
+**Agent calls WebSearch**
 
-subject                                
-Gaia      9676     273       114   9289
-Isis     15470     540       591  14061
-Targets: {'Left': 12584, 'Right': 12562}
-Reaction time of valid trials (s): min 0.104 median 0.239 max 0.529
-Movement duration of valid trials (s): min 0.136 median 0.196 max 0.422; trials without one: 6131 of 23350
-Valid trials with cue onset before movement onset: True
-Files with movement ends, by subject: {'G': 32, 'I': 134}
-Dandiset rule: 547 units, 1083 unit-directions (10 s)
-Left out: below the rate criterion 107 ; fewer than 10 valid trials in both directions 8
-subject  Gaia  Isis
-area               
-GPi       137   131
-VLa        78   201
-Paper's records: 406; kept by its code: 394; found in every file: 364; unit-directions analysed: 724 (8 s)
-GPi-VLa pairs in the same file: 338 in 76 files
-subject
-[... 11 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && sed -i 's/nul = pd.concat(res)/nul = pd.concat(res, ignore_index=True)/' proto_units.py && cat >> proto_units.py <<'EOF'
-# over-merge check: paper records found per merged group
-prec = {}
-for _, r in paper[paper.keep].iterrows():
-    for f in str(r.fname).split('/'):
-        prec.setdefault(f, []).append(r.i)
-EOF
-$TMPDIR/venv947/bin/python proto_units.py 2>&1 | sed -n '/^merged/,$p'
-```
-
-```
-merged neurons 318 analysed 318 {'GPi': 132, 'VLa': 186}
-files per neuron {1: 201, 2: 64, 3: 27, 4: 11, 6: 7, 5: 4, 7: 2, 9: 1, 8: 1}
-paper multi-file records 53 our multi-file neurons 117 identical file sets 53
-null time 27.74541163444519
-real
-  unit-directions with increase {'GPi': 0.71, 'VLa': 0.668} decrease {'GPi': 0.497, 'VLa': 0.442}
-  responsive units {'GPi': 0.985, 'VLa': 0.975}
-  slope sig units {'GPi': 0.985, 'VLa': 0.986}
-  onset medians inc {'GPi': -69.0, 'VLa': -84.0} dec {'GPi': -29.5, 'VLa': -19.0}
-  forms {'GPi': {'dec_first': 10.9, 'decrease': 22.6, 'inc_first': 16.2, 'increase': 43.9, 'none': 6.4}, 'VLa': {'dec_first': 5.4, 'decrease': 23.2, 'inc_first': 15.6, 'increase': 45.8, 'none': 10.0}}
-null
-  unit-directions with increase {'GPi': 0.148, 'VLa': 0.162} decrease {'GPi': 0.252, 'VLa': 0.337}
-  responsive units {'GPi': 0.623, 'VLa': 0.708}
-  slope sig units {'GPi': 0.984, 'VLa': 0.99}
-  onset medians inc {'GPi': 83.0, 'VLa': 70.0} dec {'GPi': 52.0, 'VLa': -8.0}
-  forms {'GPi': {'dec_first': 0.5, 'decrease': 24.1, 'inc_first': 0.6, 'increase': 13.7, 'none': 61.1}, 'VLa': {'dec_first': 1.1, 'decrease': 31.6, 'inc_first': 1.0, 'increase': 14.1, 'none': 52.2}}
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > proto_m.py <<'EOF'
-import pickle, numpy as np, pandas as pd
-from scipy import stats
-S = pickle.load(open('units_state.pkl','rb'))
-ud, ud_m, ud_paper, u2n = S['ud'], S['ud_m'], S['ud_paper'], S['uid2neuron']
-ud = ud.assign(neuron=ud.uid.map(u2n))
-def on(df,a,k):
-    d=df[df.area==a]
-    if k=='all': return pd.concat([d.inc_onset,d.dec_onset]).dropna()
-    return d[k+'_onset'].dropna()
-for name, df in (('rule',ud),('merged',ud_m),('paper',ud_paper)):
-    print(name, len(df), df.uid.nunique())
-    for (a1,k1,a2,k2) in (('GPi','all','VLa','all'),('GPi','dec','VLa','inc'),('GPi','inc','VLa','dec')):
-        x,y=on(df,a1,k1),on(df,a2,k2); print(f"  {a1}{k1} {x.median()} {a2}{k2} {y.median()} p={stats.ranksums(x,y).pvalue:.3g} n={len(x)},{len(y)}")
-    r=df[df.form!='none']; mono=r.form.isin(['increase','decrease']); t=pd.crosstab(r.area,mono)
-    print('  mono', (100*mono.groupby(r.area).mean()).round(1).to_dict(), 'p', stats.chi2_contingency(t.to_numpy()).pvalue)
-    print('  slopes p', stats.ranksums(df[df.area=='GPi'].slope_per_s2, df[df.area=='VLa'].slope_per_s2).pvalue)
-    print('  rest', df.groupby('area').rest_rate.mean().round(2).to_dict(), 'integ', df.groupby('area').integrated.mean().round(2).to_dict())
-    print('  resp', df.assign(r=df.form!='none').groupby(['uid','area']).r.any().groupby('area').mean().round(3).to_dict())
-    t,_=None,None
-    r=df[df.form!='none']; ct=pd.crosstab(r.area,r.form); inc=ct.increase+ct.inc_first+ct.dec_first; ch=ct.increase+ct.decrease+2*(ct.inc_first+ct.dec_first)
-    print('  monoinc%', (100*ct.increase/ct.sum(1)).round(1).to_dict(), 'inc%', (100*inc/ch).round(1).to_dict())
-# per neuron collapsed (rule, by merged neuron; median over its unit-directions)
-print('collapsed per neuron (dandiset rule, merged neuron id):')
-for (a1,k1,a2,k2) in (('GPi','all','VLa','all'),('GPi','dec','VLa','inc'),('GPi','inc','VLa','dec')):
-    def pn(a,k):
-        d=ud[ud.area==a]
-        if k=='all':
-            v=pd.concat([d[['neuron','inc_onset']].rename(columns={'inc_onset':'o'}), d[['neuron','dec_onset']].rename(columns={'dec_onset':'o'})])
-        else: v=d[['neuron',k+'_onset']].rename(columns={k+'_onset':'o'})
-        return v.dropna().groupby('neuron').o.median()
-    x,y=pn(a1,k1),pn(a2,k2); print(f"  {a1}{k1} {x.median()} {a2}{k2} {y.median()} p={stats.ranksums(x,y).pvalue:.3g} n={len(x)},{len(y)}")
-s=ud.groupby(['neuron','area']).slope_per_s2.mean().reset_index()
-print('  slopes p', stats.ranksums(s[s.area=='GPi'].slope_per_s2, s[s.area=='VLa'].slope_per_s2).pvalue)
-EOF
-$TMPDIR/venv947/bin/python proto_m.py
-```
-
-```
-/tmp/claude-1001/w/proto_m.py:21: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
-  print('  monoinc%', (100*ct.increase/ct.sum(1)).round(1).to_dict(), 'inc%', (100*inc/ch).round(1).to_dict())
-/tmp/claude-1001/w/proto_m.py:21: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
-  print('  monoinc%', (100*ct.increase/ct.sum(1)).round(1).to_dict(), 'inc%', (100*inc/ch).round(1).to_dict())
-/tmp/claude-1001/w/proto_m.py:21: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
-  print('  monoinc%', (100*ct.increase/ct.sum(1)).round(1).to_dict(), 'inc%', (100*inc/ch).round(1).to_dict())
-rule 1083 547
-  GPiall -48.0 VLaall -67.0 p=0.0793 n=641,613
-  GPidec -29.5 VLainc -84.0 p=0.000214 n=264,369
-  GPiinc -69.0 VLadec -19.0 p=0.167 n=377,244
-  mono {'GPi': 71.0, 'VLa': 76.7} p 0.05134345120108054
-  slopes p 0.04152755977964027
-  rest {'GPi': 75.65, 'VLa': 12.78} integ {'GPi': 3.07, 'VLa': 1.5}
-  resp {'GPi': 0.985, 'VLa': 0.975}
-  monoinc% {'GPi': 46.9, 'VLa': 50.9} inc% {'GPi': 58.8, 'VLa': 60.2}
-merged 632 318
-  GPiall -73.0 VLaall -72.0 p=0.954 n=349,438
-  GPidec -46.5 VLainc -92.0 p=0.0106 n=148,264
-  GPiinc -92.0 VLadec -8.0 p=0.0082 n=201,174
-  mono {'GPi': 62.6, 'VLa': 74.5} p 0.0023352890331928395
-[... 19 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > proto_ccf.py <<'EOF'
-exec(open('base2.py').read())
-import pickle, importlib; importlib.reload(g)
-S = pickle.load(open('units_state.pkl','rb')); u2n=S['uid2neuron']
-started = time.time()
-rng = np.random.default_rng(4)
-rng_c0 = np.random.default_rng(14)
-N_SURR = 400
-ccf_rows, ctrl_peaks = [], {"whole": [], "rest": [], "movement": []}
-same = []
-for _, p in pairs.iterrows():
-    s = sess_of[p.session]
-    a, b = spk[p.gpi], spk[p.vla]
-    ia, ib = np.round(a*24414.0625).astype(np.int64), np.round(b*24414.0625).astype(np.int64)
-    n_same = len(np.intersect1d(ia, ib)); dur_all = max(a[-1], b[-1]) - min(a[0], b[0])
-    same.append({"pair": f"{p.gpi}|{p.vla}", "same": n_same, "expected": len(a)*len(b)/(dur_all*24414.0625), "na": len(a), "nb": len(b)})
-    t = s["vt"][s["vt"].valid]
-    periods = {"whole": None,
-               "rest": np.c_[t.movement_start_time + g.REST_WIN[0], t.movement_start_time + g.REST_WIN[1]],
-               "movement": np.c_[t.movement_start_time + g.MVT_WIN[0], t.movement_start_time + g.MVT_WIN[1]]}
-    for name, win in periods.items():
-        if win is None:
-            x, y = a, b
-            dur = max(a[-1], b[-1]) - min(a[0], b[0])
-        else:
-            x, y = a[g._in_windows(a, win)], b[g._in_windows(b, win)]
-            dur = float(np.sum(win[:, 1] - win[:, 0]))
-        if min(len(x), len(y)) < 100:
-            continue
-        r = g.ccf_test(x, y, dur, rng, N_SURR)
-        ccf_rows.append({"period": name, "subject": p.subject, "gpi": p.gpi, "vla": p.vla, "peak": r["peak"], "sign": r["sign"], "lag": r["lag_ms"],
-                         "thr95": r["thr95"], "significant": r["significant"], "expected": r["expected"],
-                         "c0": g.min_detectable(r["expected"], r["thr95"], rng_c0)})
-        ctrl_peaks[name].append(r["ctrl_peaks"])
-cc = pd.DataFrame(ccf_rows)
-print(f"CCFs {time.time()-started:.0f}s")
-sm_=pd.DataFrame(same); print("identical spike times: total", sm_.same.sum(), "expected", round(sm_.expected.sum(),1), "pairs with >0:", (sm_.same>0).sum(), "max", sm_.same.max())
-print(sm_.sort_values('same').tail(5))
-for name in ("whole", "rest", "movement"):
-    d = cc[cc.period == name]; C=np.vstack(ctrl_peaks[name])
-    for lab, m in (("all", np.ones(len(d),bool)), ("c0<=0.3", (d.c0<=0.3).to_numpy())):
-        dd=d[m]; k=int(dd.significant.sum()); n=len(dd)
-        print(f"{name} {lab}: n {n} sig {k} ({100*k/n:.1f}%) KS p {g.ks_permutation(dd.peak.to_numpy(), C[m]):.3f}; c0 median {d.c0.median()}")
-    sg=d[d.significant]; print("   sig lags", sg.lag.value_counts().sort_index().to_dict(), "signs", sg.sign.value_counts().to_dict())
-    # one pair per neuron pair
-    d2=d.assign(np_=d.gpi.map(u2n)+'|'+d.vla.map(u2n)); first=~d2.np_.duplicated()
-    print(f"   one per neuron pair: n {first.sum()} KS p {g.ks_permutation(d2[first].peak.to_numpy(), C[first.to_numpy()]):.3f}")
-pickle.dump((cc, ctrl_peaks, sm_), open('ccf_state.pkl','wb'))
-EOF
-$TMPDIR/venv947/bin/python proto_ccf.py 2>&1 | sed -n '/^CCFs/,$p'
-```
-
-```
-CCFs 79s
-identical spike times: total 11376 expected 11435.5 pairs with >0: 338 max 191
-                                             pair  same    expected      na     nb
-86    pre-MPTP-G-140725-4/2|pre-MPTP-G-140725-4/0   156  157.873523  117003  48544
-156  pre-MPTP-I-160622-3/11|pre-MPTP-I-160622-3/1   160  149.613109   79972  38279
-85    pre-MPTP-G-140725-4/1|pre-MPTP-G-140725-4/0   160  170.594194  126431  48544
-87    pre-MPTP-G-140725-5/1|pre-MPTP-G-140725-5/0   180  167.501773  136141  41578
-59    pre-MPTP-G-140629-1/2|pre-MPTP-G-140629-1/0   191  194.612675  154488  48461
-whole all: n 338 sig 19 (5.6%) KS p 0.003; c0 median 0.09
-whole c0<=0.3: n 332 sig 19 (5.7%) KS p 0.003; c0 median 0.09
-   sig lags {0: 1, 1: 4, 2: 1, 3: 3, 4: 1, 5: 1, 7: 3, 8: 1, 9: 2, 10: 2} signs {1.0: 15, -1.0: 4}
-   one per neuron pair: n 282 KS p 0.003
-rest all: n 298 sig 10 (3.4%) KS p 0.705; c0 median 0.34
-rest c0<=0.3: n 121 sig 4 (3.3%) KS p 0.333; c0 median 0.34
-   sig lags {0: 2, 1: 2, 2: 1, 4: 1, 5: 1, 9: 3} signs {1.0: 8, -1.0: 2}
-   one per neuron pair: n 257 KS p 0.627
-movement all: n 306 sig 20 (6.5%) KS p 0.045; c0 median 0.29
-movement c0<=0.3: n 172 sig 12 (7.0%) KS p 0.025; c0 median 0.29
-   sig lags {0: 2, 1: 1, 2: 1, 3: 2, 4: 1, 5: 4, 6: 2, 7: 2, 8: 1, 9: 1, 10: 3} signs {1.0: 15, -1.0: 5}
-   one per neuron pair: n 262 KS p 0.037
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > proto_nc.py <<'EOF'
-exec(open('base2.py').read())
-import pickle
-S = pickle.load(open('units_state.pkl','rb')); u2n=S['uid2neuron']
-def window_counts(spikes, align, lo, hi):
-    return np.searchsorted(spikes, align + hi) - np.searchsorted(spikes, align + lo)
-rng = np.random.default_rng(5)
-rng_d = np.random.default_rng(15)
-nc_rows, nc_ctrl, nc_ctrl_d = [], {"rest": [], "movement": []}, {"rest": [], "movement": []}
-def detr(c, x):
-    b = np.polyfit(x, c, 1); return c - np.polyval(b, x)
-for _, p in pairs.iterrows():
-    s = sess_of[p.session]
-    for target in ("Left", "Right"):
-        t = s["vt"][s["vt"].valid & (s["vt"].target == target)]
-        al = t.movement_start_time.to_numpy()
-        for name, (lo, hi) in (("rest", g.REST_WIN), ("movement", g.MVT_WIN)):
-            ca = window_counts(spk[p.gpi], al, lo, hi).astype(float)
-            cb = window_counts(spk[p.vla], al, lo, hi).astype(float)
-            if ca.sum() < 10 or cb.sum() < 10 or len(al) < 10 or ca.std() == 0 or cb.std() == 0:
-                continue
-            za, zb = stats.zscore(ca), stats.zscore(cb)
-            ok = (np.abs(za) <= 3) & (np.abs(zb) <= 3)
-            ca, cb, x = ca[ok], cb[ok], al[ok]
-            if ca.std() == 0 or cb.std() == 0:
-                continue
-            r = np.corrcoef(ca, cb)[0, 1]
-            sh = np.array([np.corrcoef(ca, rng.permutation(cb))[0, 1] for _ in range(400)])
-            da, db = detr(ca, x), detr(cb, x)
-            rd = np.corrcoef(da, db)[0, 1]
-            shd = np.array([np.corrcoef(da, rng_d.permutation(db))[0, 1] for _ in range(400)])
-            lo_, hi_ = np.percentile(sh, [2.5, 97.5])
-            nc_rows.append({"period": name, "pair": f"{p.gpi}|{p.vla}", "np": u2n[p.gpi]+'|'+u2n[p.vla], "target": target, "r": r, "r_detr": rd,
-                            "drift_a": stats.spearmanr(x, ca).pvalue, "drift_b": stats.spearmanr(x, cb).pvalue,
-                            "sig_own": (r < lo_) | (r > hi_)})
-            nc_ctrl[name].append(sh); nc_ctrl_d[name].append(shd)
-nc = pd.DataFrame(nc_rows)
-for name in ("rest", "movement"):
-    d = nc[nc.period == name]; m=(nc.period==name).to_numpy()
-    C, Cd = np.vstack(nc_ctrl[name]), np.vstack(nc_ctrl_d[name])
-    lo, hi = np.percentile(C, [2.5, 97.5]); lod, hid = np.percentile(Cd, [2.5, 97.5])
-    print(name, len(d), "KS", g.ks_permutation(np.abs(d.r.to_numpy()), np.abs(C)),
-          "| drift (Spearman p<0.05) GPi", round((d.drift_a<0.05).mean(),3), "VLa", round((d.drift_b<0.05).mean(),3), "both", round(((d.drift_a<0.05)&(d.drift_b<0.05)).mean(),3))
-    print("   detrended KS", g.ks_permutation(np.abs(d.r_detr.to_numpy()), np.abs(Cd)), "sig", round(((d.r_detr<lod)|(d.r_detr>hid)).mean(),3),
-          "median |r|", round(d.r.abs().median(),3), "detr", round(d.r_detr.abs().median(),3))
-    print("   own band sig", round(d.sig_own.mean(),3), "pooled sig", round(((d.r<lo)|(d.r>hi)).mean(),3))
-    first = ~d.np.duplicated()
-    print("   one per neuron pair-target? using first file per neuron pair", )
-EOF
-$TMPDIR/venv947/bin/python proto_nc.py 2>&1 | tail -12
-```
-
-```
-GPi-VLa pairs in the same file: 338 in 76 files
-subject
-Gaia     88
-Isis    250
-rest 665 KS 0.0 | drift (Spearman p<0.05) GPi 0.189 VLa 0.361 both 0.078
-   detrended KS 0.0 sig 0.093 median |r| 0.108 detr 0.114
-   own band sig 0.108 pooled sig 0.101
-   one per neuron pair-target? using first file per neuron pair
-movement 669 KS 0.0 | drift (Spearman p<0.05) GPi 0.29 VLa 0.383 both 0.121
-   detrended KS 0.0 sig 0.097 median |r| 0.121 detr 0.111
-   own band sig 0.142 pooled sig 0.108
-   one per neuron pair-target? using first file per neuron pair
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > cell67.py <<'EOF'
-started = time.time()
-rng = np.random.default_rng(6)
-LAGS = np.arange(-800, 801)
-ta = {"burst onset": [], "burst offset": [], "pause onset": []}
-ctrl_sum = {k: 0.0 for k in ta}
-ta_pct = {k: [] for k in ta}
-ctrl_pct_sum = {k: 0.0 for k in ta}
-burst_cache, burst_stats = {}, []
-pair_sig = {k: [] for k in ta}
-pair_sig_ctrl = {k: [] for k in ta}
-n_excluded = {k: 0 for k in ta}
-n_events = {k: [] for k in ta}
-BASE = (LAGS >= -800) & (LAGS < -50)
-POST = (LAGS >= 0) & (LAGS <= 100)
-for _, p in pairs.iterrows():
-    s = sess_of[p.session]
-    t = s["trials"]
-    end = t["return_stop_time"] if "return_stop_time" in t else t["stop_time"]
-    task = np.c_[t.movement_start_time + g.TASK_EXCL[0], end.fillna(t.stop_time) + g.TASK_EXCL[1]]
-    task = task[np.isfinite(task).all(1)]
-    a, b = spk[p.gpi], spk[p.vla]
-    T = int(np.ceil(max(a[-1], b[-1]) * 1000)) + 2000
-    in_task = np.zeros(T, bool)
-    for lo_, hi_ in (task * 1000).astype(int):
-        in_task[max(lo_, 0):min(hi_, T)] = True
-    if p.gpi not in burst_cache:
-        rest_a = a[~in_task[(a * 1000).astype(int)]]
-        rest_dur = (~in_task[int(a[0] * 1000):int(a[-1] * 1000)]).sum() / 1000
-        rate = len(rest_a) / rest_dur
-        edges = np.flatnonzero(np.diff(np.r_[0, (~in_task).astype(int), 0]))
-        segs = [a[(a >= lo_) & (a < hi_)] for lo_, hi_ in edges.reshape(-1, 2) / 1000]      # rest segments
-        bl = [x for seg in segs for x in g.bursts(seg, rate)]
-        pl = [x for seg in segs for x in g.pauses(seg, rate)]
-        bl10 = [x for seg in segs for x in g.bursts(seg, rate, log=np.log10)]
-        pl10 = [x for seg in segs for x in g.pauses(seg, rate, log=np.log10)]
-        burst_cache[p.gpi] = (bl, pl)
-        burst_stats.append({"gpi": p.gpi, "rest_s": rest_dur, "rate": rate, "n_bursts": len(bl), "n_pauses": len(pl),
-                            "burst_ms": np.mean([1000 * (e - b0) for b0, e in bl]) if bl else np.nan,
-                            "pause_ms": np.mean([1000 * (e - b0) for b0, e in pl]) if pl else np.nan,
-                            "burst_ms_log10": np.mean([1000 * (e - b0) for b0, e in bl10]) if bl10 else np.nan,
-                            "pause_ms_log10": np.mean([1000 * (e - b0) for b0, e in pl10]) if pl10 else np.nan})
-    bl, pl = burst_cache[p.gpi]
-    events = {"burst onset": np.array([e[0] for e in bl]), "burst offset": np.array([e[1] for e in bl]),
-              "pause onset": np.array([e[0] for e in pl])}
-    counts = np.bincount((b * 1000).astype(int), minlength=T)[:T].astype(float)
-    rest = (~in_task).astype(float)
-    vrate = gaussian_filter1d(counts * 1000.0, 10.0) * rest       # VLa rate, rest samples only
-    for k, ev in events.items():
-        ev = ev[(ev > 1.0) & (ev < T / 1000 - 1.0)]
-        if len(ev) < 5:
-            continue
-        idx = (ev * 1000).astype(int)
-        X, W = g.event_sums(vrate, idx), g.event_sums(rest, idx)
-        ratio = np.where(W > 0.5, X / np.maximum(W, 0.5), np.nan)     # lags where no event has a rest sample: NaN
-        M = len(ratio)
-        avg = ratio[LAGS % M]
-        if np.isnan(avg).any():
-            n_excluded[k] += 1
-            continue
-        base = avg[BASE]
-        lo_b, hi_b = np.percentile(base, [2.5, 97.5])
-        if hi_b - lo_b > 0.6 * abs(base.mean()):
-            n_excluded[k] += 1
-            continue
-        ta[k].append(avg)
-        ta_pct[k].append(100 * avg / base.mean())
-        n_events[k].append(len(idx))
-        post = avg[POST]
-        pair_sig[k].append("decrease" if (post < lo_b).any() else ("increase" if (post > hi_b).any() else "none"))
-        shifts = rng.integers(2000, 20001, size=400) * rng.choice([-1, 1], size=400)
-        c_ = np.array([ratio[(LAGS + sh) % M] for sh in shifts])
-        c_ = np.where(np.isnan(c_), np.nanmean(avg), c_)
-        ctrl_sum[k] = ctrl_sum[k] + c_
-        ctrl_pct_sum[k] = ctrl_pct_sum[k] + 100 * c_ / c_[:, BASE].mean(1, keepdims=True)
-        # the per-pair test applied to each shifted control: its chance level
-        clo, chi_ = np.percentile(c_[:, BASE], [2.5, 97.5], axis=1)
-        cpost = c_[:, POST]
-        pair_sig_ctrl[k].append(np.mean((cpost < clo[:, None]).any(1) | (cpost > chi_[:, None]).any(1)))
-print(f"Bursts and pauses in {time.time() - started:.0f} s")
-bs = pd.DataFrame(burst_stats)
-print(f"GPi units: {len(bs)}; rest per unit median {bs.rest_s.median():.0f} s; bursts per minute of rest median "
-      f"{(60 * bs.n_bursts / bs.rest_s).median():.2f}; pauses per minute median {(60 * bs.n_pauses / bs.rest_s).median():.2f}")
-print(f"Mean burst duration {np.nanmean(bs.burst_ms):.1f} ms (paper 24 ms); mean pause duration {np.nanmean(bs.pause_ms):.1f} ms (paper 195 ms)")
-print(f"Variant, surprise with log10: mean burst duration {np.nanmean(bs.burst_ms_log10):.1f} ms; mean pause duration {np.nanmean(bs.pause_ms_log10):.1f} ms")
-fig, axes = plt.subplots(1, 3, figsize=(12, 3), sharey=True)
-win = (LAGS >= 0) & (LAGS <= 300)
-for ax, k in zip(axes, ta):
-    pop = np.mean(ta[k], 0)
-    c = ctrl_sum[k] / len(ta[k])                   # control population averages, 400 x lags
-    lo_c, hi_c = np.percentile(c, [2.5, 97.5], axis=0)
-    shift = np.percentile((c[:, win] - lo_c[win]).min(1), 5)
-    lo_corr = lo_c + min(shift, 0)
-    below = win & (pop < lo_corr)
-    above = win & (pop > hi_c - min(shift, 0))
-    first = LAGS[below][0] if below.any() else None
-    sig = pd.Series(pair_sig[k]).value_counts()
-    print(f"{k}: {len(ta[k])} pairs (excluded as noisy {n_excluded[k]}), events per pair median {np.median(n_events[k]):.0f}; "
-          f"population rate at baseline {pop[LAGS < -50].mean():.2f} spikes/s, minimum in 0 to 300 ms {pop[win].min():.2f} "
-          f"({100 * (pop[win].min() / pop[LAGS < -50].mean() - 1):.1f}%); below the corrected band: {bool(below.any())}, "
-          f"from {first} ms; above it: {bool(above.any())}")
-    print(f"   pairs with a change in 0 to 100 ms: {int(sig.drop('none', errors='ignore').sum())} of {len(pair_sig[k])} "
-          f"({100 * sig.drop('none', errors='ignore').sum() / len(pair_sig[k]):.1f}%); decreases {int(sig.get('decrease', 0))}, "
-          f"increases {int(sig.get('increase', 0))}; the same test on the shifted controls: {100 * np.mean(pair_sig_ctrl[k]):.1f}%")
-    # Variant, as Fig5_S14.m: each pair in percent of its baseline, band per lag from the controls, lower
-    # edge shifted by the 2.5th percentile over controls of their lowest excursion from 0 to +800 ms.
-    pop_p = np.mean(ta_pct[k], 0)
-    cp = ctrl_pct_sum[k] / len(ta_pct[k])
-    down = np.percentile(cp, 2.5, axis=0)
-    post800 = LAGS >= 0
-    down_mc = down + np.percentile((cp[:, post800] - down[post800]).min(1), 2.5)
-    below_p = post800 & (pop_p < down_mc)
-    print(f"   variant as Fig5_S14.m (percent of baseline): minimum in 0 to 300 ms {pop_p[win].min():.1f}%, "
-          f"below the band in 0 to 300 ms: {bool((below_p & win).any())}; first lag below it in 0 to 800 ms: "
-          f"{LAGS[below_p][0] if below_p.any() else None}")
-    ax.plot(LAGS, pop, "k"); ax.fill_between(LAGS, lo_corr, hi_c - min(shift, 0), color="0.8")
-    ax.set_title(k); ax.set_xlabel("ms from event")
-axes[0].set_ylabel("VLa rate (spikes/s)")
-print("All plotted values are inside the axes.")
-EOF
-cat > proto_f5.py <<'EOF'
-exec(open('base2.py').read())
-import importlib; importlib.reload(g)
-exec(open('cell67.py').read())
-EOF
-$TMPDIR/venv947/bin/python proto_f5.py 2>&1 | sed -n '/^Bursts/,$p'
-```
-
-```
-Bursts and pauses in 51 s
-GPi units: 144; rest per unit median 312 s; bursts per minute of rest median 17.75; pauses per minute median 11.66
-Mean burst duration 67.1 ms (paper 24 ms); mean pause duration 145.3 ms (paper 195 ms)
-Variant, surprise with log10: mean burst duration 254.0 ms; mean pause duration 237.0 ms
-burst onset: 150 pairs (excluded as noisy 157), events per pair median 224; population rate at baseline 21.26 spikes/s, minimum in 0 to 300 ms 20.73 (-2.5%); below the corrected band: False, from None ms; above it: False
-   pairs with a change in 0 to 100 ms: 76 of 150 (50.7%); decreases 43, increases 33; the same test on the shifted controls: 47.5%
-   variant as Fig5_S14.m (percent of baseline): minimum in 0 to 300 ms 98.1%, below the band in 0 to 300 ms: False; first lag below it in 0 to 800 ms: None
-burst offset: 150 pairs (excluded as noisy 157), events per pair median 241; population rate at baseline 21.20 spikes/s, minimum in 0 to 300 ms 20.80 (-1.9%); below the corrected band: False, from None ms; above it: False
-   pairs with a change in 0 to 100 ms: 75 of 150 (50.0%); decreases 38, increases 37; the same test on the shifted controls: 47.8%
-   variant as Fig5_S14.m (percent of baseline): minimum in 0 to 300 ms 98.4%, below the band in 0 to 300 ms: False; first lag below it in 0 to 800 ms: None
-pause onset: 110 pairs (excluded as noisy 143), events per pair median 208; population rate at baseline 22.18 spikes/s, minimum in 0 to 300 ms 21.76 (-1.9%); below the corrected band: False, from None ms; above it: False
-   pairs with a change in 0 to 100 ms: 49 of 110 (44.5%); decreases 28, increases 21; the same test on the shifted controls: 47.0%
-   variant as Fig5_S14.m (percent of baseline): minimum in 0 to 300 ms 96.9%, below the band in 0 to 300 ms: False; first lag below it in 0 to 800 ms: None
-All plotted values are inside the axes.
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > proto_beh.py <<'EOF'
-exec(open('base2.py').read())
-import statsmodels.api as sm
-from statsmodels.formula.api import ols
-files_all = {f for x in paper.fname for f in str(x).split('/')}
-files_keep = {f for x in paper[paper.keep].fname for f in str(x).split('/')}
-print("paper files all records", len(files_all), "kept", len(files_keep))
-v = tr[tr.valid].copy()
-key_of = {s["session_id"]: s["key"] for s in sessions}
-v["key"] = v.session.map(key_of)
-per = v.groupby(["subject", "session", "key", "target"]).agg(rt=("rt", "median"), mt=("mt", "median"), n=("rt", "size")).reset_index()
-for lab, fs in (("all", None), ("paper files", files_all), ("dandiset-rule files", set(units.key))):
-    d0 = per if fs is None else per[per.key.isin(fs)]
-    for col in ("rt", "mt"):
-        d = d0.dropna(subset=[col])
-        a = sm.stats.anova_lm(ols(f"{col} ~ C(subject) * C(target)", data=d).fit(), typ=2)
-        print(lab, col, len(d), "files", d.session.nunique(), "resid df", a.loc['Residual','df'], a['PR(>F)'].round(4).to_dict())
-    print("  per subject files", d0.groupby('subject').session.nunique().to_dict())
-EOF
-$TMPDIR/venv947/bin/python proto_beh.py 2>&1 | sed -n '/^paper files/,$p'
-```
-
-```
-paper files all records 163 kept 159
-all rt 500 files 250 resid df 496.0 {'C(subject)': 0.0001, 'C(target)': 0.073, 'C(subject):C(target)': 0.04, 'Residual': nan}
-all mt 326 files 163 resid df 322.0 {'C(subject)': 0.0, 'C(target)': 0.0, 'C(subject):C(target)': 0.0, 'Residual': nan}
-  per subject files {'Gaia': 119, 'Isis': 131}
-paper files rt 324 files 162 resid df 320.0 {'C(subject)': 0.0525, 'C(target)': 0.5031, 'C(subject):C(target)': 0.097, 'Residual': nan}
-paper files mt 186 files 93 resid df 182.0 {'C(subject)': 0.0, 'C(target)': 0.0, 'C(subject):C(target)': 0.0, 'Residual': nan}
-  per subject files {'Gaia': 97, 'Isis': 65}
-dandiset-rule files rt 330 files 165 resid df 326.0 {'C(subject)': 0.8901, 'C(target)': 0.4078, 'C(subject):C(target)': 0.1159, 'Residual': nan}
-dandiset-rule files mt 188 files 94 resid df 184.0 {'C(subject)': 0.0, 'C(target)': 0.0, 'C(subject):C(target)': 0.0, 'Residual': nan}
-  per subject files {'Gaia': 91, 'Isis': 74}
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000947-schwab-2020 && cat > $TMPDIR/w/nbtools.py <<'EOF'
-import json
-P='entries/000947-schwab-2020/reproduce_schwab_2020.ipynb'
-def load(): return json.load(open(P))
-def save(nb): json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\n')
-def src(c): return ''.join(c['source'])
-def setsrc(c, s):
-    lines = s.split('\n'); c['source'] = [l+'\n' for l in lines[:-1]] + [lines[-1]]
-def find(nb, text):
-    hits=[i for i,c in enumerate(nb['cells']) if text in src(c)]
-    assert len(hits)==1, (text, hits); return hits[0]
-def replace(nb, old, new):
-    i=find(nb, old); setsrc(nb['cells'][i], src(nb['cells'][i]).replace(old,new)); return i
-def code(s, tags=None):
-    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":[]}
-    if tags: c['metadata']['tags']=tags
-    setsrc(c,s); return c
-def md(s):
-    c={"cell_type":"markdown","metadata":{},"source":[]}; setsrc(c,s); return c
-def insert_after(nb, text, cells):
-    i=find(nb,text); nb['cells'][i+1:i+1]=cells
-EOF
-head -c 600 reproduce_schwab_2020.ipynb; tail -c 400 reproduce_schwab_2020.ipynb
-```
-
-```
+```json
 {
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "3a6e4e51",
-   "metadata": {},
-   "source": [
-    "# Reproducing Schwab et al. (2020) from dandiset 000947\n",
-    "\n",
-    "**Paper.** Schwab BC, Kase D, Zimnik A, Rosenbaum R, Codianni MG, Rubin JE, Turner RS (2020). Neural\n",
-    "activity during a simple reaching task in macaques is counter to gating and rebound in basal\n",
-    "ganglia-thalamic communication. *PLOS Biology* 18(10): e3000829.\n",
-    "[doi:10.1371/journal.pbio.3000829](https://doi.org/10.1371/journal.pbio.3000829). The paper is open\n",
-    "access and this attempt vement ends are in only 32 of the 119 Gaia files. One pre-MPTP file has no trials, raw data or\n",
-    "curated units, and one M1 spike train is stored twice. The EMG and the stimulation mapping are not\n",
-    "in the dandiset."
-   ]
-  }
- ],
- "metadata": {
-[... 9 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && python - <<'EOF'
-s=open('nbtools.py').read()
-s=s.replace('import json','import json, uuid')
-s=s.replace('c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":[]}','c={"cell_type":"code","execution_count":None,"id":uuid.uuid4().hex[:8],"metadata":{},"outputs":[],"source":[]}')
-s=s.replace('c={"cell_type":"markdown","metadata":{},"source":[]}','c={"cell_type":"markdown","id":uuid.uuid4().hex[:8],"metadata":{},"source":[]}')
-s=s.replace("json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False); open(P,'a').write('\\n')","json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)")
-open('nbtools.py','w').write(s)
-EOF
-grep -n "uuid\|dump" nbtools.py
-```
-
-```
-1:import json, uuid
-4:def save(nb): json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
-14:    c={"cell_type":"code","execution_count":None,"id":uuid.uuid4().hex[:8],"metadata":{},"outputs":[],"source":[]}
-18:    c={"cell_type":"markdown","id":uuid.uuid4().hex[:8],"metadata":{},"source":[]}; setsrc(c,s); return c
-Shell cwd was reset to
-```
-
-**Agent**
-
-Now applying the code edits to the notebook in one script: new cells for the merged-neuron variant and chance levels, extended claim cells, and the Fig 1 proxy.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > edit1.py <<'PYEOF'
-from nbtools import *
-nb = load()
-
-# E1: sanity, spike-time resolution and channel ids
-replace(nb, 'same_name = U.groupby(["session", "unit_name"]).size()\nprint("Unit names used twice within a file:", int((same_name > 1).sum()))',
-'''same_name = U.groupby(["session", "unit_name"]).size()
-print("Unit names used twice within a file:", int((same_name > 1).sum()))
-grid = []
-for s in sessions:
-    sp = np.concatenate([u["spikes"] for u in s["units"]]) if s["units"] else np.array([])
-    if len(sp):
-        grid.append({"sample": np.mean(np.abs(sp * 24414.0625 - np.round(sp * 24414.0625)) < 1e-3),
-                     "whole_ms": np.mean(np.abs(sp * 1000 - np.round(sp * 1000)) < 1e-6)})
-grid = pd.DataFrame(grid)
-print(f"Fraction of spike times on the 24414.0625 Hz sample grid: lowest over {len(grid)} files {grid['sample'].min():.4f}; "
-      f"on whole ms: highest over files {grid.whole_ms.max():.4f}")
-print("Files where a channel id is given to more than one electrode:",
-      sum(bool(s["electrodes"].channel_ids.duplicated().any()) for s in sessions))
-print("Electrode table columns read:", list(sessions[0]["electrodes"].columns))''')
-
-# E2: rate criterion variant
-replace(nb, '''        rate = len(u["spikes"]) / (u["spikes"][-1] - u["spikes"][0])
-        if rate < g.MIN_RATE[a]:''', '''        rate = len(u["spikes"]) / (u["spikes"][-1] - u["spikes"][0])
-        rec_s = s["n_raw"] / 24414.0625
-        rate_rule.append({"area": a, "span": rate >= g.MIN_RATE[a],
-                          "recording": "no raw data" if rec_s == 0 else len(u["spikes"]) / rec_s >= g.MIN_RATE[a]})
-        if rate < g.MIN_RATE[a]:''')
-replace(nb, 'dand_records, dropped = [], {"rate": 0, "trials": 0}', 'dand_records, dropped, rate_rule = [], {"rate": 0, "trials": 0}, []')
-replace(nb, 'print(units.groupby(["area", "subject"]).size().unstack().to_string())',
-'''print(units.groupby(["area", "subject"]).size().unstack().to_string())
-print("Variant, the rate over the length of the raw recording instead of the span of the spike train; units passing "
-      "(rows: span rule, columns: recording rule):")
-print(pd.crosstab([pd.DataFrame(rate_rule).area, pd.DataFrame(rate_rule).span], pd.DataFrame(rate_rule).recording.astype(str)).to_string())''')
-
-# E3: merged neurons and chance cells after the paper records cell
-merged_md = md('''**One record per presumed neuron.** The dandiset has no identifier for a neuron recorded over
-consecutive files, and the rule above counts each file's unit once, so a neuron recorded in several
-files enters several times and its directions twice. As a variant for every claim, units of the
-dandiset rule with the same animal, day, area, channel id and sort letter are taken as one neuron
-(an assumption) and the trials of all its files are pooled, as the paper's records do. Tests that
-compare onsets or slopes are also shown with one value per presumed neuron.''')
-merged_code = code('''def same_sort(x):
-    t = str(x)
-    try:
-        return "abcd"[int(float(t)) - 1]
-    except (ValueError, IndexError):
-        return t
-
-groups = {}
-for r in dand_records:
-    if r["uid"] not in kept:
-        continue
-    day = r["session"].split("-")[-2]
-    key = (r["subject"], day, r["area"], r["channel"], same_sort(r["sort"])) if np.isfinite(r["channel"]) else (r["uid"],)
-    groups.setdefault(key, []).append(r)
-merged_records, uid2neuron = [], {}
-for n, (key, rs) in enumerate(groups.items()):
-    rs = sorted(rs, key=lambda r: r["session"])
-    for r in rs:
-        uid2neuron[r["uid"]] = f"neuron/{n}"
-    merged_records.append({"uid": f"neuron/{n}", "area": rs[0]["area"], "subject": rs[0]["subject"], "key": key,
-                           "segments": [seg for r in rs for seg in r["segments"]], "files": tuple(sorted(r["key"] for r in rs))})
-ud_m = run_units(merged_records)
-ud["neuron"] = ud.uid.map(uid2neuron)
-print(f"Presumed neurons: {len(merged_records)} {ud_m.groupby('area').uid.nunique().to_dict()}; unit-directions analysed: {len(ud_m)}")
-print("Files per presumed neuron:", pd.Series([len(r["files"]) for r in merged_records]).value_counts().sort_index().to_dict())
-paper_sets = {tuple(sorted(str(x).split("/"))) for x in paper[paper.keep].fname}
-multi = [r for r in merged_records if len(r["files"]) > 1]
-print(f"Distinct file sets of the paper's records spanning several files: {sum(len(x) > 1 for x in paper_sets)}; "
-      f"presumed neurons spanning several files: {len(multi)}, with exactly the file set of a paper record: "
-      f"{sum(r['files'] in paper_sets for r in multi)}")
-prec = [(set(str(p.fname).split("/")), float(analy[p.monk][0].Uchan[p.i]), str(analy[p.monk][0].Usort[p.i]))
-        for p in paper[paper.keep].itertuples()]
-n_rec = [sum(ch == r["key"][3] and srt == r["key"][4] and fs <= set(r["files"]) for fs, ch, srt in prec) for r in multi]
-print("Presumed neurons spanning several files that hold more than one of the paper's records (merged too far):",
-      sum(n > 1 for n in n_rec), "of", len(multi))''')
-chance_md = md('''**Chance level of the detection.** The same detection is run on each unit of the dandiset rule
-with every valid trial aligned to a random time, drawn uniformly from the unit's recording, in
-place of its movement onset (same trials, reaction times and spike train; 3 draws). This gives the
-fraction of unit-directions in which the detector finds an increase, a decrease or a significant
-control slope when nothing is locked to the alignment.''')
-chance_code = code('''started = time.time()
-rng = np.random.default_rng(11)
-
-def random_alignment(vt, spikes):
-    t = vt.copy()
-    t["movement_start_time"] = rng.uniform(spikes[0] + 1.6, spikes[-1] - 1.1, len(t))
-    return t
-
-nul = pd.concat([run_units([{**r, "segments": [(sp, random_alignment(vt, sp)) for sp, vt in r["segments"]]}
-                            for r in dand_records if r["uid"] in kept]).assign(rep=rep) for rep in range(3)], ignore_index=True)
-
-def detection_summary(df, key):
-    per_dir = df.groupby("area").agg(increase=("inc_onset", lambda x: x.notna().mean()),
-                                     decrease=("dec_onset", lambda x: x.notna().mean()))
-    per_unit = (df.assign(resp=df.form != "none").groupby(key).agg(responsive=("resp", "any"), slope_sig=("slope_sig", "any"))
-                .groupby("area").mean())
-    return pd.concat([per_dir, per_unit], axis=1).round(3)
-
-print(f"Random alignment, 3 draws ({time.time() - started:.0f} s). Columns: unit-directions with an increase, with a "
-      "decrease; units responsive, with a significant control slope, in at least one direction.")
-print("Data, dandiset rule:"); print(detection_summary(ud, ["uid", "area"]).to_string())
-print("Chance, mean of 3 draws:"); print(detection_summary(nul, ["rep", "uid", "area"]).to_string())
-print("Responsive units by draw:", nul.assign(resp=nul.form != "none").groupby(["rep", "uid", "area"]).resp.any()
-      .groupby(["rep", "area"]).mean().unstack().round(3).to_dict("list"))
-for k in ("inc", "dec"):
-    print(f"Chance {k}rease onsets (ms): median and count by area",
-          nul.groupby("area")[f"{k}_onset"].agg(["median", "count"]).to_dict("index"))
-print("Chance forms, percent of unit-directions:")
-print((100 * pd.crosstab(nul.area, nul.form, normalize="index")).round(1).to_string())''')
-insert_after(nb, 'ud_paper = run_units(paper_records)', [merged_md, merged_code, chance_md, chance_code])
-
-# E4: loops with the merged variant
-OLD = 'for name, df in (("Dandiset rule", ud), ("Variant, the paper\'s records", ud_paper)):'
-NEW = 'for name, df in (("Dandiset rule", ud), ("Variant, one record per presumed neuron", ud_m), ("Variant, the paper\'s records", ud_paper)):'
-n = 0
-for c in nb['cells']:
-    if OLD in src(c):
-        setsrc(c, src(c).replace(OLD, NEW)); n += 1
-print("loops extended:", n)
-replace(nb, '''print(rest_table(ud_paper).round(2).to_string())
-print(f"rank sum p = {stats.ranksums(ud_paper[ud_paper.area == 'GPi'].rest_rate, ud_paper[ud_paper.area == 'VLa'].rest_rate).pvalue:.2g}")''',
-'''print(rest_table(ud_paper).round(2).to_string())
-print(f"rank sum p = {stats.ranksums(ud_paper[ud_paper.area == 'GPi'].rest_rate, ud_paper[ud_paper.area == 'VLa'].rest_rate).pvalue:.2g}")
-print("\\nVariant, one record per presumed neuron:")
-print(rest_table(ud_m).round(2).to_string())
-print(f"rank sum p = {stats.ranksums(ud_m[ud_m.area == 'GPi'].rest_rate, ud_m[ud_m.area == 'VLa'].rest_rate).pvalue:.2g}; "
-      f"Gaia against Isis in GPi p = {stats.ranksums(ud_m[(ud_m.area == 'GPi') & (ud_m.subject == 'Gaia')].rest_rate, ud_m[(ud_m.area == 'GPi') & (ud_m.subject == 'Isis')].rest_rate).pvalue:.3g}")''')
-replace(nb, 'for name, df, recs in (("Dandiset rule", ud, dand_records), ("Variant, the paper\'s records", ud_paper, paper_records)):',
-        'for name, df, recs in (("Dandiset rule", ud, dand_records), ("Variant, one record per presumed neuron", ud_m, merged_records),\n                       ("Variant, the paper\'s records", ud_paper, paper_records)):')
-# ramps: chance and per-neuron slope test
-replace(nb, 'ud["slope_sig01"] = sig01(ud)\nprint(ud.groupby(["uid", "area"]).slope_sig01.any().groupby("area").mean().round(3).to_string())',
-'''ud["slope_sig01"] = sig01(ud)
-print(ud.groupby(["uid", "area"]).slope_sig01.any().groupby("area").mean().round(3).to_string())
-print("Chance (random alignment, 3 draws), units with a significant slope:",
-      nul.groupby(["rep", "uid", "area"]).slope_sig.any().groupby("area").mean().round(3).to_dict())
-pn = ud.groupby(["neuron", "area"]).slope_per_s2.mean().reset_index()
-print(f"One mean slope per presumed neuron (dandiset rule): GPi against VLa rank sum p = "
-      f"{stats.ranksums(pn[pn.area == 'GPi'].slope_per_s2, pn[pn.area == 'VLa'].slope_per_s2).pvalue:.3g}")''')
-# responsive: chance
-replace(nb, 'print("  units with an increase in at least one direction:", ud.assign(s=strict).groupby(["uid", "area"]).s.any().groupby("area").mean().round(3).to_dict())',
-'''print("  units with an increase in at least one direction:", ud.assign(s=strict).groupby(["uid", "area"]).s.any().groupby("area").mean().round(3).to_dict())
-print("Chance (random alignment, 3 draws), responsive units:",
-      nul.assign(resp=nul.form != "none").groupby(["rep", "uid", "area"]).resp.any().groupby("area").mean().round(3).to_dict())''')
-# fig3: per-neuron compare and one-sided p
-replace(nb, '''for subj in ("Gaia", "Isis"):
-    print("Dandiset rule,", subj)
-    compare(ud[ud.subject == subj], "GPi", "all", "VLa", "all", "all changes")''',
-'''for subj in ("Gaia", "Isis"):
-    print("Dandiset rule,", subj)
-    compare(ud[ud.subject == subj], "GPi", "all", "VLa", "all", "all changes")
-
-def compare_per_neuron(df, a1, k1, a2, k2, label):
-    """One onset per presumed neuron: the median of its onsets of the kind over directions and files."""
-    def per(a, k):
-        d = df[df.area == a]
-        cols = ["inc_onset", "dec_onset"] if k == "all" else [f"{k}_onset"]
-        v = pd.concat([d[["neuron", c]].rename(columns={c: "o"}) for c in cols]).dropna()
-        return v.groupby("neuron").o.median()
-    x, y = per(a1, k1), per(a2, k2)
-    print(f"  {label}, one value per presumed neuron: {a1} {k1} median {x.median():.1f} ms (n {len(x)}), "
-          f"{a2} {k2} median {y.median():.1f} ms (n {len(y)}); rank sum p = {stats.ranksums(x, y).pvalue:.2g}")
-
-print("Dandiset rule, variants")
-compare_per_neuron(ud, "GPi", "all", "VLa", "all", "all changes")
-x, y = onsets(ud, "GPi", "all"), onsets(ud, "VLa", "all")
-print(f"  all changes, one-sided rank sum (GPi later): p = {stats.ranksums(x, y, alternative='greater').pvalue:.2g}")''')
-replace(nb, '''    compare(ud[ud.subject == subj], "GPi", "dec", "VLa", "inc", "GPi decreases against VLa increases")''',
-'''    compare(ud[ud.subject == subj], "GPi", "dec", "VLa", "inc", "GPi decreases against VLa increases")
-print("Dandiset rule, variant")
-compare_per_neuron(ud, "GPi", "dec", "VLa", "inc", "GPi decreases against VLa increases")''')
-replace(nb, '''    compare(ud[ud.subject == subj], "GPi", "inc", "VLa", "dec", "GPi increases against VLa decreases")''',
-'''    compare(ud[ud.subject == subj], "GPi", "inc", "VLa", "dec", "GPi increases against VLa decreases")
-print("Dandiset rule, variant")
-compare_per_neuron(ud, "GPi", "inc", "VLa", "dec", "GPi increases against VLa decreases")''')
-save(nb)
-PYEOF
-$TMPDIR/venv947/bin/python edit1.py
-```
-
-```
-loops extended: 9
-Shell cwd was reset to
-```
-
-**Agent**
-
-Second batch: the CCF, noise-correlation, Fig 5, behaviour and AP-width cells, and the Fig 1 proxy.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > edit2.py <<'PYEOF'
-from nbtools import *
-nb = load()
-# E5 CCF
-i = find(nb, 'ccf_rows, ctrl_peaks = [], {"whole": [], "rest": [], "movement": []}')
-setsrc(nb['cells'][i], '''started = time.time()
-rng = np.random.default_rng(4)
-rng_c0 = np.random.default_rng(14)
-N_SURR = 400
-ccf_rows, ctrl_peaks, same_time = [], {"whole": [], "rest": [], "movement": []}, []
-for _, p in pairs.iterrows():
-    s = sess_of[p.session]
-    a, b = spk[p.gpi], spk[p.vla]
-    span = max(a[-1], b[-1]) - min(a[0], b[0])
-    same_time.append({"same": len(np.intersect1d(np.round(a * 24414.0625), np.round(b * 24414.0625))),
-                      "expected": len(a) * len(b) / (span * 24414.0625)})
-    t = s["vt"][s["vt"].valid]
-    periods = {"whole": None,
-               "rest": np.c_[t.movement_start_time + g.REST_WIN[0], t.movement_start_time + g.REST_WIN[1]],
-               "movement": np.c_[t.movement_start_time + g.MVT_WIN[0], t.movement_start_time + g.MVT_WIN[1]]}
-    for name, win in periods.items():
-        if win is None:
-            x, y = a, b
-            dur = span
-        else:
-            x, y = a[g._in_windows(a, win)], b[g._in_windows(b, win)]
-            dur = float(np.sum(win[:, 1] - win[:, 0]))
-        if min(len(x), len(y)) < 100:
-            continue
-        r = g.ccf_test(x, y, dur, rng, N_SURR)
-        ccf_rows.append({"period": name, "subject": p.subject, "neuron_pair": uid2neuron[p.gpi] + "|" + uid2neuron[p.vla],
-                         "peak": r["peak"], "sign": r["sign"], "lag_ms": r["lag_ms"], "thr95": r["thr95"],
-                         "significant": r["significant"], "c0": g.min_detectable(r["expected"], r["thr95"], rng_c0)})
-        ctrl_peaks[name].append(r["ctrl_peaks"])
-cc = pd.DataFrame(ccf_rows)
-print(f"CCFs computed in {time.time() - started:.0f} s; {N_SURR} jittered controls per pair and period")
-for name in ("whole", "rest", "movement"):
-    d = cc[cc.period == name]
-    ctrl = np.vstack(ctrl_peaks[name])
-    k, n = int(d.significant.sum()), len(d)
-    ks_p = g.ks_permutation(d.peak.to_numpy(), ctrl)
-    print(f"{name}: {n} pairs; significant {k} ({100 * k / n:.1f}%), binomial p against 5% (greater) = "
-          f"{stats.binomtest(k, n, 0.05, alternative='greater').pvalue:.3g}; signs of significant peaks "
-          f"+{int((d[d.significant].sign > 0).sum())} / -{int((d[d.significant].sign < 0).sum())}; "
-          f"KS permutation p = {ks_p:.3f}; median peak {d.peak.median():.3f}, median control peak {np.median(ctrl):.3f}, "
-          f"median control 95th percentile {d.thr95.median():.3f}")
-    print(f"   lags of the significant peaks (ms): {d[d.significant].lag_ms.value_counts().sort_index().to_dict()}")
-    keep_c0 = (d.c0 <= 0.3).to_numpy()
-    k0 = int(d[keep_c0].significant.sum())
-    print(f"   variant, pairs with c0 <= 0.3 (approximate c0, median {d.c0.median():.2f}): {keep_c0.sum()} pairs, significant {k0} "
-          f"({100 * k0 / keep_c0.sum():.1f}%), KS permutation p = {g.ks_permutation(d[keep_c0].peak.to_numpy(), ctrl[keep_c0]):.3f}")
-    first = (~d.neuron_pair.duplicated()).to_numpy()
-    print(f"   variant, one file per pair of presumed neurons: {first.sum()} pairs, KS permutation p = "
-          f"{g.ks_permutation(d[first].peak.to_numpy(), ctrl[first]):.3f}")
-print("By animal, percent significant:", (100 * cc.groupby(["period", "subject"]).significant.mean()).round(1).to_dict())
-st = pd.DataFrame(same_time)
-print(f"GPi and VLa spikes at the same sample, summed over {len(st)} pairs: {int(st.same.sum())}, expected for independent trains "
-      f"{st.expected.sum():.0f}; largest ratio in a pair {(st.same / st.expected).max():.2f}")''')
-
-# E6 noise
-i = find(nb, 'nc_rows, nc_ctrl = [], {"rest": [], "movement": []}')
-setsrc(nb['cells'][i], '''rng = np.random.default_rng(5)
-rng_d = np.random.default_rng(15)
-nc_rows, nc_ctrl, nc_ctrl_d = [], {"rest": [], "movement": []}, {"rest": [], "movement": []}
-
-def detrend(c, x):
-    return c - np.polyval(np.polyfit(x, c, 1), x)
-
-for _, p in pairs.iterrows():
-    s = sess_of[p.session]
-    for target in ("Left", "Right"):
-        t = s["vt"][s["vt"].valid & (s["vt"].target == target)]
-        al = t.movement_start_time.to_numpy()
-        for name, (lo, hi) in (("rest", g.REST_WIN), ("movement", g.MVT_WIN)):
-            ca = window_counts(spk[p.gpi], al, lo, hi).astype(float)
-            cb = window_counts(spk[p.vla], al, lo, hi).astype(float)
-            if ca.sum() < 10 or cb.sum() < 10 or len(al) < 10 or ca.std() == 0 or cb.std() == 0:
-                continue
-            za, zb = stats.zscore(ca), stats.zscore(cb)
-            ok = (np.abs(za) <= 3) & (np.abs(zb) <= 3)
-            ca, cb, x = ca[ok], cb[ok], al[ok]
-            if ca.std() == 0 or cb.std() == 0:
-                continue
-            r = np.corrcoef(ca, cb)[0, 1]
-            sh = np.array([np.corrcoef(ca, rng.permutation(cb))[0, 1] for _ in range(400)])
-            da, db = detrend(ca, x), detrend(cb, x)
-            shd = np.array([np.corrcoef(da, rng_d.permutation(db))[0, 1] for _ in range(400)])
-            own = np.percentile(sh, [2.5, 97.5])
-            nc_rows.append({"period": name, "pair": f"{p.gpi}|{p.vla}", "neuron_pair": uid2neuron[p.gpi] + "|" + uid2neuron[p.vla],
-                            "subject": p.subject, "target": target, "r": r, "r_detrended": np.corrcoef(da, db)[0, 1],
-                            "drift_gpi": stats.spearmanr(x, ca).pvalue < 0.05, "drift_vla": stats.spearmanr(x, cb).pvalue < 0.05,
-                            "sig_own": bool(r < own[0] or r > own[1])})
-            nc_ctrl[name].append(sh)
-            nc_ctrl_d[name].append(shd)
-nc = pd.DataFrame(nc_rows)
-for name in ("rest", "movement"):
-    d = nc[nc.period == name].copy()
-    ctrl, ctrl_d = np.vstack(nc_ctrl[name]), np.vstack(nc_ctrl_d[name])
-    lo, hi = np.percentile(ctrl, [2.5, 97.5])
-    d["sig"] = (d.r < lo) | (d.r > hi)
-    pos, neg = int((d.r > hi).sum()), int((d.r < lo).sum())
-    ks_p = g.ks_permutation(np.abs(d.r.to_numpy()), np.abs(ctrl))
-    by_pair = d.groupby("pair").sig.any()
-    print(f"{name}: (a) {len(d)} pair-targets, significant {int(d.sig.sum())} ({100 * d.sig.mean():.1f}%), +{pos} / -{neg} "
-          f"(binomial p of the sign balance {stats.binomtest(pos, pos + neg).pvalue:.3g}); "
-          f"(b) {len(by_pair)} pairs, significant in either target {int(by_pair.sum())} ({100 * by_pair.mean():.1f}%)")
-    print(f"   KS permutation p (absolute correlations against shuffles) = {ks_p:.3f}; median r {d.r.median():.3f}; "
-          f"shuffle band {lo:.3f} to {hi:.3f}")
-    print(f"   variant, each pair-target against the 2.5 to 97.5 percentiles of its own shuffles: {100 * d.sig_own.mean():.1f}% significant")
-    print(f"   drift: spike counts correlated with trial time (Spearman p < 0.05) for GPi in {100 * d.drift_gpi.mean():.1f}%, "
-          f"VLa in {100 * d.drift_vla.mean():.1f}%, both in {100 * (d.drift_gpi & d.drift_vla).mean():.1f}% of pair-targets")
-    lo_d, hi_d = np.percentile(ctrl_d, [2.5, 97.5])
-    print(f"   variant, counts linearly detrended over trial time: median |r| {d.r_detrended.abs().median():.3f} (raw {d.r.abs().median():.3f}); "
-          f"significant {100 * ((d.r_detrended < lo_d) | (d.r_detrended > hi_d)).mean():.1f}%; KS permutation p = "
-          f"{g.ks_permutation(np.abs(d.r_detrended.to_numpy()), np.abs(ctrl_d)):.3f}")
-    first = d.neuron_pair.isin(d.drop_duplicates("neuron_pair").neuron_pair) & ~d.duplicated(["neuron_pair", "target"])
-    print(f"   variant, one file per pair of presumed neurons: {int(first.sum())} pair-targets, KS permutation p = "
-          f"{g.ks_permutation(np.abs(d[first].r.to_numpy()), np.abs(ctrl[first.to_numpy()])):.3f}")''')
-
-# E7 fig5
-i = find(nb, 'ta = {"burst onset": [], "burst offset": [], "pause onset": []}')
-setsrc(nb['cells'][i], open('cell67.py').read().rstrip('\n'))
-
-# E8 behaviour
-i = find(nb, 'per = v.groupby(["subject", "session", "target"])')
-setsrc(nb['cells'][i], '''v = tr[tr.valid].copy()
-v["key"] = v.session.map({s["session_id"]: s["key"] for s in sessions})
-per_all = v.groupby(["subject", "session", "key", "target"]).agg(rt=("rt", "median"), mt=("mt", "median"), n=("rt", "size")).reset_index()
-
-def behaviour(per, label):
-    print(f"{label}: {per.session.nunique()} files ({per.groupby('subject').session.nunique().to_dict()})")
-    print(per.groupby(["subject", "target"])[["rt", "mt"]].agg(["median", "count"]).round(3).to_string())
-    for col in ("rt", "mt"):
-        d = per.dropna(subset=[col])
-        a = sm.stats.anova_lm(ols(f"{col} ~ C(subject) * C(target)", data=d).fit(), typ=2)
-        print(f"  two-way ANOVA of {col} (type II), {len(d)} file-directions, residual df {a.loc['Residual', 'df']:.0f}: "
-              + "; ".join(f"{k.replace('C(', '').replace(')', '')} F = {a.loc[k, 'F']:.2f}, p = {a.loc[k, 'PR(>F)']:.3g}" for k in a.index[:-1]))
-
-behaviour(per_all[per_all.key.isin(set(units.key))], "Files with units of the dandiset rule")
-print()
-behaviour(per_all, "Variant, all pre-MPTP files with trials")
-print()
-behaviour(per_all[per_all.key.isin({f for x in paper.fname for f in str(x).split("/")})], "Variant, the files of the paper's records")
-print("\\nVariant, trials pooled over all files: RT animal p = %.3g, direction p = %.3g" % (
-    stats.ranksums(v[v.subject == "Gaia"].rt, v[v.subject == "Isis"].rt).pvalue,
-    stats.ranksums(v[v.target == "Left"].rt, v[v.target == "Right"].rt).pvalue))''')
-
-# E9 AP widths
-replace(nb, 'print("Units outside the axes (above 1.2 ms):", int((widths.width_ms > 1.2).sum()))',
-'''print("Units outside the axes (above 1.2 ms):", int((widths.width_ms > 1.2).sum()))
-print(f"Widths of 0 (peak at the trough sample): {int((widths.width_ms == 0).sum())}; peak at the last sample of the 1.2 ms "
-      f"window (width capped): {int(widths.at_end.sum())}; not measured (fewer than 10 spikes in the chunk): {int(widths.width_ms.isna().sum())}")
-wz = widths[(widths.width_ms > 0) & ~widths.at_end]
-print(f"Variant, without widths of 0 or capped: GPi {wz[wz.area == 'GPi'].width_ms.mean():.3f} ms (n {int((wz.area == 'GPi').sum())}), "
-      f"VLa {wz[wz.area == 'VLa'].width_ms.mean():.3f} ms (n {int((wz.area == 'VLa').sum())}); rank sum p = "
-      f"{stats.ranksums(wz[wz.area == 'GPi'].width_ms, wz[wz.area == 'VLa'].width_ms).pvalue:.2g}")''')
-
-# E10 fig1 proxy: split the blocked markdown
-i = find(nb, '## figs3-emg-onset\n\nBlocked.')
-s = src(nb['cells'][i])
-a, rest = s.split('## fig1-vla-localization')
-b, c = rest.split('## fig6-simulation')
-setsrc(nb['cells'][i], a.rstrip('\n'))
-fig1_md = md('## fig1-vla-localization' + b.rstrip('\n') + '''
-
-The files give each electrode a location label and coordinates relative to the anterior commissure.
-The cell below compares the positions of electrodes labelled VLa and VLp. The files do not say how
-the labels were assigned, so this does not test the stimulation responses the claim is about.''')
-fig1_code = code('''rows = []
-for s in sessions:
-    e = s["electrodes"]
-    e = e[e.location.map(g.area).isin(["VLa", "VLp"])]
-    rows += [{"subject": s["subject"], "area": g.area(r.location), "y": r.acx_y, "z": r.acx_z} for r in e.itertuples()]
-loc = pd.DataFrame(rows).drop_duplicates()
-print("Distinct electrode positions labelled VLa or VLp (mm from the anterior commissure; y posterior negative, z ventral positive):")
-print(loc.groupby(["subject", "area"])[["y", "z"]].agg(["median", "min", "max", "count"]).round(2).to_string())
-for subj, d in loc.groupby("subject"):
-    va, vp = d[d.area == "VLa"], d[d.area == "VLp"]
-    if len(va) and len(vp):
-        print(f"{subj}: VLa anterior of VLp, one-sided rank sum p = {stats.ranksums(va.y, vp.y, alternative='greater').pvalue:.2g}; "
-              f"VLa dorsal of VLp, p = {stats.ranksums(va.z, vp.z, alternative='less').pvalue:.2g}")''')
-fig6_md = md('## fig6-simulation' + c.rstrip('\n'))
-nb['cells'][i+1:i+1] = [fig1_md, fig1_code, fig6_md]
-save(nb)
-PYEOF
-$TMPDIR/venv947/bin/python edit2.py
-```
-
-```
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-from nbtools import *
-nb=load()
-replace(nb, 'first = d.neuron_pair.isin(d.drop_duplicates("neuron_pair").neuron_pair) & ~d.duplicated(["neuron_pair", "target"])',
-        'first = d.pair.isin(d.drop_duplicates("neuron_pair").pair)')
-save(nb)
-EOF
-cd entries/000947-schwab-2020 && python - <<'EOF'
-p='gpivla.py'; s=open(p).read()
-old='''            out.append({"uid": uid, "width_ms": np.nan, "n_spikes": len(sel)})
-            continue
-        w = np.mean([block[k - pre:k + post, col] for k in sel], 0)
-        t0 = int(np.argmin(w))
-        t1 = t0 + int(np.argmax(w[t0:]))
-        out.append({"uid": uid, "width_ms": (t1 - t0) / rate * 1000.0, "n_spikes": len(sel)})'''
-new='''            out.append({"uid": uid, "width_ms": np.nan, "n_spikes": len(sel), "at_end": False})
-            continue
-        w = np.mean([block[k - pre:k + post, col] for k in sel], 0)
-        t0 = int(np.argmin(w))
-        t1 = t0 + int(np.argmax(w[t0:]))
-        out.append({"uid": uid, "width_ms": (t1 - t0) / rate * 1000.0, "n_spikes": len(sel),
-                    "at_end": t1 == len(w) - 1})            # peak at the window's last sample: width capped'''
-assert old in s; s=s.replace(old,new)
-s=s.replace('''    these units), so that each file and series is read once. `units` holds (id, column, spikes)."""''','''    these units), so that each file and series is read once. `units` holds (id, column, spikes).
-    The window runs from 0.6 ms before to 1.2 ms after each spike time, which caps the width."""''')
-open(p,'w').write(s)
-EOF
-grep -n "caps the width" gpivla.py
-```
-
-```
-511:    The window runs from 0.6 ms before to 1.2 ms after each spike time, which caps the width."""
-```
-
-**Agent**
-
-Edits are in. Running the whole notebook as a script on the cached data to catch errors before the clean run:
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/- The Methods define the surprise as S = -log(P); the natural log is used, as `log` is in the\n//' gpivla.py && python - <<'EOF'
-p='gpivla.py'; s=open(p).read()
-old="""  paper's MATLAB. (A first run used log10, which gave bursts far longer than the paper's.)"""
-new="""  paper's MATLAB. (A first run used log10, which gave bursts far longer than the paper's; the
-  notebook shows the burst durations with log10 as a variant.)"""
-assert old in s; open(p,'w').write(s.replace(old,new))
-EOF
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-from nbtools import *
-nb=load()
-parts=[]
-for c in nb['cells']:
-    if c['cell_type']=='code':
-        parts.append(src(c))
-s='\n\n'.join(parts)
-s=s.replace('all_files = g.asset_urls(pre_only=False)\nsessions = g.load_all()','import pickle\nall_files, sessions = pickle.load(open("sessions.pkl","rb"))')
-hdr="import sys, matplotlib; matplotlib.use('Agg')\nsys.path.insert(0,'entries/000947-schwab-2020')\n"
-open('full.py','w').write(hdr+s)
-EOF
-cd $TMPDIR/w && sed -i 's/import gpivla as g/import gpivla as g\nimport importlib; importlib.reload(g)/' full.py && time $TMPDIR/venv947/bin/python full.py > full.out 2>&1; tail -5 full.out
-```
-
-```
-real	10m10.947s
-user	6m5.690s
-sys	0m6.176s
-Traceback (most recent call last):
-  File "/tmp/claude-1001/w/full.py", line 899, in <module>
-    rows += [{"subject": s["subject"], "area": g.area(r.location), "y": r.acx_y, "z": r.acx_z} for r in e.itertuples()]
-                                                                        ^^^^^^^
-AttributeError: 'Pandas' object has no attribute 'acx_y'
-Shell cwd was reset to
-```
-
-**Agent**
-
-The only failure is the Fig 1 proxy, because the cache predates the helper change that reads coordinates. Reviewing the rest of the output first:
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && sed -n '1,400p' full.out | grep -v "^\s*$" | head -400
-```
-
-```
-378 files in dandiset 000947 version 0.240510.2211; loaded the 254 pre-MPTP files in 0 s
-Archive summary: subjects 2 | files 378 | species ['Macaca mulatta - Rhesus monkey']
-Related resources: ['https://doi.org/10.1371/journal.pbio.3000829', 'https://github.com/dandi/example-notebooks/blob/master/000947/TurnerLab/public_demo/000947_demo.ipynb', 'https://doi.org/10.1101/2023.09.08.556120']
-Files by subject and condition:
-condition  post-MPTP  pre-MPTP
-subject                       
-Gaia             101       119
-Isis              23       135
-MPTP status attribute of the pre-MPTP files: {'pre_MPTP': 254}
-related_publications in the files: {'https://doi.org/10.1101/546598': 254}
-Files without a trials table: ['pre-MPTP-I-160616-4']
-Files without curated units: 21 of 254
-Trials per file: min 11 median 103.0 max 215
-session_start_time minus the date in session_id (days): {2: 254}
-Electrode group locations (files):
-groups
-['GPi', 'VLa']             79
-['GPi', 'VLp']             65
-['VLa']                    21
-['M1-G', 'M1-S']           18
-[... 364 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && sed -n '400,700p' full.out | grep -v "^\s*$"
-```
-
-```
-all changes: GPi all median -49.0 ms (n 495), VLa all median -85.0 ms (n 373); difference 36.0 ms; rank sum z = 2.88, p = 0.004
-Dandiset rule, Gaia
-  all changes: GPi all median -48.5 ms (n 306), VLa all median -48.0 ms (n 175); difference -0.5 ms; rank sum z = 0.43, p = 0.67
-Dandiset rule, Isis
-  all changes: GPi all median -45.0 ms (n 335), VLa all median -77.0 ms (n 438); difference 32.0 ms; rank sum z = 1.39, p = 0.16
-Dandiset rule, variants
-  all changes, one value per presumed neuron: GPi all median -47.0 ms (n 132), VLa all median -53.0 ms (n 184); rank sum p = 0.44
-  all changes, one-sided rank sum (GPi later): p = 0.04
-Onset range (ms): -272 to 439 ; all inside the axes
-Dandiset rule
-  GPi decreases against VLa increases: GPi dec median -29.5 ms (n 264), VLa inc median -84.0 ms (n 369); difference 54.5 ms; rank sum z = 3.70, p = 0.00021
-Variant, one record per presumed neuron
-  GPi decreases against VLa increases: GPi dec median -46.5 ms (n 148), VLa inc median -92.0 ms (n 264); difference 45.5 ms; rank sum z = 2.56, p = 0.011
-Variant, the paper's records
-  GPi decreases against VLa increases: GPi dec median -36.0 ms (n 186), VLa inc median -85.0 ms (n 229); difference 49.0 ms; rank sum z = 3.39, p = 0.00069
-Dandiset rule, Gaia
-  GPi decreases against VLa increases: GPi dec median 0.0 ms (n 115), VLa inc median -95.0 ms (n 107); difference 95.0 ms; rank sum z = 3.20, p = 0.0014
-Dandiset rule, Isis
-  GPi decreases against VLa increases: GPi dec median -44.0 ms (n 149), VLa inc median -81.0 ms (n 262); difference 37.0 ms; rank sum z = 1.92, p = 0.055
-Dandiset rule, variant
-[... 122 more lines not kept]
-```
-
-**Agent**
-
-Everything else runs. Refreshing the cache with the new loader to test the Fig 1 proxy cell:
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python load.py && $TMPDIR/venv947/bin/python - <<'EOF'
-import sys, pickle, numpy as np, pandas as pd
-from scipy import stats
-sys.path.insert(0,'entries/000947-schwab-2020')
-import gpivla as g
-all_files, sessions = pickle.load(open('sessions.pkl','rb'))
-src=open('full.py').read()
-i=src.find('rows = []\nfor s in sessions:\n    e = s["electrodes"]'); j=src.find('\n\n', i+10)
-code=src[i:]
-code=code[:code.find('print(f"Notebook ran')]
-exec(code)
-EOF
-```
-
-```
-254 223.25579261779785
-Distinct electrode positions labelled VLa or VLp (mm from the anterior commissure; y posterior negative, z ventral positive):
-                  y                        z                  
-             median   min   max count median   min   max count
-subject area                                                  
-Gaia    VLa   -7.44 -9.15 -5.80   135   1.93 -1.62  4.16   135
-        VLp   -8.28 -9.05 -6.98    42   0.50 -2.17  2.49    42
-Isis    VLa   -6.41 -7.71 -4.30   259   4.03  1.71  6.91   259
-        VLp   -7.82 -9.78 -6.28   180   2.84  0.31  4.26   180
-Gaia: VLa anterior of VLp, one-sided rank sum p = nan; VLa dorsal of VLp, p = nan
-Isis: VLa anterior of VLp, one-sided rank sum p = 5.5e-58; VLa dorsal of VLp, p = 1
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-from nbtools import *
-nb=load()
-replace(nb, 'loc = pd.DataFrame(rows).drop_duplicates()', 'loc = pd.DataFrame(rows).drop_duplicates()\nprint("Electrodes labelled VLa or VLp without coordinates:", int(loc[["y", "z"]].isna().any(axis=1).sum()), "of", len(loc))\nloc = loc.dropna()')
-replace(nb, '''f"VLa dorsal of VLp, p = {stats.ranksums(va.z, vp.z, alternative='less').pvalue:.2g}")''', '''f"VLa dorsal of VLp (smaller z), p = {stats.ranksums(va.z, vp.z, alternative='less').pvalue:.2g}; "
-              f"VLa ventral of VLp (larger z), p = {stats.ranksums(va.z, vp.z, alternative='greater').pvalue:.2g}")''')
-save(nb)
-EOF
-cd $TMPDIR/w && $TMPDIR/venv947/bin/python - <<'EOF'
-import sys, pickle, numpy as np, pandas as pd
-from scipy import stats
-sys.path.insert(0,'entries/000947-schwab-2020')
-import gpivla as g
-from nbtools import *
-all_files, sessions = pickle.load(open('sessions.pkl','rb'))
-nb=load(); exec(src(nb['cells'][find(nb,'loc = pd.DataFrame(rows)')]))
-EOF
-```
-
-```
-Electrodes labelled VLa or VLp without coordinates: 1 of 617
-Distinct electrode positions labelled VLa or VLp (mm from the anterior commissure; y posterior negative, z ventral positive):
-                  y                        z                  
-             median   min   max count median   min   max count
-subject area                                                  
-Gaia    VLa   -7.44 -9.15 -5.80   135   1.93 -1.62  4.16   135
-        VLp   -8.28 -9.05 -6.98    42   0.50 -2.17  2.49    42
-Isis    VLa   -6.41 -7.71 -4.30   259   4.03  1.71  6.91   259
-        VLp   -7.82 -9.78 -6.28   180   2.84  0.31  4.26   180
-Gaia: VLa anterior of VLp, one-sided rank sum p = 6.4e-10; VLa dorsal of VLp (smaller z), p = 1; VLa ventral of VLp (larger z), p = 1.8e-11
-Isis: VLa anterior of VLp, one-sided rank sum p = 5.5e-58; VLa dorsal of VLp (smaller z), p = 1; VLa ventral of VLp (larger z), p = 2e-27
-Shell cwd was reset to
-```
-
-**Agent**
-
-The proxy works. Now updating the prose: the sanity notes, the new variant cells' notes, and every conclusion, to match the new outputs.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > edit3.py <<'PYEOF'
-from nbtools import *
-nb = load()
-def setmd(start, text):
-    i = find(nb, start); setsrc(nb['cells'][i], text)
-
-replace(nb, '''different channels of one file; no GPi or VLa train is, so no recording used here is counted twice
-by identity. A neuron recorded over consecutive files appears once per file (see
-`table1-unit-counts`).''', '''different channels of one file; no GPi or VLa train is, so no recording used here is counted twice
-by identity. A neuron recorded over consecutive files appears once per file (see
-`table1-unit-counts`). Spike times lie on the 24414.0625 Hz sample grid in every file, where the
-paper says they were saved at millisecond accuracy; no time falls on a whole millisecond more often
-than chance. No file gives one channel id to two electrodes, so a unit's channel id names its
-electrode.''')
-
-replace(nb, '''Each file's unit is one unit. For every unit-direction the helper computes the SDF and ISI
-functions, detects increases and decreases, and records the rest rate, the integrated change and
-the control-period slope.''', '''Each file's unit is one unit. For every unit-direction the helper computes the SDF and ISI
-functions, detects increases and decreases, and records the rest rate, the integrated change and
-the control-period slope. The rate is taken over the span of the spike train; taken over the
-length of the raw recording, it would leave out 2 more GPi units (output below).''')
-
-i = find(nb, 'def same_sort(x):')
-nb['cells'][i+1:i+1] = [md('''The merge gives 318 presumed neurons (132 GPi, 186 VLa) from 547 units. All 53 distinct file sets
-of the paper's multi-file records appear among them, but 47 of the 117 presumed neurons that span
-several files hold more than one of the paper's records, so the merge also joins units the paper
-kept apart. This variant therefore has fewer neurons than the paper, as the main rule has more.''')]
-
-i = find(nb, 'def random_alignment(vt, spikes):')
-nb['cells'][i+1:i+1] = [md('''With random alignment the detector finds an increase in 14.8% (GPi) and 16.2% (VLa) of
-unit-directions and a decrease in 25.2% and 33.7%, so 62.3% of GPi and 70.8% of VLa units are
-responsive by chance, against 98.5% and 97.5% in the data. Chance onsets fall late for increases
-(medians +83 and +70 ms) and GPi decreases (+52 ms), and at -8 ms for VLa decreases. A significant
-control slope is found in 98.4% and 99.0% of units by chance, as often as in the data: the slope
-test, the 95% CI of an OLS fit to a smoothed function, does not separate ramps from noise. These
-chance levels are used below.''')]
-
-setmd('**Result: not reproduced.** The dandiset rule gives 268 GPi units', '''**Result: not reproduced.** The dandiset rule gives 268 GPi units (Gaia 137, Isis 131) and 279 VLa
-units (78 and 201), against 209 and 185 (or 218 in the text); neither is within 10%. Counting
-units with the same channel and sort letter on the same day once gives 132 GPi and 186 VLa units
-(the presumed neurons above, a merge that joins some units the paper kept apart), and the paper's
-own records found in the dandiset are 199 and 165. The dandiset holds more GPi and VLa-labelled
-units than the paper analysed (518 of the 547 are in files the paper used) and does not say which
-ones the paper kept, nor which units in consecutive files are one neuron.''')
-
-setmd('**Result: reproduced.** The mean rest rate over unit-directions', '''**Result: reproduced.** The mean rest rate over unit-directions is 75.65 spikes/s in GPi (SD 25.63,
-531) and 12.78 in VLa (SD 11.62, 552), both within 10% of 70.1 and 13.5, and GPi is higher (rank
-sum p = 1.2e-171). The animals differ slightly in GPi (73.17 and 78.25 spikes/s, p = 0.041), where
-the paper reports no difference, and not in VLa (p = 0.53); with one record per presumed neuron
-they do not differ in GPi (74.23 and 74.21, p = 0.69). With the paper's records the means are
-64.26 and 13.53 spikes/s, and with one record per presumed neuron 74.22 and 12.77.''')
-
-setmd('**Result: reproduced.** Trough-to-peak widths', '''**Result: reproduced.** Trough-to-peak widths from the filtered traces average 0.247 ms in GPi and
-0.509 ms in VLa (532 of 547 units measured), within 10% of 0.24 and 0.50 ms, and GPi widths are
-smaller (rank sum p = 2.9e-37). One width is 0, 9 reach the end of the 1.2 ms window, and 15 units
-have fewer than 10 spikes in the chunk read; without the 0 and capped widths the means are 0.249
-and 0.499 ms (p = 1.9e-35). The trace is sampled every 0.041 ms, and the 200 Hz high-pass filter
-of the dandiset differs from the paper's 300 Hz.''')
-
-setmd('**Result: partially reproduced.** 98.5% of GPi and 98.6% of VLa units', '''**Result: partially reproduced.** 98.5% of GPi and 98.6% of VLa units have a significant
-control-period slope in at least one direction, within 10% of 97% and 98% (97.0% and 97.5% at
-alpha 0.01), and 49.9% of significant slopes are positive. The test finds as many with random
-alignment (98.4% and 99.0%), so these fractions do not show that the rate ramps more than noise
-would make it appear to. The slopes of GPi and VLa differ by the rank sum test (mean -0.598 against
-0.233 spikes/s2, p = 0.042), where the paper finds no difference (means -0.05 and -0.14, p = 0.29);
-they also differ with one record per presumed neuron (p = 0.013) and with one mean slope per
-presumed neuron (p = 0.033), and not with the paper's records (p = 0.19). The criterion did not
-define a partial outcome; the first part holds and the second does not.''')
-
-setmd('**Result: reproduced.** 98.5% of GPi units (264 of 268)', '''**Result: reproduced.** 98.5% of GPi units (264 of 268) and 97.5% of VLa units (272 of 279) respond
-in at least one direction, against 62.3% and 70.8% with random alignment. GPi is within 10% of 99%.
-VLa is within 10% of the text's 94% but not of Table 1's 88.1%; the criterion accepts either
-reading. With alpha 0.0001 the fractions with an increase alone fall to 81.0% and 77.4%; with one
-record per presumed neuron the fractions are 100.0% and 98.4%.''')
-
-setmd('**Result: partially reproduced.** Monophasic increase is the most common form', '''**Result: partially reproduced.** Monophasic increase is the most common form in both areas (GPi
-46.9%, VLa 50.9% of responses), and increases make up 58.8% of GPi and 60.2% of VLa changes (746 of
-1254 overall, binomial p = 1.9e-11). The GPi values are within 10% of 48.7% and 61.5%; the VLa values
-are below 65.3% and 68.8% by more than 10%, also with the paper's records (54.1% and 61.4%) and with
-one record per presumed neuron (50.1% and 60.3%). With random alignment, monophasic decreases are
-the most common chance detection (24.1% and 31.6% of unit-directions), which pulls the share of
-increases down.''')
-
-setmd('**Result: not reproduced.** Monophasic responses are 71.0% in GPi', '''**Result: not reproduced.** Monophasic responses are 71.0% in GPi and 76.7% in VLa; the difference
-is not significant (chi-squared p = 0.051), and VLa is more than 10% below 88.9%. With the paper's
-records the values are 69.0% and 81.2% (p = 0.00036), both within tolerance; with one record per
-presumed neuron 62.6% and 74.5% (p = 0.0023), VLa outside tolerance. The difference comes with
-the selection of units and with how a neuron recorded in several files is counted.''')
-
-setmd('**Result: partially reproduced.** The mean integrated change is positive in GPi', '''**Result: partially reproduced.** The mean integrated change is positive in GPi (3.07 spikes, signed
-rank p = 1.1e-10) and in VLa (1.50 spikes, p = 3.7e-18), but both are more than 10% below 3.89 and
-1.75. With the paper's records they are 3.42 and 1.97 spikes, and with one record per presumed
-neuron 2.13 and 1.34 spikes (p = 0.00039 and 1.9e-12).''')
-
-setmd('**Result: not reproduced.** The median onset of all changes is -48 ms in GPi', '''**Result: not reproduced.** The median onset of all changes is -48 ms in GPi (641 changes) and -67 ms
-in VLa (613); GPi is later by 19 ms, but not significantly (rank sum p = 0.079; one-sided p = 0.04),
-and the VLa median is outside -90 +/- 9 ms. In Gaia the medians are equal (-48.5 and -48 ms). With
-one record per presumed neuron the medians are -73 and -72 ms (p = 0.95), and with one value per
-presumed neuron -47 and -53 ms (p = 0.44). With the paper's records the medians are -49 and -85 ms
-(p = 0.004), which would meet the criterion; the difference comes with the selection of units.''')
-
-setmd('**Result: reproduced.** GPi decreases begin at a median of -29.5 ms', '''**Result: reproduced.** GPi decreases begin at a median of -29.5 ms (264) and VLa increases at -84 ms
-(369), both within tolerance of -27 and -88 ms, and GPi decreases are later (rank sum p = 0.00021).
-The lag holds in Gaia (0 against -95 ms, p = 0.0014) and in Isis without significance (-44 against
--81 ms, p = 0.055), and with the paper's records (-36 against -85 ms, p = 0.00069). It also holds
-with one record per presumed neuron (-46.5 against -92 ms, p = 0.011) and with one value per presumed
-neuron (-1.5 against -71.2 ms, p = 0.00074), but there the GPi median is outside its tolerance, so
-the match of the medians depends on how units are counted. The GPi median is 0.2 ms inside the
-edge of its tolerance.''')
-
-setmd('**Result: not reproduced.** GPi increases begin at a median of -69 ms', '''**Result: not reproduced.** GPi increases begin at a median of -69 ms (377) and VLa decreases at -19
-ms (244); VLa decreases do not lead (rank sum p = 0.17), and the VLa median is far from -108 ms. In
-Gaia VLa decreases come later than GPi increases (12.5 against -75 ms, p = 0.0028), and so they do
-with one record per presumed neuron (-8 against -92 ms, p = 0.0082) and with one value per presumed
-neuron (20.5 against -45 ms, p = 0.021). With the paper's records VLa decreases lead by 13 ms without
-significance (-86 against -73 ms, p = 0.2). With random alignment the detector finds a decrease in
-33.7% of VLa unit-directions (44.2% in the data), with a median onset of -8 ms, so many of the VLa
-decreases here may be chance detections, which would pull their median late.''')
-
-setmd('**Result: reproduced.** 95.4% of the 392,933 GPi-VLa comparisons', '''**Result: reproduced.** 95.4% of the 392,933 GPi-VLa comparisons conflict with gating (96 +/- 9.6%);
-95.6% with the paper's records and 95.1% with one record per presumed neuron. The number says
-little: with onsets shuffled across unit-directions it is 95.1% (95.0 to 95.2), and it follows the
-width of the gating window (98.0% for 0 to 20 ms, 86.6% for 0 to 200 ms).''')
-
-setmd('**Result: partially reproduced.** GPi units are directional more often', '''**Result: partially reproduced.** GPi units are directional more often than VLa units (46.2%, 122 of
-264, against 24.3%, 66 of 272; chi-squared p = 1.7e-07), but both fractions are more than 10% below
-52.9% and 31.3%. With the paper's records they are 48.2% and 26.8%, and with one record per presumed
-neuron 53.8% and 21.9% (p = 9.8e-09).''')
-
-setmd('**Result: not reproduced.** By the paper\'s test the peak CCFs', '''**Result: not reproduced.** By the paper's test the peak CCFs of the 338 whole-recording pairs are
-larger than those of the jittered controls (KS permutation p = 0.003), and so are those of the 306
-movement pairs (p = 0.045); the 298 rest pairs are not (p = 0.705). Significant pairs are few (5.6%,
-3.4% and 6.5%, none above 5% by a binomial test, p 0.14 to 0.93), as the paper reports, and their
-peaks are mostly positive (15 of 19 whole-recording, 15 of 20 movement), where gating predicts
-negative ones. The effect is small: median peak 0.042 against a control median of 0.038. Keeping
-only pairs with an approximate c0 of at most 0.3, as the Methods do, leaves 332, 121 and 172 pairs
-(the paper has 427, 183 and 172) with p = 0.003, 0.333 and 0.025; keeping one file per pair of
-presumed neurons gives p = 0.003, 0.627 and 0.037. The significant peaks fall at lags spread over 0
-to 10 ms, and GPi and VLa spikes share a sample as often as independent trains would (11,376
-against 11,435 expected), so shared artefacts do not explain the excess.''')
-
-setmd('**Result: not reproduced.** Absolute noise correlations exceed', '''**Result: not reproduced.** Absolute noise correlations exceed those of trial-shuffled controls at
-rest and during movement (KS permutation p < 0.001 in both). 10.1% (rest) and 10.8% (movement) of
-pair-targets lie outside the shuffled 2.5 to 97.5 percentiles, against 5.4% and 7.2%, or 17.5% and
-18.6% of pairs counting either target; against each pair-target's own shuffles, 10.8% and 14.2%.
-Positive and negative correlations are about equally common (38 and 29 at rest, p = 0.33; 39 and 33
-during movement, p = 0.56), as the paper reports. Spike counts drift with trial time in many units
-(VLa 36.1% and 38.3% of pair-targets), but with counts detrended the excess remains (9.3% and 9.7%
-significant, KS p < 0.001), and so it does with one file per pair of presumed neurons (p < 0.001).''')
-
-setmd('**Result: not reproduced.** The population VLa rate does not fall below', '''**Result: not reproduced.** The population VLa rate does not fall below the control band in 0 to
-300 ms after GPi burst onsets (150 pairs; lowest point 2.5% below baseline), burst offsets (150;
-1.9%) or pause onsets (110; 1.9%). Computed as `Fig5_S14.m` does, in percent of each pair's
-baseline with the band shifted over 0 to 800 ms, it does not fall below the band either (lowest
-98.1%, 98.4% and 96.9%). `Fig5_S14.m` plots stored averages and holds no burst detector or per-pair
-test. Per pair, 50.7% show a change in 0 to 100 ms after burst onsets, 43 decreases and 33 increases,
-against 11.6% in the paper; the same test on the shifted controls gives 47.5%, so this per-pair test,
-as the Methods describe it, is at chance here and is not the paper's. Bursts here last 67.1 ms on
-average and pauses 145.3 ms, against 24 and 195 ms in the paper (254.0 and 237.0 ms with log10 in the
-surprise), so the burst detection also differs from the paper's.''')
-
-setmd('**Result: partially reproduced.** Movement durations are longer to the right target', '''**Result: reproduced.** In the 165 files that hold the units analysed here, reaction times differ
-neither between the animals (F = 0.02, p = 0.89) nor between directions (F = 0.69, p = 0.41), and
-movement durations are longer to the right target (Gaia 0.273 against 0.216 s, Isis 0.195 against
-0.174 s; F = 270.38, p = 5.8e-38) and longer in Gaia (F = 526.30, p = 7.3e-56). Over all 250
-pre-MPTP files with trials, which include files with motor cortex, SMA or VLp units only, reaction
-times differ between the animals (F = 15.19, p = 0.00011); over the files of the paper's records they
-do not (F = 3.79, p = 0.053). Movement durations exist for only 20 of the 91 Gaia files used here.''')
-save(nb)
-PYEOF
-$TMPDIR/venv947/bin/python edit3.py
-```
-
-```
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/w && cat > edit4.py <<'PYEOF'
-from nbtools import *
-nb = load()
-i = find(nb, 'loc = pd.DataFrame(rows).drop_duplicates()')
-nb['cells'][i+1:i+1] = [md('''In both animals the electrodes labelled VLa lie anterior of those labelled VLp (p = 6.4e-10 and
-5.5e-58) and, by the coordinates as described (ventral positive), ventral of them (p = 1.8e-11 and
-2e-27), where the claim places VLa dorsal. The claim stays blocked: the files do not say how the
-labels were assigned, and the stimulation responses are not in them.''')]
-replace(nb, '| behavior-rt-mt | dandiset | partially reproduced |', '| behavior-rt-mt | dandiset | reproduced |')
-i = find(nb, '**How the analysis differs from the paper\'s.**')
-s = src(nb['cells'][i])
-a = s[:s.find("**How the analysis differs from the paper's.**")]
-b = s[s.find("**What was found about the dandiset.**"):]
-setsrc(nb['cells'][i], a + '''**How the analysis differs from the paper's.** The units are selected from the dandiset's own
-labels, and each file's unit is counted once, because the dandiset does not say which units the
-paper kept nor which units in consecutive files are one neuron; this gives about 40% more units
-than the paper. Two variants are shown for every claim: the paper's own unit list, linked through
-the Dryad files, and one record per presumed neuron (same day, channel and sort letter), which
-joins some units the paper kept apart. With the paper's list, monophasic-more-in-vla and
-fig3a-vla-leads-gpi would meet their criteria, so those two outcomes depend on the selection; with
-one record per presumed neuron, the GPi median of fig3b-gpi-decr-lag-vla-incr leaves its tolerance.
-The detection of responses follows the Methods and the paper's detection function, but the
-detrending and the ISI function are implemented here; on the paper's units they agree with its
-stored results for 91% (increases) and 81% (decreases) of unit-directions. With random alignment
-the detection makes 62% of GPi and 71% of VLa units responsive, and the control-slope test finds a
-slope in 98% to 99% of units, as in the data. Trial exclusion follows the Methods and matches the
-paper's trial counts for 63% of unit-directions. Widths are measured on the dandiset's 200 Hz
-filtered traces. The CCF jitters the VLa spikes; the Methods' exclusion of pairs with c0 > 0.3 is
-shown as a variant with an approximate c0, as the paper's simulation is not in its deposit. Burst
-and pause detection is a reimplementation of the surprise method and gives longer bursts than the
-paper's; its control shifts events within rest, and the per-pair test as the Methods describe it is
-at chance. The surprise uses the natural log of the paper's MATLAB; log10, used in a first run,
-gives longer bursts still (shown as a variant). The behaviour is tested on the files that hold the
-units analysed; over all pre-MPTP files the reaction times differ between the animals.
-
-''' + b)
-replace(nb, '''Every `session_start_time` is two days after the date in
-the `session_id`.''', '''Every `session_start_time` is two days after the date in
-the `session_id`. Spike times are at the sample resolution of the recording.''')
-save(nb)
-PYEOF
-$TMPDIR/venv947/bin/python edit4.py && grep -n "behavior-rt-mt" entries/000947-schwab-2020/reproduce_schwab_2020.ipynb
-```
-
-```
-52:    "| behavior-rt-mt | dandiset | tested |\n",
-1829:    "## behavior-rt-mt\n",
-1841:     "claim:behavior-rt-mt"
-1999:    "| behavior-rt-mt | dandiset | reproduced |\n",
-Shell cwd was reset to
-```
-
-**Agent**
-
-Now the official check and clean run:
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py check entries/000947-schwab-2020 2>&1 | tail -20
-```
-
-```
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-time python tools/entry.py all entries/000947-schwab-2020 2>&1 | tail -20
-```
-
-```
-Installed kernelspec registry-000947-schwab-2020 in executed/000947-schwab-2020/.venv/share/jupyter/kernels/registry-000947-schwab-2020
-0 error(s)
-pass  reproduce_schwab_2020.ipynb  (798 s)
-
-real	13m30.105s
-user	6m40.353s
-sys	0m12.551s
-```
-
-**Agent**
-
-The clean run passes in 798 s. Checking the executed outputs against the conclusions:
-
-**Agent calls Bash**
-
-```bash
-cd executed/000947-schwab-2020 && ls && python - <<'EOF' > $TMPDIR/w/exec.out
-import json
-nb=json.load(open('reproduce_schwab_2020.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']!='code': continue
-    print('=== cell', i, c['metadata'].get('tags'))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print(''.join(o['text']))
-        elif o.get('output_type')=='error': print('ERROR', o['ename'], o['evalue'])
-EOF
-diff <(grep -v "s)\|in [0-9]* s\|Notebook ran\|loaded the" $TMPDIR/w/exec.out | grep -v "^===" ) <(grep -v "s)\|in [0-9]* s\|loaded the" $TMPDIR/w/full.out) | head -60; grep -n "ERROR\|Notebook ran" $TMPDIR/w/exec.out
-```
-
-```
-reproduce_schwab_2020.ipynb
-result.json
-1d0
-< 
-29d27
-< 
-61,62c59
-< Electrode table columns read: ['channel_ids', 'location', 'group_name', 'acx_x', 'acx_y', 'acx_z']
-< 
----
-> Electrode table columns read: ['channel_ids', 'location', 'group_name']
-76d72
-< 
-88d83
-< 
-101,102d95
-< 
-< 
-107d99
-< 
-[... 43 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-diff <(grep -v "s)\|in [0-9]* s\|Notebook ran\|loaded the" $TMPDIR/w/exec.out | grep -v "^===" | grep -v "^\s*$") <(grep -v "s)\|in [0-9]* s\|loaded the" $TMPDIR/w/full.out | grep -v "^\s*$"); sed -n '/Distinct electrode/,$p' $TMPDIR/w/exec.out
-```
-
-```
-55c55
-< Electrode table columns read: ['channel_ids', 'location', 'group_name', 'acx_x', 'acx_y', 'acx_z']
----
-> Electrode table columns read: ['channel_ids', 'location', 'group_name']
-490,500c490,494
-< Electrodes labelled VLa or VLp without coordinates: 1 of 617
-< Distinct electrode positions labelled VLa or VLp (mm from the anterior commissure; y posterior negative, z ventral positive):
-<                   y                        z                  
-<              median   min   max count median   min   max count
-< subject area                                                  
-< Gaia    VLa   -7.44 -9.15 -5.80   135   1.93 -1.62  4.16   135
-<         VLp   -8.28 -9.05 -6.98    42   0.50 -2.17  2.49    42
-< Isis    VLa   -6.41 -7.71 -4.30   259   4.03  1.71  6.91   259
-<         VLp   -7.82 -9.78 -6.28   180   2.84  0.31  4.26   180
-< Gaia: VLa anterior of VLp, one-sided rank sum p = 6.4e-10; VLa dorsal of VLp (smaller z), p = 1; VLa ventral of VLp (larger z), p = 1.8e-11
-< Isis: VLa anterior of VLp, one-sided rank sum p = 5.5e-58; VLa dorsal of VLp (smaller z), p = 1; VLa ventral of VLp (larger z), p = 2e-27
----
-> Traceback (most recent call last):
->   File "/tmp/claude-1001/w/full.py", line 899, in <module>
->     rows += [{"subject": s["subject"], "area": g.area(r.location), "y": r.acx_y, "z": r.acx_z} for r in e.itertuples()]
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000947-schwab-2020 && python - <<'EOF'
-p='README.md'; s=open(p).read()
-s=s.replace('| Reaction times and movement durations (S2 Fig) | Partially reproduced |','| Reaction times and movement durations (S2 Fig) | Reproduced |')
-old='''The units are selected from the dandiset's own labels, which gives more units than the paper
-analysed; the paper's own unit list, from its Dryad deposit, is shown as a variant, and two
-outcomes (monophasic responses, Fig 3A) would differ with it.'''
-new='''The units are selected from the dandiset's own labels, which gives more units than the paper
-analysed; the paper's own unit list, from its Dryad deposit, is shown as a variant, and two
-outcomes (monophasic responses, Fig 3A) would differ with it. A second variant takes units on the
-same day, channel and sort letter as one neuron. The notebook also gives the chance level of the
-response detection, measured with random alignment times.'''
-assert old in s; s=s.replace(old,new)
-old='''- `reproduce_schwab_2020.ipynb`: the analysis. It takes about 12 minutes, about 3 of them streaming
-  the files and another 3 reading the filtered traces for the spike widths.'''
-new='''- `reproduce_schwab_2020.ipynb`: the analysis. It takes about 13 minutes, about 3 of them streaming
-  the files and another 3 reading the filtered traces for the spike widths.'''
-assert old in s; s=s.replace(old,new)
-open(p,'w').write(s)
-p='entry.yaml'; s=open(p).read(); s=s.replace('runtime_minutes: 12','runtime_minutes: 13'); open(p,'w').write(s)
-EOF
-grep -n "runtime" entry.yaml
-```
-
-```
-15:  runtime_minutes: 13
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && ls schemas; python -c "
-import json,glob
-for f in glob.glob('schemas/*attempt*'):
-    d=json.load(open(f)) if f.endswith('json') else None
-    print(f)
-" ; grep -n "verification" -A60 schemas/attempt* | grep -n "properties\|required\|\"[a-z_]*\":" | head -60
-```
-
-```
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-schemas/attempt.schema.json
-1:175:            "description": "A change of outcome found after the last verification round, held until a further round agrees with it.",
-2:176-            "type": "object",
-4:178-            "required": [
-8:182-            "properties": {
-9:183-              "outcome": {
-10:184-                "enum": [
-17:191-              "blocked_by": {
-18:192-                "description": "Required when outcome is blocked.",
-19:193-                "enum": [
-29:203-              "reason": {
-30:204-                "type": "string",
-38:212-            "if": {
-39:213-              "properties": {
-40:214-                "outcome": {
-41:215-                  "const": "blocked"
-45:219-            "then": {
-[... 33 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 225,320p schemas/attempt.schema.json; grep -n "reviewed\|problems" schemas/attempt.schema.json; grep -n "^  reviewed\|^  problems\|^  - claim" attempts/000003-senzai-2017-01.yaml | head; grep -n "problems:" -A12 attempts/*.yaml | head -30
-```
-
-```
+ "query": "legendy_new3.m Wichmann surprise burst detection MATLAB \"poisscdf\" \"-log(1-p)\" Legendy Salcman function source code"
 }
-        ]
-      }
-    },
-    "verifications": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "date",
-          "kind",
-          "by",
-          "results"
-        ],
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-[... 88 more lines not kept]
 ```
 
-**Agent**
+Result: not kept, because it reads the paper's text.
 
-Now the attempt record: outcome notes, the behaviour outcome change, a new finding, and the round-1 verifications.
+Result: the fetched text is not kept.
+
+**Agent calls WebSearch**
+
+```json
+{
+ "query": "\"legendy_new3\" github matlab burst detection Wichmann surprise"
+}
+```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/w/att.py <<'PYEOF'
-import re, yaml
-P='attempts/000947-schwab-2020-01.yaml'
-s=open(P).read()
-def rep(old, new):
+cd $TMPDIR; mkdir -p dl; for u in https://raw.githubusercontent.com/ellisonbg/x/none https://api.repository.cam.ac.uk/server/api/core/bitstreams/efd1b315-a58b-4591-a83b-089de0023aad/content; do curl -sL -m 60 -o dl/$(basename $u) -w "%{http_code} %{size_download}\n" $u; done; file dl/*; which pdftotext && pdftotext -layout dl/content dl/c.txt && grep -n -i "surprise" dl/c.txt | head -40
+```
+
+**Agent calls Bash**
+
+```bash
+cd ~/work/encore-registry/encore-registry; cat > $TMPDIR/load.py <<'E'
+import os,sys,time,warnings,pickle
+os.environ.setdefault("OMP_NUM_THREADS","1"); warnings.filterwarnings("ignore")
+sys.path.insert(0,'entries/schwab-2020')
+import numpy as np, pandas as pd
+from scipy import stats
+import schwab as sw
+T=os.environ['TMPDIR']
+t0=time.time()
+S=sw.load_dandi(); L=sw.load_list(); R=sw.records(L,S,sw.link(L,S)); own=sw.records_own(S)
+pickle.dump((S,L,R,own),open(T+'/d.pkl','wb'))
+print(len(R),len(own),time.time()-t0)
+E
+sed -i 's/^cd.*//' /dev/null; PYTHONDONTWRITEBYTECODE=1 $TMPDIR/v/bin/python $TMPDIR/load.py
+```
+
+Result: the fetched text is not kept.
+
+```
+Exit code 1
+404 14
+500 227
+dl/content: JSON text data
+dl/none:    ASCII text, with no line terminators
+```
+
+```
+sed: couldn't edit /dev/null: not a regular file
+391 463 49.009132385253906
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/pre.py <<'E'
+import os,sys,time,warnings,pickle
+os.environ.setdefault("OMP_NUM_THREADS","1"); warnings.filterwarnings("ignore")
+sys.path.insert(0,'entries/schwab-2020')
+sys.dont_write_bytecode=True
+import numpy as np, pandas as pd
+from scipy import stats
+import schwab as sw
+np.set_printoptions(suppress=True,linewidth=170,legacy="1.25")
+S,L,R,own=pickle.load(open(os.environ['TMPDIR']+'/d.pkl','rb'))
+E
+cat > $TMPDIR/a.py <<'E'
+exec(open(os.environ['TMPDIR']+'/pre.py').read()) if 0 else None
+E
+cat > $TMPDIR/a.py <<'E'
+from pre import *
+F=[dict(files=f.split('/'),area=a,animal=n,ch=c,i=i) for i,(f,a,n,c) in enumerate(zip(L['fname'],L['area'],L['animal'],L['ch']))]
+P=sw.make_pairs(R); PL=sw.make_pairs(F); PO=sw.make_pairs(own)
+print('pairs R',len(P),'list 394',len(PL),'own',len(PO), 'list GPi-GPi',len(sw.make_pairs(F,'GPi-GPi')),'R',len(sw.make_pairs(R,'GPi-GPi')))
+an=lambda P,R:{a:sum(R[i]['animal']==a for i,_ in P) for a in 'GI'}
+print(an(P,R),an(PL,F),an(PO,own))
+# same file only in the first file / counting each file separately
+print('pairs counted once per shared file',sum(len(sw.shared(F[i],F[j])) for i,j in PL))
+# raw stored cols
+x=sw.mat('Data_Fig4_S10.mat'); print({k:getattr(v,'shape',None) for k,v in x.items() if not k.startswith('__')})
+D=sw.mat('Data_S11.mat'); print({k:(getattr(v,'shape',None),[getattr(q,'shape',None) for q in v] if getattr(v,'dtype',None)==object else '') for k,v in D.items() if not k.startswith('__')})
+c=D['c0'][0]; print(np.unique(np.round(c[np.isfinite(c)],5))[:60]); print(c[:20])
+print('NaN positions whole',np.where(~np.isfinite(c))[0])
+# own units: labels vs list
+key={(f,int(L['ch'][i]),L['sort'][i]) for i in range(len(L['fname'])) for f in L['fname'][i].split('/')}
+# session overlap
+print(pd.Series([len({F[i]['files'][0] for i,_ in PL})]))
+E
+cd $TMPDIR && time v/bin/python a.py
+```
+
+```
+pairs R 371 list 394 374 own 493 list GPi-GPi 175 R 174
+{'G': 92, 'I': 279} {'G': 95, 'I': 279} {'G': 96, 'I': 397}
+pairs counted once per shared file 390
+{'CCF': (3,), 'NCs': (866, 2), 'cCCF': (3,), 'cNCs': (866, 2, 400)}
+{'c0': ((3,), [(432,), (402,), (400,)]), 'confidenceGPiVLadistr': ((3,), [(432,), (402,), (400,)]), 'cp': ((3,), [(432,), (402,), (400,)]), 'peaksign': ((3,), [(432,), (402,), (400,)])}
+[0.035   0.03525 0.0375  0.03975 0.04025 0.04225 0.043   0.044   0.04425 0.046   0.0485  0.049   0.05    0.05025 0.05075 0.0515  0.05175 0.05225 0.05325 0.0535  0.0545
+ 0.05475 0.055   0.05525 0.056   0.05625 0.05675 0.0575  0.05775 0.058   0.0585  0.05875 0.059   0.0595  0.06    0.0605  0.061   0.06125 0.06175 0.062   0.0625  0.06325
+ 0.06425 0.0645  0.065   0.06525 0.06575 0.0665  0.06725 0.068   0.06825 0.06875 0.069   0.0695  0.07025 0.07075 0.071   0.07125 0.0715  0.072  ]
+[0.1205  0.114   0.1275  0.10825 0.16175 0.1255  0.181   0.1765  0.10325 0.077   0.0845  0.13075 0.09575 0.1035  0.166   0.12575 0.14075 0.1105  0.08925 0.13075]
+NaN positions whole []
+0    64
+dtype: int64
+
+real	0m3.533s
+user	0m3.109s
+sys	0m0.424s
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/b.py <<'E'
+from pre import *
+D=sw.mat('Data_S11.mat'); DC=sw.load_ccf('Data_Fig4_S10.mat','CCF','cCCF')
+def lam(s):
+    # s: lags x sets ; differences between sets at one lag are integers / lam
+    d=np.abs(np.diff(np.sort(s.astype(float),1),axis=1)); 
+    return d
+for e,p in enumerate(sw.PERIODS):
+    k=DC[p]['keep']; s=sw.mat('Data_Fig4_S10.mat')['cCCF'][e].transpose(0,2,1)[k] if e==0 else None
+    sur=DC[p]['sur']; print(p,sur.shape,sur.dtype)
+    if e==0:
+        X=np.asarray(s,float); print(X.shape)
+        for i in (0,1,50,200,400):
+            v=np.sort(X[i][:,20]); d=np.diff(v); d=d[d>1e-9]; print(i,'smallest steps',np.sort(d)[:4],'n uniq',len(np.unique(np.round(v,9))),'var*',v.var(), 'c0',D['c0'][e][k][i])
+E
+cd $TMPDIR && time v/bin/python b.py
+```
+
+```
+whole (427, 400, 41) float32
+(427, 400, 41)
+0 smallest steps [0.00243765 0.00243765 0.00243765 0.00243765] n uniq 82 var* 0.00205892551389827 c0 0.12050000000000001
+1 smallest steps [0.00224739 0.00224739 0.00224739 0.00224739] n uniq 91 var* 0.0020430357469817485 c0 0.114
+50 smallest steps [0.00431207 0.00431207 0.00431207 0.00431207] n uniq 67 var* 0.0038310194052564596 c0 0.16175000000000003
+200 smallest steps [0.00043807 0.00043807 0.00043807 0.00043807] n uniq 162 var* 0.0003751491041990865 c0 0.05450000000000001
+400 smallest steps [0.00527934 0.00527934 0.00527934 0.00527934] n uniq 63 var* 0.004565237228495447 c0 0.16700000000000004
+rest (183, 400, 41) float32
+movement (172, 400, 41) float32
+
+real	0m4.233s
+user	0m3.687s
+sys	0m0.546s
+Shell cwd was reset to
+```
+
+**Agent**
+
+The step size gives each deposited pair's expected count exactly. Now I'll compare the authors' c0 with my simulation at those same counts, for each width of the imposed correlation.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/c.py <<'E'
+from pre import *
+D=sw.mat('Data_S11.mat'); M=sw.mat('Data_Fig4_S10.mat')
+LAM,C0D={}, {}
+for e,p in enumerate(sw.PERIODS):
+    s=np.asarray(M['cCCF'][e]).transpose(0,2,1); k=np.isfinite(M['CCF'][e].T).all(1)&(abs(M['CCF'][e].T).sum(1)>0)
+    s=s[k].astype(float)
+    v=np.sort(s[:,:,20],1); d=np.diff(v,axis=1); d[d<1e-8]=np.inf
+    st=d.min(1); 
+    # refine: median of steps within 1.5x min
+    st=np.array([np.median(x[x<1.5*m]) for x,m in zip(d,st)])
+    # check integer-ness
+    q=(v-v[:,:1])/st[:,None]; err=np.abs(q-np.round(q)).max(1)
+    LAM[p]=1/st; C0D[p]=D['c0'][e][k]
+    a=C0D[p]*np.sqrt(LAM[p])
+    print(p,k.sum(),'max integer error',np.percentile(err,[50,95,100]).round(4),'lam',np.percentile(LAM[p],[0,10,50,90,100]).round(0),'c0*sqrt(lam) pct',np.nanpercentile(a,[5,25,50,75,95]).round(2),'corr log',np.corrcoef(np.log(LAM[p]),np.log(C0D[p]))[0,1].round(4))
+pickle.dump((LAM,C0D),open(os.environ['TMPDIR']+'/lam.pkl','wb'))
+from concurrent.futures import ProcessPoolExecutor
+def f(n): return n,{p:sw.c0(LAM[p],sw.seed('ccf-sensitivity')+e,n) for e,p in enumerate(sw.PERIODS)}
+with ProcessPoolExecutor(4) as ex:
+    for n,c in ex.map(f,(1,2,3,4,5,6,8,11)):
+        print(n,{p:(np.nanmedian(np.log(c[p]/C0D[p])).round(3),np.nanstd(np.log(c[p]/C0D[p])).round(3)) for p in c},'whole pct',np.percentile(c['whole'],[90,50,10]).round(3),'D',np.percentile(C0D['whole'],[90,50,10]).round(3))
+b=np.quantile(LAM['whole'],np.linspace(0,1,7))
+for lo,hi in zip(b[:-1],b[1:]):
+    m=(LAM['whole']>=lo)&(LAM['whole']<=hi); print(round(lo),round(hi),(C0D['whole']*np.sqrt(LAM['whole']))[m].mean().round(3))
+E
+cd $TMPDIR && time v/bin/python c.py
+```
+
+```
+Exit code 1
+whole 427 max integer error [0. 0. 0.] lam [  55.  159.  568. 1639. 4961.] c0*sqrt(lam) pct [2.3  2.4  2.46 2.53 2.62] corr log -0.9958
+Traceback (most recent call last):
+  File "/tmp/claude-1001/c.py", line 13, in <module>
+    LAM[p]=1/st; C0D[p]=D['c0'][e][k]
+                        ~~~~~~~~~~^^^
+IndexError: boolean index did not match indexed array along axis 0; size of axis is 402 but size of corresponding boolean axis is 432
+
+real	0m3.466s
+user	0m3.012s
+sys	0m0.454s
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python3 - <<'E'
+s=open('c.py').read()
+s=s.replace("C0D[p]=D['c0'][e][k]","c_=D['c0'][e]; C0D[p]=c_[k] if len(c_)==len(k) else c_[c_<=.3]; print(p,len(k),len(c_),(c_<=.3).sum(),k.sum())")
+open('c.py','w').write(s)
+E
+time v/bin/python c.py
+```
+
+```
+whole 432 432 427 427
+whole 427 max integer error [0. 0. 0.] lam [  55.  159.  568. 1639. 4961.] c0*sqrt(lam) pct [2.3  2.4  2.46 2.53 2.62] corr log -0.9958
+rest 432 402 183 183
+rest 183 max integer error [0. 0. 0.] lam [ 28.  50.  85. 170. 352.] c0*sqrt(lam) pct [1.62 2.01 2.15 2.23 2.39] corr log -0.8843
+movement 432 400 172 172
+movement 172 max integer error [0. 0. 0.] lam [ 30.  64.  98. 204. 501.] c0*sqrt(lam) pct [1.64 1.99 2.15 2.3  2.52] corr log -0.8663
+1 {'whole': (0.818, 0.051), 'rest': (0.974, 0.123), 'movement': (0.962, 0.132)} whole pct [0.456 0.235 0.138] D [0.198 0.103 0.061]
+2 {'whole': (0.257, 0.05), 'rest': (0.408, 0.121), 'movement': (0.401, 0.133)} whole pct [0.259 0.133 0.08 ] D [0.198 0.103 0.061]
+3 {'whole': (0.111, 0.053), 'rest': (0.267, 0.116), 'movement': (0.245, 0.132)} whole pct [0.22  0.118 0.069] D [0.198 0.103 0.061]
+4 {'whole': (0.0, 0.052), 'rest': (0.135, 0.123), 'movement': (0.123, 0.132)} whole pct [0.2   0.105 0.06 ] D [0.198 0.103 0.061]
+5 {'whole': (-0.081, 0.053), 'rest': (0.05, 0.12), 'movement': (0.043, 0.131)} whole pct [0.18  0.095 0.058] D [0.198 0.103 0.061]
+6 {'whole': (-0.154, 0.053), 'rest': (-0.01, 0.118), 'movement': (-0.017, 0.13)} whole pct [0.166 0.09  0.053] D [0.198 0.103 0.061]
+8 {'whole': (-0.201, 0.052), 'rest': (-0.074, 0.117), 'movement': (-0.08, 0.129)} whole pct [0.161 0.085 0.049] D [0.198 0.103 0.061]
+11 {'whole': (-0.201, 0.052), 'rest': (-0.074, 0.117), 'movement': (-0.08, 0.129)} whole pct [0.161 0.085 0.049] D [0.198 0.103 0.061]
+55 227 2.424
+227 374 2.46
+374 568 2.437
+568 860 2.48
+860 1262 2.485
+1262 4961 2.483
+[... 5 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/c2.py <<'E'
+from pre import *
+LAM,C0D=pickle.load(open(os.environ['TMPDIR']+'/lam.pkl','rb'))
+for e,p in enumerate(sw.PERIODS):
+    c={n:sw.c0(LAM[p],sw.seed('ccf-sensitivity')+e,n) for n in (3,4,5,6)}
+    for lo,hi in ((0,60),(60,100),(100,150),(150,250),(250,500),(500,1e5)):
+        m=(LAM[p]>=lo)&(LAM[p]<hi)
+        if m.sum()>4: print(p,lo,hi,m.sum(),'D c0*sqrt(lam)',(C0D[p]*np.sqrt(LAM[p]))[m].mean().round(2),'range c0',C0D[p][m].min().round(3),C0D[p][m].max().round(3),{n:np.median(np.log(c[n][m]/C0D[p][m])).round(3) for n in c})
+E
+cd $TMPDIR && time v/bin/python c2.py
+```
+
+```
+whole 60 100 18 D c0*sqrt(lam) 2.43 range c0 0.239 0.294 {3: 0.143, 4: 0.023, 5: -0.08, 6: -0.137}
+whole 100 150 22 D c0*sqrt(lam) 2.41 range c0 0.194 0.243 {3: 0.127, 4: 0.002, 5: -0.076, 6: -0.144}
+whole 150 250 42 D c0*sqrt(lam) 2.45 range c0 0.147 0.208 {3: 0.132, 4: 0.013, 5: -0.081, 6: -0.155}
+whole 250 500 109 D c0*sqrt(lam) 2.45 range c0 0.104 0.164 {3: 0.125, 4: 0.002, 5: -0.08, 6: -0.156}
+whole 500 100000.0 235 D c0*sqrt(lam) 2.48 range c0 0.035 0.112 {3: 0.108, 4: -0.0, 5: -0.083, 6: -0.155}
+rest 0 60 38 D c0*sqrt(lam) 1.88 range c0 0.184 0.3 {3: 0.394, 4: 0.269, 5: 0.183, 6: 0.095}
+rest 60 100 84 D c0*sqrt(lam) 2.15 range c0 0.174 0.295 {3: 0.25, 4: 0.132, 5: 0.046, 6: -0.022}
+rest 100 150 31 D c0*sqrt(lam) 2.18 range c0 0.148 0.272 {3: 0.253, 4: 0.131, 5: 0.047, 6: -0.034}
+rest 150 250 23 D c0*sqrt(lam) 2.2 range c0 0.14 0.197 {3: 0.232, 4: 0.104, 5: 0.026, 6: -0.045}
+rest 250 500 7 D c0*sqrt(lam) 2.1 range c0 0.095 0.135 {3: 0.291, 4: 0.122, 5: 0.066, 6: -0.027}
+movement 0 60 15 D c0*sqrt(lam) 1.78 range c0 0.213 0.297 {3: 0.457, 4: 0.351, 5: 0.277, 6: 0.172}
+movement 60 100 77 D c0*sqrt(lam) 2.15 range c0 0.155 0.299 {3: 0.248, 4: 0.13, 5: 0.042, 6: -0.032}
+movement 100 150 47 D c0*sqrt(lam) 2.23 range c0 0.148 0.277 {3: 0.2, 4: 0.092, 5: 0.013, 6: -0.048}
+movement 150 250 22 D c0*sqrt(lam) 2.17 range c0 0.125 0.196 {3: 0.226, 4: 0.117, 5: 0.026, 6: -0.026}
+movement 250 500 10 D c0*sqrt(lam) 2.07 range c0 0.11 0.141 {3: 0.324, 4: 0.152, 5: 0.06, 6: 0.012}
+
+real	0m23.396s
+user	0m23.038s
+sys	0m0.357s
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/n.py <<'E'
+from pre import *
+P=sw.make_pairs(R)
+M=sw.mat('Data_Fig4_S10.mat'); x=M['NCs']; f=np.isfinite(x)
+print('D finite rest/mvt',f.sum(0),'both periods',(f.all(1)).sum(),'either',f.any(1).sum())
+for name,g in (('pairs adjacent rows',f.reshape(-1,2,2)),('halves',f.reshape(2,-1,2).transpose(1,0,2))):
+    print(name,'both targets',g.all(1).sum(0),'one',(g.sum(1)==1).sum(0))
+# minimal: exact zeros?
+print('zeros',(x==0).sum(0))
+t=time.time(); nc,sc,low=sw.noise_corr(R,S,P,sw.seed('fig4-noise-corr-rare'),nsur=400); print(time.time()-t)
+np.savez(os.environ['TMPDIR']+'/nc.npz',nc=nc,sc=sc.astype('f4'),low=low)
+# total counts
+tot=np.zeros((len(P),2,2,2))
+for k,(i,j) in enumerate(P):
+    for d in (0,1):
+        for w,p in enumerate(('rest','movement')):
+            a,b,q,z=sw.series(R,S,i,j,p,(d,)); tot[k,d,w]=len(a),len(b)
+np.save(os.environ['TMPDIR']+'/tot.npy',tot)
+for w in (0,1):
+    target=f.mean(0)[w]
+    m=low[:,:,w].ravel(); print('period',w,'D share',target.round(3),'R mean-count threshold giving it',np.quantile(m,1-target).round(2),'share at >=5,>=10',(m>=5).mean().round(3),(m>=10).mean().round(3),'total threshold',np.quantile(tot[:,:,w].min(-1).ravel(),1-target))
+    k=np.isfinite(nc[:,:,w])
+    def test(a,b):
+        return sw.ks_permutation(a,b)[1]
+    for nm,sel in [(f'mean>={h}',low[:,:,w]>=h) for h in (0,2,3,4,5,6,7,8,9,10,12)]+[(f'total>={h}',tot[:,:,w].min(-1)>=h) for h in (100,200,300,400,500)]:
+        a=nc[:,:,w][sel&k]; b=sc[:,:,w][sel&k]
+        lo,hi=np.percentile(b,[2.5,97.5]); print('  ',nm,len(a),'p',test(a,b).round(3),'sig %',(100*np.mean((a<lo)|(a>hi))).round(1), (a>hi).sum(),(a<lo).sum())
+from numpy import abs as A
+for w in (0,1):
+    a=x[f[:,w],w]; b=np.nan_to_num(M['cNCs'][f[:,w],w])
+    print('D',w,'right',sw.ks_permutation(a,b)[1],'left',sw.ks_permutation(-a,-b)[1],'abs',sw.ks_permutation(A(a),A(b))[1])
+E
+cat > $TMPDIR/d.py <<'E'
+from pre import *
+# detect on D stored functions
+n=np.zeros((len(L['area']),2))
+for i,r in enumerate(L['rt']):
+    for d in (0,1): n[i,d]=np.round(1500-1000*np.nanmedian(r[d]))
+o=dict(area=L['area'],sdf=L['sdf'],isi=L['isi'])
+for fit in ('control','all'):
+    q=sw.redetect(o,fit,n)
+    for k in ('inc','dec'):
+        a,b=q[k],L[k]; both=np.isfinite(a)&np.isfinite(b)
+        print(fit,k,'stored',np.isfinite(b).sum(),'recomputed',np.isfinite(a).sum(),'both',both.sum(),'equal',(a[both]==b[both]).sum(),'within 1',(abs(a[both]-b[both])<=1).sum(),'median abs diff',np.median(abs(a[both]-b[both])),'neither/agree on presence',(np.isfinite(a)==np.isfinite(b)).mean().round(4))
+# trials
+t=pd.concat([s['trials'].assign(f=f) for f,s in S.items() if s['trials'] is not None]); v=t[t.valid]
+print('valid',len(v),'rt<0',(v.rt<0).sum(),'rt<.1',(v.rt<.1).sum(),'rt>1',(v.rt>1).sum(),'md>1',(v.md>1).sum())
+print(v[(v.rt<0)|(v.md>1)][['f','rt','md']].to_string()[:1500])
+E
+cd $TMPDIR && (v/bin/python n.py > n.out 2>&1 & v/bin/python d.py > d.out 2>&1 & wait); cat n.out d.out
+```
+
+```
+D finite rest/mvt [332 372] both periods 242 either 462
+pairs adjacent rows both targets [119 125] one [ 94 122]
+halves both targets [104 123] one [124 126]
+zeros [0 0]
+1.2243762016296387
+period 0 D share 0.383 R mean-count threshold giving it 8.2 share at >=5,>=10 0.582 0.263 total threshold 394.0
+Traceback (most recent call last):
+  File "/tmp/claude-1001/n.py", line 26, in <module>
+    lo,hi=np.percentile(b,[2.5,97.5]); print('  ',nm,len(a),'p',test(a,b).round(3),'sig %',(100*np.mean((a<lo)|(a>hi))).round(1), (a>hi).sum(),(a<lo).sum())
+                                                                ^^^^^^^^^^^^^^^
+AttributeError: 'float' object has no attribute 'round'
+control inc stored 567 recomputed 585 both 547 equal 20 within 1 84 median abs diff 6.0 neither/agree on presence 0.9264
+control dec stored 312 recomputed 343 both 277 equal 6 within 1 47 median abs diff 8.0 neither/agree on presence 0.8718
+all inc stored 567 recomputed 556 both 555 equal 418 within 1 537 median abs diff 0.0 neither/agree on presence 0.9835
+all dec stored 312 recomputed 277 both 277 equal 216 within 1 266 median abs diff 0.0 neither/agree on presence 0.9556
+valid 23922 rt<0 52 rt<.1 67 rt>1 0 md>1 35
+              f        rt        md
+16   I_160719_5 -0.053330  0.389489
+24   I_170404_2 -0.129761  0.671867
+137  I_170515_1 -0.506634  0.865976
+[... 39 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i "s/'p',test(a,b).round(3)/'p',round(test(a,b),3)/" n.py && cat > e.py <<'E'
+from pre import *
+rt=[np.concatenate(r) for r in L['rt']]; a=np.concatenate(rt)
+print('D rt <0',(a<0).sum(),'of',len(a),'min',np.nanmin(a), 'records',sum((x<0).any() for x in rt))
+t=pd.concat([s['trials'].assign(f=f) for f,s in S.items() if s['trials'] is not None]); 
+b=t[t.rt<0]; print('all trials rt<0',len(b),'error',b.error.sum(),b[b.valid].f.value_counts().to_dict())
+used={f for r in R for f in r['files']}; print('valid & in used files',b[b.valid&b.f.isin(used)].shape[0], 'units in them',sum(any(f in set(b[b.valid].f) for f in r['files']) for r in R))
+print(b[b.valid][['start_time','cue_onset_time','movement_start_time','movement_stop_time']].head(4)); print(list(t.columns))
+v=t[t.valid&(t.rt>0)]; print('percentiles rt>0',np.percentile(v.rt,[0,1,50,99,100]))
+# matched dep record of the same
+for i,f in enumerate(L['fname']):
+    if 'I_170616_2' in f or 'I_170620_1' in f: print(f,L['ch'][i],[(len(x),(x<0).sum(),x.min().round(3)) for x in L['rt'][i]]); 
+E
+cat > w.py <<'E'
+from pre import *
+# trough times, on the first run
+W=sw.ap_widths(R,S); pickle.dump(W,open(os.environ['TMPDIR']+'/W.pkl','wb'))
+rate=24414.0625/1000
+area=np.array([r['area'] for r in R])
+tr={a:np.array([(np.argmin(W[i]['wave'])-30)/rate for i in range(len(R)) if W.get(i) and area[i]==a]) for a in sw.AREAS}
+lim={a:np.array([(12+np.argmin(W[i]['wave'][12:50])-30)/rate for i in range(len(R)) if W.get(i) and area[i]==a]) for a in sw.AREAS}
+for a in tr: print(a,'global trough pct',np.percentile(tr[a],[0,5,25,50,75,95,100]).round(2),'searched',np.percentile(lim[a],[0,5,25,50,75,95,100]).round(2),'within .1 ms of edge',np.mean((lim[a]<-.64)|(lim[a]>.72)).round(3))
+E
+(v/bin/python n.py > n.out 2>&1 & v/bin/python e.py > e.out 2>&1 & v/bin/python w.py > w.out 2>&1 & wait); cat n.out e.out w.out; date -u
+```
+
+```
+D finite rest/mvt [332 372] both periods 242 either 462
+pairs adjacent rows both targets [119 125] one [ 94 122]
+halves both targets [104 123] one [124 126]
+zeros [0 0]
+1.316396951675415
+period 0 D share 0.383 R mean-count threshold giving it 8.2 share at >=5,>=10 0.582 0.263 total threshold 394.0
+   mean>=0 742 p 0.0 sig % 7.8 31 27
+   mean>=2 625 p 0.0 sig % 7.5 22 25
+   mean>=3 530 p 0.01 sig % 7.5 16 24
+   mean>=4 477 p 0.0 sig % 7.8 14 23
+   mean>=5 432 p 0.005 sig % 7.2 12 19
+   mean>=6 361 p 0.013 sig % 7.2 11 15
+   mean>=7 309 p 0.028 sig % 7.4 9 14
+   mean>=8 292 p 0.025 sig % 7.5 9 13
+   mean>=9 254 p 0.077 sig % 8.3 8 13
+   mean>=10 195 p 0.163 sig % 6.7 5 8
+   mean>=12 135 p 0.475 sig % 6.7 1 8
+   total>=100 622 p 0.0 sig % 7.9 23 26
+   total>=200 481 p 0.02 sig % 6.4 12 19
+   total>=300 379 p 0.02 sig % 8.4 16 16
+[... 35 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/ks2.py <<'E'
+from pre import *
+M=sw.mat('Data_Fig4_S10.mat'); x=M['NCs']; f=np.isfinite(x)
+def two(a,sur):
+    n=sur.shape[1]; full=np.sort(sur[np.isfinite(sur)]); 
+    def D(q,ref):
+        g=np.sort(np.r_[q]); m=len(g)
+        Fr=np.searchsorted(ref,g,'right')/len(ref); Fl=np.searchsorted(ref,g,'left')/len(ref); i=np.arange(m)
+        return max((( i+1)/m-Fr).max(),(Fl-i/m).max())
+    t=D(a,full)
+    c=[]
+    for k in range(n):
+        q=np.sort(sur[:,k]); 
+        rest=np.sort(np.delete(sur,k,1).ravel()); c.append(D(q,rest))
+    return t,np.mean(np.array(c)>t),np.mean(np.array(c)>=t)
+for w,n in ((0,.07),(1,.388)):
+    print('D',w,'printed',n,'two-sided',two(x[f[:,w],w],np.nan_to_num(M['cNCs'][f[:,w],w])))
+z=np.load(os.environ['TMPDIR']+'/nc.npz'); nc,sc,low=z['nc'],z['sc'],z['low']
+for h in (0,8,10):
+  for w in (0,1):
+    k=np.isfinite(nc[:,:,w])&(low[:,:,w]>=h); print('R mean>=',h,w,k.sum(),two(nc[:,:,w][k],np.nan_to_num(sc[:,:,w][k])))
+# CCF peaks: printed p .975,.675,.998 are one-sided as text says
+# widths
+W=pickle.load(open(os.environ['TMPDIR']+'/W.pkl','rb')); from scipy.signal import resample
+area=np.array([r['area'] for r in R]); ani=np.array([r['animal'] for r in R]); ok=[i for i in range(len(R)) if W.get(i)]
+fs=24.4140625
+def wd(w,lo,hi,after,rng=None):
+    w=resample(w,len(w)*8); s0,s1=int((30+lo*fs)*8),int((30+hi*fs)*8); m=s0+np.argmin(w[s0:s1])
+    a,b=(m if after else 0),len(w)
+    if rng: a,b=max(a,m-int(rng*fs*8)),min(b,m+int(rng*fs*8))
+    return abs(a+np.argmax(w[a:b])-m)/fs/8
+for lo,hi in ((-.74,.82),(-.4,1.4),(0,1.4),(0,1.6),(-1.2,2.4)):
+  for rng in (None,.6,.8,1.,1.2):
+    for after in (1,0):
+      v=np.array([wd(W[i]['wave'],lo,hi,after,rng) for i in ok]); a=area[ok]
+      print((lo,hi),'max within',rng,'after' if after else 'any',{q:v[a==q].mean().round(3) for q in sw.AREAS},'p %.1g'%sw.ranksum(v[a=='GPi'],v[a=='VLa'])[1])
+print('up',{q:np.mean([W[i]['up'] for i in ok if area[i]==q]).round(2) for q in sw.AREAS})
+E
+cd $TMPDIR && time v/bin/python ks2.py
+```
+
+```
+D 0 printed 0.07 two-sided (0.06908132530120481, 0.07, 0.07)
+D 1 printed 0.388 two-sided (0.046720430107526856, 0.3875, 0.3875)
+R mean>= 0 0 742 (0.08451819407008077, 0.0, 0.0)
+R mean>= 0 1 742 (0.05323450134770891, 0.0275, 0.0275)
+R mean>= 8 0 292 (0.0790582191780822, 0.0425, 0.0425)
+R mean>= 8 1 324 (0.09033179012345682, 0.005, 0.005)
+R mean>= 10 0 195 (0.06855128205128203, 0.335, 0.335)
+R mean>= 10 1 246 (0.09832317073170732, 0.01, 0.01)
+(-0.74, 0.82) max within None after {'GPi': 0.264, 'VLa': 0.556} p 2e-28
+(-0.74, 0.82) max within None any {'GPi': 0.25, 'VLa': 0.467} p 7e-19
+(-0.74, 0.82) max within 0.6 after {'GPi': 0.245, 'VLa': 0.449} p 1e-26
+(-0.74, 0.82) max within 0.6 any {'GPi': 0.232, 'VLa': 0.394} p 2e-18
+(-0.74, 0.82) max within 0.8 after {'GPi': 0.248, 'VLa': 0.495} p 1e-26
+(-0.74, 0.82) max within 0.8 any {'GPi': 0.235, 'VLa': 0.432} p 1e-18
+(-0.74, 0.82) max within 1.0 after {'GPi': 0.251, 'VLa': 0.511} p 2e-26
+(-0.74, 0.82) max within 1.0 any {'GPi': 0.237, 'VLa': 0.449} p 8e-19
+(-0.74, 0.82) max within 1.2 after {'GPi': 0.252, 'VLa': 0.517} p 2e-26
+(-0.74, 0.82) max within 1.2 any {'GPi': 0.241, 'VLa': 0.45} p 8e-19
+(-0.4, 1.4) max within None after {'GPi': 0.263, 'VLa': 0.531} p 5e-28
+(-0.4, 1.4) max within None any {'GPi': 0.249, 'VLa': 0.447} p 3e-18
+[... 44 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 230,262p claims/schwab-2020.yaml; python3 - <<'E'
+t=open('paper/10.1371-journal.pbio.3000829.txt').read()
+i=t.find('Statistical testing'); 
+while i>0 and i<130000: print(i,t[i:i+2600],'\n---'); i=t.find('Statistical testing',i+50)
+i=t.find('We tested the distribution'); print(t.count('one-sided'),[t[max(0,m-200):m+200] for m in [i for i in range(len(t)) if t.startswith('one-sided',i)][:4]])
+E
+sed -n '/^- id: fig4-ccf-rare/,/^- id: table2-ccf/p' claims/schwab-2020.yaml
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/g.py <<'E'
+from pre import *
+# rest: rel events; surrogate variant 'inside' prototype timing; P count
+P=sw.make_pairs(R)
+from collections import Counter
+f=S['I_170616_2']; print(f['name'],f['trials'][['cue_onset_time','movement_start_time']].describe().round(1).to_string()[:400])
+# list one file's groups
+h=sw.open_nwb(S['I_160623_4']['asset'])
+def walk(g,p='',d=0):
+    for k in g:
+        if d<3: print(p+'/'+k, getattr(g[k],'shape','')) 
+        if hasattr(g[k],'keys') and d<2: walk(g[k],p+'/'+k,d+1)
+walk(h)
+print(list(h['general/extracellular_ephys/electrodes']))
+E
+cd $TMPDIR && v/bin/python g.py | head -150
+```
+
+```
+I_170616_2        cue_onset_time  movement_start_time
+count           108.0                125.0
+mean            459.6                483.7
+std             274.3                271.4
+min              14.4                 14.6
+25%             230.0                261.8
+50%             449.0                478.8
+75%             686.4                706.1
+max             956.1                955.3
+/acquisition 
+/acquisition/ElectricalSeries 
+/acquisition/ElectricalSeries/data (9504768, 16)
+/acquisition/ElectricalSeries/electrodes (16,)
+/acquisition/ElectricalSeries/starting_time ()
+/analysis 
+/file_create_date (1,)
+/general 
+/general/MPTPMetaData 
+/general/devices 
+/general/devices/DeviceEcephys 
+[... 62 more lines not kept]
+```
+
+**Agent**
+
+Everything I need is settled, so I'm editing the helper now.
+
+**Agent calls Bash**
+
+```bash
+cp entries/schwab-2020/schwab.py $TMPDIR/schwab.orig.py; cat > $TMPDIR/edit.py <<'E'
+p='entries/schwab-2020/schwab.py'; s=open(p).read()
+def r(a,b,n=1):
     global s
-    assert s.count(old)==1, old
-    s=s.replace(old,new)
+    assert s.count(a)==n,(s.count(a),a[:80]); s=s.replace(a,b)
+r("""- Surprise S = -log(P): the natural logarithm, and P the chance of as many spikes as the burst has, or more, in
+  its duration (Legendy and Salcman). Assumed, as these give the paper's mean durations of bursts and pauses;
+  base 10 and a count of intervals are variants (`bursts_pauses`).
+- Minimum detectable correlation c0: the paper gives no time course for the imposed correlation. `c0` puts it on a
+  number of neighbouring 1 ms lags, and the notebook takes the number whose c0, relative to the 95th percentile of
+  the surrogate peaks, comes nearest to the deposit's (assumption).
+""","""- Surprise S = -log(P): P is the chance that a Poisson train has as many spikes as the burst, or more, in the burst's
+  duration, which is Legendy and Salcman's definition of the measure (the Methods' reference 102). "log" is read as
+  the natural logarithm, its usual meaning without a base and that of MATLAB's `log`, the language of the paper's
+  scripts. Both are assumptions, as the paper gives no code; base 10 and a count of intervals are variants
+  (`bursts_pauses`).
+- Minimum detectable correlation c0: the paper gives no time course for the imposed correlation. `c0` puts it on a
+  number of neighbouring 1 ms lags. The number is found from the deposit alone: `stored_counts` recovers the expected
+  coincidence count of each deposited pair, and the notebook takes, per period, the number of lags whose simulated
+  c0 at those counts is nearest to the c0 stored for the same pairs (assumption).
+- Search for the trough of an action potential from 0.4 ms before to 1.4 ms after the stored spike time, as the
+  troughs lie 0.5 to 1.2 ms after it (`_width`; a choice, as the paper gives none; other windows are shown).
+""")
+r("            s['duration'] = raw['data'].shape[0] / s['rate']\n","""            s['duration'] = raw['data'].shape[0] / s['rate']
+            s['holds'] = sorted({f'{a}/{b}' for a in ('acquisition', 'processing', 'intervals', 'stimulus/presentation', 'analysis')
+                                 if a in f for b in f[a]} | {'electrodes: ' + c for c in e}
+                                | {'trials: ' + c for c in (g if g is not None else [])}
+                                | {'units: ' + c for c in (f['units'] if 'units' in f else [])})
+""")
+r('''file) and valid_b (per direction)."""''','''file) and valid_b (per direction). valid_c is valid with the trials whose movement starts before the cue counted
+    as errors."""''')
+r("""    g = [ok & (d == k) for k in (0, 1)]
+    t['valid_b']""","""    early = ok & ~(rt <= 0)
+    t['valid_c'] = early & ~_outlier(rt, [early]) & ~_outlier(md, [early])
+    g = [ok & (d == k) for k in (0, 1)]
+    t['valid_b']""")
+r('''(rows are waveforms); the spike is within 0.6 ms of its time."""''','''(rows are waveforms, with the spike time at sample 30
+    of 90). The minimum is searched from 0.4 ms before to 1.4 ms after the spike time, the maximum over the whole cut (1.2
+    ms before to 2.5 ms after)."""''')
+r("    lo, hi = 12 * up, 50 * up\n","    lo, hi = 20 * up, 64 * up\n")
+r("def series(R, S, i, j, period, dirs=(0, 1)):\n","def series(R, S, i, j, period, dirs=(0, 1), null=False):\n")
+r('''    trials, the length, and the time covered (ms)."""''','''    trials, the length, and the time covered (ms). null=True pairs trains that cannot be synchronous: the VLa train
+    is taken from the next trial, or, for whole recordings, moved by half the recording, end to start."""''')
+r("""            seg = [(o + WINDOW[period][0], 500) for o in t.movement_start_time.values]
+        for s0, D in seg:
+            for l, st in ((g, a['spikes'][x]), (v, b['spikes'][y])):
+                q = st[np""","""            seg = [(o + WINDOW[period][0], 500) for o in t.movement_start_time.values]
+        gs, vs = a['spikes'][x], b['spikes'][y]
+        if null and period == 'whole':
+            vs = np.sort((vs + D / 2000) % (D / 1000))
+        for k, (s0, D) in enumerate(seg):
+            for l, st, s0 in ((g, gs, s0), (v, vs, seg[(k + null) % len(seg)][0])):
+                q = st[np""")
+r("nsur=400, kind='GPi-VLa', threads=4):\n    \"\"\"CCFs (pairs by 41","nsur=400, kind='GPi-VLa', threads=4,\n         null=False):\n    \"\"\"CCFs (pairs by 41")
+r("series(R, S, *P[k], period, dirs)\n        if not","series(R, S, *P[k], period, dirs, null)\n        if not")
+r('''def ks_permutation(x, sur):
+    """Statistical testing, paragraph 2: x (n) against surrogates (n by sets). p is the share of control statistics
+    above the test statistic."""''','''def ks_left(x, y_sorted):
+    """The one-sided statistic the other way, large when x lies to the left of y."""
+    x = np.sort(x)
+    return max(0., (np.arange(1, len(x) + 1) / len(x) - np.searchsorted(y_sorted, x, side='right') / len(y_sorted)).max())
 
-rep('''    gives 132 and 186; the paper's records found in the dandiset are 199 and 165. 518 of the 547
-    units are in files the paper used.''','''    gives 132 and 186; the paper's records found in the dandiset are 199 and 165. That merge joins
-    some units the paper kept apart (47 of the 117 merged units spanning several files hold more
-    than one of the paper's records). 518 of the 547 units are in files the paper used. Taking the
-    rate over the length of the raw recording instead of the span of the spike train would leave out
-    2 more GPi units.''')
-rep('''    0.041), where the paper reports no difference; not in VLa (p = 0.53). With the paper's records
-    64.26 and 13.53.''','''    0.041), where the paper reports no difference; not in VLa (p = 0.53). With one record per
-    presumed neuron the animals do not differ in GPi (74.23 and 74.21, p = 0.69). With the paper's
-    records 64.26 and 13.53, with one record per presumed neuron 74.22 and 12.77.''')
-rep('''  notes: Mean trough-to-peak width 0.247 ms in GPi and 0.509 ms in VLa, 532 of 547 units measured,
-    rank sum p = 2.9e-37.''','''  notes: Mean trough-to-peak width 0.247 ms in GPi and 0.509 ms in VLa, 532 of 547 units measured,
-    rank sum p = 2.9e-37. One width is 0 and 9 reach the end of the 1.2 ms window; without them the
-    means are 0.249 and 0.499 ms (p = 1.9e-35). No file gives one channel id to two electrodes, so
-    each unit's channel names one electrode.''')
-rep('''    0.29); with the paper's records they do not (p = 0.19).''','''    0.29); they also differ with one record per presumed neuron (p = 0.013) and with one mean slope
-    per presumed neuron (p = 0.033), and not with the paper's records (p = 0.19). With every trial
-    aligned to a random time, the same slope test finds a significant slope in 98.4% of GPi and 99.0%
-    of VLa units, so the fractions do not show ramps beyond what noise in a smoothed function gives;
-    the paper's code uses the same test.''')
-rep('''    VLa matches the text's 94% but not Table 1's 88.1%; the criterion accepts either reading. With
-    alpha 0.0001 the fractions with an increase alone are 81.0% and 77.4%.''','''    VLa matches the text's 94% but not Table 1's 88.1%; the criterion accepts either reading. With
-    alpha 0.0001 the fractions with an increase alone are 81.0% and 77.4%. With every trial aligned
-    to a random time 62.3% of GPi and 70.8% of VLa units are responsive, so the data are well above
-    chance; with one record per presumed neuron the fractions are 100.0% and 98.4%.''')
-rep('''    within tolerance; the VLa values are below 65.3% and 68.8% by more than 10%, also with the paper's
-    records (54.1% and 61.4%).''','''    within tolerance; the VLa values are below 65.3% and 68.8% by more than 10%, also with the paper's
-    records (54.1% and 61.4%) and with one record per presumed neuron (50.1% and 60.3%). With random
-    alignment the detector finds a decrease in 25.2% (GPi) and 33.7% (VLa) of unit-directions and an
-    increase in 14.8% and 16.2%, so chance detections add mostly decreases.''')
-rep('''    outside tolerance. With the paper's records 69.0% and 81.2% (p = 0.00036), both within tolerance,
-    so the outcome depends on the selection of units.''','''    outside tolerance. With the paper's records 69.0% and 81.2% (p = 0.00036), both within tolerance,
-    so the outcome depends on the selection of units. With one record per presumed neuron 62.6% and
-    74.5% (p = 0.0023), VLa outside tolerance.''')
-rep('''    (1.50 spikes, p = 3.7e-18), both more than 10% below 3.89 and 1.75. With the paper's records 3.42
-    and 1.97.''','''    (1.50 spikes, p = 3.7e-18), both more than 10% below 3.89 and 1.75. With the paper's records 3.42
-    and 1.97, with one record per presumed neuron 2.13 and 1.34.''')
-rep('''    19 ms without significance (rank sum p = 0.079), and the VLa median is outside tolerance. In
-    Gaia the medians are equal (-48.5 and -48 ms). With the paper's records -49 and -85 ms (p =
-    0.004), which meets the criterion, so the outcome depends on the selection of units.''','''    19 ms without significance (rank sum p = 0.079, one-sided p = 0.04), and the VLa median is
-    outside tolerance. In Gaia the medians are equal (-48.5 and -48 ms). With one record per presumed
-    neuron -73 and -72 ms (p = 0.95), with one value per presumed neuron -47 and -53 ms (p = 0.44).
-    With the paper's records -49 and -85 ms (p = 0.004), which meets the criterion, so the outcome
-    depends on the selection of units.''')
-rep('''  notes: GPi decreases begin at a median of -29.5 ms (264) and VLa increases at -84 ms (369), rank
-    sum p = 0.00021. Gaia 0 against -95 ms (p = 0.0014), Isis -44 against -81 ms (p = 0.055); with
-    the paper's records -36 against -85 ms (p = 0.00069).''','''  notes: GPi decreases begin at a median of -29.5 ms (264) and VLa increases at -84 ms (369), rank
-    sum p = 0.00021. Gaia 0 against -95 ms (p = 0.0014), Isis -44 against -81 ms (p = 0.055); with
-    the paper's records -36 against -85 ms (p = 0.00069). The lag also holds with one record per
-    presumed neuron (-46.5 against -92 ms, p = 0.011) and with one value per presumed neuron (-1.5
-    against -71.2 ms, p = 0.00074), but there the GPi median is outside its tolerance, and on the
-    dandiset rule it is 0.2 ms inside it, so the match of the medians is fragile.''')
-rep('''    The paper itself gives -62 ms for GPi increases here and -76 ms in Table 1.''','''    The paper itself gives -62 ms for GPi increases here and -76 ms in Table 1. With one record per
-    presumed neuron VLa decreases come later (-8 against -92 ms, p = 0.0082), and with one value per
-    presumed neuron too (20.5 against -45 ms, p = 0.021). With random alignment the detector finds a
-    decrease in 33.7% of VLa unit-directions (44.2% in the data), with a median onset of -8 ms, so
-    many VLa decreases here may be chance detections, which would pull their median late.''')
-rep('''  notes: 95.4% of 392,933 comparisons conflict with gating (95.6% with the paper's records).''','''  notes: 95.4% of 392,933 comparisons conflict with gating (95.6% with the paper's records, 95.1%
-    with one record per presumed neuron).''')
-rep('''    chi-squared p = 1.7e-07; both fractions are more than 10% below 52.9% and 31.3%. With the paper's
-    records 48.2% and 26.8%.''','''    chi-squared p = 1.7e-07; both fractions are more than 10% below 52.9% and 31.3%. With the paper's
-    records 48.2% and 26.8%, with one record per presumed neuron 53.8% and 21.9% (p = 9.8e-09).''')
-rep('''    against a control median of 0.038). The part of the statement that correlations are rare holds;
-    the part that peaks are not larger than controls does not.''','''    against a control median of 0.038). The part of the statement that correlations are rare holds;
-    the part that peaks are not larger than controls does not. Keeping only pairs with an
-    approximate c0 of at most 0.3 leaves 332, 121 and 172 pairs (paper 427, 183 and 172) with KS p =
-    0.003, 0.333 and 0.025; one file per pair of presumed neurons gives 0.003, 0.627 and 0.037. The
-    significant peaks fall at lags spread over 0 to 10 ms, and GPi and VLa spikes share a sample as
-    often as independent trains would (11,376 against 11,435 expected), so shared artefacts do not
-    explain the excess. Spike times are at the sample resolution (24414.0625 Hz) in every file.''')
-rep('''  - The paper's exclusion of pairs with a minimum detectable correlation above 0.3 was not applied
-    (its simulation is not in the deposit), so more pairs enter (338 against 427 in the paper, from a
-    different unit selection).''','''  - The paper's exclusion of pairs with a minimum detectable correlation c0 above 0.3 is not applied
-    in the main test, which the criterion fixed before the analysis; the paper's simulation is not in
-    its deposit. It is shown as a variant, with c0 approximated by a simulation on the CCF counts
-    (independent Poisson counts at the pair's expected count, plus an injected peak).''')
-rep('''    39 and 33 during movement, p = 0.56), as the paper reports.''','''    39 and 33 during movement, p = 0.56), as the paper reports. Spike counts drift with trial time
-    in many units (VLa 36.1% and 38.3% of pair-targets, Spearman p < 0.05), but with counts linearly
-    detrended the excess remains (9.3% and 9.7% significant, KS p < 0.001), and so it does against
-    each pair-target's own shuffles (10.8% and 14.2%) and with one file per pair of presumed neurons
-    (KS p < 0.001).''')
-rep('''    paper, and 50.7% of pairs show a change after burst onsets against 11.6% in the paper, so the
-    detection and the per-pair test differ from the paper's.''','''    paper, and 50.7% of pairs show a change after burst onsets against 11.6% in the paper. The same
-    per-pair test on the shifted controls gives 47.5%, 47.8% and 47.0%, so the test as the Methods
-    describe it is at chance here, and the paper's per-pair test must differ. Computed as Fig5_S14.m
-    does (each pair in percent of its baseline, band shifted over 0 to 800 ms), the population rate
-    does not fall below the band either (lowest 98.1%, 98.4% and 96.9%).''')
-rep('''    paper's implementation is not in its deposit (Fig5_S14.m plots stored results).''','''    paper's implementation is not in its deposit (Fig5_S14.m plots stored averages and builds the
-    control band; it holds no burst detector and no per-pair test).''')
-rep('''  - A first run used log10 in the surprise and gave bursts far longer than the paper's; the natural
-    log, as in the Methods' formula in the paper's MATLAB, was then used. The claim's outcome was not
-    significant in both runs.''','''  - A first run used log10 in the surprise and gave bursts far longer than the paper's; the natural
-    log, as in the Methods' formula in the paper's MATLAB, was then used. The notebook shows the
-    durations with log10 (bursts 254.0 ms, pauses 237.0 ms) as a variant.''')
+
+def ks_permutation(x, sur, two_sided=False):
+    """Statistical testing, paragraph 2: x (n) against surrogates (n by sets). p is the share of control statistics
+    above the test statistic. The Methods' statistic is one-sided, for a shift to the right; two_sided takes the larger of the
+    two directions."""''')
+r("    test = ks_right(x, allv)\n","    test = max(ks_right(x, allv), ks_left(x, allv)) if two_sided else ks_right(x, allv)\n")
+r("""        ctl[k] = max(0., (cnt / (N - m) - np.arange(m) / m).max())
+""","""        ctl[k] = max(0., (cnt / (N - m) - np.arange(m) / m).max())
+        if two_sided:
+            below = np.searchsorted(full, q, side='right') - np.searchsorted(q, q, side='right')
+            ctl[k] = max(ctl[k], (np.arange(1, m + 1) / m - below / (N - m)).max())
+""")
+r("def c0(lam, seed_, shape=2, nsim=400):","""def stored_counts():
+    \"\"\"Per period, for the deposited pairs with a CCF: the expected number of coincidences per 1 ms lag, (GPi spikes)(VLa
+    rate), and the stored c0. A surrogate CCF is a count divided by that number, so its values at one lag differ
+    between surrogates by multiples of its inverse, which gives the number. c0 is stored before pairs above 0.3 are left out, for
+    more pairs than have a CCF; those at or below 0.3 are as many and in the same order. Also the largest departure from a multiple.\"\"\"
+    x, y = mat('Data_Fig4_S10.mat'), mat('Data_S11.mat')
+    out = {}
+    for e, p in enumerate(PERIODS):
+        c = x['CCF'][e]
+        k = np.isfinite(c).all(0) & (np.abs(c).sum(0) > 0)
+        v = np.sort(x['cCCF'][e][20][k] if x['cCCF'][e].shape[0] == 41 else x['cCCF'][e][:, 20][:, k].T, 1).astype(float)
+        d = np.diff(v, axis=1)
+        d[d < 1e-8] = np.inf
+        step = np.array([np.median(q[q < 1.5 * q.min()]) for q in d])
+        m = (v - v[:, :1]) / step[:, None]
+        z = y['c0'][e][y['c0'][e] <= .3]
+        assert len(z) == k.sum()
+        out[p] = 1 / step, z, float(np.abs(m - np.round(m)).max())
+    return out
+
+
+def c0(lam, seed_, shape=2, nsim=400):""")
+r("def triggered(R, S, P, seed_, log='ln', count='spikes', rest_only=False, surrogate='shuffle', align='movement', nsur=400,\n              threads=4):","def triggered(R, S, P, seed_, log='ln', count='spikes', rest_only=False, surrogate='shuffle', align='movement', nsur=400,\n              threads=4, inside=False):")
+r('''    periods that are left out of the search for events."""''','''    periods that are left out of the search for events. inside drops a shuffled event that lands outside the rest segment it
+    is moved to, which happens when that segment is shorter."""''')
+r("""                    x = ref[good[perm[pos]]] + rel
+""","""                    to = good[perm[pos]]
+                    x = ref[to] + rel
+                    if inside:
+                        x = x[(x >= A[to]) & (x <= B[to])]
+""")
+open(p,'w').write(s)
+E
+python3 $TMPDIR/edit.py; python3 -c "
+import scipy.io" 2>/dev/null; cat > $TMPDIR/h.py <<'E'
+from pre import *
+x=sw.mat('Data_Fig4_S10.mat'); print([q.shape for q in x['CCF']],[q.shape for q in x['cCCF']])
+r=sw.stored_counts(); L0,_=pickle.load(open(os.environ['TMPDIR']+'/lam.pkl','rb'))
+for p in r: print(p,len(r[p][0]),np.allclose(r[p][0],L0[p]),r[p][2])
+print(sw.ks_permutation(x['NCs'][np.isfinite(x['NCs'][:,0]),0],np.nan_to_num(x['cNCs'][np.isfinite(x['NCs'][:,0]),0]),True))
+e=sw.load_emg('G'); print('EMG',e[2][[0,-1]], sw.load_emg('I')[2][[0,-1]])
+E
+cd $TMPDIR && v/bin/python h.py
+```
+
+```
+Exit code 1
+[(41, 432), (41, 432), (41, 432)] [(432, 41, 400), (432, 41, 400), (432, 41, 400)]
+Traceback (most recent call last):
+  File "/tmp/claude-1001/h.py", line 3, in <module>
+    r=sw.stored_counts(); L0,_=pickle.load(open(os.environ['TMPDIR']+'/lam.pkl','rb'))
+  File "entries/schwab-2020/schwab.py", line 770, in stored_counts
+    v = np.sort(x['cCCF'][e][20][k] if x['cCCF'][e].shape[0] == 41 else x['cCCF'][e][:, 20][:, k].T, 1).astype(float)
+                                                                        ~~~~~~~~~~~~~~~~~~~^^^^^^
+IndexError: boolean index did not match indexed array along axis 1; size of axis is 400 but size of corresponding boolean axis is 432
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/ed2.py <<'E'
+p='entries/schwab-2020/schwab.py'; s=open(p).read()
+a="v = np.sort(x['cCCF'][e][20][k] if x['cCCF'][e].shape[0] == 41 else x['cCCF'][e][:, 20][:, k].T, 1).astype(float)"
+assert a in s; s=s.replace(a,"v = np.sort(x['cCCF'][e][k, 20].astype(float), 1)                # pairs by surrogates, at lag 0")
+open(p,'w').write(s)
+E
+python3 $TMPDIR/ed2.py; cd $TMPDIR; v/bin/python h.py
+cat > i.py <<'E'
+from pre import *
+P=sw.make_pairs(R)
+t=time.time(); sw.triggered(R,S,P[:2],0,nsur=2); print('compile',time.time()-t)
+t=time.time(); C=sw.ccfs(R,S,P[:40],'whole',1); print('40 whole',time.time()-t)
+t=time.time(); C=sw.ccfs(R,S,P[:40],'whole',1,null=True); print('40 null',time.time()-t,len(C['ccf'])); C=sw.ccfs(R,S,P[:40],'rest',1,null=True); print(len(C['ccf']))
+for kw in ({},dict(inside=True)):
+    t=time.time(); x=sw.triggered(R,S,P[:40],1,nsur=100,**kw); print('trig',time.time()-t,[sw.first_below(q['ta'].mean(0),q['sur'])[:2] for q in x])
+E
+v/bin/python i.py
+```
+
+```
+[(41, 432), (41, 432), (41, 432)] [(432, 41, 400), (432, 41, 400), (432, 41, 400)]
+whole 427 True 2.2140511646284722e-10
+rest 183 True 1.3073986337985843e-12
+movement 172 True 3.723243935382925e-12
+(0.06910348159555513, 0.07, 0.07317540840051935)
+EMG [-0.50036735  0.50036735] [-0.50036735  0.50036735]
+compile 2.068847179412842
+40 whole 7.164208650588989
+40 null 4.0443055629730225 39
+37
+trig 1.1788225173950195 [(None, None), (None, None), (62, None)]
+trig 1.1293952465057373 [(None, None), (None, None), (68, None)]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 34 40 | cut -c1-900; date -u
+```
+
+```
+#### [34] markdown 
+### Ramps in the hold period
+
+Claim `hold-period-ramps`. "The firing rate of most units ramps during the start-position hold period (97% of GPi and 98% of VLa units with a significant linear trend); slopes are distributed symmetrically around zero (49% positive, 51% negative), without a difference between GPi and VLa (rank sum p = 0.29)."
+
+#### [35] code ['claim:hold-period-ramps']
+def ramps(b, lo, hi, area):
+    sig = (lo > 0) | (hi < 0)
+    out = {a: sig[area == a].any(1).mean() * 100 for a in sw.AREAS}
+    out["x"] = (b[sig] > 0).mean() * 100
+    p, n = ((b > 0) & sig).any(1), ((b < 0) & sig).any(1)
+    out["y"] = 100 * (p & ~n).sum() / ((p ^ n).sum())
+    out["all"] = sw.ranksum(b[area == "GPi"].ravel(), b[area == "VLa"].ravel())[1]
+    out["sig"] = sw.ranksum(np.where(sig, b, np.nan)[area == "GPi"].ravel(), np.where(sig, b, np.nan)[area == "VLa"].ravel())[1]
+    out["mean"] = [round(np.nanmean(b[area == a]), 2) for a in sw.AREAS]
+    out["chi"] = sw.chi2([[((b > 0) & sig)[area == a].sum(), ((b < 0) & sig)[area == a].sum()] for a in sw.AREAS])[1]
+    out["both"] = int((p & n).sum())
+    return out
+def show(k, r):
+    print(f"{k:34s} units with a slope: GPi {r['GPi']:.1f}%, VLa {r['VLa']:.1f}%; positive (x) {r['x']:.1f}% of slopes, (y) {r['y']:.1f}% of one-sign units ({r['both']} have both); "
+[... 47 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/nbed.py <<'E'
+import json,sys
+class NB:
+    def __init__(s,p): s.p=p; s.raw=open(p).read(); s.nb=json.loads(s.raw); s.c=s.nb['cells']
+    def src(s,c): return ''.join(c['source'])
+    def set(s,c,t): c['source']=t.splitlines(True)
+    def tag(s,t): 
+        l=[c for c in s.c if t in c['metadata'].get('tags',[])]; assert len(l)==1,(t,len(l)); return l[0]
+    def rep(s,c,a,b,n=1):
+        t=s.src(c); assert t.count(a)==n,(t.count(a),a[:90]); s.set(c,t.replace(a,b))
+    def after(s,c,cell): s.c.insert(s.c.index(c)+1,cell)
+    def find(s,x):
+        l=[c for c in s.c if x in s.src(c)]; assert len(l)==1,(x,len(l)); return l[0]
+    def new(s,kind,text,tags=()):
+        import hashlib
+        d=dict(cell_type=kind,id=hashlib.md5(text.encode()).hexdigest()[:8],metadata=dict(tags=list(tags)) if tags else {},source=text.splitlines(True))
+        if kind=='code': d.update(execution_count=None,outputs=[])
+        return d
+    def save(s): open(s.p,'w').write(json.dumps(s.nb,indent=1,ensure_ascii=False)+'\n')
+E
+cp entries/schwab-2020/*.ipynb $TMPDIR/; python3 - <<'E'
+import json;n=json.load(open('entries/schwab-2020/pairs.ipynb'));print(n['nbformat'],n['nbformat_minor'],n['cells'][1].keys());r=open('entries/schwab-2020/pairs.ipynb').read();print(json.dumps(n,indent=1,ensure_ascii=False)+'\n'==r)
+E
+cat > $TMPDIR/u.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from nbed import NB
+n=NB('entries/schwab-2020/units_and_responses.ipynb'); c=n.c
+# early trials
+t4=n.find('Sessions without a trial table:')if 0 else [x for x in c if 'print("Targets:"' in n.src(x)][0]
+f=n.new('code','''# What the files hold: groups, and columns of the electrode, trial and unit tables, over every pre-MPTP file
+from collections import Counter
+hold = Counter(k for s in S.values() for k in s["holds"])
+print(f"Contents of the {len(S)} pre-MPTP files, with the number of files that have each:")
+for part in ("acquisition", "processing", "intervals", "stimulus", "analysis", "electrodes", "trials", "units"):
+    print(f"  {part}:", {k.split("/", 1)[-1].split(": ")[-1]: v for k, v in sorted(hold.items()) if k.startswith(part)})
+print("Names with stim, SCP or map:", [k for k in hold if any(w in k.lower().replace("stimulus/", "") for w in ("stim", "scp", "map"))])''',['sanity'])
+n.after(t4,f)
+g=n.tag('finding-no-return-times')
+n.after(g,n.new('code','''# Trials whose movement starts before the go cue
+e = pd.concat([s["trials"].assign(f=f) for f, s in S.items() if s["trials"] is not None])
+e = e[e.rt <= 0]
+print(f"{len(e)} trials in {e.f.nunique()} files have movement_start_time before cue_onset_time, by animal {e.f.str[0].value_counts().to_dict()}; with an error_onset_time: {int(e.error_onset_time.notna().sum())}")
+print(f"{int(e.valid.sum())} of them pass the paper's outlier rule, by file: {e[e.valid].f.value_counts().to_dict()}; in files with units of the paper: {int((e.valid & e.f.isin(used_files)).sum())}; in sessions of the deposit's behaviour table: {int((e.valid & e.f.isin(M.f)).sum())}")
+print("Examples:"); print(e[e.valid][["f", "cue_onset_time", "movement_start_time", "movement_stop_time"]].head(3).round(3).to_string(index=False))
+print(f"Smallest reaction time stored in the deposit: {min(np.min(x) for r in L['rt'] for x in r):.3f} s")''',['finding-movement-before-cue']))
+# variants
+v=[x for x in c if 'jobs = [(R, {})' in n.src(x)][0]
+n.rep(v,'A["D"] = L\n','''A["D"] = L
+twice = np.array([r["files"] == ["G_140728_1"] and r["ch"] == 2 and r["area"] == "GPi" for r in R])
+A["R once"] = sw.subset(A["R"], ~twice)
+print("GPi units left out as the second record of one neuron:", twice.sum())
+''')
+n.rep(v,'"R as deposit", "000947 units"]\n','"R as deposit", "R once", "000947 units"]\n')
+n.rep(n.find('| 000947 units | R'),"| 000947 units |","| R once | R without channel 2 of G_140728_1, the second record of one GPi neuron (see the problems below) |\n| 000947 units |")
+for tag,q in (('claim:directional-units','A[k]) for k in ("R", "D", "R cue both", "R valid b", "R fit all", "R as deposit", "000947 units")'),
+              ('claim:figs6b-form-consistent-across-directions','"R fit all", "R as deposit", "000947 units"'),('claim:figs8df-ten-percent-latencies','"R fit all", "R as deposit", "000947 units"'),('claim:figs8ac-preferred-direction-latencies','"R fit all", "R as deposit", "000947 units"')):
+    n.rep(n.tag(tag),q,q.replace('"R as deposit", ','"R as deposit", "R once", '))
+# detection fidelity
+d=n.tag('finding-deposit-methods')
+n.set(d,n.src(d)+'''
+# the detection run on the deposit's own mean functions, against its stored onsets
+nq = np.round(np.array([[1500 - 1000 * np.nanmedian(x) for x in r] for r in L["rt"]]))
+for fit, t in (("all", "-1500 ms to the cue"), ("control", "the 700 ms of the Methods")):
+    o = sw.redetect(dict(area=L["area"], sdf=L["sdf"], isi=L["isi"]), fit, nq)
+    for k, w in (("inc", "increases"), ("dec", "decreases")):
+        a, b = o[k], L[k]
+        both = np.isfinite(a) & np.isfinite(b)
+        print(f"Deposit's functions, trend over {t}, {w}: {np.isfinite(b).sum()} stored, {np.isfinite(a).sum()} found, {both.sum()} in both; of these {np.mean(a[both] == b[both]):.1%} have the stored onset, {np.mean(abs(a[both] - b[both]) <= 1):.1%} within 1 ms")''')
+# widths
+w=n.tag('claim:table1-ap-width')
+n.rep(w,'x = get("mean_any")\n','x = get("mean_after")\n'); n.rep(w,'"   (a)(ii), {a}:','"   (a)(i), {a}:') if '"   (a)(ii), {a}:' in n.src(w) else n.rep(w,'(a)(ii), {a}','(a)(i), {a}')
+n.rep(w,'for lo, hi in ((-.4, .8), (-.4, 1.2), (-.8, 1.6), (-1.2, 2.4)):','''trough = np.array([(np.argmin(W[i]["wave"]) - 30) / 24.4140625 if ok[i] else np.nan for i in range(len(R))])
+for a in sw.AREAS:
+    q = trough[(area == a) & ok]
+    print(f"Time of the lowest point of the mean waveform after the stored spike time, {a}: percentiles 0, 5, 25, 50, 75, 95, 100 {np.percentile(q, [0, 5, 25, 50, 75, 95, 100]).round(2)} ms; outside the searched -0.4 to 1.4 ms: {np.sum((q < -.4) | (q > 1.4))} of {len(q)}")
+print("Other windows for the whole waveform, or for the minimum alone (maximum up to 2.46 ms after the spike time):")
+for lo, hi in ((-.4, 1.2), (-.4, 1.6), (-.4, 2.), (-1.2, 2.4)):''')
+n.set(w,n.src(w)+'''
+def minimum_in(w, lo, hi, after):
+    w = resample(w, len(w) * up)
+    a = int((30 + lo * 24.4140625) * up)
+    m = a + np.argmin(w[a:int((30 + hi * 24.4140625) * up)])
+    return abs((m + np.argmax(w[m:]) if after else np.argmax(w)) - m) / (24.4140625 * up)
+for lo, hi in ((-.74, .82), (0, 1.4), (-.4, 1.8), (-1.2, 2.4)):
+    for after in (True, False):
+        print(line(f"   minimum in {lo} to {hi} ms, {'after the minimum' if after else 'largest'}", np.array([minimum_in(W[i]["wave"], lo, hi, after) if ok[i] else np.nan for i in range(len(R))])))''')
 # behaviour
-i=s.find('- claim: behavior-rt-mt'); j=s.find('- claim: figs3-emg-onset')
-s=s[:i]+'''- claim: behavior-rt-mt
-  outcome: reproduced
-  notebook: reproduce_schwab_2020.ipynb
-  output: claim:behavior-rt-mt
-  notes: In the 165 files that hold the units analysed, reaction times differ neither between the
-    animals (F = 0.02, p = 0.89) nor between directions (F = 0.69, p = 0.41), and movement durations
-    are longer to the right target (Gaia 0.273 against 0.216 s, Isis 0.195 against 0.174 s; p =
-    5.8e-38) and longer in Gaia (p = 7.3e-56). Over all 250 pre-MPTP files with trials reaction times
-    differ between the animals (F = 15.19, p = 0.00011); over the files of the paper's records they do
-    not (F = 3.79, p = 0.053). The paper also reports a significant animal by direction interaction
-    for reaction times (p = 0.002), which is not part of the claim; here p = 0.12.
-  deviations:
-  - The first version used all 250 pre-MPTP files with trials, including files with motor cortex,
-    SMA or VLp units only, and gave a reaction-time difference between the animals. After round 1 the
-    test was restricted to the 165 files with units of the dandiset rule, the files of the paper's
-    data as the dandiset identifies them; the outcome changed from partially reproduced to
-    reproduced. All files and the files of the paper's records are shown as variants.
-  - Movement durations exist for 20 of the 91 Gaia files used.
-  - The observations are file and direction medians (330 for RT); the paper's ANOVA has 452 error
-    degrees of freedom and does not say what its observations are.
-'''+s[j:]
-rep('''  notes: The stimulation mapping (responses to GPi, SCP and motor cortex stimulation along electrode
-    tracks) is not in the dandiset, which holds task recordings only, nor in the Dryad deposit. The
-    files give electrode coordinates and location labels, which do not test the claim.''','''  notes: The stimulation mapping (responses to GPi, SCP and motor cortex stimulation along electrode
-    tracks) is not in the dandiset, which holds task recordings only, nor in the Dryad deposit. The
-    files give electrode coordinates and location labels, which do not test the claim. As a proxy
-    the notebook compares electrodes labelled VLa and VLp. VLa electrodes lie anterior of VLp ones in
-    both animals (p = 6.4e-10 and 5.5e-58) and, by the coordinates as described (ventral positive),
-    ventral of them (p = 1.8e-11 and 2e-27), where the claim places VLa dorsal. The files do not say
-    how the labels were assigned.''')
-rep('''- kind: paper_inconsistency''','''- kind: metadata_insufficient
-  statement: The electrode table's coordinates relative to the anterior commissure (acx_y, acx_z) put
-    the electrodes labelled VLa ventral of those labelled VLp, if z is ventral positive as the column
-    description says, where the paper places VLa dorsal of VLp. The files do not say how the VLa and
-    VLp labels were assigned, so it cannot be told whether the description of the z axis or the
-    labels differ from the paper.
-- kind: paper_inconsistency''')
-open(P,'w').write(s)
-PYEOF
-python $TMPDIR/w/att.py && python -c "import yaml; yaml.safe_load(open('attempts/000947-schwab-2020-01.yaml')); print('ok')"
+b=n.tag('claim:behavior-rt-mt')
+n.rep(b,'''rows = []
+for f, s in S.items():
+    t = s["trials"]
+    if t is not None:
+        for d in (0, 1):
+            x = t[t.valid & (t.d == d)]
+            if len(x):
+                rows.append(''','''def table(valid):
+    rows = []
+    for f, s in S.items():
+        t = s["trials"]
+        for d in (0, 1) if t is not None else ():
+            x = t[t[valid] & (t.d == d)]
+            if len(x):
+                rows.append(''')
+n.rep(b,'B = pd.DataFrame(rows)\n','    return pd.DataFrame(rows)\nB, Bc = table("valid"), table("valid_c")\n')
+n.rep(b,'"all pre-MPTP sessions": B}','"all pre-MPTP sessions": B,\n        "sessions of the deposit\'s table, trials that start before the cue left out": Bc[Bc.f.isin(M.f)], "all pre-MPTP sessions, trials that start before the cue left out": Bc}')
+e=n.tag('claim:behavior-error-rates')
+n.rep(e,'b=(~t.valid_b).mean() * 100)','b=(~t.valid_b).mean() * 100, c=(~t.valid_c).mean() * 100)')
+n.rep(e,'outliers per direction {g.b.mean():.2f}%"','outliers per direction {g.b.mean():.2f}%, with starts before the cue as errors {g.c.mean():.2f}%"')
+m=n.tag('claim:figs3-emg-onset')
+n.rep(m,'median cue {cue:.0f} ms, muscles {names}"','median cue {cue:.0f} ms, trace from {t[0] * 1000:.0f} to {t[-1] * 1000:.0f} ms, so {cue - t[0] * 1000:.0f} ms of control before the cue and not 700, muscles {names}"')
+n.save()
+E
+python3 $TMPDIR/u.py
 ```
 
 ```
+4 5 dict_keys(['cell_type', 'execution_count', 'id', 'metadata', 'outputs', 'source'])
+True
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/p.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from nbed import NB
+n=NB('entries/schwab-2020/pairs.ipynb'); c=n.c
+x=[q for q in c if n.src(q).startswith('import os, time, warnings')][0]
+n.rep(x,'P, PG = sw.make_pairs(R), sw.make_pairs(R, "GPi-GPi")\n','P, PG = sw.make_pairs(R), sw.make_pairs(R, "GPi-GPi")\nown = sw.records_own(S)                                           # variant: every unit of 000947 that meets the Methods\' minima\nPO = sw.make_pairs(own)\n')
+s=[q for q in c if '# D: the deposit\'s stored CCFs' in n.src(q)][0]
+n.set(s,n.src(s)+'''
+# where the pairs that are missing in R come from: pairs of units with a file in common, by the paper's own list and by 000947
+F = [dict(files=f.split("/"), area=a, animal=k, ch=c) for f, a, k, c in zip(L["fname"], L["area"], L["animal"], L["ch"])]
+PL = sw.make_pairs(F)
+print(f"GPi-VLa pairs: {len(PL)} from the {len(F)} units of the paper's list, {len(P)} from the {len(R)} found in 000947, {len(PO)} from 000947's own {len(own)} units, and {len(nc['NCs']) // 2} in the deposit's noise correlations; GPi-GPi pairs {len(sw.make_pairs(F, 'GPi-GPi'))} from the list and {len(PG)} from R")
+print("Units by area: list", {a: int((L["area"] == a).sum()) for a in sw.AREAS}, "000947's own", {a: sum(r["area"] == a for r in own) for a in sw.AREAS})''')
+k=n.tag('claim:ccf-sensitivity')
+src=n.src(k); a=src.index('# The width of the imposed'); b=src.index('for k in SEEDS:')
+src=src[:a]+'''# The width of the imposed correlation is not in the paper. It is found from the deposit alone: each deposited pair's expected
+# coincidence count comes out of its surrogates, c0 is simulated at that count, and compared with the c0 stored for the same pair.
+ST = sw.stored_counts()
+print("Deposited pairs: expected coincidences per 1 ms lag, percentiles 10, 50, 90:", {p: np.percentile(v[0], [10, 50, 90]).round(0) for p, v in ST.items()}, "| largest departure of a surrogate from a whole count", f"{max(v[2] for v in ST.values()):.1g}")
+FIT = {}
+for n in (1, 2, 3, 4, 5, 6, 8, 11):
+    q = {p: np.log(sw.c0(ST[p][0], sw.seed("ccf-sensitivity") + e, n) / ST[p][1]) for e, p in enumerate(sw.PERIODS)}
+    FIT[n] = {p: np.median(v) for p, v in q.items()}
+    print(f"D, correlation on {n:2d} lags, log of simulated over stored c0, median (SD):", {p: f"{np.median(v):.3f} ({v.std():.3f})" for p, v in q.items()})
+WIDTH = {p: min(FIT, key=lambda n: abs(FIT[n][p])) for p in sw.PERIODS}
+l, z, _ = ST["whole"]
+cut = np.quantile(l, [0, .25, .5, .75, 1])
+sim = sw.c0(l, sw.seed("ccf-sensitivity"), WIDTH["whole"])
+print(f"Whole recordings, {WIDTH['whole']} lags, median log ratio by quarter of the counts:", [round(np.median(np.log(sim / z)[(l >= a) & (l <= b)]), 3) for a, b in zip(cut[:-1], cut[1:])], "| at the deposit's counts it gives c0 at 90, 50, 10% of pairs", np.percentile(sim, [90, 50, 10]).round(3) * 100, "%, stored", np.percentile(z, [90, 50, 10]).round(3) * 100, "%")
+print("Lags taken:", WIDTH)
+C0 = {}
+for n in (1, 2, 3, 4, 5, 6, 8, 11):
+    C0[n] = {p: sw.c0(C[p]["lam"], sw.seed("ccf-sensitivity") + e, n) for e, p in enumerate(sw.PERIODS)}
+    a = C0[n]["whole"]; b = a[a <= .3]
+    print(f"R, correlation on {n:2d} lags, whole recordings, c0 at 90, 50, 10% of pairs: kept pairs (n = {len(b)}) {np.percentile(b, [90, 50, 10]).round(4) * 100}%, all pairs (n = {len(a)}) {np.percentile(a, [90, 50, 10]).round(4) * 100}%")
+CT = {p: C0[WIDTH[p]][p] for p in sw.PERIODS}
+KEEP = {p: CT[p] <= .3 for p in sw.PERIODS}
+print("Pairs kept:", {p: f"{KEEP[p].sum()} of {len(KEEP[p])}" for p in sw.PERIODS})
+'''+src[b:]
+src=src.replace('sw.seed("ccf-sensitivity", k), WIDTH)','sw.seed("ccf-sensitivity", k), WIDTH["whole"])').replace('C0[WIDTH]["whole"][k]','CT["whole"][k]').replace('C0[WIDTH][p][KEEP[p]]','CT[p][KEEP[p]]')
+assert 'C0[WIDTH]' not in src
+n.set(k,src)
+q=n.find('Q = {("R", k)')
+n.rep(q,'for n in (2, 11):\n','for n in (2, 4, 5, 11):\n')
+n.rep(q,'for a in "GI":\n    Q[f"R, {a}", 0]','''once = lambda ps: np.array([not (R[i]["files"] == ["G_140728_1"] and R[i]["ch"] == 2) for i, _ in ps])
+Q["R, one GPi neuron counted once", 0] = {p: sw.summary(C[p]["ccf"], C[p]["sur"], keep=KEEP[p] & once(C[p]["pairs"])) for p in sw.PERIODS}
+co = {p: sw.ccfs(own, S, PO, p, sw.seed("fig4-ccf-rare") + j) for j, p in enumerate(sw.PERIODS)}
+Q["000947 units", 0] = {p: sw.summary(co[p]["ccf"], co[p]["sur"], keep=sw.c0(co[p]["lam"], sw.seed("ccf-sensitivity") + e, WIDTH[p]) <= .3) for e, p in enumerate(sw.PERIODS)}
+null = run(P, null=True)                                          # trains that cannot be synchronous
+Q["null, trains out of step", 0] = {p: sw.summary(null[p]["ccf"], null[p]["sur"], keep=sw.c0(null[p]["lam"], sw.seed("ccf-sensitivity") + e, WIDTH[p]) <= .3) for e, p in enumerate(sw.PERIODS)}
+for a in "GI":
+    Q[f"R, {a}", 0]''')
+d=n.tag('claim:ccf-direction-specific')
+n.rep(d,'+ 10 + d, WIDTH) <= .3','+ 10 + d, WIDTH["movement"]) <= .3')
+# GPi pairs
+g=n.tag('claim:figs12-gpi-gpi-synchrony-low')
+src=n.src(g)
+src=src.replace('''    return x, o, int(((m < x["lo"]) | (m > x["hi"])).sum()), m
+def line(name, x, o, out):
+''','''    y = sw.summary(ccf, sur, slice(15, 26), keep=~o)                # variant: the band made again without the outliers
+    x["again"] = y["out"]
+    return x, o, int(((m < x["lo"]) | (m > x["hi"])).sum()), m
+def line(name, x, o, out):
+''').replace('without them outside at {out} lags")','without them outside at {out} lags (band made again without them: {x[\'again\']})")')
+a=src.index('for k in SEEDS:'); b=src.index('D12 = sw.load_ccf')
+src=src[:a]+'''twice = lambda i, j: R[i]["files"] == ["G_140728_1"] and {R[i]["ch"], R[j]["ch"]} == {1, 2}    # one neuron, not a pair
+print("GPi-GPi pairs:", len(PG), "of which one neuron listed twice:", sum(twice(i, j) for i, j in PG))
+for k in SEEDS:
+    c = sw.ccfs(R, S, PG, "whole", sw.seed("figs12-gpi-gpi-synchrony-low", k), kind="GPi-GPi")
+    c1 = sw.c0(c["lam"], sw.seed("figs12-gpi-gpi-synchrony-low", k) + 1, WIDTH["whole"]) <= .3
+    dup = np.array([twice(i, j) for i, j in c["pairs"]])
+    kk = c1 & ~dup
+    x, o, out, m = gpi(c["ccf"][kk], c["sur"][kk])
+    line(f"R, seed + {1000 * k}", x, o, out)
+    line(f"   with the neuron listed twice", *gpi(c["ccf"][c1], c["sur"][c1])[:3])
+    if k == 0:
+        kp = [q for q, z in zip(c["pairs"], kk) if z]
+        print("   outliers:", [(R[i]["files"], int(R[i]["ch"]), int(R[j]["ch"]), round(float(v), 2)) for (i, j), v, z in zip(kp, x["peak"], o) if z])
+        line("   unscaled deviation", *gpi(c["ccf"][kk], c["sur"][kk], scale=1.)[:3])
+        line("   every pair, whatever its c0", *gpi(c["ccf"][~dup], c["sur"][~dup])[:3])
+        c5 = (sw.c0(c["lam"], sw.seed("figs12-gpi-gpi-synchrony-low", k) + 1, 5) <= .3) & ~dup
+        line("   c0 on 5 lags", *gpi(c["ccf"][c5], c["sur"][c5])[:3])
+        for a in "GI":
+            z = who(kp) == a
+            line(f"   {a}", *gpi(c["ccf"][kk][z], c["sur"][kk][z])[:3])
+        near = np.array([abs(R[i]["ch"] - R[j]["ch"]) for i, j in kp])
+        print("   significant pairs by distance in channel numbers:", {n: (int(x["sig"][near == n].sum()), int((near == n).sum())) for n in np.unique(near)})
+'''+src[b:]
+n.set(g,src)
+# noise
+z=n.find('def noise(nc, sc):')
+n.rep(z,'abs=sw.ks_permutation(abs(a), abs(b))[1])','abs=sw.ks_permutation(abs(a), abs(b))[1], two=sw.ks_permutation(a, b, True)[1])')
+n.rep(z,'for least in (5, 10): ','for least in (5, 8, 10): ')
+n.rep(z,'N["R, scores beyond 3 either way", 0]','''N["000947 units", 0] = noise(*sw.noise_corr(own, S, PO, sw.seed("fig4-noise-corr-rare"))[:2])
+o = once(P)
+x = sw.noise_corr(R, S, P, sw.seed("fig4-noise-corr-rare"))
+LOW = x[2]
+N["R, one GPi neuron counted once", 0] = noise(*(q[o] for q in x[:2]))
+N["R, scores beyond 3 either way", 0]''')
+f=n.tag('finding-deposit-noise-pairs')
+n.rep(f,'low = sw.noise_corr(R, S, P, 0, nsur=2)[0]','low, _, per_trial = sw.noise_corr(R, S, P, 0, nsur=2)')
+n.set(f,n.src(f)+'''
+kept = np.isfinite(x).mean(0)
+print("Smallest mean count per trial, of the sparser unit, that would keep the deposit's share of R's pairs and targets, rest and movement:", [round(float(np.quantile(per_trial[:, :, w], 1 - kept[w])), 2) for w in (0, 1)])
+for least in (1, 2, 5, 7, 8, 9, 10):
+    print(f"   at least {least} spikes per trial: {[int((per_trial[:, :, w] >= least).sum()) for w in (0, 1)]} of {per_trial[:, :, 0].size} = {[round(100 * float((per_trial[:, :, w] >= least).mean()), 1) for w in (0, 1)]}%")
+trials = np.array([[sum(int((S[f]["trials"].valid & (S[f]["trials"].d == d)).sum()) for f, _, _ in sw.shared(R[i], R[j])) for d in (0, 1)] for i, j in P])
+for least in (10, 100, 200, 400):
+    print(f"   at least {least} spikes over all trials: {[int((per_trial[:, :, w] * trials >= least - 1e-6).sum()) for w in (0, 1)]}")''')
+h=n.tag('claim:fig4-noise-corr-rare')
+n.rep(h,'absolute values {x[\'abs\']:.3f})','absolute values {x[\'abs\']:.3f}, two-sided {x[\'two\']:.4f})')
+# bursts
+t=n.find('T = {("R", k): sw.triggered')
+n.rep(t,'("R, VLa rates at rest only", dict(rest_only=True)),','("R, shuffled events kept inside rest", dict(inside=True)), ("R, VLa rates at rest only", dict(rest_only=True)),\n                 ("R, kept inside rest, rates at rest only", dict(inside=True, rest_only=True)),')
+n.rep(t,'print(f"{time.time() - t0:.0f} s; pairs per version (of','T["000947 units", 0] = sw.triggered(own, S, PO, sw.seed("fig5-vla-decrease-after-gpi-bursts"), nsur=200)\nprint(f"{time.time() - t0:.0f} s; pairs per version (of')
+y=n.tag('claim:fig5-pairs-mostly-decreases')
+n.rep(y,'"R, (b) events jittered")','"R, (b) events jittered", "R, shuffled events kept inside rest", "R, kept inside rest, rates at rest only")')
+v=n.tag('claim:fig5d-pauses-follow-bursts')
+n.rep(v,'after {[round(f(a, a + 100 + (a == 400)), 2) for a in range(0, 500, 100)]}; "','after {[round(f(a, a + 100 + (a == 400)), 2) for a in range(0, 500, 100)]}; mean over the 500, 300 and 200 ms before {[round(f(-a, 0), 2) for a in (500, 300, 200)]}; "')
+n.save()
+E
+python3 $TMPDIR/p.py; sed -n 1,30p tools/entry.py >/dev/null; for f in units_and_responses pairs; do python3 - $f <<'E'
+import json,sys,ast
+for i,c in enumerate(json.load(open(f'entries/schwab-2020/{sys.argv[1]}.ipynb'))['cells']):
+    if c['cell_type']=='code':
+        try: ast.parse(''.join(c['source']))
+        except SyntaxError as e: print(i,e)
+E
+done; python tools/entry.py check entries/schwab-2020 | tail -5; date -u
+```
+
+```
+0 error(s)
+Sat Dec 26 03:27:17 UTC 2026
+```
+
+**Agent**
+
+The checks pass. Now a development run of both notebooks as scripts, side by side, to get the new numbers and catch errors before the clean run.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/runnb.py <<'E'
+import json,sys,os,time,traceback
+sys.dont_write_bytecode=True
+os.chdir('entries/schwab-2020'); sys.path.insert(0,'.')
+import matplotlib; matplotlib.use('Agg')
+g={'__name__':'__main__'}
+if __name__=='__main__':
+    for i,c in enumerate(json.load(open(sys.argv[1]+'.ipynb'))['cells']):
+        if c['cell_type']!='code': continue
+        t=time.time(); print(f"\n#### [{i}] {c['metadata'].get('tags','')}",flush=True)
+        try: exec(compile(''.join(c['source']),f'cell{i}','exec'),g)
+        except Exception: traceback.print_exc(file=sys.stdout)
+        print(f'-- {time.time()-t:.0f} s',flush=True)
+E
+cd $TMPDIR; time (v/bin/python runnb.py units_and_responses > u.out 2>&1 & v/bin/python runnb.py pairs > p.out 2>&1 & wait); grep -n "Error\|Traceback" u.out p.out; grep -h "^-- " u.out p.out | sort -k2 -n | tail -8; date -u
+```
+
+```
+real	32m35.781s
+user	110m46.485s
+sys	1m4.905s
+-- 50 s
+-- 50 s
+-- 56 s
+-- 215 s
+-- 343 s
+-- 360 s
+-- 459 s
+-- 655 s
+Sat Dec 26 04:00:02 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent**
+
+No errors. Reading the numbers.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; grep -v "^-- " p.out | head -c 29000
+```
+
+```
+#### [1] 
+391 units of the paper found in 000947; 371 GPi-VLa pairs recorded together, 174 GPi-GPi pairs on different channels (47 s)
+
+#### [3] ['sanity']
+Gaia_Analy.mat       sha256 b6779844340d4c16ceefbf0af462713f3528fece7275032b364e9f605cd10e2c  matches
+Isis_Analy.mat       sha256 d5a0bc9ff1533d02180b6e7016be7c65d37eb1dea235dbe6ad7c70fe3bc9c8aa  matches
+Data_Fig4_S10.mat    sha256 ecd5ec54fd8e0eca09983e04d48154bfd763f9e19e680154d08816600b20535e  matches
+Data_S11.mat         sha256 1ddacb55d34146c8f3535a059b8046c17279f87d9367f4acaf8a0e39341e6c6f  matches
+Data_S12.mat         sha256 b5f0c5c0d77345faf0e77589a130318dad4bf39e3c9c3c24fef364b5fcfe3901  matches
+Data_Fig5.mat        sha256 a3545d29840862ea7e1c9b5ab9a1a776e387192a74f43de9a3255f5302872796  matches
+000947 version 0.261214.1219
+Pairs by animal: GPi-VLa {'G': 92, 'I': 279} GPi-GPi {'G': 49, 'I': 125}
+Files with GPi-VLa pairs: 76 | pairs recorded over more than one file: 14
+Share of a recording searched for bursts and pauses: [0.07 0.4  0.68] (min, median, max); seconds [  44.  262. 1281.]
+Files without return times, where the next trial's start stands for the return: 66 of 159
+VLa spikes within 0.5 ms of a GPi spike, over the number expected, percentiles 0, 5, 50, 95, 100: [0.75 0.93 1.03 1.17 1.35]
+
+#### [4] ['sanity']
+whole     stored: 432 columns, 427 not empty; c0 given for 432 pairs, at or below 0.3 for 427; mean of the stored CCFs 0.00012, of the surrogates -0.00000
+rest      stored: 432 columns, 183 not empty; c0 given for 402 pairs, at or below 0.3 for 183; mean of the stored CCFs -0.00021, of the surrogates 0.00000
+[... 152 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; grep -v "^-- " p.out | tail -c +29001 | head -c 29000
+```
+
+```
+p = 0.06; movement: 2 positive, 0 negative, p = 0.16
+R, c0 on 2 lags                      whole: 3 positive, 3 negative, p = 1.00; rest: 2 positive, 1 negative, p = 0.56; movement: 0 positive, 0 negative
+R, c0 on 4 lags                      whole: 3 positive, 3 negative, p = 1.00; rest: 4 positive, 1 negative, p = 0.18; movement: 0 positive, 0 negative
+R, c0 on 5 lags                      whole: 3 positive, 3 negative, p = 1.00; rest: 6 positive, 1 negative, p = 0.06; movement: 0 positive, 0 negative
+R, c0 on 11 lags                     whole: 3 positive, 3 negative, p = 1.00; rest: 7 positive, 1 negative, p = 0.03; movement: 0 positive, 0 negative
+R, every pair                        whole: 3 positive, 3 negative, p = 1.00; rest: 10 positive, 1 negative, p = 0.01; movement: 3 positive, 1 negative, p = 0.32
+R, one train jittered in windows     whole: 4 positive, 3 negative, p = 0.71; rest: 6 positive, 1 negative, p = 0.06; movement: 3 positive, 0 negative, p = 0.08
+R, both trains moved by 10 ms        whole: 2 positive, 4 negative, p = 0.41; rest: 4 positive, 1 negative, p = 0.18; movement: 3 positive, 0 negative, p = 0.08
+R, one train moved by 10 ms          whole: 2 positive, 5 negative, p = 0.26; rest: 4 positive, 1 negative, p = 0.18; movement: 1 positive, 0 negative, p = 0.32
+R, one GPi neuron counted once       whole: 3 positive, 3 negative, p = 1.00; rest: 7 positive, 1 negative, p = 0.03; movement: 0 positive, 0 negative
+000947 units                         whole: 5 positive, 7 negative, p = 0.56; rest: 3 positive, 0 negative, p = 0.08; movement: 7 positive, 0 negative, p = 0.01
+null, trains out of step             whole: 6 positive, 3 negative, p = 0.32; rest: 2 positive, 1 negative, p = 0.56; movement: 0 positive, 0 negative
+R, G                                 whole: 1 positive, 1 negative, p = 1.00; rest: 2 positive, 0 negative, p = 0.16; movement: 0 positive, 0 negative
+R, I                                 whole: 2 positive, 2 negative, p = 1.00; rest: 
+[... 191 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; grep -v "^-- " p.out | tail -c +58001
+```
+
+```
+first below None, first above None ms; mean 0 to 100 ms 98.23%, 0 to 800 ms 97.87%, lowest 92.17% at 576 ms, band 91.32 to 108.74%, smallest margin above its lower edge 0.39
+R, S counts intervals
+    burst onset: first below None, first above None ms; mean 0 to 100 ms 100.47%, 0 to 800 ms 101.58%, lowest 97.79% at 73 ms, band 96.52 to 106.08%, smallest margin above its lower edge 2.25
+    burst offset: first below None, first above None ms; mean 0 to 100 ms 99.42%, 0 to 800 ms 101.56%, lowest 97.73% at 47 ms, band 97.01 to 106.40%, smallest margin above its lower edge 2.05
+    pause onset: first below 66, first above None ms; mean 0 to 100 ms 97.87%, 0 to 800 ms 101.22%, lowest 96.43% at 70 ms, band 97.88 to 104.70%, smallest margin above its lower edge -0.19
+000947 units
+    burst onset: first below None, first above 429 ms; mean 0 to 100 ms 99.95%, 0 to 800 ms 101.53%, lowest 99.10% at 190 ms, band 98.65 to 102.86%, smallest margin above its lower edge 1.73
+    burst offset: first below None, first above None ms; mean 0 to 100 ms 99.46%, 0 to 800 ms 101.11%, lowest 98.57% at 201 ms, band 98.39 to 102.62%, smallest margin above its lower edge 1.29
+    pause onset: first below 77, first above None ms; mean 0 to 100 ms 98.15%, 0 to 800 ms 100.61%, lowest 97.13% at 76 ms, band 98.05 to 103.67%, smallest margin above its lower edge -0.09
+R, G (average only) {'burst onset': 'n = 36, 0 to 800 ms 101.02%', 'burst offset': 'n = 39, 0 to 800 ms 100.91%', 'pause onset': 'n = 23, 0 to 800 ms 97.62%'}
+R, I (average only) {'burst onset': 'n = 129, 0 to 800 ms 102.31%', 'burst offset': 'n = 128, 0 to 800 ms 101.52%', 'pause onset': 'n = 106, 0 to 800 ms 102.00%'}
+D
+    burst onset: first below 119, first above None ms; mean 0 to 100 ms 97.89%, 0 to 800 ms 96.62%, lowest 95.12% at 554 ms, band 97.07 to 102.78%, smallest margin above its lower edge -2.03
+    burst offset: first below 96, first above None ms; mean 0 to 100 ms 98.28%, 0 to 800 ms 96.78%, lowest 94.55% at 532 ms, ban
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; awk '/^#### /{p=0} /^#### .*(sanity|table1-ap|behavior|emg|before-cue|deposit-methods)/{p=1} p' u.out | cut -c1-1300 | head -c 29000
+```
+
+```
+#### [3] ['sanity']
+Gaia_Analy.mat         sha256 b6779844340d4c16ceefbf0af462713f3528fece7275032b364e9f605cd10e2c  matches
+Isis_Analy.mat         sha256 d5a0bc9ff1533d02180b6e7016be7c65d37eb1dea235dbe6ad7c70fe3bc9c8aa  matches
+Gaia_MvtSum.mat        sha256 b0b3d4560f367c7ccfde45ca22159b8066fcf80d16387a82330d73fda182ceab  matches
+Isis_MvtSum.mat        sha256 532ace6fec3eb57ca7676c3ba28edc92d2b56b1ef0554dfb28398095f54f2858  matches
+S3_EMGdata_NHP_G.mat   sha256 fdf8466b18e03d692846ce1020b26c593c7db522f87528aaa68fdbdc48ad3570  matches
+S3_EMGdata_NHP_I.mat   sha256 0ba985a4f395badbb285bd936a7883d498c3ff4e2691f447209d814c2efd60e4  matches
+Data_S5.mat            sha256 dee99d37ad728387ec83e378ac3b1a053e1e435525ce61eb576899a6da371ad3  matches
+Data_S7.mat            sha256 4beca1ca99b9cdfd83f4cdc9421b168d5f04a694c48b703a418659b0549f78d4  matches
+Data_Fig6.mat          sha256 ca63f19ffc5ce80c7f725cfbe9a3f23d3c542de7e34b626994a9e703a114cf10  matches
+Increases.mat          sha256 c2efc8d0a26f9008e136fa103cd32b4f3a7a86baaa685c312cb318e05650f8e8  matches
+Decreases.mat          sha256 81229594acdb3cacefa75ac3fefbb799340e80fab06d58f8df982c07506b0290  matches
+
+000947 version 0.261214.1219: 378 files, 254 pre-MPTP
+
+Units of the pre-MPTP sessions by animal and label (curated table, or sorted units where a file has no curated table):
+curated   False  True   True 
+area                         
+GP            1      0      0
+GPe           3      1      0
+[... 157 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; awk '/^#### \[/{split($2,a,/[\[\]]/); p=(a[2]>=50 && a[2]<112)} p' u.out | grep -v "^-- " | grep -v "cue both\|valid b" | grep "####\|^R \|^R,\|fit all\|deposit\|once\|^D \|    " | cut -c1-420 | head -c 29500
+```
+
+```
+#### [50] 
+R             GPi: 207 of 207 units respond, forms (incr, decr, incr first, decr first) [191, 69, 80, 59]; VLa: 182 of 184 units respond, forms (incr, decr, incr first, decr first) [186, 95, 50, 17]
+D             GPi: 206 of 209 units respond, forms (incr, decr, incr first, decr first) [189, 70, 66, 63]; VLa: 179 of 185 units respond, forms (incr, decr, incr first, decr first) [213, 77, 18, 18]
+R fit all     GPi: 202 of 207 units respond, forms (incr, decr, incr first, decr first) [186, 76, 65, 51]; VLa: 178 of 184 units respond, forms (incr, decr, incr first, decr first) [195, 88, 47, 7]
+R as deposit  GPi: 202 of 207 units respond, forms (incr, decr, incr first, decr first) [199, 72, 56, 47]; VLa: 175 of 184 units respond, forms (incr, decr, incr first, decr first) [230, 64, 16, 3]
+R once        GPi: 206 of 206 units respond, forms (incr, decr, incr first, decr first) [191, 69, 78, 59]; VLa: 182 of 184 units respond, forms (incr, decr, incr first, decr first) [186, 95, 50, 17]
+R, G          GPi: 103 of 103 units respond, forms (incr, decr, incr first, decr first) [111, 34, 33, 16]; VLa: 64 of 65 units respond, forms (incr, decr, incr first, decr first) [68, 29, 14, 8]
+R, I          GPi: 104 of 104 units respond, forms (incr, decr, incr first, decr first) [80, 35, 47, 43]; VLa: 118 of 119 units respond, forms (incr, decr, incr first, decr first) [118, 66, 36, 9]
+D, G          GPi: 102 of 105 units respond, forms (incr, decr, incr first, decr first) [109, 33, 29, 16]; VLa: 62 of 66 units respond, forms (incr, decr, incr first, decr first) [81, 20, 5, 4]
+D, I          GPi: 104 of 104 units respond, forms (incr, decr, incr first, decr first) [80, 37, 37, 47]; VLa: 117 of 119 units respond, forms (incr, decr, incr first, decr first) [132, 57, 13, 14]
+#### [52] ['claim:mvt-responsive-fraction']
+R             GPi 100.0% (207 of 207), VLa 98.9% (182 of 184), chi-squared p = 0.133
+D             GPi 98.6% (206 of 209), VLa 96.8% (179 of 185), chi-squared p = 0.231
+[... 261 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import re
+t=open('claims/schwab-2020.yaml').read()
+for c in ['increases-nominally-more-in-vla','directional-units','figs6b-form-consistent-across-directions','fig3a-vla-leads-gpi','fig3b-gpi-decr-lag-vla-incr','latency-no-direction-difference','figs8df-ten-percent-latencies','figs9-latency-magnitude']:
+    b=t[t.index('- id: '+c+'\n'):]; b=b[:b.index('\n- id:',5)]
+    e=re.findall(r'value: (\S+)\n\s+tolerance: (\S+)',b); print('##',c,e,'\n',b[b.index('  criterion:'):],'\n')
+E
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 0 1 | tail -3; cat questions/README.md | head -3; sed -n 1,60p papers/datasets/schwab-2020.yaml; python3 - <<'E'
+import json,glob
+for f in glob.glob('schemas/*attempt*')+glob.glob('schema/*attempt*')+glob.glob('tools/*attempt*'): print(f)
+E
+grep -rn "seed_sensitive" --include=*.json . | head; date -u
+```
+
+```
+## increases-nominally-more-in-vla [] 
+   criterion: A chi-squared test of increases and decreases by area over detected changes, biphasic responses
+    counted twice (Table 1 footnote), which gives p = 0.03 on the counts of Table 1 (318 of 517, 249 of 362).
+    Reproduced when the share is higher in VLa with p < 0.05; partially reproduced when it is higher without. 
+
+## directional-units [('52.9', '5.29'), ('31.3', '3.13')] 
+   criterion: For responsive units, spike counts per trial in the 300 ms from the unit's earliest detected onset in
+    either direction, left against right trials by a rank sum test at p < 0.005 (Methods, Spike sorting and
+    detection, paragraph 8; FigS6_S8.m). The expected values are the printed counts as percentages. Reproduced
+    when both are within tolerance; partially reproduced when more GPi than VLa units are directional but a
+    value is outside. The denominator is the units with a detected change, as in the script. 
+
+## figs6b-form-consistent-across-directions [('71', '7.1'), ('78', '7.8')] 
+   criterion: Per area, a 4 by 4 table of the form for left and for right reaches (increase, decrease, increase
+    first, decrease first), over units with a response in both directions, the percentage on the diagonal, and a
+    chi-squared test of the table (S6B Fig; FigS6_S8.m). Reproduced when both percentages are within tolerance
+    and both tests give p < 0.05; partially reproduced when more than half are on the diagonal in both areas with
+    p < 0.05 but a value is outside. The script fills the increase-increase cell with
+    all(Incr_only_inds(GP2_inds),2), which indexes the left column only and so counts every unit with an
+    increase to the left, whatever its form to the right. That is a variant, as it differs from the text, and it
+[... 58 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import yaml,difflib
+s=open('attempts/schwab-2020-02.yaml').read(); d=yaml.safe_load(s)
+for w in (100,105,108,110,112,115,120):
+    o=yaml.safe_dump(d,sort_keys=False,width=w,allow_unicode=True)
+    n=sum(1 for l in difflib.unified_diff(s.splitlines(),o.splitlines(),lineterm='') if l[:1] in '+-'); print(w,n)
+print(s[-300:]); print(len(d['findings']))
+E
+python3 - <<'E'
+import json
+s=json.load(open('schemas/attempt.schema.json'))
+print(json.dumps(s['properties']['verifications'],indent=0)[:3500])
+E
+```
+
+```
+100 1081
+105 0
+108 870
+110 983
+112 1022
+115 1039
+120 1038
+e Methods do not say whether outlier trials and the median go cue time are taken per direction
+    or over a file. Question for the authors. Which was used? Several medians and shares lie near the edge
+    of their tolerance.
+  notebook: units_and_responses.ipynb
+  output: claim:fig3a-vla-leads-gpi
+
+26
+{
+"type": "array",
+"items": {
+"type": "object",
+"additionalProperties": false,
+"required": [
+[... 103 more lines not kept]
+```
+
+**Agent**
+
+The record round-trips exactly through YAML, so I can edit it as data. Finalising the notebooks: a few more cells, then every conclusion that changed.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/f6.py <<'E'
+from pre import *
+x=sw.mat('Data_Fig6.mat'); CC=x['CC']; print(x['lags'][98:111])
+for a in (99,100):
+    m=np.nanmean(np.nanmean(CC[:,:,a:a+11],2),1).reshape(3,5); N=np.array([5,20,100])[:,None]; c=np.arange(5)[None]/10; u=(N-1)/N*c+1/N; k=-(u*m).sum()/(u**2).sum(); print(x['lags'][a],(np.diff(-m,axis=1)>0).all(),(np.diff(-m,axis=0)<0).all(),k,1-((m+k*u)**2).sum()/((m-m.mean())**2).sum())
+W=sw.ap_widths(R[:0],S) if 0 else None
+E
+cd $TMPDIR && v/bin/python f6.py; cd - >/dev/null
+cat > $TMPDIR/texts.py <<'E'
+# claim: (result word, text). The notebook's conclusion and the record's notes share the text.
+T={}
+T['table1-ap-width']=('reproduced',"With the width as the time from the minimum of the mean waveform to the maximum that follows it, pairing (a)(i), it is 0.263 ms in GPi and 0.531 ms in VLa (p = 5e-28), both within tolerance, GPi just below its upper bound of 0.264. GPi is narrower under all four pairings (p below 1e-11). The others put VLa outside the tolerance, by 0.003 ms with the largest maximum anywhere (0.249 and 0.447 ms), or GPi or both when single spikes are measured (0.382 and 0.625, 0.403 and 0.546 ms). The lowest point of the waveform lies 0.70 ms (GPi) and 0.74 ms (VLa) after the stored spike time at the median, so the minimum is searched from -0.4 to 1.4 ms. The means move with the windows. Pairing (a)(i) has both within tolerance in five of the eight other windows, and not when the waveform is cut at 1.2 ms (VLa 0.353 ms) or the minimum is searched only to 0.82 ms (GPi 0.264, VLa 0.556 ms) or from 0 ms (GPi 0.274 ms). The difference is larger in I (0.237 against 0.553 ms) than in G (0.289 against 0.490 ms).")
+T['ccf-sensitivity']=('reproduced',"The paper does not give the time course of the imposed correlation, and it is found here from the deposit alone. The deposit's surrogates give the expected coincidence count of each of its pairs. With the correlation on 4 neighbouring 1 ms lags, c0 simulated at those counts equals the c0 stored for the same 427 pairs (median log ratio 0.000, SD 0.052, and 0.006 or less in size in each quarter of the counts), while 3 and 5 lags miss by 0.111 and -0.081. With 4 lags, correlations of 18.15, 10.0 and 5.75% can be detected in 90, 50 and 10% of the pairs of 000947, all within tolerance, the first by 0.06 points. The first is 18.0 to 18.58% under the four extra seeds. At seed + 1000 it is 18.0% both over the pairs kept and over all pairs, below its bound of 18.09%, which would be partially reproduced. The result rests on the width. With 3 lags the claim would hold (19.98, 11.0 and 6.5%), and with 5 it would not (17.0, 9.25 and 5.25%). The deposit's stored c0 gives 19.8, 10.3 and 6.1%, as printed. Over all pairs c0 follows the peak at r = 0.827, 0.587 and 0.626 in 000947 and 0.837, 0.854 and 0.890 in the deposit, whose significant pairs alone give the printed 0.98, 0.97 and 0.98.")
+T['fig4-ccf-rare']=('reproduced',"Peaks are not larger than those of the jittered controls in whole recordings (p = 0.993, 338 pairs), at rest (p = 0.995, 147) or during movement (p = 0.985, 205). The smallest p over the five seeds is 0.985, and over all ways of jittering and rules for c0 0.388. 000947's own units give p = 1.000 in each period. The deposit gives 0.975, 0.675 and 0.998, the printed values.")
+T['table2-ccf-fraction']=('partially_reproduced',"Significant pairs are 1.8% over whole recordings (6 of 338), 5.4% at rest (8 of 147) and 0.0% during movement (0 of 205). None is above 5% (binomial p of 0.45 or more, and all are below the 95th percentile of the controls), as the paper says, but each lies outside the tolerance around its printed value. Over the other four seeds the fractions are 1.8 to 2.4, 4.1 to 4.8 and 0.0 to 1.5%, always outside. The 5% is a generous reference. Trains put out of step, which cannot be synchronous, give 2.7, 2.0 and 0.0%, so for these trains the test finds fewer than 5% by chance, and \"not above 5%\" is weak evidence. The deposit gives the printed 15 of 427, 4 of 183 and 9 of 172.")
+T['ccf-direction-specific']=('reproduced',"With each direction alone, 3 of 203 pairs are significant for left and 4 of 205 for right reaches (p = 0.71). Together they are 1.7%, against 0.0% over both directions (p = 0.059). The second test depends on the seed. The other seeds give 1.2 to 2.0% and p of 0.059, 0.059, 0.111 and, at seed + 1000, 0.044, which would be not reproduced. All these fractions are below 5%.")
+T['fig4df-population-ccf']=('reproduced',"The population average stays inside the shifted band at all 41 lags in the three periods, with a smallest margin of 0.0022 (whole recordings), 0.0082 (rest) and 0.0067 (movement) of the VLa rate. It does so under all five seeds, in every variant, in each animal, in 000947's own units and in the deposit.")
+T['ccf-sign-balance']=('reproduced',"Three significant peaks are positive and three negative over whole recordings (p = 1.00), and the other seeds give 3 against 3 to 5 (p of 0.48 or more). Six pairs give the test little power. The deposit gives 8 and 7. At rest 7 are positive and 1 negative (p = 0.03, and 0.06 to 0.10 under the other seeds), which is not the inhibition that gating predicts either.")
+T['ccf-peak-tracks-noise']=('reproduced',"The peak grows with the 95th percentile of its controls at r = 0.824 over whole recordings, 0.584 at rest and 0.629 during movement, all within tolerance, as they are under all five seeds (0.822 to 0.835, 0.584 to 0.602 and 0.610 to 0.634). The values depend on which pairs the limit on c0 keeps. With c0 from 4 lags the movement value is 0.530 and with 2 lags the last two are 0.324 and 0.492, below their bounds, which would be partially reproduced. A surrogate set in the place of the data gives about the same (0.831, 0.601 and 0.585), as expected of peaks that are noise. The deposit gives 0.822, 0.619 and 0.611.")
+T['figs12-gpi-gpi-synchrony-low']=('partially_reproduced',"One of the 174 pairs, G_140728_1 channels 1 and 2, is one neuron listed as two units and is left out. Of the other pairs, 15 of 142 (10.6%) are significant, within the 11.1% that the tolerance allows, and the mean CCF leaves its band at 4 lags. It still does at 3 lags without the two outliers, and also when the band is made again without them, where the paper has none, so this part does not hold. The other seeds give 9.9, 10.6, 12.7 and 10.6%, and the one at 12.7% would be not reproduced. With the neuron listed twice the values are 11.2%, 7 lags, and 3 lags without three outliers, which would be not reproduced. In the deposit 16 of 148 pairs are significant (10.8%, where the paper prints 13), and its mean leaves the band only with the three outliers in. Synchrony is rare in both, and commonest on neighbouring channels (9 of 48). It is more common in G (7 of 38) than in I (8 of 104), and in I the mean stays inside its band without the outlier.")
+T['fig4-noise-corr-rare']=('not_reproduced',"Noise correlations lie to the right of the shuffled ones at rest (p < 0.0025) and during movement (p = 0.035), and under all five seeds (movement p of 0.020 to 0.035). The shift is small, a median of 0.0179 against 0.0012 at rest and none during movement (-0.0005 against 0.0013), where the distribution is wider on both sides (shift to the left p = 0.013). It comes from I (p < 0.0025 and p = 0.020) and is absent in G (p = 0.23 and 0.50). The deposit gives no shift to the right (p = 0.69 and 0.26). These are not the printed 0.07 and 0.388, which a two-sided version of the test gives (0.0700 and 0.3875). 000947 fails that version too (p < 0.0025 and p = 0.028). The deposit holds 332 and 372 correlations of 866, and the stated rule keeps all 742 here. A rule of at least 8 spikes per trial in both units keeps the deposit's shares (39.4 and 43.7% against 38.3 and 43.0%), and rest still differs (p = 0.025, two-sided 0.043). With at least 10 spikes per trial the one-sided test finds nothing (p = 0.16 and 0.48), but the two-sided one does during movement (p = 0.010).")
+T['table2-noise-corr-fraction']=('partially_reproduced',"Of 742 pairs and targets, 7.8% are significant at rest and 7.4% during movement. The movement value is within tolerance of 7.2% and the rest value above the 6.6% allowed around 5.4%. By pair (reading b) the fractions are 14.6 and 13.7%. The five seeds give the same counts. With at least 8 spikes per trial, which keeps the deposit's shares of pairs and targets, they are 7.5 and 7.1%, with the same outcome. The deposit gives 18 of 332 and 27 of 372, the printed values.")
+T['gpi-burst-pause-durations']=('reproduced',"With the surprise as Legendy and Salcman define it, from the burst's spikes, and the natural logarithm, bursts last 23.3 ms and pauses 178.9 ms over all events (a), both within tolerance; over units' means (b) they are 23.6 and 162.2 ms, and the pauses are then outside. The result depends on that reading. With base 10 they last 81.1 and 259.9 ms, and with intervals counted 42.3 ms (bursts). The two animals agree (23.2 and 23.4 ms, 171.7 and 182.8 ms).")
+T['fig5-vla-decrease-after-gpi-bursts']=('partially_reproduced',"The VLa rate falls below the band after pause onsets, from 66 ms on (65 to 70 ms over the other seeds), where the paper has 50 ms, and it does so by at most 0.21 percentage points under the claim's seed. It does not after burst onsets or offsets, where the average is 102.03 and 101.38% of baseline over the 800 ms that follow and lies above the band's lower edge by at least 2.55 points. This evidence is weak. A shuffled event can land outside the rest segment it is moved to. When such events are dropped, the average after pauses stays above the band by 0.68 points, and the one after burst onsets touches it at 779 ms by 0.11 points. Without the VLa rates of the movement periods, with jittered surrogates (reading b) or with base 10, no event is followed by a decrease. 000947's own units give the result of the main analysis (after pauses only, from 77 ms). The deposit's averages fall below their bands from 119, 96 and 50 ms, as printed, and stay low, at 96.62 and 96.78% after bursts. Pairs are as many as in the paper for bursts (165 and 167, against 163 and 167) and fewer for pauses (129 against 153).")
+T['fig5d-pauses-follow-bursts']=('partially_reproduced',"Pauses start less often than average shortly before the end of a burst, in a run of 160 ms that starts 176 ms before it (mean correlation x 1000 of -1.74 and -3.97 in the last two 100 ms) and more often after it, with a peak of 8.84 at 6 ms and positive means in each 100 ms up to 500 ms (4.31 or more). The run is short of the 200 ms the claim asks. The mean before the burst's end is negative over the last 200 and 300 ms (-2.85 and -0.80) and positive over all 500 ms (1.33). The deposit has the same shape with a run of 206 ms, which meets the criterion, and is negative over all 500 ms (-0.76). Both animals show it (169 and 154 ms).")
+WORD={'reproduced':'reproduced','partially_reproduced':'partially reproduced','not_reproduced':'not reproduced'}
+# additions to existing texts
+ADD={}
+ADD['behavior-rt-mt']=" Leaving out the trials that start before the cue changes nothing in the sessions of the deposit's table (p = 0.14, 0.26 and 0.12 for reaction time)."
+ADD['behavior-error-rates']=" Counting the trials that start before the cue as errors gives 3.46% and 3.72%."
+ADD['figs3-emg-onset']=" The traces start 500 ms before movement, so the control period is the 271 ms before the cue and not 700 ms."
+ADD['directional-units']=" The variant that follows the deposit's fits and ISI windows gives 54.0% and 32.0%, both within tolerance, so VLa's small shortfall comes from how the functions are made."
+ADD['figs6b-form-consistent-across-directions']=" With the trend fitted from -1500 ms to the cue, the period of the deposit's fits, 000947 gives 67.6 and 74.2%, both within tolerance, so the shortfall in VLa comes from the 700 ms of the Methods."
+ADD['fig3a-vla-leads-gpi']=" With the trend and the ISI windows of the deposit, 000947 gives -47.0 and -85.5 ms (p = 0.009), as the paper."
+ADD['fig3b-gpi-decr-lag-vla-incr']=" With the deposit's trend and ISI windows the GPi median is -22.0 ms, outside both readings, and the lag remains (p = 0.0009)."
+ADD['figs8df-ten-percent-latencies']=" The variant that follows the deposit's fits and ISI windows gives leads of 45.0, 69.0 and 23.0 ms (p = 0.0004, 4e-6 and 0.55), which would be partially reproduced."
+ADD['increases-nominally-more-in-vla']=" With the longer trend alone they are 61.1 and 63.7% (p = 0.44)."
+ADD['figs9-latency-magnitude']=" The variant with the ISI windows would count as partially reproduced."
+ADD['fig6-simulation']=" The stored axis runs from -1 to 9 ms over the samples the criterion names; at 0 to 10 ms both trends hold as well (k = K0, R2 = R0)."
+E
+echo ok
+```
+
+```
+[-2 -1  0  1  2  3  4  5  6  7  8  9 10]
+-1 True True 0.25964307371643586 0.9377733120976813
+0 True True 0.2870706561826522 0.8949423313660769
 ok
 ```
 
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/apply.py <<'E'
+import sys,os; sys.path.insert(0,os.environ['TMPDIR'])
+from nbed import NB
+from texts import T,ADD,WORD
+T['table1-ap-width']=(T['table1-ap-width'][0],T['table1-ap-width'][1].replace("The others put VLa outside the tolerance, by 0.003 ms with the largest maximum anywhere (0.249 and 0.447 ms), or GPi or both when single spikes are measured (0.382 and 0.625, 0.403 and 0.546 ms).","The others put a mean outside the tolerance, VLa by 0.003 ms with the largest maximum anywhere (0.249 and 0.447 ms), and GPi when single spikes are measured (0.382 and 0.625, 0.403 and 0.546 ms)."))
+ADD['fig6-simulation']=ADD['fig6-simulation'].replace('K0','0.2871').replace('R0','0.895')
+U=NB('entries/schwab-2020/units_and_responses.ipynb'); P=NB('entries/schwab-2020/pairs.ipynb')
+def concl(claim):
+    for n in (U,P):
+        for i,c in enumerate(n.c):
+            if 'claim:'+claim in c['metadata'].get('tags',[]):
+                m=n.c[i+1]; assert n.src(m).startswith('**Result'),claim; return n,m
+if __name__=='__main__':
+    # pair count into a cell of its own
+    s=[q for q in P.c if 'where the pairs that are missing in R' in P.src(q)][0]
+    t=P.src(s); i=t.index('\n# where the pairs that are missing'); P.set(s,t[:i])
+    P.after(P.tag('finding-duplicate-gpi-unit'),P.new('code','''# The deposit's pair data hold more pairs than the units of its own list can form, and name none of them
+F = [dict(files=f.split("/"), area=a, animal=k, ch=c) for f, a, k, c in zip(L["fname"], L["area"], L["animal"], L["ch"])]
+PL = sw.make_pairs(F)                                             # GPi and VLa units with a file in common
+x = sw.mat("Data_Fig4_S10.mat")
+print(f"GPi-VLa pairs: {len(x['NCs']) // 2} in the deposit's noise correlations and {x['CCF'][0].shape[1]} in its CCFs; {len(PL)} from the {len(F)} units of the paper's list, {len(P)} from the {len(R)} found in 000947, {len(PO)} from 000947's own {len(own)} units")
+print(f"GPi-GPi pairs: {len(sw.make_pairs(F, 'GPi-GPi'))} from the list, {len(PG)} from R")
+print("Units by area: list", {a: int((L["area"] == a).sum()) for a in sw.AREAS}, "000947's own", {a: sum(r["area"] == a for r in own) for a in sw.AREAS})
+print("Variables of Data_Fig4_S10.mat, none of which names a unit or file:", [k for k in x if not k.startswith("__")])''',['finding-deposit-pair-count']))
+    g=P.tag('finding-duplicate-gpi-unit')
+    P.set(g,P.src(g)+'\nprint("GPi units of the paper in that file:", len(u), "| VLa units:", sum(r["files"] == ["G_140728_1"] and r["area"] == "VLa" for r in R))')
+    c=U.tag('claim:fig6-simulation')
+    U.rep(c,'print(f"Run time so far','''m1 = np.nanmean(np.nanmean(CC[:, :, 100:111], 2), 1).reshape(3, 5)
+k1 = -(u * m1).sum() / (u ** 2).sum()
+print(f"Variant, lags {x['lags'][100]} to {x['lags'][110]}: grows with c at every step {(np.diff(-m1, axis=1) > 0).all()}, shrinks with N at every step {(np.diff(-m1, axis=0) < 0).all()}, k = {k1:.4f}, R2 = {1 - ((m1 + k1 * u) ** 2).sum() / ((m1 - m1.mean()) ** 2).sum():.3f}")
+print(f"Run time so far''')
+    for k,(o,t) in T.items():
+        n,m=concl(k); n.set(m,f'**Result: {WORD[o]}.** '+t)
+    for k,t in ADD.items():
+        n,m=concl(k); n.set(m,n.src(m).rstrip()+t)
+    # summaries
+    L9={'figs6b-form-consistent-across-directions':('Partially reproduced',1,0),'directional-units':('Partially reproduced',1,0),'latency-no-direction-difference':('Reproduced',1,0),'figs8df-ten-percent-latencies':('Not reproduced',1,0),
+        'ccf-sensitivity':('Reproduced',1,1),'ccf-direction-specific':('Reproduced',0,1),'ccf-peak-tracks-noise':('Reproduced',1,0),'figs12-gpi-gpi-synchrony-low':('Partially reproduced',0,1)}
+    import re
+    def rows(txt):
+        for k,(o,a,b) in L9.items():
+            txt=re.sub(r'\| `'+k+r'` \| (Rep|Par|Not)[^\n]*',f"| `{k}` | {o} | {'yes' if a else ''} | {'yes' if b else ''} |",txt)
+        return txt
+    for n in (U,P):
+        s=[q for q in n.c if n.src(q).startswith('## Summary')][0]; n.set(s,rows(n.src(s)))
+    s=[q for q in P.c if P.src(q).startswith('## Summary')][0]
+    P.rep(s,"- Pairs are the 371 GPi-VLa pairs of units found in 000947; the deposit has 432.\n","- Pairs are the 371 GPi-VLa pairs of units found in 000947. The paper's own list of 394 units gives 374, and the deposit stores 433, so most of the difference lies with units outside that list and not with the three that are missing. The main results on 000947's own 463 units are shown as a variant.\n")
+    P.rep(s,"the minimum detectable correlation is simulated with an assumed time course.","the minimum detectable correlation is simulated with a time course found from the deposit's stored values (4 lags for whole recordings, 6 at rest and during movement).")
+    P.rep(s,"What was found about the datasets:\n\n","- The one pair of GPi units that is a single neuron listed twice is left out.\n\nWhat was found about the datasets and the paper:\n\n")
+    P.rep(s,"- The deposit's noise correlations cover fewer than half of the pairs and targets, which the stated rule does not explain.\n","- The deposit's noise correlations cover fewer than half of the pairs and targets, which the stated rule does not explain; a rule of at least 8 spikes per trial would keep as many.\n- The deposit's pair data name no units, and hold about 59 more pairs than its unit list can form.\n- The printed p-values for the noise correlations come from a two-sided test, where the Methods describe a one-sided one.\n")
+    P.rep(s,"a small one after pauses is.","a small one after pauses is, and it is lost when the shuffled events are kept inside rest.")
+    s=[q for q in U.c if U.src(q).startswith('## Summary')][0]
+    U.rep(s,'The variant "R as deposit" follows them.\n','''The variant "R as deposit" follows them.
+
+How much that matters. Run on the deposit's own mean functions with its longer fit, the detection finds 555 of its 567 increases and 277 of its 312 decreases, 96% or more of them within 1 ms of the stored onset, so the code follows the paper's script and the differences come from the choices below. The numbers are printed under each claim.
+
+| Claim | R, as the Methods say | Longer trend ("R fit all") | Longer trend and ISIs of the window ("R as deposit") |
+|---|---|---|---|
+| `increases-nominally-more-in-vla` | Not reproduced | Partially reproduced | Reproduced |
+| `directional-units` | Partially reproduced | Partially reproduced | Reproduced |
+| `figs6b-form-consistent-across-directions` | Partially reproduced | Reproduced | Reproduced |
+| `fig3a-vla-leads-gpi` | Reproduced | Not reproduced | Reproduced |
+| `fig3b-gpi-decr-lag-vla-incr` | Reproduced | Reproduced | Partially reproduced |
+| `latency-no-direction-difference` | Reproduced | Reproduced | Not reproduced |
+| `figs8df-ten-percent-latencies` | Not reproduced | Not reproduced | Partially reproduced |
+| `figs9-latency-magnitude` | Not reproduced | Not reproduced | Partially reproduced |
+''')
+    U.rep(s,"and 87 sessions of Gaia have no return times.","87 sessions of Gaia have no return times, and in 279 trials of Isis the movement starts before the go cue.")
+    U.save(); P.save()
+    import json; json.dump(L9,open(os.environ['TMPDIR']+'/L9.json','w'))
+E
+cp entries/schwab-2020/*.ipynb $TMPDIR/bak/ 2>/dev/null || (mkdir $TMPDIR/bak && cp entries/schwab-2020/*.ipynb $TMPDIR/bak/)
+python3 $TMPDIR/apply.py && grep -c "—" entries/schwab-2020/*.ipynb entries/schwab-2020/schwab.py; grep -n -w "rather" entries/schwab-2020/*.ipynb; python3 $TMPDIR/dump.py entries/schwab-2020/pairs.ipynb 60 61
+```
+
+```
+entries/schwab-2020/pairs.ipynb:0
+entries/schwab-2020/units_and_responses.ipynb:0
+entries/schwab-2020/schwab.py:0
+60
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+p='entries/schwab-2020/schwab.py'; s=open(p).read()
+a="""- Smoothing kernel cut at 5 SDs; spikes and intervals are taken from the whole spike train, so the
+  functions have no edges at -1500 and +1000 ms (standard choices).
+"""
+assert a in s
+s=s.replace(a,"""- Smoothing kernel cut at 5 SDs (a standard choice). Spikes and intervals are taken from the whole spike train, so
+  the functions have no edges at -1500 and +1000 ms. For the ISI function this is an assumption that changes some
+  outcomes, as the deposit's ISI functions seem made from the spikes in the window only (`peri`, window=True).
+- Trend of the control period: over the 700 ms before the median cue, as the Methods and the claims file say. The
+  deposit's stored fits run from -1500 ms to the cue (`detect`, fit='all'), which changes some outcomes too.
+""")
+open(p,'w').write(s)
+p='entries/schwab-2020/entry.yaml'; s=open(p).read(); s=s.replace('runtime_minutes: 24','runtime_minutes: 30'); open(p,'w').write(s)
+E
+date -u; python tools/entry.py --help | sed -n '/--max-minutes/,/fresh/p' | tail -8
+```
+
+```
+Sat Dec 26 04:02:54 UTC 2026
+that takes longer than --max-minutes fails, even if it ran without error.
+A run that passes leaves a stamp beside the executed copies (.clean-run.json):
+a hash of everything the run read (`hash` prints it) and of each executed
+copy. `run` asked again with nothing changed since reuses those copies and says
+so, without executing anything; --fresh executes all the same.
+  --max-minutes MAX_MINUTES
+                        a notebook that takes longer than this fails
+  --fresh               run: execute even when the executed copies were made
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/dump.py entries/schwab-2020/units_and_responses.ipynb 121 122 | tail -45; sed -n 1,75p entries/schwab-2020/README.md | grep -v '^| `'
+```
+
+```
+| `figs6b-form-consistent-across-directions` | Partially reproduced | yes |  |
+| `figs6c-integrated-change-correlated` | Reproduced |  |  |
+| `figs6d-polarity-similar` | Reproduced |  |  |
+| `fig3a-vla-leads-gpi` | Reproduced | yes |  |
+| `fig3b-gpi-decr-lag-vla-incr` | Reproduced | yes |  |
+| `fig3c-vla-decr-lead-gpi-incr` | Not reproduced |  |  |
+| `gating-conflict-fraction` | Reproduced |  |  |
+| `latency-no-direction-difference` | Reproduced | yes |  |
+| `figs8ac-preferred-direction-latencies` | Not reproduced |  |  |
+| `figs8df-ten-percent-latencies` | Not reproduced | yes |  |
+| `figs9-latency-magnitude` | Not reproduced | yes |  |
+| `figs5-detection-bias` | Reproduced | yes |  |
+| `figs7-no-latency-bias` | Not reproduced |  |  |
+| `fig6-simulation` | Reproduced |  |  |
+
+The rest of the claims are in `pairs.ipynb`.
+
+How this differs from the paper:
+
+- Units are those of the paper's list found in 000947 (391 of 394), with the paper's own sorting. The SDFs, ISI functions, onsets, correlations and bursts are computed again from the spike times.
+[... 53 more lines not kept]
+```
+
 **Agent**
 
-Now the round-1 verifications block, with the verifier's reasons in its own words and my responses:
+Updating the README, then starting the full clean run. I'll write the attempt record alongside it, since the run doesn't read the record.
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/w/ver.py <<'PYEOF'
-import yaml
-P='attempts/000947-schwab-2020-01.yaml'
-R = [
-("unit-link","reproduced",
- "364 of 394 records found (92.4%). SDF r > 0.9 for 94.6% of 724 unit-directions (cell 17). Trial counts are equal for only 62.6%, and 25 of the matched paper-VLa units are labelled \"Thalamus\". (Problem 10, not affecting a conclusion) errors cannot be excluded in the files without error_onset_time, about half of them.",
- "No change to the outcome. The trial counts and labels were already reported. Problem 10 is a property of the dandiset and stays recorded as a finding; nothing in the files allows error trials to be found there."),
-("table1-unit-counts","not_reproduced",
- "268 GPi and 279 VLa units, against 209 and 185 or 218, all outside 10% (cell 19). Counting one unit per file counts a neuron recorded across several files more than once. The channel-per-day variant gives 132 and 186. (Problem 14) the rate criterion uses the span from first to last spike, not the recording length.",
- "Outcome kept. Added a variant of the rate criterion over the length of the raw recording (2 more GPi units would be left out) and a check of the channel-per-day merge against the paper's records (all 53 distinct multi-file file sets of the paper are found, but 47 of the 117 merged units spanning several files hold more than one of the paper's records)."),
-("table1-rest-rate","reproduced",
- "GPi 75.65 (tolerance band 63.1 to 77.1) and VLa 12.78 (12.15 to 14.85) spikes/s; rank sum p = 1e-171 (cell 21). The two animals differ in GPi (p = 0.04), where the paper says they are consistent.",
- "Outcome kept. Added the variant with one record per presumed neuron, where the animals do not differ in GPi (p = 0.69); the note on the animal difference stays."),
-("table1-ap-width","reproduced",
- "0.247 and 0.509 ms, both in tolerance; p = 2.9e-37 (cell 23). (Problem 11, not affecting a conclusion) widths of 0.000 ms are kept in the means, 15 units are NaN, the 1.2 ms post-window caps the width, and the trace is 200 Hz filtered against the paper's 300 Hz. The channel-to-series match takes the first series with exactly one matching electrode and is not checked for channel ids repeated across probes.",
- "Outcome kept. Added the count of widths of 0 (1), widths at the end of the window (9) and units not measured (15), and the means without the 0 and capped widths (0.249 and 0.499 ms, p = 1.9e-35). The data check now shows that no file gives one channel id to two electrodes, so the match is unique. The 200 Hz filter is a property of the dandiset's traces and stays a deviation."),
-("hold-period-ramps","partially_reproduced",
- "The fractions, 98.5% and 98.6%, are in tolerance. The slopes differ between areas (rank sum p = 0.0415; means -0.60 and +0.23 against the paper's -0.05 and -0.14), which fails the no-difference condition (cell 25). The fraction also sits at its own chance level (problem 2, the OLS confidence interval on a smoothed, autocorrelated SDF calls 82 to 89% of slopes significant on stationary synthetic input).",
- "Outcome kept. Added the chance level on the real data, with every trial aligned to a random time (98.4% and 99.0% of units with a significant slope), and the slope test with one record per presumed neuron (p = 0.013) and one mean slope per presumed neuron (p = 0.033). The notes now say that the fractions do not separate ramps from noise; the test is the paper's own."),
-("mvt-responsive-fraction","reproduced",
- "GPi 98.5%; VLa 97.5% is outside 88.1 +/- 8.8 but inside the text's 94 +/- 9.4, and either reading counts (cell 27). The chance level is high (problem 1, on synthetic stationary Poisson trains either detector fires on 22 to 44% of unit-directions, so the chance level of responsive is roughly 40 to 70%; the notebook never measures it).",
- "Outcome kept. Added the chance level on the real data with random alignment (62.3% of GPi and 70.8% of VLa units responsive, chance onsets mostly late), shown before the claims and in this claim's cell. The data are well above it."),
-("increases-most-common","partially_reproduced",
- "Monophasic increase is the most common form in both areas, and increases exceed 50% of changes. VLa monophasic increases (50.9 against 65.3) and VLa increases as a share of changes (60.2 against 68.8) are outside tolerance (cell 29).",
- "Outcome kept. Added the variant with one record per presumed neuron and the chance forms, which show that chance detections are mostly decreases."),
-("monophasic-more-in-vla","not_reproduced",
- "VLa 76.7% is outside 88.9 +/- 8.9, and the difference is not significant (chi-squared p = 0.051, cell 31). The paper's-records variant would pass (69.0 against 81.2, p = 3.6e-4). (Problem 3) pseudo-replication makes p-values anti-conservative, which bears on this borderline call.",
- "Outcome kept. Added the variant with one record per presumed neuron (62.6% and 74.5%, p = 0.0023, VLa outside tolerance); the outcome is judged on the rule fixed in the claims file."),
-("integrated-change-positive","partially_reproduced",
- "Both means are significantly positive (p = 1e-10 and 4e-18), but 3.07 and 1.50 spikes are outside 3.89 +/- 0.39 and 1.75 +/- 0.18 (cell 33).",
- "Outcome kept. Added the variant with one record per presumed neuron (2.13 and 1.34 spikes)."),
-("fig3a-vla-leads-gpi","not_reproduced",
- "GPi -48 ms is in tolerance; VLa -67 ms is outside (-99 to -81). Two-sided p = 0.079 (cell 35). In Gaia the medians are equal. (Problem 12, not affecting a conclusion) one-sided (z = 1.75) would be p = 0.04 and make it partially reproduced; the paper's own z = 3.31 with p = 2.4e-5 is internally inconsistent.",
- "Outcome kept. The one-sided p (0.04) is now printed as a variant; the criterion uses the rank sum test as the paper's code calls it, two-sided. Added one record per presumed neuron (-73 and -72 ms, p = 0.95) and one value per presumed neuron (p = 0.44)."),
-("fig3b-gpi-decr-lag-vla-incr","reproduced",
- "-29.5 ms (band -29.7 to -24.3) and -84 ms, p = 2.1e-4 (cell 37). This is fragile, as the GPi median is 0.2 ms from the edge, Isis alone gives p = 0.055, and the p-value is inflated (problem 3).",
- "Outcome kept, as the verifier gave it. Added the variants with one record per presumed neuron (p = 0.011) and one value per presumed neuron (p = 0.00074); the lag holds in both, but the GPi median leaves its tolerance in both. The fragility is now stated in the conclusion and the notes."),
-("fig3c-vla-decr-lead-gpi-incr","not_reproduced",
- "The order is reversed. VLa decreases at -19 ms against the paper's -108, GPi increases at -69 ms, p = 0.17 (cell 39). The paper's-records variant is not significant either (p = 0.2). (Problem 1) spurious onsets fall late and probably explain late VLa decreases such as Gaia's +12.5 ms median; the decrease detector is more liberal than the paper's stored output (330 against 286, 80.7% agreement).",
- "Outcome kept. Added the chance level of decrease detection on the real data (33.7% of VLa unit-directions, median onset -8 ms) and the variants per presumed neuron, where VLa decreases come later (p = 0.0082 and 0.021). The notes now say that chance detections may pull the VLa median late."),
-("gating-conflict-fraction","reproduced",
- "95.4% conflicting, within 96 +/- 9.6 (cell 41). Shuffling onsets across unit-directions gives 95.1%, so the figure equals its chance level. The paper states no chance level for it. (Problem 13) it carries no information about gating.",
- "Outcome kept; the conclusion and notes already said that the number does not separate the data from shuffled onsets. Added the variant with one record per presumed neuron (95.1%)."),
-("directional-units","partially_reproduced",
- "46.2% and 24.3% are outside tolerance; GPi is directional more often than VLa (chi-squared p = 1.7e-7, cell 43). Chance at p < 0.005 is 0.5%, so both are far above it.",
- "Outcome kept. Added the variant with one record per presumed neuron (53.8% and 21.9%)."),
-("fig4-ccf-rare","not_reproduced",
- "KS permutation p = 0.003 for whole recordings and 0.045 for movement, 0.705 for rest (cell 47). The paper's chance level of 5% significant pairs holds (5.6%, 3.4%, 6.5%; binomial tests not significant). Significant peaks are mostly positive (+15/-4). (Problem 4) the cell leaves out the Methods' exclusion of pairs with c0 > 0.3 and never checks the lag and timing of the positive peaks for shared artefacts. (Problem 8) binning with np.floor(d*1000) makes every pair significant with ms-quantized spike times, and the notebook never shows their resolution. (Problem 9) jittered spikes can leave the 500 ms windows.",
- "Outcome kept. Added the c0 exclusion as a variant with an approximate c0 (332, 121 and 172 pairs, KS p = 0.003, 0.333 and 0.025), the lags of the significant peaks (spread over 0 to 10 ms), the count of GPi and VLa spikes at the same sample (11,376 against 11,435 expected), and one file per pair of presumed neurons (p = 0.003, 0.627 and 0.037). The data check now shows that every spike time lies on the 24414.0625 Hz sample grid, so problem 8 does not arise. Problem 9 is left as it is, since the verifier's own null runs showed no effect on the test."),
-("fig4-noise-corr-rare","not_reproduced",
- "KS p < 0.0025 in both periods. 10.1% and 10.8% of pair-targets are significant, about twice the paper's 5% chance level (cell 49). (Problem 5) the cell does not control for slow drift across the session, which trial shuffling destroys and which inflates |r|, and its significance band is pooled across pair-targets with different trial counts.",
- "Outcome kept. Added the fraction of pair-targets whose counts drift with trial time, the test on linearly detrended counts (9.3% and 9.7% significant, KS p < 0.001), the fractions against each pair-target's own shuffles (10.8% and 14.2%), and one file per pair of presumed neurons (KS p < 0.001)."),
-("fig5-vla-decrease-after-gpi-bursts","not_reproduced",
- "For all three event types the population average never falls below the corrected band (dips of -1.9 to -2.5%, cell 51). Bursts last 67 ms against the paper's 24 ms, so this is weak evidence. (Problem 6) the natural log was chosen partly because it moved durations toward the paper's; Fig5_S14.m is in the deposit but not cited as read; per-pair fractions of 44 to 51% against the paper's 8 to 12% suggest the per-pair test also differs.",
- "Outcome kept. Read Fig5_S14.m (already listed under inputs); it plots stored averages and builds the band, and holds no burst detector or per-pair test. Added its band computation as a variant (no decrease below it), the chance level of the per-pair test on the shifted controls (47.5%, 47.8% and 47.0%), and the burst durations with log10 (254.0 ms). The natural log is what the Methods' S = -log(P) means in the paper's MATLAB; the first run with log10 is now shown, not only mentioned."),
-("behavior-rt-mt","partially_reproduced",
- "The movement-duration part holds, right longer and G slower, both p near 0. Reaction time has an animal effect (p = 1e-4, cell 53). (Problem 7) the ANOVA runs on all 250 pre-MPTP files with trials, including M1, SMA and VLp-only files; the paper's degrees of freedom (452) imply about 228 sessions, so the reaction-time animal effect may come from file selection. Movement durations exist for only 32 Gaia files.",
- "Outcome changed to reproduced. The test now uses the 165 files that hold units of the dandiset rule, the files of the paper's data as the dandiset identifies them; there reaction times differ neither between the animals (p = 0.89) nor between directions (p = 0.41), and movement durations keep both effects. All files and the files of the paper's records (animal p = 0.053) are shown as variants. Recorded as a deviation."),
-("figs3-emg-onset","blocked",
- "I agree. The S3 legend and Methods give no onset criterion. The EMG is in the Zenodo mirror (S3_EMGdata_NHP_G/I.mat) and not in the dandiset. A qualitative onset before movement could be tested there with any detector, but not the -123 and -135 ms values.",
- "No change."),
-("fig1-vla-localization","blocked",
- "Confirmed in the archive. The asset metadata list only ElectricalSeries, ElectrodeGroup, ProcessingModule and Units, and no stimulation files are on Zenodo. A proxy (VLa- against VLp-labelled electrodes in electrode coordinates) is possible only if the electrode table has coordinates, which the notebook never shows.",
- "Outcome kept. The electrode table has coordinates; the proxy is now in the notebook. VLa-labelled electrodes are anterior of VLp-labelled ones and, by the stated convention, ventral of them; recorded in the notes and as a finding. It does not test the stimulation responses."),
-("fig6-simulation","blocked",
- "Data_Fig6.mat (the simulation output) is on Zenodo. The growth with c, the decline with N, and the fit to ((N-1)/N)c + 1/N could be checked on that stored output; that is a re-analysis of the authors' output, not a reproduction.",
- "No change; the verifier agrees that checking the stored output is not a reproduction."),
-]
-ver = [{"date": "2026-10-18", "kind": "agent",
-        "by": "Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)",
-        "reviewed": "Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module and the claims file, with the paper. The verifier queried the archive metadata and the Zenodo deposit and tested helper functions on synthetic inputs. Its report had no attempt record and gave its own outcome for each claim; all 21 agree with the record as reviewed.",
-        "results": [{"claim": c, "agrees": True, "outcome": o, "reason": r, "response": p} for c, o, r, p in R]}]
-for v in ver[0]["results"]:
-    for k in ("reason","response"):
-        assert ": " not in v[k], (v["claim"], k)
-s = open(P).read().rstrip("\n") + "\n" + yaml.safe_dump({"verifications": ver}, sort_keys=False, width=100, allow_unicode=True)
-open(P, "w").write(s)
-PYEOF
-python $TMPDIR/w/ver.py && python -c "
-import yaml; d=yaml.safe_load(open('attempts/000947-schwab-2020-01.yaml')); print(len(d['verifications'][0]['results']), [o['outcome'] for o in d['outcomes']].count('reproduced'))" && tail -30 attempts/000947-schwab-2020-01.yaml
+cat > $TMPDIR/readme.py <<'E'
+import json,re,os,sys
+sys.path.insert(0,os.environ['TMPDIR'])
+from nbed import NB
+U=NB('entries/schwab-2020/units_and_responses.ipynb'); s=[q for q in U.c if U.src(q).startswith('## Summary')][0]
+U.rep(s,"so the code follows the paper's script and the differences come from the choices below.","so the code follows the paper's script closely, although 35 stored decreases are not found. Most of the difference between R and the deposit comes from the choices below."); U.save()
+L=json.load(open(os.environ['TMPDIR']+'/L9.json'))
+p='entries/schwab-2020/README.md'; t=open(p).read()
+for k,(o,a,b) in L.items(): t,n=re.subn(r'\| `'+k+r'` \|[^\n]*',f"| `{k}` | {o} | {'yes' if a else ''} | {'yes' if b else ''} |",t); assert n==1
+r=[l.split('|') for l in t.splitlines() if l.startswith('| `')]
+from collections import Counter
+c=Counter(x[2].strip() for x in r); ass=sum(x[3].strip()=='yes' for x in r); sd=sum(x[4].strip()=='yes' for x in r); print(c,ass,sd,len(r))
+t=re.sub(r"Of 47 claims, .*? 1 blocked\. 16 of the\n",f"Of 47 claims, {c['Reproduced']} are reproduced, {c['Partially reproduced']} partially reproduced, {c['Not reproduced']} not reproduced and 1 blocked. {ass} of the\n",t)
+t=t.replace("- The two published versions of 000947 are compared.\n","""- The two published versions of 000947 are compared.
+- The groups and table columns of every pre-MPTP file are listed. None holds stimulation or mapping data.
+- The detection of onsets is run on the deposit's own mean functions and compared with its stored onsets.
+""")
+open(p,'w').write(t)
+E
+python3 $TMPDIR/readme.py; sed -n 13,17p entries/schwab-2020/README.md; python tools/entry.py check entries/schwab-2020 | tail -4
 ```
 
 ```
-21 7
-      for only 32 Gaia files.
-    response: Outcome changed to reproduced. The test now uses the 165 files that hold units of the dandiset
-      rule, the files of the paper's data as the dandiset identifies them; there reaction times differ
-      neither between the animals (p = 0.89) nor between directions (p = 0.41), and movement durations
-      keep both effects. All files and the files of the paper's records (animal p = 0.053) are shown as
-      variants. Recorded as a deviation.
-  - claim: figs3-emg-onset
-    agrees: true
-    outcome: blocked
-    reason: I agree. The S3 legend and Methods give no onset criterion. The EMG is in the Zenodo mirror
-      (S3_EMGdata_NHP_G/I.mat) and not in the dandiset. A qualitative onset before movement could be tested
-      there with any detector, but not the -123 and -135 ms values.
-    response: No change.
-  - claim: fig1-vla-localization
-    agrees: true
-    outcome: blocked
-    reason: Confirmed in the archive. The asset metadata list only ElectricalSeries, ElectrodeGroup, ProcessingModule
-      and Units, and no stimulation files are on Zenodo. A proxy (VLa- against VLp-labelled electrodes
-      in electrode coordinates) is possible only if the electrode table has coordinates, which the notebook
-[... 11 more lines not kept]
-```
+Counter({'Reproduced': 28, 'Partially reproduced': 10, 'Not reproduced': 8, 'Blocked (data_missing)': 1}) 19 3 47
+outcomes rest on an assumption about a method the paper leaves open. For claims on both datasets, the result from the spike
+times of 000947 decides, and the result from the deposit's stored values is shown beside it.
 
-**Agent calls Bash**
-
-```bash
-python tools/entry.py check entries/000947-schwab-2020 2>&1 | tail -5; grep -n "—\|rather" attempts/000947-schwab-2020-01.yaml entries/000947-schwab-2020/README.md entries/000947-schwab-2020/gpivla.py entries/000947-schwab-2020/reproduce_schwab_2020.ipynb | head; grep -nE "^\s{4,}[^-#].*: " attempts/000947-schwab-2020-01.yaml | grep -vE "^\S+:\s+(\w+):" | head
-```
-
-```
+| Claim | Outcome | Rests on an assumption | Depends on the seed |
+|---|---|---|---|
 0 error(s)
 ```
 
 **Agent calls Bash**
 
 ```bash
-git status --short; git check-ignore paper executed && echo ignored
+date -u; python tools/entry.py all entries/schwab-2020 2>&1 | tail -25; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/rec.py <<'E'
+import yaml,re,os,sys,json
+sys.path.insert(0,os.environ['TMPDIR'])
+import apply as A
+T,ADD=A.T,A.ADD
+src=os.environ['TMPDIR']+'/rec.orig.yaml'
+p='attempts/schwab-2020-02.yaml'
+if not os.path.exists(src): open(src,'w').write(open(p).read())
+d=yaml.safe_load(open(src)); O={o['claim']:o for o in d['outcomes']}
+old={k:o['outcome'] for k,o in O.items()}
+for k,(o,t) in T.items(): O[k]['outcome']=o; O[k]['notes']=t
+for k,t in ADD.items(): O[k]['notes']=O[k]['notes'].rstrip()+t
+O['table1-ap-width']['measured']=[.263,.531]; O['ccf-sensitivity']['measured']=[18.15,10.0,5.75]; O['table2-ccf-fraction']['measured']=[1.8,5.4,0.0]
+O['ccf-peak-tracks-noise']['measured']=[.824,.584,.629]; O['figs12-gpi-gpi-synchrony-low']['measured']=10.6
+def flag(k,name,on):
+    o=O[k]; o.pop(name,None)
+    if on: o[name]=True
+flag('figs12-gpi-gpi-synchrony-low','assumed',0); flag('ccf-peak-tracks-noise','seed_sensitive',0)
+for k in ('ccf-sensitivity','ccf-direction-specific','figs12-gpi-gpi-synchrony-low'): flag(k,'seed_sensitive',1)
+FIT=('directional-units','figs6b-form-consistent-across-directions','latency-no-direction-difference','figs8df-ten-percent-latencies')
+for k in FIT: flag(k,'assumed',1)
+def dev(k,start,new):
+    l=O[k]['deviations']; i=[j for j,x in enumerate(l) if x.startswith(start)]; assert len(i)==1,(k,start,i)
+    if new is None: l.pop(i[0])
+    else: l[i[0]]=new
+def add(k,x): O[k].setdefault('deviations',[]).append(x)
+W='(4 lags for whole recordings, 6 at rest and during movement)'
+for k,o in O.items():
+    o['deviations']=[x.replace('(5 lags)',W) for x in o.get('deviations',[])] if 'deviations' in o else None
+    if o['deviations'] is None: del o['deviations']
+trend="Assumed, the ISI function is made from the whole spike train, where the deposit's functions seem made from the spikes in the window only. The control trend is fitted to the 700 ms before the median cue, as the Methods say (\"a 700-ms window that ended at the median time of target LED onset\") and the claims file takes over, where the deposit's stored fits run from -1500 ms to the cue. "
+end={'directional-units':'With both of the deposit\'s choices the outcome would be reproduced.','figs6b-form-consistent-across-directions':'With the longer trend, alone or with the ISI windows, the outcome would be reproduced.','latency-no-direction-difference':'With both of the deposit\'s choices the outcome would be not reproduced.','figs8df-ten-percent-latencies':'With both of the deposit\'s choices the outcome would be partially reproduced.',
+ 'fig3a-vla-leads-gpi':'With the longer trend alone the outcome would be not reproduced, and with both of the deposit\'s choices reproduced.','fig3b-gpi-decr-lag-vla-incr':'With both of the deposit\'s choices the outcome would be partially reproduced.'}
+for k,e in end.items(): add(k,trend+e)
+Q=' A question on this is in questions/schwab-2020.yaml.'
+for k in ('fig3a-vla-leads-gpi','fig4-noise-corr-rare','fig5d-pauses-follow-bursts','fig6-simulation'): O[k]['notes']+=Q
+dev('table1-ap-width','Assumed, pairing','Assumed, pairing (a)(i), the time from the minimum of the unit\'s mean waveform to the maximum after it. Table 1 says "ms min-to-max", which names the minimum first, and this is the usual trough-to-peak width. The other three pairings would give partially reproduced.')
+dev('table1-ap-width','The waveforms are cut','The waveforms are cut from the raw trace of 000947, high-pass filtered at 300 Hz as in the Methods, over the up to 1000 spikes of the data chunk that holds most of a unit\'s spikes. They run from 1.2 ms before to 2.5 ms after the stored spike time, and the minimum is searched from 0.4 ms before to 1.4 ms after it. Both windows are choices, as the paper gives none; others are shown.')
+add('figs3-emg-onset','The control period is the trace from its start, 500 ms before movement, to the median cue (271 ms), as the deposited traces are too short for the 700 ms the paper uses for neurons.')
+s='Assumed, S uses the natural logarithm'
+for k in ('fig5-vla-decrease-after-gpi-bursts','fig5-pairs-mostly-decreases','fig5d-pauses-follow-bursts','gpi-burst-pause-durations'):
+    dev(k,s,"Assumed, S = -log(P) with P the chance of as many spikes as the burst has, or more, in its duration, which is how Legendy and Salcman define it (the Methods' reference 102), and with the natural logarithm, the usual meaning of a log without a base and that of MATLAB, the language of the paper's scripts."+(' Base 10 would not reproduce the claim, and counting intervals would do so in part. The reading was first chosen, in round 1, because it gives the paper\'s durations, so the claim is a weak test of it.' if k=='gpi-burst-pause-durations' else ' Base 10 and a count of intervals are variants.'))
+dev('ccf-sensitivity','Assumed, the time course',"Assumed, the time course of the imposed correlation, which the Methods do not give (Spike and rate correlations, paragraph 3). It is put on a number of neighbouring 1 ms lags, and the number is found per period from the deposit alone, as the one whose c0, simulated at each deposited pair's own coincidence count, is nearest to the c0 stored for that pair (4 lags for whole recordings, 6 at rest and during movement). Neither 000947 nor the printed percentiles enter the choice. The rule replaces that of round 1, which gave 5 lags and compared the ratio of c0 to the surrogate peaks between 000947 and the deposit; the results of 4 lags on 000947 were known when it was changed.")
+dev('ccf-direction-specific','The pairs are those kept','The pairs are those kept for movement over both directions; leaving out pairs by the c0 of one direction alone keeps 104 and 82, none of them significant.')
+dev('figs12-gpi-gpi-synchrony-low','Assumed, pairs with c0','Pairs with c0 above 0.3 are left out as for GPi-VLa pairs (4 lags). Of the pairs that meet the rate and count rules this leaves out none.')
+add('figs12-gpi-gpi-synchrony-low','The pair of G_140728_1 channels 1 and 2 is left out, as the two units are one neuron (99% of their spikes coincide within 0.1 ms) and so are no pair of GPi units. The claims file counts each record of the paper\'s list as a unit; with that pair in, the outcome would be not reproduced.')
+add('figs12-gpi-gpi-synchrony-low','The mean without the outliers is compared with the band of all pairs, as Fig4_S10to13.m does; a band made again without them gives the same.')
+dev('fig4-noise-corr-rare',"A unit's window is left out",'A unit\'s window is left out when its total count over all trials is below 10 (Methods, "If the total spike count in a time bin across all trials of a unit was lower than 10"), which leaves out none here. The deposit leaves out more than half, by a rule that is not described; a mean of at least 8 spikes per trial in both units would leave out as many.')
+add('fig4-noise-corr-rare','The one-sided test of the claims file and the Methods is judged. The two-sided one, which gives the printed p-values on the deposit, is a variant with the same outcome.')
+add('fig5-vla-decrease-after-gpi-bursts','Shuffled events may land outside the rest segment they are moved to, when it is shorter; a variant drops those.')
+O['fig1-vla-localization']['notes']="The mapping recordings made before formal data collection, with each thalamic neuron's position and its responses to GPi and SCP stimulation, are not in 000947. Its 254 pre-MPTP files hold one electrical series and, but for one, a table of reaching trials, and none has a group or a column for stimulation or mapping. The electrode tables give positions, but no response to stimulation. The Dryad deposit holds none either, and the paper names no other deposit of them."
+order=['claim','outcome','blocked_by','notebook','output','measured','assumed','seed_sensitive','notes','deviations']
+d['outcomes']=[{**{k:o[k] for k in order if k in o},**{k:v for k,v in o.items() if k not in order}} for o in d['outcomes']]
+O={o['claim']:o for o in d['outcomes']}
+# findings
+F=d['findings']
+def fnd(x):
+    l=[f for f in F if x in f['statement']]; assert len(l)==1,(x,len(l)); return l[0]
+f=fnd("counts one GPi neuron twice"); f['statement']="The paper's unit list counts one GPi neuron twice, G_140728_1 channels 1 and 2 (99% of spikes within 0.1 ms in 000947). Both are in Gaia_Analy.mat as separate units, so the neuron counts twice among the single units, and as a pair of GPi units with itself."
+f=fnd('The stored onsets do not follow the Methods'); f['statement']="The stored onsets do not follow the Methods. The baseline trend is fitted from -1500 ms to the median cue of the direction, where the Methods subtract the trend of the 700 ms control period. On the deposit's own functions, the longer fit gives 96% or more of the onsets it finds within 1 ms of the stored ones, and the 700 ms fit 15 to 17%. The ISI functions behave as if made only from spikes between -1500 and +1000 ms, so they fall at both ends. With the Methods' version on 000947, VLa has 162 decreases where the deposit has 113, and their median onset is -80 ms and not -108 ms. Which version is used changes the outcome of eight claims (increases-nominally-more-in-vla, directional-units, figs6b-form-consistent-across-directions, fig3a-vla-leads-gpi, fig3b-gpi-decr-lag-vla-incr, latency-no-direction-difference, figs8df-ten-percent-latencies and figs9-latency-magnitude)."
+f=fnd('leave out a unit\'s window from the noise'); f['statement']=f['statement'].replace('Question for the authors.','A rule of at least 8 spikes per trial in both units would keep about the same shares. Question for the authors.')
+f=fnd('time course of the correlation imposed'); f['statement']="The time course of the correlation imposed in the simulations of the minimum detectable correlation c0 is not given (Methods, Spike and rate correlations, paragraph 3). The c0 stored for whole recordings is matched when the correlation is spread over 4 ms, and at rest and during movement over 6 ms. Question for the authors. Over how many ms was the added correlation spread, why does it seem to differ between the periods, and on what grid was it searched? The outcome of ccf-sensitivity depends on it."
+F+= [dict(kind='identifier_missing',datasets=['dryad-0cfxpnvxm'],severity='major',statement="The pair data of the deposit name no units or files, and hold more pairs than its unit list can form. Data_Fig4_S10.mat has 433 GPi-VLa pairs for the noise correlations and 432 for the CCFs, while the 394 units of the list give 374 pairs recorded in a common file. About 59 pairs then involve units that the list does not have, and no pair can be traced to its units.",notebook='pairs.ipynb',output='finding-deposit-pair-count'),
+ dict(kind='metadata_error',datasets=['000947'],severity='minor',statement="In 279 pre-MPTP trials of Isis, in 73 files, movement_start_time is before cue_onset_time. Only one of them has an error_onset_time. 52 pass the paper's rule for outliers, most of them in five files of June 2017. Only one of these is in a file with units of the paper.",notebook='units_and_responses.ipynb',output='finding-movement-before-cue'),
+ dict(kind='paper_inconsistency',statement="The Methods describe a one-sided KS permutation test for differences in distributions, but the printed p-values for the noise correlations (0.07 at rest and 0.388 during movement) come from a two-sided one. On the deposit's stored values the two-sided test gives 0.0700 and 0.3875, and the one-sided test 0.685 and 0.263. The p-values printed for the peaks of the CCFs do come from the one-sided test.",notebook='pairs.ipynb',output='claim:fig4-noise-corr-rare')]
+exec(open(os.environ['TMPDIR']+'/ver.py').read())
+open(p,'w').write(yaml.safe_dump(d,sort_keys=False,width=105,allow_unicode=True))
+from collections import Counter
+print(Counter(o['outcome'] for o in d['outcomes']),sum(o.get('assumed',False) for o in d['outcomes']),[o['claim'] for o in d['outcomes'] if o.get('seed_sensitive')],len(F)); print({k:(old[k],O[k]['outcome']) for k in O if old[k]!=O[k]['outcome']})
+E
+cat > $TMPDIR/ver.py <<'E'
+rep=open('transcripts/schwab-2020/verifier-1-report.md').read()
+rows=re.findall(r'^\| ([a-z0-9-]+) \| (reproduced|partially_reproduced|not_reproduced|blocked)([^|]*) \| (.*) \|$',rep,re.M)
+V={a:(b,c.strip(),r) for a,b,c,r in rows}; assert set(V)==set(O),set(O)^set(V)
+B={}   # points of section B that bear on a claim, closely quoted
+B['ccf-sensitivity']="(Problem 1) The width of the imposed correlation is picked to match the deposit's own c0 ratio, so R is not independent of D. The choice is nearly a tie, mean log distance 0.057 for 5 lags and 0.063 for 4. The claim concerns whole recordings only, and there 4 lags fits best, which reverses the outcome."
+B['fig4-ccf-rare']="(Problem 1) The width also sets which pairs are kept at rest and during movement (46 to 167 and 68 to 219); the conclusions of the variants do not change. (Problem 9) R has 371 GPi-VLa pairs and the deposit 432 CCF columns. Three missing units are unlikely to explain this. The notebook neither explains the gap nor runs the header's variant (000947's own units) on pairs."
+B['table2-ccf-fraction']="(Problem 7) In a synthetic null, Poisson trains gave 6.0% significant pairs and regular GPi-like trains 2.4 to 3.2%. The paper's 5% chance level is therefore too high for such trains, and \"not above 5%\" is weak evidence. The method is the paper's own."
+B['gpi-burst-pause-durations']="(Problem 2) Natural log and spike counting are justified \"as these give the paper's mean durations\", which is the quantity this claim tests. Counting n or more spikes is defensible from Legendy and Salcman's definition, but that should be the stated reason."
+B['fig3a-vla-leads-gpi']="(Problem 3) The deposit's stored fits run from -1500 ms to the cue. With the longer trend this claim loses significance. These non-reproductions reflect method details more than the recordings. (Problem 13) The claims file's header does not list the detection trend period as open."
+B['figs6b-form-consistent-across-directions']="(Problem 3) With the longer trend it becomes reproduced."
+B['increases-nominally-more-in-vla']="(Problem 3) With the longer trend and the ISI windows of the deposit it is reproduced (p = 0.00045)."
+B['figs9-latency-magnitude']="(Problem 3) With both changes it becomes partial."
+B['fig3b-gpi-decr-lag-vla-incr']="(Problem 3) With both changes it becomes partial."
+B['fig4-noise-corr-rare']="(Problem 4) The printed rule removes nothing in R, while the deposit keeps 332 and 372 of 866, so the authors evidently applied a stricter rule. With at least 10 spikes per trial, R gives p = 0.163 and 0.482, which would be reproduced. On D the signed test gives 0.685 and 0.263, not the printed 0.07 and 0.388, so the claims file's signed reading is probably not the paper's test."
+B['figs12-gpi-gpi-synchrony-low']="(Problem 5) G_140728_1 channels 1 and 2 share 99% of their spikes, yet count as a GPi-GPi pair. Removing it moves the fraction to 10.6%, inside tolerance. (Problem 10) The mean without outliers is compared with the band computed with them."
+B['table1-ap-width']="(Problem 6) The comment says the spike lies within 0.6 ms of its time, but the search runs from -0.74 to +0.82 ms. Troughs sit near the edge of the search. The outcome depends on window and pairing."
+B['fig5-vla-decrease-after-gpi-bursts']="(Problem 8) Trial-shuffle surrogates are biased, as events moved to a rest segment of another length can land in movement periods. The pause result is less secure, because it disappears with rest-only rates."
+B['behavior-rt-mt']="(Problem 11) Valid trials include a reaction time of -2.48 s and a movement duration of 2.85 s. The rule follows the paper but lets clear errors through."
+B['figs3-emg-onset']="(Problem 12) The control period is the whole trace up to the cue, not 700 ms. The docstring says so."
+B['fig5d-pauses-follow-bursts']="(Problem 13) The claims file does not say over what period \"negative on average before\" is taken."
+B['fig6-simulation']="(Problem 13) The claims file equates samples 100 to 110 with 0 to 10 ms, but the stored axis there runs from -1 to 9."
+B['fig1-vla-localization']="All 378 assets of 000947 are reaching-task sessions (254 pre-MPTP, 124 post-MPTP), and no asset's metadata mentions stimulation, SCP or mapping. The 36 Dryad files are the scripts and the figure inputs, and none is named for mapping data. No part of the claim can be tested. A listing of one file's groups and electrode columns would confirm the absence."
+fitcheck="As it asked, the detection is now run on the deposit's own mean functions. With the longer fit it finds 555 of 567 stored increases and 277 of 312 decreases, 96% or more of them within 1 ms."
+A_="The outcome now carries `assumed`, a deviation gives its value under the deposit's trend and ISI windows, and the summary has a table of the eight claims these change. "
+Rr={}
+Rr['ccf-sensitivity']="Changed to reproduced, as the verifier gives it. The width no longer rests on a comparison of 000947 with the deposit. The deposit's surrogates give each of its pairs' expected coincidence count, and c0 simulated at those counts equals the stored c0 with 4 lags for whole recordings (median log ratio 0.000), and is nearest with 6 at rest and during movement. The three values are then 18.15, 10.0 and 5.75%. At one of the four extra seeds the first falls to 18.0%, below its bound, so the outcome is marked `seed_sensitive`."
+Rr['fig4-ccf-rare']="The limit on c0 now uses the widths found for ccf-sensitivity, which keeps 338, 147 and 205 pairs. The pair counts are printed in a cell of their own. The paper's list of 394 units gives 374 pairs and the deposit has 433, so the three missing units explain 3 of the difference; a finding is added. The pair claims are now also run on 000947's own 463 units (493 pairs), with p = 1.000 in each period. Outcome unchanged."
+Rr['table2-ccf-fraction']="A null from the recordings is added, with trains put out of step, which gives 2.7, 2.0 and 0.0% significant pairs, in line with the verifier's simulation. The result now says that \"not above 5%\" is weak evidence. Numbers updated for the new widths of c0. Outcome unchanged."
+Rr['ccf-direction-specific']="Numbers updated for the pairs that the new width of c0 keeps. The second test is now close (p = 0.059) and gives 0.044 at one extra seed, so the outcome is marked `seed_sensitive`. Outcome unchanged."
+Rr['fig4df-population-ccf']="Numbers updated for the pairs that the new width of c0 keeps; 000947's own units are added. Outcome unchanged."
+Rr['ccf-sign-balance']="Numbers at rest updated for the pairs that the new width of c0 keeps (7 positive, 1 negative, p = 0.03). Outcome unchanged."
+Rr['ccf-peak-tracks-noise']="With the widths of c0 found from the deposit the values are 0.824, 0.584 and 0.629, inside tolerance under all five seeds, so `seed_sensitive` is removed. The result says that 4 lags or 2 would put a value outside. Outcome unchanged."
+Rr['gpi-burst-pause-durations']="The stated reason is now Legendy and Salcman's definition for the count, and the usual meaning of a log without a base, which is MATLAB's, for the logarithm. The deviation still says that the reading was first chosen by its result and that the claim is a weak test of it. Outcome unchanged."
+Rr['fig3a-vla-leads-gpi']=A_+fitcheck+" The trend period is asked as a question to a reader. The variant with both of the deposit's choices gives p = 0.009. Outcome unchanged."
+Rr['figs6b-form-consistent-across-directions']=A_+fitcheck+" Outcome unchanged."
+Rr['increases-nominally-more-in-vla']="The deviation already named both choices. The value with the longer trend alone is added (p = 0.44). "+fitcheck+" Outcome unchanged."
+Rr['figs9-latency-magnitude']="The notes now say that the variant with the deposit's choices would be partial. "+fitcheck+" Outcome unchanged."
+Rr['fig3b-gpi-decr-lag-vla-incr']=A_.replace('The outcome now carries `assumed`, a deviation','A deviation')+"Outcome unchanged."
+for k,x in (('directional-units','reproduced'),('latency-no-direction-difference','not reproduced'),('figs8df-ten-percent-latencies','partially reproduced')):
+    Rr[k]=A_+f"With both of the deposit's choices this one would be {x}. Outcome unchanged."
+Rr['fig4-noise-corr-rare']="The thresholds are printed. A mean of at least 8 spikes per trial in both units keeps the deposit's shares of pairs and targets in both periods; with it rest still differs (p = 0.025). A two-sided version of the test gives exactly the printed p-values on the deposit (0.0700 and 0.3875), so it is likely the paper's; 000947 fails it too. A finding and a question to a reader are added. Outcome unchanged."
+Rr['table2-noise-corr-fraction']="The fractions under the rule that keeps the deposit's shares are added (7.5 and 7.1%), with the same outcome. No other change."
+Rr['figs12-gpi-gpi-synchrony-low']="Changed to partially reproduced. The pair of one neuron listed twice is left out, as it is no pair, which puts the fraction at 10.6%, inside tolerance; the values with it are still shown. The mean stays outside the band at 3 lags without the outliers, also with the band made again on the remaining pairs, as asked. One of the four extra seeds gives 12.7%, so the outcome stays `seed_sensitive`. `assumed` is removed, as the limit on c0 leaves out no pair here."
+Rr['table1-ap-width']="Fixed. The times of the troughs are printed. They lie 0.70 ms (GPi) and 0.74 ms (VLa) after the stored spike time at the median, and the old search cut some off. The minimum is now searched from -0.4 to 1.4 ms, the comment is corrected, and more windows are shown. With the troughs found, the pairing within tolerance is (a)(i), the maximum after the minimum (0.263 and 0.531 ms), and the assumption is changed to it. Outcome unchanged."
+Rr['fig5-vla-decrease-after-gpi-bursts']="The averages with shuffled events kept inside rest segments are added, with all VLa rates and with rates at rest only. The decrease after pauses is then no longer below the band, and the one after burst onsets touches it at 779 ms. The result now calls the evidence weak. Under the criterion one event out of three still gives partial. The claim is also run on 000947's own units, with the same result. Outcome unchanged."
+Rr['fig5-pairs-mostly-decreases']="000947's own units are added (9.9, 9.3 and 7.4% of pairs). The reason for the reading of the surprise is restated as for gpi-burst-pause-durations. Outcome unchanged."
+Rr['behavior-rt-mt']="The paper's rule is kept, and a variant leaves out the trials that start before the cue, without effect on the outcome. There are 279 such trials, 52 of them valid, and one of these is in a file with units of the paper; a finding is added. Outcome unchanged."
+Rr['behavior-error-rates']="The rates with the trials that start before the cue counted as errors are added (3.46 and 3.72%). Outcome unchanged."
+Rr['figs3-emg-onset']="The deposited traces start 500 ms before movement, so a 700 ms control period is not possible. The length used (271 ms) is now printed, and recorded as a deviation. Outcome unchanged."
+Rr['fig5d-pauses-follow-bursts']="The means over the last 200, 300 and 500 ms are printed (-2.85, -0.80 and 1.33, x 1000), the period is a recorded deviation, and the wording is asked as a question to a reader. Outcome unchanged."
+Rr['fig6-simulation']="The same analysis at lags 0 to 10 ms is added, and both trends and the fit hold there. The axis is asked as a question to a reader. Outcome unchanged."
+Rr['fig1-vla-localization']="The groups and the columns of the electrode, trial and unit tables of all 254 pre-MPTP files are now listed in the notebook. None is for stimulation or mapping. Outcome unchanged."
+res=[]
+for o in d['outcomes']:
+    k=o['claim']; b,c,r=V[k]
+    lead=(c.strip('(), ').replace('data_missing','data_missing')+'. ') if c else ''
+    lead=lead[:1].upper()+lead[1:]
+    if k=='fig1-vla-localization': lead,r='',''
+    txt=(lead+r+(' ' if (lead or r) and k in B else '')+B.get(k,'')).strip().replace('(B1)','').replace('; B1)',')').replace('; B4)',')').replace('; B2)',')')
+    res.append(dict(claim=k,agrees=b==old[k],outcome=b,reason=txt,response=Rr.get(k,'No change.')))
+d['verifications']=[dict(date='2026-12-26',kind='agent',by='Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
+ reviewed="The first executed notebooks with the conclusion cells and the summaries removed, the helper module and the claims file, with the paper's full text. The verifier tested the CCF sign convention, the jitter test, the onset detection, the burst search and the shuffled surrogates on synthetic data, and checked the file list and metadata of both archives. Cells are cited as u[n] in units_and_responses.ipynb and p[n] in pairs.ipynb, as numbered in those copies, and problems as numbered in its report, transcripts/schwab-2020/verifier-1-report.md.",results=res)]
+print('disagree',[x['claim'] for x in res if not x['agrees']])
+E
+sed -i 's/^import sys,os; sys.path/import sys,os; sys.path/' $TMPDIR/apply.py; python3 $TMPDIR/rec.py
 ```
 
 ```
-M attempts/000947-schwab-2020-01.yaml
- M entries/000947-schwab-2020/README.md
- M entries/000947-schwab-2020/entry.yaml
- M entries/000947-schwab-2020/gpivla.py
- M entries/000947-schwab-2020/reproduce_schwab_2020.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-paper
-executed
-ignored
+Sat Dec 26 04:03:39 UTC 2026
+Installed kernelspec registry-schwab-2020 in executed/schwab-2020/.venv/share/jupyter/kernels/registry-schwab-2020
+0 error(s)
+pass  units_and_responses.ipynb  (299 s)
+pass  pairs.ipynb  (1810 s)
+Sat Dec 26 04:39:04 UTC 2026
+```
+
+```
+disagree ['ccf-sensitivity']
+Counter({'reproduced': 28, 'partially_reproduced': 10, 'not_reproduced': 8, 'blocked': 1}) 19 ['ccf-direction-specific', 'ccf-sensitivity', 'figs12-gpi-gpi-synchrony-low'] 29
+{'ccf-sensitivity': ('not_reproduced', 'reproduced'), 'figs12-gpi-gpi-synchrony-low': ('not_reproduced', 'partially_reproduced')}
+[This command modified 1 file you've previously read: attempts/schwab-2020-02.yaml. Call Read before editing.]
 ```
 
 **Agent**
 
-I've addressed all 14 problems and the 9 requested outputs. The entry re-ran cleanly with `python tools/entry.py all` in 798 s, `check` reports 0 errors, and nothing is committed.
+The clean run passed (5 and 30 minutes). Comparing its outputs with the numbers I wrote, and adding the questions for a reader.
 
-**Outcome change**
-- **behavior-rt-mt** goes from partially reproduced to reproduced. The verifier pointed out (problem 7) that the reaction-time ANOVA used all 250 pre-MPTP files, including M1, SMA and VLp-only files that are not part of the paper's data. Restricted to the 165 files that hold the GPi/VLa units analysed, reaction times differ neither between animals (p = 0.89) nor between directions (p = 0.41). Movement durations keep both effects. With the paper's own files the animal effect is p = 0.053. The all-files result stays as a variant, and the change is recorded as a deviation.
-- The verifier agreed with the other 20 outcomes, and they are unchanged. Counts are now 7 reproduced, 4 partially reproduced, 7 not reproduced, 3 blocked.
+**Agent calls Bash**
 
-**What I added to the notebook**
-- **Chance level of the response detection**, measured on the real data with every trial aligned to a random time:
-  - 62% of GPi and 71% of VLa units come out responsive by chance, against 98.5% and 97.5% in the data.
-  - The hold-period slope test finds a slope in 98 to 99% of units by chance, the same as in the data. The hold-period-ramps notes now say those fractions do not separate ramps from noise. The test is the paper's own.
-  - Many VLa decreases may be false positives, which is noted under fig3c.
-- **One record per presumed neuron** for every claim, merging units with the same day, channel and sort letter. This merge also joins some units the paper kept apart (47 of the 117 multi-file groups). Onset and slope tests are also shown with one value per neuron. Fig3b keeps its lag, but its GPi median leaves the tolerance, so the notes now call that match fragile.
-- **CCF (fig4-ccf-rare)**: an approximate c0 ≤ 0.3 exclusion as a variant, since the paper's simulation is not in its deposit. It gives KS p = 0.003, 0.333 and 0.025. I also added the lags of the significant peaks and the count of identical spike times, which matches chance, so shared artefacts do not explain the result. Spike times turn out to be at sample resolution in every file, so the verifier's binning concern (problem 8) does not apply.
-- **Noise correlations**: a drift check, detrended correlations and per-pair-target bands. The excess over shuffled controls remains in all of them.
-- **Fig 5**:
-  - `Fig5_S14.m` holds no burst detector; it only plots stored averages. I added its band computation as a variant, which also shows no decrease.
-  - The per-pair test is at chance here (about 47% of shifted controls cross).
-  - Burst durations with log10 (254 ms) are now shown, not only mentioned.
-- **Smaller items**: AP-width edge cases (one zero width, nine capped, 15 not measured), a check that no file repeats a channel id, a one-sided p for fig3a, and a rate-criterion variant.
-- **Fig 1 proxy** from the electrode coordinates. VLa-labelled electrodes lie anterior of VLp-labelled ones but, by the files' stated convention, ventral of them, where the paper says dorsal. I recorded this as a new `metadata_insufficient` finding. The claim stays blocked.
+```bash
+cat > questions/schwab-2020.yaml <<'E'
+# Questions from attempt schwab-2020-02 (author revision after verifier round 1, 2026-12-26) about
+# the claims file claims/schwab-2020.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+paper: doi:10.1371/journal.pbio.3000829
+questions:
+- claim: fig3a-vla-leads-gpi
+  asked: 2026-12-26
+  question: The header (DETECTION) fixes the control trend to the 700 ms before the median go cue and
+    does not list the period of the fit as open. The Results and the legends of Figs 2 and S4 speak
+    of the trend of activity before the go cue without a length, and the fits stored in the deposit
+    run from -1500 ms to the cue. Should the header name the longer fit as a second reading, for this
+    claim and the others that use the detected changes?
+  passage: Methods, Spike sorting and detection, "a 700-ms window that ended at the median time of
+    target LED onset) after any linear trend in the mean activity function from that period was
+    subtracted"; Results, "linear trend ± confidence interval [CI] of activity prior to go-cue
+    presentation".
+  why: With the longer fit on 000947 this claim loses significance (p = 0.072) and would be not
+    reproduced, figs6b-form-consistent-across-directions would be reproduced, and
+    increases-nominally-more-in-vla would be partially reproduced.
+- claim: fig4-noise-corr-rare
+  asked: 2026-12-26
+  question: The criterion takes the one-sided KS permutation test, for a shift to the right, on signed
+    correlations, and says that this choice is the file's reading. On the deposit's stored values
+    that test gives p = 0.685 and 0.263, not the printed 0.07 and 0.388. A two-sided version, the
+    larger of the KS statistics in the two directions, gives 0.0700 and 0.3875. Should the criterion
+    judge the two-sided test?
+  passage: Results, Correlated activity in GPi-VLa cell pairs is rare and unbiased, paragraph 5,
+    "the overall distribution of noise correlations was not significantly different from the control
+    distribution (Fig 4G and 4H; p = 0.07 during rest, p = 0.388 during movement; permutation test)",
+    which does not say one-sided, as paragraph 1 does for the CCFs; Methods, Statistical testing,
+    paragraph 2, "We computed the one-sided KS statistic".
+  why: The outcome on 000947 is not reproduced under both (two-sided p below 0.0025 at rest and 0.028
+    during movement), but under a stricter rule for which correlations are kept the two tests differ.
+    With at least 10 spikes per trial the one-sided test finds nothing and the two-sided one finds a
+    difference during movement (p = 0.010).
+- claim: fig5d-pauses-follow-bursts
+  asked: 2026-12-26
+  question: Partial reproduction asks that the mean be "negative on average before" the end of the
+    burst, without saying over what period. Is it the 200 ms that the first part of the criterion
+    names, or all 500 ms before it?
+  passage: Results, VLa activity decreases with bursts and pauses in GPi activity, paragraph 2,
+    "showed a broad (>200 ms) period of negative correlation (i.e., reduced likelihood of a pause) at
+    negative time lags".
+  why: On 000947 the mean is negative over the last 200 ms and positive over all 500 ms. The claim is
+    partially reproduced under the first reading, which the attempt used, and not reproduced under the
+    second.
+- claim: fig6-simulation
+  asked: 2026-12-26
+  question: The criterion takes "0 to 10 ms (samples 100 to 110, Fig6.m)". On the lag axis stored in
+    Data_Fig6.mat these samples are -1 to 9 ms. Should the criterion name the samples, as the script
+    does, or the lags?
+  passage: Fig6.m and the variable `lags` of Data_Fig6.mat; Results, Simulations suggest GPi-VLa
+    communication scales with GPi synchrony and convergence, paragraph 1.
+  why: It does not change the outcome here. Both trends hold at every step at -1 to 9 and at 0 to 10
+    ms, with R2 of 0.938 and 0.895.
+E
+cat > $TMPDIR/cmp.py <<'E'
+import json,re,os
+T=os.environ['TMPDIR']
+def outs(p):
+    r={}
+    for i,c in enumerate(json.load(open(p))['cells']):
+        t=c['metadata'].get('tags',[])
+        if c['cell_type']=='code':
+            r[(i,tuple(t))]=''.join(''.join(o.get('text','')) for o in c['outputs'] if o['output_type']=='stream')
+            for o in c['outputs']:
+                if o['output_type']=='error': print('ERR',i)
+    return r
+for n,f in (('units_and_responses','u.out'),('pairs','p.out')):
+    dev=set(re.sub(r'\d+ s\b','',l).strip() for l in open(f'{T}/{f}'))
+    for k,v in outs(f'executed/schwab-2020/{n}.ipynb').items():
+        new=[l for l in v.splitlines() if l.strip() and re.sub(r'\d+ s\b','',l).strip() not in dev]
+        if new: print(n,k); [print('   ',l[:400]) for l in new]
+E
+python3 $TMPDIR/cmp.py; python tools/entry.py check entries/schwab-2020 | tail -8; ls tools | head -40
+```
 
-**Other files**
-- `gpivla.py`: reads the electrode coordinates, returns the CCF peak lag, adds the c0 approximation, and gains a log-base option for bursts and pauses and a flag for capped widths.
-- The conclusions, summary, README, entry runtime (now 13 min), attempt notes and deviations all match the new numbers. Round 1 is recorded under `verifications`.
-- The paper's text is saved under `paper/`.
+```
+units_and_responses (119, ('claim:fig6-simulation',))
+    Variant, lags 0 to 10: grows with c at every step True, shrinks with N at every step True, k = 0.2871, R2 = 0.895
+    Run time so far 4.8 min
+pairs (5, ('finding-duplicate-gpi-unit',))
+    GPi units of the paper in that file: 2 | VLa units: 0
+pairs (6, ('finding-deposit-pair-count',))
+    GPi-VLa pairs: 433 in the deposit's noise correlations and 432 in its CCFs; 374 from the 394 units of the paper's list, 371 from the 391 found in 000947, 493 from 000947's own 463 units
+    GPi-GPi pairs: 175 from the list, 174 from R
+    Variables of Data_Fig4_S10.mat, none of which names a unit or file: ['CCF', 'NCs', 'cCCF', 'cNCs']
+pairs (57, ('claim:fig5d-pauses-follow-bursts',))
+    Run time 30.1 min
+0 error(s)
+__pycache__
+agent_run.py
+api_schemas
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+backfill_summaries.py
+[... 32 more lines not kept]
+```
 
-**Not done**
-- fig4 keeps the main pair set the claims file fixed before the analysis. The c0 exclusion is only a variant, so it does not decide the outcome.
-- I did not refine the merge rule that over-merges; its limit is stated in the notebook and notes.
-- I left the untracked dotfiles in the repository root (`.bashrc`, `.idea`, `scripts` and others). They were there before this run and should not be committed.
+**Agent**
+
+The outputs match the development run. Last check: does every decimal in the conclusions appear in the printed outputs?
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/num.py <<'E'
+import json,re
+for n in ('units_and_responses','pairs'):
+    C=json.load(open(f'executed/schwab-2020/{n}.ipynb'))['cells']
+    S=json.load(open(f'entries/schwab-2020/{n}.ipynb'))['cells']; assert len(C)==len(S)
+    al=''
+    for c in C:
+        if c['cell_type']=='code': al+=''.join(''.join(o.get('text','')) for o in c['outputs'] if o['output_type']=='stream')
+    nums=[abs(float(x)) for x in re.findall(r'-?\d+\.?\d*(?:e-?\d+)?',al)]
+    import bisect; nums.sort()
+    for i,c in enumerate(S):
+        t=''.join(c['source'])
+        if t.startswith('**Result'):
+            bad=[]
+            for x in re.findall(r'\d+\.\d+',t):
+                h=.5*10**-len(x.split('.')[1])*1.001; v=float(x)
+                j=bisect.bisect_left(nums,v-h); ok=j<len(nums) and nums[j]<=v+h
+                if not ok: bad.append(x)
+            if bad: print(n,i,S[i-1]['metadata'].get('tags'),bad)
+E
+python3 $TMPDIR/num.py
+python3 - <<'E'
+import yaml
+d=yaml.safe_load(open('attempts/schwab-2020-02.yaml'))
+for r in d['verifications'][0]['results']:
+    if r['claim'] in ('ccf-sensitivity','fig1-vla-localization','figs12-gpi-gpi-synchrony-low','table1-ap-width','fig3b-gpi-decr-lag-vla-incr','behavior-rt-mt','ccf-direction-specific','figs9-latency-magnitude','fig5-pairs-mostly-decreases'): print(r,'\n')
+for o in d['outcomes']:
+    if o['claim'] in ('figs12-gpi-gpi-synchrony-low','ccf-sensitivity','directional-units'): print(yaml.safe_dump(o,sort_keys=False,width=140))
+E
+grep -n -w "rather\|—" attempts/schwab-2020-02.yaml questions/schwab-2020.yaml entries/schwab-2020/{README.md,schwab.py}; date -u
+```
+
+```
+units_and_responses 29 ['claim:recording-trials-per-unit'] ['174.7']
+units_and_responses 71 ['claim:directional-units'] ['28.17']
+units_and_responses 120 ['claim:fig6-simulation'] ['93.8']
+pairs 10 ['claim:ccf-sensitivity'] ['18.09']
+{'claim': 'table1-ap-width', 'agrees': True, 'outcome': 'reproduced', 'reason': 'Sensitive. Only pairing (a)(ii) has both means in tolerance (0.250 and 0.467 ms). The other three give only the difference (u[28]). (Problem 6) The comment says the spike lies within 0.6 ms of its time, but the search runs from -0.74 to +0.82 ms. Troughs sit near the edge of the search. The outcome depends on window and pairing.', 'response': 'Fixed. The times of the troughs are printed. They lie 0.70 ms (GPi) and 0.74 ms (VLa) after the stored spike time at the median, and the old search cut some off. The minimum is now searched from -0.4 to 1.4 ms, the comment is corrected, and more windows are shown. With the troughs found, the pairing within tolerance is (a)(i), the maximum after the minimum (0.263 and 0.531 ms), and the assumption is changed to it. Outcome unchanged.'} 
+
+{'claim': 'behavior-rt-mt', 'agrees': True, 'outcome': 'reproduced', 'reason': "Mean values, sessions of the deposit's table: reaction time p = 0.14 and 0.22, both movement-duration effects present. The reaction-time interaction is absent (p = 0.096). Medians (animal p = 0.047) or all sessions break the reaction-time part (u[33]). (Problem 11) Valid trials include a reaction time of -2.48 s and a movement duration of 2.85 s. The rule follows the paper but lets clear errors through.", 'response': "The paper's rule is kept, and a variant leaves out the trials that start before the cue, without effect on the outcome. There are 279 such trials, 52 of them valid, and one of these is in a file with units of the paper; a finding is added. Outcome unchanged."} 
+
+{'claim': 'fig3b-gpi-decr-lag-vla-incr', 'agrees': True, 'outcome': 'reproduced', 'reason': '-34.0 ms fits the Table 1 reading, and V
+[... 86 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls entries/schwab-2020; grep -rn "questions/" tools/*.py | head; ls schemas; for f in questions/*.yaml; do head -12 $f | grep -c "^dataset"; done | sort | uniq -c; python tools/entry.py all entries/schwab-2020 | tail -4; python tools/entry.py handover entries/schwab-2020 | tail -3; git status --short 2>/dev/null | head -20
+```
+
+```
+README.md
+__pycache__
+entry.yaml
+pairs.ipynb
+requirements.in
+requirements.lock.txt
+schwab.py
+units_and_responses.ipynb
+tools/datasets.py:9:files in the repository (claims/, questions/, transcripts/, attempt branches, the paper store) are
+tools/intake.py:248:        allowed = {claims_path, f"questions/{p}.yaml"}
+tools/intake.py:299:            if x not in (claims_path, f"questions/{p}.yaml"):
+tools/intake.py:309:        elif not (x.startswith(f"entries/{p}/") or x == f"questions/{p}.yaml" or x.startswith(f"questions/{p}/")):
+tools/intake.py:312:        if not (authoring and (x.startswith(f"entries/{p}/") or x.startswith(f"questions/{p}/"))):
+tools/migrate_paper_first.py:20:| questions/<folder>.yaml | questions/<key>.yaml | questions/<key>/<folder>.yaml |
+tools/migrate_paper_first.py:165:            moves.append((f"questions/{folder}.yaml",
+tools/migrate_paper_first.py:166:                          f"questions/{keys[doi]}/{folder}.yaml" if doi in several else f"questions/{keys[doi]}.yaml"))
+tools/paper_records.py:14:    questions/<key>.yaml                   the author's questions on them
+tools/paper_records.py:20:questions/<key>/<folder>.yaml, transcripts/<key>/<folder>/ and entries/<key>-<folder>/, one per dataset.
+attempt.schema.json
+claims.schema.json
+[... 10 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls entries/schwab-2020/__pycache__ && rm -r entries/schwab-2020/__pycache__; python tools/entry.py check entries/schwab-2020 | tail -1; date -u
+```
+
+```
+schwab.cpython-313.pyc
+0 error(s)
+Sat Dec 26 04:41:04 UTC 2026
+```
+
+**Agent**
+
+Round 1 of the review of `schwab-2020-02` is answered and recorded. Two outcomes changed. The clean run passed (5 and 30 minutes), the entry check gives 0 errors, and nothing is committed.
+
+The 47 claims now stand at 28 reproduced, 10 partially reproduced, 8 not reproduced and 1 blocked. 19 outcomes rest on an assumption and 3 depend on the random seed.
+
+## Outcomes that changed
+- **`ccf-sensitivity`: not reproduced → reproduced**, as the verifier gave it.
+  - The width of the imposed correlation now comes from the deposit alone. At each deposited pair's own coincidence count, 4 lags gives the stored c0 (median log ratio 0.000).
+  - It is a narrow pass: the first value is 18.15% against a limit of 18.09%, and one extra seed would make it partial. I already knew the 4-lag results when I changed the rule, and the record says so.
+- **`figs12-gpi-gpi-synchrony-low`: not reproduced → partially reproduced.** One "pair" was a single neuron listed twice. Without it, 10.6% of pairs are significant, which is inside tolerance.
+
+## Corrected
+- **Action potential width:** my search window cut off some troughs, which lie about 0.7 ms after the stored spike times. The outcome holds, but now under a different width definition: the maximum after the minimum.
+- **Burst rule:** it is now justified by Legendy and Salcman's definition, not by the durations it produces.
+- **A critical finding overstated its effect:** it said every pair with the duplicated neuron counts twice. The neuron only forms a pair with itself and counts twice among single units.
+
+## Added
+- **Onset detection:** run on the deposit's own functions, it finds 555 of 567 stored increases and 277 of 312 decreases. At least 96% of those are within 1 ms.
+- **Trend period and interval functions:** a table shows the eight claims whose outcome depends on these choices.
+- **Noise correlations:** a two-sided test on the deposit gives exactly the printed p-values, although the Methods describe a one-sided one. 000947 fails both.
+- **Missing pairs:** the paper's unit list can form only 374 pairs, but the deposit holds 433.
+- **VLa decrease after pauses:** it disappears when shuffled events are kept inside rest periods. The outcome stays partial, but the evidence is now called weak.
+- **Other checks:** the pair claims also run on 000947's own units, and all 254 pre-MPTP files are confirmed to hold no stimulation or mapping data.
+- **Records:** three new findings, and four questions for a reader in `questions/schwab-2020.yaml`.
+
+## Not done
+- **The authors' exact rules** for excluding noise correlations and detecting bursts are still unknown. They stay as questions for the authors.
+- **35 stored decreases** are not recovered by the detection code, and I did not find out why.
+- **`summaries/schwab-2020-01.md`**, from an earlier attempt, was in the checkout although this attempt is meant to be blind. I did not open it, but `tools/blind.sh` may need to remove it.
 
 ## End of run
 
-60 turns, 57 minutes, result: success.
+67 turns, 85 minutes, $6.29 at API prices, result: success.

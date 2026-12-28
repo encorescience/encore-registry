@@ -1,0 +1,1104 @@
+schema_version: 3
+id: larosa-2025-01
+datasets:
+- archive: zenodo
+  id: '14647059'
+  version: '14647059'
+  doi: 10.5281/zenodo.14647059
+  relation: primary
+paper: doi:10.1016/j.bpsgos.2025.100455
+date: 2026-12-27
+entry: larosa-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52060771339
+inputs:
+- what: The paper's values for each recording (supplement mmc2.xlsx, MD5 952928e18db98176607c6c1a9b683a0f),
+    read by the notebook to compare measures one by one. No outcome is decided by them.
+  source: https://pmc-oa-opendata.s3.amazonaws.com/PMC11925529.1/mmc2.xlsx (doi:10.1016/j.bpsgos.2025.100455)
+- what: The paper's analysis code (binning.m, ensemble.m, csi.m and the live script), read for the measures
+    and rewritten in csds.py. Not run.
+  source: https://github.com/tpwonglab/social-ensemble-analysis at commit f428913
+- what: CellReg, the software the paper used to match neurons across sessions, read for its stages and
+    defaults and rewritten in cellreg.py. Not run.
+  source: https://github.com/zivlab/CellReg at commit 7066851
+outcomes:
+- claim: figs1b-susceptible-less-interaction
+  outcome: partially_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:figs1b-susceptible-less-interaction
+  assumed: true
+  notes: Interaction ratio over 7 con, 9 res and 6 sus mice, 1.99, 1.79 and 1.01; Kruskal-Wallis H = 7.03,
+    p = 0.030; res against sus p = 0.011, con against sus p = 0.074. Session 2 times are 79.9, 85.1 and
+    55.0 s (paper 99.8, 88.2, 50.9). With the zone as drawn in Figure S1A both pairs hold (p = 0.018 and
+    0.0056); over the sessions as marked with the main zone neither does (Kruskal-Wallis p = 0.11). Three
+    susceptible mice (1049, 1051, 1255) have a ratio above 1 here. The res against sus part is circular,
+    as the ratio defines the groups. The zone times follow the paper's TopScan times weakly (rank correlation
+    over the 22 mice 0.33 in session 1, 0.25 in session 2, 0.46 for the ratio). The paper's own ratios
+    for the same mice give p = 0.0019 with both pairs below 0.004, so the weaker result comes from the
+    zone or the window, not from the missing mice. What is open is put to the authors in the findings.
+  deviations:
+  - 'Assumption: the zones are applied to the tracked head, in a 44 cm field centered on the range of
+    the nose, as the files give neither TopScan times nor the walls of the field.'
+  - Zone times use the first 150 s of each session, the length the Methods give, as the sessions in the
+    files are longer.
+  - 22 mice, where the paper has 27 in Figure S1.
+- claim: figs1c-susceptible-more-corner
+  outcome: partially_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:figs1c-susceptible-more-corner
+  assumed: true
+  notes: Susceptible mice have the highest mean under both readings without support. (a) Corner ratio
+    0.76, 0.83 and 1.01 (con, res, sus), Kruskal-Wallis p = 0.17. (b) Time in session 2, 10.7, 8.0 and
+    17.1 s, p = 0.058; res against sus p = 0.052, con against sus p = 0.074. Over the sessions as marked
+    the ratio is highest in resilient mice (1.29 against 1.16), and the share of session 2 in susceptible
+    mice (15.1% against 8.8% in both others). The paper has ratios of 0.69, 0.87 and 2.84. The paper's
+    own ratios for the same 22 mice have means of 0.72, 0.88 and 1.12 and p = 0.056, so its larger difference
+    rests on mice without a SIT here. Rank correlation with its corner times is 0.46 and 0.31, and 0.07
+    for the ratio.
+  deviations:
+  - 'Assumption: the zones are applied to the tracked head, in a 44 cm field centered on the range of
+    the nose, as the files give neither TopScan times nor the walls of the field.'
+  - Zone times use the first 150 s of each session, the length the Methods give, as the sessions in the
+    files are longer.
+  - The corner zones are squares of 9.4 cm, measured on the drawing of Figure S1A, as their size is not
+    printed.
+  - 22 mice, where the paper has 27 in Figure S1.
+- claim: figs1d-similar-defeat-experience
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Attack latency, attack number and body weight are not in the dataset. The paper names no other
+    archive for them. Its supplement mmc2 prints values per mouse, which are the paper's results and not
+    data to test.
+- claim: fig1c-resilient-smaller-distance
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig1c-resilient-smaller-distance
+  notes: F(2, 63) = 8.01, p = 0.0008; res 18.6 against con 22.5 cm, Tukey p = 0.0005; con against sus
+    p = 0.17. One value per mouse, p = 0.0063 for the pair. All 72 recording means are within 2% of the
+    paper's.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig1c-resilient-smaller-angle
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig1c-resilient-smaller-angle
+  notes: F(2, 63) = 6.42, p = 0.0029; res 74.7 against con 86.9 degrees, Tukey p = 0.0072; con against
+    sus p = 0.0083. One value per mouse, group p = 0.026 and the pair p = 0.052.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig1d-sit-resilient-closer
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig1d-sit-resilient-closer
+  notes: F(2, 38) = 4.29, p = 0.021; res 18.8 against sus 22.1 cm, Tukey p = 0.020. The direction holds
+    in every variant, but the pair has p = 0.082 with one value per mouse, 0.076 over the first 150 s,
+    0.057 without mouse 1035 and 0.13 without the four mice with short sessions. Over the first 150 s
+    the group effect has p = 0.088 and the claim would not be reproduced. With one value per mouse the
+    group effect has p = 0.084.
+  deviations:
+  - 9 resilient mice, where the paper has 10; the SIT of mouse 3472 is not in the dataset.
+  - The sessions are those marked in the files (155 to 371 s), where the Methods say 150 s. The means
+    match the paper's values, so the paper used the same ones.
+  - The paper counts the two sessions of a mouse as independent; its test decides the outcome and one
+    value per mouse is shown.
+- claim: fig1d-sit-stressed-angle-drops
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig1d-sit-stressed-angle-drops
+  notes: Session 1 to 2, res 92.5 to 83.1 degrees (8 of 9 mice, p = 0.0062), sus 92.5 to 70.7 (6 of 6,
+    p = 0.0015), con 93.6 to 86.3 (5 of 7, p = 0.16). Over the first 150 s the outcome is the same, with
+    con at p = 0.063 and a fall of 13 degrees.
+  deviations:
+  - 9 resilient mice, where the paper has 10; the SIT of mouse 3472 is not in the dataset.
+  - The sessions are those marked in the files (155 to 371 s), where the Methods say 150 s. The means
+    match the paper's values, so the paper used the same ones.
+- claim: fig1d-sit-session2-group-effects
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig1d-sit-session2-group-effects
+  notes: Distance, ANOVA p = 0.019, sus 22.7 against res 18.0 cm, Tukey p = 0.034 (con against sus 0.029).
+    Angle, ANOVA p = 0.016, sus 70.7 against con 86.3 degrees, Tukey p = 0.018 (res against sus 0.047).
+    Both readings hold. Over the first 150 s the distance holds (p = 0.012) and the angle does not (p
+    = 0.12). Without mouse 1035 the distance has ANOVA p = 0.050. The first 150 s would thus give a partial
+    result.
+  deviations:
+  - 9 resilient mice, where the paper has 10; the SIT of mouse 3472 is not in the dataset.
+  - The sessions are those marked in the files (155 to 371 s), where the Methods say 150 s. The means
+    match the paper's values, so the paper used the same ones.
+- claim: fig2a-stressed-more-close-time
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig2a-stressed-more-close-time
+  notes: F(2, 63) = 10.4, p = 0.0001; con 15.1, res 25.8, sus 24.3%; Tukey p = 0.0002 and 0.0026. One
+    value per mouse, p = 0.0031 and 0.018.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: figs2a-resilient-less-far-time
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:figs2a-resilient-less-far-time
+  notes: F(2, 63) = 5.54, p = 0.0061; res 27.3 against con 38.8%, Tukey p = 0.0060. One value per mouse,
+    p = 0.025.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig2a-susceptible-more-facing
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig2a-susceptible-more-facing
+  notes: F(2, 63) = 4.10, p = 0.021; sus 39.1 against con 30.7%, Tukey p = 0.032. One value per mouse,
+    group p = 0.088 and the pair p = 0.094.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig2a-susceptible-facing-increases
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig2a-susceptible-facing-increases
+  notes: Def2 30.7, Def5 36.9, Def8 49.7%; ANOVA p = 0.043, Def2 against Def8 Tukey p = 0.040; con p =
+    0.42, res p = 0.77. Different mice make up the sessions. Of the 5 recorded in both, 3 rise (mean +11.3
+    points, paired p = 0.21). Without 1049 Def8, where the mouse barely moves, the ANOVA has p = 0.11.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome, and a paired test on the five mice recorded in both sessions is shown.
+- claim: figs2b-no-compass-difference
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:figs2b-no-compass-difference
+  notes: F(2, 63) = 1.56, p = 0.22; con 13.7, res 7.3, sus -1.4 degrees. A circular mean gives p = 0.059.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: figs2c-stressed-move-less
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:figs2c-stressed-move-less
+  notes: F(2, 63) = 5.84, p = 0.0047; con 296, res 195, sus 184 cm/min; Tukey con against res 0.013, con
+    against sus 0.010, res against sus 0.95. One value per mouse, group p = 0.19.
+  deviations:
+  - Bins without a video frame are interpolated; binning.m puts them at 0, 0, which gives the paper's
+    F of 5.728 and the same outcome.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: figs2d-resilient-higher-spike-rate
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:figs2d-resilient-higher-spike-rate
+  notes: F(2, 63) = 3.57, p = 0.034; res 0.043 against con 0.033 Hz, Tukey p = 0.039. One value per mouse,
+    group p = 0.25.
+  deviations:
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: ensemble-csi-above-shuffle
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:ensemble-csi-above-shuffle
+  assumed: true
+  notes: (b) holds; mean CSI 0.173 against a mean 95th percentile of 0.1665, a narrow margin. (a) fails;
+    44 of 69 recordings pass (con 14 of 21, res 17 of 28, sus 13 of 20), and all recordings pass in 9
+    of 27 mice. Four other seeds give 44, 44, 44 and 43, and all 40,320 orders give 44. With only the
+    frames of bouts, 45 of 69 pass. Against a null that shifts the interactions in time and chooses the
+    ensemble again, 18 of 69 pass (15 to 20 under four other seeds; null mean CSI 0.155).
+  deviations:
+  - 'Assumption: reading (b), the average over recordings, carries the outcome. The paper does not say
+    whether every recording passed.'
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+- claim: ensemble-csi-other-vectors
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:ensemble-csi-other-vectors
+  assumed: true
+  notes: (b) holds; above 95% of their own shuffles are 5 of 69 recordings for speed, 31 for compass and
+    44 for interaction. Four other seeds give 5, 31 to 32 and 44 to 45. (a) holds for the compass only;
+    mean raw CSI is 0.173 for interaction, 0.245 for speed and 0.081 for compass.
+  deviations:
+  - 'Assumption: similarity is compared through each vector''s own shuffles, reading (b), as raw values
+    of binary and continuous vectors are on different scales. The paper does not say how it was compared.'
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+- claim: fig2d-ensemble40-close-over-far
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig2d-ensemble40-close-over-far
+  notes: (a) close 0.0895 against far 0.0662 Hz over 69 recordings, p = 7e-16, and p = 8e-09 with one
+    value per mouse. (b) Close is higher in 66 of 69. With the ensemble chosen on half of the bouts and
+    measured on the others, 0.0730 against 0.0623 Hz (p = 4e-06, 56 of 69), so about half of the difference
+    comes from the choice. All neurons together show none (p = 0.75). With the one recording left out
+    that has an ensemble neuron, close is higher in 67 of 70.
+  deviations:
+  - The paper does not say what Figure 2D averages; both readings are run and hold.
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+- claim: fig2d-ensemble10-no-distance-effect
+  outcome: not_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig2d-ensemble10-no-distance-effect
+  assumed: true
+  notes: Over all 72 recordings, close 0.0509 against far 0.0459 Hz, p = 3.8e-06, higher in 59; p = 0.0003
+    with one value per mouse. The 69 with a 40% ensemble give p = 7.5e-06. The difference is 0.0049 Hz,
+    against 0.0233 in the 40% ensemble. By group p = 0.0006 (con), 0.0007 (res) and 0.19 (sus). With the
+    ensemble chosen on half of the bouts, 0.0018 Hz, p = 0.094, so the failure may partly come from choosing
+    the neurons on the tested bouts.
+  deviations:
+  - 'Assumption: the paired t-test of Figure 3A applies to this panel, for which the paper names no test.'
+- claim: fig3a-close-over-far-except-susceptible-def2
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig3a-close-over-far-except-susceptible-def2
+  notes: Close exceeds far in the eight cells with p from 0.0001 to 0.029, and sus Def2 has p = 0.70 (0.0908
+    against 0.0861 Hz). The code's strict rule gives nearly the paper's p-values. With the ensemble chosen
+    on half of the bouts the sign holds in the eight cells and five are significant.
+  deviations:
+  - Neurons active in at least 40% of bouts (Methods); the code's strict rule is a variant with the same
+    outcome.
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+- claim: fig3b-resilient-higher-csi
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig3b-resilient-higher-csi
+  notes: F(2, 60) = 5.36, p = 0.0072; con 0.141, res 0.210, sus 0.152; Tukey con against res 0.011, res
+    against sus 0.042. With only the frames of bouts in the vector res against sus has p = 0.077 (partial);
+    the printed formula gives 0.0047 and 0.019. One value per mouse, 0.047 and 0.14. After subtracting
+    the mean of each recording's shuffles the groups do not differ (p = 0.51), so the difference follows
+    the amount of interaction.
+  deviations:
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+  - The interaction vector holds every interaction frame, as the criterion's main reading; frames of bouts
+    only are a variant.
+- claim: fig3c-resilient-larger-ensemble
+  outcome: not_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig3c-resilient-larger-ensemble
+  notes: With at least 40% of bouts (Methods), con 12.4, res 21.8, sus 20.7%; F(2, 60) = 2.84, p = 0.066;
+    con against res Tukey p = 0.069. The direction is the paper's. The authors' own rule in the code (count
+    above the whole part of 40%) reproduces the figure, p = 0.029 and 0.028, and the Methods' rule over
+    all 72 recordings p = 0.032 and 0.032. One value per mouse, p = 0.34. Ensemble size follows the spike
+    rate of all neurons (r = 0.87). The supplement mmc2 leaves exactly the three excluded recordings blank.
+  deviations:
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig3d-half-of-neurons-reactivate
+  outcome: not_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig3d-half-of-neurons-reactivate
+  assumed: true
+  measured:
+  - 36.9
+  - 35.2
+  - 28.1
+  notes: Means con, res, sus are (a) 36.9, 35.2, 28.1; (b) 47.1, 41.1, 34.2; (c) 43.4, 44.6, 50.3; (d)
+    29.3, 26.5, 21.0%. None is within tolerance or in the range of 45 to 67.65%, nor at 0.6 and 1.3 um
+    per pixel. Reading (a) is given as measured. A reading the criterion does not list, neurons of a session
+    found in any other session, gives 56.7, 55.8 and 52.6%, inside that range, which would be partial.
+    With the sessions moved apart, (b) gives 10 to 22% by chance. A rotation search of 30 degrees, and
+    leaving out the three mice with an unconfirmed alignment (1049, 1253, 1255), give no other outcome.
+    With the search of 30 degrees 61 of 67 alignments keep their rotation and six turn by 8 to 28.5 degrees;
+    for two of these (1183 Def2, 1049 Def8) a true rotation is not excluded. Mouse by mouse the listed
+    readings follow the paper's values with r = 0.06 to 0.43 and lie 11 to 31 points below them, so the
+    failure cannot be separated from the matching. What is open is put to the authors in the findings.
+  deviations:
+  - 'Assumption: the definition of reactivation is given nowhere. Every reading of the criterion is run.'
+  - 'Assumption: CellReg is written again in Python with the defaults of its demo (commit 7066851) but
+    a rotation search of 5 degrees in place of 30, as the paper gives no settings and the dataset holds
+    no CellReg output. The search of 30 is a variant. Centroids, alignment maps and clustering also differ
+    in detail (docstring of cellreg.py).'
+  - 'Assumption: 0.93 um per pixel, as the files give no scale. 0.6 and 1.3 are run as well.'
+  - 8 susceptible mice, where the paper has 7.
+- claim: fig3d-ensemble-reactivation-comparable
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig3d-ensemble-reactivation-comparable
+  assumed: true
+  notes: Under (i)(c), con 50.4, res 45.3, sus 47.8%, all in 45 to 77%, ANOVA p = 0.89. (i)(a) 55.3, 49.8,
+    41.5; (i)(b) 46.0, 44.2, 40.5; (i)(d) 42.7, 37.7, 32.8. The readings (ii) give 5 to 23%. No reading
+    finds a group difference (p from 0.21 to 0.89). The range part is narrow; at 1.3 um per pixel (i)(c)
+    gives 40.2% in res, which would be a partial result. With a rotation search of 30 degrees (i)(c) holds.
+    Without 1049, 1253 and 1255, whose alignment is unconfirmed, it fails (sus 40.7%) and (i)(a) holds
+    (55.3, 49.8, 48.9). Mouse by mouse the readings (i) follow the paper's values with r = 0.04 to 0.39,
+    so the range part is weak evidence. Chance under (i)(c) is 17 to 27%. What is open is put to the authors
+    in the findings.
+  deviations:
+  - 'Assumption: the definition of reactivation is given nowhere. Every reading of the criterion is run.'
+  - 'Assumption: CellReg is written again in Python with the defaults of its demo (commit 7066851) but
+    a rotation search of 5 degrees in place of 30, as the paper gives no settings and the dataset holds
+    no CellReg output. The search of 30 is a variant. Centroids, alignment maps and clustering also differ
+    in detail (docstring of cellreg.py).'
+  - 'Assumption: 0.93 um per pixel, as the files give no scale. 0.6 and 1.3 are run as well.'
+  - Mouse 1049 has no value under (c), as its later session has no ensemble.
+- claim: fig3e-susceptible-less-ensemble-reactivation
+  outcome: not_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig3e-susceptible-less-ensemble-reactivation
+  assumed: true
+  notes: Ensemble neurons, con, res, sus, (a) 36.2, 40.9, 39.0% (p = 0.81); (b) 33.7, 46.7, 47.0 (p =
+    0.20); (c) 62.4, 60.7, 53.9 (p = 0.71). No pair has p < 0.05. All cells, sus is lowest under each
+    reading (30.6 to 49.3%, p from 0.26 to 0.69). At 1.3 um per pixel (c) gives 35.1% in sus (p = 0.076),
+    and all cells under (c) p = 0.040 with res against sus 0.032. A rotation search of 30 degrees, and
+    leaving out the mice with doubtful or unconfirmed alignment, do not bring the effect out. Against
+    the paper's values per mouse the ensemble readings have r = -0.40 to 0.10, so the failure cannot be
+    separated from the matching. The paper's table names three mice without a SIT in the dataset, so its
+    rows are uncertain. The paper has 24.4% in sus. What is open is put to the authors in the findings.
+  deviations:
+  - 'Assumption: the definition of reactivation is given nowhere. Every reading of the criterion is run.'
+  - 'Assumption: CellReg is written again in Python with the defaults of its demo (commit 7066851) but
+    a rotation search of 5 degrees in place of 30, as the paper gives no settings and the dataset holds
+    no CellReg output. The search of 30 is a variant. Centroids, alignment maps and clustering also differ
+    in detail (docstring of cellreg.py).'
+  - 'Assumption: 0.93 um per pixel, as the files give no scale. 0.6 and 1.3 are run as well.'
+  - 7 con, 9 res and 6 sus mice, where the paper has 6, 10 and 5.
+  - The SIT ensemble of reading (c) is that of either session.
+- claim: fig4a-similar-bout-number-cohousing
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig4a-similar-bout-number-cohousing
+  notes: F(2, 60) = 0.094, p = 0.91; con 24.8, res 26.1, sus 26.5 bouts. All 72 recordings p = 0.93, bouts
+    per minute p = 0.98.
+  deviations:
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig4a-susceptible-fewer-sit-bouts
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig4a-susceptible-fewer-sit-bouts
+  notes: F(2, 34) = 5.37, p = 0.0094; res 18.7 against sus 12.4 bouts, Tukey p = 0.0082; con against sus
+    0.071. All 22 mice, p = 0.0089 and 0.020. With one value per mouse the group effect has p = 0.054.
+    The effect is confounded by session length. Three of six susceptible mice and one control have sessions
+    half as long. Over the first 150 s p = 0.33 (res against sus 0.30), which would not reproduce the
+    claim, per minute p = 0.28, and among mice with sessions of about 300 s p = 0.56. Susceptible mice
+    are lowest in each case.
+  deviations:
+  - 9 resilient mice, where the paper has 10; the SIT of mouse 3472 is not in the dataset.
+  - The sessions are those marked in the files (155 to 371 s), where the Methods say 150 s. The means
+    match the paper's values, so the paper used the same ones.
+  - Controls 1144 and 1188 are left out, as the paper's n and values show; the paper does not say so.
+  - The paper counts the two sessions of a mouse as independent; its test decides the outcome and one
+    value per mouse is shown.
+- claim: fig4b-stressed-fewer-approaches
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig4b-stressed-fewer-approaches
+  assumed: true
+  notes: Subject initiates, con 70.0, res 31.7, sus 38.4% of bouts; F(2, 60) = 32.9, p = 2e-10; both Tukey
+    p < 0.0001. One value per mouse, p = 0.0002 or less. All 16 variants (two readings, four windows,
+    two measures of movement) give the same outcome and correlate with the paper's scores per recording
+    at r = 0.74 to 0.84. The paper has about 78, 26 and 26%. What is open is put to the authors in the
+    findings.
+  deviations:
+  - 'Assumption: the subject initiates when its own movement brings the heads closer than the neighbor''s
+    does over the 25 frames before the event, the window of ensemble.m. The paper does not say how approaches
+    were scored, and the dataset holds no scores.'
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig4b-stressed-more-escapes
+  outcome: not_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig4b-stressed-more-escapes
+  assumed: true
+  notes: Eight variants (two readings, two periods of 15 frames, two measures of movement) all fail, F
+    from 0.57 to 3.17. As first reading, con 42.7, res 42.5, sus 47.6%, p = 0.47. The only variant with
+    p < 0.05 has res below con. Counting only movements of more than 2, 5 or 10 cm, not in the claims
+    file, gives no significant excess in a stressed group either, and in several variants more in controls.
+    The rule probably does not measure the paper's escapes. Controls leave first in 43 to 63% of bouts,
+    where the paper has 11%, and r with the paper's scores is 0.24 to 0.43, against 0.74 to 0.84 for approaches.
+    When only movements above 2 cm count, r rises to 0.59 and 0.58 in two variants after the event, both
+    under reading (a), still without a group effect (p = 0.96 and 0.38). With one value per mouse no listed
+    variant has a group effect (p from 0.40 to 1.00). This is weak evidence against the paper. The question
+    is put to the authors in the findings.
+  deviations:
+  - 'Assumption: the subject escapes when its own movement takes the heads apart more than the neighbor''s
+    does over the 15 frames after the event (the window of ensemble.m) or after the bout. The paper does
+    not say how escapes were scored, and the dataset holds no scores.'
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig4c-stressed-less-spatial-information
+  outcome: not_reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig4c-stressed-less-spatial-information
+  notes: As the Methods define it, con 0.156, res 0.206, sus 0.168 bits/s; F(2, 60) = 2.35, p = 0.10;
+    controls are lowest, against the claim. As csi.m computes it, 0.056, 0.036, 0.034, p = 0.0005 and
+    both pairs below 0.002, the paper's result. The code's value follows the share of frames above 5 cm/s
+    (r = 0.81), which is 31% in con against 19 and 18%. Activity shifted in time gives as much information
+    as the real one (group p = 0.27 after subtraction, 0.19 to 0.72 under four other seeds). Bits per
+    spike do not differ (p = 0.28). The mean rate over the whole recording gives p = 0.18 with controls
+    lowest. The code's form matches the paper's value in 68 of 69 recordings; 1250 Def8 is ten times larger
+    in mmc2, which does not change the paper's test.
+  deviations:
+  - The Methods' definition is the main result and csi.m a variant, as the criterion says.
+  - Three recordings with fewer than 2 ensemble neurons are left out (1188 Def2, 1188 Def8, 1049 Def8).
+    The paper does not say it leaves any out; its n of 69 of 72 implies these.
+  - The paper counts every recording as independent although most mice give three; its test decides the
+    outcome and one value per mouse is shown.
+- claim: fig4c-sit-susceptible-more-spatial-information
+  outcome: reproduced
+  notebook: reproduce_larosa_2025.ipynb
+  output: claim:fig4c-sit-susceptible-more-spatial-information
+  assumed: true
+  notes: (a) con 0.216, res 0.190, sus 0.233 bits/s; F(2, 34) = 5.36, p = 0.0095; res against sus Tukey
+    p = 0.0083. (b) 0.302, 0.280, 0.308; p = 0.11. With the second session running to the end of the recording,
+    as in ensemble.m, (a) has p = 0.019 and 0.017. With one value per mouse (a) has p = 0.070 and 0.064
+    for the pair. (b) over the first 150 s has p = 0.025 and 0.029. Activity shifted in time gives the
+    same group difference (0.191 against 0.236, p = 0.0037), and nothing is left after subtraction (p
+    = 0.92, 0.83 to 0.91 under four other seeds), so the difference is one of bias. Without the four mice
+    with recordings of 5 to 6 minutes, group p = 0.057. The mean rate over the whole recording gives p
+    = 0.017 and 0.015 under (a).
+  deviations:
+  - 'Assumption: the frames of the whole recording are used for both sessions, reading (a), as csi.m has
+    it. The Methods do not say which frames enter.'
+  - The ensembles are chosen in the sessions as marked in the files. In the paper's ensemble.m the second
+    session runs to the end of the recording, which gives the paper's exact statistics with the code as
+    written (F = 4.656, p = 0.0163, res against sus 0.0263). That window is a variant with the same outcome.
+  - 9 resilient mice, where the paper has 10; the SIT of mouse 3472 is not in the dataset.
+  - Controls 1144 and 1188 are left out, as they have no ensemble in one session or one neuron.
+  - The paper counts the two sessions of a mouse as independent; its test decides the outcome and one
+    value per mouse is shown.
+- claim: figs3-avoidance-second-cohort
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The second cohort is not in the dataset. The paper names no other archive for them. Its supplement
+    mmc2 prints values per mouse, which are the paper's results and not data to test.
+- claim: figs4-avoidance-specific-to-cd1
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The SIT with a C57BL/6 target is not in the dataset. The paper names no other archive for them.
+    Its supplement mmc2 prints values per mouse, which are the paper's results and not data to test.
+- claim: fig5b-controls-explore-familiar-less
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The social memory tests are not in the dataset. The paper names no other archive for them. Its
+    supplement mmc2 prints values per mouse, which are the paper's results and not data to test.
+- claim: fig5b-short-term-social-memory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The social memory tests are not in the dataset. The paper names no other archive for them. Its
+    supplement mmc2 prints values per mouse, which are the paper's results and not data to test.
+- claim: fig5b-social-novelty-preference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The social memory tests are not in the dataset. The paper names no other archive for them. Its
+    supplement mmc2 prints values per mouse, which are the paper's results and not data to test.
+- claim: fig5b-long-term-social-memory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The social memory tests are not in the dataset. The paper names no other archive for them. Its
+    supplement mmc2 prints values per mouse, which are the paper's results and not data to test.
+- claim: fig5d-novelty-preference-predicts-interaction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The social novelty test before stress and its mice's SIT are not in the dataset. The paper names
+    no other archive for them. Its supplement mmc2 prints values per mouse, which are the paper's results
+    and not data to test.
+findings:
+- kind: other
+  about: data
+  severity: major
+  statement: The two sessions of the SIT are not 150 s long, as the paper states, and their length differs
+    between mice in a way that follows the groups. In 18 of 22 mice each lasts about 300 to 370 s. In
+    three of six susceptible mice (1035, 1049, 1051) and one of seven controls (3120), and in no resilient
+    mouse, they last 155 to 190 s, and the recording ends after 5 to 6 minutes in place of about 20. Any
+    count over a session differs between groups for this reason; the lower number of bouts in susceptible
+    mice is confounded by it.
+  notebook: reproduce_larosa_2025.ipynb
+  output: finding-sit-sessions
+- kind: data_missing
+  severity: major
+  statement: The dataset holds the imaging cohort only. The SIT of resilient mouse 3472 is missing (9
+    of 10 resilient mice). There are no attack or weight data (Figure S1D), zone times, second cohort
+    (S3), C57BL/6 target test (S4), social memory tests (5B) or social novelty test (5D), and no CellReg
+    output or approach and escape scores. The paper's table for Figure 3E also gives values to a resilient
+    mouse 3408, which is in no file. Eight claims cannot be tested.
+  notebook: reproduce_larosa_2025.ipynb
+  output: finding-data-missing
+- kind: metadata_insufficient
+  severity: major
+  statement: Nothing describes the files. The columns of the tracking table (which point is head and which
+    is nose, the unit), the SIT session fields (startS1 to endS2new, and why endS2new differs from endS2)
+    and the group of files SI1 and SI2 are unexplained; they can be read only through the paper's code.
+    The micron per pixel scale and the height and width of the footprint images are not given, which the
+    matching of neurons across sessions needs. The tables are MATLAB table objects that scipy cannot decode.
+    In the SIT of mouse 1035 the enclosure is centered at (11.7, 26.8), where in the other 21 it is within
+    24.7 to 33.4 and 35.4 to 44.9 (the data check prints all 22), without a note.
+  notebook: reproduce_larosa_2025.ipynb
+  output: finding-undocumented
+- kind: other
+  about: data
+  severity: major
+  statement: Every SIT is deposited twice. For all 22 mice the SI1 and SI2 files are byte for byte the
+    same, data and _seg files alike, and each holds both sessions. The names suggest one session each,
+    so a user who takes them as such would count each session twice or compare a recording with itself.
+    The session limits inside the _seg file show it.
+  notebook: reproduce_larosa_2025.ipynb
+  output: finding-sit-duplicated
+- kind: format_error
+  severity: minor
+  statement: The video clock has gaps in 7 recordings. In 1247 Def2 it jumps 8.6 s ahead and 8.5 s back,
+    which leaves 42 bins of 200 ms without a frame; 1182, 1235, 1254 and 1051 Def5, 3472 Def8 and the
+    SIT of 1255 have 1 to 8 such bins. The SIT videos of 1235, 1239, 1242 (16 Hz) and 1035 (20 Hz) are
+    not at the 30 Hz of the others.
+  notebook: reproduce_larosa_2025.ipynb
+  output: finding-clock
+- kind: methods_unavailable
+  statement: For the authors. How is a reactivated neuron defined in Figures 3D and 3E (which sessions,
+    which denominator, and must an ensemble neuron be in the ensemble again or only recorded), and with
+    which CellReg settings and micron per pixel scale were neurons matched? The readings here give 21
+    to 57% for all cells, and three outcomes rest on the choice (assumed, every reading of the claims
+    file, CellReg defaults, 0.93 um per pixel).
+- kind: methods_unavailable
+  statement: For the authors. How were approaches and escapes initiated by the subject scored in Figure
+    4B, by hand or by a rule, and over which period? A rule on each animal's own movement before the bout
+    follows the approach scores (r = 0.74 to 0.84), but the same kind of rule hardly follows the escape
+    scores (r = 0.24 to 0.43, and up to 0.59 when only movements above 2 cm count; controls 43 to 63%,
+    where the paper has 11%).
+- kind: methods_unavailable
+  statement: For the authors. Were the SIT zone times taken over 150 s or over the longer sessions in
+    the files (four of the paper's times are above 150 s), from which body point, and how large are the
+    corner zones? Which frames enter the spatial information of a SIT session, those of the session or
+    of the whole recording? How was the ensemble's CSI judged lower for speed and head direction, and
+    did every recording pass the shuffle test? Which test supports the 10% ensemble being similar at both
+    distances (Figure 2D)?
+- kind: code_mismatch
+  statement: csi.m does not compute the spatial information the Methods define. It divides the occupancy
+    of moving frames by the number of all frames, so that its value grows with the share of time a mouse
+    runs (r = 0.81 over recordings), and it reads the spikes of each place at indices counted among the
+    moving frames, which belong to other moments. With the code as written the lower information in both
+    stressed groups (Figure 4C) returns; computed as the Methods say it does not, and controls are lowest.
+- kind: code_mismatch
+  statement: ensemble.m keeps neurons active in more than the whole part of 40% of the bouts, where the
+    Methods say at least 40%. The group effect on ensemble size (Figure 3C) has p = 0.029 with the first
+    and 0.066 with the second.
+- kind: code_mismatch
+  statement: binning.m leaves the position at 0, 0 in a bin without a video frame, which adds jumps across
+    the image to the path length of recordings with gaps (1235 Def5, 130 in place of 97 cm/min). It does
+    not change a result.
+- kind: selection_undocumented
+  about: paper
+  statement: The ensemble measures leave out three cohousing recordings (1188 Def2, 1188 Def8, 1049 Def8),
+    and the SIT bouts two controls (1144, 1188), all with an ensemble of two neurons or fewer. The paper
+    states no such rule.
+- kind: paper_inconsistency
+  statement: In mmc2, sheet Figure 1, the SIT head distances of the control mice are on the wrong rows.
+    The values listed for 1022 to 1188 are, in order, those of 1144 to 3120. The group means and tests
+    are not affected.
+- kind: paper_inconsistency
+  statement: In mmc2, sheet Figure 4, the spatial information of 1250 Def8 is 0.0550, where csi.m gives
+    0.0055 and matches the table in the other 68 recordings. A decimal point seems to have slipped. The
+    paper's result does not depend on it (p = 0.0005 as printed, 0.0003 with the value divided by ten).
+- kind: paper_inconsistency
+  statement: In mmc2, sheet Figure 3, the values of Figure 3E are listed for mice 1022, 1253 and 3408,
+    which have no SIT in the dataset. The rows may not belong to the mice they name.
+- kind: paper_inconsistency
+  statement: The Methods give SIT sessions of 150 s, but four TopScan interaction times in mmc2, sheet
+    Fig S1, are longer (1182, 1251, 3471 and 3472, 155.0 s or more, up to 167.7 s).
+verifications:
+- date: 2026-12-27
+  kind: agent
+  by: Independent agent run by CatalystNeuro (verifier-1, claude-opus-5-6; same harness, separate context,
+    did not write the notebook)
+  reviewed: The handover of the first run, the executed notebook with the conclusions and summary removed,
+    the helper modules and the claims file, with the paper and its supplement. The verifier also listed
+    the archive's files and recomputed measures from the notebook's functions (transcripts/larosa-2025/verifier-1-report.md).
+  results:
+  - claim: figs1b-susceptible-less-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'c31, criterion''s zone, 150 s: Kruskal-Wallis p = 0.030, res-sus 0.011, con-sus 0.074. The
+      one pair that holds is the circular one. The zone as drawn in Fig S1A gives both pairs; sessions
+      as marked give neither. "The zone measure is a weak stand-in for TopScan, and this is not shown
+      (c31, `zones`)." "The partial outcome therefore comes from the zone or window, not from the missing
+      mice."'
+    response: Outcome kept. The zone and TopScan times per mouse, their rank correlations and the test
+      on the paper's own ratios for these mice are now printed, and the conclusion says what they show.
+  - claim: figs1c-susceptible-more-corner
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'c33: sus mean is highest for the ratio (1.01) and for session 2 time (17.1 s). Kruskal-Wallis
+      p = 0.171 and 0.058, no pair < 0.05.'
+    response: Outcome kept. The same table is added for the corner zones. The paper's own corner ratios
+      for these 22 mice give p = 0.056.
+  - claim: figs1d-similar-defeat-experience
+    agrees: true
+    outcome: blocked
+    reason: No attack or weight data in the archive.
+    response: No change.
+  - claim: fig1c-resilient-smaller-distance
+    agrees: true
+    outcome: reproduced
+    reason: 'c35: F = 8.01, p = 0.0008; con-res 0.0005.'
+    response: No change.
+  - claim: fig1c-resilient-smaller-angle
+    agrees: true
+    outcome: reproduced
+    reason: 'c37: p = 0.0029; con-res 0.0072. With one value per mouse, con-res is 0.052.'
+    response: No change.
+  - claim: fig1d-sit-resilient-closer
+    agrees: true
+    outcome: reproduced
+    reason: 'c39, sessions as marked: p = 0.021; res-sus 0.020. The first 150 s gives 0.088 and 0.076.
+      "SIT window is not consistent across claims (c31, c33, c39, c43, c84)."'
+    response: Outcome kept, on the sessions as marked, which the paper's code uses. A new section applies
+      the criterion of every SIT claim under both windows, and the conclusion says that this claim fails
+      over 150 s.
+  - claim: fig1d-sit-stressed-angle-drops
+    agrees: true
+    outcome: reproduced
+    reason: 'c41: res p = 0.006, sus 0.0015, con 0.16. The first 150 s gives the same outcome.'
+    response: No change. Both windows are in the new table.
+  - claim: fig1d-sit-session2-group-effects
+    agrees: true
+    outcome: reproduced
+    reason: 'c43: ANOVAs p = 0.019 and 0.016; distance res-sus 0.034, angle con-sus 0.018. In the first
+      150 s the angle effect is gone (p = 0.12).'
+    response: Outcome kept. The conclusion now says that the first 150 s would give a partial result.
+  - claim: fig2a-stressed-more-close-time
+    agrees: true
+    outcome: reproduced
+    reason: 'c45: p = 0.0001; con-res 0.0002, con-sus 0.0026.'
+    response: No change.
+  - claim: figs2a-resilient-less-far-time
+    agrees: true
+    outcome: reproduced
+    reason: 'c47: p = 0.0061; con-res 0.0060.'
+    response: No change.
+  - claim: fig2a-susceptible-more-facing
+    agrees: true
+    outcome: reproduced
+    reason: 'c49: p = 0.021; con-sus 0.032.'
+    response: No change of outcome. The conclusion gives the result with one value per mouse, and the
+      summary now lists the results that lose significance with it.
+  - claim: fig2a-susceptible-facing-increases
+    agrees: true
+    outcome: reproduced
+    reason: 'c51: p = 0.043; Def2-Def8 0.040. This is lost without 1049 Def8 (p = 0.11).'
+    response: No change.
+  - claim: figs2b-no-compass-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'c53: p = 0.219. The circular mean gives 0.059.'
+    response: No change.
+  - claim: figs2c-stressed-move-less
+    agrees: true
+    outcome: reproduced
+    reason: 'c55: p = 0.0047; con-res 0.013, con-sus 0.010, res-sus 0.95.'
+    response: No change of outcome. The conclusion gives the result with one value per mouse, and the
+      summary now lists the results that lose significance with it.
+  - claim: figs2d-resilient-higher-spike-rate
+    agrees: true
+    outcome: reproduced
+    reason: 'c57: p = 0.034; con-res 0.039.'
+    response: No change of outcome. The conclusion gives the result with one value per mouse, and the
+      summary now lists the results that lose significance with it.
+  - claim: ensemble-csi-above-shuffle
+    agrees: true
+    outcome: reproduced
+    reason: 'c59: reading (b) holds narrowly (mean CSI 0.173 against mean 95th percentile 0.1665). Reading
+      (a) fails (45 of 69). With the ensemble reselected, only 15 to 20 of 69 pass.'
+    response: Outcome kept, and the narrow margin is stated. The count was 44 or 45 depending on rounding
+      of shuffles that equal the real CSI. They are now treated as ties, which gives 44, the same as over
+      all 40,320 orders.
+  - claim: ensemble-csi-other-vectors
+    agrees: true
+    outcome: reproduced
+    reason: 'c61: under (b), 44 to 45 recordings pass for interaction, 5 for speed, 31 to 32 for compass.
+      Under (a), speed is higher than interaction (0.245 against 0.173).'
+    response: No change of outcome. Ties are handled as in the claim above.
+  - claim: fig2d-ensemble40-close-over-far
+    agrees: true
+    outcome: reproduced
+    reason: 'c63: 0.0895 against 0.0662 Hz, p = 7e-16. It survives split-half selection (p = 4e-6).'
+    response: No change of outcome. A line with every recording that has an ensemble neuron is added.
+  - claim: fig2d-ensemble10-no-distance-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: 'c65: close exceeds far, p = 7.5e-6. The difference is 0.005 Hz against 0.023 Hz for the 40%
+      ensemble. Split-half selection gives p = 0.09. "It uses `Te`, which is filtered on the 40% ensemble,
+      although the criterion says all cohousing recordings."'
+    response: Fixed. The main test now takes all 72 recordings (p = 3.8e-06), with the 69 as a variant.
+      The conclusion says that the failure may partly come from selection. The outcome is the same.
+  - claim: fig3a-close-over-far-except-susceptible-def2
+    agrees: true
+    outcome: reproduced
+    reason: 'c67: all eight other cells p ≤ 0.029; sus Def2 p = 0.70. With split-half selection only 5
+      of the 8 stay below 0.05.'
+    response: No change.
+  - claim: fig3b-resilient-higher-csi
+    agrees: true
+    outcome: reproduced
+    reason: 'c69: p = 0.0072; con-res 0.011, res-sus 0.042. With only bout frames in B, res-sus is 0.077,
+      which would be partial.'
+    response: No change of outcome. The conclusion now gives the result with one value per mouse, where
+      the pair with susceptible mice is lost.
+  - claim: fig3c-resilient-larger-ensemble
+    agrees: true
+    outcome: not_reproduced
+    reason: 'c71, main rule (≥ 40%): p = 0.066, con-res 0.069. The code''s strict rule gives 0.029 and
+      0.028. "The conclusion should say that the authors'' own rule reproduces the figure."'
+    response: Outcome kept, as the criterion makes the Methods' rule the main one. The conclusion now
+      says that the authors' own rule reproduces the figure, and names the exclusion as the second choice.
+      The notebook shows that mmc2 leaves the same three recordings blank.
+  - claim: fig3d-half-of-neurons-reactivate
+    agrees: true
+    outcome: not_reproduced
+    reason: 'c76: none of readings (a) to (d) has all three means in 45 to 67.65%. Reading (c) misses
+      narrowly (43.4, 44.6, 50.3). See B2. "CellReg is replaced by an unvalidated rewrite (`cellreg.py`,
+      c73 to c80)." "The failures of fig3d-half and fig3e cannot be separated from the registration, and
+      the pass of fig3d-ensemble is equally weak."'
+    response: Outcome kept, and the conclusion now says that it cannot be separated from the registration.
+      Added are a test on a made-up session, the rotations used, the agreement of alignments with searches
+      of 5 and 30 degrees, the results with 30 degrees and without unconfirmed mice, overlays, and the
+      comparison per mouse with mmc2. The rotations used are the same with either search in 61 of 67 alignments.
+      CellReg itself was not run, as it needs MATLAB.
+  - claim: fig3d-ensemble-reactivation-comparable
+    agrees: true
+    outcome: reproduced
+    reason: 'c78: reading (i)(c) gives 50.4, 45.3, 47.8%, ANOVA p = 0.89. It fails at 1.3 µm per pixel,
+      and 45.3 barely clears the bound.'
+    response: Outcome kept, with the same outputs added. The conclusion now says that the range part is
+      as weak as the failure of the claim before it.
+  - claim: fig3e-susceptible-less-ensemble-reactivation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'c80: (a) p = 0.81, (b) 0.20, (c) 0.71. In (a) and (b) sus is not the lowest group.'
+    response: Outcome kept, with the same outputs added, and the conclusion says that it cannot be separated
+      from the registration. The missing mouse 3408 of mmc2's Figure 3E is now reported, with two others
+      that have no SIT.
+  - claim: fig4a-similar-bout-number-cohousing
+    agrees: true
+    outcome: reproduced
+    reason: 'c82: p = 0.910.'
+    response: No change.
+  - claim: fig4a-susceptible-fewer-sit-bouts
+    agrees: true
+    outcome: reproduced
+    reason: 'c84: p = 0.0094; res-sus 0.0082. The effect disappears with equal session lengths (see B1).
+      "The 4A result is confounded by session length. The conclusions must say so."'
+    response: Outcome kept, as the criterion takes the sessions as the code separates them. The conclusion,
+      summary and README now say that it is confounded by session length and would fail over equal sessions.
+      The result with one value per mouse is stated.
+  - claim: fig4b-stressed-fewer-approaches
+    agrees: true
+    outcome: reproduced
+    reason: 'c86: all 16 variants meet the criterion; r = 0.74 to 0.84 with the paper''s scores.'
+    response: No change.
+  - claim: fig4b-stressed-more-escapes
+    agrees: false
+    outcome: not_reproduced
+    reason: 'c88: all 8 variants fail. The notebook calls this blocked (see B3). "Escapes are labelled
+      blocked although the criterion''s condition is not met (c0, c87, c88)." "There is a real argument
+      for blocking." "The notebook does not make that argument, and it needs to."'
+    response: Outcome changed from blocked to not_reproduced, resting on an assumption. All eight readings
+      agree, the same kind of rule is accepted for approaches, and the argument for blocking rests on
+      mmc2, which decides no outcome here. That argument is now in the conclusion as a limit on what the
+      failure means, and narrower escapes are run as well.
+  - claim: fig4c-stressed-less-spatial-information
+    agrees: true
+    outcome: not_reproduced
+    reason: 'c90, Methods definition: p = 0.104, with con lowest. Only `csi.m`, with its indexing error,
+      gives the paper''s result (p = 0.0005). "The code form matches mmc2 within 2% in only 51 of 69 cohousing
+      recordings, against 40 of 40 in the SIT. The size and cause are not given."'
+    response: Outcome kept. The cause is found. csi.m leaves out neurons whose value is infinite and puts
+      bins without a frame at 0, 0; with both, 68 of 69 match. The last, 1250 Def8, is ten times larger
+      in mmc2, a likely slip, now a finding. The rate over the whole recording is added and changes nothing.
+  - claim: fig4c-sit-susceptible-more-spatial-information
+    agrees: true
+    outcome: reproduced
+    reason: 'c92, reading (a): p = 0.0095, res-sus 0.0083. Reading (b) gives p = 0.11. The time-shifted
+      null shows the same group difference, and nothing is left after subtracting it (p = 0.92).'
+    response: No change of outcome. The rate over the whole recording is added (p = 0.017, pair 0.015).
+  - claim: figs3-avoidance-second-cohort
+    agrees: true
+    outcome: blocked
+    reason: Second cohort not in the archive.
+    response: No change.
+  - claim: figs4-avoidance-specific-to-cd1
+    agrees: true
+    outcome: blocked
+    reason: No C57BL/6-target test in the archive.
+    response: No change.
+  - claim: fig5b-controls-explore-familiar-less
+    agrees: true
+    outcome: blocked
+    reason: No social memory data in the archive.
+    response: No change.
+  - claim: fig5b-short-term-social-memory
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig5b-social-novelty-preference
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig5b-long-term-social-memory
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+  - claim: fig5d-novelty-preference-predicts-interaction
+    agrees: true
+    outcome: blocked
+    reason: Same.
+    response: No change.
+- date: 2026-12-27
+  kind: agent
+  by: Independent agent run by CatalystNeuro (verifier-2, claude-opus-5-6; same harness, separate context,
+    did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the first revision, with its conclusions and summary,
+    the helper modules, the claims file, the README and this record (transcripts/larosa-2025/verifier-2-report.md).
+    It found no misreading of the paper in the claims file that changes a test, and corrected a count
+    in its round-1 report (22 reproduced and 2 partially reproduced, as its table had). No finding is
+    rated critical; it considered findings 1 and 4 and held that major is right for both. It also asked
+    for corrections to the text on 1049 Def8, on the enclosure of mouse 1035 and on the size of the download,
+    which are made.
+  results:
+  - claim: figs1b-susceptible-less-interaction
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'On the assumption, zones applied to the tracked head and field placed from the nose range:
+      "Reasonable. Its weak agreement with TopScan is now shown (c31, c34)."'
+    response: No change.
+  - claim: figs1c-susceptible-more-corner
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'On the assumption, zones applied to the tracked head and field placed from the nose range:
+      "Reasonable. Its weak agreement with TopScan is now shown (c31, c34)."'
+    response: No change.
+  - claim: figs1d-similar-defeat-experience
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig1c-resilient-smaller-distance
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig1c-resilient-smaller-angle
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig1d-sit-resilient-closer
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes." "Resolved. c128 applies every SIT criterion under both windows."
+      The deviation says that most mice give three recordings, but "In the SIT every mouse gives two values."'
+    response: The deviation is corrected.
+  - claim: fig1d-sit-stressed-angle-drops
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig1d-sit-session2-group-effects
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig2a-stressed-more-close-time
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: figs2a-resilient-less-far-time
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig2a-susceptible-more-facing
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig2a-susceptible-facing-increases
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes." For this claim "c61 prints only a paired test on five mice",
+      though the record says one value per mouse is shown.'
+    response: The deviation now says that a paired test on the five mice is shown.
+  - claim: figs2b-no-compass-difference
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: figs2c-stressed-move-less
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: figs2d-resilient-higher-spike-rate
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: ensemble-csi-above-shuffle
+    agrees: true
+    outcome: reproduced
+    reason: 'On the assumption that reading (b) carries the outcome: "Allowed by the criterion. The first
+      margin is narrow (0.173 against 0.1665, c73)."'
+    response: No change.
+  - claim: ensemble-csi-other-vectors
+    agrees: true
+    outcome: reproduced
+    reason: 'On the assumption that reading (b) carries the outcome: "Allowed by the criterion."'
+    response: No change.
+  - claim: fig2d-ensemble40-close-over-far
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig2d-ensemble10-no-distance-effect
+    agrees: true
+    outcome: not_reproduced
+    reason: 'On the assumption, the paired t-test of Figure 3A: "Set by the criterion." The 10% ensemble
+      on 69 recordings is resolved: "All 72 now give p = 3.8e-06 (c82)."'
+    response: No change.
+  - claim: fig3a-close-over-far-except-susceptible-def2
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig3b-resilient-higher-csi
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig3c-resilient-larger-ensemble
+    agrees: true
+    outcome: not_reproduced
+    reason: '"Resolved. The conclusion says the authors'' own rule reproduces the figure."'
+    response: No change.
+  - claim: fig3d-half-of-neurons-reactivate
+    agrees: true
+    outcome: not_reproduced
+    reason: 'On the assumptions (definition of reactivation, CellReg rewrite, 5 degree search, 0.93 um
+      per pixel): "Stated. This is the weakest group, and the conclusions say so." "Only 48 of 75 alignment
+      triples agree (c97), and per-mouse agreement with the paper is weak (r = -0.40 to 0.43 over the
+      listed readings)."'
+    response: Outcome kept. The verifier also found that the text on the rotations was not supported,
+      since the search of 5 degrees cannot show a larger one. The text now says that 61 of 67 alignments
+      are the same with either search, and the notebook prints the six that turn further with both searches.
+  - claim: fig3d-ensemble-reactivation-comparable
+    agrees: true
+    outcome: reproduced
+    reason: 'On the assumptions (definition of reactivation, CellReg rewrite, 5 degree search, 0.93 um
+      per pixel): "Stated. This is the weakest group, and the conclusions say so." "Only 48 of 75 alignment
+      triples agree (c97), and per-mouse agreement with the paper is weak (r = -0.40 to 0.43 over the
+      listed readings)." "The pass of `fig3d-ensemble` under (i)(c) fails without the three unconfirmed
+      mice, where (i)(a) passes instead (c104). This is stated, and only the authors'' definition and
+      settings can settle it."'
+    response: Outcome kept. The verifier also found that the text on the rotations was not supported,
+      since the search of 5 degrees cannot show a larger one. The text now says that 61 of 67 alignments
+      are the same with either search, and the notebook prints the six that turn further with both searches.
+  - claim: fig3e-susceptible-less-ensemble-reactivation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'On the assumptions (definition of reactivation, CellReg rewrite, 5 degree search, 0.93 um
+      per pixel): "Stated. This is the weakest group, and the conclusions say so." "Only 48 of 75 alignment
+      triples agree (c97), and per-mouse agreement with the paper is weak (r = -0.40 to 0.43 over the
+      listed readings)."'
+    response: Outcome kept. The verifier also found that the text on the rotations was not supported,
+      since the search of 5 degrees cannot show a larger one. The text now says that 61 of 67 alignments
+      are the same with either search, and the notebook prints the six that turn further with both searches.
+  - claim: fig4a-similar-bout-number-cohousing
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig4a-susceptible-fewer-sit-bouts
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 38 outcomes." The 4A confound "is in the conclusion, Summary and README."
+      The deviation says that most mice give three recordings, but "In the SIT every mouse gives two values."'
+    response: The deviation is corrected.
+  - claim: fig4b-stressed-fewer-approaches
+    agrees: true
+    outcome: reproduced
+    reason: 'On the assumption, the own-movement rule: "Well supported (r = 0.74 to 0.84, c116)."'
+    response: No change.
+  - claim: fig4b-stressed-more-escapes
+    agrees: true
+    outcome: not_reproduced
+    reason: '"The one outcome I disputed is fixed." "All eight readings of the criterion fail (c119),
+      and the limits of the rule are stated." The assumption is "Stated as weak evidence, which is right."
+      The text omits that when only movements above 2 cm count, r rises to 0.58 and 0.59 for the two (a)
+      readings after the event, still with no group effect (p = 0.96 and 0.38). c119 prints no result
+      with one value per mouse, though the record says one is shown.'
+    response: Outcome kept. The omission is now in the conclusion, the summary and the record. The result
+      with one value per mouse is printed for all eight variants (p from 0.40 to 1.00).
+  - claim: fig4c-stressed-less-spatial-information
+    agrees: true
+    outcome: not_reproduced
+    reason: '"I agree with all 38 outcomes." On the mismatches with the paper''s values: "Resolved. 68
+      of 69 match, and the last looks like a slipped decimal in mmc2 (c10, c122)."'
+    response: No change.
+  - claim: fig4c-sit-susceptible-more-spatial-information
+    agrees: true
+    outcome: reproduced
+    reason: 'On the assumption, frames of the whole recording, reading (a): "Reasonable. Reading (b) fails
+      (p = 0.11, c125)." "The window description needs correcting, and a result with one value per mouse
+      should be printed or the deviation removed. Neither is likely to change the outcome, which follows
+      the paper''s test." The paper''s exact statistics come from "session 2 to the end of the recording",
+      and the record should list this as a deviation.'
+    response: Outcome kept. The window is described correctly in the header, this section and the section
+      on session length, and is a deviation in the record. The result with one value per mouse is printed
+      (p = 0.070, pair 0.064), and the summary lists this claim among those that lose significance with
+      it.
+  - claim: figs3-avoidance-second-cohort
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: figs4-avoidance-specific-to-cd1
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig5b-controls-explore-familiar-less
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig5b-short-term-social-memory
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig5b-social-novelty-preference
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig5b-long-term-social-memory
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
+  - claim: fig5d-novelty-preference-predicts-interaction
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 38 outcomes."'
+    response: No change.
