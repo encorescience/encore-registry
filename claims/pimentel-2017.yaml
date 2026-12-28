@@ -1,0 +1,1244 @@
+# Claims for Pimentel et al. (2017), IEEE Transactions on Biomedical Engineering 64(8):1914-1923,
+# on PhysioNet bidmc.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-28, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by PubMed Central (PMC6051482), PDF
+# text in paper/10.1109-tbme.2016.2613124.txt. Main text, Methods, Table I and legends. Figures 2
+# to 4 were seen as the images on the PubMed Central page. The supplement ("supplementary
+# downloadable material" at ieeexplore.ieee.org) is not under paper/ and not on PubMed Central, and
+# was not read. The main text cites it once, for the comparison of controlled with spontaneous
+# breathing (controlled-vs-spontaneous-no-difference). Every other claim rests on the main text.
+#
+# Code: the paper links none. Its data link (www.robots.ox.ac.uk/~davidc) now redirects to a
+# department page with neither data nor code. The archive's description of the dataset names the RRest
+# toolbox of a co-author (github.com/peterhcharlton/RRest). Some of its v3.0 scripts were read at commit
+# f5022e7029c5b6d6b8159b665dccc2c8f267976e (ARM.m, ARP.m, WCH.m, SFu.m, part of
+# setup_universal_params.m and estimate_ref_rr.m). It is not the paper's code and its settings differ
+# from the paper's (ARM.m takes orders 2 to 20 of one signal at 5 Hz, and the range is 4 to 60), so no
+# criterion takes a method from it.
+#
+# Data the paper used.
+#   BIDMC (this dataset): 53 recordings of 8 minutes from 53 adult intensive care patients of the
+#   MIMIC-II waveform database (median age 64.81, range 19 to 90+, 32 female). PPG and impedance
+#   pneumography (IP), both at 125 Hz. Every breath in the IP signal marked by two annotators
+#   independently.
+#   CapnoBase (Karlen et al.): the test set of 42 recordings of 8 minutes (29 children, 13 adults),
+#   PPG and capnogram at 300 Hz, spontaneous or controlled breathing, breaths marked on the capnogram by one
+#   research assistant. Collected by others and public elsewhere, so its claims are data
+#   elsewhere. The benchmark's page at Borealis (doi:10.5683/SP2/NLB8IT) describes the same 42 cases.
+#
+# Methods common to the claims. Sections are the paper's. "Open" marks what neither the paper nor
+# any linked code fixes, with the readings; the first reading listed is the main one.
+#
+# Windows and error (Section IV-B)
+#   32 s windows every 3 s and 64 s windows every 6 s. All rates are sought within 4 to 65 breaths per
+#   minute. MAE is the mean absolute difference of estimate and reference over a recording's
+#   windows (equation 2). Table I gives the median and quartiles over recordings.
+# Reference RR, BIDMC (Section IV-A)
+#   R1 per annotator, 60 over the average time between consecutive breaths within the window;
+#   R2 a window is valid when the two agree within 2 breaths per minute; R3 the reference is
+#   their mean.
+# Signal quality index (Section III-A)
+#   S1 SQI = F1 x K, and windows with SQI below 0.9 are discarded for every method.
+#   S2 F1 is the F1-score of the agreement of two beat detectors, Li et al. 2010 (reference 18) and
+#      Zong et al. 2003 (reference 19), beats coincident within a 150 ms window. Open: (a) at most 150
+#      ms apart; (b) within 75 ms either side. Open: which point of the beat is matched, as
+#      reference 19 marks onsets and reference 18 peaks and troughs: (a) troughs with
+#      onsets; (b) each detector's following peak.
+#   S3 K is the proportion of samples that are not flat-line, by a hysteresis threshold on the
+#      fluctuation. Open: the threshold, for which the paper gives no value or unit. Readings: (a) only
+#      samples that do not change at all are flat; (b) a small threshold, shown at 1% and 5% of
+#      the recording's PPG range (values set here, to show whether it matters).
+#   S4 the index is computed for each window on its own (Section VI, "each single window").
+# Proposed method (Sections II-A, III-A and III-B)
+#   A1 beats by the segmentation of Li et al. 2010 (reference 18).
+#   A2 RIAV is peak minus trough of consecutive pairs, at the peak's time; RIFV is the time between
+#      successive peaks, at the first peak's time. RIIV: the paper disagrees with itself. (a) The PPG
+#      peaks, as the text of Section II-A says and Figure 2(a) draws; (b) the troughs, as the
+#      formula in Section II-A has it.
+#   A3 each series resampled at 4 Hz by linear interpolation, then set to zero mean and unit
+#      variance within the window (Section III-A, Figure 2).
+#   A4 AR models by Burg's algorithm, every order from 2 to 19, for each of the three signals.
+#   A5 amplitude spectrum |H| of each model. Open: its scale, which matters as the median is taken
+#      across signals. (a) H = 1/(1 - sum of a_k z^-k), with no noise term, as Section III-B
+#      writes it; (b) the AR spectrum scaled by the model's estimated noise variance, the usual
+#      AR spectral estimate.
+#   A6 the median of the 54 spectra (3 signals by 18 orders) at each frequency; the RR is
+#      the peak of maximum amplitude. The number of frequencies is not given: a standard choice, fine
+#      enough not to matter (0.1 breaths per minute or finer).
+#   A7 the peak is sought in 4 to 65 breaths per minute (Section IV-B). Figure 4 shows estimates near 3.3,
+#      below that range. Readings: (a) 4 to 65; (b) a lower limit of 3.3. Open: when no local
+#      maximum lies in the range, (i) the largest value in it; (ii) no estimate.
+# Karlen (2013) (Section II-B, Section IV-B)
+#   K1 the same RIIV, RIAV and RIFV and the same SQI as the proposed method ("we used our own PPG
+#      segmentation algorithm"). K2 for each, the RR is the largest FFT peak within the range. Open: FFT
+#      length and taper: (a) zero-padded, no taper; (b) no padding, no taper (Section
+#      IV-B says the windows "did not need zero padding"). K3 the mean of the three, discarded when their standard deviation
+#      exceeds 4 breaths per minute.
+# Fleming (2007) (Sections II-B and VI)
+#   F1 one respiratory signal, "which corresponds to the RIIV component" (Results, last
+#      paragraph). Open: (a) the PPG low-pass or band-pass filtered to remove the cardiac component,
+#      as Section II-B describes; (b) the RIIV series at 4 Hz. The filter and sampling rate of (a)
+#      are not in the paper; it cites Fleming and Tarassenko 2007 (reference 25) for them.
+#   F2 one AR model of order 11 (Discussion). F3 the RR is the angle of the pole of greatest magnitude within the range.
+# Shelley (2006) (Section II-B)
+#   L1 the short-time Fourier transform of the PPG with a Hann window; the RR is the frequency of the
+#      maximum in the respiratory range. L2 open: the original's Hann window lasts 82 s, longer than
+#      the 32 and 64 s windows here. (a) A Hann window over each analysis window; (b) an 82 s Hann
+#      window centred on it, cut at the ends of the recording.
+# Nilsson (2000) (Section II-B)
+#   N1 3rd-order Butterworth band-pass filter, 0.1 to 0.3 Hz, on the PPG. N2 open: the
+#      original counted breaths by eye, and the paper does not say how it automated this. (a) 60 over
+#      the mean interval between peaks of the filtered signal in the window, the way the
+#      reference RR is formed; (b) the largest spectral peak of the filtered signal. Open: (i) filter the
+#      whole recording and then cut windows; (ii) filter each window.
+#
+# How the open details are used. The main analysis takes the first reading of each. Each other
+# reading is then run changed one at a time, with the rest at the main reading. As the protocol says, a
+# claim takes the outcome they all give. When they differ, the author adopts the reading the paper
+# best supports as an assumption, or blocks the claim as methods_underspecified when no choice is defensible, and
+# shows every result. Readings of what a reported number counts (a denominator, pooled or per
+# recording) are named in the criterion, and there a match under any of them is enough.
+#
+# Tolerances. Errors and percentages take 10% of the printed value. Table I's quartiles and SDs
+# describe the spread over recordings, not the uncertainty of the median or mean, and the
+# method is deterministic on the same recordings, so they are not used as tolerances.
+#
+# Not made claims: the processing time (1.6 s for a recording), which depends on the authors' computer, and
+# the dataset's demographics above, which are description.
+schema_version: 2
+paper: doi:10.1109/tbme.2016.2613124
+claims:
+- id: bidmc-valid-reference-windows
+  statement: >-
+    In the BIDMC dataset the two annotators' respiratory rates agree within 2 breaths per
+    minute in 97.5% of the 32 s windows, which are kept as valid reference windows.
+  source: >-
+    Section IV-A, 2) The BIDMC Dataset, paragraph 2
+  quote: >-
+    using a window size of 32 s, for example, resulted in 97.5% of all available reference
+    windows being deemed to be "valid" according to our criterion
+  expected:
+  - quantity: reference windows with annotators within 2 breaths per minute, 32 s windows
+    value: 97.5
+    tolerance: 1.0
+    unit: percent of windows
+  criterion: >-
+    Reference RR as in the header (R1 to R3; Section IV-A), 32 s windows every 3 s (Section
+    IV-B). The value is the percentage of windows of all 53 recordings in which the two
+    annotators' RR differ by no more than 2 breaths per minute. Readings the text allows are
+    (a) all windows pooled and (b) the mean over recordings of each recording's percentage;
+    and for a window where an annotator has fewer than two breaths, so no RR, (i) it is not
+    an available window or (ii) it is counted as not valid. Reproduced when any reading is
+    within tolerance. The tolerance is 1 point, not 10%, because 10% would reach 100% and
+    accept any agreement; the calculation is deterministic on the same recordings and
+    annotations. The value for 64 s windows is reported too.
+- id: bidmc-reference-rr-range
+  statement: >-
+    The reference respiratory rates of the BIDMC windows fall in the range of 5 to 25
+    breaths per minute.
+  source: >-
+    Results, paragraph on Figure 4 (after the Kruskal-Wallis results); Figure 4(b)
+  quote: >-
+    In the BIDMC dataset, it may be seen that the distribution of RR values falls into the
+    range 5 - 25 breaths per min.
+  depends_on:
+  - bidmc-valid-reference-windows
+  criterion: >-
+    Reference RR (header, R1 to R3) of the valid 32 s windows, the windows of Figure 4 (its
+    legend). Two readings of which windows are plotted are (a) those valid by reference and
+    by SQI, since Figure 4 compares reference with estimate, and (b) all valid by reference.
+    The protocol's rule for a range applies, so the bounds are widened by 10% to 4.5 and
+    27.5. Reproduced when every window is inside under either reading. Partially reproduced
+    when at least 95% of windows are inside, an allowance set here because the Discussion
+    says "concentrated in" this range. The minimum, maximum and the share inside 5 to 25 are
+    reported.
+- id: bidmc-proposed-retention
+  statement: >-
+    On the BIDMC dataset the signal quality index keeps on average 94% of the windows of a
+    recording for the proposed method, at both window sizes, so about 6% are discarded.
+  source: >-
+    Table I, columns N (SD), BIDMC dataset, row Proposed; Results, last paragraph
+  quote: >-
+    while a substantially reduced number of estimations (6%) were discarded by the approach
+    proposed here
+  expected:
+  - quantity: windows retained by the proposed method, 32 s, mean over recordings
+    value: 94
+    tolerance: 9.4
+    unit: percent of windows
+  - quantity: windows retained by the proposed method, 64 s, mean over recordings
+    value: 94
+    tolerance: 9.4
+    unit: percent of windows
+  criterion: >-
+    The value is the mean over the 53 recordings of the percentage of windows retained
+    (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
+    among windows with a valid reference; (c) all windows of the recording, retained only
+    when both SQI and reference are valid. Reproduced when both values are within tolerance
+    under a denominator reading. The SDs over recordings (Table I gives 16 and 18) are
+    reported beside them. The Fleming, Shelley and Nilsson rows have the same N by
+    construction, since all use the same SQI (Section IV-B).
+- id: bidmc-karlen-retention
+  statement: >-
+    On the BIDMC dataset the smart fusion of Karlen et al. gives an estimate for only about
+    a third of the windows (35% at 32 s, 34% at 64 s), far fewer than the proposed method,
+    because windows where the three estimates disagree are discarded.
+  source: >-
+    Table I, columns N (SD), BIDMC dataset, row Karlen (2013); Results, last paragraph
+  quote: >-
+    using the BIDMC dataset, for a ... size of 32 secs, in average, 65% of the windows in
+    each record were discarded using the fusion approach proposed by Karlen et al. in [16]
+  depends_on:
+  - bidmc-proposed-retention
+  expected:
+  - quantity: windows retained by Karlen (2013), 32 s, mean over recordings
+    value: 35
+    tolerance: 3.5
+    unit: percent of windows
+  - quantity: windows retained by Karlen (2013), 64 s, mean over recordings
+    value: 34
+    tolerance: 3.4
+    unit: percent of windows
+  criterion: >-
+    The value is the mean over the 53 recordings of the percentage of windows retained
+    (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
+    among windows with a valid reference; (c) all windows of the recording, retained only
+    when both SQI and reference are valid. A window is further discarded when the standard
+    deviation of the three FFT estimates exceeds 4 breaths per minute (Section II-B; header,
+    K1 to K3). Reproduced when both values are within tolerance under a denominator reading
+    and both are below the proposed method's. Partially reproduced when Karlen (2013) keeps
+    fewer windows than the proposed method at both sizes but a value is outside tolerance.
+    Not reproduced when it does not keep fewer.
+- id: bidmc-proposed-mae-32s
+  statement: >-
+    On the BIDMC dataset with 32 s windows, the proposed multiple autoregressive model
+    method has a median per-record mean absolute error of 4.0 breaths per minute (quartiles
+    1.8 and 5.5).
+  source: >-
+    Table I, window size 32 secs, BIDMC dataset, row Proposed; Figure 3(b); Abstract,
+    Results
+  quote: >-
+    mean absolute errors (median, 25th-75th percentiles for a window size of 32 seconds) of
+    1.5 (0.3-3.3) and 4.0 (1.8-5.5) breaths per minute (for each dataset respectively)
+  depends_on:
+  - bidmc-valid-reference-windows
+  expected:
+  - quantity: proposed method, BIDMC, 32 s, median of per-record MAE
+    value: 4.0
+    tolerance: 0.4
+    unit: breaths per minute
+  - quantity: proposed method, BIDMC, 32 s, 25th percentile of per-record MAE
+    value: 1.8
+    tolerance: 0.18
+    unit: breaths per minute
+  - quantity: proposed method, BIDMC, 32 s, 75th percentile of per-record MAE
+    value: 5.5
+    tolerance: 0.55
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) over windows with SQI of at least 0.9 and a valid reference
+    (Sections IV-A and IV-B), then the median and quartiles over the 53 recordings. Proposed
+    method, reference and SQI as in the header (A1 to A7, R1 to R3, S1 to S4), with the rule
+    there for open details. Reproduced when all values are within tolerance. Partially
+    reproduced when the median is outside its tolerance but within the interquartile range
+    the paper prints, or when the median is within tolerance and a quartile is not. Not
+    reproduced otherwise.
+- id: bidmc-proposed-mae-64s
+  statement: >-
+    On the BIDMC dataset with 64 s windows, the proposed multiple autoregressive model
+    method has a median per-record mean absolute error of 2.7 breaths per minute (quartiles
+    1.5 and 5.3).
+  source: >-
+    Table I, window size 64 secs, BIDMC dataset, row Proposed; Figure 3(b)
+  inferred: >-
+    Numbers from Table I and Figure 3(b); no sentence of the paper states them for 64 s
+    windows.
+  depends_on:
+  - bidmc-valid-reference-windows
+  expected:
+  - quantity: proposed method, BIDMC, 64 s, median of per-record MAE
+    value: 2.7
+    tolerance: 0.27
+    unit: breaths per minute
+  - quantity: proposed method, BIDMC, 64 s, 25th percentile of per-record MAE
+    value: 1.5
+    tolerance: 0.15
+    unit: breaths per minute
+  - quantity: proposed method, BIDMC, 64 s, 75th percentile of per-record MAE
+    value: 5.3
+    tolerance: 0.53
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) over windows with SQI of at least 0.9 and a valid reference
+    (Sections IV-A and IV-B), then the median and quartiles over the 53 recordings. Proposed
+    method, reference and SQI as in the header (A1 to A7, R1 to R3, S1 to S4), with the rule
+    there for open details. Reproduced when all values are within tolerance. Partially
+    reproduced when the median is outside its tolerance but within the interquartile range
+    the paper prints, or when the median is within tolerance and a quartile is not. Not
+    reproduced otherwise.
+- id: bidmc-comparators-mae-32s
+  statement: >-
+    On the BIDMC dataset with 32 s windows, the median per-record mean absolute errors of
+    the four published methods are 5.8 (Karlen (2013)), 5.2 (Fleming (2007)), 3.5 (Shelley
+    (2006)), 5.4 (Nilsson (2000)) breaths per minute.
+  source: >-
+    Table I, window size 32 secs, BIDMC dataset; Figure 3(b)
+  inferred: >-
+    Numbers from Table I and Figure 3; no sentence of the paper states them. The table's
+    rows print Shelley (2016) for the method the text calls Shelley (2006).
+  statistics:
+  - about: "Karlen (2013) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -0.8
+      high: 4.4
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Fleming (2007) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -0.6
+      high: 2.9
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Shelley (2006) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -3.2
+      high: 2.1
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Nilsson (2000) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -0.2
+      high: 2.9
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  depends_on:
+  - bidmc-valid-reference-windows
+  expected:
+  - quantity: Karlen (2013), median of per-record MAE
+    value: 5.8
+    tolerance: 0.58
+    unit: breaths per minute
+  - quantity: Fleming (2007), median of per-record MAE
+    value: 5.2
+    tolerance: 0.52
+    unit: breaths per minute
+  - quantity: Shelley (2006), median of per-record MAE
+    value: 3.5
+    tolerance: 0.35
+    unit: breaths per minute
+  - quantity: Nilsson (2000), median of per-record MAE
+    value: 5.4
+    tolerance: 0.54
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) of each method over the windows it gives an estimate for,
+    among those with SQI of at least 0.9 and a valid reference (Section IV-B), and its
+    median over recordings. The four methods are as in the header (K, F, L and N), with the
+    rule there for their open details. Reproduced when all four medians are within
+    tolerance. Partially reproduced when two or three are. Not reproduced otherwise. The
+    tolerance is 10% (header, Tolerances). The table's differences from the proposed method
+    and their intervals (Bonett and Price 2002, reference 38) are computed and shown; the
+    table calls them mean differences, but the Methods (Section IV-B) and the numbers show
+    that they are differences of medians.
+- id: bidmc-comparators-mae-64s
+  statement: >-
+    On the BIDMC dataset with 64 s windows, the median per-record mean absolute errors of
+    the four published methods are 5.7 (Karlen (2013)), 5.5 (Fleming (2007)), 2.3 (Shelley
+    (2006)), 4.6 (Nilsson (2000)) breaths per minute.
+  source: >-
+    Table I, window size 64 secs, BIDMC dataset; Figure 3(b)
+  inferred: >-
+    Numbers from Table I and Figure 3; no sentence of the paper states them. The table's
+    rows print Shelley (2016) for the method the text calls Shelley (2006).
+  statistics:
+  - about: "Karlen (2013) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 0.1
+      high: 6.0
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Fleming (2007) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 0.7
+      high: 4.9
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Shelley (2006) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -2.1
+      high: 1.3
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Nilsson (2000) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 0.2
+      high: 3.7
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  depends_on:
+  - bidmc-valid-reference-windows
+  expected:
+  - quantity: Karlen (2013), median of per-record MAE
+    value: 5.7
+    tolerance: 0.57
+    unit: breaths per minute
+  - quantity: Fleming (2007), median of per-record MAE
+    value: 5.5
+    tolerance: 0.55
+    unit: breaths per minute
+  - quantity: Shelley (2006), median of per-record MAE
+    value: 2.3
+    tolerance: 0.23
+    unit: breaths per minute
+  - quantity: Nilsson (2000), median of per-record MAE
+    value: 4.6
+    tolerance: 0.46
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) of each method over the windows it gives an estimate for,
+    among those with SQI of at least 0.9 and a valid reference (Section IV-B), and its
+    median over recordings. The four methods are as in the header (K, F, L and N), with the
+    rule there for their open details. Reproduced when all four medians are within
+    tolerance. Partially reproduced when two or three are. Not reproduced otherwise. The
+    tolerance is 10% (header, Tolerances). The table's differences from the proposed method
+    and their intervals (Bonett and Price 2002, reference 38) are computed and shown; the
+    table calls them mean differences, but the Methods (Section IV-B) and the numbers show
+    that they are differences of medians.
+- id: bidmc-methods-no-difference-32s
+  statement: >-
+    On the BIDMC dataset with 32 s windows, the errors of the five methods do not differ
+    significantly.
+  source: >-
+    Results, paragraph after Table I on the Kruskal-Wallis test, 32 s windows
+  quote: >-
+    For the BIDMC dataset, the Kruskall-Wallis test showed that there was no statistical
+    difference between the errors of the methods tested at a level of significance of 5%
+  statistics:
+  - test: "Kruskal-Wallis test"
+    statistic: "chi-square = 8.75"
+    p: 0.068
+    n: "53 recordings, one MAE per recording and method"
+  depends_on:
+  - bidmc-proposed-mae-32s
+  - bidmc-comparators-mae-32s
+  criterion: >-
+    Kruskal-Wallis test on the per-record MAEs of the five methods (Section IV-B, "to
+    compare the median of the MAEs of the different methods"), five groups, 4 degrees of
+    freedom (the printed statistic and p-value agree with 4), at the 5% level. A recording
+    for which a method gives no estimate is left out of that method's group. Methods as in
+    the header. A claim of absence, judged on this test alone. Reproduced when p is 0.05 or
+    more, not reproduced when it is below. The statistic and the five medians are given
+    either way.
+- id: bidmc-methods-differ-64s
+  statement: >-
+    On the BIDMC dataset with 64 s windows, the errors of the five methods differ
+    significantly.
+  source: >-
+    Results, paragraph on the 64 s window size
+  quote: >-
+    Using a window size of 64 secs, the Kruskal-Wallis test showed that there were
+    significant differences between the RR estimation methods for both the CapnoBase ... and
+    BIDMC
+  statistics:
+  - test: "Kruskal-Wallis test"
+    statistic: "chi-square = 10.87"
+    p: 0.028
+    n: "53 recordings, one MAE per recording and method"
+  depends_on:
+  - bidmc-proposed-mae-64s
+  - bidmc-comparators-mae-64s
+  criterion: >-
+    Kruskal-Wallis test on the per-record MAEs of the five methods (Section IV-B, "to
+    compare the median of the MAEs of the different methods"), five groups, 4 degrees of
+    freedom (the printed statistic and p-value agree with 4), at the 5% level. A recording
+    for which a method gives no estimate is left out of that method's group. Methods as in
+    the header. Reproduced when p is below 0.05, not reproduced otherwise.
+- id: bidmc-proposed-better-than-nilsson-64s
+  statement: >-
+    On the BIDMC dataset with 64 s windows, the proposed method's error differs
+    significantly from that of Nilsson (2000), being lower, and is comparable with those of
+    the other three methods.
+  source: >-
+    Results, paragraph on the 64 s window size, last sentence; Table I for the direction
+  quote: >-
+    Our method was found to have a significantly different ... than the approach proposed by
+    Nilsson (p < 0.001 and p = 0.041 for CapnoBase and BIDMC datasets, respectively), but
+    comparable performances to the other methods
+  statistics:
+  - about: "proposed against Nilsson (2000)"
+    test: "Bonferroni post-hoc pairwise comparison after Kruskal-Wallis"
+    p: 0.041
+    corrected: "Bonferroni, 10 pairwise comparisons"
+    n: "53 recordings, one MAE per recording and method"
+  depends_on:
+  - bidmc-methods-differ-64s
+  criterion: >-
+    Pairwise comparisons of the mean ranks of the Kruskal-Wallis test, Bonferroni corrected
+    for the 10 pairs, at 0.05 (Section IV-B). The text does not say whether its p-values are
+    printed after correction. Readings are (a) corrected p (times 10, at most 1) below 0.05,
+    and (b) printed p uncorrected, below 0.05. Reading (a) is the one the Methods state.
+    Reproduced when the proposed method differs from Nilsson (2000) with the lower median
+    MAE, and does not differ from Karlen (2013), Fleming (2007) or Shelley (2006). Partially
+    reproduced when the difference from Nilsson (2000) holds and another method differs too.
+    Not reproduced when it does not differ from Nilsson (2000). Table I's intervals for
+    Karlen (2013) (0.1 to 6.0) and Fleming (2007) (0.7 to 4.9) leave out zero, so the
+    paper's interval and its test do not agree for these; the test decides.
+- id: bidmc-window-size-no-difference
+  statement: >-
+    On the BIDMC dataset the errors with 32 s and 64 s windows do not differ significantly
+    across the five methods.
+  source: >-
+    Results, paragraph 2
+  quote: >-
+    The different window sizes used for estimating RR did not show a substantial difference
+    in error for both CapnoBase (χ2 = 2.61, p = 0.106) and BIDMC (χ2 = 2.33, p = 0.127)
+    datasets.
+  statistics:
+  - test: "Kruskal-Wallis test"
+    statistic: "chi-square = 2.33"
+    p: 0.127
+    n: "5 methods by 53 recordings at each window size"
+  depends_on:
+  - bidmc-proposed-mae-32s
+  - bidmc-comparators-mae-32s
+  - bidmc-proposed-mae-64s
+  - bidmc-comparators-mae-64s
+  criterion: >-
+    Kruskal-Wallis test of the per-record MAEs at 32 s against those at 64 s, the errors of
+    all five methods pooled in each group (Section IV-B, "between the two window sizes
+    across the different methods"), two groups, 1 degree of freedom (the printed statistic
+    and p-value agree with 1). A claim of absence, judged on this test at the 5% level.
+    Reproduced when p is 0.05 or more, not reproduced when it is below. The two medians are
+    given either way, and the same test within each method as a variant.
+- id: bidmc-larger-window-trend
+  statement: >-
+    On the BIDMC dataset, errors tend to be lower with 64 s than with 32 s windows, for all
+    methods.
+  source: >-
+    Results, paragraph 2; Figure 3(b)
+  quote: >-
+    In general, however, a trend for lower error rates when larger windows are used can be
+    observed for all methods (Fig. 3).
+  depends_on:
+  - bidmc-proposed-mae-32s
+  - bidmc-comparators-mae-32s
+  - bidmc-proposed-mae-64s
+  - bidmc-comparators-mae-64s
+  criterion: >-
+    For each of the five methods, the per-record MAE at 64 s against 32 s. The paper gives
+    no test and does not say which summary shows the trend. Readings from Figure 3, which
+    plots them, are (a) the median and (b) the mean over recordings. Reproduced when all
+    five methods have the lower error at 64 s under either reading. Partially reproduced
+    when three or four do. Not reproduced otherwise. The paper's own Table I has one
+    exception on this dataset, the median of Fleming (2007), 5.2 at 32 s and 5.5 at 64 s.
+    The size of each change is reported.
+- id: bidmc-karlen-larger-error
+  statement: >-
+    Discarding windows whose three estimates disagree (Karlen 2013) does not improve
+    accuracy on the BIDMC dataset, where it gives larger errors than the proposed method.
+  source: >-
+    Discussion, paragraph on Karlen et al., last sentence; Figure 3(b), Table I
+  quote: >-
+    While this strategy led to a good performance (compared to that of the proposed method)
+    using CapnoBase recordings, it generated larger estimations errors with the BIDMC
+    dataset
+  statistics:
+  - about: "Karlen (2013), 32 s minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -0.8
+      high: 4.4
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  - about: "Karlen (2013), 64 s minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 0.1
+      high: 6.0
+      unit: breaths per minute
+    n: "53 recordings, one MAE per recording and method"
+  depends_on:
+  - bidmc-proposed-mae-32s
+  - bidmc-proposed-mae-64s
+  - bidmc-comparators-mae-32s
+  - bidmc-comparators-mae-64s
+  criterion: >-
+    Median over recordings of the per-record MAE (Table I) of Karlen (2013) against the
+    proposed method. Reproduced when it is larger for Karlen (2013) at both window sizes,
+    partially reproduced when at one, not reproduced when at neither. The 95% interval of
+    the difference (Bonett and Price 2002, reference 38) is reported, as is the comparison
+    on only the windows both methods estimate. The paper's interval at 32 s includes zero.
+- id: bidmc-proposed-underestimates
+  statement: >-
+    On the BIDMC dataset with 32 s windows, the proposed method underestimates the
+    respiratory rate in a substantial proportion of windows with reference rates of 12 to 25
+    breaths per minute.
+  source: >-
+    Results, paragraph on Figure 4; Figure 4(b); repeated in the Discussion
+  quote: >-
+    our method underestimated RR for a substantial proportion of windows through the range
+    of 12 to 25 breaths per min for this dataset (Fig. 4)
+  depends_on:
+  - bidmc-proposed-mae-32s
+  criterion: >-
+    Windows of 32 s with SQI of at least 0.9 and a valid reference of 12 to 25 breaths per
+    minute; the error is the estimate minus the reference, as plotted in Figure 4(b). The
+    paper gives no threshold or proportion, so both are set here. A window is underestimated
+    when the estimate is more than 2 breaths per minute below the reference, 2 being the
+    agreement the paper asks of its annotators (Section IV-A), and overestimated when more
+    than 2 above. Reproduced when at least 10% of the windows are underestimated and they
+    outnumber the overestimated ones. Partially reproduced when they outnumber them but are
+    under 10%. Not reproduced otherwise. The proportions at thresholds of 1 and 5, the mean
+    error, and the number of recordings that contribute are reported.
+- id: bidmc-underestimation-low-frequency
+  statement: >-
+    The underestimation on the BIDMC dataset is caused by low-frequency, non-respiratory
+    processes in the PPG, such as Mayer waves near 0.12 Hz and variations near 0.05 Hz,
+    which the method does not tell apart from breathing.
+  source: >-
+    Discussion, paragraph beginning "We also observe that the proposed method underestimates
+    RR"
+  quote: >-
+    This is caused by the presence of low-frequency, non-respiratory processes that our
+    method was not able to distinguish from the true ... respiratory process.
+  depends_on:
+  - bidmc-proposed-underestimates
+  criterion: >-
+    The paper offers this as an explanation, without a test. What its text allows to be
+    checked is whether the wrong estimates lie at the frequencies it names (about 0.12 Hz,
+    7.2 per minute, and about 0.05 Hz, 3 per minute). Among the underestimated windows of
+    bidmc-proposed-underestimates, the share with an estimate of at most 0.15 Hz (9 per
+    minute), which is 0.12 Hz plus the 1/32 Hz resolution of a 32 s window, a bound set
+    here. Reproduced when the share is over half, and not reproduced otherwise. This shows
+    consistency with the explanation and not the cause, and the outcome rests on this
+    operational rule.
+- id: bidmc-spectrum-magnitude-weights-noise
+  statement: >-
+    A noisier respiratory-induced variation gives an autoregressive spectrum of lower
+    magnitude, so that it weighs less in the fused median spectrum.
+  source: >-
+    Discussion, paragraph beginning "With patients who are elderly"; Figure 2(b) to 2(g) and
+    its legend
+  quote: >-
+    The magnitude of the spectrum ... to a noisy waveform is lower than that corresponding
+    to a less noisier waveform (Fig. 2).
+  depends_on:
+  - bidmc-proposed-mae-32s
+  criterion: >-
+    The paper shows this on one example 32 s window, whose recording and dataset it does not
+    name, and gives no measure of noise, so the example cannot be repeated and a test is set
+    here. For each window of bidmc-proposed-mae-32s, each of the three signals (RIIV, RIAV,
+    RIFV) has its own spectrum, the median of its spectra over orders 2 to 19 (Section
+    III-B), with a peak height and a peak frequency within the respiratory range. The
+    noisiest signal is the one whose peak frequency is farthest from the reference RR, the
+    least noisy the nearest. The value for a recording is the share of its windows where the
+    noisiest signal has the lower peak. Reproduced when the median over recordings exceeds
+    0.5 with p below 0.05 in a two-sided Wilcoxon signed-rank test against 0.5, not
+    reproduced otherwise. Both spectrum readings (header, A5) are run, and the outcome rests
+    on this operational rule.
+- id: bidmc-fleming-order-11-best
+  statement: >-
+    On the BIDMC dataset, the single-model method of Fleming (2007) performs best with an
+    autoregressive order of 11, compared with other fixed orders and with orders chosen by
+    AIC or BIC.
+  source: >-
+    Discussion, paragraph on model fusion, and footnote 1
+  quote: >-
+    implemented with a fixed model order of 11, which was seen to achieve the best
+    performance on both datasets from all other model orders and strategies for ... a single
+    best model order (such as the AIC and BIC)
+  depends_on:
+  - bidmc-comparators-mae-32s
+  - bidmc-comparators-mae-64s
+  criterion: >-
+    Fleming (2007) as in the header (F1 to F3), with each fixed order from 2 to 19 (the
+    orders of the proposed method, Section III-B; the paper does not list those it tried)
+    and with the order chosen per window by AIC and by BIC over the same range. Performance
+    is the median over recordings of the per-record MAE (Section IV-B). The window size is
+    not given, so both are readings. Reproduced when order 11 has the lowest median MAE, or
+    is within 0.1 breaths per minute (the precision of Table I) of the lowest, at either
+    size. Partially reproduced when it is within 10% of the lowest. Not reproduced
+    otherwise. The footnote says that the analysis is not included in the paper, so there
+    are no numbers to match.
+- id: capnobase-proposed-retention
+  statement: >-
+    On the CapnoBase dataset the signal quality index keeps on average 92% of the windows of
+    a recording for the proposed method, at both window sizes.
+  source: >-
+    Table I, columns N (SD), CapnoBase dataset, row Proposed
+  inferred: >-
+    Numbers from Table I; the abstract says only that over 90% of the input data are kept.
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  expected:
+  - quantity: windows retained by the proposed method, 32 s, mean over recordings
+    value: 92
+    tolerance: 9.2
+    unit: percent of windows
+  - quantity: windows retained by the proposed method, 64 s, mean over recordings
+    value: 92
+    tolerance: 9.2
+    unit: percent of windows
+  criterion: >-
+    The value is the mean over the 42 recordings of the percentage of windows retained
+    (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
+    among windows in which the reference has at least two breaths. Reproduced when both
+    values are within tolerance under a denominator reading.
+- id: capnobase-karlen-retention
+  statement: >-
+    On the CapnoBase dataset the fusion of Karlen et al. keeps fewer windows than the
+    proposed method (61% at 32 s and 64% at 64 s, against 92%).
+  source: >-
+    Results, last paragraph; Table I, columns N (SD), CapnoBase dataset, row Karlen (2013)
+  quote: >-
+    The proposed approach retains more ... than that by Karlen (2013) in both datasets
+    (Table I).
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-retention
+  expected:
+  - quantity: windows retained by Karlen (2013), 32 s, mean over recordings
+    value: 61
+    tolerance: 6.1
+    unit: percent of windows
+  - quantity: windows retained by Karlen (2013), 64 s, mean over recordings
+    value: 64
+    tolerance: 6.4
+    unit: percent of windows
+  criterion: >-
+    The value is the mean over the 42 recordings of the percentage of windows retained
+    (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
+    among windows in which the reference has at least two breaths. A window is further
+    discarded when the standard deviation of the three FFT estimates exceeds 4 breaths per
+    minute (Section II-B; header, K1 to K3). Reproduced when both values are within
+    tolerance and below the proposed method's. Partially reproduced when they are below it
+    but one is outside tolerance. Not reproduced otherwise. The Discussion gives 36% as the
+    windows eliminated by the disagreement of the three estimates on this dataset; it equals
+    100 minus 64, the 64 s value, and so includes windows the SQI removed. The share removed
+    by disagreement alone is reported beside it.
+- id: capnobase-proposed-mae-32s
+  statement: >-
+    On the CapnoBase dataset with 32 s windows, the proposed method has a median per-record
+    mean absolute error of 1.5 breaths per minute (quartiles 0.3 and 3.3).
+  source: >-
+    Table I, window size 32 secs, CapnoBase dataset, row Proposed; Figure 3(a); Abstract,
+    Results
+  quote: >-
+    mean absolute errors (median, 25th-75th percentiles for a window size of 32 seconds) of
+    1.5 (0.3-3.3)
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  expected:
+  - quantity: proposed method, CapnoBase, 32 s, median of per-record MAE
+    value: 1.5
+    tolerance: 0.15
+    unit: breaths per minute
+  - quantity: proposed method, CapnoBase, 32 s, 25th percentile of per-record MAE
+    value: 0.3
+    tolerance: 0.03
+    unit: breaths per minute
+  - quantity: proposed method, CapnoBase, 32 s, 75th percentile of per-record MAE
+    value: 3.3
+    tolerance: 0.33
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) over windows with SQI of at least 0.9 (Section IV-B), then
+    the median and quartiles over the 42 recordings. The reference is 60 over the average
+    time between consecutive breaths annotated on the capnogram (Section IV-A). Proposed
+    method and SQI as in the header. Reproduced when all values are within tolerance.
+    Partially reproduced when the median is outside its tolerance but within the
+    interquartile range the paper prints, or when the median is within tolerance and a
+    quartile is not. Not reproduced otherwise.
+- id: capnobase-proposed-mae-64s
+  statement: >-
+    On the CapnoBase dataset with 64 s windows, the proposed method has a median per-record
+    mean absolute error of 1.9 breaths per minute (quartiles 0.3 and 3.4).
+  source: >-
+    Table I, window size 64 secs, CapnoBase dataset, row Proposed; Figure 3(a)
+  inferred: >-
+    Numbers from Table I and Figure 3(a); no sentence of the paper states them for 64 s
+    windows.
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  expected:
+  - quantity: proposed method, CapnoBase, 64 s, median of per-record MAE
+    value: 1.9
+    tolerance: 0.19
+    unit: breaths per minute
+  - quantity: proposed method, CapnoBase, 64 s, 25th percentile of per-record MAE
+    value: 0.3
+    tolerance: 0.03
+    unit: breaths per minute
+  - quantity: proposed method, CapnoBase, 64 s, 75th percentile of per-record MAE
+    value: 3.4
+    tolerance: 0.34
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) over windows with SQI of at least 0.9 (Section IV-B), then
+    the median and quartiles over the 42 recordings. The reference is 60 over the average
+    time between consecutive breaths annotated on the capnogram (Section IV-A). Proposed
+    method and SQI as in the header. Reproduced when all values are within tolerance.
+    Partially reproduced when the median is outside its tolerance but within the
+    interquartile range the paper prints, or when the median is within tolerance and a
+    quartile is not. Not reproduced otherwise.
+- id: capnobase-comparators-mae-32s
+  statement: >-
+    On the CapnoBase dataset with 32 s windows, the median per-record mean absolute errors
+    of the four published methods are 1.2 (Karlen (2013)), 1.4 (Fleming (2007)), 4.5
+    (Shelley (2006)), 10.5 (Nilsson (2000)) breaths per minute.
+  source: >-
+    Table I, window size 32 secs, CapnoBase dataset; Figure 3(a)
+  inferred: >-
+    Numbers from Table I and Figure 3; no sentence of the paper states them. The table's
+    rows print Shelley (2016) for the method the text calls Shelley (2006).
+  statistics:
+  - about: "Karlen (2013) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -1.6
+      high: 1.2
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  - about: "Fleming (2007) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -1.4
+      high: 1.3
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  - about: "Shelley (2006) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 0.2
+      high: 5.8
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  - about: "Nilsson (2000) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 6.9
+      high: 10.6
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  expected:
+  - quantity: Karlen (2013), median of per-record MAE
+    value: 1.2
+    tolerance: 0.12
+    unit: breaths per minute
+  - quantity: Fleming (2007), median of per-record MAE
+    value: 1.4
+    tolerance: 0.14
+    unit: breaths per minute
+  - quantity: Shelley (2006), median of per-record MAE
+    value: 4.5
+    tolerance: 0.45
+    unit: breaths per minute
+  - quantity: Nilsson (2000), median of per-record MAE
+    value: 10.5
+    tolerance: 1.05
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) of each method over the windows it gives an estimate for,
+    among those with SQI of at least 0.9 and a valid reference (Section IV-B), and its
+    median over recordings. The four methods are as in the header (K, F, L and N), with the
+    rule there for their open details. Reproduced when all four medians are within
+    tolerance. Partially reproduced when two or three are. Not reproduced otherwise. The
+    tolerance is 10% (header, Tolerances). The table's differences from the proposed method
+    and their intervals (Bonett and Price 2002, reference 38) are computed and shown; the
+    table calls them mean differences, but the Methods (Section IV-B) and the numbers show
+    that they are differences of medians. For Nilsson (2000) the table prints a median of
+    10.5, while its difference of 8.7 from the proposed 1.5 and the line in Figure 3(a)
+    imply 10.2; the tolerance covers both.
+- id: capnobase-comparators-mae-64s
+  statement: >-
+    On the CapnoBase dataset with 64 s windows, the median per-record mean absolute errors
+    of the four published methods are 0.8 (Karlen (2013)), 1.1 (Fleming (2007)), 2.2
+    (Shelley (2006)), 10.2 (Nilsson (2000)) breaths per minute.
+  source: >-
+    Table I, window size 64 secs, CapnoBase dataset; Figure 3(a)
+  inferred: >-
+    Numbers from Table I and Figure 3; no sentence of the paper states them. The table's
+    rows print Shelley (2016) for the method the text calls Shelley (2006).
+  statistics:
+  - about: "Karlen (2013) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -2.2
+      high: 0.2
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  - about: "Fleming (2007) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -1.9
+      high: 0.5
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  - about: "Shelley (2006) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: -3.0
+      high: 3.7
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  - about: "Nilsson (2000) minus proposed, difference of median MAEs"
+    test: "confidence interval for a difference of two medians (Bonett and Price 2002, reference 38)"
+    ci:
+      level: 0.95
+      low: 6.5
+      high: 10.3
+      unit: breaths per minute
+    n: "42 recordings, one MAE per recording and method"
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  expected:
+  - quantity: Karlen (2013), median of per-record MAE
+    value: 0.8
+    tolerance: 0.08
+    unit: breaths per minute
+  - quantity: Fleming (2007), median of per-record MAE
+    value: 1.1
+    tolerance: 0.11
+    unit: breaths per minute
+  - quantity: Shelley (2006), median of per-record MAE
+    value: 2.2
+    tolerance: 0.22
+    unit: breaths per minute
+  - quantity: Nilsson (2000), median of per-record MAE
+    value: 10.2
+    tolerance: 1.02
+    unit: breaths per minute
+  criterion: >-
+    Per-record MAE (equation 2) of each method over the windows it gives an estimate for,
+    among those with SQI of at least 0.9 and a valid reference (Section IV-B), and its
+    median over recordings. The four methods are as in the header (K, F, L and N), with the
+    rule there for their open details. Reproduced when all four medians are within
+    tolerance. Partially reproduced when two or three are. Not reproduced otherwise. The
+    tolerance is 10% (header, Tolerances). The table's differences from the proposed method
+    and their intervals (Bonett and Price 2002, reference 38) are computed and shown; the
+    table calls them mean differences, but the Methods (Section IV-B) and the numbers show
+    that they are differences of medians.
+- id: capnobase-methods-differ-32s
+  statement: >-
+    On the CapnoBase dataset with 32 s windows, the errors of the five methods differ
+    significantly.
+  source: >-
+    Results, paragraph after Table I on the Kruskal-Wallis test, 32 s windows
+  quote: >-
+    The Kruskal-Wallis test showed that there were significant differences between the RR
+    estimation methods, using a ... size of 32 secs, for the CapnoBase dataset
+  statistics:
+  - test: "Kruskal-Wallis test"
+    statistic: "chi-square = 46.26"
+    p: 0.001
+    p_relation: "<"
+    n: "42 recordings, one MAE per recording and method"
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-mae-32s
+  - capnobase-comparators-mae-32s
+  criterion: >-
+    Kruskal-Wallis test on the per-record MAEs of the five methods (Section IV-B, "to
+    compare the median of the MAEs of the different methods"), five groups, 4 degrees of
+    freedom (the printed statistic and p-value agree with 4), at the 5% level. A recording
+    for which a method gives no estimate is left out of that method's group. Methods as in
+    the header. Reproduced when p is below 0.05, not reproduced otherwise. Whether it is
+    below 0.001 is reported.
+- id: capnobase-proposed-posthoc-32s
+  statement: >-
+    On the CapnoBase dataset with 32 s windows, the proposed method's error is significantly
+    different from (and lower than) those of Shelley (2006) and Nilsson (2000), and
+    comparable with those of Karlen (2013) and Fleming (2007).
+  source: >-
+    Results, paragraph after Table I on the Kruskal-Wallis test, 32 s windows; Table I for
+    the direction
+  quote: >-
+    the performance of the proposed method was significantly different from that of the ...
+    of Shelley (2006) [24] (p = 0.016) and Nilsson (2000) [23] (p < 0.001). Comparable MAEs
+    between our proposed method and the approaches by Karlen (2013) [16] (p = 0.974) and
+    Fleming (2007) [25] (p = 0.897) were observed
+  statistics:
+  - about: "proposed against Shelley (2006)"
+    test: "Bonferroni post-hoc pairwise comparison after Kruskal-Wallis"
+    p: 0.016
+    corrected: "Bonferroni, 10 pairwise comparisons"
+    n: "42 recordings, one MAE per recording and method"
+  - about: "proposed against Nilsson (2000)"
+    test: "Bonferroni post-hoc pairwise comparison after Kruskal-Wallis"
+    p: 0.001
+    p_relation: "<"
+    corrected: "Bonferroni, 10 pairwise comparisons"
+    n: "42 recordings, one MAE per recording and method"
+  - about: "proposed against Karlen (2013)"
+    test: "Bonferroni post-hoc pairwise comparison after Kruskal-Wallis"
+    p: 0.974
+    corrected: "Bonferroni, 10 pairwise comparisons"
+    n: "42 recordings, one MAE per recording and method"
+  - about: "proposed against Fleming (2007)"
+    test: "Bonferroni post-hoc pairwise comparison after Kruskal-Wallis"
+    p: 0.897
+    corrected: "Bonferroni, 10 pairwise comparisons"
+    n: "42 recordings, one MAE per recording and method"
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-methods-differ-32s
+  criterion: >-
+    Pairwise comparisons of the mean ranks of the Kruskal-Wallis test, Bonferroni corrected
+    for the 10 pairs, at 0.05 (Section IV-B). The text does not say whether its p-values are
+    printed after correction. Readings are (a) corrected p (times 10, at most 1) below 0.05,
+    and (b) printed p uncorrected, below 0.05. Reading (a) is the one the Methods state.
+    Reproduced when all four comparisons have the paper's result, with the proposed method's
+    median MAE the lower where they differ. Partially reproduced when three do. Not
+    reproduced otherwise.
+- id: capnobase-methods-differ-64s
+  statement: >-
+    On the CapnoBase dataset with 64 s windows, the errors of the five methods differ
+    significantly, and the proposed method differs from Nilsson (2000), with the lower
+    error, but not from the other three.
+  source: >-
+    Results, paragraph on the 64 s window size; Table I for the direction
+  quote: >-
+    Using a window size of 64 secs, the Kruskal-Wallis test showed that there were
+    significant differences between the RR estimation methods for both the CapnoBase ... Our
+    method was found to have a significantly different ... than the approach proposed by
+    Nilsson (p < 0.001 ... but comparable performances to the other methods
+  statistics:
+  - about: "five methods"
+    test: "Kruskal-Wallis test"
+    statistic: "chi-square = 38.12"
+    p: 0.001
+    p_relation: "<"
+    n: "42 recordings, one MAE per recording and method"
+  - about: "proposed against Nilsson (2000)"
+    test: "Bonferroni post-hoc pairwise comparison after Kruskal-Wallis"
+    p: 0.001
+    p_relation: "<"
+    corrected: "Bonferroni, 10 pairwise comparisons"
+    n: "42 recordings, one MAE per recording and method"
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-mae-64s
+  - capnobase-comparators-mae-64s
+  criterion: >-
+    Kruskal-Wallis test on the per-record MAEs of the five methods (Section IV-B, "to
+    compare the median of the MAEs of the different methods"), five groups, 4 degrees of
+    freedom (the printed statistic and p-value agree with 4), at the 5% level. A recording
+    for which a method gives no estimate is left out of that method's group. Methods as in
+    the header. Pairwise comparisons of the mean ranks of the Kruskal-Wallis test,
+    Bonferroni corrected for the 10 pairs, at 0.05 (Section IV-B). The text does not say
+    whether its p-values are printed after correction. Readings are (a) corrected p (times
+    10, at most 1) below 0.05, and (b) printed p uncorrected, below 0.05. Reading (a) is the
+    one the Methods state. Reproduced when the Kruskal-Wallis p is below 0.05 and, of the
+    proposed method's four comparisons, only that with Nilsson (2000) is significant.
+    Partially reproduced when the first part holds and the comparisons differ from the
+    paper's. Not reproduced when the Kruskal-Wallis p is 0.05 or more.
+- id: capnobase-window-size-no-difference
+  statement: >-
+    On the CapnoBase dataset the errors with 32 s and 64 s windows do not differ
+    significantly across the five methods.
+  source: >-
+    Results, paragraph 2
+  quote: >-
+    The different window sizes used for estimating RR did not show a substantial difference
+    in error for both CapnoBase (χ2 = 2.61, p = 0.106) and BIDMC (χ2 = 2.33, p = 0.127)
+    datasets.
+  statistics:
+  - test: "Kruskal-Wallis test"
+    statistic: "chi-square = 2.61"
+    p: 0.106
+    n: "5 methods by 42 recordings at each window size"
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-mae-32s
+  - capnobase-comparators-mae-32s
+  - capnobase-proposed-mae-64s
+  - capnobase-comparators-mae-64s
+  criterion: >-
+    Kruskal-Wallis test of the per-record MAEs at 32 s against those at 64 s, the errors of
+    all five methods pooled in each group (Section IV-B, "between the two window sizes
+    across the different methods"), two groups, 1 degree of freedom (the printed statistic
+    and p-value agree with 1). A claim of absence, judged on this test at the 5% level.
+    Reproduced when p is 0.05 or more, not reproduced when it is below. The two medians are
+    given either way, and the same test within each method as a variant.
+- id: capnobase-larger-window-trend
+  statement: >-
+    On the CapnoBase dataset, errors tend to be lower with 64 s than with 32 s windows, for
+    all methods.
+  source: >-
+    Results, paragraph 2; Figure 3(a)
+  quote: >-
+    In general, however, a trend for lower error rates when larger windows are used can be
+    observed for all methods (Fig. 3).
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-mae-32s
+  - capnobase-comparators-mae-32s
+  - capnobase-proposed-mae-64s
+  - capnobase-comparators-mae-64s
+  criterion: >-
+    For each of the five methods, the per-record MAE at 64 s against 32 s. The paper gives
+    no test and does not say which summary shows the trend. Readings from Figure 3, which
+    plots them, are (a) the median and (b) the mean over recordings. Reproduced when all
+    five methods have the lower error at 64 s under either reading. Partially reproduced
+    when three or four do. Not reproduced otherwise. The paper's own Table I has one
+    exception on this dataset, the median of the proposed method, 1.5 at 32 s and 1.9 at 64
+    s. The size of each change is reported.
+- id: capnobase-reference-rr-range
+  statement: >-
+    Most CapnoBase windows have reference respiratory rates of about 10 to 20 breaths per
+    minute, with a tail up to about 45.
+  source: >-
+    Results, paragraph on Figure 4; Figure 4(a)
+  quote: >-
+    the majority of windows in the CapnoBase dataset have reference RR values around 10 - 20
+    breaths per min, with a tail that extends to approximately 45 breaths per min
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  criterion: >-
+    Reference RR (Section IV-A, capnogram annotations) of the 32 s windows with SQI of at
+    least 0.9 (Figure 4 legend). Reproduced when over half the windows lie in the range
+    widened by 10% (9 to 22), and the highest reference RR is 45 within 10% (40.5 to 49.5).
+    Partially reproduced when one of the two holds. Not reproduced otherwise.
+- id: capnobase-largest-errors-low-rr
+  statement: >-
+    On the CapnoBase dataset, the proposed method's largest errors occur at the lower
+    respiratory rates.
+  source: >-
+    Results, paragraph on Figure 4; Figure 4(a)
+  quote: >-
+    using the CapnoBase dataset, the largest estimation errors of the proposed method
+    occurred for lower RR values
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-mae-32s
+  criterion: >-
+    Windows of capnobase-proposed-mae-32s (32 s, Figure 4 legend). The paper gives no test
+    and does not define lower or largest, so both are set here. The largest errors are the
+    5% of windows with the largest absolute error. Reproduced when over half of them have a
+    reference RR below the median reference RR of all the windows, not reproduced otherwise.
+    The shares for the largest 1% and 10%, and the number of recordings they come from, are
+    reported.
+- id: capnobase-fleming-order-11-best
+  statement: >-
+    On the CapnoBase dataset, the single-model method of Fleming (2007) performs best with
+    an autoregressive order of 11, compared with other fixed orders and with orders chosen
+    by AIC or BIC.
+  source: >-
+    Discussion, paragraph on model fusion, and footnote 1
+  quote: >-
+    implemented with a fixed model order of 11, which was seen to achieve the best
+    performance on both datasets from all other model orders and strategies for ... a single
+    best model order (such as the AIC and BIC)
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-comparators-mae-32s
+  - capnobase-comparators-mae-64s
+  criterion: >-
+    Fleming (2007) as in the header (F1 to F3), with each fixed order from 2 to 19 (the
+    orders of the proposed method, Section III-B; the paper does not list those it tried)
+    and with the order chosen per window by AIC and by BIC over the same range. Performance
+    is the median over recordings of the per-record MAE (Section IV-B). The window size is
+    not given, so both are readings. Reproduced when order 11 has the lowest median MAE, or
+    is within 0.1 breaths per minute (the precision of Table I) of the lowest, at either
+    size. Partially reproduced when it is within 10% of the lowest. Not reproduced
+    otherwise. The footnote says that the analysis is not included in the paper, so there
+    are no numbers to match.
+- id: controlled-vs-spontaneous-no-difference
+  statement: >-
+    The performance of the proposed method does not differ significantly between subjects
+    under controlled ventilation and subjects breathing spontaneously.
+  source: >-
+    Discussion, paragraph on validation studies; Supplementary Material (not read)
+  quote: >-
+    no significant differences in the performance of the proposed method between controlled
+    and spontaneous breathing subjects were observed
+  data: elsewhere
+  where: >-
+    Borealis doi:10.5683/SP2/NLB8IT, version 1.1 (CapnoBase IEEE TBME Respiratory Rate
+    Benchmark, the 42 test recordings; the paper gives www.capnobase.org)
+  depends_on:
+  - capnobase-proposed-mae-32s
+  - capnobase-proposed-mae-64s
+  criterion: >-
+    The supplement that holds this analysis was not available, so the paper's test, its
+    dataset and its numbers are not known. CapnoBase is taken as the dataset because the
+    main text describes only its recordings as spontaneous or controlled breathing (Section
+    IV-A). The test is taken from the main text's methods, a Kruskal-Wallis test at the 5%
+    level (Section IV-B) of the proposed method's per-record MAE, controlled against
+    spontaneous recordings, at each window size. A claim of absence. Reproduced when p is
+    0.05 or more at both sizes, not reproduced when it is below at either. The two medians
+    are given either way. The outcome rests on the assumption that this is the supplement's
+    test.

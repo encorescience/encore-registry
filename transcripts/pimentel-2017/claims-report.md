@@ -1,24 +1,45 @@
-I stopped before writing any claims, so I created no `claims/pimentel-2017.yaml`. The text under `paper/` is missing the parts the claims and their methods depend on, and there is no PDF to recover them from.
+I've written `claims/pimentel-2017.yaml`, and the checker reports 0 problems. The paper's supplement was missing, and one claim depends on it.
 
-**Text read:** `paper/10.1109-tbme.2016.2613124.txt`. It is the Europe PMC open-access copy (PMC6051482), built by flattening the JATS XML. This is the accepted manuscript as Europe PMC serves it. There is no supplement. `paper/` holds no PDF.
+**Text read**
+- I read the version of record (PubMed Central PMC6051482): main text, Methods, Table I and legends. Figures 2 to 4 I viewed as images on the PubMed Central page, because the PDF would not render here.
+- The supplement is not under `paper/` or on PubMed Central; the paper points to IEEE Xplore for it. The main text cites it once, for "no difference between controlled and spontaneous breathing". The other claims rest on the main text, so I went ahead.
+- The paper links no code, and its data link now leads to a department page. I looked at a co-author's RRest toolbox, which the archive page names. Its settings differ from the paper's, so no criterion uses it.
 
-**What is missing:**
+**Claims: 33**
 
-1. **Every number and symbol written as inline math was dropped.** This leaves gaps in the Methods and Results:
-   - The sampling frequencies of both datasets, and the frequency the RIIV, RIAV and RIFV series are resampled to ("resampled at Hz").
-   - The range of AR model orders that are fused ("with model orders to each").
-   - The number of spectrum points and the frequency limits of the median spectrum.
-   - The SQI formula, and the direction of the SQI threshold ("windows of data with SQI were deemed...").
-   - The Bonferroni significance level.
-   - Every Kruskal-Wallis chi-square and p-value: window size 32 against 64 s, and the method comparisons at 32 s and 64 s for both datasets.
-   - Every post-hoc p-value (proposed method against Shelley, Nilsson, Karlen and Fleming).
+| | Count |
+|---|---|
+| Tested on `bidmc` | 18 |
+| Tested on CapnoBase (`data: elsewhere`) | 15 |
+| With a quote | 26 |
+| `inferred` (Table I numbers no sentence states) | 7 |
+| With statistics | 13 |
+| With expected values | 13 |
+| With a criterion | 33 |
 
-   Without these, no `statistics` entry could carry the paper's values. Every method criterion would also have to name as "open" details the paper does fix, which would misstate it.
-2. **The supplement is missing.** The Discussion's finding that controlled and spontaneous breathing gave no significant difference rests entirely on it ("see Supplementary Material").
-3. **The paper links no code**, so code cannot settle any of the missing details.
+**Details the paper leaves open, with the readings named**
+- **RIIV signal:** PPG peaks (text and Figure 2a) or troughs (the formula).
+- **Autoregressive spectrum scale:** without the noise term (as written) or scaled by noise variance.
+- **Lower rate limit:** 4 breaths per minute (text) or about 3.3 (visible in Figure 4). What to do when no peak lies in the range is also open.
+- **Signal quality index:**
+  - The flat-line threshold has no value; the readings are no change at all, or 1% and 5% of range (my values).
+  - The 150 ms window is total or either side.
+  - Beats are matched at troughs or at peaks.
+- **Karlen:** FFT with or without zero padding.
+- **Fleming:** filtered PPG or the RIIV series. The filter settings are only in the cited paper.
+- **Shelley:** Hann window over each analysis window, or the original 82 s.
+- **Nilsson:** the original counted breaths by eye. The readings are peak intervals or the spectral peak, filtering the whole recording or each window.
+- **Percentage retained:** three possible denominators on `bidmc`, two on CapnoBase.
+- **Post-hoc p-values:** printed before or after Bonferroni correction.
 
-Table I came through intact: percentage of windows kept, median MAE with interquartile range, and mean differences with 95% CIs, for both datasets and both window sizes. Figures 3 and 4 are known only from their legends and the Results text.
+**Points for the second reader**
+- **Thresholds set by me:** the paper gives no test for the underestimation claim, its low-frequency cause, the noise weighting of spectra, or the largest errors at low rates. Each criterion says so. Smaller allowances, such as the bands for partial reproduction, are also mine.
+- **Inconsistencies in the paper:**
+  - Lower error with larger windows "for all methods" has one exception per dataset in Table I.
+  - Nilsson's 10.5 on CapnoBase conflicts with the 10.2 implied by the difference column and Figure 3.
+  - Two confidence intervals at 64 s exclude zero although the post-hoc test finds no difference.
 
-**What is needed to go on:** the published PDF, or a text that keeps the inline math, plus the IEEE supplementary file.
-
-**Report:** 0 claims, so 0 with quotes, 0 statistics and 0 criteria. No method details were recorded as open, and I ran no quote check. Nothing was committed.
+**Missing**
+- **Supplement:** `controlled-vs-spontaneous-no-difference` needs it. Its test and dataset are assumed from the main text until it is supplied.
+- **Fleming order-11 comparison:** the paper says these results are not included, so those two claims have no numbers to match.
+- **CapnoBase:** it is public (Borealis doi:10.5683/SP2/NLB8IT) but is not listed in `papers/datasets/pimentel-2017.yaml`.
