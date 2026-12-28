@@ -134,6 +134,24 @@ def load_session(asset: dict, checks: bool = True) -> dict:
     return out
 
 
+def epochs_table(asset: dict) -> tuple[pd.DataFrame, list[str]]:
+    """The epochs table of one file and the names of its acquired series, without reading any signal."""
+    url = requests.head(f"{API}/assets/{asset['asset_id']}/download/", allow_redirects=True, timeout=60).url
+    with h5py.File(remfile.File(url), "r") as h5:
+        e = h5["intervals/OptogeneticEpochsTable"]
+        d = pd.DataFrame({c: np.asarray(e[c][:], float) for c in (
+            "start_time", "stop_time", "pulse_length_in_ms", "period_in_ms", "number_pulses_per_pulse_train",
+            "intertrain_interval_in_ms", "power_in_mW")})
+        mouse, line, _ = h5["general/subject/subject_id"][()].decode().split("-")
+        return d.assign(mouse=int(mouse), line=line), sorted(h5["acquisition"])
+
+
+def all_epochs(version: str = DANDISET_VERSION, workers: int = 4) -> pd.DataFrame:
+    """The epochs tables of every file of a version, one after the other."""
+    with ProcessPoolExecutor(workers) as pool:
+        return pd.concat([d for d, _ in pool.map(epochs_table, list_assets(version))], ignore_index=True)
+
+
 def _retry(asset):
     for k in range(4):
         try:
@@ -343,6 +361,21 @@ def published_traces(panel: str) -> pd.DataFrame:
                       "trace": [np.array(r[c + 3:c + 253], float) for r in rows]})
     d["rank"] = d.groupby(["mouse", "power"]).cumcount()
     return d
+
+
+def published_evoked(traces: pd.DataFrame, sessions: dict[int, dict]) -> pd.DataFrame:
+    """Published traces integrated as evoked() does the dandiset's signals: main over the light-on period of the train
+    each is matched to (by power and rank), code over the code's intended window. A trace starts 100 samples before
+    the onset."""
+    rows = []
+    for r in traces.itertuples():
+        s = sessions[r.mouse]
+        k = np.flatnonzero(np.isclose(s["epochs"].power_in_mW, r.power))[r.rank]
+        n = np.searchsorted(s["t"], s["epochs"].stop_time[k] + 1e-9, "right") - onsets(s)[k]
+        rows.append({"mouse": r.mouse, "group": r.group, "power": r.power,
+                     "main": np.trapezoid(r.trace[100:100 + n] - r.trace[:90].mean()) / FS,
+                     "code": code_integral(r.trace) / FS})
+    return pd.DataFrame(rows)
 
 
 def published_values(sheet: str, first: int, mouse: int, group: int, value: int, power: int | None = None) -> pd.DataFrame:

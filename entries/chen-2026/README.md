@@ -16,9 +16,9 @@ BioImage Archive S-BIAD2070, 2071, 2072 and 2074.
 | At all four powers (Supp Fig 7C) | Reproduced |
 | Spontaneous transients smaller in Anxa1 mice (Fig 6F) | Reproduced |
 | In 6 of 8 mice (Fig 6F) | Partially reproduced: 5 of 8, or the paper's 6 with the integral divided by duration |
-| Spontaneous transients not reduced in Calb1 mice (Supp Fig 8C) | Reproduced, only just (p = 0.051); not with the integral divided by duration |
+| Spontaneous transients not reduced in Calb1 mice (Supp Fig 8C) | Reproduced, only just (p = 0.051). The G2019S mean is the lower one, in the published values the higher one. Not with the code's exclusion window as written (p = 1.8e-5) or with the integral divided by duration |
 | Evoked release reduced in Calb1 mice (Supp Fig 8E) | Reproduced |
-| In only 2 of 7 mice (Supp Fig 8E) | Partially reproduced: 4 of 7 |
+| In only 2 of 7 mice (Supp Fig 8E) | Partially reproduced: 4 of 7 over the light-on period; the code's window gives the paper's 2 under one reading |
 | Effect much larger for Anxa1 than Calb1 (Cohen's d) | Not reproduced: 2.05 and 1.40, paper 2.05 and 0.76 |
 | LRRK2 enriched in Aldh1a1+ neurons (Fig 1D) | Reproduced |
 | MLi-2 changes 289 phosphopeptides, including RAB3 T86 (Fig 2B) | Partially reproduced, assuming median normalisation: 282 altered, RAB3 in the opposite direction |
@@ -35,7 +35,8 @@ Points that matter for reuse:
 
 - The published Calb1 traces (Supplementary Figure 8) are not in the dandiset's files and do not follow the raw
   signal of the trains they are matched to, so they probably come from other recordings. The published values give
-  the paper's statistics. The Calb1 differences come from the signals, not from the paper's arithmetic.
+  the paper's statistics, so the Calb1 differences do not point to the paper's arithmetic. For Cohen's d they come
+  mainly from the signals. For the number of mice with a reduction the integration window contributes as well.
 - Version 0.260825.1457 had wrong power labels for mice 3742 and 4885. The version used here has them
   corrected, but the paper's figures still show those two mice at other powers than stated.
 - The published spontaneous "integrals" are integrals divided by the transient's duration, which neither the
@@ -49,8 +50,7 @@ gaps and sampling of the dF/F; its times against the camera triggers; train time
 raw LED trigger; the shared clock, from the raw 470 nm signal and from the responses to strong and weak
 trains; and recordings deposited twice (none).
 
-- `reproduce_chen_2026.ipynb`: the analysis. It takes 5 to 10 minutes on 4 CPUs, most of it
-  the download of 1.1 GB of images.
+- `reproduce_chen_2026.ipynb`: the analysis. It downloads 1.1 GB of images for Figure 4.
 - `lrrk2.py`: data access, measures and tests, with the source of each parameter.
 - `fiji.py`: the synaptosome image analysis of Figure 4, ported from ImageJ's source.
 
