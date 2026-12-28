@@ -34,7 +34,9 @@ outcomes:
     is higher for participants 2 and 3 and lower for 1, 4 and 5, and participant 1's fit has a negative
     gamma1 (larger impulses read as lower arousal). Paired differences of successive trials correlate
     at 0.98 or more, so the p-values overstate the evidence. The signed-rank variant gives p below 3e-17
-    for all 10 under that reading.
+    for all 10 under that reading. With the 20 brief spikes in participant 3's skin conductance removed,
+    10 of 10 tests still hold under impulses (b) and 9 of 10 under (a). With a rise time of up to 4 s
+    in reading (a), 9 of 10 do.
   deviations:
   - The paper does not say how arousal events and their amplitudes are taken from skin conductance (Methods
     2.3.1 cites Wickramasuriya and Faghih 2020a). Both readings of the claims file are run. Reading (a)
@@ -42,13 +44,16 @@ outcomes:
     separation using cvxEDA", then a deconvolution that gives "the sparse train of neural stimuli and
     the two model parameters that determine the rise and decay times", per participant. The code is not
     linked, so the solver is written here (an L1 penalty in place of theirs), with the penalty set to
-    1.0 on simulated signals only, rise times of 0.1 to 1.5 s and decay times of 1.5 to 6 s; penalties
-    0.1 and 0.003 are variants. Reading (b) takes SCR peaks of the signal minus a 0.05 Hz low-pass level.
-    Both keep events of at least 0.01 uS (the usual minimum SCR amplitude). These are assumptions. The
-    inverse filter with fixed time constants that stood for reading (a) before verification is kept as
-    variant (c).
+    1.0 on simulated signals only, rise times of 0.1 to 1.5 s and decay times of 1.5 to 6 s (the fits
+    of participants 1, 2 and 3 stop at the 1.5 s limit; with a limit of 4 s, participants 1 to 4 settle
+    at 2.6 to 2.9 s and no outcome would differ); penalties 0.1 and 0.003 are variants. Reading (b) takes
+    SCR peaks of the signal minus a 0.05 Hz low-pass level. Both keep events of at least 0.01 uS (the
+    usual minimum SCR amplitude). These are assumptions. The inverse filter with fixed time constants
+    that stood for reading (a) before verification is kept as variant (c).
   - The time step j is 0.25 s (claims file header); skin conductance is averaged in 0.25 s bins, and 39
-    bins of participant 5 (subject 11) with dropouts (below 0.05) or jumps are interpolated.
+    bins of participant 5 (subject 11) with dropouts (below 0.05) or jumps are interpolated. This rule
+    leaves 20 brief spikes of up to 0.21 uS in participant 3's signal (subject 6), which are not skin
+    conductance responses in shape; the results without them are a variant.
   - The decoder spans the whole experiment, from 5 s before the first block to 12 s after the last trial
     onset, as "a0 is the average probability of observing an impulse during the experiment" (Methods 2.3.1)
     implies. EM is run to a relative parameter change below 1e-6 ("until convergence", supplement 1.1).
@@ -63,7 +68,9 @@ outcomes:
   notes: Under impulses (b) and the whole-experiment median, both calming medians lie outside both exciting
     interquartile ranges for all 5 participants; the 1-back against 3-back median differences are at most
     0.11 in absolute value against 0.38 to 0.82 between sessions. Under impulses (a) and the same median
-    4 of 5 meet it (not participant 1); with the median within sessions none do.
+    4 of 5 meet it (not participant 1); with the median within sessions none do. With the spikes in participant
+    3's signal removed, or with a rise time of up to 4 s in reading (a), the counts are the same (5 under
+    b, 4 under a).
   deviations:
   - HAI as in hai-music-differs, with the same assumptions on impulse extraction.
 - claim: hai-load-calming-no-difference
@@ -77,6 +84,9 @@ outcomes:
     under every stopping rule, penalty and variant. Which participants depends on the impulse extraction.
     Under impulses (b) and the whole-experiment median, the median differences are 0.001 to 0.065, small
     beside the 0.38 to 0.82 between sessions, and the signed-rank variant is not below 0.01 for any participant.
+    With the brief spikes in participant 3's signal removed, participant 3 is no longer below 0.01 under
+    impulses (a) (p = 1) and still is under (b) (p = 0.0012); with a rise time of up to 4 s in reading
+    (a), participants 1 and 3 are.
   deviations:
   - HAI as in hai-music-differs, with the same assumptions on impulse extraction.
 - claim: hai-load-exciting-p3-p4
@@ -88,12 +98,16 @@ outcomes:
     4 has p < 0.01 (participant 3, p = 0.33), 4 of 5 fitting the pattern. Under impulses (b) with the
     median within sessions only participant 4 is below 0.01 (participant 3, p = 0.013), also 4 of 5; with
     the whole-experiment median, the reading that reproduces hai-music-differs, participants 4 and 5 are,
-    3 of 5. Under the inverse-filter variant participants 3, 4 and 5 are.
+    3 of 5. Under the inverse-filter variant participants 3, 4 and 5 are. Removing the spikes in participant
+    3's signal, or a rise time of up to 4 s in reading (a), leaves these counts as they are.
   deviations:
   - HAI as in hai-music-differs, with the same assumptions on impulse extraction.
   - Participants 1 to 5 are taken to be subjects 3, 4, 6, 8 and 11 in ascending order; the dataset gives
-    no mapping. The HbO result (hbo-performance-highest-3back) supports it, as the paper's region and
-    session come out for 4 of 5 participants under it.
+    no mapping. The HbO supports it. With the paper's printed performance curve, one curve for all participants,
+    ascending order is the only one of the 120 assignments that gives the paper's region and session for
+    4 participants, and its r values at the named regions are 0.034 from the printed ones on average,
+    against 0.239 or more for every other assignment. The match on the participants' own epochs is partly
+    circular, since that reading was the best match under this order.
 - claim: hai-lower-exciting-p4-p5
   outcome: reproduced
   assumed: true
@@ -103,7 +117,8 @@ outcomes:
     cases of participants 4 and 5 under both impulse readings (-0.45 to -0.82). Participant 1 is lower
     in the exciting session too under impulses (b) (-0.53, -0.54), where the paper implies the reverse,
     and mixed under (a) (-0.07, +0.30); participants 2 and 3 are higher under both. With the median within
-    sessions, 2 or 4 of the 4 cases are negative.
+    sessions, 2 or 4 of the 4 cases are negative. All four cases stay negative with spikes removed from
+    every signal and with a rise time of up to 4 s in reading (a).
   deviations:
   - HAI as in hai-music-differs; participant mapping as in hai-load-exciting-p3-p4.
 - claim: hpi-1back-higher-than-3back
@@ -113,11 +128,12 @@ outcomes:
   output: claim:hpi-1back-higher-than-3back
   notes: 'Under all four readings (decoder over the experiment or per session; median over the experiment
     or per session) all 10 sign tests have p < 0.01 with the 1-back median higher; under the main reading
-    p is 1.5e-31 to 4.3e-06 and 1-back is higher in 119 to 170 of 176 pairs. With missed reaction times
+    p is 1.1e-34 to 4.3e-06 and 1-back is higher in 119 to 170 of 176 pairs. With missed reaction times
     left out (variant) 9 of 10 do. Part of the difference is built in: the first trial of a 1-back block
     and the first three of a 3-back block have no possible answer and count as wrong, and one 3-back block
     has a key no response can match. With the first n trials left out 9 of 10 tests hold; scored by the
-    letters 9 or 10; with both 8 or 10.'
+    letters 9 or 10; with both 8 or 10, and fewer than 10 would be partial by the criterion. Paired differences
+    of successive trials correlate at 0.85 to 0.92, so the p-values overstate the evidence.'
   deviations:
   - A trial without a response is incorrect and takes a 2 s reaction time, as the claims file header assumes;
     leaving its reaction time out is shown as a variant. Reaction times are in ms in the files; their
@@ -182,10 +198,17 @@ outcomes:
     Alignment (b) gives 4 and 2. With missed reaction times left out (variant), at most 1 matches. The
     result is fragile. With the first n trials of each block left out (no answer is possible, and they
     count as wrong), no participant's largest correlation is at the paper's region and session; scored
-    by the letters 3 of 5 are. With one performance curve shared by the participants (their mean), as
-    Figures S1 to S5 seem to show, 4 of 5 largest are 3-back and 3 or 2 match, which would be partial;
-    this is asked in questions/khazaei-2024.yaml. At the paper's regions r is 0.69, 0.76, 0.74, 0.85 and
-    0.88, against 0.933, 0.768, 0.729, 0.822 and 0.820 printed in the figures.
+    by the letters 3 of 5 are. The printed 3-back curves of Figures S1 to S5 have the early dip too (minimum
+    at trial 3), so the authors seem to have counted those trials as wrong as well, or something close
+    to it, which supports the main scoring. The figures show one performance curve for all participants.
+    With the mean of this notebook's curves in its place, 4 of 5 largest are 3-back and 3 or 2 match,
+    which would be partial, but that mean is not the printed curve (calming 3-back -1.30 at trial 1 and
+    -1.53 at the minimum, printed -0.19 and -0.43). With the printed curve itself, read from the figures,
+    4 of 5 largest are 3-back and 4 match (participants 1, 3, 4 and 5; participant 2's RF1 exciting 3-back
+    is second, 0.778 against 0.805 for RF4 exciting 1-back), also partial, with r of 0.840, 0.778, 0.738,
+    0.784 and 0.800 at the paper's regions. This is asked in questions/khazaei-2024.yaml. On the participants'
+    own epochs r at the paper's regions is 0.69, 0.76, 0.74, 0.85 and 0.88, against 0.933, 0.768, 0.729,
+    0.822 and 0.820 printed in the figures.
   deviations:
   - The HbO of the `ohb` files is used as processed with nirsLAB by the authors; the band-pass and Beer-Lambert
     parameters are not known.
@@ -198,7 +221,9 @@ outcomes:
   - Epochs start at the first letter of each block and are averaged over the 8 blocks of a task and session
     (claims file header).
   - The performance epoch is each participant's own, as the claims file has it. The same black curve appears
-    for all five participants in Figures S1 to S5; the mean over participants is run as a variant.
+    for all five participants in Figures S1 to S5; the mean over participants and the printed curve are
+    run as variants. The printed curve was read from the pixels of the figures (the five figures agree
+    within 0.003) and is held in the helper module as a value of the paper; no outcome rests on it.
 - claim: hbo-performance-left-pfc
   outcome: reproduced
   assumed: true
@@ -207,8 +232,9 @@ outcomes:
   notes: Under both decoder spans with alignment (a) the largest correlation is over the left hemisphere
     for 4 participants and over the prefrontal cortex for 4; with one decoder per session the exceptions
     are participant 2 (not left) and participant 1 (not frontal), as the paper says. Under alignment (b)
-    the left count is 2. With the first n trials left out 1 of 5 is left; with the shared curve 3 or 2
-    are (asked in questions/khazaei-2024.yaml).
+    the left count is 2. With the first n trials left out 1 of 5 is left; with the mean of the notebook's
+    curves 3 or 2 are. With the paper's printed curve 4 are left and 4 frontal, the exceptions being participants
+    2 and 1, as the paper says (asked in questions/khazaei-2024.yaml).
   deviations:
   - As in hbo-performance-highest-3back.
 - claim: hbt-energy-peak-exciting
@@ -221,9 +247,10 @@ outcomes:
     the calming session for participant 2 (exciting to calming ratio 0.67), 3 of 4. For participant 4
     the session peaks are equal within 0.2% (ratio 1.0014 under reading a, 0.998 under reading b). With
     channel means removed (reading b), 2 of 4. Participant 2's calming peak is the first sample of the
-    session. With the window from the first letter, 5 s later, its ratio is 1.19 (centred average) or
-    0.71 (trailing), and 1.21 or more from 5 s after the first letter, where energy (a) would meet the
-    full criterion. The outcome keeps the session as the Methods define it.
+    session. With the window from the first letter, 5 s later, its ratio is 1.19 with the centred average,
+    the main one, so energy (a) would already meet the full criterion; with the trailing average it is
+    0.71, and the criterion is met from 5 s after the first letter (1.21). The outcome keeps the session
+    as the Methods define it.
   deviations:
   - A session runs from 5 s before its first trial to 12 s after its last trial onset, the 964 s of Methods
     2.1 (the first 5 s instruction to the end of the last 10 s rest). The paper does not say how Figure
@@ -241,9 +268,9 @@ outcomes:
     5 meet the partial rule and none the full one. With one decoder per session 4 of 5 meet the partial
     rule. Both shapes come mostly from the first n trials of a block, which have no possible answer and
     count as wrong. With them left out the 3-back minimum lies between trials 9 and 16 for every participant
-    and the inverted U holds in both sessions for 1 or 2 of 5. The mean over participants, the curve the
-    paper's figures seem to show, has its 3-back minimum at trial 2 too. The criterion's count of participants
-    is asked in questions/khazaei-2024.yaml.
+    and the inverted U holds in both sessions for 1 or 2 of 5. The mean over participants has its 3-back
+    minimum at trial 2 too. The paper's printed curves have it at trial 3 in both sessions. The criterion's
+    count of participants is asked in questions/khazaei-2024.yaml.
   deviations:
   - Performance as in hpi-1back-higher-than-3back.
 - claim: performance-drop-earlier-calming
@@ -258,7 +285,12 @@ outcomes:
     missed reaction times left out (variant), 3 and 4 of 5. The response rate at trial 22 is not low (0.91
     in 1-back, 0.96 in 3-back); the state falls there towards the next block's first trials, which count
     as wrong. With those left out 3 or 2 of 5 are earlier in calming music, and the mean over participants
-    falls most at trial 14 in calming and 22 in exciting music.
+    falls most at trial 14 in calming and 22 in exciting music. This is weak evidence against the paper,
+    since the measure fails on the paper's own printed curves, whose largest one-trial fall is at trial
+    22 in both sessions. The start of the fall is earlier with calming music there (first trial with at
+    least half the largest fall, 13 against 20). By that measure, chosen after seeing those curves, 3
+    of 5 participants here are earlier in calming music under both decoders. The criterion is asked in
+    questions/khazaei-2024.yaml.
   deviations:
   - Performance as in hpi-1back-higher-than-3back. The measure is the claims file's, since the paper judges
     by eye.
@@ -267,9 +299,12 @@ findings:
   about: data
   severity: critical
   statement: The deoxygenated haemoglobin files (fNIRS_data/dohb) are byte-identical to the oxygenated
-    haemoglobin files (fNIRS_data/ohb) for all five subjects, so the dataset holds no HbR, and an analysis
-    of the dohb files as HbR analyses HbO. The ohb files correlate with the tothb files (median over channels
-    0.947 to 0.964 per subject), as HbO does, so the dohb files are the copies.
+    haemoglobin files (fNIRS_data/ohb) for all five subjects, so the dataset has no valid HbR file, and
+    an analysis of the dohb files as HbR analyses HbO. The ohb files correlate with the tothb files (median
+    over channels 0.947 to 0.964 per subject; the second cell with this tag), as HbO does, so the dohb
+    files are the copies. HbR should be recoverable as tothb minus ohb, if tothb is the sum of the two;
+    that difference varies 0.40 to 0.48 times as much as ohb, which is plausible for HbR but does not
+    prove it.
   notebook: reproduce_khazaei_2024.ipynb
   output: finding-dohb-equals-ohb
 - kind: metadata_insufficient
@@ -277,7 +312,8 @@ findings:
   severity: major
   statement: The files name subjects 3, 4, 6, 8 and 11, and the paper reports participants 1 to 5; nothing
     in the dataset maps one to the other, and every per-participant result of the paper depends on it.
-    This attempt assumed ascending order, which the fNIRS result supports.
+    This attempt assumed ascending order, which the HbO correlations with the paper's printed performance
+    curve support over the 119 other assignments.
   notebook: reproduce_khazaei_2024.ipynb
   output: finding-participant-map
 - kind: other
@@ -314,8 +350,8 @@ findings:
 - kind: other
   about: data
   severity: minor
-  statement: Targets are 20 to 23% of trials in every block set (Correct_Response 4), where the Methods
-    say 30%.
+  statement: Targets are about 23% of trials in every task and session (Correct_Response 4, and code 1
+    in the one block coded 1 and 2), where the Methods say 30%.
   notebook: reproduce_khazaei_2024.ipynb
   output: sanity
 - kind: methods_unavailable
@@ -328,20 +364,19 @@ findings:
     performance epochs matched to HbO sampled at 7.6 Hz, and what are the energy and envelope of Figure
     8? (6) Which subject is which participant? (7) Were the first n trials of each n-back block, which
     have no possible answer, counted as wrong, and was the key of the 3-back block coded 1 and 2 corrected?
-    The trial trends and the HbO correlations depend on the first. (8) Is the performance curve of Figures
-    S1 to S5 an average over participants? The paper links no code.
+    The trial trends and the HbO correlations depend on the first. (8) How was the one performance curve
+    of Figures S1 to S5 made? It is not the mean of the curves decoded here, which start lower in 3-back
+    blocks and have their minimum at trial 2, not 3. The paper links no code.
 - kind: paper_inconsistency
   statement: The Methods (2.3.4) name a two-sided sign test, and the captions of Tables 1 and 2 a signrank
     test. The printed p-values match the sign test (the claims file header shows it).
 - kind: metadata_error
   about: data
   severity: major
-  statement: Correct_Response is wrong for the seventh 3-back block of the exciting session (block 15
-    of 16) in every subject's behaviour file. It is coded 1 and 2, where every other block has 3 and 4
-    and the keypad gives only 3 and 4, and its 1s mark the 1-back repeats of the letters (22 of 22 trials),
-    not the 3-back ones. Taken as given, all 22 trials of the block are wrong. In the other blocks 26
-    trials per subject after the first n disagree with the letters shown, and the responses follow the
-    letters in 21 to 24 of them.
+  statement: Correct_Response is wrong for the eighth and last 3-back block of the exciting session (block
+    15 of 16) in every subject's behaviour file. It is coded 1 and 2, where every other block has 3 and
+    4 and the keypad gives only 3 and 4, and its 1s mark the 1-back repeats of the letters (22 of 22 trials),
+    not the 3-back ones. Taken as given, all 22 trials of the block are wrong.
   notebook: reproduce_khazaei_2024.ipynb
   output: finding-answer-key
 - kind: metadata_insufficient
@@ -358,6 +393,17 @@ findings:
   statement: Figures S1 to S5 are captioned as the HbO and performance data of participants 1 to 5, and
     the black performance curve is the same in all five for each condition. The text does not say that
     one curve was used for all participants.
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: Correct_Response contradicts the letters shown in 26 trials of every subject's behaviour
+    file, the same trials for all five, outside the block coded 1 and 2 and after the first n trials of
+    a block (8 in 1-back and 18 in 3-back blocks, in 19 of the 32 blocks). They carry the normal codes
+    3 and 4, 11 of them target where the letters are not, so nothing in the key shows them; only recomputing
+    the answers from Stimulus_Letter does. The responses follow the letters in 21 to 24 of these trials
+    per subject, so correct answers are scored as wrong.
+  notebook: reproduce_khazaei_2024.ipynb
+  output: finding-wrong-keys
 inputs: []
 verifications:
 - date: 2026-12-28
@@ -365,6 +411,7 @@ verifications:
   by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
   reviewed: The handover of the first run, the executed notebook with the conclusions and summary removed,
     the helper module and the claims file, with the paper and its supplement. The report is transcripts/khazaei-2024/verifier-1-report.md.
+    The cell numbers in the reasons are those of the notebook of that round and no longer match.
   results:
   - claim: hai-music-differs
     agrees: true
@@ -478,3 +525,121 @@ verifications:
       printed. Missing responses do not cluster at trial 22 but at the first n trials of a block, so the
       fall at trial 22 is the smoothed state going towards the next block. The shared curve falls most
       at trial 22 in both sessions.
+- date: 2026-12-28
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the helper
+    module, the README, the claims file, this record and the paper with its supplement. The verifier did
+    not re-run the notebook. The report is transcripts/khazaei-2024/verifier-2-report.md. The cell numbers
+    in the reasons are those of the notebook it reviewed; cells were added since.
+  results:
+  - claim: hai-music-differs
+    agrees: true
+    outcome: reproduced
+    reason: Cells 23, 25. 10/10 with impulses (b) and the whole-experiment median. Deconvolution gives
+      9/10, or 10/10 at both smaller penalties.
+    response: No change of outcome. The verifier noted that the rise time reached its bound in three of
+      five fits and that participant 3's skin conductance has brief spikes with SCR peaks marked on them.
+      The bound is now said to be reached, and variants with a rise time of up to 4 s and with the spikes
+      removed are run; 10/10 under (b) and 9/10 under (a) stay.
+  - claim: hai-music-medians-separate
+    agrees: true
+    outcome: reproduced
+    reason: Cell 28. 5/5 with (b), 4/5 with (a).
+    response: No change of outcome. The counts are the same without the spikes and with the wider rise
+      time.
+  - claim: hai-load-calming-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: Cells 23, 31. At least one participant below 0.01 in every row.
+    response: No change of outcome. The new variants are added, and the notes say that participant 3's
+      difference under impulses (a) goes when the spikes are removed.
+  - claim: hai-load-exciting-p3-p4
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 34. Best match 4/5.
+    response: No change of outcome. The verifier called the support for the participant mapping partly
+      circular. The mapping is now also scored under every other reading and with the paper's printed
+      curve, which favours no assignment and singles out the ascending order.
+  - claim: hai-lower-exciting-p4-p5
+    agrees: true
+    outcome: reproduced
+    reason: Cell 37. 4/4 negative with (a), (b) and (c), whole-experiment median.
+    response: No change of outcome. It holds in the new variants too.
+  - claim: hpi-1back-higher-than-3back
+    agrees: true
+    outcome: reproduced
+    reason: Cell 43. 10/10 in all four "2s" readings.
+    response: No change of outcome. The range of p is corrected to 1.1e-34 to 4.3e-06. The conclusion
+      now says that 9 of 10 without the first n trials would be partial, and gives the autocorrelation
+      of the paired HPI differences.
+  - claim: hpi-3back-higher-exciting
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 46. 5/5 higher, 3 significant.
+    response: No change.
+  - claim: hpi-1back-music
+    agrees: true
+    outcome: reproduced
+    reason: Cell 49. 5/5 pattern in the main reading only.
+    response: No change.
+  - claim: hpi-elevated-exciting-except-p2
+    agrees: true
+    outcome: reproduced
+    reason: Cell 52. Criterion met. The exception for participant 2 is not found.
+    response: No change of outcome. The README now says that participant 2 is elevated too, and a question
+      to a reader asks whether the criterion should test the exception.
+  - claim: hbo-performance-highest-3back
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, fragile. Cell 57. 5 and 4, for decoder b / 2s / alignment a only.
+    response: No change of outcome. The paper's printed curve is read from the figures and correlated
+      with the HbO epochs, as the verifier suggested. It gives 4 of 5 in 3-back and 4 of 5 at the paper's
+      region and session, with r close to the printed values. The notebook says that its mean curve is
+      not the printed one, and that the early dip in the printed 3-back curves supports the main scoring.
+  - claim: hbo-performance-left-pfc
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, fragile. Cell 62. 4 and 4 with alignment (a).
+    response: No change of outcome. The printed curve gives 4 left and 4 frontal, with the paper's exceptions.
+  - claim: hbt-energy-peak-exciting
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees, window-dependent. Cell 65. 3 of 4.
+    response: No change of outcome. The conclusion and notes now say that with the centred average energy
+      (a) meets the full criterion from the first letter, not only from 5 s after it.
+  - claim: performance-trial-trends
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 69. 5/5 partial, 0 full.
+    response: No change of outcome. The minimum of the paper's printed 3-back curves, trial 3, is set
+      beside the notebook's.
+  - claim: performance-drop-earlier-calming
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees, but the measure is doubtful. Cell 72. 0 and 1 of 5. The criterion probably fails on
+      the paper's own curves; what comes earlier with calming music there is the onset of the decline.
+      "Not reproduced" is correct on the criterion, but it is weak evidence against the paper.
+    response: No change of outcome. The measure is run on the printed curves, where it gives trial 22
+      in both sessions, and a measure of where the fall begins is added as a variant. The conclusion,
+      summary and README call the outcome weak evidence, and the criterion is put to a reader.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: I agree with critical. The files hold one signal under another's label, and anyone loading
+      only dohb would analyse HbO as HbR without warning. The named cell shows the main statement for
+      all five subjects. The ohb to tothb correlations are correct, but are printed in another cell, which
+      the finding should cite too. "So the dataset holds no HbR" is overstated, and the likely workaround,
+      tothb minus ohb, should be mentioned.
+    response: The rating stays. The statement now says that the dataset has no valid HbR file and names
+      tothb minus ohb. A second cell with the same tag prints the correlations and that difference.
+  - finding: 10
+    agrees: false
+    severity: critical
+    reason: The answer-key finding is rated major. For the miscoded block that is defensible, because
+      codes 1 and 2 are visible. The 26 other wrong keys per subject use the normal codes 3 and 4, and
+      nothing in the files flags them. By the definition given, that part is closer to critical, and I
+      would split it into its own finding. The block number also needs correcting from seventh to eighth.
+    response: Split as suggested. This finding keeps the miscoded block, rated major, which the verifier
+      called defensible, with the block number corrected. The 26 other keys are finding 13, rated critical,
+      with a cell of their own. The verifier has not reviewed finding 13 in its new form.

@@ -36,15 +36,16 @@ Assumptions (stated in the attempt record):
   impulses given the rise and decay times, and for the times given the impulses, per participant.
   Their code is not linked, so these are assumptions: the L1 penalty (1.0, chosen on simulated
   signals only, see the notebook; 0.1 and 0.003 shown as variants), the bounds of the rise time
-  (0.1 to 1.5 s) and the decay time (1.5 to 6 s), and one impulse per run of adjacent non-zero
-  bins, at least 0.01 uS.
+  (0.1 to 1.5 s, a limit three of the five fits reach; 0.1 to 4 s is a variant) and the decay time
+  (1.5 to 6 s), and one impulse per run of adjacent non-zero bins, at least 0.01 uS.
 - Reading (b): skin conductance response peaks of the phasic component (signal minus a 0.05 Hz
   low-pass tonic level), amplitude peak minus preceding trough, at least 0.01 uS. 0.01 uS is the
   usual minimum SCR amplitude (Boucsein 2012); a standard choice.
 - Variant (c), kept from the first version of this entry: plain inverse filtering with a fixed
   Bateman response (rise 0.75 s, decay 2 s), which is not the cited method and is noise-sensitive.
 - Samples of skin conductance below 0.05 or that jump by more than 1 unit in one 0.25 s bin are
-  artefacts, and are interpolated linearly before decoding (a standard choice; counts printed).
+  artefacts, and are interpolated linearly before decoding (a standard choice; counts printed). This
+  misses smaller spikes, which subject 6 has; `despike` removes them as a variant.
 - Trials without a response are incorrect and take a reaction time of 2 s (the trial window),
   as the claims file header says; exclusion of their reaction time is a variant.
 - A response is correct when it equals the file's Correct_Response. Two variants of the scoring
@@ -216,6 +217,18 @@ def clean_eda(y, low=0.05, jump=1.0):
     return out, int(badw.sum())
 
 
+def despike(y, thr=0.03, dt=DT):
+    """Variant: interpolate brief spikes, bins more than `thr` uS above the running median of 2.25 s,
+    with 0.5 s on each side. A skin conductance response lasts longer than that window, so it mostly stays, though
+    the peak of a fast one can be flagged. Returns the signal and the number of spikes (runs of bins)."""
+    bad = y - pd.Series(y).rolling(9, center=True, min_periods=1).median().to_numpy() > thr
+    n = int((bad & ~np.r_[False, bad[:-1]]).sum())
+    wide = np.convolve(bad.astype(float), np.ones(2 * int(0.5 / dt) + 1), mode="same") > 0
+    out = y.copy()
+    out[wide] = np.interp(np.flatnonzero(wide), np.flatnonzero(~wide), y[~wide])
+    return out, n
+
+
 def bateman_driver(y, dt=DT, tau1=0.75, tau2=2.0):
     """Deconvolve skin conductance by a Bateman impulse response (difference of exponentials):
     inverse of the two-pole filter, scaled so that a unit impulse gives a response of unit peak."""
@@ -303,7 +316,7 @@ def cvx_phasic(y, dt=DT, decay=2.0, rise=0.7, knot=10.0, alpha=8e-4, gamma=1e-2,
     return (MA @ q[:n]) * sd
 
 
-def sparse_deconvolution(ph, dt=DT, penalty=1.0):
+def sparse_deconvolution(ph, dt=DT, penalty=1.0, bounds=((0.1, 1.5), (1.5, 6.0)), max_steps=25):
     """Non-negative sparse impulses u (in the units of the response peak) and the rise and decay
     times of one participant: min over both of |ph - h * u|^2 / 2 + penalty * sum(u), on ph
     divided by its standard deviation. Returns u, (rise, decay), and the fraction of variance fitted."""
@@ -320,7 +333,7 @@ def sparse_deconvolution(ph, dt=DT, penalty=1.0):
         return u, rss, rss / 2 + penalty * u.sum()
 
     r = optimize.minimize(lambda p: solve(*p)[2], [0.75, 2.5], method="Nelder-Mead",
-                          bounds=[(0.1, 1.5), (1.5, 6.0)], options=dict(xatol=0.05, fatol=1e-6 * n, maxiter=25))
+                          bounds=bounds, options=dict(xatol=0.05, fatol=1e-6 * n, maxiter=max_steps))
     u, rss, _ = solve(*r.x)
     return u * sd, tuple(float(v) for v in r.x), 1 - rss / float(np.sum((z - z.mean()) ** 2))
 
@@ -615,6 +628,21 @@ def paired_tests(m, values):
                          q1_second=np.percentile(b, 25), q3_second=np.percentile(b, 75),
                          p_signrank=signrank(a, b)))
     return pd.DataFrame(rows)
+
+
+# The performance curve printed in the paper, the black line of supplement Figures S1 to S5, at trials 1
+# to 22: read from the figures' pixels against their right-hand axes. The curve is the same in the five
+# figures to within 0.003. Values of the paper, used only to compare with; no outcome rests on them.
+PAPER_CURVE = {
+    ("calming", 1): [0.268, 0.381, 0.566, 0.675, 0.745, 0.818, 0.861, 0.910, 0.964, 0.990, 0.978,
+                     0.935, 0.886, 0.847, 0.799, 0.810, 0.796, 0.790, 0.777, 0.735, 0.661, 0.569],
+    ("calming", 3): [-0.191, -0.371, -0.435, -0.377, -0.272, -0.199, -0.149, -0.111, -0.084, -0.039, -0.010,
+                     0.002, 0.034, 0.064, 0.094, 0.110, 0.096, 0.068, 0.038, 0.022, 0.002, -0.023],
+    ("exciting", 1): [0.540, 0.650, 0.827, 0.930, 1.059, 1.194, 1.281, 1.323, 1.351, 1.373, 1.369,
+                      1.348, 1.301, 1.261, 1.246, 1.199, 1.194, 1.191, 1.111, 0.980, 0.811, 0.603],
+    ("exciting", 3): [0.334, 0.119, 0.030, 0.090, 0.200, 0.289, 0.348, 0.390, 0.412, 0.450, 0.472,
+                      0.462, 0.448, 0.445, 0.436, 0.406, 0.392, 0.380, 0.365, 0.361, 0.369, 0.376],
+}
 
 
 def nirs_offset(subj):
