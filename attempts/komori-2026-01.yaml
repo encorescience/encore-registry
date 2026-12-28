@@ -1,0 +1,962 @@
+schema_version: 3
+id: komori-2026-01
+datasets:
+- archive: dandi
+  id: '001425'
+  version: 0.250705.0947
+  doi: 10.48324/dandi.001425/0.250705.0947
+  relation: reuses
+paper: doi:10.64898/2026.05.27.726399
+date: '2026-11-25'
+entry: komori-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-18
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/45590698868
+outcomes:
+- claim: rest-decoding-above-null
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_komori_2026_decoding.ipynb
+  output: claim:rest-decoding-above-null
+  measured:
+  - 0.696
+  - 0.514
+  notes: 'Partial under two of the 16 combinations of R2, R3, R7 and R8 run under the epoch selection
+    rule (R5 b), both with folds of recordings (R7 b) and null models scored on shuffled validation labels
+    (R8 b). With the measured-signal correction and the keypoint pupil (R2 a, R3 b) the validation AUC
+    is 0.696 against 0.514 for the null models (p = 0.0014), above null at 4 of 5 seeds (p = 0.0014 to
+    0.039; at claim + 2000 0.587 against 0.551, p = 0.59). With the high-passed correction and the deposited
+    pupil (R2 hp, R3 a) it is 0.614 against 0.482 (p = 0.039), above null at 2 of 5 seeds (the others
+    p = 0.14 to 0.91). The null AUCs in these two are 0.45 to 0.57. Every mean model AUC in the two notebooks
+    is below 0.738, the lower end of 0.82 +/- 0.082 (highest 0.722). Main combination, R5 (a): 0.625 against
+    0.648 (p = 0.259), never above null over five seeds (p = 0.26 to 0.87); R5 (b): 0.621 against 0.550
+    (p = 0.430), above null at one seed of five (claim + 2000, 0.569 against 0.460, p = 0.011). One change at a time under R5 (a): p = 0.38 to 0.90. Every frame a sample (R4 b) with R5 (b): 0.660 against 0.634
+    (p = 0.817), with the keypoint pupil 0.603 against 0.598 (p = 0.925), not above null at any of five
+    seeds. Under R5 (a) the within-epoch shuffle changes 12.8% of the training labels (42 of 117 epoch
+    windows hold no positive label, 37 only positive ones), so the null model is close to the model by
+    construction. By mouse, under R5 (a), model and null AUC are 0.555 and 0.580 (VG1-GC#51), 0.633 and
+    0.644 (52), 0.671 and 0.703 (53). The training AUC of the models is 0.684 (R5 a) and 0.561 (R5 b),
+    against 0.928 for the paper''s example model. Two of three ICA restarts give the same ICs and models;
+    the third keeps 9 ICs (5 matching) and its models do not differ significantly from null (0.583 against 0.646, p = 0.144).'
+  deviations: &id001
+  - Three mice (VG1-GC#51, 52, 53) and their first three resting sessions (day0, day1, day7). The paper
+    says 'Experiments from three mice were used' (Methods, Cross-validation) and '2-3 experiments per
+    animal' (Methods, Resting state) without naming them. Assumed, as the claims file's reading R1 (a)
+    with the mice recorded first. All 25 mice (R1 b, about 90 sessions with pupil, some three hours of
+    streaming at the rate measured here) and the fourth session of each mouse were not run.
+  - ICs kept by a repeatable rule in place of the paper's 'visual inspection' (Methods, ICA-based cortical
+    features), the most compact spatial maps, then VIF pruning (claims file, R6). The VIF is the one the
+    paper's code computes (#05_deep_learning/#07_vif_calc.ipynb at commit 405a720, statsmodels variance_inflation_factor
+    on the features with no constant column, so without an intercept); for 10 ICs it removes ICs 5, 23
+    and 14 and no further IC can be added, so 7 ICs are kept where the paper keeps 10. Assumed. The VIF
+    with an intercept, which removes none and keeps 10, is run as a variant.
+  - Failed pupil detections in the deposited diameter (values up to 2.9e21 pixels) replaced by interpolation
+    when above three times or below a third of the recording's median (148 and 57 frames in two sessions).
+    Assumed; the paper's own outlier rule is for its DeepLabCut coordinates (Methods, Pupil diameter quantification).
+    The cleaned traces still reach 3.00 and 2.88 times their median in those sessions, and VG1-GC#53 day1
+    has no positive label.
+  - Hemodynamic correction as in the Methods (dF/F to the mean of 5-15 s, 34-component SVD, OLS of F470
+    on F405 after a 0.1 Hz high-pass); the SVD is of the 470 nm dF/F with both channels projected on it,
+    and the fitted coefficients are applied to the unfiltered signals ('subtracted from the measured F480').
+    Assumed; keeping the high-passed corrected signal is run as a variant. 54 of 306 slopes are negative;
+    the corrected ROI signal correlates with the deposited corrected dF/F at a median r of 0.26 to 0.70
+    per session (uncorrected 0.13 to 0.61).
+  - Frames binned 2 x 2 (144 x 144) and the components warped to a common atlas grid (the file's atlas
+    affine) before the joint SVD; pixels are Z-scored per recording; 'every fifth session' is read as
+    every fifth 40 s epoch. The SVD keeps 306 components, the rank of the corrected data, in place of
+    400.
+  - The GRU (32 units, dense sigmoid output, Adam, binary cross-entropy with label smoothing 0.001, batch
+    256, 10 epochs, best validation loss) is written in PyTorch with Keras' initialisers in place of Keras.
+  - 'JADE ICA is a port of jadeR written in the helper. The SVD temporal components keep their singular
+    values, as in the paper''s code (#03_ica/#01_svd.ipynb, normalize_svd, svt = frames @ VT.T @ inv(VT
+    VT.T), commit 405a720); the Methods divide each component by its singular value, which on the frames
+    the SVD is fitted to makes the covariance the identity (ratio of the 30th to the 31st eigenvalue 1.00000000,
+    against 1.0188 with the code''s scaling), so the 30 of 200 dimensions jadeR keeps are then set by
+    rounding. That is why earlier runs on different machines kept different ICs. JADE runs to convergence
+    as jadeR does (101 sweeps; an earlier cap of 100 stopped it short), and numpy, scipy and torch are
+    pinned to their AVX2 kernels; a re-run from a fresh download gave the same outputs as the development run. The final run, on an AMD Zen 5 processor (with the L2 cache size given to OpenBLAS, which crashes there otherwise), gave the same decomposition, but some GRU fits differ from those of the round-2 run (rest-needs-0-1-hz at 0.1 Hz under R5 a 0.661 against 0.629, p = 0.085, where that run gave 0.660 against 0.642, p = 0.425); the numbers here are the final run''s. Three restarts from random rotations: two give the main ICs, the third keeps 9 ICs, 5 of them
+    matching.'
+  - Epoch selection (R5) is run under both readings. The paper says such sessions 'were therefore excluded
+    from all datasets' (Results, somatosensory, paragraph 1) and 'Reliable prediction was achieved after
+    excluding sessions...' (Discussion, Summary of Results), so where the readings differ R5 (b) is the
+    better-supported reading (assumed); the claims file's statement that the paper gives no rule for resting
+    data is asked of a reader (questions/komori-2026.yaml).
+  - 'Reading combinations: under R5 (a) the main one and one change at a time (R2, R3, R6, R7, R8); under
+    R5 (b) every combination of R2, R3, R7 and R8, the two above null also under five seeds and at the
+    six cutoffs, and R4 (b) with R3 (a) and (b) under five seeds. R4 (b) with R5 (a) (about 10 minutes
+    per run) was not run.'
+  seed_sensitive: true
+- claim: rest-loss-accuracy-vs-null
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_komori_2026_decoding.ipynb
+  output: claim:rest-loss-accuracy-vs-null
+  measured:
+  - 0.667
+  - 0.65
+  - 0.559
+  - 0.575
+  notes: 'Main combination with R5 (a): validation loss 0.667 against 0.650 for the null models (p = 0.053,
+    the model''s loss the higher), accuracy 0.559 against 0.575 (p = 0.748). With R5 (b): loss 0.686 against
+    0.688 (p = 0.645), accuracy 0.583 against 0.555 (p = 0.374). No seed gives either test significant
+    (loss p = 0.053 to 0.96, accuracy p = 0.23 to 0.98, two R5 b seeds with equal accuracies); the five
+    readings under R5 (a) give p >= 0.050 (the smallest, R3 b accuracy, with the model lower). Of the
+    16 combinations under R5 (b) none gives both; one has the loss lower (R2 a, R3 b, R7 b, R8 b: 0.675
+    against 0.687, p = 0.0091) with the accuracy not higher (p = 0.187). Under R4 (b) with R5 (b) the
+    loss does not differ (p = 0.131; 0.171 with the keypoint pupil) and model and null have the same accuracy,
+    the share of negative samples.'
+  deviations: *id001
+- claim: rest-needs-0-1-hz
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_komori_2026_decoding.ipynb
+  output: claim:rest-needs-0-1-hz
+  measured:
+  - 0.661
+  - 0.607
+  notes: 'No combination reproduces rest-decoding-above-null, so the cutoffs are judged in every combination
+    run at them. Main combination: at 0.1 Hz the models are not above null under R5 (a) (0.661 against 0.629, p = 0.085) or R5 (b) (0.555 against 0.459, p = 0.381), at any of five seeds (R5 a p = 0.085 to 0.94, R5 b p = 0.15 to 0.84); at 2 Hz not either (R5 a 0.607 against 0.616, p = 0.872; R5 b 0.533
+    against 0.555, p = 0.725), and no cutoff is above null (p >= 0.085). In the two combinations above
+    null at the decoding claim''s seed, run at this claim''s seed: with R2 a, R3 b, R7 b, R8 b the claim''s
+    pattern holds (0.1 Hz 0.718 against 0.504, p = 0.009; 2 Hz 0.534 against 0.492, p = 0.61; no other
+    cutoff above null, p = 0.10 to 0.55); with R2 hp, R3 a, R7 b, R8 b it does not (0.1 Hz 0.479 against
+    0.475, p = 0.97; 0.2, 0.5 and 1 Hz above null, p = 0.005 to 0.039; 2 Hz p = 0.13). The R4 (b) runs
+    are not above null at the decoding claim''s seed, so their cutoffs are not run. The claim holds in
+    one of four combinations and fails in three, where the 0.1 Hz model is not above null. The Holm-corrected
+    rank-sum tests of 0.1 Hz against the other cutoffs are not significant in any combination (p >= 0.14),
+    as in the paper.'
+  deviations:
+  - Three mice (VG1-GC#51, 52, 53) and their first three resting sessions (day0, day1, day7). The paper
+    says 'Experiments from three mice were used' (Methods, Cross-validation) and '2-3 experiments per
+    animal' (Methods, Resting state) without naming them. Assumed, as the claims file's reading R1 (a)
+    with the mice recorded first. All 25 mice (R1 b, about 90 sessions with pupil, some three hours of
+    streaming at the rate measured here) and the fourth session of each mouse were not run.
+  - ICs kept by a repeatable rule in place of the paper's 'visual inspection' (Methods, ICA-based cortical
+    features), the most compact spatial maps, then VIF pruning (claims file, R6). The VIF is the one the
+    paper's code computes (#05_deep_learning/#07_vif_calc.ipynb at commit 405a720, statsmodels variance_inflation_factor
+    on the features with no constant column, so without an intercept); for 10 ICs it removes ICs 5, 23
+    and 14 and no further IC can be added, so 7 ICs are kept where the paper keeps 10. Assumed. The VIF
+    with an intercept, which removes none and keeps 10, is run as a variant.
+  - Failed pupil detections in the deposited diameter (values up to 2.9e21 pixels) replaced by interpolation
+    when above three times or below a third of the recording's median (148 and 57 frames in two sessions).
+    Assumed; the paper's own outlier rule is for its DeepLabCut coordinates (Methods, Pupil diameter quantification).
+    The cleaned traces still reach 3.00 and 2.88 times their median in those sessions, and VG1-GC#53 day1
+    has no positive label.
+  - Hemodynamic correction as in the Methods (dF/F to the mean of 5-15 s, 34-component SVD, OLS of F470
+    on F405 after a 0.1 Hz high-pass); the SVD is of the 470 nm dF/F with both channels projected on it,
+    and the fitted coefficients are applied to the unfiltered signals ('subtracted from the measured F480').
+    Assumed; keeping the high-passed corrected signal is run as a variant. 54 of 306 slopes are negative;
+    the corrected ROI signal correlates with the deposited corrected dF/F at a median r of 0.26 to 0.70
+    per session (uncorrected 0.13 to 0.61).
+  - Frames binned 2 x 2 (144 x 144) and the components warped to a common atlas grid (the file's atlas
+    affine) before the joint SVD; pixels are Z-scored per recording; 'every fifth session' is read as
+    every fifth 40 s epoch. The SVD keeps 306 components, the rank of the corrected data, in place of
+    400.
+  - The GRU (32 units, dense sigmoid output, Adam, binary cross-entropy with label smoothing 0.001, batch
+    256, 10 epochs, best validation loss) is written in PyTorch with Keras' initialisers in place of Keras.
+  - 'JADE ICA is a port of jadeR written in the helper. The SVD temporal components keep their singular
+    values, as in the paper''s code (#03_ica/#01_svd.ipynb, normalize_svd, svt = frames @ VT.T @ inv(VT
+    VT.T), commit 405a720); the Methods divide each component by its singular value, which on the frames
+    the SVD is fitted to makes the covariance the identity (ratio of the 30th to the 31st eigenvalue 1.00000000,
+    against 1.0188 with the code''s scaling), so the 30 of 200 dimensions jadeR keeps are then set by
+    rounding. That is why earlier runs on different machines kept different ICs. JADE runs to convergence
+    as jadeR does (101 sweeps; an earlier cap of 100 stopped it short), and numpy, scipy and torch are
+    pinned to their AVX2 kernels; a re-run from a fresh download gave the same outputs as the development run. The final run, on an AMD Zen 5 processor (with the L2 cache size given to OpenBLAS, which crashes there otherwise), gave the same decomposition, but some GRU fits differ from those of the round-2 run (rest-needs-0-1-hz at 0.1 Hz under R5 a 0.661 against 0.629, p = 0.085, where that run gave 0.660 against 0.642, p = 0.425); the numbers here are the final run''s. Three restarts from random rotations: two give the main ICs, the third keeps 9 ICs, 5 of them
+    matching.'
+  - Epoch selection (R5) is run under both readings. The paper says such sessions 'were therefore excluded
+    from all datasets' (Results, somatosensory, paragraph 1) and 'Reliable prediction was achieved after
+    excluding sessions...' (Discussion, Summary of Results), so where the readings differ R5 (b) is the
+    better-supported reading (assumed); the claims file's statement that the paper gives no rule for resting
+    data is asked of a reader (questions/komori-2026.yaml).
+  - 'Reading combinations: under R5 (a) the main one and one change at a time (R2, R3, R6, R7, R8); under
+    R5 (b) every combination of R2, R3, R7 and R8, the two above null also under five seeds and at the
+    six cutoffs, and R4 (b) with R3 (a) and (b) under five seeds. R4 (b) with R5 (a) (about 10 minutes
+    per run) was not run.'
+  - The 10 ICs selected at 0.1 Hz are used for every cutoff (assumed; the paper does not say whether ICs
+    were reselected).
+- claim: rest-ic-count-and-window
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_komori_2026_features.ipynb
+  output: claim:rest-ic-count-and-window
+  notes: With the VIF of the paper's code reading (a) keeps 7, 7 and 9 ICs for the counts 7, 10 and 13,
+    and reading (b) 6, 7 and 8; the 10-IC set of both readings is the 7-IC set of reading (a). Under R5
+    (a) 13 ICs give the highest median AUC under both readings (a 0.669 against 0.614 for 7 and 10; b
+    0.676 against 0.627 and 0.614). Under R5 (b) reading (a) has 7 and 10 ICs tied highest (0.539, the
+    same model; 13 ICs 0.471) and reading (b) 7 ICs highest (0.588; 10 ICs 0.539, 13 ICs 0.440). No rank-sum
+    test of 10 ICs against 7 or 13 is significant (Holm p >= 0.69). The highest window median is at 10 s under R5 (a) (0.6403 against 0.6137 at 1.5 s) and at 0.5 s under R5 (b) (0.5476 against 0.5394), the medians differing by less than 0.03; no Holm-corrected test is significant (all p = 1.0). 10 ICs are
+    highest only in a tie with an identical 7-IC set and 1.5 s is never highest, which is not reproduced
+    under the criterion. The round-2 outcome, partially reproduced, rested on a decomposition set by rounding;
+    the change was proposed after round 2 and agreed in round 3.
+  deviations:
+  - Three mice (VG1-GC#51, 52, 53) and their first three resting sessions (day0, day1, day7). The paper
+    says 'Experiments from three mice were used' (Methods, Cross-validation) and '2-3 experiments per
+    animal' (Methods, Resting state) without naming them. Assumed, as the claims file's reading R1 (a)
+    with the mice recorded first. All 25 mice (R1 b, about 90 sessions with pupil, some three hours of
+    streaming at the rate measured here) and the fourth session of each mouse were not run.
+  - ICs kept by a repeatable rule in place of the paper's 'visual inspection' (Methods, ICA-based cortical
+    features), the most compact spatial maps, then VIF pruning (claims file, R6). The VIF is the one the
+    paper's code computes (#05_deep_learning/#07_vif_calc.ipynb at commit 405a720, statsmodels variance_inflation_factor
+    on the features with no constant column, so without an intercept); for 10 ICs it removes ICs 5, 23
+    and 14 and no further IC can be added, so 7 ICs are kept where the paper keeps 10. Assumed. The VIF
+    with an intercept, which removes none and keeps 10, is run as a variant.
+  - Failed pupil detections in the deposited diameter (values up to 2.9e21 pixels) replaced by interpolation
+    when above three times or below a third of the recording's median (148 and 57 frames in two sessions).
+    Assumed; the paper's own outlier rule is for its DeepLabCut coordinates (Methods, Pupil diameter quantification).
+    The cleaned traces still reach 3.00 and 2.88 times their median in those sessions, and VG1-GC#53 day1
+    has no positive label.
+  - Hemodynamic correction as in the Methods (dF/F to the mean of 5-15 s, 34-component SVD, OLS of F470
+    on F405 after a 0.1 Hz high-pass); the SVD is of the 470 nm dF/F with both channels projected on it,
+    and the fitted coefficients are applied to the unfiltered signals ('subtracted from the measured F480').
+    Assumed; keeping the high-passed corrected signal is run as a variant. 54 of 306 slopes are negative;
+    the corrected ROI signal correlates with the deposited corrected dF/F at a median r of 0.26 to 0.70
+    per session (uncorrected 0.13 to 0.61).
+  - Frames binned 2 x 2 (144 x 144) and the components warped to a common atlas grid (the file's atlas
+    affine) before the joint SVD; pixels are Z-scored per recording; 'every fifth session' is read as
+    every fifth 40 s epoch. The SVD keeps 306 components, the rank of the corrected data, in place of
+    400.
+  - The GRU (32 units, dense sigmoid output, Adam, binary cross-entropy with label smoothing 0.001, batch
+    256, 10 epochs, best validation loss) is written in PyTorch with Keras' initialisers in place of Keras.
+  - 'JADE ICA is a port of jadeR written in the helper. The SVD temporal components keep their singular
+    values, as in the paper''s code (#03_ica/#01_svd.ipynb, normalize_svd, svt = frames @ VT.T @ inv(VT
+    VT.T), commit 405a720); the Methods divide each component by its singular value, which on the frames
+    the SVD is fitted to makes the covariance the identity (ratio of the 30th to the 31st eigenvalue 1.00000000,
+    against 1.0188 with the code''s scaling), so the 30 of 200 dimensions jadeR keeps are then set by
+    rounding. That is why earlier runs on different machines kept different ICs. JADE runs to convergence
+    as jadeR does (101 sweeps; an earlier cap of 100 stopped it short), and numpy, scipy and torch are
+    pinned to their AVX2 kernels; a re-run from a fresh download gave the same outputs as the development run. The final run, on an AMD Zen 5 processor (with the L2 cache size given to OpenBLAS, which crashes there otherwise), gave the same decomposition, but some GRU fits differ from those of the round-2 run (rest-needs-0-1-hz at 0.1 Hz under R5 a 0.661 against 0.629, p = 0.085, where that run gave 0.660 against 0.642, p = 0.425); the numbers here are the final run''s. Three restarts from random rotations: two give the main ICs, the third keeps 9 ICs, 5 of them
+    matching.'
+  - Epoch selection (R5) is run under both readings. The paper says such sessions 'were therefore excluded
+    from all datasets' (Results, somatosensory, paragraph 1) and 'Reliable prediction was achieved after
+    excluding sessions...' (Discussion, Summary of Results), so where the readings differ R5 (b) is the
+    better-supported reading (assumed); the claims file's statement that the paper gives no rule for resting
+    data is asked of a reader (questions/komori-2026.yaml).
+  - 'Reading combinations: under R5 (a) the main one and one change at a time (R2, R3, R6, R7, R8); under
+    R5 (b) every combination of R2, R3, R7 and R8, the two above null also under five seeds and at the
+    six cutoffs, and R4 (b) with R3 (a) and (b) under five seeds. R4 (b) with R5 (a) (about 10 minutes
+    per run) was not run.'
+  - The five-seed check was not run for this claim (24 cross-validations per seed).
+- claim: rest-vif-below-10
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_komori_2026_features.ipynb
+  output: claim:rest-vif-below-10
+  measured: 21.55
+  notes: Only 7 ICs remain at the 10-IC count under either reading, so the 10-IC values are those of these
+    7. With the paper's code's VIF (no intercept) on the validation samples under R5 (a) the maximum is
+    21.55 over the five models (per model 9.99 to 21.55); with an intercept 2.97; on the training samples,
+    which the code uses, 10.32 (8.85 to 10.32). None is within 9.0 +/- 0.9. Under R5 (b) (212 to 530 validation
+    samples per fold) it reaches 1.3e6. On the validation samples the 7-IC count is not lower (reading
+    b Holm p = 0.67; reading a the same set) and 13 and 15 ICs do not differ (Holm p >= 0.67). On the
+    training samples, reading (b), the 7-IC count has a lower median (8.74 against 10.07), not significantly
+    (Holm p = 0.095); under reading (a) 15 ICs are higher (Holm p = 0.024). The 7 kept ICs have a maximum
+    VIF of 9.99 on the frames the selection uses.
+  deviations: *id001
+- claim: rest-shap-medial-anterior-first
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_komori_2026_features.ipynb
+  output: claim:rest-shap-medial-anterior-first
+  notes: 'No kept IC matches the medial anterior description, the criterion''s ''no IC matches'' case:
+    the IC with the largest share in the medial anterior band, IC 18, has 0.266 of its positive weight
+    there against 0.494 in MOs, and no kept IC has more than 0.27 in the band. RSP is matched to IC 28
+    (0.160) and MOs to IC 4 (0.574). The timing does not favour the medial anterior IC either: under R5
+    (a) no window has the model''s SHAP significantly above the null''s for any of the three ICs, so reading
+    (a) gives no onset (the RSP IC differs at -0.3 to 0.0 s, p = 0.018 to 0.043, and the MOs IC under the code reading at -0.5 to -0.3 s, p = 0.035, each with the model''s SHAP lower); under reading (b) all three peak at the last frame (0.0 s), except RSP under the code reading
+    (-0.033 s), so the medial anterior IC precedes neither. Under R5 (b) the Methods reading explains
+    a sample in one model only and the code reading 1 to 3 per model; no window differs from null, and
+    the medial anterior and MOs ICs peak at 0.0 s, RSP at -0.17 and -0.20 s. Every medial anterior peak
+    is at the window''s last frame.'
+  deviations:
+  - Three mice (VG1-GC#51, 52, 53) and their first three resting sessions (day0, day1, day7). The paper
+    says 'Experiments from three mice were used' (Methods, Cross-validation) and '2-3 experiments per
+    animal' (Methods, Resting state) without naming them. Assumed, as the claims file's reading R1 (a)
+    with the mice recorded first. All 25 mice (R1 b, about 90 sessions with pupil, some three hours of
+    streaming at the rate measured here) and the fourth session of each mouse were not run.
+  - ICs kept by a repeatable rule in place of the paper's 'visual inspection' (Methods, ICA-based cortical
+    features), the most compact spatial maps, then VIF pruning (claims file, R6). The VIF is the one the
+    paper's code computes (#05_deep_learning/#07_vif_calc.ipynb at commit 405a720, statsmodels variance_inflation_factor
+    on the features with no constant column, so without an intercept); for 10 ICs it removes ICs 5, 23
+    and 14 and no further IC can be added, so 7 ICs are kept where the paper keeps 10. Assumed. The VIF
+    with an intercept, which removes none and keeps 10, is run as a variant.
+  - Failed pupil detections in the deposited diameter (values up to 2.9e21 pixels) replaced by interpolation
+    when above three times or below a third of the recording's median (148 and 57 frames in two sessions).
+    Assumed; the paper's own outlier rule is for its DeepLabCut coordinates (Methods, Pupil diameter quantification).
+    The cleaned traces still reach 3.00 and 2.88 times their median in those sessions, and VG1-GC#53 day1
+    has no positive label.
+  - Hemodynamic correction as in the Methods (dF/F to the mean of 5-15 s, 34-component SVD, OLS of F470
+    on F405 after a 0.1 Hz high-pass); the SVD is of the 470 nm dF/F with both channels projected on it,
+    and the fitted coefficients are applied to the unfiltered signals ('subtracted from the measured F480').
+    Assumed; keeping the high-passed corrected signal is run as a variant. 54 of 306 slopes are negative;
+    the corrected ROI signal correlates with the deposited corrected dF/F at a median r of 0.26 to 0.70
+    per session (uncorrected 0.13 to 0.61).
+  - Frames binned 2 x 2 (144 x 144) and the components warped to a common atlas grid (the file's atlas
+    affine) before the joint SVD; pixels are Z-scored per recording; 'every fifth session' is read as
+    every fifth 40 s epoch. The SVD keeps 306 components, the rank of the corrected data, in place of
+    400.
+  - The GRU (32 units, dense sigmoid output, Adam, binary cross-entropy with label smoothing 0.001, batch
+    256, 10 epochs, best validation loss) is written in PyTorch with Keras' initialisers in place of Keras.
+  - 'JADE ICA is a port of jadeR written in the helper. The SVD temporal components keep their singular
+    values, as in the paper''s code (#03_ica/#01_svd.ipynb, normalize_svd, svt = frames @ VT.T @ inv(VT
+    VT.T), commit 405a720); the Methods divide each component by its singular value, which on the frames
+    the SVD is fitted to makes the covariance the identity (ratio of the 30th to the 31st eigenvalue 1.00000000,
+    against 1.0188 with the code''s scaling), so the 30 of 200 dimensions jadeR keeps are then set by
+    rounding. That is why earlier runs on different machines kept different ICs. JADE runs to convergence
+    as jadeR does (101 sweeps; an earlier cap of 100 stopped it short), and numpy, scipy and torch are
+    pinned to their AVX2 kernels; a re-run from a fresh download gave the same outputs as the development run. The final run, on an AMD Zen 5 processor (with the L2 cache size given to OpenBLAS, which crashes there otherwise), gave the same decomposition, but some GRU fits differ from those of the round-2 run (rest-needs-0-1-hz at 0.1 Hz under R5 a 0.661 against 0.629, p = 0.085, where that run gave 0.660 against 0.642, p = 0.425); the numbers here are the final run''s. Three restarts from random rotations: two give the main ICs, the third keeps 9 ICs, 5 of them
+    matching.'
+  - Epoch selection (R5) is run under both readings. The paper says such sessions 'were therefore excluded
+    from all datasets' (Results, somatosensory, paragraph 1) and 'Reliable prediction was achieved after
+    excluding sessions...' (Discussion, Summary of Results), so where the readings differ R5 (b) is the
+    better-supported reading (assumed); the claims file's statement that the paper gives no rule for resting
+    data is asked of a reader (questions/komori-2026.yaml).
+  - 'Reading combinations: under R5 (a) the main one and one change at a time (R2, R3, R6, R7, R8); under
+    R5 (b) every combination of R2, R3, R7 and R8, the two above null also under five seeds and at the
+    six cutoffs, and R4 (b) with R3 (a) and (b) under five seeds. R4 (b) with R5 (a) (about 10 minutes
+    per run) was not run.'
+  - Attributions by integrated gradients from the mean validation input in place of Deep SHAP (shap.DeepExplainer
+    does not support PyTorch GRU layers); like Deep SHAP they sum to the difference from the baseline
+    output.
+  - The 'experiment' of the Methods' SHAP sample rule ('first sample per experiment') is read as the 40
+    s epoch, the unit of the folds and the null shuffle (assumed; per recording would leave 9 samples
+    in all). The medial anterior, RSP and MOs ICs are matched by the share of their positive weight in
+    a 0.5 mm midline band anterior to RSP, in RSP and in MOs.
+- claim: fig1-ssp-then-pupil
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig1-roi-vif-vs-ica
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig1-somato-exclusion-window
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig1-somato-selection-rates
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig1-somato-spectra-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig1-somato-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig2-visual-pattern-sessions-ics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig2-architectures-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig2-visual-pattern-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig3-oddball-no-group-response
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig3-oddball-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: supp4-context-classifier-mos
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: supp8-permutation-importance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig4-shap-somato-ic5
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig4-shap-visual-ics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: supp10-top-shap-ics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: fig4-mapped-shap-regions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+- claim: supp2-session-selection-needed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own recordings with somatosensory or visual stimulation (Emx1-Cre/Rosa-GCaMP6f
+    mice), which DANDI:001425 does not hold; the Data Availability says they are available from the corresponding
+    author on request, and no public deposit was found (the claims file's opening comment).
+findings:
+- kind: metadata_error
+  severity: minor
+  statement: The imaging-plane metadata give 405 nm excitation for ImagingPlane_blue and 470 nm for ImagingPlane_UV.
+    The values say the reverse; widefield_blue carries the calcium signal (dF/F SD 0.050 and 0.028 against
+    0.012 and 0.014 in widefield_UV, two sessions), as the series descriptions and the dF/F descriptions
+    (473 nm) say.
+- kind: other
+  about: data
+  severity: minor
+  statement: The deposited pupil diameter (processing/downsampled/pupil_tracking/diameter) holds unflagged
+    failed detections. In VG1-GC#51 day0 and VG1-GC#53 day1 its maximum is 2.88e21 and 1.05e11 pixels,
+    with 148 and 57 frames above three times the median, besides 768 and 269 missing values.
+- kind: other
+  about: data
+  severity: minor
+  statement: Six of the 98 resting-state files (VG1-GC#73 day7; VG1-GC#99, 105, 109, 116 and 124 day0)
+    are widefield-only and hold no pupil or other behaviour.
+- kind: other
+  about: data
+  severity: none
+  statement: Checks that passed. Every resting session read holds 18,000 frames per channel at 29.95 Hz
+    over 600 s, as the paper describes; the pupil and the deposited dF/F are on the imaging timestamps;
+    the pupil follows mean cortical activity by 1.1 to 2.3 s in seven of nine sessions, above a shifted
+    control in all nine; no recording is deposited twice.
+- kind: other
+  about: paper
+  statement: The paper's own recordings (somatosensory, visual pattern and visual oddball stimulation)
+    are available only on request, so 18 of its 24 claims cannot be tested on public data.
+- kind: methods_unavailable
+  statement: Which resting sessions of DANDI:001425 did the paper use? The Methods say 'Experiments from
+    three mice were used' and describe all 25 mice with '2-3 experiments per animal'; the dandiset holds
+    3 or 4 resting sessions per mouse. This attempt assumed the first three mice recorded (VG1-GC#51,
+    52, 53) with their first three sessions. Please name the mice and sessions.
+- kind: methods_unavailable
+  statement: How were the resting samples and labels formed? The Methods give 40 s epochs from 50 to 570
+    s, a window from 3 s before to 0.5 s after the dilation peak, and global Z-scoring and min-max normalisation,
+    but not whether the samples are only that window or every frame of the epoch with labels outside the
+    window set to 0, nor whether the exclusion of sessions with early or no threshold crossing applies
+    to resting data, and with which window. The readings give different results here (window, no selection,
+    model 0.625 against null 0.648, p = 0.259; window with the selection rule, folds of recordings, the
+    keypoint pupil and shuffled validation labels, 0.696 against 0.514, p = 0.0014). Please give the rule,
+    and whether the resting pipeline applied the hemodynamic correction and the 0.1 Hz high-pass of the
+    Methods.
+- kind: methods_unavailable
+  statement: Which ICs were kept for the resting model, and how was 'every fifth session' applied to 600
+    s resting recordings? The ICs were chosen 'by visual inspection', which cannot be repeated; this attempt
+    kept the most compact maps. Publishing the IC maps or indices kept (Supplementary Figure 5A) would
+    let the decomposition be matched.
+- kind: methods_unavailable
+  statement: The published code (WF_deep-learning) covers the stimulation experiments only; no code loads
+    DANDI:001425 or builds the resting labels, epochs or folds, so the resting analysis can be rebuilt
+    only from the Methods.
+- kind: code_mismatch
+  statement: The Methods assess the VIF on validation data ('Feature importance was estimated using validation
+    data only. Prior to analysis, multicollinearity ... was assessed using the variance inflation factor'),
+    with R2 from 'regressing each feature on all others'. The code (#05_deep_learning/#07_vif_calc.ipynb,
+    commit 405a720) computes it on the training features and with statsmodels variance_inflation_factor
+    on the features without a constant column, so with no intercept. On the resting features here the
+    maximum for the 10-IC count (7 ICs kept) is 21.55 on validation samples without an intercept, 10.32
+    on training samples without an intercept and 2.97 with an intercept, so which VIF the reported 9.0
+    is decides the claim.
+- kind: code_mismatch
+  about: paper
+  statement: 'The Methods obtain the SVD temporal components ''by dividing each component by its corresponding
+    singular value'' and apply JADE with a target of 30 ICs to the top 200 of them; the code (#03_ica/#01_svd.ipynb,
+    normalize_svd, commit 405a720) does not divide, so its components carry the singular values. The difference
+    decides the decomposition: divided, the components have equal variance on the frames the SVD is fitted
+    to, and the 30 dimensions jadeR keeps out of 200 are set by rounding (ratio of the 30th to the 31st
+    eigenvalue 1.00000000 here, against 1.0188 undivided); in this attempt two machines gave two different
+    sets of ICs that way.'
+verifications:
+- date: '2026-11-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The executed notebooks of the round-1 run with the conclusion cells and the summary removed,
+    the helper module and the claims file, with the paper's full text. The verifier read the archive's
+    file list and asset metadata and tested epoch_labels, shuffle_within, folds_by_mouse and vif on synthetic
+    inputs. It had no attempt record.
+  results:
+  - claim: rest-decoding-above-null
+    agrees: false
+    outcome: not_reproduced
+    reason: Main run model AUC 0.670 against null 0.667, paired t p = 0.867; over 5 seeds the model AUC
+      is 0.65 to 0.70 and no p is below 0.05; none of the 5 one-at-a-time readings beats null, and the
+      R4 b variant gives p = 0.454. The model AUC is outside 0.82 +/- 0.082. Under R5 b, the reading most
+      likely the paper's, the verdict rests on one underpowered run (17 of 117 epochs), never combined
+      with more seeds or with R1 b, and the readings were never combined although the criterion asks whether
+      some combination reproduces. Under R4 a with R5 a the null is nearly the same model by construction.
+    response: 'The round-1 conclusions had been written from an earlier run and did not match the executed
+      numbers; the decomposition differed between runs because JADE reaches other solutions when its input
+      changes in the last bits. It is now run on one thread on float32-rounded inputs and gives the same
+      ICs each run, with three restarts shown. IC selection now uses the paper''s (uncentred) VIF. R5
+      b is run as a main reading under five seeds with per-fold AUCs, every combination of R2, R3, R7
+      and R8 under R5 b, and R4 b with R5 b under five seeds. The share of labels the null shuffle changes
+      is printed (12.8% under R5 a). R1 b and the fourth session were not run (about three hours of streaming).
+      The outcome is partially reproduced on the criterion''s ''some combination'': R4 b with R5 b, p
+      = 0.0053 at the claim''s seed, model AUC 0.500; marked seed sensitive (one seed of five) and the
+      notes give its weaknesses.'
+  - claim: rest-loss-accuracy-vs-null
+    agrees: true
+    outcome: not_reproduced
+    reason: Loss 0.642 against 0.640 (p = 0.757), accuracy 0.640 against 0.638 (p = 0.911); the only seed
+      with p < 0.05 (+3000) goes the wrong way for both.
+    response: Re-run with the new decomposition and under R5 a and b and all combinations named above;
+      still not reproduced. Notes updated to the new numbers.
+  - claim: rest-needs-0-1-hz
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.1 Hz is never above null (main p = 0.88, R5 b p = 0.18, 0 of 5 seeds). The 2 Hz model is
+      also never above null, so that half holds, but the main 2 Hz AUC (0.718) is not below the 0.1 Hz
+      AUC (0.668), against the paper's 0.51 and 0.86.
+    response: Re-run; the five-seed check is now also run under R5 b. Still not reproduced; notes updated.
+  - claim: rest-ic-count-and-window
+    agrees: false
+    outcome: not_reproduced
+    reason: The highest median AUC is at 13 ICs (0.710 against 0.662 for 10) and at a 3.0 s window. The
+      differences are tiny and come from models that are not above null, so this result says little either
+      way.
+    response: 'With the paper''s VIF the two IC-count readings now differ: under reading (b) with R5 a,
+      10 ICs have the highest median AUC (0.591), so one of the two parts holds under one reading and
+      the outcome is partially reproduced; the window part fails under every reading. The notes say the
+      models are not above null and the result says little either way.'
+  - claim: rest-vif-below-10
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The 10-IC maximum is 5.47, below 10 but outside 9.0 +/- 0.9; 7 ICs are lower (Holm p = 0.024),
+      13 do not differ (0.15), but 15 do (p = 0.024). Strictly not reproduced, partially reproduced on
+      a lenient reading. The value may rest on a VIF definition that differs from the paper''s: the helper''s
+      centred VIF equals statsmodels only with a constant column, and the paper''s values fit the uncentred
+      definition.'
+    response: 'The paper''s code was read (#07_vif_calc.ipynb): it calls variance_inflation_factor with
+      no constant and on training features. The helper''s VIF is now the uncentred one, used for IC selection
+      too, with the centred VIF and training samples as variants. The 10-IC maximum is 60.1 (uncentred,
+      validation), 14.05 (training) and 5.58 (centred); none is within 9.0 +/- 0.9, so not reproduced.
+      Added a code_mismatch finding.'
+  - claim: rest-shap-medial-anterior-first
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No IC has a window with p < 0.05 above null under either SHAP reading, and the ''medial anterior''
+      IC peaks last. The match itself is doubtful: IC 16 is a bilateral anterior map, not the paper''s
+      narrow midline band.'
+    response: Re-run with the new ICs and under R5 b; the matched medial anterior IC (2) is a weak match
+      (0.164 of its weight in the band), as the notes say. The 'first sample per experiment' read as per
+      epoch is now stated as an assumption. Still not reproduced.
+  - claim: fig1-ssp-then-pupil
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig1-roi-vif-vs-ica
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig1-somato-exclusion-window
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig1-somato-selection-rates
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig1-somato-spectra-correlation
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig1-somato-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig2-visual-pattern-sessions-ics
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig2-architectures-similar
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig2-visual-pattern-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig3-oddball-no-group-response
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig3-oddball-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: supp4-context-classifier-mos
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: supp8-permutation-importance
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig4-shap-somato-ic5
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig4-shap-visual-ics
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: supp10-top-shap-ics
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: fig4-mapped-shap-regions
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+  - claim: supp2-session-selection-needed
+    agrees: true
+    outcome: blocked
+    reason: 'The archive holds 1838 assets: task, resting-state and 33 sensory-stim files, described as
+      anaesthetised mice given a left-eye flash, right whisker-pad vibration and white noise, with widefield
+      only and no pupil. There is no hindpaw electrical stimulation, drifting grating or oddball task,
+      and no Emx1-GCaMP6f mice. No part of these claims can be tested.'
+    response: No change.
+- date: '2026-11-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: The full executed notebooks of the round-1 revision as the workflow re-ran them (verifier-2
+    job), with their conclusions and summaries, the helper module, the claims file, the attempt record
+    and the README, with the paper's full text.
+  results:
+  - claim: rest-decoding-above-null
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The outcome stands, but not on the stated basis: features cell 19 prints 0.614 vs 0.576,
+      p = 0.412 for R4 b + R5 b, never significant over five seeds. Two other combinations show the model
+      above null (R4 b + R5 b + R3 b, p = 0.0025; R5 b + R8 b, p = 0.031), both far outside 0.82 +/- 0.082,
+      each at one seed only, so seed_sensitive is not shown for either.'
+    response: Every conclusion, the summaries, the README and the record were rewritten from the outputs
+      of this revision's run. The numbers had differed because the decomposition was set by rounding (SVD
+      components divided by their singular values, as the Methods write, and JADE stopped at 100 sweeps
+      before converging), so the workflow's re-run on another machine gave other ICs. The components now
+      keep their singular values, as in the paper's code, JADE runs to convergence and the kernels are
+      pinned; a fresh run gave the same outputs as the development run. With the new decomposition two
+      of the 16 combinations under R5 b are above null (R2 a, R3 b, R7 b, R8 b, p = 0.0014; R2 hp, R3
+      a, R7 b, R8 b, p = 0.039); both were run at five seeds (4 of 5 and 2 of 5 above null), so the outcome
+      stays partially reproduced and seed sensitive on that basis. The R4 b runs, now under five seeds
+      each, are not above null at any. R1 b (all 25 mice) and the fourth session of each mouse were not
+      run (about three hours of streaming), nor R4 b with R5 a (about 10 minutes per run); the paper's
+      epoch rule for resting data remains a question for a reader.
+  - claim: rest-loss-accuracy-vs-null
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R5 a: loss p = 0.90, accuracy p = 0.376. R5 b: loss p = 0.326, accuracy identical to null.
+      0 of 16 combinations have both.'
+    response: 'Every conclusion, the summaries, the README and the record were rewritten from the outputs
+      of this revision''s run. The numbers had differed because the decomposition was set by rounding
+      (SVD components divided by their singular values, as the Methods write, and JADE stopped at 100
+      sweeps before converging), so the workflow''s re-run on another machine gave other ICs. The components
+      now keep their singular values, as in the paper''s code, JADE runs to convergence and the kernels
+      are pinned; a fresh run gave the same outputs as the development run. Still not reproduced: 0 of
+      16 combinations have both; the numbers in the notes and the conclusion are the new run''s.'
+  - claim: rest-needs-0-1-hz
+    agrees: true
+    outcome: not_reproduced
+    reason: 0.1 Hz is never above null (main p = 0.149, R5 b p = 0.246, 0 of 10 seed runs); the main 2
+      Hz AUC is 0.674, far from 0.51. The cutoffs were not run in the two combinations that are above
+      null.
+    response: Every conclusion, the summaries, the README and the record were rewritten from the outputs
+      of this revision's run. The numbers had differed because the decomposition was set by rounding (SVD
+      components divided by their singular values, as the Methods write, and JADE stopped at 100 sweeps
+      before converging), so the workflow's re-run on another machine gave other ICs. The components now
+      keep their singular values, as in the paper's code, JADE runs to convergence and the kernels are
+      pinned; a fresh run gave the same outputs as the development run. The cutoffs are now run in every
+      combination above null at the decoding claim's seed (and would be under R4 b, where none is). The
+      claim's pattern holds in one of the four combinations run at the cutoffs (R2 a, R3 b, R7 b, R8 b)
+      and fails in three, where 0.1 Hz is not above null; the outcome stays not reproduced.
+  - claim: rest-ic-count-and-window
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under R5 a, reading (b), 10 ICs have the highest median (0.717, against 0.602 and 0.703).
+      No reading puts 1.5 s highest.
+    response: Every conclusion, the summaries, the README and the record were rewritten from the outputs
+      of this revision's run. The numbers had differed because the decomposition was set by rounding (SVD
+      components divided by their singular values, as the Methods write, and JADE stopped at 100 sweeps
+      before converging), so the workflow's re-run on another machine gave other ICs. The components now
+      keep their singular values, as in the paper's code, JADE runs to convergence and the kernels are
+      pinned; a fresh run gave the same outputs as the development run. In the new run 10 ICs are highest
+      only in a tie with an identical 7-IC set (R5 b, reading a) and 1.5 s is never highest, so the verified
+      outcome is kept and not_reproduced is proposed, with the analysis in the features notebook.
+  - claim: rest-vif-below-10
+    agrees: true
+    outcome: not_reproduced
+    reason: The 10-IC maxima are 27.91 (validation, uncentred), 7.31 (centred) and 10.90 (training); none
+      is within 9.0 +/- 0.9. On training samples, reading (a), the comparisons match the paper, but the
+      10-IC maximum does not hold.
+    response: Every conclusion, the summaries, the README and the record were rewritten from the outputs
+      of this revision's run. The numbers had differed because the decomposition was set by rounding (SVD
+      components divided by their singular values, as the Methods write, and JADE stopped at 100 sweeps
+      before converging), so the workflow's re-run on another machine gave other ICs. The components now
+      keep their singular values, as in the paper's code, JADE runs to convergence and the kernels are
+      pinned; a fresh run gave the same outputs as the development run. The new maxima are 21.55, 2.97
+      and 10.32; none is within 9.0 +/- 0.9, so not reproduced stands.
+  - claim: rest-shap-medial-anterior-first
+    agrees: false
+    outcome: partially_reproduced
+    reason: Under R5 a, reading (b) (peak), the medial anterior IC peaks at -0.10 s and MOs at -0.067
+      s under both SHAP readings, the criterion's partial case; the R5 b 'precedes both' peak is a degenerate
+      one at the window edge. Not reproduced can only hold through the 'no IC matches' clause (IC 19 has
+      0.288 of its weight in the midline band against 0.374 in MOs), an argument the record does not make;
+      on the attempt's own matching rule the outcome is partially_reproduced.
+    response: 'Every conclusion, the summaries, the README and the record were rewritten from the outputs
+      of this revision''s run. The numbers had differed because the decomposition was set by rounding
+      (SVD components divided by their singular values, as the Methods write, and JADE stopped at 100
+      sweeps before converging), so the workflow''s re-run on another machine gave other ICs. The components
+      now keep their singular values, as in the paper''s code, JADE runs to convergence and the kernels
+      are pinned; a fresh run gave the same outputs as the development run. The outcome is kept as not
+      reproduced, and the disagreement is recorded. In the new run the argument the verifier asks for
+      is made and printed: the IC matched as medial anterior (IC 18) has 0.266 of its weight in the band
+      against 0.494 in MOs, so no kept IC matches the description; and the timing no longer gives the
+      partial case either, as the medial anterior IC precedes neither other IC under any reading (all
+      its peaks at 0.0 s, flagged as edge peaks).'
+  - claim: fig1-ssp-then-pupil
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig1-roi-vif-vs-ica
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig1-somato-exclusion-window
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig1-somato-selection-rates
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig1-somato-spectra-correlation
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig1-somato-decoding
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig2-visual-pattern-sessions-ics
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig2-architectures-similar
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig2-visual-pattern-decoding
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig3-oddball-no-group-response
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig3-oddball-decoding
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: supp4-context-classifier-mos
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: supp8-permutation-importance
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig4-shap-somato-ic5
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig4-shap-visual-ics
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: supp10-top-shap-ics
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: fig4-mapped-shap-regions
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  - claim: supp2-session-selection-needed
+    agrees: true
+    outcome: blocked
+    reason: Unchanged from round 1.
+    response: No change.
+  findings: []
+- date: '2026-11-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. Only the change of outcome proposed after round 2, for rest-ic-count-and-window,
+    with the analysis behind it in the executed features notebook (cells 2, 7, 8, 9 and 20), the claims
+    file and the paper. Report in transcripts/komori-2026/verifier-3-report.md.
+  results:
+  - claim: rest-ic-count-and-window
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The numbers come from the data: under R5 a, 13 ICs have the highest median under both readings
+      (0.6691 and 0.6763); under R5 b, reading (a), 7 and 10 ICs tie at 0.5394 with the same set [4, 12,
+      13, 18, 20, 22, 28], so they are one model; under R5 b, reading (b), 7 ICs are highest (0.5880);
+      no Holm-corrected test is significant (p >= 0.69). 0.5 s has the highest window median under both
+      selections (0.6185 against 0.6137, 0.5476 against 0.5394; all Holm p = 1.0). The change was not
+      made to reach the result: it follows from scaling the SVD components as the paper''s code does and
+      running JADE to convergence, and cell 20 shows that with the Methods'' scaling the 30th to 31st
+      eigenvalue ratio is 1.00000000, so the kept dimensions are set by rounding (1.0188 with the code''s
+      scaling); the change applies to every claim and is recorded as a deviation. Under the criterion
+      1.5 s is never highest, and 10 ICs are highest only in a tie that does not compare 10 ICs against
+      7, so neither half holds and not_reproduced is right. Caveats that do not change the outcome: reading
+      (a) never runs with 10 ICs kept (7, 7 and 9 kept with the uncentred VIF), and the centred-VIF variant,
+      which keeps 10, was not run for this claim, though it could affect only the IC-count half; in round
+      2 10 ICs were highest under R5 a, reading (b) (0.717); the third JADE restart keeps a different 9-IC
+      set and the IC-count comparison was not repeated on it; under R5 b the window medians from 1.5 to
+      10 s differ by about 0.0001, with a minimum fold AUC of 0.0013, so those models are close to degenerate.
+      It repeats that the paper says such sessions were excluded from all datasets (Results, somatosensory,
+      paragraph 1), against R5''s statement that the paper states no rule; the finding does not depend
+      on the R5 reading.'
+    response: 'Outcome set to not_reproduced and the proposal removed. The notes, the claim''s conclusion
+      and the summary tables of both notebooks and the README now say not reproduced. The caveats are left
+      as the verifier gives them here; the centred-VIF and restart comparisons were not run. The R5 point
+      is already asked in questions/komori-2026.yaml, which now notes that the round-3 verifier raised it
+      again. The final run was made on an AMD Zen 5 processor, where numpy''s OpenBLAS, pinned to Haswell,
+      crashed in the SVD until the L2 cache size was given to it (the helper now sets it; the size does
+      not change the results). The decomposition and the IC-count medians are those the verifier read,
+      but some GRU fits differ from the round-2 run. For this claim the window medians under R5 (a) are
+      now highest at 10 s (0.6403 against 0.6137 at 1.5 s), not at 0.5 s, so 1.5 s is still never highest
+      and the outcome stands; the models that differ from null are now two (13 ICs under reading b, R5
+      a p = 0.021 and R5 b p = 0.015). Elsewhere, with no outcome changed, the numbers were updated to
+      this run: rest-needs-0-1-hz at 0.1 Hz under R5 (a) 0.661 against 0.629, p = 0.085 (measured 0.661),
+      and its seed ranges; the R5 (a) seed and one-at-a-time ranges of rest-decoding-above-null and the
+      highest mean AUC (0.722); the seed ranges of rest-loss-accuracy-vs-null; an MOs window under the
+      SHAP code reading (p = 0.035, model lower); and the third ICA restart, now not below null (p = 0.144).'
+  findings: []
