@@ -63,6 +63,7 @@ from __future__ import annotations
 import math
 import os
 from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 
 import h5py
 import numpy as np
@@ -421,7 +422,11 @@ def _run_job(k):
 
 def parallel(jobs, workers=3):
     """Run jobs, each (function, args, kwargs), in forked processes, which see the parent's
-    arrays without copying them. Set OPENBLAS_NUM_THREADS=1 before numpy is imported."""
+    arrays without copying them. Set OPENBLAS_NUM_THREADS=1 before numpy is imported.
+
+    If a process is killed (the machine ran out of memory), the jobs without a result are run
+    again with one process fewer. A job's generator is copied into its process at the fork, so a
+    job run again draws the same numbers."""
     import ctypes
     import gc
     import multiprocessing as mp
@@ -430,10 +435,25 @@ def parallel(jobs, workers=3):
     gc.collect()
     ctypes.CDLL("libc.so.6").malloc_trim(0)     # return freed memory before forking
     _JOBS["jobs"] = jobs
-    with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as ex:
-        out = list(ex.map(_run_job, range(len(jobs))))
+    out = {}
+    while len(out) < len(jobs):
+        left = [k for k in range(len(jobs)) if k not in out]
+        with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as ex:
+            futures = {k: ex.submit(_run_job, k) for k in left}
+            lost = 0
+            for k, f in futures.items():
+                try:
+                    out[k] = f.result()
+                except BrokenProcessPool:
+                    lost += 1
+        if lost:
+            if workers == 1:
+                raise MemoryError("a job was killed with one process running")
+            workers -= 1
+            print(f"a process was killed; {lost} jobs run again, {workers} at a time", flush=True)
+            gc.collect()
     _JOBS.clear()
-    return out
+    return [out[k] for k in range(len(jobs))]
 
 
 def run_surrogate(x, kind, nbr, m, rng, **kw):
