@@ -25,26 +25,49 @@ Assumptions (stated in the attempt record):
 - Participants 1 to 5 of the paper are subjects 3, 4, 6, 8 and 11, in ascending order; the
   dataset gives no mapping.
 - Skin conductance is binned to 4 Hz (0.25 s, the time step j), as in the claims file header.
-- Impulse extraction, reading (a): deconvolution of the 4 Hz skin conductance with a Bateman
-  impulse response (tau rise 0.75 s, tau decay 2 s, the defaults of continuous decomposition
-  analysis, Benedek and Kaernbach 2010), impulses at peaks of the driver at least 0.01 above the
-  preceding trough. Reading (b): skin conductance response peaks of the phasic component
-  (signal minus a 0.05 Hz low-pass tonic level), amplitude peak minus preceding trough, at least
-  0.01 uS. 0.01 uS is the usual minimum SCR amplitude (Boucsein 2012); a standard choice.
+- Impulse extraction, reading (a), "deconvolution ... as in those cited works" (claims file
+  header). The work Methods 2.3.1 follows (Wickramasuriya and Faghih 2020a, IEEE Access 8:68499,
+  section II.B) says: "The data is first lowpass filtered at 0.5 Hz prior to tonic-phasic
+  separation using cvxEDA. We thereafter deconvolve ... to estimate the sparse train of neural
+  stimuli", by "a two-step coordinate descent strategy that solves for the neural stimuli and the
+  model parameters governing sweat diffusion and evaporation in turn", which gives "the two model
+  parameters that determine the rise and decay times". `cvx_phasic` is the cvxEDA problem (Greco
+  et al. 2016) with its published defaults; `sparse_deconvolution` solves for non-negative sparse
+  impulses given the rise and decay times, and for the times given the impulses, per participant.
+  Their code is not linked, so these are assumptions: the L1 penalty (1.0, chosen on simulated
+  signals only, see the notebook; 0.1 and 0.003 shown as variants), the bounds of the rise time
+  (0.1 to 1.5 s) and the decay time (1.5 to 6 s), and one impulse per run of adjacent non-zero
+  bins, at least 0.01 uS.
+- Reading (b): skin conductance response peaks of the phasic component (signal minus a 0.05 Hz
+  low-pass tonic level), amplitude peak minus preceding trough, at least 0.01 uS. 0.01 uS is the
+  usual minimum SCR amplitude (Boucsein 2012); a standard choice.
+- Variant (c), kept from the first version of this entry: plain inverse filtering with a fixed
+  Bateman response (rise 0.75 s, decay 2 s), which is not the cited method and is noise-sensitive.
 - Samples of skin conductance below 0.05 or that jump by more than 1 unit in one 0.25 s bin are
   artefacts, and are interpolated linearly before decoding (a standard choice; counts printed).
 - Trials without a response are incorrect and take a reaction time of 2 s (the trial window),
   as the claims file header says; exclusion of their reaction time is a variant.
+- A response is correct when it equals the file's Correct_Response. Two variants of the scoring
+  (`score`) show what two problems in the files do: an answer key that disagrees
+  with the letters shown, for all of one block, and the first n trials of each n-back block, which have no n-back comparison and no response.
 """
 
 import hashlib
 import io
+import re
+from concurrent.futures import ThreadPoolExecutor
 
+import cvxopt
+import cvxopt.solvers
 import fsspec
 import numpy as np
 import pandas as pd
+import pymupdf
+import scipy.sparse as sp
 from numba import njit
-from scipy import signal, stats
+from scipy import optimize, signal, stats
+
+cvxopt.solvers.options["show_progress"] = False
 
 BASE = "https://physionet.org/files/multimodal-nback-music/1.0.0/"
 SUBJECTS = ["3F", "4F", "6M", "8M", "11F"]  # participants 1 to 5 (assumption, see docstring)
@@ -87,17 +110,26 @@ def fetch_raw(path):
                 raise
 
 
+_AHEAD = {}  # path -> bytes read ahead by prefetch, used once
 READ = {}  # path -> sha256 of every file read, for the notebook header
 
 
 def fetch(path):
     """Read a file whole and check its SHA-256 against SHA256SUMS.txt."""
-    data = fetch_raw(path)
+    data = _AHEAD.pop(path, None) or fetch_raw(path)
     h = hashlib.sha256(data).hexdigest()
     if h != checksums()[path]:
         raise ValueError(f"SHA-256 mismatch for {path}")
     READ[path] = h
     return data
+
+
+def prefetch(paths, workers=5):
+    """Read several files at once into memory (the server sends each at about 0.05 MB/s); `fetch` then
+    takes each from here once, and checks its hash as for any other file."""
+    with ThreadPoolExecutor(workers) as ex:
+        for p, d in zip(paths, ex.map(fetch_raw, paths)):
+            _AHEAD[p] = d
 
 
 def timing_name(subj):
@@ -201,7 +233,7 @@ def bateman_driver(y, dt=DT, tau1=0.75, tau2=2.0):
 
 
 def impulses_from_driver(d, dt=DT, min_amp=0.01):
-    """Reading (a): peaks of the driver smoothed with a 1 s running mean, amplitude = peak minus
+    """Variant (c): peaks of the driver smoothed with a 1 s running mean, amplitude = peak minus
     the preceding trough, at least min_amp (a standard choice, see the module docstring)."""
     ds = pd.Series(d).rolling(int(1 / dt), center=True, min_periods=1).mean().to_numpy()
     return _peaks(ds, dt, min_amp)
@@ -215,6 +247,97 @@ def impulses_from_phasic(y, dt=DT, min_amp=0.01):
     b2, a2 = signal.butter(2, 1.0, fs=1 / dt)
     ph = signal.filtfilt(b2, a2, ph)
     return _peaks(ph, dt, min_amp)
+
+
+def _spmatrix(m):
+    m = m.tocoo()
+    return cvxopt.spmatrix(cvxopt.matrix(np.asarray(m.data, float)), cvxopt.matrix(m.row.astype(int)),
+                           cvxopt.matrix(m.col.astype(int)), m.shape)
+
+
+def _bateman_arma(n, dt, rise, decay, unit_peak):
+    """Sparse matrices of the bilinear-transformed Bateman model (Greco et al. 2016): the driver is
+    A q and the response MA q. With unit_peak, a unit impulse gives a response of unit peak."""
+    a1, a0 = 1 / rise, 1 / decay
+    ar = np.array([(a1 * dt + 2) * (a0 * dt + 2), 2 * a1 * a0 * dt**2 - 8, (a1 * dt - 2) * (a0 * dt - 2)])
+    if unit_peak:
+        ar = ar * signal.lfilter([1, 2, 1], ar, np.r_[1.0, np.zeros(int(60 / dt))]).max()
+    else:
+        ar = ar / ((a1 - a0) * dt**2)
+    A = sp.diags_array([np.full(n, ar[0]), np.full(n - 1, ar[1]), np.full(n - 2, ar[2])], offsets=[0, -1, -2]).tocsr()
+    MA = sp.diags_array([np.ones(n), np.full(n - 1, 2.0), np.ones(n - 2)], offsets=[0, -1, -2]).tocsr()
+    return A, MA
+
+
+def cvx_phasic(y, dt=DT, decay=2.0, rise=0.7, knot=10.0, alpha=8e-4, gamma=1e-2, lowpass=0.5):
+    """Phasic component of skin conductance: 0.5 Hz low-pass, then the cvxEDA problem (Greco et al.
+    2016, with its default parameters) on the standardised signal: Bateman response to a sparse
+    non-negative driver, a cubic B-spline tonic level with knots every 10 s, and a linear drift."""
+    b, a = signal.butter(2, lowpass, fs=1 / dt)
+    y = signal.filtfilt(b, a, y)
+    sd = y.std()
+    z = (y - y.mean()) / sd
+    n = len(z)
+    A, MA = _bateman_arma(n, dt, rise, decay, unit_peak=False)
+    A, MA = A.tolil(), MA.tolil()
+    A[:2, :] = 0
+    MA[:2, :] = 0
+    A, MA = A.tocsr(), MA.tocsr()
+    k = int(round(knot / dt))
+    s = np.r_[np.arange(1.0, k), np.arange(k, 0.0, -1)]
+    spl = np.convolve(s, s)
+    spl /= spl.max()
+    half = len(spl) // 2
+    nB = int(np.ceil(n / k)) + 2
+    B = np.zeros((n, nB))
+    for j in range(nB):
+        idx = np.arange(j * k - half, j * k + half + 1)
+        g = (idx >= 0) & (idx < n)
+        B[idx[g], j] = spl[g]
+    C = np.c_[np.ones(n), np.arange(1.0, n + 1) / n]
+    X = sp.hstack([MA, sp.csr_array(B), sp.csr_array(C)]).tocsc()
+    P = X.T @ X + sp.diags_array(np.r_[np.zeros(n), np.full(nB, gamma), np.zeros(2)])
+    f = np.r_[alpha * np.asarray(A.sum(axis=0)).ravel(), np.zeros(nB + 2)] - X.T @ z
+    G = sp.hstack([-A, sp.csr_array((n, nB + 2))])
+    q = np.array(cvxopt.solvers.qp(_spmatrix(P), cvxopt.matrix(f), _spmatrix(G), cvxopt.matrix(0.0, (n, 1)))["x"]).ravel()
+    return (MA @ q[:n]) * sd
+
+
+def sparse_deconvolution(ph, dt=DT, penalty=1.0):
+    """Non-negative sparse impulses u (in the units of the response peak) and the rise and decay
+    times of one participant: min over both of |ph - h * u|^2 / 2 + penalty * sum(u), on ph
+    divided by its standard deviation. Returns u, (rise, decay), and the fraction of variance fitted."""
+    n, sd = len(ph), ph.std()
+    z = ph / sd
+
+    def solve(rise, decay):
+        A, MA = _bateman_arma(n, dt, rise, decay, unit_peak=True)
+        f = penalty * np.asarray(A.sum(axis=0)).ravel() - MA.T @ z
+        q = np.array(cvxopt.solvers.qp(_spmatrix(MA.T @ MA), cvxopt.matrix(f), _spmatrix(-A),
+                                       cvxopt.matrix(0.0, (n, 1)))["x"]).ravel()
+        u = A @ q
+        rss = float(np.sum((z - MA @ q) ** 2))
+        return u, rss, rss / 2 + penalty * u.sum()
+
+    r = optimize.minimize(lambda p: solve(*p)[2], [0.75, 2.5], method="Nelder-Mead",
+                          bounds=[(0.1, 1.5), (1.5, 6.0)], options=dict(xatol=0.05, fatol=1e-6 * n, maxiter=25))
+    u, rss, _ = solve(*r.x)
+    return u * sd, tuple(float(v) for v in r.x), 1 - rss / float(np.sum((z - z.mean()) ** 2))
+
+
+def impulses_from_sparse(u, min_amp=0.01):
+    """Reading (a): one impulse per run of adjacent non-zero bins (above 0.1% of the largest), at its
+    largest bin, with the run's summed amplitude, at least min_amp."""
+    on = u > 1e-3 * u.max()
+    n = np.zeros(len(u), dtype=int)
+    r = np.zeros(len(u))
+    e = np.flatnonzero(np.diff(np.r_[0, on.astype(int), 0]))
+    for a, b in zip(e[::2], e[1::2]):
+        amp = u[a:b].sum()
+        if amp >= min_amp:
+            k = a + int(np.argmax(u[a:b]))
+            n[k], r[k] = 1, amp
+    return n, r
 
 
 def _peaks(s, dt, min_amp):
@@ -234,8 +357,8 @@ def _peaks(s, dt, min_amp):
 
 # ---------------------------------------------------------------- state-space decoders
 
-@njit(cache=False)
-def _filter_smooth(n, r, has_r, beta, se2, g0, g1, sv2, x0):
+@njit(cache=False, nogil=True)
+def _filter_smooth(n, has_n, r, has_r, beta, se2, g0, g1, sv2, x0):
     J = len(n)
     xf = np.empty(J); vf = np.empty(J); xp_ = np.empty(J); vp_ = np.empty(J)
     xprev, vprev = x0, se2
@@ -253,17 +376,17 @@ def _filter_smooth(n, r, has_r, beta, se2, g0, g1, sv2, x0):
         x = xp
         for _ in range(50):
             a = 1.0 / (1.0 + np.exp(-(beta + x)))
-            g = x - xp - cg * sc * (n[j] - a) - rterm
-            gp = 1.0 + cg * sc * a * (1.0 - a)
+            g = x - xp - cg * sc * has_n[j] * (n[j] - a) - rterm
+            gp = 1.0 + cg * sc * has_n[j] * a * (1.0 - a)
             step = g / gp
             x -= step
             if abs(step) < 1e-12:
                 break
         a = 1.0 / (1.0 + np.exp(-(beta + x)))
         if has_r[j]:
-            v = 1.0 / (1.0 / vp + a * (1 - a) + g1 * g1 / sv2)
+            v = 1.0 / (1.0 / vp + has_n[j] * a * (1 - a) + g1 * g1 / sv2)
         else:
-            v = 1.0 / (1.0 / vp + a * (1 - a))
+            v = 1.0 / (1.0 / vp + has_n[j] * a * (1 - a))
         xf[j] = x; vf[j] = v; xp_[j] = xp; vp_[j] = vp
         xprev, vprev = x, v
     xs = xf.copy(); vs = vf.copy(); A = np.zeros(J)
@@ -274,7 +397,7 @@ def _filter_smooth(n, r, has_r, beta, se2, g0, g1, sv2, x0):
     return xs, vs, A, xp_, vp_
 
 
-def decode(n, r, has_r, beta, max_iter=1000, tol=1e-6, sign=1.0):
+def decode(n, r, has_r, beta, max_iter=1000, tol=1e-6, sign=1.0, has_n=None, stops=None):
     """EM decoder of a random-walk state with a Bernoulli observation n (sigmoid(beta + x)) and,
     where has_r, a Gaussian observation r = g0 + g1 x + noise.
     Arousal: supplement S1 to S13; performance: S14 to S22 (same form). The initial state x0 is
@@ -284,14 +407,22 @@ def decode(n, r, has_r, beta, max_iter=1000, tol=1e-6, sign=1.0):
     `sign` is the sign of the initial gamma1: +1 for impulse amplitudes, which grow with arousal,
     and -1 for log reaction time, which falls as performance rises (Prerau et al. 2009); with a
     positive start the performance fit can settle where the state tracks slow responses.
+    `has_n` marks the steps with a binary observation (all of them unless given); at the others the
+    state is carried by the random walk.
+    `stops`, a dict name -> (max_iter, tol), returns instead a dict of the result at each of these
+    stopping rules, read off the one EM path.
     Returns smoothed mean, variance and the parameters."""
+    rules = dict(stops) if stops else {"": (max_iter, tol)}
+    max_iter = max(k for k, _ in rules.values())
+    done = {}
+    has_n = np.ones(len(n)) if has_n is None else np.asarray(has_n, dtype=float)
     n = np.asarray(n, dtype=float); r = np.asarray(r, dtype=float); has_r = np.asarray(has_r, dtype=bool)
     J = len(n)
     se2, g0, g1, sv2 = 0.005, float(np.mean(r[has_r])), sign * (0.5 * float(np.std(r[has_r])) + 1e-3), \
         float(np.var(r[has_r])) + 1e-6
     x0 = 0.0
     for it in range(max_iter):
-        xs, vs, A, xp_, vp_ = _filter_smooth(n, r, has_r, beta, se2, g0, g1, sv2, x0)
+        xs, vs, A, xp_, vp_ = _filter_smooth(n, has_n, r, has_r, beta, se2, g0, g1, sv2, x0)
         A0 = se2 / vp_[0]
         x0n = x0 + A0 * (xs[0] - xp_[0])
         Ex2 = xs**2 + vs
@@ -305,11 +436,15 @@ def decode(n, r, has_r, beta, max_iter=1000, tol=1e-6, sign=1.0):
         change = max(abs(se2n - se2) / se2, abs(g1n - g1) / (abs(g1) + 1e-12),
                      abs(sv2n - sv2) / sv2)
         se2, g0, g1, sv2, x0 = se2n, g0n, g1n, max(sv2n, 1e-10), x0n
-        if change < tol:
+        for name, (cap, tl) in list(rules.items()):
+            if change < tl or it + 1 >= cap:
+                done[name] = (xs, vs, dict(sigma_eps2=float(se2), gamma0=float(g0), gamma1=float(g1),
+                                           sigma_v2=float(sv2), x0=float(x0), iterations=it + 1,
+                                           converged=bool(change < tl), beta=float(beta)))
+                del rules[name]
+        if not rules:
             break
-    return xs, vs, dict(sigma_eps2=float(se2), gamma0=float(g0), gamma1=float(g1),
-                        sigma_v2=float(sv2), x0=float(x0), iterations=it + 1,
-                        converged=bool(change < tol), beta=float(beta))
+    return done if stops else done[""]
 
 
 def high_index(xs, vs, threshold):
@@ -354,6 +489,16 @@ REGIONS = {
 }
 
 
+def region_map_from_labels():
+    """The four channel numbers printed nearest to each region label on channel_conf.pdf, a check of
+    REGIONS computed from the positions of the page's text."""
+    page = pymupdf.open(stream=fetch("fNIRS_data/channel_conf.pdf"), filetype="pdf")[0]
+    at = {w[4]: ((w[0] + w[2]) / 2, (w[1] + w[3]) / 2) for w in page.get_text("words")}
+    ch = [w for w in at if w.isdigit()]
+    d = lambda a, b: (at[a][0] - at[b][0]) ** 2 + (at[a][1] - at[b][1]) ** 2
+    return {r: sorted(int(c) for c in sorted(ch, key=lambda c: d(c, r))[:4]) for r in at if re.fullmatch("[LR][FB][1-4]", r)}
+
+
 def load_nirs(subj, kind):
     """44 channels x samples (rows are channels 1 to 44), kind 'ohb' or 'tothb'."""
     raw = fetch(f"fNIRS_data/{kind}/Subject{subj}_{kind}.csv")
@@ -396,23 +541,51 @@ def trial_mean(h, ts, onsets, width=2.0, dt=DT):
     return h[idx].mean(axis=1)
 
 
-def decode_performance(m, span, missing, max_iter=50000, tol=1e-6):
+def first_n(m):
+    """The first n trials of each n-back block: no letter n back exists, and none asks for a response."""
+    return ((m.task == 1) & (m.pos < 1) | (m.task == 3) & (m.pos < 3)).to_numpy()
+
+
+def letter_key(m, lag=None):
+    """The answer the letters give: 4 (target) when the letter equals the one `lag` back in the block
+    (by default 1 or 3, the block's task), else 3."""
+    s = m.sort_values(["session", "block", "pos"])
+    g = s.groupby(["session", "block"]).Stimulus_Letter
+    back = np.where(s.task == 1, g.shift(1), g.shift(3)) if lag is None else g.shift(lag).to_numpy()
+    return pd.Series(np.where(s.Stimulus_Letter.to_numpy() == back, 4, 3), index=s.index).reindex(m.index).to_numpy()
+
+
+def score(m, scoring="file"):
+    """Correct (1) or not (0) per trial, and which trials enter the decoder. 'file': the response
+    against the file's Correct_Response. Variants: 'letters', the response against the answer the
+    letters give (`letter_key`); 'first n', the file's key, with the first n trials of a block not
+    observations; 'both'."""
+    c = m.correct.to_numpy(float).copy()
+    if scoring in ("letters", "both"):
+        c = (m.Response.to_numpy() == letter_key(m)).astype(float)
+    seen = ~first_n(m) if scoring in ("first n", "both") else np.ones(len(m), bool)
+    return c, seen
+
+
+def decode_performance(m, span, missing, max_iter=50000, tol=1e-6, scoring="file"):
     """Performance state per trial. span 'a': one decoder over all 704 trials of both sessions;
     'b': one per session. missing '2s': a trial without response is incorrect with a reaction
     time of 2 s (claims file header); 'excl': its reaction time is left out (variant).
     Reaction times are in ms in the files; 1 ms is the floor before the log."""
     z = np.empty(len(m)); v = np.empty(len(m)); pars = []
+    correct, seen = score(m, scoring)
     groups = [np.arange(len(m))] if span == "a" else \
         [np.where(m.session.values == s)[0] for s in ("calming", "exciting")]
     for g in groups:
         mm = m.iloc[g]
-        mk = mm.correct.to_numpy(float)
+        mk = correct[g]
         rt = mm.Response_Time.to_numpy(float)
         has = mm.responded.to_numpy(bool)
         I = np.log(np.where(has, np.maximum(rt, 1.0), 2000.0))
-        hasr = has if missing == "excl" else np.ones(len(mm), bool)
-        p0 = mk.mean()
-        xs, vs, p = decode(mk, I, hasr, np.log(p0 / (1 - p0)), max_iter=max_iter, tol=tol, sign=-1.0)
+        hasr = (has if missing == "excl" else np.ones(len(mm), bool)) & seen[g]
+        p0 = mk[seen[g]].mean()
+        xs, vs, p = decode(mk, I, hasr, np.log(p0 / (1 - p0)), max_iter=max_iter, tol=tol, sign=-1.0,
+                           has_n=seen[g])
         z[g] = xs; v[g] = vs; pars.append(p)
     return z, v, pars
 

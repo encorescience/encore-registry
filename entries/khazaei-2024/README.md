@@ -26,23 +26,37 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The paper links no code and leaves open how arousal events are taken from skin conductance, how
-the HAI and HPI medians are taken, and how the performance decoder spans the sessions; the
-notebook runs every reading the claims file names, and several outcomes hold under one reading
-only. The dataset does not say which subject is which participant; ascending subject order is
-assumed, and the HbO result supports it. The `dohb` files are copies of the `ohb` files, so the
-dataset holds no deoxygenated haemoglobin.
+the HAI and HPI medians are taken, and how the performance decoder spans the sessions. The
+notebook runs every reading the claims file names. Several outcomes hold under one reading only, and
+no single set of readings supports all of them (section "Readings taken together").
+
+The performance results need care. The first trial of a 1-back block and the first three of a 3-back
+block have no possible answer and get no response; the claims file's rule counts them as wrong. With
+them left out, no participant's highest HbO correlation falls at the paper's region and session, and
+the 3-back minimum near the third trial is gone. The answer key of one whole 3-back block marks 1-back
+repeats in other codes, so every response in it counts as wrong. The notebook shows each performance
+claim with and without these. The performance curve in the paper's Figures S1 to S5 is the same for all
+five participants, which the claims file does not have; it is run as a variant, and asked in
+`questions/khazaei-2024.yaml`.
+
+The dataset does not say which subject is which participant; ascending subject order is assumed, and
+the HbO result supports it. The `dohb` files are copies of the `ohb` files, so the dataset holds no
+deoxygenated haemoglobin.
 
 Checks made in the notebook: counts of trials, blocks and block order against the Methods and
 between the behaviour and trigger files; reaction time and skin conductance ranges; the fNIRS
 sampling rate from the trigger times; the offset between the BioPac and fNIRS clocks from their
-shared block triggers; the SHA-256 of every file read. That the signals share the trial clock is
+shared block triggers; the answer key against the letters shown; the response rate by trial position;
+the region-to-channel map against the positions of the labels in `channel_conf.pdf`; the SHA-256 of
+every file read. That the signals share the trial clock is
 consistent with the triggers, not shown from the signals.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/khazaei-2024-01.yaml`](../../attempts/khazaei-2024-01.yaml).
 
-- `reproduce_khazaei_2024.ipynb`: the analysis. It takes about 35 minutes, most of it streaming
+- `reproduce_khazaei_2024.ipynb`: the analysis. It takes about 25 to 40 minutes, most of it streaming
   330 MB from PhysioNet, which serves this project at about 0.25 MB/s.
-- `nback.py`: loading with checksum checks, skin conductance impulse extraction, the arousal and
+- `nback.py`: loading with checksum checks, skin conductance impulse extraction
+  (sparse deconvolution and SCR peaks), the arousal and
   performance EM decoders, the sign test, the fNIRS region map and epochs. Other notebooks on this
   dataset can import it.
