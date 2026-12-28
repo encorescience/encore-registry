@@ -1,0 +1,42 @@
+# Question from attempt azcorra-2023-02 (author run, 2026-12-28) about the claims file
+# claims/azcorra-2023.yaml, asked under docs/protocol.md, Author, step 1.6. The attempt applied the
+# criterion as written and showed the other readings as variants.
+dandiset: "001038"
+paper: doi:10.1038/s41593-023-01401-9
+questions:
+- claim: recording-counts-locomotion
+  asked: 2026-12-28
+  question: The opening comment of the claims file says the running time and the artifact share are
+    "both recomputed with the code's procedure". The files store both values as the paper's authors
+    computed them (running_time_in_s and has_isosbestic_artifacts). Should the criterion use the stored
+    values, as it does for the signal-to-noise ratio and the 405 nm cross-correlation, and should a
+    second fiber be judged by the first fiber's artifact flag, as the paper's code does?
+  passage: Methods, Criteria for recording inclusion, paragraph 3, "A maximum noise value was calculated
+    as the maximum absolute value of this noise trace" and "If more than 5% of the bins in a recording
+    met these movement artifact exclusion criteria, the entire recording was excluded". The published
+    code uses the 99.5th percentile of the noise in place of the maximum (exclusionCriteria_allFigs.m,
+    line 210), so recomputing with it does not repeat the paper's flags.
+  why: Recomputed as the comment asks, the counts are 42, 22, 43, 64 and 73 and the claim is partially
+    reproduced. With the stored values and the first fiber's flag they are 42, 22, 47, 74 and 75, the
+    paper's counts, and it would be reproduced. With each fiber's own share they are 50, 28, 81, 89
+    and 85, and it would not be. No other outcome changes between the first two.
+  answer: >-
+    The claim, its expected values and the rule it is judged by stand; the opening comment is
+    corrected. Stored or recomputed values: neither the paper nor its code settles this. The Methods
+    define the artifact share from the 405 nm trace ("If more than 5% of the bins in a recording met
+    these movement artifact exclusion criteria, the entire recording was excluded") and the code
+    computes both values in exclusionCriteria_allFigs.m, so recomputing them does not misread the
+    paper. The choice was fixed before the analysis, and the only new reason to change it is that the
+    stored values give the paper's counts, which is a result and not a reading of the paper. The
+    author should keep the stored values as a variant and say in the notes that they give the legend
+    counts. Whether the stored flags came from the maximum or the percentile cannot be told from the
+    paper. Second fiber: yes, by the first fiber's flag, which the comment already implied by
+    following the code. LocomotionAnalysis.m, line 68, tests Bad405All(:,1) after flipRG.m has swapped
+    the fibers, and flipRG.m does not swap Bad405All. That flag is NaN when the first fiber's
+    signal-to-noise ratio is not above 10, and the second fiber then fails too. What the comment got
+    wrong was calling this selection the code's "with every criterion in the Methods". The Methods use
+    "the maximum absolute value of this noise trace" and the 405 nm traces "from each recording",
+    while the code uses the 99.5th percentile and the first fiber's flag. The comment now states both
+    differences, keeps the code's rule as the one judged because that selection is what the legends
+    count, and names the Methods' rule as a variant.
+  answered: 2026-12-28

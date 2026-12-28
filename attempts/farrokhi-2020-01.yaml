@@ -1,0 +1,1556 @@
+schema_version: 3
+id: farrokhi-2020-01
+datasets:
+- archive: crcns
+  id: mc-1
+  version: unversioned
+  doi: 10.6080/K0FN14DZ
+  relation: primary
+paper: doi:10.1088/1741-2552/ab848b
+date: 2026-12-22
+entry: farrokhi-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51084321387
+outcomes:
+- claim: fig4-informative-sites-low-bands
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig4-informative-sites-low-bands
+  assumed: true
+  notes: All ten region and band pairs carry more information than the rest of the array. The ratios are
+    1.04 to 1.90 for ipsilateral and 1.05 to 2.13 for contralateral movement. Gamma1 is close to no difference
+    in both (1.04 and 1.05). With only the electrodes anterior to the unlabelled curve, with 8 bins and
+    with a centred interval one or both gamma1 pairs fail (ratios 0.97 to 1.00) and the outcome is partial.
+    The outcome rests on the base reading and on the channel order being that of Figure 1(c). For the
+    paper's authors, which estimator of mutual information was used, on which samples? Which electrodes
+    count as between the central and arcuate sulci? Is the channel order in the deposited files the numbering
+    of Figure 1(c)?
+  deviations:
+  - Assumed that the channel order in the files is the electrode numbering of Figure 1(c). The files do
+    not say. Signal correlation falls with distance on that layout more than on any of 2500 random orders,
+    which is consistent with it and does not prove it.
+  - Assumed that "between the Cs and As" (section 3.1) means all electrodes from the arcuate to the labelled
+    central sulcus, the first reading of the criterion, as nothing in the passage limits it. With only
+    those anterior to the unlabelled curve, the second reading, 8 of the 10 pairs hold and the outcome
+    is partial.
+  - Assumed (O8) a histogram estimate of mutual information with 16 equal-width bins on the whole session,
+    a common choice where the paper names none. 8 and 32 bins, a nearest-neighbour estimate (k = 3) and
+    the training data alone are run as well.
+  - Assumed (O2) that the 1 s interval ends at the sampling time t. Section 2.4.1 says only "at the sampling
+    time t from the 1-s time interval", and a decoder that runs as the data arrive can use no later sample.
+    An interval centred on t is run as well.
+  - The paper judges the figure by eye. The measure and cut-off are those of the claim's criterion.
+  - The averaging of the spectrum in a band was run both ways and does not change the outcome.
+- claim: fig4-high-bands-widespread
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig4-high-bands-widespread
+  notes: The mean coverage of gamma2, gamma3 and hfECoG is 0.98 for ipsilateral and 0.89 for contralateral
+    movement, against 0.61 and 0.45 for the four lower bands. Every estimator, interval and sample choice
+    gives the same outcome, and so do cut-offs of 0.3 to 0.7 of the largest value. Gamma1 is as widespread
+    as the high bands for ipsilateral movement (1.00).
+  deviations:
+  - The paper judges the figure by eye. The measure and cut-off are those of the claim's criterion.
+  - The mutual information estimator is not given (O8). Histograms of 8, 16 and 32 bins and a nearest-neighbour
+    estimate were run and agree.
+- claim: fig4-ipsi-contra-maps-differ
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig4-ipsi-contra-maps-differ
+  assumed: true
+  notes: In shape, the gamma1 maps of the two paradigms are less alike (r 0.46) than those of delta (0.83)
+    and beta (0.92), but the theta-alpha maps are alike (0.91). One of the two bands differs more than
+    the bands read against. Against the three high bands neither band differs more, in shape (their r
+    is 0.25 to 0.46) or in level (0.19 and 0.20 against 0.11 to 0.20), and in level neither differs more
+    than delta (0.30). Those readings are not reproduced. For the paper's authors, against which bands,
+    and in shape or in level, are the maps called different?
+  deviations:
+  - Assumed the first reading of the criterion, shape against delta and beta, since section 3.1 names
+    only theta-alpha and gamma1. The other three combinations of band set and measure are shown.
+  - The paper judges the figure by eye. The measure and cut-off are those of the claim's criterion.
+  - The mutual information estimator (O8), the place of the interval (O2) and the averaging of the spectrum
+    in a band are not given. Each was run in every reading and none changes the outcome.
+- claim: fig5-lda-patterns-differ
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig5-lda-patterns-differ
+  assumed: true
+  notes: All three pairs of maps correlate below 0.5 in all seven bands. Right and left hand maps correlate
+    at -0.21 to 0.22, and the idle map at -0.42 to -0.90 with either. Every label, interval and scaling
+    of the weights gives this, and so do the hands as the files name them (right against left 0.23 to
+    0.46). With the hands exchanged in S1 only, one band passes the cut-off (0.51) and the outcome is
+    partial. The hand maps are not stable. The same map correlates only 0.09 to 0.34 (right) and 0.16
+    to 0.52 (left) between two sessions, and 0.30 to 0.51 for idle. For the paper's authors, which hand
+    is Right_Wrist and which Left_Wrist in the files of bilateral sessions S1 to S4?
+  deviations:
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Movement labels (O1), the interval's place (O2), the averaging of the spectrum in a band and the scaling
+    of the weights are not given. Every reading was run and agrees.
+  - The paper judges the figure by eye. The measure and cut-off are those of the claim's criterion.
+- claim: fig5-idle-weights-opposite-sign
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig5-idle-weights-opposite-sign
+  notes: In every band most channels have an idle weight of the sign opposite to the right hand weight
+    (0.61 to 0.77 of channels) and to the left hand weight (0.75 to 0.88). All readings give this, whichever
+    way the hands are named.
+  deviations:
+  - The paper judges the figure by eye. The measure and cut-off are those of the claim's criterion.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Movement labels (O1), the interval's place (O2) and the scaling of the weights are not given; every
+    reading was run and agrees.
+- claim: fig6-lda-separates-states
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig6-lda-separates-states
+  notes: The states are further apart in the plane of the LDA outputs than in that of the low-level features
+    in all six sessions, 1.72 to 3.45 against 0.25 to 0.54 on training samples. The testing samples, to
+    which the filters were not fitted, and the unnormalised log power give six of six sessions too, under
+    every reading of the labels, the interval and the averaging of the spectrum. The training reading
+    favours the LDA outputs, which are fitted to the labels of those samples.
+  deviations:
+  - The paper judges the figure by eye. The measure and cut-off are those of the claim's criterion.
+  - The session and samples drawn are not named. All six sessions, training and testing samples were run
+    and agree.
+- claim: fig7-erd-theta-alpha-beta
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig7-erd-theta-alpha-beta
+  notes: During movement theta-alpha and beta power fall by 1.00 and 0.99 SD for ipsilateral and by 0.79
+    and 0.96 SD for contralateral movement (rank-sum p = 0.0002 each). They fall in 10 of 10 sessions
+    of each paradigm. All readings agree.
+  deviations:
+  - Tested over all ten sessions of each paradigm, where Figure 7 draws one unnamed session of each.
+  - The idle baseline is not given. All idle samples, and idle samples more than 6 s after a movement,
+    were run and agree.
+- claim: fig7-weak-ers-delta
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig7-weak-ers-delta
+  notes: Delta power rises by 0.33 SD during contralateral movement (p = 0.0002, 10 of 10 sessions) and
+    is smaller in size than the fall in theta-alpha and beta. For ipsilateral movement it does not rise
+    clearly (+0.03 SD, p = 0.9, 5 of 10 sessions). All readings give the partial outcome.
+  deviations:
+  - Tested over all ten sessions of each paradigm, where Figure 7 draws one unnamed session of each.
+  - Movement labels (O1), the interval's place (O2) and the idle baseline are not given; all were run
+    and none changes the outcome.
+- claim: fig7-ers-gamma-after-movement
+  outcome: not_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig7-ers-gamma-after-movement
+  notes: In the 3 s after movement none of the eight band and paradigm pairs rises significantly above
+    the other idle samples (-0.11 to +0.15 SD, all p at or above 0.3). No reading of label, window or
+    interval reaches the four pairs needed. Movements were also tested with pauses under 2 s merged, and
+    with only the ends that no movement follows within the window. The most any of these reaches is two
+    pairs of eight. This matters most for the speed labels, where 66 to 81% of the gaps between movements
+    are under 1 s before merging. A rise of another kind is there. After isolated movements gamma3 power
+    is 0.28 (ipsilateral) and 0.62 SD (contralateral) above idle at 2 s and still 0.08 and 0.24 SD above
+    it at 12 s, and against the movement itself gamma3 is higher by 0.63 and 0.57 SD (p = 0.002 and 0.0005)
+    in the 3 s after it. The rise lasts so long that the criterion's idle baseline contains it. In the
+    two sessions that match Figure 7, gamma3 rises by 0.29 and 0.57 SD. For the paper's authors, against
+    what baseline is the rise after movement measured?
+  deviations:
+  - Tested over all ten sessions of each paradigm, where Figure 7 draws one unnamed session of each.
+  - The baseline is the criterion's, idle samples outside the window after movement. The paper does not
+    give one. A comparison with the movement samples and the time course after isolated movements are
+    shown as variants.
+  - Movement labels (O1), the window (3 or 6 s), the interval's place (O2) and what counts as a movement's
+    end are not given. An end is a sample at which the label stops. Pauses under 2 s merged, and only
+    ends that no movement follows, were run as well, and none changes the outcome.
+- claim: fig8-contra-better-high-bands
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig8-contra-better-high-bands
+  assumed: true
+  notes: Contralateral decoding is significantly better from gamma1 (+0.16 in r, p = 0.0002), gamma2 (+0.07,
+    p = 0.02), gamma3 (+0.15, p = 2e-6) and hfECoG (+0.42, p = 3e-11). Pooled the difference is +0.20
+    (p = 1.5e-13), below the paper's bound of 0.001. With one value per session, two of the speed labels
+    or a coarse frequency grid not every band is significant and the outcome is partial. Recording quality
+    is a rival explanation. Mains interference is a median 2958 times its surroundings in the ipsilateral
+    and 104 times in the contralateral sessions, and against the three ipsilateral sessions where it is
+    below 200 only gamma3 (+0.06, p = 0.02) and hfECoG (+0.30, p = 7e-6) remain significantly better,
+    and gamma1 does not (-0.02, p = 0.8). The data do not show that the difference is one of hand. For
+    the paper's authors, how were movement samples labelled and at which frequencies was the AR spectrum
+    averaged in a band? Which test, and which unit, lies behind the p-value is also open.
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed that "the average of the power spectrum at seven frequency bands" (section 2.4.1) is the mean
+    of the AR spectrum over the whole band. Mains interference makes peaks that a coarse grid of frequencies
+    misjudges. The mean over 40 points per band is run as well.
+  - Assumed (O6) that each session and direction is a value, as Figure 11 plots them. One value per session
+    is run as well.
+  - Assumed the first reading of the criterion, a test in each of gamma1, gamma2, gamma3 and hfECoG (section
+    3.4). The three-band and pooled readings are shown.
+  - Open details O2, O3, O4 and the testing stretch were each run; none changes the outcome. The base
+    reading of each is given at the top of the notebook.
+- claim: fig8-ipsi-better-low-bands
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig8-ipsi-better-low-bands
+  assumed: true
+  notes: Ipsilateral decoding is better from theta-alpha (+0.075 in r, p = 0.001) and not significantly
+    from beta (+0.027, p = 0.2). Pooled, the difference is +0.051 (p = 0.0013), significant but above
+    the paper's bound of 0.001. The finding is not found with a centred interval or with random folds.
+    Recording quality may hide the difference in beta. Against the three ipsilateral sessions with little
+    mains interference both theta-alpha (+0.136, p = 4e-5) and beta (+0.106, p = 0.0005) are significantly
+    better for ipsilateral movement. For the paper's authors, where does the 1 s interval lie about the
+    sampling time and how were the ten folds formed?
+  deviations:
+  - Assumed (O2) that the 1 s interval ends at the sampling time t. Section 2.4.1 says only "at the sampling
+    time t from the 1-s time interval", and a decoder that runs as the data arrive can use no later sample.
+    An interval centred on t is run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Assumed the first reading of the criterion, a test in each band. The pooled test is shown.
+  - Open details O1, O4, O6, the testing stretch and the averaging of the spectrum in a band were each
+    run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig8-ipsi-best-bands
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig8-ipsi-best-bands
+  assumed: true
+  notes: For ipsilateral movement beta (mean r 0.74) is among the two best bands and above the median
+    band (p = 9e-6). Gamma2 (0.61) is itself the median band. The best band is theta-alpha (0.75). With
+    one value per session and the Friedman test beta is not significant (p = 0.058) and the outcome is
+    not reproduced. For the paper's authors, which test, and which unit, lies behind the p-value?
+  deviations:
+  - Assumed (O6) that each session and direction is a value, as Figure 11 plots them. One value per session
+    is run as well.
+  - Assumed the rank-sum test for the comparison with the median band, as named in the same paragraph.
+    Friedman with Tukey-Kramer is run as well.
+  - Open details O1, O2, O3, O4, the testing stretch and the averaging of the spectrum in a band were
+    each run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig8-contra-best-bands
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig8-contra-best-bands
+  assumed: true
+  notes: For contralateral movement gamma3 is the best band (mean r 0.74) and above the median band, theta-alpha
+    (0.67, p = 0.004), which is above the paper's bound of 0.0001. Gamma2 (0.68) is third, below beta,
+    and not significantly above the median (p = 0.94). With one value per session and the Friedman test
+    gamma3 is not significant either and the outcome is not reproduced. For the paper's authors, which
+    test, and which unit, lies behind the p-value?
+  deviations:
+  - Assumed (O6) that each session and direction is a value, as Figure 11 plots them. One value per session
+    is run as well.
+  - Assumed the rank-sum test for the comparison with the median band, as named in the same paragraph.
+    Friedman with Tukey-Kramer is run as well.
+  - The paper marks hfECoG as the median band; here theta-alpha is.
+  - Open details O1, O2, O3, O4, the testing stretch and the averaging of the spectrum in a band were
+    each run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig9a-ipsi-example
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig9a-ipsi-example
+  measured:
+  - 0.219
+  - 0.221
+  - 0.236
+  - 0.018
+  - 0.039
+  - 0.026
+  - 0.711
+  - 0.751
+  - 0.798
+  - 0.492
+  - 0.53
+  - 0.561
+  - 0.108
+  - 0.104
+  - 0.126
+  - 0.126
+  - 0.143
+  - 0.152
+  assumed: true
+  notes: One ipsilateral session matches the drawn trajectory (2018-05-03_(S5) from 10.91 min, largest
+    error 0.017 min, the next session 0.148 min). There the state-based method is better than PLSR on
+    all six comparisons, and 14 of the 18 printed values are within tolerance over the 3 min drawn. State-based
+    r is 0.71, 0.75 and 0.80, and PLSR r is 0.49, 0.53 and 0.56. All readings with block folds give the
+    partial outcome. With random folds state-based r falls to 0.40, 0.54 and 0.51, 5 of 18 values are
+    within tolerance and the claim is not reproduced. For the paper's authors, how were the ten folds
+    formed, and up to what order was the search run?
+  deviations:
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - The session is identified by its measured trajectory, as the criterion asks.
+  - Open details O1, O2, O4 and O5 and the stretch scored (3 or 5 min) were each run; none changes the
+    outcome.
+- claim: fig9b-contra-example
+  outcome: not_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig9b-contra-example
+  measured:
+  - 0.713
+  - 0.768
+  - 0.843
+  - 0.706
+  - 0.702
+  - 0.83
+  - -0.007
+  - 0.017
+  - -0.02
+  - 0.112
+  - 0.117
+  - 0.161
+  - 0.105
+  - 0.134
+  - 0.141
+  assumed: true
+  notes: One contralateral session matches the drawn trajectory (2018-04-12_(S4) from 11.52 min, largest
+    error 0.031 min, the next session 0.373 min). There 3 of 15 values are within tolerance, and PLSR
+    has the lower NRMS in X (0.105 against 0.112) and Z (0.141 against 0.161). PLSR does much better here
+    than printed (r 0.71, 0.70 and 0.83 against 0.55, 0.60 and 0.66), while the state-based r (0.71, 0.77
+    and 0.84) is below the printed 0.79, 0.81 and 0.90. With a height of 1 SD or the lowest speed for
+    movement, with a centred interval and with one of five seeds of random folds the outcome is partial.
+    For the paper's authors, how were movement samples labelled, where does the 1 s interval lie about
+    the sampling time, and how were the ten folds formed?
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed (O2) that the 1 s interval ends at the sampling time t. Section 2.4.1 says only "at the sampling
+    time t from the 1-s time interval", and a decoder that runs as the data arrive can use no later sample.
+    An interval centred on t is run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - The session is identified by its measured trajectory, as the criterion asks.
+  - Scored over the 3 min drawn. The 5 min of testing data were run as well and give the same outcome.
+  - Open details O4, O5, the testing stretch and the averaging of the spectrum in a band were each run;
+    none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig10-contra-reach-example
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig10-contra-reach-example
+  notes: Not tested. The figure names neither session nor reach and draws a short path without times.
+    Its 14 vertices, projected with the drawn axes, lie close to many contralateral reaches. The three
+    nearest in the testing data are 1.67, 1.97 and 2.18 points RMS away, where 8 points are 1 SD of height,
+    and the nearest of all (1.28) is a reach at 4.73 min, in the training data. The five nearest reaches
+    are all of session 2018-04-22_(S7), which may be the session drawn. Over its testing data the NRMS
+    in X, Y and Z is 0.117, 0.136 and 0.144 with the state-based method, 0.132, 0.178 and 0.174 with the
+    Kalman filter and 0.118, 0.142 and 0.154 with PLSR, so the state-based method is lowest in all three,
+    where the paper has PLSR lowest in Z. In the reach at 13.90 min the state-based method is lowest in
+    Y only, and in the reach at 14.27 min PLSR is lowest in X and Z. No reach stands out, so the claim
+    cannot be judged. For the paper's authors, which session and which reach does Figure 10 show, and
+    do the printed values cover that reach or the testing data?
+- claim: fig11ab-r-all-above-diagonal
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig11ab-r-all-above-diagonal
+  assumed: true
+  notes: The state-based method has the higher r in 118 of 120 comparisons. All 60 contralateral points
+    are above the diagonal, with 29 of 30 ipsilateral points against each of the Kalman filter and PLSR.
+    With movement labelled by speed at 0.5 or 1 SD per s it is 120 of 120. With random folds it is only
+    68 to 82 of 120 over the five seeds, with 7 to 14 of 30 ipsilateral points above the diagonal in each
+    comparison, and the claim is not reproduced. For the paper's authors, how were movement samples labelled
+    and how were the ten folds formed?
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Open details O2, O4, O5, the testing stretch and the averaging of the spectrum in a band were each
+    run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig11ab-nrms-below-diagonal
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig11ab-nrms-below-diagonal
+  notes: The state-based NRMS is lower in 30 and 28 of 30 ipsilateral points (Kalman, PLSR), which is
+    most of them. It is lower in 29 and 27 of 30 contralateral points, where the paper has all. All readings
+    give the partial outcome. With random folds the contralateral points are 30 and 28 to 29 of 30, and
+    the ipsilateral ones 24 to 27 and 18 to 21.
+  deviations:
+  - Open details O1 to O5 and the testing stretch were each run; none changes the outcome. The order is
+    searched up to the number of inputs for PCA, and for PLS until the error has clearly passed its lowest
+    point. The paper does not say how far it searched.
+- claim: fig12-ipsi-performance
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig12-ipsi-performance
+  measured:
+  - 0.739
+  - 0.61
+  - 0.624
+  assumed: true
+  notes: Mean r is 0.739 with the state-based method, 0.610 with the Kalman filter and 0.624 with PLSR,
+    against 0.76, 0.66 and 0.63. All readings with block folds are within tolerance. With random folds
+    the state-based method reaches 0.58 to 0.60, out of tolerance and no better than the other two (0.60
+    each), and the claim is not reproduced. The SD over sessions and directions is 0.09 to 0.11, larger
+    than the paper's 0.07 to 0.08. For the paper's authors, how were the ten folds formed, and up to what
+    order was the search run?
+  deviations:
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Open details O1, O2, O4 and O5 and the testing stretch were each run; none changes the outcome.
+- claim: fig12-ipsi-improvement
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig12-ipsi-improvement
+  measured:
+  - 0.129
+  - 0.116
+  assumed: true
+  notes: The state-based method raises r by 0.129 over the Kalman filter (p = 9e-9) and by 0.116 over
+    PLSR (p = 3e-6). Both are significant and below the paper's bound of 0.0001. The first gain is more
+    than the paper's 0.10 and the second less than its 0.13, each by more than the tolerance. With a centred
+    interval both are within tolerance. With random folds there is no gain (-0.015 and -0.009, and none
+    under any of five seeds) and the claim is not reproduced. For the paper's authors, where does the
+    1 s interval lie about the sampling time and how were the ten folds formed?
+  deviations:
+  - Assumed (O2) that the 1 s interval ends at the sampling time t. Section 2.4.1 says only "at the sampling
+    time t from the 1-s time interval", and a decoder that runs as the data arrive can use no later sample.
+    An interval centred on t is run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Open details O1, O4, O5, O6, O7, the testing stretch and the averaging of the spectrum in a band were
+    each run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig12-contra-performance
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig12-contra-performance
+  measured:
+  - 0.767
+  - 0.699
+  - 0.721
+  assumed: true
+  notes: Mean r is 0.767 with the state-based method and 0.699 with the Kalman filter, within tolerance
+    of 0.78 and 0.73. PLSR reaches 0.721, above the paper's 0.62 by more than the tolerance. With random
+    folds PLSR gives 0.689, just inside the tolerance, and all three match. For the paper's authors, how
+    were the ten folds formed?
+  deviations:
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Open details O1, O2, O4, O5, the testing stretch and the averaging of the spectrum in a band were
+    each run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig12-contra-improvement
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig12-contra-improvement
+  measured:
+  - 0.067
+  - 0.046
+  notes: The state-based method raises r by 0.067 over the Kalman filter (p = 3e-14) and by 0.046 over
+    PLSR (p = 0.0003). Both are significant and below the paper's bound of 0.001, but the gain over PLSR
+    is under a third of the paper's 0.16, because PLSR does better here. All readings give the partial
+    outcome.
+  deviations:
+  - Open details O1 to O7 and the testing stretch were each run; none changes the outcome. The p-values
+    given are for values per session and direction with Friedman and Tukey-Kramer.
+- claim: fig12-unilateral-nrms
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig12-unilateral-nrms
+  measured:
+  - 0.133
+  - 0.133
+  assumed: true
+  notes: The state-based NRMS is 0.133 for both ipsilateral (SD 0.06) and contralateral movement (SD 0.02),
+    within tolerance of 0.12. All readings with block folds agree. With random folds it is 0.156 and 0.143,
+    both out of tolerance, and the claim is not reproduced. For the paper's authors, how were the ten
+    folds formed, and up to what order was the search run?
+  deviations:
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Open details O1, O2 and O4 and the testing stretch were each run; none changes the outcome.
+- claim: fig12-unilateral-nrms-improvement
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig12-unilateral-nrms-improvement
+  assumed: true
+  notes: The state-based NRMS is lower than that of both methods in both paradigms, by 0.055 and 0.018
+    for ipsilateral (p = 6e-13 against Kalman, 0.0014 against PLSR) and by 0.022 and 0.007 for contralateral
+    movement (p = 9e-12 and 0.0055). With one value per session, with rank-sum tests or with random folds
+    not all four comparisons are significant and the outcome is partial. For the paper's authors, how
+    were the ten folds formed? Which test, and which unit, lies behind the p-value is also open.
+  deviations:
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Assumed (O6, O7) that each session and direction is a value, as Figure 11 plots them, and that three
+    or more methods are compared by the Friedman test followed by Tukey-Kramer (Results, paragraph 2).
+    One value per session and pairwise rank-sum tests are run as well.
+  - Open details O1, O2, O4, O5, the testing stretch and the averaging of the spectrum in a band were
+    each run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: ipsi-contra-no-difference
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:ipsi-contra-no-difference
+  assumed: true
+  notes: No difference is found between contralateral and ipsilateral movement in r (0.767 against 0.739,
+    p = 0.41) or NRMS (0.133 against 0.133, p = 0.15). With a centred interval (p = 0.003) or random folds
+    (p = 0.0001) r differs and the outcome is partial. For the paper's authors, where does the 1 s interval
+    lie about the sampling time and how were the ten folds formed?
+  deviations:
+  - Assumed (O2) that the 1 s interval ends at the sampling time t. Section 2.4.1 says only "at the sampling
+    time t from the 1-s time interval", and a decoder that runs as the data arrive can use no later sample.
+    An interval centred on t is run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Open details O1, O4, O6, the testing stretch and the averaging of the spectrum in a band were each
+    run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig13-bilateral-example
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig13-bilateral-example
+  measured:
+  - 0.128
+  - 0.137
+  - 0.129
+  - 0.149
+  - 0.12
+  - 0.077
+  - 0.578
+  - 0.712
+  - 0.757
+  - 0.583
+  - 0.854
+  - 0.914
+  assumed: true
+  notes: One bilateral session matches the drawn trajectories (2018-07-12_(S1) from 9.51 min, largest
+    error 0.039 min, the next session 0.144 min), with the hands named the other way round in the file.
+    With the figure's hands, 7 of 12 values are within tolerance over the stretch drawn. The hand drawn
+    as left reaches r 0.58, 0.85 and 0.91, and the hand drawn as right 0.58, 0.71 and 0.76. Over the whole
+    testing data, with two of the speed labels and with random folds fewer than six match. With the hands
+    as the file names them 3 of 12 match. For the paper's authors, how were movement samples labelled
+    and how were the ten folds formed?
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - The hands are matched to Figure 13 by their trajectories, which exchanges the file's Right_Wrist and
+    Left_Wrist.
+  - The stretch drawn runs 0.11 min past minute 12, the end of the assumed testing data, and that part
+    is not scored.
+  - Assumed the values cover the stretch drawn. The 4 min of testing data are run as well.
+  - Open details O2, O4, all data after training for testing, the averaging of the spectrum in a band
+    and the scaling of the LDA outputs were each run; none changes the outcome. The base reading of each
+    is given at the top of the notebook.
+- claim: fig11c-bilateral-better-than-others
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig11c-bilateral-better-than-others
+  assumed: true
+  notes: Over both hands the state-based method is better than PLSR (r +0.116, p = 9e-8; NRMS lower by
+    0.015, p = 1e-4) and than the Kalman filter (r +0.117, p = 2e-7; NRMS lower by 0.037, p = 6e-16).
+    These are below the paper's bounds of 0.01 and 0.0001. It is better at 33 to 36 of 36 points. Only
+    one value per session with rank-sum tests loses a comparison, NRMS against PLSR. For the paper's authors,
+    which test, and which unit, lies behind the p-value?
+  deviations:
+  - Assumed (O6, O7) that each session and direction is a value, as Figure 11 plots them, and that three
+    or more methods are compared by the Friedman test followed by Tukey-Kramer (Results, paragraph 2).
+    One value per session and pairwise rank-sum tests are run as well.
+  - Open details O1, O2, O3, O4, O5, the testing stretch, the averaging of the spectrum in a band and
+    the scaling of the LDA outputs were each run; none changes the outcome. The base reading of each is
+    given at the top of the notebook.
+- claim: fig14-right-hand-performance
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig14-right-hand-performance
+  measured:
+  - 0.478
+  - 0.548
+  - 0.688
+  - 0.133
+  - 0.125
+  - 0.133
+  assumed: true
+  notes: The right hand is decoded with r 0.478, 0.548 and 0.688 and NRMS 0.133, 0.125 and 0.133 in X,
+    Y and Z. Five of the six are within tolerance. The r in X is 0.122 below the paper's 0.60, where 0.11
+    is allowed. The outcome depends on which hand is which in sessions S1 to S4. With the hands as the
+    files name them, or exchanged in S1 only, all six match (r 0.542, 0.596 and 0.752 under the files'
+    names) and the claim is reproduced. With the hands exchanged in S1, S3 and S4 five match. A constant
+    term also gives all six, and movement labelled by speed at 0.5 or 1 SD per s gives two, which is not
+    reproduced, as does one of five seeds of random folds. For the paper's authors, which hand is Right_Wrist
+    and which Left_Wrist in the files of bilateral sessions S1 to S4? Also, how were movement samples
+    labelled, how were the ten folds formed, and does the state model have a constant term?
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Assumed (O4) no constant term in the state models, as equation 10 is printed. A constant is run as
+    well.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Open details O2, the testing stretch, the averaging of the spectrum in a band and the scaling of the
+    LDA outputs were each run; none changes the outcome. The base reading of each is given at the top
+    of the notebook.
+- claim: fig14-left-hand-performance
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig14-left-hand-performance
+  measured:
+  - 0.571
+  - 0.657
+  - 0.778
+  - 0.133
+  - 0.132
+  - 0.129
+  assumed: true
+  notes: The left hand is decoded with r 0.571, 0.657 and 0.778 and NRMS 0.133, 0.132 and 0.129 in X,
+    Y and Z. Five of the six are within tolerance. The NRMS in Y is 0.132 against the paper's 0.11, where
+    0.02 is allowed. Every reading of the method gives five of six. With the hands as the files name them
+    (r 0.507, 0.609 and 0.714), or exchanged in S1 only or in S1, S3 and S4, all six match and the claim
+    is reproduced. For the paper's authors, which hand is Right_Wrist and which Left_Wrist in the files
+    of bilateral sessions S1 to S4?
+  deviations:
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Open details O1, O2, O3, O4, the testing stretch, the averaging of the spectrum in a band and the
+    scaling of the LDA outputs were each run; none changes the outcome. The base reading of each is given
+    at the top of the notebook.
+- claim: fig14-average-performance
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig14-average-performance
+  measured:
+  - 0.571
+  - 0.669
+  - 0.13
+  - 0.131
+  assumed: true
+  notes: Averaged over directions, r is 0.571 for the right and 0.669 for the left hand and NRMS is 0.130
+    and 0.131, all within tolerance of 0.67, 0.66, 0.12 and 0.13. The right hand is 0.10 below the paper.
+    With the hands as the files name them r is 0.630 and 0.610, and all four match for every way of naming
+    the hands. A height of 0.25 SD or speeds of 0.5 and 1 SD per s for movement, later testing data and
+    random folds put the right hand's r out of tolerance and give partial outcomes. For the paper's authors,
+    which hand is Right_Wrist and which Left_Wrist in the files of bilateral sessions S1 to S4? Also,
+    how were movement samples labelled, how were the ten folds formed, and which minutes of the longer
+    recordings were tested?
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed (O3) that the ten folds are contiguous blocks, since neighbouring 1 s intervals overlap by
+    900 ms and random folds put near copies of a test sample in the training folds. Random folds are run
+    as well. The order is searched up to the number of inputs for PCA, and for PLS until the error has
+    clearly passed its lowest point. The paper does not say how far it searched.
+  - Assumed that the testing data are minutes 10 to 15 (unilateral) and 8 to 12 (bilateral), as section
+    2.2 describes sessions of 15 and 12 min. The recordings are longer. The last 5 or 4 min of the recording,
+    and all of it after the training data, are run as well.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Open details O2, O4, the averaging of the spectrum in a band and the scaling of the LDA outputs were
+    each run; none changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig14-right-hand-improvement
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig14-right-hand-improvement
+  measured:
+  - 0.115
+  - 0.115
+  - 0.03
+  - 0.013
+  notes: For the right hand the state-based method raises r by 0.115 over the Kalman filter (p = 0.0007)
+    and 0.115 over PLSR (p = 0.0004) and lowers NRMS by 0.030 (p = 2e-8) and 0.013 (p = 0.0044). All four
+    have the stated sign and are significant, and the bound of 0.001 for r is met. Both gains in r (paper
+    0.14 and 0.15) and the NRMS reduction from Kalman (paper 0.10) are too small. All readings give the
+    partial outcome, whichever way the hands are named.
+  deviations:
+  - Open details O1 to O7, the testing stretch and the scaling of the LDA outputs were each run; none
+    changes the outcome. The p-values given are for values per session and direction with Friedman and
+    Tukey-Kramer.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+- claim: fig14-left-hand-improvement
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig14-left-hand-improvement
+  measured:
+  - 0.119
+  - 0.118
+  - 0.044
+  - 0.017
+  assumed: true
+  notes: For the left hand the state-based method raises r by 0.119 over the Kalman filter (p = 0.0002)
+    and 0.118 over PLSR (p = 0.0002) and lowers NRMS by 0.044 (p = 2e-8) and 0.017 (p = 0.021). All four
+    are significant, and the bound of 0.001 for r is met. The gain in r over Kalman (paper 0.14) and the
+    NRMS reduction from it (paper 0.08) are smaller than the paper's by more than the tolerance; the two
+    differences from PLSR are within it. With one value per session and rank-sum tests none is significant
+    and the claim is not reproduced. Every other reading, the naming of the hands included, gives the
+    partial outcome. For the paper's authors, which test, and which unit, lies behind the p-values?
+  deviations:
+  - Assumed (O6, O7) that each session and direction is a value, as Figure 11 plots them, and that three
+    or more methods are compared by the Friedman test followed by Tukey-Kramer (Results, paragraph 2).
+    One value per session and pairwise rank-sum tests are run as well.
+  - Open details O1 to O5, the testing stretch and the scaling of the LDA outputs were each run; none
+    changes the outcome.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+- claim: left-right-hand-no-difference
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:left-right-hand-no-difference
+  assumed: true
+  notes: The left hand is decoded with a higher r than the right (0.669 against 0.571, p = 0.031), and
+    NRMS does not differ (0.131 against 0.130, p = 0.80). The paper finds no difference. The outcome depends
+    on which hand is which in sessions S1 to S4. With the hands as the files name them (0.610 against
+    0.630, p = 0.53), or exchanged in S1 only (p = 0.78), no difference is found and the claim is reproduced.
+    With the hands exchanged in S1, S3 and S4 r differs (p = 0.014). One value per session (p = 0.078)
+    and a speed of 2 SD per s for movement (p = 0.10) also find no difference. For the paper's authors,
+    which hand is Right_Wrist and which Left_Wrist in the files of bilateral sessions S1 to S4? Also,
+    how were movement samples labelled? Which test, and which unit, lies behind the p-value is also open.
+  deviations:
+  - Assumed (O1) that a sample is movement while the hand's height is more than 0.5 session SD above its
+    median, that is from leaving the rest position to returning to it. The paper gives no rule. Its Figure
+    2 treats Resting as a phase of its own and the dashed lines of Figure 7 enclose whole excursions.
+    Heights of 0.25 and 1 SD and a speed rule at 0.5, 1 and 2 SD per s are run as well.
+  - Assumed (O6) that each session and direction is a value, as Figure 11 plots them. One value per session
+    is run as well.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Open details O2, O3, O4, the testing stretch, the averaging of the spectrum in a band and the scaling
+    of the LDA outputs were each run; none changes the outcome. The base reading of each is given at the
+    top of the notebook.
+- claim: fig15-right-hand-lda-pls-better
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig15-right-hand-lda-pls-better
+  measured:
+  - 0.248
+  - 0.416
+  - 0.018
+  - 0.025
+  assumed: true
+  notes: For the right hand LDA+PLS raises r by 0.248 over PLS (p = 0.0004) and 0.416 over PCA (p = 7e-10)
+    and lowers NRMS by 0.018 (p = 0.001) and 0.025 (p = 4e-9). All four have the stated sign and are significant.
+    Both gains in r are larger than the paper's 0.18 and 0.35 and the NRMS reduction from PCA is smaller
+    than its 0.04, each by more than the tolerance. The bound of 0.0001 for r is met against PCA only.
+    With the hands as the files name them all four are within tolerance (0.173, 0.320, 0.022 and 0.033)
+    and the claim is reproduced. Every other reading gives the partial outcome. For the paper's authors,
+    which hand is Right_Wrist and which Left_Wrist in the files of bilateral sessions S1 to S4?
+  deviations:
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Open details O1, O2, O3, O4, O6, O7, the testing stretch, the averaging of the spectrum in a band,
+    the scaling of the LDA outputs and the components used for the state under PCA were each run; none
+    changes the outcome. The base reading of each is given at the top of the notebook.
+- claim: fig15-left-hand-lda-pls-better
+  outcome: partially_reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig15-left-hand-lda-pls-better
+  measured:
+  - 0.147
+  - 0.282
+  - 0.022
+  - 0.036
+  assumed: true
+  notes: For the left hand LDA+PLS raises r by 0.147 over PLS (p = 0.001) and 0.282 over PCA (p = 4e-9)
+    and lowers NRMS by 0.022 (p = 0.0004) and 0.036 (p = 8e-9). All are significant, and the bound of
+    0.01 for r is met. Both gains in r are smaller than the paper's 0.25 and 0.36 by more than the tolerance,
+    and both NRMS differences are within it. With one value per session and rank-sum tests the claim is
+    not reproduced. Every other reading gives the partial outcome. With the hands as the files name them
+    the gains in r are 0.222 and 0.378, nearer the paper's. For the paper's authors, which test, and which
+    unit, lies behind the p-values? Also, which hand is Right_Wrist and which Left_Wrist in the files
+    of bilateral sessions S1 to S4?
+  deviations:
+  - Assumed (O6, O7) that each session and direction is a value, as Figure 11 plots them, and that three
+    or more methods are compared by the Friedman test followed by Tukey-Kramer (Results, paragraph 2).
+    One value per session and pairwise rank-sum tests are run as well.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+  - Open details O1, O2, O3, O4, the testing stretch, the averaging of the spectrum in a band, the scaling
+    of the LDA outputs and the components used for the state under PCA were each run; none changes the
+    outcome. The base reading of each is given at the top of the notebook.
+- claim: fig15-lda-pca-no-difference
+  outcome: reproduced
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: claim:fig15-lda-pca-no-difference
+  notes: LDA+PLS and LDA+PCA do not differ significantly for either hand. For the right hand r is higher
+    by 0.063 (p = 0.49) and NRMS lower by 0.006 (p = 0.49), and for the left hand by 0.020 (p = 0.21)
+    and 0.003 (p = 0.27). All readings agree, whichever way the hands are named. The paper's p > 0.5 holds
+    for none of the four.
+  deviations:
+  - Open details O1 to O4, O6 and O7 were each run; none changes the outcome.
+  - Assumed that the hand names in the files of bilateral sessions S1 to S4 are exchanged. A decoder that
+    tells the two hands apart from the ECoG works between S1 to S4 and between S5 and S6 and fails below
+    chance across the two groups, and one trained on the unilateral sessions agrees with the names in
+    S5 and S6. Figure 13 exchanges S1 as well. The names as the files give them, S1 alone exchanged, and
+    S1, S3 and S4 exchanged are run as well. The split stays when the two hands are matched for the height
+    and speed of their movements.
+findings:
+- kind: metadata_error
+  statement: The names of the two hands in Motion.mat are not consistent between the six bilateral sessions.
+    In 2018-07-12_(S1), 2018-07-19_(S2), 2018-07-26_(S3) and 2018-08-14_(S4) Right_Wrist and Left_Wrist
+    are exchanged against 2018-09-27_(S5) and 2018-10-04_(S6). A classifier that tells which hand moves
+    from the ECoG, trained in one session and tested in another, has a balanced accuracy of 0.65 to 0.81
+    among S1 to S4 and 0.65 to 0.72 between S5 and S6, but 0.20 to 0.38 across the two groups, below the
+    chance level of 0.5, so it finds the other hand. Trained on the right hand of the ipsilateral and
+    the left hand of the contralateral sessions, it agrees with the names in S5 and S6 (0.59 and 0.66)
+    and not in S1 to S4 (0.30 to 0.40), so the names in S1 to S4 are the likely wrong ones. This second
+    test is weaker. When movement is labelled by speed and only unilateral sessions with little mains
+    interference are used, S1, S3 and S4 score 0.52 to 0.53, which no longer points to them. The size
+    of the movements does not explain the split. With the two hands matched for height and speed the accuracy
+    is 0.69 to 0.81 among S1 to S4, 0.65 to 0.74 between S5 and S6 and 0.19 to 0.35 across the groups,
+    and the unilateral sessions agree with the names in S5 and S6 (0.66 each) and not in S1 to S4 (0.27
+    to 0.41), also with speed labels and the cleaner sessions (0.60 and 0.61 against 0.39 to 0.43). Two
+    more signs agree. The paper's Figure 13, which S1 matches from 9.51 min with a largest error of 0.039
+    min in eight peak times, draws the hands the other way round, and in S1, S3 and S4 the direction of
+    Y in reaches is the reverse of that in the unilateral sessions. Nothing in the files or the description
+    says so. Results per hand that pool the six sessions mix the two hands.
+  severity: critical
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-bilateral-hands
+- kind: metadata_error
+  statement: The direction of Y differs between sessions. In ipsilateral session 2018-05-03_(S3) Y rises
+    to between 3.4 and 3.8 SD in the four reaches that Figure 7(a) draws falling to about -3.5 to -4,
+    and the other nine ipsilateral sessions have Y falling. In bilateral sessions 2018-07-19_(S2) and
+    2018-09-27_(S5) Y rises for both hands, where the other sessions have opposite signs for the two.
+    The description names the axis right-left and does not say which way is positive. Decoding within
+    a session is not affected; pooling Y over sessions is.
+  severity: major
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-y-axis-sign
+- kind: metadata_insufficient
+  statement: The files and description give no electrode positions, no channel order and no unit for the
+    ECoG. The channel order is consistent with the numbering of Figure 1(c) of the paper, since signal
+    correlation falls with distance on that layout (rank correlation -0.739, the lowest of 2500 random
+    orders being -0.132, printed by the cell tagged finding-electrode-order). The variables are named
+    ECoG_time, Motion_time, Right_Wrist and Left_Wrist where the description has ECoGtime, Motiontime,
+    Right_wrist and Left_wrist.
+  severity: minor
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-description
+- kind: metadata_error
+  statement: The description gives 15 min for unilateral and 12 min for bilateral sessions. The recordings
+    last 15.12 to 17.23 min and 12.58 to 17.07 min, four of the six bilateral ones more than 16 min. It
+    is not said which part the paper used, so its testing data cannot be placed exactly.
+  severity: minor
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-session-length
+- kind: other
+  about: data
+  statement: In six of the ten ipsilateral sessions, 2018-04-29_(S2) and 2018-05-03_(S4) to 2018-05-10_(S8),
+    1.9 to 13.3% of samples have at least one channel at the limit of the recorder (3413 in the file's
+    units), mostly channel 7. A common average reference spreads these samples to all channels. Neither
+    the description nor the paper mentions it.
+  severity: minor
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-saturation
+- kind: other
+  about: data
+  statement: The ECoG holds mains interference that neither the description nor the paper mentions. Power
+    at 50 Hz, on the border of the paper's gamma1 and gamma2 bands, is 10 to 7522 times that beside it,
+    with harmonics at 100 and 150 Hz. It is much stronger in ipsilateral (median 2958) than in contralateral
+    (104) or bilateral sessions (97), so comparisons of high bands between the paradigms are confounded
+    unless it is removed, and an AR spectrum sampled at a few frequencies misjudges it.
+  severity: minor
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-mains-noise
+- kind: other
+  about: data
+  statement: Wrist positions are described as sampled at 50 Hz, but the time steps range from 3 to 249
+    ms (median 20), so Motion_time must be used and not the sampling rate. The motion record runs 1.8
+    to 7.0 s past the end of the ECoG.
+  severity: minor
+  notebook: reproduce_farrokhi_2020.ipynb
+  output: finding-motion-sampling
+- kind: methods_unavailable
+  statement: No code is linked and the paper does not say how samples were labelled idle or movement,
+    on which the state-based decoder, the LDA filters and the power changes depend. By what rule and threshold
+    was it done, and how were samples labelled in which both hands move?
+- kind: methods_unavailable
+  statement: Several details of the decoders are not given. Where does the 1 s interval lie about the
+    sampling time, how were the ten cross-validation folds formed and what was the highest order searched,
+    does each state's linear model have a constant term, are the LDA outputs scaled before PLS and PCA,
+    and which minutes of recordings longer than 15 and 12 min were used for testing? The answer on folds
+    matters. In unilateral sessions blocks choose a median order of 7 for the position and random folds
+    87 (contralateral) and 120 (ipsilateral), and with random folds the state-based method loses its advantage
+    in r in ipsilateral movement, while its NRMS stays below the Kalman filter's. At which frequencies
+    is the AR spectrum averaged, and was the 50 Hz interference removed?
+- kind: methods_unavailable
+  statement: The Kalman filter is given by a reference only. Is its state position alone or position,
+    velocity and acceleration, and is there one filter per direction or one for all?
+- kind: methods_unavailable
+  statement: The paper names a rank-sum test and a Friedman test with Tukey-Kramer, but for most p-values
+    not which was used, nor whether a value is a session or a session and direction, nor what the values
+    after the plus-minus sign are. With one value per session several comparisons of 3.5.2 lose significance.
+- kind: methods_unavailable
+  statement: The estimator of the mutual information of Figure 4, and the samples it was computed on,
+    are not given.
+- kind: methods_unavailable
+  statement: The sessions of Figures 6, 7, 9, 10 and 13 are not named. Figures 7(a), 7(b), 9(a), 9(b)
+    and 13 could be matched to 2018-05-03_(S3), 2018-05-31_(S10), 2018-05-03_(S5), 2018-04-12_(S4) and
+    2018-07-12_(S1) by their trajectories. Which session and reach does Figure 10 show? The baseline of
+    the power changes in Figure 7 is not given either; power after movement stays raised for many seconds,
+    so the choice decides whether a rise is found.
+- kind: paper_inconsistency
+  statement: Values given for the same analysis differ. For the left hand, r in Z is 0.75 with a spread
+    of 0.07 on Figure 14 and 0.77 with 0.09 on Figure 15 (both 3.5.2). The bound for LDA+PLS against PLS
+    and PCA is p < 0.001 in 4.2 and p < 0.01 for the left hand's r in 3.5.2. The bound for the state-based
+    method in bilateral movement is p < 0.01 in 4.1 and p < 0.05 for NRMS in 3.5.2. Section 3.1 calls
+    the information maps of theta-alpha and gamma1 different between paradigms, and 4.4 those of delta,
+    theta-alpha, beta and gamma1.
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the first run, the executed notebook with the conclusions and summary removed,
+    the helper modules and the claims file, with the paper under paper/.
+  results:
+  - claim: fig4-informative-sites-low-bands
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: 10/10 pairs, but gamma1 is marginal (region/outside 1.04 and 1.05). Region reading
+      (b) gives 8/10; 8 bins and the centred window give 9/10.'
+    response: No change of outcome.
+  - claim: fig4-high-bands-widespread
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: high-band coverage exceeds low-band in both paradigms (0.98 vs 0.61; 0.89 vs 0.45)
+      under every reading.'
+    response: No change of outcome.
+  - claim: fig4-ipsi-contra-maps-differ
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 31: against delta and beta, by shape, only gamma1 differs more (r 0.46; theta-alpha
+      0.91). The other three contrast/measure combinations give not_reproduced.'
+    response: No change of outcome.
+  - claim: fig5-lda-patterns-differ
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: 7/7 bands with all correlations below 0.5. Unit-norm weights and the high threshold
+      give 6/7.'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base (see fig14-right-hand-performance),
+      and the files' names and two other exchanges are shown as readings. The outcome rests on the hands,
+      as exchanging S1 alone gives 6 of 7 bands. Unit-norm weights and the high threshold now give 7 of
+      7.
+  - claim: fig5-idle-weights-opposite-sign
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: opposite-sign fraction is above 0.5 in 7/7 bands under all readings.'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base; every naming
+      of the hands gives the same outcome.
+  - claim: fig6-lda-separates-states
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: 6/6 sessions, including on testing samples (LDA 1.32–1.99, low-level 0.23–0.52).'
+    response: No change of outcome.
+  - claim: fig7-erd-theta-alpha-beta
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: 4/4 falls, −0.79 to −1.00 z, p=0.0002, in all readings.'
+    response: No change of outcome.
+  - claim: fig7-weak-ers-delta
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 45: contralateral +0.33 (p=0.0002), ipsilateral +0.03 (p=0.9).'
+    response: No change of outcome.
+  - claim: fig7-ers-gamma-after-movement
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 47: 0/8 in the base, at most 1/8 in any reading. Rests on how "movement end" is detected
+      (B2). Nothing merges brief dips or sets a minimum duration. No test was run on isolated or merged
+      movements, so not_reproduced is less secure than its uniform rows suggest.'
+    response: No change of outcome. The test was repeated with pauses under 2 s merged and with only the
+      ends that no movement follows within the window, for the base and the speed labels. At most 2 of
+      the 8 pairs rise, where four are needed. The number of ends per session and the gaps between movements
+      are printed. The conclusion says the speed labels are fragmented before merging and that a rise
+      is seen after isolated movements against another baseline.
+  - claim: fig8-contra-better-high-bands
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: all four bands p≤0.02 with session × direction units. Per-session units fail for
+      gamma2 (p=0.2). p<0.001 is not reached for gamma2. Confounded (B3). The criterion is met, but the
+      result cannot be attributed to the hand used. This must accompany the outcome.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. All five seeds agree with the base. The confound with mains interference
+      stays in the conclusion, the notes and the summary beside the outcome, and the result with one value
+      per session is given.
+  - claim: fig8-ipsi-better-low-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 53: theta-alpha p=0.001, beta p=0.2. The pooled test gives reproduced; centred window
+      and random folds give not_reproduced.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They still give not_reproduced.
+  - claim: fig8-ipsi-best-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 55: beta is in the top two and above the median band (p=9e-6). Gamma2 is itself the
+      median band.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. All five seeds give the outcome of the base.
+  - claim: fig8-contra-best-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 57: gamma3 is best (p=0.004). Gamma2 is third and does not differ from the median band
+      (p=0.94).'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. All five seeds give the outcome of the base.
+  - claim: fig9a-ipsi-example
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cells 9, 60: session S5 matches uniquely (0.017 min; next 0.148). The state-based method
+      wins all six comparisons, with 14/18 values within tolerance.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now give not_reproduced (5 of 18 values), so the outcome is
+      marked as resting on an assumption, the block folds.
+  - claim: fig9b-contra-example
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 62: 3/15 values. State-based NRMS is worse than PLSR in X (0.112 vs 0.105) and Z (0.161
+      vs 0.141). Four readings give partial.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. One of five seeds gives partial. The height of the measured hand
+      at the peak times of the figure is now printed.
+  - claim: fig10-contra-reach-example
+    agrees: true
+    outcome: blocked
+    reason: The archive has no reach or trial labels, and the path match is not unique (cell 65). See
+      B6 for a part that could be tested.
+    response: No change, blocked stands. The NRMS of the three decoders for S7 is now printed over all
+      testing data and for the reaches at 13.90 and 14.27 min. None matches the figure's order of methods,
+      and the notes say so.
+  - claim: fig11ab-r-all-above-diagonal
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 68: 118/120, at least 29/30 per panel. Two speed-label readings give 120/120.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now give not_reproduced (68 to 82 of 120), which the notes
+      report.
+  - claim: fig11ab-nrms-below-diagonal
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 70: contralateral 29/30 and 27/30, where all 30 are required. O3b is the only dissenting
+      reading, so the "rests on the base reading" label depends on it, and the unilateral O3b rows are
+      truncated at the limit of 40.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now give partial like the base, as some contralateral points
+      against PLSR lie above the diagonal. No reading differs any more, so the outcome is no longer marked
+      as resting on an assumption.
+  - claim: fig12-ipsi-performance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 72: 0.739, 0.610, 0.624 against 0.76, 0.66, 0.63; all readings agree.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now give not_reproduced (state-based r 0.58 to 0.60), so the
+      outcome is marked as resting on the block folds.
+  - claim: fig12-ipsi-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 74: gains +0.129 and +0.116, both significant. The Kalman gain and, just barely, the
+      PLSR gain are outside tolerance.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now show no gain and give not_reproduced, which the notes
+      report.
+  - claim: fig12-contra-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 76: state-based 0.767 and Kalman 0.699 fit. PLSR 0.721 is outside 0.62±0.08. O3b is
+      the only dissenting reading, so the "rests on the base reading" label depends on it, and the unilateral
+      O3b rows are truncated at the limit of 40.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. PLSR then gives 0.689 and all three values stay within tolerance,
+      so the dissenting reading holds without the limit.
+  - claim: fig12-contra-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 78: +0.067 and +0.046 against 0.05 and 0.16; both positive and significant.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. All five seeds agree with the base.
+  - claim: fig12-unilateral-nrms
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 80: 0.133 and 0.133 against 0.12±0.03 and 0.12±0.02. The O3b contralateral NRMS (0.142)
+      passes only through rounding.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. The rounding before the tolerance check is removed. Random folds
+      now give not_reproduced (0.156 and 0.143), so the outcome is marked as resting on the block folds.
+  - claim: fig12-unilateral-nrms-improvement
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 82: 4/4 in the base. The other three unit/test choices give 2/4 or 3/4.'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now give partial. The results with one value per session are
+      in the notes.
+  - claim: ipsi-contra-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 84: r p=0.41, NRMS p=0.15. The centred window finds a difference in r (p=0.003).'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. They now find a difference in r (p = 0.0001) and give partial,
+      which the notes report.
+  - claim: fig13-bilateral-example
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 89: 7/12, but only after exchanging the file''s hand names (B1). The 4 min window gives
+      1/12. The Figure 13 stretch runs to about 12.11 min, slightly past the base window. That rules out
+      "last 4 min" for S1 but does not confirm 8-12 min.'
+    response: No change of outcome. The measured heights of both hands at the peak times of the figure
+      are now printed. The exchange of S1 is now used for every claim per hand. The testing window stays
+      an assumption.
+  - claim: fig11c-bilateral-better-than-others
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 87: better on both measures against both methods. Per-session rank-sum gives partial
+      (NRMS against PLSR, p=0.073).'
+    response: No change of outcome. The search for the order no longer stops at 40 (PLS) or 100 (PCA),
+      and random folds were run again. The claim pools both hands, so their names do not matter.
+  - claim: fig14-right-hand-performance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 91: 6/6. The two other test windows, and exchanged hands, give 5/6. With S1, S3 and
+      S4 exchanged, three outcomes drop from reproduced to partial, this one, left-right-hand-no-difference
+      and fig15-right-hand-lda-pls-better. For S3 and S4 the evidence is only the sign of Y. That is weak,
+      because ipsilateral S3 has a reversed Y with one hand recorded. Exchanging S1 alone was not run.
+      Using all data after training lowers both fig14 single-hand performance claims to partial. This
+      is disclosed as an assumption.'
+    response: Outcome changed from reproduced to partially_reproduced. S1 alone was run exchanged, as
+      asked. For independent evidence on S3 and S4, a classifier of the moving hand was trained in one
+      session and tested in another. It carries over among S1 to S4 and between S5 and S6 and picks the
+      other hand across the two groups, and training on the unilateral sessions points to S1 to S4 as
+      the exchanged ones. S2 is among them, which the sign of Y had not shown. The base for every claim
+      per hand now exchanges S1 to S4. Five of six values then match. The files' names and S1 alone give
+      six. Values are no longer rounded before the check, and the first second of testing data, which
+      overlaps the training data, is left out in a further reading.
+  - claim: fig14-left-hand-performance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 93: 6/6. Speed labels and the other test windows give 3/6 to 5/6. The O3b row changes
+      with the seed (6/6, 5/6, 5/6, 6/6, 5/6), so that reading''s outcome does depend on it.'
+    response: Outcome changed from reproduced to partially_reproduced, because the hands of S1 to S4 are
+      now exchanged in the base (see fig14-right-hand-performance) and the NRMS in Y, 0.132, is then out
+      of tolerance. Values are no longer rounded before the check. The files' names, S1 alone, and S1,
+      S3 and S4 exchanged give six of six. Random folds now give the same outcome under all five seeds.
+      The statement in cell 0 on random numbers is corrected.
+  - claim: fig14-average-performance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 95: 4/4. Three readings give 3/4.'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base (see fig14-right-hand-performance).
+      All four values match for every naming of the hands.
+  - claim: fig14-right-hand-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 97: all signs right and significant. NRMS against Kalman is +0.043, not 0.10.'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base (see fig14-right-hand-performance).
+      No reading differs any more, so the outcome is no longer marked as resting on an assumption.
+  - claim: fig14-left-hand-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 99: all signs right and significant. NRMS against Kalman is +0.032, not 0.08.'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base (see fig14-right-hand-performance).
+      One value per session with rank-sum tests then gives not_reproduced, so the outcome is marked as
+      resting on an assumption.
+  - claim: left-right-hand-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 101: p=0.53 and 0.97. With hands exchanged, r differs (p=0.014) (B1).'
+    response: Outcome changed from reproduced to partially_reproduced, because the hands of S1 to S4 are
+      now exchanged in the base (see fig14-right-hand-performance) and r then differs between the hands
+      (p = 0.031). The files' names and S1 alone exchanged give reproduced.
+  - claim: fig15-right-hand-lda-pls-better
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 105: all four within tolerance, two only just (0.318 against a 0.315 limit; 0.032 against
+      0.030). Most readings give partial, one gives not.'
+    response: Outcome changed from reproduced to partially_reproduced, because the hands of S1 to S4 are
+      now exchanged in the base (see fig14-right-hand-performance) and three of the four differences are
+      then out of tolerance. Only the files' names give reproduced. All PCA and PLS orders are printed,
+      and the search no longer stops at 100, a limit that had cut off some PCA orders in the base (the
+      largest is 333).
+  - claim: fig15-left-hand-lda-pls-better
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 107: r gain over PLS is 0.222, just under the 0.225 limit. All signs right and significant.'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base (see fig14-right-hand-performance),
+      and the search for the order has no limit. Both gains in r are then below the paper's by more than
+      the tolerance.
+  - claim: fig15-lda-pca-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 109: no p below 0.05 in any reading. The paper''s p>0.5 is not met for three of four
+      pairs (0.21, 0.27, 0.49).'
+    response: No change of outcome. The hands of S1 to S4 are now exchanged in the base; every naming
+      gives the same outcome. The notes say that the paper's p > 0.5 is met for none of the four comparisons.
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions and summary, the helper
+    modules, the README, this record and the claims file, with the paper under paper/.
+  results:
+  - claim: fig4-informative-sites-low-bands
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. The outcome also rests on reading
+      "between Cs and As" as all electrodes; reading (b) gives 8/10 (cell 27). The notes say so, but the
+      deviations list does not name it as an assumption.
+    response: No change of outcome. The reading of "between the Cs and As" is now in the deviations as
+      an assumption, with the question to the authors in the notes. The averaging of the spectrum, which
+      changes nothing, is no longer listed as one.
+  - claim: fig4-high-bands-widespread
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig4-ipsi-contra-maps-differ
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. The estimator, the interval and the averaging of the spectrum change
+      nothing here and are no longer listed as assumptions. The reading of the criterion is the one that
+      does.
+  - claim: fig5-lda-patterns-differ
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig5-idle-weights-opposite-sign
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig6-lda-separates-states
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Not supported as written, the
+      sentence that the testing samples and the log power "give the same outcome in all readings". Cell
+      44 runs those two variants under the base labels only.
+    response: No change of outcome. The two variants are now printed under every reading of the labels,
+      the interval and the averaging of the spectrum. All give six of six sessions, and the sentence says
+      what was run.
+  - claim: fig7-erd-theta-alpha-beta
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig7-weak-ers-delta
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig7-ers-gamma-after-movement
+    agrees: true
+    outcome: not_reproduced
+    reason: It follows from its criterion under the stated base reading. Merged and isolated movements
+      reach at most 2/8 (cell 55), so not_reproduced is now secure under the criterion's baseline. The
+      summary's "the time course shows a slow rise" is not supported. Cell 55 shows a fast rise and a
+      slow decay.
+    response: No change of outcome. The summary now says that gamma3 rises within 2 to 3 s of the end
+      of an isolated movement and then decays slowly.
+  - claim: fig8-contra-better-high-bands
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. B3, recording quality, is resolved
+      for the high bands; the caveat accompanies the outcome.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig8-ipsi-better-low-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Against the three cleaner ipsilateral
+      sessions, theta-alpha (p=4e-5) and beta (p=0.0005) are both significantly better ipsilaterally (cell
+      58). Neither cell 64 nor the notes mention this. The partial outcome for beta may therefore reflect
+      recording quality.
+    response: No change of outcome. The comparison is now in the conclusion, the notes and the summary.
+      Of the details of the method the paper leaves open, only those that change the outcome are now listed
+      as assumptions, and the other open details are given together as run without effect. The questions
+      to the authors in the notes are cut in the same way.
+  - claim: fig8-ipsi-best-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. The record lists assumptions
+      that do not change the outcome. Only the unit and test choice matters.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig8-contra-best-bands
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. The record lists assumptions
+      that do not change the outcome. Only the unit and test choice matters.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig9a-ipsi-example
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. With random folds it becomes
+      not_reproduced. This is disclosed. Block folds are the better choice because neighbouring intervals
+      overlap by 900 ms.
+    response: No change of outcome.
+  - claim: fig9b-contra-example
+    agrees: true
+    outcome: not_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig10-contra-reach-example
+    agrees: true
+    outcome: blocked
+    reason: The S7 values are printed (cell 80) and blocked stands.
+    response: No change of outcome.
+  - claim: fig11ab-r-all-above-diagonal
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig11ab-nrms-below-diagonal
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig12-ipsi-performance
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. With random folds it becomes
+      not_reproduced. This is disclosed. Block folds are the better choice because neighbouring intervals
+      overlap by 900 ms.
+    response: No change of outcome.
+  - claim: fig12-ipsi-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig12-contra-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. The record lists assumptions
+      that do not change the outcome. Only the folds matter.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig12-contra-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig12-unilateral-nrms
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. With random folds it becomes
+      not_reproduced. This is disclosed. Block folds are the better choice because neighbouring intervals
+      overlap by 900 ms.
+    response: No change of outcome.
+  - claim: fig12-unilateral-nrms-improvement
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: ipsi-contra-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig13-bilateral-example
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. The bilateral test window is
+      disclosed, not resolvable from the data. The Figure 13 traces follow the peak times.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way. The remark
+      of round 1 on the testing window is added to the reason given there.
+  - claim: fig11c-bilateral-better-than-others
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. The record lists assumptions
+      that do not change the outcome. Only the unit and test choice matters.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way.
+  - claim: fig14-right-hand-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changed from reproduced. I agree, given that the hands of S1 to S4 are exchanged. Cell 118
+      gives 5/6; r in X is 0.478, where 0.49 is needed. With the files' names it is 6/6.
+    response: No change of outcome. The alternative the verifier named, a classifier that follows the
+      size of the movements, is now tested (see findings). Of the details of the method the paper leaves
+      open, only those that change the outcome are now listed as assumptions, and the other open details
+      are given together as run without effect. The questions to the authors in the notes are cut in the
+      same way.
+  - claim: fig14-left-hand-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changed from reproduced. I agree, given that the hands of S1 to S4 are exchanged. Cell 121
+      gives 5/6; NRMS in Y is 0.132, where 0.13 is the limit. The miss is 0.002 and would pass if rounded
+      to the paper's two decimals. With the files' names it is 6/6. Only the hand names matter among the
+      assumptions listed.
+    response: No change of outcome. The values are compared unrounded for every claim since round 1. The
+      alternative the verifier named, a classifier that follows the size of the movements, is now tested
+      (see findings). Of the details of the method the paper leaves open, only those that change the outcome
+      are now listed as assumptions, and the other open details are given together as run without effect.
+      The questions to the authors in the notes are cut in the same way.
+  - claim: fig14-average-performance
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way. The exchange
+      of the hands stays in the list, as the measured values use it.
+  - claim: fig14-right-hand-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: fig14-left-hand-improvement
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  - claim: left-right-hand-no-difference
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changed from reproduced. I agree, given that the hands of S1 to S4 are exchanged. Cell 133
+      shows that r differs, p=0.031; with one value per session p=0.078. With the files' names p=0.53.
+    response: No change of outcome. The alternative the verifier named, a classifier that follows the
+      size of the movements, is now tested (see findings). Of the details of the method the paper leaves
+      open, only those that change the outcome are now listed as assumptions, and the other open details
+      are given together as run without effect. The questions to the authors in the notes are cut in the
+      same way.
+  - claim: fig15-right-hand-lda-pls-better
+    agrees: true
+    outcome: partially_reproduced
+    reason: Changed from reproduced. I agree, given that the hands of S1 to S4 are exchanged. In cell
+      138 three of four differences are out of tolerance. With the files' names all four are within. Only
+      the hand names matter among the assumptions listed.
+    response: No change of outcome. The alternative the verifier named, a classifier that follows the
+      size of the movements, is now tested (see findings). Of the details of the method the paper leaves
+      open, only those that change the outcome are now listed as assumptions, and the other open details
+      are given together as run without effect. The questions to the authors in the notes are cut in the
+      same way.
+  - claim: fig15-left-hand-lda-pls-better
+    agrees: true
+    outcome: partially_reproduced
+    reason: It follows from its criterion under the stated base reading. The record lists assumptions
+      that do not change the outcome. Only the unit and test choice matters.
+    response: No change of outcome. Of the details of the method the paper leaves open, only those that
+      change the outcome are now listed as assumptions, and the other open details are given together
+      as run without effect. The questions to the authors in the notes are cut in the same way. The exchange
+      of the hands stays in the list, as the measured values use it.
+  - claim: fig15-lda-pca-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: It follows from its criterion under the stated base reading. Unchanged from round 1, and I
+      still agree.
+    response: No change of outcome.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Cell 12 shows what the finding states. The inconsistency between the two groups is well shown.
+      That S1-S4 are the wrong ones is less certain, and the finding says "likely". With speed labels
+      and only the cleaner unilateral sessions, S1, S3 and S4 score 0.52-0.53, which no longer points
+      to them. One alternative was not tested. In S1-S4 the file's left hand has the larger Z excursion,
+      and in S5-S6 the right has, so a classifier that follows movement size could also flip between the
+      groups. critical is right. The data are filed under the wrong hand label, nothing in the files or
+      the description shows it, and per-hand results pooled over the six sessions come out wrong.
+    response: The rating stays. The alternative was tested by repeating the classification on movements
+      of the two hands matched for height and speed, and for the peak height of the excursion. Matched
+      for height and speed, the split between the groups stays (0.65 to 0.81 within them, 0.19 to 0.35
+      across) and the unilateral sessions point to S1 to S4 under every label, also with speed labels
+      and the cleaner sessions (0.39 to 0.43). Matched for peak height only 8 samples per hand are left
+      in S1, and the other sessions agree. The statement now gives these numbers and the 0.52 to 0.53.

@@ -1,70 +1,70 @@
-I did steps 1 to 6 for dandiset 001038 and ran the handover. The entry passes `check` and runs in 182 s from a clean environment, and the executed numbers match the conclusions. I used the paper's full text (open access, PMC10545540), saved under `paper/`. I pinned version 0.241111.1719: it is the only published version, the paper cites none, and the draft has the same files and differs only in metadata.
+The blind repeat attempt on `azcorra-2023` is finished and handed over for verification. Of 28 claims, 20 are reproduced, 6 partially reproduced, none not reproduced and 2 blocked. The entry passes its check and ran from a clean environment. Nothing was committed or pushed.
 
-**1. Outcomes per claim**
+**Blindness:** I saw one piece of earlier information by accident. The DANDI release notes for this version say the data were re-converted after "a reproduction attempt of the paper" found problems. I read the first item (fiber coordinates are now ordered AP, ML, DV) and stopped, without opening the linked issue or pull request.
 
-| Claim | Outcome |
-|---|---|
-| recording-counts-locomotion | not reproduced (50/28/82/89/85 vs 42/22/47/74/75) |
-| recording-counts-stimuli | reproduced (all 8 counts exact) |
-| fig2f-xcorr-direction | reproduced |
-| fig2i-trough-lag | partially reproduced (Calb1 0.140 s; the code's timing gives 0.160 s) |
-| fig2jk-pca-variance | reproduced (58.32 / 22.09%, both just inside tolerance) |
-| fig2l-pc-angles | reproduced |
-| fig2g-event-counts | reproduced |
-| ed7f-prob-transient-after-event | reproduced |
-| ed6f-dec-peak-timing | partially reproduced |
-| fig5ab-transient-scaling | partially reproduced |
-| fig4g-reward-response | partially reproduced (the code's windows give the paper's 7.90 / 12.40 / 5.88 exactly) |
-| fig4g-anxa1-no-reward | reproduced |
-| fig4g-airpuff-response | partially reproduced (DAT 2.69 vs 5.3) |
-| fig4h-reward-vs-airpuff | reproduced |
-| fig4i-reward-size | partially reproduced |
-| ed8f-rest-reward-same | reproduced |
-| fig6c-kmeans | reproduced (92.6%) |
-| fig7f-soma-axon-correlation | reproduced |
-| ed9c-snc-stimulus-responses | reproduced |
-| ed9k-snc-variance-explained | reproduced |
-| ed1h-aldh1a1-depth | partially reproduced |
-| ed1i-aldh1a1-reward-locomotion | reproduced |
-| fig3a-overlap-locomotion | reproduced |
-| fig4l-overlap-stimuli | reproduced (counts exact) |
-| snrna-nuclei-qc (GEO data, counted apart) | reproduced (12,065 nuclei exactly) |
-| snrna-anxa1-within-aldh1a1 (GEO data, counted apart) | reproduced |
-| snrna-clusters, scrna-meta-integration | blocked: not_runnable (the paper's pipeline is Seurat/LIGER in R) |
-| histology-anxa1-cre | blocked: other (needs manual cell counting on images) |
+## 1. Outcomes
 
-**2. What was found about the dandiset**
+| Claim | Outcome | Result (paper's value in brackets) |
+|---|---|---|
+| recording-counts-locomotion | partially reproduced, assumed | 42, 22, 43, 64, 73 (42, 22, 47, 74, 75) |
+| recording-counts-stimuli | reproduced | all eight counts equal |
+| fig2f-xcorr-direction | reproduced | -0.034, -0.031, +0.017 |
+| fig2i-trough-lag | partially reproduced | 0.414 and 0.152 s (0.42, 0.17); Calb1 misses tolerance by 0.001 s |
+| fig2jk-pca-variance | reproduced | 61.0%, 20.3% (64.2, 20.1) |
+| fig2l-pc-angles | reproduced | 138, 207, 234 degrees (141, 208, 239) |
+| fig2g-event-counts | reproduced | 135.3, 136.9 (135, 138) |
+| ed7f-prob-transient-after-event | reproduced | 62.5, 62.2, 57.8% (62.4, 62.3, 57.5) |
+| ed6f-dec-peak-timing | partially reproduced | 0.460 and 0.315 s (0.35, 0.23); the order holds |
+| fig5ab-transient-scaling | reproduced, assumed | 214, 243, 197% (214, 243, 206) |
+| fig4g-reward-response | partially reproduced | 8.8, 13.7, 6.7 (7.9, 12.4, 5.9) |
+| fig4g-anxa1-no-reward | reproduced | mean -0.42, p = 0.12 |
+| fig4g-airpuff-response | partially reproduced | 16.8, 5.4, -3.7, DAT 2.7 (15.8, 5.3, -3.7, 5.3) |
+| fig4h-reward-vs-airpuff | reproduced | +8.0, -8.3 |
+| fig4i-reward-size | partially reproduced | 4.5, 2.4 (3.9, 1.9) |
+| ed8f-rest-reward-same | reproduced | n = 8 per subtype, so little power |
+| fig6c-kmeans | reproduced | 90.0% under all five seeds (91) |
+| fig7f-soma-axon-correlation | reproduced | 0.65, 0.67, 0.54, DAT 0.37 (0.65, 0.67, 0.58, 0.37) |
+| ed9c-snc-stimulus-responses | reproduced | all five parts hold |
+| ed9k-snc-variance-explained | reproduced | 74.5% (77.6) |
+| ed1h-aldh1a1-depth | reproduced | rho -0.61; the ventral part rests on 4 recordings |
+| ed1i-aldh1a1-reward-locomotion | reproduced | rho -0.52, p = 0.023 |
+| fig3a-overlap-locomotion | reproduced | p = 8e-4 |
+| fig4l-overlap-stimuli | reproduced | p = 5e-4 |
+| snrna-nuclei-qc | reproduced | 12,065 nuclei, 3,436 UMIs, 1,684 genes |
+| snrna-anxa1-within-aldh1a1 | reproduced | odds ratio 8.2 |
+| snrna-clusters, scrna-meta-integration | blocked (`not_runnable`) | need Seurat and SCTransform in R |
 
-- **Contents:** it holds the paper's photometry. The stimulus analyses recover the paper's recording and mouse counts exactly, and no recording is deposited twice.
-- **Exclusion flags:** the running-time and 405 nm artifact flags are not in the files. I recomputed them with the paper's code. The stimulus counts then match, but the locomotion criteria select more striatal recordings than Fig. 2 reports (for example Anxa1 82 against 47), and I could not find out why.
-- **`coordinates` column:** described as (AP, ML, DV), but the data and the paper's code show it holds (ML, AP, DV).
-- **`cross_correlation_with_acceleration` column:** holds the 405 nm control's peak correlation with acceleration, not that of dF/F.
-- **dF/F series:** normalized so the largest transient is 1, which the files do not say.
-- **Events table:** lists consumed rewards only.
-- **Subjects:** three subject ids ending in "L" are mice that also have ids without it, so the archive's 105 subjects are 102 mice.
-- **Archive metadata:** the published version has a malformed DOI link to the paper (fixed in the draft) and a thin asset summary.
-- **Code against Methods:** the code's response windows (0 to 0.5 s minus −0.55 to −0.05 s) differ from the Methods' (+0.05 to +0.55 s minus −0.5 to 0 s), and the paper's numbers come from the code's. The code also reports peak and trough times one or two bins late.
-- **Paper inconsistencies:** the Results text swaps the Vglut2 and Calb1 reward p-values relative to the Fig. 4g legend. The Fig. 2f legend gives 10 Anxa1 mice where the Methods give 9. Extended Data Fig. 9k and the Methods give different variance values.
+## 2. Dataset, assumptions and questions
 
-**3. Where the protocol was unclear, wrong or missing something**
+**Problems in the files**
+- **Critical:** in 18 of 1181 files, the processed traces and events are placed 5 to 300 s from their true time in the raw recording. The paper's analyses use only the processed series, so they are not affected.
+- **Major:** on 11 dates in 2022, 230 small rewards are tagged `long`.
+- **Major:** 7 files hold only the last 3 to 13 s of processed traces.
+- **Minor:**
+  - `running_time_in_s` includes the 5 s after stimuli, and its description does not say so.
+  - The raw air puff and velocity voltages contain infinite values (checked in every 15th file).
+  - 48 files have no raw 100 Hz series.
 
-1. **Methods and code disagree, and the code reproduces the paper's numbers.** I followed the protocol: the Methods give the main result and the code a variant. This turns several claims into "partially reproduced" even though the code's windows match the paper exactly. The protocol does not say whether this deserves its own outcome.
-2. **A count claim fails, and other claims use its selection.** I listed `depends_on` and still tested the dependent claims on the larger selection, with a deviation on each. The protocol only covers a link that "holds in part" for outside data.
-3. **Analysis parameters taken from the paper's code** (the overlap-region circle centres, pixel-to-mm offsets). I did not treat them as `inputs`, which I read as outside data, and recorded the repository and commit in the notebook header instead.
-4. **`not_runnable` for R-only software.** I applied it to the Seurat/LIGER claims without trying an install, since R packages cannot go into the entry's Python lock file. Manual cell counting fit no category, so I used `other`.
-5. **The "10% of the reported value" tolerance** is meaningless for a value near zero (Anxa1 −0.5) and odd for angles. I made the Anxa1 part a separate absence claim and kept 10% for the angles.
-6. **Random seed:** MATLAB's k-means seed cannot be repeated, so I fixed the criterion as the median accuracy over 100 seeds.
-7. **"Delete or overwrite, look first":** not applicable here.
-8. **Before writing the criteria,** I saw the selection counts and, while debugging the loader, one test session's values. I stated this in the claims file header.
+**Assumption:** a second fiber is judged by the first fiber's artifact result, as the published code does. If each fiber is judged by its own, the locomotion counts would be not reproduced and fig5ab partially reproduced.
 
-**4. Runtime and failures**
+**Questions for the paper's authors**
+- Was that rule for second fibers intended, and did the final analysis use the running times and artifact flags stored in the files?
+- How were the mean peak times in Extended Data Figure 6f taken?
+- Is the DAT air puff mean of 5.3 a repeat of the Calb1 value?
 
-- The notebook runs in about 3 minutes.
-- My first metadata scan took 30 minutes. h5py serializes calls across threads and every download URL needed its own API request. I fixed it with a process pool, the bulk asset listing, and BLAS limited to one thread.
-- Early runs crashed on files that store two values per row in `normalized_fluorescence`, which I then handled.
-- Nothing fails now. I could not trace why the locomotion counts are larger: the paper's 4.4 GB MATLAB table on Zenodo, which carries the exclusion flags, was not practical to parse.
+**Question for a reader** (`questions/azcorra-2023.yaml`): should the locomotion criterion use the files' stored running time and artifact flag? With them, all five counts equal the paper's.
 
-Files are in the repository root:
-- `claims/001038/10.1038-s41593-023-01401-9.yaml`
-- `attempts/001038-azcorra-2023-01.yaml`
-- `entries/001038-azcorra-2023/`
+## 3. Protocol points
+
+1. **Release notes can break blindness.** Step 1 asks for the archive's metadata, which here describes an earlier attempt. I stopped reading and report it above.
+2. **The claims file's locomotion rule has more than one reading.** It says the selection is "the code's" but describes each recording's own artifact share, recomputed. I followed the code on recomputed values, showed the other readings and asked the reader question.
+3. **The criteria use the Methods' windows and lags, but the printed values follow the code's.** This alone decides fig2i, fig4g-reward and fig4i, which would all be reproduced with the code's conventions. I kept the criteria as written.
+4. **"No artifact exclusion" in fig7f can be read two ways.** I ran both, and they select the same pairs.
+5. **Rating mislabelled rewards is unclear.** "Labels that say the opposite of the data" is an example of critical, but here the stored pulse lengths reveal the error. I rated it major.
+6. **`entry.py check` does not seem to cover everything.** It passed before the attempt record and README existed, so I also validated the record against `schemas/attempt.schema.json`.
+
+## 4. Runtime and failures
+
+- The notebook runs in 254 s. The work ended at 11:14 UTC, well before the 14:09 limit.
+- The entry never failed a check or a run. I ran it three times: the second added the infinite values finding, and the third included the record and corrected text. The analysis numbers did not change between runs.
+- An empty `.claude` folder in `entries/azcorra-2023` was created by the tool sandbox. I left it in place, and git ignores empty folders.
