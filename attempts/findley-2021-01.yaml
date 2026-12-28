@@ -1,0 +1,407 @@
+schema_version: 3
+id: findley-2021-01
+datasets:
+- archive: dandi
+  id: "000217"
+  version: 0.220125.2004
+  doi: 10.48324/dandi.000217/0.220125.2004
+  relation: primary
+paper: doi:10.7554/elife.58523
+date: 2026-12-08
+entry: findley-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48184257142
+inputs:
+- what: Codes of the trial table's `level` column in the thresholding experiment (1 = 90:30, 2 =
+    30:10, 3 = 0:0), from Fig2S2B-thresholding_first_session.py (`conc_list`), and the paper's
+    data key for the other folders (0 = 100:0, 1 = 80:20, 2 = 60:40, 3 = 0:0; response 1 =
+    correct), from behavioral_assay/"FMOS Protocol -Data Key.txt". The paper's own code; the
+    selection rules of its Figure 2 scripts are used as variants.
+  source: https://github.com/Smear-Lab/Olfactory_Search at commit a53d1c7af85a24aa0586c1c3a8cd88e1a64963b9
+outcomes:
+- claim: fig1e-thermistor-latency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The simultaneous thermistor and pressure-cannula recordings are not in the dandiset, whose
+    files hold only trial tables and the thermistor signal of behavioural sessions. The paper's
+    data availability names a Dryad deposit (doi:10.5061/dryad.r7sqv9sc0); its API answers that the
+    dataset cannot be viewed, so it is not public. No other deposit was found.
+- claim: fig1s1-video-lag
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The oscilloscope calibration recordings are not in the dandiset, and the Dryad deposit the
+    paper names is not public (see fig1e-thermistor-latency).
+- claim: fig1d-odor-gradients
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The photoionization detector recordings on the 7 x 5 grid are not in the dandiset, and the
+    Dryad deposit the paper names is not public.
+- claim: fig1s2-discriminability-maps
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the photoionization detector recordings, which are not in the dandiset nor in any
+    public deposit found.
+- claim: fig2b-first-session-above-chance
+  outcome: partially_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2b-first-session-above-chance
+  measured:
+  - 19
+  - 74.4
+  - 9.2
+  notes: Among the 20 mice whose 100:0 session 1 is in the dataset, 19 are above chance by binomial
+    test at p < 0.05 (one-sided and two-sided give the same count); mean 74.4% and SD 9.2% (ddof 0,
+    as the code's np.nanstd; 9.4 with ddof 1) are within tolerance of 75 and 9.2. The count of 19
+    is outside 24 ± 2.4 because 100:0 session 1 of mice 2058 to 2062 holds a copy of another
+    session's trial table, and the dataset has 25 mice where the paper has 26; as a fraction, 19 of
+    20 against 24 of 25. The one mouse below chance, 2070, has 10 non-omission trials in session 1
+    (60%, p = 0.377). Taking each mouse's first remaining session gives 21 of 22, mean 75.2%.
+  deviations:
+  - The 123 copies of one trial table were dropped (finding 1), leaving 20 mice with a real 100:0
+    session 1. Sessions are ordered by the session number in the file name.
+  - Outcome set to partially reproduced because two of the three expected values match and the
+    third, the count, cannot reach its tolerance with 20 mice; the shortfall comes from missing
+    sessions, not from mice below chance.
+- claim: fig2b-exceed-80-within-four
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2b-exceed-80-within-four
+  notes: The count is of 26 mice, and the first four 100:0 sessions of six of them are not in the
+    dataset (mice 2058, 2060 and 2062 have only copied tables, the remaining 100:0 sessions of 2059
+    and 2061 start at 18 and 10, and one mouse is absent). Of the 20 mice with session 1, 16 exceed
+    80% in one of their first four sessions (reading a) and 9 in the fourth (reading b); adding the
+    six missing mice, reading (a) could give 16 to 22 of 26, which includes 19, so the dataset
+    cannot settle the count. With 75% or 85% as the bound, reading (a) gives 19 and 15.
+- claim: fig2s1-80-20-learning
+  outcome: partially_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2s1-80-20-learning
+  measured:
+  - 62.7
+  - 13
+  notes: The first 80:20 session averages 62.7% over the 20 mice with 80:20 sessions (62.6% over the
+    18 whose session 1 is present; 2065 and 2081 start at session 2), within 60 ± 6. 13 mice exceed
+    70% in sessions 2 to 8 (reading a) and 14 in sessions 1 to 8 (reading b), against 17 ± 1.7.
+    Mice 2058 to 2062 have no real 80:20 session in the dataset (copied tables, or none), where the
+    paper counts 24 mice; four mice of the 20 (2057, 2063, 2065, 2068) have three or fewer 80:20
+    sessions, consistent with the paper's note that the others were excluded from later
+    experiments.
+  deviations:
+  - The copies of one trial table were dropped (finding 1); sessions ordered by session number;
+    sessions under 10 trials skipped as in Fig2B&Fig2S1-learning_stats.py.
+- claim: fig2s2a-vanillin-generalizes
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The files do not say which sessions were run with vanillin. The paper's code
+    (Fig2C-F-performance_stats.py, exp_type 'novel_odor') reads the odorant from each session's
+    notes.txt ("Odor Type"); the dandiset holds no notes, odorant field or folder for vanillin
+    (finding 5).
+- claim: fig2c-omission-chance
+  outcome: not_reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2c-omission-chance
+  notes: Under the criterion as written (80:20 folder, sessions with at least 80 trials and 60%
+    correct on 80:20, trials over 10 s dropped; 201 sessions, 19 mice), 1641 of 3110 0:0 trials are
+    correct (52.8%); pooled one-sided binomial p = 0.0011, two-sided p = 0.0022, so pooled
+    performance is above chance. Per mouse, 3 of 19 are above chance one-sided and 2 differ
+    two-sided. With the paper code's rule that also drops sessions with 0:0 performance of 60% or
+    more (140 sessions, 17 mice), 46.8% are correct and the one-sided p is 0.9988, against the
+    paper's 0.9989 (two-sided p = 0.0027, below chance); with the code's own selection (189
+    sessions), 46.8% and p = 0.9997. Whether the criterion should include the contamination rule
+    is asked of a reader (questions/findley-2021.yaml).
+  deviations:
+  - The copies of one trial table were dropped (finding 1), which removes 38 files from the 80:20
+    folder.
+- claim: fig2c-omission-slower-tortuous
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2c-omission-slower-tortuous
+  notes: Tortuosity needs the nose tracking, which the dandiset does not hold. The duration part,
+    computed as a check, agrees with the paper; on the sessions of fig2c-omission-chance, 0:0
+    trials last longer than 80:20 trials (median 2.14 against 2.01 s, two-sided rank-sum p =
+    2.1e-54).
+- claim: fig2d-performance-drops-with-ratio
+  outcome: reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2d-performance-drops-with-ratio
+  notes: Interleaved folder, sessions kept with at least 80 trials and 60% correct on 80:20 (143
+    kept, 71 dropped), trials over 10 s dropped; 18 mice where the paper has 15. Mean over mice of
+    per-mouse percent correct, 75.9 (100:0), 70.5 (80:20), 54.8 (60:40); rank-sum p = 0.0176,
+    0.0001 and below 0.00005 for the three pairs. The code's exclusion (100:0 at or below 60% or
+    0:0 at or above 60% dropped) keeps 17 mice and gives 79.7, 65.8 and 54.2 with every pair p
+    below 0.00005. Three mice (2084, 2085, 2086) do worse on 100:0 than on 80:20 under the Methods'
+    selection (47.0, 44.9 and 58.8% on 100:0).
+  deviations:
+  - 18 mice pass the Methods' exclusions, not 15; the paper does not say which mice it shows.
+- claim: fig2d-duration-tortuosity-80-60
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2d-duration-tortuosity-80-60
+  notes: Tortuosity needs the nose tracking, which the dandiset does not hold. The duration part,
+    computed as a check, agrees with the paper; per-mouse mean duration 2.05 s for 80:20 and 2.01 s
+    for 60:40, rank-sum p = 0.448 (18 mice).
+- claim: fig2d-100-0-longer
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2d-duration-tortuosity-80-60
+  notes: Tortuosity needs the nose tracking, which the dandiset does not hold. The duration part,
+    computed as a check, agrees with the paper; 100:0 trials last 2.21 s per mouse on average,
+    longer than 80:20 (2.05 s, p = 0.0036) and 60:40 (2.01 s, p = 0.0029).
+- claim: fig2e-constant-gradient-equal
+  outcome: reproduced
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig2e-constant-gradient-equal
+  notes: The thresholding folder holds 5 mice (2071, 2081, 2083, 2085, 2086), the paper's n; all five
+    first sessions pass the exclusions. Pooled trials 69.1% (90:30) against 66.4% (30:10),
+    rank-sum p = 0.525 (main); per-mouse percent correct p = 0.465, the paper's value; first 20
+    trials of each condition 68.0% against 77.0%, p = 0.272 (paper 0.296); first 20 trials of the
+    session p = 0.511; the code's signed-rank tests at each trial index have a minimum p of 0.062.
+    No test finds a difference at p < 0.05.
+  deviations:
+  - The level codes of the thresholding folder (1 = 90:30, 2 = 30:10) are taken from the paper's
+    code, Fig2S2B-thresholding_first_session.py, `conc_list`; the files do not give them (finding
+    5).
+- claim: fig2f-naris-occlusion
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The stitch condition of each session (none, sham, left or right occlusion) is not in the
+    files. The paper's code reads it from each session's notes.txt ("Occluded Nostril"), which the
+    dandiset does not hold (finding 5). The nostril-occlusion folder also holds two trial tables
+    identical to interleaved sessions of mice 2071 and 2073 (finding 1). Tortuosity would also need
+    the tracking.
+- claim: fig3bc-shorter-sniffs-in-trials
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig3bc-shorter-sniffs-in-trials
+  notes: 26 recordings of 11 mice, each the one session file whose trial table the sniff signal
+    aligns with (finding 2). Under the main reading (peaks as inhalation onsets, prominence 0.1
+    times the interquartile range, percentiles per session), 10 of 11 mice have shorter
+    within-trial sniff and inhalation durations with KS p of 3e-30 or less (median sniff 106 to 131
+    ms in trials against 119 to 161 ms in the ITI). Mouse 2069 goes the other way (sniff 789
+    against 483 ms); its one usable recording has a detected sniff rate of 1.1 Hz at prominence 0.1
+    and 0.02 Hz at 0.3, so it holds little sniffing, as when a thermistor signal is lost. All
+    twelve readings with a prominence threshold (0.1 or 0.3, either polarity, percentiles per
+    session, per mouse or pooled) give 10 mice. Without a threshold the detector counts a median of
+    83 Hz across mice (12 to 258 Hz), which is noise, and only 1 mouse holds.
+  deviations:
+  - Assumption. The Methods give "finding peaks and troughs in the temperature signal after
+    smoothing with a 25 ms moving window" and no threshold. A peak is required to have a prominence
+    of at least 0.1 times the session's interquartile range of the smoothed signal, since without
+    one the 25 ms average of a quantized signal gives spurious extrema; 0.3 is shown too, and both
+    give the same outcome. The question is for the paper's authors (finding 9).
+  - The sniff signal's sampling rate is taken as 800 Hz; the file's rate attribute holds the period
+    (finding 4).
+  - 96 of the 122 sniff files are not used, the 95 copies of signals recorded in other sessions and
+    the one remaining file of a signal with no sniffing (finding 2).
+- claim: fig3a-sniff-time-course
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig3a-sniff-time-course
+  notes: The sniff-rate map needs the nose tracking, which the dandiset does not hold. The time-course
+    part, computed as a check, agrees with the criterion; the grand-mean sniff rate over 11 mice is
+    8.72 Hz at initiation, peaks at 9.81 Hz 438 ms later, and is 4.14 Hz at 2 to 3 s.
+- claim: fig3f-occupancy-balanced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Occupancy needs the nose positions, which the dandiset does not hold (finding 3).
+- claim: fig3-sampling-omission-changes
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_findley_2021.ipynb
+  output: claim:fig3-sampling-omission-changes
+  notes: Head turns need the tracking, which the dandiset does not hold. The sniff part, computed as
+    a check, agrees with the paper; per-mouse within-trial sniff rate does not differ between
+    gradient conditions (p = 0.278, 0.462 and 1.0, with 5 to 10 mice per condition), and 0:0 trials
+    have a higher rate than 80:20 trials (7.39 against 7.14 Hz, p = 2.2e-12) and more sniffs above
+    8 Hz (0.60 against 0.53, p = 1.7e-33). Naris occlusion conditions are not in the files.
+- claim: fig5a-kinematics-locked-to-sniff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the Deeplabcut nose, head and body positions, which the dandiset does not hold
+    (finding 3); the Dryad deposit the paper names is not public.
+- claim: fig5-iti-synchrony-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the tracking (see fig5a-kinematics-locked-to-sniff).
+- claim: fig5bc-cross-correlation-coherence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the tracking (see fig5a-kinematics-locked-to-sniff).
+- claim: fig5s2-premature-initiation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the tracking and the nose-poke stream, neither of which the dandiset holds.
+- claim: fig6f-loglik-rises-to-100
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The AR-HMM is fit to the nose, head and body trajectories, which the dandiset does not hold.
+- claim: fig6-map-confidence
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the AR-HMM fit to the tracking (see fig6f-loglik-rises-to-100).
+- claim: fig6d-mouse-identity-decoded
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif sequences of the AR-HMM fit to the tracking.
+- claim: fig6e-condition-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif sequences of the AR-HMM fit to the tracking.
+- claim: fig6s2-robust-to-state-number
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs AR-HMM fits to the tracking.
+- claim: fig7a-two-motif-clusters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the AR-HMM transition matrix, fit to the tracking.
+- claim: fig7b-investigation-early-approach-late
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif sequences of the AR-HMM fit to the tracking.
+- claim: fig7cd-approach-switches-back
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif sequences of the AR-HMM fit to the tracking.
+- claim: fig7e-states-speed-sniff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif sequences and nose speed, from the tracking.
+- claim: fig7f-investigation-more-synchronized
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif sequences and kinematics, from the tracking.
+- claim: fig8e-motif-onsets-locked-to-sniff
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif onsets of the AR-HMM fit to the tracking.
+- claim: fig8d-phase-consistent-across-mice
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the motif onsets of the AR-HMM fit to the tracking.
+- claim: fig9a-investigate-near-port
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs nose positions and motif labels, from the tracking.
+- claim: fig9-switch-on-chosen-side
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs nose positions and motif labels, from the tracking.
+- claim: fig10c-correct-more-investigation-transition-zone
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs nose positions and motif labels, from the tracking.
+- claim: fig10g-investigate-across-midline
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs nose positions and motif labels, from the tracking.
+- claim: fig10hi-approach-and-index-lateral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs nose positions and motif labels, from the tracking.
+- claim: fig10s1-stay-and-switch
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs nose positions and motif labels, from the tracking.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-copied-trial-tables
+  statement: One trial table of 160 trials is in 124 files, under 14 mice and five experiment folders.
+    Its sniff signal aligns with it only in mouse 2054's interleaved session 3, so the other 123
+    files carry a copy of that session's trials in place of their own. The copies include 100:0
+    session 1 of mice 2058 to 2062, every 100:0 and 80:20 session of mice 2058, 2060 and 2062, and
+    files labelled 100:0 or 80:20 that hold the four interleaved conditions. Two more tables are each
+    in two files of the same mouse, an interleaved and a nostril-occlusion session (2071 sessions 1
+    and 9, 2073 sessions 1 and 12). Nothing in the files marks the copies; an analysis that takes the
+    files as given counts one session up to 124 times and loses the first training sessions of
+    five mice.
+- kind: other
+  about: data
+  severity: critical
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-copied-sniff-signals
+  statement: The 122 files with a sniff signal hold 27 distinct signals; one is in 33 files of mouse
+    2071, and 18 signals are in two or more files. For the 26 signals with sniffing, the signal is
+    locked to the trial starts of one file only (z from 8.6 to 45.2 against trial starts shifted by 30 to 300 s), and
+    every other file gives z between -2.7 and 2.4, so the copies are paired with trial tables of
+    other sessions. One signal (mouse 2070, 60:40 sessions 1 and 2) holds 27 detectable sniffs in
+    40 minutes. Analysing the files as given would align sniffing with the wrong trials in 95 of the
+    122 files.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-no-tracking
+  statement: The dandiset's description says it holds the movement tracking, sniff recording and
+    trial statistics used in the paper, but no file holds any tracking (nose, head or body
+    positions), nose-poke stream or video timestamps; files hold only a trial table and, in 122, the
+    sniff signal. The calibration recordings (Figure 1E, Figure 1 supplement 1) and the odor-map
+    recordings (Figure 1D, Figure 1 supplement 2) are not in it either. 32 of the 41 claims
+    in the claims file cannot be tested.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-sniff-rate-attribute
+  statement: The sniff signal's `starting_time` has rate 0.00125, which is the sample period of the
+    800 Hz recording; read as a rate in Hz it would put one sample every 800 s. At 800 Hz the signal
+    spans the trial table (median ratio of signal length to last trial end 1.027).
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-trial-columns
+  statement: The trial columns have no code key. `level` is described as "the level of odor
+    concentration stimulus presented" and holds 0 to 3, whose meaning differs by folder (0 = 100:0,
+    1 = 80:20, 2 = 60:40, 3 = 0:0, but 1 = 90:30 and 2 = 30:10 in the thresholding folder);
+    `chosen` is described as "which side of the assay the mouse chose (correct or incorrect)" and
+    holds 1 for correct and 0 for incorrect; `side` holds 1 and 2 without saying which is left. The
+    keys are only in the paper's code. The session conditions of the novel-odorant and
+    naris-occlusion experiments (odorant, stitch none, sham, left or right) are not in the files,
+    whose only session metadata is the experiment folder and session number, and the folders
+    abs-conc, mineral-oil and non-spatial are not described.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-start-times
+  statement: 240 of 1121 files give the session start time as 2021-01-01T01:00:00-08:00, a
+    placeholder, in 22 of the 25 mice; the order of sessions across experiment folders cannot be
+    taken from them.
+- kind: format_error
+  severity: minor
+  notebook: reproduce_findley_2021.ipynb
+  output: finding-nan-row
+  statement: Every trial table begins with a row that is NaN in every column (id 0), so each file
+    counts one trial more than it holds.
+- kind: other
+  about: paper
+  statement: The data availability statement says the source data are on Dryad
+    (doi:10.5061/dryad.r7sqv9sc0), but Dryad's API answers that the dataset cannot be viewed, so the
+    tracking, calibration and odor-map data behind most of the paper are not public.
+- kind: methods_unavailable
+  statement: The Methods extract inhalation and exhalation times as peaks and troughs of the
+    thermistor signal after a 25 ms moving average, without a threshold. On these recordings the
+    literal procedure finds a median of 83 Hz of extrema; this attempt requires a prominence of 0.1
+    times the session's interquartile range (0.3 gives the same outcome). Question for the authors,
+    what peak criterion (prominence, minimum distance or amplitude) did the MATLAB analysis use, and
+    over which pool were the 5th and 95th percentiles of sniff duration taken?
+- kind: code_mismatch
+  statement: The paper's code for the odor omission analysis (Fig2C-F-performance_stats.py) skips
+    sessions with 0:0 performance of 60% or more as olfactometer contamination, a rule the Methods
+    do not list. The reported p = 0.9989 for chance performance on 0:0 trials is matched with that
+    rule (p = 0.9988) and not without it (p = 0.0011, 52.8% correct).

@@ -1,0 +1,1135 @@
+# Claims for Karlsson & Frank (2009), Nature Neuroscience 12, 913-918, "Awake replay of remote
+# experiences in the hippocampus", doi:10.1038/nn.2344, on CRCNS data set hc-6.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-14,
+# protocol as stated in docs/protocol.md (Reader).
+#
+# Text read: the version of record as deposited in PubMed Central (PMC2750914, open access),
+# from Europe PMC full-text XML: main text, Methods and figure legends of Figures 1 to 5. The
+# supplement NIHMS113938-supplement-1.pdf (Supplementary Figures 1 to 15 with legends,
+# Supplementary Table 1, Supplementary Results) and supplement-2.pdf (Supplementary Clusters
+# legends), as extracted text. No PDF page could be rendered in this run, so figures were not
+# read; every number below is from the text, the legends or Supplementary Table 1, whose
+# extracted text is in reading order. Supplementary Figure 2 (the recording schedule per animal
+# and day) is an image only, so the number of days per animal is not known from the text read.
+# The CRCNS data description (paper/hc-6.data-description.txt) was read for what the deposit is
+# meant to hold only; no claim comes from it.
+#
+# Code: the paper links no code. Analyses used "custom software written in Matlab" (Methods,
+# Analysis of neural data, paragraph 1), not published with it. Every method below comes from
+# the paper and its supplement.
+#
+# Data the paper used (Results paragraphs 1-2; Methods, Data collection and pre-processing).
+# Three male Long-Evans rats (animals 1 to 3), 500-600 g, with a 30-tetrode microdrive targeting
+# CA3 and CA1 bilaterally (two 15-tetrode groups at AP -3.7 mm, ML +/-3.7 mm; Supplementary
+# Fig. 13), reference tetrode in the corpus callosum, NSpike acquisition. Two W-tracks, E1 and
+# E2, 76 x 76 cm with 7 cm wide arms, at 90 degrees to each other behind a barrier; a reward
+# well at the end of each of the three arms; continuous alternation task. Rest box 25 x 34 cm,
+# walls 50 cm. Animals ran E2 for two 15 min sessions a day for 3 days (animal 1) or 6 days
+# (animals 2 and 3) before E1. The data analysed start on the day of first exposure to E1: each
+# day, Rest 1, E1 run, Rest 2, E1 run, Rest 3, E2 run, Rest 4 (runs 15 min, rests 20 min;
+# Figure 1a legend, Supplementary Table 1). Measured variables: tetrode spike times with peak
+# amplitude and width (clustered in MatClust), LFP per tetrode, position from an infrared diode
+# array reconstructed from video. Cells: putative excitatory neurons with stable clusters;
+# interneurons excluded. Brain region of each tetrode (CA1 or CA3) from histology.
+# The CRCNS data set hc-6, by its description, holds CA1/CA3 (or MEC/CA1) recordings from nine
+# rats on the two W-tracks and lists this paper among those it served. Which three of its
+# animals and which days this paper used is for the author to find.
+#
+# Methods fixed by the paper and used by several claims (Methods, Analysis of neural data,
+# paragraph N, unless another place is cited):
+# - Movement: only SWRs during which the animal moved less than 2 cm/s (Results paragraph 2;
+#   Supplementary Results, Lack of Remote Replay Outside of SWRs, "for all main analyses").
+# - Linear position: distance in cm along the track from the center-arm reward well. Linear
+#   rate maps: 2 cm bins, spike counts and occupancy smoothed with a Gaussian of 4 cm SD, times
+#   inside SWRs excluded. Place cell: peak of the linear map 3 Hz or more (para 1). Directions
+#   are not separated (Results, Awake replay in E1, paragraph 3).
+# - SWRs (para 2): one channel per CA3 and CA1 cell-layer tetrode, band-pass 150-250 Hz, Hilbert
+#   envelope smoothed with a Gaussian of 4 ms SD; an event where the envelope stays above mean +
+#   3 SD for at least 15 ms on at least one tetrode, extended to the times the envelope returns
+#   to the mean; overlapping events combined across tetrodes.
+# - Candidate event: a SWR in which at least 5 place cells of the replayed environment fire at
+#   least one spike each (para 4).
+# - Decoder (para 4): 15 ms bins; bins without spikes dropped; Bayesian decoder with Poisson
+#   spike counts from the occupancy-normalised linear rate maps, cells independent, uniform
+#   prior over 2 cm bins between the food wells, posterior normalised to sum to 1.
+# - Replay significance (para 5; Supplementary Fig. 14): 10,000 samples from each decoded bin's
+#   posterior, assigned to that bin; R2 of a linear regression of location on bin number;
+#   compared with 10,000 regressions with the bin order shuffled; p is the fraction of shuffled
+#   R2 above the event's; significant at p < 0.05.
+# - Pairwise measure (para 6): for every pair of cells, the absolute time from each spike of one
+#   cell to every spike of the other, SWR spikes only, times up to 500 ms; the distance between
+#   the two place field peaks as the shortest path along the track; R2 of a linear regression
+#   of absolute time on distance; each pair once. "Spike pairs" counts the (time, distance)
+#   points.
+# - Awake and quiescent in the rest box (Results, Awake and quiescent replay of E1 in the rest
+#   box, paragraphs 1-2): awake when the animal had been immobile no more than 5 s before the
+#   SWR, quiescent when immobile 5 s or longer; the stricter quiescent criterion is more than
+#   60 s. Rest 2 and Rest 3 are combined unless said otherwise.
+#
+# Open details shared by several claims, with the readings the paper allows:
+# - (O1) Which run supplies the E1 place fields used to select cells and to decode, for events
+#   outside the run itself (rests, E2): (a) the two E1 runs of the day pooled; (b) the E1 run
+#   closest in time before the event. For local replay in an E1 run, the run's own map. E2
+#   fields come from the day's E2 run.
+# - (O2) Immobility: the paper gives no speed threshold for "immobile" beyond the 2 cm/s SWR
+#   cutoff. Reading: immobile while speed < 2 cm/s, the immobility time of a SWR being the time
+#   since speed last reached 2 cm/s. Speed smoothing is not given; a standard smoothing of the
+#   position trace (about 0.5 s or less) is used and stated. The boundary at exactly 5 s cannot
+#   change counts in a material way.
+# - (O3) The regression of location on bin number: "location" is (a) the linear distance from
+#   the center well, so the two outer arms share values; or (b) a linearised track with the
+#   center arm and the two outer arms laid end to end. "Bin number" is (i) the 15 ms bin's index
+#   in the event, counting dropped empty bins, or (ii) its rank among the decoded bins. The
+#   paper's wording ("distance in cm ... from the reward site on the center arm") favours (a).
+# - (O4) SWR envelope mean and SD: per tetrode over (a) each session, or (b) the whole day. The
+#   2 cm/s cutoff is applied (a) at the SWR's start, or (b) as the mean speed over the SWR.
+# - (O5) Cell inclusion: interneurons are excluded "based on spike width and average firing
+#   rate" with no thresholds given. Readings: (a) the dataset's own cell-type labels where it
+#   has them; (b) a cutoff on mean rate and spike width, stated by the author, with the outcome
+#   shown for a range of cutoffs. "Stable clusters" is read as every clustered unit the dataset
+#   gives for the session.
+# - (O6) The paper names no test for its Z statistics. Computed by the reader from the paper's
+#   own counts (no data seen): a one-sample z against 5% with the standard error of the
+#   observed proportion, sqrt(p(1-p)/n), gives Z = 20.85 for 288/612 and 14.45 for 147/330 as
+#   printed, but not 15.48 for 256/580 or 12.67 for 182/442; a pooled two-proportion z gives
+#   the printed 1.01, 3.36 and 2.07. For two R2 values, a Fisher z test on r = sqrt(R2) with n
+#   the spike pairs gives the printed 4.90 and 7.00, but not 8.57 or 0.50. (182/442 gives 15.45,
+#   close to the 15.48 printed for 256/580.) Readings for proportions
+#   against chance: (a) that one-sample z, (b) a binomial test against 0.05. For two
+#   proportions: pooled two-proportion z. For two R2 values: (a) Fisher z with n = spike
+#   pairs; (b) the same with n = cell pairs. Claims are judged on the direction and on p under
+#   the reading stated in each; the Z values are reported, not matched.
+# - (O7) Pairwise spike pairs: whether the two spikes must fall in the same SWR: (a) same SWR,
+#   (b) any two SWR spikes within 500 ms. Reading (a) is the natural one, since SWRs last well
+#   under 500 ms but combined events can be long; both are run.
+schema_version: 2
+paper: doi:10.1038/nn.2344
+claims:
+- id: behavior-alternation
+  statement: Animals performed the inbound part of the alternation task (outer arm to center) at
+    nearly 100% correct on all days and the outbound part (center to an outer arm) above chance
+    from the second day of exposure to E1.
+  source: Methods, Data collection and pre-processing, paragraph 2
+  quote: Animals performed the inbound portion of the task (left or right to center) at nearly
+    100% correct on all days and performed at above chance levels on the outbound portion of the
+    task (center to left or right) beginning with the second day of exposure to E1.
+  criterion: Trials scored as in the alternation task the paper cites (refs 20, 21) from the
+    sequence of wells visited in each run session; an inbound trial is correct when an animal
+    leaving an outer well goes to the center well; an outbound trial is correct when an animal
+    leaving the center well goes to the outer well opposite to the one visited before. The paper
+    gives no number for "nearly 100%" and no test for "above chance". Readings for inbound are
+    (a) at least 90% correct per animal and day; (b) at least 95%. Outbound, chance is 50%; per
+    animal and day from E1 day 2, a one-sided binomial test against 0.5 at p < 0.05 (the
+    standard choice, stated as such). Reproduced when inbound holds on all days under one
+    reading and outbound is above chance on most animal-days from day 2; partially when one of
+    the two holds.
+- id: figs3-distinct-representations
+  statement: Place fields were stable across the two E1 runs of a day but differed between E1
+    and E2, the overlap within E1 being much higher than between E1 and E2 (p < 0.001).
+  source: Supplementary Figure 3; Results paragraph 2; Figure 1b
+  quote: The two overlap measures were highly significantly different (p < 0.001).
+  statistics:
+  - about: place field overlap, E1 run 1 against E1 run 2, compared with E1 against E2
+    p: 0.001
+    p_relation: "<"
+  criterion: Overlap is twice the summed overlapping area of the two linear rate curves divided
+    by the sum of their areas (Methods, Analysis of neural data, paragraph 8), the E1 and E2
+    linear maps aligned by linear position. Within E1, cells with a place field on either E1 run
+    of a day; between environments, cells with a field on E1 or E2 or both (Supplementary Fig. 3
+    legend). The test is not named; readings (a) Wilcoxon rank-sum, (b) two-sample t-test.
+    Reproduced when the mean E1-E1 overlap exceeds the mean E1-E2 overlap with p < 0.001 under
+    one reading.
+- id: e1-local-replay-first-run
+  statement: During the first E1 run of each day, 288 of 612 candidate events (47%) were
+    significant replay of E1, far more than the 5% expected by chance.
+  source: Results, Awake replay in E1, paragraph 3; Supplementary Table 1
+  quote: In total, 288 (47%) of 612 candidate events during the first exposure to E1 involved
+    significant replay of E1. ... The proportion of significant events is much greater than the
+    5% expected by chance (Z = 20.85, p < 10 −10 )
+  statistics:
+  - test: Z test against the 5% chance proportion
+    statistic: Z = 20.85
+    p: 1.0e-10
+    p_relation: "<"
+    n: 612 candidate events
+  expected:
+  - quantity: fraction of E1 candidate events in the first E1 run that are significant replay
+    value: 0.47
+    tolerance: 0.047
+  - quantity: candidate events, first E1 run, all animals and days
+    value: 612
+    tolerance: 61
+  criterion: Candidate events and significance as in the header (SWRs at < 2 cm/s, at least 5 E1
+    place cells active, shuffle p < 0.05), with O3 to O5 run under each reading; E1 maps from
+    the run itself. Reproduced when the fraction is within tolerance and above 5% with
+    p < 1e-10 (O6, reading a or b) under one reading; partially when it is well above 5% but
+    outside tolerance.
+- id: e1-local-replay-second-run
+  statement: Awake replay of E1 was also frequent during the second E1 run of each day, 304 of
+    717 candidate events.
+  source: Results, Awake replay in E1, paragraph 2; Supplementary Table 1
+  quote: We found robust and frequent awake replay of E1 during both the first ( Fig. 2c–f ) and
+    second ( Supplementary Table 1 ) exposure on each day.
+  expected:
+  - quantity: fraction of E1 candidate events in the second E1 run that are significant replay
+      (304/717)
+    value: 0.424
+    tolerance: 0.042
+  criterion: As e1-local-replay-first-run, for the second E1 run of each day, with that run's own
+    E1 maps. Reproduced when the fraction is within tolerance under one reading.
+- id: choice-point-replay
+  statement: Local replay events in E1 occurred throughout the track and congregated near the
+    food wells and the choice point at the base of the W.
+  source: Results, Awake replay in E1, paragraph 3; Supplementary Figure 4
+  quote: These events occurred throughout the track and were prevalent at the “choice point”
+    where animals coming from the food well on the center arm of the maze had to choose an
+    outside arm to visit
+  depends_on:
+  - e1-local-replay-first-run
+  criterion: The animal's position at each significant local replay event in the E1 runs,
+    compared with the positions it occupied while moving under 2 cm/s, since all events are at
+    such speeds. The paper defines no zone for the choice point or the wells and gives no test.
+    Readings for the zones are (a) within 10 cm and (b) within 20 cm of the junction of the
+    three arms and of each well, on the linear track. Reproduced when, under one reading, the
+    share of events in the choice-point zone exceeds that zone's share of immobile time and
+    events also occur outside the zones. Supplementary Fig. 4 shows a single run of animal 2;
+    the pooled data and that run are both shown.
+- id: rest-awake-e1-replay
+  statement: In awake periods in the rest box (Rests 2 and 3), 256 of 580 candidate events
+    (44.1%) were significant replay of E1, far more than chance.
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 1; Figure 2g-n
+  quote: Two hundred fifty six (44.1%) of 580 candidate events showed significant replay of E1
+    during awake periods in the rest box, significantly more than chance (Z = 15.48, p < 10 −10
+    ).
+  statistics:
+  - test: Z test against the 5% chance proportion
+    statistic: Z = 15.48
+    p: 1.0e-10
+    p_relation: "<"
+    n: 580 candidate events
+  expected:
+  - quantity: fraction of awake E1 candidate events in Rests 2 and 3 that are significant
+    value: 0.441
+    tolerance: 0.044
+  - quantity: awake E1 candidate events, Rests 2 and 3
+    value: 580
+    tolerance: 58
+  - quantity: fraction in Rest 2 alone (158/358, Supplementary Table 1)
+    value: 0.441
+    tolerance: 0.044
+  - quantity: fraction in Rest 3 alone (98/222, Supplementary Table 1)
+    value: 0.441
+    tolerance: 0.044
+  criterion: Awake is immobile no more than 5 s before the SWR (O2); E1 maps per O1, both
+    readings. Reproduced when the pooled fraction is within tolerance and above 5% at
+    p < 1e-10 under one reading; the Rest 2 and Rest 3 fractions are reported and need not
+    each match.
+- id: rest-awake-e1-replay-per-animal
+  statement: Awake E1 replay in the rest box occurred in each animal above chance (animal 1, 5 of
+    22; animal 2, 149 of 346; animal 3, 102 of 212).
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 1
+  quote: These awake replay events occurred consistently across all three animals (animal 1,
+    5/22 events; animal 2, 149/346 events; animal 3, 102/212 events; all > 5%, p’s < .05).
+  statistics:
+  - test: test against the 5% chance proportion, per animal
+    p: 0.05
+    p_relation: "<"
+    n: 22, 346 and 212 candidate events in animals 1, 2 and 3
+  depends_on:
+  - rest-awake-e1-replay
+  expected:
+  - quantity: fraction significant, animal 1 (5/22)
+    value: 0.227
+    tolerance: 0.023
+  - quantity: fraction significant, animal 2 (149/346)
+    value: 0.431
+    tolerance: 0.043
+  - quantity: fraction significant, animal 3 (102/212)
+    value: 0.481
+    tolerance: 0.048
+  criterion: As rest-awake-e1-replay, per animal. The paper's animal numbers are not mapped to
+    the dataset's animal names; animals are matched by their candidate-event counts (22, 346,
+    212) and by animal 1 having had 3 days of E2 before E1. Reproduced when every animal's
+    fraction exceeds 5% at p < 0.05 (O6, reading a or b); the fractions are compared with
+    the expected values as a check of the match.
+- id: rest-awake-equals-e1-run
+  statement: The proportion of significant awake E1 replay in the rest box (44.1%) did not
+    differ from that in E1 runs (47%).
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 1; Figure 3a
+  quote: The proportion of significant events was not different than the 47% for run sessions in
+    E1 (rest vs. E1 ... Z = 1.01, N.S.)
+  depends_on:
+  - e1-local-replay-first-run
+  - rest-awake-e1-replay
+  criterion: A claim of absence, judged on the paper's comparison, a pooled two-proportion Z test
+    (O6, which reproduces the printed Z = 1.01 from the counts) of awake Rest 2 and 3 against
+    the first E1 run, at p < 0.05 two-sided. Reproduced when it is not significant; not
+    reproduced when it is. The difference is reported either way.
+- id: fig3a-quiescent-less-replay
+  statement: Replay of E1 was less frequent in quiescent SWRs in the rest box (immobile 5 s or
+    longer), 373 of 1046 candidate events (35.7%), than in awake SWRs (44.1%).
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 3; Figure 3a
+  quote: 'In actuality, replay of E1 during quiescent SWRs was less likely to occur: 373 of 1046
+    (35.7%) candidate events showed significant replay ( Fig. 3a ; awake (44.1%) > quiescence, Z
+    = 3.36, p < 0.001).'
+  statistics:
+  - about: awake against quiescent (5 s) proportion of significant events
+    statistic: Z = 3.36
+    p: 0.001
+    p_relation: "<"
+    n: 580 awake and 1046 quiescent candidate events
+  depends_on:
+  - rest-awake-e1-replay
+  expected:
+  - quantity: fraction of quiescent E1 candidate events in Rests 2 and 3 that are significant
+    value: 0.357
+    tolerance: 0.036
+  - quantity: quiescent E1 candidate events, Rests 2 and 3
+    value: 1046
+    tolerance: 105
+  - quantity: fraction in Rest 2 alone, quiescent (156/449, Supplementary Table 1)
+    value: 0.347
+    tolerance: 0.035
+  - quantity: fraction in Rest 3 alone, quiescent (217/597, Supplementary Table 1)
+    value: 0.363
+    tolerance: 0.036
+  criterion: Quiescent is immobile 5 s or longer before the SWR (O2). Reproduced when the pooled
+    quiescent fraction is within tolerance and the awake fraction exceeds it at p < 0.001 by a
+    pooled two-proportion Z test (O6), under one reading of O1 and O3 to O5.
+- id: quiescent-60s-less-replay
+  statement: With a stricter quiescence criterion (immobile more than 60 s), 106 of 310 events
+    (34.2%) were significant, again fewer than in awake periods.
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 3
+  quote: We also used a more stringent criterion for quiescence (immobility for more than 60
+    seconds) with the same results (106 of 310 events, 34.2%, awake > quiescence, Z = 2.88, p <
+    0.005).
+  statistics:
+  - statistic: Z = 2.88
+    p: 0.005
+    p_relation: "<"
+    n: 580 awake and 310 quiescent (60 s) candidate events
+  depends_on:
+  - rest-awake-e1-replay
+  expected:
+  - quantity: fraction of 60 s quiescent E1 candidate events that are significant
+    value: 0.342
+    tolerance: 0.034
+  criterion: As fig3a-quiescent-less-replay with quiescent meaning immobile more than 60 s.
+    Reproduced when the fraction is within tolerance and awake exceeds it at p < 0.005.
+- id: fig3b-quiescent-higher-swr-rates
+  statement: Most E1 place cells (217 of 244) fired at higher rates during quiescent than awake
+    SWRs in the rest box.
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 4; Figure 3b
+  quote: The observed difference was not due to a lack of activity from E1 place cells during
+    quiescence, as for 217 of 244 cells, rates were higher during quiescent as compared to awake
+    SWRs ( Fig. 3b ; Z = 9.34, p < 10 −10 ).
+  statistics:
+  - test: not named
+    statistic: Z = 9.34
+    p: 1.0e-10
+    p_relation: "<"
+    n: 244 E1 place cells
+  expected:
+  - quantity: fraction of E1 place cells with higher rate in quiescent than awake SWRs
+    value: 0.889
+    tolerance: 0.089
+  - quantity: E1 place cells
+    value: 244
+    tolerance: 24
+  criterion: For each E1 place cell (counted per day, as cells are not tracked across days), its
+    SWR rate in Rests 2 and 3, awake and quiescent apart. The rate is not defined; readings (a)
+    spikes in SWRs divided by the summed SWR duration; (b) mean spikes per SWR. The test is not
+    named; readings (a) sign test, (b) Wilcoxon signed-rank. Reproduced when the fraction is
+    within tolerance and the test gives p < 1e-10 under one reading.
+- id: fig3c-fewer-cells-quiescent
+  statement: Fewer place cells were active in individual quiescent events than in individual
+    awake events.
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 4; Figure 3c
+  quote: Given the occurrence of a candidate event, however, fewer place cells were active in
+    individual quiescent events than in individual awake events ( Fig. 3c ; Rank-sum, Z = 6.65, p
+    < 10 −10 ).
+  statistics:
+  - test: Wilcoxon rank-sum
+    statistic: Z = 6.65
+    p: 1.0e-10
+    p_relation: "<"
+  criterion: The number of E1 place cells firing at least one spike per event, awake against
+    quiescent, Rests 2 and 3, rank-sum test. The set of events differs between the text
+    ("candidate event") and the legend ("SWRs ... with different numbers of cells active");
+    readings (a) candidate events only, (b) all SWRs. Reproduced when awake events have more
+    active cells with p < 1e-10 under one reading.
+- id: fig3d-pairwise-awake-gt-quiescent
+  statement: E1 place field distance predicted the time between SWR spikes better in awake than
+    quiescent SWRs in the rest box (R2 0.1164 awake; 0.0693 quiescent at 5 s; 0.0875 at 60 s),
+    and the two quiescent values differed.
+  source: Results, Awake and quiescent replay of E1 in the rest box, paragraph 6; Figure 3d
+  quote: 'We quantified that impression and found that E1 place field distances were more
+    strongly predictive of the time between SWR spikes during wakefulness than quiescence at
+    both the 5 and 60 second immobility thresholds (awake R 2 = 0.1164, 70803 spike pairs, 5442
+    SWRs; quiescent 5 second threshold R 2 = 0.0693, 99598 spike pairs, 28003 SWRs; quiescent
+    60 second threshold R 2 = 0.0875, 23908 spike pairs, 15074 SWRs, awake > quiescent p’s < 10
+    −10 ). The two quiescent R 2 values were also significantly different (Z = 4.90, p < 10 −7 )'
+  statistics:
+  - about: awake against quiescent (5 s and 60 s) R2
+    p: 1.0e-10
+    p_relation: "<"
+  - about: quiescent 5 s against quiescent 60 s R2
+    statistic: Z = 4.90
+    p: 1.0e-7
+    p_relation: "<"
+  expected:
+  - quantity: pairwise R2, awake, Rests 2 and 3
+    value: 0.1164
+    tolerance: 0.0116
+  - quantity: pairwise R2, quiescent 5 s
+    value: 0.0693
+    tolerance: 0.0069
+  - quantity: pairwise R2, quiescent 60 s
+    value: 0.0875
+    tolerance: 0.0088
+  - quantity: spike pairs, awake
+    value: 70803
+    tolerance: 7080
+  - quantity: spike pairs, quiescent 5 s
+    value: 99598
+    tolerance: 9960
+  criterion: The pairwise measure of the header, pairs of E1 place cells recorded the same day,
+    O7 both readings. The cell set for Rests 2 and 3 is (a) all E1 place cells or (b) E1 cells
+    without an E2 field, since Supplementary Table 1 gives 0.1164 as the value comparable to
+    those restricted to E1-only cells. Reproduced when, under one reading, the three R2 values
+    are within tolerance, awake exceeds both quiescent values at p < 1e-10 and 60 s exceeds 5 s
+    at p < 1e-7 (O6). Partially when the ordering and tests hold but values are outside
+    tolerance.
+- id: supp-table1-rest2-rest3
+  statement: Awake pairwise R2 differed between Rest 2 (0.1248) and Rest 3 (0.1049), and the
+    quiescent values were 0.0715 and 0.0680.
+  source: Supplementary Table 1 and its legend
+  quote: Note that although the Rest 2 and Rest 3 awake pair-wise R2 values were significantly
+    different (Z = 4.24, p < 0.0001), we chose to combine these rests
+  statistics:
+  - about: Rest 2 against Rest 3 awake pairwise R2
+    statistic: Z = 4.24
+    p: 0.0001
+    p_relation: "<"
+  depends_on:
+  - fig3d-pairwise-awake-gt-quiescent
+  expected:
+  - quantity: awake pairwise R2, Rest 2
+    value: 0.1248
+    tolerance: 0.0125
+  - quantity: awake pairwise R2, Rest 3
+    value: 0.1049
+    tolerance: 0.0105
+  - quantity: quiescent pairwise R2, Rest 2
+    value: 0.0715
+    tolerance: 0.0072
+  - quantity: quiescent pairwise R2, Rest 3
+    value: 0.0680
+    tolerance: 0.0068
+  criterion: As fig3d-pairwise-awake-gt-quiescent per rest. Reproduced when the four values are
+    within tolerance and Rest 2 exceeds Rest 3 awake at p < 0.0001 (O6) under one reading.
+- id: decay-control
+  statement: Awake pairwise R2 in the second half of the rests (0.1022) still exceeded quiescent
+    R2 in the first half (0.0664), so the awake-quiescent difference is not due to decay over
+    time.
+  source: Supplementary Results, Differences in awake and quiescent replay cannot be explained by
+    decay in replay strength over time
+  quote: 'We found that awake correlations was still significantly higher than quiescent
+    correlations (Second half awake: R2 = 0.1022, 22185 spike pairs; First half quiescent: R2 =
+    0.0664, 20691 spike pairs; Z = 7.00, p < 10-10).'
+  statistics:
+  - statistic: Z = 7.00
+    p: 1.0e-10
+    p_relation: "<"
+    n: 22185 and 20691 spike pairs
+  depends_on:
+  - fig3d-pairwise-awake-gt-quiescent
+  expected:
+  - quantity: awake pairwise R2, second half of Rests 2 and 3
+    value: 0.1022
+    tolerance: 0.0102
+  - quantity: quiescent pairwise R2, first half of Rests 2 and 3
+    value: 0.0664
+    tolerance: 0.0066
+  criterion: Each rest session split at its midpoint in time; awake SWRs from second halves,
+    quiescent (5 s) SWRs from first halves; pairwise measure as in fig3d. Reproduced when both
+    values are within tolerance and awake exceeds quiescent at p < 1e-10 (O6).
+- id: e2-remote-replay-of-e1
+  statement: While animals were in E2, 182 of 442 E1 candidate events (41.2%) were significant
+    replay of E1, well above chance.
+  source: Results, Awake replay of E1 in E2, paragraph 1; Figure 4a-l
+  quote: Despite the distinct representations of E1 and E2, when animals were located in E2 182
+    (41.2%) of 442 candidate replay events showed significant replay of E1 (Z = 12.67, p < 10
+    −10 compared to chance
+  statistics:
+  - test: Z test against the 5% chance proportion
+    statistic: Z = 12.67
+    p: 1.0e-10
+    p_relation: "<"
+    n: 442 candidate events
+  expected:
+  - quantity: fraction of E1 candidate events during E2 runs that are significant E1 replay
+    value: 0.412
+    tolerance: 0.041
+  - quantity: E1 candidate events during E2 runs
+    value: 442
+    tolerance: 44
+  criterion: SWRs during the E2 run at < 2 cm/s, candidates with at least 5 E1 place cells, E1
+    maps per O1, decoding over E1. Reproduced when the fraction is within tolerance and above 5%
+    at p < 1e-10 under one reading.
+- id: e2-local-replay-of-e2
+  statement: In E2, 147 of 330 E2 candidate events (44.6%) were significant replay of E2.
+  source: Results, Awake replay of E1 in E2, paragraph 1
+  quote: 'As expected, there were also many replays of E2: 147 (44.6%) of 330 candidate events
+    were significant (Z = 14.45, p < 10 −10 ).'
+  statistics:
+  - test: Z test against the 5% chance proportion
+    statistic: Z = 14.45
+    p: 1.0e-10
+    p_relation: "<"
+    n: 330 candidate events
+  expected:
+  - quantity: fraction of E2 candidate events during E2 runs that are significant E2 replay
+    value: 0.446
+    tolerance: 0.045
+  criterion: As e2-remote-replay-of-e1 with E2 place cells and E2 maps from the same run.
+    Reproduced when the fraction is within tolerance and above 5% at p < 1e-10.
+- id: e2-immobility-cutoffs
+  statement: Replay proportions in E2 were nearly unchanged when SWRs after longer immobility were
+    excluded (2.5 s cutoff, 53/123 E1 and 48/105 E2; 5 s cutoff, 96/227 E1 and 90/190 E2).
+  source: Supplementary Results, Replay in E2 was not affected by the length of immobility;
+    Supplementary Figure 5b
+  quote: 'We found very similar proportions of significant replay events (2.5 second cutoff:
+    53/123 (43.1%) E1 replays and 48/105 (45.7%) E2 replays; 5 second cutoff: 96/227 (42.3%) E1
+    replays and 90/190 (47.4%) E2 replays).'
+  depends_on:
+  - e2-remote-replay-of-e1
+  - e2-local-replay-of-e2
+  expected:
+  - quantity: E1 replay fraction in E2, immobile up to 2.5 s
+    value: 0.431
+    tolerance: 0.043
+  - quantity: E2 replay fraction in E2, immobile up to 2.5 s
+    value: 0.457
+    tolerance: 0.046
+  - quantity: E1 replay fraction in E2, immobile up to 5 s
+    value: 0.423
+    tolerance: 0.042
+  - quantity: E2 replay fraction in E2, immobile up to 5 s
+    value: 0.474
+    tolerance: 0.047
+  criterion: As e2-remote-replay-of-e1 and e2-local-replay-of-e2, keeping only SWRs with
+    immobility time (O2) below each cutoff. Reproduced when the four fractions are within
+    tolerance.
+- id: fig4m-pairwise-e1-in-e2
+  statement: For E1 place cells without E2 fields, E1 place field distance predicted SWR spike
+    timing in E2 (R2 = 0.1736), more strongly than in awake rest.
+  source: Results, Awake replay of E1 in E2, paragraph 2; Figure 4m
+  quote: The pair-wise regression analysis for E1 cells yielded a higher R 2 value in E2 than for
+    awake periods in the rest box (regression R 2 = 0.1736, 19850 spike pairs, 18512 SWRs,
+    compared to rest, Z = 8.57, p < 10 −10 ).
+  statistics:
+  - about: E2 against awake rest pairwise R2
+    statistic: Z = 8.57
+    p: 1.0e-10
+    p_relation: "<"
+    n: 19850 spike pairs in E2
+  depends_on:
+  - fig3d-pairwise-awake-gt-quiescent
+  expected:
+  - quantity: pairwise R2 of E1-only place cells during E2 runs
+    value: 0.1736
+    tolerance: 0.0174
+  - quantity: spike pairs
+    value: 19850
+    tolerance: 1985
+  criterion: Pairs of cells with an E1 place field and no E2 place field (peak of the E2 linear
+    map below 3 Hz), SWRs in E2 at < 2 cm/s, pairwise measure with O7 both readings. Reproduced
+    when R2 is within tolerance and exceeds awake rest R2 (fig3d) at p < 1e-10 (O6).
+- id: ca3-gt-ca1-pairwise
+  statement: In E2, pairwise E1 replay was present in CA3 (R2 = 0.200) and CA1 (R2 = 0.114)
+    taken separately and was stronger in CA3.
+  source: Supplementary Results, Replay in CA3 and CA1; Supplementary Figure 8
+  quote: 'CA3 regression R2 = 0.200, N = 6450 pairs, p < 10-10; CA1 regression R2 = 0.114, N =
+    5561 pairs, p < 10-10). In fact, pair-wise activity in CA3 was more structured than
+    pair-wise activity in CA1 (CA3 > CA1, Z= 7.09, p < 10-10).'
+  statistics:
+  - about: CA3 R2 against no relation
+    p: 1.0e-10
+    p_relation: "<"
+    n: 6450 pairs
+  - about: CA1 R2 against no relation
+    p: 1.0e-10
+    p_relation: "<"
+    n: 5561 pairs
+  - about: CA3 against CA1 R2
+    statistic: Z = 7.09
+    p: 1.0e-10
+    p_relation: "<"
+  depends_on:
+  - fig4m-pairwise-e1-in-e2
+  expected:
+  - quantity: pairwise R2, CA3 pairs, E1 replay in E2
+    value: 0.200
+    tolerance: 0.020
+  - quantity: pairwise R2, CA1 pairs, E1 replay in E2
+    value: 0.114
+    tolerance: 0.011
+  criterion: As fig4m-pairwise-e1-in-e2, with both cells of a pair in CA3, or both in CA1. The
+    Supplementary Results do not say whether the cells are E1 place cells without E2 fields, as in
+    fig4m (reading a), or all E1 place cells (reading b); both are run. "N
+    pairs" is read as spike pairs (the paper's unit elsewhere); cell pairs is the other reading.
+    The test of each R2 against zero is the regression F test (standard choice). Reproduced
+    when both values are within tolerance, each is significant at p < 1e-10, and CA3 exceeds
+    CA1 at p < 1e-10 (O6).
+- id: ca3-ca1-awake-gt-quiescent
+  statement: In the rest box, pairwise E1 replay was stronger in awake than quiescent SWRs in CA3
+    and in CA1 taken separately.
+  source: Supplementary Results, Replay in CA3 and CA1, paragraph 1
+  quote: 'the relationship between place field distance and spike timing between cell pairs was
+    stronger during awake SWRs as compared to quiescent SWRs for both CA3 and CA1 pairs when
+    these areas were analyzed individually (awake > quiescent: CA3: Z = 6.59, p < 10-10; CA1: Z
+    = 5.96, p < 10-8)'
+  statistics:
+  - about: CA3 awake against quiescent
+    statistic: Z = 6.59
+    p: 1.0e-10
+    p_relation: "<"
+  - about: CA1 awake against quiescent
+    statistic: Z = 5.96
+    p: 1.0e-8
+    p_relation: "<"
+  depends_on:
+  - fig3d-pairwise-awake-gt-quiescent
+  criterion: As fig3d-pairwise-awake-gt-quiescent (5 s criterion), within CA3 pairs and within
+    CA1 pairs. Reproduced when awake R2 exceeds quiescent in both regions, at p < 1e-10 in CA3
+    and p < 1e-8 in CA1 (O6).
+- id: joint-replay-counts
+  statement: Most significant events replayed one track only; 24 events replayed both E1 and E2,
+    13.2% of the 182 E1 replays and 16.3% of the 147 E2 replays in E2.
+  source: Results, Awake replay of E1 in E2, paragraph 3
+  quote: While most significant replay events replayed only one track ( Fig. 4e,f,k,l ), 24
+    replayed both tracks simultaneously (24 / 182 replay events for E1 (13.2%) and 24 / 147
+    events for E2 (16.3%)).
+  depends_on:
+  - e2-remote-replay-of-e1
+  - e2-local-replay-of-e2
+  expected:
+  - quantity: events significant for both E1 and E2 during E2 runs
+    value: 24
+    tolerance: 2.4
+  criterion: A SWR is joint when it is significant replay for both environments. Reproduced
+    when the count is within tolerance.
+- id: joint-replay-pvalues-uncorrelated
+  statement: For events that were candidates for both E1 and E2 replay, the E1 and E2 replay
+    p-values were not correlated.
+  source: Results, Awake replay of E1 in E2, paragraph 3; Methods, Analysis of neural data,
+    paragraph 9
+  quote: We found that the p-values for E1 and E2 decoding regressions were not correlated (R =
+    0.07, N.S.; see Methods).
+  criterion: A claim of absence. Events in E2 runs with at least 5 E1 and at least 5 E2 place
+    cells active; correlation coefficient of -log10 of the E1 and E2 p-values (Methods para 9),
+    Pearson (the paper's "correlation coefficient"), at p < 0.05. Shuffle p-values of 0 are set
+    to 1/10,000 before the log (standard choice). Reproduced when not significant; R is
+    reported either way.
+- id: e1-pvalue-vs-e2-cells
+  statement: For events that were candidates for both environments, the E1 replay p-value was not
+    related to the number of E2 cells active.
+  source: Results, Awake replay of E1 in E2, paragraph 3
+  quote: The correlation was not significantly different than 0 (R = 0.05, N.S.).
+  criterion: A claim of absence. Same events as joint-replay-pvalues-uncorrelated; Pearson
+    correlation of -log10 E1 p-value with the number of active E2 place cells, at p < 0.05.
+    Reproduced when not significant; R is reported either way.
+- id: e1-replay-direction-in-e1
+  statement: Most E1 replay events in E1 with the animal at a track endpoint moved away from the
+    animal's position (151 of 190, 79.5%), more than half.
+  source: Results, Awake replay of E1 in E2, paragraph 5; Supplementary Figure 9
+  quote: 'While most E1 replay events occurring while the animal was in E1 moved away from the
+    animal’s position 17 – 19 (151 of 190 events, 79.5%; more than half: Z = 6.01, p < 10 −8 ),
+    20.5% did not'
+  statistics:
+  - about: proportion moving away against one half
+    statistic: Z = 6.01
+    p: 1.0e-8
+    p_relation: "<"
+    n: 190 events
+  depends_on:
+  - e1-local-replay-first-run
+  expected:
+  - quantity: fraction of local E1 replay events moving away from the animal
+    value: 0.795
+    tolerance: 0.080
+  criterion: Significant E1 replay events in the E1 runs (whether one or both runs is not said;
+    readings (a) both runs, (b) first run) with the animal at one of the three reward wells. The
+    paper does not define "at an endpoint"; readings (a) within 5 cm and (b) within 10 cm of a
+    well along the linear track. Direction is the sign of the regression slope of decoded linear
+    distance from the center well on bin number (O3 a); away means increasing distance when the
+    animal is at the center well and decreasing when at an outer well. Reproduced when, under
+    one reading, the fraction is within tolerance and exceeds one half at p < 1e-8 (O6).
+- id: e1-replay-direction-in-e2
+  statement: E1 replay events in E2 moved away from the animal's corresponding E1 location only
+    about half the time (85 of 158, 53.8%), not more than half.
+  source: Results, Awake replay of E1 in E2, paragraph 5
+  quote: Further, E1 replay events in E2 moved away from the animal’s corresponding location in
+    E1 only about half the time (85 of 158 events, 53.8%, not greater than 50%, Z = 0.68, N.S.).
+  depends_on:
+  - e2-remote-replay-of-e1
+  - e1-replay-direction-in-e1
+  expected:
+  - quantity: fraction of E1 replay events in E2 moving away from the corresponding E1 location
+    value: 0.538
+    tolerance: 0.054
+  criterion: A claim of absence. The animal at an E2 reward well (same readings as
+    e1-replay-direction-in-e1), its corresponding E1 location the same well in E1 (center or the
+    outer well at the same side of the linearised W). Judged on the paper's test, a one-sided
+    test of the fraction against 50% at p < 0.05 (O6, reading a or b). Reproduced when not
+    significant; the fraction is reported and compared with the expected value.
+- id: joint-replay-direction-uncorrelated
+  statement: For the 24 events replaying both tracks, the directions of the E1 and E2 replays were
+    not significantly correlated.
+  source: Results, Awake replay of E1 in E2, paragraph 5
+  quote: Similarly, for the 24 events where both tracks were replayed simultaneously, the
+    direction of the pairs of E1/E2 replay events was not significantly correlated (R = 0.34;
+    N.S.).
+  depends_on:
+  - joint-replay-counts
+  criterion: A claim of absence. Direction of each replay coded as +1 (away from the center well)
+    or -1 (toward it), from the slope sign (O3 a); Pearson correlation of the E1 and E2 codes
+    over the joint events, at p < 0.05. The coding is not given; the signed regression slopes
+    are a variant. Reproduced when not significant; R is reported either way.
+- id: rest4-replay-both-environments
+  statement: In the final rest (Rest 4) there was significant awake replay of both environments,
+    51 of 147 E1 candidates (34.7%) and 58 of 128 E2 candidates (45.3%).
+  source: Results, Replay in the final and initial rest sessions, paragraph 1
+  quote: Here, we observed significant awake replay of both environments, with 51 / 147 (34.7%)
+    significant candidate E1 events and 58 / 128 (45.3%) significant candidate E2 events.
+  expected:
+  - quantity: fraction of awake E1 candidate events in Rest 4 that are significant
+    value: 0.347
+    tolerance: 0.035
+  - quantity: fraction of awake E2 candidate events in Rest 4 that are significant
+    value: 0.453
+    tolerance: 0.045
+  criterion: As rest-awake-e1-replay, in Rest 4, for E1 and E2 apart. Reproduced when both
+    fractions are within tolerance and above 5%.
+- id: rest4-e1-decline
+  statement: The proportion of E1 replay in awake Rest 4 (34.7%) was lower than in awake Rests 2
+    and 3 (44.1%).
+  source: Results, Replay in the final and initial rest sessions, paragraph 1
+  quote: The decline in the proportion of E1 replay events as compared to the previous rest was
+    significant (Z = 2.07, p < 0.04).
+  statistics:
+  - test: Z test of two proportions
+    statistic: Z = 2.07
+    p: 0.04
+    p_relation: "<"
+    n: 147 and 580 candidate events
+  depends_on:
+  - rest-awake-e1-replay
+  - rest4-replay-both-environments
+  criterion: Pooled two-proportion Z test (O6) of awake Rest 4 against awake Rests 2 and 3 pooled;
+    "the previous rest" read as Rests 2 and 3 pooled (the printed Z is reproduced from 51/147
+    and 256/580), with Rest 3 alone as a variant. Reproduced when Rest 4 is lower at p < 0.04.
+- id: rest4-pairwise-no-decline
+  statement: Pairwise awake E1 replay of cells with E1 but not E2 fields did not decline from
+    Rests 2 and 3 (R2 0.1164) to Rest 4 (R2 0.1129).
+  source: Results, Replay in the final and initial rest sessions, paragraph 1
+  quote: There was, however, no corresponding decline in the pair-wise awake correlation measure
+    applied to cells with E1 but not E2 place fields (Rest 4 R 2 = 0.1129, 14631 spike pairs,
+    Rest 2 & 3 R 2 = 0.1164, 70803 spike pairs; Z = 0.50, N.S.).
+  depends_on:
+  - fig3d-pairwise-awake-gt-quiescent
+  expected:
+  - quantity: awake pairwise R2, Rest 4, E1-only cells
+    value: 0.1129
+    tolerance: 0.0113
+  criterion: A claim of absence, judged on the paper's comparison of two R2 values (O6) at
+    p < 0.05, Rest 4 E1-only cells against Rests 2 and 3. Reproduced when Rest 4 is not
+    significantly lower; the R2 values and their difference are reported either way.
+- id: rest4-quiescent-lower
+  statement: In Rest 4, replay was less frequent and pairwise structure weaker in quiescence than
+    in awake periods, for E1 (87/389, 22.4%; R2 0.0604) and for E2 (105/303, 34.7%).
+  source: Results, Replay in the final and initial rest sessions, paragraph 1; Supplementary
+    Table 1
+  quote: 'As in the previous rests, the probability of replay and the quality of the pair-wise
+    sequential activity was significantly lower during quiescence (5 second immobility
+    criterion; E1 replay: 87/389 (22.4%) < 34.7% awake, Z = 2.91, p < 0.01, quiescent R 2 =
+    0.0604, p < 10 −10 compared to awake; E2 replay: 105/303 (34.7%) < 45.3% awake, Z = 2.09, p
+    < 0.05).'
+  statistics:
+  - about: E1 replay proportion, awake against quiescent
+    statistic: Z = 2.91
+    p: 0.01
+    p_relation: "<"
+  - about: E1 pairwise R2, awake against quiescent
+    p: 1.0e-10
+    p_relation: "<"
+  - about: E2 replay proportion, awake against quiescent
+    statistic: Z = 2.09
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - rest4-replay-both-environments
+  expected:
+  - quantity: fraction of quiescent E1 candidate events in Rest 4 that are significant
+    value: 0.224
+    tolerance: 0.022
+  - quantity: quiescent pairwise R2, Rest 4
+    value: 0.0604
+    tolerance: 0.0060
+  - quantity: fraction of quiescent E2 candidate events in Rest 4 that are significant
+    value: 0.347
+    tolerance: 0.035
+  criterion: As fig3a-quiescent-less-replay and fig3d in Rest 4; the quiescent R2 uses the same
+    E1-only cells as the awake Rest 4 R2 (reading a) or all E1 cells (reading b). Reproduced when
+    the three values are within tolerance and each comparison is significant at its printed
+    level (O6).
+- id: rest1-minimal-replay
+  statement: Replay was minimal in the first rest of the day; pairwise R2 there (0.025) was lower
+    than in every later session.
+  source: Results, Replay in the final and initial rest sessions, paragraph 2; Supplementary
+    Figure 10; Supplementary Table 1
+  quote: The pair-wise regression yielded a significantly lower R 2 value than for all subsequent
+    behavioral sessions (regression R 2 = 0.025; compared to quiescence in rest box, Z = 8.30; to
+    awake periods in rest box, Z = 15.25; to runs in E2, Z = 19.13; all p’s > 10 −10
+  statistics:
+  - about: Rest 1 R2 against quiescent rest, awake rest and E2 runs
+    statistic: Z = 8.30, 15.25 and 19.13
+    p: 1.0e-10
+    p_relation: "<"
+  expected:
+  - quantity: awake pairwise R2, Rest 1, E1 cells
+    value: 0.025
+    tolerance: 0.0025
+  - quantity: quiescent pairwise R2, Rest 1 (Supplementary Table 1)
+    value: 0.0019
+    tolerance: 0.002
+  - quantity: fraction of awake E1 candidate events in Rest 1 that are significant (6/41,
+      Supplementary Table 1)
+    value: 0.146
+    tolerance: 0.015
+  - quantity: fraction of quiescent E1 candidate events in Rest 1 that are significant (12/72,
+      Supplementary Table 1)
+    value: 0.167
+    tolerance: 0.017
+  criterion: The text prints "all p's > 10−10", read as a misprint for "<" given Z of 8.30 and
+    more; p is recorded as < 1e-10. Rest 1 SWRs with E1 place cells of that day's E1 runs (O1).
+    The 0.025 is the awake value per Supplementary Table 1; whether the text's comparisons use
+    the awake value or all Rest 1 SWRs is not said, and both are run. Reproduced when the Rest 1
+    R2 values are within tolerance (the quiescent value has an absolute tolerance of 0.002,
+    as 10% of a value this close to zero is below the noise of the estimate) and Rest 1 R2 is
+    lower than quiescent rest, awake rest and E2 R2 at p < 1e-10 (O6). The replay fractions are
+    reported and compared with expected values.
+- id: fig5-first-cell-higher-local-rate-e2
+  statement: For E1 replay events in E2, the cell firing the first spike had a higher local E2
+    firing rate at the animal's location than the cell firing the last spike.
+  source: Results, Interaction between local spatial input and remote replay, paragraphs 1-2;
+    Figure 5
+  quote: We found that, on average, the first cell had a higher local firing rate than the last
+    cell (Rank-sum, p < 0.002).
+  statistics:
+  - test: Wilcoxon rank-sum
+    p: 0.002
+    p_relation: "<"
+  depends_on:
+  - e2-remote-replay-of-e1
+  criterion: For each significant E1 replay in E2, the rate of the first-spiking and last-spiking
+    cells at the animal's linear position in their E2 linear maps (SWRs excluded; Methods para
+    10); rank-sum of first against last over events. Reproduced when first exceeds last
+    (means, as Figure 5 plots) with p < 0.002.
+- id: fig5-first-cell-rest4-awake-not-quiescent
+  statement: In the final rest, the first cell of awake E1 replay events had a higher local
+    rest-box rate than the last cell, but not for quiescent events.
+  source: Results, Interaction between local spatial input and remote replay, paragraph 2;
+    Figure 5
+  quote: We repeated this analysis for the final rest session and found that local rates were
+    higher for the first cell of awake (p < 0.05) but not quiescent E1 replay events ( Fig. 5 ).
+  statistics:
+  - about: awake events, first against last cell
+    test: not named (rank-sum for the E2 comparison in the same paragraph)
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - rest4-replay-both-environments
+  criterion: Local rate from a 2D rest-box rate map, 2 cm bins smoothed with a Gaussian of 4 cm
+    SD, SWRs excluded (Methods para 10), at the animal's position at the event. The test is not
+    named here; rank-sum per state, as for E2 in the same paragraph and in Supplementary Fig. 11. Reproduced when awake events give first > last at p < 0.05 and quiescent events give
+    p >= 0.05; partially when only the awake part holds.
+- id: supp12-e2-replay-first-cell-rest4
+  statement: Awake E2 replay events in the final rest also began with cells of higher local rest
+    rate than the final cell; quiescent E2 replay events did not.
+  source: Supplementary Figure 12; Results, Interaction between local spatial input and remote
+    replay, paragraph 2
+  quote: local rates were also higher for the first cell of awake but not quiescent replays of E2
+    in the rest box ( Supplementary Figure 12 ). ... As for E1 awake replay events, E2 awake replay events in the final rest tended to begin
+    with cells that had high local spatial rates (p < 0.03) as compared to the final cell of
+    each replay event.
+  statistics:
+  - p: 0.03
+    p_relation: "<"
+  depends_on:
+  - rest4-replay-both-environments
+  criterion: As fig5-first-cell-rest4-awake-not-quiescent for E2 replay events in Rest 4.
+    Reproduced when awake events give first > last at p < 0.03 (rank-sum) and quiescent events
+    give p >= 0.05; partially when only the awake part holds.
+- id: supp11-five-spike-local-rate
+  statement: Taking five evenly spaced spikes per event, the first cell had higher local rates
+    than the last in E2 (p < 0.01) and in awake Rest 4; Rest 3 showed a trend (p < 0.07); no
+    quiescent epoch differed.
+  source: Supplementary Figure 11 legend
+  quote: We found that the first cell (the cell that fired the first spike) tended to have a
+    higher local spatial rates in E2 (Rank-sum, p < 0.01) and during awake, but not quiescent
+    replay events in the final rest (p < 0.05) as compared to the last cell. There was also a
+    trend toward the same effect in rest 3 (Rank-sum, p < 0.07)
+  statistics:
+  - about: E2, first against last
+    test: Wilcoxon rank-sum
+    p: 0.01
+    p_relation: "<"
+  - about: awake Rest 4, first against last
+    test: Wilcoxon rank-sum
+    p: 0.05
+    p_relation: "<"
+  - about: awake Rest 3, first against last
+    test: Wilcoxon rank-sum
+    p: 0.07
+    p_relation: "<"
+  depends_on:
+  - fig5-first-cell-higher-local-rate-e2
+  criterion: For each significant E1 replay, the first spike, the last spike and three spikes
+    evenly spaced by spike count between them; local rate of each spike's cell as in Figure 5.
+    Rounding of the three middle indices is not given; nearest index (standard). Reproduced when
+    E2 and awake Rest 4 give first > last at their printed levels and no quiescent epoch is
+    significant at p < 0.05; the Rest 3 trend is reported. Rest 2 is reported too. The main text
+    (Results, Interaction between local spatial input and remote replay, paragraph 2) says a
+    similar trend was present in Rest 2 and Rest 3, while the legend says the effect was not seen
+    in Rest 2 (first against 4th chosen spike, p < 0.001, post hoc); the Rest 2 outcome is shown
+    and does not decide the claim.
+- id: first-spike-asymmetry-control
+  statement: The timing asymmetry of first versus last spikes was not related to the first cell's
+    local E2 rate, so the first spikes were not temporal outliers.
+  source: Supplementary Results, Local spatial influences on remote replay
+  quote: In actuality we found no correlation between the temporal asymmetry and the local spatial
+    rate (r = 0.08, N.S.)
+  depends_on:
+  - fig5-first-cell-higher-local-rate-e2
+  criterion: A claim of absence. Per significant E1 replay in E2, (middle spike time minus first)
+    minus (last minus middle), the middle spike by count; Pearson correlation with the first
+    cell's local E2 rate at p < 0.05. Reproduced when not significant; r is reported.
+- id: physically-possible-trajectories
+  statement: Awake E1 replays in the rest box that extended past the center arm stayed in one
+    outer arm in 82% of cases (427 of 521).
+  source: Supplementary Results, Replay events correspond to physically possible trajectories
+  quote: We considered only time bins where at least 90% of the decoded probability distribution
+    for location was in the outer arms (see Methods) and found that of the 521 relevant events,
+    427 (82%) had 95% or more of the decoded area in one of the two outside arms.
+  depends_on:
+  - rest-awake-e1-replay
+  expected:
+  - quantity: fraction of relevant events with 95% or more of the decoded area in one outer arm
+    value: 0.82
+    tolerance: 0.082
+  - quantity: relevant events
+    value: 521
+    tolerance: 52
+  criterion: Needs the decoder to keep the two outer arms apart (O3 b for the decoder's bins).
+    Relevant events are awake E1 events in the rest box with at least one bin with 90% or more
+    of its posterior in the outer arms; the decoded area is the posterior summed over those bins
+    (reading a) or each bin judged apart and all must pass (reading b). The 521 relevant events
+    outnumber the 256 significant awake events of Rests 2 and 3 (and the 256 + 51 of Rests 2 to
+    4), so the events are candidate events, not significant ones. Readings (i) awake E1 candidates in
+    Rests 2 and 3 (580); (ii) awake E1 candidates in all rests (41 + 580 + 147). Reproduced when
+    the fraction is within tolerance under one reading.
+- id: no-remote-replay-outside-swr
+  statement: Outside SWRs, remote E1 replay in E2 was nearly absent; only 4 candidate events were
+    found in 200 ms bins, one of them significant.
+  source: Supplementary Results, Lack of Remote Replay Outside of SWRs
+  quote: Across all animals and E2 run sessions, only 4 such candidate events were found. Of
+    these, one showed significant replay of E1 (p < 0.02).
+  expected:
+  - quantity: E1 candidate events outside SWRs during E2 runs
+    value: 4
+    tolerance: 1
+  criterion: Spikes coinciding with SWRs detected at 2 SD (not 3) excluded; E2 run time divided
+    into 200 ms bins, candidates being bins with at least 5 E1 place cells active, decoded and
+    tested as in the header. Whether the 2 cm/s cutoff applies is not said; readings (a) no
+    speed cutoff, (b) < 2 cm/s. The tolerance of 1 is the smallest whole-number margin. Bins are
+    non-overlapping and aligned to the session start (standard). Reproduced when the count is
+    within tolerance and at most one is significant.
+- id: supp15-replay-low-theta
+  statement: E1 replay in E2 occurred mostly when the theta/delta ratio was below the daily mean,
+    but some events occurred at higher ratios; mean normalised theta/delta was 0.66 at speeds
+    below 2 cm/s and 1.36 above.
+  source: Supplementary Figure 15; Supplementary Results, Lack of Remote Replay Outside of SWRs
+  quote: For reference, the mean normalized T/D value for all times when animals had a velocity
+    of less than 2 cm / sec was 0.66 as compared to 1.36 when animals had a velocity of 2 cm /
+    sec or more.
+  depends_on:
+  - e2-remote-replay-of-e1
+  expected:
+  - quantity: mean normalised theta/delta at speed < 2 cm/s
+    value: 0.66
+    tolerance: 0.066
+  - quantity: mean normalised theta/delta at speed >= 2 cm/s
+    value: 1.36
+    tolerance: 0.136
+  criterion: Theta 6-12 Hz and delta 0.5-4 Hz, Hilbert envelopes smoothed with a Gaussian of 1 s
+    SD, ratio theta/delta, per day on the CA3 tetrode with the highest variance of the ratio,
+    normalised to mean 1 (Methods, Analysis of neural data, paragraph 3). Whether the daily
+    normalisation and the "all times" span the whole day or only E2 runs is open; readings (a)
+    all sessions of the day, (b) E2 runs. Replay here includes all E2 times with no speed cutoff.
+    Reproduced when both means are within tolerance and most significant E1 replay events in E2
+    fall below 1, with some above.
+- id: rest4-independence
+  statement: In the final rest, quiescence time was not related to the difference between E1 and
+    E2 replay p-values, E1 and E2 p-values of joint candidates were not correlated, and E1
+    p-values were not related to the number of active E2 cells.
+  source: Supplementary Results, Evidence for independent replay in the final rest session
+  quote: We found no such relationship (R = -0.012, p > 0.05), suggesting that the depth of
+    quiescence does not confer a preference for replay of more or less recent experiences. ...
+    found again that the p-values for E1 and E2 replay were not correlated (r = 0.05, N.S.) and
+    that E1 p-values were not related to the number of active E2 cells.
+  statistics:
+  - about: quiescence time against E1 minus E2 p-value
+    statistic: R = -0.012
+    p: 0.05
+    p_relation: ">"
+  depends_on:
+  - rest4-replay-both-environments
+  criterion: A claim of absence. Rest 4 SWRs significant for E1 or E2; Pearson correlation of
+    immobility time (O2) with the difference of the two p-values, at p < 0.05. The scale of the
+    p-values is not given; readings (a) raw p, as the text says "p-value"; (b) -log10 p, as in Methods
+    paragraph 9. Then, for joint candidates in Rest 4, the -log10 p-value correlation and the
+    correlation of -log10 E1 p with the number of active E2 place cells, as in
+    joint-replay-pvalues-uncorrelated and e1-pvalue-vs-e2-cells (the text gives r = 0.05, N.S.
+    for the first and no number for the second). Reproduced when none is significant.
+- id: isolation-distance-control
+  statement: Isolation distance did not differ between CA1 and CA3 place cells (35.65 against
+    45.11) and was not correlated with E1 replay significance or with quiescence time.
+  source: Supplementary Results, Relationship between spike sorting errors and replay, paragraph 2
+  quote: Isolation distance was not significantly different between CA1 and CA3 (35.65 and 45.11
+    respectively, t = 1.55, N.S.) . ... We found no significant correlation between these
+    measures (R = 0.022, N.S.). Next, we compared each event’s mean isolation distance with the
+    amount of time that the animal had been quiescent, again with no significant correlation (R
+    = 0.026, N.S.).
+  expected:
+  - quantity: mean isolation distance, CA1 place cells
+    value: 35.65
+    tolerance: 3.57
+  - quantity: mean isolation distance, CA3 place cells
+    value: 45.11
+    tolerance: 4.51
+  criterion: A claim of absence. Isolation distance (Schmitzer-Torbert et al., 2005) per place
+    cell on the clustering features the paper used (peak amplitude and spike width, Methods,
+    Data collection); the feature set is open, readings (a) peak amplitudes on the four channels,
+    (b) amplitudes and widths. t-test CA1 against CA3 at p < 0.05; per candidate event in Rests 2
+    and 3 the mean isolation distance of active place cells, Pearson correlated with -log10 E1
+    p and with immobility time, at p < 0.05. Reproduced when none is significant; the means are
+    compared with the expected values. Needs spike waveform features, which the dataset may not
+    hold.
+- id: instability-control
+  statement: Amplitude instability did not differ between CA1 and CA3 place cells (0.0942 and
+    0.0856); greater stability was weakly associated with more significant replay (R = 0.0677,
+    p < 0.05), and stability was not correlated with quiescence time.
+  source: Supplementary Results, Relationship between spike sorting errors and replay, paragraph 3
+  quote: This ‘instability’ measure did not differ significantly across CA1 and CA3 place cells
+    (0.0942 and 0.0856 respectively, t = 0.753, N.S.). We did find that the negative log of event
+    replay probability and average event stability were slightly correlated, such that events
+    with greater average stability tended to have lower (e.g. more significant) p-values (R =
+    0.0677,
+  statistics:
+  - about: event stability against -log10 replay p
+    statistic: R = 0.0677
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: mean instability, CA1 place cells
+    value: 0.0942
+    tolerance: 0.0094
+  - quantity: mean instability, CA3 place cells
+    value: 0.0856
+    tolerance: 0.0086
+  criterion: Per cell, on the channel with the highest amplitude variance over the day, mean spike
+    amplitude per session with at least 100 spikes; cells with at least 2 such sessions;
+    (max - min) / day mean. t-test CA1 against CA3 (absence, p < 0.05); per candidate event the
+    mean stability of active place cells, Pearson with -log10 E1 p (expected p < 0.05) and with
+    immobility time (absence). The paper prints R = 0.0677 for "stability" while defining an
+    instability measure; the direction to match is the stated one, more stable events (lower
+    instability) having more significant replay, whatever the sign of R this gives with the
+    instability measure. Reproduced when all three hold. Needs spike amplitudes, which
+    the dataset may not hold.
+- id: different-tetrode-control
+  statement: Using only pairs of cells on different tetrodes, pairwise E1 replay in E2 was as
+    strong or stronger (R2 = 0.1902), CA3 still exceeded CA1, and awake still exceeded quiescent
+    replay in Rests 2 and 3.
+  source: Supplementary Results, Relationship between spike sorting errors and replay, paragraph 4
+  quote: Sequential activation of E1 place cells during run sessions in E2 yielded a regression
+    R2 of 0.1902 (18310 spike pairs), which was slightly higher than when same-tetrode pairs
+    were included (Z = 2.32, p < 0.05). ... we still observed that pair-wise activity in CA3 was
+    more strongly indicative of E1 replay than pair-wise activity in CA1 (regression R2, Z=
+    7.16, p < 10-10), and during rests 2 and 3, we still observed stronger pair-wise sequential
+    reactivation of E1 during awake states than during quiescence (regression R2, Z = 16.96, p
+    < 10-10).
+  statistics:
+  - about: different-tetrode against all pairs, E1 in E2
+    statistic: Z = 2.32
+    p: 0.05
+    p_relation: "<"
+  - about: CA3 against CA1, different-tetrode pairs
+    statistic: Z = 7.16
+    p: 1.0e-10
+    p_relation: "<"
+  - about: awake against quiescent, Rests 2 and 3, different-tetrode pairs
+    statistic: Z = 16.96
+    p: 1.0e-10
+    p_relation: "<"
+  depends_on:
+  - fig4m-pairwise-e1-in-e2
+  - ca3-gt-ca1-pairwise
+  - fig3d-pairwise-awake-gt-quiescent
+  expected:
+  - quantity: pairwise R2, E1 place cells during E2 runs, different-tetrode pairs
+    value: 0.1902
+    tolerance: 0.0190
+  - quantity: spike pairs
+    value: 18310
+    tolerance: 1831
+  criterion: As fig4m, ca3-gt-ca1-pairwise and fig3d, keeping only pairs on different tetrodes.
+    The E2 cell set is E1 place cells, read as (a) E1-only cells as in fig4m or (b) all E1 place
+    cells. Reproduced when R2 is within tolerance and the three comparisons hold at their
+    printed levels (O6).
+checks:
+- date: 2026-12-14
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - physically-possible-trajectories, the criterion read "replay" as significant events, but the
+    521 relevant events outnumber the 256 significant awake events of Rests 2 and 3, so that
+    reading cannot hold; the readings are now awake candidate events in Rests 2 and 3, or in all
+    rests.
+  - ca3-gt-ca1-pairwise, the Supplementary Results do not say whether the cell set is E1-only
+    cells as in fig4m or all E1 place cells; both are now named as readings.
+  - fig5-first-cell-rest4-awake-not-quiescent, the test for the rest comparison was recorded as
+    Wilcoxon rank-sum, but the paper does not name it there; recorded as not named, rank-sum
+    taken from the E2 comparison in the same paragraph.
+  - supp12-e2-replay-first-cell-rest4, the main text also says quiescent E2 replays showed no
+    first-cell effect; added to the statement, quote and criterion.
+  - rest4-independence, the Supplementary Results also report that E1 p-values were not related
+    to the number of active E2 cells; added to statement, quote and criterion. The scale of the
+    p-value difference (raw or -log10) is now named as open.
+  - instability-control, the paper prints a positive R for "stability" while defining an
+    instability measure; the criterion now says the stated direction is what is matched.
+  - supp11-five-spike-local-rate, the main text says a similar trend was present in Rest 2 and
+    Rest 3 while the Supplementary Fig. 11 legend says the effect was not seen in Rest 2; added
+    to the criterion, Rest 2 reported but not deciding. Open, as the paper contradicts itself.
+  - header O6, added that Fisher z also reproduces the printed 7.00 (decay-control) and that
+    182/442 gives 15.45, close to the 15.48 printed for 256/580.
+  - Open, rest1-minimal-replay, the text prints "all p's > 10−10"; the file records p < 1e-10 as
+    a misprint, which the Z values support but the paper does not confirm.
+  - Open, several Z values (6.01 for 151/190, 9.34 for 217/244, 8.57, 0.50, 0.68) are not
+    reproduced by any standard test from the printed counts; claims are judged on direction and
+    p, not on Z.
+  - Open, behavior-alternation and choice-point-replay rest on thresholds and zones the paper
+    does not give (nearly 100%, choice point extent); the readings in the criteria are choices
+    named as such.

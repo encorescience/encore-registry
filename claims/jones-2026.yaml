@@ -1,0 +1,1426 @@
+# Claims for Aery Jones, Lee, Coulter and Giocomo (2026), Nature Neuroscience,
+# doi:10.1038/s41593-026-02232-0, "Entorhinal cortex represents task-relevant remote locations
+# independently of CA1", on dandiset 001701.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access (PMC13107481, JATS as served by Europe PMC):
+# main text, Fig. 1 to 5 legends, Methods, Extended Data Fig. 1 to 10 legends, Data and Code
+# availability. No PDF was available, so no figure image was read. The supplement is not in the
+# text: only the captions of Supplementary Tables 1 to 3 are. Missing are Supplementary Table 1
+# (sessions and cells per mouse), Supplementary Table 2 (all post hoc pairwise comparisons, which
+# the Fig. 3g to 3i, Fig. 5b to 5h, Extended Data Fig. 4e and 10f,g asterisks rest on) and
+# Supplementary Table 3 (all comparisons against the decoder trained on shuffled spikes). The
+# claims that rest on them (fig5dh-rewards-overrepresented, fig5-opposite-side-reward,
+# shuffle-model-controls, and the post hoc parts of fig3fg-ventral-recruitment and
+# fig5bc-location) carry no post hoc statistics and are judged from the omnibus tests and the
+# Results text. The source data files are not under paper/.
+#
+# Code read: github.com/emilyasterjones/AeryJones_2025, commit dfbbde1 (2025-06-11), the link in
+# Code availability. It holds the Yggdrasil package (position tracking and linearization,
+# spikes, LFP, the decoder wrapper Sequences/sequences.py, plotting and statistics helpers
+# Sequences/plot.py and statistics.py), the preprocessing and sequence-extraction notebooks and
+# Figures_published_edition.ipynb, which computes every figure. Where the Methods leave a
+# detail open and the code settles it, the criteria below follow the code and say
+# "(code: <file>)". Details the code fixes that apply to many claims:
+# - Decoder (sequences.py build_model): replay_trajectory_classification SortedSpikesClassifier,
+#   2-cm linearized position bins on the X-maze track graph, spiking_likelihood_kde with
+#   position_std 6 cm, three states (continuous RandomWalk movement_var 1, fragmented Uniform,
+#   stationary Identity), trained on 2-ms bins with speed > 2 cm/s, decoded over the whole
+#   session; the decoded bin is the argmax of the acausal posterior summed over states.
+# - Distance between decoded and actual position: along the track graph
+#   (trajectory_analysis_tools get_ahead_behind_distance, absolute value), so the 15-cm
+#   linearization buffer is not counted (Methods, Position tracking). Nonlocal is distance > 20
+#   cm (LOCAL_REMOTE_THRESH = 20).
+# - Immobility bouts: speed < 2 cm/s, neighbouring bouts joined when < 1 s and < 2 cm apart
+#   (Methods; code get_concat_velocity_intervals).
+# - Local and nonlocal periods (extract_sequences notebook, cell "local vs nonlocal all
+#   cohorts"): immobile 2-ms bins whose most probable state is not fragmented, split at 20 cm;
+#   contiguous runs, mapped to the 60-Hz position timestamps, form the local and nonlocal bouts.
+#   The fragmented exclusion (7.2% of immobility) applies after Fig. 2; the Fig. 2e to 2i
+#   numbers in the code use all bins of each immobility bout.
+# - Per-mouse statistics (plot.py): bout values averaged per mouse (the Fig. 5 location and
+#   reward analyses weight bouts by duration), then a two-sided paired t-test over mice, or a
+#   Wilcoxon signed-rank test when n >= 8 and either condition fails D'Agostino-Pearson at 0.05
+#   (with n < 8 always the t-test). Several conditions: pingouin repeated-measures ANOVA or
+#   Friedman (method "f"), post hoc pingouin pairwise_tests with Holm correction.
+# - Days: Fig. 2e to 2i means use days 1 to 20 (combine_metrics_over_sessions, n_sessions 20);
+#   Fig. 3, Fig. 4e to 4g and Fig. 5b to 5l use match-to-sample days 1 to 10; Fig. 4c and
+#   Extended Data Fig. 7 use days 1 to 20. Reported means are the mean over all mouse-day
+#   values, with s.e.m. over the per-mouse means.
+#
+# Data the paper used, as it reports them. Twelve C57BL/6J mice (6 female, 6 male), four cohorts
+# of 3. Six with one Neuropixels 1.0 probe in superficial MEC; six with two 4-shank Neuropixels
+# 2.0 probes, superficial MEC and dorsal CA1. One MEC-only mouse failed after 6 X-maze days; one
+# dual-probe mouse lost its CA1 probe after 7 days. Daily sessions of 100 trials on the X-maze
+# (match-to-sample days 1 to 10, nonmatch-to-sample days 11 to 20; sample arm switching every 10
+# trials; 2.5-ul sample reward, 10-ul choice reward), each match day followed by 20 to 25 min
+# in a 75-cm open field with an object (not for cohort 4). Sessions with acquisition errors are
+# excluded (2 neural, 2 LED, 4 video; 5 more open-field sessions from the cell-type analysis).
+# Measured: spikes of well-isolated units (Kilosort 3 and the stated quality thresholds), LFP,
+# LED position and head direction at 60 frames/s (10 pixels/cm), nosepokes and trial outcome.
+# The Data availability says dandiset 001701 holds the 0.1 to 300 Hz LFP, unit spike times,
+# electrode site locations, trial data, position and head direction, subject and session
+# metadata. The depth of the MEC dorsal border per mouse (Fig. 3f,g) is in the code
+# (border_dict in Figures_published_edition.ipynb), not in the text. No claim uses outside data.
+schema_version: 2
+paper: doi:10.1038/s41593-026-02232-0
+claims:
+- id: fig1bd-task-learning
+  statement: >-
+    Mice performed both the match-to-sample X-maze (days 1 to 10, 12 mice) and the
+    nonmatch-to-sample X-maze (days 11 to 20, 11 mice) better than chance (50% correct).
+  source: Results, Recording from MEC and CA1 during a spatial match-to-sample task, paragraph 1; Figure 1b and 1d
+  quote: >-
+    Mice learned the match-to-sample X-maze (Fig. 1a,b ) on days 1–10 and the
+    nonmatch-to-sample X-maze (Fig. 1c,d ) on days 11–20, both better than chance.
+  criterion: >-
+    Percent correct per mouse and day from the trial data (a trial is correct when the choice
+    poke is on the side the rule rewards, Methods, Behavioral apparatus). The paper reports no
+    test against chance. Readings, (a) the mean over mice is above 50% on each day, (b) the
+    per-mouse mean over the 10 days is above 50% by a two-sided one-sample t-test at 0.05 (the
+    paper's two-condition test, Statistics, applied against the chance value). Reproduced for
+    each rule when (b) holds; partially reproduced when it holds for one rule only. Per-day
+    means, and the days on which (a) holds, are reported.
+- id: ed1b-quarter-immobile
+  statement: Mice spend about a quarter of each X-maze session immobile (speed < 2 cm/s).
+  source: Extended Data Fig. 1b legend
+  quote: Mice spend a quarter of each maze session immobile (<2 cm/s).
+  expected:
+    quantity: percent of session time with speed < 2 cm/s, mean over mice
+    value: 25
+    tolerance: 2.5
+    unit: percent
+  criterion: >-
+    Speed from the LED position smoothed with a 15-frame Hanning filter (Methods, Position
+    tracking). Per mouse, the percent of session time below 2 cm/s averaged over days, then
+    the mean over mice. The days are not stated; days 1 to 10 and days 1 to 20 are both
+    readings.
+- id: ed1d-pause-at-rewards
+  statement: >-
+    Mice paused at the rewarded ends of the arms and moved quickly between them, pausing less
+    often elsewhere on the maze, consistently over days.
+  source: Results, Recording from MEC and CA1 during a spatial match-to-sample task, paragraph 1; Extended Data Fig. 1b to 1d
+  quote: >-
+    Consistently over days, mice paused at rewarded locations at the ends of the arms and moved
+    quickly between these locations, pausing at other maze locations less often
+  criterion: >-
+    Per mouse and day, the percent of time immobile (< 2 cm/s) while within 10 cm of the end
+    of an arm and while beyond 10 cm (Extended Data Fig. 1d). The paper reports no test; the
+    paper's two-condition rule (Statistics, two-sided paired t-test of per-mouse means, or
+    Wilcoxon when not Gaussian) is applied. Reproduced when the within-10-cm value is higher
+    with p < 0.05 and higher in the mean over mice on every day.
+- id: fig1gh-unit-yield
+  statement: >-
+    Dozens to hundreds of well-isolated units were recorded simultaneously each day in MEC
+    (12 mice) and in CA1 (6 mice).
+  source: Results, Recording from MEC and CA1 during a spatial match-to-sample task, paragraph 1; Figure 1g,h
+  quote: >-
+    We simultaneously recorded dozens to hundreds of well-isolated units in MEC and CA1
+  criterion: >-
+    Count of units per session and region as deposited (the deposit holds the curated units;
+    the curation thresholds are in Methods, Neural data preprocessing). Supplementary Table 1,
+    which gives the averages per mouse, is not in the text. The paper gives no number; the
+    words are read as "dozens" for at least 24 units and "hundreds" for 100 or more.
+    Reproduced when, in each region, most sessions have at least 24 units and at least one
+    region has 100 or more in some sessions. The per-session counts are reported.
+- id: fig2bc-movement-local
+  statement: >-
+    During movement the MEC population decodes to the animal's current location, at times
+    slightly ahead of it, while during immobility the decoded position often jumps far away,
+    most commonly to the opposite side of the maze (rewarded positions about 100 or 130 cm
+    away).
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 1; Figure 2b,c; Extended Data Fig. 3a
+  quote: >-
+    During movement, MEC neurons collectively represented the animal’s current location,
+    occasionally representing locations slightly ahead of the animal ... During immobility, the
+    decoded position often jumped much farther away, most commonly to the opposite side of the
+    maze
+  criterion: >-
+    Decoder as in the opening comment; movement bins decoded with 5-fold cross-validation
+    (Methods, Decoding). Distance between decoded and actual position per 2-ms bin, pooled
+    over mice and days. Reproduced when the fraction of bins with distance > 20 cm is smaller
+    during movement than during immobility in every mouse, the median movement distance is
+    below 20 cm, and the immobility distribution beyond 20 cm has its largest mode within 15
+    cm of 130 cm, the opposite side of the maze (Fig. 2b legend gives same or opposite side as
+    ~100 or ~130 cm; Extended Data Fig. 7c gives same side ~100 cm), with a second mode near
+    100 cm. The 15-cm window is a reading of the legend's "~"; the paper gives none.
+- id: fig2fgh-nonlocal-prevalence
+  statement: >-
+    During immobility nonlocal coding (decode > 20 cm from the animal) lasted on average 268 ±
+    2.8 ms, occurred in 49.0 ± 2.9% of immobility bouts, and filled 23.8 ± 2.1% of immobile time
+    bins.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 2; Figure 2f to 2h
+  quote: >-
+    Nonlocal coding lasted on average 268 ± 2.8 ms and occurred in 49.0 ± 2.9% of all
+    immobility bouts; 23.8 ± 2.1% of all time bins during immobility contained nonlocal content
+  expected:
+  - quantity: mean duration of nonlocal coding bouts
+    value: 268
+    tolerance: 2.8
+    unit: ms
+  - quantity: percent of immobility bouts with any nonlocal content
+    value: 49.0
+    tolerance: 2.9
+    unit: percent
+  - quantity: percent of immobile time bins with nonlocal content
+    value: 23.8
+    tolerance: 2.1
+    unit: percent
+  criterion: >-
+    Tolerances are the paper's s.e.m. over mice. As the code computes them
+    (Figures_published_edition.ipynb, cells after "Nonlocal decoding per immobility bout"; plot.py
+    combine_metrics_over_sessions): a bout has nonlocal content when any of its 2-ms bins
+    decodes > 20 cm away; percent of time is the duration-weighted mean of per-bout percent;
+    per-session values averaged over all mouse-day values; duration is the mean of per-mouse
+    mean nonlocal bout durations (nonlocal bouts as in the opening comment). Open details, with
+    readings, (a) days 1 to 20 (code) or days 1 to 10; (b) fragmented bins included (code) or
+    excluded. Reproduced when all three are within tolerance under one reading; partially
+    reproduced when all are within 10% of the reported value under one reading but not within
+    the s.e.m.
+- id: fig2i-longer-bouts-nonlocal
+  statement: >-
+    Immobility bouts with any nonlocal content are longer than bouts with only local content.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 2; Figure 2i
+  quote: Nonlocal coding was more common during longer bouts of immobility (Fig. 2i ).
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(11) = 10.5
+    p: 4.5e-7
+    n: 12 mice
+  criterion: >-
+    Per mouse, mean duration of immobility bouts with and without nonlocal content (code
+    plot_seq_metrics_comparison_over_events), over days 1 to 20 as in the code; two-sided
+    paired t-test over mice. Reproduced when bouts with nonlocal content are longer with p <
+    0.05.
+- id: ed3bc-stable-over-days
+  statement: >-
+    The percent of immobile time and of immobility bouts with nonlocal content were stable
+    across days.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 2; Extended Data Fig. 3b,c
+  quote: These proportions were stable across days (Extended Data Fig. 3b,c ).
+  criterion: >-
+    The paper reports no test. Per mouse and day, the two percentages of
+    fig2fgh-nonlocal-prevalence. The paper's rule for several conditions (Statistics,
+    repeated-measures one-way ANOVA, or Friedman when not Gaussian) over days is applied. The
+    days of Extended Data Fig. 3b,c are not stated; readings, days 1 to 20 (the days the code
+    uses for Fig. 2e to 2h) and days 1 to 10. Reproduced when neither measure changes over days
+    at p < 0.05 under both readings; the range of daily means over mice is reported.
+  depends_on:
+  - fig2fgh-nonlocal-prevalence
+- id: ed3d-fragmented-excluded
+  statement: >-
+    Periods classified as the fragmented movement dynamic (low decoding confidence) made up
+    7.2% of immobility and were excluded from later analyses.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 3; Extended Data Fig. 3d
+  quote: >-
+    we excluded periods of low confidence in the acausal posterior probability throughout
+    subsequent analyses (7.2% of time, Extended Data Fig. 3d )
+  expected:
+    quantity: percent of immobile time classified as fragmented
+    value: 7.2
+    tolerance: 0.72
+    unit: percent
+  criterion: >-
+    A bin is fragmented when the fragmented state has the largest acausal posterior summed over
+    position (code, extract_sequences notebook). Readings for the denominator, (a) all immobile
+    bins pooled, (b) the mean of per-mouse percentages, each over days 1 to 20 or 1 to 10.
+- id: ed3e-posterior-spread-similar
+  statement: >-
+    After excluding fragmented periods, the spread of the acausal posterior is not different
+    between local and nonlocal decoded periods.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 3; Extended Data Fig. 3e
+  quote: >-
+    resulting in comparable acausal posterior probability variance between local and nonlocal
+    decoded periods (Extended Data Fig. 3e )
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(11) = 1.9
+    p: 0.084
+    n: 12 mice
+  criterion: >-
+    A claim of absence. Spread as the code computes it (sequences.py, pos_bins_in_hpd):
+    fraction of track bins inside the 95% highest posterior density, averaged over the bout's
+    time bins; per mouse mean over local and over nonlocal bouts; two-sided paired t-test.
+    Reproduced when p >= 0.05; the difference is reported.
+- id: ed3ghi-cell-activity-similar
+  statement: >-
+    During immobility, cells had equivalent firing rates, participation and spatial information
+    during local and nonlocal coding.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 3; Extended Data Fig. 3g to 3i
+  quote: >-
+    During immobility, cells had equivalent firing rates, participation rates and spatial
+    information for local and nonlocal coding bouts (Extended Data Fig. 3g–i ).
+  statistics:
+  - about: firing rate of active units
+    test: two-sided paired t-test
+    statistic: t(11) = -1.2
+    p: 0.24
+    n: 12 mice
+  - about: percent of cells active
+    test: two-sided paired t-test
+    statistic: t(11) = 0.0009
+    p: 1.0
+    n: 12 mice
+  - about: spatial information of active cells
+    test: two-sided paired t-test
+    statistic: t(11) = 2.1
+    p: 0.061
+    n: 12 mice
+  criterion: >-
+    A claim of absence, judged on the paper's three paired t-tests. Per bout (code
+    calc_interval_metrics), firing rate is spikes over active units over duration, active
+    units have at least one spike, spatial information is the spike-weighted mean of each
+    cell's bits per spike; nonlocal bouts are subsampled to match local bout durations
+    (legend; the matching method is open, nearest-duration matching as in the code's other
+    matching cells is used). Reproduced when all three have p >= 0.05; partially reproduced when
+    two do.
+- id: ed3jm-decoder-robust
+  statement: >-
+    Nonlocal coding during immobility is observed independent of decoder (higher movement
+    variance, training on all times, a naive Bayesian decoder) and in a 2D decoder in the open
+    field.
+  source: Results, MEC represents nonlocal positions during immobility, paragraph 3; Extended Data Fig. 3j to 3m
+  quote: >-
+    We consistently observed nonlocal coding independent of the decoding method, the decoding
+    parameters or the environment (Extended Data Fig. 3j–m ).
+  criterion: >-
+    Variants as in Methods, Decoding: continuous dynamic sigma 6.0 (movement_var 6), model
+    trained on all times, naive Bayesian decoder (100-ms bins summed over a 1-s sliding window,
+    ref. 48), 2D decoder in the open field. The paper gives no threshold. Reproduced when, for
+    each available variant, nonlocal coding (> 20 cm) occurs during immobility in every mouse
+    and the percent of time nonlocal is higher during immobility than during movement (the
+    contrast of Fig. 2b,c, and of the Results on Extended Data Fig. 10, "nonlocal coding was
+    still more common during immobility"). The percent of immobility bouts with nonlocal
+    content per variant is reported against the 49.0% of the main decoder.
+- id: fig3b-local-cells-persist
+  statement: >-
+    Cells with fields at the animal's current position make up about 15% of active cells and
+    about 18% of spikes during immobility, whether the decode is local or nonlocal.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 1; Figure 3b; Extended Data Fig. 4a
+  quote: >-
+    cells representing the animal’s current position made up ~15% of all active cells (Fig. 3b
+    ) and ~18% of all spikes (Extended Data Fig. 4a ) during immobility regardless of whether
+    the decode was local or nonlocal
+  statistics:
+  - about: proportion of active cells, local against nonlocal
+    test: two-sided paired t-test
+    statistic: t(11) = -0.86
+    p: 0.41
+    n: 12 mice
+  - about: proportion of spikes, local against nonlocal
+    test: two-sided paired t-test
+    statistic: t(11) = -1.9
+    p: 0.078
+    n: 12 mice
+  expected:
+  - quantity: proportion of active cells with fields at the animal's position
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  - quantity: proportion of spikes from cells with fields at the animal's position
+    value: 18
+    tolerance: 1.8
+    unit: percent
+  criterion: >-
+    Fields per cell and session as in Methods, Single unit analysis (movement rate map in
+    2-cm bins, Gaussian sigma 1 bin, 1,000 position shuffles, at least 8 consecutive bins above
+    the 95th percentile; code find_fields). Per bout (code, cell "Cells that decode to non-local
+    vs local positions"): cells with a field covering any bin the animal occupied, the number
+    of them with a spike over all active units, and their spikes over all spikes. Days 1 to 10.
+    Per mouse mean over bouts, two-sided paired t-test local against nonlocal. A claim of
+    absence for the comparison: reproduced when both tests have p >= 0.05 and both proportions
+    are within tolerance (10%, the "~" values) under either condition; partially reproduced when
+    the tests hold and the proportions do not.
+- id: fig3c-decoded-cells-dominate
+  statement: >-
+    During nonlocal coding, cells with fields at the decoded position make up a higher
+    proportion of active cells and spikes than cells with fields at the animal's position, and
+    cells with fields at both are a small fraction.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 1; Figure 3c; Extended Data Fig. 4b
+  quote: >-
+    during nonlocal periods, cells representing the nonlocal decoded position made up a higher
+    proportion of active cells (Fig. 3c ) and spikes (Extended Data Fig. 4b ) than cells
+    representing the animal’s current position
+  statistics:
+  - about: active cells, animal's position against decoded position
+    test: two-sided paired t-test
+    statistic: t(11) = -4.6
+    p: 0.00074
+    n: 12 mice
+  - about: active cells, decoded position against both positions
+    test: two-sided paired t-test
+    statistic: t(11) = 13.2
+    p: 4.1e-8
+    n: 12 mice
+  criterion: >-
+    As fig3b-local-cells-persist, over nonlocal bouts; cells with a field covering any bin
+    decoded in the bout, and cells with fields at both. Per mouse mean, two-sided paired t-tests.
+    Reproduced when decoded-position cells exceed animal-position cells and both-position cells
+    with p < 0.05, for active cells and for spikes. The legend of Extended Data Fig. 4b prints
+    the same t and p as Fig. 3c; the spike tests are judged on direction and p < 0.05 alone.
+  depends_on:
+  - fig3b-local-cells-persist
+- id: fig3de-removal-reduces-nonlocal
+  statement: >-
+    Removing the spikes of cells with fields at the decoded positions during each nonlocal bout
+    reduces the frequency of nonlocal coding.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 1; Figure 3d,e
+  quote: >-
+    These spikes drove the decode nonlocal, as removing them reduced the frequency of nonlocal
+    coding (Fig. 3d,e ).
+  criterion: >-
+    In each nonlocal bout, zero the binned spikes of cells with a field at any decoded bin
+    (code, cell "are decodes less non-local without non-local spiking") and decode again with
+    the trained model; days 1 to 10. The code's extraction cell then loads a file named
+    "_shuffledspikes" for this test, which reads as a slip; the legend is followed. The paper
+    reports no test; the paper's two-condition rule (two-sided paired t-test of per-mouse means)
+    is applied. Reproduced when both the percent of bouts with nonlocal content and the percent
+    of immobile time nonlocal are lower after removal with p < 0.05.
+  depends_on:
+  - fig3c-decoded-cells-dominate
+- id: ed4c-recruited-fraction
+  statement: >-
+    21.7 ± 3.0% of MEC cells increased their firing during nonlocal periods more than expected
+    from their baseline activity (preferentially recruited).
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 2; Extended Data Fig. 4c
+  quote: We found that 21.7 ± 3.0% of cells met this criterion (Extended Data Fig. 4c ).
+  expected:
+    quantity: percent of cells preferentially recruited to nonlocal coding
+    value: 21.7
+    tolerance: 3.0
+    unit: percent
+  criterion: >-
+    Methods, Single unit analysis: mean firing rate over nonlocal bouts above the 95th
+    percentile of 1,000 shuffles. The code shuffles by permuting 2-ms time bins of the binned
+    spikes (one permutation applied to all cells) and averages the rate over bouts; days 1 to
+    10; mean over mouse-day values. Tolerance is the s.e.m.; partially reproduced within 10%
+    of 21.7.
+- id: fig3fg-ventral-recruitment
+  statement: Preferentially recruited cells lie more ventrally in MEC than non-recruited cells.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 2; Figure 3f,g
+  quote: These preferentially recruited cells were more ventral (Fig. 3f,g ).
+  statistics:
+  - about: depth, recruited against not recruited, all cells of day 1
+    test: likelihood ratio test of a linear mixed effects model
+    statistic: χ2(1) = 22.2
+    p: 2.4e-6
+  - about: percent recruited across binned depths
+    test: Friedman test
+    statistic: F(2.7, 22.2) = 10.4
+    p: 0.00023
+    n: 11, 12, 10 and 10 animals
+  depends_on:
+  - ed4c-recruited-fraction
+  criterion: >-
+    Depth of each cell's peak channel relative to the MEC dorsal border (border depths per
+    mouse from border_dict in Figures_published_edition.ipynb; electrode depths from the
+    deposit). Mixed model data ~ condition + (condition|animal) + (condition|animal:session)
+    against the null, maximum likelihood, log transform when not Gaussian (Methods,
+    Statistics; statistics.py calc_lmm). Depth bins for Fig. 3g are not stated; four bins
+    (as the four n values imply) of equal width over the recorded range is the reading used,
+    quartiles of depth a variant. Reproduced when recruited cells are deeper (more ventral) with
+    LRT p < 0.05 and the percent recruited rises with depth bin with Friedman p < 0.05. Post hoc
+    pairs (Supplementary Table 2) are not available and not judged.
+- id: ed4de-field-size-not-larger
+  statement: Preferentially recruited cells did not have larger spatial fields than non-recruited cells.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 2; Extended Data Fig. 4d,e
+  quote: >-
+    preferentially recruited cells did not have larger fields than nonrecruited cells (Extended
+    Data Fig. 4d,e )
+  statistics:
+  - about: field size, recruited against not, all cells of day 1
+    test: likelihood ratio test of a linear mixed effects model
+    statistic: χ2(1) = 2.63
+    p: 0.10
+  - about: percent recruited by binned field size
+    test: one-way repeated measures ANOVA
+    statistic: F(3,33) = 5.1
+    p: 0.004
+    n: 12 mice
+  depends_on:
+  - ed4c-recruited-fraction
+  criterion: >-
+    A claim of absence, judged on the paper's likelihood ratio test on day-1 cells (field
+    size from find_fields, 2 cm per bin). Reproduced when p >= 0.05; the effect is reported.
+    The field-size ANOVA is significant in the paper (p = 0.004), with its direction in
+    Supplementary Table 2, which is not available; it is reported, not judged.
+- id: fig3hi-cell-types-equal
+  statement: >-
+    No functional cell type (position, speed, head direction; grid, border, spatial aperiodic,
+    classified in the open field) was more likely than another to be preferentially recruited.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 2; Figure 3h,i
+  quote: >-
+    No cell type was more likely to be preferentially recruited to nonlocal coding than any
+    other (Fig. 3h,i ).
+  statistics:
+  - about: spatial, speed and head direction cells
+    test: Friedman test
+    statistic: F(1.8, 14.2)
+    p: 0.38
+    n: 9 mice
+  - about: grid, border and spatial aperiodic cells
+    test: Friedman test
+    statistic: F(1.8, 14.2)
+    p: 0.38
+    n: 9 mice
+  depends_on:
+  - ed4c-recruited-fraction
+  criterion: >-
+    A claim of absence. Cell types from open-field movement times as in Methods, Single unit
+    analysis (scores above the 95th percentile of 1,000 circular spike shuffles, plus spatial
+    stability for spatial classes); the 9 mice with open-field sessions; units matched between
+    maze and open field by the concatenated sort (the deposit's unit identities). Per mouse,
+    percent of each type recruited; Friedman tests. Reproduced when both have p >= 0.05.
+- id: fig3j-reward-cells-less-recruited
+  statement: >-
+    11.92 ± 0.66% of cells were reward-coding, and preferentially recruited cells were less
+    likely to code reward consumption than non-recruited cells.
+  source: Results, Characterizing cells involved in nonlocal coding, paragraph 2; Figure 3j
+  quote: >-
+    We found that 11.92 ± 0.66% of cells met this criterion. Preferentially recruited cells were
+    less likely to represent reward consumption than nonrecruited cells (Fig. 3j ).
+  statistics:
+  - test: Wilcoxon signed rank test
+    statistic: W = 1
+    p: 0.00098
+    n: 12 mice
+  expected:
+    quantity: percent of cells coding reward consumption
+    value: 11.92
+    tolerance: 0.66
+    unit: percent
+  depends_on:
+  - ed4c-recruited-fraction
+  criterion: >-
+    Reward consumption from entering the poke to the head turning more than 90 degrees
+    (Methods, "until the mouse turned around"; code, cell "Reward coding"); firing rate at
+    choice ports on rewarded minus unrewarded trials compared with 1,000 shuffles at the 95th
+    percentile (code). Per mouse, percent reward-coding among recruited and among non-recruited
+    cells; Wilcoxon signed-rank test. Reproduced when recruited cells are lower with p < 0.05;
+    the reward-cell percentage is judged against the s.e.m., partially reproduced within 10%.
+- id: ed5b-swr-nonlocal
+  statement: >-
+    MEC represented nonlocal positions during 43.1 ± 6.6% of CA1 SWRs, more than expected by
+    chance.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 1; Extended Data Fig. 5b
+  quote: >-
+    We observed that MEC represented nonlocal positions during 43.1 ± 6.6% of SWRs, greater than
+    expected by chance (Extended Data Fig. 5b ).
+  expected:
+    quantity: percent of SWRs with MEC nonlocal content
+    value: 43.1
+    tolerance: 6.6
+    unit: percent
+  criterion: >-
+    SWRs from the CA1 channel with most SWRs: 125 to 200 Hz filter, Hilbert envelope smoothed
+    with sigma 4 ms, > 2 s.d. for >= 15 ms, speed < 2 cm/s (Methods, LFP analysis; code
+    Kay_ripple_detector). The channel choice is left to the author from the deposit's
+    electrode locations. An SWR has nonlocal content when any MEC decoded bin within it is >
+    20 cm away. Chance as in Methods (each SWR moved to a random time in a random immobility
+    bout, 1,000 times, 95th percentile per session). 6 mice, days 1 to 20. Reproduced when the
+    percentage is within the s.e.m. and at least 90% of sessions exceed their shuffle (the
+    legend reports 100%); partially reproduced when within 10 percentage points.
+- id: ed5c-nonlocal-mostly-outside-swr
+  statement: >-
+    Most nonlocal coding occurs outside SWRs; only 5.6 ± 1.2% of nonlocal content overlaps SWRs,
+    which make up 5.5 ± 0.9% of immobility against 23.8 ± 2.1% for nonlocal coding.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 1; Extended Data Fig. 5c
+  quote: >-
+    However, most nonlocal coding occurred outside of SWRs, with only 5.6 ± 1.2% of nonlocal
+    content overlapping with SWRs (Extended Data Fig. 5c ). This was likely because SWRs made up
+    only 5.5 ± 0.9% of immobility
+  expected:
+  - quantity: percent of nonlocal time overlapping SWRs
+    value: 5.6
+    tolerance: 1.2
+    unit: percent
+  - quantity: percent of immobile time within SWRs
+    value: 5.5
+    tolerance: 0.9
+    unit: percent
+  depends_on:
+  - ed5b-swr-nonlocal
+  criterion: >-
+    Overlap time of SWR intervals with nonlocal bouts over total nonlocal time, per session;
+    SWR time over immobility time (code, cell "% of nonlocal coding overlapping with SWRs");
+    sessions without CA1 excluded; mean over mouse-day values. Tolerances are the s.e.m.;
+    partially reproduced when both are within 10% or 1 percentage point, whichever is larger,
+    and the overlap is below 20%.
+- id: ed6ab-mua-swr
+  statement: >-
+    With SWRs detected from CA1 multi-unit activity, 71.0 ± 4.8% of SWRs contained nonlocal
+    coding but only 2.3 ± 0.6% of nonlocal content overlapped SWRs.
+  source: Extended Data Fig. 6a,b legend; Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 1
+  quote: >-
+    MEC non-local coding was common during SWRs detected using CA1 multi-unit activity, with
+    71.0 ± 4.8% of SWRs containing non-local coding, but was more common outside of SWRs, with
+    only 2.3 ± 0.6% of non-local content overlapping with SWRs.
+  expected:
+  - quantity: percent of MUA-detected SWRs with nonlocal content
+    value: 71.0
+    tolerance: 4.8
+    unit: percent
+  - quantity: percent of nonlocal content overlapping MUA-detected SWRs
+    value: 2.3
+    tolerance: 0.6
+    unit: percent
+  criterion: >-
+    Multi-unit events as in Methods, LFP analysis (population rate of all well-isolated CA1
+    units, Gaussian sigma 15 ms, > 2 s.d. for >= 15 ms; code multiunit_HSE_detector with speed
+    < 2 cm/s). Computed as ed5b and ed5c. Partially reproduced when within 10% (or 1 point)
+    and the direction (common within events, rare overall) holds.
+- id: ed5d-fewer-swr-in-nonlocal-bouts
+  statement: >-
+    Immobility bouts with any nonlocal content had fewer SWRs per unit time than bouts with only
+    local content.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 1; Extended Data Fig. 5d
+  quote: >-
+    Interestingly, bouts of immobility with any nonlocal content had far fewer SWRs than those
+    with only local content (Extended Data Fig. 5d ), despite being longer
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(5) = 3.2
+    p: 0.023
+    n: 6 mice
+  criterion: >-
+    SWR rate (count over bout duration) per immobility bout; per mouse mean for bouts with any
+    and with no nonlocal content; two-sided paired t-test. The legend says "any non-local
+    content vs only non-local content", the Results say local only; the Results are followed.
+    Reproduced when bouts with nonlocal content have a lower rate with p < 0.05.
+- id: ed5ef-mec-ca1-incoherent-in-swr
+  statement: >-
+    During SWRs, positions decoded from MEC and from CA1 were rarely coherent, 29.42 ± 2.53 cm
+    apart, and only 10.21 ± 0.01% of SWRs had distances below shuffle.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 1; Extended Data Fig. 5e,f
+  quote: >-
+    Decodes in MEC and CA1 were 29.42 ± 2.53cm apart from each other during SWRs, and 10.21 ±
+    0.01% of SWRs had distances below shuffle.
+  expected:
+  - quantity: distance between MEC and CA1 decoded positions during SWRs
+    value: 29.42
+    tolerance: 2.53
+    unit: cm
+  - quantity: percent of SWRs with MEC-CA1 distance below the shuffle 95th percentile
+    value: 10.21
+    tolerance: 1.02
+    unit: percent
+  depends_on:
+  - ed5b-swr-nonlocal
+  criterion: >-
+    Track-graph distance between MEC and CA1 decoded positions per bin within SWRs, averaged
+    per SWR, then per mouse. The legend's "less than the 95th percentile of shuffle" is read
+    as the 5th percentile of a shuffle that moves SWRs to random immobility times (Methods,
+    LFP analysis), as the only shuffle the Methods describe for SWRs; this is an open detail.
+    The ± 0.01 printed for the percentage is not a usable spread, so its tolerance is 10%.
+    Reproduced when both are within tolerance; partially reproduced when the distance is
+    within 10% only.
+- id: ed6cf-overlap-bout-properties
+  statement: >-
+    Nonlocal bouts that coincided with SWRs were longer and reached further from the animal than
+    nonlocal bouts without SWRs, with similar firing rates and proportions of active MEC units.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 2; Extended Data Fig. 6c to 6f
+  quote: >-
+    The few bouts of nonlocal coding that coincided with SWRs were longer and extended further
+    away from the animal than nonlocal coding bouts without SWRs (Extended Data Fig. 6c,d ).
+    These bouts had similar firing rates and proportions of active units in MEC
+  statistics:
+  - about: duration
+    test: two-sided paired t-test
+    statistic: t(5) = -2.6
+    p: 0.047
+    n: 6 mice
+  - about: distance between decoded and actual position
+    test: two-sided paired t-test
+    statistic: t(5) = -11.4
+    p: 8.9e-5
+    n: 6 mice
+  - about: firing rate
+    test: two-sided paired t-test
+    statistic: t(5) = -0.22
+    p: 0.83
+    n: 6 mice
+  - about: percent active units
+    test: two-sided paired t-test
+    statistic: t(5) = -0.80
+    p: 0.46
+    n: 6 mice
+  depends_on:
+  - ed5b-swr-nonlocal
+  criterion: >-
+    Nonlocal bouts split by any overlap with an SWR; for distance, firing rate and active units
+    the bouts with SWRs are subsampled to match the durations of bouts without (legend).
+    Per mouse means, two-sided paired t-tests. Reproduced when duration and distance are higher
+    with SWRs at p < 0.05 and firing rate and active units have p >= 0.05; partially reproduced
+    when three of the four match.
+- id: ed6gi-swr-with-nonlocal-properties
+  statement: >-
+    SWRs that coincided with nonlocal coding had higher MEC firing rates and more active units
+    than SWRs with only local content; the Results also call them longer, while the legend
+    reports no significant difference in duration.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 2; Extended Data Fig. 6g to 6i
+  quote: >-
+    SWRs that coincided with nonlocal coding were also longer than SWRs with only local content
+    (Extended Data Fig. 6g ). These SWRs had higher firing rates and more active units
+  statistics:
+  - about: duration
+    test: two-sided paired t-test
+    statistic: t(5) = -1.3
+    p: 0.24
+    n: 6 mice
+  - about: firing rate
+    test: two-sided paired t-test
+    statistic: t(5) = -3.0
+    p: 0.030
+    n: 6 mice
+  - about: percent active units
+    test: two-sided paired t-test
+    statistic: t(5) = -4.6
+    p: 0.006
+    n: 6 mice
+  depends_on:
+  - ed5b-swr-nonlocal
+  criterion: >-
+    SWRs split by any MEC nonlocal bin; for firing rate and active units SWRs with nonlocal
+    content subsampled to match the durations of the others (legend). Per mouse means,
+    two-sided paired t-tests. Reproduced when firing rate and active units are higher with
+    nonlocal content at p < 0.05. Duration is reported with its test; the paper's own p of 0.24
+    does not support "longer", so it is not required.
+- id: ed6jn-mec-lfp
+  statement: >-
+    Nonlocal coding was not related to the MEC LFP signatures dominant during immobility (type
+    II theta); type II theta power did not differ between local and nonlocal coding, while
+    the legend reports significant differences in theta frequency and spike-field coherence.
+  source: Results, MEC nonlocal coding occurs largely outside of SWRs, paragraph 1; Extended Data Fig. 6j to 6n
+  quote: >-
+    Nonlocal coding was also not related to MEC local field potential (LFP) signatures that were
+    dominant during immobility (Extended Data Fig. 6j–n ).
+  statistics:
+  - about: instantaneous theta frequency, local against nonlocal
+    test: two-sided paired t-test
+    statistic: t(11) = 2.5
+    p: 0.032
+    n: 12 mice
+  - about: instantaneous theta frequency, nonlocal against movement
+    test: two-sided paired t-test
+    statistic: t(11) = -33.4
+    p: 2.06e-12
+    n: 12 mice
+  - about: z-scored type II theta power
+    test: Wilcoxon signed rank test
+    statistic: W = -15
+    p: 0.064
+    n: 12 mice
+  - about: spike-field coherence with type II theta
+    test: two-sided paired t-test
+    statistic: t(11) = -2.9
+    p: 0.014
+    n: 12 mice
+  criterion: >-
+    MEC channel with the highest theta power near active cells (Methods; the code's
+    theta_channel list gives the channel per mouse). Type II theta 3 to 7 Hz, instantaneous
+    frequency and power as in Methods, LFP analysis; per mouse means, the paper's tests. The
+    deposited LFP is 0.1 to 300 Hz, enough for these bands. Reproduced when the type II theta
+    power difference has p >= 0.05 and the other three tests match the paper in direction and
+    significance; partially reproduced when the power test holds and one of the others differs.
+- id: fig4c-mec-ca1-same-position
+  statement: >-
+    CA1 is less likely to represent the same position as MEC during MEC nonlocal coding than
+    during local coding.
+  source: Results, CA1 decouples from MEC during nonlocal coding, paragraph 1; Figure 4c
+  quote: >-
+    CA1 was significantly less likely to represent the same positions as MEC during MEC nonlocal
+    coding than during local coding (Fig. 4a–c and Extended Data Fig. 7a,b ).
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(5) = 4.6
+    p: 0.0057
+    n: 6 mice
+  criterion: >-
+    Immobile bins non-fragmented in both MEC and CA1 decodes, days 1 to 20 (code, cell "MEC-CA1
+    spatial coherence"); local and nonlocal by the MEC distance. "Identical position bins" is
+    open, with readings (a) the same 2-cm decoder bin; (b) the code's per-session 26 by 26
+    histogram of MEC against CA1 decoded bin indices, summing its diagonal. Per mouse mean of
+    per-session percentages, two-sided paired t-test. Reproduced under a reading when the
+    percentage is lower during nonlocal coding with p < 0.05.
+- id: ed7b-mec-ca1-distance
+  statement: >-
+    The distance between MEC and CA1 decoded positions is larger during MEC nonlocal periods
+    than during local periods.
+  source: Extended Data Fig. 7b legend; Results, CA1 decouples from MEC during nonlocal coding, paragraph 1
+  quote: >-
+    Violin plot of distance between MEC and CA1 decoded positions during MEC local vs non-local
+    periods (two-sided paired t-test, t(5)=3.6, p=0.016).
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(5) = 3.6
+    p: 0.016
+    n: 6 mice
+  criterion: >-
+    Bins as fig4c-mec-ca1-same-position; track-graph distance between the two decoded
+    positions (code calc_dist_between_decodes); per mouse mean over bins; two-sided paired
+    t-test. Reproduced when larger during nonlocal periods with p < 0.05.
+- id: ed7cd-ca1-nonlocal-independent
+  statement: >-
+    CA1 also represented nonlocal positions during immobility, more often when MEC did, but the
+    nonlocal positions represented by CA1 and MEC were largely independent.
+  source: Results, CA1 decouples from MEC during nonlocal coding, paragraph 1; Extended Data Fig. 7c,d
+  quote: >-
+    CA1 also represented nonlocal positions during immobility, more commonly when MEC also
+    represented a nonlocal position (Extended Data Fig. 7c,d ). However, the nonlocal positions
+    represented by CA1 and MEC were largely independent
+  statistics:
+  - about: percent of time CA1 nonlocal, MEC local against MEC nonlocal
+    test: two-sided paired t-test
+    statistic: t(5) = -6.21
+    p: 0.0016
+    n: 6 mice
+  depends_on:
+  - fig4c-mec-ca1-same-position
+  criterion: >-
+    Per session the percent of bins with CA1 decode > 20 cm from the animal, during MEC local
+    and MEC nonlocal bins (code, cell "what % of time does CA1 spend decoding non-local
+    positions"); per mouse mean, two-sided paired t-test. Reproduced when higher during MEC
+    nonlocal with p < 0.05 and, in fig4c-mec-ca1-same-position, MEC and CA1 share a bin in less
+    than half of MEC nonlocal bins. The paper gives no number for "largely independent"; less
+    than half is a reading of the words.
+- id: fig4e-fewer-cofiring-pairs
+  statement: >-
+    Fewer MEC-CA1 cell pairs significantly co-fired (CA1 spike 1 to 10 ms after an MEC spike)
+    during MEC nonlocal coding than during local coding.
+  source: Results, CA1 decouples from MEC during nonlocal coding, paragraph 1; Figure 4e
+  quote: >-
+    Moreover, spike timing was less coordinated between CA1 and MEC during nonlocal coding:
+    fewer pairs of cells significantly co-fired, and those that did had fewer spikes within the
+    co-firing window (Fig. 4d–g ).
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(5) = 4.4
+    p: 0.0069
+    n: 6 mice
+  criterion: >-
+    Per session (days 1 to 10, code), for each MEC-CA1 pair the CA1 rate after MEC spikes,
+    computed separately within local and within nonlocal bouts. The Methods and the code
+    differ: (a) the Methods, Single unit analysis, window 1 to 10 ms and CA1 spikes shuffled to
+    random times in random immobility bouts; (b) the code's single 10-ms cross-correlogram bin
+    (spikes.py cofire_all_pairs, ccg nbins 1, tbin 0.01) with CA1 spikes shuffled within the
+    bouts passed to it. The Methods (a) are followed for the result and (b) is shown as a
+    variant. Significant above the 95th percentile of 1,000 shuffles. Percent of all possible
+    pairs per session, per mouse mean, two-sided paired t-test. Reproduced when, under (a), the
+    percent is lower during nonlocal coding with p < 0.05.
+- id: fig4f-cofiring-pairs-differ
+  statement: >-
+    MEC-CA1 pairs that co-fired were largely different between local and nonlocal coding; more
+    pairs co-fired only during local coding than only during nonlocal coding, and few in both.
+  source: Results, CA1 decouples from MEC during nonlocal coding, paragraph 1; Figure 4f
+  quote: >-
+    Co-firing pairs were also largely different between local and nonlocal coding (Fig. 4f ).
+  statistics:
+  - about: local-only against nonlocal-only pairs
+    test: two-sided paired t-test
+    statistic: t(5) = 3.9
+    p: 0.012
+    n: 6 mice
+  - about: nonlocal-only against both
+    test: two-sided paired t-test
+    statistic: t(5) = 6.3
+    p: 0.0015
+    n: 6 mice
+  depends_on:
+  - fig4e-fewer-cofiring-pairs
+  criterion: >-
+    Significant pairs of fig4e-fewer-cofiring-pairs, as a percent of all possible pairs,
+    significant only in local, only in nonlocal, or in both (code, cell "plot & stats L vs
+    NL"). Two-sided paired t-tests over mice. Reproduced when local-only exceeds nonlocal-only
+    and nonlocal-only exceeds both, each with p < 0.05. The legend does not say which of the
+    second pair is larger; the reading above is the one that fits "largely different".
+- id: fig4g-fewer-cospikes
+  statement: >-
+    Among significantly co-firing pairs, CA1 fired fewer spikes 1 to 10 ms after MEC spikes
+    during nonlocal coding than during local coding.
+  source: Figure 4g
+  quote: >-
+    Number of CA1 spikes during 1–10 ms following MEC spikes in significant co-firing pairs
+    (two-sided paired t -test, t (5) = 4.1, P = 0.0091).
+  statistics:
+  - test: two-sided paired t-test
+    statistic: t(5) = 4.1
+    p: 0.0091
+    n: 6 mice
+  depends_on:
+  - fig4e-fewer-cofiring-pairs
+  criterion: >-
+    Mean co-firing value of significant pairs per session and condition, per mouse mean,
+    two-sided paired t-test, with the Methods window and shuffle of fig4e-fewer-cofiring-pairs
+    and the code's as a variant. Reproduced when lower during nonlocal coding with p < 0.05.
+- id: ed7fg-fast-gamma-decrease
+  statement: >-
+    CA1 fast gamma power (50 to 110 Hz) and MEC-CA1 fast gamma coherence decreased during MEC
+    nonlocal coding.
+  source: Results, CA1 decouples from MEC during nonlocal coding, paragraph 1; Extended Data Fig. 7f,g
+  quote: >-
+    Fast gamma power in CA1 and fast gamma coherence between MEC and CA1 decreased during
+    nonlocal coding (Extended Data Fig. 7e–g ).
+  statistics:
+  - about: CA1 z-scored fast gamma power
+    test: two-sided paired t-test
+    statistic: t(5) = 5.4
+    p: 0.003
+    n: 6 mice
+  - about: MEC-CA1 fast gamma coherence
+    test: two-sided paired t-test
+    statistic: t(5) = 2.8
+    p: 0.038
+    n: 6 mice
+  criterion: >-
+    LFP downsampled to 625 Hz, multitaper power and coherence with 1-s sliding windows
+    (spectral_connectivity), 50 to 110 Hz, one representative channel per probe (Methods, LFP
+    analysis). How the power is z-scored is open; readings, z-scored over the session, or
+    over immobility. Per mouse means for local and nonlocal periods, two-sided paired t-tests.
+    Reproduced when both are lower during nonlocal coding with p < 0.05 under one reading;
+    partially reproduced when one is.
+- id: fig5bc-location
+  statement: >-
+    Mice paused longest at the choice reward, yet the share of nonlocal content per immobility
+    bout was higher at locations outside the rewards, particularly in the center arm.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 1; Figure 5b,c
+  quote: >-
+    Mice paused for the longest periods at the choice reward (Fig. 5b ), yet were more likely to
+    have nonlocal coding at locations outside of rewards, particularly when they were in the
+    center arm (Fig. 5c ).
+  statistics:
+  - about: immobility bout length by location
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 12.0
+    p: 4.5e-7
+    n: 12 mice
+  - about: percent nonlocal content per bout by location
+    test: one-way repeated measures ANOVA
+    statistic: F(4,44) = 40.6
+    p: 3.1e-14
+    n: 12 mice
+  criterion: >-
+    Five segments (Fig. 5a; sample reward within 10 cm of the sample port, sample arm, center,
+    choice arm, choice reward). A bout's segment is the modal track segment of the animal, and
+    "at reward" is a closest approach < 10 cm to a port (code, sequences.py). Days 1 to 10;
+    per mouse mean over bouts per segment (plot.py plot_seq_metrics_by_location). Reproduced
+    when both omnibus tests have p < 0.05, the choice reward has the longest mean bout, and
+    percent nonlocal is highest in the center arm and higher in each non-reward segment than in
+    either reward segment. Post hoc pairs (Supplementary Table 2) are not available.
+- id: ed8bc-not-vte
+  statement: >-
+    Nonlocal coding is not caused by the mice changing head direction or orienting toward the
+    decoded location; decoded locations were ahead of the animal less often during nonlocal than
+    during local coding.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 1; Extended Data Fig. 8a to 8c
+  quote: >-
+    This nonlocal coding was not caused by mice changing their head direction or orienting
+    towards decoded locations, as would be expected if nonlocal coding reflected vicarious trial
+    and error 29 (Extended Data Fig. 8a–c ).
+  statistics:
+  - about: head direction variance, local against nonlocal
+    test: two-sided paired t-test
+    statistic: t(11) = -1.4
+    p: 0.20
+    n: 12 mice
+  - about: percent of time decoded location ahead of the animal
+    test: two-sided paired t-test
+    statistic: t(11) = 17.0
+    p: 2.9e-9
+    n: 12 mice
+  criterion: >-
+    Head direction variance per bout and the fraction of bins with a non-negative
+    ahead-behind distance (sequences.py HD_var, frac_ahead_of_animal). Per mouse means of local
+    and nonlocal bouts; two-sided paired t-tests. Reproduced when the variance test has p >=
+    0.05 and the ahead fraction is higher during local coding with p < 0.05.
+- id: fig5dh-rewards-overrepresented
+  statement: >-
+    Wherever the mouse was, reward locations were the most common nonlocally decoded locations,
+    other locations were largely represented less than chance, and the center arm was almost
+    never represented.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 1; Figure 5d to 5h
+  quote: >-
+    Rewards were the most common nonlocally decoded location, regardless of the mouse’s location;
+    other locations were largely represented less than chance (Fig. 5d–h ).
+  statistics:
+  - about: at the sample reward
+    test: one-way repeated measures ANOVA
+    statistic: F(4,44) = 12.3
+    p: 8.9e-7
+    n: 12 mice
+  - about: at the sample arm
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 11.4
+    p: 3.0e-6
+    n: 12 mice
+  - about: at the center arm
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 11.6
+    p: 2.0e-6
+    n: 12 mice
+  - about: at the choice arm
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 9.5
+    p: 1.9e-5
+    n: 12 mice
+  - about: at the choice reward
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 18.9
+    p: 8.3e-9
+    n: 12 mice
+  depends_on:
+  - fig5bc-location
+  criterion: >-
+    Nonlocal bouts, days 1 to 10, grouped by the animal's segment. Per bout the fraction of bins
+    decoded within 10 cm of a sample or choice port (reward), elsewhere in the sample arm,
+    center, elsewhere in the choice arm (code, sequences.py and plot.py plot_decoded_location),
+    duration-weighted per mouse. Chance as in Methods, Statistics (sample reward 10/210, sample
+    arm 70/210, center 30/210, choice arm 80/210, choice reward 20/210 for a mouse at the sample
+    reward, and so on); the code's lines (other numerators over 230) are a variant. Reproduced
+    when, for each of the five animal segments, the omnibus test has p < 0.05, the summed
+    reward share (sample plus choice reward) is above its chance level and above every
+    non-reward segment, the center arm share is below 5%, and the sample and choice arm shares
+    are below chance in at least 8 of the 10 arm cases. The paper gives no numbers for "almost
+    never" and "largely"; 5% and 8 of 10 are readings of those words. Post hoc pairs
+    (Supplementary Table 2) are not available.
+- id: fig5-opposite-side-reward
+  statement: >-
+    At rewarded locations, nonlocal coding preferentially represented the reward on the opposite
+    side of the maze (choice rewards at the sample reward, sample rewards at the choice reward).
+  source: Results, Nonlocal content represents task-relevant information, paragraph 1; Figure 5d,h
+  quote: >-
+    At rewarded locations, nonlocal coding preferentially represented the reward on the opposite
+    side of the maze, suggesting that nonlocal coding could strengthen associations between the
+    sample and choice rewards.
+  depends_on:
+  - fig5dh-rewards-overrepresented
+  criterion: >-
+    Shares of fig5dh-rewards-overrepresented. The pairwise tests are in Supplementary Table 2,
+    which is not available; the paper's post hoc method is applied (pingouin pairwise tests,
+    paired t or Wilcoxon by normality, Holm correction over the 10 pairs). What the opposite
+    reward is compared with is open, as the two reward segments differ in size and so in
+    chance (Methods, Statistics); readings, (a) raw shares, as Fig. 5d,h plots them; (b) each
+    share divided by its chance level. Reproduced under a reading when, at the sample reward,
+    the choice reward share exceeds the sample reward share, and at the choice reward the
+    sample reward share exceeds the choice reward share, each with corrected p < 0.05;
+    partially reproduced when both differences are in that direction and one is significant.
+- id: ed8dg-quality-reward-vs-not
+  statement: >-
+    The enrichment of rewards is not due to decoding quality; posterior spread, firing rate,
+    percent of cells active and spatial information during nonlocal coding did not differ
+    between rewarded and other locations.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 1; Extended Data Fig. 8d to 8g
+  quote: >-
+    This enrichment was not due to differences in decoding quality at rewarded versus
+    nonrewarded locations (Extended Data Fig. 8d–g ).
+  statistics:
+  - about: spatial spread of the posterior
+    test: two-sided paired t-test
+    statistic: t(11) = -1.3
+    p: 0.23
+    n: 12 mice
+  - about: firing rate of active units
+    test: two-sided paired t-test
+    statistic: t(11) = -0.27
+    p: 0.79
+    n: 12 mice
+  - about: percent of cells active
+    test: two-sided paired t-test
+    statistic: t(11) = -1.4
+    p: 0.20
+    n: 12 mice
+  - about: spatial information of active cells
+    test: two-sided paired t-test
+    statistic: t(11) = 1.4
+    p: 0.18
+    n: 12 mice
+  criterion: >-
+    A claim of absence. Nonlocal bouts with the animal within 10 cm of an arm end against all
+    others, durations matched (legend), measures as in ed3e and ed3ghi; per mouse means,
+    two-sided paired t-tests. Reproduced when all four have p >= 0.05; partially reproduced
+    when three do.
+- id: shuffle-model-controls
+  statement: >-
+    Against a decoder trained on temporally shuffled spikes, rewarded locations were always
+    overrepresented during nonlocal coding, the sample and choice arms underrepresented, and
+    the center arm not detectably different.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 1; Supplementary Table 3
+  quote: >-
+    Rewarded locations were always overrepresented during nonlocal coding relative to the
+    shuffled model, while sample and choice arms were underrepresented and the center arm was
+    not detectably differently represented.
+  depends_on:
+  - fig5dh-rewards-overrepresented
+  criterion: >-
+    The statistics are in Supplementary Table 3, which is not available. Shuffled model as the
+    code builds it (Figures notebook "Compare to decoding from shuffled spikes"; extract notebook
+    "classifier trained on shuffled spikes"): the session's 2-ms bins permuted in time (one
+    permutation for all cells), the decoder trained on them and applied to the real spikes in
+    the real nonlocal bouts. Per segment, real against shuffled shares, two-sided paired t-test
+    or Wilcoxon by normality (code plot_decoded_location_comparison), Holm over the five
+    decoded locations. Reproduced when both reward shares are higher than shuffled in all five
+    animal segments, arm shares lower in most, and center not different in most, at corrected
+    p < 0.05.
+- id: fig5j-sample-reward-paired
+  statement: >-
+    When mice paused at the sample reward, nonlocal coding was more likely to represent the
+    paired choice reward on correct trials and the unpaired choice reward on incorrect trials.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 2; Figure 5i,j
+  quote: >-
+    When mice paused at the sample reward, they were more likely to represent the paired choice
+    reward on correct trials and the unpaired reward on incorrect trials (Fig. 5i,j ).
+  statistics:
+  - about: paired reward
+    test: two-sided paired t-test
+    statistic: t(11) = 2.4
+    p: 0.035
+    n: 12 mice
+  - about: unpaired reward
+    test: two-sided paired t-test
+    statistic: t(11) = 2.5
+    p: 0.031
+    n: 12 mice
+  criterion: >-
+    Nonlocal bouts on outbound trials at the sample reward, days 1 to 10; per bout the percent
+    decoded within 10 cm of each choice port; duration-weighted per mouse (code, cell
+    "relationship between trial correctness and reward non-locally represented"). Paired reward
+    is the choice port on the same side under match-to-sample. Readings, (a) per reward
+    identity, paired reward on correct against incorrect trials and unpaired reward on correct
+    against incorrect; (b) the code's, the trial's destination port (paired on correct,
+    unpaired on incorrect) correct against incorrect, and the non-destination port likewise.
+    Two-sided paired t-tests (or Wilcoxon by normality). Reproduced under a reading when (a)
+    paired is higher on correct and unpaired higher on incorrect trials, or (b) both the
+    destination and the non-destination shares are higher on correct trials (the signs of the
+    two reported t values, with the code's order of correct minus incorrect), each at p <
+    0.05.
+- id: fig5l-choice-reward-paired
+  statement: >-
+    When mice paused at the choice reward, nonlocal coding was more likely to represent the
+    paired sample reward on correct trials, but was equally likely to represent the paired and
+    unpaired sample rewards on incorrect trials.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 2; Figure 5k,l
+  quote: >-
+    Similarly, when mice paused at the choice reward, they were more likely to represent the
+    paired sample reward on correct trials, although they were equally likely to represent the
+    paired and unpaired sample rewards on incorrect trials (Fig. 5k,l ).
+  statistics:
+  - about: paired reward
+    test: Wilcoxon signed rank test
+    statistic: W = 3
+    p: 0.0024
+    n: 12 mice
+  - about: unpaired reward
+    test: two-sided paired t-test
+    statistic: t(11) = -0.3
+    p: 0.8
+    n: 12 mice
+  criterion: >-
+    Nonlocal bouts at the choice reward, days 1 to 10, as fig5j-sample-reward-paired with the
+    sample ports. The code uses all bouts at the choice reward (its inbound filter is commented
+    out); inbound bouts only is a reading. Readings for paired and unpaired as in
+    fig5j-sample-reward-paired. Reproduced under a reading when the first test is higher on
+    correct trials with p < 0.05 and the second has p >= 0.05.
+- id: ed9ab-paired-stable-days
+  statement: The likelihood of representing the paired reward did not detectably change over days.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 2; Extended Data Fig. 9a,b
+  quote: >-
+    The likelihood of representing the paired reward did not detectably change over days
+    (Extended Data Fig. 9a,b ).
+  statistics:
+  - about: at the sample reward, paired choice reward
+    test: one-way repeated measures ANOVA
+    statistic: F(9,54) = 1.8
+    p: 0.094
+  - about: at the choice reward, paired sample reward
+    test: one-way repeated measures ANOVA
+    statistic: F(9,54) = 1.5
+    p: 0.16
+  depends_on:
+  - fig5j-sample-reward-paired
+  criterion: >-
+    A claim of absence. Correct trials, days 1 to 10, duration-weighted percent paired reward
+    per mouse and day; pingouin rm_anova over days (code, cell "%nlc decoding to rewards at
+    reward locations does not change over days"; the df 9, 54 imply 7 mice with all days).
+    Reproduced when both have p >= 0.05.
+- id: ed9cd-nonmatch-paired
+  statement: >-
+    On nonmatch-to-sample days, when the associated reward was flipped, nonlocal coding at the
+    sample and choice rewards preferentially represented the newly paired reward on correct
+    trials.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 2; Extended Data Fig. 9c,d
+  quote: >-
+    Furthermore, this relationship held during the nonmatch-to-sample version of the task: when
+    the associated reward was flipped, mice preferentially represented the newly associated
+    reward (Extended Data Fig. 9c,d ).
+  statistics:
+  - about: at the sample reward, paired reward
+    test: two-sided paired t-test
+    statistic: t(10) = 2.7
+    p: 0.021
+    n: 11 mice
+  - about: at the sample reward, unpaired reward
+    test: two-sided paired t-test
+    statistic: t(10) = -1.2
+    p: 0.24
+    n: 11 mice
+  - about: at the choice reward, paired reward
+    test: two-sided paired t-test
+    statistic: t(10) = 4.0
+    p: 0.0025
+    n: 11 mice
+  - about: at the choice reward, unpaired reward
+    test: two-sided paired t-test
+    statistic: t(10) = -1.6
+    p: 0.14
+    n: 11 mice
+  depends_on:
+  - fig5j-sample-reward-paired
+  criterion: >-
+    As fig5j and fig5l on days 11 to 20, with the paired port now on the opposite side.
+    Readings as in fig5j-sample-reward-paired. Reproduced when both paired-reward tests are
+    higher on correct trials with p < 0.05 and both unpaired-reward tests have p >= 0.05;
+    partially reproduced when the two paired tests hold.
+- id: ed9e-center-pauses
+  statement: >-
+    Mice were more likely to pause in the center arm before or after a correct choice than an
+    incorrect one.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 2; Extended Data Fig. 9e
+  quote: >-
+    while mice were more likely to pause in the center arm before or after making a correct
+    choice than an incorrect choice (Extended Data Fig. 9e )
+  statistics:
+  - about: outbound
+    test: two-sided paired t-test
+    statistic: t(11) = -2.6
+    p: 0.023
+    n: 12 mice
+  - about: inbound
+    test: Wilcoxon signed rank test
+    statistic: W = 1
+    p: 0.00098
+    n: 12 mice
+  criterion: >-
+    The Methods do not define "likelihood of pausing". The code (Figures_published_edition.ipynb,
+    cell "mice are more likely to pause in the delay arm") counts the immobility bouts in the
+    center arm on outbound (and on inbound) correct trials and on incorrect trials, over days
+    1 to 10, each divided by the mouse's total number of match-to-sample trials (the same
+    denominator for both), and tests incorrect against correct (stats.ttest_rel(incorrect,
+    correct), so the negative outbound t means higher on correct trials). Readings, (a) the
+    code's; (b) per-condition rates, bouts (or passes with a bout) over the number of correct or
+    of incorrect trials. Under (a) a mouse performing above 50% has more correct trials and so
+    more correct-trial bouts, so the readings can differ; every reading is run. Paper's tests.
+    Reproduced under a reading when both are higher on correct trials with p < 0.05.
+- id: ed9fg-center-no-destination
+  statement: >-
+    In the center arm, nonlocal coding did not preferentially represent the past or future
+    reward on correct against incorrect trials.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 2; Extended Data Fig. 9f,g
+  quote: >-
+    they did not preferentially represent their past or future reward destinations there
+    (Extended Data Fig. 9f,g )
+  statistics:
+  - about: outbound, paired choice reward
+    test: Wilcoxon signed rank test
+    statistic: W = 35
+    p: 0.79
+    n: 12 mice
+  - about: outbound, unpaired choice reward
+    test: Wilcoxon signed rank test
+    statistic: W = 38
+    p: 0.97
+    n: 12 mice
+  - about: outbound, paired sample reward
+    test: Wilcoxon signed rank test
+    statistic: W = 25
+    p: 0.30
+    n: 12 mice
+  - about: outbound, unpaired sample reward
+    test: two-sided paired t-test
+    statistic: t(11) = -0.8
+    p: 0.44
+    n: 12 mice
+  - about: inbound, paired sample reward
+    test: two-sided paired t-test
+    statistic: t(11) = 0.06
+    p: 0.96
+    n: 12 mice
+  - about: inbound, unpaired sample reward
+    test: Wilcoxon signed rank test
+    statistic: W = 32
+    p: 0.62
+    n: 12 mice
+  - about: inbound, paired choice reward
+    test: Wilcoxon signed rank test
+    statistic: W = 32
+    p: 0.62
+    n: 12 mice
+  - about: inbound, unpaired choice reward
+    test: Wilcoxon signed rank test
+    statistic: W = 38
+    p: 0.97
+    n: 12 mice
+  criterion: >-
+    A claim of absence. Nonlocal bouts in the center arm on outbound and inbound passes, days 1
+    to 10, duration-weighted percent decoded at each of the four rewards per mouse, correct
+    against incorrect, the paper's eight tests. Reproduced when all eight have p >= 0.05;
+    partially reproduced when at least six do.
+- id: fig5m-more-nonlocal-after-correct
+  statement: >-
+    At the choice reward, nonlocal content was higher after correct than after incorrect trials
+    over the match-to-sample days, and this bias was stronger on the first nonmatch-to-sample
+    day.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 3; Figure 5m,n
+  quote: >-
+    When mice paused at the choice reward after making a correct choice, they were more likely to
+    have nonlocal representations than if they made an incorrect choice (Fig. 5m ).
+  statistics:
+  - about: all match-to-sample days
+    test: Wilcoxon signed rank test
+    statistic: W = 0
+    p: 0.00049
+    n: 12 mice
+  - about: first nonmatch-to-sample day
+    test: two-sided paired t-test
+    statistic: t(10) = 3.1
+    p: 0.015
+    n: 11 mice
+  criterion: >-
+    All immobility bouts on inbound trials at the choice reward (code, cell "Task rule change"),
+    percent nonlocal content per bout; days 1 to 10, and day 11 separately. The legend and the
+    code differ on duration matching: (a) the legend, incorrect-trial bouts sampled to match the
+    durations of correct-trial bouts; (b) the code, for each incorrect-trial bout the
+    correct-trial bout of the same mouse nearest in duration. The legend (a) is followed, how
+    the sampling is done being open (nearest-duration matching is the standard choice), and (b)
+    is shown as a variant. Per mouse means, the paper's tests. Reproduced when both comparisons
+    are higher after correct trials with p < 0.05; partially reproduced when the match-day
+    comparison holds alone. "Even more prominent" on day 11 has no test in the paper; the
+    difference on day 11 and on match days are reported side by side.
+- id: fig5m-logistic-accuracy
+  statement: >-
+    The amount of nonlocal coding at the choice reward predicted whether the trial had been
+    correct with 55.8 ± 0.04% accuracy over match-to-sample days and 78.8 ± 0.2% on the first
+    nonmatch-to-sample day.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 3
+  quote: >-
+    The amount of nonlocal coding predicted whether the choice had been correct with 55.8 ±
+    0.04% accuracy ... and predicted whether the trial had been correct or incorrect with 78.8 ±
+    0.2% accuracy
+  expected:
+  - quantity: test accuracy, match-to-sample days
+    value: 55.8
+    tolerance: 5.58
+    unit: percent
+  - quantity: test accuracy, first nonmatch-to-sample day
+    value: 78.8
+    tolerance: 7.88
+    unit: percent
+  depends_on:
+  - fig5m-more-nonlocal-after-correct
+  criterion: >-
+    Methods, Statistics, last paragraph, and code (cell "does % nlc ... predict % correct?"):
+    the duration-matched bouts of fig5m-more-nonlocal-after-correct; logistic regression
+    (sklearn defaults) on animal identity and percent nonlocal content; 80/20 split, classes
+    balanced in train and test by keeping as many correct as incorrect; 1,000 random splits;
+    mean accuracy. The printed ± values are s.e.m. over 1,000 random splits, too narrow to
+    judge a rerun with new splits, so the tolerance is 10%. The lower bound for match days
+    (50.2%) is close to chance. Reproduced when both are within tolerance with the legend's
+    matching of fig5m-more-nonlocal-after-correct (the code's matching shown as a variant);
+    partially reproduced when the first nonmatch day exceeds the match days and both exceed
+    50%.
+- id: ed10-bayesian-replication
+  statement: >-
+    With a naive Bayesian decoder, the key findings replicate in direction (nonlocal coding
+    during immobility, local cells equally active, decoded-position cells more active, less
+    MEC-CA1 agreement during nonlocal coding, paired reward preference on correct trials),
+    with minor differences in significance.
+  source: Results, Nonlocal content represents task-relevant information, paragraph 4; Extended Data Fig. 10
+  quote: >-
+    All effect directions were replicated across the two decoding approaches and underlying
+    distributions were qualitatively similar, with minor differences in statistical
+    significance.
+  statistics:
+  - about: active cells with fields at the animal's position, local against nonlocal
+    test: two-sided paired t-test
+    statistic: t(11) = -1.11
+    p: 0.29
+    n: 12 mice
+  - about: animal's position against decoded position cells
+    test: two-sided paired t-test
+    statistic: t(11) = -4.95
+    p: 0.00058
+    n: 12 mice
+  - about: decoded position against both
+    test: two-sided paired t-test
+    statistic: t(11) = 13.4
+    p: 1.0e-7
+    n: 12 mice
+  - about: MEC and CA1 identical position bins
+    test: Wilcoxon signed rank test
+    statistic: W = 0
+    p: 0.031
+    n: 6 mice
+  - about: decoded locations at the sample reward
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 11.6
+    p: 0.000004
+    n: 12 mice
+  - about: decoded locations at the choice reward
+    test: Friedman test
+    statistic: F(3.8, 42.2) = 17.8
+    p: 3.42e-8
+    n: 12 mice
+  - about: at the sample reward, paired reward
+    test: Wilcoxon signed rank test
+    statistic: W = 10
+    p: 0.04
+    n: 12 mice
+  - about: at the sample reward, unpaired reward
+    test: two-sided paired t-test
+    statistic: t(11) = -1.8
+    p: 0.09
+    n: 12 mice
+  - about: at the choice reward, paired reward
+    test: Wilcoxon signed rank test
+    statistic: W = 3
+    p: 0.0024
+    n: 12 mice
+  - about: at the choice reward, unpaired reward
+    test: Wilcoxon signed rank test
+    statistic: W = 29
+    p: 0.47
+    n: 12 mice
+  depends_on:
+  - fig3c-decoded-cells-dominate
+  - fig4c-mec-ca1-same-position
+  - fig5j-sample-reward-paired
+  - fig5l-choice-reward-paired
+  criterion: >-
+    Naive Bayesian decoder as in Methods (ref. 48; 100-ms bins summed over a 1-s sliding window,
+    trained on movement; Neural_Decoding NaiveBayesDecoder in the code), nonlocal at > 20 cm,
+    then the analyses of fig2bc (nonlocal more common during immobility), fig3b, fig3c, fig4c,
+    fig5dh, fig5j and fig5l. The paper claims all directions and allows "minor differences in
+    statistical significance" without a number. Reproduced when every effect has the direction
+    the main decoder's claim reports; each test's significance is reported against the
+    paper's.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1bd-task-learning. Removed the rule that the mean over mice be above 50% on at least 8 of 10 days, a threshold the paper does not give; the one-sample test reading stands and per-day means are reported.
+  - fig1gh-unit-yield. "At least 12 in most sessions" did not match "dozens"; the criterion now reads dozens as at least 24 and hundreds as 100 or more, and says these are readings of the words.
+  - fig2bc-movement-local. The criterion accepted a largest mode near 100 or 130 cm, while the Results say "most commonly to the opposite side of the maze", which the Fig. 2b and Extended Data Fig. 7c legends place at ~130 cm (same side ~100 cm). The largest mode is now required near 130 cm.
+  - ed3bc-stable-over-days. Days 1 to 10 were fixed for the test without support; the legend does not state the days, so days 1 to 20 (the code's days for Fig. 2) and 1 to 10 are both readings.
+  - ed3jm-decoder-robust. Replaced the made-up 20% threshold with the paper's own contrast (nonlocal coding present in every mouse and more common during immobility than movement, Fig. 2b,c and the Results on Extended Data Fig. 10).
+  - ed6jn-mec-lfp. The statement called the theta frequency and spike-field coherence differences "modest", a word the paper does not use; now it says the legend reports them as significant.
+  - ed7cd-ca1-nonlocal-independent. Marked "less than half of MEC nonlocal bins" as a reading of "largely independent", for which the paper gives no number.
+  - fig4e-fewer-cofiring-pairs, fig4g-fewer-cospikes. The Methods (1 to 10 ms, shuffle over all immobility bouts) and the code (one 10-ms ccg bin, shuffle within the bouts passed, spikes.py cofire_all_pairs, read at dfbbde1) disagree; per the protocol the Methods are now followed and the code is a variant, where both had been equal readings.
+  - fig5dh-rewards-overrepresented. The checker reported 3e-06 and 2e-06 as not found; the text prints "3.0 × 10 −6" and "2.0 × 10 −6", so the values are right and were kept. Marked the 5% center-arm and 8-of-10 arm thresholds as readings of "almost never" and "largely".
+  - fig5-opposite-side-reward. Added the open choice of comparing raw shares or chance-normalized shares, since the sample and choice reward segments differ in size and chance (Methods, Statistics).
+  - ed9e-center-pauses. The criterion measured the fraction of passes with a pause and explained the negative outbound t by assumption. The code (cell "mice are more likely to pause in the delay arm") counts center-arm immobility bouts per condition over days 1 to 10 divided by the mouse's total trials and tests incorrect against correct, which explains the sign; the code's measure and per-condition rates are now named readings.
+  - fig5m-more-nonlocal-after-correct, fig5m-logistic-accuracy. The legend (incorrect bouts sampled to match correct) and the code (nearest correct bout for each incorrect bout) disagree; the legend is now followed and the code is a variant. Added that "even more prominent" on day 11 has no test and is reported, not judged.
+  - ed10-bayesian-replication. Removed the made-up rule that 7 of 10 tests match significance; the paper claims all directions, so directions decide and significance is reported. Added the immobility contrast of Extended Data Fig. 10a,b to the analyses.
+  - Open. Supplementary Tables 1 to 3 are not in the text, so the post hoc tests behind fig5-opposite-side-reward, fig5bc-location, fig3fg-ventral-recruitment and the shuffle-model comparisons (shuffle-model-controls) cannot be checked against the paper's numbers.
+  - Open. Fig. 2e (immobility bouts mostly local or mostly nonlocal) and the shuffled-model controls for the paired-reward and logistic results (Results, paragraphs 2 and 3 on Fig. 5) have no claim; no criterion for them could be fixed from the paper without a made-up threshold, and they are secondary to the claims kept.
+  - Open. Several partial-reproduction rules and tolerances (ed5b 90% of sessions, ed5c 20% overlap, fig5m-logistic 10% with a lower bound near chance) are the writer's conventions, not the paper's; they were left as stated in each criterion.

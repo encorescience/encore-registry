@@ -1,0 +1,77 @@
+# Questions from attempt marques-smith-2018-01 (author, 2026-12-15) about the claims file
+# claims/marques-smith-2018.yaml. Each is asked under docs/protocol.md, author step 1.6. The attempt
+# applied the criteria as written.
+dataset: crcns:spe-1
+paper: doi:10.1101/370080
+questions:
+- claim: fig6-spikes-retained
+  asked: 2026-12-15
+  question: The criterion makes the z-score reference the features of the cell's PSTA (main reading)
+    and the code's reference, the mean of each feature over the cell's spikes, a variant. The Results
+    say features were extracted "for the PSTA waveform of each cell" and each spike's z-score taken
+    "relative to that of the average waveform"; "the average waveform" can as well mean the average
+    of the spikes' features, which is what file 5 computes and what yields the reported 85.4%. Should
+    the main reading be the mean of the per-spike features, with the PSTA's features the variant?
+  passage: Results, Variability in spike features within the same unit, paragraph 2, "we set a strict
+    criterion for spike selection of having an average z score under 1.0. This resulted in an average
+    of 85.4% of spikes being retained for further analysis"; code file 5 ("5_Figure 6 and supplement -
+    Spike Reliability.py", gt_spike_vector = np.mean(gt_spike_features[:,0:8], axis = 0)).
+  why: Under the main reading the nine cells retain 53.6% of spikes on average (not reproduced); with
+    the mean of the per-spike features they retain 85.4% (85.1% in the code's units), the paper's
+    value. The retained set also feeds fig6b-feature-cv, fig6c-amplitude-decline and
+    fig6-c14-amplitude-drift; under the code's reference the c14 drift (118.8 to 94.0 uV) and all seven
+    CVs match.
+  answer: The claim stands and the claims file is unchanged. The Results first say "we extracted
+    features for the PSTA waveform of each cell", then take each spike's z-score "relative to that
+    of the average waveform", and call it the "pure" spike waveform; the PSTA is the average
+    waveform (Figure 6A legend, "Average waveform in cyan"), and the mean of per-spike features is
+    not a waveform at all. The text thus names the PSTA's features as the reference, and by the
+    protocol (Reader, step 2) the paper's text is the main reading where the code departs from it.
+    The code's reference, the mean of the per-spike features, is already recorded in the criterion
+    as a variant, and its result can be reported as such; that it matches 85.4% is an outcome on
+    the data, which does not by itself change what the text says.
+  answered: 2026-12-15
+- claim: sessions-classified
+  asked: 2026-12-15
+  question: The criterion takes "clear EAP" as the 21 included cells, but the paper's seven candidate
+    dark neurons (c2, c3, c13, c15, c23, c25, c36) include c2 and c15, which Supplement to Figure 4-1B
+    lists among the 21 included cells, so no grouping by the inclusion set can give the named list.
+    Does the paper's session grouping (Supplement to Figure 4-3C) use another set of cells with and
+    without clear EAPs, and should the criterion use it?
+  passage: Discussion, "Dark neurons", paragraph 1, "Narrowing down our list by these two criteria
+    results in 7 cells - c2, c3, c13, c15, c23, c25 and c36"; Results, "21 neurons showed a clear EAP
+    waveform after PSTA"; Supplement to Figure 4-1B.
+  why: Raised by the verifier in round 1 (problem 3). With the 21 included cells as "clear EAP", the
+    sessions split 6 mixed, 3 only clear, 3 clear then undetected (expected 2) and 3 only undetected
+    (expected 4), and the candidates are c3, c13, c23, c25 and c36, so the claim is not reproduced; a
+    grouping in which c2 and c15 count as without clear EAPs could change both.
+- claim: distance-major-factor
+  asked: 2026-12-15
+  question: The criterion tests "distance is the major factor setting PSTA amplitude" with a Spearman
+    correlation of amplitude with distance over all 43 cells. The paper reports no test, and in the
+    same passage names 14 cells within 50 um with small or undetectable EAPs and 3 cells at 60 to 100
+    um above 200 uV as exceptions. Is a correlation over all 43 cells, which counts those exceptions,
+    what the paper states, or should the statement be judged on the counts it gives?
+  passage: Discussion, "Dark neurons", paragraph 1, "The distance limit for recording EAPs has been
+    estimated ... to be around 50 um ... Conversely, we found 14 neurons within the estimated range of
+    extracellular detection (50 um) that produced small or undetectable EAPs"; Figure 4A.
+  why: Raised by the verifier in round 1 (problem 12). The correlation over 43 cells is r = -0.005,
+    p = 0.976, so the claim is not reproduced; of the counts, the 3 cells above 200 uV at 60 to 100 um
+    and the 13 cells without clear EAPs within 60 um match, the 12 within 50 um do not (expected 14).
+- claim: predicted-channel-accuracy
+  asked: 2026-12-15
+  question: The criterion computes the predicted channel with the Methods' formula "from the insertion
+    length and targeted depth in Data_Summary.xlsx", and makes the table's own predicted channel a
+    variant. The table has no targeted channel depth (it has the probe insertion point, the cell's and
+    the closest channel's coordinates, chan_predicted and chan_highest), so the main reading cannot be
+    computed as written. Should the main reading be the table's chan_predicted, the authors' output of
+    the formula, or a targeted depth reconstructed from the coordinates, and if so which?
+  passage: Materials and Methods, Channel with highest peak-peak vs Channel estimated to be closest to
+    soma, paragraph 1, "fraction_channel = targeted channel depth / total probe insertion length ...
+    targeted channel depth, see section Bonsai-guided targeting of patch-clamp recordings"; the same
+    paragraph, "we accounted for a distance of 137 um between the sharp tip of the Option 1 probe and
+    the deepest channel".
+  why: Raised by the verifier in round 2. With chan_predicted 14 of 21 cells are within 5 channels
+    (expected 15 +- 1.5, reproduced, resting on an assumption); the depths reconstructed from the
+    coordinates give 11, 8 and 3 of 21, and none of them reproduces chan_predicted (the closest within
+    one channel in 17 of 43 cells).

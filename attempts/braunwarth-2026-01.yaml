@@ -1,0 +1,736 @@
+schema_version: 3
+id: braunwarth-2026-01
+datasets:
+- archive: osf
+  id: qm37x
+  version: '2026-11-06T15:26:42.128973'
+  doi: 10.17605/osf.io/qm37x
+  relation: primary
+paper: doi:10.3389/fnagi.2026.1756618
+date: '2026-12-21'
+entry: braunwarth-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50711870543
+outcomes:
+- claim: sample
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:sample
+  measured:
+  - 26
+  - 23
+  - 22.58
+  - 71.57
+  notes: 'The reconstructed sample has 26 younger adults aged 22.58 (SD 2.67) and 23 older adults aged
+    71.57 (SD 3.60). It was chosen to match Table 1, so the counts and ages hold by construction; what
+    the data show is that one such subset exists, and only one (1 of 27 younger and 1 of 300 older exclusion
+    sets match all six printed statistics). All participants with behaviour give 27 younger (22.56 years)
+    and 25 older (71.24 years), which fail the counts though the ages are within tolerance. The statement''s
+    sex counts hold for the younger group (13 and 13) and are reversed for the older group (14 male and
+    9 female in the files against 9 and 14 in Table 1), which more likely points to swapped columns in
+    Table 1 than to a wrong sample. Outcome changed from reproduced after verification round 1: the counts
+    match only on a sample chosen to match them, and part of the statement does not hold. First languages,
+    not used in the reconstruction, differ by one participant for the younger group (23 German and 1
+    Persian in the files against 22 and 2). The older group''s rows give 21 German; they match Table 1''s
+    23 only if the questionnaire rows coded 168 and the second 357 are participants 368 and 375, who have
+    no row of their own. Every near-tie exclusion is German-speaking, so this check does not tell the
+    reconstruction from its near ties.'
+  deviations:
+  - 'The excluded participants are not named in the paper or the dataset. Assumed that the final sample
+    is the one whose age, MWT and DSST means and SDs match Table 1 at its printed precision (younger 305,
+    older 357 and 370 dropped, besides 300, 359 and 367, which lack behaviour or EEG). The match is unique;
+    the next best samples each differ by 0.1 on at least one statistic (younger 307 or 316, older 354
+    and 370, 354 and 371, 357 and 360, or 357 and 371). Further support: the Welch df of acc-age-by-block
+    (44.4, 41.4, 45.6, 32.1) track the paper''s (44, 41.1, 45.3, 31.8), and 305 is the only participant
+    with questionnaire Gender code 3 (divers), where Table 1 lists none. The paper''s rule (more than
+    25% artifactual EEG trials, visual impairment, task understanding) cannot be applied from the files.'
+- claim: cognitive-tests
+  outcome: reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:cognitive-tests
+  measured:
+  - -6.76
+  - 8.39
+  - 41.48
+  - 60.69
+  - 27.59
+  - 20.04
+  notes: 'On the reconstructed sample DSST older 41.48 against younger 60.69, Student t(47) = -6.76, p
+    = 1.9e-08; MWT-B older 27.59 against 20.04, t(46) = 8.39, p = 7.9e-11 (participant 373''s MWT is "-"
+    in the covariates, which gives df 46). This match is circular: the sample was chosen to match Table
+    1''s means and SDs, which with the group sizes determine a Student t. On all available participants,
+    which owe nothing to Table 1, DSST older 41.52 against 60.70, t(50) = -7.17, p = 3.3e-09, and MWT-B
+    27.79 against 20.11, t(49) = 8.95, p = 7e-12, with every value within tolerance, so the outcome does
+    not rest on the reconstruction.'
+  deviations:
+  - Run on the reconstructed sample (see sample) and on all available participants.
+- claim: acc-learning-block
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:acc-learning-block
+  measured: 180.51
+  notes: 'On the reconstructed sample with timeouts excluded, F(3, 141) = 180.51 (type III) or 183.28
+    (type II), p < 0.001 with or without the Greenhouse-Geisser correction (epsilon 0.73, Mauchly p <
+    0.001); accuracy rises from 0.691 in LB1 to 0.846 in LB4. With timeouts counted as errors F = 210.38
+    and 212.76, and on all available participants 192.24 to 225.73, all outside the tolerance of 152.42
+    to 186.30. The effect is significant under every reading; F is within tolerance only on the reconstructed
+    sample with O5 (a). Re-run on the 15 samples whose Table 1 statistics are within 0.1 of the printed
+    ones (cell `sample-dependence`): 10 give F within tolerance and 5 give F from 186.70 to 193.17, just
+    above it.'
+  deviations:
+  - Run on the reconstructed sample (see sample), an assumption on which the outcome rests.
+  - Timeouts have RT 0 in the files, so the paper's exclusion of trials with RT < 100 ms (Methods, Data
+    analysis, paragraph 1) removes them, which is reading O5 (a); reading (b) is shown.
+  - The ANOVA is the univariate split-plot ANOVA computed in Python (helper `mixed_anova`), checked against
+    pingouin's for one within factor; the paper's R code is not published.
+  - The condition values "emotional" and "neutral_scr" are read as strong and weak emotional feedback;
+    the dataset does not document them.
+- claim: acc-feedback-condition
+  outcome: reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:acc-feedback-condition
+  measured: 78.34
+  notes: 'F(1, 47) = 78.34 (type III) or 73.73 (type II), p < 0.001, strong 0.849 against weak 0.735,
+    within tolerance. All available participants give 82.41 and 79.23, also within it. Counting timeouts
+    as errors gives 91.8 to 101.1, outside it. Re-run on the 15 samples whose Table 1 statistics are within
+    0.1 of the printed ones (cell `sample-dependence`): 9 give F within tolerance and 6, those that drop
+    older 354, give the effect with F outside it.'
+  deviations:
+  - The condition values "emotional" and "neutral_scr" are read as strong and weak emotional feedback;
+    the dataset does not document them.
+  - Run on the reconstructed sample and on all available participants; O5 (a) and (b) shown.
+  - 'Run on the reconstructed sample (see sample), an assumption on which the outcome rests: 6 of the
+    15 samples within 0.1 of Table 1 give F outside tolerance.'
+  assumed: true
+- claim: acc-age-interactions
+  outcome: partially_reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:acc-age-interactions
+  measured:
+  - 18.36
+  - 21.0
+  - 4.2
+  notes: 'All three effects are significant, younger above older (0.847 against 0.729). Age F(1, 47) =
+    18.36 and Age x Feedback Condition F = 21.00 are within tolerance; Age x Learning Block x Feedback
+    Condition is F(3, 141) = 4.20, p = 0.007 (0.008 corrected), below the tolerance of 4.63 to 5.65. No
+    reading brings it in, 3.85 with timeouts as errors and 3.47 and 3.07 on all available participants.
+    Between-subject and between x within effects are the same under type II and type III. Re-run on the
+    15 samples whose Table 1 statistics are within 0.1 of the printed ones (cell `sample-dependence`):
+    all 15 give partially reproduced, with the three-way F from 2.75 to 4.53.'
+  deviations:
+  - Run on the reconstructed sample and on all available participants; O5 (a) and (b) shown.
+- claim: acc-blocks-within-groups
+  outcome: reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:acc-blocks-within-groups
+  measured:
+  - -9.72
+  - -3.31
+  - -9.08
+  - -3.75
+  - -8.87
+  - -3.27
+  - -2.4
+  - -2.32
+  notes: 'On the reconstructed sample with timeouts excluded all eight LB1-LB2 and LB2-LB3 increases are
+    significant uncorrected (older weak p = 0.025 and 0.030) and none of the four LB3-LB4 steps is (p
+    0.195 to 0.844). With Bonferroni over three steps (O2 (b)) the two older weak increases fail (p 0.075
+    and 0.089). The same pattern holds with timeouts as errors and on all available participants. Four
+    of the eight t values are within tolerance; younger strong LB2-LB3 (-3.31 against -2.97), younger
+    weak LB1-LB2 (-9.08 against -10.20), older strong LB1-LB2 (-8.87 against -10.02) and older strong
+    LB2-LB3 (-3.27 against -2.30) are outside. The criterion judges the pattern of significance. Re-run
+    on the 15 samples whose Table 1 statistics are within 0.1 of the printed ones (cell `sample-dependence`):
+    all 15 give the same pattern (reproduced).'
+  deviations:
+  - Printed p values are uncorrected, though the Methods name Bonferroni (claims file O2); both are shown.
+- claim: acc-age-by-block
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:acc-age-by-block
+  measured:
+  - -2.52
+  - -3.77
+  - -4.99
+  - -4.58
+  - -4.65
+  notes: 'On the reconstructed sample with timeouts excluded, younger adults are more accurate after weak
+    feedback in all four blocks (t -3.77 to -4.99, all within tolerance) and after strong feedback in
+    LB1 (t(44.4) = -2.52, p = 0.015, outside -2.88 +/- 0.29). Strong LB3 (p = 0.056) and LB4 (p = 0.086)
+    do not differ, but strong LB2 does (t(41.3) = -2.08, p = 0.044), so 7 of 8 parts hold. With timeouts
+    as errors, and on all available participants, strong LB2 to LB4 all differ (5 of 8 hold), which would
+    not reproduce the claim. With Bonferroni over four blocks strong LB2 is no longer significant, but
+    strong LB1 (p = 0.061) fails instead; the criterion judges the absence part at the printed, uncorrected
+    p, and the Bonferroni totals of the notebook apply the correction only to the stated differences. Re-run on the 15 samples whose Table 1 statistics are
+    within 0.1 of the printed ones (cell `sample-dependence`): 3 give 7 of 8 parts and 12 give fewer (not
+    reproduced), strong LB2 having p from 0.024 to 0.048 on all 15.'
+  deviations:
+  - Rests on the reconstructed sample (see sample) and on reading O5 (a), timeouts excluded by the paper's
+    RT < 100 ms rule; the other readings give 5 of 8 parts, and 12 of the 15 samples within 0.1 of Table
+    1 give fewer than 7.
+- claim: rt-age
+  outcome: reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:rt-age
+  measured: 46.47
+  notes: 'F(1, 47) = 46.47, p < 0.001, younger 448.6 ms against older 547.2 ms (mean correct RT, trials
+    with RT >= 100 ms), within tolerance. All available participants give F(1, 50) = 50.89, also within
+    it. Re-run on the 15 samples whose Table 1 statistics are within 0.1 of the printed ones (cell `sample-dependence`):
+    12 give F within tolerance and 3, those that drop older 357 and 360, give F above it (52.61 to 57.19,
+    against the tolerance of 42.01 to 51.35).'
+  deviations:
+  - Run on the reconstructed sample and on all available participants.
+  - 'Rests on the reconstructed sample (see sample): 3 of the 15 samples within 0.1 of Table 1 give F
+    outside tolerance.'
+  assumed: true
+- claim: rt-learning-block
+  outcome: partially_reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:rt-learning-block
+  measured:
+  - 45.49
+  - 8.21
+  - 5.42
+  - 1.85
+  notes: The Learning Block effect is F(3, 141) = 45.49 (type III) or 45.42 (type II), p < 0.001, within
+    tolerance; mean correct RT falls from 523.6 ms in LB1 to 477.5 ms in LB4. Under O1 (a) (rows per participant
+    and condition, df 97) LB1-LB2 t = 8.21 and LB2-LB3 t = 5.42 are significant and within tolerance;
+    LB3-LB4 is not significant, t = 1.85, p = 0.067 (paper 2.23, p = 0.028), and under O1 (b) p = 0.111.
+    On all available participants (df 103) LB3-LB4 gives t = 2.24, p = 0.028, but there F = 49.99 and
+    LB1-LB2 t = 8.74 are outside tolerance. The LB3-LB4 step is near the threshold. On the 15 samples
+    whose Table 1 statistics are within 0.1 of the printed ones (cell `sample-dependence`) its p ranges
+    from 0.023 to 0.080 and 4 of the 15 reproduce the claim in full.
+  deviations:
+  - Run on the reconstructed sample and on all available participants; O1 (a) and (b) shown.
+  - 'Rests on the reconstructed sample (see sample): 4 of the 15 samples within 0.1 of Table 1 give LB3-LB4
+    significant and every value within tolerance.'
+  assumed: true
+- claim: rt-feedback-condition
+  outcome: partially_reproduced
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: claim:rt-feedback-condition
+  measured:
+  - 70.38
+  - 13.57
+  - -9.49
+  - -6.76
+  notes: 'Feedback Condition F(1, 47) = 70.38 (type III; 66.90 type II) is within tolerance and Age x
+    Feedback Condition F = 13.57, p < 0.001, is above the tolerance of 9.79 to 11.97. Both groups respond
+    faster after strong feedback (older 530.7 against 563.7 ms, t(91) = -9.49, d = -0.99; younger 442.2
+    against 455.0 ms, t(103) = -6.76, d = -0.66), with the larger effect in older adults as stated. The
+    younger t is within tolerance, the older just outside (-9.49 against -8.58 +/- 0.86). On all available
+    participants the same holds (F 68.05 and 13.39, t -9.68 and -6.51). The criterion names no partial
+    outcome; partially reproduced is used as the protocol defines it, the effect present but the values
+    not all matching. Re-run on the 15 samples whose Table 1 statistics are within 0.1 of the printed
+    ones (cell `sample-dependence`): 14 give the same outcome and 1 (dropping 305, 357 and 371, Age x
+    Condition F = 10.99) reproduces the claim in full.'
+  deviations:
+  - Run on the reconstructed sample and on all available participants; O1 (a) and (b) shown.
+  - The condition values "emotional" and "neutral_scr" are read as strong and weak emotional feedback;
+    the dataset does not document them.
+  - 'Rests on the reconstructed sample (see sample): 1 of the 15 samples within 0.1 of Table 1 reproduces
+    the claim in full.'
+  assumed: true
+- claim: frn-age
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The 53 BrainVision .eeg files have no .vhdr header and no .vmrk marker file, and nothing else
+    in the project ties the E-Prime trial times to the EEG samples. The samples are consistent with int16
+    over 64 channels, but the channel names and order (which is FCz), the scale and the feedback onsets
+    cannot be read, so no feedback-locked epoch can be cut. No channel stands in for the markers: in the
+    one file read whole (301.eeg) every channel holds at least 2,107 distinct values, and the largest
+    jumps of any channel match at most 27 of the 720 object onsets at one offset, chance level (the onsets
+    of ten other participants give 24 to 28 against the same file), against 716 to 718 in a positive
+    control. The header and marker files are missing data, so the claim is blocked as data_missing
+    (metadata_insufficient before verification round 1); the channel names and scale they would give are
+    also missing metadata.'
+- claim: frn-no-condition-effects
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As frn-age; the EEG cannot be epoched without its header and marker files.
+- claim: frn-halves-anova
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As frn-age. The trial counts per condition and half cannot be checked either, as they depend
+    on the EEG artefact rejection.
+- claim: frn-halves-age-differences
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As frn-age.
+- claim: frn-halves-older
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As frn-age.
+- claim: frn-halves-younger
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As frn-age.
+- claim: p3b-age
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As frn-age; Fz, Cz and Pz cannot be identified and the feedback onsets cannot be located.
+- claim: p3b-omnibus-effects
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As p3b-age, on which it depends.
+- claim: p3b-age-by-valence-and-condition
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As p3b-age, on which it depends.
+- claim: p3b-younger
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As p3b-age, on which it depends.
+- claim: p3b-older
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As p3b-age, on which it depends.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: 'The EEG folder holds only the 53 BrainVision .eeg binary files, with no .vhdr header and
+    no .vmrk marker file for any of them. The header gives the channel count, names and order, the data
+    format and the scale in microvolts; the marker file gives the stimulus and feedback events. Without
+    them the channels cannot be named (FCz, Fz, Cz, Pz) and no feedback-locked epoch can be cut, so none
+    of the paper''s ERP results can be computed from the project. The values are consistent with int16
+    over 64 channels at 500 Hz. No channel stands in for the markers: in 301.eeg, read whole, every channel
+    holds at least 2,107 distinct values (no digital trigger channel), and the largest jumps of any channel
+    match at most 27 of the 720 E-Prime object onsets at one offset, which is chance level (the onsets
+    of ten other participants, which cannot belong to this recording, give 24 to 28), where a positive
+    control matches 716 to 718. The other 52 files were not checked for such a channel.'
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: finding-eeg-no-header-markers
+- kind: selection_undocumented
+  about: data
+  severity: major
+  statement: The project does not record which participants form the paper's final sample of 26 younger
+    and 23 older adults. The files hold 28 younger and 27 older participants; 300 (no EEG, age 0), 359
+    (zeros in the covariates only) and 367 (no behaviour) are evidently excluded, but nothing names the
+    other three. Matching Table 1 identifies them as younger 305 and older 357 and 370, the only exact
+    match; a user who takes every participant with data gets 27 and 25.
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: finding-exclusions-undocumented
+- kind: other
+  about: data
+  severity: minor
+  statement: The older adults' sex counts in the files are reversed with respect to the paper's Table
+    1. The final older sample has 14 men and 9 women in the E-Prime `Sex` column, and the demographic
+    questionnaire's codes agree, where Table 1 prints 9 male and 14 female. Of all 25 older participants
+    with behaviour only 10 are recorded as female, so no choice of exclusions gives 14. Since the files
+    give exactly the reverse of the printed counts, the likelier explanation is that Table 1's two columns
+    were swapped in the paper; the files cannot settle this.
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: finding-older-sex-reversed
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The demographic questionnaire identifies participants by a typed code with errors. 300 and
+    357 have two rows each (357 with ages 66 and 69), codes 123, 168 and 999 belong to no participant,
+    and 368 and 375 have no row (168 is probably 368, and the second 357 probably 375). Its 126 columns,
+    including `Gender` coded 1 to 3, have no codebook.
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: finding-demographics-ids
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The E-Prime exports have no description of their 66 and 67 columns. `fbvalence` is "positive"
+    on every valid-feedback trial and "negative" on every invalid one, whatever the response, so it is
+    not the valence of the feedback shown, which no column records; the condition values "emotional" and
+    "neutral_scr" are not mapped to the paper's strong and weak emotional feedback; and timeouts are coded
+    as RT 0 with accuracy 0.
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: finding-fbvalence-not-shown
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the paper's authors. (1) Which participants were excluded, and for which reason?
+    This attempt assumed younger 305 and older 357 and 370 (besides 300, 359 and 367), the only set that
+    matches Table 1; every behavioural outcome but cognitive-tests, acc-age-interactions and acc-blocks-within-groups
+    changes on some of the 15 samples within 0.1 of Table 1. The outcome recorded is given by 14 of the
+    15 for rt-feedback-condition, 12 for rt-age, 11 for rt-learning-block, 10 for acc-learning-block, 9
+    for acc-feedback-condition and only 3 for acc-age-by-block.
+    (2) Are the older sex counts in Table 1 (9 male, 14 female) reversed? The files give 14 and 9. (3)
+    Were timeouts excluded from the accuracy denominator (as the RT < 100 ms rule does, since they have
+    RT 0) or counted as errors? acc-learning-block and acc-age-by-block depend on it. (4) The Methods
+    name Bonferroni corrections, but the printed p values are the uncorrected ones for their t and df;
+    which applies? (5) Which R function and sum-of-squares type gave the ANOVAs, and when was the Greenhouse-Geisser
+    correction applied?
+- kind: other
+  about: data
+  severity: minor
+  statement: 'The younger group''s first languages in the demographic questionnaire (`SD28_01`) differ
+    from Table 1 by one participant: the reconstructed younger sample has 23 German, 1 Persian, 1 Arabic
+    and 1 "Spanish, Moroccan" speakers, where Table 1 prints 22 German, 2 Farsi, 1 Arabic and 1 Moroccan
+    Arabic. No choice of younger exclusion can give 2 Farsi speakers, as only one younger participant''s
+    row says Persian. The questionnaire row coded 123 (Farsi, aged 26), whose code is no participant''s,
+    may be the second. The older group''s rows give 21 German; they match Table 1''s 23 German only if
+    the rows coded 168 and the second 357 are participants 368 and 375 (see the questionnaire codes finding).'
+  notebook: reproduce_braunwarth_2026.ipynb
+  output: finding-first-language
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper''s full text. The verifier checked the OSF file list for
+    the blocked claims itself and did not download the data or re-run the notebook. Its report is transcripts/braunwarth-2026/verifier-1-report.md.
+    Its other points, answered in the revision: the robustness of the borderline results to the sample
+    choice was not tested (problem 1; the notebook now re-runs every behavioural claim on the 15 samples
+    within 0.1 of Table 1); the float32 EEG layouts scoring 0 were not explained (problem 4; they are
+    now excluded for their implausible values and the text explains why); leftover template conditions
+    (problem 6; removed); the criteria of acc-blocks-within-groups and acc-age-by-block list t tolerances
+    they do not use, and rt-feedback-condition names no partial outcome (problem 7; the criteria were
+    followed as written, and this is not a misreading of the paper, so no question was added for a reader).'
+  results:
+  - claim: sample
+    agrees: false
+    outcome: partially_reproduced
+    reason: The counts of 26 and 23 hold only because cell 19 chose the exclusions to match Table 1, so
+      the match is circular. Ages are within tolerance on either sample (22.58 and 71.57; available 22.56
+      and 71.24). The older group's sex count is 14 male / 9 female, against Table 1's 9/14; no two exclusions
+      can give 14 women, and the questionnaire agrees with E-Prime.
+    response: Outcome changed to partially_reproduced, for the verifier's reasons. Added that the reversed
+      sex counts more likely point to swapped columns in Table 1, and a first-language check of the reconstruction
+      (cell finding-first-language, a new finding).
+  - claim: cognitive-tests
+    agrees: true
+    outcome: reproduced
+    reason: 'DSST t(47) = -6.76 and MWT-B t(46) = 8.39 on the reconstructed sample, a match that is partly
+      circular. The available sample also passes: t = -7.17 and 8.95, both within tolerance.'
+    response: 'No change of outcome. Corrected the text that said the t values were not used to choose
+      the sample: they are determined by the matched means, SDs and n, so the outcome is now said to rest
+      on the available sample''s result.'
+  - claim: acc-learning-block
+    agrees: true
+    outcome: reproduced
+    reason: Learning Block F(3,141) = 180.5 (type III) or 183.3 (type II) under O5 (a), inside 152.4 to
+      186.3, p < 0.001, accuracy rising 0.691 to 0.846. The available sample is outside tolerance (F =
+      192).
+    response: 'No change of outcome. Added the re-run on the 15 samples within 0.1 of Table 1: 10 within
+      tolerance, 5 from 186.70 to 193.17.'
+  - claim: acc-feedback-condition
+    agrees: true
+    outcome: reproduced
+    reason: F(1,47) = 78.3 (III) or 73.7 (II), inside 67.8 to 82.9. Strong 0.849 > weak 0.735.
+    response: No change of outcome. The near-tie samples give F outside tolerance on 6 of 15, so the outcome
+      is now marked as resting on the reconstructed sample (assumed).
+  - claim: acc-age-interactions
+    agrees: true
+    outcome: partially_reproduced
+    reason: All three effects are significant with younger higher. Age F = 18.36 and Age x Condition F
+      = 21.00 are within tolerance. The three-way F is 4.20 (p = 0.007), outside 4.63 to 5.65, and no
+      reading brings all three into tolerance.
+    response: No change of outcome. Added that all 15 near-tie samples give the same outcome (three-way
+      F 2.75 to 4.53).
+  - claim: acc-blocks-within-groups
+    agrees: true
+    outcome: reproduced
+    reason: 'Reconstructed sample, O5 (a), uncorrected: 8/8 increases significant and 4/4 LB3-LB4 not
+      significant. The criterion does not judge t tolerance; only 4/8 t are within it.'
+    response: No change of outcome. Added that all 15 near-tie samples give the same pattern.
+  - claim: acc-age-by-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Reconstructed sample, O5 (a), uncorrected: the five stated differences are significant. Strong
+      LB2 has p = 0.044, which breaks the only-LB1 part (7/8). The other readings are no better on the
+      paper''s uncorrected null test (0/3 nulls hold).'
+    response: 'No change of outcome. The totals of the cell now judge the nulls at uncorrected p under
+      every correction (problem 5). Added the near-tie re-run: 3 of 15 samples give 7 of 8 parts and 12
+      give fewer, stated in the notes and the deviation.'
+  - claim: rt-age
+    agrees: true
+    outcome: reproduced
+    reason: F(1,47) = 46.47, inside 42.01 to 51.35. Older 547 ms against younger 449 ms.
+    response: No change of outcome. 3 of the 15 near-tie samples give F above tolerance, so the outcome
+      is now marked as resting on the reconstructed sample (assumed).
+  - claim: rt-learning-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: Learning Block F = 45.49 / 45.42 is within tolerance, LB1-LB2 t = 8.21 and LB2-LB3 t = 5.42
+      within tolerance. LB3-LB4 is t(97) = 1.85, p = 0.067, not significant, which is the LB3 vs LB4 alone
+      fails case. On the available sample LB3-LB4 is significant (t = 2.24, p = 0.028), but LB1-LB2 and
+      F are outside tolerance.
+    response: No change of outcome. Added the near-tie re-run (LB3-LB4 p 0.023 to 0.080, 4 of 15 reproduce
+      in full); the outcome is now marked as resting on the reconstructed sample (assumed).
+  - claim: rt-feedback-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both ANOVA effects are significant, and both groups are faster after strong feedback, with
+      older |d| 0.99 > younger 0.66. Age x Condition F = 13.57 is outside 9.79 to 11.97 in every reading,
+      and older t = -9.49 is just outside -9.44. The criterion defines no partial outcome; this is my
+      call.
+    response: No change of outcome. The notes and the conclusion now say that the criterion names no partial
+      outcome and that the protocol's definition was applied. 1 of the 15 near-tie samples reproduces
+      in full; the outcome is now marked as resting on the reconstructed sample (assumed).
+  - claim: frn-age
+    agrees: true
+    outcome: blocked
+    reason: 'I checked the OSF API myself. There are 58 files, all in osfstorage: 53 .eeg, 3 .xlsx, 2
+      .csv, and no .vhdr or .vmrk files. The node has no child components, linked nodes or registrations.
+      Without the marker files there are no feedback onsets, and without the headers no channel names
+      or scale, so no part can be tested, including the trial counts. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: frn-no-condition-effects
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: frn-halves-anova
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: frn-halves-age-differences
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: frn-halves-older
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: frn-halves-younger
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: p3b-age
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: p3b-omnibus-effects
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: p3b-age-by-valence-and-condition
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: p3b-younger
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+  - claim: p3b-older
+    agrees: true
+    outcome: blocked
+    reason: 'Same as the other EEG claims: the header and marker files are missing, so channels cannot
+      be identified and no epochs can be cut. Blocked as data_missing.'
+    response: 'Kept blocked; blocked_by changed from metadata_insufficient to data_missing, as the verifier
+      gives it. Added the check it asked for: 301.eeg is read whole and no channel is a trigger or photodiode
+      channel (at most 27 of 720 onsets matched at one offset, against 716 to 718 in a positive control).'
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2. The full executed notebook after the round-1 revision, with its conclusions and
+    summary, the helper module, the claims file, the README and this record. Its report is transcripts/braunwarth-2026/verifier-2-report.md.
+    No finding in the record is rated critical, so none was reviewed as one; the verifier found the ratings
+    right (missing EEG header and marker files and undocumented exclusions major, the others minor).
+    Its points on the text, answered in this revision. (1) Cell 63 and the rt-age notes said 3 near-tie
+    samples give F above tolerance, but cell 38 did not print the rt-age F; cell 38 now prints it (52.61
+    to 57.19 on those 3, against 42.01 to 51.35), and the text gives these values. (2) The summary and
+    the methods_unavailable finding said the outcomes differ "most of all" for acc-age-by-block and rt-learning-block,
+    though acc-feedback-condition (6 of 15) and acc-learning-block (5) differ on more samples than rt-learning-block
+    (4 reproduced); both now give the count of near-tie samples that give the recorded outcome for each
+    claim. (3) The sample notes and the first-language finding said the older group''s languages (23
+    German) match, where cell 27 prints 21; both now say that 23 needs the questionnaire rows 168 and
+    the second 357 to be participants 368 and 375. (4) Cell 19 called 27 matched onsets "the level that
+    chance coincidences reach" without a null; cell 18 now runs the same check with the onsets of ten
+    other participants (302 to 311), which give a maximum of 24 to 28 and a median of 21 or 22, and
+    4 to 14 channels peaking at one offset, against 7 for 301''s own onsets, so the shared offset of
+    channels 30 and 37 is within chance too; cell 19, the frn-age notes and the EEG finding cite this.
+    (5) The README said every analysis is re-run on the near-tie samples; it now says the eight behavioural
+    claims after cognitive-tests are. (6) A repeated sentence in the acc-age-by-block notes was removed.
+    Its remaining point that only 1 of the 53 EEG files was checked for an event channel was not acted
+    on. The verifier notes it does not affect the blocked outcomes, and reading all 53 (8.5 GB) with the
+    check would take about 20 minutes, beyond the notebook''s ten-minute aim; the finding and cell 19
+    still say the other 52 were not checked.'
+  results:
+  - claim: sample
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 41: 26/23 hold only by construction; older sex 14/9 against 9/14. The assumption is stated
+      in the deviation, and the exact match is unique (cell 22).'
+    response: No change of outcome. The notes now say that the older group's 23 German speakers need the
+      questionnaire rows 168 and the second 357 to be participants 368 and 375 (cell 27 prints 21).
+  - claim: cognitive-tests
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: the available sample gives t = -7.17 / 8.95, both within tolerance. Not marked assumed,
+      correctly; the result does not rest on the reconstruction.'
+    response: No change.
+  - claim: acc-learning-block
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: F = 180.51 (III) / 183.28 (II). The assumption is stated and reasonable; cell 38
+      shows 10 of 15 near-tie samples reproduce.'
+    response: No change.
+  - claim: acc-feedback-condition
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: 78.34 / 73.73, and the available sample is also within tolerance. The assumption
+      is stated and reasonable; cell 38 shows 9 of 15.'
+    response: No change.
+  - claim: acc-age-interactions
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 53: three-way F = 4.20, outside 4.63-5.65. Not marked assumed, correctly; all 15 near
+      ties and the available sample give P.'
+    response: No change.
+  - claim: acc-blocks-within-groups
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: 8/8 increases significant, 4/4 LB3-LB4 not significant. Not marked assumed, correctly;
+      all 15 give R.'
+    response: No change.
+  - claim: acc-age-by-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 59: 7/8, with strong LB2 at p = 0.044. The assumption is reasonable, but it is the weakest
+      outcome: 12 of 15 near ties give not reproduced (cell 38). It is clearly disclosed. The sentence
+      "The criterion judges the absence part at uncorrected p" appears twice in a row in the notes (editorial
+      only).'
+    response: No change of outcome. The repeated sentence was removed from the notes.
+  - claim: rt-age
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 62: F = 46.47. The assumption is stated and reasonable; 12 of 15 reproduce. Cell 63
+      and the notes say 3 near ties (dropping older 357 and 360) "give the effect with F above it", but
+      cell 38 never prints the rt-age F for the near-tie samples, so "above" is not shown; the P labels
+      are shown.'
+    response: No change of outcome. Cell 38 now prints the rt-age F for every near-tie sample; the 3 that
+      drop 357 and 360 give 52.61, 52.94 and 57.19, above the tolerance of 42.01 to 51.35, and cell 63
+      and the notes give these values.
+  - claim: rt-learning-block
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 65: LB3-LB4 p = 0.067. The assumption is stated and reasonable; 4 of 15 reproduce in
+      full.'
+    response: No change.
+  - claim: rt-feedback-condition
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 68: Age x Condition F = 13.57; older t = -9.49. The assumption is stated and reasonable;
+      1 of 15 reproduces.'
+    response: No change.
+  - claim: frn-age
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change of outcome. Cell 19 called the 27 matched onsets chance level without a null; cell 18 now compares them with the onsets of ten other participants (24 to 28), and these notes cite it. Only 301.eeg is checked for an event channel, as the verifier notes this cannot change the outcome.'
+  - claim: frn-no-condition-effects
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: frn-halves-anova
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: frn-halves-age-differences
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: frn-halves-older
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: frn-halves-younger
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: p3b-age
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: p3b-omnibus-effects
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: p3b-age-by-valence-and-condition
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: p3b-younger
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'
+  - claim: p3b-older
+    agrees: true
+    outcome: blocked
+    reason: 'Cell 20: 0 .vhdr and 0 .vmrk files (blocked, data_missing). Only 1 of the 53 EEG files was
+      checked for an event channel; this does not affect the blocked outcome, because the header and marker
+      files are missing either way.'
+    response: 'No change.'

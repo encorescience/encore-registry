@@ -1,0 +1,877 @@
+# Claims for Cross, Darda, Moffat, Muñoz, Humphries & Kirsch (2024), Scientific Reports 14,
+# "Mutual gaze and movement synchrony boost observers' enjoyment and perception of togetherness
+# when watching dance duets", doi:10.1038/s41598-024-72659-7, on OSF:byje6 ("Double Dance").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC11473960, JATS
+# flattened to paper/10.1038-s41598-024-72659-7.txt), with Introduction, Results, Discussion,
+# Methods and the legends of Figures 1 to 5. The supplement (41598_2024_72659_MOESM1_ESM.pdf,
+# Supplementary Tables 1a to 11, the whole-brain text and Appendix A, the dance experience scoring)
+# was read from the text extracted into the same file. No PDF of the main paper was supplied, so
+# Figures 2, 4 and 5 were read from their legends and the Results only. The Methods say separate
+# analyses of the 2012 and 2023 behavioural samples are in the Supplementary Materials; the
+# supplement holds no such analysis (claim beh-years-similar).
+#
+# Code: the paper links none apart from the OSF project itself ("all raw data and scripts used for
+# analyses are available online", Methods, Open science statement). The scripts are files of the
+# dataset, so they were not read here. Analysis in R 4.2.2, lme4 1.1-31 for the mixed models and
+# emmeans 1.8.2 for post hoc tests, Tukey HSD for multiple comparisons, alpha 0.05; fMRI in SPM8
+# with the MarsBaR toolbox.
+#
+# Data the paper used, as it reports them.
+# - Behavioural experiment. 2012, in person, 50 recruited, 48 kept (one did not finish, one gave
+#   no age); 2023, online via Qualtrics, 80 recruited, 57 completed and passed catch trials. Pooled
+#   sample 105 (the Sample size section says 106; Supplementary Table 11 gives 48 ages and 49
+#   dance scores for 2012). Covariates age, dance experience (composite score, Supplementary
+#   Appendix A) and year (2012 or 2023).
+# - fMRI experiment, 2012, Bangor. 22 recruited, 19 kept according to the Methods; every model in
+#   Supplementary Tables 2 and 4 to 9 reports N = 20 participants and 80 observations.
+# - Stimuli. 60 videos of 7 s, two expert dancers, in a 2 x 2 design; synchrony (synchronous, or one
+#   dancer lagged by 2 s) by gaze direction (facing toward, or facing away), 15 per condition.
+# - Ratings. Q1 "How much did you like watching the video?", Q2 "Would you enjoy watching it again
+#   in the future?" (enjoyment); Q3 "To what extent are the dancers working in a pair?", Q4 "To
+#   what extent do you think the dancers are aware of each other?" (togetherness). Behavioural,
+#   8-point scale, all four questions per video, each video played twice; enjoyment is the mean of
+#   Q1 and Q2, togetherness of Q3 and Q4. fMRI, 4-point button box with the direction (1 to 4 low
+#   to high, or high to low) counterbalanced across participants; half answered Q1 and Q3, half
+#   Q2 and Q4; two runs, each video twice per run.
+# - fMRI. 3 T Philips, 30 axial slices, TR 2000 ms, TE 30 ms, 3 mm voxels, 409 to 450 volumes,
+#   four dummy scans per run dropped. SPM8 realign and unwarp, slice timing (reference slice 15),
+#   MNI normalisation at 3 mm, 8 mm smoothing, 128 s high pass. First-level GLM with eight
+#   regressors (four conditions, fixation, response, test video, test response).
+# - ROIs. 10 mm spheres at the MNI coordinates of Supplementary Table 10 (the text says Table 3);
+#   19 AON ROIs (from the action observation meta-analysis, ref 74) and 9 ToM ROIs (Jacoby et al.,
+#   False Belief > False Photo, ref 76). Parameter estimates per condition against baseline,
+#   extracted with MarsBaR; the tables give them as percent signal change.
+#
+# Method fixed by the paper and its supplement.
+# - Models (Methods, Data analysis). rating ~ 1 + gaze*synchrony + dance + age + year + (1|sID) for
+#   the behavioural ratings; the same without year for the fMRI ratings and for each ROI response;
+#   then each ROI model with the three-way interaction rating x synchrony x gaze (enjoyment, then
+#   togetherness). Gaze and synchrony coded +0.5 (facing toward, synchronous) and -0.5; age and
+#   dance experience mean-centred. The supplementary tables show 420 observations for 105
+#   behavioural participants and 80 for 20 fMRI participants, so each model is fitted to one value
+#   per participant and condition (the mean over that condition's videos and repeats).
+# - Variance explained is the marginal R2 of Supplementary Tables 1a and 2a (0.073, 0.369, 0.455,
+#   0.637 against the 7.30%, 36.90%, 45.5% and 63.7% of the Results).
+# - Post hoc tests with emmeans, Tukey corrected.
+#
+# Details the paper leaves open, with the readings each claim names.
+# - Year. The Methods put year in the fixed effects; Supplementary Table 1a lists it as a random
+#   intercept (tau00 year 0.44 and 0.02, N year 2) and shows no fixed estimate for it. Readings
+#   (a) year fixed, (b) year a random intercept. Both are run for the behavioural claims.
+# - The p-values of fixed effects. lme4 gives none; the paper does not say how they were computed.
+#   Readings (a) Satterthwaite t tests (lmerTest), (b) Kenward-Roger, (c) Wald tests on the normal
+#   distribution. The post hoc df (318.03, 63.16) are emmeans' Kenward-Roger defaults.
+# - "Post hoc tests" for a main effect. Readings (a) the emmeans contrast of one factor averaged over
+#   the other; (b) the pairwise contrasts of the four cells, Tukey corrected. The fMRI enjoyment gaze
+#   post hoc p = 0.067 appears in no pairwise row of Supplementary Table 2b, which favours (a).
+# - fMRI response direction. The ratings must be put on one scale (1 low, 4 high) for participants
+#   with the reversed mapping; whether the deposited ratings already are is the author's to find.
+# - Centring of ratings in the three-way ROI models (liking.c, togetherness.c). Readings (a) grand
+#   mean over all participant-condition values, (b) within participant.
+# - The Fig. 5 post hoc tests. Readings (a) emmeans slopes (emtrends) of the rating within each
+#   condition of the fitted three-way model, (b) Pearson correlations between rating and ROI
+#   response across participants within each condition cell, as the Fig. 5 legend's "correlations
+#   matrix" suggests.
+# - Supplementary Table 1b's togetherness block is identical, row for row, to that of Table 2b and
+#   has the fMRI model's df (63.16), so the behavioural togetherness post hoc values are not printed;
+#   only the Results sentence reports them.
+schema_version: 2
+paper: doi:10.1038/s41598-024-72659-7
+claims:
+- id: beh-enjoyment-synchrony
+  statement: In the behavioural experiment synchrony has a main effect on enjoyment ratings, with
+    synchronous dyads enjoyed more than asynchronous ones (estimate 0.82 on the 8-point scale).
+  source: Results, Behavioural experiment, Enjoyment ratings, paragraph 1; Figure 2; Supplementary
+    Tables 1a and 1b
+  quote: The model predicting enjoyment showed a main effect of synchrony (red bars in left panels
+    of Fig. 2 ) ... Post hoc tests revealed that enjoyment was greater when dyads moved synchronously
+    compared to when dyads moved asynchronously ( p < 0.001
+  statistics:
+  - about: synchrony fixed effect
+    test: linear mixed effects model
+    statistic: t = 13.84
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.70
+      high: 0.93
+    n: 105 participants, 420 observations
+  - about: post hoc, synchronous against asynchronous
+    test: emmeans post hoc, Tukey corrected
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: synchrony estimate, enjoyment
+    value: 0.82
+    tolerance: 0.12
+    unit: rating points (1 to 8)
+  criterion: Model and coding as in the Methods (Data analysis) and Supplementary Table 1a, on
+    participant by condition means of the mean of Q1 and Q2. Reproduced when the synchrony
+    estimate is positive, within its 95% CI, with p < 0.001, under year fixed or year random
+    (opening comment) and any of the p-value readings. The post hoc contrast is run under both
+    readings of "post hoc" and reported.
+- id: beh-enjoyment-no-gaze
+  statement: In the behavioural experiment gaze direction has no significant effect on enjoyment,
+    nor does its interaction with synchrony.
+  source: Results, Behavioural experiment, Enjoyment ratings, paragraph 1; Supplementary Table 1a
+  quote: The main effect of gaze direction, the interaction between synchrony and gaze direction
+    and remaining predictors (i.e., age and dance experience) were not statistically significant
+  statistics:
+  - about: gaze fixed effect
+    test: linear mixed effects model
+    statistic: t = 1.59
+    p: 0.113
+    ci:
+      level: 0.95
+      low: -0.02
+      high: 0.21
+  - about: synchrony x gaze interaction
+    test: linear mixed effects model
+    statistic: t = 0.30
+    p: 0.766
+    ci:
+      level: 0.95
+      low: -0.20
+      high: 0.27
+  criterion: A claim of absence, judged on the paper's test, the fixed effects of the enjoyment
+    model of Supplementary Table 1a at alpha 0.05. Reproduced when neither the gaze effect nor the
+    interaction has p < 0.05; not reproduced when either does. Estimates and p-values are reported
+    under each year and p-value reading.
+- id: beh-enjoyment-covariates
+  statement: In the behavioural enjoyment model the year of data collection has a significant
+    main effect, while age and dance experience do not.
+  source: Results, Behavioural experiment, Enjoyment ratings, paragraph 1; Supplementary Table 1a
+  quote: and a main effect of the year in which data were collected ( p s < 0.05). The main effect
+    of gaze direction, the interaction between synchrony and gaze direction and remaining predictors
+    (i.e., age and dance experience) were not statistically significant
+  statistics:
+  - about: year
+    test: linear mixed effects model
+    p: 0.05
+    p_relation: "<"
+  - about: age
+    test: linear mixed effects model
+    statistic: t = 0.67
+    p: 0.505
+  - about: dance experience
+    test: linear mixed effects model
+    statistic: t = 0.91
+    p: 0.361
+  criterion: Year is a fixed effect in the Methods but a random intercept in Supplementary Table
+    1a, which reports no test of it. Under reading (a), year fixed, the year effect must have p <
+    0.05. Under reading (b), year random, the paper gives no test; a likelihood ratio test of the
+    year intercept against a model without it is reported as a variant, not as the paper's test.
+    Age and dance are judged as absence on the table's fixed effects at alpha 0.05. Reproduced
+    when the year effect is significant under (a) and neither age nor dance is; partially
+    reproduced when only one of the two parts holds.
+- id: beh-togetherness-main-effects
+  statement: In the behavioural experiment togetherness ratings show main effects of synchrony and
+    gaze direction and their interaction, synchronous and facing dyads being rated more together.
+  source: Results, Behavioural experiment, Togetherness ratings, paragraph 1; Figure 2; Supplementary
+    Table 1a
+  quote: The model predicting togetherness showed a significant effect of the interaction between
+    synchrony and gaze direction, as well as main effects of synchrony and gaze direction, such that
+    synchronous and facing dyads were rated higher on togetherness
+  statistics:
+  - about: synchrony
+    test: linear mixed effects model
+    statistic: t = 22.06
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 1.53
+      high: 1.83
+  - about: gaze direction
+    test: linear mixed effects model
+    statistic: t = 9.00
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.54
+      high: 0.84
+  - about: synchrony x gaze interaction
+    test: linear mixed effects model
+    statistic: t = 2.44
+    p: 0.015
+    ci:
+      level: 0.95
+      low: 0.07
+      high: 0.67
+    n: 105 participants, 420 observations
+  expected:
+  - quantity: synchrony estimate, togetherness
+    value: 1.68
+    tolerance: 0.15
+    unit: rating points (1 to 8)
+  - quantity: gaze estimate, togetherness
+    value: 0.69
+    tolerance: 0.15
+    unit: rating points (1 to 8)
+  - quantity: synchrony x gaze estimate, togetherness
+    value: 0.37
+    tolerance: 0.30
+    unit: rating points (1 to 8)
+  criterion: Model and coding as in the Methods and Supplementary Table 1a, on participant by
+    condition means of the mean of Q3 and Q4. Reproduced when all three estimates are positive,
+    within their 95% CIs and have p < 0.05, under one year reading and one p-value reading
+    (opening comment); partially reproduced when the two main effects hold and the interaction
+    does not.
+- id: beh-togetherness-posthoc
+  statement: Behavioural togetherness ratings are highest for synchronous dyads facing each other
+    and lowest for asynchronous dyads facing away, each differing from all other conditions.
+  source: Results, Behavioural experiment, Togetherness ratings, paragraph 1; Figure 2
+  quote: Post hoc tests revealed that ratings of togetherness were highest when dyads moved
+    synchronously and faced toward each other compared to all other conditions, and lowest when
+    dyads moved asynchronously and faced away from each other (all p s < 0.001, corrected for
+    multiple comparisons
+  statistics:
+  - test: emmeans pairwise post hoc, Tukey corrected
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+  criterion: Pairwise contrasts of the four condition means with emmeans from the togetherness model
+    of beh-togetherness-main-effects, Tukey corrected (Methods, Open science statement). The
+    behavioural values are not printed (opening comment, Table 1b). Reproduced when synchronous
+    facing exceeds each of the other three and asynchronous away is below each of the other three,
+    these five contrasts (the sixth, synchronous away against asynchronous facing, is not part of
+    the claim) all with corrected p < 0.001; partially reproduced when the order holds with every
+    corrected p < 0.05 but some p >= 0.001.
+- id: beh-togetherness-covariates
+  statement: In the behavioural togetherness model age is a significant predictor (the text says
+    positive; Supplementary Table 1a prints a negative estimate), and dance experience is not.
+  source: Results, Behavioural experiment, Togetherness ratings, paragraph 1; Supplementary Table 1a
+  quote: and a main effect of age whereby age positively predicted togetherness ratings (all p s <
+    0.05). We did not find compelling evidence that dance experience was associated with ratings of
+    togetherness ( p = 0.528
+  statistics:
+  - about: age
+    test: linear mixed effects model
+    statistic: t = -2.34
+    p: 0.020
+    ci:
+      level: 0.95
+      low: -0.48
+      high: -0.04
+  - about: dance experience
+    test: linear mixed effects model
+    statistic: t = -0.63
+    p: 0.528
+  expected:
+  - quantity: age estimate, togetherness (Supplementary Table 1a)
+    value: -0.26
+    tolerance: 0.22
+  criterion: Fixed effects of the togetherness model. The text and the table disagree on the sign
+    of age, and the table's age estimate (-0.26 per centred unit) is too large for years on a 1 to
+    8 scale, so age may have been scaled; the units are open, and the expected age estimate is
+    compared only when the units used match. The paper gives both signs, so the two readings are
+    (a) positive, as the text, (b) negative, as the table. Reproduced when age has p < 0.05 with
+    the sign of either reading and dance has p >= 0.05 (absence, on the paper's test); the sign
+    found and the reading it matches are reported. Partially reproduced when only one of the age
+    and dance parts holds.
+- id: beh-variance-explained
+  statement: The behavioural enjoyment model explains 7.30% of the variance and the togetherness
+    model 36.90%.
+  source: Results, Behavioural experiment, Enjoyment ratings and Togetherness ratings; Supplementary
+    Table 1a (marginal R2)
+  quote: The model explained 7.30% of the variance in the data. ... The model explained 36.90% of
+    the variance in the data.
+  expected:
+  - quantity: marginal R2, enjoyment
+    value: 0.073
+    tolerance: 0.0073
+  - quantity: marginal R2, togetherness
+    value: 0.369
+    tolerance: 0.0369
+  - quantity: conditional R2, enjoyment
+    value: 0.861
+    tolerance: 0.0861
+  - quantity: conditional R2, togetherness
+    value: 0.751
+    tolerance: 0.0751
+  criterion: Nakagawa marginal and conditional R2 of the models of beh-enjoyment-synchrony and
+    beh-togetherness-main-effects, as Supplementary Table 1a reports them. Reproduced when the two
+    marginal values are within tolerance under one year reading; conditional values are reported.
+  depends_on:
+  - beh-enjoyment-synchrony
+  - beh-togetherness-main-effects
+- id: beh-years-similar
+  statement: Analysed separately, the 2012 and 2023 behavioural samples show no major differences
+    in results or demographics.
+  source: Methods, Sample size justification, paragraph 1
+  quote: Separate analyses of the two datasets reveal no major differences in results or
+    demographics (see Supplementary Materials )
+  criterion: The supplement holds no separate analysis, and the paper does not say what "no major
+    differences" means, so the test is open. The enjoyment and togetherness models of the Methods,
+    without year, fitted to each year's sample. Readings of "no major differences in results"
+    (a) every effect significant in the pooled model (synchrony for enjoyment; synchrony, gaze and
+    their interaction for togetherness) has the same sign in both years and p < 0.05 in each;
+    (b) every such effect has the same sign in both years, whatever its p. Under both, no effect
+    may be significant in the two years with opposite signs. Reproduced when the readings run
+    give it; when they differ, both are shown. Age and
+    dance experience by year are reported against Supplementary Table 11 (2012 age 20.56, SD 3.18;
+    2023 age 28.91, SD 7.95; dance 8.69 and 8.37), whose ages differ by 8 years, so "no major
+    differences in demographics" is reported, not judged.
+- id: fmri-enjoyment-synchrony
+  statement: In the fMRI sample synchrony has a main effect on enjoyment ratings, synchronous dyads
+    being enjoyed more than asynchronous ones.
+  source: Results, fMRI experiment, Enjoyment ratings, paragraph 1; Figure 2; Supplementary Tables 2a
+    and 2b
+  quote: For enjoyment ratings, the model showed a main effect of synchrony ... Post hoc tests
+    revealed greater ratings of enjoyment when dyads moved synchronously compared to when they moved
+    asynchronously ( p < 0.001
+  statistics:
+  - about: synchrony fixed effect
+    test: linear mixed effects model
+    statistic: t = 8.97
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.49
+      high: 0.77
+    n: 20 participants, 80 observations (Methods say 19)
+  - about: post hoc, synchronous against asynchronous
+    test: emmeans post hoc
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: synchrony estimate, fMRI enjoyment
+    value: 0.63
+    tolerance: 0.14
+    unit: rating points (1 to 4)
+  criterion: The model of the Methods without year (fMRI data analysis, Behavioural data), on
+    participant by condition means of the one enjoyment question each participant answered, with
+    ratings put on a 1 low to 4 high scale. Run with the 19 participants of the Methods and with
+    all 20 the tables report, if 20 are present. Reproduced when, under one of them, the estimate
+    is positive, within its CI, with p < 0.001.
+- id: fmri-enjoyment-gaze-trend
+  statement: In the fMRI sample gaze direction has only a marginal effect on enjoyment (p = 0.059;
+    post hoc p = 0.067), and the interaction, age and dance experience are not significant.
+  source: Results, fMRI experiment, Enjoyment ratings, paragraph 1; Supplementary Table 2a
+  quote: Ratings were numerically, but not significantly, greater when dyads faced toward each
+    other, relative to facing away from each other ( p = 0.067
+  statistics:
+  - about: gaze fixed effect
+    test: linear mixed effects model
+    statistic: t = 1.91
+    p: 0.059
+    ci:
+      level: 0.95
+      low: -0.01
+      high: 0.27
+  - about: post hoc, facing toward against away
+    test: emmeans post hoc
+    p: 0.067
+  - about: synchrony x gaze
+    test: linear mixed effects model
+    statistic: t = -1.02
+    p: 0.310
+  - about: age
+    test: linear mixed effects model
+    statistic: t = -1.40
+    p: 0.165
+  - about: dance experience
+    test: linear mixed effects model
+    statistic: t = 1.56
+    p: 0.124
+  expected:
+  - quantity: gaze estimate, fMRI enjoyment
+    value: 0.13
+    tolerance: 0.14
+    unit: rating points (1 to 4)
+  criterion: A claim of absence, judged on the paper's test at alpha 0.05, in the model of
+    fmri-enjoyment-synchrony. Reproduced when the gaze effect is positive with p >= 0.05 and the
+    interaction, age and dance all have p >= 0.05; not reproduced when any reaches p < 0.05. The
+    gaze p and the post hoc p (reading (a), the averaged contrast) are reported against 0.059 and
+    0.067.
+  depends_on:
+  - fmri-enjoyment-synchrony
+- id: fmri-enjoyment-togetherness-correlation
+  statement: In the fMRI sample enjoyment ratings correlate positively with togetherness ratings
+    when all other variables are controlled for.
+  source: Results, fMRI experiment, Enjoyment ratings, paragraph 1
+  quote: An exploratory analysis conducted during the review process showed that ratings of
+    enjoyment were positively correlated with ratings of togetherness ( p < 0.001), when controlling
+    for all other variables.
+  statistics:
+  - test: exploratory analysis, method not named
+    p: 0.001
+    p_relation: "<"
+  criterion: The paper does not say how this was tested. Readings (a) togetherness added as a fixed
+    predictor to the fMRI enjoyment model (synchrony, gaze, their interaction, age, dance, random
+    participant intercept); (b) a partial correlation of the participant by condition enjoyment
+    and togetherness values controlling for synchrony, gaze, age and dance. Reproduced when the
+    association is positive with p < 0.001 under every reading run; partially reproduced when it is
+    positive with p < 0.05.
+- id: fmri-togetherness-main-effects
+  statement: In the fMRI sample togetherness ratings show main effects of synchrony and gaze
+    direction, higher for synchronous and facing dyads, with no interaction.
+  source: Results, fMRI experiment, Togetherness ratings, paragraph 1; Figure 2; Supplementary Table
+    2a
+  quote: Post hoc tests revealed that ratings of togetherness were higher when dyads moved
+    synchronously compared to when dyads moved asynchronously ( p < 0.001). Further, ratings of
+    togetherness were greater when dyads faced toward each other than when they faced away ( p <
+    0.001
+  statistics:
+  - about: synchrony
+    test: linear mixed effects model
+    statistic: t = 13.36
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.86
+      high: 1.16
+  - about: gaze direction
+    test: linear mixed effects model
+    statistic: t = 5.21
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.24
+      high: 0.54
+  - about: synchrony x gaze
+    test: linear mixed effects model
+    statistic: t = 0.26
+    p: 0.795
+  expected:
+  - quantity: synchrony estimate, fMRI togetherness
+    value: 1.01
+    tolerance: 0.15
+    unit: rating points (1 to 4)
+  - quantity: gaze estimate, fMRI togetherness
+    value: 0.39
+    tolerance: 0.15
+    unit: rating points (1 to 4)
+  criterion: Model as in fmri-enjoyment-synchrony, on the one togetherness question each
+    participant answered. Reproduced when both estimates are positive, within tolerance, with p <
+    0.001, the post hoc contrasts under reading (a) (each factor averaged over the other) have p <
+    0.001, and the interaction has p >= 0.05 (absence, the paper's test). Partially reproduced when
+    the main effects hold and one other part does not. The Tukey pairwise contrasts of the four
+    cells (reading (b)) are reported against Supplementary Table 2b, whose gaze rows within each
+    synchrony level print p = 0.0060 and 0.0020, so the text's p < 0.001 cannot be reading (b).
+- id: fmri-togetherness-covariates
+  statement: In the fMRI togetherness model age and dance experience are significant predictors;
+    the text says age negative and dance positive, while Supplementary Table 2a prints age not
+    significant and dance negative.
+  source: Results, fMRI experiment, Togetherness ratings, paragraph 1; Supplementary Table 2a
+  quote: as well as age and dance experience (all p s < 0.05). Here we observed that age predicted
+    togetherness ratings negatively, whereas dance experience positively predicted togetherness
+    ratings.
+  statistics:
+  - about: age (Supplementary Table 2a)
+    test: linear mixed effects model
+    statistic: t = 1.37
+    p: 0.174
+  - about: dance experience (Supplementary Table 2a)
+    test: linear mixed effects model
+    statistic: t = -2.35
+    p: 0.022
+  criterion: Fixed effects of the model of fmri-togetherness-main-effects. The text and table
+    disagree. Reproduced as the text states when age has p < 0.05 and a negative estimate and dance
+    has p < 0.05 and a positive estimate; partially reproduced when the result matches Supplementary
+    Table 2a instead (age p >= 0.05, dance negative with p < 0.05) or only one of the two text
+    statements holds. Estimates, signs and p-values are reported for both covariates.
+  depends_on:
+  - fmri-togetherness-main-effects
+- id: fmri-variance-explained
+  statement: The fMRI enjoyment model explains 45.5% of the variance and the togetherness model
+    63.7%.
+  source: Results, fMRI experiment, Enjoyment ratings and Togetherness ratings; Supplementary Table
+    2a (marginal R2)
+  quote: The model explained 45.5% of the variance in the data. ... The model explained 63.7% of the
+    variance in the data.
+  expected:
+  - quantity: marginal R2, fMRI enjoyment
+    value: 0.455
+    tolerance: 0.0455
+  - quantity: marginal R2, fMRI togetherness
+    value: 0.637
+    tolerance: 0.0637
+  criterion: Nakagawa marginal R2 of the two fMRI rating models, as Supplementary Table 2a. Reproduced
+    when both are within tolerance with 19 or with 20 participants.
+  depends_on:
+  - fmri-enjoyment-synchrony
+  - fmri-togetherness-main-effects
+- id: aon-gaze
+  statement: In the AON, responses are higher when dyads face toward each other than away in left
+    IFG, right SPL, and bilateral IPL, SI, STS, LOC and dPMC.
+  source: Results, Imaging results, Action observation network ROIs, paragraph 1; Figure 4;
+    Supplementary Tables 4a to 4d
+  quote: Our analyses revealed a main effect of gaze direction in the left IFG, right SPL, and
+    bilaterally in the IPL, SI, STS, LOC, and dPMC (all p s < 0.05) such that responses in these ROIs
+    were higher when dyads faced toward each other compared to when they faced away
+  statistics:
+  - {about: left IFG, test: linear mixed effects model, statistic: t = 2.51, p: 0.014}
+  - {about: left IPL, test: linear mixed effects model, statistic: t = 4.37, p: 0.001, p_relation: "<"}
+  - {about: left SI, test: linear mixed effects model, statistic: t = 4.03, p: 0.001, p_relation: "<"}
+  - {about: left STS, test: linear mixed effects model, statistic: t = 3.28, p: 0.002}
+  - {about: left lateral occipital, test: linear mixed effects model, statistic: t = 3.71, p: 0.001,
+    p_relation: "<"}
+  - {about: left dPMC, test: linear mixed effects model, statistic: t = 2.78, p: 0.007}
+  - {about: right IPL, test: linear mixed effects model, statistic: t = 2.32, p: 0.023}
+  - {about: right SI, test: linear mixed effects model, statistic: t = 3.38, p: 0.001}
+  - {about: right SPL, test: linear mixed effects model, statistic: t = 2.20, p: 0.031}
+  - {about: right STS, test: linear mixed effects model, statistic: t = 2.85, p: 0.006}
+  - {about: right lateral occipital, test: linear mixed effects model, statistic: t = 2.19, p: 0.032}
+  - {about: right dPMC, test: linear mixed effects model, statistic: t = 2.05, p: 0.044}
+  criterion: Per AON ROI (the 19 of Supplementary Table 10, 10 mm spheres), percent signal change per
+    participant and condition from the first-level GLM (Methods, ROI analyses), fitted with ROI
+    response ~ gaze*synchrony + age + dance + (1|sID), no correction across ROIs (none is stated).
+    Reproduced when all 12 named ROIs have a positive gaze estimate with p < 0.05, as the paper
+    reports ("all ps < 0.05"); partially reproduced when some but not all do. Gaze effects in the other 7 AON ROIs are reported (the tables
+    show none). If the dataset holds extracted ROI values, they are used; otherwise the extraction
+    is redone from the images, and either way the source is stated.
+- id: aon-synchrony
+  statement: In the AON, left IPL and right SI respond more to synchronous than asynchronous dyads,
+    and left SMA and right STS more to asynchronous dyads.
+  source: Results, Imaging results, Action observation network ROIs, paragraph 1; Figure 4;
+    Supplementary Tables 4a to 4d
+  quote: We found a main effect of synchrony in the left IPL ( p = 0.018) and right SI ( p < 0.001),
+    whereby responses were greater when dyads moved synchronously compared to when they moved
+    asynchronously. We found the opposite pattern of responses in left SMA ( p = 0.039) and right STS
+    ( p = 0.002)
+  statistics:
+  - {about: left IPL, test: linear mixed effects model, statistic: t = 2.43, p: 0.018}
+  - {about: right SI, test: linear mixed effects model, statistic: t = 4.05, p: 0.001, p_relation: "<"}
+  - {about: left SMA, test: linear mixed effects model, statistic: t = -2.10, p: 0.039}
+  - {about: right STS, test: linear mixed effects model, statistic: t = -3.22, p: 0.002}
+  criterion: Models as in aon-gaze. Reproduced when all four ROIs have a synchrony effect of the
+    stated sign with p < 0.05; partially reproduced for two or three. The synchrony effects of the
+    other AON ROIs are reported.
+  depends_on:
+  - aon-gaze
+- id: aon-age-right-sts
+  statement: Age positively predicts the response in the AON right STS.
+  source: Results, Imaging results, Action observation network ROIs, paragraph 1; Supplementary Table
+    4d
+  quote: Age positively predicted the response in the right STS ( p = 0.027).
+  statistics:
+  - test: linear mixed effects model
+    statistic: t = 2.26
+    p: 0.027
+  criterion: Model as in aon-gaze. Reproduced when the age estimate in right STS is positive with p
+    < 0.05.
+  depends_on:
+  - aon-gaze
+- id: aon-lifg-interaction
+  statement: Only in left IFG do synchrony and gaze interact; there, facing toward exceeds facing
+    away for synchronous dyads but not for asynchronous ones.
+  source: Results, Imaging results, Action observation network ROIs, paragraph 1; Figure 4;
+    Supplementary Table 4a
+  quote: The interaction between synchrony and gaze direction was significant only in left IFG ( p
+    = 0.028). Post hoc tests suggested that the effect of gaze direction (facing toward > facing away)
+    was significant only when dyads were moving synchronously ( p = 0.001) but not when dyads were
+    moving asynchronously ( p = 0.85
+  statistics:
+  - about: synchrony x gaze, left IFG
+    test: linear mixed effects model
+    statistic: t = 2.25
+    p: 0.028
+    ci:
+      level: 0.95
+      low: 0.03
+      high: 0.49
+  - about: facing toward against away, synchronous
+    test: emmeans post hoc
+    p: 0.001
+  - about: facing toward against away, asynchronous
+    test: emmeans post hoc
+    p: 0.85
+  expected:
+  - quantity: synchrony x gaze estimate, left IFG
+    value: 0.26
+    tolerance: 0.23
+    unit: percent signal change
+  criterion: Model as in aon-gaze. The post hoc is the gaze contrast within each synchrony level
+    (emmeans), Tukey corrected; whether the correction spans two contrasts or all six pairs is open,
+    and both are run. Reproduced when the left IFG interaction is positive with p < 0.05, the gaze
+    contrast is positive with p < 0.05 in synchronous and p >= 0.05 in asynchronous, and no other
+    AON ROI has an interaction with p < 0.05; partially reproduced when the left IFG part holds and
+    another ROI also shows an interaction.
+  depends_on:
+  - aon-gaze
+- id: tom-gaze-right-sts
+  statement: In the ToM network, the right STS shows a gaze effect, responding more when dyads face
+    toward each other.
+  source: Results, Imaging results, Theory of Mind Network ROIs, paragraph 1; Figure 4;
+    Supplementary Table 5b
+  quote: Results showed a main effect of gaze direction in the right STS such that the response was
+    higher when dyads faced toward each other relative to away ( p = 0.025
+  statistics:
+  - test: linear mixed effects model
+    statistic: t = 2.29
+    p: 0.025
+  criterion: Per ToM ROI (the 9 of Supplementary Table 10), the model of aon-gaze. Reproduced when
+    right STS has a positive gaze effect with p < 0.05; the gaze effects of the other 8 ToM ROIs are
+    reported (left TPJ p = 0.057 in the table).
+- id: tom-synchrony
+  statement: In the ToM network vmPFC and dmPFC respond more to synchronous than asynchronous dyads,
+    and the right TPJ more to asynchronous dyads.
+  source: Results, Imaging results, Theory of Mind Network ROIs, paragraph 1; Figure 4;
+    Supplementary Tables 5a and 5b
+  quote: We found a main effect of synchrony, whereby responses in the vmPFC ( p = 0.048) and dmPFC (
+    p = 0.049) were greater when dyads moved synchronously compared to asynchronously. In the right
+    TPJ, the response was greater when dyads moved asynchronously compared to synchronously ( p =
+    0.004).
+  statistics:
+  - {about: vmPFC, test: linear mixed effects model, statistic: t = 2.01, p: 0.048}
+  - {about: dmPFC, test: linear mixed effects model, statistic: t = 2.00, p: 0.049}
+  - {about: right TPJ, test: linear mixed effects model, statistic: t = -2.96, p: 0.004}
+  criterion: Models as in tom-gaze-right-sts. Reproduced when all three ROIs show the stated sign
+    with p < 0.05; partially reproduced when right TPJ holds and one of the two prefrontal ROIs
+    does. The vmPFC and dmPFC p-values lie just under 0.05, so the p of each under every p-value
+    reading is reported.
+  depends_on:
+  - tom-gaze-right-sts
+- id: tom-no-interaction-covariates
+  statement: In the ToM network no ROI shows an effect of age or dance experience, or a synchrony by
+    gaze interaction.
+  source: Results, Imaging results, Theory of Mind Network ROIs, paragraph 1; Supplementary Tables
+    5a and 5b
+  quote: No other main effects (i.e., age and dance experience) emerged, nor did the interaction
+    between synchrony and gaze direction reach significance within any of the ToM network ROIs.
+  criterion: A claim of absence, on the paper's test, the age, dance and interaction terms of each
+    of the 9 ToM models at alpha 0.05, uncorrected. Reproduced when none has p < 0.05; not
+    reproduced when any does, with the ROI and term named.
+  depends_on:
+  - tom-gaze-right-sts
+- id: aon-enjoyment-no-interaction
+  statement: The three-way interaction of enjoyment, synchrony and gaze direction predicts none of
+    the AON responses.
+  source: Results, Imaging results, Link between ROI responses and enjoyment and togetherness
+    ratings, paragraph 2; Supplementary Tables 6a to 6d
+  quote: We found that the interaction between enjoyment, synchrony, and gaze direction did not
+    predict any of the AON responses (all p values > 0.05
+  criterion: A claim of absence. Per AON ROI, the model of aon-gaze with the three-way interaction
+    of the centred enjoyment rating (fMRI, per participant and condition), synchrony and gaze;
+    Supplementary Tables 6a to 6d show gaze, liking, synchrony and all their interactions and no
+    age or dance terms, so readings (a) without and (b) with age and dance (as the Methods say
+    "the same models with an added 3-way interaction") are run, each with both centring readings.
+    Reproduced when no AON ROI has a three-way term with p < 0.05 under the paper's test; not
+    reproduced when any does.
+  depends_on:
+  - aon-gaze
+  - fmri-enjoyment-synchrony
+- id: aon-togetherness-asynchronous
+  statement: Togetherness interacts with synchrony in predicting responses in bilateral IFG, IPL
+    and dPMC, left LOC and right STS, and many AON responses rise with togetherness ratings only for
+    asynchronous dyads.
+  source: Results, Imaging results, Link between ROI responses and enjoyment and togetherness
+    ratings, paragraph 2; Figure 5; Supplementary Tables 7a to 7d
+  quote: The interaction between togetherness and synchrony predicted responses in bilateral IFG,
+    IPL and dPMC, and left LOC and right STS (all p values < 0.05; Supplementary Tables 7 a–d). Post
+    hoc analyses suggested that many of the AON ROI responses were positively predicted by
+    togetherness ratings, but only in the asynchronous condition and not the synchronous condition
+  statistics:
+  - {about: left IFG, test: linear mixed effects model, statistic: t = -2.06, p: 0.043}
+  - {about: left IPL, test: linear mixed effects model, statistic: t = -2.03, p: 0.046}
+  - {about: left lateral occipital, test: linear mixed effects model, statistic: t = -2.27, p: 0.026}
+  - {about: left dPMC, test: linear mixed effects model, statistic: t = -2.44, p: 0.017}
+  - {about: right IFG, test: linear mixed effects model, statistic: t = -2.68, p: 0.009}
+  - {about: right IPL, test: linear mixed effects model, statistic: t = -2.72, p: 0.008}
+  - {about: right STS, test: linear mixed effects model, statistic: t = -2.09, p: 0.040}
+  - {about: right dPMC, test: linear mixed effects model, statistic: t = -2.74, p: 0.008}
+  criterion: Models as in aon-enjoyment-no-interaction with togetherness in place of enjoyment, with
+    the same readings. Part one, the togetherness by synchrony term negative with p < 0.05 in all
+    8 ROIs listed, as the paper reports ("all p values < 0.05"; right IFG is the "right IFG" of
+    Table 10, not "right IFG 2"). Part two, the post hoc under both Fig. 5 readings (opening
+    comment), within each synchrony level or within each of the four cells of Fig. 5 (then both
+    asynchronous cells, as the Discussion says "regardless of gaze direction"); the togetherness
+    slope or correlation positive with p < 0.05 for asynchronous dyads, and not for synchronous
+    ones, in more than half of those ROIs (a reading of "many"). Reproduced when both parts hold under one reading; partially reproduced
+    when part one alone holds.
+  depends_on:
+  - aon-gaze
+  - fmri-togetherness-main-effects
+- id: tom-enjoyment-left-tpj
+  statement: In the left TPJ the three-way interaction of enjoyment, synchrony and gaze direction is
+    significant, the response being marginally weaker with higher enjoyment only for synchronous
+    dyads facing each other.
+  source: Results, Imaging results, Link between ROI responses and enjoyment and togetherness
+    ratings, paragraph 3; Figure 5; Supplementary Table 8a
+  quote: For the ToM regions, the three-way interaction between enjoyment, synchrony, and gaze
+    direction predicted responses in the left TPJ ( p = 0.034; Supplementary Tables 8 a, b). Post hoc
+    tests revealed that the response in the left TPJ was marginally weaker the more highly
+    participants rated their enjoyment of the dancers, but only when dancers moved synchronously and
+    faced toward each other ( p = 0.052
+  statistics:
+  - about: enjoyment x synchrony x gaze, left TPJ
+    test: linear mixed effects model
+    statistic: t = -2.17
+    p: 0.034
+    ci:
+      level: 0.95
+      low: -0.58
+      high: -0.02
+  - about: enjoyment slope, synchronous facing toward
+    test: post hoc
+    p: 0.052
+  criterion: Models as in aon-enjoyment-no-interaction, per ToM ROI. Reproduced when the left TPJ
+    three-way term is negative with p < 0.05, no other ToM ROI has p < 0.05 for it, and the post hoc
+    (both Fig. 5 readings) gives a negative enjoyment slope or correlation in synchronous facing
+    toward with p < 0.10 and p >= 0.05 in the other three cells; partially reproduced when the
+    three-way term holds alone.
+  depends_on:
+  - tom-gaze-right-sts
+  - fmri-enjoyment-synchrony
+- id: tom-togetherness-left-tp
+  statement: In the left temporal pole the three-way interaction of togetherness, synchrony and gaze
+    direction is significant, the response rising with togetherness only for asynchronous dyads
+    facing each other.
+  source: Results, Imaging results, Link between ROI responses and enjoyment and togetherness
+    ratings, paragraph 3; Figure 5; Supplementary Table 9a
+  quote: The three-way interaction between togetherness, synchrony, and gaze direction predicted
+    responses in the left TP ( p = 0.047; Supplementary Tables 9 a, b). Post hoc tests suggested
+    that response in the left TP was stronger the more highly the dancers were rated as being
+    together, but only when dancers were moving asynchronously and facing toward each other ( p =
+    0.049
+  statistics:
+  - about: togetherness x synchrony x gaze, left TP
+    test: linear mixed effects model
+    statistic: t = -2.03
+    p: 0.047
+    ci:
+      level: 0.95
+      low: -0.86
+      high: -0.01
+  - about: togetherness slope, asynchronous facing toward
+    test: post hoc
+    p: 0.049
+  criterion: Models as in aon-togetherness-asynchronous, per ToM ROI. Reproduced when the left TP
+    three-way term is negative with p < 0.05, no other ToM ROI has p < 0.05 for it, and the post hoc
+    (both Fig. 5 readings) gives a positive togetherness slope or correlation in asynchronous facing
+    toward with p < 0.05 and p >= 0.05 in the other three cells; partially reproduced when the
+    three-way term holds alone.
+  depends_on:
+  - tom-gaze-right-sts
+  - fmri-togetherness-main-effects
+- id: wholebrain-synchrony
+  statement: In the whole brain, synchronous more than asynchronous dyads engage the right
+    occipital (calcarine) and parahippocampal gyri and right IPL, and asynchronous more than
+    synchronous engage the right TPJ, right middle frontal gyrus and right precuneus.
+  source: Supplementary Materials, Whole-brain analyses, paragraph 1; Supplementary Table 3 (A)
+  quote: In a whole-brain analysis, we found a main effect of synchrony (synchronous>asynchronous)
+    in the right occipital and parahippocampal gyri as well as the right IPL. The inverse contrast
+    (asynchronous > synchronous) revealed clusters in the right temporoparietal junction, right
+    middle frontal gyrus, and right precuneus.
+  statistics:
+  - about: right calcarine cluster, 87 voxels, peak 18 -94 1
+    test: group one-sample t-test, cluster-level FWE
+    statistic: t = 5.13
+    p: 0.036
+    corrected: FWE
+  criterion: First-level GLM and preprocessing as in the Methods (SPM8; eight regressors); the
+    synchronous > asynchronous contrast per participant, a group one-sample t-test, voxel threshold
+    p < 0.001, extent 10 voxels, cluster-level FWE (Methods, Whole-brain analyses). Supplementary
+    Table 3 marks only the calcarine cluster as FWE significant (parahippocampal p = 0.785, IPL p =
+    0.684) and lists no asynchronous > synchronous clusters, so the judgement is on the calcarine
+    cluster. Reproduced when a cluster with FWE p < 0.05 covers the right calcarine gyrus within 10
+    mm of 18 -94 1 (10 mm is a distance chosen here, the paper gives none); the other clusters named, and the inverse contrast, are reported at the
+    uncorrected threshold.
+- id: wholebrain-gaze
+  statement: In the whole brain, dyads facing toward more than away engage a bilateral network of
+    frontal, premotor, parietal and temporo-occipital cortex; nothing survives for facing away more
+    than toward.
+  source: Supplementary Materials, Whole-brain analyses, paragraph 1; Supplementary Table 3 (B)
+  quote: A main effect of gaze direction (facing toward>facing away) was found in a bilateral
+    network within frontal, premotor, parietal and temporo-occipital cortices.  No clusters emerged
+    for the inverse (facing away > facing toward)
+  statistics:
+  - about: left supramarginal gyrus/IPL cluster, 690 voxels, peak -48 -31 34
+    test: group one-sample t-test, cluster-level FWE
+    statistic: t = 10.16
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+  - about: right SPL cluster, 489 voxels, peak 21 -52 58
+    test: group one-sample t-test, cluster-level FWE
+    statistic: t = 7.14
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+  - about: left SFG cluster, 103 voxels
+    test: group one-sample t-test, cluster-level FWE
+    statistic: t = 7.02
+    p: 0.004
+    corrected: FWE
+  - about: left MTG cluster, 304 voxels
+    test: group one-sample t-test, cluster-level FWE
+    statistic: t = 6.77
+    p: 0.001
+    p_relation: "<"
+    corrected: FWE
+  - about: left precentral gyrus cluster, 116 voxels
+    test: group one-sample t-test, cluster-level FWE
+    statistic: t = 5.56
+    p: 0.002
+    corrected: FWE
+  criterion: As in wholebrain-synchrony, for facing toward > facing away and its inverse. Reproduced
+    when FWE-significant clusters lie within 10 mm (as in wholebrain-synchrony) of all five FWE
+    peaks of Table 3 (B), spanning both hemispheres, and no cluster survives FWE for facing away >
+    toward; partially reproduced when they lie near some but not all of the five peaks.
+  depends_on:
+  - wholebrain-synchrony
+- id: wholebrain-no-interaction
+  statement: In the whole brain no cluster shows the synchrony by gaze interaction, in either
+    direction.
+  source: Supplementary Materials, Whole-brain analyses, paragraph 1; Supplementary Table 3
+  quote: No clusters emerged for the inverse (facing away > facing toward), for the interaction
+    (synchronous (facing toward>facing away) > asynchronous (facing toward > facing away)) or for its
+    inverse.
+  criterion: A claim of absence, on the paper's test, the interaction contrast at voxel p < 0.001,
+    10 voxels, cluster-level FWE. Reproduced when no cluster survives in either direction; not
+    reproduced when one does, with its size and peak reported.
+  depends_on:
+  - wholebrain-synchrony
+- id: wholebrain-parametric-ratings
+  statement: In parametric whole-brain models, left angular gyrus engagement increases with liking
+    and left superior temporal gyrus engagement with togetherness.
+  source: Supplementary Materials, Whole-brain analyses, paragraph 2; Supplementary Table 3
+  quote: Engagement of the left angular gyrus increased with increase in ratings of liking, and
+    engagement of the left superior temporal gyrus increased with increase in ratings of togetherness
+  statistics:
+  - about: left angular gyrus/IPL, liking, peak -42 -61 43
+    test: parametric modulation, cluster-level FWE
+    statistic: t = 4.36
+    p: 0.473
+    corrected: FWE
+  - about: left superior temporal gyrus/IPL, togetherness, peak -60 -40 22
+    test: parametric modulation, cluster-level FWE
+    statistic: t = 3.87
+    p: 0.792
+    corrected: FWE
+  criterion: The parametric model is described only as "a parametric analysis including the ratings
+    of liking and togetherness in the model"; how the ratings enter the first-level GLM
+    (modulators of the condition regressors, one per rating, orthogonalised or not) is open. Neither
+    peak survives FWE in Table 3, so the claim is judged at the uncorrected threshold the
+    supplement reports. Reproduced when a positive effect of liking at voxel p < 0.001 lies within
+    10 mm of -42 -61 43 and of togetherness within 10 mm of -60 -40 22 (10 mm as in
+    wholebrain-synchrony, a distance chosen here), under one reading.
+  depends_on:
+  - wholebrain-synchrony
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - beh-togetherness-posthoc. The criterion asked for "all six contrasts", but highest-vs-all and lowest-vs-all make five distinct contrasts; the sixth (synchronous away against asynchronous facing) is not in the paper's sentence (Results, Behavioural experiment, Togetherness ratings). Now five, with the sixth named as outside the claim.
+  - beh-togetherness-covariates. The criterion contradicted itself. Text and table give opposite signs for age, so any significant age matched exactly one, and the claim could never be fully reproduced. The two signs are now named as readings (a) text and (b) table, and reproduced under either. The expected age estimate is compared only when units match, since its units are open.
+  - beh-years-similar. The criterion fixed a test the paper never gives as if it were the paper's. It is now named as open, with readings (a) same sign and p < 0.05 in each year and (b) same sign in each year.
+  - aon-gaze. "At least 10 of the 12" and "6 to 9" were thresholds made up here. The paper says all 12 ROIs had p < 0.05 (Results, Action observation network ROIs). Now all 12 for reproduced, some but not all for partial.
+  - aon-togetherness-asynchronous. "At least 6 of the 8" was made up. The paper says all p values < 0.05 for the 8 ROIs, so it is now all 8. Added the readings for the post hoc unit (per synchrony level, or per Fig. 5 cell with both asynchronous cells, Discussion "regardless of gaze direction"). Labelled "more than half" as a reading of "many".
+  - tom-gaze-right-sts. The statement said "only the right STS", which the Results sentence quoted does not say and the criterion does not judge. Dropped "only".
+  - wholebrain-synchrony, wholebrain-parametric-ratings. The 10 mm peak distance is not the paper's; it is now labelled as a distance chosen here.
+  - wholebrain-gaze. "At least four of the five" FWE peaks was made up. Now all five for reproduced, some for partial; the 10 mm distance is labelled as chosen here.
+  - Checked without change. All quotes pass the checker. Every estimate, CI, t and p in the statistics matches Supplementary Tables 1a, 2a, 3, 4a to 4d, 5a, 5b, 7a to 7d, 8a and 9a. The absence claims (aon-enjoyment-no-interaction, tom-no-interaction-covariates) agree with Tables 5 and 6. The header notes are correct (Table 1b togetherness duplicates Table 2b (df 63.16), year is a random intercept in Table 1a, N = 20 in the fMRI tables against 19 in the Methods, and the ROI coordinates are in Table 10). Every main finding has a claim, and none comes from outside the paper.
+  - Open. The paper does not say how the fixed-effect p-values were computed, what form year takes, how age was scaled in the behavioural models, or which participants (19 or 20) form the fMRI and whole-brain samples. The criteria name readings for these.
+  - Open. The test behind the exploratory enjoyment-togetherness correlation, the Fig. 5 post hoc method and the first-level design of the parametric whole-brain model are not given. The criteria name readings, and outcomes on them rest on assumptions.
+  - Open. tom-enjoyment-left-tpj reads "marginally" as p < 0.10. This is a convention, not the paper's threshold.
