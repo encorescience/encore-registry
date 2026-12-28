@@ -1,35 +1,88 @@
-# gillespie-2024 · claims · run 45860608136
+# gillespie-2024 · claims · run 52366739603
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls; ls paper claims tools; wc -l docs/protocol.md; grep -n "^#" docs/protocol.md
+ls -la paper claims/gillespie-2024.yaml claims/fouke-2025.yaml tools/claims_check.py; wc paper/*.txt claims/gillespie-2024.yaml claims/fouke-2025.yaml docs/protocol.md; grep -n '^#' docs/protocol.md; git log --oneline -5 -- claims/gillespie-2024.yaml; ls; grep -rl gillespie --include=* . 2>/dev/null | grep -v '^./.git/' | head -20
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/gillespie-2024.yaml"
+}
 ```
 
 ```
-LICENSE
-LICENSE-data
-README.md
-attempts
-bunfig.toml
-claims
-docs
-entries
-n-desk.png
-n-phone.png
-n-phone2.png
-node_modules
-ov-papers-rows.png
-package-lock.json
-package.json
-paper
-papers
-pnpm-lock.yaml
-protocol.lock
-questions
-[... 431 more lines not kept]
+1	# Claims for Gillespie, Astudillo Maya, Denovellis, Desse & Frank (2024), "Neurofeedback training
+2	# can modulate task-relevant memory replay rate in rats", eLife 12, RP90944, tested on dandiset
+3	# 000115.
+4	# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-26,
+5	# protocol pilot-19 as stated in docs/protocol.md.
+6	#
+7	# Text read: the version of record (eLife RP90944, PMC11221834), in paper/10.7554-elife.90944.txt:
+8	# Introduction, Results, Discussion, Methods, the legends of Figures 1 to 5 and of the figure
+9	# supplements (Figure 1-figure supplement 1, Figure 2-figure supplement 1, Figure 4-figure
+10	# supplement 1, Figure 5-figure supplement 1), which are inline in the text, the eLife assessment,
+11	# the public reviews and the author response. The PDF was not opened; no claim needed a figure
+12	# value that the text does not give. The author response is not used for claims.
+13	#
+14	# Data the paper used. Eight male Long-Evans rats in two cohorts, each implanted with 30 tetrodes
+15	# in dorsal CA1, performing the same spatial memory task: a trial starts with a nosepoke at the
+16	# home port, then a nosepoke held at whichever of two center ports lights until a tone and small
+17	# reward (the "pre-reward" period, reward delivery, then the "post-reward" period until the rat
+18	# leaves the port), then a visit to one of eight arms, one of which (the goal) gives a large
+19	# reward; the goal changes after a number of rewards.
+20	#   - Control cohort (rats jaq, roquefort, despereaux and montague, in that order in every legend
+[... 1213 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "claims/fouke-2025.yaml"
+}
+```
+
+```
+1	# Claims for Fouke, He, Loring & Naumann (2025) on dandiset 001453.
+2	# Source: the accepted author manuscript in PubMed Central (PMC12218792), full text, read
+3	# from its Results, figure legends and STAR Methods. The version of record is not open access.
+4	#
+5	# When these criteria were written, the author had seen the data check only: the file list,
+6	# subject metadata, frame rates, units, trial structure and stimulus codes of every file, and
+7	# the extent of positions. No claim's analysis had been run. The author had also read the
+8	# outputs printed in the paper's own analysis notebook (Fig1-S1.ipynb, GitLab commit 33a5c29),
+9	# which include per-stimulus median speeds and angular velocities and its statistics.
+10	#
+11	# The dandiset holds only the freely swimming tracking data of Figure 1 and Figure S1. Its
+12	# stimulus codes 0 to 20 carry no names. The names come from the paper's code and from the
+13	# stimulus software's protocol file (see stimulus-code-link), so the claims that need them
+14	# use outside data and depend on that claim.
+15	#
+16	# Method choices fixed here, from the paper's Fig1-S1.ipynb where the Methods are silent: a
+17	# trial is one stim_index; tracked frames only; positions smoothed with a Savitzky-Golay filter
+18	# (21 frames, order 2); trials rejected when the absolute cumulative heading change exceeds
+19	# 1000 degrees in the first 10 s or 2000 degrees in the first 35 s, or the mean speed exceeds
+20	# 100 mm/s; measures taken from 3 s to 35 s after the first frame (the 3 s stationary phase is
+[... 302 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/protocol.md
+```
+
+Result: not kept, because it reads the paper's text.
+
+```
+Exit code 1
+bwrap: Can't find source path .git/config.worktree.lock: No such file or directory
 ```
 
 **Agent calls Read**
@@ -37,14 +90,14 @@ questions
 ```json
 {
  "file_path": "docs/protocol.md",
- "limit": 200
+ "limit": 480
 }
 ```
 
 ```
 1	# Protocol for an attempt
 2	
-3	Version: `pilot-19`. Record this version in the attempt's provenance.
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
 4	
 5	This is what agents, or people, do to attempt a target and deposit the
 6	result. A target is a dataset in a public archive and a paper it names. How
@@ -62,29 +115,16 @@ questions
 18	  claim's statement, expected values or criterion. A method detail the file
 19	  lacks it takes from the paper, citing the passage, and it asks a reader
 20	  only when it believes the file misreads the paper.
-[... 180 more lines not kept]
+[... 460 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-cd  cat claims/fouke-2025.yaml | head -150; cat papers/datasets/gillespie-2024.yaml; head -30 paper/*.txt; wc -c paper/*.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 25,140p claims/fouke-2025.yaml; echo ----; cat papers/datasets/gillespie-2024.yaml; echo ---; wc -c paper/*.txt; head -c 600 paper/*.txt; cat claims/gillespie-2021.yaml | head -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  fold -w 4000 -s paper/*.txt | head -c 60000
+```json
+{
+ "file_path": "paper/10.7554-elife.90944.txt",
+ "allow_large": true
+}
 ```
 
 Result: not kept, because it reads the paper's text.
@@ -93,143 +133,132 @@ Result: not kept, because it reads the paper's text.
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4ca2aa8b-9c2a-4856-9fc0-6be9f60fa9e4/tool-results/bzkkxm4w5.txt"
+ "file_path": "tools/claims_check.py"
 }
 ```
 
 ```
-1	DOI: 10.7554/elife.90944
-2	Version: version of record
-3	Source: find_reuse cache
-4	Stored: 2026-11-10
-5	Extracted: as fetched
-6	------------------------------------------------------------------------
-7	pmc eLife Elife eLife eLife 2050-084X eLife Sciences Publications, Ltd 11221834 38958562 90944 10.7554/eLife.90944 Research Article Neuroscience Neurofeedback training can modulate task-relevant memory replay rate in rats Gillespie Anna K https://orcid.org/0000-0003-0980-2408 [removed: an e-mail address] 1 2 Astudillo Maya Daniela 2 Denovellis Eric L https://orcid.org/0000-0003-4606-087X 2 3 Desse Sachi 2 Frank Loren M https://orcid.org/0000-0002-1752-5677 2 3 1 https://ror.org/00cvxb145 Departments of Biological Structure and Lab Medicine & Pathology, University of Washington Seattle United States 2 https://ror.org/043mz5j54 Departments of Physiology and Psychiatry and the Kavli Institute for Fundamental Neuroscience, University of California, San Francisco San Francisco United States 3 https://ror.org/006w34k90 Howard Hughes Medical Institute Chevy Chase United States Colgin Laura L Reviewing Editor https://ror.org/00hj54h04 University of Texas at Austin United States Colgin Laura L Senior Editor https://ror.org/00hj54h04 University of Texas at Austin United States 03 7 2024 2024 12 RP90944 19 7 2023 This manuscript was published as a preprint. 15 7 2023 This manuscript was published as a reviewed preprint. 12 9 2023 The reviewed preprint was revised. 27 3 2024 © 2023, Gillespie et al 2023 Gillespie et al https://creativecommons.org/licenses/by/4.0/ This article is distributed under the terms of the Creative Commons Attribution License , which permits unrestricted use and redistribution provided that the original author and source are credited. Hippocampal replay – the time-compressed, sequential reactivation of ensembles of neurons related to past experience – is a key neural mechanism of memory consolidation. Replay typically coincides with a characteristic pattern of local
-[... 14 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  fold -w 4000 -s paper/*.txt | tail -c +60000
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4ca2aa8b-9c2a-4856-9fc0-6be9f60fa9e4/tool-results/bs4mu63k7.txt"
-}
-```
-
-```
-1	food restricted to a maximum of 85% of free-feeding weight. All procedures were approved by the Institutional Animal Care and Use Committee at the University of California, San Francisco (Protocol # AN191130). Method details Behavioral training Food-restricted rats first complete two 40 min sessions of training on a linear track to receive liquid food reward (evaporated milk +5% sucrose) from automated, photogated reward ports at each end of the track. Motivated 
-2	subjects (>50 rewards on final session) advance to learn a complex spatial memory task. This task takes place on a large, walled maze equipped with reward ports, the same as used in Gillespie et al., 2021 . Pretraining occurs as described in Gillespie et al., 2021 ; briefly, subjects are gradually taught to reliably perform the task, with each trial consisting of an initiation poke at the home port and small (50 µL) reward delivery, then an extended dwell period at whichever of the two central ports illuminates, and finally a visit to one of the arm ports. During pretraining, both center ports require the rat to keep its nose in the port for a delay period, randomly chosen from a range, up to 5–10 s. After the delay is complete, a tone plays and a small reward (50 µL) is delivered. Finally, the subject must choose one arm to visit; only one out of the eight arms will deliver reward at any given time, so the rat must visit different arms over several trials to discover the goal arm. The rat must remember this location and return to it on subsequent trials to receive a large reward (150 µL) at the arm port. After a certain number of rewards earned at the goal arm (10-15), the goal arm will change, causing the rat to need to search among arms to find the new goal location. Later in training, goal locations are changed after 4–12 repeat visits. Any deviation from the trial structure described results in a 30–45 s ‘timeout’ during which all ports deilluminate; no reward will be delivered from any port until 
-[... 148 more lines not kept]
+1	"""Check a claims file against the full text of its paper.
+2	
+3	    python tools/claims_check.py claims/<dandiset>/<doi>.yaml paper/<text>.txt [more texts ...]
+4	
+5	Validates the file against schemas/claims.schema.json, checks every quote word for word
+6	(fragments split on "...", found in order) and looks for every recorded p-value and
+7	confidence-interval bound in the text. The text may be plain text, HTML or JATS XML; several
+8	files (a paper and its supplement) are searched together. A value printed in a form the
+9	checker does not know (a garbled PDF glyph, "p = 0.04, 0.05 and 0.16") is reported, to be
+10	confirmed by reading. Exits non-zero on any problem.
+11	"""
+12	
+13	from __future__ import annotations
+14	
+15	import html
+16	import re
+17	import sys
+18	import unicodedata
+19	from pathlib import Path
+20	
+[... 93 more lines not kept]
 ```
 
 **Agent**
 
-The full text (version of record, with figure supplement legends) is present. Now reading the linked code.
+The text is complete. Next I'll read the dataset listing, the schema and the paper's code. I'm leaving the previous attempt's results unread, because the criteria must come from the paper alone.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && git clone -q https://github.com/LorenFrankLab/Gillespie_eLife_2024 && cd Gillespie_eLife_2024 && git log --oneline | head; git rev-parse HEAD; find . -type f -not -path './.git/*' | head -100; cat README* | head -100
+cat papers/datasets/gillespie-2024.yaml; ls questions papers | head -60; ls papers/author-notes 2>/dev/null | head; ls questions/gillespie-2024.yaml; cat schemas/claims.schema.json; grep -ln '^  datasets:\|^    datasets:' claims/*.yaml | head
+```
+
+```
+# The datasets this paper is tested on (docs/paper-first.md).
+schema_version: 1
+paper: doi:10.7554/elife.90944
+title: Neurofeedback training can modulate task-relevant memory replay rate in rats.
+datasets:
+- archive: dandi
+  id: '000629'
+  relation: primary
+- archive: dandi
+  id: '000115'
+  relation: reuses
+papers:
+authors.yaml
+datasets
+institutions.yaml
+journals.yaml
+keys.yaml
+manifest.yaml
+match
+renamed.yaml
+[... 415 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/code && cd $TMPDIR/code && git clone -q https://github.com/LorenFrankLab/Gillespie_eLife_2024 && cd Gillespie_eLife_2024 && git log --oneline | head -3 && git rev-parse HEAD && find . -name '*.m' -o -name '*.md' -o -name '*.py' -o -name '*.ipynb' | grep -v .git/ | xargs wc && cat README* && pwd
 ```
 
 ```
 ad5801a updates for reviewer figure
 09f2774 Merge branch 'master' of https://github.com/LorenFrankLab/Gillespie_eLife_2024
 0f0e603 major cleanup & organization of analysis scripts
-3dd1b32 Update README.md
-55ac235 add license and readme from main branch
-655082a initial commit
 ad5801a28a0cf2a0ea97a1e25328db1c8376086c
-./dfs_rips_post_incl_trigger.m
-./dfs_ripcontent_vsctrlrats.m
-./dfa_ripquantpertrial_allphase_NF.m
-./dfs_rips_pre_incl_trigger.m
-./dfs_rips_post_EXCL_trigger.m
-./plot_task_params.m
-./dfs_RWsimulation.m
-./dfa_positionvariance.m
-./dfs_decodequality.m
-./dfa_muarate_NF.m
-./agplotripraster.m
-./dfs_positionvariance.m
-./dfs_rips_vsctrlrats_excltrig.m
-[... 84 more lines not kept]
+   822   3812  49915 ./dfs_rips_vsctrlrats.m
+   992   4331  66462 ./dfs_rips_post_incl_trigger.m
+   126    498   7037 ./plotrawexampletraces.m
+    97    424   4762 ./plot_task_params.m
+   245   1220  15217 ./dfs_rips_vsctrlrats_excltrig.m
+   242   1094  16832 ./dfa_ripcontent_nf.m
+  1002   4406  66752 ./dfs_rips_pre_incl_trigger.m
+    31    146   1547 ./dfs_plotripcontent.m
+   527   2291  33668 ./dfs_ripcontent_vsctrlrats.m
+    69    361   2730 ./README.md
+   146    593   7390 ./dfs_positionvariance.m
+    82    244   4076 ./allrat_lmeplot.m
+   158    591   8135 ./dfa_muarate_NF.m
+   176   1000  11009 ./dfs_muarate.m
+    81    244   2438 ./agplotripraster.m
+   210    897  12065 ./dfs_rips_post_EXCL_trigger.m
+[... 82 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/Gillespie_eLife_2024 && wc -l *.m && cat dfs_rips_vsctrlrats.m
+cat questions/gillespie-2024.yaml; cd $TMPDIR/code/Gillespie_eLife_2024; cat dfs_rips_vsctrlrats.m | cut -c1-260
 ```
 
 ```
 <persisted-output>
-Output too large (49.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4ca2aa8b-9c2a-4856-9fc0-6be9f60fa9e4/tool-results/b7oynap45.txt
+Output too large (49.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/70b6a1e7-83c3-463b-86fa-9533c42d0166/tool-results/bfxlp3f4a.txt
 
 Preview (first 2KB):
-    81 agplotripraster.m
-    82 allrat_lmeplot.m
-    17 binnedsemcurve.m
-   170 dfa_RWsimulation.m
-   158 dfa_muarate_NF.m
-   232 dfa_plotripcontent_nf.m
-    54 dfa_positionvariance.m
-   242 dfa_ripcontent_nf.m
-   179 dfa_ripquantpertrial_allphase_NF.m
-   240 dfs_RWsimulation.m
-   277 dfs_decodequality.m
-   176 dfs_muarate.m
-    31 dfs_plotripcontent.m
-   146 dfs_positionvariance.m
-   519 dfs_ripcontent.m
-   527 dfs_ripcontent_vsctrlrats.m
-[... 30 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4ca2aa8b-9c2a-4856-9fc0-6be9f60fa9e4/tool-results/b7oynap45.txt"
-}
-```
-
-```
-1	    81 agplotripraster.m
-2	    82 allrat_lmeplot.m
-3	    17 binnedsemcurve.m
-4	   170 dfa_RWsimulation.m
-5	   158 dfa_muarate_NF.m
-6	   232 dfa_plotripcontent_nf.m
-7	    54 dfa_positionvariance.m
-8	   242 dfa_ripcontent_nf.m
-9	   179 dfa_ripquantpertrial_allphase_NF.m
-10	   240 dfs_RWsimulation.m
-11	   277 dfs_decodequality.m
-12	   176 dfs_muarate.m
-13	    31 dfs_plotripcontent.m
-14	   146 dfs_positionvariance.m
-15	   519 dfs_ripcontent.m
-16	   527 dfs_ripcontent_vsctrlrats.m
-17	   210 dfs_rips_post_EXCL_trigger.m
-18	   992 dfs_rips_post_incl_trigger.m
-19	  1002 dfs_rips_pre_incl_trigger.m
-20	   305 dfs_rips_timecourse.m
-[... 654 more lines not kept]
+dandiset: "000115"
+paper: doi:10.7554/elife.90944
+questions:
+- claim: fig1s1c-prereward-dwell-matched
+  asked: 2026-11-26
+  question: >-
+    Does a 10% limit on the difference of the per-rat median NF and delay pre-reward durations
+    fit "approximately matched"? The paper calls the durations approximately matched while its
+    own tests find significant NF against delay differences in rats 3 and 4 (p = 0.005 and
+    0.002), and it gives no threshold. Here bernard (rat 3) differs by 10.2% under the adopted
+    plateau reading, just over the limit.
+  passage: >-
+    The delay period length was randomly chosen from the pre-reward duration of recent
+    neurofeedback trials, such that the amount of time spent waiting at each of the center ports
+    was approximately matched (Figure 1-figure supplement 1C; and see Methods). (Results, A
+    neurofeedback paradigm to promote SWRs)
+[... 17 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/Gillespie_eLife_2024 && cat dfa_ripquantpertrial_allphase_NF.m allrat_lmeplot.m
+cd $TMPDIR/code/Gillespie_eLife_2024; cat dfa_ripquantpertrial_allphase_NF.m allrat_lmeplot.m dfs_rips_vsctrlrats_excltrig.m | cut -c1-260
 ```
 
 ```
@@ -253,78 +282,20 @@ function out = dfa_ripquantpertrial_allphase_NF(index, excludeperiods, ripplesko
 
 % define defaults
 appendindex = 1;
-[... 242 more lines not kept]
+[... 486 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/Gillespie_eLife_2024 && cat dfs_ripcontent_vsctrlrats.m
+cd $TMPDIR/code/Gillespie_eLife_2024; cat dfa_ripcontent_nf.m dfs_ripcontent_vsctrlrats.m | cut -c1-260
 ```
 
 ```
 <persisted-output>
-Output too large (32.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4ca2aa8b-9c2a-4856-9fc0-6be9f60fa9e4/tool-results/baryhes41.txt
+Output too large (49.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/70b6a1e7-83c3-463b-86fa-9533c42d0166/tool-results/bv4zp9ej1.txt
 
 Preview (first 2KB):
-%% rip conditioning: main content analyses
-% focus on post-conditioning, since that's when we have good quality decoding
-% relationship between behavior and rips/replay goes here, since we have behavior outputs 
-
-animals = {'jaq','roquefort','despereaux','montague','remy','gus','bernard','fievel'}; 
-
-epochfilter{1} = ['(isequal($cond_phase,''plateau'')) & $ripthresh>=0 & $gooddecode==1'];  % for conditioning rats
-epochfilter{2} = ['$ripthresh==0 & (isequal($environment,''goal'')) & $forageassist==0 & $gooddecode==1 '];  % for control rats
-epochfilter{3} = ['$ripthresh==0 & (isequal($environment,''goal_nodelay'')) & $forageassist==0  & $gooddecode==1'];  % for control rats
-
-% resultant excludeperiods will define times when velocity is high
-timefilter{1} = {'ag_get2dstate', '($immobility == 1)','immobility_velocity',4,'immobility_buffer',0};
-iterator = 'epochbehaveanal';
-
-f = createfilter('animal',animals,'epochs',epochfilter,'excludetime', timefilter, 'iterator', iterator);
-f = setfilterfunction(f, 'dfa_ripcontent_nf', {'ripdecodesv3','trials','pos'});
-[... 24 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/4ca2aa8b-9c2a-4856-9fc0-6be9f60fa9e4/tool-results/baryhes41.txt"
-}
-```
-
-```
-1	%% rip conditioning: main content analyses
-2	% focus on post-conditioning, since that's when we have good quality decoding
-3	% relationship between behavior and rips/replay goes here, since we have behavior outputs 
-4	
-5	animals = {'jaq','roquefort','despereaux','montague','remy','gus','bernard','fievel'}; 
-6	
-7	epochfilter{1} = ['(isequal($cond_phase,''plateau'')) & $ripthresh>=0 & $gooddecode==1'];  % for conditioning rats
-8	epochfilter{2} = ['$ripthresh==0 & (isequal($environment,''goal'')) & $forageassist==0 & $gooddecode==1 '];  % for control rats
-9	epochfilter{3} = ['$ripthresh==0 & (isequal($environment,''goal_nodelay'')) & $forageassist==0  & $gooddecode==1'];  % for control rats
-10	
-11	% resultant excludeperiods will define times when velocity is high
-12	timefilter{1} = {'ag_get2dstate', '($immobility == 1)','immobility_velocity',4,'immobility_buffer',0};
-13	iterator = 'epochbehaveanal';
-14	
-15	f = createfilter('animal',animals,'epochs',epochfilter,'excludetime', timefilter, 'iterator', iterator);
-16	f = setfilterfunction(f, 'dfa_ripcontent_nf', {'ripdecodesv3','trials','pos'});
-17	f = runfilter(f);
-18	
-19	%save('/media/anna/whirlwindtemp2/ffresults/NFripcontent_vsctrlrats.mat','f','-v7.3')
-20	%load('/media/anna/whirlwindtemp2/ffresults/NFripcontent_vsctrlrats.mat','f')
-[... 508 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/Gillespie_eLife_2024 && cat dfa_ripcontent_nf.m; sed -n 675,849p dfs_rips_vsctrlrats.m | head -60; cat plot_task_params.m | head -40
-```
-
-```
 function out = dfa_ripcontent(index, excludeperiods, ripdecodes, trials, pos, varargin)
 
 %
@@ -341,255 +312,865 @@ d = index(1);
 e = index(2);
 
 if isempty(ripdecodes) || length(ripdecodes{d})< e || isempty(ripdecodes{d}{e})
-    out.riptsz = [];
-    out.trips = [];   
-else
-    
-[... 323 more lines not kept]
+[... 32 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls schemas; python3 -c "import json,sys;d=json.load(open('schemas/claims.schema.json'));print(json.dumps(d,indent=1)[:6000])" 2>/dev/null || ls schemas; grep -l "elsewhere" claims/*.yaml | head -5
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 1,140p dfs_rips_timecourse.m | cut -c1-240; echo =======; cat dfs_RWsimulation.m dfa_RWsimulation.m plot_task_params.m | cut -c1-240
 ```
 
 ```
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-{
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "Claims proposed for one target (a dataset and one of its papers)",
- "description": "Draft. To be revised after the pilot.",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "schema_version",
-  "paper",
-  "claims"
- ],
- "properties": {
-  "schema_version": {
-   "const": 2
-  },
-  "dataset": {
-[... 190 more lines not kept]
-```
+<persisted-output>
+Output too large (33.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/70b6a1e7-83c3-463b-86fa-9533c42d0166/tool-results/bufs0m20q.txt
 
-**Agent calls Bash**
+Preview (first 2KB):
+%% Neurofeedback: main ripple quantifications; timecourse
+% 
+animals = {'remy','gus','bernard','fievel','jaq','roquefort','despereaux','montague'}; %,'gerald'};
 
-```bash
-cd  python3 -c "import json;d=json.load(open('schemas/claims.schema.json'));print(json.dumps(d,indent=1)[6000:])"; sed -n 1,80p tools/claims_check.py
-```
-
-```
-required": [
-        "where"
-       ]
-      }
-     }
-    ]
-   }
-  },
-  "checks": {
-   "description": "Checks of the claims file against the paper by a second reader (docs/protocol.md, Reader, step 5), oldest first. The file is ready for an attempt when the last says so.",
-   "type": "array",
-   "items": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "date",
-     "kind",
-     "ready"
-    ],
-    "properties": {
-[... 213 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -h -B2 -A1 "^  where:" claims/*.yaml | head -30; grep -l "relation: reuses" papers/datasets/*.yaml | head -5
-```
-
-```
-of 2038 bp, and that the in-total N50 of the assembled transcripts is 476 bp
-  data: elsewhere
-  where: NCBI SRA BioProject PRJNA1204452; NCBI TSA GLBY01000000
-  expected:
---
-    showed significant divergence along both PC1 and PC2 axes (15% variance)
-  data: elsewhere
-  where: NCBI SRA BioProject PRJNA1204452; NCBI TSA GLBY01000000
-  expected:
---
-    to controls than chronic-OA samples
-  data: elsewhere
-  where: NCBI SRA BioProject PRJNA1204452; NCBI TSA GLBY01000000
-  depends_on:
---
-    conditions ... organelle inner membrane and mitochondrial inner membrane
-  data: elsewhere
-  where: NCBI SRA BioProject PRJNA1204452; NCBI TSA GLBY01000000
-  expected:
---
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/Gillespie_eLife_2024 && sed -n 1,30p dfs_rips_vsctrlrats_excltrig.m; grep -n "%% PART" dfs_rips_vsctrlrats_excltrig.m dfs_rips_timecourse.m dfs_RWsimulation.m; awk '/%% PART 2/,/%% PART 5/' dfs_rips_vsctrlrats_excltrig.m | head -120
-```
-
-```
-%% Neurofeedback: comparisons between conditioned and control animals
-
-animals = {'jaq','roquefort','despereaux','montague','remy','gus','bernard','fievel'}; 
-
-epochfilter{1} = ['isequal($cond_phase,''plateau'') & isequal($environment,''goal'') '];  %cond rats
-epochfilter{2} = ['$ripthresh==0 & (isequal($environment,''goal'')) & $forageassist==0 '];  % for control rats
-%epochfilter{4} = ['$ripthresh==0 & (isequal($environment,''goal_nodelay'')) & $forageassist==0 '];  % for control rats
+epochfilter{1} = [' $ripthresh>=0 & (isequal($environment,''goal'') | isequal($environment,''hybrid2'') | isequal($environment,''hybrid3'')) '];
+epochfilter{2} = ['$ripthresh==0 & (isequal($environment,''goal'')) & $forageassist==0 & $gooddecode==1'];  % for control rats
 
 % resultant excludeperiods will define times when velocity is high
 timefilter{1} = {'ag_get2dstate', '($immobility == 1)','immobility_velocity',4,'immobility_buffer',0};
 iterator = 'epochbehaveanal';
 f = createfilter('animal',animals,'epochs',epochfilter,'excludetime', timefilter, 'iterator', iterator);
 
-%args: appendindex (0/1), ripthresh (default 2),
+%args: appendindex (0/1), trialphase ('rw'/'home'/'rw'/'postrw'/'outer'), ripthresh (default 2),
 % includelockouts (1/0/-1 include trials with lockouts after rw success/-2 lockouts only/2 outersuccess only) 
-% excltrigger: exclude trigger event
-% excluderwstart: amount (in seconds) to exclude from beginning of rw phase (trials shorter than exclude amount will be dropped)
-% excludepostrwstart: amount (in seconds) to exclude from beginning of POSTrw phase (trials shorter than exclude amount will be dropped)
-f = setfilterfunction(f, 'dfa_ripquantpertrial_allphase_NF', {'ca1rippleskons','trials','pos'}, 'excltrigger',1);
+% trigwin: amount to remove from RWend to exclude trigger event
+% removetrigWtrials (1/0)
+[... 26 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 20,330p dfs_rips_vsctrlrats.m | cut -c1-230
+```
+
+```
+f = setfilterfunction(f, 'dfa_ripquantpertrial_allphase_NF', {'ca1rippleskons','trials','pos'}, 'excltrigger',0,'excludeRWstart',0,'excludepostRWstart',0);
 f = runfilter(f);
-[... 138 more lines not kept]
+
+%save('/media/anna/whirlwindtemp2/ffresults/NFrips_vsctrlrats.mat','f','-v7.3')
+load('/media/anna/whirlwindtemp2/ffresults/NFrips_vsctrlrats.mat','f')
+
+%% PART 1 plot median rate at rw, TRIALWISE comparison with lme
+clearvars -except f animals
+animcol = [123 159 242; 66 89 195; 33 42 165; 6 1 140; 254 123 123; 255 82 82; 255 0 0; 168 1 0; 148 148 148; 115 115 115; 82 82 82; 49 49 49]./255;  %ctrlcols
+for a = 1:length(animals)
+    if a<=4
+        when=3;
+        rwdata = arrayfun(@(x) x.rw,f(a).output{when},'UniformOutput',0); % stack data from all trials
+        rwdata = horzcat(rwdata{:})'; %all trials in this stage
+        type = cellfun(@(x) x.type,rwdata);
+        riprates{a} = cellfun(@(x) length(x.size),rwdata(type>=1))./cellfun(@(x) x.duration,rwdata(type>=1));
+        waitrates{a} = riprates{a};
+        ripcounts{a} = cellfun(@(x) length(x.size),rwdata(type>=1));
+        waitcounts{a} = ripcounts{a};
+        labels_rip{a} = [zeros(length(riprates{a}),1),a+zeros(length(riprates{a}),1)];
+[... 292 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 330,600p dfs_rips_vsctrlrats.m | cut -c1-230
+```
+
+```
+centers = timeedges(2:end)-ratetimebin/2;
+toHz = 1/ratetimebin;
+
+maxtime = 5; %in sec
+timebin = .01;  % 10ms resolution
+timevec = timebin:timebin:maxtime;
+cols = [.8 .8 .8; 1 1 1; 0 0 0;];
+figure;
+for a = 5:length(animals)
+    when=2;
+    rwdata = arrayfun(@(x) x.rw',f(a).output{when},'UniformOutput',0); % stack data from all trials
+    rwdata = vertcat(rwdata{:});
+    type = cellfun(@(x) x.type,rwdata); 
+    t22 = cellfun(@(x) x.t22,rwdata);
+    valtrials = find(t22>0 & type==2);
+    grid{a} = [];
+    valtrig = 1;
+    for t = 1:length(valtrials)
+        [trig, tind] = max(rwdata{valtrials(t)}.size);
+        if rwdata{valtrials(t)}.duration - rwdata{valtrials(t)}.times(tind) > 2
+[... 252 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 600,822p dfs_rips_vsctrlrats.m | cut -c1-230
+```
+
+```
+postripnums{a}(e) = mean(cellfun(@(x) length(x.size),postrwdata{e}));
+            postriprates{a}(e) = mean(cellfun(@(x) length(x.size),postrwdata{e})./cellfun(@(x) x.duration,postrwdata{e}));
+            combripnums{a}(e) = mean(cellfun(@(x,y) length(x.size)+length(y.size),rwdata{e},postrwdata{e}));
+            combriprates{a}(e) = mean(cellfun(@(x,y) length(x.size)+length(y.size),rwdata{e},postrwdata{e})./cellfun(@(x,y) x.duration+y.duration,rwdata{e},postrwdata{e}));
+        end
+        figure(rwr);
+        boxplot(riprates{a},'Positions',a+offset,'Symbol','', 'Width',.2,'Color',cols(when,:))
+        %[h,p_t] = ttest(riprates{a},waitrates{a}); text(a,.6+a/10,sprintf('tp=%.04f\nn=%deps',p_t,length(rwdata)))
+        title('rw rates'); xlim([.5 9.5]); ylim([0 1.5]);
+        
+        figure(postr);
+        boxplot(postriprates{a},'Positions',a+offset,'Symbol','', 'Width',.2,'Color',cols(when,:))
+        %[h,p_t] = ttest(postriprates{a},postwaitrates{a}); text(a,.6+a/10,sprintf('tp=%.04f\nn=%deps',p_t,length(postrwdata)))
+        title('postrw rates'); xlim([.5 9.5]); ylim([0 1.5]);
+        
+        figure(combr); hold on;
+        boxplot(combriprates{a},'Positions',a+offset,'Symbol','', 'Width',.2,'Color',cols(when,:))
+        %[h,p_t] = ttest(combriprates{a},combwaitrates{a}); text(a,.6+a/10,sprintf('tp=%.03f\nn=%deps',p_t,length(postrwdata)))
+        title('combined rates'); xlim([.5 9.5]); ylim([0 1.5]);
+        
+[... 181 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 45,242p dfa_ripcontent_nf.m | cut -c1-230
+```
+
+```
+taskphase = nan(length(trials{d}{e}.starttime),1);
+    taskphase(find(nonlocktrials)) = label_trial_interval(trials{d}{e},(nonlocktrials));
+    errortrials = mod(taskphase,1)>0;
+    trips.taskphase = taskphase;
+    trips.trialtype = trials{d}{e}.trialtype;
+    trips.homewaitlength = trials{d}{e}.RWstart-trials{d}{e}.starttime;
+    trips.RWwaitlength = trials{d}{e}.RWend-trials{d}{e}.RWstart;
+    trips.postRWwaitlength = trials{d}{e}.leaveRW-trials{d}{e}.RWend;
+    trips.outerwaitlength = trials{d}{e}.leaveouter-trials{d}{e}.outertime;
+    trips.timetoouter = trials{d}{e}.outertime-trials{d}{e}.leaveRW;
+
+    % assign a trial phase to each ripple - good for overall stats only, nothing per-trial
+    % 1=home 2=R 2.5=W 3=postR 3.5=postW 4=outerrewarded 5=outerunrew
+    % only assign labels to rips during valid trials (nonlock)
+    
+    trialphaselabels = zeros(length(riplabels),1);
+    trialphaselabels(logical(isExcluded(q.riptimes(:,1),[trials{d}{e}.starttime(nonlocktrials), trials{d}{e}.RWstart(nonlocktrials)]))) = 1;
+    trialphaselabels(logical(isExcluded(q.riptimes(:,1),[trials{d}{e}.RWstart(trials{d}{e}.trialtype==1 & nonlocktrials), trials{d}{e}.RWend(trials{d}{e}.trialtype==1 & nonlocktrials)]))) = 2;
+    trialphaselabels(logical(isExcluded(q.riptimes(:,1),[trials{d}{e}.RWstart(trials{d}{e}.trialtype==2 & nonlocktrials), trials{d}{e}.RWend(trials{d}{e}.trialtype==2 & nonlocktrials)]))) = 2.5;
+    trialphaselabels(logical(isExcluded(q.riptimes(:,1),[trials{d}{e}.RWend(trials{d}{e}.trialtype==1 & nonlocktrials), trials{d}{e}.leaveRW(trials{d}{e}.trialtype==1 & nonlocktrials)]))) = 3;
+[... 178 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 1,290p dfs_ripcontent_vsctrlrats.m | cut -c1-230
+```
+
+```
+%% rip conditioning: main content analyses
+% focus on post-conditioning, since that's when we have good quality decoding
+% relationship between behavior and rips/replay goes here, since we have behavior outputs 
+
+animals = {'jaq','roquefort','despereaux','montague','remy','gus','bernard','fievel'}; 
+
+epochfilter{1} = ['(isequal($cond_phase,''plateau'')) & $ripthresh>=0 & $gooddecode==1'];  % for conditioning rats
+epochfilter{2} = ['$ripthresh==0 & (isequal($environment,''goal'')) & $forageassist==0 & $gooddecode==1 '];  % for control rats
+epochfilter{3} = ['$ripthresh==0 & (isequal($environment,''goal_nodelay'')) & $forageassist==0  & $gooddecode==1'];  % for control rats
+
+% resultant excludeperiods will define times when velocity is high
+timefilter{1} = {'ag_get2dstate', '($immobility == 1)','immobility_velocity',4,'immobility_buffer',0};
+iterator = 'epochbehaveanal';
+
+f = createfilter('animal',animals,'epochs',epochfilter,'excludetime', timefilter, 'iterator', iterator);
+f = setfilterfunction(f, 'dfa_ripcontent_nf', {'ripdecodesv3','trials','pos'});
+f = runfilter(f);
+
+%save('/media/anna/whirlwindtemp2/ffresults/NFripcontent_vsctrlrats.mat','f','-v7.3')
+%load('/media/anna/whirlwindtemp2/ffresults/NFripcontent_vsctrlrats.mat','f')
+[... 271 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 290,527p dfs_ripcontent_vsctrlrats.m | cut -c1-230
+```
+
+```
+prevgoal = cell2mat(cellfun(@(x) histcounts(x,[1:9])',num2cell(goals(:,2)'),'un',0));
+        currgoal = cell2mat(cellfun(@(x) histcounts(x,[1:9])',num2cell(goals(:,1)'),'un',0));
+ if a<=4 
+     all_rip{a,1}{e} = [reshape(future(:,trialtype>=1),[],1),reshape(past(:,trialtype>=1),[],1),reshape(prevgoal(:,trialtype>=1),[],1) ...
+                    reshape(countspertrial(:,trialtype>=1),[],1)]; % [future past prevgoal #replays];
+ else
+            all_rip{a,1}{e} = [reshape(future(:,trialtype==1),[],1),reshape(past(:,trialtype==1),[],1),reshape(prevgoal(:,trialtype==1),[],1) ...
+                    reshape(countspertrial(:,trialtype==1),[],1)]; % [future past prevgoal #replays];
+         
+              all_wait{a,1}{e} = [reshape(future(:,trialtype==2),[],1),reshape(past(:,trialtype==2),[],1),reshape(prevgoal(:,trialtype==2),[],1) ...
+                    reshape(countspertrial(:,trialtype==2),[],1)]; % [future past prevgoal #replays];
+ end
+        end
+    end
+    cat_rip{a} = vertcat(all_rip{a}{:});
+    tbl_rip = table(cat_rip{a}(:,2),cat_rip{a}(:,1),cat_rip{a}(:,3),cat_rip{a}(:,4),'VariableNames',{'past','future','prevgoal','replaynum'});
+    mdl_rip = fitglm(tbl_rip,'linear','Distribution','poisson');
+    CI_rip = coefCI(mdl_rip,.01);
+    hold on; title('alltrials, pre-+post-reward combined')
+    plot(a++[0:length(animals)+8:3*(length(animals)+8)],exp(table2array(mdl_rip.Coefficients(:,1))),'.','MarkerSize',20,'Color',animcol(a,:));
+[... 219 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 30,100p dfs_rips_timecourse.m | cut -c1-230; echo ======; sed -n 1,150p dfs_RWsimulation.m | cut -c1-230
+```
+
+```
+%% PART 1 plot size of trigger rip (last event) over training
+
+clearvars -except f animals
+animcol = [254 123 123; 255 82 82; 255 0 0; 168 1 0; 148 148 148; 115 115 115; 82 82 82; 49 49 49]./255;  
+smoothingwin = 100;
+figure; hold on;
+for a = 1:4%length(animals)
+    rwdata = arrayfun(@(x) x.rw',f(a).output{1},'UniformOutput',0); % stack data from all trials
+    rwdata = rwdata(~cellfun(@isempty,rwdata));
+             %     % only use the second half of trials from each epoch
+rwdata = cellfun(@(x) x(ceil(length(x)/2):end),rwdata,'un',0);
+for e = 1:length(rwdata)
+        type = cellfun(@(x) x.type,rwdata{e});
+        norips = cellfun(@(x) isempty(x.size),rwdata{e});
+        trigsizes{a}{e} = cellfun(@(x) x.size(end),rwdata{e}(type==1 & ~norips));
+        meantrigsize{a}(e) = median(trigsizes{a}{e});
+end
+    subplot(1,2,1); hold on; plot(meantrigsize{a},'Color',animcol(a,:))
+    smoothedtrigsize = smooth(padarray(vertcat(trigsizes{a}{:}), smoothingwin, 'replicate'),smoothingwin);
+    subplot(1,2,2); hold on; plot(smoothedtrigsize,'Color',animcol(a,:)); 
+[... 203 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code/Gillespie_eLife_2024; sed -n 150,240p dfs_RWsimulation.m | cut -c1-230; echo =====; cat dfa_RWsimulation.m | cut -c1-200; echo ====; cat plot_task_params.m binnedsemcurve.m| cut -c1-200
+```
+
+```
+wsizes,repmat(a,length(wsizes),1),repmat(2,length(wsizes),1);  ...
+                  simsizes,repmat(a,length(simsizes),1),repmat(3,length(simsizes),1);  ];
+              
+    figure(prev); subplot(1,5,a); hold on; title(animals{a});
+    rsizes = cell2mat(cellfun(@(x) x.size,rips(tde(:,3)==1),'UniformOutput',0));
+    wsizes = cell2mat(cellfun(@(x) x.size,rips(tde(:,3)==2),'UniformOutput',0));
+    rdist= histcounts(rsizes,edges)/totripdur;
+    wdist= histcounts(wsizes,edges)/totwaitdur;
+    simsizes = cell2mat(cellfun(@(x) x.size,simrips,'UniformOutput',0));
+    simdist= histcounts(simsizes,edges)/totsimdur;
+    stairs(edges(1:end-1),rdist,'g','Linewidth',2); stairs(edges(1:end-1),wdist,'b','Linewidth',2);  stairs(edges(1:end-1),simdist,'r','Linewidth',2);
+    set(gca,'YScale','log');
+end
+figure(avgsize);
+allconcat = vertcat(alldata{:});
+subplot(1,5,5); boxplot(allconcat(:,1),allconcat(:,2:3),'Symbol','','Colors','gbr','FactorGap',5);
+ylim([0 15]); set(gca,'XTick',[3:4.5:20]); set(gca,'XTickLabel',animals); ylabel('avg rip size/trial'); 
+
+%% plot frac trials with 0 rips 
+edges = [0 1 2 50];
+[... 359 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code; for r in Gillespie_Neuron_2021 filterframework_shared trodes2ff_shared; do echo "== $r"; GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://github.com/LorenFrankLab/$r 2>&1 | tail -1; [ -d $r ] && git -C $r rev-parse HEAD; done; for d in 000115 000629; do curl -s https://api.dandiarchive.org/api/dandisets/$d/ | python3 -I -c "import sys,json; j=json.load(sys.stdin); v=j.get('most_recent_published_version') or j['draft_version']; print(v['version'], v['name'])"; done; for d in 000115 000629; do curl -s "https://api.dandiarchive.org/api/dandisets/$d/versions/draft/" | python3 -I -c "import sys,json; j=json.load(sys.stdin); print('---'); print(j.get('name')); print(j.get('description'))"; done
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code; find . -name 'label_trial_interval.m' -o -name '*kons*' -o -name '*consensus*' -o -name 'ag_get2dstate.m' -o -name 'count_content_types.m' -o -name '*osprocess*' | grep -v '.git/'; grep -rln "maxthresh\|rippleskons" --include=*.m . | head -20
+```
+
+Result: the fetched text is not kept.
+
+```
+./Gillespie_Neuron_2021/utilities/label_trial_interval.m
+./Gillespie_Neuron_2021/dfa_makeFFripdecodes.m
+./Gillespie_Neuron_2021/dfs_decodequant_movement.m
+./Gillespie_Neuron_2021/plot_behavior_example.m
+./Gillespie_Neuron_2021/Clusterless_schematic.m
+./Gillespie_Neuron_2021/dfs_ripcontent.m
+./Gillespie_Neuron_2021/dfs_noneventcontent.m
+./Gillespie_Neuron_2021/dfs_makeFFripdecodes.m
+./Gillespie_eLife_2024/dfs_rips_vsctrlrats.m
+./Gillespie_eLife_2024/dfs_rips_post_incl_trigger.m
+./Gillespie_eLife_2024/plotrawexampletraces.m
+./Gillespie_eLife_2024/dfs_rips_vsctrlrats_excltrig.m
+./Gillespie_eLife_2024/dfs_rips_pre_incl_trigger.m
+./Gillespie_eLife_2024/dfa_muarate_NF.m
+./Gillespie_eLife_2024/dfs_muarate.m
+./Gillespie_eLife_2024/dfs_rips_post_EXCL_trigger.m
+./Gillespie_eLife_2024/dfa_ripquantpertrial_allphase_NF.m
+./Gillespie_eLife_2024/dfs_RWsimulation.m
+./Gillespie_eLife_2024/dfa_RWsimulation.m
+./Gillespie_eLife_2024/dfs_decodequality.m
+[... 2 more lines not kept]
 ```
 
 **Agent**
 
-Code read (LorenFrankLab/Gillespie_eLife_2024 at ad5801a, the commit archived in the paper). Writing the claims file now.
+`dfa_makeFFripdecodes.m` could settle how an event is classed as continuous (0.8 threshold or `max_state`), which the current file calls "computed upstream".
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -o "Figure 2—figure supplement 1C , inset). Instead.\{0,10\}" paper/*.txt | head -2; grep -o "only two out of four subjects.\{0,80\}" paper/*.txt; grep -o "p=0, 2.132x10 –36" paper/*.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "claims/gillespie-2024.yaml",
- "content": "# Claims for Gillespie, Astudillo Maya, Denovellis, Desse & Frank (2024), \"Neurofeedback training\n# can modulate task-relevant memory replay rate in rats\", eLife 12, RP90944, tested on dandiset\n# 000115.\n# Written by an agent (model \"claude-opus-5-5\", Claude Code, runner \"GitHub Actions\"), 2026-11-26,\n# protocol pilot-19 as stated in docs/protocol.md.\n#\n# Text read: the version of record (eLife RP90944, PMC11221834), in paper/10.7554-elife.90944.txt:\n# Introduction, Results, Discussion, Methods, the legends of Figures 1 to 5 and of the figure\n# supplements (Figure 1-figure supplement 1, Figure 2-figure supplement 1, Figure 4-figure\n# supplement 1, Figure 5-figure supplement 1), which are inline in the text, the eLife assessment,\n# the public reviews and the author response. The PDF was not opened; no claim needed a figure\n# value that the text does not give. The author response is not used for claims.\n#\n# Data the paper used. Eight male Long-Evans rats in two cohorts, each implanted with 30 tetrodes\n# in dorsal CA1, performing the same spatial memory task: a trial starts with a nosepoke at the\n# home port, then a nosepoke held at whichever of two center ports lights until a tone and small\n# reward (the \"pre-reward\" period, reward delivery, then the \"post-reward\" period until the rat\n# leaves the port), then a visit to one of eight arms, one of which (the goal) gives a large\n# reward; the goal changes after a number of rewards.\n#   - Control cohort (rats jaq, roquefort, despereaux and montague, in that order in every legend\n#     according to the code): both center ports impose a random delay. These are the rats of\n#     Gillespie et al. 2021 and are the data of dandiset 000115. The paper uses \"trials from all\n#     days of reliable post-implant task performance\".\n#   - Manipulation (neurofeedback) cohort (remy, gus, bernard and fievel, rat1 to rat4): one center\n#     port is the neurofeedback (NF) port, where reward follows the first online-detected\n#     suprathreshold SWR; the other is a delay port whose delay is drawn from the 8 previous NF\n#     latencies. Only the stable (\"plateau\") period of training is analysed, except Figure 2-figure\n#     supplement 1A and B. These data are in dandiset 000629, which the paper deposited and which\n#     is not the dataset of this record; every claim that needs them is data elsewhere.\n# Measured variables: CA1 LFP and spike marks (30 kHz), online SWR trigger times, port beam breaks,\n# reward delivery, head LED position. Processed outputs are on figshare\n# (doi:10.6084/m9.figshare.24919590.v1); no claim relies on them.\n#\n# Code read: github.com/LorenFrankLab/Gillespie_eLife_2024, commit\n# ad5801a28a0cf2a0ea97a1e25328db1c8376086c (the head, and the revision archived at Software\n# Heritage that the paper cites). MATLAB scripts in the Frank lab filter framework. The README maps\n# figure panels to script parts; for Figure 2-figure supplement 1F to H it is out of date\n# (dfs_rips_vsctrlrats.m part 11 makes 1F, part 9 makes 1G, part 10 makes 1H). The SWR detector,\n# the position processing, the trial parser, label_trial_interval.m and the clusterless decoder\n# are not in the repository (filterframework_shared, trodes2ff_shared, Gillespie_Neuron_2021 and\n# replay_trajectory_classification).\n#\n# Shared methods, settled by the code where the Methods are silent, used by the criteria below:\n#   - Epochs (dfs_rips_vsctrlrats.m). Control cohort, Figures 2 and 3 and their supplements:\n#     run epochs with ripthresh 0, environment \"goal\" and forageassist 0. Figures 4 and 5: the same\n#     with gooddecode 1 (dfs_ripcontent_vsctrlrats.m). Manipulation cohort: cond_phase \"plateau\",\n#     environment \"goal\".\n#   - Trials (dfa_ripquantpertrial_allphase_NF.m): trials with no lockout and leavehome > 0, or with\n#     a successful center port visit followed by a lockout. Pre-reward period from center port\n#     entry (RWstart) to reward delivery (RWend); post-reward period from RWend to leaving the port\n#     (leaveRW). Control trials are all trial types (type >= 1); manipulation type 1 is NF, type 2\n#     delay.\n#   - SWRs: offline consensus detection as in the Methods (150 to 250 Hz, squared, summed over CA1\n#     cell layer tetrodes, 4 ms gaussian, square root, 2 sd above the behavioral epoch mean,\n#     at least 15 ms). The code keeps only SWRs whose start and end both fall in immobility (head\n#     speed below 4 cm/s, ag_get2dstate, no buffer), all sizes (maxthresh > 2). An SWR belongs to a\n#     period when its start time falls inside it. Rate per trial is count over period duration.\n#   - Speed: the per-trial mean of the position structure's smoothed velocity (column 9) over the\n#     period. The smoothing is in the position processing, not in the repository.\n#   - Within-subject NF against delay: Wilcoxon rank-sum per rat, Benjamini-Hochberg over the four\n#     rats (fdr_bh). Cohort comparisons (allrat_lmeplot.m): two separate models, control trials\n#     against NF trials and control trials against delay trials, Variable ~ Cohort + (1|Indiv),\n#     linear (fitglme/fitlme) for rates, durations, sizes and fractions, Poisson for counts; the\n#     p-value is that of the Cohort fixed effect. The bar inset is the mean over rats of each rat's\n#     median, and the code prints the ratios control/NF, control/delay and NF/delay of those means.\n#   - Replay (dfa_ripcontent_nf.m, dfs_ripcontent_vsctrlrats.m): an SWR is replay when its\n#     decode is classed continuous and its largest maze-segment share (arm_prop, box plus 8 arms)\n#     exceeds 0.3; remote when that segment is an arm (the rat is in the box at the center ports).\n#     The Methods state the class as \"the probability of the continuous movement model exceed a 0.8\n#     threshold\"; the code uses max_state == 1, computed upstream. Both readings are named where a\n#     claim depends on them.\n#   - Task phase of a trial: label_trial_interval.m of Gillespie et al. 2021 (search trials have\n#     phase <= 1, repeat trials > 1, error trials a fractional phase below 0.85), as described in\n#     claims/gillespie-2021.yaml.\n# Details none of the sources fix are named in the criteria.\n#\n# A discrepancy the claims do not rest on: the trigger delay is 75, 100, 50 and 50 ms for rat1 to\n# rat4 in the Methods and in the code (ratoffset), and 100, 50, 75 and 75 ms in the Figure 1-figure\n# supplement 1B legend.\nschema_version: 2\npaper: doi:10.7554/elife.90944\nclaims:\n- id: control-cohort-trial-counts\n  kind: link\n  statement: The control cohort data used for the center port analyses comprise 2490, 2629, 2027\n    and 3021 trials for the four control rats.\n  source: Figure 2C legend (the same counts in Figure 1-figure supplement 1C, Figure 2-figure\n    supplement 1E and F)\n  quote: control cohort n=2490, 2629, 2027, and 3021 trials\n  expected:\n  - quantity: jaq trials\n    value: 2490\n    tolerance: 249\n  - quantity: roquefort trials\n    value: 2629\n    tolerance: 263\n  - quantity: despereaux trials\n    value: 2027\n    tolerance: 203\n  - quantity: montague trials\n    value: 3021\n    tolerance: 302\n  criterion: Trials selected as in the header (Shared methods, Epochs and Trials), counting\n    trials with a pre-reward period, per rat in the order jaq, roquefort, despereaux, montague\n    (dfs_rips_vsctrlrats.m). If the dandiset does not mark the epoch flags (ripthresh,\n    environment, forageassist), the readings are (a) all run epochs of the full delay task and\n    (b) those epochs minus any the dandiset or Gillespie et al. 2021 marks as forage assist or no\n    delay. Reproduced when all four counts are within tolerance under one reading; partially\n    reproduced when two or three are.\n- id: control-decode-counts\n  kind: link\n  statement: The control cohort data used for the replay and behavior analyses comprise 24, 32,\n    23 and 33 behavioral epochs, 2058, 2509, 1879 and 2795 trials for remote replay rate, and\n    1458, 1636, 1464 and 2181 trials for the replay GLM.\n  source: Figure 4D, 4E and 4G legends; Figure 5 legend\n  quote: control cohort n=24, 32, 23, and 33 behavioral epochs\n  expected:\n  - quantity: jaq epochs\n    value: 24\n    tolerance: 2.4\n  - quantity: roquefort epochs\n    value: 32\n    tolerance: 3.2\n  - quantity: despereaux epochs\n    value: 23\n    tolerance: 2.3\n  - quantity: montague epochs\n    value: 33\n    tolerance: 3.3\n  - quantity: jaq trials, Figure 4E\n    value: 2058\n    tolerance: 206\n  - quantity: roquefort trials, Figure 4E\n    value: 2509\n    tolerance: 251\n  - quantity: despereaux trials, Figure 4E\n    value: 1879\n    tolerance: 188\n  - quantity: montague trials, Figure 4E\n    value: 2795\n    tolerance: 280\n  - quantity: jaq trials, Figure 4G\n    value: 1458\n    tolerance: 146\n  - quantity: roquefort trials, Figure 4G\n    value: 1636\n    tolerance: 164\n  - quantity: despereaux trials, Figure 4G\n    value: 1464\n    tolerance: 146\n  - quantity: montague trials, Figure 4G\n    value: 2181\n    tolerance: 218\n  criterion: Epochs as in the header (Epochs, with gooddecode 1). Figure 4E trials are\n    trials with a task phase (non-lockout trials with leavehome > 0, dfa_ripcontent_nf.m).\n    Figure 4G trials are those with a task phase and a previous goal (from the second goal block\n    on, Methods, Replay content analysis). If the dandiset does not mark gooddecode, the reading\n    is the epochs of control-cohort-trial-counts, and the epoch counts are then reported as not\n    comparable. Reproduced when the epoch counts and at least one of the two trial-count sets are\n    within tolerance for all four rats; partially reproduced when the trial counts match for\n    at least two rats under either reading.\n- id: fig2s1c-control-prereward-swr-counts\n  statement: The control cohort has 2660, 581, 2192 and 5429 SWRs in the pre-reward period at the\n    center ports.\n  source: Figure 2-figure supplement 1C legend\n  quote: control cohort n=2660, 581, 2192, and 5429 SWRs\n  expected:\n  - quantity: jaq pre-reward SWRs\n    value: 2660\n    tolerance: 266\n  - quantity: roquefort pre-reward SWRs\n    value: 581\n    tolerance: 58\n  - quantity: despereaux pre-reward SWRs\n    value: 2192\n    tolerance: 219\n  - quantity: montague pre-reward SWRs\n    value: 5429\n    tolerance: 543\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: SWRs detected and assigned as in the header (SWRs), summed over the trials of\n    control-cohort-trial-counts (dfs_rips_vsctrlrats_excltrig.m part 2). Open, as the detector is\n    not in the repository and the Methods say only \"2 sd above the behavioral epoch mean\" -\n    whether the mean and sd are taken over the whole epoch or over immobile times. Readings (a)\n    whole epoch, (b) immobile times (speed < 4 cm/s); and, as a variant, SWR detections the\n    dandiset may hold. Reproduced when all four counts are within tolerance under one reading;\n    partially reproduced when at least two are.\n- id: fig2s1a-trigger-size-increase\n  statement: Over neurofeedback training, as the detection threshold rose, manipulation subjects\n    produced increasingly large trigger SWRs at the NF port.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 1; Figure 2-figure supplement 1A\n  quote: subjects in the manipulation cohort successfully produced increasingly large trigger events\n    at the neurofeedback port over the course of training\n  data: elsewhere\n  where: DANDI 000629\n  criterion: Per rat, mean trigger SWR size (sd) of NF trials in the second half of each epoch,\n    over the epochs before the plateau (Figure 2-figure supplement 1A legend;\n    dfs_rips_timecourse.m part 1). Reproduced when the size rises across training (positive\n    Pearson correlation with epoch order) in all four rats.\n- id: fig2s1b-faster-than-predicted\n  statement: Manipulation subjects produced large SWRs much faster than predicted from the\n    prevalence of similar-sized events before and early in training.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 1; Figure 2-figure supplement 1B; Methods, Neurofeedback wait time prediction\n  quote: subjects produced large SWR events much faster than would have been predicted based on the\n    initial prevalence of similarly sized events\n  data: elsewhere\n  where: DANDI 000629\n  criterion: Predicted wait from size-binned occurrence rates at the center ports (pre and post\n    reward) during the first ~7 days of pretraining and early training, bins with at least 10\n    events; actual and predicted waits concatenated over sessions and smoothed with a 200-trial\n    moving average (Methods; dfs_RWsimulation.m). Reproduced when the smoothed actual wait lies\n    below the predicted wait for most of later training in all four rats.\n- id: fig2s1c-swr-size-not-increased\n  statement: SWR size in the pre-reward period was not consistently larger on NF than on delay\n    trials (two of four rats showed very slight significant increases), and neither trial type\n    differed in size from the control cohort.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 3; Figure 2-figure supplement 1C\n  quote: subjects did not consistently increase SWR size ... only two out of four subjects showed\n    very slight but significant increases\n  statistics:\n  - about: NF against delay SWR size, rat1\n    test: ranksum\n    p: 1.734e-16\n    corrected: Benjamini-Hochberg\n    n: 13209 NF and 8716 delay SWRs\n  - about: NF against delay SWR size, rat2\n    test: ranksum\n    p: 7.389e-9\n    corrected: Benjamini-Hochberg\n    n: 3060 NF and 1618 delay SWRs\n  - about: NF against delay SWR size, rat3\n    test: ranksum\n    p: 0.921\n    corrected: Benjamini-Hochberg\n    n: 5369 NF and 2535 delay SWRs\n  - about: NF against delay SWR size, rat4\n    test: ranksum\n    p: 0.921\n    corrected: Benjamini-Hochberg\n    n: 7165 NF and 3855 delay SWRs\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.234\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.184\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig2s1c-control-prereward-swr-counts\n  criterion: SWR size (maximum threshold in sd) of pre-reward SWRs, all suprathreshold events\n    excluded on both trial types (online triggers matched to the SWR containing them, Methods,\n    SWR size quantification; dfa_ripquantpertrial_allphase_NF.m with excltrigger 1). Tests as in\n    the header. Claims of absence, judged on the paper's tests. Reproduced when at most two of\n    the four corrected ranksums have p < 0.05 and neither mixed model finds a cohort effect at\n    p < 0.05; the size differences are reported.\n- id: fig2s1d-twice-events-all-sizes\n  statement: Within the manipulation cohort, NF trials contained roughly twice as many pre-reward\n    SWRs as delay trials per unit time, at every SWR size.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 3; Figure 2-figure supplement 1D\n  quote: neurofeedback trials contained roughly twice as many events relative to delay trials for\n    all SWR sizes\n  data: elsewhere\n  where: DANDI 000629\n  expected:\n    quantity: NF over delay occurrence rate, per size bin\n    value: 2\n    tolerance: 0.5\n  criterion: Per epoch, SWRs of each type binned by size in 1 sd bins from 2 to 30 sd, divided\n    by the summed pre-reward duration of that trial type; fold change NF over delay in bins\n    occupied on both; averaged over epochs (dfs_rips_vsctrlrats_excltrig.m part 4),\n    suprathreshold events excluded. The tolerance (0.5) is for \"roughly\"; a fold change from 1.5\n    to 2.5 reads as roughly twice. Reproduced when the fold change in every bin from 2 to 14 sd\n    (the plotted range) with data lies in that range for all four rats; partially reproduced\n    when it exceeds 1 in every such bin but leaves the range.\n- id: fig2c-prereward-rate\n  statement: In the pre-reward period SWR rate was about twice as high on NF as on delay trials,\n    and both manipulation trial types had higher rates than control cohort trials.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 5; Figure 2C, left\n  quote: during the pre-reward period, SWR rates were approximately twice as high on neurofeedback\n    compared to delay trials, and both trial types from the manipulation cohort had much higher\n    rates than trials from the control cohort\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 4.382e-258\n    corrected: Benjamini-Hochberg\n    n: 1892 NF and 2022 delay trials\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 7.111e-83\n    corrected: Benjamini-Hochberg\n    n: 684 NF and 640 delay trials\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 5.689e-214\n    corrected: Benjamini-Hochberg\n    n: 1157 NF and 1201 delay trials\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 3.285e-191\n    corrected: Benjamini-Hochberg\n    n: 1602 NF and 1552 delay trials\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 1.126e-16\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.009\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-cohort-trial-counts\n  expected:\n    quantity: NF over delay pre-reward SWR rate\n    value: 2\n    tolerance: 0.3\n  criterion: Per-trial pre-reward rate, trigger SWR included (dfs_rips_vsctrlrats.m part 1),\n    tests as in the header. The ratio is the code's inset ratio (mean over rats of per-rat\n    medians, NF over delay); as variants the ratio of means of per-trial rates and the mean of\n    per-rat ratios of medians. Tolerance 0.3 for \"approximately twice\" (1.7 to 2.3 rounds to\n    twice, not to 1.5 or 2.5). Reproduced when all four corrected ranksums have p < 0.05 with NF\n    higher, both mixed models give p < 0.05 with the manipulation trials higher, and the ratio is\n    within tolerance under one reading; partially reproduced when the tests hold and the ratio\n    does not.\n- id: fig2s1e-prereward-rate-excluding-suprathreshold\n  statement: The pre-reward SWR rate effect did not depend on the trigger SWR; excluding\n    suprathreshold events from both NF and delay trials gave the same result.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 5; Figure 2-figure supplement 1E\n  quote: This effect was not dependent on the trigger SWR, as excluding suprathreshold events from\n    both neurofeedback and delay trials did not change the result\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 9.873e-136\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 2.562e-34\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 4.017e-91\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 7.171e-49\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 5.574e-8\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.040\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig2c-prereward-rate\n  criterion: As fig2c-prereward-rate, with suprathreshold events excluded on both trial types\n    (dfs_rips_vsctrlrats_excltrig.m part 1). Reproduced when all six tests give p < 0.05 in the\n    direction of fig2c-prereward-rate.\n- id: fig2c-postreward-rate\n  statement: After reward, SWR rate was slightly but significantly higher on delay than on NF\n    trials, and did not differ between the cohorts.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 6; Figure 2C, middle\n  quote: SWR rate was slightly but significantly higher during delay trials compared to\n    neurofeedback trials in the manipulation cohort subjects but was overall indistinguishable\n    between the cohorts\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 3.646e-127\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 0.038\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 6.538e-11\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 2.768e-23\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.142\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.691\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Per-trial post-reward rate (dfs_rips_vsctrlrats.m part 2), tests as in the header.\n    Reproduced when all four corrected ranksums give p < 0.05 with delay higher and neither mixed\n    model finds a cohort effect at p < 0.05 (the absence part judged on the paper's test).\n- id: fig2s1f-rate-change-post-minus-pre\n  statement: Relative to the pre-reward period, SWR rate stayed at a high level after reward on NF\n    trials, while it increased substantially on delay and control trials.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 6; Figure 2-figure supplement 1F\n  quote: Relative to the pre-reward period, SWR rates were maintained at a high level during\n    neurofeedback trials, while they increased substantially during delay and control trials\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 0\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 2.132e-36\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 4.528e-117\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 3.821e-139\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 1.352e-5\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.139\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig2s1f-control-rate-increase\n  criterion: Per-trial post-reward minus pre-reward rate (dfs_rips_vsctrlrats.m part 11), tests\n    as in the header. Reproduced when NF differences are lower than delay differences in all four\n    rats (corrected ranksum p < 0.05), the NF-control mixed model gives p < 0.05, and the median\n    difference is positive on delay and control trials.\n- id: fig2s1f-control-rate-increase\n  statement: In the control cohort, SWR rate increased substantially from the pre-reward to the\n    post-reward period at the center ports.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 6; Figure 2-figure supplement 1F\n  quote: Relative to the pre-reward period, SWR rates were maintained at a high level during\n    neurofeedback trials, while they increased substantially during delay and control trials\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: For each control rat, the per-trial post-reward rate minus pre-reward rate, over\n    the trials of control-cohort-trial-counts (dfs_rips_vsctrlrats.m part 11). The paper reports\n    no test on the control cohort alone; \"substantially\" is not quantified. Reproduced when the\n    median and the mean of the difference are positive in all four control rats; partially\n    reproduced in three. The per-rat median and mean differences are reported.\n- id: fig2b-control-timecourse\n  statement: Control cohort subjects rarely generated SWRs in the pre-reward period and had much\n    higher SWR rates after reward delivery.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 4; Figure 2B, bottom row\n  quote: subjects in the control cohort rarely generated SWRs during the pre-reward period but\n    showed much higher SWR rates than the manipulation cohort after reward delivery\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Rate in 0.5 s bins from -20 to 20 s around reward delivery, each trial's SWR times\n    from center port entry to exit, mean over trials that cover the bin, bins with more than 100\n    contributing trials (Methods, Timewise SWR rate quantification; dfs_rips_vsctrlrats.m part 5).\n    The comparison with the manipulation cohort is in fig2b-manipulation-timecourse. Reproduced\n    when, in all four control rats, the mean over the valid post-reward bins exceeds the mean\n    over the valid pre-reward bins; partially reproduced in three. The ratio of the two means\n    is reported, as the paper does not quantify \"much higher\".\n- id: fig2b-manipulation-timecourse\n  statement: Manipulation cohort subjects showed high, stable SWR rates before reward delivery,\n    higher on NF than on delay trials, while control subjects had much higher rates than the\n    manipulation cohort after reward delivery.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 4; Figure 2B\n  quote: Subjects in the manipulation cohort all showed high, stable SWR rates before reward\n    delivery, with neurofeedback trials showing higher SWR rate than delay trials\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig2b-control-timecourse\n  criterion: Binned rates as in fig2b-control-timecourse, trigger SWR excluded on NF trials\n    (Figure 2B legend). Reproduced when, in all four manipulation rats, the NF curve lies above\n    the delay curve in most valid pre-reward bins, and the control rats' mean over the first 5 s\n    after reward exceeds the manipulation rats' mean over the same bins on both trial types. The\n    5 s window is a choice made here (the paper names none); the full valid post-reward range is\n    shown as a variant.\n- id: fig2c-combined-rate\n  statement: Over the pre- and post-reward periods combined, NF trials still had higher SWR rates\n    than delay trials, but neither trial type differed from the control cohort.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 6; Figure 2C, right\n  quote: the neurofeedback trials still showed higher SWR rates than delay trials within the\n    manipulation cohort, but the differences between each trial type and the control cohort were\n    not significant\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 3.324e-64\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 3.136e-40\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 2.996e-69\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 9.066e-50\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.237\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.504\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Per-trial rate over pre plus post (total count over total duration,\n    dfs_rips_vsctrlrats.m part 4), tests as in the header. Reproduced when all four corrected\n    ranksums give p < 0.05 with NF higher and neither mixed model gives p < 0.05.\n- id: fig2d-swr-counts\n  statement: SWR counts matched the rates before reward, but after reward NF trials had fewer\n    SWRs than delay trials and both had far fewer than control trials; over the whole port time\n    the cohorts did not differ.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 7; Figure 2D\n  quote: neurofeedback trials contained fewer SWRs than delay trials, and both trial types\n    contained far fewer SWRs post-reward than trials from the control cohort\n  statistics:\n  - about: pre-reward, manipulation NF against control\n    test: Poisson mixed-effects model\n    p: 6.790e-7\n  - about: pre-reward, manipulation delay against control\n    test: Poisson mixed-effects model\n    p: 0.0018\n  - about: post-reward, NF against delay, rat1\n    test: ranksum\n    p: 1.797e-137\n    corrected: Benjamini-Hochberg\n  - about: post-reward, NF against delay, rat2\n    test: ranksum\n    p: 6.100e-10\n    corrected: Benjamini-Hochberg\n  - about: post-reward, NF against delay, rat3\n    test: ranksum\n    p: 6.688e-13\n    corrected: Benjamini-Hochberg\n  - about: post-reward, NF against delay, rat4\n    test: ranksum\n    p: 2.152e-130\n    corrected: Benjamini-Hochberg\n  - about: post-reward, manipulation NF against control\n    test: Poisson mixed-effects model\n    p: 2.361e-12\n  - about: post-reward, manipulation delay against control\n    test: Poisson mixed-effects model\n    p: 5.820e-9\n  - about: pre plus post, manipulation NF against control\n    test: Poisson mixed-effects model\n    p: 0.366\n  - about: pre plus post, manipulation delay against control\n    test: Poisson mixed-effects model\n    p: 0.299\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Per-trial counts (dfs_rips_vsctrlrats.m parts 1, 2 and 4), Poisson mixed models and\n    ranksums as in the header. Reproduced when the post-reward ranksums give p < 0.05 with delay\n    higher in all four rats, both post-reward mixed models give p < 0.05 with control higher, both\n    pre-reward mixed models give p < 0.05 with manipulation higher, and neither pre plus post\n    mixed model gives p < 0.05.\n- id: fig2e-postreward-dwell\n  statement: Post-reward dwell time was slightly but significantly shorter on NF than on delay\n    trials, and manipulation subjects stayed at the port about half as long as control subjects.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraphs 7 and 8; Figure 2E\n  quote: subjects in the manipulation cohort remained at the port for approximately half as long as\n    subjects in the control cohort\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 1.397e-23\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 8.588e-49\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 6.180e-4\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 7.127e-257\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 4.075e-18\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 1.835e-18\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-cohort-trial-counts\n  expected:\n    quantity: manipulation over control post-reward dwell time, each trial type\n    value: 0.5\n    tolerance: 0.1\n  criterion: Per-trial post-reward duration, RWend to leaveRW (dfs_rips_vsctrlrats.m part 3),\n    tests as in the header. The ratio is that of the code's inset means of per-rat medians\n    (NF over control and delay over control); as a variant the ratio of means of per-trial\n    durations. Tolerance 0.1 for \"approximately half\" (0.4 to 0.6). Reproduced when all four\n    corrected ranksums give p < 0.05 with NF shorter, both mixed models give p < 0.05 with control\n    longer, and both ratios are within tolerance under one reading.\n- id: fig2s1h-control-dwell-increases\n  statement: In the control cohort, the time spent at the center port after reward delivery\n    tended to increase as subjects gained experience with the task.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 8; Figure 2-figure supplement 1H\n  quote: For the control cohort, the amount of time spent post reward delivery at the center well\n    tends to increase as subjects gain more experience with the task\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Per control rat, the mean post-reward duration of each epoch's trials, against the\n    epoch's order (1 to N over the rat's selected epochs in chronological order), Pearson\n    correlation (dfs_rips_vsctrlrats.m part 10, which prints r squared and p; the sign is that of\n    r). The paper reports no statistic. Reproduced when r is positive in all four rats; partially\n    reproduced in three. Each rat's r and p are reported.\n- id: fig2s1g-no-refractory\n  statement: The slightly lower post-reward SWR rate on NF trials is not explained by a refractory\n    period after the trigger SWR; SWR rate after suprathreshold events on delay trials shows no\n    extended suppression.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 6; Figure 2-figure supplement 1G\n  quote: shows no extended suppression of SWR rate following suprathreshold events\n  data: elsewhere\n  where: DANDI 000629\n  criterion: Delay trials with an online suprathreshold event in the pre-reward period and at\n    least 2 s left before reward; SWR rate in 0.5 s bins from 0 to 10 s after the largest SWR of\n    the trial, bins with more than 10 trials (Figure 2-figure supplement 1G legend;\n    dfs_rips_vsctrlrats.m part 9). \"Extended suppression\" is not defined by the paper. Readings\n    (a) the rate in the 0.5 to 1 s bin is at least half the mean rate over 1 to 2 s; (b) the\n    rate over 0.5 to 2 s is at least half the trials' mean pre-reward rate. Reproduced when all\n    four rats meet one reading.\n- id: fig3a-speed-below-immobility\n  statement: Mean head speed while nosepoked before reward was below the 4 cm/s immobility cutoff\n    for all trial types, and slightly but significantly lower on NF trials than on delay and\n    control trials.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 10; Figure 3A\n  quote: The mean speeds of the head-mounted LEDs while the subjects were nosepoked were below our\n    cutoff for immobility (4 cm/s) for all trial types\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 2.447e-223\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 2.760e-85\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 3.247e-80\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 9.077e-36\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 1.260e-7\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 1.121e-4\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig3a-control-speed\n  criterion: Per-trial mean speed over the pre-reward period (header, Speed;\n    dfs_rips_vsctrlrats.m part 7), tests as in the header. Reproduced when every rat and trial\n    type is below 4 cm/s under a reading of fig3a-control-speed, all four corrected ranksums give\n    p < 0.05 with NF slower, and the NF-control mixed model gives p < 0.05 with NF slower.\n- id: fig3a-control-speed\n  statement: In the control cohort, mean head speed during the pre-reward nosepoke was below the\n    4 cm/s immobility cutoff.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 10; Figure 3A\n  quote: The mean speeds of the head-mounted LEDs while the subjects were nosepoked were below our\n    cutoff for immobility (4 cm/s) for all trial types\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Per-trial mean of the smoothed head speed over the pre-reward period\n    (dfa_ripquantpertrial_allphase_NF.m, meanvel). Open - the smoothing of the speed is done\n    upstream and the \"mean speed\" of a rat can be read as (a) the median over trials of the\n    per-trial mean (the box plot centre) or (b) the mean over trials; and the speed as (i) the\n    speed the dandiset provides for the head position or (ii) the speed computed from the head\n    LED position with a standard Gaussian smoothing, named in the notebook. Reproduced when all\n    four control rats are below 4 cm/s under one reading of each pair; the values under every\n    reading are reported.\n- id: fig3bc-speed-matched-rates\n  statement: The quartile of NF trials with the highest mean speeds still had higher pre-reward\n    SWR rates than the slowest quartiles of delay and control trials, so movement does not\n    explain the increase.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 10; Figure 3B and C\n  quote: Even with much higher mean speeds ( Figure 3B ), the neurofeedback trials showed higher\n    SWR rates than control and delay trials ( Figure 3C )\n  statistics:\n  - about: SWR rate, NF against delay, rat1\n    test: ranksum\n    p: 3.923e-11\n    corrected: Benjamini-Hochberg\n  - about: SWR rate, NF against delay, rat2\n    test: ranksum\n    p: 1.155e-8\n    corrected: Benjamini-Hochberg\n  - about: SWR rate, NF against delay, rat3\n    test: ranksum\n    p: 1.902e-18\n    corrected: Benjamini-Hochberg\n  - about: SWR rate, NF against delay, rat4\n    test: ranksum\n    p: 5.081e-6\n    corrected: Benjamini-Hochberg\n  - about: SWR rate, manipulation NF against control\n    test: linear mixed-effects model\n    p: 1.019e-6\n  - about: SWR rate, manipulation delay against control\n    test: linear mixed-effects model\n    p: 7.958e-3\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig3a-speed-below-immobility\n  criterion: Per rat, NF trials with mean speed above their 75th percentile; delay trials, and\n    control trials, below their 25th percentile (dfs_rips_vsctrlrats.m part 8); pre-reward rates\n    and tests as in the header. Expected subset sizes 473, 171, 289 and 400 NF, 505, 160, 300 and\n    388 delay, 624, 794, 423 and 913 control trials (Figure 3B legend). Reproduced when all four\n    corrected ranksums and the NF-control mixed model give p < 0.05 with NF higher.\n- id: trialwise-pre-post-correlation\n  statement: Across single trials, pre-reward and post-reward SWR counts were only weakly\n    correlated, positively in some manipulation subjects and negatively in others.\n  source: Results, Neurofeedback training increases SWR rate during the targeted interval,\n    paragraph 11\n  quote: the correlation coefficients between pre-reward and post-reward SWR counts were positive in\n    some subjects and negative in others, and always very small in magnitude\n  statistics:\n  - about: rat1\n    test: correlation\n    statistic: r = -0.084\n    p: 1.47e-7\n  - about: rat2\n    test: correlation\n    statistic: r = 0.130\n    p: 3.84e-6\n  - about: rat3\n    test: correlation\n    statistic: r = 0.118\n    p: 8.60e-9\n  - about: rat4\n    test: correlation\n    statistic: r = -0.061\n    p: 6.01e-4\n  data: elsewhere\n  where: DANDI 000629\n  expected:\n  - quantity: r, rat1\n    value: -0.084\n    tolerance: 0.0084\n  - quantity: r, rat2\n    value: 0.130\n    tolerance: 0.013\n  - quantity: r, rat3\n    value: 0.118\n    tolerance: 0.0118\n  - quantity: r, rat4\n    value: -0.061\n    tolerance: 0.0061\n  criterion: Pearson correlation of per-trial pre-reward and post-reward SWR counts. The code\n    (dfs_rips_vsctrlrats.m, unnumbered part after part 11) computes it per epoch, epochs with more\n    than 10 trials of each type, and for NF, delay and both trial types; the single r and p per\n    rat in the text imply a pooled value. Readings (a) all trials of both types pooled over\n    epochs; (b) NF trials pooled; (c) the median of the per-epoch r over both types. Reproduced\n    when every |r| is below 0.2 with the signs of the paper under one reading, and the four r\n    values are within tolerance under that reading; partially reproduced when the signs and\n    magnitudes hold but the values do not.\n- id: fig4d-fraction-replay-preserved\n  statement: The fraction of pre-reward SWRs that qualified as replay did not differ between the\n    cohorts, nor consistently between NF and delay trials.\n  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 3;\n    Figure 4D\n  quote: there was no difference in the fraction of SWRs that qualified as replay between the two\n    cohorts, and within each manipulation cohort subject, there was no consistent difference\n    between neurofeedback and delay trials\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 0.1813\n    corrected: Benjamini-Hochberg\n    n: 37 epochs\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 0.5978\n    corrected: Benjamini-Hochberg\n    n: 14 epochs\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 0.0273\n    corrected: Benjamini-Hochberg\n    n: 18 epochs\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 0.6738\n    corrected: Benjamini-Hochberg\n    n: 26 epochs\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.5523\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.2098\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-decode-counts\n  criterion: Per epoch, replay SWRs over all decoded SWRs in the pre-reward period\n    (dfs_ripcontent_vsctrlrats.m part 1), replay defined under the two readings of the header\n    (Replay); tests as in the header, on epochs. Requires decoding the dandisets with the\n    clusterless state space decoder of Denovellis et al. 2021 as in Gillespie et al. 2021. A\n    claim of absence judged on the paper's tests. Reproduced when neither mixed model gives\n    p < 0.05 and at most one rat's corrected ranksum gives p < 0.05.\n- id: fig4e-remote-replay-prereward\n  statement: Remote replay rate in the pre-reward period was much higher on NF than on delay\n    trials, and low on control cohort trials.\n  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 4;\n    Figure 4E\n  quote: we find much higher rates of remote replay during the pre-reward period in neurofeedback\n    trials compared to delay trials within the manipulation cohort, and low rates of remote replay\n    during this time in trials from the control cohort\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 6.507e-126\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 9.703e-30\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 2.991e-79\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 6.293e-55\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 9.073e-4\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.4304\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-decode-counts\n  criterion: Per-trial count of remote replay SWRs over pre-reward duration\n    (dfs_ripcontent_vsctrlrats.m part 1), tests as in the header, under the two replay readings.\n    Reproduced when all four corrected ranksums give p < 0.05 with NF higher and the NF-control\n    mixed model gives p < 0.05 with NF higher.\n- id: fig4f-remote-replay-combined\n  statement: Over pre- and post-reward periods combined, remote replay rate did not differ between\n    the cohorts for either trial type, and NF trials had slightly but significantly higher rates\n    than delay trials.\n  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 4;\n    Figure 4F\n  quote: if we consider both the pre-and post-reward periods combined, we find no difference in\n    remote replay rate between the two cohorts for either trial type\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 7.666e-47\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 1.573e-6\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 1.044e-16\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 5.768e-6\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.6644\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.1477\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig4e-remote-replay-prereward\n  criterion: As fig4e-remote-replay-prereward over pre plus post (dfs_ripcontent_vsctrlrats.m\n    part 2). Reproduced when neither mixed model gives p < 0.05 and all four corrected ranksums\n    give p < 0.05 with NF higher.\n- id: fig4g-control-replay-glm\n  statement: In the control cohort, pre-reward remote replay over-represents the previous goal\n    arm, under-represents the immediately previously visited arm and slightly over-represents the\n    upcoming choice arm.\n  source: Figure 4G; Results, Neurofeedback training preserves replay content during SWRs,\n    paragraph 5\n  inferred: Figure 4G plots the control rats' GLM coefficients, and the Results describe the\n    manipulation cohort's pattern as the one \"previously seen in the control cohort\"; no sentence\n    states the control values. The statement reads the pattern of the manipulation cohort\n    sentence onto the control cohort.\n  depends_on:\n  - control-decode-counts\n  criterion: Per control rat, a Poisson GLM (fitglm) of each arm's remote replay count per trial\n    on three binary predictors (previous arm, counting visits during lockouts; future arm; previous\n    goal arm), one row per arm per trial, search and repeat trials from the second goal block on,\n    pre-reward SWRs; fold change exp(beta) with 99% intervals (coefCI(mdl, .01))\n    (Methods, Replay content analysis; dfs_ripcontent_vsctrlrats.m part 3), under the two replay\n    readings. Reproduced when, in all four rats, the previous goal interval lies above 1 and the\n    previous arm interval below 1, and the future arm fold change exceeds 1; partially reproduced\n    when this holds in three rats or the future arm does not exceed 1. Each fold change and\n    interval is reported.\n- id: fig4g-manipulation-replay-glm\n  statement: Within the manipulation cohort, on both NF and delay trials, pre-reward replay\n    over-represented previous goal locations, under-represented the immediately previously visited\n    arm and slightly over-represented the upcoming choice arm, as in the control cohort.\n  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 5;\n    Figure 4G\n  quote: we observed consistently enhanced representation of previous goal locations in replay\n    events during the pre-reward period in both neurofeedback and delay trials within the\n    manipulation cohort\n  data: elsewhere\n  where: DANDI 000629\n  depends_on:\n  - fig4g-control-replay-glm\n  criterion: As fig4g-control-replay-glm, separately for NF and delay trials of each manipulation\n    rat (expected trial counts 1661, 392, 866 and 1281 NF and 1705, 367, 894 and 1213 delay,\n    Figure 4G legend). Reproduced when the previous goal interval lies above 1 and the previous\n    arm interval below 1 in all eight rat and trial type fits, and the future arm fold change\n    exceeds 1 in most.\n- id: fig4s1-replay-glm-pre-post\n  statement: The replay GLM results are unchanged when replay during both pre- and post-reward\n    time at the center ports is included.\n  source: Results, Neurofeedback training preserves replay content during SWRs, paragraph 5;\n    Figure 4-figure supplement 1\n  quote: These results also remain unchanged when we analyzed replay events during both pre- and\n    post-reward time at the center ports\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - fig4g-manipulation-replay-glm\n  criterion: As fig4g-control-replay-glm and fig4g-manipulation-replay-glm with pre plus post\n    SWRs (dfs_ripcontent_vsctrlrats.m part 4). Reproduced when every fold change has the same\n    side of 1 as in the pre-reward fits, for all twelve rat and trial type fits. The control\n    cohort part can be run on 000115 alone and is reported separately.\n- id: fig5a-search-efficiency\n  statement: Manipulation subjects showed a slight improvement in search efficiency over control\n    subjects, significant only on delay trials, with no difference between NF and delay trials.\n  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,\n    paragraphs 2 and 3; Figure 5A\n  quote: The manipulation cohort subjects show a slight improvement in search efficiency compared to\n    control subjects, which only reached significance on delay trials\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 0.9562\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 0.7509\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 0.7509\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 0.9562\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.5425\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.0069\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-decode-counts\n  criterion: Per epoch, among search trials (task phase <= 1), the fraction that are not errors\n    (dfs_ripcontent_vsctrlrats.m part 5), tests as in the header on epochs. Reproduced when no\n    corrected ranksum gives p < 0.05, the delay-control mixed model gives p < 0.05 with the\n    manipulation cohort higher, and the NF-control mixed model does not.\n- id: fig5s1-control-search-efficiency-increases\n  statement: In the control cohort, search efficiency tends to increase over behavioral epochs.\n  source: Figure 5-figure supplement 1; Results, Neurofeedback does not alter behavioral\n    performance in a trial-by-trial manner, paragraph 2\n  quote: For the control cohort, search efficiency tends to increase over behavioral epochs\n  depends_on:\n  - control-decode-counts\n  criterion: Per control rat, each epoch's fraction of search trials (task phase <= 1) that are\n    not errors (fractional phase below 0.85), against the epoch's order over the selected epochs\n    (gooddecode epochs, as the figure is made from the content analysis output), Pearson\n    correlation (dfs_ripcontent_vsctrlrats.m part 5, which prints r squared and p). The paper\n    reports no statistic; the text calls it \"a subtle but consistent increase\". Reproduced when r\n    is positive in all four rats; partially reproduced in three. As a variant, the epochs of\n    control-cohort-trial-counts.\n- id: fig5b-redundant-search-balanced\n  statement: Redundant search trials were not biased toward either trial type; NF trials made up\n    about half of them in each subject.\n  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,\n    paragraph 3; Figure 5B\n  quote: neurofeedback trials accounted for approximately half of redundant search trials for each\n    subject\n  statistics:\n  - about: rat1\n    test: two-sided sign test against 0.5\n    p: 0.1102\n    n: 37 epochs\n  - about: rat2\n    test: two-sided sign test against 0.5\n    p: 0.2668\n    n: 14 epochs\n  - about: rat3\n    test: two-sided sign test against 0.5\n    p: 1\n    n: 18 epochs\n  - about: rat4\n    test: two-sided sign test against 0.5\n    p: 1\n    n: 26 epochs\n  data: elsewhere\n  where: DANDI 000629\n  criterion: Per epoch, the fraction of redundant search trials (search error trials) that are NF\n    trials; sign test against 0.5 (dfs_ripcontent_vsctrlrats.m part 5). A claim of absence judged\n    on the paper's test. Reproduced when no rat gives p < 0.05.\n- id: fig5c-repeat-accuracy-unchanged\n  statement: On repeat trials the fraction of correct goal visits did not differ between the\n    cohorts or between NF and delay trials.\n  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,\n    paragraph 4; Figure 5C\n  quote: We also saw no difference between the two cohorts or between neurofeedback and delay trials\n    on this measure\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 0.7202\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 0.7202\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 0.8123\n    corrected: Benjamini-Hochberg\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 0.7202\n    corrected: Benjamini-Hochberg\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 0.6946\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 0.2857\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-decode-counts\n  criterion: Per epoch, among repeat trials (task phase > 1), the fraction that are not errors\n    (dfs_ripcontent_vsctrlrats.m part 5); tests as in the header on epochs. A claim of absence\n    judged on the paper's tests. Reproduced when no test gives p < 0.05.\n- id: fig5d-repeat-errors-balanced\n  statement: Within the manipulation cohort, repeat error trials were equally distributed between\n    NF and delay trials.\n  source: Results, Neurofeedback does not alter behavioral performance in a trial-by-trial manner,\n    paragraph 4; Figure 5D\n  quote: error trials, when subjects do not choose to visit a known goal arm, were equally\n    distributed between neurofeedback and delay trials\n  statistics:\n  - about: rat1\n    test: two-sided sign test\n    p: 0.3770\n  - about: rat2\n    test: two-sided sign test\n    p: 0.7744\n  - about: rat3\n    test: two-sided sign test\n    p: 1\n  - about: rat4\n    test: two-sided sign test\n    p: 0.0227\n  data: elsewhere\n  where: DANDI 000629\n  criterion: Per epoch, the fraction of repeat error trials that are NF trials; sign test against\n    0.5 (dfs_ripcontent_vsctrlrats.m part 5). The paper states equality while one rat's\n    uncorrected p is 0.0227. Judged on the paper's test as printed. Reproduced when the same\n    pattern holds, at most one rat with p < 0.05; the fractions are reported.\n- id: fig1s1c-prereward-dwell-matched\n  statement: Time spent at the center ports before reward was approximately matched between NF\n    and delay trials by the yoked delay design.\n  source: Results, A neurofeedback paradigm to promote SWRs, paragraph 3; Figure 1-figure\n    supplement 1C\n  quote: such that the amount of time spent waiting at each of the center ports was approximately\n    matched\n  statistics:\n  - about: NF against delay, rat1\n    test: ranksum\n    p: 0.228\n  - about: NF against delay, rat2\n    test: ranksum\n    p: 0.690\n  - about: NF against delay, rat3\n    test: ranksum\n    p: 0.005\n  - about: NF against delay, rat4\n    test: ranksum\n    p: 0.002\n  - about: manipulation NF against control\n    test: linear mixed-effects model\n    p: 2.936e-9\n  - about: manipulation delay against control\n    test: linear mixed-effects model\n    p: 2.178e-5\n  data: elsewhere\n  where: DANDI 000629 (manipulation cohort); the control cohort is in 000115\n  depends_on:\n  - control-cohort-trial-counts\n  criterion: Per-trial pre-reward duration, RWstart to RWend (dfs_rips_vsctrlrats.m part 6).\n    \"Approximately matched\" is not quantified; the paper's own tests find differences in two\n    rats. Reproduced when the per-rat median NF and delay durations differ by less than 10% in\n    all four rats (a threshold chosen here, as the paper gives none), with the ranksum and\n    mixed model p-values reported.\n"
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/claims_check.py claims/gillespie-2024.yaml paper/10.7554-elife.90944.txt 2>&1 | tail -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  grep -nE "^\s+[^#].*: .*: " claims/gillespie-2024.yaml; grep -nE "^\s{4,}[^-#].*: " claims/gillespie-2024.yaml | grep -vE "^\S+:\s+(quantity|value|tolerance|unit|about|test|p|corrected|n|statistic|p_relation): " | head; grep -n "—\|rather" claims/gillespie-2024.yaml
+cd $TMPDIR/code/Gillespie_Neuron_2021; cat utilities/label_trial_interval.m; echo =======; cat dfa_makeFFripdecodes.m; echo ======; cat dfs_makeFFripdecodes.m | head -90; ls -R . | grep -v '.git' | head -60; grep -rn "valid_states\|max_state\|arm_prop\|0\.8\|\.8;" --include=*.m --include=*.py --include=*.md . | cut -c1-200 | head -30
 ```
 
 ```
-(Bash completed with no output)
+function trial_interval = label_trial_interval(trials, valtrials);
+% 0 = forage
+% -.2 = forage "error" - repeat an unrewarded arm. 
+% integer = rewarded, value indicates amount of goal experience
+% .5 = neighbor error
+% .3 = oldgoal error
+% .8 = other error
+% .9 = final trial of the contingency when he goes to goal and doesn't receive reward
+
+valoutersgoals = [trials.outerwell(valtrials),trials.goalwell(valtrials)];
+goalbounds = [0; 1+find(diff(valoutersgoals(:,2))~=0); sum(valtrials)];
+goals =valoutersgoals(logical([1; diff(valoutersgoals(:,2))~=0]),2);
+typetmp = [];
+for g = 1:length(goals)
+    gtrials = valoutersgoals(goalbounds(g)+1:goalbounds(g+1),:);
+    gtrials = [gtrials, gtrials(:,1)==gtrials(:,2)]; % add success indicator
+    tmp = [];
+    % assign reward interval (integers) and error types (.5=neighbor, .3=oldgoal, .8=other, .9=final trial of contingency)
+    for gg = 1:size(gtrials,1)
+       
+[... 306 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n " - " claims/gillespie-2024.yaml
+cd $TMPDIR/code; grep -n "consens\|baseline\|sqrt\|nstd\|std(\|smooth" Gillespie_eLife_2024/plotrawexampletraces.m Gillespie_eLife_2024/onlineripenvelope.m Gillespie_eLife_2024/dfs_positionvariance.m Gillespie_eLife_2024/dfa_positionvariance.m | cut -c1-220; sed -n 1,60p Gillespie_eLife_2024/plotrawexampletraces.m | cut -c1-200; grep -n "coneOfcurr\|data(:,9)\|veloc" -r Gillespie_Neuron_2021 --include=*.m --include=*.py --include=*.md| cut -c1-180 | head -20
 ```
 
 ```
-20:#   - Control cohort (rats jaq, roquefort, despereaux and montague, in that order in every legend
-24:#   - Manipulation (neurofeedback) cohort (remy, gus, bernard and fievel, rat1 to rat4): one center
-44:#   - Epochs (dfs_rips_vsctrlrats.m). Control cohort, Figures 2 and 3 and their supplements:
-48:#   - Trials (dfa_ripquantpertrial_allphase_NF.m): trials with no lockout and leavehome > 0, or with
-53:#   - SWRs: offline consensus detection as in the Methods (150 to 250 Hz, squared, summed over CA1
-58:#   - Speed: the per-trial mean of the position structure's smoothed velocity (column 9) over the
-60:#   - Within-subject NF against delay: Wilcoxon rank-sum per rat, Benjamini-Hochberg over the four
-66:#   - Replay (dfa_ripcontent_nf.m, dfs_ripcontent_vsctrlrats.m): an SWR is replay when its
-72:#   - Task phase of a trial: label_trial_interval.m of Gillespie et al. 2021 (search trials have
-91:  - quantity: jaq trials
-94:  - quantity: roquefort trials
-97:  - quantity: despereaux trials
-100:  - quantity: montague trials
-118:  - quantity: jaq epochs
-121:  - quantity: roquefort epochs
-124:  - quantity: despereaux epochs
-127:  - quantity: montague epochs
-130:  - quantity: jaq trials, Figure 4E
-133:  - quantity: roquefort trials, Figure 4E
-136:  - quantity: despereaux trials, Figure 4E
-[... 152 more lines not kept]
+Gillespie_eLife_2024/plotrawexampletraces.m:101:    tetsd = std(double(abs(ripfilt{day}{ep}{tets(t)}.data(moveinds))));
+Gillespie_eLife_2024/plotrawexampletraces.m:112:thresh = rips{day}{ep}{1}.baseline + detectthresh*rips{day}{ep}{1}.std;
+Gillespie_eLife_2024/dfa_positionvariance.m:36:                tdata{t}.stdvel=std(pos{d}{e}.data(posinds,9));
+Gillespie_eLife_2024/dfa_positionvariance.m:38:                tdata{t}.std_x=std(pos{d}{e}.data(posinds,2));  % interpolated but NOT smoothed position
+Gillespie_eLife_2024/dfa_positionvariance.m:39:                tdata{t}.std_y=std(pos{d}{e}.data(posinds,3));
+%% visualize raw data
+
+animal = 'despereaux'; %d8_2_t27
+%animal = 'roquefort'; %d15_e2_t25
+%animal = 'remy'; %d23 e2 t26
+%animal = 'bernard';
+
+destdir = '/cumulus/anna/despereaux/filterframework/';
+Fs = 1500;
+fps = 30;
+day = 8;
+ep = 2;
+%tets = [24]; %20
+task = loaddatastruct(destdir,animal,'task');
+tetinfo = loaddatastruct(destdir,animal,'tetinfo');
+[... 66 more lines not kept]
 ```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "only \"2 sd above the behavioral epoch mean\" -" claims/gillespie-2024.yaml; sed -i 's/meanvel). Open - the smoothing/meanvel). Open, as the smoothing/; s/say only "2 sd above the behavioral epoch mean" -$/say only "2 sd above the behavioral epoch mean";/' claims/gillespie-2024.yaml; grep -n "epoch mean\"\|Open, as the smoothing" claims/gillespie-2024.yaml; python tools/claims_check.py claims/gillespie-2024.yaml paper/10.7554-elife.90944.txt 2>&1 | tail -1
-```
-
-Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-I wrote `claims/gillespie-2024.yaml` and did not commit it. The quote checker passes on every quote. It still lists 6 "problems": p-values the paper prints with trailing zeros (for example "6.790 × 10 –7"). I found each one in the text by reading.
+The 2021 code settles the replay rule that the current file left open. Before editing, I'll check how other multi-dataset files record an update and handle old checks.
 
-**What I read**
-- The version of record (eLife RP90944, PMC11221834), in `paper/10.7554-elife.90944.txt`. It holds the main text, Methods, and all figure and figure-supplement legends inline. I did not open the PDF.
-- The paper's code: github.com/LorenFrankLab/Gillespie_eLife_2024 at commit ad5801a, the revision the paper cites. Its README map is out of date for Figure 2–figure supplement 1F–H, which I noted in the file.
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import yaml,glob
+for f in sorted(glob.glob('claims/*.yaml')):
+    d=yaml.safe_load(open(f)); ch=d.get('checks') or []
+    if any('datasets' in c for c in d['claims']): print(f,[(str(c['date']),c['ready']) for c in ch])
+E
+grep -lE "pilot-20" claims/*.yaml | head; grep -nE "^#.*([Uu]pdated|[Bb]rought up|[Cc]hanges? (from|since)|earlier (version|file)|What changed)" claims/*.yaml | head -20; grep -n "checks\|claims-check" docs/pipeline.md docs/paper-first.md | head -20; ls tests | head -40
+```
+
+```
+claims/anderson-2025.yaml [('2026-12-25', True)]
+claims/arbabi-2023.yaml [('2026-12-08', True)]
+claims/balakrishnan-2025.yaml [('2026-12-25', True)]
+claims/bjerke-2021.yaml [('2026-12-27', True)]
+claims/carrier-2026.yaml [('2026-11-25', True)]
+claims/chowdhury-2020.yaml [('2026-12-27', True)]
+claims/costabile-2023.yaml [('2026-11-25', True)]
+claims/domhof-2021.yaml [('2026-12-15', True)]
+claims/du-2026.yaml [('2026-11-21', True)]
+claims/fujisawa-2008.yaml [('2026-11-15', True)]
+claims/gao-2018.yaml [('2026-11-14', True)]
+claims/garcia-2025.yaml [('2026-12-09', True)]
+claims/grosmark-2016.yaml [('2026-11-25', True)]
+claims/hires-2015.yaml [('2026-10-21', True), ('2026-12-14', True)]
+claims/howard-2022.yaml [('2026-12-25', True)]
+claims/jacobsen-2022.yaml [('2026-11-15', True), ('2026-12-17', True)]
+claims/kim-2022.yaml [('2026-11-10', True)]
+claims/kim-2023.yaml [('2026-12-09', True)]
+claims/meng-2026.yaml [('2026-12-27', True)]
+claims/modi-2019.yaml [('2026-12-15', True)]
+[... 58 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,16p claims/jacobsen-2022.yaml; tail -25 claims/jacobsen-2022.yaml | cut -c1-200; echo; echo =====; sed -n 1,24p claims/chowdhury-2020.yaml; grep -n -A6 "^checks" claims/chowdhury-2020.yaml | cut -c1-200; time python tools/claims_check.py claims/gillespie-2024.yaml paper/10.7554-elife.90944.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/w && cat > $TMPDIR/w/up.py <<'EOF'
+import re,textwrap,sys
+P='claims/gillespie-2024.yaml'
+src=open(P).read()
+body=src[src.index('schema_version: 2'):]
+head='''# Claims for Gillespie, Astudillo Maya, Denovellis, Desse & Frank (2024), "Neurofeedback training
+# can modulate task-relevant memory replay rate in rats", eLife 12, RP90944,
+# doi:10.7554/elife.90944, tested on DANDI:000629 (neurofeedback cohort) and DANDI:000115 (control
+# cohort).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-28,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader). It brings the file of
+# 2026-11-26 (pilot-19, read for 000115 alone) up to that protocol and keeps all of its claim ids.
+#
+# Text read. The version of record (eLife RP90944, PMC11221834), paper/10.7554-elife.90944.txt, with
+# main text, Methods, the legends of Figures 1 to 5 and of all figure supplements (inline), the eLife
+# assessment, public reviews and author response. The paper has no other supplement on which a result
+# rests. No PDF was supplied, so no value was read from a figure. The author response is not used for
+# claims.
+#
+# Seen of the datasets: titles, descriptions and version numbers. No file list, file or data was
+# opened. The open question in questions/gillespie-2024.yaml (on fig1s1c-prereward-dwell-matched)
+# was seen, and it quotes one measured value; see that claim. The earlier attempt was not read.
+#
+# What changed from the file of 2026-11-26.
+#   - Datasets. Every claim now names its datasets. The manipulation cohort's claims were "data
+#     elsewhere" and are now claims on 000629, alone or with 000115.
+#   - Replay. The rule was left as two readings (0.8 probability, or max_state "computed upstream").
+#     The code that computes max_state is public (Gillespie_Neuron_2021) and uses the 0.8 threshold,
+#     so there is one rule. "Remote" is now defined, with the strict majority as a variant.
+#   - SWR threshold. The mean and sd over immobile times is no longer a reading that can decide a
+#     claim, as the Methods say "behavioral epoch mean"; it is a variant.
+#   - Limits that no source gives are gone from fig2s1a, fig2s1b, fig2b-manipulation-timecourse,
+#     fig2s1g, trialwise-pre-post-correlation and fig4g-manipulation-replay-glm. Each now uses a
+#     measure or limit cited from the paper or its code, or names its readings.
+#   - fig2s1b and fig2s1d follow the Methods and the code in detail, with their differences named.
+#   - Figure 5 claims define search, redundant, repeat and error trials from the Results and
+#     label_trial_interval.m.
+#   - New claim, trialwise-rate-dwell-correlation (it was listed as missing by the last check).
+#   - The check of 2026-11-26 at the end is of the earlier file; this one awaits its own.
+#
+# Data the paper used. Eight male Long-Evans rats in two cohorts, each implanted with 30 tetrodes
+# in dorsal CA1, performing the same spatial memory task. A trial starts with a nosepoke at the
+# home port, then a nosepoke held at whichever of two center ports lights until a tone and small
+# reward (the "pre-reward" period, reward delivery, then the "post-reward" period until the rat
+# leaves the port), then a visit to one of eight arms, one of which (the goal) gives a large
+# reward; the goal changes after a number of rewards. A departure from this order gives a timeout
+# (lockout).
+#   - Control cohort, 000115 (rats jaq, roquefort, despereaux and montague, in that order in every
+#     legend according to the code). Both center ports impose a random delay. These are the rats of
+#     Gillespie et al. 2021. The paper uses "trials from all days of reliable post-implant task
+#     performance". 2490, 2629, 2027 and 3021 trials (Figure 2C).
+#   - Manipulation (neurofeedback) cohort, 000629 (remy, gus, bernard and fievel, rat1 to rat4). One
+#     center port is the neurofeedback (NF) port, where reward follows the first online-detected
+#     suprathreshold SWR; the other is a delay port whose delay is drawn from the 8 previous NF
+#     latencies. Which port is which is counterbalanced over rats. The online threshold rises over
+#     14 to 20 days from 4 sd to 16 to 20 sd and then stays at its maximum for 7 to 10 days, the
+#     "stable period". Only that period is analysed, except in Figure 2-figure supplement 1A and B.
+#     1892, 684, 1157 and 1602 NF trials and 2022, 640, 1201 and 1552 delay trials (Figure 2C); 37,
+#     14, 18 and 26 epochs (Figures 4D and 5).
+# Measured variables: CA1 LFP and spike marks (30 kHz), online SWR trigger times, port beam breaks,
+# reward delivery, head LED position. Processed outputs are on figshare
+# (doi:10.6084/m9.figshare.24919590.v1); no claim relies on them.
+#
+# Code read.
+#   - github.com/LorenFrankLab/Gillespie_eLife_2024, commit ad5801a28a0cf2a0ea97a1e25328db1c8376086c
+#     (the head, and the revision the paper cites). MATLAB scripts in the Frank lab filter framework.
+#     The README maps figure panels to script parts; for Figure 2-figure supplement 1F to H it is out
+#     of date (dfs_rips_vsctrlrats.m part 11 makes 1F, part 9 makes 1G, part 10 makes 1H).
+#   - github.com/LorenFrankLab/Gillespie_Neuron_2021, commit
+#     48108d8d76084ac07e93f0280023eec41ebeb316, the code of the study whose decoder and trial labels
+#     the Methods say were used unchanged. It holds label_trial_interval.m and
+#     dfa_makeFFripdecodes.m, which the 2024 code needs.
+#   - filterframework_shared and trodes2ff_shared, which the README names and which hold the SWR
+#     detector, the position processing and the trial parser, are not public.
+#
+# Shared methods, used by the criteria below.
+#   - Epochs. Control cohort, Figures 2 and 3 and their supplements, run epochs with ripthresh 0,
+#     environment "goal" and forageassist 0 (dfs_rips_vsctrlrats.m). Figures 4 and 5, the same with
+#     gooddecode 1 (dfs_ripcontent_vsctrlrats.m). Manipulation cohort, cond_phase "plateau" and
+#     environment "goal"; Figures 4 and 5, "plateau" and gooddecode 1. These flags are in the
+#     authors' task structures. Open, if the files do not carry them, which epochs are the stable
+#     period. Readings (a) every epoch from the first day at the rat's maximum online threshold on
+#     (Methods, Online SWR detection; Figure 1-figure supplement 1E), (b) the last 7 to 10 days of
+#     neurofeedback training (Methods). The trial and epoch counts above say which holds.
+#   - Trials (dfa_ripquantpertrial_allphase_NF.m). Trials with no lockout and leavehome > 0, or with
+#     a successful center port visit followed by a lockout; trials with no pre-reward time are
+#     dropped. Pre-reward period from center port entry (RWstart) to reward delivery (RWend);
+#     post-reward period from RWend to leaving the port (leaveRW). Control trials are of both ports
+#     (type >= 1); manipulation type 1 is NF, type 2 delay.
+#   - SWRs (Methods, Offline SWR detection). LFP of all CA1 cell layer tetrodes filtered at 150 to
+#     250 Hz, squared, summed over tetrodes, smoothed with a 4 ms sd gaussian, square root; events 2
+#     sd above the behavioral epoch mean for at least 15 ms, start and end where the trace crosses
+#     the epoch mean. Size is the peak in sd. The code keeps SWRs whose start and end both fall in
+#     immobility (head speed below 4 cm/s, no buffer). An SWR belongs to a period when its start
+#     falls in it. Rate per trial is count over period duration. Variants, never deciding, are the
+#     median across tetrodes (Figure 1-figure supplement 1A legend, against the Methods' sum), and
+#     the mean and sd over immobile times. Open, as only "smoothed" is said (Figure 3A legend), the
+#     smoothing of the head speed; see fig3a-control-speed.
+#   - Excluding suprathreshold events (Methods, SWR size quantification; excltrigger 1 in
+#     dfa_ripquantpertrial_allphase_NF.m). Every offline SWR that contains an online trigger time is
+#     removed, on NF and on delay trials.
+#   - Tests. Within a rat, NF against delay by Wilcoxon rank-sum, Benjamini-Hochberg over the four
+#     rats (fdr_bh). Cohort comparisons (allrat_lmeplot.m) are two separate models, control trials
+#     with NF trials and control trials with delay trials, Variable ~ Cohort + (1|Indiv), linear for
+#     rates, durations, sizes and fractions, Poisson for counts; the p-value is that of the Cohort
+#     fixed effect. The inset ratio is the ratio of the means over rats of each rat's median.
+#   - Decoding (Methods, Clusterless decoding). The state space decoder of Denovellis et al. 2021 on
+#     CA1 spike marks, 5 cm position bins, 2 ms time bins, encoding model from times above 4 cm/s, a
+#     continuous and a fragmented movement state.
+#   - Replay (Methods, Replay content analysis; dfa_makeFFripdecodes.m; dfs_ripcontent_vsctrlrats.m,
+#     contentthresh .3). For each SWR, count the time bins in which each movement state has
+#     probability above 0.8. The SWR is replay (interpretable) when the continuous state has the
+#     most such bins, and at least one, and when at least 30% of the posterior summed over the event
+#     is in one maze segment (the box or one of 8 arms). The Methods say only "during the event";
+#     the 2021 code settles how the bins are counted. It is local when the segment with the largest
+#     share is the rat's own (the box, at the center ports) and remote when it is an arm. The Methods
+#     say "majority"; the code takes the largest share. Variants, never deciding, are any one
+#     continuous bin above 0.8 (valid_states) and remote as less than half the posterior in the box.
+#   - Goals and trial kinds (Results, Neurofeedback does not alter behavioral performance;
+#     label_trial_interval.m), on trials without a lockout. Within a goal block of an epoch, search
+#     trials run up to and including the first rewarded visit to the goal (phase <= 1); a search
+#     trial is redundant when its arm was already visited in that block. Repeat trials follow (phase
+#     > 1); a repeat trial is an error when the arm is not the goal. A visit to the goal that is
+#     unrewarded because the goal has just changed is not an error (phase fraction .9).
+# Details none of the sources fix are named as open in the criteria.
+#
+# A discrepancy no claim rests on. The trigger delay is 75, 100, 50 and 50 ms for rat1 to rat4 in the
+# Methods and in the code (ratoffset), and 100, 50, 75 and 75 ms in the Figure 1-figure supplement 1B
+# legend.
+'''
+i=body.index('checks:\n'); claims,checks=body[:i],body[i:]
+parts=re.split(r'(?m)^(?=- id: )',claims)
+pre,blocks=parts[0],parts[1:]
+def fmt(k,t):
+    t=' '.join(t.split()); assert ': ' not in t and ' #' not in t,(k,t)
+    return textwrap.fill(f'{k}: {t}',98,initial_indent='  ',subsequent_indent='    ',break_long_words=False,break_on_hyphens=False)+'\n'
+C={}
+C['fig2s1c-control-prereward-swr-counts']='''SWRs detected and assigned as in the header (SWRs, Trials), summed over
+the trials of control-cohort-trial-counts (dfs_rips_vsctrlrats_excltrig.m part 2). The Methods fix the threshold, "2 sd
+above the behavioral epoch mean"; the variants of the header, and SWR detections the dandiset may hold, are shown and do
+not decide. Reproduced when all four counts are within tolerance; partially reproduced when at least two are.'''
+C['fig2s1a-trigger-size-increase']='''Per rat and epoch, the size (sd) of the trigger SWR, taken as the last SWR before
+reward on each NF trial, over the second half of the epoch's trials (Figure 2-figure supplement 1A legend;
+dfs_rips_timecourse.m part 1). The epoch's value is the mean (legend); the code's median is a variant. Epochs are
+those of the rising threshold, before the stable period (legend); all neurofeedback epochs, as the code takes, are a
+variant. The paper reports no test. "Increasingly" is measured as the paper's code measures change over epochs
+elsewhere, by the Pearson correlation with epoch order (dfs_rips_vsctrlrats.m part 10). Reproduced when r is positive in
+all four rats; partially reproduced in three. Each r and p is reported.'''
+C['fig2s1b-faster-than-predicted']='''Baseline (Methods, Neurofeedback wait time prediction), SWRs at the center ports
+before and after reward in the first ~7 days of pretraining and in early neurofeedback training, binned by size in 1 sd
+bins (dfs_RWsimulation.m part 1), count over total center port time, bins with at least 10 events. For each later
+NF trial, the predicted wait is the inverse of the occurrence rate for the size of its trigger SWR; triggers
+without a valid bin are dropped. Actual and predicted waits are concatenated and smoothed with a 200-trial moving average.
+Open, whether "the occurrence rate calculated for that size" is (a) the rate of that bin (Methods) or (b) the rate of
+events of that size or larger (cumprev in the code); and where early training ends, read as (i) the first 7 days with
+neurofeedback or (ii) the epochs with cond_phase "early", if the files mark them. The code's other
+departures (pre-reward time only, early epochs only, a 100-trial window) are variants. The paper gives no test
+and does not quantify "much faster". Reproduced when, in all four rats, the mean actual wait over the later trials is
+below the mean predicted wait; partially reproduced in three. The ratio of the two, and the fraction of later trials on
+which the smoothed actual wait lies below the prediction, are reported.'''
+C['fig2s1d-twice-events-all-sizes']='''Per epoch, pre-reward SWRs of each trial type binned by size in 1 sd bins from 2 sd,
+divided by the summed pre-reward duration of that type, suprathreshold events excluded; fold change NF over delay in
+bins filled on both types; mean over the epochs that fill the bin, for bins filled in more than 5 epochs
+(dfs_rips_vsctrlrats_excltrig.m part 4; binnedsemcurve.m). "All SWR sizes" are the bins from 2 to 14 sd, the range the
+code plots. The tolerance is wider than 10% because the paper gives a rounded word, "roughly twice"; 1.5 to 2.5 rounds
+to twice. Reproduced when the fold change of every such bin lies in that range for all four rats; partially reproduced
+when it exceeds 1 in every such bin but leaves the range.'''
+C['fig2c-prereward-rate']='''Per-trial pre-reward rate, trigger SWR included (dfs_rips_vsctrlrats.m part 1), tests as in
+the header. The paper does not say how the factor of two is taken. Readings (a) the code's inset ratio (mean over rats of
+per-rat medians, NF over delay), (b) the ratio of means of per-trial rates, (c) the mean of per-rat ratios of medians.
+The tolerance of 0.3 is wider than 10% because the paper gives a rounded word, "approximately twice". Reproduced when all
+four corrected ranksums have p < 0.05 with NF higher, both mixed models give p < 0.05 with the manipulation trials
+higher, and the ratio is within tolerance under one reading; partially reproduced when the tests hold and the ratio does
+not.'''
+C['fig2s1f-rate-change-post-minus-pre']='''Per-trial post-reward minus pre-reward rate (dfs_rips_vsctrlrats.m part 11),
+tests as in the header. The paper does not quantify "substantially" or "maintained"; the comparison between trial types
+is what its tests address. Reproduced when NF differences are lower than delay differences in all four rats (corrected
+ranksum p < 0.05), the NF-control mixed model gives p < 0.05 with NF lower, and each rat's median difference is positive
+on delay and on control trials. The NF medians are reported.'''
+C['fig2b-manipulation-timecourse']='''Rates in 0.5 s bins aligned to reward as in fig2b-control-timecourse, for each trial
+type, the trigger SWR of NF trials excluded (Methods, Timewise SWR rate quantification; Figure 2B legend), bins with at
+least 100 trials. Part 1, in each manipulation rat the mean over the valid pre-reward bins is higher on NF than on delay
+trials, and higher on both than in the control rats' mean. Part 2, after reward the control cohort is higher than the
+manipulation cohort on both trial types. Open, which bins and which rats part 2 compares. Bins, (a) every valid
+post-reward bin of each rat, or (b) the post-reward bins valid in all eight rats. Rats, (i) the mean over the four control
+rats against the mean over the four manipulation rats, or (ii) every control rat above every manipulation rat.
+Reproduced when both parts hold; partially reproduced when one does. The paper gives no measure of "stable"; the
+range of the valid pre-reward bins is reported and does not decide.'''
+C['fig2s1g-no-refractory']='''Delay trials with an online suprathreshold event before reward and at least 2 s left after it;
+SWR rate in 0.5 s bins from 0 to 10 s after the event, taken as the largest SWR of the trial, with S.E.M., bins with more
+than 10 trials (Figure 2-figure supplement 1G legend; dfs_rips_vsctrlrats.m part 9). The event itself falls in the first
+bin, which is left out. The paper gives no test and does not say what the rate is compared with. "Extended" is read
+against the 2 s that every such trial has left (legend). Suppression is not extended when the rate plus its S.E.M. reaches
+the reference in at least one bin between 0.5 and 2 s. Open, the reference. Readings (a) the rat's mean pre-reward rate
+on all delay trials, (b) the mean of the same curve over its valid bins after 2 s. Reproduced when this holds in all four
+rats; partially reproduced in three.'''
+C['fig3a-control-speed']='''Per-trial mean of the smoothed head speed over the pre-reward period
+(dfa_ripquantpertrial_allphase_NF.m, meanvel, column 9 of the position structure; Figure 3A legend, "Mean head velocity
+(smoothed)"). Open, as the position processing is not public, the speed. Readings (i) the speed the dandiset provides for
+the head position, if any, (ii) the speed from the head LED position with a standard gaussian smoothing, its width stated
+and the unsmoothed speed shown beside it. Open, the mean speed of a rat. Readings (a) the median over trials of the
+per-trial means (the centre of the box plot), (b) the mean over trials. Reproduced when all four control rats are below
+4 cm/s; the values under every reading are reported.'''
+C['trialwise-pre-post-correlation']='''Pearson correlation (corrcoef) of per-trial pre-reward and post-reward SWR counts, per
+rat, over the trials of both types pooled across the epochs that have more than 10 NF and more than 10 delay trials,
+trials with both periods only (dfs_rips_vsctrlrats.m, the last part, "trialwise", nums_both; the code prints this value
+under the label r2 but it is r). As variants, NF trials alone and delay trials alone (nums_rip, nums_wait). Reproduced when
+the four r values are within tolerance; partially reproduced when they have the signs of the paper and none exceeds in
+magnitude the paper's largest (0.130, plus 10%).'''
+REPL='''replay as in the header (Replay)'''
+C['fig4d-fraction-replay-preserved']='''Per epoch, replay SWRs over all decoded SWRs in the pre-reward period, on trials
+without a lockout (dfs_ripcontent_vsctrlrats.m part 1), decoding and replay as in the header; tests as in the header, on
+epochs. A claim of absence judged on the paper's tests. Reproduced when neither mixed model gives p < 0.05 and at most
+one rat's corrected ranksum gives p < 0.05, as in the paper. The fractions are reported.'''
+C['fig4e-remote-replay-prereward']='''Per-trial count of remote replay SWRs over pre-reward duration, on trials without a
+lockout (dfs_ripcontent_vsctrlrats.m part 1), decoding, remote replay and tests as in the header. Reproduced when all four
+corrected ranksums give p < 0.05 with NF higher and the NF-control mixed model gives p < 0.05 with NF higher. The paper
+does not quantify the "low" control rate; the per-rat rates are reported.'''
+C['fig4g-control-replay-glm']='''Per control rat, a Poisson GLM (fitglm) of each arm's remote replay count per trial on three
+binary predictors (previous arm, counting visits during lockouts; future arm; previous goal arm), one row per arm per
+trial, search and repeat trials from the second goal block on, pre-reward SWRs; fold change exp(beta) (Methods, Replay
+content analysis) with 99% intervals (coefCI(mdl, .01), dfs_ripcontent_vsctrlrats.m part 3). Decoding and remote replay as
+in the header. Reproduced when, in all four rats, the previous goal interval lies above 1 and the previous arm interval
+below 1, and the future arm fold change exceeds 1 (the paper calls that increase slight and does not call it significant);
+partially reproduced when this holds in three rats, or when only the future arm part fails. Each fold change and
+interval is reported.'''
+C['fig4g-manipulation-replay-glm']='''As fig4g-control-replay-glm, separately for NF and delay trials of each manipulation rat
+(expected trial counts 1661, 392, 866 and 1281 NF and 1705, 367, 894 and 1213 delay, Figure 4G legend). Previous goal and
+previous arm, the interval lies above 1 and below 1 respectively in all eight fits ("consistently"). Future arm, open
+whether the slight increase "in both trial types" is meant (a) in every rat or (b) over the cohort, the mean over the four
+rats of the fold change exceeding 1 on each trial type. Reproduced when all three parts hold; partially reproduced when
+the previous goal part holds and another fails.'''
+C['fig4s1-replay-glm-pre-post']='''As fig4g-control-replay-glm and fig4g-manipulation-replay-glm with the SWRs of the pre- and
+post-reward periods together (dfs_ripcontent_vsctrlrats.m part 4). The paper gives no test of "unchanged". Reproduced when
+the previous goal, previous arm and future arm fold changes are each on the same side of 1 as in the pre-reward fits, in
+all twelve rat and trial type fits. The control and manipulation fits are also reported separately.'''
+C['fig5a-search-efficiency']='''Per epoch and trial type, the fraction of search trials that are not redundant (header, Goals
+and trial kinds; dfs_ripcontent_vsctrlrats.m part 5), tests as in the header on epochs. Reproduced when no corrected
+ranksum gives p < 0.05, the delay-control mixed model gives p < 0.05 with the manipulation cohort higher, and the
+NF-control mixed model does not.'''
+C['fig5s1-control-search-efficiency-increases']='''Per control rat, each epoch's fraction of search trials that are not redundant
+(header, Goals and trial kinds), against the epoch's order over the selected epochs (gooddecode epochs, as the figure is
+made from the content analysis output), Pearson correlation (dfs_ripcontent_vsctrlrats.m part 5, which prints r squared
+and p). The paper reports no statistic; the text calls it "a subtle but consistent increase". Reproduced when r is
+positive in all four rats; partially reproduced in three. As a variant, the epochs of control-cohort-trial-counts.'''
+C['fig5b-redundant-search-balanced']='''Per epoch, the fraction of redundant search trials (header, Goals and trial kinds) that are
+NF trials; two-sided sign test against 0.5 over the rat's epochs (Figure 5B legend; dfs_ripcontent_vsctrlrats.m part 5). A
+claim of absence judged on the paper's test. Reproduced when no rat gives p < 0.05. The median fractions are reported.'''
+C['fig5c-repeat-accuracy-unchanged']='''Per epoch and trial type, the fraction of repeat trials that are not errors (header, Goals
+and trial kinds; dfs_ripcontent_vsctrlrats.m part 5); tests as in the header on epochs. A claim of absence judged on the
+paper's tests. Reproduced when no test gives p < 0.05.'''
+C['fig5d-repeat-errors-balanced']='''Per epoch, the fraction of repeat error trials (header, Goals and trial kinds) that are NF
+trials; two-sided sign test against 0.5 over the rat's epochs (Figure 5D legend; dfs_ripcontent_vsctrlrats.m part 5). The
+paper states equality while one rat's uncorrected p is 0.0227. Judged on the paper's test as printed. Reproduced when the
+same pattern holds, at most one rat with p < 0.05; the fractions are reported.'''
+C['fig1s1c-prereward-dwell-matched']='''Per-trial pre-reward duration, RWstart to RWend (dfs_rips_vsctrlrats.m part 6). The paper
+does not quantify "approximately matched", and its own ranksums differ in two rats, so they cannot decide. A match is a
+ratio of 1, with the protocol's default tolerance of 10%. Reproduced when the ratio of the median NF to the median delay
+duration is within tolerance in all four rats; partially reproduced in three. The code's inset ratio (means over rats of
+the medians) is a variant, and the ranksum and mixed model p-values are reported. A question on this limit is open in
+questions/gillespie-2024.yaml; the reader saw the value it quotes, and so left the measure and the limit of the earlier
+file as they were.'''
+EXP={'fig1s1c-prereward-dwell-matched':'''  expected:
+    quantity: NF over delay median pre-reward duration, each rat
+    value: 1
+    tolerance: 0.1
+'''}
+new='''- id: trialwise-rate-dwell-correlation
+  statement: Across single trials, pre-reward and post-reward SWR rates were not consistently
+    correlated, nor were pre-reward and post-reward dwell times.
+  source: Results, Neurofeedback training increases SWR rate during the targeted interval,
+    paragraph 11
+  quote: Similarly, we did not find consistent correlations between pre-and post-reward SWR rate nor
+    dwell time
+  datasets:
+  - '000629'
+  depends_on:
+  - trialwise-pre-post-correlation
+'''+fmt('criterion','''Per rat, Pearson correlations over the trials of trialwise-pre-post-correlation, of pre-reward with
+post-reward SWR rate, and of pre-reward with post-reward duration (dfs_rips_vsctrlrats.m, the last part). The paper prints
+no values. For dwell time the code's pooled line (durs_both) correlates pre-reward duration with post-reward rate, not
+duration; the text's dwell time is followed and the code's line is a variant. A consistent correlation is read from the
+sentence on counts just before, where "positive in some subjects and negative in others" is the lack of one. A claim of
+absence judged on the paper's test. Reproduced when neither measure is correlated at p < 0.05 with the same sign in all
+four rats. Every r and p is reported.''')
+out=[];seen=set()
+for b in blocks:
+    cid=re.match(r'- id: (\S+)',b).group(1)
+    w=re.search(r'(?m)^  where: (.*(?:\n    .*)*)\n',b)
+    ds=["'000115'"] if not w else (["'000629'","'000115'"] if '000115' in w.group(1) else ["'000629'"])
+    b=re.sub(r'(?m)^  data: elsewhere\n','',b)
+    if w: b=b.replace(w.group(0),'')
+    dt='  datasets:\n'+''.join(f'  - {d}\n' for d in ds)
+    m=re.search(r'(?m)^  (depends_on|expected|criterion):',b); b=b[:m.start()]+dt+b[m.start():]
+    if cid in EXP: b=re.sub(r'(?m)^  criterion:',lambda _:EXP[cid]+'  criterion:',b,1)
+    if cid in C:
+        m=re.search(r'(?m)^  criterion:.*\n(?:    .*\n)*',b); b=b[:m.start()]+fmt('criterion',C[cid])+b[m.end():]; seen.add(cid)
+    out.append(b)
+    if cid=='trialwise-pre-post-correlation': out.append(new)
+assert seen==set(C),set(C)-seen
+t=''.join(out)
+# trial numbers for Figure 4E tests, from its legend
+b0=t.index('- id: fig4e-remote'); b1=t.index('- id: fig4f-remote')
+seg=t[b0:b1]
+for r,n in zip(range(1,5),['1843 NF and 1982 delay','558 NF and 535 delay','1011 NF and 1038 delay','1513 NF and 1447 delay']):
+    seg=re.sub(rf'(  - about: NF against delay, rat{r}\n    test: ranksum\n    p: \S+\n    corrected: Benjamini-Hochberg\n)',rf'\1    n: {n} trials\n',seg)
+t=t[:b0]+seg+t[b1:]
+open(P,'w').write(head+pre+t+checks)
+EOF
+python3 $TMPDIR/w/up.py && python tools/claims_check.py claims/gillespie-2024.yaml paper/10.7554-elife.90944.txt; git diff --stat; grep -nE "—|–|\brather\b" claims/gillespie-2024.yaml; awk 'length>100 && !/^  - /' claims/gillespie-2024.yaml | head; grep -n "header\b\|notebook\|two readings\|replay readings\|000115 alone\|elsewhere" claims/gillespie-2024.yaml | sed -n 1,80p
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/fix.py <<'EOF'
+import re,textwrap
+P='claims/gillespie-2024.yaml'; t=open(P).read()
+def fmt(x): 
+    x=' '.join(x.split()); assert ': ' not in x
+    return textwrap.fill('criterion: '+x,98,initial_indent='  ',subsequent_indent='    ',break_long_words=False,break_on_hyphens=False)+'\n'
+def edit(cid,subs):
+    global t
+    i=t.index(f'- id: {cid}\n'); j=t.find('\n- id: ',i)+1 or t.index('\nchecks:')+1
+    b=t[i:j]; m=re.search(r'(?m)^  criterion:.*\n(?:    .*\n)*',b)
+    c=' '.join(m.group(0).split())[len('criterion: '):]
+    for a,z in subs: assert c.count(a)==1,(cid,a,c); c=c.replace(a,z)
+    t=t[:i]+b[:m.start()]+fmt(c)+b[m.end():]+t[j:]
+edit('fig3a-speed-below-immobility',[('(header, Speed; dfs_rips','(speed as in fig3a-control-speed; dfs_rips')])
+edit('fig2b-control-timecourse',[('bins with more than 100 contributing trials','bins with at least 100 contributing trials')])
+edit('fig1s1c-prereward-dwell-matched',[('is within tolerance in all four rats; partially reproduced in three.','is within tolerance in all four rats.')])
+edit('fig2e-postreward-dwell',[('Tolerance 0.1 for "approximately half" (0.4 to 0.6).','The tolerance of 0.1 is wider than 10% because the paper gives a rounded word, "approximately half".')])
+open(P,'w').write(t)
+EOF
+python3 $TMPDIR/w/fix.py
+python tools/claims_check.py claims/gillespie-2024.yaml paper/10.7554-elife.90944.txt
+python3 - <<'E'
+import yaml,subprocess
+o=yaml.safe_load(subprocess.check_output(['git','show','HEAD:claims/gillespie-2024.yaml'])); n=yaml.safe_load(open('claims/gillespie-2024.yaml'))
+O={c['id']:c for c in o['claims']}; N={c['id']:c for c in n['claims']}
+print('lost',set(O)-set(N),'new',set(N)-set(O), 'checks same',o['checks']==n['checks'])
+for i,c in O.items():
+    ch=[k for k in set(c)|set(N[i]) if c.get(k)!=N[i].get(k) and k not in('data','where','datasets')]
+    print(i,N[i]['datasets'],ch)
+C=n['claims']
+print({k:sum(k in c for c in C) for k in('quote','inferred','statistics','criterion','expected','datasets','data','where')}, sum(c.get('kind')=='link' for c in C))
+from collections import Counter; print(Counter(tuple(c['datasets']) for c in C))
+assert all(d in N for c in C for d in c.get('depends_on',[]))
+x=open('paper/10.7554-elife.90944.txt').read()
+for s in ['6.790 × 10 –7','6.100x10 –10','5.820 × 10 –9','6.180x10 –4','1.260 × 10 –7','8.60x10 –9']: print(s,s in x)
+E
+grep -nE "—|–| rather " claims/gillespie-2024.yaml; git status --short; rm -rf $TMPDIR/w $TMPDIR/code
+```
+
+**Agent calls Bash**
+
+```bash
+python3 -c "
+import yaml,textwrap
+for c in yaml.safe_load(open('claims/gillespie-2024.yaml'))['claims']:
+    print('##',c['id'],'\n',textwrap.fill(c['criterion'],160))"
+```
+
+Result: not kept, because it reads the paper's text.
+
+```
+## control-cohort-trial-counts 
+ Trials selected as in the header (Shared methods, Epochs and Trials), counting trials with a pre-reward period, per rat in the order jaq, roquefort, despereaux,
+montague (dfs_rips_vsctrlrats.m). If the dandiset does not mark the epoch flags (ripthresh, environment, forageassist), the readings are (a) all run epochs of
+the full delay task and (b) those epochs minus any the dandiset or Gillespie et al. 2021 marks as forage assist or no delay. Reproduced when all four counts are
+within tolerance under one reading; partially reproduced when two or three are.
+## control-decode-counts 
+ Epochs as in the header (Epochs, with gooddecode 1). Figure 4E trials are trials with a task phase (non-lockout trials with leavehome > 0, dfa_ripcontent_nf.m).
+Figure 4G trials are those with a task phase and a previous goal (from the second goal block on, Methods, Replay content analysis). If the dandiset does not
+mark gooddecode, the reading is the epochs of control-cohort-trial-counts, and the epoch counts are then reported as not comparable. Reproduced when the epoch
+counts and at least one of the two trial-count sets are within tolerance for all four rats; partially reproduced when the trial counts match for at least two
+rats under either reading.
+## fig2s1c-control-prereward-swr-counts 
+ SWRs detected and assigned as in the header (SWRs, Trials), summed over the trials of control-cohort-trial-counts (dfs_rips_vsctrlrats_excltrig.m part 2). The
+Methods fix the threshold, "2 sd above the behavioral epoch mean"; the variants of the header, and SWR detections the dandiset may hold, are shown and do not
+decide. Reproduced when all four counts are within tolerance; partially reproduced when at least two are.
+## fig2s1a-trigger-size-increase 
+ Per rat and epoch, the size (sd) of the trigger SWR, taken as the last SWR before reward on each NF trial, over the second half of the epoch's trials (Figure
+2-figure supplement 1A legend; dfs_rips_timecourse.m part 1
+[... 163 more lines not kept]
+```
+
+**Agent**
+
+I've updated `claims/gillespie-2024.yaml` to pilot-20 for both datasets. It needs a second-reader check before an attempt: the last `checks` entry (2026-11-26, `ready: true`) covers the old version. I kept that entry as history, and the header says so.
+
+**Text read:** the eLife version of record, with main text, Methods, all legends including figure supplements, reviews and author response. No supplement is missing. No PDF was supplied, so no value comes from a figure. I also read the paper's code and the public 2021 code it builds on. For the datasets I saw only titles, descriptions and version numbers.
 
 **Counts**
-- 35 claims: 33 findings and 2 `link` checks on the control cohort's trial and epoch counts.
-- 34 have quotes. The other one (the control cohort's replay GLM, Fig 4G) is marked `inferred`.
-- 27 claims carry statistics (112 values in all), 7 have expected values, and all 35 have criteria.
 
-**Which data the claims need**
-- DANDI 000115 holds only the control cohort (jaq, roquefort, despereaux, montague).
-- The neurofeedback cohort is in DANDI 000629, which is not this record's dataset. So 26 claims are `data: elsewhere`, with `where:` naming 000629, plus 000115 for the cohort comparisons.
-- 9 claims can be tested on 000115 alone:
-  - control trial, epoch and SWR counts
-  - control SWR rate rising after reward (Fig 2B, Fig 2–S1F)
-  - control post-reward dwell time increasing over epochs (Fig 2–S1H)
-  - control head speed below 4 cm/s (Fig 3A)
-  - control replay GLM (Fig 4G)
-  - control search efficiency increasing over epochs (Fig 5–S1)
+| | Claims |
+|---|---|
+| Total | 36 (2 of them link claims) |
+| With a quote | 35 (the other, `fig4g-control-replay-glm`, is `inferred`) |
+| With statistics | 19 |
+| With a criterion | 36 |
+| With expected values | 8 |
+| On both datasets / 000629 only / 000115 only | 18 / 9 / 9 |
 
-**Details the paper leaves open, and the readings I named**
-- **Control epoch flags** (ripthresh, environment, forageassist, gooddecode): the code fixes them. If the dandiset lacks the flags, the readings are (a) all full-task run epochs, or (b) those minus forage-assist and no-delay epochs.
-- **SWR detection baseline**: the mean and sd are taken over (a) the whole epoch or (b) immobile times. The detector itself is not in the repository.
-- **Head speed**: (i) the speed the dandiset provides or (ii) speed recomputed from the LED position with standard smoothing; and the per-rat value as (a) the median or (b) the mean over trials.
-- **Replay class**: the Methods' "continuous model probability > 0.8" against the code's `max_state == 1`.
-- **Trial-wise pre/post SWR-count correlation**: (a) all trials pooled, (b) NF trials pooled, or (c) the median of per-epoch r. The code computes it per epoch; the text gives one r per rat.
-- **"No extended suppression"** (Fig 2–S1G): two thresholds named.
-- **"Approximately twice" / "half as long"**: the code's inset ratios, with ratio-of-means variants.
+The checker finds every quote. It still exits with 6 "value not found" reports, all p-values printed with trailing zeros (such as 6.790 × 10⁻⁷). I confirmed each one in the text.
 
-**Thresholds I chose because the paper gives none**
-- Tolerance 0.3 on "approximately twice" (pre-reward SWR rate), 0.5 on "roughly twice" (per-size fold change), 0.1 on "half as long" (dwell time).
-- A 5 s post-reward window for comparing the two cohorts' time courses.
-- A 10% median difference for "approximately matched" pre-reward dwell time.
+**What changed**
+- **Ids:** all 35 are kept. `trialwise-rate-dwell-correlation` is new; the last check had listed it as missing.
+- **Datasets:** the neurofeedback cohort's claims were "data elsewhere" and now rest on 000629, alone or with 000115.
+- **Replay:** there is now one rule instead of two readings, because the 2021 code shows how the 0.8 threshold is applied.
+- **SWR (sharp-wave ripple) threshold:** it is taken over the whole epoch, as the Methods say. The version using immobile times only is now a variant.
+- **Invented limits:** these are gone from six claims (`fig2s1a`, `fig2s1b`, `fig2b-manipulation-timecourse`, `fig2s1g`, `trialwise-pre-post-correlation`, `fig4g-manipulation-replay-glm`). Each now cites the paper or code, or names its readings.
+- **Figure 5:** search, redundant, repeat and error trials are now defined from the Results and code.
 
-**Missing**
-- Nothing the claims need is missing from the paper.
-- The SWR detector, position processing, `label_trial_interval.m` and the decoder are not in the paper's repository. The criteria point to Gillespie et al. 2021 for the task-phase labels.
-- The trigger delays disagree: the Methods and code give 75/100/50/50 ms, the Figure 1–figure supplement 1B legend 100/50/75/75 ms. I recorded this in the header; no claim rests on it.
+**Left open by the paper, with the readings named**
+- **Stable period, if the files don't mark it:** from the first day at maximum threshold, or the last 7 to 10 training days.
+- **Control epochs, if unmarked:** all full delay-task epochs, or those minus forage-assist and no-delay epochs.
+- **Head speed:** the dataset's own speed, or one computed from LED position; a rat's mean speed is the median or the mean over trials.
+- **Predicted wait (`fig2s1b`):** the rate of that size bin, or of that size and larger; early training is the first 7 days, or the "early" phase.
+- **"Approximately twice" (`fig2c`):** three ways of taking the ratio.
+- **Post-reward cohort comparison (`fig2b`):** each rat's valid bins or shared bins; cohort means or every rat.
+- **"No extended suppression" (`fig2s1g`):** compared with the delay-trial pre-reward rate, or with the later part of the same curve.
+- **Upcoming-arm replay (`fig4g`, neurofeedback cohort):** in every rat, or on average.
+
+**Missing from the paper**
+- The SWR detector, position-processing and trial-parser code is not public.
+- There are no values for the rate and dwell-time correlations.
+- There are no tests or limits for "much faster", "rarely", "stable", "substantially" or "approximately matched".
+
+**For the next reader:** `questions/gillespie-2024.yaml` has an unanswered question on `fig1s1c-prereward-dwell-matched`, and it quotes a measured result (10.2% against a 10% limit). I saw that value, so I left the claim's measure and limit unchanged and said so in the file. A reader who has not seen the value should answer it.
 
 ## End of run
 
-26 turns, 6 minutes, $2.74 at API prices, result: success.
+31 turns, 5 minutes, $2.97 at API prices, result: success.
