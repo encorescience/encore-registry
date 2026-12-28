@@ -4,7 +4,7 @@ Tests the findings of [Kim et al. (2025)](https://doi.org/10.1016/j.isci.2025.11
 [DANDI:001514](https://dandiarchive.org/dandiset/001514/0.250712.1457), the paper's own images: epifluorescence sections of 20
 rats with virally labeled basolateral amygdala (BLA) axons, and confocal images of 9 rats with retrograde tracers.
 
-15 claims are reproduced, 6 partially reproduced, 11 not reproduced and 2 blocked.
+13 claims are reproduced, 8 partially reproduced, 11 not reproduced and 2 blocked.
 
 | Claim | Outcome |
 |---|---|
@@ -19,10 +19,10 @@ rats with virally labeled basolateral amygdala (BLA) axons, and confocal images 
 | After retro-AAV infusions in the ventral subiculum or ventral hippocampus, little to no labeling is seen in the targets of the first output stream, except in the NLOT in one of three rats. | Reproduced |
 | After vSBC or vHip infusions, axonal labeling stays very low even in the infused regions and in the rhinal cortices. | Reproduced |
 | Within the ventral hippocampus, vSBC or vHip infusions give substantial anterograde labeling in the stratum lacunosum-moleculare, the sole exception to the low labeling. | Reproduced |
-| VMH infusions give more intense labeling than vSBC or vHip infusions, but generally weaker and more circumscribed labeling than infusions of the first output stream. | Reproduced |
+| VMH infusions give more intense labeling than vSBC or vHip infusions, but generally weaker and more circumscribed labeling than infusions of the first output stream. | Partially reproduced |
 | BLA neurons that project to the VMH contribute substantial collateral projections to the mediodorsal thalamic nucleus and the anterior BNST. | Reproduced |
 | VMH infusions label the anteromedial BNST much more than the lateral BNST, in contrast with the first output stream. | Reproduced |
-| VMH infusions label the central amygdala, and unlike in the first output stream the labeling is not confined to the intra-amygdala sector of the stria terminalis. | Reproduced |
+| VMH infusions label the central amygdala, and unlike in the first output stream the labeling is not confined to the intra-amygdala sector of the stria terminalis. | Partially reproduced |
 | Collateral labeling depends on the retro-AAV infusion site and on the target location, with a significant interaction between the two, in a mixed-model ANOVA. | Partially reproduced |
 | Non-parametric tests confirm the effects of infusion site, of location and of their interaction on collateral labeling. | Reproduced |
 | Fluorescence intensity depends on the retro-AAV infusion site (VMH, vSBC, or mPFC, AIC and dStr together) in 12 of 18 targets at an uncorrected threshold of 0.05; the six others are IL, CeA, BNST-L, LH, vSBC and Ent-L. | Partially reproduced |
@@ -49,12 +49,16 @@ Every outcome on densities and cell counts rests on assumptions. The paper names
 cell-detection rule and published no code, and the files give no section levels. Regions and nuclei were placed by eye. The notebook
 shows each result under the other readings, thresholds and distances. Two corrections were made after the first results (the section
 background and the circles in the hippocampal layers); they moved three claims to reproduced, and the results before them are shown.
+After a first independent verification the stria terminalis was outlined again and the cell detector was checked against 396 cells
+marked by eye, which changed its main threshold. Two claims on the VMH went from reproduced to partially reproduced.
 
 Checks made on the data: rats, groups, strategies and tracers against the README; the label colour at the BLA against the
 strategy; the confocal sidecars' colours against the pixels; files deposited twice; pixel sizes; the channel of a tracer that two
-rats never received, as a control for false cells. The problems found are in the attempt record,
+rats never received, as a control for false cells; the alignment of the confocal channels; cell diameters under the two stated pixel
+sizes; count marks in the overlay images. The problems found are in the attempt record,
 [`attempts/kim-2025-collateralization-01.yaml`](../../attempts/kim-2025-collateralization-01.yaml).
 
-- `reproduce_kim_2025_collateralization.ipynb`: the analysis. It takes about 8 minutes and streams parts of the images.
+- `reproduce_kim_2025_collateralization.ipynb`: the analysis. It takes about 11 minutes and streams parts of the images.
 - `bla.py`: streaming, fibre density, cells in the thalamus and in the confocal fields, with the source of each choice.
-- `placements.py`: the region circles, nucleus outlines and section levels set by eye.
+- `placements.py`: the region circles, nucleus outlines and section levels set by eye, the traced stria terminalis, the fields left out,
+  and the cells marked by eye.

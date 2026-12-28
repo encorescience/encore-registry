@@ -11,10 +11,15 @@ Where each choice comes from
   the median absolute deviation of the ridge contrast. The other hemisphere is not used as a reference by itself,
   since several rats are labelled on both sides.
 - Regions: circles placed by eye (placements.py), an ASSUMPTION; the paper gives levels but no outlines.
+- Stria terminalis in the CeA: traced by eye on the bundle (placements.STRIA), an ASSUMPTION; the first run's strip is kept
+  as a variant.
 - Weighting: legend of Figure 3 and Methods, Imaging; the readings are those of the claims file.
 - Cells: Methods, Imaging, paragraph 2, says nothing on detection. ASSUMPTION: blobs at soma scale (difference of
   Gaussians, 4 and 12 um) above CELL_K times the noise; two tracers share a cell when their blobs are mutual
-  nearest neighbours within 7.5 um (half a soma). Fixed before overlaps were counted.
+  nearest neighbours within 7.5 um (half a soma). The distance was fixed before overlaps were counted. CELL_K was 5 in
+  the first run. After verification round 1 the detector was measured against cells marked by eye (placements.MARKS,
+  validate()) and the best of the three thresholds declared in the first run, 8, became the main one. That choice used
+  the marks only, though the overlaps at 8 had been printed as a variant in the first run. 5 is kept as the looser threshold, 12 and 16 are shown as stricter ones.
 """
 import functools
 import threading
@@ -32,8 +37,9 @@ import placements
 DANDISET, VERSION = "001514", "0.250712.1457"
 API = "https://api.dandiarchive.org/api"
 RIDGE_K = 5.0          # assumption; 3.5 and 8 are shown
-CELL_K = 5.0           # assumption; 3.5 and 8 are shown
-KS = (3.5, 5.0, 8.0)
+CELL_K = 8.0           # assumption, chosen on cells marked by eye; the others of CELL_KS are shown
+KS = (3.5, 5.0, 8.0)     # fibre thresholds
+CELL_KS = (3.5, 5.0, 8.0, 12.0, 16.0)
 DENSE = 2.5            # assumption: pixels this many times the background are fibre (solid plexus has no ridges)
 GLASS = 0.3            # assumption: pixels under this share of the rat's typical tissue brightness are bare glass
 FLUO_UM = 1.887        # sidecar PixelSize; the slides stored at a third of the size have 3 x this
@@ -232,7 +238,6 @@ def seg_dist(X, Y, pts):
 def _axon_rat(a):
     rat, coarse, tissue = a
     places = [p for p in axon_places(rat) if "m" in p]
-    st = [p["poly"] for p in axon_places(rat) if p["name"] == "st"]
     jobs = [(p, side) for p in places for side in ("c", "m")]
 
     def load(j):
@@ -283,11 +288,6 @@ def _axon_rat(a):
             q = (X > p[side][0]).astype(int) + 2 * (Y > p[side][1])
             row.update({f"q{i}": 100 * float(m[inside & (q == i)].mean()) if (inside & (q == i)).any() else np.nan
                         for i in range(4)})
-            if p["name"] == "CeA" and side == "c" and st:
-                s = seg_dist(X, Y, st[0]) <= 90            # strip of 180 um on the bundle
-                row.update(st_share=100 * m[inside & s].sum() / max(1, m[inside].sum()),
-                           st_in=100 * m[inside & s].mean(), st_out=100 * m[inside & ~s].mean(),
-                           st_frac=100 * (inside & s).sum() / inside.sum())
             out.append(row)
     return out
 
@@ -299,7 +299,8 @@ def densities(t, meas="area", weight="b", site="BLA", k=RIDGE_K, bnst="vL", slm=
     """Weighted densities, rats by the 18 regions, from axon_table().
     weight "a": each rat divided by its own infusion-site intensity (relative to the mean over rats); "b": strategy 2
     scaled by the ratio of the strategies' mean infusion-site intensities; "none". site "BLA": brightness of the BLA
-    above background; "retro": density of the infused region itself, by the same measure.
+    above background; "retro": density of the infused region itself, by the same measure; "level": as "BLA", in gray
+    levels of the file and not in multiples of the section's background (weight "b" only).
     bnst: which of the two lateral BNST circles is BNST-L (vL as in the Methods, dL, or their mean).
     slm: the vHip value includes the stratum lacunosum-moleculare (measured in the vSBC/vHip rats only)."""
     import pandas as pd
@@ -310,6 +311,9 @@ def densities(t, meas="area", weight="b", site="BLA", k=RIDGE_K, bnst="vL", slm=
         d["vHip"] = d[["vHip", "SLM"]].mean(axis=1)
     if site == "BLA":
         w = t[t.region == "BLA"].set_index("rat").raw.reindex(d.index)
+    elif site == "level":
+        q = t[t.region == "BLA"].set_index("rat").reindex(d.index)
+        w = (q.raw * q.bg).where(q.index != "sub-AD24")          # that rat's files are 16-bit, on another scale
     else:
         w = pd.Series({r: np.nanmean(d.loc[r, RETRO[RATS[r][0]]]) for r in d.index})
     s = np.array([RATS[r][1] for r in d.index])
@@ -328,12 +332,54 @@ def axon_table(coarse=False, tissue=True):
     return pd.DataFrame(t)
 
 
-def layers(rat, t, k=RIDGE_K):
+def _cea(a):
+    rat, noise, bg = a
+    P = axon_places(rat)
+    p = next(q for q in P if q["name"] == "CeA")
+    line = next(q["poly"] for q in P if q["name"] == "st")
+    f = next(ln.split() for ln in placements.STRIA.strip().splitlines() if ln.split()[0] == rat)
+    n = slide(rat, p["slide"])
+    um, c = fluo_um(n), p["c"]
+    g, (X, Y) = crop(n, c, 650, um)
+    R, x, y = ridge(g) / bg, X - c[0], Y - c[1]
+    tissue = ~ndi.binary_dilation(ndi.gaussian_filter(g, 2) < 0.35 * bg, iterations=max(1, int(12 / um)))
+    j, i = (x[0] / um).round(3), (y[:, 0] / um).round(3)
+    poly = np.array([_pt(q) for q in f[2:]]) / um
+    traced = polygon2mask(g.shape, np.c_[poly[:, 1] - i[0], poly[:, 0] - j[0]])
+    circle = np.hypot(x, y) <= p["r"]
+    parts = {"traced": (traced & circle & tissue, circle & ~traced & tissue),
+             "traced, whole bundle": (traced & (np.hypot(x, y) <= 450) & tissue, circle & ~traced & tissue),
+             "first strip": ((seg_dist(X, Y, line) <= 90) & circle & tissue, circle & (seg_dist(X, Y, line) > 90) & tissue)}
+    out = []
+    for k in KS:
+        m = (R > k * noise) | (g >= DENSE * bg)
+        for nm, (s, o) in parts.items():
+            a, b = m[s].sum(), m[o].sum()
+            out.append(dict(rat=rat, group=RATS[rat][0], seen=f[1] == "seen", outline=nm, k=k, st_share=100 * a / max(1, a + b),
+                            st_in=100 * m[s].mean(), st_out=100 * m[o].mean(), st_frac=100 * s.sum() / (s.sum() + o.sum()),
+                            tissue=100 * (circle & tissue).sum() / circle.sum()))
+    return out
+
+
+def cea_table(t):
+    """Fibre area inside and outside the intra-amygdala stria terminalis, for the traced outline (placements.STRIA)
+    within the CeA circle (main), the same with the bundle followed to 450 um from the centre, and the 180 um strip of
+    the first run. t: axon_table(), for each rat's noise and background."""
+    import pandas as pd
+    q = t[(t.region == "CeA") & (t.side == "c") & (t.k == RIDGE_K) & (t.group != "vSBC")]
+    with ProcessPoolExecutor(4) as ex:
+        return pd.DataFrame([r for x in ex.map(_cea, [(r.rat, r.noise, r.bg) for r in q.itertuples()]) for r in x])
+
+
+def layers(rat, t, k=RIDGE_K, column=None):
     """Fibre area and masked gray value in the hippocampal layers of a vSBC/vHip rat, circles placed from two
     landmarks that do not depend on the label (placements.LAYERS): the hippocampal fissure and the dark cell layer.
     SLM touches the fissure from below, Pyr is on the cell layer, Or below it, Rad midway from SLM to Pyr.
     t: axon_table(), for the rat's noise and the section's background."""
     s, x, fissure, cell, r = placements.LAYERS[rat]
+    if column is not None:
+        dx, fissure, cell = placements.COLUMNS[rat][column]
+        x += dx
     q = t[(t.rat == rat) & (t.region == "SLM") & (t.side == "c") & (t.k == k)].iloc[0]
     n, y = slide(rat, s), dict(SLM=fissure + r + 10, Pyr=cell, Or=cell + 2 * r)
     y["Rad"] = (y["SLM"] + y["Pyr"]) / 2
@@ -409,7 +455,7 @@ SIDECAR_UM = 0.478
 DMAX = (5.0, 7.5, 10.0)   # um between the two blobs of one cell; 7.5 is the main choice (assumption)
 
 
-def detect(g, um, ks=KS):
+def detect(g, um, ks=CELL_KS):
     """Soma-scale blobs (y, x in pixels) for each threshold."""
     d = ndi.gaussian_filter(g, 4 / um) - ndi.gaussian_filter(g, 12 / um)
     s = 64
@@ -452,7 +498,7 @@ def _field(f):
     sh = 60 / (2 * um)
     # chance: the other tracers' cells shifted by 60 um in 8 directions (deterministic, no random draws)
     shifts = [(sh * np.sin(t), sh * np.cos(t)) for t in np.arange(8) * np.pi / 4]
-    for k in KS:
+    for k in CELL_KS:
         c = {t: v[k].astype(float) for t, v in cells.items()}
         for tr, p in c.items():
             others = [t for t in c if t != tr]
@@ -504,6 +550,102 @@ def control_table():
             out.append(dict(rat=rat, field=f["field"], unused=un, blobs_unused=len(c[un]), tracer=tr, cells=len(c[tr]),
                             on_unused=int(match(c[tr].astype(float), c[un].astype(float), 7.5 / (2 * um)).sum())))
     return out
+
+
+def _binned(rat, field, tracer, lo, hi):
+    """Channel image between two corners (native pixels), averaged 2 by 2, as the detector takes it."""
+    g = rows(channel_files(rat, field)[tracer][0], int(lo[1]), int(hi[1]), int(lo[0]), int(hi[0]))
+    q = (g.shape[0] // 2 * 2, g.shape[1] // 2 * 2)
+    return g[:q[0], :q[1]].reshape(q[0] // 2, 2, q[1] // 2, 2).mean((1, 3))
+
+
+def marks():
+    out = []
+    for ln in placements.MARKS.strip().splitlines():
+        w = ln.split()
+        out.append((w[0], w[1], w[2], w[3], float(w[4]), np.array([_pt(q) for q in w[5:]]).reshape(-1, 2)))
+    return out
+
+
+def _validate(a):
+    rat, field, tr, nu, side, M = a
+    f = next(x for x in fields() if (x["rat"], x["field"]) == (rat, field))
+    allp = np.concatenate(list(f["nuclei"].values()))
+    um = tag_um(rat, field) or SIDECAR_UM
+    lo = np.maximum(allp.min(0) - 150, 0).astype(int)
+    g = _binned(rat, field, tr, lo, allp.max(0) + 150)
+    det = detect(g, 2 * um)[0]
+    c = f["nuclei"][nu].mean(0) - side / 2 / um                      # the crop's corner, native pixels
+    i, j = ((c - lo) / 2).astype(int)
+    n = int(side / um / 2)
+    out = dict(rat=rat, field=field, tracer=tr, nucleus=nu, side=side, marks=M, crop=g[max(0, j):j + n, max(0, i):i + n], rows=[], det={})
+    for k, p in det.items():
+        q = np.c_[(p[:, 1] * 2 + 1 + lo[0] - c[0]) * um, (p[:, 0] * 2 + 1 + lo[1] - c[1]) * um]
+        q = q[((q > -10) & (q < side + 10)).all(1)]
+        inside = ((q >= 0) & (q < side)).all(1)
+        out["det"][k] = q[inside]
+        out["rows"].append(dict(rat=rat, field=field, tracer=tr, nucleus=nu, k=k, marks=len(M), found=int(match(M, q, 10).sum()),
+                                detected=int(inside.sum()), true=int((match(q, M, 10) & inside).sum())))
+    return out
+
+
+def validate():
+    """The detector against the cells marked by eye (placements.MARKS): marks found, and detections that are marks, as
+    mutual nearest neighbours within 10 um (the marks are read off a grid, to a few um)."""
+    with ProcessPoolExecutor(4) as ex:
+        return list(ex.map(_validate, marks()))
+
+
+def _shift(f):
+    rat, field = f["rat"], f["field"]
+    allp = np.concatenate(list(f["nuclei"].values()))
+    um = tag_um(rat, field) or SIDECAR_UM
+    lo = np.maximum(allp.min(0) - 150, 0).astype(int)
+    c = {t: detect(_binned(rat, field, t, lo, allp.max(0) + 150), 2 * um, (CELL_K,))[0][CELL_K] * 2.0 * um for t in TRACERS[rat]}
+    ax, out, ts = np.arange(-20, 21, 2.0), [], list(c)
+    for i, a in enumerate(ts):
+        for b in ts[i + 1:]:
+            H = np.array([[match(c[a], c[b] + [y, x], 5).sum() for x in ax] for y in ax])
+            out.append((rat, field, f"{a}-{b}", min(len(c[a]), len(c[b])), H))
+    return out
+
+
+def shift_maps():
+    """Shared cells (within 5 um) of each pair of channels when one is moved by -20 to 20 um in x and y."""
+    with ProcessPoolExecutor(4) as ex:
+        return [r for x in ex.map(_shift, [f for f in fields() if f["three"]]) for r in x]
+
+
+def _soma(f):
+    rat, field, out = f["rat"], f["field"], []
+    allp = np.concatenate(list(f["nuclei"].values()))
+    lo = np.maximum(allp.min(0) - 150, 0).astype(int)
+    for t in ("FB", "CTB"):
+        if t not in TRACERS[rat]:
+            continue
+        g = ndi.gaussian_filter(_binned(rat, field, t, lo, allp.max(0) + 150), 1)
+        b, d = np.percentile(g, 20), ndi.gaussian_filter(g, 4) - ndi.gaussian_filter(g, 12)
+        pk = (d == ndi.maximum_filter(d, 15)) & (d > np.percentile(d, 99))
+        for y, x in np.argwhere(pk):
+            w = g[max(0, y - 20):y + 21, max(0, x - 20):x + 21]
+            if w.shape != (41, 41):
+                continue
+            lab = ndi.label(w > b + (np.percentile(w[17:24, 17:24], 90) - b) / 2)[0]
+            m = ndi.binary_fill_holes(lab == lab[20, 20]) if lab[20, 20] else np.zeros_like(w, bool)
+            if m.sum() < 20 or m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any():
+                continue
+            e = 4 * np.sqrt(np.linalg.eigvalsh(np.cov(np.array(np.nonzero(m)))))
+            if m.sum() > 0.9 * np.pi / 4 * e[0] * e[1]:               # one compact body, not two that touch
+                out.append(dict(rat=rat, tracer=t, px=2 * np.sqrt(m.sum() * 4 / np.pi)))
+    return out
+
+
+def soma_table():
+    """Diameter in native pixels (of the circle of equal area, at half height) of bright isolated cells, with every step
+    in pixels, so that no assumed scale enters."""
+    import pandas as pd
+    with ProcessPoolExecutor(4) as ex:
+        return pd.DataFrame([r for x in ex.map(_soma, [f for f in fields() if f["three"]]) for r in x])
 
 
 def pixel_colour(name):

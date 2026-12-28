@@ -11,6 +11,9 @@ section's midline, radius. All in micrometres from the slide image's top left co
   in the order anterior, intermediate, posterior.
 FIELDS: outlines of LA, BL and BM on the confocal fields, in units of 8 native pixels, with the level.
 THREE: the one field per level used for the reading "three sections" (anterior, intermediate, posterior).
+Revision after verification round 1: the mirrored points of eight PL, IL and VMH circles, which had been reflected about
+the middle of the section's bounding box, were moved to the other side of the midline seen in the image (they enter the
+section's background only); STRIA, COLUMNS, LEFT_OUT and MARKS were added. No region circle was moved.
 """
 AXON = {
     "sub-CL5": """
@@ -68,8 +71,8 @@ tIAM S07 25973,6227 272
 """,
     "sub-OU23I2": """
 AIC S01 39627,19315 45875,18437 249
-PL S01 42616,17277 42440,17302 249
-IL S01 42684,18636 42749,18627 249
+PL S01 42616,17277 43556,17302 249
+IL S01 42684,18636 43744,18627 249
 OT S02 43680,16711 46477,16516 249
 nAc S02 43907,15806 46127,15650 249
 Cl S02 40850,15013 49044,14440 249
@@ -80,7 +83,7 @@ NLOT S04 3555,9239 8344,9239 249
 IPAC S04 2830,8107 9069,8107 249
 dStr S04 1698,5842 10201,5842 249
 MD S05 22984,5299 24379,5347 249
-VMH S05 23323,8582 23811,8599 249
+VMH S05 23323,8582 24063,8599 249
 LH S05 22078,8016 25093,8121 249
 st S05 19225,7110 19474,7450 19632,7857
 CeA S05 19361,7722 27824,8017 362
@@ -94,8 +97,8 @@ tIAM S05 23618,6318 272
 """,
     "sub-OU23I3": """
 AIC S01 29935,18953 37526,18688 249
-PL S01 33445,17142 33899,17126 249
-IL S01 33513,18387 33918,18373 249
+PL S01 33445,17142 34485,17126 249
+IL S01 33513,18387 34393,18373 249
 OT S03 37612,8854 40182,8854 249
 nAc S03 37951,7835 39842,7835 249
 Cl S03 34781,7156 43012,7156 249
@@ -106,7 +109,7 @@ NLOT S05 39151,8537 43871,8867 249
 IPAC S05 38359,7405 44813,7856 249
 dStr S05 37566,6046 45787,6621 249
 MD S05 39695,17798 41055,17846 249
-VMH S05 40035,20742 40511,20759 249
+VMH S05 40035,20742 40775,20759 249
 LH S05 38676,20289 41898,20402 249
 st S06 36525,7291 36706,7654 36796,7971
 CeA S06 36457,7699 44405,7699 362
@@ -230,7 +233,7 @@ tIAM S06 25656,4868 272
     "sub-IH23R21": """
 AIC S01 14470,11775 21686,12027 249
 PL S01 17866,9963 18424,9983 249
-IL S01 17866,11322 18329,11338 249
+IL S01 17866,11322 18566,11338 249
 OT S03 19564,8469 24795,8469 249
 nAc S03 20357,7450 24003,7450 249
 Cl S03 17979,6318 26380,6318 249
@@ -259,7 +262,7 @@ tIAM S06 7880,6046 272
     "sub-IH23R24": """
 AIC S01 37906,12386 45797,12386 249
 PL S01 41574,10009 42129,10009 249
-IL S01 41642,11707 42061,11707 249
+IL S01 41642,11707 42322,11707 249
 OT S03 5231,8492 9850,8492 249
 nAc S03 5910,7359 9171,7359 249
 Cl S03 3532,6114 11548,6114 249
@@ -643,4 +646,89 @@ LAYERS = {
     "sub-IH23R36": ("S13", 44835, 7170, 7925, 91),
     "sub-OU24A12": ("S14", 40400, 7710, 8440, 91),
     "sub-OU24A2": ("S13", 51153, 8570, 9370, 91),
+}
+
+# Labeled cells marked by eye on the raw channel images, to measure the cell detector's precision and recall. Marked in
+# the revision after verification round 1, on smoothed crops shown without the detector's marks. One line per crop: rat,
+# field, tracer, nucleus on whose outline's centroid the crop is centred, side of the crop (um), then x,y of each cell from
+# the crop's top left corner (um; tag pixel size). Crops: BL at the intermediate level for every tracer and rat, and BM
+# at each level for the VMH tracer, whose cells the paper places mostly in BM.
+MARKS = """
+sub-IH23R26 S7e FB BL 160 24,10 34,19 15,32 21,45 66,50 84,24 97,22 92,35 108,5 157,35 112,60 84,63 49,68 18,76 50,86 71,87 88,80 94,90 131,82 157,70 4,93 118,102 10,110 73,112 105,120 43,121 135,125 157,130 15,140 55,139 90,147 150,146 73,153 128,156 12,155 101,154
+sub-IH23R26 S7e RR BL 160 84,25 110,60 49,87 70,87 9,109 10,152 157,36 73,13
+sub-IH23R26 S7e CTB BL 160 23,8 35,17 72,11 87,25 14,32 22,45 2,40 157,36 66,50 110,60 10,57 19,77 87,79 71,87 128,82 157,70 11,109 73,114 44,121 105,120 136,129 151,115 55,138 16,140 90,147 146,146 14,154 101,153 158,131
+sub-IH23R29 S5a FB BL 160 11,12 47,14 70,4 100,4 88,14 128,9 157,20 71,27 86,36 121,26 6,48 73,60 128,63 151,56 150,78 41,93 85,92 64,116 50,118 141,116 13,145 28,92 110,122
+sub-IH23R29 S5a RR BL 160 128,9 34,27 121,28 79,41 146,51 34,70 118,65 98,102 9,139 106,137 56,139 145,66
+sub-IH23R29 S5a CTB BL 160 115,88
+sub-IH23R31 S6d FB BL 160 8,9 22,17 74,4 108,12 139,25 40,2 17,49 76,43 5,58 153,50 28,58 83,60 99,66 112,72 126,76 144,77 38,77 52,81 62,87 106,85 98,94 56,97 2,102 92,113 102,117 47,123 28,138 46,136 64,140 154,126 153,143 68,152 128,155 34,100 138,62
+sub-IH23R31 S6d RR BL 160 85,23 108,14 64,111
+sub-IH23R31 S6d CTB BL 160 22,17 78,26 80,46 82,60 100,66 129,76 6,57 50,71 13,85 3,102 63,111 49,124 74,128 131,138 159,142
+sub-IH23R32 S6a FB BL 160 8,3 24,12 62,10 54,2 6,22 23,30 101,21 88,27 72,33 119,18 133,18 20,52 6,58 35,62 63,60 95,65 118,71 67,76 33,82 4,81 145,58 144,81 117,88 92,101 23,98 38,107 75,110 93,112 13,123 57,122 96,129 38,135 30,145 135,134 155,133 118,146 83,150 9,153 50,158 118,158
+sub-IH23R32 S6a RR BL 160 101,21 71,34 35,64 143,81 95,112 59,102 40,106 33,132 130,137 151,134 79,150 66,126 65,62 128,19
+sub-IH23R32 S6a CTB BL 160 71,72 104,108 157,119 18,145 49,145 80,150
+sub-OU24R9 S9 FB BL 160 48,8 122,3 32,29 80,35 105,25 142,32 151,43 76,48 55,62 122,77 31,88 54,93 152,87 16,113 102,113 42,122 110,134 71,135 4,140 22,155 97,155 90,65 39,154 64,107
+sub-OU24R9 S9 RR BL 160 27,65 50,8 65,40 151,37 92,62 16,113 123,139 99,155 134,157 56,154 44,122 5,140
+sub-OU24R9 S9 CTB BL 160 87,24 105,25 142,31 80,59 93,63 158,91 123,139 99,154 130,155 117,132
+sub-IH23R13 S02c FB BL 160 49,5 84,2 19,26 3,39 130,53 144,49 31,67 80,70 146,68 98,77 123,72 69,90 2,97 31,110 113,106 140,107 57,112 72,115 120,115 129,123 109,128 11,128 12,140 65,150 104,151 145,137 84,149 14,104 20,53 108,25 109,40
+sub-IH23R13 S02c RR BL 160 58,4 122,117 65,153 124,152 157,149
+sub-IH23R13 S02c CTB BL 160 8,22 40,27 105,4 127,5 145,27 3,39 111,40 105,54 16,52 6,63 144,50 157,55 48,67 80,71 100,76 111,66 146,68 68,89 132,93 31,109 141,107 69,117 128,123 34,130 101,151 156,151 3,94 2,111
+sub-OU24R17 I4 FB BL 160 149,3 80,138 129,155 23,141 66,27 77,128
+sub-OU24R17 I4 RR BL 160
+sub-OU24R17 I4 CTB BL 160
+sub-OU24R12 S9b FB BL 160 2,22 4,48 106,92 12,120
+sub-OU24R12 S9b RR BL 160 20,155
+sub-OU24R10 S8a FB BL 160 22,20 34,26 94,34 14,45 153,53 35,71 93,76 96,88 138,72 10,88 129,93 5,103 114,113 131,119 6,133 96,145 132,4 65,38
+sub-OU24R10 S8a CTB BL 160 16,11 73,10 99,41 62,74 97,87 68,100 5,102 131,93 102,117 66,118 131,118 142,66 6,133 99,146 120,157 10,79 92,10 142,37
+sub-OU24R12 S9a RR BM 300
+sub-OU24R12 S9b RR BM 300
+sub-OU24R12 S10b RR BM 300 122,75 236,34 277,45 287,77 221,141 297,164
+sub-OU24R17 I3 RR BM 300
+sub-OU24R17 I4 RR BM 300
+sub-OU24R17 I5b RR BM 300 17,68 52,61 66,60 181,75 125,124 290,77 98,31 15,156 241,128 18,193 214,36
+"""
+
+# Outline of the intra-amygdala stria terminalis, traced by eye on the bundle after verification round 1, because the
+# strip along the line "st" left labeled bundle outside in several rats. x,y in um from the centre of the CeA circle.
+# In the rats marked "unseen" no bundle can be told apart in the image; the outline is put where the other rats
+# have it, at the edge of the CeA away from the BLA.
+STRIA = """
+sub-CL5 seen -40,-650 110,-650 0,-480 -100,-330 -170,-200 -190,-50 -190,80 -160,200 -120,280 -150,400 -230,650 -430,650 -470,300 -450,50 -380,-130 -270,-330
+sub-OU23A9 seen -20,-350 100,-340 200,-310 330,-150 410,30 440,200 360,250 310,120 240,-30 150,-150 60,-250 0,-300
+sub-OU23I2 unseen 20,-400 140,-380 250,-250 350,-50 390,150 300,180 230,-20 150,-180 60,-300
+sub-OU23I3 seen 170,-380 270,-370 380,-170 430,50 440,250 370,270 320,120 270,-60 220,-220
+sub-123 seen -60,-380 60,-380 0,-300 -80,-180 -120,-80 -170,60 -150,180 -60,310 110,480 60,530 -120,420 -200,440 -300,300 -370,150 -360,0 -310,-150 -210,-300
+sub-AD24 seen 160,-330 300,-350 370,-200 340,-50 320,80 290,220 200,230 200,100 220,-50 190,-200
+sub-ATI3 unseen 80,-350 200,-330 330,-150 390,50 380,220 290,220 290,60 230,-100 130,-250
+sub-ATImPFC1 seen -110,-580 10,-560 -100,-420 -170,-280 -190,-120 -200,30 -190,180 -230,300 -310,280 -330,50 -320,-150 -260,-330
+sub-100 seen 190,-620 340,-620 330,-450 190,-280 80,-130 10,20 -60,150 -90,300 -80,380 -130,650 -290,650 -310,400 -250,150 -200,-50 -110,-200 20,-380
+sub-OU23A5 seen 100,-350 230,-340 400,-200 390,-60 340,60 270,200 230,400 170,650 -20,650 0,400 -20,280 60,120 150,0 210,-100 200,-200 110,-300
+sub-OU23A7 seen -50,-320 60,-370 170,-350 320,-170 390,0 350,130 270,110 190,-10 90,-120
+sub-OU23A10 seen 60,-430 180,-520 270,-490 380,-250 440,0 450,200 420,300 370,230 340,80 290,-60 210,-200 120,-330
+sub-IH23R21 seen -60,-410 60,-400 150,-250 190,-80 200,80 160,220 80,330 40,250 90,120 110,-20 90,-160 30,-290
+sub-IH23R24 seen 140,-420 230,-400 290,-220 310,-50 300,120 270,230 190,220 210,50 200,-120 170,-280
+sub-IH23R34 seen -170,-480 -80,-480 -160,-300 -200,-150 -230,0 -220,130 -180,240 -270,280 -380,330 -450,250 -420,50 -330,-150 -250,-320
+sub-IH23R37 seen 20,-650 300,-650 290,-450 230,-250 150,-130 60,0 -40,130 -110,300 -60,450 -160,480 -280,450 -300,200 -250,0 -170,-200 -80,-400
+sub-OU24I8 seen -60,-400 60,-520 100,-500 -10,-350 -150,-250 -230,-120 -250,50 -200,250 -260,330 -330,200 -340,30 -300,-130 -200,-270
+"""
+
+# Two more columns across the hippocampal layers of each vSBC/vHip rat, by the rule of LAYERS: distance from the first
+# column (um), y of the fissure and y of the cell layer there. Added after round 1, to see whether the result of the
+# replaced circles depends on the column chosen.
+COLUMNS = {
+    "sub-IH23R36": ((-400, 7240, 7915), (250, 7110, 7915)),
+    "sub-OU24A12": ((-300, 7625, 8455), (200, 7715, 8490)),
+    "sub-OU24A2": ((-300, 8570, 9420), (200, 8550, 9390)),
+}
+
+# The nine confocal fields that are not analysed, and why. Viewed again after round 1.
+LEFT_OUT = {
+    ("sub-OU24R10", "S7a"): "in front of the anterior level, no outline of BL can be told apart",
+    ("sub-IH23R26", "S6c"): "the BLA is cut off at the edge of the field",
+    ("sub-IH23R26", "S8d"): "behind the posterior level, at the caudal end of the lateral ventricle",
+    ("sub-IH23R26", "S8e"): "behind the posterior level, at the caudal end of the lateral ventricle",
+    ("sub-IH23R26", "S8f"): "behind the posterior level, at the caudal end of the lateral ventricle",
+    ("sub-IH23R31", "S7c"): "behind the posterior level, at the caudal end of the lateral ventricle",
+    ("sub-IH23R31", "S7d"): "behind the posterior level, at the caudal end of the lateral ventricle",
+    ("sub-IH23R31", "S7e"): "behind the posterior level, at the caudal end of the lateral ventricle",
+    ("sub-IH23R31", "S7f"): "behind the posterior level, at the caudal end of the lateral ventricle",
 }
