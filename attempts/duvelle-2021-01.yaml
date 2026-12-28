@@ -1,0 +1,1154 @@
+schema_version: 3
+id: duvelle-2021-01
+datasets:
+- archive: ebrains
+  id: 7NJQ-ANH
+  version: v1
+  doi: 10.25493/7NJQ-ANH
+  relation: primary
+paper: doi:10.1016/j.cub.2021.01.005
+date: 2026-12-15
+entry: duvelle-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49527978213
+outcomes:
+- claim: sample-counts
+  outcome: partially_reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:sample-counts
+  measured:
+  - 19
+  - 11
+  - 261
+  - 325
+  - 161
+  - 232
+  notes: All six counts are exact, and per rat the sequences match Table S1. The dataset's cell types agree
+    with the Unit classification rule applied to the deposited cell_type_info (width, rate, spatial
+    information and its shuffle percentile) for all 557 units. The chi-square test of 261 of 325 against
+    161 of 232 gives chi2(1) = 8.78, p = 0.0031 (with Yates correction 8.19, p = 0.0042), so the place-cell
+    proportions differ; the paper's chi2(1) = 0.021, p = 0.89 cannot come from these counts. The counts hold
+    and the test of equal proportions does not.
+  deviations:
+  - Place cells are the dataset's cell_type_itgr == 2, not reclassified from spikes; the rule applied to the
+    deposited classification values gives the same cells.
+- claim: fig1d-closed-door-pushes
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1d-closed-door-pushes
+  notes: With the design of the paper's runRMANOVA.m, group F(1, 72) = 40.6, session F(4, 72) = 7.6 and
+    interaction F(4, 72) = 27.9, p < 0.001, the values of Table 1 row D. Closed/control against open, pushes
+    per side per minute; O1 0.345 against 0.330 (Tukey-Kramer p = 1), O2 0.369 against 0.323 (p = 0.58), C1
+    0.229 against 0.385 (p = 7.2e-08), C2 0.129 against 0.371 (p = 7.2e-15), O3 0.206 against 0.287 (p =
+    0.021, the paper's 0.021). The C1 difference is negative in all five rats (-0.096 to -0.305 per minute).
+    Readings (a) and (b) of the normalisation give the same values, as the rate per door side per minute is
+    the deposited CTRL_closed_push_prop and CTRL_open_push_prop, which the paper's figure code plots. In round
+    1 an approximate post hoc (sequence-blocked OLS) gave O3 p = 0.156 and the claim was partially
+    reproduced.
+  deviations:
+  - The ANOVA and post hoc follow the paper's Code/analyseQUAD_dependencies/runRMANOVA.m (anovan with group,
+    session and the sequence as random factor, model 'interaction', then multcompare Tukey-Kramer over the
+    group x session cells), run with statsmodels (fourroom.anovan_rm). The paper prints every F with the
+    error df as df2; the group effect is tested against the group x sequence term (df 18).
+  - Push rates are the deposited CTRL_closed_push_prop and CTRL_open_push_prop (fig_behaviour_performance.m,
+    panel A, "Pushes / door / min"), which equal the per-side counts divided by the session duration; the
+    counts equal the event-flag counts in every session.
+- claim: fig1e-one-way-pushes
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1e-one-way-pushes
+  notes: Interaction F(4, 40) = 21.4, p < 0.001, and group F(1, 40) = 7.2, p = 0.023, as in Table 1 row E
+    (p = 0.022). Locked sides lower in C1 (0.119 against 0.579 per minute, Tukey-Kramer p = 1.2e-06), C2
+    (0.087 against 0.539, p = 1.8e-06) and O3 (0.153 against 0.429, p = 0.0065; paper p < 0.006); not in O1
+    (p = 0.17) or O2 (p = 0.78). The C1 difference is negative in all five rats.
+  deviations:
+  - ANOVA and post hoc as for fig1d-closed-door-pushes (runRMANOVA.m).
+- claim: fig1de-one-way-learned-better
+  outcome: not_reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1de-one-way-learned-better
+  notes: Locked-side rates in C1 are 0.119 (One-Way) and 0.229 (Closed-Door) per minute, a difference of
+    -0.111, but the Tukey-Kramer post hoc of the paper's runANOVAN design gives p = 0.44 (paper p = 0.0016).
+    With anovan's type III sums of squares and sum-to-zero contrasts the sequence type effect is F(1, 140) =
+    0.26, p = 0.61, session 29.6, interaction 3.11, p = 0.017, against the paper's 7.9, 32.5 and 7.5. A Welch
+    t test on C1 alone gives p = 1.5e-05, and no other session differs by it (p 0.11 to 0.62). On the closed
+    minus open difference, a variant, the same design gives F(1, 140) = 7.94, F(4, 140) = 32.53 and F(4,
+    140) = 7.54, the three F values of Table 1 row D versus E, the C1 post hoc p = 0.0026 (paper 0.0016) and
+    every other session p >= 0.14 ("All other p > 0.13"), so the paper most likely tested that difference.
+    Whether the claim's variable should be the difference is asked in questions/duvelle-2021.yaml. In round 2
+    the helper used treatment contrasts with type III sums of squares, which gave main effects of 5.40 and
+    11.1 (5.44 and 7.04 on the difference).
+  deviations:
+  - The ANOVA follows the paper's runANOVAN.m (anovan on sequence type and session with interaction, no
+    subject term, 150 values, error df 140 as in Table 1), with type III sums of squares and sum-to-zero
+    contrasts, anovan's default, and multcompare Tukey-Kramer over the ten cells.
+- claim: fig1fg-first-quarter
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1fg-first-quarter
+  notes: With the design of the paper's runRMANOVA.m, group effects over quarters equal Table 1 rows F and G
+    (Closed-Door C1 F(1, 54) = 53.5, C2 102.1; One-Way C1 F(1, 30) = 40.4, C2 97.4; all p < 0.001), and none
+    is significant in O1 or O2 (p 0.117 to 0.493). In the first quarter the closed rate is significantly lower
+    in all four C sessions; Closed-Door C1 p = 0.044 (paper 0.044; Q2 to Q4 0.003, 0.002 and < 0.001, also the
+    paper's), Closed-Door C2 p = 1.4e-12, One-Way C1 2.8e-10, C2 1.3e-08. In round 1 an approximate post hoc
+    gave Closed-Door C1 Q1 p = 0.144 and the claim was partially reproduced.
+  deviations:
+  - Quarter rates are the deposited control_over_time4 and correct_over_time4, as in the paper's
+    fig_behaviour_performance.m; their mean over quarters equals the session rates (median ratio 1.0). ANOVA
+    and post hoc as for fig1d-closed-door-pushes (runRMANOVA.m).
+- claim: fig1i-time-per-box
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1i-time-per-box
+  measured: 22.78
+  notes: Mean session duration 22.78 min (sd 6.68, range 11.8 to 50.6), within 23 +- 2.3. With the time spent
+    in each box in seconds (the deposited comp_time, which sums to the session duration), reading (a), the box
+    by session ANOVA, gives box F = 1.11, p = 0.34, session F = 1.97, p = 0.097 and interaction F = 0.28, p =
+    0.99; reading (b), one-way ANOVAs on session per box and for duration, gives p 0.29 to 0.85 (duration F =
+    0.79, p = 0.53). Every term is non-significant under both readings, so the outcome needs no choice
+    between them. The reader's answer (questions/duvelle-2021.yaml) changed the variable from the proportion
+    of session time to seconds; with proportions reading (a) found a box effect (F = 5.76, p = 0.0007) and a
+    degenerate session term, and the claim was partially reproduced, resting on the assumption that (a) is
+    the paper's test. The proportion is kept as a variant in the notebook. The design of the paper's code
+    (fig_behaviour_performance.m, panel F; runRMANOVA with box as group, Closed-Door sequences only)
+    reproduces Table 1 row I exactly (box F(3, 216) = 1.25, p = 0.30; session F(4, 216) = 1.15, p = 0.34;
+    interaction F(12, 216) = 1.02, p = 0.43); with both sequence types the same design gives p 0.17 to 0.70.
+  deviations:
+  - The design of the Table 1 row I ANOVA is open in the text (Table 1 row I, Results paragraph 1,
+    "univariate ANOVA"); both readings of the criterion are run and agree. The error degrees of freedom of
+    reading (a) (580, one value per box, session and sequence) differ from the paper's 216, which come from
+    the code's runRMANOVA on Closed-Door sequences only, shown as a variant.
+- claim: fig1j-speed-after-bell
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1j-speed-after-bell
+  notes: Over 1807 bells, speed after the bell is higher in every session (by 2.62 to 5.54 cm/s; means per
+    session 19.8 to 24.1 after, 15.9 to 19.8 before). With the design of the paper's runRMANOVA.m, period
+    effect F(1, 116) = 42.4, p < 0.001 (paper 46.9). Post hoc p O1 4.4e-07, O2 6.0e-07, C1 0.0096, C2
+    0.00099, O3 5.8e-11, so all five sessions hold; the claim's statement gives p < 0.001 in all, which C1
+    does not reach. The deposited bell_speeds_min1_to_plus1, the paper's input, give F(1, 116) = 46.86, the
+    paper's value, and post hoc p 1.0e-07 to 0.0017; they correlate with the recomputed speeds at 0.98
+    (before) and 0.99 (after). Bell flags number 6 to 21 per session (94 of 150 sessions have 12); all 1719
+    trials of correct_bell_index start at a bell flag and the other 88 bells are not trial starts. In round 1
+    an approximate post hoc gave C1 p = 0.149 and the claim was partially reproduced.
+  deviations:
+  - Speed is distance over time per position sample from the deposited (smoothed) positions, averaged over
+    samples in the 1 s windows, then per sequence and session. ANOVA as for fig1d-closed-door-pushes
+    (runRMANOVA.m). One bell flag carries a trailing space ("d "); it is counted.
+- claim: fig1k-door-push-after-bell
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1k-door-push-after-bell
+  notes: Time to the next push 11.2 to 12.8 s against 22.2 to 28.3 s for random times; effect F(1, 116) =
+    138.9, p < 0.001; every session differs (Tukey-Kramer p <= 2.8e-12). The deposited bell_response_times
+    give F(1, 116) = 177.8 and every session p <= 8.9e-12. Under the four further seeds (200 shuffles each)
+    the mean random time is 24.75 to 24.83 s and the largest session p 1.2e-12 to 1.1e-11.
+  deviations:
+  - 1000 shuffles under the claim's seed (the claim's standard choice); the four further seeds use 200 to
+    keep the run short. ANOVA as for fig1d-closed-door-pushes (runRMANOVA.m).
+- claim: fig1l-optimal-first-door
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1l-optimal-first-door
+  notes: Proportions optimal, over sequences; O1 d1 0.570 (Holm p = 0.21), O2 d1 0.623 (0.0085), O3 d1 0.599
+    (0.015), C1 d1 0.690 (0.0007), C1 d2 0.709 (<0.0001), C1 d3 0.619 (0.21), C2 d1 0.706 (0.0010), C2 d2
+    0.654 (0.024), C2 d3 0.605 (0.21). All nine above 0.5, six significant, three not; eight of nine agree with
+    the Figure 1L marks, C2 distance 2 being significant here and not in the figure.
+  deviations:
+  - Per-trial distance and first-push optimality are the deposited correct_bell_index columns 15 and 17,
+    computed by the authors' code with the session's directed graph; trials with no distance (rat in the goal
+    box at the bell, 22) are left out.
+- claim: fig1m-correct-first-foraging
+  outcome: partially_reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig1m-correct-first-foraging
+  notes: Distance 1 is above 1/3 in every session (0.70 to 0.80, Holm p < 1e-04). Distance 3 is not (C1 0.38,
+    C2 0.33, p = 1). Distance 2 is not in O3 (p = 0.077), C1 (0.31) and C2 (1.0) but is in O2 (0.508, Holm
+    p = 0.029), where the paper finds no effect. O1 distance 2 is significant (0.490, p = 0.015), as in the
+    paper. Five of the six conditions the criterion judges at distance 2 or 3 (O2, O3, C1 and C2 at distance 2,
+    C1 and C2 at distance 3) hold. The paper's own test
+    (fig_behaviour_performance.m, panel J; two-tailed t tests of the deposited per-session
+    prop_corr_dist_push against 0.33, Holm) gives the same pattern, O2 distance 2 p = 0.025.
+  deviations:
+  - First foraging box and correctness are the deposited correct_bell_index columns 6 and 7.
+- claim: figs3-goal-directed-faster
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:figs3-goal-directed-faster
+  notes: Phase effects F(1, 72) = 156.2 (Closed-Door) and F(1, 40) = 47.5 (One-Way) as the paper prints
+    them (tested against df 18 and 10), p < 0.001, equal to the paper's. Goal-directed minus foraging speed
+    5.96 to 7.94 cm/s (Closed-Door) and 6.15 to 8.10 cm/s (One-Way); every session's post hoc p <= 2.4e-08.
+  deviations:
+  - Behaviour classes are the deposited behaviour_index (1 goal-directed, 2 foraging). ANOVA as for
+    fig1d-closed-door-pushes (runRMANOVA.m).
+- claim: figs3-no-task-remapping
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:figs3-no-task-remapping
+  notes: Median foraging against goal-directed correlation 0.585 to 0.653 (Closed-Door) and 0.575 to 0.634
+    (One-Way), each above the shuffle's 95th percentile (0.397 to 0.512). In O2, 60.9% (Closed-Door) and
+    71.6% (One-Way) of cells exceed it; the fractions not above it, 39.1% and 28.4%, are over the legend's
+    bound of under 37% in Closed-Door and under its bound of 30% in One-Way. Under the claim's seed and the four further seeds the Closed-Door O2 fraction
+    is 0.609, 0.601, 0.609, 0.640 and 0.574, and the One-Way one 0.689 to 0.716; one seed puts Closed-Door
+    under 60%. Every median exceeds its shuffle under all five seeds.
+  deviations:
+  - The shuffle pairs a foraging map with the goal-directed map of another random place cell of the same
+    sequence and session, about 1000 pairs per session over the sequences.
+- claim: fig2c-session-correlations-closed-door
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig2c-session-correlations-closed-door
+  notes: O1-O2 mean r 0.657 (254 cells), O2-C1 0.707 (257); F(1, 509) = 5.98, p = 0.015, the values of Table 2
+    row C. O2-C1 is higher, so the connectivity change did not lower correlations; it is higher in each of the
+    five rats (by 0.002 to 0.093). The correlations recomputed from the deposited foraging maps equal the
+    deposited session_corr_mat_forage.
+- claim: fig2i-session-correlations-one-way
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig2i-session-correlations-one-way
+  notes: O1-O2 0.665 (148 cells), O2-C1 0.708 (152); F(1, 298) = 2.34, p = 0.127. Per rat O2-C1 is higher in
+    four and lower in r38 (0.533 against 0.641, 12 cells, p = 0.30).
+- claim: fig2dj-correlations-decline-with-time
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig2dj-correlations-decline-with-time
+  notes: Reading (a), one mean per cell and lag; Closed-Door 0.700, 0.629, 0.572, 0.513, F(3, 1017) = 30.4;
+    One-Way 0.692, 0.615, 0.565, 0.522, F(3, 602) = 13.8; both p < 1e-07 and equal to the paper's F values.
+    Reading (b), pooled pairs; F(3, 2512) = 59.2 and F(3, 1467) = 27.8, p < 1e-16.
+- claim: fig2ek-doorway-correlations
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig2ek-doorway-correlations
+  notes: Closed-Door; O1-O2 against O2-C1 Tukey p = 0.985 (closed/control, +0.022) and 0.413 (open, +0.054);
+    interaction F(2, 1238) = 0.92, p = 0.40; comparison effect F(2, 1238) = 1.80, p = 0.165. One-Way; p = 1.0
+    (-0.011) and 0.999 (+0.014); interaction F(2, 774) = 0.16, p = 0.85; comparison effect F(2, 774) = 4.17,
+    p = 0.016, as in the paper, from lower O2-C2 values (0.407 and 0.445).
+  deviations:
+  - Doorway maps are the deposited doorway_maps_forage (box-specific maps cut to 25 cm of each door side).
+- claim: fig2n-individual-remapping
+  outcome: reproduced
+  seed_sensitive: true
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig2n-individual-remapping
+  measured:
+  - 13
+  - 201
+  - 77.0
+  - 55
+  - 3
+  notes: Closed-Door, 261 cells, 12 sequences with at least 10 place cells, shuffle 95th percentiles 0.347 to
+    0.374. Stable (0000) 201 (77.0%), within tolerance of 203 and 77.8%; connectivity patterns 13 (5.0%), 12
+    with 0100 and 1 with 0101, the counts Figure 2N shows; 1000, 16, so connectivity remapping does not exceed
+    O1-O2 remapping. Cells with a field near the locked door, with fields in O2, 55 (expected 56), of which 3
+    connectivity (expected 3); with fields in any session 132 and 8. One-Way, 9 sequences with at least 10
+    place cells (cells per sequence 5, 7, 10, 11, 12, 12, 13, 14, 20, 23, 34); 115 stable, 7 connectivity (5
+    and 2) and 13 with 1000 of 161, against the figure's 115, 7 and 12; near locked sides 67 cells and 2
+    connectivity (O2 fields). Under the four further seeds the Closed-Door connectivity count is 10 under
+    each, outside 13 +- 1.3, the stable count 205 or 206 and 1000 13 or 14; One-Way connectivity 6 to 8. The
+    authors' deposited shuffle and observed correlations (Data/connectivity_shuffle.mat) give 205 stable, 13
+    connectivity and 14 with 1000 (Closed-Door) and 116, 9 and 13 (One-Way); the recomputed correlations
+    against that shuffle give 203, 13 and 13. Round 1 used more than 10 cells (8 One-Way sequences) and
+    counted a step without a correlation as remapping, giving 192 stable and 9 connectivity, and the claim
+    was partially reproduced.
+  deviations:
+  - The shuffle pairs the maps of two different random place cells of a sequence in consecutive sessions, 1000
+    times per sequence and step, pooled per step. As in the paper's fig_ephys_connectivity_index.m, sequences
+    with at least 10 place cells enter it (min_p_cells = 10, tot_p_cells >= min_p_cells; this gives the 12 and
+    9 sequences the criterion names), a cell remaps at a step when its correlation is at or below the 95th
+    percentile (ovals<=p95), and a step without a correlation (neither map above 1 Hz) counts as not
+    remapping, as a comparison with NaN is false in MATLAB. The Methods (Individual remapping between
+    sessions) and the criterion say "more than 10" place cells and "lower than" the 95th percentile, but give
+    the 9 One-Way sequences that only "at least 10" gives (findings); the code's rules are followed.
+  - Which fields make a cell "near the locked door" is not stated; fields in O2 and fields in any session are
+    both shown, and O2 matches the paper's 56.
+- claim: fig2fl-rate-remapping
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig2fl-rate-remapping
+  notes: Stable cells (0000 of fig2n-individual-remapping), 201 Closed-Door and 115 One-Way. Mean Fuhs metric
+    O1-O2, O2-C1, C1-C2; Closed-Door 0.377, 0.328, 0.323, F(2, 598) = 8.0, p = 0.0004, O1-O2 against O2-C1
+    Tukey p = 0.0029 (O2-C1 lower); One-Way 0.361, 0.346, 0.349, F(2, 337) = 0.3, p = 0.78, O2-C1 lower, p =
+    0.78. The deposited session_fuhs_mat_forage, which equals the formula of the paper's compare_maps.m (max
+    difference 0), gives higher values with the same direction (Closed-Door 0.628, 0.592, 0.591, F = 9.6;
+    One-Way 0.615, 0.607, 0.612, F = 0.2). In round 1 the stable set was 192 and 104 cells and the outcome
+    was the same.
+  deviations:
+  - The Fuhs metric is recomputed from the foraging maps as the Methods define it; the deposited matrices
+    follow the paper's compare_maps.m, which does not centre the second map (findings).
+- claim: figs4-non-place-cells
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:figs4-non-place-cells
+  notes: Reading (b), units with width above 300 us that are not place cells (49 Closed-Door, 58 One-Way, all
+    labelled pyramidal); O1-O2 against O2-C1 F(1, 54) = 0.02, p = 0.90 and F(1, 51) = 1.78, p = 0.19; lag
+    F(3, 115) = 1.7, p = 0.16 and F(3, 118) = 1.4, p = 0.26, equal to the paper's; rate remapping O2-C1
+    not higher (Tukey p 0.93 and 0.99; One-Way F(2, 129) = 4.2, p = 0.017, paper F(2, 102) = 4.5, p = 0.014).
+    Reading (a), all 64 and 71 non-place units (with interneurons); p 0.92 and 0.12, lag p 0.087 and 0.11,
+    Tukey p 0.92 and 0.99. Both readings meet the criterion. Pooled over pairs the lag effect is significant
+    (p 0.002 to 0.023).
+  deviations:
+  - Rate remapping uses all units of the group, as no stability selection is stated for them.
+- claim: fig3bf-field-counts
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig3bf-field-counts
+  measured:
+  - 4898
+  - 2811
+  notes: Deposited fields 4898 (Closed-Door; 984, 963, 970, 1012, 969) and 2811 (One-Way), chi2(4) = 1.58,
+    p = 0.81 and 3.24, p = 0.52, equal to the paper's. Recomputed from the deposited foraging maps,
+    8-connected 4824 and 2769 (p 0.77, 0.48), 4-connected 4845 and 2782 (p 0.76, 0.43). The 8-connected
+    recomputation gives the deposited fields' areas and centroids; counts differ in 5% of cell-sessions.
+  deviations:
+  - The deposited fields are used for this and the other field claims; both connectivity readings are shown.
+- claim: fig3cg-fields-near-locked-doors
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig3cg-fields-near-locked-doors
+  notes: Closed-Door, fields near the locked door against the mean of the three open doors per session; 69 and
+    75.0, 64 and 74.7, 81 and 80.3, 85 and 84.7, 82 and 75.7. One-Way, locked against open sides; 90 and 80,
+    85 and 81, 96 and 88, 95 and 108, 93 and 92. Every Holm-corrected p is 1.0.
+  deviations:
+  - Door positions in map bins are derived from the maze frame (data check); a field is near a door when its
+    weighted centroid is within 12.5 bins (25 cm), and its side is the box its centroid lies in.
+- claim: fig3dh-no-door-overrepresentation
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig3dh-no-door-overrepresentation
+  notes: With the dummy doors where the paper's code puts them, no area has significantly more fields than
+    expected (N 1001, 1040, 584 and 595; every Holm p >= 0.050, the smallest being fewer fields at doors in
+    Closed-Door O2, 288 against 323.4). Omnibus chi2(2) = 6.26, p = 0.044 (Closed-Door O2), 4.71, p = 0.095
+    (C1), 4.58, p = 0.10 (One-Way O2), 3.15, p = 0.21 (C1). With the dummy doors at the middle of the outer
+    walls (round 1, N 1180, 1208, 684 and 697), doors have fewer fields than expected in O2 (Holm p = 0.0056
+    and 0.042) and no area more. The code's own procedure (20 cm radius, rotated foraging dwell maps of all
+    sessions) gives N 617, 613, 358 and 360, omnibus chi2 2.14, 1.12, 3.55 and 1.98 (p 0.17 to 0.57; the
+    paper's 3.59, 5.14, 6.10 and 8.19) and no area more. The paper's N, 951 and 560, equals the number of O3
+    fields inside the maze frame (951 and 560 here), which the code leaves over from panel C (findings). In
+    rounds 1 and 2 the outcome rested on the assumption that the dummy doors are at the wall midpoints.
+  deviations:
+  - Box centres, door centres and dummy doors are those of the paper's Code/analyseQUAD.m (b1..b4, d1..d4,
+    f1..f8, with makeEPOLY2.m), computed from the dataset's maze polygon; the dummy doors are at their outer
+    face, 4.5 bins (9 cm) outside the middle of each box's outer walls. The radius is the criterion's 25 cm;
+    the code uses 20 cm, shown as a variant.
+  - The expected areas use the median of the all-data dwell maps of the sequences of the type and session.
+- claim: fig3jkmn-field-area-rate
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig3jkmn-field-area-rate
+  notes: All fields, one-way ANOVA on session; Closed-Door area F(4, 4893) = 0.70, p = 0.59, rate F = 1.41,
+    p = 0.23; One-Way area F(4, 2806) = 0.89, p = 0.47, rate F = 0.67, p = 0.61, all equal to the paper's.
+    Fields near doors (1552 Closed-Door, paper about 1547; 908 One-Way, paper about 897), group by session
+    interaction p = 0.37 (area) and 0.56 (rate) Closed-Door, 0.33 and 0.50 One-Way.
+- claim: fig3rt-bridge-index
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig3rt-bridge-index
+  notes: Fields from the all-data maps near a door locked in C1; 397 Closed-Door (paper n = 406) and 926 One-Way
+    (paper n = 917). Share with index 0, 72.3% and 76.5%. Kruskal-Wallis over sessions chi2(4) = 1.61, p = 0.81
+    (paper 1.6) and 3.23, p = 0.52 (paper 1.7, p > 0.70). Zero share O2 against C1, 0.729 and 0.775, z = -0.66,
+    p = 0.51; 0.798 and 0.726, z = 1.58, p = 0.11 (paper z = -0.39 and 1.06).
+  deviations:
+  - Fields are detected on aligned_all_ratemap with the Place fields rule (8-connected); the sides of a door
+    are the two sides of its wall line, and bins on the line are left out (the claim's standard choice).
+- claim: figs5-field-shift
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:figs5-field-shift
+  notes: Mean shift of tracked fields, O1-O2 against O2-C1; Closed-Door 8.94 and 7.05 cm (641 and 652 shifts,
+    Tukey p = 0.0001), One-Way 8.91 and 7.10 cm (360 and 384, p = 0.017); larger for O1-O2 in both, as the
+    criterion requires. In C1, with the selection of the paper's code; Closed-Door locked 16.35 cm (49
+    distances) against open 18.29 cm (149), t(196) = -1.92, p = 0.056; One-Way t(115) = 1.07, p = 0.288; both
+    the paper's values to the printed digit. The round-1 selection, every deposited C1 field within 25 cm of a
+    door, gave t(320) = -2.23, p = 0.027 (Closed-Door) and t(182) = 0.19, p = 0.85, and the claim was
+    partially reproduced.
+  deviations:
+  - Fields are tracked with the deposited all_fields track column (column 8, "estimated place field tracked
+    across sessions" in the readme), as the paper's own code for this figure (fig_ephys_fields_pos.m) does;
+    the k-means tracking is not rerun, so whether that column is the gap-criterion result is not checked.
+  - As in fig_ephys_fields_pos.m, a track's position in a session is the mean of its rotated weighted
+    centroids (all_fields columns 9-10), tracks that moved 30 bins (60 cm) or more between two sessions are
+    dropped, and the C1 test takes the C1 positions of the fields tracked from O2, their distance to each door
+    in cm, values under 25 cm, the locked door against the three others (Closed-Door) or each door from its
+    two sides (One-Way).
+- claim: figs4mn-box-entry
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:figs4mn-box-entry
+  notes: 694 entries with increased, 747 equivalent and 691 decreased connectedness in Closed-Door C1 and C2;
+    522 cell profiles per group. The increased minus equivalent profile ranges -0.092 to 0.063 (z-score over
+    the session) and -0.103 to 0.075 (within the window); no bin is beyond 1.96 under either reading. The
+    test compares a difference of mean z-scores with 1.96, which is weak; the decreased minus equivalent
+    profile is also within -0.052 to 0.064.
+  deviations:
+  - Box entries are from the deposited comp_index; connectedness is the number of open door sides out of a
+    box in the session, and an entry is classed by comparing the new box with the box left.
+- claim: fig4a-few-fields
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4a-few-fields
+  notes: Reading (a), fraction of place cells with 3 or fewer deposited fields per session; Closed-Door 0.598,
+    0.575, 0.548, 0.529, 0.556; One-Way 0.621, 0.634, 0.578, 0.596, 0.578. Pooled 0.576. Recomputed fields give
+    0.533 to 0.634.
+- claim: fig4b-box-self-similarity
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4b-box-self-similarity
+  notes: Cell-averaged 20 x 20 box matrix; self 0.5913 and 0.5907 (40 pairs) against other 0.1560 and 0.1556
+    (150 pairs) in Closed-Door (261 cells) and One-Way (161 cells) sequences; the printed blocks of the two
+    matrices differ, so the means equal to three decimals are a coincidence; reading (a) t(188) = 65.0 and 64.4, reading (b) (same-session other pairs, 0.161 and
+    0.159) t(68) = 34.2 and 34.6, all p < 1e-40 (paper t(182) = 58.7 and 58.4).
+  deviations:
+  - Box maps are the deposited compartment_maps_all, correlated with the 1 Hz rule.
+- claim: fig4c-adjacent-vs-diagonal
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4c-adjacent-vs-diagonal
+  notes: Adjacent against diagonal, Closed-Door O2 0.150 and 0.144, F(1, 506) = 0.08, p = 0.78; C1 0.156 and
+    0.151, F(1, 502) = 0.04, p = 0.84; One-Way O2 0.150 and 0.152, F(1, 290) = 0.01, p = 0.93; C1 0.159 and
+    0.140, F(1, 301) = 0.55, p = 0.46. Degrees of freedom and p-values equal the paper's.
+- claim: fig4d-limited-repetition
+  outcome: not_reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4d-limited-repetition
+  measured: 0.075
+  notes: Closed-Door O2 median cross-box correlation 0.075 (255 cells), outside 0.10 +- 0.01. Shuffle medians;
+    none -0.003, 2 fields 0.146, 3 fields 0.343, 4 fields 0.563. KS against each, Holm p 1e-10, 0.00058,
+    8e-19, 5e-40; the 2-field shuffle differs too. Under the four further seeds the 2-field p is 8e-07 to
+    0.00079. With foraging box maps, median 0.070 and 2-field p 0.0034. One-Way O2 median 0.120, and only
+    the 2-field shuffle does not differ (p = 0.16). The deposited code computes the figure on O1, which gives
+    median 0.101, and builds its shuffles from random cells' maps; in that variant the 2-field p is 0.0075
+    (Closed-Door) and 0.31 (One-Way), so O1 does not meet the criterion either.
+  deviations:
+  - The Methods' shuffles are used as the claim gives them; the code's variant is shown (findings).
+- claim: fig4e-repetition-subpopulation
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4e-repetition-subpopulation
+  notes: Closed-Door O2, cells by number of fields; 1 field, 40 cells, none above 0.5; 2 fields 48 cells, 2
+    above; 3 fields 55, 5; 4 fields 35, 5; 5 or more 76, 7. Fraction below 0.5 in the groups with 2 or more
+    fields 0.857 to 0.958.
+- claim: figs6cd-repetition-independent-of-connectivity
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:figs6cd-repetition-independent-of-connectivity
+  notes: Session medians Closed-Door 0.075 to 0.102, One-Way 0.080 to 0.127. KS p over all ten pairs 0.10 to
+    0.97 (Closed-Door) and 0.19 to 0.86 (One-Way), uncorrected; O2 against C1 0.32 and 0.36. No pair is
+    significant under either reading, with or without Holm correction.
+- claim: fig4gh-decoding-global
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4gh-decoding-global
+  measured:
+  - 9
+  - 3
+  notes: 9 Closed-Door and 3 One-Way sequences have at least 15 place cells (15 to 34 cells). Decoding O2 with
+    O1 maps (1794 to 4753 windows per sequence), Closed-Door category means over sequences; correct box and
+    quadrant 0.232 (t(8) = 4.32, Holm p = 0.0077), correct quadrant in a wrong box 0.065 (p = 0.58), wrong
+    quadrant in the correct box 0.061 (p = 0.58), both wrong 0.043 (below chance, p = 0.0072). One-Way
+    diagonal 0.260 (3 sequences, p = 0.57). Decoding C1 with O2 maps gives the same pattern. With the prior
+    over bins visited in the training session, which uses nothing from the test session, the Closed-Door
+    values are the same (diagonal 0.232, Holm p = 0.0077).
+  deviations:
+  - Rates are floored at 1e-3 Hz in the likelihood and the prior covers bins with finite rates in every
+    cell's map and a finite dwell time in the test session (standard choices; a prior from the training
+    session is shown and gives the same values). Window positions are the mean of the samples in the window.
+- claim: fig4h-decoding-unchanged
+  outcome: reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:fig4h-decoding-unchanged
+  notes: Closed-Door diagonal 0.232 (O1 to O2) and 0.239 (O2 to C1), difference +0.007, paired t(8) = -0.51,
+    p = 0.62 (paper t(8) = -1.60, p = 0.147). One-Way 0.260 and 0.279, t(2) = -1.55, p = 0.26.
+- claim: tables2-cluster-quality
+  outcome: partially_reproduced
+  notebook: reproduce_duvelle_2021.ipynb
+  output: claim:tables2-cluster-quality
+  measured:
+  - 23.62
+  - 20.2
+  - 483.1
+  - 481.9
+  - 85.0
+  - 73.7
+  - 0.732
+  - 0.658
+  notes: In the session with the highest rate, isolation distance 23.62 and 20.20, width 483.1 and 481.9 us,
+    within tolerance; L ratio 0.025 and 0.042 (paper 0.03 and 0.04). Firing rate reading (b), mean over
+    sessions, 0.732 and 0.658 Hz, within tolerance; reading (a), the best session, 0.975 and 0.935. Waveform
+    height by the criterion (largest channel of waveform_max, equal to waveform_params_1, best session) 85.0
+    and 73.7 uV, outside 48.4 +- 4.84 and 45.5 +- 4.55; the paper's code (dat_ephys_summary.m, per unit the
+    mean over sessions of the largest channel) gives 84.7 and 74.1. The mean over the four channels gives 51.7
+    and 45.7 (mean over sessions) or 51.4 and 45.2 (best session), within tolerance, and the median over
+    channels 48.4 and 43.3; the paper's table may use a reading other than its Methods and code. Three of
+    four measures hold by the criterion.
+  deviations:
+  - Cluster measures are the deposited isod, lratio, waveform_max, waveform_params and frate, not recomputed
+    from waveforms.
+findings:
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The readme (Data/readme_data.txt) gives closed_push_prop, open_push_prop and their CTRL_ versions
+    as pushes per door direction per second; the values are pushes per door direction per minute (they equal
+    the per-side counts divided by the session duration in minutes, in all 150 session rows).
+  notebook: reproduce_duvelle_2021.ipynb
+  output: finding-push-rate-units
+- kind: other
+  about: data
+  severity: minor
+  statement: The waveform height of place cells by the paper's definition (the largest of the four channel
+    amplitudes, waveform_max_1..4, equal to waveform_params_1, in the session with the highest rate) averages
+    85.0 uV in Closed-Door and 73.7 uV in One-Way sequences, and by the paper's own code (dat_ephys_summary.m,
+    mean over sessions of the largest channel) 84.7 and 74.1, against 48.4 and 45.5 uV in Table S2, while
+    isolation distance and waveform width from the same rows match it. The mean over the four channels gives
+    51.4 and 45.2, near the table. Either the table used another reading than its Methods and code, or the
+    amplitude columns' scale differs from the one the authors used; the readme gives no unit.
+  notebook: reproduce_duvelle_2021.ipynb
+  output: finding-waveform-height
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: place_field_data holds one all-NaN row for each cell and session without a field (123 rows among
+    the place cells); the readme describes one row per place field. Counting rows gives 7832 fields where the
+    paper reports 7709 (4898 and 2811), which the data give once the NaN rows are dropped.
+  notebook: reproduce_duvelle_2021.ipynb
+  output: finding-field-nan-rows
+- kind: code_mismatch
+  about: paper
+  statement: The deposited session_fuhs_mat_forage, described as the Fuhs remapping index between the session
+    foraging maps, equals the formula of the paper's Code/analyseQUAD_dependencies/compare_maps.m for every
+    place cell (largest difference 0). That code centres the first map and then subtracts the mean of the
+    centred first map (about 0) from the second, so the second map is not mean-subtracted as the Methods
+    (Firing rate remapping) describe; the values differ from the metric as described (for example 0.699
+    against 0.385). Both give the same direction across sessions here.
+  notebook: reproduce_duvelle_2021.ipynb
+  output: finding-fuhs-matrix
+- kind: code_mismatch
+  about: paper
+  statement: The text and legend of Figure 4D describe cross-box correlations in session O2, but the deposited
+    code (Code/analyseQUAD_dependencies/fig_ephys_field_repetition.m) takes them from session a (O1), and its
+    repetition shuffles draw the non-repeated boxes from random place cells, where the Methods describe the
+    cell's own O1 maps. O1 gives the reported median of 0.10 and O2 gives 0.075; in O1 the data still differ
+    from the 2-field shuffle (Holm p = 0.0075).
+- kind: paper_inconsistency
+  about: paper
+  statement: The paper reports chi2(1) = 0.021, p = 0.89 for 261 of 325 against 161 of 232 place cells; these
+    counts give chi2(1) = 8.78, p = 0.003.
+- kind: paper_inconsistency
+  about: paper
+  statement: The text says O2-C1 map correlations "were not different" from O1-O2, while Table 2 row C gives
+    F(1, 509) = 6.0, p = 0.015, which the data reproduce (O2-C1 higher); Table 2 row I repeats row C, which
+    cannot hold for the 161 One-Way cells.
+- kind: code_mismatch
+  about: paper
+  statement: For Figure 3D and 3H the Methods (Place field overrepresentation) count fields within 25 cm of
+    each door, box centre and dummy door, but the code (Code/analyseQUAD_dependencies/fig_ephys_fields.m,
+    test_radius = 20 / 2 bins) uses 20 cm. The N printed in Table 3 rows D and H (951 and 560) is not the
+    total of the test; the code stores a variable N left over from panel C, the number of O3 fields inside
+    the maze (951 and 560 here), where the test's totals are 617 and 358 in O2 with the code's procedure.
+    That procedure gives chi2 values of 2.14 to 3.55, not the paper's 3.59 to 8.19.
+- kind: methods_unavailable
+  about: paper
+  statement: For Figure S5D the paper does not say which fields enter the t test of distance to locked
+    against open doors in C1 (t(196)). Only its code (fig_ephys_fields_pos.m) does; the C1 positions of fields
+    tracked from O2 (moved under 60 cm), each field's distance to every door, values under 25 cm. That
+    selection gives the paper's t(196) = -1.9, p = 0.056; every C1 field within 25 cm of a door gives t(320) =
+    -2.23, p = 0.027.
+- kind: methods_unavailable
+  about: paper
+  statement: For Figure 2O, which session's fields define a cell with a field within 25 cm of the locked door?
+    Fields in O2 give the paper's 56 cells (55 here); fields in any session give 132.
+- kind: code_mismatch
+  about: paper
+  statement: In Code/analyseQUAD_dependencies/fig_behaviour_performance.m the Figure 1D and 1E post hoc p for
+    session O2 is read from row 10 of multcompare's 45 pairs, where the bell panels of the same script read
+    the same comparison from row 18 (rows 1, 18, 31, 40 and 45 being the group pairs within sessions 1 to 5
+    when the ten cells are ordered with the group fastest). Row 10 compares two cells of different sessions.
+    The paper reports no O2 difference, and the correct pair gives none either (p = 0.58 and 0.78).
+- kind: code_mismatch
+  about: paper
+  statement: The Figure 1 legend says that Closed-Door and One-Way sequences are combined for Figure 1I to
+    1M, but the code for Table 1 row I (fig_behaviour_performance.m, panel F, index b6a) takes Closed-Door
+    sequences only; that design reproduces the row's F values and degrees of freedom exactly (F(3, 216) =
+    1.25, F(4, 216) = 1.15, F(12, 216) = 1.02), and both types together give F(3, 348), F(4, 348) and F(12,
+    348).
+- kind: code_mismatch
+  about: paper
+  statement: The Methods (Individual remapping between sessions) use sequences "with more than 10
+    simultaneously recorded place cells (12 sequences for Closed-Door, 9 for One-Way)" and call a cell
+    remapped when its correlation is "lower than the 95th percentile". More than 10 gives 8 One-Way
+    sequences; the code (fig_ephys_connectivity_index.m) uses at least 10 (tot_p_cells >= min_p_cells),
+    which gives the 9, and remapping at or below the 95th percentile (ovals<=p95).
+verifications:
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier tested the helpers on synthetic maps and
+    did not open the archive's code or shuffle files. It had no attempt record and took the claims from the
+    claims file. Its report is transcripts/duvelle-2021/verifier-1-report.md.
+  results:
+  - claim: sample-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: The counts are exact (19/11 sequences, 261/325 and 161/232 cells). The chi-square gives chi2(1) =
+      8.78, p = 0.003, and the criterion needs p >= 0.05. As the claims file notes, the paper's chi2 = 0.021
+      cannot come from these counts. (Problem 9) Place-cell class and several other columns are the authors'
+      derived columns, checked only against the deposited classification values; the tests confirm the
+      authors' processed outputs, not the pipeline itself.
+    response: No change. The deviations of each outcome say which deposited derived columns it uses; the
+      spatial-information shuffle and the other derived columns were not recomputed from spikes and positions
+      in this revision.
+  - claim: fig1d-closed-door-pushes
+    agrees: true
+    outcome: partially_reproduced
+    reason: The interaction F(4,72) = 27.9 matches the paper. C1 and C2 are lower and O1/O2 show no
+      difference. O3 is not significant by Tukey-Kramer (p = 0.156) although a paired t gives p = 0.005. The
+      criterion calls this partial. (Problem 1) The notebook runs one normalisation and says readings (a) and
+      (b) coincide but never computes (b); runANOVAN.m and fig_behaviour_performance.m were not read.
+      (Problem 2) The paper ran MATLAB anovan with a random term followed by multcompare; the notebook's
+      AnovaRM and sequence-blocked OLS do not reproduce that design, and each partial outcome rests on a
+      borderline post hoc p under this approximation.
+    response: Read fig_behaviour_performance.m, runRMANOVA.m and runANOVAN.m in the dataset's Code folder. The
+      figure plots the deposited CTRL_closed_push_prop and CTRL_open_push_prop ("Pushes / door / min"), which
+      equal the notebook's per-side rate, so both readings describe the same numbers. The ANOVA and post hoc
+      now follow runRMANOVA.m exactly (new helper fourroom.anovan_rm), and reproduce Table 1 row D (F 40.6,
+      7.6, 27.9) and its O3 p = 0.021. Outcome changed to reproduced; the round-1 approximation and paired t
+      are shown as variants.
+  - claim: fig1e-one-way-pushes
+    agrees: true
+    outcome: reproduced
+    reason: Interaction F(4,40) = 21.4. C1, C2 and O3 are lower (O3 p = 0.007), O1/O2 are not significant,
+      and the code's criterion check prints True.
+    response: Rerun with the runRMANOVA design (O3 p = 0.0065, group F(1, 40) = 7.2, p = 0.023 as in Table 1).
+      Outcome unchanged.
+  - claim: fig1de-one-way-learned-better
+    agrees: true
+    outcome: not_reproduced
+    reason: The C1 Tukey p is 0.44 against the paper's 0.0016. The sequence-type main effect is F(1,140) = 0.26
+      against the paper's 7.9. Only Welch p = 1.5e-5 is significant, and that is not the criterion's test.
+      (Problem 1) The main effect suggests the paper used a different unit, for example per door in
+      Closed-Door versus per side in One-Way.
+    response: The test now follows runANOVAN.m (the design with error df 140) with anovan's type III sums of
+      squares; C1 p = 0.44 and the outcome stays not reproduced. The per-door unit is ruled out, as the
+      paper's figure code uses the per-side columns for both types. A variant on the closed minus open
+      difference (Table 1 labels the C1 result "Closed-Door versus One-Way difference", and the code holds a
+      commented runANOVAN block on that difference) gives C1 p = 0.0026, other sessions p >= 0.14 and the
+      paper's interaction F = 7.5; added to questions/duvelle-2021.yaml as a question for a reader.
+  - claim: fig1fg-first-quarter
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three of four C sessions have a significant Q1 difference. Closed-Door C1 Q1 gives p = 0.144
+      against the paper's 0.044. The group effect is not significant in any O1/O2 session. (Problem 2) The
+      paper's F(1,54) is not matched by the notebook's (1,18).
+    response: With the runRMANOVA design the Closed-Door C1 Q1 p is 0.0436 (paper 0.044) and every F and post
+      hoc p of Table 1 rows F and G is reproduced; the paper prints the error df (54, 30) for the group term,
+      which anovan tests against the group x sequence term (df 18, 10). Outcome changed to reproduced.
+  - claim: fig1i-time-per-box
+    agrees: true
+    outcome: reproduced
+    reason: Every term has p >= 0.05 under both readings. Mean session length is 22.8 min. (Problem 13) The
+      error df is 580 against the paper's 216, so the paper's design differs. Both readings still pass.
+    response: Added the design of the paper's code (runRMANOVA with box as group, Closed-Door sequences only),
+      which reproduces Table 1 row I exactly (F(3, 216) = 1.25, F(4, 216) = 1.15, F(12, 216) = 1.02); recorded
+      as a finding that the code uses Closed-Door sequences where the legend says both. Outcome unchanged.
+  - claim: fig1j-speed-after-bell
+    agrees: true
+    outcome: partially_reproduced
+    reason: The period effect holds (p < 1e-4, faster after the bell). The criterion needs all five sessions,
+      and C1 has Tukey p = 0.149. (Problem 10) There are 1806 bell flags against 30 x 5 x 12 = 1800 and 1719
+      trials in correct_bell_index, not reconciled, and the per-session test was not run on the deposited
+      bell_speeds_min1_to_plus1, which could decide C1.
+    response: With the runRMANOVA design every session is significant (C1 p = 0.0096); the deposited speeds give
+      the paper's F(1, 116) = 46.9 exactly and C1 p = 0.0017. The notebook now prints the bells per session (6
+      to 21, 94 sessions with 12), shows that all 1719 trials start at a bell flag and that 88 bells are not
+      trial starts, and counts one flag with a trailing space (1807 bells). Outcome changed to reproduced.
+  - claim: fig1k-door-push-after-bell
+    agrees: true
+    outcome: reproduced
+    reason: Actual times are shorter than shuffled times in all five sessions (p <= 6e-8), stable across 4
+      extra seeds.
+    response: Rerun with the runRMANOVA design and the deposited bell_response_times as a variant (all
+      sessions p <= 2.8e-12). Outcome unchanged.
+  - claim: fig1l-optimal-first-door
+    agrees: true
+    outcome: reproduced
+    reason: 9/9 conditions are above 0.5; 6 are significant and 3 are not. This matches the Figure 1L marks in
+      8/9 conditions (C2 d2 differs).
+    response: No change.
+  - claim: fig1m-correct-first-foraging
+    agrees: true
+    outcome: partially_reproduced
+    reason: Distance 1 is significant in every session, but O2 distance 2 is also significant (Holm p = 0.029).
+      The criterion requires it not to be.
+    response: Added the paper's own test (t tests of the deposited prop_corr_dist_push against 0.33, Holm),
+      which gives the same pattern (O2 distance 2 p = 0.025). Outcome unchanged.
+  - claim: figs3-goal-directed-faster
+    agrees: true
+    outcome: reproduced
+    reason: Phase F(1,18) = 156.2 and F(1,10) = 47.5, close to the paper's 156.2 and 47.5. Every per-session
+      post hoc is significant.
+    response: Rerun with the runRMANOVA design (same F values, post hoc p <= 2.4e-08). Outcome unchanged.
+  - claim: figs3-no-task-remapping
+    agrees: true
+    outcome: reproduced
+    reason: All 10 medians exceed the shuffle's 95th percentile. In O2, 60.9% (Closed-Door) and 71.6%
+      (One-Way) of cells exceed it, but the Closed-Door figure ranges 57.4 to 64.0% across seeds. (Problem 11)
+      The Closed-Door below-shuffle fraction in O2 is 39.1%, above the legend's bound of under 37%; the
+      criterion asks for this comparison to be reported, and the notebook does not report it.
+    response: The notebook now prints both fractions against the legend's bounds (Closed-Door 39.1% over 37%,
+      One-Way 28.4% under 30%) and the shuffle percentiles under every seed; the result and notes say so.
+      Outcome unchanged, marked seed sensitive.
+  - claim: fig2c-session-correlations-closed-door
+    agrees: true
+    outcome: reproduced
+    reason: F(1,509) = 5.98, p = 0.0148, with O2-C1 higher (0.707 vs 0.657). This matches Table 2 exactly.
+    response: No change.
+  - claim: fig2i-session-correlations-one-way
+    agrees: true
+    outcome: reproduced
+    reason: F(1,298) = 2.34, p = 0.127, with O2-C1 higher.
+    response: No change.
+  - claim: fig2dj-correlations-decline-with-time
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) gives F(3,1017) = 30.4 and F(3,602) = 13.8, both identical to the paper. The
+      correlation falls monotonically with lag.
+    response: No change.
+  - claim: fig2ek-doorway-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Interactions p = 0.40 and p = 0.85. All O1-O2 vs O2-C1 Tukey p >= 0.41. The degrees of freedom
+      (1238, 774) and F values match Table 2.
+    response: No change.
+  - claim: fig2fl-rate-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Closed-Door O2-C1 is lower than O1-O2 (Tukey p < 0.001). One-Way O2-C1 is not higher (0.313 vs
+      0.351, p = 0.058). (Problem 12) fourroom.fuhs differs from the deposited session_fuhs_mat_forage by up to
+      0.45, and fig_ephys_fuhs.m was not read to settle the formula. Both versions give the same outcome.
+    response: The deposited matrices come from compare_maps.m (fig_ephys_fuhs.m only reads them), whose
+      formula does not centre the second map; the notebook reproduces the deposited values with it exactly
+      (new helper fourroom.fuhs_compare_maps), and the finding is now recorded as a code mismatch. The stable
+      sets follow the revised fig2n-individual-remapping (201 and 115 cells); Closed-Door O2-C1 is lower
+      (Tukey p = 0.0029) and One-Way not higher (p = 0.78). Outcome unchanged.
+  - claim: fig2n-individual-remapping
+    agrees: true
+    outcome: partially_reproduced
+    reason: Within tolerance, stable cells 192 (target 203 +- 20.3), 73.6% and 55 cells near the locked door
+      with 3 remapping. Out of tolerance, connectivity-remapping cells 9 (target 13 +- 1.3), and 6 under the
+      other seeds. (Problem 3) The notebook finds 8 One-Way sequences with more than 10 place cells where the
+      claims file says 9, the count moves with the seed and with how NaN steps are handled, and the
+      deposited Data/connectivity_shuffle.mat, probably the paper's own shuffle, is not used.
+    response: Read fig_ephys_connectivity_index.m, which wrote connectivity_shuffle.mat. It uses sequences with
+      at least 10 place cells (giving the 12 and 9 sequences of the criterion), remaps at or below the 95th
+      percentile, and counts a NaN step as not remapping. With these rules the claim's seed gives 13
+      connectivity cells (12 with 0100, 1 with 0101, as in Figure 2N), 201 stable and 55 cells near the locked
+      door with 3 remapping; the four further seeds give 10, so the outcome is marked seed sensitive. The
+      deposited shuffle gives 205 stable and 13 connectivity cells, and the One-Way cell counts per sequence
+      are printed. Outcome changed to reproduced.
+  - claim: fig3bf-field-counts
+    agrees: true
+    outcome: reproduced
+    reason: Deposited fields give totals 4898/2811 and chi2 = 1.58/3.24, exact matches to the paper.
+      Recomputed 8- and 4-connected fields also give p >= 0.43.
+    response: No change.
+  - claim: fig3cg-fields-near-locked-doors
+    agrees: true
+    outcome: reproduced
+    reason: Every Holm-corrected p is 1.0.
+    response: No change.
+  - claim: fig3dh-no-door-overrepresentation
+    agrees: true
+    outcome: reproduced
+    reason: No region has significantly more fields than expected. Doors are significantly under-represented
+      in Closed-Door O2 and One-Way O2. N differs from the paper. (Problem 6) N is 1180/1208/684/697 against
+      951 and 560; the Closed-Door O2 omnibus is significant here (p = 0.007) but not in the paper (p = 0.17);
+      the dummy-door coordinates are the notebook's own assumption.
+    response: No change; the outcome stays marked as resting on the assumption, and the methods_unavailable
+      finding asks the authors where the dummy doors are and which fields form N. The deposited code for this
+      figure was not worked through in this revision.
+  - claim: fig3jkmn-field-area-rate
+    agrees: true
+    outcome: reproduced
+    reason: All p >= 0.23. The one-way F values match Table 3 exactly.
+    response: No change.
+  - claim: fig3rt-bridge-index
+    agrees: true
+    outcome: reproduced
+    reason: Zero share is 0.72 and 0.77. Kruskal-Wallis p = 0.81 and 0.52; z-test p = 0.51 and 0.11.
+    response: No change.
+  - claim: figs5-field-shift
+    agrees: true
+    outcome: partially_reproduced
+    reason: O1-O2 shift exceeds O2-C1 in both types. The Closed-Door C1 distance-to-door test gives t(320) =
+      -2.23, p = 0.027; the paper has t(196) = -1.9, p = 0.056. (Problem 4) The paper's df of 196 implies a
+      different selection, and fields are tracked with all_fields column 8 without checking that it is the
+      k-means/gap procedure's result.
+    response: Read fig_ephys_fields_pos.m. Its selection (C1 positions of fields tracked from O2, each field's
+      distance to every door, values under 25 cm) gives t(196) = -1.92, p = 0.056 and, for One-Way, t(115) =
+      1.07, p = 0.288, the paper's values; the shift uses the code's mean rotated positions and 60 cm limit.
+      The same script uses all_fields column 8 for the tracking; the k-means tracking is not rerun, which the
+      deviation says. Outcome changed to reproduced.
+  - claim: figs4mn-box-entry
+    agrees: true
+    outcome: reproduced
+    reason: No bin exceeds 1.96 under either z-score reading; the difference stays within +-0.1. (Problem 8) The
+      test can barely fail, so the reproduced outcome carries little information; the claims file follows the
+      Figure S4 legend faithfully.
+    response: No change; the notes already say the test is weak.
+  - claim: figs4-non-place-cells
+    agrees: true
+    outcome: reproduced
+    reason: The criterion holds under both readings. Reading (b) matches the paper's F(1,54), F(3,115) = 1.7
+      p = 0.16, F(1,51) and F(3,118).
+    response: No change.
+  - claim: fig4a-few-fields
+    agrees: true
+    outcome: reproduced
+    reason: Every session of both types has 0.53 to 0.63 of cells with 3 or fewer fields, for all three field
+      sources.
+    response: No change.
+  - claim: fig4b-box-self-similarity
+    agrees: true
+    outcome: reproduced
+    reason: Self vs other t = 65.0 and 64.4, p < 1e-100 under reading (a); reading (b) is also significant. The
+      Closed-Door and One-Way means are identical to three decimals (self 0.591, other 0.156), which needs
+      checking for a coincidence or a bug.
+    response: The notebook now prints the means to five decimals (self 0.5913 and 0.5907, other 0.1560 and
+      0.1556) and the first two sessions of each 20 x 20 matrix, which differ; the equal rounded means are a
+      coincidence. Outcome unchanged.
+  - claim: fig4c-adjacent-vs-diagonal
+    agrees: true
+    outcome: reproduced
+    reason: All four p >= 0.46. Degrees of freedom and F values match the paper.
+    response: No change.
+  - claim: fig4d-limited-repetition
+    agrees: true
+    outcome: not_reproduced
+    reason: The O2 median is 0.075 (target 0.10 +- 0.01). The 2-repeat shuffle differs significantly (Holm p =
+      6e-4, all seeds <= 8e-7 to 8e-4). It stays significant under the foraging-map and deposited-code
+      variants (p = 0.0034, 0.0075). The criterion's partial outcome needs the KS pattern to hold, so it does
+      not apply.
+    response: No change.
+  - claim: fig4e-repetition-subpopulation
+    agrees: true
+    outcome: reproduced
+    reason: Every group with 2 or more fields has 2 to 7 cells above 0.5, and 86% or more of cells are below
+      0.5.
+    response: No change.
+  - claim: figs6cd-repetition-independent-of-connectivity
+    agrees: true
+    outcome: reproduced
+    reason: All 20 KS p >= 0.10 uncorrected.
+    response: No change.
+  - claim: fig4gh-decoding-global
+    agrees: true
+    outcome: reproduced
+    reason: Sequence counts are 9/3, exact. The Closed-Door diagonal is 0.232 (Holm p = 0.008). Off-box
+      categories have p = 0.58. Chance is 1/16. (Problem 7) The bins allowed in decoding are limited to bins
+      finite in the test session's dwell map, a mild leakage; the 1e-3 Hz rate floor is a stated assumption.
+    response: Added a variant with the prior over bins visited in the training session; it gives the same
+      values (diagonal 0.232, Holm p = 0.0077). Outcome unchanged.
+  - claim: fig4h-decoding-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Paired t(8) = -0.51, p = 0.62, and the difference goes the other way (+0.007).
+    response: No change.
+  - claim: tables2-cluster-quality
+    agrees: true
+    outcome: partially_reproduced
+    reason: Isolation distance, width and mean rate (reading b) are within tolerance. Waveform height is
+      85.0/73.7 uV against 48.4/45.5. (Problem 5) Only the largest-channel peak and the peak-to-trough readings
+      are tried; a mean over channels or a gain or unit difference was not explored.
+    response: Read dat_ephys_summary.m, which computes the height as the mean over sessions of the largest
+      channel (84.7 and 74.1 here). The mean over the four channels gives 51.7 and 45.7, near the table, and
+      the median 48.4 and 43.3; these are shown, and the finding now says that either the table used another
+      reading than the Methods and code or the scale differs. The criterion names the largest channel, so the
+      outcome is unchanged.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the round-1 revision, the helper module, the claims file, the
+    attempt record and the README, with the paper's full text. The verifier read the helper's code but could
+    not run it (no numpy in its environment) and could not open the archive's code files. Its report is
+    transcripts/duvelle-2021/verifier-2-report.md. It also corrects its round-1 headline counts, which its
+    table there gave as 25 reproduced, 8 partially reproduced and 2 not reproduced.
+  results:
+  - claim: sample-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome. (Point 9, unchanged and with no effect on a conclusion) The
+      derived columns are the authors' processed outputs, not recomputed.
+    response: No change; the deviations say which deposited derived columns are used.
+  - claim: fig1d-closed-door-pushes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. fig1d is now reproduced under the paper's own design (runRMANOVA), and the F values and
+      post hoc p values match Table 1 (cell 21). The summary's statement that the code takes the Figure 1D O2
+      post hoc p from the wrong pair of cells rests only on reading the code, which the verifier cannot open;
+      nothing printed shows row 10 against row 18.
+    response: A new cell in this section prints the lines of fig_behaviour_performance.m that read the push
+      panels' post hoc p from rows 1, 10, 31, 40 and 45 and the bell panels' from rows 1, 18, 31, 40 and 45,
+      and lists which cells multcompare's rows 1, 10, 18, 31, 40 and 45 compare (row 10 is O1 group 2 against
+      O2 group 1). Outcome unchanged.
+  - claim: fig1e-one-way-pushes
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change; the code lines printed in the fig1d section cover the Figure 1E post hoc too.
+  - claim: fig1de-one-way-learned-better
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with not reproduced. (Point a) fourroom.anovan_rm with subject=False calls anova_lm(typ=3)
+      on C(b) * C(w) with statsmodels' default treatment coding; type III main effects are only meaningful
+      with sum-to-zero contrasts, which anovan uses, so the main effects (5.40 and 11.14, and 5.44 and 7.04 on
+      the difference) are not anovan's. The C1 post hoc p (0.44) uses only the residual mean square and the
+      interaction is unaffected, so the outcome stands, but the statement that the type and session effects
+      still differ from the paper's for the difference is not established. The summary's row list wrongly
+      includes row D versus E, which uses the deposited CTRL_closed_push_prop and does not reproduce (F = 5.40
+      / 11.14 / 3.11 against 7.9 / 32.5 / 7.5, C1 p = 0.44 against 0.0016). The claims file does not clearly
+      misread the paper; Table 1 labels the post hoc a Closed-Door versus One-Way difference and the closed
+      minus open variant reproduces the interaction and post hoc pattern, an ambiguity already asked in the
+      questions file.
+    response: anovan_rm now uses sum-to-zero contrasts for its type III sums of squares. On the locked-side
+      rate the main effects become F = 0.26 and 29.6 (interaction 3.11, C1 p = 0.44 unchanged), and on the
+      closed minus open difference F = 7.94, 32.53 and 7.54, the three F values of Table 1, so the paper most
+      likely tested the difference. The result, notes, summary, README and the question's reasoning say so.
+      The summary and README now list the Table 1 rows reproduced (D, E, F, G and J; I under the
+      Closed-Door-only design; D versus E only on the difference). Outcome unchanged; the question to a reader
+      stands.
+  - claim: fig1fg-first-quarter
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. fig1fg is now reproduced under the paper's own design, and the F values and post hoc p
+      values match Table 1 (cell 30).
+    response: No change.
+  - claim: fig1i-time-per-box
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The summary says Table 1 row I is reproduced where the inputs are
+      the deposited ones, but row I reproduces only under the Closed-Door-only design (cell 33).
+    response: The summary and README now say row I is reproduced under the code's Closed-Door-only design.
+      Outcome unchanged.
+  - claim: fig1j-speed-after-bell
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. fig1j is now reproduced under the paper's own design, and the F values and post hoc p
+      values match Table 1 (cell 36). (Point 10, resolved) There are 1807 flags, one with a trailing space,
+      all 1719 trials start at a flag, and the deposited speeds were tested.
+    response: No change.
+  - claim: fig1k-door-push-after-bell
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig1l-optimal-first-door
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig1m-correct-first-foraging
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees. The criterion defines only reproduced, and O2 distance 2 fails it; partially reproduced is
+      a reasonable label, but the criterion does not define it. The record's sentence "Seven of the eight
+      conditions the criterion judges at distance 2 or 3 hold" is wrong; the criterion judges six conditions
+      at distance 2 or 3 (O2 d2, O3 d2, C1 d2, C1 d3, C2 d2 and C2 d3), and five of them hold (cell 46).
+    response: The notes now say five of the six conditions hold and name them. Outcome unchanged.
+  - claim: figs3-goal-directed-faster
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: figs3-no-task-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced, seed sensitive. The Closed-Door O2 fraction is 0.609, and one of the four
+      further seeds gives 0.574; the fraction not above the shuffle (39.1%) is also over the legend's 37%
+      bound (cell 52). The record states all of this.
+    response: No change.
+  - claim: fig2c-session-correlations-closed-door
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2i-session-correlations-one-way
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2dj-correlations-decline-with-time
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2ek-doorway-correlations
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig2n-individual-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with reproduced, seed sensitive. It passes only under the claim's seed (13 connectivity
+      cells, 201 stable, 55 near the door with 3 remapping); the four further seeds each give 10 connectivity
+      cells, outside 13 +- 1.3 (cell 67). Reproduced is accepted because the authors' own deposited shuffle
+      gives 13, with 205 stable, but the outcome is fragile. (Point b) The notebook departs from the
+      criterion's literal "more than 10 place cells" and "lower than" the 95th percentile and follows the code
+      (at least 10, at or below p95), as the deviation states, but the paper-versus-code mismatch is not
+      recorded as a finding, although the Methods say "more than 10" alongside 9 One-Way sequences, which only
+      "at least 10" gives.
+    response: Added a code_mismatch finding (the last in the record) for the Methods' "more than 10" and
+      "lower than" against the code's at least 10 and at or below the 95th percentile. The section's text
+      quotes the Methods passage, and a new cell prints the code's lines (min_p_cells = 10, tot_p_cells >=
+      min_p_cells, ovals<=p95). Outcome unchanged, still marked seed sensitive.
+  - claim: fig2fl-rate-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 12, resolved) The deposited matrices follow compare_maps.m
+      exactly.
+    response: No change.
+  - claim: figs4-non-place-cells
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3bf-field-counts
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3cg-fields-near-locked-doors
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3dh-no-door-overrepresentation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. The only assumption (dummy doors at the middle of each outer wall) is stated in the
+      deviations and in cell 7, and it is reasonable. The paper's N (951/560) is not reached (1180/684 here),
+      so the region definitions probably differ. (Point c, unresolved) The deposited code for this figure was
+      not read, although it is available, and the outcome rests on the assumed dummy-door positions.
+    response: Read fig_ephys_fields.m, analyseQUAD.m and makeEPOLY2.m. The code's box and door centres are the
+      notebook's; its dummy doors lie at their outer face, 4.5 bins outside the wall midpoints. The main test
+      now uses those positions with the criterion's 25 cm (no area over-represented, every Holm p >= 0.050).
+      The wall midpoints and the code's own procedure (20 cm radius, which differs from the Methods' 25 cm)
+      are variants, and neither finds an area over-represented. The paper's N (951, 560) is the number of O3
+      fields in the maze, a variable the code leaves over from panel C, which the notebook shows (951 and 560
+      here). The finding on this figure now records these differences. The outcome stays reproduced and no
+      longer rests on an assumption, so `assumed` is removed.
+  - claim: fig3jkmn-field-area-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig3rt-bridge-index
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: figs5-field-shift
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 4, resolved) The code's selection gives t(196) = -1.92, p =
+      0.056. (Unchanged, with no effect on a conclusion) Column 8 is not verified as the k-means result, which
+      the deviations say.
+    response: No change.
+  - claim: figs4mn-box-entry
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 8, unchanged and with no effect on a conclusion) The test
+      is weak.
+    response: No change.
+  - claim: fig4a-few-fields
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig4b-box-self-similarity
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The equal means are a coincidence; the printed matrices differ.
+    response: No change.
+  - claim: fig4c-adjacent-vs-diagonal
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig4d-limited-repetition
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the stated outcome. The README's "the paper's code computes that figure on O1, which
+      gives 0.10" implies more than it shows; the O1 median is 0.101 (cell 108), and in that same O1 code
+      variant the 2-field KS test is still significant (Holm p = 0.0075), so O1 would not reproduce the claim
+      either. The quotation from fig_ephys_field_repetition.m cannot be checked from the outputs.
+    response: The README, result, notes and finding now say that O1 gives a median of 0.101 but still differs
+      from the 2-field shuffle (Holm p = 0.0075), so O1 does not meet the criterion either. The cell prints
+      lines 134 and 135 of fig_ephys_field_repetition.m. Outcome unchanged.
+  - claim: fig4e-repetition-subpopulation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: figs6cd-repetition-independent-of-connectivity
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: fig4gh-decoding-global
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. (Point 7, resolved) The training-session prior gives identical
+      results.
+    response: No change.
+  - claim: fig4h-decoding-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the stated outcome. The conclusion sentences, notes and README sentences for this
+      claim match the printed outputs.
+    response: No change.
+  - claim: tables2-cluster-quality
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the stated outcome. (Point 5, resolved) Several readings were explored. The summary's
+      "about 1.75 times Table S2's heights" does not match the ratios, 85.0/48.4 = 1.76 (Closed-Door) and
+      73.7/45.5 = 1.62 (One-Way) (cell 123).
+    response: The summary now gives the heights (85.0 and 73.7 uV against 48.4 and 45.5) in place of a single
+      ratio. Outcome unchanged.
+  findings:
+  - finding: 2
+    agrees: false
+    severity: minor
+    reason: No finding is rated critical. Finding 2 (waveform height, rated major) is shown by cells 14 and
+      123, but would be minor, as Table S2 is descriptive, no main analysis depends on it, and the scale
+      difference shows as soon as the values are compared with the paper.
+    response: Changed to minor. The mean over the four channels comes near Table S2, so the outputs do not
+      show that the data are wrong, and no main analysis rests on the height.

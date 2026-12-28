@@ -1,0 +1,846 @@
+# Claims for Bardsley, Davis, Ajijola, Buckler, Ardell, Shivkumar & Paterson (2018), Scientific
+# Reports, doi:10.1038/s41598-018-26651-7, tested on SPARC:139.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md (Reader).
+#
+# Text read. The open access full text from Europe PMC (PMC5988725, JATS flattened, in
+# paper/10.1038-s41598-018-26651-7.txt): main text, legends, Tables 1 and 2, Methods, and the
+# supplement (41598_2018_26651_MOESM1_ESM.pdf, extracted text: Supplementary Figure 1 and
+# Supplementary Tables 1 to 3). The images of the main figures were not supplied, so values printed
+# only inside a figure (the top 20 genes of Fig. 2b, the Venn counts of Figs. 3b, 3c, 5 and 6b, the
+# fold changes of Figs. 4b and 5b, the human expression of Fig. 4c) were not read and no number is
+# expected for them. The text's reference list is empty; the Methods send the reader to reference 76
+# "for details of quality control and further methodology", which was not supplied or read.
+# The paper links no analysis code, so none was read. Its commands are those quoted in the Methods.
+#
+# The dataset, by its archive title and description only. SPARC:139 is described as stellate ganglia
+# of 15 to 16 week old Wistar and spontaneously hypertensive rats analysed by RNA sequencing,
+# differential analysis and gene ontology analysis (Salmon, DESeq2, clusterProfiler). While reading
+# the title in targets/sparc.json the reader also saw that listing's first lines, which name one
+# derivative file (a table of averages per strain) and its size. No file was opened, and nothing
+# below was chosen from it.
+#
+# Data the paper used, as it reports them. RNAseq: right stellate ganglia of four male 16-week-old
+# SHR and four age-matched male Wistar rats (one ganglion per sample, RIN 8.5 or more), SMARTer
+# amplification, HiSeq 4000, 2 x 75 bp, each sample on two lanes. Samples 1 to 4 are Wistar and 5 to
+# 8 SHR (Table 1). Raw FASTQ files are in the NCBI SRA (SRP132271) and quantified data in GEO
+# (GSE110197). qRT-PCR: "four independent" ganglia per strain, 15 genes plus B2m and Gapdh, three
+# replicates per sample; the Methods say the left ganglia were used "for matched qRT-PCR". Human
+# qRT-PCR: stellates of three donors (four ganglia, two left and two right), the same 15 genes.
+#
+# The paper's pipeline, used by the claims below (Methods, Quasi-mapping; Differential Expression
+# Analysis; Gene ontology and KEGG analysis).
+# - Salmon 0.8.2 quasi-mapping, library type ISR, --posBias --gcBias --dumpEq, both lanes of a sample
+#   together, index from the UCSC rn6 refMrna.fa.gz.
+# - tximport 1.4.0 to gene level; DESeq2 1.16.1, Wistar against SHR; significance at a
+#   Benjamini-Hochberg (BH) adjusted p < 0.05; lfcShrink applied to the log fold changes afterwards.
+# - clusterProfiler 3.4.4, enrichGO and enrichKEGG, on the genes with adjusted p < 0.05; BH
+#   correction, "cut-off levels of p < 0.01 and q < 0.05"; redundant GO terms removed with simplify
+#   (cut-off 0.7, deciding variable the adjusted p-value).
+#
+# Details the paper leaves open, named D1 to D6 and cited by the claims.
+# D1 DESeq2 settings. The design formula, any pre-filtering of low counts and the alpha given to
+#    independent filtering are not stated. The design can only be strain, as no other factor is
+#    described. Readings for the filtering (a) results() at its default alpha of 0.1, then adjusted
+#    p < 0.05; (b) results() with alpha = 0.05. No pre-filtering is mentioned, so none is applied.
+# D2 Scale of "Mean Counts" (Table 2) and which mean. Readings (a) mean over a strain's four samples
+#    of the DESeq2 size-factor normalised counts; (b) mean of the unnormalised gene-level counts.
+# D3 Background (universe) of the enrichment tests. Readings (a) the clusterProfiler default, all
+#    genes annotated in the ontology or in KEGG; (b) all genes tested by DESeq2.
+# D4 Annotation release. The versions of the rat GO annotation and of KEGG are not stated, and both
+#    change with time. Use the release nearest to the paper that can be obtained, and name it. The
+#    annotation is an outside input, so these claims are data with_inputs.
+# D5 Cut-offs. The Methods give p < 0.01 and q < 0.05, but three of the KEGG pathways the paper
+#    reports have adjusted p between 0.0196 and 0.0286. So the 0.01 cannot be on the adjusted p for
+#    KEGG, although the legend of Supplementary Table 3 prints "p. adj<0.01" over those same rows.
+#    Readings (a) unadjusted p < 0.01 with q < 0.05; (b) adjusted p < 0.05. For GO the Results
+#    and Supplementary Tables 1 and 2 say adjusted p < 0.01, which is used there.
+#    Set-size limits of the tests are not stated; the defaults of the named version are standard.
+# D6 qRT-PCR test. An unpaired two-tailed Student's t-test (Results; Methods, Statistical Analysis).
+#    The scale it was run on is not stated. Readings (a) delta-CT values (gene minus B2m); (b) log2
+#    fold change of each sample relative to the Wistar mean; these give the same p; (c) the linear
+#    relative amount 2^-ddCT. Technical replicates are averaged first, a sample being one ganglion.
+#
+# Places where the paper disagrees with itself.
+# - Direction of the 776 genes. Results say about 55% up and 45% down in SHR; the Figure 2 legend says
+#   353 up and 423 down, which is 45% up and 55% down. See deg-direction.
+# - "~22 million reads per sample" does not fit "~345 million" over eight samples (43 million each); it
+#   fits 16 sample-lanes. See sequencing-depth.
+# - Pde11a is named as a gene of GO:0042578 in the text, but Supplementary Table 1 does not list it
+#   there (it lists 33 genes, one of them printed "Cyct"). See go-phosphoric-ester-hydrolase.
+# - "Neuroactive ligand-receptor interaction" is rno04724, p.adj 0.0259 in the text (the values of the
+#   glutamatergic synapse) and rno04080, p.adj 0.0286 in Supplementary Table 3. The table is followed.
+#
+# tools/claims_check.py does not recognise seven p-values in the form the paper prints them, and each
+# was confirmed by reading. They are 0.0029 twice (printed 2.90 x 10-3), 0.00113, 0.00121 twice and
+# 0.00408 (printed 1.13E-03 and so on, Supplementary Table 2) and 0.0286 (printed 2.86E-02,
+# Supplementary Table 3).
+schema_version: 2
+paper: doi:10.1038/s41598-018-26651-7
+claims:
+- id: sequencing-depth
+  statement: >-
+    Sequencing of the eight stellate ganglia gave about 345 million paired-end reads in total, about
+    22 million per sample as the paper states it.
+  source: Results, Study Design, paragraph 1; Table 1
+  quote: >-
+    Using the HiSeq 4000 sequencing platform, we generated ~345 million reads of 75-bp paired-end
+    RNAseq data, i.e. ~22 million reads per sample
+  expected:
+  - quantity: total reads over the eight samples
+    value: 345
+    tolerance: 34.5
+    unit: million
+  - quantity: mean reads per sample (or per sample and lane, see criterion)
+    value: 22
+    tolerance: 2.2
+    unit: million
+  data: elsewhere
+  where: NCBI SRA SRP132271 (read counts per run)
+  criterion: >-
+    The total is the sum over samples of the reads Salmon processed, or, where only Table 1's
+    quantities exist, of mapped reads divided by mapping rate (Table 1 legend defines the rate as
+    assigned reads relative to total reads). The second number can be read as (a) the mean per sample
+    or (b) the mean per sample and lane, as each sample was run on two lanes with about 15 to 25
+    million reads per lane (Methods, cDNA library preparation for RNA Sequencing). Reproduced when the
+    total is within tolerance and the second number is under one reading.
+- id: table1-mapping-rate
+  statement: >-
+    On average 74.75% of reads mapped to the rat transcriptome, and the mapping rate did not differ
+    significantly between Wistar and SHR.
+  source: Results, Quasi-mapping and Differential Expression Analysis, paragraph 1; Table 1
+  quote: >-
+    We obtained an average number of mapped reads (74.75%) that was not significantly different
+    between groups
+  expected:
+  - quantity: mean mapping rate over the eight samples
+    value: 74.75
+    tolerance: 7.475
+    unit: "%"
+  data: elsewhere
+  where: NCBI GEO GSE110197 (Salmon quant.sf files); NCBI SRA SRP132271 (read counts per run)
+  criterion: >-
+    The mean of the eight per-sample Salmon mapping rates (Table 1), and a comparison of the four
+    Wistar with the four SHR rates. The paper does not name the test for this comparison. Its
+    Statistical Analysis section, written for the qRT-PCR data, uses an unpaired Student's t-test
+    when data pass a normality test and a nonparametric test otherwise, at p < 0.05. Readings (a)
+    unpaired two-tailed t-test on the rates; (b) Mann-Whitney test on the rates; (c) either test on
+    the numbers of mapped reads, the other column of Table 1. Reproduced when the mean is within
+    tolerance and the difference is not significant in (a), the paper's default test. The size of the
+    difference and the results of (b) and (c) are reported; the outcome rests on the assumption that
+    (a) was the test.
+- id: figs1b-pca
+  statement: >-
+    In a principal component analysis of the log-normalised expression, the first two components
+    explain 50% and 24% of the variance and show the variation between Wistar and SHR samples.
+  source: >-
+    Supplementary Figure 1b; Results, Quasi-mapping and Differential Expression Analysis, paragraph 1
+  quote: >-
+    A Principal Component (PCA) plot demonstrates the variation of the stellate ganglia transcriptome
+    between Wistar and SHR strains (b)
+  expected:
+  - quantity: variance explained by PC1
+    value: 50
+    tolerance: 5
+    unit: "%"
+  - quantity: variance explained by PC2
+    value: 24
+    tolerance: 2.4
+    unit: "%"
+  data: elsewhere
+  where: NCBI GEO GSE110197 (Salmon quant.sf files)
+  criterion: >-
+    PCA of the eight samples' DESeq2 values "with log normalisation" (Results). The transformation and
+    the genes used are not stated. Readings for the transformation (a) DESeq2's regularised log; (b)
+    its variance-stabilising transformation; (c) log2 of normalised counts plus one. The genes are the
+    500 most variable, the default of DESeq2's plotPCA, since the axis labels have that function's
+    form; all genes are the other reading. Judged on the expected values; reproduced when both are
+    within tolerance under one reading. Whether PC1 or PC2 separates the strains is reported.
+- id: table2-sympathetic-markers-high
+  statement: >-
+    Markers of sympathetic neurons, such as Dbh and Npy, are among the 30 most highly expressed genes
+    in the stellate ganglia of both strains.
+  source: Results, Quasi-mapping and Differential Expression Analysis, paragraph 1; Table 2
+  quote: >-
+    we identified that markers consistent with sympathetic neurons were among the most highly
+    expressed genes in both strains (e.g. Dopamine-β hydroxylase, Dbh; and Neuropeptide Y, Npy
+  expected:
+  - quantity: Dbh mean counts, Wistar
+    value: 365271.5768
+    tolerance: 36527
+    unit: counts
+  - quantity: Dbh mean counts, SHR
+    value: 299093.8225
+    tolerance: 29909
+    unit: counts
+  - quantity: Npy mean counts, Wistar
+    value: 166746.7384
+    tolerance: 16675
+    unit: counts
+  - quantity: Npy mean counts, SHR
+    value: 192441.4061
+    tolerance: 19244
+    unit: counts
+  criterion: >-
+    Genes are ranked by mean count within each strain (Table 2, "top 30 genes and their respective
+    mean counts"), under the two scales of D2. Reproduced when, under one scale, Dbh and Npy are in
+    the top 30 of both strains and the four means are within tolerance; partially reproduced when the
+    ranks hold and a mean does not. The overlap of the full top 30 lists with Table 2 is reported. Th
+    and Snap25 are in the printed top 30 of Wistar only.
+- id: table2-markers-not-different
+  statement: >-
+    None of the sympathetic or neuronal markers among the 30 most highly expressed genes differs
+    significantly between Wistar and SHR.
+  source: Table 2 legend
+  quote: >-
+    No significant difference was found for any of the sympathetic or neuronal markers in this list.
+  criterion: >-
+    A claim of absence, judged on the paper's test, DESeq2 with BH adjusted p < 0.05 (Methods,
+    Differential Expression Analysis; D1). The markers are in bold in Table 2, which the text read
+    here does not keep. The genes the paper names in words as such are Dbh, Npy (Results), Th and
+    Snap25 (Discussion, paragraph 3), all in Table 2, and these decide the claim. Reproduced when
+    none of the four is significant, not reproduced when any is. The adjusted p and fold change are
+    given for them and, as a variant, for every other gene of Table 2.
+- id: adrenergic-genes-high
+  statement: >-
+    Transcripts for adrenergic synthesis (Dbh, Th), neurotransmission (Snap25) and noradrenaline
+    reuptake (Slc6a2) are present at high levels in the stellate ganglia.
+  source: Discussion, paragraph 3
+  quote: >-
+    We observed high levels of transcripts involved in pathways governing adrenergic synthesis (e.g.
+    Dbh , Th ), neurotransmission (e.g. Snap25 ) and reuptake (e.g. Slc6a2)
+  criterion: >-
+    The paper gives no threshold for "high". Table 2 supports it for Dbh, Th and Snap25 by rank of
+    mean counts; Slc6a2 is in neither list of Table 2. Readings (a) in the 30 highest mean counts of
+    at least one strain, as Table 2 lists them, for Dbh, Th and Snap25, with the rank of Slc6a2
+    reported; (b) all four genes above the median mean count of the genes detected (mean count above
+    zero) in both strains. The median is the reader's cut-off for "high", not the paper's, and is
+    needed because Table 2 does not show Slc6a2. The scale is D2. Reproduced when both hold. If only one holds, the outcome
+    is that of the reading adopted, as an assumption.
+- id: deg-count
+  statement: 776 genes are differentially expressed between the stellate ganglia of SHR and Wistar rats.
+  source: >-
+    Results, Quasi-mapping and Differential Expression Analysis, paragraph 1; Figure 2a
+  quote: >-
+    The differential expression analysis identified 776 differentially expressed genes in the stellate
+    ganglia
+  expected:
+  - quantity: differentially expressed genes, BH adjusted p < 0.05
+    value: 776
+    tolerance: 77.6
+    unit: genes
+  criterion: >-
+    The number of genes with BH adjusted p < 0.05 in the DESeq2 comparison of four SHR with four
+    Wistar samples (Methods, Differential Expression Analysis), with no fold-change threshold, as none
+    is stated. Settings as in D1. Reproduced when the count is within tolerance under one reading.
+- id: deg-direction
+  statement: >-
+    The differentially expressed genes are split about 55% to 45% between the two directions; the
+    Results say most are upregulated in SHR, while the Figure 2 legend counts 353 up and 423 down.
+  source: >-
+    Results, Quasi-mapping and Differential Expression Analysis, paragraph 1; Figure 2a legend
+  quote: >-
+    approximately 55% of genes were upregulated and 45% downregulated in the SHR ... The Venn diagram
+    represents the total number of upregulated gene transcripts (353) and downregulated transcripts
+    (423) in the SHR stellate ganglia, identified by DESeq2 analysis
+  criterion: >-
+    Among the genes of deg-count, the numbers with positive and negative log2 fold change of SHR
+    relative to Wistar. The paper contradicts itself, so there are two readings (a) the legend, 353 up
+    and 423 down; (b) the Results, about 55% up and 45% down, which is 423 up and 353 down of 776.
+    Each count has a tolerance of 10%. Reproduced when both counts match under one reading, and the
+    notes say which. The sign of the comparison is fixed from the data's strain labels, and checked
+    against Grin2b, which the paper reports as upregulated in SHR (Discussion, paragraph 3).
+  depends_on:
+  - deg-count
+- id: fig2c-strains-separate
+  statement: >-
+    Clustering on the differentially expressed genes separates the SHR samples from the Wistar
+    samples.
+  source: Figure 2c legend
+  quote: >-
+    The dendrogram depicts overall similarity of the samples within this geneset, highlighting the
+    distinction between strains as well as between samples within strains
+  data: elsewhere
+  where: NCBI GEO GSE110197 (Salmon quant.sf files)
+  criterion: >-
+    Hierarchical clustering of the eight samples on the expression of the differentially expressed
+    genes (Figure 2c legend). Reproduced when the first split of the sample dendrogram puts the four
+    Wistar samples in one branch and the four SHR in the other. The expression scale, distance and
+    linkage are not stated. Readings for the scale (a) log-normalised values, as for the PCA; (b)
+    those values standardised per gene. For the distance, Euclidean or one minus Pearson correlation,
+    with complete linkage as a standard choice. All combinations are shown and the outcome is the one
+    they all give. The genes were chosen for differing between the strains, so the separation is
+    expected; the notebook says so.
+  depends_on:
+  - deg-count
+  - geo-counts-link
+- id: glial-fibroblast-markers
+  statement: >-
+    The ganglia also contain transcripts of other cell types, including the fibroblast marker vimentin
+    and the astrocyte marker GFAP.
+  source: Limitations, paragraph 1
+  quote: >-
+    we identified several markers of fibroblasts and astrocytes including vimentin and glial
+    fibrillary acidic protein (GFAP) respectively
+  data: with_inputs
+  criterion: >-
+    Reproduced when Vim and Gfap are detected in the RNAseq data of both strains. The paper sets no
+    detection threshold. Readings (a) a mean count above zero in each strain; (b) a count of at least
+    one in every sample. The outcome is the one both give; the mean counts are reported.
+  depends_on:
+  - geo-counts-link
+- id: go-extracellular-ligand-gated
+  statement: >-
+    The most significantly over-represented molecular function group among the differentially expressed
+    genes is extracellular ligand-gated ion channel activity (GO:0005230), with 15 genes.
+  source: Results, Gene Ontology Analysis, paragraph 1; Figure 3a; Supplementary Table 1
+  quote: >-
+    The most highly significant GO group within the MF category was identified as ‘extracellular
+    ligand-gated ion channel activity’ (Fig. 3 ; GO:0005230; p .adj = 3 × 10 −5 )
+  statistics:
+  - test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00003
+    corrected: Benjamini-Hochberg
+  expected:
+  - quantity: differentially expressed genes in GO:0005230
+    value: 15
+    tolerance: 1.5
+    unit: genes
+  data: with_inputs
+  criterion: >-
+    enrichGO on the Molecular Function ontology with the genes of deg-count, BH correction and
+    simplify at 0.7 (Methods, Gene ontology and KEGG analysis), groups accepted at adjusted p < 0.01
+    (Results; Supplementary Table 1). Reproduced when GO:0005230 passes, has the lowest adjusted p of
+    the simplified groups, and its gene count is within tolerance; partially reproduced when it passes
+    but is not first or its count is outside. Background as in D3, annotation as in D4. The overlap
+    with the 15 genes of Supplementary Table 1 is reported.
+  depends_on:
+  - deg-count
+- id: go-phosphoric-ester-hydrolase
+  statement: >-
+    Phosphoric ester hydrolase activity (GO:0042578) is the second most significant molecular function
+    group and has the most differentially expressed genes, 13 upregulated and 20 downregulated, with
+    270 of its genes unchanged.
+  source: >-
+    Results, Differential Expression of Phosphoric Ester Hydrolase Activity Genes; Results, Gene
+    Ontology Analysis, paragraph 1; Figures 3 and 5; Supplementary Table 1
+  quote: >-
+    The ‘phosphoric ester hydrolase activity’ (GO:0042578) GO group was found to contain the highest
+    number of differentially expressed genes in the MF category. We identified 13 upregulated genes
+    including Pde6b and 20 downregulated mRNA transcripts including Pde11a and Pde2a (Figs 3 and 5 ).
+    The expression of 270 genes in this group was unchanged.
+  statistics:
+  - test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.000172
+    corrected: Benjamini-Hochberg
+  expected:
+  - quantity: upregulated genes in GO:0042578
+    value: 13
+    tolerance: 1.3
+    unit: genes
+  - quantity: downregulated genes in GO:0042578
+    value: 20
+    tolerance: 2
+    unit: genes
+  - quantity: unchanged genes in GO:0042578
+    value: 270
+    tolerance: 27
+    unit: genes
+  data: with_inputs
+  criterion: >-
+    Same test as go-extracellular-ligand-gated. Reproduced when GO:0042578 passes adjusted p < 0.01,
+    has the second lowest adjusted p (the Results list the groups "in order of significance") and the
+    largest gene count of the simplified groups, and the three counts are within tolerance;
+    partially reproduced when it passes and one of the other parts fails. "Unchanged" can be read as
+    (a) all other genes annotated to the group, or (b) those of them tested by DESeq2. Background as
+    in D3, annotation as in D4.
+  depends_on:
+  - deg-count
+- id: phosphatases-most-affected
+  statement: >-
+    Most of the differentially expressed genes in the phosphoric ester hydrolase group encode
+    phosphatases.
+  source: Results, Differential Expression of Phosphoric Ester Hydrolase Activity Genes
+  quote: >-
+    Within this family, we identified that most of the affected transcripts were those encoding
+    phosphatase enzymes.
+  data: with_inputs
+  criterion: >-
+    Reproduced when more than half of the differentially expressed genes of GO:0042578 encode
+    phosphatases. The paper does not say how a gene was classed. Readings (a) annotated in GO to
+    phosphatase activity (GO:0016791), a child of GO:0042578; (b) named a phosphatase in the gene's
+    official description. The outcome is the one both give.
+  depends_on:
+  - go-phosphoric-ester-hydrolase
+- id: go-other-mf-groups
+  statement: >-
+    Four further molecular function groups are over-represented, namely organic acid binding (20
+    genes), glutamate receptor activity (7), gated channel activity (27) and carboxylic acid binding
+    (19).
+  source: Results, Gene Ontology Analysis, paragraph 1; Supplementary Table 1
+  quote: >-
+    ‘organic acid binding’ (Supplementary Table 1 ; GO:0043177; p .adj = 2.90 × 10 −3 ), ‘glutamate
+    receptor activity’ (Supplementary Table 1 ; GO:0008066; p .adj = 2.90 × 10 −3 ), ‘gated channel
+    activity’ (Supplementary Table 1 ; GO:0022836; p .adj = 3.59 × 10 −3 ) and ‘carboxylic acid
+    binding’ (Supplementary Table 1 ; GO:0031406; p .adj = 4.93 × 10 −3 )
+  statistics:
+  - about: organic acid binding
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.0029
+    corrected: Benjamini-Hochberg
+  - about: glutamate receptor activity
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.0029
+    corrected: Benjamini-Hochberg
+  - about: gated channel activity
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00359
+    corrected: Benjamini-Hochberg
+  - about: carboxylic acid binding
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00493
+    corrected: Benjamini-Hochberg
+  expected:
+  - quantity: differentially expressed genes in GO:0043177
+    value: 20
+    tolerance: 2
+    unit: genes
+  - quantity: differentially expressed genes in GO:0008066
+    value: 7
+    tolerance: 0.7
+    unit: genes
+  - quantity: differentially expressed genes in GO:0022836
+    value: 27
+    tolerance: 2.7
+    unit: genes
+  - quantity: differentially expressed genes in GO:0031406
+    value: 19
+    tolerance: 1.9
+    unit: genes
+  data: with_inputs
+  criterion: >-
+    Same test as go-extracellular-ligand-gated. Reproduced when all four groups have adjusted p < 0.01
+    and their counts are within tolerance; partially reproduced when at least two do. A group that
+    passes before simplify but is dropped by it counts as passing, and is named. Background as in D3,
+    annotation as in D4.
+  depends_on:
+  - deg-count
+- id: go-cellular-component
+  statement: >-
+    Five cellular component groups are over-represented among the differentially expressed genes,
+    namely axon part (29 genes), presynapse (35), lytic vacuole (37), lysosome (37) and postsynaptic
+    membrane (21).
+  source: Supplementary Table 2; Results, Gene Ontology Analysis, paragraph 1
+  inferred: >-
+    The Results say only that significant differences were found in the Cellular Component category and
+    refer to the supplement for the groups. The five groups, their gene counts and adjusted p-values
+    were read from Supplementary Table 2.
+  statistics:
+  - about: axon part (GO:0033267)
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.0000811
+    corrected: Benjamini-Hochberg
+  - about: presynapse (GO:0098793)
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00113
+    corrected: Benjamini-Hochberg
+  - about: lytic vacuole (GO:0000323)
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00121
+    corrected: Benjamini-Hochberg
+  - about: lysosome (GO:0005764)
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00121
+    corrected: Benjamini-Hochberg
+  - about: postsynaptic membrane (GO:0045211)
+    test: GO over-representation test (clusterProfiler enrichGO)
+    p: 0.00408
+    corrected: Benjamini-Hochberg
+  expected:
+  - quantity: differentially expressed genes in axon part
+    value: 29
+    tolerance: 2.9
+    unit: genes
+  - quantity: differentially expressed genes in presynapse
+    value: 35
+    tolerance: 3.5
+    unit: genes
+  - quantity: differentially expressed genes in lytic vacuole
+    value: 37
+    tolerance: 3.7
+    unit: genes
+  - quantity: differentially expressed genes in lysosome
+    value: 37
+    tolerance: 3.7
+    unit: genes
+  - quantity: differentially expressed genes in postsynaptic membrane
+    value: 21
+    tolerance: 2.1
+    unit: genes
+  data: with_inputs
+  criterion: >-
+    enrichGO on the Cellular Component ontology, otherwise as go-extracellular-ligand-gated, at
+    adjusted p < 0.01 (Supplementary Table 2 legend). Reproduced when all five groups pass with counts
+    within tolerance; partially reproduced when at least three do. A group dropped only by simplify
+    counts as passing, and is named. Background as in D3, annotation as in D4.
+  depends_on:
+  - deg-count
+- id: go-no-biological-process
+  statement: No biological process group is over-represented among the differentially expressed genes.
+  source: Results, Gene Ontology Analysis, paragraph 1; Supplementary Table 1 legend
+  quote: >-
+    There were no significantly different GO groups in the Biological Process (BP) category between
+    Wistar and SHR.
+  data: with_inputs
+  criterion: >-
+    A claim of absence, judged on the paper's test, enrichGO on the Biological Process ontology with
+    the genes of deg-count and BH adjusted p < 0.01 (Supplementary Table 1 legend). Reproduced when no
+    group passes, not reproduced when any does. The background is not stated (D3); the default one is
+    used as the paper mentions no other, which is an assumption, and the other is shown as a variant.
+    Annotation as in D4. The lowest adjusted p and the number of groups passing are reported.
+  depends_on:
+  - deg-count
+- id: ligand-gated-channel-genes-changed
+  statement: >-
+    In SHR ganglia the glutamate receptor subunits Grin2b and Gria3 are upregulated and Gria1, Gria2,
+    Grik1 and Grik2 downregulated; Htr3a, Htr3b, Chrnb4 and Glrb are also downregulated, and P2rx3,
+    P2rx4, P2rx6, Gabra1 and Gabra2 are changed.
+  source: Discussion, paragraph 3; Figure 4a and 4b
+  quote: >-
+    upregulation of the NMDA receptor (R) NR2 subunit ( Grin2b ) and AMPA GluA3 subunits ( Gria3 ); as
+    well as downregulation of AMPA GluA1 and GluA2 subunits ( Gria1 , 2 ) and Kainate 1 and 2 R
+    subunits ( Grik1 , 2 respectively) ... we also identified significant changes in the transcript
+    expression levels of purinergic Rs ( P2rx3 , 4 , 6 ) and GABA A R subunits (Gabra1 , Gabra2) . We
+    also observed a significant downregulation of the ionotropic serotonin type 3 R subunits ( Htr3a ,
+    Htr3b ), nicotinic acetylcholine R β4 subunit ( Chrnb4) and the chloride (Cl − )-permeable glycine
+    channel β subunit ( Glrb )
+  statistics:
+  - about: each of the 15 genes, SHR against Wistar
+    test: DESeq2 differential expression
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    n: 4 SHR and 4 Wistar rats
+  criterion: >-
+    DESeq2 with BH adjusted p < 0.05 (Methods, Differential Expression Analysis; D1) and the sign of
+    the log2 fold change of SHR relative to Wistar. Reproduced when all 15 genes are significant and
+    the ten with a stated direction have it; partially reproduced when at least 8 of the 15 are
+    significant with no stated direction contradicted. The text gives no direction for the P2rx and
+    Gabra genes, whose fold changes are reported.
+- id: fig4b-qpcr-confirms-trends
+  statement: >-
+    qRT-PCR in stellate ganglia of the two strains gives the same direction of change as RNAseq for
+    all 15 selected ligand-gated ion channel genes.
+  source: >-
+    Figure 4b legend; Results, Differential Expression of Extracellular Ligand-Gated Ion Channel
+    Genes, Confirmation by qRT-PCR
+  quote: >-
+    The RNAseq trends for up- or downregulation of each gene was confirmed with q RT-PCR
+  criterion: >-
+    For each of the 15 genes, the sign of the mean qRT-PCR log2 fold change of SHR relative to Wistar,
+    by the delta-delta-CT method normalised to B2m (Figure 4 legend; Methods, Two-Step Quantitative
+    Real-Time PCR), is compared with the sign of the RNAseq log2 fold change. Reproduced when the
+    signs agree for all 15, partially reproduced for 12 to 14. Normalisation to Gapdh, which the
+    Methods also describe, is shown as a variant.
+- id: fig4b-qpcr-four-significant
+  statement: >-
+    Of the 15 genes tested by qRT-PCR, only Chrnb4, Gria1, Grik1 and Grin2b differ significantly
+    between SHR and Wistar.
+  source: >-
+    Figure 4b legend; Results, Differential Expression of Extracellular Ligand-Gated Ion Channel
+    Genes, Confirmation by qRT-PCR
+  quote: >-
+    only Chrnb4 (p < 0.05 ) , Gria1 (p < 0.001 ) , Grik1 (p < 0.05 ) and Grin2b (p < 0.05 ) were
+    significantly different to the expression levels measured in Wistar samples
+  statistics:
+  - about: Chrnb4
+    test: unpaired two-tailed Student's t-test
+    p: 0.05
+    p_relation: "<"
+    n: 4 Wistar and 4 SHR ganglia
+  - about: Gria1
+    test: unpaired two-tailed Student's t-test
+    p: 0.001
+    p_relation: "<"
+    n: 4 Wistar and 4 SHR ganglia
+  - about: Grik1
+    test: unpaired two-tailed Student's t-test
+    p: 0.05
+    p_relation: "<"
+    n: 4 Wistar and 4 SHR ganglia
+  - about: Grin2b
+    test: unpaired two-tailed Student's t-test
+    p: 0.05
+    p_relation: "<"
+    n: 4 Wistar and 4 SHR ganglia
+  criterion: >-
+    Unpaired two-tailed t-test of SHR against Wistar for each gene, normalised to B2m, at p < 0.05
+    without correction, as none is mentioned (Results; Figure 4 legend; Methods, Statistical
+    Analysis). The scale tested is open (D6). Reproduced when, under one scale, exactly these four
+    genes are significant; partially reproduced when at least three of the four are and at most two
+    others are.
+- id: b2m-unchanged
+  statement: >-
+    The housekeeping gene B2m, used to normalise the qRT-PCR data, does not differ in expression
+    between the strains in the RNAseq data.
+  source: Figure 4 legend
+  quote: >-
+    there was no difference in B2m expression between strains in the RNAseq dataset
+  criterion: >-
+    A claim of absence, judged on the paper's test, DESeq2 with BH adjusted p < 0.05 (Methods,
+    Differential Expression Analysis; D1). Reproduced when B2m is not significant, not reproduced when
+    it is. Its fold change is reported.
+- id: fig4c-human-expression
+  statement: >-
+    The 15 ligand-gated ion channel genes, coding for glutamate, GABA, purinergic, glycine, serotonin
+    and nicotinic receptor subunits, are expressed in human stellate ganglia.
+  source: >-
+    Figure 4c; Results, Extracellular Ligand-Gated Ion Channel Genes Are Expressed in Human
+    Sympathetic Stellate Ganglia; Discussion, paragraph 3
+  quote: >-
+    we detected the presence of glutamate (AMPA, NMDA and Kainate) and GABA receptor subunits which
+    have not been previously identified within the human sympathetic stellate ganglia (Fig. 4 ). We
+    also identified the presence of purinergic, glycinergic and serotonergic receptors.
+  criterion: >-
+    qRT-PCR of human stellate samples (three donors), delta-CT relative to B2m (Figure 4 legend;
+    Methods, Two-Step Quantitative Real-Time PCR). The paper gives no rule for presence. Readings (a)
+    a CT value within the 40 cycles run in at least one donor sample; (b) in every donor sample; in
+    each case with the no reverse transcriptase control, where given, not amplifying or amplifying
+    later. Reproduced when all 15 genes are present under one reading; partially reproduced when at
+    least 12 are.
+- id: pde-genes-changed
+  statement: >-
+    Among phosphodiesterase genes, Pde6b is upregulated and Pde2a and Pde11a are downregulated in SHR
+    ganglia.
+  source: >-
+    Results, Differential Expression of Phosphoric Ester Hydrolase Activity Genes; Discussion,
+    paragraph 5; Figure 5
+  quote: >-
+    we identified 33 significantly differentially expressed transcripts, including downregulation of
+    Pde11a and Pde2a transcripts and upregulation of Pde6b (Fig. 5 )
+  statistics:
+  - about: each of the three genes, SHR against Wistar
+    test: DESeq2 differential expression
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    n: 4 SHR and 4 Wistar rats
+  criterion: >-
+    DESeq2 with BH adjusted p < 0.05 (Methods, Differential Expression Analysis; D1) and the sign of
+    the log2 fold change of SHR relative to Wistar. Reproduced when all three genes are significant in
+    the stated direction, partially reproduced when two are.
+- id: cgmp-pkg-genes-down
+  statement: >-
+    Transcripts for the soluble guanylyl cyclase alpha subunit (Gucy1a3) and the type II
+    cGMP-dependent protein kinase (Prkg2) are significantly downregulated in SHR ganglia.
+  source: Discussion, paragraph 5
+  quote: >-
+    We observed that the transcripts encoding the soluble guanylyl cyclase 1 soluble subunit α (
+    Gucy1a3 ) and the cGMP-dependent Protein Kinase (PKG) type II subunit ( Prkg2 ) are significantly
+    downregulated in SHR ganglia.
+  statistics:
+  - about: each of the two genes, SHR against Wistar
+    test: DESeq2 differential expression
+    p: 0.05
+    p_relation: "<"
+    corrected: Benjamini-Hochberg
+    n: 4 SHR and 4 Wistar rats
+  criterion: >-
+    DESeq2 with BH adjusted p < 0.05 (Methods, Differential Expression Analysis; D1) and a negative
+    log2 fold change of SHR relative to Wistar. Reproduced when both genes meet it, partially
+    reproduced when one does. Gucy1a3 may be listed under its newer symbol Gucy1a1.
+- id: prkar1a-down
+  statement: >-
+    The protein kinase A regulatory subunit gene Prkar1a is downregulated in SHR ganglia.
+  source: Discussion, paragraph 6
+  quote: >-
+    Of particular relevance to this study is the finding that Protein Kinase A regulatory subunit 1a (
+    Prkar1a ) is downregulated in these cell types.
+  criterion: >-
+    DESeq2 with BH adjusted p < 0.05 (Methods, Differential Expression Analysis; D1) and a negative
+    log2 fold change of SHR relative to Wistar. Reproduced when Prkar1a meets both.
+- id: cvd-genes-changed
+  statement: >-
+    Genes previously associated with hypertension and cardiovascular disease, Grm7, Gnb3 and Cacna1c,
+    are among the differentially expressed genes in the over-represented pathways.
+  source: Discussion, paragraph 6; Supplementary Table 3
+  quote: >-
+    Several genes that we identified within these pathways have been previously associated with
+    hypertension and CVDs. These include the class III metabotropic glutamate receptor 7 ( Grm7 ) 50 ,
+    51 , G-protein β3 subunit ( Gnb3 ) 52 – 55 and the voltage gated L-type Ca 2+ Cannel α subunit (
+    Cacna1c )
+  criterion: >-
+    Reproduced when all three genes have BH adjusted p < 0.05 in the DESeq2 comparison (Methods,
+    Differential Expression Analysis; D1), partially reproduced when two do. The paper states no
+    direction, so the fold changes are reported. The earlier association with disease is from the
+    literature and is not tested.
+- id: kegg-pathways
+  statement: >-
+    The most over-represented KEGG pathways among the differentially expressed genes are circadian
+    entrainment (14 genes), dopaminergic synapse (16), retrograde endocannabinoid signalling (16),
+    glutamatergic synapse (13) and neuroactive ligand-receptor interaction (23).
+  source: >-
+    Results, KEGG Functional Enrichment Pathways are Impaired in SHR Stellate Ganglion, paragraph 1;
+    Figure 6a; Supplementary Table 3
+  quote: >-
+    ‘Circadian Entrainment’ (rno04713; p . adj = 0.004); ‘Dopaminergic Synapse’ (rno04728; p . adj =
+    0.004); ‘Retrograde Endocannabinoid Signalling’ rno04723; p . adj = 0.0196); ‘Glutamatergic
+    Synapse’ (rno04724; p . adj = 0.0259) and ‘Neuroactive Ligand-receptor Interaction’ (rno04724; p .
+    adj = 0.0259) as the most over-represented pathways in the hypertensive strain
+  statistics:
+  - about: circadian entrainment (rno04713)
+    test: KEGG over-representation test (clusterProfiler enrichKEGG)
+    p: 0.00424
+    corrected: Benjamini-Hochberg
+  - about: dopaminergic synapse (rno04728)
+    test: KEGG over-representation test (clusterProfiler enrichKEGG)
+    p: 0.00424
+    corrected: Benjamini-Hochberg
+  - about: retrograde endocannabinoid signalling (rno04723)
+    test: KEGG over-representation test (clusterProfiler enrichKEGG)
+    p: 0.0196
+    corrected: Benjamini-Hochberg
+  - about: glutamatergic synapse (rno04724)
+    test: KEGG over-representation test (clusterProfiler enrichKEGG)
+    p: 0.0259
+    corrected: Benjamini-Hochberg
+  - about: >-
+      neuroactive ligand-receptor interaction (rno04080), as in Supplementary Table 3; the text prints
+      0.0259
+    test: KEGG over-representation test (clusterProfiler enrichKEGG)
+    p: 0.0286
+    corrected: Benjamini-Hochberg
+  expected:
+  - quantity: differentially expressed genes in circadian entrainment
+    value: 14
+    tolerance: 1.4
+    unit: genes
+  - quantity: differentially expressed genes in dopaminergic synapse
+    value: 16
+    tolerance: 1.6
+    unit: genes
+  - quantity: differentially expressed genes in retrograde endocannabinoid signalling
+    value: 16
+    tolerance: 1.6
+    unit: genes
+  - quantity: differentially expressed genes in glutamatergic synapse
+    value: 13
+    tolerance: 1.3
+    unit: genes
+  - quantity: differentially expressed genes in neuroactive ligand-receptor interaction
+    value: 23
+    tolerance: 2.3
+    unit: genes
+  data: with_inputs
+  criterion: >-
+    enrichKEGG for rat with the genes of deg-count and BH correction (Methods, Gene ontology and KEGG
+    analysis), cut-offs as in D5. Reproduced when all five pathways pass, circadian entrainment and
+    dopaminergic synapse have the two lowest adjusted p-values among pathways with at least 10 genes
+    (Supplementary Table 3 leaves out those with fewer), and the counts are within tolerance;
+    partially reproduced when at least three of the five pass. Background as in D3, annotation as in
+    D4. Morphine addiction (rno05032, 11 genes, adjusted p 0.0286), the sixth pathway of Supplementary
+    Table 3, is reported.
+  depends_on:
+  - deg-count
+- id: fig6b-shared-glutamate-genes
+  statement: >-
+    The circadian entrainment, dopaminergic synapse and glutamatergic synapse pathways share many of
+    the same differentially expressed genes, including genes of glutamate signalling.
+  source: >-
+    Results, KEGG Functional Enrichment Pathways are Impaired in SHR Stellate Ganglion, paragraph 2;
+    Figure 6b; Supplementary Table 3
+  quote: >-
+    Importantly, many of the same genes were represented in each of these groups, therefore we
+    combined the KEGG signalling pathways (Circadian Entrainment, Dopaminergic Synapse and
+    Glutamatergic Synapse)
+  expected:
+  - quantity: >-
+      differentially expressed genes common to the three pathways, counted by the reader from the gene
+      lists of Supplementary Table 3
+    value: 10
+    tolerance: 1
+    unit: genes
+  data: with_inputs
+  criterion: >-
+    The intersection of the differentially expressed genes of the three pathways. In Supplementary
+    Table 3 it is Cacna1c, Gnai3, Gnb3, Gng7, Gria1, Gria2, Gria3, Grin2b, Kcnj3 and Prkacb, of 22
+    genes in the union. Reproduced when the count is within tolerance and the intersection includes
+    the glutamate receptor genes Gria1, Gria2, Gria3 and Grin2b. Annotation as in D4.
+  depends_on:
+  - deg-count
+- id: glutamate-genes-most-represented
+  statement: >-
+    Within the over-represented KEGG pathways, genes of glutamate signalling are the most heavily
+    over-represented.
+  source: Discussion, paragraph 4
+  quote: >-
+    Within these KEGG enrichment pathways, the genes associated with glutamate signalling were the
+    most heavily over-represented genes
+  data: with_inputs
+  criterion: >-
+    The paper gives no measure. Its basis is the gene lists of Supplementary Table 3. Readings (a) the
+    glutamate receptor genes (Gria1, Gria2, Gria3, Grin2b, Grik1, Grik2, Grm7) include genes that
+    occur in as many of the five pathways of kegg-pathways as any other gene does; (b) as a family
+    they have more occurrences over the five pathways than any other receptor or channel family
+    (GABA-A, purinergic, nicotinic, adrenergic, calcium or potassium channel genes). The outcome is
+    the one both give; when they differ it rests on the reading adopted, as an assumption.
+  depends_on:
+  - kegg-pathways
+- id: geo-counts-link
+  kind: link
+  statement: >-
+    The per-sample Salmon quantifications in GEO GSE110197 are the data behind the dataset's table of
+    mean counts per strain.
+  source: Data availability
+  quote: >-
+    our quasi-mapped data will be available under Gene Expression Omnibus (GEO) accession number (
+    GSE110197 )
+  data: with_inputs
+  criterion: >-
+    Added by the author (protocol, author step 1.4). Samples are matched by the GEO accession that
+    samples.xlsx gives for each. The GEO files are summarised to genes with tximport and normalised with
+    DESeq2 (Methods, Differential Expression Analysis), and genes are matched by symbol. Reproduced when
+    all eight samples match one to one with the same strain, at least 95% of the dataset's genes are
+    matched, and at least 95% of the matched genes with a mean above zero have both strain means within
+    1% of the dataset's.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - >-
+    Header, data. Human samples are now given as four ganglia from three donors; "n = 3 patients, two
+    left and two right stellates" (Methods, RNA Extraction) makes four, and the text read as three.
+  - >-
+    Header D5. Added that the legend of Supplementary Table 3 prints adjusted p < 0.01 although four of
+    its six rows exceed it; the file did not record this contradiction. The readings are unchanged.
+  - >-
+    table2-sympathetic-markers-high. The criterion said Th is in the printed top 30 of Wistar only;
+    the same holds for Snap25 (Table 2), now added.
+  - >-
+    adrenergic-genes-high. The criterion now says that the median cut-off is the reader's and not the
+    paper's, which gives no threshold for "high".
+  - >-
+    go-phosphoric-ester-hydrolase. The statement says the group is second in significance but the
+    criterion did not test it; the second lowest adjusted p is now required (Results, Gene Ontology
+    Analysis, "in order of significance").
+  - >-
+    go-cellular-component. The quote named none of the five groups. Replaced by an inferred note, as
+    the groups and numbers are printed only in Supplementary Table 2.
+  - >-
+    Confirmed by reading, no change. The seven p-values the checker does not find are in the text as
+    2.90 x 10-3 (twice), 1.13E-03, 1.21E-03 (twice), 4.08E-03 and 2.86E-02.
+  - >-
+    Not settled. In ligand-gated-channel-genes-changed, pde-genes-changed and cgmp-pkg-genes-down the
+    recorded p < 0.05 is the significance level of the Methods; the paper prints no p-value for these
+    genes. Kept, as the significance of each named gene is the finding.
+  - >-
+    Not settled. The bold marking of Table 2 is lost in the text, so the full set of markers meant by
+    table2-markers-not-different is unknown; the criterion rests on the four genes named in words.
+  - >-
+    Not settled. The main figure images were not supplied, so the top 20 genes (Fig. 2b), the fold
+    changes (Figs. 4b and 5b) and the human expression levels (Fig. 4c) have no expected values.
+  - >-
+    Not settled. The direction of the 776 genes (Results against the Figure 2 legend) and the test
+    behind the mapping rate comparison are not resolved by the paper; both are named in the criteria.

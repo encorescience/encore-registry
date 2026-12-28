@@ -1,0 +1,325 @@
+# Claims for Tahri Sqalli et al. (2022), JMIR Medical Education, doi:10.2196/34058, on PhysioNet
+# eye-tracking-ecg (1.0.0).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-11-30, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC8867292, JATS
+# flattened to paper/10.2196-34058.txt). Main text, Methods, Results, the tables (hypotheses
+# and variables; Table 1, demographics; the fixation count table, which the Results cite as
+# Table 2 and as Table 3; Table 4, lead revisitations) and the figure legends.
+# No PDF was supplied; Figures 1 to 3 (per-ECG accuracy bars, two heat-map panels) were not
+# seen, only their legends and the sentences that cite them. The four Multimedia Appendices
+# were not supplied: 1 (the multiple-choice options per ECG), 2 (a sample of the grid-based
+# areas of interest, AOIs, on the normal sinus rhythm ECG), 3 (the definition of the 10 ECGs)
+# and 4 (heat maps for every category and ECG). The tested numbers are all in the main text
+# and tables, so claims were written; where a criterion needs the answer key or the AOI grid,
+# it says so.
+#
+# Code read: the paper links no code. Eye tracking and fixation detection were done in
+# iMotions 8.1; its settings are not given.
+#
+# Data the paper used: 63 participants (51 male, 12 female, mean age 28, SD 4), recruited from
+# a university campus and a cardiac hospital: medical students (9 junior, preclinical; 10
+# senior, clinical), 14 nurses, 10 technicians, 11 fellows, 9 cardiology consultants (Table
+# 1). The analysis uses five categories, with junior and senior students pooled as "medical
+# students". Each participant viewed 10 ECGs with different abnormalities (among them normal
+# sinus rhythm, ventricular paced rhythm, left bundle branch block, complete heart block),
+# 30 s each (300 s in all), in counterbalanced order, and chose a diagnosis from four options
+# or wrote one in. Gaze recorded with a Tobii Pro X2-60 at 60 Hz on a 1366 by 768 screen.
+# Measured: whether each answer was correct; fixations, counted in total and per lead using
+# grid-based AOIs on the standard 12-lead layout (Multimedia Appendix 2); lead revisitations (a fixation
+# on a lead after an earlier visit to it). The PhysioNet record describes quantitative eye
+# tracking measurements of gaze features for these 63 participants, with six expertise
+# categories.
+#
+# Details the paper leaves open, with the readings named in the criteria:
+#   - Category grouping. Table 1 lists six groups; the Results use five, with students pooled.
+#     The student accuracy (52.2%) is 47/90 or 94/180, not a count out of 190 answers, so the
+#     readings for students are (a) all 19 pooled, (b) junior students only (47/90), (c) the
+#     19 with a missing answer or participant left out as the dataset marks it (94/180).
+#     Senior students alone (100 answers) cannot give 52.2%.
+#   - Unit of the chi-square test of accuracy. A Cramer V of 0.36 with P = .02 does not fit a
+#     5 by 2 table of all 630 answers (that V would give a far smaller P). Readings: (a)
+#     category by correct or incorrect over all answers; (b) category by correct or incorrect
+#     per participant, counting a participant correct on a majority of ECGs; (c) category by
+#     ECG table of correct counts.
+#   - Fixation detection. The paper does not give the fixation filter or its parameters. The
+#     fixations the dataset provides are used; if they must be computed from gaze samples, the
+#     iMotions I-VT filter defaults are a standard choice the paper does not make, and the
+#     outcome rests on it.
+#   - "SD from the IQR". Not defined. Readings: (a) IQR / 1.349; (b) the IQR itself.
+#   - Fixation count per lead for each ECG. Not defined, and not the total over 120 lead and
+#     ECG cells (2829 / 120 = 23.6, not 9.93). Readings: (a) per participant, the median over
+#     the lead and ECG cells, then the median over participants; (b) per participant, the
+#     mean over the cells, then the median over participants; (c) per participant, the total
+#     fixations inside lead AOIs divided by 120.
+#   - Lead revisitation per participant. Readings: (a) per lead and ECG, the number of visits
+#     (runs of consecutive fixations in the lead AOI) minus one, averaged over leads and ECGs;
+#     (b) the same, averaged only over leads visited at least once.
+#   - Unit of the one-way ANOVA on revisitations. With 4 numerator df, F = 30.56 and eta
+#     squared 0.36 give an error df of about 217. The 0.05 critical F with 4 numerator df is
+#     never below 2.37 (2.53 at df 4, 58); 2.36 matches 5 numerator df with about 63 error df,
+#     that is six groups (students split as in Table 1) and one value per participant. With
+#     df 5, 57, F = 30.56 would give eta squared about 0.73, not 0.36. The three numbers do
+#     not fit one design. Readings: (a) one value per participant, five groups (df 4, 58);
+#     (b) one value per participant, six groups (df 5, 57); (c) one per participant and ECG;
+#     (d) one per participant and lead.
+#   - The AOI grid itself (Multimedia Appendix 2, not supplied) and the answer key (Multimedia
+#     Appendices 1 and 3, not supplied). The dataset's own lead labels and correctness are used.
+#     The two dependent variables are "measured according to our definition of grid-based
+#     areas of interest", and the paper does not say how many lead cells the grid has or how
+#     rhythm strips are treated. For the per-lead measures the cells are read as (i) the 12
+#     standard leads, or (ii) each lead AOI of the grid as its own cell.
+#
+# Tolerances. For the category medians and means of Tables 2 and 4 the tolerance is the
+# stated spread the tables print (SD from the IQR, SD), as the protocol asks. For the
+# accuracy percentages, which have no stated spread, 10% of the value.
+schema_version: 2
+dataset:
+  archive: physionet
+  id: eye-tracking-ecg
+paper: doi:10.2196/34058
+claims:
+- id: accuracy-by-category
+  statement: Interpretation accuracy over the 10 ECGs rises with expertise; consultants 97.8%,
+    fellows 87%, technicians 70%, nurses 63% and medical students 52.2%.
+  source: Results, Results for Testing Hypothesis 1, paragraph 1; Figure 1
+  quote: Consultants are the most accurate interpreters, with an accuracy percentage of 97.8%.
+    Fellows are the second most accurate, with an overall accuracy of 87%, followed by
+    technicians with an accuracy of 70%. Nurses were the least accurate of those with working
+    experience, with an accuracy of 63%. Finally, medical students were overall the least
+    accurate category with an accuracy of 52.2%.
+  data: dataset
+  expected:
+  - quantity: consultants, percent correct
+    value: 97.8
+    tolerance: 9.78
+    unit: percent
+  - quantity: fellows, percent correct
+    value: 87
+    tolerance: 8.7
+    unit: percent
+  - quantity: technicians, percent correct
+    value: 70
+    tolerance: 7.0
+    unit: percent
+  - quantity: nurses, percent correct
+    value: 63
+    tolerance: 6.3
+    unit: percent
+  - quantity: medical students, percent correct
+    value: 52.2
+    tolerance: 5.22
+    unit: percent
+  criterion: Accuracy is the percentage of answers that chose the correct diagnosis among the
+    offered choices (Methods, Analysis Method for Testing Hypothesis 1), pooled over the
+    category's participants and the 10 ECGs. Students are read as (a) all 19, (b) junior only,
+    (c) the 19 less any participant or answer the dataset marks missing.
+    Reproduced when all five values are within tolerance under one student reading and the
+    order is consultants, fellows, technicians, nurses, students; partially reproduced when
+    the order holds but a value is outside tolerance.
+- id: accuracy-differs-chi-square
+  statement: Interpretation accuracy differs significantly between the five categories (chi-square
+    P = .02), with a Cramer V of 0.36.
+  source: Results, Results for Testing Hypothesis 1, paragraph 1
+  quote: The obtained P value was .02, which shows that there is a statistically significant
+    difference in interpretation accuracy between the five categories. To calculate the effect
+    size of the chi-square independence test, we used the Cramér V, providing a value of 0.36
+  statistics:
+  - test: chi-square test of independence
+    p: 0.02
+  data: dataset
+  depends_on:
+  - accuracy-by-category
+  expected:
+  - quantity: Cramer V
+    value: 0.36
+    tolerance: 0.036
+  criterion: A chi-square test of independence of category (five, students pooled) and correct
+    answer, as the Results describe. The unit is not given; readings (a) all answers, category
+    by correct or incorrect; (b) one outcome per participant, correct on a majority of the 10
+    ECGs; (c) category by ECG table of correct counts. Reproduced when, under one reading, P <
+    0.05 and Cramer V is within tolerance; partially reproduced when P < 0.05 under a reading
+    but no reading gives V within tolerance.
+- id: accuracy-by-ecg
+  statement: Some ECGs, such as the normal sinus rhythm, were easy to interpret correctly, while
+    the ventricular paced rhythm and the left bundle branch block were harder.
+  source: Results, Results for Testing Hypothesis 1, paragraph 1; Figure 1
+  quote: Although some ECGs were easy to interpret correctly (eg, the normal sinus rhythm), other
+    ECGs, including the ventricular paced rhythm and the left bundle branch block, were harder
+    to interpret correctly.
+  data: dataset
+  criterion: Per ECG, the percentage of correct answers over all participants. The paper gives no
+    threshold for easy or hard; Figure 1 was not seen. Reproduced when the normal sinus rhythm
+    is above the median of the 10 ECGs and both the ventricular paced rhythm and the left
+    bundle branch block are below it; partially reproduced when two of the three hold.
+- id: total-fixations-by-category
+  statement: Over the 10 ECGs (300 s), the median total fixation count per participant is 2829
+    for medical students, 2535 for technicians, 2444 for nurses, 2135 for fellows and 1385 for
+    consultants; consultants have the fewest fixations and students the most.
+  source: Results, Results for Testing Hypothesis 2, paragraph 1; Table 2 (cited also as Table
+    3, captioned "Median total fixations count per participant")
+  quote: Total fixation counts were calculated for the 10 ECGs for 300 seconds. ... Consultants
+    are the category with the lowest number of fixations, while medical students have the
+    highest number of fixations.
+  data: dataset
+  expected:
+  - quantity: medical students, median total fixations
+    value: 2829
+    tolerance: 1411
+  - quantity: technicians, median total fixations
+    value: 2535
+    tolerance: 301
+  - quantity: nurses, median total fixations
+    value: 2444
+    tolerance: 1031
+  - quantity: fellows, median total fixations
+    value: 2135
+    tolerance: 579
+  - quantity: consultants, median total fixations
+    value: 1385
+    tolerance: 794
+  criterion: Per participant, the number of fixations over all 10 ECGs, using the dataset's
+    fixations (the filter is not given in the paper; see header); per category the median.
+    Reproduced when all five medians are within tolerance (the table's SD from the IQR),
+    consultants are lowest and students highest. The table's spreads are compared as well,
+    read as (a) IQR / 1.349 and (b) IQR, and reported without deciding the claim.
+- id: total-fixations-kruskal-wallis
+  statement: Total fixation count differs significantly between the five categories (Kruskal-Wallis,
+    P = .03).
+  source: Results, Results for Testing Hypothesis 2, paragraph 1
+  quote: Applying the Kruskal-Wallis test to the total fixations count data resulted in a P value
+    of .03, which showed there is a statistically significant difference in participants’
+    fixation count.
+  statistics:
+  - test: Kruskal-Wallis test
+    p: 0.03
+  data: dataset
+  depends_on:
+  - total-fixations-by-category
+  criterion: A Kruskal-Wallis test of the per-participant total fixation counts across the five
+    categories, students pooled. Reproduced when P < 0.05.
+- id: fixations-per-lead-by-category
+  statement: The median fixation count per lead for each ECG is 9.93 for medical students, 10.83
+    for technicians, 9.49 for nurses, 9.12 for fellows and 6.57 for consultants.
+  source: Results, Results for Testing Hypothesis 2, paragraph 1; Table 2
+  quote: Table 2 also includes the median and SD from the IQR for the fixation count per lead
+    across all 10 ECGs.
+  data: dataset
+  expected:
+  - quantity: medical students, median fixations per lead per ECG
+    value: 9.93
+    tolerance: 5.01
+  - quantity: technicians, median fixations per lead per ECG
+    value: 10.83
+    tolerance: 1.27
+  - quantity: nurses, median fixations per lead per ECG
+    value: 9.49
+    tolerance: 3.96
+  - quantity: fellows, median fixations per lead per ECG
+    value: 9.12
+    tolerance: 2.52
+  - quantity: consultants, median fixations per lead per ECG
+    value: 6.57
+    tolerance: 3.95
+  criterion: Fixations assigned to the lead AOIs of the grid (Study Design, the variables are
+    measured on grid-based AOIs; the grid of Multimedia Appendix 2 is not supplied, so the
+    dataset's lead labels are used). The lead cells are read as (i) the 12 standard leads or
+    (ii) each lead AOI of the grid as its own cell. The measure is not defined; readings (a)
+    per participant the median over lead and ECG cells, then the median over participants; (b)
+    per participant the mean over the cells, then the median; (c) per participant the total in
+    lead AOIs divided by the number of lead and ECG cells, then the median. Reproduced when all
+    five values are within tolerance under one pairing of cell and measure readings.
+- id: revisitations-by-category
+  statement: The mean ECG lead revisitation per participant is highest for technicians (3.61, SD
+    0.06) and lowest for consultants (2.01, SD 0.98), with nurses 3.25 (SD 1.60), medical
+    students 2.90 (SD 0.85) and fellows 2.55 (SD 0.67).
+  source: Results, Results for Testing Hypothesis 3, paragraph 1; Table 4
+  quote: On average, technicians are the category of participants with the highest number of
+    revisitations for each lead with an average of 3.61 revisitations, while consultants are the
+    category that revisits a lead the least with an average of 2.01 revisitations.
+  data: dataset
+  expected:
+  - quantity: technicians, mean lead revisitations
+    value: 3.61
+    tolerance: 0.06
+  - quantity: nurses, mean lead revisitations
+    value: 3.25
+    tolerance: 1.6
+  - quantity: medical students, mean lead revisitations
+    value: 2.9
+    tolerance: 0.85
+  - quantity: fellows, mean lead revisitations
+    value: 2.55
+    tolerance: 0.67
+  - quantity: consultants, mean lead revisitations
+    value: 2.01
+    tolerance: 0.98
+  criterion: A revisitation is a fixation on a lead after visiting it previously (Methods,
+    Analysis Method for Testing Hypothesis 3), counted per lead AOI as visits (runs of
+    consecutive fixations in the AOI) minus one. The lead AOIs are read as (i) the 12 standard
+    leads or (ii) each lead AOI of the grid as its own cell (Study Design, grid-based AOIs).
+    Readings for the per-participant value (a) averaged over all lead AOIs and 10 ECGs; (b)
+    averaged over lead AOIs visited at least once.
+    Per category the mean and SD over participants. Reproduced when, under one reading, all
+    five means are within tolerance (the table's SD), technicians are highest and consultants
+    lowest; partially reproduced when the order of highest and lowest holds but a mean is
+    outside tolerance. The readings are paired, one cell reading with one value reading.
+- id: revisitations-anova
+  statement: Lead revisitation differs between the categories by one-way ANOVA (F = 30.56,
+    above the critical F of 2.36), with eta squared 0.36.
+  source: Results, Results for Testing Hypothesis 3, paragraph 1
+  quote: A one-way analysis of variance test was applied to the data, showing an F value of
+    30.56, which is larger than the critical F value (2.36). We measured the effect size using
+    the Eta squared formula and the result is η 2 =0.36.
+  data: dataset
+  depends_on:
+  - revisitations-by-category
+  expected:
+  - quantity: F
+    value: 30.56
+    tolerance: 3.056
+  - quantity: eta squared
+    value: 0.36
+    tolerance: 0.036
+  criterion: A one-way ANOVA of lead revisitations on expertise category. The paper prints no P
+    value (so no statistics entry is recorded) and no alpha. Its critical F of 2.36 fits the
+    0.05 level only with 5 numerator df (six groups), and F with eta squared fits neither five
+    nor six groups with one value per participant (see header). Readings (a) one value per
+    participant, five groups; (b) one value per participant, six groups; (c) one per
+    participant and ECG, five groups; (d) one per participant and lead, five groups.
+    Reproduced when, under one reading, F exceeds its own critical value at 0.05 and F and eta
+    squared are within tolerance; partially reproduced when the test is significant at 0.05
+    under a reading but no reading puts both values within tolerance.
+- id: heatmap-strategies
+  statement: Consultants and fellows target their fixations on specific leads, while nurses and
+    technicians scan all 12 leads systematically, looking mainly at the ST segment and wide QRS
+    complexes, and medical students fixate randomly, moving from lead to lead until the time
+    limit ends.
+  source: Discussion, Insights From the Eye-Tracking Results, paragraph 4; Figures 2 and 3;
+    Multimedia Appendix 4 (not supplied)
+  quote: both consultants and fellows target their fixations on specific leads to identify the
+    correct ECG diagnosis. ... However, nurses and technicians thoroughly interpreted the ECGs
+    systematically by scanning through all 12 leads and primarily looking at abnormalities in
+    the ST segment and wide QRS complex.
+  data: dataset
+  criterion: The paper shows this only with aggregate heat maps and gives no measure. Readings
+    for how widely fixations spread over leads, per participant and ECG, then averaged
+    (a) the number of the 12 lead AOIs with at least one fixation; (b) the Shannon entropy of
+    the fixation counts over the 12 leads. Reproduced when, under one reading, consultants and
+    fellows both have lower spread than nurses and technicians both; partially reproduced when
+    three of the four pairwise orderings hold. The within-lead parts (ST segment, wide QRS) and
+    the random pattern of students cannot be tested with lead AOIs and are not judged.
+checks:
+- date: 2026-11-30
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - accuracy-by-category, criterion and header. Dropped the senior-students-only reading, since 100 answers cannot give 52.2%; the remaining readings are 47/90 (junior) and 94/180 (19 less missing).
+  - total-fixations-kruskal-wallis, statistics. Removed n (63 participants in five categories); the paper does not state the n of the test.
+  - revisitations-anova, criterion and header. The earlier text said 2.36 is the 0.05 critical F with a large error df; with 4 numerator df the 0.05 critical F is never below 2.37, and 2.36 fits 5 numerator df with about 63 error df (six groups, per participant). Added the six-group reading and stated that F, eta squared and the critical F do not fit one design.
+  - Open. revisitations-anova, the unit and grouping of the ANOVA cannot be settled from the paper; its three reported numbers are mutually inconsistent.
+  - Open. accuracy-differs-chi-square, the unit of the chi-square test is not given; V = 0.36 with P = .02 fits no simple table of all answers (P would be far smaller) and per participant with a majority outcome gives P near .09.
+  - Open. The fixation filter, the definitions of SD from the IQR, of fixation count per lead and of a revisitation count, the AOI grid and the answer key are not given in the paper; the criteria name readings.
+  - Open. accuracy-by-ecg and heatmap-strategies use measures and thresholds the paper does not give (median split of ECG accuracy; lead coverage or entropy); they are named as readings.

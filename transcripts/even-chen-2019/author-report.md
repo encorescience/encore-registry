@@ -1,59 +1,64 @@
-I've done steps 1 to 6 for dandiset 000121: the claims file, the entry, the attempt record and the handover (`python tools/entry.py handover`). Nothing is committed. The paper is open access and I used its full text (PLOS JATS XML, saved under `paper/`). I pinned version 0.220124.2156: the paper cites no DANDI version, and this is the newest published one. It holds the same 12 files (same blobs) as 0.210815.0703; the draft holds no files.
+I've written the entry and record for repeat attempt 03. The entry is `entries/even-chen-2019/` (notebook, helper `evenchen.py`, README, `entry.yaml`, lock file) and the record is `attempts/even-chen-2019-03.yaml`. `entry.py all` passed with 0 errors, the notebook ran in 11.3 min, and the handover package is built. Nothing is committed. I did not see any earlier attempt's results. The one thing near them was the dandiset's own release notes, which list conversion fixes such as swapped M1/PMd unit labels; they give no attempt outcomes.
 
-## 1. Outcome per claim
+**(1) Outcomes** (dataset pinned at 0.261209.0511, the newest published version; the paper cites none)
 
-| Claim | Outcome |
+| claim | outcome |
 |---|---|
-| session-configurations | partially reproduced |
-| r-trial-counts | partially reproduced |
-| j-sessions-complete | blocked (data_missing) |
-| delays-and-times | partially reproduced |
-| channels-task-correlated | reproduced (J 72, R 80 against 74 and 80) |
-| pca-variance | partially reproduced |
-| spatial-plane-variance | not reproduced |
-| plane-timecourse | reproduced |
+| session-configurations | not reproduced |
+| r-trial-counts | not reproduced |
+| j-sessions-complete | blocked, data_missing |
+| delays-and-times | not reproduced |
+| channels-task-correlated | reproduced (73 and 80, paper 74 and 80) |
+| pca-variance | reproduced |
+| spatial-plane-variance | not reproduced (J 3-rings 49% against 68%) |
+| plane-timecourse | not reproduced (never converges to within 10%) |
+| direction-regression-same-structure | reproduced |
+| axes-nearly-orthogonal | not reproduced (R's x and y axes are 58 to 64° apart) |
 | onoff-predicts-kinematics | reproduced |
-| speed-axis-within-distance | partially reproduced (R 11 of 12, J 6 of 12) |
+| speed-axis-within-distance | reproduced (only with the whole-day average rate as baseline) |
 | distance-after-speed | reproduced |
-| speed-distance-projection | not reproduced |
+| speed-distance-projection | not reproduced (J ratio 0.92 to 1.13, paper about 0.5) |
 | single-trial-variance | not reproduced |
 | ellipse-orientation | reproduced |
-| on-greater-than-off | partially reproduced (5 of 6 tasks) |
+| on-greater-than-off | reproduced (only with the trial-level test and the per-session delay-window baseline) |
 | relative-deviation-decreases | reproduced |
-| svm-ring-and-distance | not reproduced (all four accuracies below the paper's) |
-| svm-3rings-by-ring | partially reproduced |
-| arc-error-distance-independent | not reproduced |
-| distance-error-and-plane-projection | reproduced, but R's full error is inside its bound by only 0.001 cm |
+| svm-ring-and-distance | not reproduced |
+| svm-3rings-by-ring | not reproduced (J matches, R is below) |
+| arc-error-distance-independent | reproduced, `assumed: true`, `seed_sensitive: true` |
+| distance-error-below-direction | reproduced |
+| distance-error-and-plane-projection | not reproduced (the increase is significant, but J's values are outside tolerance) |
+| projected-distance-error-matches-direction | not reproduced |
 
-Totals: 7 reproduced, 7 partially reproduced, 5 not reproduced, 1 blocked. All claims use the dandiset alone; there are no outside inputs.
+Total: 11 reproduced, 12 not reproduced, 1 blocked.
 
-## 2. What was found about the dandiset
+**(2) Dataset, assumptions and questions**
 
-- **PMd and M1 labels are swapped on the units.** Units 0 to 95 are labelled PMd but point to M1 electrode rows; in R that array has 29 silent channels and almost no target signal. The data identify units 96 to 191 as PMd, so I used those and showed the file's label as a variant.
-- **Spike times broken in every J file.** The boundary between units 0 and 1 is misplaced: unit 1's spike times run to the end of the session and restart near 0.
-- **Positions are mislabelled.** They are in mm but stated in meters, with `conversion` NaN.
-- **Configuration not recorded.** `task_id` is 2 in every trial, so the target configuration has to be inferred from target positions.
-- **Smaller metadata errors.** The `is_successful` description is wrong; the description says sorted spikes, but the units are threshold crossings; the archive summary gives 15 files and 187.5 GB for a version of 12 files and 39.5 GB.
-- **Monkey J is incomplete.** Only 5 of J's 16 sessions are deposited, and none of its horizontal sessions. The paper's data link returns HTTP 403, and no analysis code is published.
-- **Session dates and trials differ from the Methods.** R's horizontal and vertical dates are the reverse of the Methods; trial counts fit better when grouped by the files' geometry. R's delays run to 1000 ms (the paper says 900), and R has almost no no-delay trials (the paper says 10%). R's 3-rings session holds 1340 trials where the paper used 912.
-- **Cursor glitch.** In R's 2017-01-19 session the cursor differs from the hand by more than 1 m in over 1% of samples.
+What I found in the data, recorded as findings:
+- **Missing sessions:** only 8 of J's 16 sessions are in the dandiset. The paper's Data Availability zip returns 403. Rated major.
+- **Reggie's line sessions:** the targets are on the opposite axis from the Methods' dates. The x-axis line runs from 0.52 to 12 cm, 1.04 cm apart, where the Methods say 1 cm apart. Rated major.
+- **No-delay trials:** R has none, where the paper says 10% had no delay. Rated major.
+- **Delays:**
+  - R's delays run to 1000 ms against the stated 400 to 900 ms.
+  - J has 1 ms delays in about 10% of trials, besides the 0 ms trials the paper describes.
+  - Both rated minor.
+- **Undocumented selection (about the paper):** R's 912 3-rings trials equal the successful delayed trials of save_tag blocks 6, 8 and 10; the session holds 1340.
 
-## 3. Where the protocol was unclear, wrong or missing something
+Before the run I checked the hand position against the targets and the spike clock against target onset; both passed.
 
-1. **A criterion can fail to cover a result.** For pca-variance my criterion named no outcome for "one R value just outside, all J values inside". The protocol only covers ties. I judged it partially reproduced and recorded this as a deviation.
-2. **"Use the paper's uncertainty" does not fit SEM over CV folds.** That SEM does not describe a repeat with other trials or other hyperparameters, so I used 10% and gave the reason in the claims file.
-3. **No guidance when data contradict a label that every claim depends on.** I settled which array is PMd from the data during the data check, before writing criteria, and showed the file's label as a variant.
-4. **No rule for one subject's data being partial.** I tested J's claims on the 5 sessions present, recorded deviations, and blocked one claim for the missing sessions.
-5. **p-values with no stated null.** The rule on chance levels covers selections only. For the plane's p < 1e-4 I added a shuffle null and reported it in the notes, outside the criterion.
-6. **No finding kind fits "the paper's Methods disagree with the data"** (the swapped R dates). `paper_inconsistency` is defined as the paper disagreeing with itself, so I used `other`.
-7. **Step 5 assumes analysis code exists.** None is published, so I read the conversion code (catalystneuro/shenoy-lab-to-nwb at 319acb4); it explains the data but settles no analysis choice.
-8. **The suggested clock check needed adapting.** With variable delays I decoded the target before and after target onset, and with the previous trial's labels. The latter comes out slightly above chance (at most 0.023), so I report it as near chance.
-9. **Results per session are not possible everywhere.** I gave them for the channel, on/off and variance claims; PCA and SVM need pooled sessions.
-10. **An empty draft is not mentioned.** The draft holds no files; it had no effect on the attempt.
+One assumption, with a question for the paper's authors (recorded as a `methods_unavailable` finding):
+- **Assumption:** the SVMs used hyperparameters tuned on held-out 3-rings trials, as the Methods describe.
+- **Question:** which C and gamma did the SVMs use, and were the 2237 held-out trials excluded from the tests?
+- **Why it matters:** the arc-error ANOVA depends on it. With tuned values p is 0.088 (J) and 0.195 (R). With scikit-learn defaults the ANOVA finds a difference (J p = 0.035, R p = 0.0004).
 
-## 4. Runtime and failures
+I asked a reader no questions.
 
-- The notebook runs in 466 to 472 s from a clean environment; about 197 s of that is streaming. Peak memory is about 3.5 GB.
-- Two clean runs gave identical outputs, and `check` reports no errors.
-- Earlier development runs failed on differing LFP series names, unsorted J spike times, and NaN onsets; all three are fixed.
-- The repository root holds untracked dotfiles (`.bashrc`, `.mcp.json` and others) and `scripts`. These are character devices mounted by the sandbox, not files I created, so I left them.
+**(3) Where the protocol was unclear**
+1. It does not say whether "any reading matches" applies to readings named only in the claims file's opening comment (O1 to O7), as opposed to those in a criterion. I applied it, and the notes name the readings each outcome rests on.
+2. Some measured values do not exist: no convergence time exists for plane-timecourse. I left `measured` out and gave the values in the notes.
+3. It is unclear whether a session missing from a dandiset blocks a claim or only adds a deviation. I blocked the J count claim and tested the other J claims on the 8 sessions, with a deviation.
+4. The protocol does not say how many draws each of the four extra seeds needs. I used 10000 permutations for the claim's seed and 2000 for each of the others, to keep the run time down, and said so in the record.
+
+**(4) Runtime and failures**
+- The notebook takes about 11 minutes, with peak memory under 1 GB.
+- The first full run failed on an indexing error in one finding cell; I fixed it and the later runs passed.
+- During development I found and fixed a distance-rounding bug (targets stored as, for example, 39.99 mm) that had inflated the 3-rings accuracies; it was caught before any outcome was recorded.
