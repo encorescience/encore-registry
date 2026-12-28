@@ -1,12 +1,10 @@
 """Pixels of DANDI:001623 at the neuron positions stored with the Zenodo recordings of Dunn et al. (2025).
 
 Each DANDI file holds a CalciumImageSeries (time, x, y, z) and no traces. `pixel_check` streams the
-image chunks around a neuron at a few time points and correlates their brightness with the dF/F the
+images around a neuron at a few time points and correlates their brightness with the dF/F the
 authors deposited for that neuron, reading the z axis as labelled (planes) and as time.
 """
 import time
-import zlib
-from concurrent.futures import ThreadPoolExecutor
 
 import h5py
 import numpy as np
@@ -37,52 +35,47 @@ def open_file(asset_id):
     return h5py.File(remfile.File(url), "r"), url
 
 
-def _get(url, start, n, tries=6):
-    for k in range(tries):
-        try:
-            r = requests.get(url, headers={"Range": f"bytes={start}-{start + n - 1}"}, timeout=(10, 60))
-            if len(r.content) == n:
-                return r.content
-        except requests.RequestException:
-            pass
-        time.sleep(1 + k)
-    raise IOError("could not read an image chunk")
+def _position(name, o, n):
+    """Pixel position (x, y, z) of neuron n in the middle of the recording."""
+    T = len(o["dff"])
+    pos = []
+    for axis in "xyz":
+        start = o[axis + "_loc"][1] + (n * T + T // 2) * 8  # stored neuron by neuron, in float64
+        pos.append(np.frombuffer(zenodo_recs.fetch_range(name + ".pkl", start, start + 8), "<f8")[0])
+    return [int(round(p)) for p in pos]
 
 
-def pixel_check(asset_id, name, o, columns, n_times=20, radius=8, brightest=40):
+def pixel_check(asset_id, name, o, columns, n_times=20, radius=8, brightest=40, own_plane=False):
     """For each neuron column of recording o (zenodo_recs.extract), the correlation of ROI brightness
     (mean of the brightest pixels within radius of the mid-recording position) with its dF/F:
-    r_planes, at the stored plane with frame = time index; r_time, with frame = 12 * time index + z."""
-    f, url = open_file(asset_id)
+    r_planes, at the stored plane with frame = time index; r_time, with frame = 12 * time index + z.
+    own_plane: read only the stored plane, for files whose z axis is z. frames, brightness: the samples
+    behind the correlation that fits the file."""
+    f, _ = open_file(asset_id)
     data = f["acquisition/CalciumImageSeries/data"]
     chunk, shape = data.chunks, data.shape
-    T, N = o["dff"].shape
+    T = len(o["dff"])
     out = []
     times = np.unique(np.linspace(0, shape[0] - chunk[0], n_times).astype(int) // chunk[0] * chunk[0])
     for n in columns:
-        pos = []
-        for axis in "xyz":
-            start = o[axis + "_loc"][1] + (n * T + T // 2) * 8  # stored neuron by neuron, in float64
-            pos.append(int(round(np.frombuffer(zenodo_recs.fetch_range(name + ".pkl", start, start + 8), "<f8")[0])))
-        x, y, z = pos
+        x, y, z = pos = _position(name, o, n)
         cx, cy = x // chunk[1] * chunk[1], y // chunk[2] * chunk[2]
-        planes = range(0, shape[3], chunk[3])
-        info = [data.id.get_chunk_info_by_coord((int(t), cx, cy, q)) for t in times for q in planes]
-        with ThreadPoolExecutor(8) as pool:
-            raw = list(pool.map(lambda i: _get(url, i.byte_offset, i.size), info))
-        a = np.stack([np.frombuffer(zlib.decompress(b), data.dtype).reshape(chunk) for b in raw])
-        a = a.reshape(len(times), len(planes), *chunk).transpose(0, 2, 3, 4, 1, 5)
-        a = a.reshape(len(times) * chunk[0], chunk[1], chunk[2], -1)[..., :shape[3]]
-        lx, ly = x - cx, y - cy
-        roi = a[:, max(0, lx - radius):lx + radius + 1, max(0, ly - radius):ly + radius + 1]
-        roi = np.sort(roi.transpose(0, 3, 1, 2).reshape(len(a), shape[3], -1).astype(float), -1)[..., -brightest:].mean(-1)
+        z = min(z, shape[3] - 1)
+        # the slice stays inside one chunk in x and y; h5py looks chunks up directly, where asking for a chunk's
+        # address scans the whole index
+        box = [slice(max(q // c * c, q - radius), min((q // c + 1) * c, q + radius + 1)) for q, c in ((x, chunk[1]), (y, chunk[2]))]
+        planes = slice(z, z + 1) if own_plane else slice(0, shape[3])
+        roi = np.concatenate([data[int(k):int(k) + chunk[0], box[0], box[1], planes] for k in times])
+        roi = np.sort(roi.transpose(0, 3, 1, 2).reshape(len(roi), roi.shape[3], -1).astype(float), -1)[..., -brightest:].mean(-1)
         t = (times[:, None] + np.arange(chunk[0])).ravel()
         dff = o["dff"][:, n]
-        flat = (t[:, None] * shape[3] + np.arange(shape[3])).ravel()
+        flat = (t[:, None] * roi.shape[1] + np.arange(roi.shape[1])).ravel()
         ok = flat < T
         row = dict(recording=name, neuron=o["ID1"][n], position=pos, shape=shape, volumes=T, samples=len(t),
-                   r_planes=round(float(np.corrcoef(roi[t < T, min(z, shape[3] - 1)], dff[t[t < T]])[0, 1]), 3),
-                   r_time=round(float(np.corrcoef(roi.ravel()[ok], dff[flat[ok]])[0, 1]), 3) if T > shape[0] else None)
+                   r_planes=round(float(np.corrcoef(roi[t < T, 0 if own_plane else z], dff[t[t < T]])[0, 1]), 3),
+                   r_time=round(float(np.corrcoef(roi.ravel()[ok], dff[flat[ok]])[0, 1]), 3) if T > shape[0] and not own_plane else None)
+        row.update(frames=flat[ok], brightness=roi.ravel()[ok]) if row["r_time"] is not None else row.update(
+            frames=t[t < T], brightness=roi[t < T, 0 if own_plane else z])
         out.append(row)
     return out
 

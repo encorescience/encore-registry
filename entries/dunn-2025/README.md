@@ -27,17 +27,17 @@ are tested on the authors' processed files of the same recordings, [Zenodo
 | 19% of reversals within 5 s, 44% after 20 s | Figure S4A | Not reproduced |
 | Sine amplitude and frequency correlate from FWD to REV | Figure 4B, 4C | Partially reproduced |
 | Headswing oscillation persists in REV, attenuated, and grows late | Figure 4A, S2 | Reproduced |
-| Sine phase does not carry over from FWD to REV | Figure 4D | Reproduced (on an assumption) |
+| Sine phase does not carry over from FWD to REV | Figure 4D | Not reproduced |
 | Early and late REV sines correlate in amplitude, frequency and phase | Figure 4F to 4H | Not reproduced |
-| Sine phase stratifies the next turn, more in REV than in FWD | Figure 4J, 4K | Partially reproduced |
-| SMDV, SMDD, nrV and nrD stimulation ends reversals | Figure 5C to 5F | Partially reproduced |
+| Sine phase stratifies the next turn, more in REV than in FWD | Figure 4J, 4K | Not reproduced |
+| SMDV, SMDD, nrV and nrD stimulation ends reversals | Figure 5C to 5F | Reproduced |
 | RIV stimulation, D 0.248 at p 0.078 | Figure 5G | Not reproduced |
 | Stimulation in REV does not bias the turn | Figure 5L, S6A | Reproduced (on an assumption) |
-| Prediction of termination follows the command loading | Figure 5I | Not reproduced |
+| Prediction of termination follows the command loading | Figure 5I | Reproduced (on an assumption) |
 | OLQV, RMEV and URX predict termination, AVA weakly | Figure 5I, 5J | Partially reproduced |
 | Ramp time constant follows reversal duration | Figure 5K | Not reproduced |
 | Headswing projection predicts the evoked turn | Figure 5M | Reproduced |
-| The coupled model nests its state durations | Figure 6C | Partially reproduced |
+| The coupled model nests its state durations | Figure 6C | Not reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -45,8 +45,8 @@ reasoning and the differences from the paper's method.
 Checks made on the data: both deposits hold the same 95 recordings, none twice; frame counts,
 durations and neuron counts agree with the paper; stimulation times share the clock of the
 traces, as AWA rises after its stimulation onset and not after earlier, shifted times; AVA is
-higher in reversal than in forward states; and image brightness at two neurons' positions
-follows the deposited dF/F in four recordings.
+higher in reversal than in forward states; and image brightness at a neuron's position follows
+the deposited dF/F, above r = 0.9 in 90 of the 95 recordings.
 
 Using the dandiset directly: in the 27 half-brain files the axis labelled z holds 12 consecutive
 volumes in time. `dandi_link.py` shows how to read them.
@@ -54,7 +54,7 @@ volumes in time. `dandi_link.py` shows how to read them.
 The record, with the reasons and the differences from the paper's method, is
 [`attempts/dunn-2025-02.yaml`](../../attempts/dunn-2025-02.yaml).
 
-- `reproduce_dunn_2025.ipynb`: the analysis. About 35 minutes, half of it streaming the Zenodo files.
+- `reproduce_dunn_2025.ipynb`: the analysis. About 20 minutes, a good part of it streaming the Zenodo files.
 - `zenodo_recs.py`: reads the authors' pickled recordings by byte ranges with a restricted unpickler.
 - `dandi_link.py`: the NWB survey and the comparison of images with traces.
 - `dunn.py`: projections, trials, phases, sine fits, decoders and the oscillator model.

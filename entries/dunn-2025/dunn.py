@@ -6,6 +6,7 @@ name ends in _s. Command state codes (stored per recording): 1 low (FWD), 2 rise
 4 fall1 (ventral TURN), 5 fall2 (dorsal TURN).
 """
 import ast
+import json
 
 import numpy as np
 import requests
@@ -15,8 +16,8 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import minimize
 
 COMMIT = "98016334b89ef087bdf39de938dad52a2cc8a47a"
-GLOBALS = ("https://raw.githubusercontent.com/focolab/2025-dunn-et-al-curr-biol/" + COMMIT +
-           "/20250915_paper_submission/shared_globals_and_stylization_paper_20250915.py")
+CODE = "https://raw.githubusercontent.com/focolab/2025-dunn-et-al-curr-biol/" + COMMIT + "/20250915_paper_submission/"
+GLOBALS = CODE + "shared_globals_and_stylization_paper_20250915.py"
 LOW, RISE, HIGH, VENTRAL, DORSAL = 1, 2, 3, 4, 5
 
 
@@ -33,6 +34,15 @@ def load_globals():
     out["FC134_recs_all"] = sorted({r for k in ("FC134_recs", "FC134_recs_20240801", "FC134_recs_20240829",
                                                 "FC134_recs_IAA", "FC134_recs_20240917") for r in out.get(k, [])})
     return out
+
+
+def figure_1_counts():
+    """The binned turn angles typed into figure_1.ipynb, cell 2: bin centres in degrees, counts of
+    ventral-triggered and of dorsal-triggered trials. They are all the code has of Figure 1B."""
+    cells = json.loads(requests.get(CODE + "figure_1.ipynb", timeout=60).text)["cells"]
+    line = next(q for q in "".join(cells[2]["source"]).split("\n") if q.startswith("angle_counts"))
+    counts = np.array(ast.literal_eval(line.split("=", 1)[1].strip()))
+    return np.linspace(-180, 180, 30), counts[:30], counts[30:]
 
 
 # ---------------------------------------------------------------- smoothing and scaling
@@ -172,8 +182,12 @@ class Rec:
 
 
 # ---------------------------------------------------------------- projections
-def command_pca(x, rec, crop=(None, None)):
-    """PC1 of the detrended matrix, raw matrix projected, AVA positive (code, analysis_utils.pca_wrapper)."""
+def command_pca(x, rec, crop=(None, None), standardize=False):
+    """PC1 of the detrended matrix, raw matrix projected, AVA positive (code, analysis_utils.pca_wrapper).
+    standardize: every neuron scaled to unit variance first, pca_wrapper's default, which the Figure 5
+    decoder code keeps (linear_modeling_haltcont_dv.py, get_stim_psth_df) and Figure 2 switches off."""
+    if standardize:
+        x = x / np.maximum(detrend(x[slice(*crop)]).std(0), 1e-12)
     w, mu = pca(detrend(x[slice(*crop)]))
     a = rec.index("AVA")
     sign = -1 if a is not None and w[0, a] < 0 else 1
@@ -186,9 +200,15 @@ def headswing_pca(x, rec, how="methods", crop=(None, None), scale_segments=False
     methods: residuals after PC1; FWD states of at least 4 s, each detrended, concatenated, PCA; the full
       residual series projected on component 1 (Methods, Neural time series derivatives and embeddings).
     code: as piecewise_pca_wrapper: 'high' states over 10 s, their first 10 s clipped, stimulation
-      frames plus 10 s removed.
+      frames plus 10 s removed, no cropping; dF/F (scale_segments) is detrended before everything,
+      derivatives are not detrended.
     """
-    w, mu = pca(detrend(x[slice(*crop)]))
+    if how == "code":
+        crop = (None, None)
+        x = detrend(x) if scale_segments else x
+        w, mu = pca(x)
+    else:
+        w, mu = pca(detrend(x[slice(*crop)]))
     res = x - mu - ((x - mu) @ w[0])[:, None] * w[0]
     rows, segs = [], []
     a, b = crop[0] or 0, crop[1] or rec.T
@@ -329,24 +349,40 @@ FIT_IDS = {"PC_DV": 1, "SMDDL": 1, "SMDDR": 1, "SMDVL": -1, "SMDVR": -1, "RIVL":
 W0 = 0.18
 
 
-def sine_fit(t, y, a0, w_bounds, amp_bounds):
+def grid_start(t, y, lo, hi):
+    """The best of 60 frequencies by 48 phases, with the best amplitudes inside the bounds for each."""
+    w, phi = np.linspace(lo[0], hi[0], 60), np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    s = np.sin(w[:, None, None] * t + phi[:, None])
+    sy, ss = s @ y, (s * s).sum(-1)[..., None]
+    amp = np.clip(sy / ss, lo[2:], hi[2:])
+    i, j = np.unravel_index(np.argmin((ss * amp**2 - 2 * amp * sy).sum(-1)), ss.shape[:2])
+    v = np.concatenate([[w[i], phi[j]], amp[i, j]])
+    margin = np.where(np.isfinite(lo), 1e-3 * (hi - lo), 0)  # a start on a bound could not move
+    return np.clip(v, lo + margin, hi - margin)
+
+
+def sine_fit(t, y, a0, w_bounds, amp_bounds, search=False):
     """A_i sin(w t + phi) fit to the columns of y with one w and phi (Methods, Sinusoid fitting), by
     Nelder-Mead from w = 0.18 rad/s, phi = pi. amp_bounds: (low, high) multiples of |initial amplitude|,
     sign kept, or None. The optimiser is what lmfit's "nelder" runs: scipy's Nelder-Mead on the sum of
     squares, bounded parameters replaced by arcsin(2 (v - low) / (high - low) - 1), 2000 (n + 1)
-    evaluations at most. Returns w, phi and the amplitudes."""
+    evaluations at most. A start in the middle of its bounds is 0 after that change of variable, and
+    scipy steps by 0.00025 from an exact 0 but by 5% otherwise, so a rounding error of 1e-16 in place
+    of 0 would hold the parameter at its start: such values are set to 0. search: start from the best
+    point of a grid and not from the paper's values (a variant). Returns w, phi and the amplitudes."""
     n = len(a0)
     lo, hi = np.full(n + 2, -np.inf), np.full(n + 2, np.inf)
     lo[0], hi[0], lo[1], hi[1] = W0 * w_bounds[0], W0 * w_bounds[1], 0, 2 * np.pi
     if amp_bounds is not None:
         lim = np.sort(np.outer(a0, amp_bounds), 1)
         lo[2:], hi[2:] = lim[:, 0], lim[:, 1]
-    v0 = np.concatenate([[W0, np.pi], a0])
+    v0 = grid_start(t, y, lo, hi) if search else np.concatenate([[W0, np.pi], a0])
     bounded = np.isfinite(lo)
     span = np.where(bounded, hi - lo, 1)
     base = np.where(bounded, lo, 0)
     x0 = v0.copy()
     x0[bounded] = np.arcsin(2 * (v0 - base)[bounded] / span[bounded] - 1)
+    x0[np.abs(x0) < 1e-12] = 0
 
     def values(x):
         return np.where(bounded, base + (np.sin(x) + 1) * span / 2, x)
@@ -372,14 +408,15 @@ def variance_explained(t, y, w, phi):
 FITS = {  # window crops in s; smoothing widths in s of (projection, neurons); bounds as multiples of the initial value
     # the claims file's reading: 9 s box, whole FWD state (plus the 10 frames before it) and whole REV
     "criterion": dict(proj=9, neuron=9, fwd=None, rev_on=0, rev_end=0, w=(0.5, 2.5), amp=(0.25, 1.5), halves=True),
-    # settings recorded in, or recovered from, 20241215_sine_fits_all_fastsmooth.csv ("FWD" from the preceding turn's onset)
+    # 20241215_sine_fits_all_fastsmooth.csv ("FWD" from the preceding turn's onset). Recorded in its columns: the crops
+    # and the start values. Recovered from its values (notebook, "Sine fits"): the bounds and the box widths
     "table 1215": dict(proj=5, neuron=9, fwd=8, rev_on=10, rev_end=10, w=(0.5, 1.5), amp=(0.25, 1.5), halves=False),
-    # and 20250131_all_sine_fits_fastsmooth_rescaled.csv
+    # 20250131_all_sine_fits_fastsmooth_rescaled.csv: crops, start values and the 9 s box recorded, bounds recovered
     "table 0131": dict(proj=9, neuron=9, fwd=10, rev_on=10, rev_end=10, w=(0.25, 3), amp=None, halves=True),
 }
 
 
-def fit_recording(rec, how, setting):
+def fit_recording(rec, how, setting, search=False):
     """Sine fits of every REV that follows a FWD state and ends in a TURN: one dict per REV."""
     c = FITS.get(setting, setting) if isinstance(setting, str) else setting
     xp = rec.smooth_derivs(c["proj"], 2)
@@ -408,7 +445,7 @@ def fit_recording(rec, how, setting):
             seg = np.column_stack([plus_minus_one(q) for q in y[a:b].T])
             wb = (0.25, 3) if k in ("front", "back") else c["w"]
             t = (np.arange(a, b) - v["on"]) / rec.fps
-            w, phi, amp = sine_fit(t, seg, a0, wb, c["amp"])
+            w, phi, amp = sine_fit(t, seg, a0, wb, c["amp"], search)
             ev, lin = variance_explained(t, y[a:b] if c["amp"] is None else seg, w, phi)
             row.update({f"w_{k}": w, f"phi_{k}": phi, f"amp_{k}": np.abs(amp * peak).mean(),
                         f"ampn_{k}": np.abs(amp).mean()})
@@ -562,9 +599,21 @@ def awa_trials(rec, start="fwd"):
     return out
 
 
+def spontaneous_revs(rec):
+    """Durations (s) of the control REVs of Figure 5: a rise followed by a high state, each longer than 1 s
+    (code, figure_5 cell 3 and wbliveDataClass.compute_state_duration_data, "we don't have confidence in
+    <1s states"). As there, the 1 s rule uses the frame rate rounded to 2 decimals, the duration the exact one."""
+    if rec.state is None:
+        return []
+    ok = lambda code: [(a, b) for a, b in runs(rec.state == code) if (b - a) / round(rec.fps, 2) > 1]
+    rise = {b: a for a, b in ok(RISE)}
+    return [(b - rise[a]) / rec.fps for a, b in ok(HIGH) if a in rise]
+
+
 def rev_trials(rec, g):
     """Every stimulation of an SMD, RIV or RIA recording: target and manual labels from the paper's globals g,
-    time since REV onset and to the next TURN (code, figure_5 cell 3), and that TURN's stored direction."""
+    time since REV onset and to the next TURN, and that TURN's stored direction. Times are frames over the
+    frame rate rounded to 2 decimals, as in figure_5 cell 3; `exact` is what turns them into true seconds."""
     loc = g["stim_localization_dict"].get(rec.name, {})
     hc = g["halt_continue_dict"].get(rec.name, {})
     dv = g["dorsal_ventral_dict"].get(rec.name, {})
@@ -577,7 +626,8 @@ def rev_trials(rec, g):
                    label=next((k.split("_")[0] for k, v in hc.items() if i in v), None),
                    manual_turn=next((k[0].upper() for k, v in dv.items() if i in v), None))
         if len(low) and len(turn):
-            row.update(since=(on - low[-1] - 1) / rec.fps, after=turn[0] / rec.fps,
+            fps = round(rec.fps, 2)
+            row.update(since=(on - low[-1] - 1) / fps, after=turn[0] / fps, exact=fps / rec.fps,
                        turn="V" if rec.state[on + turn[0]] == VENTRAL else "D")
         out.append(row)
     return out

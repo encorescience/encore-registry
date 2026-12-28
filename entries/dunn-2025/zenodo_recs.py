@@ -220,11 +220,20 @@ def extract(name, size):
     return o
 
 
-def load(names_sizes, workers=36):
-    """{recording name: extract} for several files, read in parallel (the time is all network)."""
+def load(names_sizes, workers=16):
+    """{recording name: extract} for several files, read in parallel (the time is all network). Zenodo limits
+    the request rate, so more workers are not faster; a file that failed is read again at the end."""
+    out, again = {}, []
     with ProcessPoolExecutor(workers) as pool:
         jobs = {n: pool.submit(extract, n, s) for n, s in names_sizes.items()}
-        return {n.removesuffix(".pkl"): j.result() for n, j in jobs.items()}
+        for n, j in jobs.items():
+            try:
+                out[n] = j.result()
+            except IOError:
+                again.append(n)
+    for n in again:
+        out[n] = extract(n, names_sizes[n])
+    return {n.removesuffix(".pkl"): out[n] for n in names_sizes}
 
 
 def tables(size, drop=("trace_", "projection_", "xvals_", "minimize_")):
