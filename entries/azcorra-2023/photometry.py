@@ -11,6 +11,9 @@ the claims file says settles what the Methods leave open; "Methods" is the paper
   crosscorr and T. O'Haver's fastsmooth, which the code calls.
 - Triggered averages (`windows`): code, plotAverages_paper.m and alignSignals_paper.m (105 bins on
   either side, more than 2 events, 5-bin smoothing).
+- Transients (`transients`): code, selectSignals_paper.m, lines 392 to 489, and removeFluctuations in the same
+  file; Methods, "Criteria for recording inclusion", paragraph 1, and "Analysis of signaling during
+  locomotion", paragraph 6.
 - Accelerations (`select_acc_dec`): code, AccDecSizeAnalysis.m; Methods, same section, paragraph 5.
 - Stimulus responses (`WINDOWS`): Methods, "Analysis of responses to rewards and air puffs", and the
   windows of RewardPuffAnalysis.m as a variant.
@@ -24,7 +27,7 @@ import h5py
 import numpy as np
 import remfile
 import requests
-from scipy import stats
+from scipy import ndimage, stats
 
 DANDISET = "001038"
 VERSION = "0.261209.0921"
@@ -160,7 +163,6 @@ def load_traces(f):
             s["stim"]["small_by_length"], s["stim"]["large_by_length"] = vec(is_rew & (d < 5)), vec(is_rew & (d >= 5))
         else:
             s["stim"]["small_by_length"], s["stim"]["large_by_length"] = s["stim"]["small"], s["stim"]["large"]
-        s["reward_rows"] = [(int(on[i]), int(off[i]), sorted(tagset[i] - {""})) for i in np.flatnonzero(is_rew)]
     s["acc_on"] = s["dec_on"] = None
     if "processing/behavior/WheelEvents/timestamp" in f:
         ts = np.round((f["processing/behavior/WheelEvents/timestamp"][:] - s["t0"]) * HZ).astype(int)
@@ -344,6 +346,31 @@ def select_acc_dec(a, thresh=2.0, min_bins=5, guard=25):
     return on[alone], pk[alone]
 
 
+def transients(dff, norm):
+    """Well-isolated transients of one 470 nm trace (selectSignals_paper.m, lines 392 to 489): a rise of more than 0.03
+    dF/F followed by a decay of more than 0.005, in the trace less its running 8th percentile (251 bins).
+    Returns a mask of the peaks and the signal-to-noise ratio the code computes from them. The code sets the ratio
+    to 0 below 0.0222 transients per sample (line 399); the stored ratios do not follow that, so it is left out."""
+    x = fill_next(dff * norm)
+    n, half = len(x), 125
+    noise = (x - fastsmooth(x, 10)).std(ddof=1)
+    base = ndimage.rank_filter(x, rank=mround(251 * 0.08) - 1, size=251)
+    for i in [*range(min(half, n)), *range(max(n - half, 0), n)]:  # shorter windows at the ends
+        w = np.sort(x[max(i - half, 0):i + half + 1])
+        base[i] = w[mround(len(w) * 0.08) - 1]
+    flat = x - base
+    smooth = fastsmooth(flat, 20)
+    slope = fastsmooth(np.diff(smooth), 20)
+    z = zero_crossings(slope)
+    peaks = np.zeros(n, bool)
+    for i, j, k in zip(z[:-2], z[1:-1], z[2:]):
+        seg = slope[i:j + 1]
+        if seg.max() > abs(seg.min()) and smooth[j] - smooth[i] > 0.03 and smooth[k] - smooth[j] < -0.005:
+            peaks[j] = True
+    amp = np.sort(flat[peaks])
+    return peaks, amp[mround(len(amp) * 0.8) - 1] / noise if len(amp) else 0.0
+
+
 def onsets(x, n_before=EDGE, n_after=EDGE):
     """Rising edges far enough from the ends (alignSignals_paper.m), 0-based."""
     i = np.flatnonzero(np.diff(x.astype(int)) > 0) + 1
@@ -413,9 +440,9 @@ def quintile_amplitudes(x, a, stim):
     return out
 
 
-def measures(s, x, iso, keep, run, run_all):
+def measures(s, x, iso, keep, run, run_all, peaks):
     """The measures of one recording with the artifact samples (~keep) removed from every trace, as the
-    code does. `run` leaves out the 5 s after a stimulus and `run_all` does not."""
+    code does. `run` leaves out the 5 s after a stimulus and `run_all` does not. `peaks` marks the transients."""
     r = {}
     both = keep & ~np.isnan(x) & ~np.isnan(iso)
     for k, m in (("", run), ("_all", run_all)):
@@ -430,6 +457,10 @@ def measures(s, x, iso, keep, run, run_all):
             r["avg_" + k] = smooth5(np.nanmean(ev, 0))
             d = ev[:, c0:c0 + 76] - ev[:, [c0]]
             r["p_" + k] = 100 * float((trapz(d) > 0).mean())
+    i = onsets((peaks & run)[keep])  # acceleration around the transients while running (code: peaksGRun)
+    r["n_peaks"] = len(i)
+    if len(i) > 2:
+        r["avg_peaks"] = smooth5(np.nanmean(windows(s["a"][keep], i), 0))
     for k in ("Reward", "RewardAll", "AirPuff", "small", "large", "small_by_length", "large_by_length", "rest",
               "not_rest") if s["stim"] else ():
         i = onsets(s["stim"][k][keep])
@@ -456,7 +487,7 @@ def reduce_file(f, asset):
     file_out = {"path": asset["path"], "run_s": run.sum() / HZ, "run_all_s": run_all.sum() / HZ,
                 "run_consumed_s": run_mask(s["v"], stim_vector(s, "Reward")).sum() / HZ, "t0": s["t0"], "samples": n,
                 "nan_v": int(np.isnan(s["v"]).sum()), "v_range": (np.nanmin(s["v"]), np.nanmax(s["v"])),
-                "a_range": (np.nanmin(s["a"]), np.nanmax(s["a"])), "reward_rows": s.get("reward_rows", [])}
+                "a_range": (np.nanmin(s["a"]), np.nanmax(s["a"]))}
     # stored acceleration against the velocity, stored bouts and stored onsets against the ports
     v0 = fill_next(s["v"])
     acc = np.r_[0, np.diff(fastsmooth(v0, 6)) * HZ]
@@ -490,9 +521,11 @@ def reduce_file(f, asset):
         for h in ("code", "edges", "bound", "methods"):
             masks[c, h] = artifact_mask(iso, s["norm"][c], h)
             r["bad_" + h] = float(masks[c, h].mean())
+        peaks, r["snr_again"] = transients(x, s["norm"][c])
+        r["transient_rate"] = float(peaks.mean())
         r["quintiles"] = quintile_amplitudes(x, s["a"], stim)
         for h in ("code", "methods"):
-            r[h] = measures(s, x, iso, ~masks[c, h], run, run_all)
+            r[h] = measures(s, x, iso, ~masks[c, h], run, run_all, peaks)
         recs[c] = r
 
     dual = None
@@ -523,13 +556,20 @@ def clock_offset(f, asset):
            "raw_s": n4 / 40 / HZ, "raw_rate": float(f["acquisition/Fluorescence/starting_time"].attrs["rate"]),
            "offset_s": np.nan, "r": np.nan}
     raw = "acquisition/FiberPhotometryResponseSeries/data"
-    if raw not in f or d.shape[0] < 3000:
+    if raw not in f:
         return out
     x, y = f[raw][:], d[:]
     x, y = x.reshape(len(x), -1), y.reshape(len(y), -1)
     best = (np.nan, -1)
     for c in range(y.shape[1]):
         a, b = (np.diff(np.nan_to_num(z[:, c])) for z in (x, y))
+        if len(b) < 3000:  # short series: r at every lag, since a product alone favors stretches of high variance
+            z = (b - b.mean()) / b.std()
+            r = np.array([(w - w.mean()) @ z / (len(b) * w.std()) if w.std() > 0 else -1
+                          for w in np.lib.stride_tricks.sliding_window_view(a, len(b))])
+            if r.max() > best[1]:
+                best = (int(r.argmax()) / HZ - out["t0"], r.max())
+            continue
         a, b = (np.clip(z, *np.percentile(z, [0.5, 99.5])) for z in (a, b))
         n = 1 << int(np.ceil(np.log2(len(a) + len(b))))
         k = int(np.fft.irfft(np.fft.rfft(a, n) * np.conj(np.fft.rfft(b, n)), n).argmax())
@@ -541,6 +581,53 @@ def clock_offset(f, asset):
             best = (k / HZ - out["t0"], r)
     out["offset_s"], out["r"] = best
     return out
+
+
+def bin_raw(x):
+    """A raw 4 kHz series averaged to 100 Hz."""
+    return x[:len(x) // 40 * 40].reshape(-1, 40).mean(1)
+
+
+def clock_check(f, asset):
+    """For a file whose processed series is off the raw clock: whether the velocity and the reward events are off by
+    the same amount as dF/F. Gives r of the processed with the raw velocity at the stated and at the shifted time,
+    the range over reward events of the nearest raw reward pulse minus the event time, and the descriptions and
+    comments of the raw and processed series."""
+    c = clock_offset(f, asset)
+    raw, vel = bin_raw(f["acquisition/Velocity/data"][:]), f["processing/behavior/Velocity/data"][:]
+
+    def r_at(t):
+        i = round(t * HZ)
+        a, b = raw[max(i, 0):i + len(vel)], vel[max(-i, 0):]
+        n = min(len(a), len(b))
+        ok = np.isfinite(a[:n]) & np.isfinite(b[:n])
+        return np.corrcoef(a[:n][ok], b[:n][ok])[0, 1]
+    out = {"path": asset["path"], "starting_time": c["t0"], "offset_s": c["offset_s"], "r_dff": c["r"],
+           "r_velocity_stated": r_at(c["t0"]), "r_velocity_shifted": r_at(c["t0"] + c["offset_s"]),
+           "past_raw_end_s": max(c["t0"] + c["processed_s"] - c["raw_s"], 0), "rewards": 0,
+           "texts": tuple(sorted({str(f[k].attrs[n]) for k in (DFF, "processing/behavior/Velocity", "acquisition/Velocity",
+                                                               "acquisition/FiberPhotometryResponseSeries")
+                                  for n in ("description", "comments")}))}
+    if "processing/behavior/Events" in f and "acquisition/Reward/data" in f:
+        x = bin_raw(f["acquisition/Reward/data"][:])
+        pulse = (np.flatnonzero(np.diff((x > 0.05).astype(int)) == 1) + 1) / HZ
+        ev = f["processing/behavior/Events"]
+        t = ev["start_time"][:][text(ev["event_type"]) == "RewardAll"]
+        if len(t) and len(pulse):
+            d = pulse[np.abs(pulse[None] - t[:, None] - c["offset_s"]).argmin(1)] - t
+            out.update(rewards=len(t), pulse_minus_event_min=d.min(), pulse_minus_event_max=d.max())
+    return out
+
+
+def reward_rows(f, asset):
+    """(onset, last sample, tags) of every consumed reward event of a file, in samples of 10 ms."""
+    if "processing/behavior/Events" not in f:
+        return []
+    g, t0 = f["processing/behavior/Events"], float(f[DFF + "/starting_time"][()])
+    on, off = (np.round((g[k][:] - t0) * HZ).astype(int) for k in ("start_time", "stop_time"))
+    tags, ti = text(g["tags"]), np.r_[0, g["tags_index"][:].astype(int)]
+    return [(asset["path"], int(on[i]), int(off[i]), sorted(set(tags[ti[i]:ti[i + 1]]) - {""}))
+            for i in np.flatnonzero(text(g["event_type"]) == "Reward")]
 
 
 # ---------------------------------------------------------------- statistics

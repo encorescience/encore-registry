@@ -15,7 +15,7 @@ single-nucleus RNA-seq use the paper's deposit, GEO GSE222558.
 | PC angles separate the subtypes: 141, 208 and 239 degrees (`fig2l-pc-angles`) | Reproduced | 138, 207 and 234 degrees |
 | 135 accelerations and 138 decelerations per recording (`fig2g-event-counts`) | Reproduced | 135.3 and 136.9 |
 | dF/F rises after 62.4%, 62.3% and 57.5% of events (`ed7f-prob-transient-after-event`) | Reproduced | 62.5%, 62.2% and 57.8% |
-| Peak after decelerations at 0.35 s (Vglut2) and 0.23 s (Calb1) (`ed6f-dec-peak-timing`) | Partially reproduced | 0.460 and 0.315 s; the order holds |
+| Peak after decelerations at 0.35 s (Vglut2) and 0.23 s (Calb1) (`ed6f-dec-peak-timing`) | Partially reproduced | 0.460 and 0.315 s; the order holds; the paper may have exchanged these means with the next panel's |
 | Transients scale with the event: 214%, 243%, 206% (`fig5ab-transient-scaling`) | Reproduced | 214%, 243%, 197% |
 | Reward responses: Vglut2 7.9, Calb1 12.4, DAT 5.9 (`fig4g-reward-response`) | Partially reproduced | 8.8, 13.7, 6.7; with the code's windows 7.9, 12.4, 5.9 |
 | No reward response in Anxa1 (`fig4g-anxa1-no-reward`) | Reproduced | mean -0.42, p = 0.12 |
@@ -33,8 +33,8 @@ single-nucleus RNA-seq use the paper's deposit, GEO GSE222558.
 | Calb1 and Anxa1 differ where their axons overlap, stimuli (`fig4l-overlap-stimuli`) | Reproduced | rewards +14.3 against +0.9 |
 | 12,065 nuclei, 3,435 UMIs and 1,683 genes each (`snrna-nuclei-qc`) | Reproduced | 12,065, 3,436 and 1,684 |
 | Anxa1 is limited to a subset of Aldh1a1 neurons (`snrna-anxa1-within-aldh1a1`) | Reproduced | odds ratio 8.2; 77% and 11% |
-| 15 clusters, one enriched for Anxa1 (`snrna-clusters`) | Blocked: not runnable | needs Seurat and SCTransform in R |
-| Eight clusters across four published datasets (`scrna-meta-integration`) | Blocked: not runnable | needs Seurat and SCTransform in R |
+| 15 clusters, one enriched for Anxa1 (`snrna-clusters`) | Blocked: not runnable | needs Seurat 4.0.2 and SCTransform V2 in R |
+| Eight clusters across four published datasets (`scrna-meta-integration`) | Blocked: not runnable | needs Seurat 3.2.0, SCTransform and LIGER in R |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
@@ -42,15 +42,21 @@ The locomotion selection follows the rule the claims file sets, that of the pape
 question on it (`questions/azcorra-2023.yaml`) and left the rule as it was. The Methods' rule is run as a variant: it
 gives 50, 28, 81, 93 and 85 recordings, and of the claims that use the selection it would change the outcome of
 `recording-counts-locomotion` (not reproduced) and `fig5ab-transient-scaling` (partially reproduced). The published
-artifact code does not reproduce the flags stored in the files, because both its noise bound and its edge conditions
-differ from the Methods.
+artifact code does not reproduce the flags stored in the files, because its noise bound differs from the
+Methods and its edge conditions are inverted against the code's own comment.
 
-The two blocked claims are blocked by the environment. Their methods are given and their GEO data are public, so an
-attempt that can run R could test them. Tests across mice, where the paper's tests take recordings as independent, are
+The means printed for the peak after decelerations (Extended Data Figure 6f) and for the deceleration before
+transients (6g) fit this attempt's values when they are exchanged. The notebook computes both measures. The outcome stays
+partial, since the claim is judged by the means printed for its own panel.
+
+The two blocked claims are blocked by the environment, which has no R. The paper gives their methods. The counts for
+`snrna-clusters` are public on GEO. Of the four datasets that `scrna-meta-integration` combines, two are on GEO
+(GSE116138 and GSE115070). The paper gives dropviz.org and the Bioconductor package scRNAseq as the sources of the other
+two, whose files were not opened here. Tests across mice, where the paper's tests take recordings as independent, are
 in the notebook before its summary; several Calb1 effects do not reach p = 0.05 there.
 
-Checks made on the data: the stored acceleration, movement bouts, acceleration onsets, running time and
-405 nm cross-correlation against values recomputed from the traces; the events against licking and
+Checks made on the data: the stored acceleration, movement bouts, acceleration onsets, running time,
+405 nm cross-correlation and signal-to-noise ratio against values recomputed from the traces; the events against licking and
 acceleration; and the processed traces against the raw fluorescence, which found 18 files whose raw and
 processed series are on different clocks. The problems found and the differences from the paper's method
 are in the attempt record,
