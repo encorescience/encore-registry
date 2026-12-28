@@ -1,0 +1,49 @@
+# Calderon-Juarez et al. (2023) from PhysioNet's Autonomic Aging
+
+Tests the findings of [Calderon-Juarez, Gonzalez-Gomez, Echeverria and Lerma (2023)](https://doi.org/10.1038/s41598-023-40385-1)
+on [Autonomic Aging](https://physionet.org/content/autonomic-aging-cardiovascular/1.0.0/) version 1.0.0,
+resting ECG of 1121 healthy volunteers.
+
+| Claim | Outcome |
+|---|---|
+| The share of women differs across age groups | Reproduced |
+| Mean BMI per age group and sex | Reproduced |
+| A surrogate and its recurrence plot resemble the original | Blocked: methods underspecified |
+| Mean HR of the older groups does not differ from 18-29 years | Reproduced |
+| SDNN and RMSSD are lower after 30 years | Partially reproduced |
+| Few sex differences in the linear indices | Partially reproduced |
+| Age has an effect on all six indices | Partially reproduced |
+| Sex has an effect on LF/HF, DET and LAM only | Reproduced |
+| No interaction of age and sex | Not reproduced |
+| Few differences in DET | Partially reproduced |
+| LAM is higher at 40-69 years | Partially reproduced |
+| LAM is higher in men, except at 50-59 years | Reproduced |
+| More nonlinear series in women | Reproduced |
+| Fewer nonlinear series after 30 years | Partially reproduced |
+| Lower BMI in subjects with nonlinear series | Reproduced |
+| Lower HR in subjects with nonlinear series | Reproduced |
+| With DET, nonlinearity is less likely with age | Reproduced |
+| With DET, less likely with higher BMI and HR | Partially reproduced |
+| More likely in women | Reproduced |
+| With LAM, less likely with age except at 40-49 years | Partially reproduced |
+| With LAM, no association with BMI and HR | Not reproduced |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
+differences from the paper's method.
+
+All outcomes but the two on Table 1 and the blocked one rest on assumptions, because the paper does not give
+the rule for clean segments, the direction of the surrogate test or several settings of the recurrence plots.
+The notebook shows the result under each alternative. The authors' earlier study
+(doi:10.3389/fphys.2022.807250) and Keylock (2010, doi:10.5194/npg-17-615-2010) supplied most of the choices.
+
+Checks made on the data: SHA-256 of every file, signal lengths and sampling rates against the headers and the
+subject table, recordings deposited twice, and R waves against the second ECG channel and the blood pressure
+pulse. Two recordings are each deposited as two subjects of opposite sex (0093 with 0157, 0467 with 0704), and
+record 0400 has no signal.
+
+The attempt record is [`attempts/calderon-juarez-2023-01.yaml`](../../attempts/calderon-juarez-2023-01.yaml).
+
+- `reproduce_calderon_juarez_2023.ipynb`: the analysis. It takes about 50 minutes on 4 CPUs, most of it making
+  surrogates.
+- `hrv_aging.py`: loading, R waves, segments, linear indices, recurrence plots, GWR surrogates and statistics.
+  Other notebooks on this dataset can import it.
