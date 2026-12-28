@@ -1,0 +1,523 @@
+# Claims for Romano, Zhai, van der Horst, Mazza, Jacobs, Bauer, Wang, White & De Zeeuw (2022),
+# Current Biology 32, 654-670, "Olivocerebellar control of movement symmetry",
+# doi:10.1016/j.cub.2021.12.020, tested on EBRAINS 42nk-ryf (doi:10.25493/42NK-RYF).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read. The version of record (PDF supplied by a person, extracted to
+# paper/10.1016-j.cub.2021.12.020.txt): main text, figure legends, STAR Methods (pages e1 to e4)
+# and both supplements (supp1, the Supplemental Information with the legends of Figures S1 to S7;
+# supp2, the article with the same supplemental pages). Figure panels were not rendered (no PDF
+# renderer was available); every number used here is in the text or a legend.
+#
+# Code read. The paper links only its whisker tracking post-processing,
+# github.com/elifesciences-publications/BWTT_PP (the same as github.com/MRIO/BWTT_PP), commit
+# d83415c17f9b61f3813214e769d2c5a20846ad36 (2018). It holds three MATLAB scripts as .txt files: step 1
+# computes each tracked whisker's angle to the nose axis per frame (1 kHz) and links whiskers into
+# tracks; step 2 combines tracks and averages whiskers (its helper function is not in the
+# repository); step 3 joins the blocks into one angle trace per block and low-pass filters it at
+# 50 Hz (10th order Butterworth, filtfilt). None of the paper's analyses (coherence,
+# cross-correlation, shuffling, protraction detection, ISSR, CNN correlation) is in it. The
+# Methods say "All data are available from the Lead Contact upon request".
+#
+# Data the paper used, as it reports them. Awake head-fixed, restrained mice (C57BL/6J, 6 to 34
+# weeks; 31 mice for the Purkinje cell recordings of Figures 1 to 4), whisking spontaneously.
+# Whiskers on both sides filmed from above at 1 kHz; the whisker signal is the average angle of all
+# trackable whiskers per frame, left (contralateral to the recordings) and right (ipsilateral).
+# Extracellular recordings with an 8 x 4 electrode matrix (305 um spacing, a grid of about 2 x 1
+# mm) in right Crus1 and Crus2, 25 kHz, spikes sorted offline in SpikeTrain. Single Purkinje cells
+# had complex spikes (CSs) with spikelets, simple spikes (SSs) with a minimal interval of 3 ms, and
+# an SS pause of at least 8 ms after each CS; only stable recordings of at least 40 s that contained
+# whisker movements were kept. 127 Purkinje cells (349 +/- 206 s, range 49 to 1039 s) and 73
+# cerebellar nuclei neurons (CNNs, 351 +/- 228 s), with 35 simultaneously recorded PC and CNN
+# pairs. Optogenetics in 5 mice (ChrimsonR in the left inferior olive, 595 nm light on eight
+# locations of right Crus1/Crus2, 50 stimulations per location, with light near the mouse as a
+# control, and in some mice a fiber in the olive). Anterograde trans-synaptic tracing
+# (AAV-CAGsm-myc) in Crus1/Crus2 and AAV9-hSyn-FLEX-tdTomato in the cerebellar nuclei of 3
+# Gad2-ires-Cre and 3 VGluT2-ires-Cre mice, read on histological sections.
+#
+# Dataset. The archive describes ebrains-42nk-ryf ("Simple and complex spikes of cerebellar Purkinje
+# cells and simultaneously tracked whisker voluntary movement") as 233 single Purkinje cell units
+# recorded in Crus I and Crus II of awake head-fixed mice (6 to 34 weeks) during free whisking, with
+# spike times from SpikeTrain and the whisker movement "averaged across whiskers" as a time series.
+# It mentions no CNN, optogenetic or histological data. Which of its 233 units are the paper's 127,
+# whether its whisker traces are given per side (the symmetry claims need left and right), and
+# whether it gives each cell's electrode position on the grid (claim fig2h) are the author's to
+# find. Claims on CNNs, optogenetics and tracing are listed because they are main findings.
+#
+# Method details the paper leaves open, named in the criteria with the readings it allows: how a
+# whisking epoch and its onset are defined, and when an epoch counts as "with CSs"; whether the
+# Figure 1 Z score is of the coherence in CS epochs or of the with-minus-without difference; the
+# xcorr normalization and lag range of the 25 ms windows, and which window gives the 125 ms count
+# of Figure 2 (after the CS, or around it); what "maximal Z score" is for Figure 2F and 2H (largest
+# value or largest absolute value); how the 8 x 4 grid maps onto medial and lateral Crus1 and
+# Crus2; the type and order of the 30 Hz protraction filter; how a protraction is tied to a CS;
+# how the two Gaussian kernels (5 and 20 ms) of the ISSR are combined; the analysis windows of the
+# optogenetic Z scores; and which stimulation sites are which subregion. The paper reports no test
+# for the phase distribution (fig1b), the latency distribution (fig2g), the spatial map (fig2h)
+# or the ISSR grading (fig4); the criteria fix one and say so.
+#
+# Inconsistencies in the text, kept as printed. The ISSR "middle" group is "within 0.5 SD above or
+# below the mean" in the Results and "within 1 SD of the overall ISSR" in the Methods. The Figure 2
+# count window is "the 125 ms around the CSs" in the Results and "the first 125 ms after the CS" in
+# the legend. The Figure 2H legend groups all of Crus1 with lateral Crus2 as positive, while the
+# Results call lateral Crus1 intermediate. The Methods cite the anatomical map as "Figure 2C"; it
+# is Figure 2H. The Results say the Figure 7 tracer was injected "in 6 mice"; the Methods say five
+# mice (two medial Crus2, three elsewhere), and 14 mice in all for the anatomy.
+schema_version: 2
+paper: doi:10.1016/j.cub.2021.12.020
+claims:
+- id: fig1b-in-phase-at-high-coherence
+  statement: Left and right whisker movements can switch from out-of-phase to in-phase, and during
+    epochs of high left-right coherence (MSC above 0.9) the phase difference between the two sides
+    is concentrated near zero (8 mice).
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 1; Figure 1A and 1B
+  quote: can suddenly change from, for example, an almost perfectly out-of-phase to an inphase state
+    with zero or almost no lag (Figures 1A and 1B ... Plot showing the distribution of phase
+    differences of the whisker movements during the epochs of high coherence (i.e.,
+    magnitude-squared coherence or MSC > 0.9). Shaded lines indicate individual mice (n = 8)
+  criterion: Wavelet coherence of the left and right whisker angle traces with MATLAB wcoherence
+    (Methods, Statistics and visualization), its phase (the angle of the wavelet cross-spectrum)
+    taken at every time and frequency point where MSC exceeds 0.9 (Figure 1B legend), pooled per
+    mouse. The legend names no frequency band; readings, (a) 3 to 30 Hz (the whisking band of the
+    Figure 1C legend and the Methods), (b) every frequency wcoherence returns. The paper reports no
+    test; fixed here, the distribution is binned in 16 bins of pi/8 with one bin centred on zero (a
+    plotting choice). Reproduced when, under one reading, the bin centred on zero, or one adjacent
+    to it, is the mode of the average distribution and of the distribution of at least 6 of the 8
+    mice; partially reproduced when it holds for the average only.
+- id: fig1d-coherence-higher-with-cs
+  statement: Left-right whisker coherence (3 to 30 Hz) in the first 500 ms after the onset of
+    whisking is higher in whisking epochs associated with CSs than in those without, across 127
+    Purkinje cells (paired t test, p < 0.001).
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 1; Figure 1C and 1D
+  quote: The average level of left-right coherence (during the first 500 ms after the beginning of
+    the whisker movements) was higher in whisking epochs with CSs (p < 0.001, paired t test)
+  statistics:
+  - test: paired t test
+    p: 0.001
+    p_relation: "<"
+    n: 127 Purkinje cells
+  criterion: Per cell, MSC from wcoherence averaged over 3 to 30 Hz (Methods; Figure 1C legend) and
+    over 0 to 500 ms after movement onset, averaged over the cell's epochs with CSs and over those
+    without; paired t test across cells. The paper does not define a whisking epoch or its onset,
+    nor when an epoch is "with CSs". Readings for the onset, (a) the start of a protraction larger
+    than 3 degrees (the Methods' protraction rule, 30 Hz low-pass) after at least 200 ms without
+    one (the pre-onset span of the Figure 6 baseline), (b) the same after at least 500 ms without
+    one (the analysis window); readings for "with CSs", (i) one or more CSs in 0 to 500 ms after
+    onset (the window the Results name as when CSs were observed), (ii) one or more CSs anywhere in
+    the epoch. Reproduced when, under one reading, the mean with CSs is higher with p < 0.001;
+    partially reproduced when it is higher with p < 0.05 only.
+- id: fig1d-difference-in-whisking-band
+  statement: The excess coherence of CS epochs over epochs without CSs is specific to the whisking
+    frequency band (3 to 30 Hz), larger there than at 1 to 3 Hz and at 30 to 300 Hz, which do not
+    differ from each other.
+  source: Figure 1D legend
+  quote: The coherence level of epochs with CSs minus those without CS was higher specifically in the
+    frequency band of whisking (right) (wf, whisking frequencies = 3–30 Hz indicated in gray; lf,
+    lower frequencies = 1–3 Hz in black, hf, higher frequencies = 30–300 Hz in white; one-way ANOVA,
+    p < 0.001; post hoc test Bonferroni correction wf-lf and wf-hf, p < 0.001; lf-hf, p > 0.05)
+  statistics:
+  - about: across the three frequency bands
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+  - about: wf against lf and wf against hf
+    test: post hoc test
+    p: 0.001
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: lf against hf
+    test: post hoc test
+    p: 0.05
+    p_relation: ">"
+    corrected: Bonferroni
+  depends_on:
+  - fig1d-coherence-higher-with-cs
+  criterion: Per cell, the with-CS minus without-CS MSC in 0 to 500 ms averaged over each band (1 to
+    3, 3 to 30, 30 to 300 Hz, as in the legend), epochs as fixed in fig1d-coherence-higher-with-cs
+    under the reading that reproduced it (all readings shown). One-way ANOVA over the three bands
+    with Bonferroni-corrected pairwise tests (t tests, the post hoc test the paper names only by its
+    correction). Reproduced when the ANOVA has p < 0.001, the 3 to 30 Hz band is higher than each
+    other band at corrected p < 0.001, and lf against hf has corrected p > 0.05.
+- id: fig1f-coherence-zscore-counts
+  statement: Against 100 shuffles of CS timing, 17 of 127 Purkinje cells have more left-right
+    coherence than expected by chance (mean Z score above 2 over the first 500 ms) in whisking
+    epochs with CSs, and 8 have less (Z below -2).
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 1; Figure 1E to 1G
+  quote: In 17 out of the 127 cells, the mean difference in Z score during the first 500 ms, i.e., the
+    period at which on average the CSs were observed, was higher than 2 ... In contrast, only 8
+    Purkinje cells showed the opposite relation
+  expected:
+  - quantity: cells with mean Z above 2 in 0 to 500 ms
+    value: 17
+    tolerance: 1.7
+    unit: cells of 127
+  - quantity: cells with mean Z below -2 in 0 to 500 ms
+    value: 8
+    tolerance: 0.8
+    unit: cells of 127
+  depends_on:
+  - fig1d-coherence-higher-with-cs
+  criterion: CS times shuffled 100 times by permuting the inter-CS intervals and adding their
+    cumulative sum to the first CS (Figure S1B, which describes it for Figure 2; the Methods shuffle
+    CS times for Figures 1 to 4 and give no other procedure); at each time point the Z score of the observed coherence against the mean and SD of the
+    shuffles (Methods, Statistics and visualization), averaged over 0 to 500 ms; cells counted at Z
+    above 2 and below -2. Epochs as in fig1d-coherence-higher-with-cs. What is Z scored is open,
+    (a) the 3 to 30 Hz coherence of the epochs with CSs, (b) the with-minus-without difference
+    ("mean difference in Z score"). If the units selected from the dataset are not 127, the counts
+    are compared as fractions of the cells analysed (13.4% and 6.3%, each with a 10% relative
+    tolerance). Reproduced when, under one reading, both counts are within tolerance.
+- id: fig1i-ss-not-different
+  statement: At the population level, SS modulation in the 500 ms after movement onset does not
+    differ between whisking epochs with and without CSs (p = 0.149, Wilcoxon matched-pairs signed
+    rank test).
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 1; Figure 1H and 1I
+  quote: The difference in SS modulation (from 0 to 500 ms after the movement onset) was not
+    significant at population level (p = 0.149, Wilcoxon matched-paired signed test)
+  statistics:
+  - test: Wilcoxon matched-paired signed test
+    p: 0.149
+    n: 127 Purkinje cells
+  depends_on:
+  - fig1d-coherence-higher-with-cs
+  criterion: A claim of absence, judged on the paper's test. Per cell, mean SS rate in 0 to 500 ms
+    after movement onset in epochs with CSs and in epochs without (epochs as in
+    fig1d-coherence-higher-with-cs, same reading); two-sided Wilcoxon signed-rank test across cells.
+    Reproduced when p >= 0.05, not reproduced when p < 0.05; the median paired difference is
+    reported either way. The paper does not say how "modulation" is scaled (rate, or rate minus
+    the pre-onset baseline); the raw rate is the main test, baseline subtraction (-200 to -100 ms)
+    a variant.
+- id: fig2e-crosscorr-zscore-counts
+  statement: Left-right whisker cross-correlation increases around the CS in 34 of 127 Purkinje
+    cells (Z above 2 in 125 ms), indicating symmetric movement, and decreases in 21 of 127 (Z below
+    -2), indicating asymmetric movement.
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 2; Figure 2E legend
+  quote: The level of cross-correlation was increased around the time of a CS occurrence in 34 out of
+    127 cells (Z score > 2 in the 125 ms around the CSs) ... in 21 out of 127 cells, a CS was
+    associated with a decrease in symmetry
+  expected:
+  - quantity: cells with Z above 2
+    value: 34
+    tolerance: 3.4
+    unit: cells of 127
+  - quantity: cells with Z below -2
+    value: 21
+    tolerance: 2.1
+    unit: cells of 127
+  criterion: As in Figure S1 and the Methods. Around each CS, -500 to +500 ms cut into 40 windows of
+    25 ms; in each window the cross-correlogram of left and right whisker traces (MATLAB xcorr) and
+    its maximum value; averaged over the cell's CSs; the same for 100 shuffles of the CS times
+    (inter-CS intervals permuted, Figure S1B); Z per window from the shuffle mean and SD; cells
+    sorted by the mean Z of the windows in the first 125 ms after the CS (Figure 2E legend) and
+    counted at above 2 and below -2. Open, the xcorr normalization ('coeff' is the reading that
+    makes windows comparable; 'none' a variant) and lag range (all lags within the 25 ms window);
+    the 125 ms window, (a) 0 to 125 ms after the CS (legend), (b) five windows around the CS
+    (Results, "around"); the 25 ms windows have an edge at the CS, so no five are centred on it, and
+    (b) is run as -50 to +75 ms and as -75 to +50 ms. If the units analysed are not 127, the counts are compared as
+    fractions (26.8% and 16.5%, 10% relative tolerance). Reproduced when, under one reading, both
+    counts are within tolerance.
+- id: fig2g-symmetry-change-after-cs
+  statement: The latency of the largest change in cross-correlation Z score relative to the CS is
+    roughly normally distributed around the CS, with the change often following it, and in the 55
+    cells with Z above 2 or below -2 it occurs after the CS.
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 2; Figure 2G legend
+  quote: the timing of the maximal change of Z score, relative to the CS time, was approximately
+    normally distributed with the highest symmetry often occurring after the CS (Figure 2G). This
+    became particularly evident when considering only the 55 cells showing a significant correlation
+  expected:
+    quantity: cells with Z above 2 or below -2
+    value: 55
+    tolerance: 5.5
+    unit: cells of 127
+  depends_on:
+  - fig2e-crosscorr-zscore-counts
+  criterion: Per cell, the latency of the largest change of Z between two consecutive 25 ms windows
+    (the differential of the Z score, Figure 2G legend), from fig2e-crosscorr-zscore-counts under
+    the reading that reproduced it. Open, "maximum change" (legend), (a) the largest absolute
+    differential, (b) the largest positive differential (the Results speak of the highest symmetry);
+    and the time given to a change between two windows, (i) their shared edge, (ii) the centre of
+    the later window. The paper reports no test; fixed here, reproduced when the median latency of the significant
+    cells (Z above 2 or below -2) is after the CS (above 0 ms) and more of them have positive than
+    negative latencies, and their number is within tolerance; the latency distribution of all
+    cells is shown.
+- id: fig2h-spatial-map
+  statement: Cells whose CSs go with more left-right symmetry (positive Z) lie in medial Crus1 and
+    lateral Crus2, cells with negative Z concentrate in medial Crus2, and lateral Crus1 is
+    intermediate.
+  source: Results, Onset of symmetric whisking is associated with occurrence of CSs and vice versa,
+    paragraph 3; Figure 2H
+  quote: it was possible to distinguish areas populated with cells with positive Z scores (such as
+    medial Crus1 and lateral Crus2) from other areas where negative Z scores tended to be
+    concentrated (medial Crus2) (Figure 2H). The Z scores of CS responses in lateral Crus1 showed an
+    intermediate level
+  depends_on:
+  - fig2e-crosscorr-zscore-counts
+  criterion: Each cell's maximal Z score (fig2e) placed at its electrode on the 8 x 4 grid (Methods,
+    Anatomical maps). Needs each cell's grid position. The paper does not say which electrodes are
+    medial or lateral Crus1 or Crus2; the reading taken is the grid split in half along its long
+    axis into Crus1 and Crus2 and in half along its short axis into medial and lateral, both
+    orientations of the long axis shown. "Maximal Z score" is read as (a) the largest Z over the
+    windows, or (b) the Z of largest absolute value, signed. The paper reports no test; fixed here,
+    reproduced when, under one reading, the mean Z of medial Crus2 cells is the lowest of the four
+    subregions and negative, and those of medial Crus1 and lateral Crus2 are positive and above that
+    of lateral Crus1; partially reproduced when medial Crus2 is lowest only.
+- id: fig3-subset-larger-faster-protractions
+  statement: In a subset of Purkinje cells, CS-related whisker protractions are larger and faster
+    than protractions taken after shuffling CS times, but this does not appear in the average over
+    all recordings.
+  source: Results, CS activity and kinematics of whisker protractions, paragraph 1; Figure 3A to 3H
+  quote: In a subset of Purkinje cell recordings, we found that CSs were associated with larger and
+    faster whisker protractions, compared with those selected after shuffling the CS times (Figure
+    3). However, this was not apparent when we averaged all recordings
+  criterion: Protractions as in the Methods and Figure S2, whisker angle low-pass filtered at 30 Hz
+    (type and order open; a zero-phase Butterworth is used, the filter family of the paper's code),
+    segments of positive velocity between a minimum and the next maximum with amplitude above 3
+    degrees, double pumps (two such segments in succession) left out, each resampled to 1000 points
+    of normalized duration 1, velocity its first derivative. How a protraction is tied to a CS is
+    open, (a) the CS falls within the protraction, (b) the protraction is the first to start after
+    the CS. Z per phase point of the average CS-related protraction against 100 CS shuffles
+    (Methods). Subset (the paper gives no number here; fixed here), at least one cell with a
+    maximal Z above 2 for both angle and velocity on
+    one side. Population, the mean Z over all cells stays between -2 and 2 at every phase (the
+    Methods' chance limits; the 1st to 99th percentile band of the Figure 3A legend is a variant).
+    Reproduced when both hold under one reading.
+- id: fig3kl-velocity-zscore-counts
+  statement: The velocity profile of CS-related protractions differs from shuffled data in 35 of
+    127 cells for the ipsilateral (right) whiskers and 27 of 127 for the contralateral (left), the
+    most extreme Z scores being for faster ipsilateral protractions.
+  source: Results, CS activity and kinematics of whisker protractions, paragraph 1; Figure 3K and 3L
+  quote: (35 out of 127 cells for the ipsilateral side compared with 27 out 127 of the contralateral
+    side) (Figures 3K and 3L) ... Note that the most extreme Z score values are observed for faster
+    right whisker protraction
+  expected:
+  - quantity: cells with velocity Z beyond chance, ipsilateral (right) whiskers
+    value: 35
+    tolerance: 3.5
+    unit: cells of 127
+  - quantity: cells with velocity Z beyond chance, contralateral (left) whiskers
+    value: 27
+    tolerance: 2.7
+    unit: cells of 127
+  depends_on:
+  - fig3-subset-larger-faster-protractions
+  criterion: Velocity Z profiles as in fig3-subset-larger-faster-protractions under the reading that
+    reproduced it. Which cells are counted is open, (a) maximal velocity Z above 2 (bigger and
+    faster), (b) maximal Z above 2 or minimal Z below -2 (the pie charts count both). If the units
+    analysed are not 127, the counts are compared as fractions (27.6% and 21.3%, 10% relative
+    tolerance). Reproduced when, under one reading, both counts are within tolerance and the
+    largest velocity Z of any cell is on the right side.
+- id: figs3-ss-during-cs-protractions
+  statement: Averaged over the 127 Purkinje cells, SS activity is higher at the beginning and end of
+    CS-related whisker protractions and lower in the middle.
+  source: Figure S3D legend
+  quote: The average SS activity of the 127 PCs tend to be higher at the beginning and end of
+    CS-related whisker protractions and lower in the middle
+  depends_on:
+  - fig3-subset-larger-faster-protractions
+  criterion: SS rate over the normalized duration of the CS-related right-side protractions (Figure
+    S3 shows the right side), per cell then averaged. The paper reports no test; fixed here, the
+    normalized duration is split in thirds and the claim is reproduced when the population mean SS
+    rate of the middle third is below those of the first and last thirds, and more cells than not
+    show the same order (Wilcoxon signed-rank, middle against the mean of the outer thirds, p <
+    0.05).
+- id: fig4-cells-with-three-issr-groups
+  statement: 82 of the 127 Purkinje cells had CS-related protractions in all three groups of pre-CS
+    instantaneous SS rate (low, middle, high) and were used for the ISSR analysis.
+  source: Results, SS rate before a CS predicts the magnitude of whisker protractions, paragraph 2
+  quote: Most (82 out of 127) Purkinje cell recordings contained all three groups during whisker
+    movements and could be used for this analysis
+  expected:
+    quantity: cells with all three ISSR groups
+    value: 82
+    tolerance: 8.2
+    unit: cells of 127
+  depends_on:
+  - fig3-subset-larger-faster-protractions
+  criterion: ISSR as in the Methods and Figure S4, the reciprocal of each SS interval placed at the
+    interval midpoint, smoothed with Gaussian kernels of 5 and 20 ms and interpolated to 1 ms; the
+    pre-CS ISSR is its mean over the 5 ms before the CS. Low is more than 0.5 SD below the mean of
+    the cell's ISSR, high more than 0.5 SD above. Open, how the two kernels are combined, (a) the
+    mean of the two smoothed series, (b) one convolution after the other, kernel size read as the
+    Gaussian SD; and the middle group, (i) within 0.5 SD (Results), (ii) within 1 SD (Methods;
+    under it the groups overlap between 0.5 and 1 SD, and such a protraction counts in both). A
+    cell counts when each group holds at least one CS-related protraction. If the units analysed are
+    not 127, the count is compared as a fraction (64.6%, 10% relative tolerance). Reproduced when,
+    under one reading, the count is within tolerance.
+- id: fig4-higher-issr-larger-protractions
+  statement: CS-related whisker protractions are larger and faster on both sides when the SS rate
+    just before the CS is higher, the effect being largest on the amplitude of ipsilateral (right)
+    protractions.
+  source: Results, SS rate before a CS predicts the magnitude of whisker protractions, paragraph 2;
+    Figure 4
+  quote: CS-related whisker protractions were larger in amplitude and faster in velocity for both
+    ipsilateral and contralateral whisker movements when the ISSR was higher around the CS timing
+    (Figure 4). Notably, the preceding ISSR had the largest impact on the amplitude of the
+    ipsilateral whisker movement
+  depends_on:
+  - fig4-cells-with-three-issr-groups
+  criterion: In the cells with all three groups, per cell and side, the average CS-related
+    protraction of each group (fig3 and fig4-cells-with-three-issr-groups, same readings), its
+    amplitude (end minus start angle, Figure S2B) and peak velocity, and their maximal Z against
+    100 shuffles grouped the same way (Methods). The paper reports no test; fixed here, reproduced
+    when the median across cells of amplitude and of peak velocity rises from low to middle to high
+    on both sides and, for amplitude, the high minus low difference in median maximal Z is larger
+    on the right side than on the left; partially reproduced when the order holds on one side or
+    for one measure only. A Friedman test across the three groups is reported as support.
+- id: fig4-low-issr-at-chance
+  statement: Only CS-related protractions with a low pre-CS ISSR do not differ from shuffled data
+    (population Z within plus or minus 2); those with middle and high pre-CS ISSR have average Z
+    scores well beyond 2.
+  source: Results, SS rate before a CS predicts the magnitude of whisker protractions, paragraph 2;
+    Figure 4A, 4E, 4I, 4M and 4D, 4H, 4L, 4P
+  quote: only the CS-related whisker protractions with a low ISSR were not significantly different
+    from the corresponding randomized data (at a population level, the low pre-CS ISSR Z scores did
+    not exceed ±2; Figures 4A, 4E, 4I, and 4M). Middle and high pre-CS ISSRs were associated with
+    average Z scores that abundantly exceeded ±2
+  depends_on:
+  - fig4-cells-with-three-issr-groups
+  criterion: Population mean Z profile over the normalized protraction for each group, side and
+    measure (angle and velocity), from 100 shuffles grouped the same way (Methods). Reproduced when,
+    under one reading of fig4-cells-with-three-issr-groups, the low-group profiles stay within -2
+    and 2 at every phase for both sides and both measures, and the middle and high profiles exceed
+    2 in absolute value somewhere for both sides and both measures; partially reproduced when the
+    pattern holds for one side or one measure.
+- id: fig5-opto-cs-latency-and-pause
+  statement: Optogenetic stimulation of climbing fibers evokes CSs within 3 to 6 ms in nearly all
+    trials when the recorded Purkinje cell is near the fiber, always followed by an SS pause of at
+    least 20 ms.
+  source: Results, Optogenetically induced CSs drive either symmetric or asymmetric whisker movement,
+    paragraph 1; Figure 5A to 5D and S5
+  quote: Optogenetic stimulation induced CSs within 3–6 ms in nearly all trials when the recorded
+    Purkinje cell was close to the optic fiber (Figures 5A–5D and S5). This always resulted in a SS
+    pause lasting at least 20 ms
+  expected:
+  - quantity: lower bound of CS latency range
+    value: 3
+    tolerance: 0.3
+    unit: ms
+  - quantity: upper bound of CS latency range
+    value: 6
+    tolerance: 0.6
+    unit: ms
+  criterion: Needs optogenetic recordings, which the archive's description does not list. Reproduced
+    when, in cells near the fiber, the evoked CS latencies lie within 2.7 to 6.6 ms (the range
+    widened by 10% of each bound), CSs follow at least 90% of stimuli ("nearly all", fixed here),
+    and every evoked CS is followed by an SS pause of at least 20 ms.
+- id: fig5gh-opto-symmetry-by-location
+  statement: Climbing fiber stimulation in medial and lateral Crus1 and lateral Crus2 mostly evokes
+    symmetric left-right whisker movements, while stimulation in medial Crus2 evokes asynchronous
+    bilateral movements (5 mice).
+  source: Results, Optogenetically induced CSs drive either symmetric or asymmetric whisker movement,
+    paragraph 1; Figure 5E to 5H and S5C, S5D
+  quote: Symmetric whisker movements on the left and right were predominantly induced when
+    stimulating medial and lateral Crus1, as well as lateral Crus2 (Figures 5G and S5D). Instead,
+    asynchronous, bilateral whisker movements were induced when stimulating medial Crus2
+  criterion: Needs optogenetic whisker data, which the archive's description does not list. As in
+    the Methods, per trial the left-right cross-correlogram in 25 ms sliding windows, its most
+    extreme peak kept with its sign; per location the Z of the 50 trials' mean against 100 groups of
+    50 trials drawn from all 8 locations. Open, the window summarized (readings 0 to 125 ms as in
+    Figure 2, or 0 to 400 ms, the span shown) and the subregion of each of the 8 sites. Reproduced
+    when, under one reading, the medial Crus2 site has the lowest mean Z across the 5 mice and is
+    negative, and the Crus1 and lateral Crus2 sites have positive mean Z.
+- id: fig5-lateral-crus1-ipsilateral-only
+  statement: Stimulating the rostrolateral part of lateral Crus1 can also evoke movements of the
+    ipsilateral whiskers only.
+  source: Results, Optogenetically induced CSs drive either symmetric or asymmetric whisker movement,
+    paragraph 1
+  quote: stimulation of the rostrolateral part of lateral Crus1 could also elicit ipsilateral
+    movements only
+  criterion: Needs optogenetic whisker data. Fixed here, reproduced when, in at least one mouse, the
+    mean evoked movement after rostrolateral Crus1 stimulation exceeds 3 degrees (the Methods'
+    protraction threshold) on the right side and stays below it on the left within 0 to 400 ms.
+- id: figs5b-not-antidromic
+  statement: CSs evoked by light on the cerebellar cortex peak earlier than those evoked by light on
+    the olivary somata, so they are not produced by antidromic activation of olivary neurons.
+  source: Results, Optogenetically induced CSs drive either symmetric or asymmetric whisker movement,
+    paragraph 1; Figure S5B
+  quote: the fact that the light stimulation of the cerebellar cortex induces a response peak that
+    starts before the peak induced by olivary neuron stimulation indicates that CSs are not
+    generated by antidromic activation of olivary neurons
+  criterion: Needs optogenetic recordings with cortical and olivary stimulation. Reproduced when the
+    CS probability after cortical stimulation rises and peaks earlier than after olivary
+    stimulation, within the first 7 ms (the inset of Figure S5B).
+- id: fig6-cnn-coherence-correlation
+  statement: The firing of cerebellar nuclei neurons correlates with left-right whisker coherence
+    after movement onset, positively in 23 of 73 CNNs and negatively in 24 of 73.
+  source: Results, Bidirectional modulation of cerebellar nuclei activity encodes CSs and synchronous
+    whisker movements, paragraph 1; Figure 6C and 6F
+  quote: In 23 out of the 73 CNNs, we found a significant positive correlation (Figures 6C–6F) ... In
+    24 out of 73 CNNs, we found a significant negative correlation instead
+  expected:
+  - quantity: CNNs with positive correlation
+    value: 23
+    tolerance: 2.3
+    unit: cells of 73
+  - quantity: CNNs with negative correlation
+    value: 24
+    tolerance: 2.4
+    unit: cells of 73
+  criterion: Needs CNN recordings, which the archive's description does not list. As in the
+    Methods, per movement epoch the maximum MSC over 3 to 30 Hz and the CNN spike density (1 ms
+    bins, 8 ms Gaussian kernel), both in 10 ms bins from -200 to +400 ms around movement onset;
+    Pearson R across epochs on the diagonal of the 60 x 60 matrix; significant when any R in 0 to
+    300 ms lies more than two SDs from the mean of R in -200 to -100 ms (above for positive, below
+    for negative; the Results say "two SDs above the mean"). Epochs as in
+    fig1d-coherence-higher-with-cs. Reproduced when, under one reading, both counts are within
+    tolerance.
+- id: figs6-cnn-bidirectional-around-cs
+  statement: Around the CSs of simultaneously recorded Purkinje cells, CNN activity is modulated in
+    both directions, some CNNs increasing and others decreasing their firing (35 pairs).
+  source: Results, Bidirectional modulation of cerebellar nuclei activity encodes CSs and synchronous
+    whisker movements, paragraph 2; Figure S6C
+  quote: We also observed a bidirectional modulation when CNN spike activity was aligned to the CS
+    timing of simultaneously recorded PCs
+  criterion: Needs the 35 PC and CNN pairs. Per pair, the CNN peri-CS histogram; the paper gives no
+    window or test, so fixed here, the mean rate in 10 ms bins, a response window against -200 to
+    -100 ms. The legend of Figure S6A says the CNN modulation begins before the CS, so the window
+    has two readings, (a) 0 to 50 ms after the CS, (b) -50 to +50 ms. Reproduced when, under one
+    reading, at least one pair increases and one decreases by more than two SDs of the baseline
+    bins.
+- id: fig7-contralateral-projections
+  statement: Anterograde trans-synaptic tracing from Crus1 and lateral Crus2 labels the contralateral
+    cerebellar nuclei and mossy fiber terminals in the contralateral cerebellar cortex, whereas
+    injections in medial Crus2 do not.
+  source: Results, Regions related to whisker symmetry share anatomical connections with the
+    contralateral cerebellum, paragraph 1; Figure 7
+  quote: labeling in the contralateral cerebellar nuclei was found following injections in
+    mediolateral Crus1, as well as lateral Crus1 and Crus2, but not following those in medial Crus2
+  criterion: Histology, which the archive's description does not list. Reproduced when every
+    injection outside medial Crus2 shows both contralateral nuclear labeling and mossy fiber
+    terminals in the contralateral cerebellar cortex, and no medial Crus2 injection shows either.
+- id: figs7-glutamatergic-contralateral
+  statement: Contralateral projections from the cerebellar nuclei likely arise from glutamatergic
+    neurons, as nuclear injections label the contralateral side in VGluT2-Cre but not Gad2-Cre mice.
+  source: Results, Regions related to whisker symmetry share anatomical connections with the
+    contralateral cerebellum, paragraph 1; Figure S7
+  quote: Contralateral projections via the cerebellar nuclei likely originate from glutamatergic
+    neurons as injections directly into the cerebellar nuclei only led to contralateral labeling in
+    Vglut2-cre, but not Gad2-cre mice
+  criterion: Histology, which the archive's description does not list. Reproduced when the VGluT2-Cre
+    injections show contralateral labeling and the Gad2-Cre injections show none.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1b-in-phase-at-high-coherence. The criterion restricted the phase to 3 to 30 Hz as if the Figure 1B legend said so; it names no band. The band is now open, readings 3 to 30 Hz or all frequencies. The pi/8 bins from -pi put zero on a bin edge, so "the bin holding zero" was undefined; bins are now centred on zero.
+  - fig1f-coherence-zscore-counts. The criterion said the Methods use the S1B shuffle for Figures 1 to 4; the Methods only say CS times were shuffled for those figures, and S1B describes the shuffle for Figure 2. Reworded.
+  - fig2e-crosscorr-zscore-counts. Reading (b) took "the five windows centred on the CS", but the 25 ms windows from -500 ms have an edge at the CS, so no five are centred on it. Reading (b) is now run as -50 to +75 ms and -75 to +50 ms.
+  - fig2g-symmetry-change-after-cs. "Largest change" was fixed as the largest absolute differential without saying the legend leaves it open; the largest positive differential is added as a reading. The time given to a change between two windows (their shared edge or the later window's centre) decides whether a change across the CS counts as after it; both readings named.
+  - fig3-subset-larger-faster-protractions. The threshold of one cell for "a subset" is the criterion's choice, not the paper's; now marked as fixed here.
+  - fig4-cells-with-three-issr-groups. Under the Methods reading of the middle group (within 1 SD) the groups overlap with low and high between 0.5 and 1 SD; how such protractions are counted is now stated.
+  - figs6-cnn-bidirectional-around-cs. The fixed window of 0 to 50 ms after the CS ignores the Figure S6A legend, which says the CNN modulation begins before the CS; a window of -50 to +50 ms is added as a reading, and the 10 ms bin of the baseline SD is stated.
+  - fig7-contralateral-projections. The criterion asked for nuclear or cortical labeling while the statement and the Results report both for injections outside medial Crus2; it now requires both.
+  - figs7-glutamatergic-contralateral. The statement dropped the paper's hedge ("likely originate"); restored.
+  - Open, not settled. The paper defines no whisking epoch, onset, or "epoch with CSs" (fig1d and the claims that depend on it, fig6). The readings in fig1d borrow spans from elsewhere in the paper (200 ms from the Figure 6 baseline, 500 ms from the analysis window, the 3 degree protraction threshold); they are declared as readings but are not the paper's.
+  - Open, not settled. Which of the dataset's 233 units are the paper's 127 Purkinje cells, whether whisker traces are given per side, and whether cell grid positions are given (fig2h) cannot be told from the paper. The CNN, optogenetic and tracing claims (fig5 to fig7, figs5b, figs6, figs7) are not in the archive's description.

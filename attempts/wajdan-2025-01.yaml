@@ -1,0 +1,834 @@
+schema_version: 3
+id: wajdan-2025-01
+datasets:
+- archive: physionet
+  id: cardiac-accel-canine-porcine
+  version: 1.0.0
+  doi: 10.13026/5xmr-zd88
+  relation: primary
+paper: doi:10.1038/s41598-025-00845-2
+date: 2026-12-20
+entry: wajdan-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50690414910
+inputs:
+- what: Code of the paper's reference 8 (the "previously developed deep learning model" the Methods
+    apply), linked from the dataset's page. Used for the network's layer sizes, loss, window targets,
+    augmentation and post-processing constants that the Methods leave open, for the assignment
+    of the 46 animals to six cross-validation splits (data_split_json.csv), for the 15 s test
+    length and 300 ms border of its scoring, and for its AVO and AVC labels (targets_json), used
+    only to check the dP/dt ground truth.
+  source: https://github.com/TheInterventionCentre/aortic-valve-event-detection at commit 1b2db42e6607bdb5894d139d4efd57ccf1c6e657
+outcomes:
+- claim: dataset-composition
+  outcome: reproduced
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:dataset-composition
+  measured:
+  - 46
+  - 19
+  - 27
+  - 289
+  notes: The files hold 289 recordings from 46 animals, 19 canines (series MK and MV) and 27 pigs
+    (AP, MKCMS and MP). All 19 intervention rows of Tables 1 and 2 match in animals and sequences;
+    epinephrine is labelled adrenaline and closed-chest baselines baseline(cc). Every file has
+    LVP, three acceleration axes and an ECG series (all zero in 18 files). No file holds LV volume,
+    LAP, aortic flow or arterial pressure. Two pairs of files hold one recording each (finding
+    1), so the files hold 287 distinct recordings; the paper's counts include both copies. The
+    six splits of reference 8's code hold the same 46 animals.
+- claim: fig5-micor-validation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The reference timings need LV volume (maximum volume for MVC) and LAP (first diastolic
+    crossing of LVP over LAP for MVO) in the 5 animals of the validation. Neither signal is in
+    any file of the dataset, its page or its file list, and the paper names no other deposit.
+    The MICOR readings were run all the same (notebook, Ground truth) to choose the labels for
+    the network; reading (3), raw or scaled distance, cannot change MVC, the 25% level readings
+    agree, and diagonal (2b) puts MVC 10 ms before dP/dt max, on the upstroke.
+- claim: detection-pooled
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:detection-pooled
+  measured:
+  - 87.26
+  - 86.68
+  - 13.96
+  - 13.25
+  notes: Pooled over 285 recordings (the four duplicate files left out), the network retrained
+    with six folds of unseen animals detects MVO in 87.26% and MVC in 86.68% of 5940 and 6282
+    events within 40 ms, with mean absolute errors of 13.96 and 13.25 ms; all four values are
+    within tolerance (paper 89.6%, 87.5%, 13 ms), the MVO error by 0.34 ms (bound 14.3 ms). One-to-one
+    matching gives the same values, the mean of the canine and pig rates is 87.21% and 86.75%,
+    and with the duplicate files kept the rates are 87.42% and 86.50%. Scored against the labels
+    of MICOR readings (6b) and (2c) the rates are 81.62 to 88.87%. AVO and AVC are detected in
+    95.45% and 90.51%. Under the four further seeds (seed notebooks; seeds +1000, +2000, +3000,
+    +4000) MVO is 86.33, 85.88, 84.56, 84.53% and MVC 87.66, 89.27, 88.78, 88.48%, with MAE 14.13,
+    13.60, 13.74, 14.01 ms (MVO) and 13.60, 12.45, 12.69, 12.52 ms (MVC); reproduced under all
+    five seeds. Training check (notebook, Convergence of training) - the 100-epoch networks reach
+    their lowest validation loss at epochs 73 to 87, and in four of six folds the last 20 epochs
+    still lowered it, by 0.5 to 1.8%; trained for up to 250 epochs, the four folds with the latest
+    best epochs reach a loss 0 to 3.7% lower at epochs 84 to 183, but on their test recordings
+    the MVO and MVC rates move by -2.21 to +1.14 points and the errors fall by 0.34 to 0.88 ms,
+    with no consistent gain in the rates. Runs of the same code under the same seed on different
+    machines gave different values (round 1 MVO 86.28%, MVC 87.57%; round 2 86.68%, 87.34%; the
+    run behind the round-3 proposal 86.97%, 87.98%; the recorded run 87.26%, 86.68%), although
+    valves.py pins the vector code of PyTorch and MKL to AVX2; two runs on one machine gave the
+    same values. For round 3 the entry was run again on the machine type of the verifier's round-3
+    re-execution and gave the same printed values in all three notebooks, which are the values
+    recorded here.
+  deviations:
+  - The claim depends on fig5-micor-validation, which is blocked. It was tested because it uses
+    that claim's method (the MICOR labels), which LVP alone gives, and not its result; the labels
+    could not be validated, which the assumption below covers.
+  - The network follows reference 8's code (encoder channels 32, 64, 64, 128 with batch normalization,
+    bidirectional GRU of 128, 8-head attention, outputs per 136 ms window with 16 ms stride, loss
+    weights 0.1 for confidence, 1 for location, 0.05 for species), an assumption resting on the
+    Methods' "our previously developed deep learning model" and "The model architecture remained
+    identical".
+  - One network predicts all four events; the paper may have trained one per valve (Methods say
+    only that the labels differ). Training stops at 100 epochs and keeps the lowest validation
+    loss (Methods, early stopping on validation loss; reference 8 trained 250 epochs), a cap chosen
+    for run time. The validation loss was still falling in four of six folds at the cap; a check
+    on four folds trained for up to 250 epochs lowers it by up to 3.7% and moves the detection
+    rates by -2.21 to +1.14 points, with no consistent gain, so the cap leaves the loss above
+    its minimum without a consistent effect on the scores. The network is trained on the labels
+    of MICOR reading (1a, 2a, 6a) only; the other readings, (6b) and (2c), are used only to rescore
+    that network, not to retrain it.
+  - Assumption on the MICOR labels; diagonal reading (2a) with levels (1a) and MVO matched to
+    the MVC that starts the beat (6a). Reading (2b) was not used for training because it puts
+    MVC on the pressure upstroke (10 ms before dP/dt max); training on it was not run.
+  - Scoring covers the first 15 s of each recording with events within 300 ms of either end left
+    out, as in reference 8's code; the resulting event counts are 2% (MVO) and 6% (MVC) above
+    the Tables' totals.
+  - The four files that repeat two recordings are left out of the scores (finding 1); the second
+    copy of each pair is left out of training.
+  - The protocol's seeds were applied to the network's training, which every detection claim shares;
+    its seed is that of detection-pooled, and fold i adds i.
+- claim: table1-canine-detection
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table1-canine-detection
+  measured:
+  - 94.21
+  - 8.46
+  - 12.44
+  - 15.19
+  - 94.66
+  - 4.69
+  - 12.36
+  - 15.17
+  notes: In 19 canines (130 sequences) MVO is detected in 94.21% and MVC in 94.66%, within tolerance
+    of 97.1% and 95.3%. False detections are 8.46% for MVO (within 7.9 plus or minus 0.79; 9.00%
+    under reading 1b, outside) and 4.69% for MVC (outside 8.2 plus or minus 0.82; 5.18% under
+    reading 1b). The MVO error is 12.44 ms (outside 10 plus or minus 1), the MVC error 12.36 ms
+    (within); SD of signed errors 15.19 and 15.17 ms (paper 13 and 15; reading 2b), of absolute
+    errors 9.12 and 8.92 ms (2a). No reading puts every value within (notebook prints each). Per
+    canine the rates range from 63.8 to 100% (MVO) and 79.9 to 100% (MVC). The three MK canines
+    are detected less often (MVO 78.27%, MVC 88.43%) than the 16 MV canines (96.71%, 95.62%),
+    with median signed errors of 12 and 18 ms against 2 and -4 ms in MV, as the MK lag (finding
+    4) predicts; with the MK labels moved 30 ms later, a sensitivity check, the MVO error is 12.9
+    ms and MVC false detections 4.60%, both still outside, so the lag does not explain the misses.
+    Longer training on four folds did not bring them within either (on those folds canine MVO
+    error 12.92 to 12.44 ms, MVC false detections 5.20 to 4.67%). Partial under all five seeds;
+    MVO 93.78, 93.44, 92.94, 91.71% and MVC 95.02, 95.95, 95.21, 95.66% under the further seeds.
+  deviations:
+  - As detection-pooled.
+- claim: table2-pig-detection
+  outcome: partially_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table2-pig-detection
+  measured:
+  - 80.2
+  - 16.44
+  - 15.77
+  - 18.93
+  - 78.84
+  - 11.57
+  - 14.3
+  - 17.42
+  notes: In 27 pigs (155 sequences scored) MVO is detected in 80.20% and MVC in 78.84%, within
+    tolerance of 82.4% and 79.9%, and 14.01 and 15.82 points below the canine rates. False detections
+    are 16.44% for MVO and 11.57% for MVC under reading (1a), and 18.20% and 12.93% under (1b);
+    the MVO rate is within 20.2 plus or minus 2.02 under (1b) only, by 0.02 points, and the MVC
+    rate is outside 17.5 plus or minus 1.75 under both. Errors 15.77 and 14.30 ms and SD of signed
+    errors 18.93 and 17.42 ms are within tolerance, SD of absolute errors 10.49 and 10.05 ms not.
+    No reading puts every value within, so the criterion gives partial (notebook, claim:table2-pig-detection).
+    Measured values are those of readings (1a, 2b). The two duplicate recordings (four files)
+    are left out, so 155 of the paper's 159 sequences are scored. Under the four further seeds
+    MVC false detections are 14.73, 12.61, 13.28 and 12.05% under (1a), and the criterion gives
+    reproduced under seed +1000 and partial under +2000, +3000 and +4000, so the outcome is seed-sensitive.
+    Under the claim's seed the MVC false detection rate also differs between machines (14.00 and
+    15.36% in the round-2 run, 14.41 and 15.89% in the run behind the round-3 proposal, 11.57
+    and 12.93% in the recorded run, under 1a and 1b). Per pig the rates range from 34.3 to 100%
+    (MVO) and 49.2 to 100% (MVC). Per intervention row, 6 of the 10 pig rows lie closer to Table
+    2 with the paper's MVO and MVC columns swapped (baseline closed chest, dobutamine, esmolol,
+    ischemia with dobutamine, niprid, unloading), and no canine row shows this; ischemia with
+    dobutamine and unloading show it most clearly, and which of the other rows do changes between
+    runs. Either some rows of Table 2 have the columns the other way round or this attempt's pig
+    labels differ from the paper's, which the data cannot settle. The criterion is applied to
+    the columns as printed.
+  deviations:
+  - As detection-pooled.
+  proposed:
+    outcome: reproduced
+    reason: In the recorded run the criterion's reproduced condition holds under readings (1b,
+      2b), which the criterion allows (table1-canine-detection, readings 1 and 2) - true detections
+      79.69 and 81.08%, false detections 20.14 and 15.89%, errors 15.56 and 14.67 ms and SD of
+      signed errors 18.48 and 17.72 ms are all within tolerance, and both rates are below the
+      canine ones; the notebook prints each reading and the outcome. The MVC false detection rate
+      is inside by 0.14 points, and the four further seeds give partial, so the outcome is seed-sensitive.
+      Verifier, round 3 - not agreed, and the outcome stays partial. The proposal rests on numbers
+      that appear nowhere in the re-executed notebook, whose cell 34 prints no reading with every
+      value within and the outcome partially reproduced; under every reading the MVC false detection
+      rate is outside tolerance by about 3 to 4 points; the seed notebooks give R, P, P, P, so
+      the main seed, which decides, gives partial; and since the outcome depends on 0.14 points
+      of MVC false detections, a proposal to change it cannot rest on a single run that does not
+      repeat.
+- claim: poor-detection-few-cases
+  outcome: not_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:poor-detection-few-cases
+  measured:
+  - 64.4
+  - 76.0
+  - 61.5
+  - 33.7
+  - 87.5
+  notes: Canine LBBB with ischemia gives MVO 64.4% (within tolerance of 63.9%) and MVC 76.0% (outside
+    63.0 plus or minus 6.3). Pig ischemia with dobutamine gives MVO 61.5% and MVC 33.7% (paper
+    34.5% and 68.5%), poor but each outside tolerance, the two events the other way round. Pig
+    dobutamine MVO is 87.5% (paper 67.0%), 7.3 points above the pig All row (80.2%). One of five
+    values is within tolerance and four of five below their All row, so neither the reproduced
+    nor the partial condition holds; the notebook prints the criterion's outcome. The poor rows
+    rest on single animals (MK22 in LBBB with ischemia, MVO 7.1%; MKCMS06 and MKCMS07 in ischemia
+    with dobutamine, MVC 29.4% and 21.3%). Under the further seeds 2, 0, 1 and 0 values are within
+    tolerance; all five lie below their All row under seeds +1000, +2000 and +3000 (pig dobutamine
+    MVO 76.0, 76.9 and 72.1%), which gives partial, and four of five under +4000 (87.5%), which
+    gives not reproduced. The outcome is seed-sensitive and turns on this one row of 3 animals.
+    Compared with the paper's other column for the pig rows (see table2-pig-detection), two values
+    are within tolerance and all five below their All row, the partial condition; this is a sensitivity
+    check, and the outcome follows the columns as printed.
+  deviations:
+  - As detection-pooled. The rates of rows with 2 or 3 animals rest on which fold holds them;
+    the folds are reference 8's.
+- claim: fig8-lvp-estimate-agreement
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:fig8-lvp-estimate-agreement
+  measured:
+  - -18.13
+  - 16.66
+  - 4417
+  notes: No reading puts both limits within tolerance. With the peak normalisation, all baselines,
+    one mean difference per beat, animals as subjects and beats with all four events correct (readings
+    2a, 3a, 5b, 6a, 4b) the limits are -18.13 to 16.66 mmHg; the upper is within 17 plus or minus
+    1.7, the lower outside -16 plus or minus 1.6. Over all 32 readings the lower limit lies between
+    -30.20 and -17.87 and the upper between 12.83 and 23.92 mmHg. 4417 beats had all four events
+    correct (paper almost 5300) and 5470 all four detected, of 5934 ground-truth beats in the
+    tested 15 s (paper 5900). Canine beats differ more (mean -3.04, SD 10.59 mmHg) than pig beats
+    (2.21, SD 4.25). Under the further seeds the limits of the same reading are -18.24 to 16.61,
+    -18.83 to 16.21, -18.27 to 16.21 and -17.97 to 16.65 mmHg, and no reading puts both limits
+    within; partial under all five.
+  deviations:
+  - As detection-pooled.
+  - The prespecified phase durations are not given; each phase is resampled to 100 points (a grid
+    that the reference is interpolated back from, standard choice). Baselines are both open- and
+    closed-chest baseline recordings.
+  - Bland-Altman limits with repeated measures follow Bland and Altman 2007 (total variance from
+    a one-way analysis of variance), as the paper's reference 16.
+- claim: fig9-pdla-estimated-vs-measured
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:fig9-pdla-estimated-vs-measured
+  measured:
+  - 0.99
+  - 1.93
+  - 247.5
+  notes: Loop areas with estimated and measured LVP correlate with r = 0.990 to 0.993 under all
+    16 readings (paper 0.97), and the mean difference is -8.3 to 54.0 mm·mmHg (paper 30 plus or
+    minus 78); twice the SD of the differences is 225.7 to 271.3 mm·mmHg, outside 156 plus or
+    minus 15.6 under every reading. The criterion names no partial condition; the outcome is partial
+    because two of its three parts hold. Measured values are those of readings (4a, 2 peak, 3
+    all, one point per beat). Under the further seeds 2 SD is 258.2, 261.1, 281.7 and 282.3 (same
+    reading); partial under all five.
+  deviations:
+  - As detection-pooled. Acceleration is taken as g (the page says calibrated to g and normalized)
+    and displacement in mm.
+- claim: fig10-indices-track-stroke-work
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Stroke work needs cardiac output from the aortic flow probe and mean arterial pressure;
+    neither is in any file or on the dataset's page, and the paper names no other deposit. The
+    four indices are computed for Table 3 below.
+- claim: table3-ischemia
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table3-ischemia
+  measured:
+  - 9.45
+  - -0.53
+  - -2.9
+  - 6.87
+  - 2125.82
+  - 460.22
+  - 0.45
+  - 0.27
+  notes: Under reading 6b (y flipped per animal so that systolic displacement increases, 21 of
+    26 pigs flipped) with AP109 left out (12 pigs), all four indices change significantly in the
+    table's direction; Vpeak 9.45 to -0.53 cm/s (p = 0.0053), PSD -2.90 to 6.87 mm (p = 0.0001),
+    PDLA 2125.82 to 460.22 mmHg·mm (p = 0.0002), Eff (4a) 0.45 to 0.27 (p = 0.0031). Five of eight
+    means are within tolerance; ischemic Vpeak, baseline PDLA and baseline Eff are not. With AP109
+    kept the pattern is the same. With y as recorded (6a) Vpeak and PSD do not change (p = 0.9206
+    and 0.1961). With the displacement flipped and Vpeak as recorded (6c), Vpeak does not change
+    (11.58 to 11.34, p = 0.9206) and three of four tests hold, still partial, under all five seeds.
+    Read as mm/s, Vpeak is ten times these values. Eff (4a) with the sum taken at 250 Hz, the
+    lower pig recording rate, is twice as large (0.90 to 0.55), so the baseline Eff is outside
+    tolerance at either rate. Partial under all five seeds.
+  deviations:
+  - As detection-pooled. Indices use beats with all four events detected in the first 15 s and
+    the estimated LVP of fig8 readings (2a, 3a).
+  - AP109's ischemia file is identical to its esmolol file (finding 1), so AP109 is left out.
+  - Under PSD sign reading (6b) the y axis is flipped per animal for the velocity, and so Vpeak,
+    as well as for the displacement. The claims file names reading (6) for PSD; the flip follows
+    the Methods (Post-systolic displacement), which "defined positive and negative sensor-directions
+    so that normal systolic circumferential displacement had increasing values", a direction of
+    the sensor that the velocity shares. Reading (6c), with Vpeak as recorded, is reported too.
+  - Eff (4a) sums |displacement| over samples, so it scales with the sampling rate; the files
+    are at 500 Hz and the pigs were recorded at 250 to 500 Hz, with the rate of each recording
+    not in the files. Eff is computed at 500 Hz, with the 250 Hz value reported.
+- claim: table3-esmolol
+  outcome: partially_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table3-esmolol
+  measured:
+  - 4.1
+  - -0.49
+  - 1294.8
+  - 0.36
+  notes: Under reading 6b esmolol lowers Vpeak (9.45 to 4.10 cm/s, p = 0.0029) and PDLA (2125.82
+    to 1294.80, p = 0.0024) against baseline, and both stay above ischemia (p = 0.0380 and 0.0026).
+    PSD differs from ischemia (p = 0.0012) and also from baseline (p = 0.0423), where the claim
+    has no change; the PSD, PDLA and Eff means are within tolerance, and the Vpeak mean, 4.10
+    cm/s, is outside 7.7 plus or minus 2.7. Eff falls against baseline (p = 0.0015), as the Table
+    marks and the text denies. Under 6a Vpeak does not fall significantly (p = 0.0917). With Vpeak
+    as recorded and the displacement flipped (6c), the Vpeak tests fail (p = 0.0917 against baseline,
+    0.1792 against ischemia), which gives not reproduced under all five seeds; the outcome rests
+    on the flip of Vpeak under (6b). Under seeds +1000, +2000 and +4000 the criterion gives partial
+    (the Vpeak and PDLA tests hold under 6b) and under +3000 not reproduced, so the outcome is
+    seed-sensitive.
+  deviations:
+  - As table3-ischemia.
+- claim: table3-loading
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table3-loading
+  measured:
+  - 6.34
+  - 4.63
+  - -3.36
+  - -3.11
+  - 609.11
+  - 558.86
+  - 0.37
+  - 0.46
+  notes: Seven of the 8 closed-chest pigs enter the tests in the recorded run (MKCMS12 is not
+    among the recordings used, which the notebook lists). Loading does not raise PDLA under any
+    reading; it falls, 609.11 to 558.86 mmHg·mm (p = 0.5228, baseline reading a) and 620.20 to
+    558.86 (p = 0.4307, reading b). Under readings (a, 6b) all eight means are within tolerance
+    and Vpeak, PSD and Eff (4a) do not change (p = 0.1115, 0.6427 and 0.0715), as the claim says,
+    so PDLA is the one part that fails; the partial condition needs PDLA to rise. Measured values
+    are those of readings (a, 6b). Not reproduced under all five seeds (PDLA p = 0.630, 0.848,
+    0.726 and 0.959 under the further seeds).
+  deviations:
+  - As table3-ischemia. EDV is not in the dataset, so the loading recording of largest EDV (reading
+    a) could not be chosen; the last loading recording (reading b) was used. The closed-chest
+    baseline of each animal is used under baseline reading (a); MKCMS11 has none and takes its
+    open-chest baseline.
+- claim: table3-unloading
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table3-unloading
+  measured:
+  - 6.09
+  - -3.12
+  - 445.36
+  - 0.28
+  notes: Against baseline, unloading lowers PDLA under both baseline readings (609.11 to 445.36,
+    p = 0.0259, reading a; 620.20 to 445.36, p = 0.0220, reading b), but Vpeak and PSD do not
+    change under any reading (p 0.1934 to 0.8537), so the three tests against baseline do not
+    hold. Unloading differs from loading in Eff (4a, p = 0.0052) but not in PDLA (p = 0.3754),
+    and Eff also falls against baseline (p = 0.0277, reading a), where the claim has no change.
+    Under 6b the four means are within tolerance. Measured values are those of readings (a, 6b),
+    with the 7 pigs of table3-loading. Not reproduced under all five seeds.
+  deviations:
+  - As table3-loading; the last unloading recording is used, as EDV is not in the dataset.
+- claim: table3-hemodynamics
+  outcome: partially_reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:table3-hemodynamics
+  notes: Table 3 stars 9 hemodynamic entries; the 4 of LVSW and EDV need cardiac output, mean
+    arterial pressure and LV volume, none of which is in the dataset, and the other 5 come from
+    LVP and are tested. Under both baseline readings all 5 are significant in the table's direction
+    - in the 12 pigs of series 1 Pmax is 85.8 at baseline, 75.2 with ischemia (p = 0.0017) and
+    69.6 with esmolol (p < 0.0001) mmHg (paper 85, 75, 70), and dP/dt max 810.3, 680.6 (p = 0.0408)
+    and 537.3 (p < 0.0001) mmHg/s (paper 831, 697, 555); in series 2 (7 pigs) Pmax falls with
+    unloading from 80.6 to 66.9 mmHg (p = 0.0174, baseline a) and from 81.8 to 66.9 (p = 0.0197,
+    baseline b), paper 88 to 71. All 8 testable means are within tolerance. Five of nine is most
+    of the starred entries, the criterion's partial condition; the reproduced condition cannot
+    be met without LVSW and EDV. Partial under seeds +1000, +2000 and +4000 (5 of 5 under baseline
+    b). Under +3000, 4 of the 5 hold under either baseline reading, fewer than most of the 9 starred
+    entries, and the seed notebook reports the outcome as blocked, since the untestable LVSW and
+    EDV entries would decide it; the outcome is seed-sensitive.
+  deviations:
+  - Pmax and dP/dt max are means over the beats with all four events detected by the network,
+    as for the indices, with the recordings of table3-ischemia and table3-loading. LVSW and EDV
+    are not tested (no inputs).
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: Two pairs of files hold one recording each under two interventions. In pig AP105
+    the adrenaline (epinephrine) and niprid files, and in pig AP109 the esmolol and ischemia files,
+    have identical LVP, acceleration (acc_x, acc_y and acc_z) and ECG, sample for sample (14932
+    samples each); only the labels differ. Nothing in the files says which label is right, and
+    AP109 is one of the 13 pigs of Table 3's ischemia and esmolol series. The files hold 287 distinct
+    recordings, not 289.
+  notebook: reproduce_wajdan_2025.ipynb
+  output: finding-duplicate-recordings
+  versions:
+  - 1.0.0
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds LVP, acceleration and ECG only. The LV volume (sonomicrometry),
+    left atrial pressure and aortic flow that the paper used to validate its mitral valve labels
+    (Figure 5), to compute stroke work (Figure 10, Table 3) and EDV (Table 3) are not in it, so
+    those findings cannot be tested.
+  notebook: reproduce_wajdan_2025.ipynb
+  output: claim:dataset-composition
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The project page lists pig ischemia as 3 animals and 3 recordings; the files hold
+    24 animals and 25 recordings, as the paper's Table 2 does.
+  notebook: reproduce_wajdan_2025.ipynb
+  output: finding-page-counts
+- kind: other
+  about: data
+  severity: major
+  statement: In series MK (3 canines, 19 files) the valve vibrations of the acceleration (25 to
+    90 Hz) peak 20 to 30 ms after dP/dt max of the same file's LVP, while in the other four series,
+    the canine series MV among them, they peak within 10 ms of it. The network retrained on all
+    series places its MK detections 12 ms (MVO) and 18 ms (MVC) after the LVP-based labels (medians),
+    against 2 and -4 ms in MV, and detects MK valve events less often (MVO 78.3%, MVC 88.4%, against
+    96.7% and 95.6% in MV; notebook, claim:table1-canine-detection). The MK acceleration may lag
+    its LVP by 20 to 30 ms; the data cannot settle whether this is a clock offset or a difference
+    of sensor or preparation.
+  notebook: reproduce_wajdan_2025.ipynb
+  output: finding-mk-lag
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The page says the acceleration was "calibrated to a unit of g and normalized" without
+    saying what normalization was applied; the 99th percentile of the magnitude differs between
+    series (median 0.50 to 1.24 g), so it is not a scaling to a common maximum. Nine MV13 files
+    lie directly in the animal folder with no intervention folder, and closed-chest loading and
+    unloading files carry the plain intervention labels loading and unloading.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper links no code and leaves open details its detection results rest on. For
+    the authors - (1) whether one network detects all four events or one is trained per valve,
+    and the layer sizes, loss and window targets (this attempt took them from the code of reference
+    8); (2) the number of folds and how animals were assigned to them (this attempt used reference
+    8's six splits); (3) the length of each recording scored (the Tables' event counts fit about
+    the first 15 s); (4) the MICOR diagonal, whether it runs from the lower 25% crossing on the
+    first beat's upstroke, on its relaxation, or on the next upstroke, and whether MVO is matched
+    to the pressure of the MVC starting or ending the diastole; (5) the sign convention of the
+    y axis per animal for Vpeak and PSD; (6) which recording is the maximum effect when an animal
+    has several loading or unloading recordings; (7) the denominator of Eff; (8) how the factor
+    0.0136 enters stroke work, as Table 3's values fit mmHg·mL without it.
+- kind: paper_inconsistency
+  about: paper
+  statement: Table 3 marks the esmolol fall of Eff as significant against baseline, while the
+    text calls it non-significant. Table 3 gives Vpeak in m/s with values of 4 to 13, which fit
+    cm/s.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: Round 1. The executed notebook of an earlier run of the entry with the conclusion
+    cells and the summary removed, the helper module valves.py, the two seed notebooks and the
+    claims file, with the paper's full text. The verifier tested ba_repeated, displacement, loop_area
+    and score on synthetic inputs, checked the dataset's SHA256SUMS file list and the folds for
+    leakage, and could not run the network (no torch). It had no attempt record. Its report is
+    transcripts/wajdan-2025/verifier-1-report.md. The values it quotes come from that earlier
+    run, which differ slightly from the run recorded at round 1. The responses below quote that
+    round-1 run; the entry was run again for round 2 (see there), and the outcomes' notes give
+    the values of that run.
+  results:
+  - claim: dataset-composition
+    agrees: true
+    outcome: reproduced
+    reason: 46 animals (19 canines, 27 pigs), 289 files, and all 19 rows of Tables 1 and 2 match
+      exactly. No file has LV volume, LAP, aortic flow or arterial pressure. Two pairs of files
+      hold identical signals under two different intervention labels.
+    response: No change.
+  - claim: fig5-micor-validation
+    agrees: true
+    outcome: blocked
+    reason: The archive has no LV volume or LAP; SHA256SUMS lists 289 JSON files plus LICENSE.txt,
+      and the project page says each file holds only LVP, acc_x/y/z, ECG and metadata.
+    response: No change.
+  - claim: detection-pooled
+    agrees: true
+    outcome: reproduced
+    reason: Main seed MVO 86.3%, MVC 87.6%, MAE 13.9 and 12.9 ms, all within. Three of the four
+      extra seeds also reproduce; one misses only on MVO MAE. Training stops at 100 epochs whereas
+      reference 8 trains for 250; the best epochs are 72 to 98 on the main seed and 63 to 99 on
+      the extra seeds, so validation loss was mostly still falling at the cap, and the notebook's
+      statement that a trial stopped falling by epoch 61 is contradicted by the fold logs (Problem
+      2). The per-epoch validation loss is never printed. The network is trained only on the (1a,
+      2a, 6a) labels; the other readings are only rescored (Problem 6).
+    response: The notebook now prints each fold's validation loss by block of 10 epochs, and trains
+      the four folds with the latest best epochs again for up to 250 epochs (stopping after 50
+      epochs without improvement). Those reach a loss 1 to 4% lower at epochs 128 to 143, and
+      on the same test recordings the detection rates rise by 1.4 to 3.3 points with false detections
+      and errors almost unchanged; the deviation and notes now say the networks are somewhat undertrained
+      and the pooled rates would stay within tolerance. The unsupported sentence about epoch 61
+      is removed. The deviation now says the other MICOR readings only rescore the network. The
+      verifier's values are from an earlier run; the run recorded here gives 86.62% and 87.25%
+      (notes). Outcome unchanged.
+  - claim: table1-canine-detection
+    agrees: true
+    outcome: partially_reproduced
+    reason: True detection rates are within tolerance (MVO 92.9, MVC 94.4). MVC false detections
+      (4.3%, or 4.7% under reading 1b, against 8.2 +/- 0.82) and MVO MAE (12.8 against 10 +/-
+      1) fail under every reading; all extra seeds give partial. Series MK has its acceleration
+      lagging LVP by 20 to 30 ms, the dP/dt ground truth sits 7 to 9 ms off reference 8's labels
+      in MK and MV, and MK22 is detected at 7% (MVO) and 28% (MVC); these offsets could inflate
+      the canine MAE (Problem 5). Undertraining could explain the MAE and false-detection misses
+      (Problem 2).
+    response: The notebook now prints detection by series (MK against MV, with the median signed
+      error), a rescoring with the MK labels moved 30 ms later, and each canine row against Table
+      1. MK detections lie 12 to 20 ms after the labels; with the shift the MVO error is 12.69
+      ms and MVC false detections 4.02%, both still outside, and longer training does not lower
+      them either. The notes say so; finding 4 now cites the detection evidence and is rated major.
+      Outcome unchanged.
+  - claim: table2-pig-detection
+    agrees: true
+    outcome: partially_reproduced
+    reason: True rates are within tolerance (79.5, 80.9) and below the canine rates; MAE and SD
+      are within. False detections just miss (MVC 15.45 under reading 1b against tolerance from
+      15.75). The MVO/MVC rates look swapped relative to Table 2 in several rows, consistently
+      across all seeds (ischemiadob, unloading, ischemia); nothing in the code is species-specific,
+      so the cause is either the paper's table or the labels (Problem 4).
+    response: The notebook now prints each pig row against Table 2 with the summed difference
+      under the columns as labelled and swapped; 6 of 10 pig rows are closer swapped and no canine
+      row shows this. The notes state it and that the data cannot settle the cause; the criterion
+      is applied to the columns as printed. Outcome unchanged.
+  - claim: poor-detection-few-cases
+    agrees: true
+    outcome: not_reproduced
+    reason: 2 of 5 values are within tolerance and only 4 of 5 rows are below the All row (pig
+      dobutamine MVO 81.7 against 79.5). Compared under swapped columns the claim would meet its
+      reproduced rule, with 4 values within tolerance and all 5 below the All row (Problem 4).
+    response: The notebook now prints the five values compared with the paper's other column for
+      the pig rows; that gives 4 within tolerance and 5 below, as the verifier said. The notes
+      report it as a sensitivity check; the outcome follows the columns as printed. Outcome unchanged.
+  - claim: fig8-lvp-estimate-agreement
+    agrees: true
+    outcome: partially_reproduced
+    reason: The upper limit is within tolerance under the readings peak and per beat, but the
+      lower limit never is (best -18.1 against -16 +/- 1.6). Beats correct on all four events,
+      4485, are outside 5300 +/- 530. Extra seeds - one reproduces, three are partial.
+    response: No change. In the run recorded here partial holds under all five seeds.
+  - claim: fig9-pdla-estimated-vs-measured
+    agrees: true
+    outcome: partially_reproduced
+    reason: r = 0.99 and the mean difference are within tolerance under every reading; the 2 SD
+      is 221 to 276 against 156 +/- 15.6 under every reading and on every seed. The criterion
+      defines no partial outcome; partial is granted because two of the three values hold.
+    response: No change.
+  - claim: fig10-indices-track-stroke-work
+    agrees: true
+    outcome: blocked
+    reason: LVSW needs cardiac output, and the archive has no flow channel. No part can be tested.
+    response: No change.
+  - claim: table3-ischemia
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under reading 6b all four tests are significant in the table's direction but only
+      5 of 8 means are within tolerance. The per-animal sign flip of 6b is applied to velocity,
+      so to Vpeak, and not only to PSD; the paper supports this, but the claims file names reading
+      6 for PSD only and the notebook describes it only as PSD sign. With Vpeak unflipped ischemia
+      drops to 3 of 4 tests, still partial (Problem 3, reasonable but undisclosed). Eff (4a) depends
+      on sampling rate, the data are resampled to 500 Hz while the pigs were recorded at 250 to
+      500 Hz, and the scale of Eff relative to the paper is unchecked (Problem 7). The series-1
+      recordings used are not printed. The maximum-effect reading (b) for ischemia ("lowest Vpeak")
+      was not run; with one ischemia recording per series-1 animal it cannot change anything.
+    response: The flip of Vpeak is now stated in the notebook and in a deviation, citing the Methods
+      passage on sensor directions, and reading (6c), the displacement flipped with Vpeak as recorded,
+      is printed (3 of 4 tests, partial under all five seeds). Eff (4a) at 250 Hz is printed (0.90
+      to 0.55); the baseline Eff is outside tolerance at either rate. The series-1 recordings
+      used are printed. rec_number now returns -1 for names with no number after the animal identifier
+      (AP105); with one recording per condition in series 1 the results do not change. Outcome
+      unchanged.
+  - claim: table3-esmolol
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under reading 6b Vpeak and PDLA differ from both baseline and ischemia at p < 0.05;
+      PSD differs from ischemia and not from baseline; the esmolol Vpeak mean (4.3 against 7.7
+      +/- 2.7) fails. Under reading 6a the Vpeak tests fail, giving not reproduced. With Vpeak
+      left unflipped esmolol becomes not reproduced (Problem 3).
+    response: Reading (6c) is now printed and gives not reproduced (Vpeak p = 0.0765 against baseline),
+      under all five seeds; the notes, the notebook and the summary say the outcome rests on the
+      flip of Vpeak under (6b), which the Methods' definition of the sensor direction supports.
+      Outcome kept as partially reproduced.
+  - claim: table3-loading
+    agrees: true
+    outcome: not_reproduced
+    reason: PDLA falls (600 to 554) with p >= 0.34 under every reading, so the key test fails.
+      All extra seeds give N.
+    response: No change. In the run recorded here PDLA goes from 599.9 to 614.7 (p = 0.85).
+  - claim: table3-unloading
+    agrees: true
+    outcome: not_reproduced
+    reason: At most 1 of the 3 tests against baseline holds (PDLA, p = 0.027, baseline reading
+      b). Vpeak and PSD do not change. All extra seeds give N.
+    response: No change.
+  - claim: table3-hemodynamics
+    agrees: false
+    outcome: partially_reproduced
+    reason: LVSW and EDV cannot be tested, 4 of the 9 starred entries, but the other 5 (Pmax and
+      dP/dt max under ischemia and esmolol, Pmax under unloading) can. All 5 are significant in
+      the table's direction under baseline reading (b) and their means are within tolerance; 5
+      of 9 is "most", the criterion's partial rule. The notebook and summary call the claim blocked
+      although its own output satisfies the partial rule (Problem 1).
+    response: Changed to partially reproduced, for the verifier's reason. The notebook now counts
+      the starred entries that hold (5 of 5 testable under baseline b, 4 under a) and the testable
+      means within tolerance (8 of 8), and the seed notebooks give partial under all four further
+      seeds. The Network training text now names the two seed notebooks in place of seeds_wajdan_2025.ipynb
+      (Problem 9).
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: Round 2. The full executed notebook of the entry, run on 2026-12-21 (54.5 min), with
+    its conclusions and summary, the two seed notebooks, the helper module valves.py, the claims
+    file, the paper's full text and the attempt record. Its report is transcripts/wajdan-2025/verifier-2-report.md.
+  results:
+  - claim: dataset-composition
+    agrees: true
+    outcome: reproduced
+    reason: Cell 13 prints 46/19/27/289 and 19 of 19 rows. The data-only statements are supported
+      by the outputs (cells 3 and 13).
+    response: No change.
+  - claim: fig5-micor-validation
+    agrees: true
+    outcome: blocked
+    response: No change.
+  - claim: detection-pooled
+    agrees: true
+    outcome: reproduced
+    reason: Yes, narrowly. Cell 29 prints 86.68% and 87.34%, MAE 14.26 and 13.11 ms. The MVO MAE
+      is 0.04 ms inside the 14.3 bound, not 13.81 as stated. Training is not deterministic under
+      a fixed seed, so the record's statement of exact reproduction is false, and the "reproduced"
+      sits at the tolerance edge, a margin the record does not show. The statement in the deviation
+      and notes that longer training raises the rates by 1.4 to 3.3 points, so that the pooled
+      rates would stay within tolerance, is contradicted by cell 25, where three of the four rates
+      fall. The record's seed values (pooled MVO 85.94, 85.79, 85.12, 86.08) do not match the
+      seed notebooks, which print 85.64, 84.93, 86.77 and 85.69, and the AVO and AVC rates print
+      as 95.16% and 89.69%, not 94.54% and 90.08%.
+    response: The numbers differed between runs because PyTorch and MKL pick their vector code
+      by processor; valves.py now pins it to AVX2, and the entry was re-run (the development run
+      and the recorded run gave the same values). Every number in the conclusion, the summary
+      and the notes now comes from the recorded run - MVO 86.97%, MVC 87.98%, MAE 14.12 and 12.70
+      ms, and the notes and conclusion state the 0.18 ms margin of the MVO error. The statement
+      that longer training raises the rates is removed; the convergence text, the deviation and
+      the notes now say the 250-epoch check lowers the validation loss by 2.0 to 4.1% and moves
+      the rates by -1.31 to +0.21 points, with no consistent gain. The seed values are those the
+      re-run seed notebooks print; all five seeds give reproduced, so seed_sensitive is removed.
+      Outcome unchanged.
+  - claim: table1-canine-detection
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 32 prints MVC false detections 4.73% and MVO MAE 12.96 ms, which miss. The series
+      breakdown and the 30 ms shift are printed; the shift does not rescue the canine misses (MVO
+      MAE 13.32 ms, MVC false 4.60%), so the conclusion that the lag does not explain the misses
+      holds, though its numbers are wrong. The per-canine ranges print as 67.4 to 100 and 76.1
+      to 100, not 61.1 to 100 and 67.2 to 100.
+    response: Conclusion and notes rewritten from the recorded run (MVO 94.15%, MVC 95.02%, MVC
+      false 4.31%, MVO error 12.92 ms, MK shift 13.56 ms and 4.21%, per-canine ranges 67.8 to
+      100 and 84.3 to 100). The notebook now prints each reading of the criterion and the outcome
+      it gives. Outcome unchanged.
+  - claim: table2-pig-detection
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 34 prints MVC false detections 14.00% (15.36% under reading 1b), which misses.
+      The column swap is printed as a sensitivity check, but only 3 of 10 pig rows are closer
+      swapped (ischemiadob, loading and unloading), not 6; esmolol and niprid are ties, and ischemia
+      is closer as labelled. The per-pig ranges print as 45.3 to 100 and 39.1 to 100, not 34.3
+      to 100 and 51.7 to 98.6.
+    response: Conclusion and notes rewritten from the recorded run. The column swap count is taken
+      from the printed list, now 6 of 10 rows in this run, with the near tie of esmolol stated.
+      In this run MVC false detections are 15.89% under reading (1b), inside the tolerance, and
+      the criterion's reproduced condition holds under (1b, 2b); the notebook prints each reading
+      and the outcome. The verified outcome, partial, is kept and reproduced is proposed (seed-sensitive,
+      as the four further seeds give partial) for a further round.
+  - claim: poor-detection-few-cases
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 37 prints "Within tolerance: 1 of 5 | below the species'' All row: 5 of 5".
+      The criterion''s partial rule is "all five lie below the All row rate and fewer are within
+      tolerance". Pig dobutamine MVO is 78.8, below the All row''s 79.53. The outcome is also
+      seed-sensitive (the seed notebooks give N, N, N, N), and this is not flagged. With the columns
+      swapped, 3 of 5 values are within tolerance, which is partial, not reproduced.'
+    response: Kept as not reproduced, with the disagreement recorded. The verifier's reading of
+      the criterion is right, and the notebook now prints the criterion's outcome. In the recorded
+      run pig dobutamine MVO is 82.7%, above the pig All row (79.7%), so four of five values lie
+      below it and neither condition holds; all four further seeds also give not reproduced (dobutamine
+      MVO 95.2, 78.8, 87.5, 86.5%). The notes say that the partial condition turns on this one
+      row of 3 animals, and that the verifier's run gave partial. The swapped-column check now
+      reads three within and five below, the partial condition, as the verifier said.
+  - claim: fig8-lvp-estimate-agreement
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes for the main seed (cell 40). The record says partial under all five seeds, but
+      seeds_2 prints readings_both 2 for seed+4000, outcome R, so the claim should carry seed_sensitive
+      true. The record's seed limits differ from those in the seed notebooks.
+    response: Conclusion and notes rewritten from the recorded run (limits -18.40 to 16.39 mmHg,
+      4512 beats). In the re-run seed notebooks no seed puts both limits within (readings_both
+      0 under all four), so the outcome is partial under all five and seed_sensitive is not set;
+      the seed values in the notes are those printed. Outcome unchanged.
+  - claim: fig9-pdla-estimated-vs-measured
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes (cell 43); the criterion has no partial rule, as the verifier noted in round 1.
+      The record's 2 SD values for the seeds differ from those in the seed notebooks.
+    response: Conclusion and notes rewritten from the recorded run, and the seed values from the
+      re-run seed notebooks. Outcome unchanged.
+  - claim: fig10-indices-track-stroke-work
+    agrees: true
+    outcome: blocked
+    response: No change.
+  - claim: table3-ischemia
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 48, under reading 6b, gives 4 tests and 5 of 8 means.
+    response: Conclusion and notes rewritten from the recorded run. Outcome unchanged.
+  - claim: table3-esmolol
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partial in cell 51 under reading 6b, and N under 6c. The record says seed+1000 is
+      reproduced, but seeds_1 prints P for seed+1000.
+    response: Conclusion and notes rewritten from the recorded run; the seed outcomes are those
+      the re-run seed notebooks print (reproduced under +1000, partial under the other three),
+      and seed_sensitive stays. Outcome unchanged.
+  - claim: table3-loading
+    agrees: true
+    outcome: not_reproduced
+    reason: In cell 54 PDLA falls (595.74 to 575.73, p = 0.82, and 619.01 to 575.73, p = 0.63).
+      The outcome stays not reproduced, but the stated reasons are wrong; under (a, 6b) the parts
+      on the absence of a change in PSD and Eff fail (p = 0.024 and 0.020).
+    response: Conclusion and notes rewritten from the recorded run. They now say that PDLA falls
+      (606.89 to 547.96, p = 0.3924, and 631.16 to 547.96, p = 0.2333), that Eff (4a) rises significantly
+      where the claim has no change (p = 0.0154), and that PSD changes under (6a); under (a, 6b)
+      PSD does not change in this run (p = 0.6103). Outcome unchanged.
+  - claim: table3-unloading
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 56 gives at most 1 of the 3 tests against baseline (PDLA). The outcome stays
+      not reproduced, but the stated reasons are wrong; the PDLA fall is significant under both
+      baselines (p = 0.0127, and p = 0.0313 under (a)), and Eff (4a) differs from loading (p =
+      0.0300).
+    response: Conclusion and notes rewritten from the recorded run, in which the PDLA fall is
+      significant under baseline (b) (p = 0.0239) and not under (a) (p = 0.0600), and Eff (4a)
+      does not differ from loading (p = 0.0847). Outcome unchanged.
+  - claim: table3-hemodynamics
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 59 gives 5 of 5 starred entries under baseline (b) and 8 of 8 means within tolerance.
+    response: Conclusion and notes rewritten from the recorded run (unloading 83.3 to 70.0 mmHg,
+      p = 0.0078; under (a) 4 of 5). Outcome unchanged.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Cell 5 (tag finding-duplicate-recordings, the cell the finding names) prints both
+      pairs, AP105 adrenaline/niprid and AP109 esmolol/ischemia. Each has 14932 samples, with
+      a maximum absolute difference of 0.0 for LVP, acc_y and ECG, and SHA-256 not equal. acc_x
+      enters only through the grouping hash and acc_z is not compared in the output, so identical
+      acceleration is shown for acc_y and acc_x, not for acc_z. Cell 13 prints 287 distinct recordings.
+      The finding gives no versions or fixed_in. Critical is the right rating; one recording is
+      deposited as two under different intervention labels, at most one label can be right, and
+      nothing in the files or checksums shows it. An analysis that takes the labels as given compares
+      AP109's ischemia with its own esmolol recording in Table 3 series 1.
+    response: Severity kept as critical, as the verifier agreed. Cell 5 now compares acc_x, acc_y
+      and acc_z as well (max difference 0.0 for each), and the statement names the three axes.
+      versions gives 1.0.0, the only published version; there is no later one to look for a fix
+      in.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: Round 3. Only the proposed change of outcome on table2-pig-detection (partially reproduced
+    to reproduced), with the analysis behind it. The verifier read the executed notebooks of a
+    re-execution of the entry as handed over (the main notebook and the two seed notebooks), the
+    claims file, the paper and the attempt record. Its report is transcripts/wajdan-2025/verifier-3-report.md.
+  results:
+  - claim: table2-pig-detection
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 34 of the re-executed notebook prints `Readings with every value within: []
+      | both pig rates below the canine rates: True` and then `Outcome under the criterion: partially
+      reproduced`. The proposal rests on numbers that appear nowhere in the notebook''s outputs.
+      Under every reading, the MVC false detection rate is outside tolerance by about 3 to 4 points.
+      Only the true detection rates hold under every reading, so the claims file''s criterion
+      gives partially reproduced, as cell 34 prints. The choice of reading is not the problem;
+      taking the most favourable reading is allowed, and the proposal fails only because, in this
+      run, no reading meets the condition. The seed results in the record don''t match the re-executed
+      seed notebooks; their outcomes are R, P, P, P, so the claim is seed-sensitive, but by the
+      rules of the record the main seed decides the outcome, and in the recorded notebook the
+      main seed gives partial. Since the outcome of this claim depends on 0.14 points of MVC false
+      detections, a proposal to change it cannot rest on a single run that does not repeat. The
+      claims file reads the paper correctly here.'
+    response: Agreed with the verifier; the outcome stays partially reproduced, and the proposal
+      is kept with the verifier's view added to its reason. The numbers behind the proposal came
+      from a run on another machine (AMD EPYC), and the pin to AVX2 did not make runs on different
+      machines repeat; the README and the summary said it would and now say it does not. The notebook's
+      conclusions and summary, the README, every outcome's notes and measured values, and finding
+      4 are rewritten from the run the verifier re-executed. The entry was run again for this
+      round on the same machine type and repeated that run value for value in all three notebooks,
+      so the text now matches the outputs. The seed results are corrected from the seed notebooks
+      (for this claim R, P, P, P). With the corrected seed results poor-detection-few-cases (N,
+      then P, P, P, N under the further seeds) and table3-hemodynamics (blocked under seed +3000)
+      also differ between seeds, and are now flagged seed_sensitive; their outcomes are unchanged.
+      The entry could not be run with one call of python tools/entry.py all here, as the run takes
+      longer than one command may; the three notebooks were run one after another with the same
+      environment, kernel and nbconvert command, and the main notebook took 62.8 minutes on this
+      machine, above the 60-minute limit of run (48.1 minutes in the verifier's run), so no run
+      stamp was written.

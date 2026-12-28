@@ -1,0 +1,930 @@
+# Claims for Lanfranco, Katyal, Hagerdal, Luan, Nos and Ehrsson (2025), PNAS 122,
+# "Conscious awareness, sensory integration, and evidence accumulation in bodily self-perception",
+# doi:10.1073/pnas.2503629122, tested on OSF:fm96c (relation primary).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md. The writer did not look at the dataset's data or
+# files; only its title and description on the archive were read.
+#
+# Text read: the version of record as open access JATS from Europe PMC (PMC12704745), with main
+# text, figure legends, Materials and Methods, and its one supplement, the SI Appendix
+# (pnas.2503629122.sapp.pdf: SI Materials and Methods, Figs. S1 to S5, Tables S1 and S2), read as
+# extracted text. SI pages 9 to 11 (Figs. S3 to S5) were opened as images to read axis labels the
+# text does not give: the asynchrony levels of Experiments 2 and 3, and which experiment is higher
+# in Fig. S3A. The main-text figures were not available as images; their legends were read.
+#
+# Code. The paper gives one place for code, "The data along with custom code can be accessed
+# through the Open Science Framework (https://osf.io/fm96c/)", which is the dataset itself. It was
+# not opened, under the rule that a reader does not look at the dataset's files, so no choice below
+# is settled from the paper's code. The author may read that code and should follow it where the
+# claims below name a detail as open, citing it. The SI names the published toolboxes the analysis
+# adapted, Maniscalco and Lau's type-2 SDT code (columbia.edu/~bsm2105/type2sdt) for meta-d' by
+# maximum likelihood and Fleming's HMeta-d (github.com/metacoglab/HMeta-d) for the hierarchical
+# M-ratio, and for Experiment 3 HDDM (Wiecki et al. 2013) run through dockerHDDM (OSF:6uzga, a
+# software preprint, not data) and the v-ratio of Desender et al. (2022).
+#
+# Data the paper used (Materials and Methods; SI Materials and Methods). Healthy adults who passed
+# a rubber hand illusion (RHI) inclusion test (Botvinick and Cohen questionnaire, Table S1; mean
+# of Q1 to Q3 above 1 and more than 1 above the mean of Q4 to Q9). Each trial, three robot arms
+# tapped the hidden real right index finger and two right rubber hands; one rubber hand was tapped
+# synchronously with the real hand, the other at an asynchrony; the participant chose which rubber
+# hand felt most like their own (2AFC, left or right arrow, 3 s window), then rated the clarity of
+# that experience on a 3-point Perceptual Awareness Scale (PAS; 1 unclear, 2 vague, 3 clear).
+# - Experiment 1. 32 of 38 recruited. Six taps in 12 s; asynchronies 18, 31, 52, 88 and 150 ms;
+#   the asynchronous hand left in half the trials and right in the other half; 300 trials (six
+#   blocks of 60, 60 per asynchrony).
+# - Control Experiment 1. 32 of 35. As Experiment 1 with both rubber hands rotated 90 degrees
+#   clockwise.
+# - Control Experiment 2. 32 of 33. As Experiment 1 with two wooden blocks in place of the rubber
+#   hands; the task is to report which block was tapped synchronously (visuotactile simultaneity)
+#   and rate clarity on the PAS.
+# - Experiment 2. 44 of 53 (main text; the SI says 45; the ANOVA degrees of freedom, 6 and 258,
+#   fit 44). As Experiment 1 with 3, 6 or 9 touches (6, 12 or 18 s) crossed with four asynchronies,
+#   18, 36, 72 and 144 ms (Fig. S4 axes; no sentence lists them).
+# - Experiment 3. 99 recruited, 75 passed inclusion, 65 kept after excluding those with more than
+#   5% missing responses; post-decision response times of the first 24 were lost, leaving 41 for
+#   the v-ratio. Stimulation up to 30 s (about 15 touches), stopped at the 2AFC response, which
+#   was to be made as soon as ownership was felt; PAS within 3 s, as fast as possible; 480 trials
+#   (eight blocks of 60); asynchronies 18, 36, 72 and 144 ms (Fig. S5 axes). Measured per trial:
+#   decision response time from the first touch to the 2AFC response, and post-decision time from
+#   the 2AFC response to the PAS rating.
+#
+# Measures, from the Methods and SI Methods.
+# - Body ownership sensitivity d' per participant and condition, 2AFC formula
+#   d' = (1/sqrt 2)(Z(H) - Z(FA)); a hit is choosing the right rubber hand when it was synchronous,
+#   a false alarm choosing the right rubber hand when the left was synchronous. Bias
+#   C = -(1/2)(Z(H) + Z(FA)), positive meaning a bias toward the left rubber hand. Zero counts are
+#   avoided by "adding or subtracting half a trial".
+# - Perceptual awareness sensitivity meta-d' by maximum likelihood (Maniscalco and Lau), from the
+#   2AFC choice and the PAS rating; metacognitive (PAS) bias from the same fit.
+# - Perceptual awareness efficiency M-ratio (meta-d'/d') by hierarchical Bayesian estimation
+#   (HMeta-d, JAGS, three chains of 10,000 iterations with 1,000 burn-in); conditions compared by
+#   whether the 95% HDI of the difference of group-level log M-ratio includes zero.
+# - Statistics. Frequentist and Bayesian repeated-measures ANOVAs, Greenhouse-Geisser correction
+#   where Mauchly's test shows a violation of sphericity; one-sided one-sample t-tests against 0;
+#   Bayesian t-tests with a Cauchy prior of width 0.707; Bayesian ANOVAs with r scales 0.5 fixed,
+#   1 random, 0.354 covariates. Experiment 3 in R and JASP, ANOVAs followed by Tukey HSD.
+#
+# Details the paper leaves open, with the readings each criterion names:
+# - Edge correction. (a) only rates of 0 or 1 are moved by half a trial (Macmillan and Creelman,
+#   the reference cited); (b) half a trial added to every cell (log-linear).
+# - The d' that the tables report. The Methods give the 2AFC formula; the note to Table S2 and the
+#   legend of Fig. S3 say the values come from the maximum likelihood type-2 SDT fit, whose d' is
+#   Z(H) - Z(FA) without the 1/sqrt 2. Both are named where a d' value is matched.
+# - meta-d' fit. Whether the fit pads the response counts (none, or the type2sdt default of
+#   1/(2 times the number of ratings) per cell), and which stimulus is S1 (left or right
+#   synchronous); the second cannot change meta-d'.
+# - Hierarchical M-ratio. (a) a separate group fit per condition, differences taken between the
+#   group-level posteriors; (b) one repeated-measures fit over the conditions (the paper says "a
+#   Bayesian hierarchical model ... adapted for multiple comparisons").
+# - Single-subject M-ratio for the Bayesian ANOVAs. The maximum likelihood meta-d'/d' of each
+#   participant and condition (Table S2 gives these for Experiment 1).
+# - Experiment 2 post hoc tests after the touch effect. (a) Tukey HSD, as the main-text Methods
+#   name for ANOVAs on "number of touches"; (b) paired t-tests without correction, as Fig. S4 marks
+#   the pair with "*p < .05" and names no correction.
+# - Sidedness of the bias t-tests against zero (Fig. S1A and S1B). The SI Methods give one-sided
+#   tests for sensitivity only; (a) one-sided, (b) two-sided.
+# - Pooling for the hierarchical M-ratio by touch level (Fig. 4G and 4H) and by asynchrony in
+#   Experiment 2 (Fig. S4L and S4M). No passage says how trials of the other factor enter; the
+#   reading run is trials pooled over the other factor, and the paper does not confirm it.
+# - Experiment 2 per touch level tests against zero. (a) d' and meta-d' from all trials of a touch
+#   level, pooled over asynchronies; (b) the mean over asynchronies of the per-condition values.
+# - Experiment 3 HDDM. Accuracy coding (upper bound the choice of the synchronous hand) or stimulus
+#   coding with a free starting point; drift and boundary vary with asynchrony (as Fig. 5B and C
+#   show both by asynchrony); treatment of missing and outlying response times.
+# - Experiment 3 v-ratio. The main text defines it as post-decisional drift (PAS) over the 2AFC
+#   drift, the SI as the inverse; Desender et al. (2022), the method cited, define post-decision
+#   drift over decision drift, read here as the main reading. How the post-decision model is fitted
+#   follows that method.
+# - Experiment 3 ANOVAs, called "one-way ANOVA" in Fig. S5. Their error degrees of freedom are 120,
+#   156 and 176. 120 is 3 x 40, a one-way repeated-measures design on 41 participants (the v-ratio
+#   sample); 156 is 160 - 4, a between-groups design on 40 per asynchrony (or repeated measures on
+#   53); 176 is 180 - 4, a between-groups design on 45 per asynchrony. None fits 65 participants.
+#   (a) a one-way ANOVA on per-participant values with asynchrony as a between-groups factor;
+#   (b) a one-way repeated-measures ANOVA.
+# - Fig. S5C names the second asynchrony 36 ms in its legend and axis; the main text names none
+#   for Experiment 3.
+#
+# Inconsistencies in the paper, recorded and not resolved here. The text says the 31 ms meta-d'
+# Bayes factor exceeds 10 while Fig. 2F gives 6.8 to 11.6 across priors and the Fig. 2E legend
+# calls it substantial; Control Experiment 2's 88 ms effect is printed d = 0.183 with t(31) = 2.206,
+# where t/sqrt(32) would give about 0.39; Experiment 2's meta-d' asynchrony effect has
+# Greenhouse-Geisser degrees of freedom (2.22, 86.95) whose ratio, 39, does not match 44
+# participants; the Fig. S2B legend calls the null hypothesis "body ownership d' > 0"; the Fig. S2D
+# legend's sentence on PAS frequencies is garbled.
+schema_version: 2
+paper: doi:10.1073/pnas.2503629122
+claims:
+- id: exp1-dprime-increases
+  statement: In Experiment 1, body ownership sensitivity (d') increases with visuotactile
+    asynchrony from 18 to 150 ms (repeated-measures ANOVA, F(4, 124) = 56.2, p < 0.001, partial
+    eta squared 0.644).
+  source: Results, The Sense of Body Ownership Is Sensitive to Asynchronies in Visuotactile
+    Stimulation Starting from 30 ms, paragraph 1; Figure 2A
+  quote: The results from the RHI discrimination task revealed that body ownership sensitivity
+    significantly increased across visuotactile asynchronies ranging from 18 to 150 ms
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(4, 124) = 56.2, partial eta squared = 0.644
+    p: 0.001
+    p_relation: "<"
+    n: 32 participants
+  expected:
+  - quantity: F of the asynchrony effect on d'
+    value: 56.2
+    tolerance: 5.62
+  - quantity: partial eta squared of the asynchrony effect on d'
+    value: 0.644
+    tolerance: 0.0644
+  criterion: d' per participant and asynchrony by the 2AFC formula of the Methods (hits and false
+    alarms as defined there; edge correction under reading a or b of the opening comment). A
+    one-way repeated-measures ANOVA over the five asynchronies, Greenhouse-Geisser corrected when
+    Mauchly's test is significant (SI Methods, Statistical analyses). Reproduced when p < 0.001
+    and the F and partial eta squared are within tolerance under a reading; partially reproduced
+    when p < 0.001 and d' rises from 18 to 150 ms but the values are out of tolerance. F and
+    partial eta squared do not depend on the 1/sqrt 2 scaling.
+- id: exp1-dprime-above-chance-from-31ms
+  statement: In Experiment 1, body ownership d' is above zero at 31, 52, 88 and 150 ms of
+    asynchrony (at 31 ms t(31) = 4.79, p < 0.001, d = 0.85), with Bayes factors above 100 in favour
+    of above-chance sensitivity at each of these.
+  source: Results, The Sense of Body Ownership Is Sensitive to Asynchronies in Visuotactile
+    Stimulation Starting from 30 ms, paragraph 1; Figure 2A to 2C
+  quote: Importantly, body ownership showed above-chance sensitivity at 31-ms of visuotactile
+    asynchrony t 31 = 4.79 , P < 0 . 001 , d = 0.85
+  statistics:
+  - about: d' at 31 ms against zero
+    test: one-sided one-sample t-test
+    statistic: t(31) = 4.79, d = 0.85
+    p: 0.001
+    p_relation: "<"
+    n: 32 participants
+  expected:
+  - quantity: t of d' against zero at 31 ms
+    value: 4.79
+    tolerance: 0.479
+  - quantity: Cohen's d of d' against zero at 31 ms
+    value: 0.85
+    tolerance: 0.085
+  criterion: Per asynchrony, a one-sided one-sample t-test of participants' d' against 0, and a
+    one-sided Bayesian one-sample t-test with a Cauchy prior of width 0.707 (Methods, Statistical
+    analyses). Reproduced when p < 0.05 at each of 31, 52, 88 and 150 ms, BF+0 > 100 at each, and
+    the 31 ms t and d are within tolerance. Partially reproduced when the four t-tests are
+    significant but a Bayes factor or the 31 ms values miss. The Fig. 2C ranges of BF+0 over
+    priors (31 ms 1,029 to 1,198; 52 ms 7.36e5 to 7.44e5; 88 ms 2.66e8 to 2.67e8; 150 ms 7.58e8
+    to 7.65e8) are reported against the values found.
+- id: exp1-dprime-chance-at-18ms
+  statement: In Experiment 1, body ownership d' at 18 ms of asynchrony does not differ from zero
+    (t(31) = 1.01, p = 0.159, d = 0.18), with anecdotal Bayesian support for the null.
+  source: Results, The Sense of Body Ownership Is Sensitive to Asynchronies in Visuotactile
+    Stimulation Starting from 30 ms, paragraph 1; Figure 2A and 2B
+  quote: but not at 18-ms of asynchrony t 31 = 1.01 , P = 0 . 159 , d = 0.18
+  statistics:
+  - test: one-sided one-sample t-test
+    statistic: t(31) = 1.01, d = 0.18
+    p: 0.159
+    n: 32 participants
+  criterion: A claim of absence, judged on the paper's test, a one-sided one-sample t-test of the
+    18 ms d' against 0 at alpha 0.05. Reproduced when p >= 0.05, not reproduced when p < 0.05; t,
+    d and BF+0 (Cauchy width 0.707) are reported either way.
+- id: exp1-metad-increases
+  statement: In Experiment 1, perceptual awareness sensitivity (meta-d') increases with
+    visuotactile asynchrony from 18 to 150 ms (F(4, 124) = 10, p < 0.001, partial eta squared
+    0.244).
+  source: Results, Perceptual Awareness Is Sensitive to Body Ownership Discrimination Starting from
+    30 ms of Visuotactile Asynchrony, paragraph 1; Figure 2D
+  quote: We found that perceptual awareness sensitivity significantly increased across degrees of
+    visuotactile asynchrony in the 18 to 150 ms range (repeated-measures ANOVA) F ( 4 , 124 ) = 10
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(4, 124) = 10, partial eta squared = 0.244
+    p: 0.001
+    p_relation: "<"
+    n: 32 participants
+  expected:
+  - quantity: F of the asynchrony effect on meta-d'
+    value: 10
+    tolerance: 1.0
+  - quantity: partial eta squared of the asynchrony effect on meta-d'
+    value: 0.244
+    tolerance: 0.0244
+  criterion: meta-d' per participant and asynchrony by maximum likelihood from the 2AFC choices and
+    3-point PAS ratings (Maniscalco and Lau, as the SI Methods cite; fit padding none or the
+    toolbox default, opening comment). A one-way repeated-measures ANOVA over the five
+    asynchronies with Greenhouse-Geisser correction when needed. Reproduced when p < 0.001 and F
+    and partial eta squared are within tolerance under a reading; partially reproduced when p <
+    0.001 only.
+- id: exp1-metad-above-chance-from-31ms
+  statement: In Experiment 1, meta-d' is above zero at 31, 52, 88 and 150 ms of asynchrony (at 31
+    ms t(31) = 2.82, p = 0.004, d = 0.5), with Bayes factors above 10 except at 52 ms (BF+0 =
+    4.5).
+  source: Results, Perceptual Awareness Is Sensitive to Body Ownership Discrimination Starting from
+    30 ms of Visuotactile Asynchrony, paragraph 1; Figure 2D to 2F
+  quote: Crucially, perceptual awareness sensitivity was above-chance from 31-ms of visuotactile
+    asynchrony t 31 = 2.82 , P = 0 . 004 , d = 0.5 ... (all BF +0 > 10, except for the 52-ms
+    condition which yielded BF +0 = 4.5
+  statistics:
+  - about: meta-d' at 31 ms against zero
+    test: one-sided one-sample t-test
+    statistic: t(31) = 2.82, d = 0.5
+    p: 0.004
+    n: 32 participants
+  expected:
+  - quantity: t of meta-d' against zero at 31 ms
+    value: 2.82
+    tolerance: 0.282
+  - quantity: Cohen's d of meta-d' against zero at 31 ms
+    value: 0.5
+    tolerance: 0.05
+  - quantity: BF+0 of meta-d' at 52 ms
+    value: 4.5
+    tolerance: 0.45
+  criterion: Per asynchrony, a one-sided one-sample t-test of meta-d' against 0 and a one-sided
+    Bayesian t-test (Cauchy width 0.707). Reproduced when p < 0.05 at each of 31, 52, 88 and 150
+    ms and the 31 ms t and d are within tolerance. The Bayes factors are reported against the
+    text and Fig. 2F (31 ms 6.8 to 11.6, 52 ms 2.18 to 4.53, 88 ms 7,684 to 8,368, 150 ms 726 to
+    859 across priors); since the text's "above 10" and Fig. 2F disagree for 31 ms, the Bayes
+    factors decide partial reproduction only, when the t-tests hold but the 52 ms BF+0 is out of
+    tolerance.
+- id: exp1-metad-chance-at-18ms
+  statement: In Experiment 1, meta-d' at 18 ms of asynchrony does not differ from zero (t(31) =
+    -0.346, p = 0.634, d = -0.06).
+  source: Results, Perceptual Awareness Is Sensitive to Body Ownership Discrimination Starting from
+    30 ms of Visuotactile Asynchrony, paragraph 1; Figure 2D
+  quote: but not at 18-ms of asynchrony t 31 = - 0.346 , P = 0 . 634 , d = - 0.06
+  statistics:
+  - test: one-sided one-sample t-test
+    statistic: t(31) = -0.346, d = -0.06
+    p: 0.634
+    n: 32 participants
+  criterion: A claim of absence, judged on the paper's one-sided one-sample t-test of the 18 ms
+    meta-d' against 0 at alpha 0.05. Reproduced when p >= 0.05, not reproduced when p < 0.05; t
+    and d reported either way.
+- id: exp1-table-s2-means
+  statement: Experiment 1 mean d' at 18, 31, 52, 88 and 150 ms is 0.065, 0.268, 0.449, 0.941 and
+    1.535, and mean meta-d' is -0.026, 0.240, 0.244, 0.573 and 0.766.
+  source: SI Appendix, Table S2
+  inferred: Numbers from Table S2 (means and SDs of d', meta-d' and M-ratio by asynchrony, from the
+    maximum likelihood type-2 SDT fit); no sentence states them.
+  expected:
+  - quantity: mean d' at 18 ms
+    value: 0.065
+    tolerance: 0.0065
+  - quantity: mean d' at 31 ms
+    value: 0.268
+    tolerance: 0.0268
+  - quantity: mean d' at 52 ms
+    value: 0.449
+    tolerance: 0.0449
+  - quantity: mean d' at 88 ms
+    value: 0.941
+    tolerance: 0.0941
+  - quantity: mean d' at 150 ms
+    value: 1.535
+    tolerance: 0.1535
+  - quantity: mean meta-d' at 18 ms
+    value: -0.026
+    tolerance: 0.0026
+  - quantity: mean meta-d' at 31 ms
+    value: 0.240
+    tolerance: 0.024
+  - quantity: mean meta-d' at 52 ms
+    value: 0.244
+    tolerance: 0.0244
+  - quantity: mean meta-d' at 88 ms
+    value: 0.573
+    tolerance: 0.0573
+  - quantity: mean meta-d' at 150 ms
+    value: 0.766
+    tolerance: 0.0766
+  criterion: Tolerances are 10% of each mean; the SDs of Table S2 (d' 0.365, 0.317, 0.353, 0.559,
+    0.871; meta-d' 0.433, 0.481, 0.604, 0.587, 0.930) are the spread of participants, not an
+    uncertainty of the mean, and are reported against the values found, not counted. The d' can be (a) the maximum
+    likelihood fit's d', Z(H) - Z(FA), as the table note says, or (b) the Methods' 2AFC d', with
+    the 1/sqrt 2; each with edge correction a or b, and meta-d' with fit padding none or the
+    toolbox default (opening comment). Reproduced when at least 8 of the 10 means are within
+    tolerance under one reading; partially reproduced for 5 to 7; not reproduced below 5.
+- id: exp1-table-s2-mratio
+  statement: Experiment 1 mean single-subject M-ratio (maximum likelihood) at 18, 31, 52, 88 and
+    150 ms is -0.518, 0.365, 0.829, 0.633 and 0.638, with SDs of 2.194, 3.086, 2.33, 0.639 and 0.775.
+  source: SI Appendix, Table S2
+  inferred: Numbers from Table S2; no sentence states them. The table note says these estimates are
+    noisy and that the hierarchical model was used for the M-ratio hypotheses.
+  expected:
+  - quantity: mean M-ratio at 18 ms
+    value: -0.518
+    tolerance: 0.0518
+  - quantity: mean M-ratio at 31 ms
+    value: 0.365
+    tolerance: 0.0365
+  - quantity: mean M-ratio at 52 ms
+    value: 0.829
+    tolerance: 0.0829
+  - quantity: mean M-ratio at 88 ms
+    value: 0.633
+    tolerance: 0.0633
+  - quantity: mean M-ratio at 150 ms
+    value: 0.638
+    tolerance: 0.0638
+  criterion: M-ratio per participant and asynchrony as meta-d'/d' of the maximum likelihood fit,
+    averaged over participants. Ratios with a d' near zero dominate these means, so the values
+    depend strongly on the edge correction and fit padding; every reading of the opening comment
+    is run. Reproduced when at least 4 of 5 means are within tolerance under one reading;
+    partially reproduced for 2 or 3.
+- id: exp1-mratio-constant
+  statement: In Experiment 1, perceptual awareness efficiency (M-ratio, hierarchical Bayesian
+    estimate) does not differ between asynchronies; all pairwise comparisons of the group
+    posteriors (31 against 18 ms, 52 against 31 ms, and so on) have 95% HDIs including zero.
+  source: Results, The Proportion of Body Ownership Information that Reaches Conscious Awareness Is
+    Constant Across Visuotactile Asynchronies, paragraph 1; Figure 2G and 2H
+  quote: Consistent with this, we found that all pairwise comparisons between asynchrony conditions
+    (31 ms vs. 18 ms, 52 ms vs. 31 ms, and so on) encompassed zero
+  criterion: A claim of absence, judged on the paper's test. HMeta-d hierarchical fit (JAGS, three
+    chains of 10,000 iterations, 1,000 burn-in; SI Methods), group-level log M-ratio per
+    asynchrony, under reading a (separate fit per condition) or b (one repeated-measures fit) of
+    the opening comment. Reproduced when the 95% HDI of the difference includes zero for every
+    pair of adjacent asynchronies (the sequence the text gives, "31 ms vs. 18 ms, 52 ms vs. 31
+    ms, and so on"; Fig. 2H was not seen as an image); not reproduced when any excludes zero. The other pairs, and the posterior means, are reported. Because the outcome of an
+    absence claim rests on the paper's test and the fit structure is open, both readings are run
+    and the outcome is marked as resting on the reading adopted when they differ.
+- id: exp1-mratio-bayes-anova
+  statement: In Experiment 1, a Bayesian one-way ANOVA on single-subject M-ratios supports no
+    difference between asynchronies (BF01 = 6.199).
+  source: Results, The Proportion of Body Ownership Information that Reaches Conscious Awareness Is
+    Constant Across Visuotactile Asynchronies, paragraph 1
+  quote: A Bayesian one-way ANOVA on the single-subject M-ratio indices supported the observed null
+    difference between asynchronies ( BF 01 = 6.199)
+  expected:
+  - quantity: BF01 of asynchrony on single-subject M-ratio
+    value: 6.199
+    tolerance: 0.62
+  criterion: Single-subject M-ratio as meta-d'/d' of the maximum likelihood fit (Table S2's
+    values); a Bayesian repeated-measures ANOVA with r scale 0.5 for the fixed effect and 1 for
+    the random participant effect (SI Methods, Statistical analyses).
+    Reproduced when BF01 is within tolerance under a reading of the opening comment; partially
+    reproduced when BF01 > 3 (moderate evidence for the null) but out of tolerance; not
+    reproduced when BF01 <= 3.
+- id: exp1-bias-left
+  statement: In Experiment 1, the rubber hand bias does not vary across asynchronies (F(4, 124) =
+    0.375, p = 0.826) and is above zero at every asynchrony (all p < 0.004), favouring the left
+    rubber hand, nearer the body midline.
+  source: SI Appendix, Figure S1A
+  quote: Rubber hand bias did not vary significantly across degrees of visuotactile asynchrony
+    (F(4, 124) = 0.375, p= .826), but it was significantly above zero with all degrees of
+    visuotactile asynchrony (all p < 0.004)
+  statistics:
+  - about: asynchrony effect on bias
+    test: repeated-measures ANOVA
+    statistic: F(4, 124) = 0.375
+    p: 0.826
+  - about: bias against zero at each asynchrony
+    test: one-sample t-test
+    p: 0.004
+    p_relation: "<"
+  criterion: C = -(1/2)(Z(H) + Z(FA)) per participant and asynchrony (Methods), positive toward the
+    left hand. The absence of variation is judged on a one-way repeated-measures ANOVA at alpha
+    0.05 (reproduced when p >= 0.05). The above-zero part holds when a one-sample t-test against 0
+    gives p < 0.05 at all five asynchronies with positive means. Reproduced when both parts hold;
+    partially reproduced when one does. The sidedness of the bias t-test is not stated (opening
+    comment); both readings, one-sided (above zero) and two-sided, are run, and the outcome is
+    marked as resting on the reading when they differ.
+- id: exp1-pas-bias-none
+  statement: In Experiment 1, the PAS (metacognitive) bias does not vary across asynchronies
+    (F(2.28, 70.53) = 2.34, p = 0.091) and does not differ from zero at any asynchrony (all p >
+    0.057).
+  source: SI Appendix, Figure S1B
+  quote: Metacognitive bias did not vary significantly across degrees of visuotactile asynchrony
+    (F(2.28, 70.53) = 2.34, p= .091). PAS report bias did not depart significantly from zero with
+    any degrees of visuotactile asynchrony (all p > 0.057)
+  statistics:
+  - about: asynchrony effect on PAS bias
+    test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.28, 70.53) = 2.34
+    p: 0.091
+  - about: PAS bias against zero at each asynchrony
+    test: one-sample t-test
+    p: 0.057
+    p_relation: ">"
+  criterion: A claim of absence, judged on the paper's tests at alpha 0.05. Metacognitive bias from
+    the maximum likelihood type-2 fit (SI Methods); the Methods do not define it further, so the
+    fit's type-2 criterion bias is used, and the two candidate definitions the meta-d' toolbox
+    gives (mean type-2 criterion and the type-2 criteria relative to the type-1 criterion) are
+    run. Reproduced when the repeated-measures ANOVA and all five t-tests against 0 give p >= 0.05;
+    not reproduced when any is significant. The sidedness of the t-tests is not stated (opening
+    comment); one-sided and two-sided are both run, and the outcome is marked as resting on the
+    reading when they differ.
+- id: ce1-dprime-chance
+  statement: With rubber hands rotated 90 degrees (Control Experiment 1), body ownership d' does
+    not vary with asynchrony (F(4, 124) = 0.03, p = 0.99) and never departs from chance (all p >
+    0.329, all BF+0 < 0.27).
+  source: Results, Control Experiment 1 Validates that the Psychophysical Findings Are Driven by
+    Body Ownership Processing, paragraph 1; SI Appendix, Figure S2A to S2C
+  quote: As expected, we found that body ownership sensitivity was unaffected by the degree of
+    asynchrony F ( 4 , 124 ) = 0.03 , P = 0 . 99 , η p 2 = 0 and that it never departed from chance
+    (all P > 0.329; all BF +0 < 0.27
+  statistics:
+  - about: asynchrony effect on d'
+    test: repeated-measures ANOVA
+    statistic: F(4, 124) = 0.03, partial eta squared = 0
+    p: 0.99
+    n: 32 participants
+  - about: d' against zero at each asynchrony
+    test: one-sided one-sample t-test
+    p: 0.329
+    p_relation: ">"
+  criterion: A claim of absence, judged on the paper's tests. d' as in Experiment 1. Reproduced when
+    the repeated-measures ANOVA gives p >= 0.05 and no one-sided one-sample t-test against 0 gives
+    p < 0.05; not reproduced otherwise. The BF+0 values (Cauchy width 0.707) are reported against
+    the bound 0.27.
+- id: ce1-pas-unclear
+  statement: With rotated rubber hands, PAS ratings show an overwhelming preference for "unclear"
+    (1) at every asynchrony.
+  source: Results, Control Experiment 1 Validates that the Psychophysical Findings Are Driven by
+    Body Ownership Processing, paragraph 1; SI Appendix, Figure S2D
+  quote: Notably, perceptual awareness reports across all degrees of visuotactile asynchrony
+    conditions exhibited an overwhelming preference for "unclear feeling" (1 on the PAS
+  criterion: Fig. S2D plots the mean number of ratings of each PAS level per asynchrony. The paper
+    sets no threshold for "overwhelming". Readings, (a) the mean count of rating 1 exceeds those of
+    2 and of 3 at every asynchrony; (b) rating 1 is more than half of all ratings at every
+    asynchrony. Reproduced when the result holds under a reading; the proportions of each rating
+    are reported per asynchrony.
+- id: ce2-simultaneity-dprime
+  statement: In Control Experiment 2 (wooden blocks, simultaneity task), visuotactile simultaneity
+    sensitivity increases with asynchrony (F(2.12, 65.621) = 36.512, p < 0.001, partial eta squared
+    0.541) and is above zero at every asynchrony (all t(31) > 2.58, all p < 0.007; BF+0 at 18 ms
+    6.224).
+  source: Results, Control Experiment 2 Confirms that Conscious Access Findings Are Specific to Body
+    Ownership, paragraph 1; Figure 3A to 3C
+  quote: We found that visuotactile simultaneity sensitivity increased across visuotactile
+    asynchronies ( F (2.12, 65.621) = 36.512, P < 0.001, ηp 2 = 0.541), showing above-chance
+    sensitivity at all asynchronies all t 31 > 2.58 , all P < 0 . 007
+  statistics:
+  - about: asynchrony effect on simultaneity d'
+    test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.12, 65.621) = 36.512, partial eta squared = 0.541
+    p: 0.001
+    p_relation: "<"
+    n: 32 participants
+  - about: simultaneity d' against zero at each asynchrony
+    test: one-sided one-sample t-test
+    statistic: all t(31) > 2.58
+    p: 0.007
+    p_relation: "<"
+  expected:
+  - quantity: F of the asynchrony effect on simultaneity d'
+    value: 36.512
+    tolerance: 3.65
+  - quantity: partial eta squared of the asynchrony effect
+    value: 0.541
+    tolerance: 0.0541
+  - quantity: BF+0 of simultaneity d' at 18 ms
+    value: 6.224
+    tolerance: 0.622
+  criterion: d' as in Experiment 1, a hit being the choice of the right block when it was
+    synchronous. Reproduced when the ANOVA gives p < 0.001 with F and partial eta squared within
+    tolerance, and every one-sided t-test against 0 gives p < 0.05 with t > 2.58; partially
+    reproduced when the ANOVA and t-tests are significant but values miss tolerance. BF+0 at 18 ms
+    is reported against 6.224 (Fig. 3C gives 3.96 to 7.4 over priors).
+- id: ce2-metad-flat
+  statement: In Control Experiment 2, perceptual awareness sensitivity does not vary significantly
+    with asynchrony (F(2.44, 75.67) = 2.125, p = 0.116, partial eta squared 0.064).
+  source: Results, Control Experiment 2 Confirms that Conscious Access Findings Are Specific to Body
+    Ownership, paragraph 1; Figure 3D
+  quote: Perceptual awareness sensitivity did not vary significantly across visuotactile
+    asynchronies F ( 2.44 , 75.67 ) = 2.125 , P = 0 . 116 , η p 2 = 0.064
+  statistics:
+  - test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.44, 75.67) = 2.125, partial eta squared = 0.064
+    p: 0.116
+    n: 32 participants
+  criterion: A claim of absence, judged on the paper's repeated-measures ANOVA (Greenhouse-Geisser
+    when Mauchly's test is significant) on maximum likelihood meta-d' at alpha 0.05. Reproduced
+    when p >= 0.05; not reproduced when p < 0.05; F and partial eta squared reported either way.
+- id: ce2-metad-above-chance-52-88
+  statement: In Control Experiment 2, meta-d' is above zero only at 52 ms (t(31) = 1.72, p = 0.048)
+    and 88 ms (t(31) = 2.206, p = 0.017), not at 18, 31 or 150 ms (150 ms p = 0.059).
+  source: Results, Control Experiment 2 Confirms that Conscious Access Findings Are Specific to Body
+    Ownership, paragraph 1; Figure 3D legend
+  quote: showing above-chance sensitivity only at 52 ( t (31) = 1.72, P = 0.048, ( d = (0.303) and
+    88 ms of asynchrony ( t (31) = 2.206, P = 0.017
+  statistics:
+  - about: meta-d' at 52 ms against zero
+    test: one-sided one-sample t-test
+    statistic: t(31) = 1.72, d = 0.303
+    p: 0.048
+  - about: meta-d' at 88 ms against zero
+    test: one-sided one-sample t-test
+    statistic: t(31) = 2.206, d = 0.183
+    p: 0.017
+  - about: meta-d' at 150 ms against zero
+    test: one-sided one-sample t-test
+    p: 0.059
+  expected:
+  - quantity: t of meta-d' at 52 ms
+    value: 1.72
+    tolerance: 0.172
+  - quantity: t of meta-d' at 88 ms
+    value: 2.206
+    tolerance: 0.221
+  criterion: One-sided one-sample t-tests of meta-d' against 0 per asynchrony at alpha 0.05.
+    Reproduced when p < 0.05 at 52 and 88 ms and p >= 0.05 at 18, 31 and 150 ms, with both t
+    within tolerance; partially reproduced when the pattern of significance holds with t out of
+    tolerance, or when it differs at one asynchrony only (the 52 and 150 ms p-values are near
+    0.05). The printed d = 0.183 at 88 ms does not follow from t(31) = 2.206 and is not matched.
+- id: ce2-mratio-88-above-52
+  statement: In Control Experiment 2, M-ratio is credibly higher at 88 ms than at 52 ms (95%
+    credible interval of the difference excludes zero), and no other pair of asynchronies differs.
+  source: Results, Control Experiment 2 Confirms that Conscious Access Findings Are Specific to Body
+    Ownership, paragraph 1; Figure 3G and 3H
+  quote: Perceptual awareness efficiency varied between 52 and 88 ms of visuotactile asynchrony,
+    with a credibly higher M-ratio for the latter
+  criterion: HMeta-d hierarchical fit as in Experiment 1 (reading a or b of the opening comment).
+    Reproduced when the 95% HDI of the difference of group log M-ratio, 88 minus 52 ms, lies above
+    zero and the HDIs of the other adjacent pairs (18 to 31, 31 to 52, 88 to 150 ms, as in
+    Experiment 1; Fig. 3H was not seen as an image, and its legend says "No other comparisons
+    showed credible differences") include zero; partially reproduced when the 88 against 52 ms difference holds and another pair also
+    excludes zero.
+- id: exp1-vs-ce2-mratio
+  statement: Perceptual awareness efficiency is higher for body ownership (Experiment 1) than for
+    visuotactile simultaneity (Control Experiment 2) (mixed ANOVA, experiment effect F(1, 62) =
+    5.33, p = 0.024, partial eta squared 0.079).
+  source: Results, Control Experiment 2 Confirms that Conscious Access Findings Are Specific to Body
+    Ownership, paragraph 1; SI Appendix, Figure S3C
+  quote: Importantly, perceptual awareness efficiency was significantly higher for body ownership
+    (Experiment 1) than for visuotactile simultaneity (Control Experiment 2; SI Appendix , Fig. S3 ).
+    A mixed repeated-measures ANOVA revealed a significant main effect of the experiment F ( 1 , 62
+    ) = 5.33 , P = 0 . 024 , η p 2 = 0.079
+  statistics:
+  - about: experiment effect on M-ratio
+    test: mixed repeated-measures ANOVA
+    statistic: F(1, 62) = 5.33, partial eta squared = 0.079
+    p: 0.024
+    n: 32 and 32 participants
+  - about: asynchrony effect on M-ratio
+    test: mixed repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.45, 151.95) = 3.25, partial eta squared = 0.05
+    p: 0.032
+  expected:
+  - quantity: F of the experiment effect on M-ratio
+    value: 5.33
+    tolerance: 0.533
+  - quantity: partial eta squared of the experiment effect
+    value: 0.079
+    tolerance: 0.0079
+  criterion: Single-subject M-ratio from the maximum likelihood type-1 and type-2 fit (Fig. S3
+    legend); a mixed ANOVA with experiment between subjects and the five asynchronies within,
+    Greenhouse-Geisser corrected. Reproduced when the experiment effect has p < 0.05 with the
+    Experiment 1 mean higher and F and partial eta squared within tolerance under a reading of the
+    opening comment; partially reproduced when p < 0.05 and Experiment 1 is higher but the values
+    miss tolerance.
+- id: exp1-vs-ce2-dprime
+  statement: Visuotactile simultaneity sensitivity (Control Experiment 2) is higher than body
+    ownership sensitivity (Experiment 1) (experiment effect F(1, 62) = 8.1, p = 0.006), both rise
+    with asynchrony (F(2.23, 138.31) = 84.47, p < 0.001), and there is no interaction (F(4, 248) =
+    1.66, p = 0.16).
+  source: SI Appendix, Figure S3A
+  quote: A mixed repeated-measures ANOVA revealed a main effect of degree of asynchrony (F(2.23,
+    138.31) = 84.47, p< .001, ηp2 = 0.58), and a significant difference between body ownership
+    sensitivity (Experiment 1) and visuotactile simultaneity sensitivity (Control Experiment 2),
+    (F(1, 62) = 8.1, p= .006, ηp2 = 0.116). No interaction was observed (F(4, 248) = 1.66, p= .16
+  statistics:
+  - about: experiment effect on d'
+    test: mixed repeated-measures ANOVA
+    statistic: F(1, 62) = 8.1, partial eta squared = 0.116
+    p: 0.006
+  - about: asynchrony effect on d'
+    test: mixed repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.23, 138.31) = 84.47, partial eta squared = 0.58
+    p: 0.001
+    p_relation: "<"
+  - about: experiment by asynchrony interaction
+    test: mixed repeated-measures ANOVA
+    statistic: F(4, 248) = 1.66
+    p: 0.16
+  expected:
+  - quantity: F of the experiment effect on d'
+    value: 8.1
+    tolerance: 0.81
+  criterion: d' from the maximum likelihood fit (Fig. S3 legend) per participant and asynchrony; a
+    mixed ANOVA, experiment between and asynchrony within. The direction, Control Experiment 2
+    higher, is read from the Fig. S3A plot; no sentence states it. Reproduced when the experiment
+    effect has p < 0.05 with Control Experiment 2 higher, F within tolerance, the asynchrony effect
+    p < 0.001, and the interaction p >= 0.05; partially reproduced when the experiment effect and
+    direction hold and another part fails.
+- id: exp1-vs-ce2-metad-same
+  statement: Perceptual awareness sensitivity does not differ between Experiment 1 and Control
+    Experiment 2 (F(1, 62) = 0.011, p = 0.918), while it rises with asynchrony (F(2.53, 156.76) =
+    7.961, p < 0.001).
+  source: SI Appendix, Figure S3B
+  quote: A mixed repeated-measures ANOVA showed a main effect of degree of asynchrony (F(2.53,
+    156.76) = 7.961, p< .001, ηp2 = 0.114), but no difference between Experiment 1 and Control
+    Experiment 2 (F(1, 62) = 0.011, p= .918
+  statistics:
+  - about: experiment effect on meta-d'
+    test: mixed repeated-measures ANOVA
+    statistic: F(1, 62) = 0.011, partial eta squared = 0
+    p: 0.918
+  - about: asynchrony effect on meta-d'
+    test: mixed repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.53, 156.76) = 7.961, partial eta squared = 0.114
+    p: 0.001
+    p_relation: "<"
+  criterion: The absence of an experiment effect is judged on the paper's mixed ANOVA on maximum
+    likelihood meta-d' at alpha 0.05 (reproduced when p >= 0.05, with the effect size reported);
+    the asynchrony effect must also give p < 0.001 for full reproduction, else partial.
+- id: exp2-dprime-touches
+  statement: In Experiment 2, body ownership d' increases with the number of touches (3, 6, 9;
+    F(1.615, 69.442) = 22.323, p < 0.001, partial eta squared 0.342), the increase being
+    significant between three and six touches.
+  source: Results, A Close Relationship Holds Between Body Ownership and Perceptual Awareness as the
+    RHI Emerges, paragraph 1; Figure 4A; SI Appendix, Figure S4F
+  quote: As expected, using a repeated-measures ANOVA, we found that body ownership sensitivity
+    significantly increased with the number of touches F ( 1.615 , 69.442 ) = 22.323 , P < 0 . 001
+    , η p 2 = 0 . 342
+  statistics:
+  - test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(1.615, 69.442) = 22.323, partial eta squared = 0.342
+    p: 0.001
+    p_relation: "<"
+    n: 44 participants
+  expected:
+  - quantity: F of the touch effect on d'
+    value: 22.323
+    tolerance: 2.23
+  - quantity: partial eta squared of the touch effect on d'
+    value: 0.342
+    tolerance: 0.0342
+  criterion: d' per participant, touch level and asynchrony as in Experiment 1; a two-way
+    repeated-measures ANOVA (touches 3 by asynchrony 4), Greenhouse-Geisser corrected when needed
+    (Methods, Experiment 2, Analyses). Reproduced when the touch effect has p < 0.001 with F and
+    partial eta squared within tolerance, and the three against six touch post hoc comparison is
+    significant at p < 0.05 with six higher (post hoc reading a or b of the opening comment);
+    partially reproduced when the main effect holds but values or the post hoc miss.
+- id: exp2-dprime-asynchrony
+  statement: In Experiment 2, body ownership d' increases with asynchrony (F(1.955, 84.044) =
+    43.179, p < 0.001, partial eta squared 0.501), replicating Experiment 1.
+  source: Results, A Close Relationship Holds Between Body Ownership and Perceptual Awareness as the
+    RHI Emerges, paragraph 1; SI Appendix, Figure S4A to S4D
+  quote: We also replicated the Experiment 1's finding that body ownership sensitivity
+    significantly increased across degrees of visuotactile asynchrony ( F (1.955, 84.044) = 43.179,
+    P < 0.001, ηp 2 = 0.501)
+  statistics:
+  - test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(1.955, 84.044) = 43.179, partial eta squared = 0.501
+    p: 0.001
+    p_relation: "<"
+    n: 44 participants
+  expected:
+  - quantity: F of the asynchrony effect on d'
+    value: 43.179
+    tolerance: 4.32
+  - quantity: partial eta squared of the asynchrony effect on d'
+    value: 0.501
+    tolerance: 0.0501
+  criterion: The asynchrony effect of the two-way repeated-measures ANOVA of exp2-dprime-touches.
+    Reproduced when p < 0.001 with F and partial eta squared within tolerance; partially reproduced
+    when p < 0.001 only.
+- id: exp2-dprime-no-interaction
+  statement: In Experiment 2, there is no interaction between number of touches and asynchrony on
+    body ownership d' (F(6, 258) = 1.631, p = 0.139).
+  source: Results, A Close Relationship Holds Between Body Ownership and Perceptual Awareness as the
+    RHI Emerges, paragraph 1
+  quote: There was no interaction between the number of touches and the degree of visuotactile
+    asynchrony ( F ( 6 , 258 ) = 1.631 , P = 0 . 139 , η p 2 = 0 . 037 )
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(6, 258) = 1.631, partial eta squared = 0.037
+    p: 0.139
+    n: 44 participants
+  criterion: A claim of absence, judged on the interaction term of the paper's two-way
+    repeated-measures ANOVA at alpha 0.05 (uncorrected degrees of freedom, as printed; the
+    Greenhouse-Geisser p is reported as a variant). Reproduced when p >= 0.05; not reproduced when
+    p < 0.05.
+- id: exp2-metad-touches
+  statement: In Experiment 2, meta-d' increases with the number of touches (F(2, 86) = 4.02, p =
+    0.018, partial eta squared 0.089), being higher for six than for three touches.
+  source: Results, A Close Relationship Holds Between Body Ownership and Perceptual Awareness as the
+    RHI Emerges, paragraph 1; Figure 4D; SI Appendix, Figure S4K
+  quote: Notably, perceptual awareness sensitivity also significantly increases with the number of
+    touches ( F ( 2 , 86 ) = 4.02 , P = 0 . 018 , η p 2 = 0 . 089 )
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(2, 86) = 4.02, partial eta squared = 0.089
+    p: 0.018
+    n: 44 participants
+  expected:
+  - quantity: F of the touch effect on meta-d'
+    value: 4.02
+    tolerance: 0.402
+  - quantity: partial eta squared of the touch effect on meta-d'
+    value: 0.089
+    tolerance: 0.0089
+  criterion: meta-d' per participant, touch level and asynchrony by maximum likelihood; two-way
+    repeated-measures ANOVA. Reproduced when the touch effect has p < 0.05 with F and partial eta
+    squared within tolerance and the six against three touch post hoc comparison is significant
+    with six higher (reading a or b of the opening comment); partially reproduced when the main
+    effect is significant but the post hoc or values miss. The Fig. S4K plot shows nine touches
+    lower than six; no test of that pair is claimed.
+- id: exp2-metad-asynchrony
+  statement: In Experiment 2, meta-d' increases with asynchrony (F(2.22, 86.95) = 22, p < 0.001,
+    partial eta squared 0.339).
+  source: Results, A Close Relationship Holds Between Body Ownership and Perceptual Awareness as the
+    RHI Emerges, paragraph 1; SI Appendix, Figure S4G to S4J
+  quote: We also found that perceptual awareness sensitivity significantly increased across degrees
+    of visuotactile asynchrony ( F ( 2 . 22 , 86 . 95 ) = 22 , P < 0 . 001 , η p 2 = 0 . 339 )
+  statistics:
+  - test: repeated-measures ANOVA, Greenhouse-Geisser corrected
+    statistic: F(2.22, 86.95) = 22, partial eta squared = 0.339
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: F of the asynchrony effect on meta-d'
+    value: 22
+    tolerance: 2.2
+  - quantity: partial eta squared of the asynchrony effect on meta-d'
+    value: 0.339
+    tolerance: 0.0339
+  criterion: The asynchrony effect of the two-way repeated-measures ANOVA on meta-d'. Reproduced
+    when p < 0.001 with F and partial eta squared within tolerance; partially reproduced when p <
+    0.001 only. The printed degrees of freedom do not fit 44 participants (opening comment); the
+    number of participants entering the test is reported.
+- id: exp2-metad-no-interaction
+  statement: In Experiment 2, there is no interaction between number of touches and asynchrony on
+    meta-d' (F(6, 258) = 1.027, p = 0.408).
+  source: Results, A Close Relationship Holds Between Body Ownership and Perceptual Awareness as the
+    RHI Emerges, paragraph 1
+  quote: we did not find an interaction between number of touches and degree of visuotactile
+    asynchrony ( F ( 6 , 258 ) = 1.027 , P = 0 . 408 , η p 2 = 0 . 023 )
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(6, 258) = 1.027, partial eta squared = 0.023
+    p: 0.408
+    n: 44 participants
+  criterion: A claim of absence, judged on the interaction term of the paper's two-way
+    repeated-measures ANOVA on meta-d' at alpha 0.05. Reproduced when p >= 0.05; not reproduced
+    when p < 0.05.
+- id: exp2-above-zero-each-touch
+  statement: In Experiment 2, both d' and meta-d' are above zero with three, six and nine touches.
+  source: Figure 4A and 4D legends
+  quote: Body ownership d′ was significantly above zero with three, six, and nine touches ...
+    Perceptual awareness meta-d′ was significantly above zero with three, six, and nine touches
+  statistics:
+  - test: one-sided one-sample t-test
+    p: 0.05
+    p_relation: "<"
+  criterion: Per touch level, one-sided one-sample t-tests of d' and of meta-d' against 0 at alpha
+    0.05. The per-touch values are (a) computed from all trials of a touch level pooled over the
+    four asynchronies, or (b) the mean of the four per-asynchrony values (opening comment).
+    Reproduced when all six tests are significant under a reading; partially reproduced for four
+    or five.
+- id: exp2-mratio-touches-constant
+  statement: In Experiment 2, M-ratio does not differ between three, six and nine touches (all 95%
+    HDIs of pairwise differences include zero; Bayesian ANOVA BF01 = 5.87).
+  source: Results, The Proportion of Body Ownership Information Accessed by Perceptual Awareness Is
+    Constant Across Varying Levels of Evidence Accumulation, paragraph 1; Figure 4G and 4H
+  quote: The posterior distribution of M-ratio did not vary across touch number conditions ( Fig. 4 G
+    ), nor were there significant differences between pairs of touch conditions ( Fig. 4 H ), as all
+    95% HDIs encompassed zero. A Bayesian one-way ANOVA on the single-subject M-ratio indices
+    supported the observed null difference across touch number conditions ( BF 01 = 5.87)
+  expected:
+  - quantity: BF01 of number of touches on single-subject M-ratio
+    value: 5.87
+    tolerance: 0.587
+  criterion: A claim of absence for the HDI part, judged on the paper's test. HMeta-d fit with the
+    touch levels as conditions (trials pooled over asynchronies, a pooling the paper does not
+    state; opening comment), reading a or b of the opening comment; reproduced when the 95% HDI of every pairwise difference of group log M-ratio
+    includes zero, not reproduced when any excludes it. The Bayesian repeated-measures ANOVA on
+    single-subject maximum likelihood M-ratio (r scale 0.5 fixed, 1 random) must give BF01 within
+    tolerance for full reproduction; BF01 > 3 out of tolerance gives partial reproduction.
+- id: exp2-mratio-asynchrony-constant
+  statement: In Experiment 2, M-ratio does not differ between asynchronies (18, 36, 72 and 144 ms);
+    no pairwise 95% HDI excludes zero.
+  source: Results, The Proportion of Body Ownership Information Accessed by Perceptual Awareness Is
+    Constant Across Varying Levels of Evidence Accumulation, paragraph 1; SI Appendix, Figure S4L
+    and S4M
+  quote: The posterior distribution of M-ratio did not vary across degrees of visuotactile asynchrony
+    ( SI Appendix , Fig. S4 L ), and no differences were observed between pairs of asynchrony
+    conditions
+  criterion: A claim of absence, judged on the paper's test. HMeta-d fit with the asynchronies as
+    conditions (trials pooled over touch levels, a pooling the paper does not state; opening
+    comment), reading a or b of the opening comment. Reproduced
+    when the 95% HDI of the difference of group log M-ratio includes zero for each adjacent pair
+    (18 against 36, 36 against 72, 72 against 144 ms; Fig. S4M); not reproduced when any excludes
+    zero.
+- id: exp3-drift-increases
+  statement: In Experiment 3, the HDDM drift rate of body ownership discrimination increases with
+    asynchrony.
+  source: Results, Multisensory Evidence Accumulates for Body Ownership and Perceptual Awareness at
+    Equivalent Rates, paragraph 2; Figure 5B
+  quote: we found that the rate of multisensory evidence accumulation (drift rate based on Type 1
+    response time) increased with greater degrees of visuotactile asynchrony difference between the
+    two rubber hands
+  criterion: Hierarchical DDM (HDDM; Methods, Drift diffusion modeling) on the 2AFC choices and
+    decision response times (first touch to response) of the 65 participants, drift and boundary
+    depending on asynchrony, starting point and non-decision time estimated, 20,000 samples with
+    1,000 burn-in, Gelman-Rubin R-hat < 1.02. Coding (accuracy or stimulus coding) is open
+    (opening comment) and both are run. Reproduced when the group posterior mean drift rises
+    monotonically from 18 to 144 ms and the posterior of the 144 minus 18 ms difference has more
+    than 95% of its mass above zero; partially reproduced when that difference holds but the rise
+    is not monotonic.
+- id: exp3-boundary-increases
+  statement: In Experiment 3, the HDDM decision boundary increases slightly with asynchrony.
+  source: Results, Multisensory Evidence Accumulates for Body Ownership and Perceptual Awareness at
+    Equivalent Rates, paragraph 2; Figure 5C
+  quote: Additionally, we found a slight increase in the amount of multisensory evidence required to
+    make a discrimination decision (decision boundary) with higher asynchronies
+  criterion: The boundary parameter of the HDDM fit of exp3-drift-increases. The paper reports no
+    test, only that the posteriors increase. Reproduced when the group posterior mean boundary at
+    144 ms exceeds that at 18 ms and the posterior means do not fall from one asynchrony to the
+    next; partially reproduced when only the first holds. Fig. S5D reports that the v-ratio
+    implementation's boundary does not differ (F(3, 156) = 0.02, p = 0.9); that is reported here,
+    not tested as part of this claim.
+  depends_on:
+  - exp3-drift-increases
+- id: exp3-vratio-constant
+  statement: In Experiment 3, the v-ratio (perceptual awareness efficiency from evidence
+    accumulation) does not differ across asynchronies.
+  source: Results, Multisensory Evidence Accumulates for Body Ownership and Perceptual Awareness at
+    Equivalent Rates, paragraph 3; Figure 5D
+  quote: Importantly, no significant differences in v-ratio were found across levels of visuotactile
+    asynchrony ( Fig. 5 D )
+  criterion: A claim of absence. v-ratio per participant and asynchrony for the 41 participants
+    with post-decision times, by the method of Desender et al. (2022) that the paper cites, as
+    post-decision drift over decision drift (main-text definition; the SI's inverse is a variant).
+    The paper's test is an ANOVA over asynchrony (SI Methods, Statistical analyses), whose design
+    is open (opening comment, reading a or b). Reproduced when the ANOVA gives p >= 0.05; not
+    reproduced when p < 0.05. Group means and the effect size are reported either way.
+- id: exp3-vratio-drift-increases
+  statement: In Experiment 3, the drift rate from the v-ratio implementation increases with
+    asynchrony (F(3, 156) = 34.79, p < 0.001), with Tukey HSD differences between all pairs (all p <
+    0.002) except 18 against 36 ms (p = 0.52).
+  source: SI Appendix, Figure S5C
+  quote: A one-way ANOVA found a main effect of degree of asynchrony (F(3, 156) = 34.79, p< .001),
+    and post-hoc comparisons using Tukey HSD for multiple comparisons found differences between all
+    pairs of asynchronies (all p < 0.002), except for the comparison between 18 and 36 ms (p = 0.52)
+  statistics:
+  - about: asynchrony effect on drift rate
+    test: one-way ANOVA
+    statistic: F(3, 156) = 34.79
+    p: 0.001
+    p_relation: "<"
+  - about: pairwise asynchronies other than 18 against 36 ms
+    test: Tukey HSD
+    p: 0.002
+    p_relation: "<"
+  - about: 18 against 36 ms
+    test: Tukey HSD
+    p: 0.52
+  expected:
+  - quantity: F of the asynchrony effect on drift rate
+    value: 34.79
+    tolerance: 3.48
+  depends_on:
+  - exp3-vratio-constant
+  criterion: Decision drift per participant and asynchrony from the v-ratio fit; one-way ANOVA
+    (reading a or b of the opening comment) then Tukey HSD. Reproduced when the ANOVA gives p <
+    0.001 with F within tolerance under a reading (the printed 156 fits neither exactly; reading a
+    on 41 participants gives 160, reading b gives 120),
+    five of six Tukey pairs have p < 0.05 and 18 against 36 ms has p >= 0.05; partially reproduced
+    when the main effect holds and the pairwise pattern differs.
+- id: exp3-rt-no-asynchrony-effect
+  statement: In Experiment 3, neither decision response times (F(3, 120) = 0.646, p = 0.587) nor
+    post-decision response times (F(3, 176) = 1, p = 0.394) differ across asynchronies.
+  source: SI Appendix, Figure S5A and S5B
+  quote: A one-way ANOVA did not find an effect of degree of asynchrony (F(3, 120) = 0.646, p= .587)
+    ... A one-way ANOVA did not find an effect of degree of asynchrony (F(3, 176) = 1, p= .394)
+  statistics:
+  - about: decision response time
+    test: one-way ANOVA
+    statistic: F(3, 120) = 0.646
+    p: 0.587
+  - about: post-decision response time
+    test: one-way ANOVA
+    statistic: F(3, 176) = 1
+    p: 0.394
+  criterion: A claim of absence, judged on the paper's one-way ANOVAs at alpha 0.05 on the mean
+    response time per participant and asynchrony (SI Methods, Response time analysis; decision time
+    from the first touch to the 2AFC response, post-decision time from the 2AFC response to the
+    PAS). The printed 120 is a repeated-measures design on 41 participants, and 176 fits neither 65
+    nor 41, so the sample entering each test is open; decision times are run on all 65 and on the
+    41 with post-decision times, post-decision times on the 41, each between-groups (reading a) and
+    repeated measures (reading b). Reproduced when
+    p >= 0.05; not reproduced when p < 0.05. The SI Methods say a Kruskal-Wallis test replaces the
+    ANOVA when the Kolmogorov-Smirnov test rejects normality; it is shown as a variant.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, Experiment 3 ANOVAs. The header said the error degrees of freedom 120, 156 and 176 match no repeated-measures design on 65 or 41 participants; 120 is 3 x 40, a one-way repeated-measures design on 41. The note now gives what each value fits.
+  - exp3-rt-no-asynchrony-effect. Same error in the criterion; decision times are now also run on the 41 participants whose design the printed F(3, 120) fits.
+  - exp3-vratio-drift-increases. The criterion said reading a matches the printed F(3, 156); a between-groups ANOVA on 41 participants gives 160. Restated as fitting neither reading exactly.
+  - exp1-bias-left and exp1-pas-bias-none. The two criteria fixed the unstated sidedness of the bias t-tests in opposite ways (one-sided for one, two-sided for the other) without a passage that fixes either; the SI Methods name one-sided tests for sensitivity only. Sidedness is now an open detail in the header, with both readings run.
+  - Header, Experiment 2 post hoc tests. Reading b named Bonferroni correction, which the paper never mentions; it now reads uncorrected paired t-tests, since Fig. S4 marks "*p < .05" and names no correction.
+  - exp1-mratio-constant. The criterion said the adjacent pairs are "the pairs Fig. 2H shows", but the header says the main-text figures were not seen. It now cites the text's sequence "31 ms vs. 18 ms, 52 ms vs. 31 ms, and so on". The statement now gives the paper's wording in place of "every pairwise difference".
+  - ce2-mratio-88-above-52. The criterion cited Fig. 3H for the set of adjacent pairs, which was not seen either; it now cites the Experiment 1 sequence and the legend.
+  - exp1-mratio-bayes-anova. Removed "as JASP computes it"; the paper says Experiment 1 was analysed in MATLAB and names JASP only for Experiment 3.
+  - exp1-table-s2-means. The criterion said the Table S2 SDs are "matched to 10% as well" but did not count them or list them in expected. They are now reported against the values found and not counted.
+  - exp2-mratio-touches-constant and exp2-mratio-asynchrony-constant. The criteria pooled trials over the other factor without saying that the paper does not state this. The pooling is now named as an open detail in the header and in each criterion.
+  - Open. No PDF renderer was available to this check, so the details the writer read from SI figure images could not be confirmed. These are the Experiment 2 asynchronies (18, 36, 72, 144 ms), which experiment is higher in Fig. S3A (exp1-vs-ce2-dprime), and nine touches below six in Fig. S4K. Fig. S5C's legend confirms 18 and 36 ms for Experiment 3.
+  - Open. The paper's own inconsistencies recorded in the header stand, namely the 31 ms meta-d' BF (text above 10, Fig. 2F 6.8 to 11.6), d = 0.183 at 88 ms in Control Experiment 2, the Experiment 2 meta-d' degrees of freedom, and N = 44 against 45 in Experiment 2. Fig. 4C and 4F give BF ranges below 1.4 for touch levels whose legends say "overwhelming" evidence; no claim uses them.
+  - Open. 10% tolerances on the near-zero Table S2 means (d' 0.065, meta-d' -0.026, M-ratio -0.518) follow the protocol rule but are very tight. The 8-of-10 and 4-of-5 counts allow for this.
