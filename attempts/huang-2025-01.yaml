@@ -847,28 +847,31 @@ outcomes:
   - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds_dreadd.ipynb repeats
     the test with 20 seeds.
 - claim: figs6efg-cno-topography-unchanged
-  outcome: not_reproduced
-  notebook: reproduce_huang_2025.ipynb
+  outcome: reproduced
+  notebook: kmeans_seeds_dreadd.ipynb
   output: claim:figs6efg-cno-topography-unchanged
-  notes: 'Distances within subnetworks do not change (-3.2 pixels, p = 0.5927, and -1.9, p = 0.6358), but a
-    CNO by sex term is selected for distances between centroids, which fall by 47.1 pixels in males (p < 0.001)
-    and not in females (0.9, p = 0.9410). All four readings fail the criterion, on one measure or another.
-    The failure is weak evidence against the claim: the male estimate rests on two animals, whose bootstrap
-    p-value has no meaning; the model without the CNO by sex term gives 11.7 pixels (p = 0.3570); seeds 1 and
-    2 and the paper''s values for the same datasets reproduce the claim. Read it as undetermined. Of 20 seeds,
-    11 reproduce the claim (`kmeans_seeds_dreadd.ipynb`), so a change to reproduced is proposed for the next
-    verification round.'
-  proposed:
-    outcome: reproduced
-    reason: The recorded outcome is that of one k-means seed. In kmeans_seeds_dreadd.ipynb 11 of 20 seeds find
-      no change in any of the three distances under the adopted reading, and 9 find one. The rule, written
-      before the further seeds were run, takes the outcome that more than half of the seeds give. The count
-      is too narrow to call that outcome certain. Each of the 9 failures is a change of centroid distances
-      in males, two animals, where the bootstrap p-value has no meaning. The two distances within subnetworks
-      change with no seed. The proposed outcome would rest on the adopted reading (assumed), since the other
-      three readings give not reproduced with 13 (10 runs, code's test), 15 (100 runs, 95th percentile, the
-      claims file's main reading) and 16 (10 runs, 95th percentile) of 20 seeds.
+  notes: 'Under the adopted reading 11 of 20 k-means seeds find no change in any of the three distances and 9
+    find one (`kmeans_seeds_dreadd.ipynb`), and the outcome is the one that more than half of the seeds give.
+    The count is close to even (95% interval of the share about 32 to 77%), so read the claim as undetermined.
+    The first seed gives not reproduced. Its distances within subnetworks do not change (-3.2 pixels, p = 0.5927,
+    and -1.9, p = 0.6358), but a CNO by sex term is selected for distances between centroids, which fall by
+    47.1 pixels in males (p < 0.001) and not in females (0.9, p = 0.9410). Under the adopted reading each of
+    the 9 failures is of this kind, in males, two animals whose bootstrap p-value has no meaning; without the
+    CNO by sex term the first seed gives 11.7 pixels (p = 0.3570). The paper''s values for the same datasets
+    reproduce the claim. The absence is weakly supported too, since the first seed''s interval for centroid
+    distances in females is -33 to 31 pixels. The other three readings give not reproduced with 13 (10 runs,
+    code''s test), 15 (100 runs, 95th percentile) and 16 (10 runs, 95th percentile) of 20 seeds, and not only
+    through the two males: with 10 runs and the 95th percentile the first seed fails on both distances within
+    subnetworks in all groups (p = 0.0352 and 0.0069). Changed from not reproduced after verification round
+    3 agreed with the change proposed after round 2.'
+  assumed: true
   deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
   - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
     no behavioural video, so reading b could not be run.
   - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
@@ -881,8 +884,8 @@ outcomes:
   - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
     kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
     the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
-  - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds_dreadd.ipynb repeats
-    the test with 20 seeds.
+  - The paper gives no k-means seed. The outcome is the one that more than half of 20 seeds give (kmeans_seeds_dreadd.ipynb),
+    a rule of this attempt that the criterion does not have. The first seed gives not reproduced.
 - claim: figs7a-events-clustered
   outcome: not_reproduced
   notebook: reproduce_huang_2025.ipynb
@@ -1089,11 +1092,11 @@ findings:
     traces during quiescence. The question for the authors is which bins and normalization produced the table's
     MI.
 - kind: methods_unavailable
-  statement: The Methods and the code disagree on three details, two of which change 13 outcomes here. The
+  statement: The Methods and the code disagree on three details, two of which change 14 outcomes here. The
     Methods describe a synchrony threshold from the peaks of 100 rate-preserving shuffles, 100 k-means runs
     per cluster number and a 95th-percentile participation test; Step7 uses pooled circular shifts, and Modol_script.m
     calls kmeansopt with 10 runs and tests participation at the 1 - 0.05/NCl quantile. The participation test
-    and the number of runs change the 13 outcomes; the synchrony threshold changes none. The paper's tables
+    and the number of runs change the 14 outcomes; the synchrony threshold changes none. The paper's tables
     match the code's participation test (median non-cluster ROIs 25.0%, 22.1% with the code's test and 6.8%
     with the Methods'), are closer to the code's synchrony threshold without matching it (1.45 events/s, against
     1.60 and 0.91; 28.7% of datasets within 5%) and fit 100 and 10 runs about equally. The authors could confirm
@@ -1763,3 +1766,30 @@ verifications:
     outcome: partially_reproduced
     reason: Agree ("I agree with all 33" outcomes not marked as assumed).
     response: No change needed.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one change of outcome proposed after round 2 (figs6efg-cno-topography-unchanged) and
+    the analysis behind it, from the notebooks, the helper modules, the claims file and the paper. The verifier
+    did not re-run anything or download the dataset, and did not have docs/protocol.md. It agreed with the
+    change on the condition that the outcome is marked as assumed and keeps its "undetermined" caveat. Report
+    in transcripts/huang-2025/verifier-3-report.md.
+  results:
+  - claim: figs6efg-cno-topography-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, if it is marked `assumed: true` and keeps its "undetermined" caveat. Under the adopted reading,
+      11 of 20 k-means seeds have p ≥ 0.05 for all three distances (`kmeans_seeds_dreadd.ipynb`, cell 13).
+      The stated rule takes the majority outcome (cell 0). All 9 failures are centroid distances in males,
+      which rest on two animals. The other three readings mostly give not reproduced. The majority is not decisive.
+      With 11 of 20, the 95% interval for the share of seeds that reproduce is about 32 to 77%. The outcome
+      follows from the rule and does not show that the claim holds. Not every failure in the other readings
+      comes from the two males. It is weak evidence of absence.'
+    response: Outcome changed to reproduced and the proposal removed. The outcome is marked as assumed, with the
+      assumption text of the other assumed claims, and is still called undetermined in the note, the notebooks,
+      the Summary and the README. The deviation on the seed now gives the majority rule, and the first seed's
+      result stays in the note. The statements that the distances within subnetworks change with no seed and
+      that each failure is in males are limited to the adopted reading. The counts of assumed outcomes are now
+      14, of which 13 differ from the claims file's main reading, and the claim is in the tables of those. The
+      sentence on bootstrap seeds in kmeans_seeds_dreadd.ipynb is corrected. The record now names kmeans_seeds_dreadd.ipynb
+      as the claim's notebook, since the outcome comes from its 20 seeds.
