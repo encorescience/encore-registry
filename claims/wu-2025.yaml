@@ -17,6 +17,9 @@
 # figures folder; they may differ in detail from the printed panels. On the archive, only the dataset's
 # title and description were read.
 #
+# Dataset version the paper cites: DANDI:001063/0.250125.0601 (Data Availability; SI Methods, Data and code
+# availability).
+#
 # Data the paper used. Tethered wild type (Oregon R) Drosophila melanogaster, 36 to 48 hours old, walking
 # on an air-supported ball at about 34 degrees C; the turning velocity (degrees/s) is the measure. Stimuli
 # are interleaved with 2 to 3 s of mean gray. N is 8 to 11 flies per stimulus.
@@ -68,9 +71,13 @@
 #
 # (L) Linear models. Figure 5C to 5F legend; figure5.ipynb, cells 16 to 21. Ordinary least squares on the
 #   individual values of (T5), pooled values as separate rows; stimulus means as rows are a variant.
-#   Edge model: the signed metric on the net light and net dark edge counts, no bias term, r2 uncentred as
-#   statsmodels gives it for a model without a constant (centred r2 is a variant). Net counts are rightward
-#   minus leftward edges of each polarity in the unit cell; for measurements based on S_c the two counts
+#   r2: the printed values are not the r2 of that fit. They are the squared Pearson correlation, over the 32
+#   measurements, between the prediction of the fitted model and the mean of the metric (its absolute value
+#   for the symmetry model); figure5.ipynb, cells 25 and 28, linregress(...).rvalue**2, the regression
+#   "between the predicted and actual responses" of the Figure 5C legend. This is the r2 of every claim
+#   here. The r2 of the fit over individual values, as statsmodels gives it, is a variant.
+#   Edge model: the signed metric on the net light and net dark edge counts, no bias term. Net counts are
+#   rightward minus leftward edges of each polarity in the unit cell; for measurements based on S_c the two counts
 #   are swapped, and for those based on S_t they are swapped and negated. Symmetry model: the metric, with
 #   its sign flipped for measurements whose mean is negative, on six binary variables (T, C, CT, XT, XC,
 #   XCT) and a bias term. A weight is significant at p < 0.05 by its t-test ("standard CI estimation").
@@ -80,7 +87,10 @@
 #   (configs_model_base.py). The code computes the test r2 as explained variance (select_trained_models.py);
 #   the SI Methods call it the coefficient of determination. Initializations are 500 in the Results and code
 #   and 100 in the SI Methods; 500 is the main reading, 100 the other. Models with test r2 above 0.8 are
-#   kept. Test stimuli have contrasts of +-0.05: light edges at 60 degrees/s, a stationary sawtooth of 45
+#   kept (the code rounds r2 to two decimals and keeps 0.8 and above). The counterpart of each training
+#   movie is reversed in space, with the velocity negated, in the Results and the code
+#   (get_train_test_data_natural.py); the SI Methods say reversed in space and time, which is a variant.
+#   Test stimuli have contrasts of +-0.05: light edges at 60 degrees/s, a stationary sawtooth of 45
 #   degree period, and S14. The model's time metric is R_M[S] + R_M[S_t], and MAD is its mean absolute
 #   value over models. The paper prints no values for Figures 6 and 7, so their claims are judged on signs
 #   and order. Where it says a response is near zero or negligible it gives no bound; that is open.
@@ -88,6 +98,7 @@
 # Places where the paper disagrees with itself, noted in the claims concerned: whether S20 breaks time
 # reversal symmetry (Figure 4B against S4A); whether S4 does (Discussion against S4A); the sixth strongest
 # contrast-time response (Results against S4B); Gaussian models and S14 (two sentences of the Results).
+# In (N): the number of initializations and the counterpart of each training movie (Results against SI).
 #
 # Values given as "read from the figure" were read by eye from Figures S3 and S4, to about 0.5 degrees/s
 # (S3 panels with a wide axis less finely); their tolerance is the SEM drawn in the figure.
@@ -223,7 +234,8 @@ claims:
   - figs2cd-opposing-alternating-edges
 - id: fig3-symmetry-suite
   statement: The 24 edge-tile stimuli shown to flies cover the possible symmetry combinations, with two
-    patterns for each combination and four patterns with no symmetry.
+    patterns for each combination and four patterns with no symmetry. Patterns with space reversal symmetry
+    were left out.
   source: Figure 3, Bottom; Results, Examining the Full Suite of Stimulus Symmetries, last paragraph
   quote: For each possible combination of symmetries, we chose two patterns ( Fig. 3 , Bottom ). Four
     patterns were chosen with no symmetries.
@@ -237,8 +249,8 @@ claims:
     symmetry. Space reversal symmetric stimuli were left out by design (SI Methods). Partially reproduced
     when one or two stimuli are classed otherwise.
 - id: figs3-mean-responses
-  statement: Flies turn on average in one direction to many of the edge-tile stimuli, most strongly to
-    those with net motion, S4, S12 and S16.
+  statement: Flies turn on average in one direction to many of the edge-tile stimuli, most strongly to S4,
+    S12 and S16.
   source: Figure S3; Results, Fly Responses to Certain Edge-Tile Patterns, paragraph 1
   quote: Flies responded to many of these stimuli, turning on average more in one direction than in the
     other
@@ -269,7 +281,8 @@ claims:
     unit: degrees/s
   criterion: R as in (R), averaged over flies. The paper gives no test and no count for "many". Reproduced
     when the six means are within tolerance and S4, S12 and S16 have the three largest absolute means of
-    the 24. Partially reproduced when at least four of the six are within tolerance.
+    the 24. Partially reproduced when at least four of the six are within tolerance. S4, S12 and S16 are
+    three of the four stimuli with net motion; the fourth, S8, has a small mean response in Figure S3.
 - id: fig4a-s2-time
   statement: Responses to S2, a stimulus that is itself time reversal symmetric, break time reversal
     symmetry.
@@ -353,7 +366,8 @@ claims:
   criterion: Metrics as in (M), pooled and tested as in (T5). Reproduced when the contrast metric of S2 and
     both the contrast and contrast-time metrics of S20 have a corrected p < 0.05 and the contrast-time
     metric of S2 does not. Partially reproduced when three of the four hold. The unpooled test (T4) is
-    shown as a variant.
+    shown as a variant; in the repository's Figure 4B panel one of the two contrast metrics and one of the
+    two contrast-time metrics of S20 are not significant.
 - id: fig5a-many-break-time
   statement: Many edge-tile stimuli elicit turning that breaks time reversal symmetry, 9 of the 32
     measurements in Figure S4A.
@@ -397,7 +411,8 @@ claims:
     unit: degrees/s
   criterion: Time metric as in (M), pooled and tested as in (T5) at a corrected p < 0.05. Reproduced when
     the four values are within tolerance; the tolerance of the count is 10% rounded to a whole
-    measurement. Partially reproduced when more than one but fewer than 8 measurements are significant.
+    measurement. Partially reproduced when more than one measurement is significant but the count or a mean
+    is outside its tolerance.
     The list of significant measurements is compared with the paper's.
 - id: fig5b-many-break-contrast-time
   statement: Many edge-tile stimuli elicit turning that breaks contrast-time reversal symmetry, 8 of the 32
@@ -431,7 +446,7 @@ claims:
     tolerance: 1
   criterion: Contrast-time metric as in (M), pooled and tested as in (T5) at a corrected p < 0.05.
     Reproduced when the count is within tolerance (10% rounded to a whole measurement). Partially
-    reproduced when more than one but fewer than 7 measurements are significant.
+    reproduced when more than one measurement is significant but the count is outside its tolerance.
 - id: figs4c-many-break-contrast
   statement: Many edge-tile stimuli elicit turning that breaks contrast reversal symmetry, 9 of the 32
     measurements in Figure S4C, including several with no net light or dark edges.
@@ -532,8 +547,8 @@ claims:
   quote: No significant weighting was placed on net light or dark edges in the case of contrast-time reversal
     symmetry
   criterion: Edge model of (L) on the contrast-time metric. A claim of absence, judged on the paper's test.
-    Reproduced when neither weight has p < 0.05, not reproduced when either has. The r2 is reported against
-    the printed 0.001; it is given to one digit, so a value that rounds to 0.001 agrees.
+    Reproduced when neither weight has p < 0.05, not reproduced when either has. The r2, defined as in (L),
+    is reported against the printed 0.001; it is given to one digit, so a value that rounds to 0.001 agrees.
 - id: fig5d-symmetry-model-time
   statement: The symmetries of the stimulus explain 25% of the variance in the strength of time reversal
     symmetry breaking, with the most significant weight a negative one on space-contrast-time symmetry.
@@ -693,13 +708,13 @@ claims:
     of the natural scene networks have a metric of the same sign. Partially reproduced when for one stimulus.
 - id: fig6-models-same-direction-as-flies
   statement: For all three stimuli, networks trained on natural scenes break time reversal symmetry in the
-    same direction as flies, but this agreement depends on the contrast of the stimuli.
+    same direction as flies, but this agreement depends on stimulus parameters such as contrast.
   source: Results, Optimized Model Responses Break Time Reversal Symmetry, last paragraph; Figure S5C to
     S5E
   quote: these trained models broke time reversal symmetry in the same direction as the fly data ... this
     agreement should not be viewed as significant, since it depends on the stimulus parameters used, such as
     contrast levels
-  data: elsewhere
+  data: with_inputs
   where: Panoramic natural scene images of Meyer, Schwegmann, Lindemann and Egelhaaf (2014, paper reference
     31), with the training code at GitHub ClarkLabCode/TimeReversalSymmetry, commit
     7ebd6d636450402f3fb243738fcbc12748122eb1; and the fly responses of this paper
@@ -777,11 +792,13 @@ claims:
   where: Panoramic natural scene images of Meyer, Schwegmann, Lindemann and Egelhaaf (2014, paper reference
     31), with the training code at GitHub ClarkLabCode/TimeReversalSymmetry, commit
     7ebd6d636450402f3fb243738fcbc12748122eb1
-  criterion: Networks as in (N) with 2 and 4 channels and 1 to 4 layers. The paper gives no measure of the
-    trend. Reproduced when the MAD with 4 layers is below that with 1 layer in at least 6 of the 8 cases (2
-    stimuli, natural and contrast reversed scenes, 2 and 4 channels), and at 1 layer the phase randomized and
-    Gaussian networks have the lower MAD in each case. Partially reproduced when the depth part holds in 4 or
-    5 cases. The bound of 6 is set here, for "tended to".
+  criterion: Networks as in (N) with 2 and 4 channels and 1 to 4 layers. The measure is
+    the MAD (Figure 7I and 7J). The paper gives no test and no bound for "tended to" or "remained", so both
+    are open. "Tended to" is read as the MAD with 4 layers being below that with 1 layer in more than half
+    of the 8 cases (2 stimuli, natural and contrast reversed scenes, 2 and 4 channels); the count is
+    reported, and whether it is all 8. "Remained" is read as the phase randomized and Gaussian networks
+    having, at every depth, a lower MAD than the 1-layer natural and contrast reversed networks with the same
+    stimulus and number of channels. Reproduced when both parts hold, partially reproduced when one does.
 - id: fig7k-depth-s14
   statement: For S14, networks trained on natural, contrast reversed and phase randomized scenes keep
     breaking time reversal symmetry as depth increases, while those trained on Gaussian scenes do not.
@@ -826,3 +843,41 @@ claims:
     for all 24 edge-tile stimuli, and with a mirror antisymmetric third-order kernel, for which the sum must
     differ from 0 for at least one stimulus. Appendix 2 gives no third-order example, so its form is open;
     one working example is enough, as the claim is that such estimators may break the symmetry.
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, (L), used by fig5c, fig5d, fig5e, fig5f-symmetry-model-contrast-time and figs4cf. The r2 was defined
+      as the r2 of the fit over individual values (uncentred for the edge model). The printed values are the
+      squared correlation between predicted and mean metrics over the 32 measurements (figure5.ipynb, cells
+      25 and 28; Figure 5C legend). Corrected, with the former definition kept as a variant.
+  - Header. Added the dataset version the paper cites, 0.250125.0601, which was missing.
+  - Header, (N). Added that the code rounds r2 before the 0.8 threshold and keeps 0.8 itself, and that the
+      Results and the SI Methods disagree on the counterpart of each training movie (space reversed, or space
+      and time reversed). The code agrees with the Results, so that is followed and the other is a variant.
+  - fig3-symmetry-suite. The statement said the stimuli cover the possible combinations; added that space
+      reversal symmetric patterns were left out, as the SI Methods say.
+  - figs3-mean-responses. The statement implied that S4, S12 and S16 are the stimuli with net motion. S8 has
+      net counts of +2 and +2 too (Figure S4A) and a small response (Figure S3). Reworded.
+  - fig4-s2-s20-contrast-and-contrast-time. Added that two of the unpooled S20 metrics are not significant in
+      the repository's Figure 4B panel, so that the variant is not read as a failure.
+  - fig5a-many-break-time and fig5b-many-break-contrast-time. The partial outcome left out a count above the
+      tolerance and, for fig5a, a mean outside it. Both are now covered.
+  - fig5e-edge-model-contrast-time. The criterion now points to the r2 definition of (L).
+  - fig6-models-same-direction-as-flies. The paper says stimulus parameters, with contrast as an example;
+      statement reworded. Its test uses the fly responses with outside images, so data is with_inputs, not
+      elsewhere.
+  - fig7ij-depth-restores-symmetry. The bound of 6 of 8 cases was not from the paper. Named "tended to" and
+      "remained" as open and gave the reading of each; the second part now covers every depth, as the
+      sentence does, not 1 layer only.
+  - Open. The printed panels of Figures 1E to 1H, 4, 6 and 7 are not in the text supplied. The marks of 1E to
+      1H, 4A and 4B were checked against the repository's image files only.
+  - Open. The paper contradicts itself on S20 (Figure 4B against S4A), S4 (Discussion against S4A), the sixth
+      strongest contrast-time response (Results against S4B) and Gaussian networks with S14 (Results). The
+      claims concerned name each conflict.
+  - Open. The Figure 5 legend corrects for 6 comparisons per stimulus and the code for the fewer that remain
+      after pooling. Both stay as readings in (T5).
+  - Open. The paper gives no bound for nonzero, negligible or similar network responses (Figures 6 and 7), so
+      those criteria rest on signs and order.
