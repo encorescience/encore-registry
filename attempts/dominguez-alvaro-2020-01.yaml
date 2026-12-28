@@ -1,0 +1,1067 @@
+schema_version: 3
+id: dominguez-alvaro-2020-01
+datasets:
+- archive: ebrains
+  id: 3gmj-fez
+  version: v1
+  doi: 10.25493/3GMJ-FEZ
+  relation: primary
+paper: doi:10.1093/cercor/bhaa233
+date: '2026-12-27'
+entry: dominguez-alvaro-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52161966244
+outcomes:
+- claim: synapse-counts
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:synapse-counts
+  measured:
+  - 2310
+  - 1690
+  - 4112
+  - 2580
+  - 1876
+  - 4192
+  notes: 2310 and 2580 synapses reconstructed, 1690 and 1876 in the counting frame, CF volumes 4112 and 4192 um3 as
+    deposited.
+    Divided by 0.90 the volumes are 4569 and 4658 um3, also within tolerance. The one missing synapse is an SS of case
+    AB1, layer III. The raw volumes of the stacks, not claimed, total 5482 and 5501 um3, 0.7 and 0.6% above the 5445
+    and 5466 of the Methods; the cause is not known.
+  deviations:
+  - The paper's volumes are also corrected for fixation artifact (3 to 16% per stack), which the dataset does not give.
+    The deposited volumes, uncorrected, are given as measured (the first reading).
+- claim: density-values
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:density-values
+  measured:
+  - 0.4115
+  - 0.4473
+  notes: 0.412 (II) and 0.447 (III) with pooled counts and deposited volumes, 0.370 and 0.403 with volumes divided by
+    0.90. The mean of the three stacks gives 0.412 and 0.447, and 0.371 and 0.402. All four readings match. Cases range
+    from 0.393 to 0.452 (II) and 0.433 to 0.466 (III) as deposited.
+  deviations:
+  - Volumes are not corrected for fixation artifact, whose size per stack is not in the dataset.
+  - The paper does not say whether a case's density is pooled or a mean of stacks; both are shown and match.
+- claim: density-layers-similar
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:density-layers-similar
+  notes: MW P = 0.114 for both ways of taking a case's density. The mean of layer III is 1.09 times that of layer II.
+    The printed P = 0.18 is not obtained, as the claims file expects. With four cases per layer this is weak evidence
+    of absence.
+  deviations:
+  - Volumes are not corrected for fixation artifact.
+- claim: as-ss-proportion
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-ss-proportion
+  measured:
+  - 92.0
+  - 8.0
+  - 93.1
+  - 6.9
+  notes: Means of case percentages 92.00% AS and 8.00% SS (II), 93.10% and 6.90% (III). Pooled counts give 8.11% and
+    6.88% SS and also match.
+- claim: as-ss-ratio-layers-similar
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-ss-ratio-layers-similar
+  notes: Chi-square 1.95, P = 0.163, on 1553 AS and 137 SS (II) and 1747 AS and 129 SS (III). AS per SS 11.34 and 13.54.
+  deviations:
+  - 129 SS in layer III, where Table 2 has 130.
+- claim: spatial-random
+  outcome: partially_reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:spatial-random
+  assumed: true
+  notes: 'With the synapses flagged in the orthogonal counting frame, in its box, F, G and K all fit in 16 of 24 stacks
+    under rule (b) with the first edge corrections, and in 13 to 17 with the others; 20.9 of 24 would be expected of
+    Poisson patterns. All centroids in that box give 13 to 17. With all synapses of a stack in the imaged volume, 11
+    stacks fit with the first corrections, which would be not reproduced, and 10 to 12 with the others, where 12 would
+    be partially reproduced. In the enclosing box 1 fits; up to 38% of the enclosing box is blank. No reading reaches
+    22. The criterion is strict, since random patterns would reach 22 stacks with a probability of only 0.39, but 16
+    or fewer has a probability of 0.008, so strictness does not explain the shortfall. Under rule (a) 7 stacks fit,
+    which
+    would be not reproduced, but only 12.0 of 24 Poisson patterns would pass it. K fails in 6 stacks, F in 2 and G in
+    none, and K is mostly above the envelope. Over the five seeds 16, 16, 14, 16 and 13 stacks fit, partially reproduced
+    each time. Open question for the paper''s authors: which synapses and which volume were used, and how the fit was
+    judged. The Results ("each of the synapses in each stack of images") favour all synapses; the dataset''s descriptor
+    says the orthogonal counting frame was "used for the spatial distribution analysis".'
+  deviations:
+  - Assumed that the points and window are those of the orthogonal counting frame. The paper leaves them open, the
+    dataset's
+    descriptor, by the same authors, names that frame for this analysis, and the frame avoids the stack's blank borders
+    and cut synapses. The claims file finds the other reading better supported by the Results; with the first
+    corrections
+    it gives not reproduced.
+  - The fit is judged by rule (b) of the criterion, the one it prefers; the paper judged it by eye.
+  - F, G and K are written in Python after the estimators spatstat offers (reduced sample for F and G and translation
+    for K as the first corrections), as the locked environment has no R. They agree with theory on Poisson patterns.
+    No output compares them with spatstat; for F, spatstat uses a voxel approximation and the F here does not.
+  - Synapses flagged in the frame whose centroid lies outside its box are left out, as a point outside the window cannot
+    be analysed.
+- claim: as-area-larger-than-ss-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-area-larger-than-ss-layer2
+  measured:
+  - 110659
+  - 66175
+  notes: Means of case means 110,659 nm2 (AS) and 66,175 nm2 (SS); 102,912 and 61,543 as deposited, also within
+    tolerance.
+    MW P = 0.029, KS P = 1.8e-11, AS larger.
+  deviations:
+  - Sizes are divided by the paper's shrinkage factors (Methods, Three-Dimensional Electron Microscopy, last paragraph,
+    "correction factors of 0.90, 0.93, and 0.97"), since the deposited values are uncorrected.
+- claim: as-larger-than-ss-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-larger-than-ss-layer3
+  measured:
+  - 124518
+  - 67627
+  - 1817
+  - 1393
+  notes: Area 124,518 and 67,627 nm2, perimeter 1817 and 1393 nm. MW P = 0.029 for both; KS P = 7.3e-16 (area) and
+    4.6e-07
+    (perimeter), AS larger. The deposited values are also within tolerance.
+  deviations:
+  - Sizes are divided by the paper's shrinkage factors (Methods, Three-Dimensional Electron Microscopy, last paragraph,
+    "correction factors of 0.90, 0.93, and 0.97"), since the deposited values are uncorrected.
+  - One AS of the counting frame in layer III has no SAS in the files and is left out.
+- claim: perimeter-layer2-values
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:perimeter-layer2-values
+  measured:
+  - 1624
+  - 1398
+  notes: 1624 nm (AS) and 1398 nm (SS); 1576 and 1356 as deposited, also within tolerance. The test the paper does not
+    report gives MW P = 0.057 and KS P = 0.0063.
+  deviations:
+  - Sizes are divided by the paper's shrinkage factors (Methods, Three-Dimensional Electron Microscopy, last paragraph,
+    "correction factors of 0.90, 0.93, and 0.97"), since the deposited values are uncorrected.
+- claim: as-larger-in-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-larger-in-layer3
+  notes: MW P = 0.029 for the case means of AS area (110,659 and 124,518 nm2). KS P = 4.4e-05 for area and 1.4e-05 for
+    perimeter, with larger medians in layer III. MW for the mean perimeter, not claimed, gives P = 0.057.
+  deviations:
+  - One AS of the counting frame in layer III has no SAS in the files and is left out.
+- claim: ss-size-layers-similar
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:ss-size-layers-similar
+  notes: MW P = 0.89 for area (66,175 and 67,627 nm2) and 1.0 for perimeter (1398 and 1393 nm). KS on pooled SS, a
+    variant,
+    P = 0.99 and 0.83.
+- claim: shape-proportions-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:shape-proportions-layer2
+  measured:
+  - 82.95
+  - 12.86
+  - 3.36
+  - 0.84
+  - 72.99
+  - 10.95
+  - 15.33
+  - 0.73
+  notes: All eight within tolerance, on 1548 AS and 137 SS with a shape.
+  deviations:
+  - 5 AS of the counting frame have no shape tag and are left out (1548 AS, where Table 4 has 1549).
+- claim: shape-proportions-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:shape-proportions-layer3
+  measured:
+  - 75.87
+  - 19.94
+  - 3.32
+  - 0.86
+  - 65.89
+  - 16.28
+  - 16.28
+  - 1.55
+  notes: All eight within tolerance, on 1745 AS and 129 SS with a shape. Horseshoe and perforated SS are equally many
+    (21 each), so the order of these two in the statement is not seen.
+  deviations:
+  - 2 AS of the counting frame have no shape tag and are left out (1745 AS, where Table 4 has 1746).
+- claim: horseshoe-more-ss-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:horseshoe-more-ss-layer2
+  measured:
+  - 28.77
+  - 7.23
+  notes: SS are 28.8% of 73 horseshoe synapses and 7.2% of macular ones. P = 4.2e-11 (horseshoe against the rest) and
+    1.9e-09 (four shapes).
+  deviations:
+  - The contingency table is not stated in the paper; both readings of the criterion are run and agree.
+- claim: horseshoe-more-ss-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:horseshoe-more-ss-layer3
+  measured:
+  - 26.58
+  - 6.03
+  notes: SS are 26.6% of 79 horseshoe synapses and 6.0% of macular ones. P = 1.6e-12 and 5.2e-11. Case AB3 gives 13 of
+    the 21 horseshoe SS.
+  deviations:
+  - The contingency table is not stated in the paper; both readings of the criterion are run and agree.
+- claim: as-shape-layers-differ
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-shape-layers-differ
+  notes: Macular AS 82.95% (II) and 75.87% (III), P = 6.0e-07; perforated 12.86% and 19.94%, P = 4.9e-08; four shapes
+    P = 1.4e-06. Both changes hold in each of the four cases.
+  deviations:
+  - The contingency table is not stated in the paper; both readings of the criterion are run and agree.
+- claim: macular-as-smaller
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:macular-as-smaller
+  notes: All four ANOVAs have P < 0.001 with either unit (largest 0.00032), macular has the smallest mean, and by
+    Tukey's
+    test it differs from each other shape (largest P 0.023, case means, layer III perimeter, against perforated).
+  deviations:
+  - The unit of the ANOVA is not stated; individual synapses and case means are both run and agree.
+  - No post hoc test is named in the paper; Tukey's is a standard choice.
+- claim: ss-shape-size-not-significant
+  outcome: not_reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:ss-shape-size-not-significant
+  notes: With individual synapses all four ANOVAs are significant (P of 2.1e-05 or less). With case means the area in
+    layer II is (P = 0.042) and the others are not (P = 0.065, 0.13 and 0.27). So both units give the same outcome, but
+    the one with case means is marginal and hangs on the single fragmented SS of layer II; without it P = 0.086. Leaving
+    out fragmented SS in layer III gives P = 0.047 for area. The tendency holds, macular SS being smaller than the other
+    shapes together in area and perimeter in both layers. By the Kruskal-Wallis test, which the Methods use when
+    normality
+    is not met, case means give P = 0.097, 0.048, 0.044 and 0.10 (area and perimeter in layer II, then in layer III).
+    Choosing between the two tests by normality and equal variance, as the Methods say, leaves one significant
+    comparison
+    on case means, the area in layer III (P = 0.044). The absence in the paper may come from case means without the
+    single
+    fragmented synapse, or from another test; the paper does not say which test it ran on SS.
+  deviations:
+  - The paper names no test for SS; the ANOVA of the same paragraph is used, as the criterion says.
+  - The Methods choose between parametric and nonparametric tests by normality and homoscedasticity. The test here is
+    the one the criterion names; the test that rule would pick is shown as a variant.
+- claim: as-size-by-shape-layers-similar
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:as-size-by-shape-layers-similar
+  notes: Smallest MW P 0.114 and smallest KS P 0.085, both for fragmented AS (13 in layer II and 15 in layer III, of
+    which 14 have an area). Means
+    are larger in layer III for each shape, by 0.04% (horseshoe area) to 53% (fragmented area). All AS together do
+    differ
+    (MW P = 0.029 for area), for comparison only. The absence is weakly supported for fragmented AS, and the outcome
+    is fragile, since it depends on the test. A t-test on case
+    means, which the Methods use when normality and equal variance hold, would find them larger in layer III (P = 0.043
+    for area and 0.046 for perimeter), and the claim would then be not reproduced.
+  deviations:
+  - The paper's sentence is read per shape, as the criterion says.
+  - The Methods choose between parametric and nonparametric tests by normality and homoscedasticity. The test here is
+    the one the criterion names; the test that rule would pick is shown as a variant.
+- claim: targets-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:targets-layer2
+  measured:
+  - 48.79
+  - 0.69
+  - 24.57
+  - 25.95
+  - 10.48
+  - 1.61
+  - 25.0
+  - 62.9
+  assumed: true
+  notes: 'All eight within tolerance, on 1156 AS and 124 SS. The SS are 13, 2, 31 and 78 on heads, necks, aspiny and
+    spiny shafts, the counts of Table 5, and not the 100 SS of Supplementary Table 4. With explicit tags only (122 SS),
+    SS on heads are 9.0%, below the bound of 9.36%, and the claim would be partially reproduced. Open question for the
+    paper''s authors: are the synapses noted as sharing a spine, but not tagged head, counted on heads in Table 5? The
+    match with Table 5 is not independent support for counting these synapses on heads, since Table 5 is what is tested;
+    the notes themselves are.'
+  deviations:
+  - Assumed that a synapse without a target tag is on a spine head when its note, or its partner's, says it shares a
+    spine with a synapse tagged head. This gives the SS counts of Table 5 exactly.
+  - Four synapses tagged "shaft terminal" are counted as spiny shafts, as Supplementary Table 4 does for case AB1 in
+    layer III (94 AS and 18 SS).
+- claim: targets-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:targets-layer3
+  measured:
+  - 46.74
+  - 0.88
+  - 20.56
+  - 31.82
+  - 12.5
+  - 2.5
+  - 22.5
+  - 62.5
+  notes: All eight within tolerance, on 1367 AS and 120 SS, with the notes and with explicit tags only.
+  deviations:
+  - Two AS of the layer III counting frame without a target tag are counted on spine heads, because their notes or
+    their partners' put them on a spine with a head synapse.
+  - Four synapses tagged "shaft terminal" are counted as spiny shafts, as Supplementary Table 4 does for case AB1 in
+    layer III (94 AS and 18 SS).
+- claim: target-preference-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:target-preference-layer2
+  measured:
+  - 2.25
+  - 15.73
+  notes: SS are 2.3% of synapses on heads (1.9% with tags only) and 15.7% of those on shafts, against 9.7% of all with
+    a known target. P is 4.9e-16 for heads against shafts, 3.7e-16 and 2.0e-15 for heads and shafts against the rest,
+    and 3.5e-15 for the 3 x 2 table. Necks alone do not differ (P = 0.27).
+  deviations:
+  - One AS and two SS of the layer II counting frame without a target tag are counted on spine heads, because their
+    notes or their partners' put them on a spine with a head synapse.
+  - The contingency table is not stated in the paper; the three readings of the criterion agree for heads and shafts.
+- claim: target-preference-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:target-preference-layer3
+  measured:
+  - 2.29
+  - 12.47
+  notes: SS are 2.3% of synapses on heads and 12.5% of those on shafts, against 8.1% of all with a known target. P is
+    7.4e-13 for heads against shafts, 4.3e-13 and 5.7e-12 for heads and shafts against the rest, and 2.3e-12 for the
+    3 x 2 table. Necks alone do not differ (P = 0.088).
+  deviations:
+  - Two AS of the layer III counting frame without a target tag are counted on spine heads, because their notes or
+    their partners' put them on a spine with a head synapse.
+  - The contingency table is not stated in the paper; the three readings of the criterion agree for heads and shafts.
+- claim: joint-type-target-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:joint-type-target-layer2
+  measured:
+  - 45.62
+  - 44.06
+  - 8.52
+  - 1.02
+  - 0.63
+  - 0.16
+  assumed: true
+  notes: All six within tolerance, on 1280 synapses. With explicit tags only SS on heads are 0.86%, below the bound of
+    0.9%, and the claim would be partially reproduced, with the order of the six kept. The support for counting these
+    synapses on heads that is independent of the result tested is their notes.
+  deviations:
+  - Assumed that a synapse without a target tag is on a spine head when its note, or its partner's, says it shares a
+    spine with a synapse tagged head, as in targets-layer2.
+- claim: joint-type-target-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:joint-type-target-layer3
+  measured:
+  - 48.15
+  - 42.97
+  - 6.86
+  - 1.01
+  - 0.81
+  - 0.2
+  notes: All six within tolerance, on 1487 synapses, with the notes and with explicit tags only.
+  deviations:
+  - Two AS of the layer III counting frame without a target tag are counted on spine heads, because their notes or
+    their partners' put them on a spine with a head synapse.
+- claim: targets-layers-similar
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:targets-layers-similar
+  notes: On shafts 50.5% and 52.4% of AS (P = 0.35) and 87.9% and 85.0% of SS (P = 0.51). With tags only P = 0.34 and
+    0.31. With spiny and aspiny shafts apart, a variant, AS differ (P = 0.0021) and SS do not (P = 0.76).
+  deviations:
+  - Three AS and two SS of the counting frames of both layers together (one AS and two SS in layer II, two AS in layer
+    III) without a target tag are counted on spine heads, because their notes or their partners' put them on a spine
+    with a head synapse.
+- claim: spine-head-multiplicity
+  outcome: partially_reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:spine-head-multiplicity
+  measured:
+  - 89.77
+  - 5.89
+  - 4.16
+  - 0.17
+  - 89.91
+  - 5.81
+  - 3.98
+  - 0.0
+  - 0.31
+  notes: 'The order one AS, two AS, one AS with one SS holds in both layers under every reading, and no reading puts
+    all nine values within tolerance. The values given as measured are those of the closest reading, synapses on heads
+    (b) of the counting frame only (c), where seven of nine match. The two that do not are single SS, one in layer II
+    (0.17% against 0.4%) and none in layer III (0 against 0.3%). Counting heads (a), 94.5% and 94.7% carry one AS and
+    two of nine match. With partners outside the frame (d), six of nine match when counting synapses and two when
+    counting
+    heads. Open question for the paper''s authors: are the percentages of Figure 7 of synapses or of heads? Synapses
+    noted as on two heads ("dos cabezas") are kept on separate heads: 48 of the 52 notes that name a partner are named
+    back by it, which fits one spine with two heads. Counting the two heads as one keeps the order and matches five
+    values
+    at most. Three notes that name a synapse outside the frame are dropped under (c).'
+  deviations:
+  - Synapses are put on one head when their notes say they share a spine ("comparte espina con"); all such pairs are
+    of head synapses.
+  - Three AS and two SS of the counting frames of both layers together (one AS and two SS in layer II, two AS in layer
+    III) without a target tag are counted on spine heads, because their notes or their partners' put them on a spine
+    with a head synapse.
+  - The denominator and the treatment of partners outside the frame are not stated; all readings of the criterion are
+    run.
+  - Assumed that "dos cabezas (N)" (two heads) means one spine with two heads and a synapse on each. The dataset does
+    not define it. The variant that counts them as one head gives the same outcome.
+- claim: neck-as-smaller-layer2
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:neck-as-smaller-layer2
+  assumed: true
+  notes: 'With case means, P = 6.1e-05 (area) and 0.0013 (perimeter), necks smallest (53,544 nm2, 1158 nm) and different
+    from heads and shafts by Tukey''s test (P of 0.016 or less). With individual synapses (8 on necks) P = 7.9e-05 and
+    1.4e-05 with necks smallest, but by Tukey''s test necks differ from heads in area only (P = 0.040) and not from
+    shafts
+    (P = 0.17 and 0.35). If the ANOVA and the order of means are the test, both units give the claim. Open question for
+    the paper''s authors: the unit of the ANOVA and the post hoc test. The paper''s P < 0.0001 is obtained for the
+    perimeter
+    with individual synapses only, which speaks against the assumed unit.'
+  deviations:
+  - Assumed that the ANOVA is on one mean per case and target. The paper does not state the unit (Statistical Analysis;
+    Results, Postsynaptic Elements and Synaptic Size, paragraph 2). The claims file finds case means better supported,
+    by the paper's other tests of averages and by the histograms of Supplementary Figure 4B.
+  - No post hoc test is named in the paper; Tukey's is a standard choice.
+  - One AS and two SS of the layer II counting frame without a target tag are counted on spine heads, because their
+    notes or their partners' put them on a spine with a head synapse.
+  - The Methods choose between parametric and nonparametric tests by normality and homoscedasticity. The test here is
+    the one the criterion names; the test that rule would pick is shown as a variant.
+- claim: target-as-size-similar-layer3
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:target-as-size-similar-layer3
+  assumed: true
+  notes: 'With case means P = 0.895 (area) and 0.86 (perimeter). With individual synapses P = 4.7e-06 and 2.5e-08, which
+    would be not reproduced. Means of case means are 142,965, 123,449 and 119,382 nm2 on heads, necks and shafts; over
+    pooled synapses 142,837, 79,463 and 120,632. The result is fragile: the case mean of necks rests on the only neck
+    AS of AB3 (313,633 nm2), and without it case means give P = 0.001 (area) and 0.0039 (perimeter), which would be not
+    reproduced. No single unit gives all the P values the paper prints for size by target. Open question for the
+    paper''s
+    authors: the unit of the ANOVA.'
+  deviations:
+  - Assumed that the ANOVA is on one mean per case and target. The paper does not state the unit (Statistical Analysis;
+    Results, Postsynaptic Elements and Synaptic Size, paragraph 2). The claims file finds case means better supported,
+    by the paper's other tests of averages and by the histograms of Supplementary Figure 4B.
+  - Two AS of the layer III counting frame without a target tag are counted on spine heads, because their notes or
+    their partners' put them on a spine with a head synapse.
+  - One AS of the counting frame in layer III has no SAS in the files and is left out.
+  - The Methods choose between parametric and nonparametric tests by normality and homoscedasticity. The test here is
+    the one the criterion names; the test that rule would pick is shown as a variant.
+- claim: target-size-layers-similar
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:target-size-layers-similar
+  notes: Smallest MW P 0.114 over the six tests on AS, four cases per layer in each. Means are larger in layer III by
+    8% (perimeter on shafts) to 131% (area on necks, dominated by one synapse). SS, shown only, give P of 0.40 or more;
+    one case has no SS on heads in layer III, and two cases in each layer have none on necks. The absence is weakly
+    supported
+    for necks, with 8 and 12 synapses.
+  deviations:
+  - Three AS and two SS of the counting frames of both layers together (one AS and two SS in layer II, two AS in layer
+    III) without a target tag are counted on spine heads, because their notes or their partners' put them on a spine
+    with a head synapse.
+- claim: shaft-as-perimeter-distribution
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:shaft-as-perimeter-distribution
+  notes: KS P = 0.00036 (paper 0.0005), on 584 and 716 AS; medians 1505 nm (II) and 1614 nm (III), larger in layer III
+    in each case.
+  deviations:
+  - Four synapses tagged "shaft terminal" are counted as spiny shafts, as Supplementary Table 4 does for case AB1 in
+    layer III (94 AS and 18 SS).
+- claim: overall-macular-as-even-targets
+  outcome: reproduced
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: claim:overall-macular-as-even-targets
+  measured:
+  - 78.48
+  - 21.52
+  notes: 78.5% macular and 21.5% other shapes over all synapses (79.2% and 20.8% of AS). On shafts are 50.5% and 52.4%
+    of AS and 54.1% and 55.0% of all synapses with a known target, each within 10% of the paper's value.
+  deviations:
+  - Three AS and two SS of the counting frames of both layers together (one AS and two SS in layer II, two AS in layer
+    III) without a target tag are counted on spine heads, because their notes or their partners' put them on a spine
+    with a head synapse.
+findings:
+- kind: metadata_insufficient
+  statement: The SAS areas and perimeters and the counting frame volumes are deposited before the correction for
+    shrinkage,
+    and no file says so. The paper states that all measurements were corrected. The deposited case means of AS are 0.93
+    times the paper's areas and 0.965 to 0.967 times its perimeters. The correction factors (0.90, 0.93 and 0.97) and
+    the fixation artifact of each stack, needed for the paper's volumes and densities, are not in the dataset.
+  severity: major
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: finding-uncorrected-values
+- kind: other
+  statement: The adaptive-frame .seg archives of three stacks hold another version of the segmentation than the tables
+    and the orthogonal-frame archives. IF10_EC_L3_S1-CFadapt.seg has 142 synapses against 148 in the tables, 6 of them
+    with the other type (asymmetric or symmetric). IF10_EC_L3_S2_CFadapt.seg has 163 against 179.
+    AB1-EC-L2-Stack2-reg-segmented-CF.seg
+    has 194 against 180. In AB1, layer II, stack 3, both archives have a synapse 7 where the tables have a synapse 6.
+    Nothing in the dataset says which is final; the tables give the paper's counts.
+  about: data
+  severity: major
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: finding-seg-versions
+- kind: metadata_error
+  statement: The two tables in the folder of layer II, case M16, stack 3 are named M16-EC-L3-Stack3, as layer III, and
+    have the same file names as the two real tables of layer III, stack 3. Their contents are the layer II segmentation,
+    so the folder is right. Files gathered by name would be mixed up or overwritten.
+  severity: minor
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: finding-misnamed-tables
+- kind: format_error
+  statement: Six synapses, all outside the counting frame, have an SAS area between -2e30 and -1.05e32 and an empty
+    perimeter
+    (EC_L3_AB3_S2, one, and EC_L3_M16_S1, five). In three others the cells hold the sentence "No SAS has been created",
+    and one of these is in the counting frame (EC_L3_AB3_S1, Asymmetric 539).
+  severity: minor
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: finding-invalid-areas
+- kind: metadata_insufficient
+  statement: Shape, postsynaptic target and spine sharing are in one free-text Tags column, in Spanish and with several
+    spellings, and no file defines the words or the columns. Words such as "warning", "dos cabezas", "shaft terminal"
+    and "salta el stack" are not explained. Four synapses of the counting frame have a note that puts them on a spine
+    but no target tag, and one has "iconv failed!" in place of its tags. The area column has two names, Area and SAS
+    Area.
+  severity: minor
+  notebook: reproduce_dominguez_alvaro_2020.ipynb
+  output: finding-undefined-tags
+- kind: data_missing
+  statement: The FIB/SEM images are not in the dataset; the .seg archives refer to them by a path on the authors'
+    computer.
+    The segmentation, the types and the targets cannot be checked against the images.
+  severity: minor
+- kind: paper_inconsistency
+  statement: Supplementary Table 4 gives 23 SS with a known target for case M16 in layer II (0, 0, 7 and 16 on heads,
+    necks, aspiny and spiny shafts). The files hold 47 (5, 1, 8 and 33). With them layer II has 124 SS, as in Table 5
+    and the text, where Supplementary Table 4 sums to 100.
+- kind: paper_inconsistency
+  statement: The paper gives percentages of spine heads with one, two or mixed synapses ("a single AS per head
+    (90.3%)").
+    The files mostly match them, in seven of nine values, when synapses on heads are counted (89.8% and 89.9% with one
+    AS). Counted per head, 94.5% and
+    94.7% of heads carry a single AS. Are the percentages of Figure 7 of synapses?
+- kind: methods_unavailable
+  statement: The Results state that SS sizes do not differ significantly between shapes, and name no test. By the ANOVA
+    of the same paragraph they do on the deposited data, in all four comparisons with individual synapses and in one
+    (area, layer II, P = 0.042) with case means. Which test, unit and shapes were used for SS?
+- kind: paper_inconsistency
+  statement: Table 2 gives 130 SS in layer III (36 in case AB1), and Table 4 gives 129. The files hold 129 (35 in case
+    AB1).
+- kind: methods_unavailable
+  statement: The unit of the ANOVAs of size by shape and by postsynaptic target, and any post hoc test, are not stated.
+    Two outcomes depend on it. In layer III, AS size differs between targets with individual synapses (P = 4.7e-06 for
+    area) and not with case means (P = 0.895). But the printed P < 0.0001 for layer II is obtained for the perimeter
+    with
+    individual synapses (P = 1.4e-05) and not with case means (P = 0.0013). Which unit was used in each layer?
+- kind: methods_unavailable
+  statement: The paper does not say which synapses and which volume were used for the F, G and K functions, which edge
+    correction, or how the fit was judged. With the orthogonal counting frame 13 to 17 of 24 stacks fit by the
+    registry's
+    rule, and with all synapses of a stack 1 to 12. Was the analysis on the orthogonal counting frame, as the dataset's
+    descriptor says?
+- kind: methods_unavailable
+  statement: The paper does not say how synapses noted as sharing a spine, but without a recorded head or neck, were
+    counted. Counting them on heads gives the SS counts of Table 5 for layer II. Is that how Table 5 was made?
+- kind: methods_unavailable
+  statement: The Methods choose between Mann-Whitney and the t-test, and between Kruskal-Wallis and ANOVA, by normality
+    and homoscedasticity, and name no test of either. The choice matters for fragmented AS between layers (t-test P =
+    0.043 for area, Mann-Whitney P = 0.11) and for SS area between shapes on case means (in layer II ANOVA P = 0.042
+    and Kruskal-Wallis P = 0.097; in layer III P = 0.13 and 0.044). How were normality and homoscedasticity tested, and
+    which test was used in these comparisons?
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module
+    ec_synapses.py
+    and the claims file, with the paper under paper/. Cell numbers in the reasons are those of that copy. The verifier
+    tested csr_test, the tag parsing and the head grouping on synthetic input, checked the archive's file list, and did
+    not have the attempt record. It agreed with every outcome and found no misreading in the claims file. Three of its
+    points concern no single claim. On test choice (B7), a table now checks normality and homoscedasticity and shows
+    the test the Methods' rule would pick. On the misnamed tables (B8), the notebook now counts the matches with all
+    other stacks (98 to 187), in place of asserting that 154 is chance. On the Python estimators (B9), see
+    spatial-random.
+    Its report is transcripts/dominguez-alvaro-2020/verifier-1-report.md.
+  results:
+  - claim: synapse-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 17: 2310/1690 and 2580/1876 synapses. CF volumes are within 10% both as deposited (4112, 4192) and
+      divided by 0.90 (4569, 4658). (B6) The per-stack artifact correction is not deposited, so the paper''s exact
+      volumes
+      cannot be recomputed. Both shrinkage readings pass anyway, and the notebook says this.'
+    response: No change.
+  - claim: density-values
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: 0.37–0.41 (II) and 0.40–0.45 (III), within tolerance under all four readings.'
+    response: No change.
+  - claim: density-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: MW P = 0.114 under both case-density readings. With n = 4 per layer this is weak evidence of
+      absence
+      (III/II ratio 1.09).'
+    response: The conclusion and notes now say that this is weak evidence of absence. Outcome unchanged.
+  - claim: as-ss-proportion
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23: SS 8.0% and 6.9% (case means), 8.1% and 6.9% (pooled). All within tolerance.'
+    response: No change.
+  - claim: as-ss-ratio-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: chi2 = 1.95, P = 0.163.'
+    response: No change.
+  - claim: spatial-random
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cells 30–31, rule (b): F, G and K all fit in 13–17 of 24 stacks for the counting-frame readings, 10–12 for
+      the imaged volume and 1 for the enclosing box. No reading reaches 22. The outcome depends on the reading (B1).
+      (B1) The claims file prefers all synapses in the stack''s box. Taken literally (enclosing), that gives 1 of 24,
+      which is not reproduced. But 13–38% of that box is blank, so the misfit is largely built in. The imaged volume
+      is the fairer form of that reading. It gives 10–12, which straddles the boundary of 12. The counting-frame
+      readings give 13–17, which is partial. By eye, the coarse steps of G in Supplementary Figure 2 also suggest few
+      points at risk, as in the smaller frame. This is my inference. Any conclusion should state all of these
+      readings. The criterion is also strict: truly random patterns would
+      pass in about 20.9 of 24 stacks, with only about a 39% chance of reaching 22, but 16 or fewer has a probability
+      of about 0.008, so the shortfall is not only strictness. K fails most often.'
+    response: 'The conclusion now lists the count and the outcome under each of the four readings, and says that none
+      reaches 22. Added the probabilities of 22 or more (0.39) and of 16 or fewer (0.008) for random patterns, a table
+      of which functions fail in each stack under every reading with the distances of the misfits, and the sentences
+      of the dataset''s descriptor, read from its PDF. The estimators are not compared with spatstat in the notebook,
+      as the locked environment has no R. Outcome and assumption unchanged.'
+  - claim: as-area-larger-than-ss-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: 110,659 and 66,175 nm2. MW P = 0.0286, KS P = 1.8e-11.'
+    response: No change.
+  - claim: as-larger-than-ss-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: all four means are within tolerance. MW P = 0.0286 twice, KS P = 7.3e-16 and 4.6e-7.'
+    response: No change.
+  - claim: perimeter-layer2-values
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: 1624 and 1398 nm.'
+    response: No change.
+  - claim: as-larger-in-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: area MW P = 0.0286, KS P = 4.4e-5 (area) and 1.4e-5 (perimeter), larger in III. The perimeter MW
+      (P = 0.057) is not part of the claim.'
+    response: No change.
+  - claim: ss-size-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43: MW P = 0.89 and 1.00, means within about 2%.'
+    response: No change.
+  - claim: shape-proportions-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 47: all eight values within tolerance.'
+    response: No change.
+  - claim: shape-proportions-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: all eight within tolerance. SS perforated and horseshoe tie at 21 each (paper 20 and 22), so their
+      printed order is not recovered. The criterion does not need it once all eight are within.'
+    response: No change.
+  - claim: horseshoe-more-ss-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 52: 28.8% and 7.2%. P ≤ 1.9e-9 for both tables.'
+    response: No change.
+  - claim: horseshoe-more-ss-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 54: 26.6% and 6.0%. P ≤ 5.2e-11 for both tables. Case AB3 supplies 13 of the 21 SS.'
+    response: No change.
+  - claim: as-shape-layers-differ
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: macular 83.0% to 75.9%, perforated 12.9% to 19.9%. P ≤ 1.4e-6 in every table, same direction in
+      all four cases.'
+    response: No change.
+  - claim: macular-as-smaller
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 60: all four ANOVAs P ≤ 3.2e-4 under both units. Macular is smallest, and every Tukey P ≤ 0.023.'
+    response: No change.
+  - claim: ss-shape-size-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 62: on synapses, all four ANOVAs are significant (P ≤ 2.1e-5). On case means, with the single
+      fragmented
+      SS kept as the criterion says, layer II area has P = 0.042. The tendency itself holds. See B2. (B2) The case-means
+      result is fragile. The layer II area result (P = 0.042) depends on one fragmented synapse; without it, P = 0.086.
+      Dropping the fragmented shape in layer III makes area significant there (P = 0.047). Kruskal-Wallis is below 0.05
+      on case means for layer II perimeter (0.048) and layer III area (0.044). "Not reproduced" holds in most variants,
+      but only marginally on case means.'
+    response: The conclusion now gives the Kruskal-Wallis results and says which variants have no significant
+      comparison.
+      Added the test that the Methods' rule would pick; on case means it leaves one significant comparison, the area
+      in layer III (P = 0.044). Outcome unchanged.
+  - claim: as-size-by-shape-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 64: smallest MW P = 0.114, smallest KS P = 0.085. Fragmented AS differ by about 50% in mean on 13 and
+      14 synapses, so the absence is weakly supported there.'
+    response: The conclusion now says that the absence is weakly supported for fragmented AS. The added table of tests
+      by the Methods' rule shows that a t-test would find them larger in layer III (P = 0.043 and 0.046); this is in
+      the notes. Outcome unchanged, as the criterion names Mann-Whitney.
+  - claim: targets-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 69: all eight within tolerance with the note-based targets. With tags only, SS on heads is 9.0%, just
+      outside (B3). (B3) Putting five synapses without a target tag on spine heads from notes is a stated assumption
+      and I find it reasonable. Part of its support is that it recovers the SS counts of Table 5, which is the result
+      being tested.'
+    response: The notebook and the notes now say that the match with Table 5 is not independent support, and that the
+      notes of the synapses are. Outcome unchanged.
+  - claim: targets-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 71: all eight within tolerance either way.'
+    response: No change.
+  - claim: target-preference-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 74: 2.3% and 15.7%. Heads against shafts P = 4.9e-16.'
+    response: No change.
+  - claim: target-preference-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 76: 2.3% and 12.5%. Heads against shafts P = 7.4e-13.'
+    response: No change.
+  - claim: joint-type-target-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 79: all six within tolerance with notes. With tags only, SS on heads is 0.86%, outside 1.0 ± 0.1 (B3).
+      (B3) The assumption is stated and I find it reasonable. With tags only, the claim drops to partially reproduced.'
+    response: The notes now say what supports the assumption independently of the result. Outcome unchanged.
+  - claim: joint-type-target-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 81: all six within tolerance either way.'
+    response: No change.
+  - claim: targets-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 83: AS P = 0.35, SS P = 0.51 (tags only: 0.34 and 0.31).'
+    response: No change.
+  - claim: spine-head-multiplicity
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 85: the best reading (synapses, CF only) has 7 of 9 values within tolerance. "One SS" is 0.17% (paper
+      0.4%) and 0% (paper 0.3%). The order holds in both layers. (B5) 58 "dos cabezas" (two heads) tags are ignored when
+      heads are counted, and the notebook does not say so. Links whose partner is missing or not on a head are dropped
+      without a count. This could shift percentages, but is unlikely to supply the missing single-SS heads or to change
+      the order.'
+    response: Added a count of the notes. Every synapse named exists and is on a head; three notes name one outside the
+      counting frame. Of the 52 "dos cabezas" notes that name a partner, 48 are named back by it, so they are read as
+      one spine with two heads and a synapse on each, not as one synapse on two heads. This is now stated as an
+      assumption.
+      A variant that counts the two heads as one keeps the order and matches five of nine values at most. Outcome
+      unchanged.
+  - claim: neck-as-smaller-layer2
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 88, case means: P = 6.1e-5 (area) and 0.0013 (perimeter), Tukey neck P ≤ 0.016. On synapses the ANOVAs
+      hold, but Tukey neck against shaft fails (0.17, 0.35). The criterion lets case means decide. (B4) No single unit
+      gives all of the paper''s results. In layer II, the printed P < 0.0001 for perimeter fits synapses (1.5e-5), not
+      case means (0.0013). The preference for case means is the claims file''s assumption, and it is labelled as one.'
+    response: The conclusion now says that the printed P < 0.0001 for the perimeter is obtained with individual synapses
+      only and speaks against the assumed unit. Outcome unchanged, as the criterion lets case means decide.
+  - claim: target-as-size-similar-layer3
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 90, case means: P = 0.90 and 0.86. This rests entirely on the unit assumption (B4). (B4) Layer III
+      is "not different" only on case means; on synapses, P = 4.7e-6 (area) and 2.5e-8 (perimeter). The case-mean result
+      is driven by one neck synapse in AB3 (313,633 nm2), which is that case''s entire neck mean.'
+    response: 'Added the test without the one neck synapse of AB3: case means then differ (P = 0.001 for area, 0.0039
+      for perimeter). The conclusion now calls the absence fragile and says that no single unit gives all the paper
+      prints.
+      Outcome unchanged, as the criterion keeps every case.'
+  - claim: target-size-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 92: smallest MW P for AS is 0.114.'
+    response: No change of outcome. The conclusion now says that the absence is weakly supported for necks.
+  - claim: shaft-as-perimeter-distribution
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 94: KS P = 0.00036, medians 1505 and 1614 nm, larger in III in every case.'
+    response: No change.
+  - claim: overall-macular-as-even-targets
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 97: 78.5% and 21.5%. Shaft shares are within tolerance for both readings.'
+    response: No change.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the README and this record, against
+    the claims file and the paper. Cell numbers in the reasons are those of that copy. The verifier read the printed
+    outputs and did not re-run anything. It agreed with all 32 outcomes and found no misreading in the claims file that
+    changes a test, so no question was added for a reader. No finding is rated critical, and it would not raise any to
+    critical; it found the ratings of findings 1 to 3 acceptable or right. Two of its points concern no single claim.
+    On the .seg archives (cell 10), the code hid any archive that lacks only one synapse. Every archive that differs
+    is now listed, which shows one more stack, AB1 layer II stack 3, where both archives have a synapse 7 in place of
+    the tables' 6; the text and finding 2 are corrected. On the README, the list of fragile outcomes now has four, and
+    the notebook prints its own running time. Its report is transcripts/dominguez-alvaro-2020/verifier-2-report.md.
+  results:
+  - claim: synapse-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. On the README:
+      the section counts match exactly. The raw volumes do not: totals are 5482 and 5501 against 5445 and 5466 um3 (cell
+      5). The gap is under 1%, but no text mentions it.'
+    response: The gap is now printed as a ratio, stated in the notebook and the README, and in this claim's notes.
+      Outcome
+      unchanged.
+  - claim: density-values
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. Cell 21 says
+      "The mean density is 0.411 (II)". Cell 20 prints 0.4115 and cell 23 prints 0.412. The record's measured value and
+      notes repeat 0.411.
+    response: Corrected to 0.412 in the conclusion and the notes, and to 0.4115 in the measured value. Outcome
+      unchanged.
+  - claim: density-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: as-ss-proportion
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: as-ss-ratio-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: spatial-random
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree (cells 36–38). The assumption (orthogonal counting frame) is stated and reasonable, because the
+      descriptor
+      sentences in cell 34 support it. It departs from the reading the claims file finds better supported. That reading
+      gives 11 of 24 (imaged) or 1 of 24 (enclosing) with the first corrections, both not reproduced. The record and
+      cell 39 say so. Cell 33: the sentences on the comparison with spatstat rest on work outside the notebook; they
+      are labelled as such, but no output shows them. The round-1 reason in the record needs correcting. What remains
+      is which points and window the authors used; only the authors can settle this.'
+    response: Outcome and assumption unchanged. Removed the statements that spatstat agrees and gives the same outcome
+      from the notebook, the deviation and the round-1 response, since no output shows them and R is not in the locked
+      environment. The round-1 reason now has the parts it omitted. The question to the paper's authors stays in the
+      notes and in finding 12.
+  - claim: as-area-larger-than-ss-layer2
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: as-larger-than-ss-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: perimeter-layer2-values
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: as-larger-in-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: ss-size-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: shape-proportions-layer2
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: shape-proportions-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: horseshoe-more-ss-layer2
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: horseshoe-more-ss-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: as-shape-layers-differ
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: macular-as-smaller
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: ss-shape-size-not-significant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree (cell 82). Both units give a significant ANOVA, so no assumption is needed. It is marginal on case
+      means. The Summary says "SS sizes do differ between shapes by the paper''s test". The record itself says the paper
+      names no test for SS, and cell 83 says one variant has no significant comparison. Better: "by the ANOVA of the
+      same paragraph, marginally on case means".'
+    response: Reworded the Summary sentence as proposed. Outcome unchanged.
+  - claim: as-size-by-shape-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agree on the criterion's test (MW, smallest P 0.114, cell 85). The Methods' own rule would pick a t-test
+      for fragmented AS, giving P = 0.043 and 0.046 (cell 133), so this outcome is fragile too. It should be in the
+      README's
+      list of fragile outcomes, and ideally in cell 86. Cell 86 also says 13 and 14 fragmented synapses; layer III has
+      15 fragmented AS, of which 14 have an area.
+    response: The t-test on fragmented AS is now printed with the claim, and the conclusion, the Summary and the README
+      call the outcome fragile. The counts are corrected to 13 and 15, of which 14 have an area. Outcome unchanged.
+  - claim: targets-layer2
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 91). The assumption (note-based spine heads) is stated and reasonable. Without it the claim is
+      partially reproduced.
+    response: No change.
+  - claim: targets-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+      "Three AS and two SS of the counting frame without a target tag" is repeated as a deviation under single-layer
+      claims, but it is the total of both layers. Layer II has one AS and two SS, and layer III has two AS (cell 13).
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of this layer,
+      not of both, as the report asked.
+  - claim: target-preference-layer2
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+      "Three AS and two SS of the counting frame without a target tag" is repeated as a deviation under single-layer
+      claims, but it is the total of both layers. Layer II has one AS and two SS, and layer III has two AS (cell 13).
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of this layer,
+      not of both, as the report asked.
+  - claim: target-preference-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+      "Three AS and two SS of the counting frame without a target tag" is repeated as a deviation under single-layer
+      claims, but it is the total of both layers. Layer II has one AS and two SS, and layer III has two AS (cell 13).
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of this layer,
+      not of both, as the report asked.
+  - claim: joint-type-target-layer2
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 105). The assumption (note-based spine heads) is stated and reasonable. Without it the claim
+      is partially reproduced.
+    response: No change.
+  - claim: joint-type-target-layer3
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+      "Three AS and two SS of the counting frame without a target tag" is repeated as a deviation under single-layer
+      claims, but it is the total of both layers. Layer II has one AS and two SS, and layer III has two AS (cell 13).
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of this layer,
+      not of both, as the report asked.
+  - claim: targets-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of each layer.
+  - claim: spine-head-multiplicity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cells 114, 116, 117). The "dos cabezas" reading is stated as an assumption. The outcome is the same
+      without it, so the missing assumed flag is right. The Summary says the percentages match counts of synapses; only
+      seven of nine values match (cell 116). It should say "mostly match".
+    response: The Summary and the finding on this point now say that they mostly match, in seven of nine values. Outcome
+      unchanged.
+  - claim: neck-as-smaller-layer2
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 121). The unit assumption (case means) is stated and comes from the claims file. The record says
+      the printed P < 0.0001 for perimeter speaks against it. The round-1 reason in the record omits that the preference
+      for case means is the claims file's assumption; this is minor. The unit of the ANOVA remains; only the authors
+      can settle this.
+    response: No change of outcome. The round-1 reason now includes the omitted sentence. The deviation on synapses
+      without
+      a target tag now gives the count of layer II, not of both layers.
+  - claim: target-as-size-similar-layer3
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 124). Same assumption (case means). The outcome depends on it and on one neck synapse, and both
+      are stated. The unit of the ANOVA remains; only the authors can settle this.
+    response: No change of outcome. The P for area on case means is now given as 0.895, as printed, where the text had
+      0.90. The deviation on synapses without a target tag now gives the count of layer III, not of both layers.
+  - claim: target-size-layers-similar
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of each layer.
+  - claim: shaft-as-perimeter-distribution
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output.
+    response: No change.
+  - claim: overall-macular-as-even-targets
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 32 stated outcomes. Each follows from its criterion and the printed output. The other
+      target
+      claims also use the note-based heads. They pass with tags only where that is shown, so they are correctly
+      unflagged.
+    response: No change of outcome. The deviation on synapses without a target tag now gives the count of each layer.

@@ -1,0 +1,442 @@
+# Claims for Miltiadous et al. (2021), "Alzheimer's Disease and Frontotemporal Dementia: A Robust
+# Classification Method of EEG Signals and a Comparison of Validation Methods", Diagnostics 11(8),
+# 1437, doi:10.3390/diagnostics11081437, on OpenNeuro ds004504.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the open access full text served by Europe PMC (PMC8391578, JATS flattened to text):
+# main text, Methods, Tables 1 to 5 and legends. The paper names no supplement. The flattened text
+# drops Equations 1 to 4 and the two figures, so these were read from the same article's XML at
+# Europe PMC and its images at PubMed Central. Equation 1 is accuracy = (TP + TN) / all, Equation 2
+# sensitivity = TP / (TP + FN), Equation 3 specificity = TN / (TN + FP), and Equation 4 the standard
+# deviation (SD) with divisor N, not N - 1. Figure 1 is the OpenViBE processing diagram, Figure 2
+# the TP, TN, FP, FN table.
+# Code: none linked. The Data Availability Statement says "Not applicable". Neither the OpenViBE
+# scenario, the Python scripts nor the Weka files are public according to the paper.
+#
+# Data the paper used (Section 2.1, Table 1; values in brackets are SD).
+# - 28 participants from the 2nd Department of Neurology, AHEPA General University Hospital of
+#   Thessaloniki, one resting-state EEG each, seated, relaxed, eyes closed.
+#     AD   10 (6 male, 4 female), age 70.5 (7.1), MMSE 19.7 (2.76), CDR 1 (0.54), 24 (9.88) months
+#     FTD  10 (6 male, 4 female), age 67.5 (4.5), MMSE 21.5 (1.83), CDR 0.75 (0.26), 26 (9.24) months
+#     CN   8 (4 male, 4 female), age 68.5 (7.2), MMSE 30 (0)
+# - Nihon Kohden EEG 2100, 19 scalp electrodes (Fp1, Fp2, F7, F3, Fz, F4, F8, T3, C3, Cz, C4, T4, T5,
+#   P3, Pz, P4, T6, O1, O2), references A1 and A2 on the earlobes, 500 Hz, 10 uV/mm, filter setting
+#   0.5 to 60 Hz, recorded with a bipolar anterior-posterior montage (double banana).
+# - AD and FTD recordings last 11 to 17 min (mean 13), CN recordings 20 to 23 min (mean 21).
+# - The paper gives no participant identifiers. The group summaries of Table 1 and the recording
+#   lengths are the only keys to which participants of a larger collection are its 28. Every
+#   accuracy below is a result on those 28. The paper calls for a test of the method on "a larger,
+#   public dataset" (Section 4, second to last paragraph); a result on other or more participants
+#   is such a test, and differs from the paper's data.
+#
+# Shared method, cited by the criteria as M1 to M7. Details marked OPEN are fixed by neither the
+# text, the equations nor the figures; the readings the paper allows are named with each.
+# M1 Montage. Features come from "17 montaged channels" (Section 2.2, paragraph 3) of the double
+#    banana (Section 2.1). OPEN: which 17. The derivations are not listed, and the usual double banana
+#    of these 19 electrodes has 18 (Fp1-F7, F7-T3, T3-T5, T5-O1, Fp1-F3, F3-C3, C3-P3, P3-O1, the same
+#    eight on the right, Fz-Cz and Cz-Pz). Readings: (m1) the 16 lateral derivations and Fz-Cz; (m2)
+#    the 16 lateral derivations and Cz-Pz. All 18 is a variant only, not a reading, since the paper
+#    counts 17 channels and 137 headers; it is shown and does not decide an outcome.
+# M2 Artifacts (Section 2.2, paragraph 1). Artifacts marked by the EEG device were removed, then
+#    severe electrode movement was removed by visual inspection. OPEN: no rule or threshold is given,
+#    so the step cannot be repeated exactly. Readings: (a1) remove the segments marked as artifacts in
+#    the files, when they hold such marks; (a2) use the recordings as deposited, with nothing removed.
+#    Any automatic rejection in place of visual inspection is an assumption, not the paper's method.
+# M3 Filtering (Section 2.2, paragraph 1). Down-sample 500 to 250 Hz, then a Butterworth band-pass of
+#    0.5 to 48 Hz. Figure 1 has the temporal filter before the resampling; the text is followed and
+#    the figure's order is a variant. The filter order and whether it is zero-phase are not given;
+#    a standard choice is used and said to be one.
+# M4 Epochs of 5 s with 2.5 s overlap (Section 2.2, paragraph 2).
+# M5 Features, 8 per channel (Section 2.2, paragraphs 2 and 3): mean, variance and interquartile range
+#    of the epoch, and the energy in delta 0.5-4, theta 4-8, alpha 8-12, beta 12-25 and gamma 25-48 Hz.
+#    One row per epoch, 8 x 17 = 136 features and a class label. No normalization is described, so
+#    none is applied beyond what a Weka classifier does by default. OPEN: how energy is computed. The
+#    text speaks of five "bandwidth filters", Figure 1 of an FFT, a frequency band selector and a
+#    "Spectrum Average" for each band. Readings: (e1) the average over the band of the FFT amplitude
+#    spectrum of the epoch; (e2) the average over the band of the FFT power spectrum; (e3) the energy
+#    (sum of squares) of the epoch after a band-pass filter for the band. Figure 1 uses the first
+#    output of the FFT box without naming it, so (e1) and (e2) both fit it.
+# M6 Classifiers, in Weka 3.8.5 (Sections 2.2 and 2.3): decision trees (C4.5, J48), random forests, ANN
+#    (a multilayer perceptron, Section 1), SVM (described as a linear classifier, Section 1), Naive
+#    Bayes and kNN. Settings given (Section 4, paragraph 8): J48 with reducedErrorPruning = True, and
+#    "random forests maxFolds setting was set to 8". OPEN: Weka's documentation (stable 3.8, class
+#    pages of RandomForest and J48) lists no option named maxFolds. Readings: (w1) the random forest's
+#    maximum depth is 8 (option -depth, default unlimited); (w2) the random forest's number of folds
+#    for backfitting is 8 (default 0, no backfitting); (w3) the setting belongs to J48, whose reduced
+#    error pruning uses 8 folds (numFolds, default 3), and the random forest keeps its defaults. In
+#    (w1) and (w2) J48 keeps its default of 3 folds. All other settings are Weka's defaults.
+#    OPEN: no setting of the ANN, SVM, Naive Bayes or kNN is given, not even k. The reading is Weka's
+#    defaults (for the SVM, SMO with its default linear kernel; for kNN, IBk with k = 1), an
+#    assumption; k = 3 and 5 are variants. Random seeds are those of the protocol.
+# M7 Validation (Section 2.3; Section 3, paragraphs 1 and 2). Three two-class problems: AD/CN, FTD/CN and
+#    AD/FTD. All scores count epochs, not participants (Section 4, paragraph 7).
+#    - 10-fold: Weka's cross-validation over the epochs of all participants of the two classes, so
+#      that epochs of one participant fall in both training and test sets (Section 4, paragraph 3).
+#      Weka's stratified folds and its scores pooled over folds are used.
+#    - LOPO (leave-one-patient-out): each iteration holds out all epochs of one participant of each
+#      class as the test set and trains on all other participants of the two classes. Accuracy is
+#      computed per iteration, then its mean and SD (divisor N, Equation 4) over iterations.
+#      OPEN: how the two held-out participants are paired and how many iterations there are. The
+#      example given for AD/CN, "training sets of nine AD and nine CN subjects", does not fit the 8 CN
+#      participants of Table 1, which leave seven. Readings: (p1) every pair of one participant from
+#      each class (80, 80 and 100 iterations); (p2) one iteration per patient (10), paired in the
+#      order of the participant list, with controls used again when they run out; (p3) one iteration
+#      per participant of the smaller class (8, 8 and 10), paired in list order, with the remaining
+#      patients always in training.
+#    - Positive class: AD in AD/CN (Section 4, paragraph 7) and, "respectively", FTD in FTD/CN. OPEN for
+#      AD/FTD: (c1) AD, (c2) FTD.
+# Readings are combined as follows, so that the runs stay few: the main analysis uses the first
+# reading of each open detail (a2 when the files hold no artifact marks), and each other reading is
+# run by changing that one detail alone. Where they give different outcomes the protocol's rule for
+# several readings applies (Reader, step 3).
+#
+# Tolerances: for LOPO accuracies, the paper's own SD over iterations; for the ages and MMSE scores of
+# Table 1, the SD given there; otherwise 10% of the value, or 0 for counts. No claim has `statistics`, as the paper reports no test, p-value or confidence interval.
+#
+# Disagreements inside the paper: kNN accuracy for FTD/CN with LOPO is 67.30% in Table 3 and 69.7% in
+# Section 4, paragraph 5; the maxFolds setting (M6), the "nine CN" (M7), and the order of filtering and
+# resampling (M3) are given above.
+# Not made into claims: the explanation of the 10-fold results by individual characteristics
+# (Section 4, paragraph 3), which the paper argues and does not test, and the results of other studies
+# in Table 5.
+schema_version: 2
+paper: doi:10.3390/diagnostics11081437
+claims:
+- id: table1-cohort
+  statement: The sample is 10 AD patients, 10 FTD patients and 8 healthy age-matched controls, with
+    mean ages of 70.5, 67.5 and 68.5 years and mean MMSE scores of 19.7, 21.5 and 30.
+  source: Section 2.1, Database Description and Data Acquisition, paragraph 1; Table 1 (MMSE)
+  quote: Ten of them were from AD patients, ten from FTD patients, and eight were from healthy
+    age-matched adults that formed the “control” group (CN). The mean ages were 70.5, 67.5, and 68.5
+    for the AD, FTD, and CN groups, respectively
+  expected:
+  - quantity: AD participants
+    value: 10
+    tolerance: 0
+  - quantity: FTD participants
+    value: 10
+    tolerance: 0
+  - quantity: CN participants
+    value: 8
+    tolerance: 0
+  - quantity: mean age, AD
+    value: 70.5
+    tolerance: 7.1
+    unit: years
+  - quantity: mean age, FTD
+    value: 67.5
+    tolerance: 4.5
+    unit: years
+  - quantity: mean age, CN
+    value: 68.5
+    tolerance: 7.2
+    unit: years
+  - quantity: mean MMSE, AD
+    value: 19.7
+    tolerance: 2.76
+  - quantity: mean MMSE, FTD
+    value: 21.5
+    tolerance: 1.83
+  - quantity: mean MMSE, CN
+    value: 30
+    tolerance: 0
+  criterion: Counts are exact (tolerance 0). The tolerance of each mean is the SD in Table 1, which is
+    0 for the CN MMSE. The claim is about the 28 participants of the paper, so it is judged only on
+    participants shown to be those; group means of a larger sample do not settle it. The sexes
+    (AD 6 male and 4 female, FTD 6 and 4, CN 4 and 4) are reported beside it.
+- id: epoch-length-5s
+  statement: Of the three epoch settings tried (2 s with 1 s overlap, 5 s with 2.5 s, 10 s with 5 s),
+    5 s epochs with 2.5 s overlap were chosen because of their accuracy.
+  source: Section 2.2, Signal Processing and Feature Extraction, paragraph 2
+  quote: epochs of 2, 5, and 10 s with 1, 2.5 and 5 s overlap were tested, and the duration of 5 s with
+    2.5 s overlap was chosen based on accuracy results
+  criterion: M1 to M7, with M4 run at each of the three settings. The paper gives no accuracies for the
+    other two settings and does not say which problem, classifier or validation decided the choice.
+    Readings, (a) LOPO accuracy of decision trees for AD/CN and of random forests for FTD/CN, the two
+    results the paper proposes; (b) LOPO accuracy averaged over the 18 pairs of classifier and problem;
+    (c) 10-fold accuracy averaged over the same 18. Reproduced when, under one reading, the 5 s setting
+    has the highest accuracy (in (a), for both results); partially reproduced when it is highest for
+    only one of the two results in (a) and in neither (b) nor (c); not reproduced otherwise. The
+    accuracies of all settings are given.
+- id: lopo-adcn-decision-trees
+  statement: With leave-one-patient-out validation, decision trees separate the epochs of AD patients
+    from those of controls with a mean accuracy of 78.5% (SD 5.8).
+  source: Section 4, Discussion, paragraph 4; Table 3
+  quote: The best classification algorithm for AD/CN classification was decision trees with accuracy of
+    78.5% and standard deviation (SD) of 5.8
+  expected:
+    quantity: mean LOPO accuracy, decision trees, AD/CN
+    value: 78.5
+    tolerance: 5.8
+    unit: "%"
+  criterion: M1 to M7, LOPO, J48, AD/CN. Judged on the mean accuracy; the tolerance is the paper's SD over
+    iterations. The SD obtained is reported beside the paper's 5.8, and does not decide. The accuracy
+    of always answering the larger class of each test set is given as a reference. Whether decision
+    trees are the best of the six is judged in lopo-adcn-ranking.
+- id: lopo-ftdcn-random-forests
+  statement: With leave-one-patient-out validation, random forests separate the epochs of FTD patients
+    from those of controls with a mean accuracy of 86.3% (SD 7.1).
+  source: Section 4, Discussion, paragraph 5; Table 3
+  quote: The best classification algorithm for FTD/CN classification was random forests with 86.3%
+    accuracy and 7.1 SD
+  expected:
+    quantity: mean LOPO accuracy, random forests, FTD/CN
+    value: 86.3
+    tolerance: 7.1
+    unit: "%"
+  criterion: M1 to M7, LOPO, random forests, FTD/CN. Judged on the mean accuracy; the tolerance is the
+    paper's SD over iterations. The SD obtained is reported beside the paper's 7.1, and does not
+    decide. The accuracy of always answering the larger class of each test set is given as a
+    reference. Whether random forests are the best of the six is judged in lopo-ftdcn-ranking.
+- id: lopo-adcn-ranking
+  statement: For AD/CN with leave-one-patient-out validation, decision trees are the most accurate of the
+    six classifiers and random forests second (77%), while Naive Bayes (63%) and kNN (60%) are the
+    least accurate.
+  source: Section 4, Discussion, paragraph 4; Table 3
+  quote: The best classification algorithm for AD/CN classification was decision trees ... The random
+    forests was second-best with 77% accuracy and 7.1 SD. Naïve Bayes and kNN had the worst accuracy
+    with 63% and 60%, respectively
+  expected:
+  - quantity: mean LOPO accuracy, random forests, AD/CN
+    value: 77.07
+    tolerance: 7.1
+    unit: "%"
+  - quantity: mean LOPO accuracy, Naive Bayes, AD/CN
+    value: 63
+    tolerance: 14
+    unit: "%"
+  - quantity: mean LOPO accuracy, kNN, AD/CN
+    value: 60
+    tolerance: 11.3
+    unit: "%"
+  criterion: M1 to M7, LOPO, all six classifiers, AD/CN, ranked by mean accuracy. Reproduced when decision
+    trees rank first, random forests second, Naive Bayes and kNN take the last two places in either
+    order, and the three expected values are within tolerance (the paper's SDs). Partially reproduced
+    when decision trees and random forests take the first two places in either order, or decision trees
+    rank first, without the rest. Not reproduced otherwise. ANN (73%, SD 9.4) and SVM (68%, SD 11.1) are
+    reported beside Table 3.
+- id: lopo-ftdcn-ranking
+  statement: For FTD/CN with leave-one-patient-out validation, random forests are the most accurate of
+    the six classifiers, decision trees second (79.6%), and kNN the least accurate.
+  source: Section 4, Discussion, paragraph 5; Table 3
+  quote: The best classification algorithm for FTD/CN classification was random forests ... Second-best
+    was decision trees with 79.6% accuracy and 11.2 SD. Worst accuracy was again achieved by kNN
+    algorithm at 69.7%
+  expected:
+  - quantity: mean LOPO accuracy, decision trees, FTD/CN
+    value: 79.6
+    tolerance: 11.2
+    unit: "%"
+  - quantity: mean LOPO accuracy, kNN, FTD/CN
+    value: 67.3
+    tolerance: 9.8
+    unit: "%"
+  criterion: M1 to M7, LOPO, all six classifiers, FTD/CN, ranked by mean accuracy. The kNN accuracy is
+    67.30% in Table 3 and 69.7% in the text; the expected value is the table's, since 69.7% would not be
+    the lowest of Table 3 (ANN has 69.20%), and a match to 69.7 within 9.8 is accepted as the second
+    reading. Reproduced when random forests rank first, decision trees second, kNN last, and the
+    expected values are within tolerance (the paper's SDs). Partially reproduced when random forests and
+    decision trees take the first two places in either order, or random forests rank first, without the
+    rest. Not reproduced otherwise. ANN (69.20%, SD 14.1), SVM (75%, SD 12.6) and Naive Bayes (73.80%, SD
+    25) are reported beside Table 3.
+- id: lopo-adftd-low-accuracy
+  statement: For AD/FTD with leave-one-patient-out validation, decision trees are the most accurate
+    classifier (73%, SD 11), and all six classifiers have low accuracies with high SDs.
+  source: Section 4, Discussion, paragraph 6; Table 3
+  quote: the best classification algorithm for AD/FTD classification was decision trees with 73% accuracy
+    and 11 SD. However, all algorithms in this classification problem achieved low accuracies with high
+    SDs
+  expected:
+    quantity: mean LOPO accuracy, decision trees, AD/FTD
+    value: 73
+    tolerance: 11
+    unit: "%"
+  criterion: M1 to M7, LOPO, all six classifiers, AD/FTD. The paper sets no bound for "low" or "high". They
+    are judged here from Table 3, where the mean accuracy over the six classifiers is lower for AD/FTD
+    (61.5%) than for AD/CN (69.9%) and FTD/CN (75.2%), and the AD/FTD SDs run from 11 to 21.3. Three
+    parts, (i) decision trees have the highest accuracy, within 11 of 73%; (ii) the mean accuracy over
+    the six is lower for AD/FTD than for both other problems; (iii) every AD/FTD SD is at least 9.9 (the
+    lowest AD/FTD SD in Table 3, 11, less 10%). Reproduced when all three hold, partially reproduced when one or two
+    do, not reproduced when none does. Table 3 gives random forests 64% (SD 12.6), ANN 61% (15.89), SVM
+    68% (18), Naive Bayes 52% (21.3) and kNN 51% (18.2).
+- id: lopo-adftd-ftd-called-ad
+  statement: In the AD/FTD problem all classifiers tend to classify most FTD cases as AD.
+  source: Section 4, Discussion, paragraph 6
+  quote: all algorithms had the tendency to classify most FTD cases as AD
+  criterion: M1 to M7, LOPO, all six classifiers, AD/FTD, from the confusion counts summed over iterations.
+    The paper shows no numbers for this and does not say what a case is. The validation is LOPO, which
+    the paper takes as its results (Section 4, paragraph 3). Readings, (a) more than half of the FTD
+    epochs are classified as AD; (b) more than half of the FTD participants have most of their epochs
+    classified as AD. A weaker measure, (c), is a tendency without "most", the share of FTD epochs
+    classified as AD exceeding the share of AD epochs classified as FTD. Reproduced when (a) or (b) holds
+    for all six classifiers; partially reproduced when (a) or (b) holds for three to five, or (c) holds
+    for all six; not reproduced otherwise. The 10-fold results are shown beside it, where Table 2 has a lower specificity than sensitivity for all
+    six classifiers (by only 0.3 points for random forests), which means more FTD called AD than the
+    reverse only if AD is the positive class (c1 of M7).
+- id: table4-adcn-decision-trees
+  statement: For AD/CN with leave-one-patient-out validation, decision trees classify 82.4% of AD epochs
+    (sensitivity) and 74% of control epochs (specificity) correctly.
+  source: Section 4, Discussion, paragraph 7; Table 4
+  quote: With the AD/CN problem, decision trees achieved a sensitivity of 82.4% and specificity of 74%.
+    This means that out of all the epochs of the AD participants of a test set, 82.4% of them were
+    classified correctly as AD while of all the CN epochs, 74% were classified as CN
+  expected:
+  - quantity: LOPO sensitivity, decision trees, AD/CN
+    value: 82.4
+    tolerance: 8.24
+    unit: "%"
+  - quantity: LOPO specificity, decision trees, AD/CN
+    value: 74
+    tolerance: 7.4
+    unit: "%"
+  criterion: M1 to M7, LOPO, J48, AD/CN, AD positive. The paper does not say how the values are combined over
+    iterations. Readings, (a) computed per iteration and averaged, as it says of accuracy; (b) computed
+    from the counts summed over iterations. Reproduced when both values are within tolerance under one
+    reading; partially reproduced when no reading has both but one has a single value within tolerance;
+    not reproduced otherwise.
+- id: table4-ftdcn-random-forests
+  statement: For FTD/CN with leave-one-patient-out validation, random forests have a sensitivity of 87% and
+    a specificity of 83%.
+  source: Section 4, Discussion, paragraph 7; Table 4
+  quote: the sensitivity of the random forests algorithm for the FTD/CN problem was 87% and the
+    specificity, 83%
+  expected:
+  - quantity: LOPO sensitivity, random forests, FTD/CN
+    value: 87
+    tolerance: 8.7
+    unit: "%"
+  - quantity: LOPO specificity, random forests, FTD/CN
+    value: 83
+    tolerance: 8.3
+    unit: "%"
+  criterion: M1 to M7, LOPO, random forests, FTD/CN, FTD positive. The readings for combining iterations are
+    (a) computed per iteration and averaged; (b) computed from the counts summed over iterations.
+    Reproduced when both values are within tolerance under one reading; partially reproduced when no
+    reading has both but one has a single value within tolerance; not reproduced otherwise.
+- id: table4-other-pairs
+  statement: With leave-one-patient-out validation, random forests have a sensitivity of 78.7% and a
+    specificity of 76% for AD/CN, and decision trees 82.2% and 77.45% for FTD/CN.
+  source: Table 4
+  inferred: Numbers from Table 4; the text introduces the table but no sentence states these four values.
+  expected:
+  - quantity: LOPO sensitivity, random forests, AD/CN
+    value: 78.7
+    tolerance: 7.87
+    unit: "%"
+  - quantity: LOPO specificity, random forests, AD/CN
+    value: 76
+    tolerance: 7.6
+    unit: "%"
+  - quantity: LOPO sensitivity, decision trees, FTD/CN
+    value: 82.2
+    tolerance: 8.22
+    unit: "%"
+  - quantity: LOPO specificity, decision trees, FTD/CN
+    value: 77.45
+    tolerance: 7.745
+    unit: "%"
+  criterion: M1 to M7, LOPO, AD or FTD positive. The readings for combining iterations are (a) computed per
+    iteration and averaged; (b) computed from the counts summed over iterations. Reproduced when all four
+    values are within tolerance under one reading; partially reproduced when no reading has all four but
+    one has at least two; not reproduced otherwise.
+- id: kfold-mostly-above-90
+  statement: With 10-fold cross-validation, accuracy, sensitivity and specificity are above 90% for almost
+    all classifiers and problems.
+  source: Section 4, Discussion, paragraph 3; Table 2
+  quote: As far as 10-fold cross-validation strategy is concerned, its accuracy, sensitivity and
+    specificity results for almost all classification problems with almost all classification algorithms
+    were above 90%
+  criterion: M1 to M7, 10-fold, six classifiers, three problems and three scores, 54 values. In Table 2, 44 of
+    the 54 are above 90% (14 of 18 accuracies, 17 of 18 sensitivities, 13 of 18 specificities), and seven of
+    the ten others are Naive Bayes. Reproduced when at least 40 are above 90% (the paper's count less 10%),
+    partially reproduced when 27 to 39 are (at least half), not reproduced below that. For AD/FTD the
+    positive class (c1 or c2) only swaps sensitivity and specificity and cannot change the count.
+- id: table2-kfold-accuracies
+  statement: With 10-fold cross-validation, random forests reach the highest accuracy in each problem
+    (99.1% for AD/CN, 98% for FTD/CN, equal with ANN, and 97.7% for AD/FTD), and Naive Bayes the lowest
+    (80%, 77% and 69%).
+  source: Table 2
+  inferred: Numbers and order read from Table 2; no sentence of the text ranks the classifiers under
+    10-fold cross-validation.
+  expected:
+  - quantity: 10-fold accuracy, random forests, AD/CN
+    value: 99.1
+    tolerance: 9.91
+    unit: "%"
+  - quantity: 10-fold accuracy, random forests, FTD/CN
+    value: 98
+    tolerance: 9.8
+    unit: "%"
+  - quantity: 10-fold accuracy, random forests, AD/FTD
+    value: 97.7
+    tolerance: 9.77
+    unit: "%"
+  - quantity: 10-fold accuracy, Naive Bayes, AD/CN
+    value: 80
+    tolerance: 8
+    unit: "%"
+  - quantity: 10-fold accuracy, Naive Bayes, FTD/CN
+    value: 77
+    tolerance: 7.7
+    unit: "%"
+  - quantity: 10-fold accuracy, Naive Bayes, AD/FTD
+    value: 69
+    tolerance: 6.9
+    unit: "%"
+  criterion: M1 to M7, 10-fold, all six classifiers. Reproduced when the six expected values are within
+    tolerance, random forests rank first (or within 1 point of the first, as FTD/CN is a tie in the
+    paper) and Naive Bayes last in all three problems. Partially reproduced when the order holds in all
+    three problems but a value is out of tolerance, or the order holds in one or two. Not reproduced
+    otherwise. The other twelve accuracies are reported beside Table 2 (AD/CN, FTD/CN, AD/FTD in turn,
+    decision trees 96, 94.2, 93.8; ANN 95, 98, 90; SVM 96.2, 97, 91; kNN 96, 97, 95).
+- id: kfold-exceeds-lopo
+  statement: The accuracy of 10-fold cross-validation, where epochs of one participant are in both the
+    training and the test set, is far above that of leave-one-patient-out validation.
+  source: Section 4, Discussion, paragraph 3; Tables 2 and 3
+  quote: were above 90%, far above the accuracy achieved by leave-one-patient out cross validation. This
+    can be explained by the fact that epochs of the same subject were both in the test set and the
+    training set
+  criterion: M1 to M7, 10-fold accuracy minus mean LOPO accuracy for each of the 18 pairs of classifier and
+    problem. In Tables 2 and 3 the difference is positive for all 18, from 3.2 points (Naive Bayes, FTD/CN)
+    to 44 (kNN, AD/FTD), with a mean of 23.3. The paper sets no bound for "far above". Reproduced when all 18
+    differences are positive and their mean is at least 11.7 points (half the paper's), partially
+    reproduced when at least 10 are positive but either condition fails, not reproduced otherwise. The
+    mean difference is given beside 23.3. The paper's explanation is an interpretation it does not test,
+    and does not decide.
+- id: knn-adcn-kfold-inflation
+  statement: For AD/CN, kNN reaches 96% accuracy with 10-fold cross-validation but only 60% with
+    leave-one-patient-out validation, which the paper takes to show how unfit 10-fold validation is
+    here.
+  source: Section 4, Discussion, paragraph 4; Tables 2 and 3
+  quote: Naïve Bayes and kNN had the worst accuracy with 63% and 60%, respectively. It is worth noticing
+    that kNN accuracy with 10-fold was 96%, a fact that can showcase how unfit 10-fold cross validation is
+    for this classification problem
+  expected:
+  - quantity: 10-fold accuracy, kNN, AD/CN
+    value: 96
+    tolerance: 9.6
+    unit: "%"
+  - quantity: mean LOPO accuracy, kNN, AD/CN
+    value: 60
+    tolerance: 11.3
+    unit: "%"
+  criterion: M1 to M7, kNN, AD/CN, both validations. The tolerance of the LOPO value is the paper's SD, that of
+    the 10-fold value 10%. Reproduced when both are within tolerance; partially reproduced when 10-fold
+    exceeds LOPO but a value is out of tolerance; not reproduced otherwise. k is not given; k = 1 (Weka's
+    default) is used as an assumption, with k = 3 and 5 as variants.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M1. Reading (m3), all 18 derivations, is now a variant that does not decide an outcome. Section 2.2 paragraph 3 fixes 17 montaged channels and 137 headers, so 18 is not a reading the paper allows.
+  - Header, tolerances. The rule left out the Table 1 means, whose tolerance is the SD in Table 1; added, to match table1-cohort.
+  - lopo-adftd-low-accuracy. The bound of 9.9 was said to come from the lowest SD in Table 3. That is 5.8 (decision trees, AD/CN); 9.9 comes from the lowest AD/FTD SD, 11. Wording corrected, bound unchanged.
+  - lopo-adftd-ftd-called-ad. Reading (c), a tendency without "most", could give reproduced on its own, but Section 4 paragraph 6 says "most FTD cases". It now gives at most partially reproduced. Also added that the Table 2 comparison supports the claim only if AD is the positive class (c1), which the paper does not say.
+  - Open. Figure 1 could not be opened in this check (PubMed Central asked for a CAPTCHA and the other addresses tried refused the image). What M3 and M5 say of it (filter before resampling, FFT, Spectrum Average) is unchecked. Equations 1 to 4 were checked in the Europe PMC XML and the Weka options and defaults of M6 in Weka's stable 3.8 class pages; both agree with the header.
+  - Open. M5 puts (e1), read from Figure 1, first, while the text of Section 2.2 paragraph 2 (filters for the five bands, then energy) is closest to (e3). The order was kept because the figure could not be seen. If the readings give different outcomes, the author has to weigh this.
+  - Open. The 17 channels, the maxFolds setting, the classifier settings, the pairing of held-out participants and the positive class for AD/FTD are not fixed by the paper. The header names readings or a stated assumption for each.
+  - Open. The paper gives no participant identifiers, so its 28 participants may not be identifiable in a larger collection.
+  - Open. The bounds for "almost all", "far above", "low" and "high" in the criteria, and the rules for partially reproduced, are this file's choices, not the paper's.

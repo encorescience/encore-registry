@@ -36,7 +36,7 @@ The number is the total over every paper tested on the dataset. That includes th
 with and papers that reuse the data. When more than one paper contributes, the badge also gives the number of
 papers, for example "23 claims reproduced · 2 papers".
 
-The badge never shows a ratio, a score, or the claims that did not reproduce. Those are on the dataset's page
+The badge never shows a ratio, a score, or the claims that did not reproduce. Those are in the dataset's report
 and on each paper's page, one click away.
 
 A dataset has a badge only when at least one claim counts. Otherwise there is no badge file.
@@ -62,7 +62,8 @@ To show the badge with a link to the dataset's page:
 </a>
 ```
 
-The dataset's page in the registry has a "Badges for this dataset" section with this code filled in.
+The dataset's report in the registry has a section with this code filled in, "Badges for" and the dataset's
+identifier. The address of a dataset leads to its report, on the page of the paper the data were published with.
 
 ### Styles with all the outcomes
 
@@ -85,7 +86,7 @@ The two styles with all the outcomes count differently from the first:
 - "Blocked" means the claim could not be tested, most often because the data it needs are not in the dataset.
 - A dataset has these two styles when at least one claim was tested on it, even if nothing was reproduced.
 
-The "Badges for this dataset" section of the dataset's page shows all three, and gives the code for the one
+The same section of the dataset's report shows all three, and gives the code for the one
 chosen.
 
 ### JSON
@@ -104,7 +105,7 @@ it has these fields:
 | `text` | The text on the badge, for example "15 claims reproduced". |
 | `reproduced` | The number of claims reproduced, over all papers. |
 | `papers` | One entry for each paper that contributes, with the most claims first. |
-| `url` | The dataset's page in the registry. Link the badge here. |
+| `url` | The dataset's address in the registry, which leads to its report. Link the badge here. |
 | `svg` | The address of the badge image. |
 | `alt` | Alternative text for the image. |
 
