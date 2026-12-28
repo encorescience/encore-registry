@@ -95,8 +95,12 @@ from the releases of the same cells (NeMO and berenslab/mini-atlas), so most cla
 outside inputs and depend on two link claims that test the match. Four recordings are deposited
 twice under two cells, one in 000020 and three in 000008; the second copy is left out.
 
-The VIP and SNCG cells are more than the paper's, which does not say how it chose them. Three outcomes
+The VIP and SNCG cells are more than the paper's, which does not say how it chose them. Four outcomes
 that depend on this are marked in the record, and the notebook shows them with the paper's cell numbers.
+
+The half-widths of the motor cortex cells, measured by the rule of the Methods, are wider than those of
+Table S5. They agree when sweeps past the one with the most spikes are left out. The motor cortex notebook
+shows both, and no outcome changes.
 
 The attempt record, with the reasons, the assumptions and the differences from the paper's method,
 is [`attempts/meng-2026-01.yaml`](../../attempts/meng-2026-01.yaml).
@@ -108,5 +112,6 @@ is [`attempts/meng-2026-01.yaml`](../../attempts/meng-2026-01.yaml).
 - `meng_rna.py`: transcriptomes, quality control, averages, regressions, DESeq2 and gene ontology.
 - `hh_model.py`: the model in Brian2.
 
-Checks made while preparing: the fits against lmfit, T-type means against Tables S1 and S5, fold
-changes against Table S3, and the model against the values printed by the paper's notebook.
+Checks shown in the notebooks: the fits against lmfit, T-type means against Table S1 and RNA type means
+against Table S5, fold changes against Table S3, and the model against the values printed by the paper's
+notebook.

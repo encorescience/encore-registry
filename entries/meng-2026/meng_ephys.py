@@ -415,7 +415,7 @@ def fit_sweeps(sweeps: list[dict], region: str) -> pd.DataFrame:
             t, w = s[rule]
             d[f"n_{x}"], d[f"last_{x}"] = len(t), t[-1] if len(t) else np.nan
             d[f"hw_sum_{x}"], d[f"hw_n_{x}"] = float(w[1:].sum()), max(len(w) - 1, 0)
-            for q in ("dadap", "p_ob", "b1", "ob_rec"):
+            for q in ("dadap", "p_ob", "b1", "c1", "ob_rec"):
                 d[f"{q}_{x}"] = np.nan
             d[f"dadap06_{x}"] = np.nan
             if len(t) < need:
@@ -434,7 +434,7 @@ def fit_sweeps(sweeps: list[dict], region: str) -> pd.DataFrame:
             d[f"dadap_{x}"], d[f"dadap06_{x}"] = _dadap(one, 1.0), _dadap(one, 0.6)
             if two is not None and len(y) > 5:
                 b1, c1, b2, c2, a, p = two
-                d[f"p_ob_{x}"], d[f"b1_{x}"] = p, b1
+                d[f"p_ob_{x}"], d[f"b1_{x}"], d[f"c1_{x}"] = p, b1, c1
                 d[f"ob_rec_{x}"] = 1 / isi[0] - (b2 * np.exp(-c2 * x0[0]) + a)
         rows.append(d)
     return pd.DataFrame(rows)
@@ -474,6 +474,27 @@ def shared_traces(sweeps: pd.DataFrame) -> pd.DataFrame:
     both = both.merge(both, on="trace")
     both = both[both.cell_x < both.cell_y].groupby(["cell_x", "cell_y"]).size().rename("identical").reset_index()
     return both.assign(steps_x=both.cell_x.map(n), steps_y=both.cell_y.map(n))
+
+
+def differences(asset_a: str, asset_b: str) -> pd.DataFrame:
+    """Everything two files hold that is not equal, apart from the sweeps' voltage and current (`data` of a series),
+    dates of the file itself and object ids: the name of each field or attribute and its two values."""
+    def fields(f):
+        out = {}
+
+        def visit(name, o):
+            out.update({f"{name}@{k}": str(v) for k, v in o.attrs.items() if k != "object_id"})
+            if isinstance(o, h5py.Dataset) and not (name.endswith("/data") and name.startswith(("acquisition", "stimulus"))):
+                out[name] = o[()].tobytes() if o.size > 1000 and o.dtype != object else str(o[()])
+
+        f.visititems(visit)
+        return {k: v for k, v in out.items() if k not in ("file_create_date", "identifier")}
+
+    a, b = fields(open_asset(asset_a)), fields(open_asset(asset_b))
+    rows = [(k, a.get(k, "absent"), b.get(k, "absent")) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+    d = pd.DataFrame(rows, columns=["field", "first", "second"])
+    d.attrs["compared"] = len(set(a) | set(b))
+    return d
 
 
 # ---------------------------------------------------------------- figures
@@ -520,14 +541,14 @@ def _bh(p):
     return stats.false_discovery_control(np.clip(p, 0, 1))
 
 
-def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passed_only=False, tie="first") -> pd.DataFrame:
+def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passed_only=False, tie="first", hw_to_peak=False) -> pd.DataFrame:
     """One row per cell that spikes: rheobase, largest current over rheobase, hw, dadap, p_ob, rate_ob.
 
     V1: rule "methods" or "code" (module docstring). M1: reading "a", the paper's M1 script (last spike
     after 0.5 s, 6 spikes, f(0.6 s), dAdap above -0.2), or "b", the Methods where a 0.6 s step can meet
     them (last spike after 0.5 s, 10 spikes, f(1 s)); the spikes follow `rule` in both.
-    p_ob is the lowest p of the fast amplitude over the sweeps of the cell, rate_ob the rate of that
-    sweep. "methods": every sweep of 10 spikes, Benjamini-Hochberg over them, rate b1. "code": the
+    p_ob is the lowest p of the fast amplitude over the sweeps of the cell, rate_ob the rate and c1_ob the
+    fast decay rate of that sweep. "methods": every sweep of 10 spikes, Benjamini-Hochberg over them, rate b1. "code": the
     sweeps that meet the dAdap criteria (above 1.5 times rheobase, in M1 also below 4 times), no
     correction in V1 and times the number of sweeps in M1, first instantaneous rate minus the slow
     component. Both scripts fit no sweep that comes after the one with the most spikes, in order of current.
@@ -535,14 +556,18 @@ def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passe
     More than half of the V1 cells have several sweeps of the same current. The Methods take "the first"
     sweep that meets the criteria: the lowest current and, of equal ones, the first recorded (`tie`
     "first"). The V1 script orders the sweeps by current with a sort that leaves equal ones in no fixed
-    order. `tie` "last" takes the last recorded, to show how much this matters."""
+    order. `tie` "last" takes the last recorded, to show how much this matters.
+
+    `hw_to_peak` takes the half-width only from sweeps up to the one with the most spikes, the limit both scripts put
+    on the sweeps they fit. The Methods name no such limit for half-width. It is a variant for M1 (notebook 02, "peak")."""
     x = rule[0]
     if passed_only:
         sw = sw[sw.passed]
     sw = sw.assign(order=sw.k if tie == "first" else -sw.k).sort_values(["cell", "amp", "order"], ignore_index=True)
     n = sw[f"n_{x}"]
     top = 50 if rule == "code" else 39
-    w = sw[(n >= 2) & (n <= top)].groupby("cell")[[f"hw_sum_{x}", f"hw_n_{x}"]].sum()
+    to_peak = sw.index <= sw.cell.map(n.groupby(sw.cell).idxmax())        # up to the first sweep with the most spikes
+    w = sw[(n >= 2) & (n <= top) & (to_peak | (not hw_to_peak))].groupby("cell")[[f"hw_sum_{x}", f"hw_n_{x}"]].sum()
     out = pd.DataFrame(dict(rheobase=sw[n > 0].groupby("cell").amp.min(), max_amp=sw.groupby("cell").amp.max()))
     out = out.dropna()
     out["max_ratio"] = out.max_amp / out.rheobase
@@ -556,8 +581,8 @@ def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passe
         last, need, top_ratio = 0.5, 6 if reading == "a" else 10, 4
         good = dad > -0.2 if reading == "a" else dad.notna()
     ok = good & (ratio > 1.5) & (ratio < top_ratio) & (n >= need) & (sw[f"last_{x}"] > last)
-    if rule == "code":                               # up to the first sweep with the most spikes
-        ok &= sw.index <= sw.cell.map(n.groupby(sw.cell).idxmax())
+    if rule == "code":
+        ok &= to_peak
     hero = sw[ok].groupby("cell").k.first()
     out["dadap"] = sw.assign(d=dad)[ok].groupby("cell").d.first()
     out["hero"] = hero
@@ -574,7 +599,7 @@ def cell_table(sw: pd.DataFrame, region="V1", rule="methods", reading="a", passe
     else:
         s["p"] = s[f"p_ob_{x}"]
     s = s.sort_values(["p", f"p_ob_{x}", "amp", "order"]).groupby("cell").first()
-    out["p_ob"], out["rate_ob"], out["ob_sweep"] = s["p"], s[rate], s["k"]
+    out["p_ob"], out["rate_ob"], out["c1_ob"], out["ob_sweep"] = s["p"], s[rate], s[f"c1_{x}"], s["k"]
     return out
 
 

@@ -1,4 +1,4 @@
-# Questions from attempt meng-2026-01 (author revision after verifier round 1, 2026-12-27) about
+# Questions from attempt meng-2026-01 (author revisions after verifier rounds 1 and 2) about
 # the claims file claims/meng-2026.yaml. Each is asked under docs/protocol.md, "Hand over for
 # verification", on a point the verifier reported. The attempt applied the criteria as written.
 paper: doi:10.1016/j.isci.2026.117712
@@ -30,3 +30,31 @@ questions:
   why: Both were run and the outcome is the same. Corrected over a cell type, 1.2% of PV and 16.3% of
     SST cells have onset bursting; within T-types, 2.9% and 16.6%. The PV value is within tolerance
     only under the first.
+- claim: fig1a-sst-adapt-more-than-pv
+  asked: 2026-12-28
+  question: Entry E of the opening comment says "failed sweeps dropped (code, ipfx)". The function of
+    ipfx that the script calls removes only sweeps with a tag, and marks those that fail the limits on
+    noise and drift without removing them. Should entry E say that sweeps failing those limits stay in?
+  passage: The paper's code at commit ca91850, EphysCode/Allen_V1_general_nowaring.py, line 196,
+    "drop_failed_sweeps(data_set)", and the function of that name in ipfx/utilities.py. The Methods do
+    not mention sweeps that fail.
+  why: It bears on every V1 claim on half-width or dAdap. With the failing sweeps kept 242 PV and 1193
+    SST cells meet the criteria, near Table S1 (277 or 258, and 1145). Without them 187 and 604 do. The
+    outcomes that change are marked as resting on an assumption.
+- claim: figs1b-no-laminar-difference
+  asked: 2026-12-28
+  question: The criterion says that the printed accuracies and counts "give p near 3e-5" under the
+    chi-squared test. That is the value without the continuity correction (3.4e-5). With it, the default
+    of the function used here, the same numbers give 7.1e-5. Should the criterion say which is meant?
+  passage: Figure S1B prints an accuracy of 88.56 with 33 PV and 168 SST cells in layer 2/3 and 96.26 with
+    95 PV and 546 SST cells in layer 5.
+  why: The conclusion is the same, as the printed numbers differ between the layers under either value.
+- claim: figs1a-marker-gene-agreement
+  asked: 2026-12-28
+  question: The criterion defines when the claim is reproduced and no partial outcome. Should it say
+    which outcome applies when the counts of cells are within tolerance and the agreement is not?
+  passage: Results, "we identified a significant population of Pvalb+/Sst+ cells, resulting in an 89.6%
+    agreement with the multi-gene classification". Figure S1A gives the counts.
+  why: The three counts are within tolerance (1025, 1602 and 188) and the agreement is 86.80%, just below
+    the lower limit of 86.82. The attempt records it as partially reproduced, and the verifier found that
+    fair.
