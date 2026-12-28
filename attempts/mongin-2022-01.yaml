@@ -1,0 +1,467 @@
+schema_version: 3
+id: mongin-2022-01
+datasets:
+- archive: physionet
+  id: actes-cycloergometer-exercise
+  version: 1.0.0
+  doi: 10.13026/2qs3-kh43
+  relation: primary
+paper: doi:10.1371/journal.pone.0273981
+date: 2026-12-28
+entry: mongin-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52288495409
+inputs:
+- what: >-
+    Each participant's sex, from decrease_HRV_effort/physionet_files/socio_data.csv in the
+    paper's code repository. Its other columns are used for the link claim.
+  source: https://gitlab.com/dmongin/scientific_articles at commit 823d02fa1a081c22601693ff2be0323fe21bfd32
+- what: >-
+    A second copy of the recordings, decrease_HRV_effort/physionet_files/ECG_data.csv in the
+    paper's code repository, for comparison only.
+  source: https://gitlab.com/dmongin/scientific_articles at commit 823d02fa1a081c22601693ff2be0323fe21bfd32
+- what: >-
+    The method of the R package doremi 1.0.0 (analyze.1order, calculate.fda, optimum_param),
+    written again in Python.
+  source: https://github.com/dcourvoisier/doremi at commit f2adc5037fef7e621eec4c32990896f3279e67ab
+outcomes:
+- claim: sex-table-link
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:sex-table-link
+  notes: >-
+    All 18 rows agree in age, weight, height, both threshold powers and sport under the same ID.
+    The table has 12 males and 6 females, the count of Table 1 and not the 10 males of the
+    Methods.
+- claim: table1-cohort
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table1-cohort
+  measured:
+  - 36.5
+  - 222.5
+  - 187.22
+  - 105.5
+  - 169.0
+  - 15.0
+  - 12
+  notes: >-
+    With the code's definitions every median equals the paper's. With the Methods' definitions
+    MAP is 207.5 W and peak HR 187.8 beats/min, within tolerance, and VO2max is 40.9 mL/kg/min,
+    outside it. The mean age is 15.2 years. The 12 males come from the code repository; the
+    dataset has no sex column, and the Methods say 10.
+  deviations:
+  - >-
+    Sex is taken from the paper's code repository.
+  - >-
+    A breath, for the Methods' 5 breath mean, is a run of beats with one VO2 value, as the
+    archive's page says VO2 was copied from breaths to beats.
+  - >-
+    The last completed step, for the Methods' MAP ("the maximum power achieved during the last
+    completed step of the GET"), is the last one that lasted at least 55 s of its 60. No
+    participant depends on that limit.
+- claim: cleaning-fractions
+  outcome: partially_reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:cleaning-fractions
+  measured:
+  - 0.0211
+  - 0.0231
+  - 0.65
+  notes: >-
+    Step 1 is within tolerance. Step 2 (12 of 52051 beats) rounds to the printed 0.02% and is
+    outside the 10% tolerance. Step 3 removes 0.650% over the code's 15 passes and 0.405% in the
+    first pass, against 0.5%. The totals after two and three passes (0.513% and 0.548%) are
+    within tolerance, and nothing in the paper or code stops there. The Methods' sentence alone,
+    in one pass without the code's two exceptions, removes 1.574%. With the blank beats dropped
+    the three are 0.0137%, 0.0079% and 0.487%.
+  deviations:
+  - >-
+    The last 100 values of the code's rolling median are in reverse order. This is kept as the
+    code has it; in the right order the fractions are the same.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: rr-count
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:rr-count
+  measured: 2726
+  notes: >-
+    After cleaning the median is 2726 with quartiles 2432.75 and 3547.5, the paper's values.
+    Before cleaning it is 2749.5 (2450.25 and 3556.25).
+  deviations:
+  - >-
+    The paper does not say whether the count is before or after cleaning; both readings match
+    and the one after cleaning is exact. The measured value given is that one.
+- claim: detrending-r2
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:detrending-r2
+  measured: 0.975
+  notes: >-
+    Reading (a), the HR fit, gives a median of 0.975 (quartiles 0.965 and 0.980); reading (b),
+    RR, gives 0.917 (0.889 and 0.932). Neither lower quartile equals the paper's 0.91.
+  deviations:
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    doremi 1.0.0 at commit f2adc50 of its GitHub repository was followed. The paper's code does
+    not name a version; the CRAN release differs from it only in one logging line.
+- claim: sdrr-points
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:sdrr-points
+  measured: 22
+  notes: >-
+    Quartiles 19.5 and 28 over 416 windows. The paper's text gives 19 to 26 and the response
+    letter 19 to 28. Without recovery windows the median is 18, outside tolerance.
+- claim: table2-model1-best
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table2-model1-best
+  measured:
+  - 3179.1
+  - 3191.2
+  - 3855.1
+  - 3867.2
+  - 3474.9
+  - 3487.0
+  - 1975.7
+  - 1986.7
+  - 2080.2
+  - 2091.3
+  - 2041.9
+  - 2052.9
+  notes: >-
+    Model 1 is lowest in both fits, by 296 or more on all windows and 66 or more on effort
+    windows. Models 1 and 2 match Table 2 to the unit. Model 3 differs slightly, and the code
+    repository's copy of the data gives the paper's values (3476.8 and 2068.1), so the
+    difference comes from the VO2 series of participants 1, 2, 3 and 16. The paper says
+    significantly lower and reports no test.
+  deviations:
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: fig3-hr-aligns
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:fig3-hr-aligns
+  notes: >-
+    The redrawn figure shows the three patterns. At 100 to 140 beats/min the median SDRR is 10.4
+    ms in recovery and 13.5 in effort. Zero-power windows run from 3.8 to 158 ms and windows
+    above 200 W lie above the fit (mean residual 1.47 in ln SDRR). At 20 to 40% intensity the
+    medians are 9.4 ms in recovery, 21.1 in effort and 60.5 before effort. Above 170 beats/min
+    SDRR also lies above the heart rate fit (0.56). Two of 416 windows are below the 1 ms axis
+    limit.
+  deviations:
+  - >-
+    Judged by eye, as in the paper, which fixes no measure. The numbers in the notes describe
+    the figure and do not decide.
+- claim: model1-pooled-coefficients
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:model1-pooled-coefficients
+  measured:
+  - 1324.9
+  - 19.6
+  notes: >-
+    Both coefficients have p below 1e-33. Leaving out one participant at a time keeps tau
+    between 19.15 and 19.96 and b between 1233 and 1443. With the blank beats dropped, 1335.5 ms
+    and 19.54.
+  deviations:
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-vo2max
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-vo2max
+  measured: -0.598
+  notes: >-
+    Absolute VO2max gives r = -0.598 (p = 0.0087) on the code's windows and -0.610 (p = 0.0072)
+    on all windows, and -0.634 and -0.639 with the 5 breath mean. VO2max per kg, the unit of
+    Table 1, gives -0.093 to -0.252, none significant (p 0.31 or more). tau also correlates with
+    body weight (r = -0.613, p = 0.0068). No fit failed. Leaving out one participant, r stays
+    between -0.71 and -0.54.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    VO2max is absolute, as in figures_table.R; Table 1 gives it per kg.
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-map
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-map
+  measured: -0.62
+  notes: >-
+    p = 0.0060. With the last completed step r = -0.616 (p = 0.0065). On all windows -0.580 and
+    -0.591, within tolerance and significant.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-pvt1
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-pvt1
+  measured: -0.527
+  notes: >-
+    p = 0.0245. On all windows r = -0.508 (p = 0.0315). Leaving out one participant can raise p
+    to 0.066.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-pvt2
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-pvt2
+  measured: -0.47
+  notes: >-
+    p = 0.0488. On all windows r = -0.448 is within tolerance and p = 0.0621 is not below 0.05.
+    Leaving out one participant can raise p to 0.105.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-peakhr
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-peakhr
+  notes: >-
+    r = -0.027, p = 0.9138, under the code's reading. On all windows r = -0.006 (p = 0.98).
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-hrr
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-hrr
+  measured: 0.505
+  notes: >-
+    p = 0.0325. On all windows r = 0.434 (p = 0.0720), outside tolerance and not significant.
+    Leaving out one participant can raise p to 0.127.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-b-no-linear
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-b-no-linear
+  notes: >-
+    VO2max 0.378 (p = 0.12), MAP 0.397 (0.10), PVT1 0.302 (0.22), PVT2 0.219 (0.38), peak HR
+    0.202 (0.42), HRR -0.420 (0.083). None of the six, nor of the four indices of the Methods,
+    is significant under any reading.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: b-rank-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:b-rank-correlation
+  measured:
+  - 0.598
+  - 0.64
+  - 0.578
+  - 0.544
+  notes: >-
+    With absolute VO2max all four are positive with p below 0.05 (0.0088, 0.0042, 0.0120 and
+    0.0196 on the code's windows). PVT2 is below the 0.576 its tolerance needs, and no
+    combination of readings brings all four within tolerance. With VO2max per kg rho is 0.17 to
+    0.19 and not significant. For 18 participants rho = 0.6 has p = 0.0085, so the paper's 0.6
+    with p = 0.004 for MAP disagrees with itself; 0.640 fits its p. The SDRR measured before
+    effort does not follow VO2max (rho = 0.051, p = 0.84), so the claim's reading of b as SDRR
+    at low heart rate rests on the extrapolated intercept.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: males-tau-correlations
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:males-tau-correlations
+  measured:
+  - -0.676
+  - -0.656
+  notes: >-
+    p = 0.0157 and 0.0204 in 12 males, on the code's windows. Under reading (i), tau with the
+    four indices of the Methods, no other correlation is significant in either sex. Under
+    reading (ii), all of Table 3, tau also correlates with HRR in males (r = 0.651, p = 0.0218),
+    so the claim does not hold there. The coefficients exceed the pooled ones for all four
+    indices in the 6 females, and for VO2max and MAP only in males.
+  deviations:
+  - >-
+    Sex is taken from the paper's code repository.
+  - >-
+    The paper does not say which correlations the separate analysis covers; the outcome is that
+    of reading (i), and both are shown.
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+- claim: fig4-sensitivity-order0
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:fig4-sensitivity-order0
+  notes: >-
+    All 26 correlations at sizes 51 to 101 are negative and 23 have p below 0.05, against 22 in
+    the figure. Sizes 69, 85 and 101 miss, three of the figure's four; size 99 has p = 0.0456.
+    Ten sizes below 50 also reach p below 0.05. With VO2max per kg none is significant and 11
+    are negative.
+  deviations:
+  - >-
+    SDRR windows are cut by row number in the code's long table, so a participant's first window
+    can be short. With windows from the first beat, as the Methods write them, all 26 are
+    significant.
+  - >-
+    b reached its upper bound of 10000 in 376 of the 5292 fits of the whole sensitivity study;
+    these were kept, as the code does.
+- claim: s1fig-other-orders
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:s1fig-other-orders
+  notes: >-
+    Counts with p below 0.05 at orders 0, 1 and 2 are 23, 22 and 14 for VO2max, 25, 26 and 23
+    for MAP, 21, 19 and 5 for PVT1, and 16, 17 and 6 for PVT2. All correlations at orders 0 and
+    1 are negative. Windows from the first beat keep the pattern.
+  deviations:
+  - >-
+    SDRR windows are cut as the code does; the variant that starts at the first beat is shown.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: >-
+    There is no sex column in subject-info.csv, so the paper's separate analysis of males and
+    females cannot be run from the dataset alone. The page says 10 males and 8 females, while
+    the table in the paper's code repository has 12 and 6, as the paper's Table 1 does.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-no-sex
+- kind: other
+  about: data
+  severity: major
+  statement: >-
+    In participants 1, 2, 3 and 16 the VO2 series is 3, 19, 5 and 10 s later against the
+    heartbeats than in the copy of the recordings in the paper's code repository. The other 14
+    are identical. The two copies cannot both be aligned, neither says which is right, and the
+    data do not settle it. It changes the paper's model 3 (AIC 2041.9 against 2068.1 on effort
+    windows) and no conclusion.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-vo2-shift
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: >-
+    RR is blank for 712 consecutive beats of participant 11 (880 to 1150 s) and 436 of
+    participant 17 (543 to 700 s), during effort. The step of the time column gives every blank
+    value back, equal to the copy in the paper's code repository.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-blank-rr
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: >-
+    VO2 is described as mL/min and holds L/min (0.07 to 4.58).
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-vo2-unit
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: >-
+    RR moves in steps of 4 ms (all but 2 of 50914 values are multiples of 4), while the page and
+    the paper give a resolution of 1 ms. At high heart rate SDRR is about as large as this step.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-rr-resolution
+- kind: other
+  about: data
+  severity: minor
+  statement: >-
+    The recordings start 131 to 220 s before effort (median 182 s), while the paper describes 5
+    min of rest.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-rest-duration
+- kind: other
+  about: data
+  severity: minor
+  statement: >-
+    Five RR values of 5.3 to 30.5 s are gaps in the recording and not heartbeats (participants
+    5, 6, 8, 14 and 16), and nothing marks them.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-rr-gaps
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The correlations of Table 3 with VO2max use absolute VO2max (VO2max_abs in figures_table.R),
+    while Table 1 gives VO2max in mL/kg/min and the text does not say that the variable changes.
+    With VO2max per kg the decay constant does not correlate (r = -0.09, p = 0.71).
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The paper gives 10 males in the Methods and 12 in Table 1, p = 0.006 in the abstract and
+    0.009 in Table 3 for the correlation with VO2max, and rho = 0.6 with p = 0.004 for MAP,
+    which 18 participants cannot give (p = 0.0085).
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    The Methods describe one pass of the third cleaning step and define peak HR and VO2max as 5
+    breath means. The code makes 15 passes with two exceptions the Methods do not mention, and
+    takes maxima of a 100 beat rolling mean, which are the values of Table 1. Neither procedure
+    removes the 0.5% stated for the third step.
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    At the commit read, sensibility.R does not compute tau, which figures_table.R selects to
+    draw Figure 4 and S1 Figure, and no script holds the separate analysis of males and females.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    Question for the authors. Which correlations did the analysis by sex cover, only tau with
+    VO2max, MAP, PVT1 and PVT2, or all of Table 3. In the second case tau also correlates with
+    heart rate recovery in males (r = 0.65, p = 0.02), which the paper does not report.
