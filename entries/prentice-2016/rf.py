@@ -9,7 +9,10 @@ two standard deviations of that error (3.c, Eqs. 41 to 43). 100 random starts fo
 Not the paper's: the difference of Gaussians is minimized by Levenberg-Marquardt from 100 random starts, where the paper used
 a genetic algorithm; both look for the least-squares minimum. The interpolation is a cubic spline, a standard choice. The
 derivatives of Eq. 40 are taken numerically. The parameter variances are those of the least-squares fit,
-MSE (J'J)^-1, a standard choice as the paper only says "estimated via our fitting procedure".
+MSE (J'J)^-1, as the paper says "estimated via our fitting procedure" (3.b, after Eq. 39) and fits by ordinary least squares,
+and as it takes the points of a smoothed field as independent with one noise variance (3.a.1, Eq. 35). The points are
+not independent after the smoothing and the interpolation, so this error is several times too small. `bootstrap` gives
+the sampling error of the radius without that assumption; it is not the paper's method and is shown as a second reading.
 """
 
 import numpy as np
@@ -167,3 +170,43 @@ def time_measures(t):
     left = a - (t[a] - 0.5) / (t[a] - t[a - 1]) if a > 0 else 0.0
     right = b + (t[b] - 0.5) / (t[b] - t[b + 1]) if b < len(t) - 1 else float(b)
     return k, right - left, -t.min()
+
+
+def bootstrap(job):
+    """Standard deviation of a mode's radius over resamples of the mode's visits (runs of consecutive bins), drawn with
+    replacement. The temporal profile is held at that of the whole average. job: name, board, k (positions of the mode's bins in
+    board.bins), time, seed, n (resamples), kernel."""
+    import treehmm as th
+    k, kern = job["k"], job.get("kernel", "3x3")
+    board = th.DATA[job["board"]]
+    Z = board.filtered(k, job["time"])
+    cut = np.flatnonzero(np.r_[True, np.diff(board.bins[k]) > 1])
+    S, n = np.add.reduceat(Z, cut, axis=0), np.diff(np.r_[cut, len(k)])
+    rng = np.random.default_rng(job["seed"])
+    r = []
+    for _ in range(job["n"]):
+        w = np.bincount(rng.integers(len(cut), size=len(cut)), minlength=len(cut)).astype(np.float32)
+        x = (w @ S / (w @ n)).reshape(40, 40, order="F")
+        r.append(_quick_radius(x, kern, rng))
+    return dict(name=job["name"], radii=np.array(r), visits=len(cut))
+
+
+def _quick_radius(space, kernel, rng, starts=3):
+    """Radius (um) of the single Gaussian fitted to one spatial field."""
+    w = window(space, kernel)[0]
+    ok = np.isfinite(w)
+    p = _fit(w[ok], xx[ok], yy[ok], 1, starts, rng)[0]
+    return _radius(*p[3:6]) / 4 * UM
+
+
+def error_check(job):
+    """Known fields (a Gaussian of `sigma` checks and height 1) with independent noise of sd `noise` on each check, put
+    through the analysis `n` times. Returns the radii and the errors that characterize gives for them."""
+    rng = np.random.default_rng(job["seed"])
+    r, c = np.mgrid[0:40, 0:40]
+    out = []
+    for i in range(job["n"]):
+        x = np.exp(-((r - 20) ** 2 + (c - 20) ** 2) / 2 / job["sigma"] ** 2) + rng.normal(0, job["noise"], (40, 40))
+        q = characterize(dict(name=i, K=np.outer([0.0, 1.0, 0.5], x.ravel()).reshape(3, 40, 40), seed=i, starts=3, kernel=job["kernel"]))
+        out.append((q["radius"], q["radius_sd"]))
+    return np.array(out).T

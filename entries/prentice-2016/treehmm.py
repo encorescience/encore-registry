@@ -96,6 +96,12 @@ def load_recording(name):
     return r
 
 
+def aligned_repeats(r):
+    """repeats x cells x bins, binned from each repeat's own first sample. In r.rep_bins the repeats are cut from one
+    20 ms grid over the whole recording, so that their onsets can differ by up to one bin."""
+    return np.array([words(r.trains, b, r.n_rep_bins) for b in r.begin[:len(r.rep_bins)]])
+
+
 def segments(mask):
     """Start flags, within the selected bins, of each contiguous stretch of a boolean mask over time."""
     t = np.flatnonzero(mask)
@@ -672,6 +678,18 @@ def fold_ids(T, k, rng, how):
     return np.repeat(f, BLOCK)[:T] if how == "blocks" else f
 
 
+def fold_ids_repeats(rec, k, rng):
+    """Folds of a recording with repeats that keep the repeats together: the clip is cut in k equal pieces, each given
+    to one fold in all its repeats, and the non-repeated bins are assigned in 10 s blocks. No test word then has its
+    other repeats in the training data. Not in the paper; a control for the leak of ordinary folds."""
+    f = fold_ids(len(rec.nonrep), k, rng, "blocks")
+    piece = rng.permutation(k)[np.arange(rec.n_rep_bins) * k // rec.n_rep_bins]
+    for a, b in zip(rec.all_begin // BIN, rec.all_end // BIN + 1):
+        b = min(b, len(f))
+        f[a:b] = piece[np.minimum(np.arange(b - a), rec.n_rep_bins - 1)]
+    return f
+
+
 def fit_job(job):
     """Fit one model. job: data (key of DATA), M, seed, iters, and optionally train and test (bin masks), start (flags
     of the whole recording), cells, tree, keep, snapshots. Test likelihoods are per bin, in nats."""
@@ -688,12 +706,14 @@ def fit_job(job):
         return X[:, mask], s | np.isin(t, np.flatnonzero(base))
 
     Xa, sa = part(train)
-    m = fit(Xa, job["M"], job["seed"], job["iters"], sa, tree=job.get("tree", True), snapshots=job.get("snapshots", ()))
+    half = job["iters"] // 2                               # the claims file asks for the result at half the iterations
+    m = fit(Xa, job["M"], job["seed"], job["iters"], sa, tree=job.get("tree", True), snapshots=(half, *job.get("snapshots", ())))
     out = {k: job.get(k) for k in ("name", "M", "fold", "how", "data", "seed", "tree")}
     out["train"] = m.trace[-1]
     if job.get("test") is not None:
         Xb, sb = part(job["test"])
-        out["hmm"], out["mix"] = m.hmm_loglik(Xb, sb), m.log_word(Xb).mean()
+        for q, end in ((m, ""), (m.snap[half], "_half")):
+            out["hmm" + end], out["mix" + end] = q.hmm_loglik(Xb, sb), q.log_word(Xb).mean()
     if job.get("keep"):
         out["model"] = m
     return out
@@ -715,11 +735,30 @@ def run_jobs(jobs, func=fit_job, workers=4):
     return out
 
 
-def cv_jobs(data, T, Ms, k, how, seed, iters, start=None, folds=None, **more):
-    """The jobs of one k-fold cross-validation over Ms (the same folds and start for every M)."""
-    f = fold_ids(T, k, np.random.default_rng(seed), how)
+def cv_jobs(data, T, Ms, k, how, seed, iters, start=None, folds=None, ids=None, **more):
+    """The jobs of one k-fold cross-validation over Ms (the same folds and start for every M). ids: the fold of each bin,
+    when it is not one of the two of fold_ids."""
+    f = fold_ids(T, k, np.random.default_rng(seed), how) if ids is None else ids
     return [dict(data=data, M=M, fold=j, how=how, seed=seed + 1, iters=iters, start=start, train=f != j, test=f == j, **more)
             for j in (range(k) if folds is None else folds) for M in Ms]
+
+
+def report(res, label, sd=False, half=True):
+    """Print the average over folds of the test log-likelihood less its maximum over M, for both likelihoods, and the
+    best M at half the iterations. Returns, for each likelihood, (Ms, average, standard deviation over folds)."""
+    out = {}
+    for key, nm in (("hmm", "(a) full HMM"), ("mix", "(b) mixture ")):
+        Ms, L = cv_table(res, key)
+        D = L - L.max(1, keepdims=True)
+        m, s = D.mean(0), D.std(0)
+        best = m.argmax()
+        plateau = Ms[m >= m[best] - max(s[best], 1e-12)]
+        h = cv_table(res, key + "_half")[1]
+        print(f"{label:22s} {nm}: best M {Ms[best]:3d} | " + "  ".join(f"{a}: {b:.4f}" for a, b in zip(Ms, m))
+              + (f" | per fold {Ms[L.argmax(1)]} | within 1 sd ({s[best]:.4f}): {plateau.min()} to {plateau.max()}" if sd else "")
+              + (f" | at half the iterations: {Ms[(h - h.max(1, keepdims=True)).mean(0).argmax()]}" if half else ""))
+        out[key] = (Ms, m, s)
+    return out
 
 
 def cv_table(res, key):
@@ -748,6 +787,14 @@ class Checkerboard:
         ok = f >= LAGS
         ok[ok] = (run[f[ok] - LAGS + 1] == run[f[ok]]) & ((bins[ok] + 1) * BIN - self.peak[f[ok]] < 400)
         self.bins, self.frame = bins[ok], f[ok]
+
+    def filtered(self, k, t):
+        """The stimulus (+1 / -1) filtered in time by t (one weight per lag) before each of the bins k: len(k) x 1600.
+        Its average over a mode's bins is the spatial part of the mode's average for that temporal profile."""
+        Z = np.zeros((len(k), 1600), np.float32)
+        for l in range(LAGS):
+            Z += np.float32(t[l]) * (self.S[self.frame[k] - l].astype(np.float32) * 2 - 1)
+        return Z
 
     def triggered(self, W):
         """Average stimulus (+1 / -1) at each lag before the bins: W is bins x units; returns units x LAGS x 40 x 40."""

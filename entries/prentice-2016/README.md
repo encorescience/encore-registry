@@ -31,11 +31,11 @@ emission distributions is written from the paper's methods and fitted anew.
 | The model reproduces held-out low-order statistics; the coefficient of determination between predicted and measured values is 0.95 for pairwise correlations and 0.80 for triplet correlations. | Reproduced |
 | The tree correlations in the emission distributions improve the predicted correlations over a model with independent emissions, which gives r2 of 0.92 for pairs and 0.74 for triplets. | Reproduced |
 | The model accurately predicts the held-out probabilities of individual population words. | Reproduced |
-| The model accurately predicts the held-out distribution of the population spike count, including its tail. | Partially reproduced |
+| The model accurately predicts the held-out distribution of the population spike count, including its tail. | Not reproduced |
 | The model underestimates the probability of rare words and has a slight downward bias in second- and third-order moments, and the mismatch for low-count words is largely what sampling error gives. | Reproduced |
 | For the non-repeated natural movie, 70 modes maximize the 2-fold cross-validated likelihood, fewer than the 152 cells; the optimum is shallow, over roughly 30 to 100 modes. | Reproduced |
 | The response to the white noise checkerboard (155 cells) is best described by 50 modes. | Reproduced |
-| Data simulated from linear-nonlinear models of the same cells, driven by the same checkerboard, are best described by only 6 modes, far fewer than the real data. | Not reproduced |
+| Data simulated from linear-nonlinear models of the same cells, driven by the same checkerboard, are best described by only 6 modes, far fewer than the real data. | Partially reproduced |
 | When each cell's spike train is shuffled to remove all correlations, one mode fits best. | Reproduced |
 | The optimal number of modes grows approximately linearly with the number of cells, with a slope below one (0.63 modes per cell). | Not reproduced |
 | The checkerboard recording has 122 OFF cells and 33 ON cells. | Reproduced |
@@ -66,10 +66,12 @@ odd and even ones, and the model code against the deposited word probabilities. 
 in the `finding-` cells of `1_movie_modes.ipynb`. The main one is that the second presentation of the
 non-repeated movie is a copy of the first.
 
-- `1_movie_modes.ipynb`: collective modes of the non-repeated movie, about 4 minutes.
-- `2_movie_performance.ipynb`: how well the model predicts held-out movie data, about 20 minutes.
-- `3_number_of_modes.ipynb`: the best number of modes, about 20 minutes.
-- `4_modes_against_cells.ipynb`: number of modes against number of cells, about 10 minutes.
-- `5_receptive_fields.ipynb`: receptive fields of the checkerboard modes, about 10 minutes.
-- `6_repeats.ipynb`: reliability of modes over stimulus repeats, about 13 minutes.
+- `1_movie_modes.ipynb`: collective modes of the non-repeated movie, about 5 minutes.
+- `2_movie_performance.ipynb`: how well the model predicts held-out movie data, about 15 minutes.
+- `3_number_of_modes.ipynb`: the best number of modes for the checkerboard, about 25 minutes.
+- `4_modes_against_cells.ipynb`: number of modes against number of cells, about 15 minutes.
+- `5_receptive_fields.ipynb`: receptive fields of the checkerboard modes, about 8 minutes.
+- `6_repeats.ipynb`: reliability of modes over stimulus repeats, about 15 minutes.
+- `7_movie_and_whole_checkerboard.ipynb`: the best number of modes for the movie, and for the whole
+  checkerboard recording with its repeats, about 20 minutes.
 - `treehmm.py`: loading, the model and the measures. `rf.py`: receptive fields.
