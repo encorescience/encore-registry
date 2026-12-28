@@ -13,10 +13,13 @@ Where the parameters come from:
 - Sign test: exact binomial, zeros dropped. MATLAB's signtest uses the exact form below 100 values and a
   normal approximation above; a standard choice, both are available here (`method`).
 - Rank-sum test: normal approximation with tie and continuity correction, MATLAB's form for these sizes.
+- Tests with neurons as the sampling unit (`Neurons`, `shift_by_neuron`): not in the paper, which treats pairs
+  as independent. Added at the verifier's request as a check on the p-values; they decide no outcome.
 """
 import hashlib
 import json
 import urllib.request
+import zlib
 from pathlib import Path
 
 import h5py
@@ -178,6 +181,26 @@ def ccg(x, y):
     return np.array(out)
 
 
+def ccg_all(x, lags):
+    """`ccg` for all pairs of neurons at once: x is (trials, bins, neurons), the result (lags, reference, target)."""
+    x = x.astype(np.float32)
+    n, psth = x.shape[1], x.mean(0)
+    counts = x.reshape(len(x), -1, 25, x.shape[2]).sum(2)
+    expected = psth.reshape(-1, 25, x.shape[2]).sum(1)
+    expected[expected == 0] = 1e-9
+    xj = np.repeat(counts / expected, 25, axis=1) * psth
+    out = []
+    for lag in lags:
+        a, b = (slice(0, n - lag), slice(lag, n)) if lag >= 0 else (slice(-lag, n), slice(0, n + lag))
+        value = 0.0
+        for sign, u in ((1, x), (-1, xj)):
+            f, g = u[:, a].reshape(-1, u.shape[2]), u[:, b].reshape(-1, u.shape[2])
+            norm = np.sqrt(np.outer(f.sum(0, dtype=float), g.sum(0, dtype=float)))
+            value = value + sign * np.divide(f.T @ g, norm, out=np.zeros_like(norm), where=norm > 0)
+        out.append(value)
+    return np.array(out)
+
+
 def identify_pairs(table, neurons, tol=1e-9):
     """For each stored nCRF pair, the (reference, target) neurons of its layers whose indices give the stored
     geometric means MI_BO and MI_LC: a list per pair, of length 1 when the pair is identified."""
@@ -221,6 +244,90 @@ def compare(crf, ncrf, column, combos=COMBOS):
                      "p": stats.mannwhitneyu(x, y, alternative="two-sided", method="asymptotic").pvalue,
                      "lower": my < mx or (my == mx and ry < rx)})
     return pd.DataFrame(rows)
+
+
+def local_maxima(h):
+    """Bins of a histogram higher than the bins on both sides; a run of equal bins counts once, at its first."""
+    keep = np.r_[True, np.diff(h) != 0]
+    at, x = np.flatnonzero(keep), np.r_[-1, np.asarray(h)[keep], -1]
+    return [int(at[i]) for i in range(len(at)) if x[i + 1] > x[i] and x[i + 1] > x[i + 2] and x[i + 1] > 0]
+
+
+# ---------------------------------------------------------------- neurons, not pairs, as the sampling unit
+
+def seeds(claim):
+    """The protocol's five seeds for a claim's random draws: its own first."""
+    return [zlib.crc32(f"zhu-2026/{claim}".encode()) + k for k in (0, 1000, 2000, 3000, 4000)]
+
+
+class Neurons:
+    """The neurons behind a table of identified pairs (columns pen, ref, target, pairs)."""
+
+    def __init__(self, table, neurons):
+        info = neurons.set_index(["pen", "neuron"])
+        ends = [[(p, m[0][side]) for p, m in zip(table.pen, table.pairs)] for side in (0, 1)]
+        self.keys = sorted(set(ends[0]) | set(ends[1]))
+        at = {k: i for i, k in enumerate(self.keys)}
+        self.j, self.k = (np.array([at[x] for x in e]) for e in ends)
+        self.values = info.loc[self.keys]
+        self.groups = [np.array(g) for g in pd.Series(range(len(self.keys))).groupby(
+            [f"{p} {l}" for (p, _), l in zip(self.keys, self.values.layer)]).apply(list)]
+
+    def weights(self, rng, draws):
+        """Pair weights (draws, pairs) when neurons are drawn with replacement within recording and compartment;
+        a pair weighs the product of its neurons' counts (the bootstrap for crossed factors, Owen 2007)."""
+        c = np.zeros((draws, len(self.keys)))
+        for g in self.groups:
+            c[:, g] = rng.multinomial(len(g), np.full(len(g), 1 / len(g)), size=draws)
+        return c[:, self.j] * c[:, self.k]
+
+    def shuffled(self, column, rng, draws):
+        """Pair indices (draws, pairs) after shuffling the neurons' index within recording and compartment."""
+        x = np.abs(self.values[column].values)
+        y = np.empty((draws, len(x)))
+        for g in self.groups:
+            y[:, g] = rng.permuted(np.tile(x[g], (draws, 1)), axis=1)
+        return np.sqrt(y[:, self.j] * y[:, self.k])
+
+
+def weighted_fits(X, y, w):
+    """Second coefficient of the least-squares fit of y on X for each row of weights w."""
+    a = np.einsum("dp,pi,pj->dij", w, X, X, optimize=True)
+    b = np.einsum("dp,p,pi->di", w, y, X, optimize=True)
+    return np.einsum("dij,dj->di", np.linalg.pinv(a, hermitian=True), b)[:, 1]
+
+
+def clustered_se(X, residual, j, k, column):
+    """Standard error of one least-squares coefficient, clustered on both neurons of a pair (two-way clustering,
+    Cameron, Gelbach and Miller 2011, no small-sample factor)."""
+    bread = np.linalg.pinv(X.T @ X)
+    score = X * residual[:, None]
+
+    def meat(ids):
+        m = np.zeros((ids.max() + 1, X.shape[1]))
+        np.add.at(m, ids, score)
+        return m.T @ m
+    return np.sqrt((bread @ (meat(j) + meat(k) - score.T @ score) @ bread)[column, column])
+
+
+def shift_by_neuron(x, y, pairs, rng, draws=1000):
+    """P(nCRF value < CRF value), ties half, and its two-sided z-test with pairs, then neurons, as the unit.
+    x: CRF values; y: nCRF values of identified pairs; pairs: their `Neurons`. The CRF pairs have no neuron
+    numbers, so their variance is multiplied by the inflation found for the nCRF pairs, an assumption. Inflation is
+    given by two-way clustering, and by the bootstrap over neurons, which is conservative (about 3 with no
+    neuron effect at all)."""
+    xs, ys = np.sort(x), np.sort(y)
+    u = 1 - (np.searchsorted(xs, y, "left") + np.searchsorted(xs, y, "right")) / (2 * len(x))
+    t = (np.searchsorted(ys, x, "left") + np.searchsorted(ys, x, "right")) / (2 * len(y))
+    vy, vx = u.var(ddof=1) / len(u), t.var(ddof=1) / len(t)
+    w = pairs.weights(rng, draws)
+    w = w[w.sum(1) > 0]
+    boot = (w @ u) / w.sum(1)
+    one = np.ones((len(u), 1))
+    by = {"clustered": clustered_se(one, u - u.mean(), pairs.j, pairs.k, 0) ** 2 / vy, "bootstrap": boot.var(ddof=1) / vy}
+    p = lambda f: 2 * stats.norm.sf(abs(u.mean() - 0.5) / np.sqrt(max(f, 1) * (vx + vy)))
+    return {"P(nCRF lower)": u.mean(), "p, pairs": p(1), **{f"inflation, {n}": f for n, f in by.items()},
+            **{f"p, {n}": p(f) for n, f in by.items()}}
 
 
 def within(value, expected, tolerance):

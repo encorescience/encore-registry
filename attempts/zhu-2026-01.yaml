@@ -25,7 +25,8 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: The responses to the 10x10 mapping stimuli are not in the dataset, and the paper names no other deposit
-    of data (Data availability). The files hold no receptive field positions either.
+    of data (Data availability). The files hold no receptive field positions either. The claims file adds that
+    the paper gives no measure of the overlap, so the claim would also be methods_underspecified.
 - claim: fig1d-orientation-column
   outcome: blocked
   blocked_by: data_missing
@@ -40,7 +41,8 @@ outcomes:
     (pen 2, 0-based position 127, p = 1.9e-15, prefers LC1), p < 1e-10 by two more (pen 2, 68 and 125, LC1),
     p = 0.014 with Side 2 and LC2 by pen 2, 41, and p < 1e-3 with Side 1 at both contrasts and LC2 by pen 4,
     78 or 86. The match shows that such neurons exist, not that they are the ones drawn. Question for the authors:
-    which neurons are shown in Figure 2C and D?'
+    which neurons are shown in Figure 2C and D? All these neurons are in pens 2 and 4, where both readings
+    of the optimal orientation agree.'
   deviations:
   - 'Assumption: the four neurons are looked for among the 621 by their printed p-values and preferences, as
     the claims file sets out, because the paper does not identify them.'
@@ -57,6 +59,7 @@ outcomes:
   - 27.9
   - 18.4
   - 8.4
+  assumed: true
   notes: 133 of 621 neurons (21.4%); 40 of 142, 50 of 179, 28 of 152 and 15 of 148. Pen 4 is 10.1% of its own
     neurons, outside the tolerance of 8.4% (reading a), and 8.4% when divided by 179, the size of pen 2 (reading
     b). ANOVA p-values recomputed from the spikes agree with the stored ones to 1e-7, and all 621 decisions
@@ -65,9 +68,11 @@ outcomes:
   deviations:
   - The paper's fraction for pen 4 is ambiguous; it matches under reading (b), its count divided by the size
     of pen 2, and not under reading (a).
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
 - claim: bown-all-compartments
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -78,9 +83,19 @@ outcomes:
   - 16.7
   - 28.3
   - 4.78
-  notes: 28 of 144 (19.4%), 48 of 212 (22.6%), 19 of 114 (16.7%) and 28 of 99 (28.3%); chi-square(3) = 4.78,
+  assumed: true
+  notes: '28 of 144 (19.4%), 48 of 212 (22.6%), 19 of 114 (16.7%) and 28 of 99 (28.3%); chi-square(3) = 4.78,
     p = 0.19. The 52 neurons outside the four compartments are labelled white matter in the files, and 10 of
-    them are selective. Pen 4 has no neurons in layers 2/3.
+    them are selective. Pen 4 has no neurons in layers 2/3. The outcome depends on the orientation the authors
+    chose. At the orientation of the largest population response (O1 b) the fractions are 11.1, 31.1, 25.4
+    and 24.2% and the test finds a dependence, chi-square(3) = 19.29, p = 2.4e-04; the claim would then not
+    be reproduced. Question for the authors: how was each recording''s optimal orientation chosen?'
+  deviations:
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
 - claim: bown-local-contrast-dependence
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -90,24 +105,39 @@ outcomes:
   - 37
   - 15.5
   - 6.0
+  assumed: true
   notes: 96 dependent (15.5%) and 37 independent (6.0%); the percentages by compartment equal the printed ones.
     By the side by contrast interaction the split is 79 and 54. The main effect says that the rate depends
-    on contrast, not that ownership does; 25 of the 96 show no interaction and 8 of the 37 do.
+    on contrast, not that ownership does; 25 of the 96 show no interaction and 8 of the 37 do. At the orientation
+    of the largest population response (O1 b) the counts are 102 and 43, the second outside tolerance.
+  deviations:
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
 - claim: fig2e-unimodal-continuum
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_zhu_2026.ipynb
   output: claim:fig2e-unimodal-continuum
   assumed: true
-  notes: 'Hartigan''s dip test finds no departure from one mode (p = 0.67, 0.99, 0.47, 0.15 for pen 1 to pen
-    4), and selective neurons lie further from the recording''s median index in all four (median distance 0.220
-    against 0.117, 0.305 against 0.125, 0.233 against 0.104, 0.412 against 0.176). Read strictly, every histogram
-    has a second local maximum, some of 2 or 3 neurons in the tails, and one of 22 neurons in pen 1 of which
-    10 are selective; under that reading the claim would hold only in part. Question for the authors: was unimodality
+  notes: 'Reading (b) holds in all four recordings (median distance from the median index, selective against
+    others, 0.220 and 0.117, 0.305 and 0.125, 0.233 and 0.104, 0.412 and 0.176). Reading (a), one peak, holds
+    strictly in none, and only in pen 2 and pen 3 when bumps of 2 or 3 neurons are ignored. Pen 1 has a second
+    peak of 22 neurons at 0.3, 10 of them selective, which is gone without the selective neurons. Pen 4 has
+    maxima of 16, 24 and 24, which remain without them. The outcome is partial under both versions, and also
+    at the orientation of the largest population response, where pen 4 is the same. With bins 0.15 or 0.2 wide
+    every recording has one peak of more than 3 neurons. Hartigan''s dip test rejects one mode in no recording
+    (p = 0.67, 0.99, 0.47, 0.15), but with 142 neurons it detects two equal groups 0.4 apart in 3.3 to 3.8%
+    of simulated samples and 0.5 apart in 36.6 to 39.0% (five seeds). Question for the authors: was unimodality
     tested, and how are the tails defined?'
   deviations:
-  - 'Assumption: a histogram counts as having one peak when the dip test does not reject one mode at 0.05.
-    The paper says that the distributions "generally appeared unimodal" and names no test; the dip test is
-    the standard one. Every local maximum is listed beside it.'
+  - 'Assumption: a peak is a local maximum of the histogram with the bins of the criterion. The paper says
+    that the distributions "generally appeared unimodal" and names no test. Every local maximum (strict) and
+    those of more than 3 neurons are both shown.'
+  - 'Changed after verification round 1: the first version judged reading (a) by the dip test and gave reproduced.
+    The dip test is now a variant.'
+  - The orientation is the one the stored indices use; reading O1 (b) gives the same outcome.
 - claim: fig2e-shared-side-preference
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -117,17 +147,20 @@ outcomes:
   - 0.075
   - -0.175
   - 0.102
+  assumed: true
   notes: 'Medians 0.137, 0.075, -0.175 and 0.102; sign test p = 1.1e-13, 0.049, 5.4e-18 and 4.2e-06. At the
     orientation of the largest population response (O1 b) the medians are 0.107, 0.075, 0.294 and 0.102, all
     still different from zero, but pen 3 then prefers Side 1. Question for the authors: how was each recording''s
     optimal orientation chosen? (Methods, Modulation index for border ownership, "we only selected the optimal
     orientation for each recording population".)'
   deviations:
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
   - The sign test is exact at every sample size (a standard choice); the normal approximation MATLAB uses from
     100 values on is shown beside it and gives the same decisions.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
 - claim: fig3ab-lag-distance-and-order
   outcome: blocked
   blocked_by: data_missing
@@ -138,7 +171,9 @@ outcomes:
     spikes. Part (2) holds (fig3d-pl-crf, median lag 2 ms for both pairings with 2/3). What can be seen of
     part (1) does not settle it. During nCRF stimulation the absolute lag grows weakly with depth difference
     (187 identified pairs, Spearman 0.18, p = 0.014); during CRF stimulation it does not grow with the distance
-    between compartment medians (434 pairs, -0.12, p = 0.014).
+    between compartment medians (434 pairs, -0.12, p = 0.014). The two results have opposite signs and decide
+    nothing. Read literally, the criterion gives partially reproduced when one part holds, and part (2) does.
+    The claim stays blocked because part (1), which no other claim covers, was not tested and did not fail.
 - claim: significant-ccg-fraction
   outcome: blocked
   blocked_by: data_missing
@@ -155,6 +190,7 @@ outcomes:
   - 0
   - 0
   notes: Medians 2, 2, 0 and 0 ms; sign test p = 2.3e-08, 2.2e-33, 0.52 and 0.64 (59, 248, 30 and 97 pairs).
+    The CRF pairs have no neuron numbers, so the tests cannot be repeated with neurons as the unit.
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
@@ -189,10 +225,14 @@ outcomes:
   - 0.0118
   - -0.0277
   notes: All eight medians are within tolerance and the nCRF median is lower in each combination; rank-sum
-    p = 2.8e-07, 7.5e-12, 0.0015 and 2.1e-06.
+    p = 2.8e-07, 7.5e-12, 0.0015 and 2.1e-06. With neurons as the unit p = 0.0037, 0.0020, 0.0017 and 4.4e-06
+    (clustered) and 0.012, 0.0057, 0.056 and 0.0025 (bootstrap).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig4-interlaminar-pair-counts
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -203,6 +243,8 @@ outcomes:
   notes: 2573 CRF and 2118 nCRF pairs, all above 7 SD. Reading (a) matches. Reading (b) does not; the files
     give 434, 820, 899 and 420 CRF pairs for pen 1 to pen 4, against the printed 274, 1187, 560 and 302. The
     nCRF counts per recording are the printed ones. The pen 1 medians of Figure 3D come from the 434 pairs.
+    The CRF file has no neuron numbers, depths or spikes, so the deposit cannot show why the printed counts
+    differ.
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
@@ -216,10 +258,14 @@ outcomes:
   - 0.0278
   - 0.0121
   notes: Median 0.0278 to 0.0121, p = 2.5e-10 (300 and 429 pairs). Lower in pen 1 and pen 2; in pen 3 0.017
-    to 0.033 (p = 0.29). Pen 4 has no layer 2/3 neurons.
+    to 0.033 (p = 0.29). Pen 4 has no layer 2/3 neurons. With neurons as the unit p = 0.020 (clustered) and
+    0.033 (bootstrap, 0.024 to 0.035 over five seeds).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig4-asymmetry-4ab-23
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -228,10 +274,15 @@ outcomes:
   - 0.038
   - 0.022
   notes: Median 0.0380 to 0.0220, p = 3.3e-10 (972 and 573 pairs). By recording, pen 1 p = 7.5e-12, pen 2 lower
-    with p = 0.066, pen 3 no shift (0.049 to 0.052, p = 0.99), pen 4 no pairs.
+    with p = 0.066, pen 3 no shift (0.049 to 0.052, p = 0.99), pen 4 no pairs. Pen 1 carries the pooled effect.
+    With neurons as the unit it is not significant, p = 0.079 (clustered) and 0.11 (bootstrap, 0.088 to 0.11
+    over five seeds).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig4-asymmetry-4c-56
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -240,9 +291,14 @@ outcomes:
   - -0.0327
   - -0.0466
   notes: Median -0.0327 to -0.0466, p = 5.1e-06 (463 and 483 pairs). Lower in each recording with p < 0.05.
+    With neurons as the unit the pooled shift is not significant, p = 0.095 (clustered) and 0.092 (bootstrap,
+    0.081 to 0.092 over five seeds).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig4-asymmetry-4ab-56
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -251,10 +307,14 @@ outcomes:
   - -0.0176
   - -0.0498
   notes: Median -0.0176 to -0.0498, p = 3.4e-21 (838 and 633 pairs). Lower in each recording, in pen 2 with
-    p = 0.059.
+    p = 0.059. With neurons as the unit p = 0.0033 (clustered) and 0.0018 (bootstrap, 0.0013 to 0.0020 over
+    five seeds).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: asymmetry-shift-each-recording
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -264,22 +324,32 @@ outcomes:
     median is lower in 12 of the 14 comparisons that can be made, 10 of them with p < 0.05. Both pairings with
     layers 2/3 fail in pen 3, and pen 4 has no layer 2/3 neurons. In pen 3 the share of 2/3 pairs also falls
     (50 to 29%), which adds to the pooled shift; the shifts averaged with equal weight are negative in every
-    recording (-0.041, -0.014, -0.018, -0.055).
+    recording (-0.041, -0.014, -0.018, -0.055). "Consistent" holds only in this pooled sense. With neurons
+    as the unit the pooled shift has p at most 0.018 in pens 1, 3 and 4, and in pen 2 0.059 (clustered) and
+    0.064 (bootstrap, 0.041 to 0.064 over five seeds).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
   - 14 comparisons where the criterion counts 16, as pen 4 has no neurons in layers 2/3.
   - The paper does not say what counts as consistent; the readings of the criterion disagree, and it is met
     under (b).
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig4s1a-peak-lag-shift
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
   output: claim:fig4s1a-peak-lag-shift
   notes: Medians 2 to 1, 1 to 1, -1 to -3 and 0 to -2 ms for 4C-2/3, 4A/B-2/3, 4C-5/6 and 4A/B-5/6; p = 2.2e-05,
     1.7e-05, 6.7e-10 and 2.1e-17. The tie is decided by the mean rank (810 against 710), as the criterion says.
+    With neurons as the unit p = 0.059, 0.13, 0.0014 and 0.0012 (clustered) and 0.098, 0.18, 0.0054 and 0.0017
+    (bootstrap).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig4s1b-all-pairs-shift
   outcome: blocked
   blocked_by: data_missing
@@ -292,10 +362,15 @@ outcomes:
   notes: 1334 CRF and 1236 nCRF pairs pass 10 SD. Peak lag p = 0.00065, 0.036, 5.9e-06 and 4.0e-08 (medians
     1.5 to 1, 1 to 1, -1 to -3, 0 to -2 ms; the tie decided by mean rank, 468 against 432); asymmetry p = 1.3e-10,
     2.3e-06, 7.0e-05 and 1.6e-07, each nCRF median lower. The flank columns of the paper's code (1334 and 1240
-    pairs) give the same.
+    pairs) give the same. With neurons as the unit p < 0.05 by both methods in three of the eight comparisons
+    (asymmetry for 4C-2/3, peak lag for the two pairings with 5/6). The 4A/B-2/3 peak lag is the most fragile,
+    with p = 0.054 on the identified pairs even with pairs as the unit.
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it, with the variance of the CRF pairs,
+    which have no neuron numbers, assumed to grow as that of the nCRF pairs does.
 - claim: fig5a-bown-vs-asymmetry
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -304,13 +379,17 @@ outcomes:
   - -0.3155
   notes: Slope -0.315 (95% CI -0.370 to -0.260), p = 1.4e-28, R2 0.056, 2118 pairs. With indices at the orientation
     of the largest population response (O1 b), on the 1974 pairs whose neurons are identified, the slope is
-    also -0.315.
+    also -0.315. With neurons as the unit, on identified pairs, the slope of -0.322 has p = 4.3e-06 (clustered),
+    a bootstrap 95% CI of -0.48 to -0.16, and p = 0.011 when indices are shuffled among neurons of a recording
+    and compartment (0.007 to 0.011 over five seeds).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
   - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
     does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
     largest population response, is shown as a variant.
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it.
 - claim: fig5a-bown-vs-asymmetry-sessions
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -320,32 +399,46 @@ outcomes:
   - -0.0639
   - -0.247
   - -0.197
+  assumed: true
   notes: 'Slopes -0.517, -0.064, -0.247 and -0.197; p = 3.1e-06, 0.14, 7.6e-05 and 0.008. The result depends
     on the orientation the authors chose. At the orientation of the largest population response (O1 b), on
     identified pairs, the slope is 0.000 in pen 1 and -0.118 (p = 0.057) in pen 3; pen 2 and pen 4 use the
     same orientation under both. Question for the authors: how was each recording''s optimal orientation chosen?
     (Methods, Modulation index for border ownership, "we only selected the optimal orientation for each recording
-    population".)'
+    population".) With neurons as the unit, on identified pairs, p = 0.016, 0.62, 0.0069 and 0.11 (clustered)
+    and 0.008, 0.80, 0.17 and 0.37 (shuffle); pen 4 has p = 0.085 on those pairs with pairs as the unit.'
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it.
 - claim: fig5b-lc-vs-asymmetry
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
   output: claim:fig5b-lc-vs-asymmetry
   measured:
   - 0.4647
+  assumed: true
   notes: Slope 0.465 (95% CI 0.385 to 0.545), p = 2.6e-29. The stored LC index equals the ownership formula
-    with the factors exchanged. Under O1 (b), on identified pairs, 0.562.
+    with the factors exchanged. Under O1 (b), on identified pairs, 0.562. That is outside tolerance. With neurons
+    as the unit, on identified pairs, the slope of 0.442 has p = 5.2e-06 (clustered). Shuffling the indices
+    among neurons of a recording and compartment leaves a mean slope of 0.38 and p = 0.53 (0.50 to 0.55 over
+    five seeds), so much of the pooled slope comes from differences between recordings and compartments.
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it.
 - claim: fig5b-lc-inconsistent-sessions
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -355,14 +448,20 @@ outcomes:
   - 0.333
   - 0.23
   - 0.137
+  assumed: true
   notes: Slopes -0.299, 0.333, 0.230 and 0.137; p = 0.091, 1.2e-06, 0.0056 and 0.042. Under O1 (b), on identified
     pairs, pen 1 is positive (0.225, p = 0.13), so the inconsistency also depends on the orientation chosen.
+    With neurons as the unit, on identified pairs, p = 0.41, 0.032, 0.31 and 0.10 (clustered).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it.
 - claim: glm-bown-asymmetry
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -370,14 +469,21 @@ outcomes:
   measured:
   - -0.1575
   - 0.11
+  assumed: true
   notes: Coefficient -0.158 (95% CI -0.221 to -0.094), p = 1.1e-06, R2 0.110, adjusted 0.107. Under O1 (b),
-    on identified pairs, -0.072 (p = 0.022), against -0.149 for the stored index on the same pairs.
+    on identified pairs, -0.072 (p = 0.022), against -0.149 for the stored index on the same pairs. With neurons
+    as the unit, on identified pairs, the coefficient is not significant, p = 0.061 (clustered) and 0.12 (shuffle,
+    0.08 to 0.12 over five seeds), bootstrap 95% CI -0.32 to 0.02.
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it.
 - claim: glm-lc-asymmetry
   outcome: reproduced
   notebook: reproduce_zhu_2026.ipynb
@@ -385,14 +491,20 @@ outcomes:
   measured:
   - -0.0442
   - 0.265
+  assumed: true
   notes: Coefficient -0.044 (95% CI -0.128 to 0.039), p = 0.30, R2 0.265, adjusted 0.263. Under O1 (b), on
-    identified pairs, -0.014 (p = 0.72).
+    identified pairs, -0.014 (p = 0.72). That is outside the tolerance of the coefficient, with the effect
+    still absent. With neurons as the unit, on identified pairs, p = 0.49 (clustered).
   deviations:
   - Starts from the stored raw CCGs of the significant pairs; smoothing, peak lag, asymmetry and the significance
     criterion are recomputed from them, but the CCGs themselves and the choice of pairs are the paper's.
-  - The orientation is the one the stored indices use, found by recomputing them from the spikes; the paper
-    does not say how it was chosen (O1). Reading (a), from the gratings, cannot be computed; reading (b), the
-    largest population response, is shown as a variant.
+  - 'Assumption: the orientation is the one the stored indices use, found by recomputing them from the spikes.
+    It is the authors'' own choice, and their scripts load the indices as stored, but the paper does not say
+    how it was made (O1; Methods, Modulation index for border ownership, "we only selected the optimal orientation
+    for each recording population"). Reading (a), from the gratings, cannot be computed; reading (b), the largest
+    population response, is shown and gives another outcome.'
+  - The paper and the criterion treat pairs as independent although neurons are shared between pairs; the outcome
+    follows them, and tests with neurons as the unit are shown beside it.
 findings:
 - kind: data_missing
   statement: The dataset lacks the spikes during grating and receptive field mapping stimulation, the nCRF
@@ -409,8 +521,9 @@ findings:
     a shift by one trial leaves at most 2%. The strongest are units 89 and 91 of session 1 (95%, 16 um apart)
     and 110 and 125 of session 3 (90%, 72 um apart), counted from 0. This is what one neuron split in two or
     spikes counted twice look like; without waveforms it cannot be proved. The Methods say that double-counted
-    spikes within 50 um were removed. Leaving out the 8 smaller units changes the selective share from 21.4
-    to 20.9% and the slope of Figure 5A from -0.315 to -0.314.
+    spikes within 50 um were removed, and three of the ten pairs, all in session 1, lie 5 to 16 um apart. Leaving
+    out the 8 smaller units changes the selective share from 21.4 to 20.9% and the slope of Figure 5A from
+    -0.315 to -0.314, and the comparisons of the CCGs keep their direction and significance.
   severity: major
   notebook: reproduce_zhu_2026.ipynb
   output: finding-shared-spikes
@@ -431,16 +544,22 @@ findings:
   output: finding-late-response
 - kind: metadata_error
   statement: The README gives numbers for the layers of the CCG files (2 and 3 for 4C and 4A/B, 1 and 4 for
-    5/6 and 2/3), and the files hold the text labels 4C, 4AB, 56 and 23. The `layer_depth` array is not described;
-    its zero, the 4C border, is the third value in sessions 1 and 2 and the second in sessions 3 and 4.
+    5/6 and 2/3), and the files hold the text labels 4C, 4AB, 56 and 23. The `layer_depth` array is not described.
+    The paper's bo_modulation_index.m shows that the lower borders of 5/6, 4C, 4A/B and 2/3 start at its second
+    value in sessions 1 and 2 and at its first in sessions 3 and 4; its zero, the 4C border, is the third value
+    in sessions 1 and 2 and the second in sessions 3 and 4.
   severity: minor
+  notebook: reproduce_zhu_2026.ipynb
+  output: finding-layer-depth
 - kind: methods_unavailable
   statement: How was each recording's optimal orientation chosen? The Methods say only that "we only selected
     the optimal orientation for each recording population". The stored indices use the orientation with the
     largest population response in pen 2 and pen 4, and another in pen 1 (1.49 against 1.88 spikes/s) and pen
     3 (1.31 against 1.36). With the largest response instead, 51 of 152 neurons of pen 3 are selective in place
     of 28, and its median index is 0.294 in place of -0.175. The slope of ownership on asymmetry becomes 0.000
-    in pen 1 and -0.118 (p = 0.057) in pen 3. If the gratings decided it, their responses would show it.
+    in pen 1 and -0.118 (p = 0.057) in pen 3. The share of selective neurons, which does not depend on the
+    compartment with the stored orientation (p = 0.19), does with the other (chi-square 19.29, p = 2.4e-04).
+    If the gratings decided it, their responses would show it.
 - kind: methods_unavailable
   statement: Was the unimodality of the index distributions tested, and how are their tails defined? The Results
     say that they "generally appeared unimodal". Which neurons and recordings are the four examples of Figure
@@ -470,3 +589,222 @@ findings:
   statement: The published bo_modulation_index.m loops over `idx` and loads files with `idx_session`, which
     it never defines, so it does not run as published. The code for the ownership index, its ANOVA, the choice
     of orientation and the choice of trials is not in the repository.
+- kind: other
+  about: paper
+  statement: The tests on pairs treat pairs as independent, but the 1974 nCRF pairs whose neurons can be identified
+    join only 389 neurons, so the printed p-values are too small. With neurons as the unit the variance of
+    the pooled comparisons of Figure 4 and its supplement is 3.6 to 9.9 times larger. The asymmetry shift stays
+    significant for 4C-2/3 and 4A/B-5/6 and not for 4A/B-2/3 (p = 0.079) and 4C-5/6 (p = 0.095). The pooled
+    slope of ownership on asymmetry stays significant (p = 4.3e-06), and its coefficient in the linear model
+    does not (p = 0.061). The CRF pairs carry no neuron numbers, so their share of the variance is assumed.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier tested the ccg, asymmetry, peak_sd, anova
+    and sign_test helpers on synthetic inputs, read the authors' code at the cited commit, and queried the
+    Dryad API for version 414567. Its report is transcripts/zhu-2026/verifier-1-report.md.
+  results:
+  - claim: fig1c-crfs-overlap
+    agrees: true
+    outcome: blocked
+    reason: The archive has no CRF-mapping spikes. The criterion also names no measure of overlap.
+    response: The notes now add that the paper gives no measure of the overlap. Outcome unchanged.
+  - claim: fig1d-orientation-column
+    agrees: true
+    outcome: blocked
+    reason: The archive has no grating spikes or tuning values.
+    response: No change.
+  - claim: fig2cd-example-neurons
+    agrees: true
+    outcome: reproduced
+    reason: Existence only. Four sets of four different neurons meet every printed value. This shows such neurons
+      exist, not that they are the ones drawn.
+    response: No change of outcome; the conclusion and notes already mark the match as existence only.
+  - claim: fig2e-bown-fraction
+    agrees: true
+    outcome: reproduced
+    reason: '133/621 (21.4%); pens 1 to 3 give 28.2, 27.9 and 18.4%. Pen4 matches only under reading (b): 15/179
+      = 8.4%, while its true share is 15/148 = 10.1%. (B3) With the other orientation selective shares become
+      20.4% in pen1 and 33.6% in pen3.'
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. Outcome unchanged.
+  - claim: bown-all-compartments
+    agrees: true
+    outcome: reproduced
+    reason: All four fractions match, and chi2(3) = 4.78, p = 0.19.
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. The variant had not been run for this claim. At the orientation
+      of the largest population response the same test finds a dependence on compartment (chi-square 19.29,
+      p = 2.4e-04), which round 2 should weigh. Outcome unchanged.
+  - claim: bown-local-contrast-dependence
+    agrees: true
+    outcome: reproduced
+    reason: 96 dependent and 37 independent. The interaction variant gives 79 and 54.
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. It had not been run for this claim, and gives 102 and 43. Outcome
+      unchanged.
+  - claim: fig2e-unimodal-continuum
+    agrees: false
+    outcome: partially_reproduced
+    reason: (b) holds in all four pens. (a) holds only in pens 2 and 3, if tail bumps of 2 to 3 neurons are
+      ignored. Pen1 and pen4 have further peaks (see B1). (B1) The notebook replaces the criterion's reading
+      (a), one peak with no second peak formed by selective neurons, with Hartigan's dip test. Read strictly,
+      (a) holds in none. In pen1 the second peak, at 0.3 (22 neurons, 10 selective), is formed by the selective
+      neurons. Pen4 has maxima of 16, 24 and 24. The dip test is weak here; its p-values of 0.15 to 0.99 are
+      therefore not evidence of unimodality.
+    response: Changed from reproduced to partially_reproduced. Reading (a) is now judged on the local maxima,
+      strictly and without bumps of 3 neurons or fewer, and the outcome is partial under both. The dip test
+      is kept as a variant with its simulated power. The histogram without the selective neurons and with other
+      bins are shown.
+  - claim: fig2e-shared-side-preference
+    agrees: true
+    outcome: reproduced
+    reason: Medians 0.137, 0.075, -0.175 and 0.102 are within tolerance. All sign tests have p < 0.05, though
+      pen2 is marginal at 0.049. (B3) At the orientation with the largest population response, pen3's median
+      flips from -0.175 to +0.294.
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. Outcome unchanged.
+  - claim: fig3ab-lag-distance-and-order
+    agrees: true
+    outcome: blocked
+    reason: Part (2) holds. Part (1) needs depths and all 1099 significant CRF pairs of pen1. The file has
+      434, without depths. See B2. (B2) Read literally, the outcome is at least partially_reproduced. I keep
+      it blocked because the new content, part (1), cannot be tested. The write-up should say that part (2)
+      held. The proxies disagree in sign; the notebook is right not to decide on them.
+    response: Kept blocked. The notebook, its summary and the notes now say that part (2) held, that the criterion
+      read literally gives partially reproduced, and that the two proxies have opposite signs.
+  - claim: significant-ccg-fraction
+    agrees: true
+    outcome: blocked
+    reason: Only significant pairs of four combinations are deposited, with no CRF spikes. nCRF spikes stop
+      at 0.5 s of a 0.25 to 1 s window. An nCRF-only approximation from 0.25 to 0.5 s was possible. It could
+      not decide the claim, because the CRF side is absent.
+    response: No change.
+  - claim: fig3d-pl-crf
+    agrees: true
+    outcome: reproduced
+    reason: Medians 2, 2, 0, 0 ms; p = 2e-8, 2e-33, 0.52, 0.64.
+    response: The conclusion now says that the test cannot be repeated with neurons as the unit, as the CRF
+      pairs have no neuron numbers. Outcome unchanged.
+  - claim: fig3d-pl-ncrf
+    agrees: true
+    outcome: reproduced
+    reason: Medians 0, 0, -2.5, 0 ms; p = 0.80, 0.70, 0.11, 0.56.
+    response: No change.
+  - claim: fig3d-asymmetry-pen1
+    agrees: true
+    outcome: reproduced
+    reason: All eight medians are within tolerance. All four shifts are downward, with p ≤ 0.0015.
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: fig4-interlaminar-pair-counts
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) only. Totals are 2573 and 2118. CRF counts per pen are 434, 820, 899, 420, against
+      the printed 274, 1187, 560, 302, so reading (b) fails in every pen. (C2) The mismatch with the printed
+      per-pen counts cannot be resolved from the deposit.
+    response: The conclusion now says that the deposit cannot show why the counts differ. Outcome unchanged.
+  - claim: fig4-asymmetry-4c-23
+    agrees: true
+    outcome: reproduced
+    reason: 0.0278 to 0.0121, p = 2.5e-10.
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: fig4-asymmetry-4ab-23
+    agrees: true
+    outcome: reproduced
+    reason: '0.0380 to 0.0220, p = 3.3e-10. The effect is carried by pen1: pen2 has p = 0.066 and pen3 shows
+      no shift.'
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: fig4-asymmetry-4c-56
+    agrees: true
+    outcome: reproduced
+    reason: -0.0327 to -0.0466, p = 5.1e-6.
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: fig4-asymmetry-4ab-56
+    agrees: true
+    outcome: reproduced
+    reason: -0.0176 to -0.0498, p = 3.4e-21.
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: asymmetry-shift-each-recording
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (b) only. The pooled shift is negative in all four pens. Reading (a) fails: 12 of 14 possible
+      comparisons are lower, and both pen3 pairings with 2/3 go the other way. (B4) Pooling combinations within
+      a recording mixes a change of composition with a shift. "Consistent" holds only in this pooled sense.
+      (B9) The 16 comparisons cannot all be made, because pen4 has no neurons in 2/3; at most 14 exist.'
+    response: The conclusion now says that "consistent" holds only in the pooled sense. The comparison is now
+      repeated with neurons as the unit and without the units that share spikes; the notes and the conclusion
+      give the results. Outcome unchanged.
+  - claim: fig4s1a-peak-lag-shift
+    agrees: true
+    outcome: reproduced
+    reason: All four p ≤ 2.2e-5. The 4A/B-2/3 medians tie at 1 ms, so its direction rests on the criterion's
+      mean-rank rule.
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: fig4s1b-all-pairs-shift
+    agrees: true
+    outcome: blocked
+    reason: It needs the non-significant pairs or CRF spikes, and neither is deposited. An nCRF-only approximation
+      from 0.25 to 0.5 s was possible. It could not decide the claim, because the CRF side is absent.
+    response: No change.
+  - claim: fig4s1cd-stricter-criterion
+    agrees: true
+    outcome: reproduced
+    reason: 'All eight tests have p < 0.05 with nCRF lower. The weakest is 4A/B-2/3 peak lag: p = 0.036, medians
+      tied. (B5) Pairs are treated as independent although each neuron enters many pairs, so p-values are too
+      small. Marginal results are the most exposed: 10 SD 4A/B-2/3 lag p = 0.036.'
+    response: The comparison is now repeated with neurons as the unit and without the units that share spikes;
+      the notes and the conclusion give the results. Outcome unchanged.
+  - claim: fig5a-bown-vs-asymmetry
+    agrees: true
+    outcome: reproduced
+    reason: Slope -0.315, p = 1.4e-28.
+    response: The notebook now prints the bootstrap and shuffle over neurons and the fits without the units
+      that share spikes. Outcome unchanged.
+  - claim: fig5a-bown-vs-asymmetry-sessions
+    agrees: true
+    outcome: reproduced
+    reason: Slopes -0.517, -0.064, -0.247, -0.197; only pen2 is not significant. (B3) With the other orientation
+      the pen1 slope in Figure 5A becomes 0.000. The conclusions should say that the per-recording results
+      depend on an orientation rule the paper does not give.
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. The notebook now prints the bootstrap and shuffle over neurons
+      and the fits without the units that share spikes. Outcome unchanged.
+  - claim: fig5b-lc-vs-asymmetry
+    agrees: true
+    outcome: reproduced
+    reason: Slope 0.465, p = 2.6e-29.
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. The notebook now prints the bootstrap and shuffle over neurons
+      and the fits without the units that share spikes. Outcome unchanged.
+  - claim: fig5b-lc-inconsistent-sessions
+    agrees: true
+    outcome: reproduced
+    reason: 'Slopes -0.299, 0.333, 0.230, 0.137; only pen1 is not significant. (B5) Pairs are treated as independent
+      although each neuron enters many pairs, so p-values are too small. Marginal results are the most exposed:
+      pen4 LC slope p = 0.042.'
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. The notebook now prints the bootstrap and shuffle over neurons
+      and the fits without the units that share spikes. Outcome unchanged.
+  - claim: glm-bown-asymmetry
+    agrees: true
+    outcome: reproduced
+    reason: Coefficient -0.1575, p = 1.1e-6, R2 0.110, adjusted 0.107. (B3) With the other orientation the
+      ownership GLM coefficient falls to -0.072 (p = 0.022).
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. The notebook now prints the bootstrap and shuffle over neurons
+      and the fits without the units that share spikes. Outcome unchanged.
+  - claim: glm-lc-asymmetry
+    agrees: true
+    outcome: reproduced
+    reason: Coefficient -0.044, p = 0.30, R2 0.265.
+    response: The outcome is now marked as assumed, since it rests on the stored orientation, and the conclusion
+      says what the other orientation gives. The notebook now prints the bootstrap and shuffle over neurons
+      and the fits without the units that share spikes. Outcome unchanged.
