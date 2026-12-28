@@ -1,58 +1,63 @@
 # Feyerabend, Pommer et al. (2026) from dandiset 001776
 
-Tests the findings of [Feyerabend, Pommer et al. (2026)](https://doi.org/10.1038/s41467-026-73734-5)
-on [DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), which holds whole-cell
-current-clamp recordings of 483 neurons from 51 marmosets, in lateral prefrontal cortex (LPFC) and
-V1, with histology for some cells and 24 reconstructions. The electrophysiological features are
-computed from the traces following the paper's MATFX code. The e-type labels (EXC, FSI, NFSI) are not
-in the files; they come from the paper's Source Data, linked to the files through the cells' feature
-values.
+Tests the findings of [Feyerabend, Pommer et al. (2026)](https://doi.org/10.1038/s41467-026-73734-5) on
+[DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), which holds patch-clamp recordings of 483 neurons from the
+lateral prefrontal cortex (LPFC) and V1 of 51 marmosets, with 24 reconstructions. EXC are excitatory cells, FSI fast-spiking
+interneurons and NFSI other interneurons.
 
 | Claim | Outcome |
 |---|---|
-| The paper's e-type labels can be linked to the files (link) | Reproduced (assumed) |
-| Cohort: 483 cells, 269 LPFC and 214 V1, 51 marmosets; their sex and age | Reproduced |
-| 450 cells in layers I to III for the cross-area analysis | Reproduced |
-| Numbers of features that differ between areas per e-type | Not reproduced |
-| EXC: lower Rin and higher rheobase in LPFC | Not reproduced (assumed; reproduced with the "Table 1" labels) |
-| FSI: higher Rin and lower rheobase in LPFC | Reproduced (assumed) |
-| NFSI: higher Rin in V1 | Reproduced |
-| Wider APs in LPFC for EXC and FSI, no difference for NFSI | Reproduced |
-| Sag ratio higher in V1 for all e-types | Reproduced |
-| Other Table 1 differences (rates, fI-slope, latency, RMP, DFR) | Partially reproduced |
-| Dendritic length against Rin in EXC | Not reproduced (assumed; reproduced with the "Table 1" labels) |
-| Rin against AP width in FSI; none in NFSI | Reproduced |
-| Dendritic surface against AP width and capacitance | Not reproduced |
-| Mixed model of AP width on capacitance, area and amplifier | Not reproduced |
-| Burst index higher in LPFC for EXC and FSI | Not reproduced |
-| Burst index order EXC, NFSI, FSI | Partially reproduced |
-| Adaptation by area | Not reproduced (holds on 1 minus AdaRatB1BLast, asked of a reader) |
-| Burst and adaptation correlation | Partially reproduced |
-| FSI bursts at rheobase; FSI burst against latency and AHP | Not reproduced |
-| Passive model of rheobase | Reproduced |
-| Rheobase residuals against burst index | Not reproduced |
-| Longer dendrites and more endings in LPFC EXC | Not reproduced |
-| Dendritic type of the predicted e-types | Not reproduced (assumed) |
-| Soma depth (two claims) and FSI morphology (two claims) | Blocked: data missing |
-| AP height by amplifier in aspiny cells | Blocked: metadata insufficient |
-| Cross-species UMAP and classifier (five claims) | Not attempted (recorded as blocked, other) |
+| Cells can be given the paper's cell type and area | Partially reproduced (on an assumption) |
+| 483 neurons passed quality control, 269 in LPFC and 214 in V1 | Reproduced |
+| 33 male and 18 female animals, median age 5.08 years | Reproduced |
+| In the shared UMAP, spiny cells lie with mouse EXC and aspiny cells form two groups | Reproduced (on an assumption) |
+| UMAP features classify marmoset cells better than raw features | Not reproduced (on an assumption) |
+| Raw features classify mouse cells better than UMAP features | Reproduced (on an assumption) |
+| Human cells are classified less well, equally by both feature sets | Partially reproduced (on an assumption) |
+| High predictive value for FSI and EXC, lower for NFSI | Partially reproduced (on an assumption) |
+| Predicted FSI are aspiny, EXC spiny, 20% of NFSI spiny | Partially reproduced |
+| 450 cells in layers I to III | Reproduced |
+| 8, 8 and 5 of 13 features differ between areas in EXC, FSI and NFSI | Not reproduced |
+| LPFC EXC have lower input resistance and higher rheobase | Partially reproduced |
+| LPFC FSI have higher input resistance and lower rheobase | Partially reproduced |
+| V1 NFSI have higher input resistance | Reproduced |
+| LPFC EXC have wider action potentials | Reproduced |
+| LPFC FSI have wider action potentials | Reproduced |
+| NFSI action potential width does not differ | Reproduced |
+| EXC dendritic length falls with input resistance | Reproduced |
+| EXC dendritic surface rises with action potential width and capacitance | Partially reproduced |
+| Mixed model of EXC action potential width | Reproduced (on an assumption) |
+| FSI input resistance and action potential width correlate | Reproduced |
+| In NFSI they do not | Reproduced |
+| Sag ratio is higher in V1 for all three types | Reproduced |
+| Burst index is higher in LPFC for EXC and FSI | Not reproduced |
+| Burst index falls from EXC to NFSI to FSI | Partially reproduced |
+| Adaptation is higher in LPFC for EXC and in V1 for FSI | Reproduced (on an assumption) |
+| Burst index and adaptation correlate in V1 EXC, not in LPFC EXC or in FSI | Partially reproduced |
+| 3 of 22 LPFC FSI burst at rheobase, none in V1 | Partially reproduced |
+| FSI burst index rises with latency and with the trough after the spike | Partially reproduced |
+| A passive model explains rheobase | Reproduced |
+| Its residuals fall with burst index in FSI and rise in EXC | Partially reproduced |
+| Seven further area differences of Table 1 | Partially reproduced |
+| LPFC EXC have longer dendrites | Partially reproduced |
+| LPFC EXC have more dendritic endings | Partially reproduced |
+| LPFC EXC somata lie deeper | Blocked: data missing |
+| Soma depth correlates with basal length | Blocked: data missing |
+| LPFC FSI have larger axons | Blocked: data missing |
+| FSI dendrites do not differ | Blocked: data missing |
+| HEKA gives higher action potentials than npi, not wider ones | Reproduced (on an assumption) |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Checks made on the data: one cell per file and no recording deposited twice; subjects, sex and age
-against the paper; the 1 s pulse and its timing in the recordings table against the voltage traces;
-the table's current amplitudes against the stimulus series; units and ranges of every feature; the
-features computed here against the paper's per-cell Source Data values; the SWC coordinates against
-the paper's soma depths. What was found: the area is missing in 3 files; the histology is missing for
-most cells and for all the Göttingen cells; 24 reconstructions are present against the paper's 45
-(18 matched by length to the cells of Figure 4B and 20 to those of Figure 6; the 3 FSI and one cell
-without an apical dendrite are not checked), with no soma depth or pia position; the stimulus series of
-105 Göttingen files sit off zero before the pulse, which their description does not explain; the e-type labels are absent and no identifier in the metadata links the
-files to the paper's per-cell data (the SWC file names give one for 7 cells); one amplifier is
-unnamed. About the paper: its Source Data give 16 cells different e-types in two sheets (the
-14 made EXC are all spiny, as the Methods' rule for spiny cells would make them), and its
-tau, burst index and adaptation ratio follow definitions other than those its text gives.
+The files name no cell types and no identifier links them to the paper. The labels come from the paper's Source Data, matched to
+the files by 18 feature values per cell. The mouse and human cells of the classification also come from there. The attempt record,
+with the reasons and the differences from the paper's method, is
+[`attempts/feyerabend-2026-02.yaml`](../../attempts/feyerabend-2026-02.yaml).
 
-The attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/feyerabend-2026-01.yaml`](../../attempts/feyerabend-2026-01.yaml).
+Checks of the data made in the notebook: counts, sexes and ages; units, sampling rates and pulse lengths; onset and size of the
+current pulse in the table against the stimulus trace; the direction of the response to each hyperpolarising step; recordings deposited twice; and, for
+each matched cell, area, amplifier, dendritic type and age against the paper's.
+
+- `reproduce_feyerabend_2026.ipynb`: the analysis. It takes about 27 minutes, 6 to stream the files and 18 for the classification.
+- `marmo.py`: streaming the files, the quality control and features of the paper's code, the match to the Source Data, the
+  classification, the statistics and the measures of the reconstructions. Other notebooks on this dandiset can import it.
