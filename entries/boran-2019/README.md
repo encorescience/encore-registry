@@ -15,8 +15,9 @@ modified Sternberg task (37 sessions, 8 s stored per trial).
 | Entorhinal probe neurons (Fig. 3E); probe-aligned peaks above button-aligned | Reproduced |
 | Few probe neurons task specific | Partially reproduced |
 | dPCA variance and set-size angles (Fig. 4A) | Not reproduced |
-| Speed lowest in maintenance (Fig. 4B) | Partially reproduced (under one reading) |
-| Distance largest in maintenance (Fig. 4C); hippocampal loadings (fig. S3d) | Reproduced |
+| Speed lowest in maintenance (Fig. 4B) | Partially reproduced (with one reading of the z-score) |
+| Distance largest in maintenance (Fig. 4C) | Reproduced (with the other reading of the z-score) |
+| Hippocampal loadings (fig. S3d) | Reproduced |
 | Encoding decodes later correctness (Fig. 4D) | Not reproduced |
 | Maintenance decodes workload, leave-one-subject-out, maintenance neurons, no 6 against 8 (Fig. 4E, 4 claims) | Reproduced |
 | Retrieval decodes IN/OUT (Fig. 4F) | Not reproduced |
@@ -39,21 +40,23 @@ As the amended claims file says, a unit's region is that of the tip contact of i
 labelled by hand (25 units). The G-Node deposit of the data descriptor flags those contacts. It also
 holds 39 sorted units of subject 6 session 3 that the dandiset lacks; with them, and with the 28 units
 whose tip is labelled fusiform gyrus counted as entorhinal, the paper's counts come out exactly.
-The phase locking outcomes rest on an assumption about the tapers; the PLV notebook shows which of
-them depend on it. The attempt record, with the reasons, the assumptions and the findings about
+The phase locking outcomes rest on an assumption about the tapers, and that of the SOZ claim also on the
+definition of the individual frequency band; the PLV notebook shows which of them depend on it. The attempt record, with the reasons, the assumptions and the findings about
 the dataset, is [`attempts/boran-2019-01.yaml`](../../attempts/boran-2019-01.yaml).
 
-- `reproduce_boran_2019.ipynb`: behavior, neurons, EEG and iEEG power, phase locking. About 12 minutes.
-- `reproduce_boran_2019_decoding.ipynb`: the decoding claims (Fig. 4D to 4F). About 30 minutes.
-- `reproduce_boran_2019_dpca.ipynb`: the dPCA claims (Fig. 4A to 4C, fig. S3d). About 21 minutes.
-  Its numbers come from a development run of the same analysis code on cached data. The run through
-  `tools/entry.py` was stopped after about 50 minutes in this notebook, because the parallel workers
-  each started several threads. The first cell now limits them to one, and the notebook has not been
-  run in full since that change.
+- `reproduce_boran_2019.ipynb`: behavior, neurons, EEG and iEEG power, phase locking. About 14 minutes.
+- `reproduce_boran_2019_decoding.ipynb`: the decoding claims (Fig. 4D to 4F). About 27 minutes.
+- `reproduce_boran_2019_dpca.ipynb`: the dPCA claims (Fig. 4A to 4C, fig. S3d). About 20 minutes.
 - `reproduce_boran_2019_plv.ipynb`: the phase locking claims under every open detail of the method,
-  with chance rates and the paper's own electrode pairs. About 4 minutes.
+  with chance rates and the paper's own electrode pairs. About 2 minutes.
 - `reproduce_boran_2019_sfc.ipynb`: spike-field coherence; streams the LFP of 91 microwires. About
-  12 minutes.
+  10 minutes.
 - `sternberg.py`: loading (tables, spikes, EEG, hippocampal iEEG, LFP, G-Node electrode labels and units), the permutation and
   cluster tests, multitaper spectra and PLV, pseudopopulation decoding, dPCA and PPC. Other
   notebooks on this dandiset can import it.
+
+All five notebooks completed a run through `tools/entry.py` on 2026-12-28, and the numbers in the
+conclusions are from that run. The revision after it corrected text and added printed checks (the
+stage numbers and LFP timestamps in the first notebook, neurons of constant rate in the dPCA one,
+counts by taper reading in the PLV one). The PLV notebook has run in full since; the other four have not,
+because the G-Node server they read refused all requests that day. The added checks were run on their own.

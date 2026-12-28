@@ -292,6 +292,14 @@ def load_all(table, workers=12):
         return list(ex.map(lambda r: load_session(r.path, r.asset_id), table.itertuples()))
 
 
+def lfp_trial_starts(asset_id):
+    """Timestamp of the first sample of each 8 s block of the microwire LFP, and the number of samples."""
+    with open_asset(asset_id) as f:
+        ts = f["acquisition/ecephys.lfp/timestamps"]
+        n_s = int(8 * LFP_FS)
+        return np.array([ts[k * n_s] for k in range(ts.shape[0] // n_s)]), ts.shape[0]
+
+
 def aligned_spikes(spk, probes, lo=-6.0, hi=2.0):
     """Spike times of one unit relative to each trial's probe onset, a list over trials."""
     out = []
