@@ -1,0 +1,814 @@
+# Claims for Connolly, Piallat, Sendi, Mahmoudi, Higgins, Gutekunst, Devergnas & Gross (2024),
+# "Effects of acute hippocampal stimulation in the nonhuman primate penicillin model of temporal
+# lobe seizures", Heliyon, doi:10.1016/j.heliyon.2024.e34257, tested on DANDI:001054.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-27,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record as flattened from Europe PMC JATS (PMC11296028), in full, and
+# the supplement mmc1.docx: Supplementary Figure 1 and Tables S1 to S5. The docx is the authors'
+# manuscript with tracked changes; it was read with insertions kept and deletions left out, and its
+# Methods and Results match the article. Figures 3 and 4 were read from the images in the docx.
+# Each is there twice: the image under a tracked deletion has other significance marks and was
+# not used. No PDF was supplied. Of the dataset, only the archive's title and description were read.
+#
+# Code. The paper links none. It says only that all analyses were run in SPSS v.27. Where the
+# Methods name a procedure and no option, SPSS 27's documented default is the first reading
+# (IBM, GENLIN, MODEL and REPEATED subcommands: normal distribution, identity link, independent
+# working correlation, robust covariance). That the authors kept the defaults is not stated.
+#
+# Data the paper used. Four adult rhesus macaques.
+#   GIN cohort: 2 males (GIN-1, GIN-2), 3 hemispheres (GIN1-R, GIN1-L, GIN2-R); two 4-contact ring
+#   leads; Medtronic RC+S; LFP from a single contact at 500 Hz; 12 penicillin (PCN) sessions, 43
+#   blocks. Settings 7 Hz Ring ADMES, 20 Hz Dual Ring (not in GIN1-R), 125 Hz Dual Ring. A block is
+#   20 min pre, 20 min stim, 20 min post.
+#   EPC cohort: 1 male and 1 female (EPC 1, EPC 2), right hippocampus; two 12-contact segmented
+#   electrodes; Blackrock Cerebus; LFP from each contact at 2000 Hz; 16 PCN sessions, 48 blocks.
+#   Settings 7 Hz Full ADMES, 7 Hz Ring ADMES, 31 Hz Wide Ring, 31 Hz Dual Ring. A block is 10 min
+#   pre, 20 min stim, 10 min post.
+#   Stimulation was on for 5 s and off for 5 s through the stim period. Amplitudes are in Table S1.
+#
+# SHARED METHOD, cited by the criteria below.
+#   Seizures (Methods, Seizure metrics). Onsets and offsets marked by hand by a blinded
+#   experimenter; one hidden by the stimulation artifact is set at the beginning of the
+#   stimulation. The paper gives no detection rule, so a test needs the authors' marks. If only
+#   the LFP is available, the paper does not define how to obtain the seizures.
+#   Metrics (Methods, Seizure metrics). For each pre, stim and post period: seizures per min,
+#   seconds in seizure per min, and mean seizure duration in s. The value of a cell in Tables 1 and
+#   2 is mean and std; the paper does not say over what, and the readings are given in the table
+#   claims.
+#   Phase test (Methods, Statistics; Table S2). One GEE per cohort, setting and metric, with phase
+#   (pre, stim, post) as the factor, then the three pairwise comparisons with Sidak adjustment,
+#   significant at p < 0.05.
+#   Setting test (Methods, Statistics; Table S4). One between-groups ANOVA per cohort, metric and
+#   period, with stimulation setting as the factor and the block as the unit, p < 0.05.
+#   Robustness (Methods, Statistics). Friedman's ANOVA for the phases and Kruskal-Wallis for the
+#   settings, shown as variants. The paper prints no result of them.
+#
+# OPEN DETAILS, fixed by neither the paper nor code, with the readings to run.
+#   O1 Cluster (subject) of the GEE. (a) the animal, the literal reading of "the non-independence
+#      of the multiple trials within each animal"; (b) the implanted hemisphere, the unit of Table
+#      S3 (GIN only; the same as (a) in EPC); (c) the block within the animal, whose three phases
+#      are the "three repeated sequential measurements". With (a) the robust covariance rests on two
+#      clusters, so the overall phase test on 2 degrees of freedom is singular; say so if met.
+#   O2 Working correlation. (a) independent, the SPSS default; (b) exchangeable. Distribution,
+#      link and covariance estimator are not stated either; the defaults are used, and a
+#      model-based covariance is shown as a variant.
+#   O3 Seizures that cross a period boundary. (a) counted in the period of their onset, with their
+#      whole duration; (b) counted in the period of their onset, with time in seizure cut at the
+#      boundary; (c) counted in every period they overlap, cut at its bounds.
+#   O4 Mean duration in a period with no seizure. (a) zero, which the zero lower ends of the EPC
+#      duration boxes in Figure 4D suggest; (b) missing.
+#   When readings of O1 to O4 give different outcomes, the author follows docs/protocol.md
+#   (Reader, step 3): the reading the paper best supports is adopted as an assumption.
+#
+# CONFLICTS inside the paper.
+#   - The abstract says seizure frequency in 7 Hz Full ADMES rose against post-stimulation, and that
+#     pre and stim did not differ. Results, Figure 4D and the Discussion report a rise from pre to
+#     stim (p = 0.036). The Results are followed.
+#   - Results say the comparison of settings confirmed no pre to post difference (citing Table S3),
+#     while the paragraph before reports one for 7 Hz Ring ADMES (p = 0.005). The setting test is in
+#     Table S4.
+#   - Table S5: the blocks headed "Time spent in seizure" and "Mean seizure duration" are swapped,
+#     judged by Table 2; and 2.20 for EPC 1, 7 Hz Full ADMES, post, does not fit the pooled 0.18.
+#   - Table S3: the std of the mean durations repeat those of the time in seizure, and the three
+#     hemispheres' stim durations for 7 Hz Ring ADMES (42.85, 40.38, 40.51) all exceed the pooled
+#     33.96 of Table 1.
+#   - Figure 4D: the stim boxes of time in seizure lie near 2 s/min, against means of 6.70 to 7.69
+#     in Table 2. The table is followed.
+#
+# Tolerances. The std the paper prints are spreads over blocks, wider than the effects claimed, and
+# would let any result pass; 10% of the reported mean is used in their place. Counts are exact.
+schema_version: 2
+paper: doi:10.1016/j.heliyon.2024.e34257
+claims:
+- id: gin-sessions-blocks
+  statement: The GIN cohort comprised 12 penicillin sessions across 3 hemispheres in 2 animals,
+    for 43 blocks of pre, stim and post, with each setting evaluated at least 3 times in each
+    hemisphere, except 20 Hz Dual Ring, which was evaluated in one hemisphere of each animal.
+  source: Results, first section (GIN cohort), paragraph 1
+  quote: In the GIN cohort, we performed 12 PCN seizure induction sessions across 3 hemispheres in
+    2 NHPs for a total of 43 blocks of pre/stim/post. ... All three stimulation settings were
+    evaluated at least 3 times in each hemisphere, except for the 20 Hz Dual Ring stimulation,
+    which was only evaluated in one hemisphere of each subject.
+  expected:
+  - quantity: GIN penicillin sessions
+    value: 12
+    tolerance: 0
+  - quantity: GIN hemispheres
+    value: 3
+    tolerance: 0
+  - quantity: GIN animals
+    value: 2
+    tolerance: 0
+  - quantity: GIN pre/stim/post blocks
+    value: 43
+    tolerance: 0
+  criterion: Reproduced when the four counts match exactly and each setting has at least 3 blocks
+    in each hemisphere it was used in (GIN1-R has no 20 Hz blocks, Table S1). Partially reproduced
+    when animals and hemispheres match and sessions or blocks do not. The number of blocks per
+    setting and hemisphere is reported, as the paper does not print it.
+- id: epc-sessions-blocks
+  statement: The EPC cohort comprised 16 penicillin sessions in 2 animals, for 48 blocks of pre,
+    stim and post, with each setting evaluated at least 3 times per animal.
+  source: Results, second section (EPC cohort), paragraph 1
+  quote: In the EPC cohort, 16 PCN seizure induction sessions were performed in 2 NHPs, for a
+    total of 48 blocks of pre/stim/post. Each stimulation setting was evaluated at least 3 times
+    per subject.
+  expected:
+  - quantity: EPC penicillin sessions
+    value: 16
+    tolerance: 0
+  - quantity: EPC animals
+    value: 2
+    tolerance: 0
+  - quantity: EPC pre/stim/post blocks
+    value: 48
+    tolerance: 0
+  criterion: Reproduced when the three counts match exactly and each of the four settings has at
+    least 3 blocks in each animal. Partially reproduced when the animals match and sessions or
+    blocks do not. The number of blocks per setting and animal is reported, as the paper does not
+    print it.
+- id: pcn-volume
+  statement: The mean penicillin volume per injection was 3.5 microlitres in the GIN cohort and
+    12.0 microlitres in the EPC cohort.
+  source: Results, first section, paragraph 1 (GIN) and second section, paragraph 1 (EPC)
+  quote: The mean volume of PCN per injection was 3.5 μL. ... The mean volume of PCN per injection
+    was 12.0 μL.
+  expected:
+  - quantity: GIN mean PCN volume per injection
+    value: 3.5
+    tolerance: 0.35
+    unit: microlitre
+  - quantity: EPC mean PCN volume per injection
+    value: 12.0
+    tolerance: 1.2
+    unit: microlitre
+- id: seizure-behaviour
+  statement: Seizures in the GIN cohort were all associated with rotation of the neck towards the
+    ipsilateral shoulder, while those in the EPC cohort were electrographic, localized to the
+    temporal lobe, with no overt behavioral effects.
+  source: Results, first section, paragraph 1 (GIN) and second section, paragraph 1 (EPC)
+  quote: All seizures induced in the GIN cohort were associated with rotation of the neck towards
+    the ipsilateral shoulder. ... Seizures were electrographic and localized to the temporal lobe
+    with no overt behavioral effects, in contrast to the GIN subjects.
+  criterion: Rests on observation of the animals during seizures. The paper gives no scoring
+    method and no numbers. It can be judged only on behavioral notes or video of the seizures,
+    reproduced when every GIN seizure has the neck rotation and no EPC seizure has an overt
+    behavioral effect. The LFP alone does not test it.
+- id: fig3c-fig4c-electrode-placement
+  statement: Histology confirmed that the electrodes were in the hippocampus in both cohorts; in
+    the EPC animals the tracts ended between 14 and 8 mm rostral to the ear bar zone, with
+    substantial mechanical damage to the tissue dorsal to the hippocampus.
+  source: Results, first section, paragraph 1, and second section, paragraph 1; Figures 3C and 4C
+    (the text cites the latter as Figure 4D)
+  quote: The histological analysis of the GIN cohort confirmed the placement of the electrode and
+    injection cannula within the hippocampus area ... Histological analysis confirmed that for
+    both EPC subjects, the electrodes tracts terminated in the hippocampus between 14 and 8 mm
+    rostral to EBZ. However, in both subjects there was substantial mechanical damage to the
+    column of tissue dorsal to the hippocampus
+  criterion: Rests on photographs of wet-mounted coronal sections (Methods, Sacrifice and
+    Postmortem examination). Judged by inspection of those sections, if available. Electrode
+    coordinates or locations stored as metadata state the placement and do not test it.
+- id: suppfig1-ring-admes-artifact-fluctuation
+  statement: The amplitude of the stimulation fluctuated slightly during 7 Hz Ring ADMES in the
+    GIN cohort, and this was specific to that setting.
+  source: Methods, Stimulation paradigms, paragraph 1; Supplementary Figure 1 and the note above
+    it
+  quote: Minor fluctuation in the amplitude of the stimulation during the 7Hz Ring ADMES
+    stimulation were noted
+  criterion: Shown in Supplementary Figure 1 by the recorded stimulation artifact of one 7 Hz Ring
+    ADMES period and one 125 Hz Dual Ring period in the GIN cohort. The envelope of the 5 s trains
+    rises and falls slowly over the first and is nearly flat over the second. The paper gives no
+    measure or test, and does not name the session. Open, with two readings of the amplitude of a
+    train that the figure allows, (a) its positive peak and (b) its peak to peak range. For each
+    GIN session with both settings, the variation of that amplitude across the trains of a stim
+    period, relative to its mean, is compared between the settings. Reproduced when it is larger
+    for 7 Hz Ring ADMES in most such sessions; that comparison stands in for the visual one and is
+    recorded as a deviation.
+- id: table1-gin-seizure-metrics
+  statement: In the GIN cohort, seizure frequency, time spent in seizure and mean seizure duration
+    in the pre, stim and post periods take the mean values of Table 1 for the three settings.
+  source: Table 1
+  inferred: The numbers are those of Table 1; no sentence states them together. Units are from
+    Table S3 and Figure 3D.
+  expected:
+  - quantity: seizure frequency, 7 Hz Ring ADMES, pre, mean
+    value: 0.25
+    tolerance: 0.025
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, stim, mean
+    value: 0.22
+    tolerance: 0.022
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, post, mean
+    value: 0.14
+    tolerance: 0.014
+    unit: seizures/min
+  - quantity: seizure frequency, 20 Hz Dual Ring, pre, mean
+    value: 0.19
+    tolerance: 0.019
+    unit: seizures/min
+  - quantity: seizure frequency, 20 Hz Dual Ring, stim, mean
+    value: 0.24
+    tolerance: 0.024
+    unit: seizures/min
+  - quantity: seizure frequency, 20 Hz Dual Ring, post, mean
+    value: 0.25
+    tolerance: 0.025
+    unit: seizures/min
+  - quantity: seizure frequency, 125 Hz Dual Ring, pre, mean
+    value: 0.22
+    tolerance: 0.022
+    unit: seizures/min
+  - quantity: seizure frequency, 125 Hz Dual Ring, stim, mean
+    value: 0.22
+    tolerance: 0.022
+    unit: seizures/min
+  - quantity: seizure frequency, 125 Hz Dual Ring, post, mean
+    value: 0.26
+    tolerance: 0.026
+    unit: seizures/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, pre, mean
+    value: 8.08
+    tolerance: 0.808
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, stim, mean
+    value: 8.06
+    tolerance: 0.806
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, post, mean
+    value: 6.65
+    tolerance: 0.665
+    unit: s/min
+  - quantity: time spent in seizure, 20 Hz Dual Ring, pre, mean
+    value: 7.59
+    tolerance: 0.759
+    unit: s/min
+  - quantity: time spent in seizure, 20 Hz Dual Ring, stim, mean
+    value: 8.22
+    tolerance: 0.822
+    unit: s/min
+  - quantity: time spent in seizure, 20 Hz Dual Ring, post, mean
+    value: 8.77
+    tolerance: 0.877
+    unit: s/min
+  - quantity: time spent in seizure, 125 Hz Dual Ring, pre, mean
+    value: 9.08
+    tolerance: 0.908
+    unit: s/min
+  - quantity: time spent in seizure, 125 Hz Dual Ring, stim, mean
+    value: 8.54
+    tolerance: 0.854
+    unit: s/min
+  - quantity: time spent in seizure, 125 Hz Dual Ring, post, mean
+    value: 9.08
+    tolerance: 0.908
+    unit: s/min
+  - quantity: mean seizure duration, 7 Hz Ring ADMES, pre, mean
+    value: 38.96
+    tolerance: 3.896
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Ring ADMES, stim, mean
+    value: 33.96
+    tolerance: 3.396
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Ring ADMES, post, mean
+    value: 50.85
+    tolerance: 5.085
+    unit: s
+  - quantity: mean seizure duration, 20 Hz Dual Ring, pre, mean
+    value: 43.21
+    tolerance: 4.321
+    unit: s
+  - quantity: mean seizure duration, 20 Hz Dual Ring, stim, mean
+    value: 41.13
+    tolerance: 4.113
+    unit: s
+  - quantity: mean seizure duration, 20 Hz Dual Ring, post, mean
+    value: 43.31
+    tolerance: 4.331
+    unit: s
+  - quantity: mean seizure duration, 125 Hz Dual Ring, pre, mean
+    value: 45.98
+    tolerance: 4.598
+    unit: s
+  - quantity: mean seizure duration, 125 Hz Dual Ring, stim, mean
+    value: 44.9
+    tolerance: 4.49
+    unit: s
+  - quantity: mean seizure duration, 125 Hz Dual Ring, post, mean
+    value: 42.66
+    tolerance: 4.266
+    unit: s
+  criterion: Metrics as in the opening comment (Methods, Seizure metrics), with readings O3 and
+    O4. The paper does not say what the mean and std are taken over. The readings are (a) all
+    blocks of a setting pooled, as the phrase combined data and the per-hemisphere std of Table S3
+    suggest; (b) the hemisphere means. Reproduced when, under one combination of readings, all 27
+    means are within tolerance. Partially reproduced when more than half are; not reproduced
+    otherwise. That cut is a convention of this file, as the paper has none. The std and the
+    values per hemisphere are shown beside Table 1 and Table S3, and do not decide the outcome,
+    given the errors in Table S3 noted in the opening comment.
+- id: table2-epc-seizure-metrics
+  statement: In the EPC cohort, seizure frequency, time spent in seizure and mean seizure duration
+    in the pre, stim and post periods take the mean values of Table 2 for the four settings.
+  source: Table 2
+  inferred: The numbers are those of Table 2; no sentence states them together. Units are from
+    Table S5 and Figure 4D.
+  expected:
+  - quantity: seizure frequency, 7 Hz Full ADMES, pre, mean
+    value: 0.17
+    tolerance: 0.017
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Full ADMES, stim, mean
+    value: 0.2
+    tolerance: 0.02
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Full ADMES, post, mean
+    value: 0.18
+    tolerance: 0.018
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, pre, mean
+    value: 0.13
+    tolerance: 0.013
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, stim, mean
+    value: 0.17
+    tolerance: 0.017
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, post, mean
+    value: 0.1
+    tolerance: 0.01
+    unit: seizures/min
+  - quantity: seizure frequency, 31 Hz Wide Ring, pre, mean
+    value: 0.16
+    tolerance: 0.016
+    unit: seizures/min
+  - quantity: seizure frequency, 31 Hz Wide Ring, stim, mean
+    value: 0.16
+    tolerance: 0.016
+    unit: seizures/min
+  - quantity: seizure frequency, 31 Hz Wide Ring, post, mean
+    value: 0.15
+    tolerance: 0.015
+    unit: seizures/min
+  - quantity: seizure frequency, 31 Hz Dual Ring, pre, mean
+    value: 0.2
+    tolerance: 0.02
+    unit: seizures/min
+  - quantity: seizure frequency, 31 Hz Dual Ring, stim, mean
+    value: 0.19
+    tolerance: 0.019
+    unit: seizures/min
+  - quantity: seizure frequency, 31 Hz Dual Ring, post, mean
+    value: 0.21
+    tolerance: 0.021
+    unit: seizures/min
+  - quantity: time spent in seizure, 7 Hz Full ADMES, pre, mean
+    value: 6.07
+    tolerance: 0.607
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Full ADMES, stim, mean
+    value: 7.33
+    tolerance: 0.733
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Full ADMES, post, mean
+    value: 6.3
+    tolerance: 0.63
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, pre, mean
+    value: 6.33
+    tolerance: 0.633
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, stim, mean
+    value: 6.7
+    tolerance: 0.67
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, post, mean
+    value: 5.52
+    tolerance: 0.552
+    unit: s/min
+  - quantity: time spent in seizure, 31 Hz Wide Ring, pre, mean
+    value: 6.89
+    tolerance: 0.689
+    unit: s/min
+  - quantity: time spent in seizure, 31 Hz Wide Ring, stim, mean
+    value: 7.69
+    tolerance: 0.769
+    unit: s/min
+  - quantity: time spent in seizure, 31 Hz Wide Ring, post, mean
+    value: 8.74
+    tolerance: 0.874
+    unit: s/min
+  - quantity: time spent in seizure, 31 Hz Dual Ring, pre, mean
+    value: 8.17
+    tolerance: 0.817
+    unit: s/min
+  - quantity: time spent in seizure, 31 Hz Dual Ring, stim, mean
+    value: 7.07
+    tolerance: 0.707
+    unit: s/min
+  - quantity: time spent in seizure, 31 Hz Dual Ring, post, mean
+    value: 11.54
+    tolerance: 1.154
+    unit: s/min
+  - quantity: mean seizure duration, 7 Hz Full ADMES, pre, mean
+    value: 36.86
+    tolerance: 3.686
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Full ADMES, stim, mean
+    value: 36.06
+    tolerance: 3.606
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Full ADMES, post, mean
+    value: 28.58
+    tolerance: 2.858
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Ring ADMES, pre, mean
+    value: 41.24
+    tolerance: 4.124
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Ring ADMES, stim, mean
+    value: 35.78
+    tolerance: 3.578
+    unit: s
+  - quantity: mean seizure duration, 7 Hz Ring ADMES, post, mean
+    value: 39.88
+    tolerance: 3.988
+    unit: s
+  - quantity: mean seizure duration, 31 Hz Wide Ring, pre, mean
+    value: 39.57
+    tolerance: 3.957
+    unit: s
+  - quantity: mean seizure duration, 31 Hz Wide Ring, stim, mean
+    value: 50.17
+    tolerance: 5.017
+    unit: s
+  - quantity: mean seizure duration, 31 Hz Wide Ring, post, mean
+    value: 59.33
+    tolerance: 5.933
+    unit: s
+  - quantity: mean seizure duration, 31 Hz Dual Ring, pre, mean
+    value: 39.33
+    tolerance: 3.933
+    unit: s
+  - quantity: mean seizure duration, 31 Hz Dual Ring, stim, mean
+    value: 36.69
+    tolerance: 3.669
+    unit: s
+  - quantity: mean seizure duration, 31 Hz Dual Ring, post, mean
+    value: 73.2
+    tolerance: 7.32
+    unit: s
+  criterion: Metrics as in the opening comment (Methods, Seizure metrics), with readings O3 and
+    O4. The paper does not say what the mean and std are taken over. The readings are (a) all
+    blocks of a setting pooled, as the phrase combined data and the per-animal std of Table S5
+    suggest; (b) the animal means. Reproduced when, under one combination of readings, all 36
+    means are within tolerance. Partially reproduced when more than half are; not reproduced
+    otherwise. That cut is a convention of this file, as the paper has none. The std and the
+    values per animal are shown beside Table 2 and Table S5, and do not decide the outcome, given
+    the errors in Table S5 noted in the opening comment.
+- id: fig3d-gin-ring-time-stim-above-post
+  statement: In the GIN cohort the time spent in seizure was higher during 7 Hz Ring ADMES than in
+    the post-stimulation period (8.06 against 6.65 s/min).
+  source: Results, first section, paragraph 2; Figure 3D; Tables 1 and S2
+  quote: we found that the total time spent in seizure per minute was significantly higher during
+    7 Hz Ring ADMES than during post-stimulation ... stim 8.06 ± 5.03 vs. post 6.65 ± 4.55 s spent
+    in seizure/min, p-value = 0.042
+  statistics:
+  - about: stim against post
+    test: GEE, pairwise post hoc
+    p: 0.042
+    corrected: Sidak
+    n: GIN blocks of 7 Hz Ring ADMES, 3 hemispheres in 2 animals (number of blocks not printed)
+  - about: overall phase effect
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.035
+    n: GIN blocks of 7 Hz Ring ADMES, 3 hemispheres in 2 animals (number of blocks not printed)
+  expected:
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, stim, mean
+    value: 8.06
+    tolerance: 0.806
+    unit: s/min
+  - quantity: time spent in seizure, 7 Hz Ring ADMES, post, mean
+    value: 6.65
+    tolerance: 0.665
+    unit: s/min
+  criterion: Phase test of the opening comment (Methods, Statistics), with readings O1, O2 and O3.
+    Time spent in seizure, stim against post, 7 Hz Ring ADMES, GIN. Reproduced when the comparison
+    has adjusted p < 0.05 in the stated direction and both means are within tolerance. Partially
+    reproduced when the comparison holds and a mean is outside tolerance.
+- id: fig3d-gin-ring-frequency-stim-above-post
+  statement: In the GIN cohort seizure frequency was higher during 7 Hz Ring ADMES than in the
+    post-stimulation period (0.22 against 0.14 seizures/min).
+  source: Results, first section, paragraph 2; Figure 3D; Tables 1 and S2
+  quote: the frequency of seizures was significantly higher during 7 Hz Ring ADMES compared to
+    post stimulation ... stim 0.22 ± 0.14 vs. post 0.14 ± 0.10 seizure/minute, p-value = 0.030
+  statistics:
+  - about: stim against post
+    test: GEE, pairwise post hoc
+    p: 0.03
+    corrected: Sidak
+    n: GIN blocks of 7 Hz Ring ADMES, 3 hemispheres in 2 animals (number of blocks not printed)
+  - about: overall phase effect
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.006
+    n: GIN blocks of 7 Hz Ring ADMES, 3 hemispheres in 2 animals (number of blocks not printed)
+  expected:
+  - quantity: seizure frequency, 7 Hz Ring ADMES, stim, mean
+    value: 0.22
+    tolerance: 0.022
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, post, mean
+    value: 0.14
+    tolerance: 0.014
+    unit: seizures/min
+  criterion: Phase test of the opening comment (Methods, Statistics), with readings O1, O2 and O3.
+    Seizure frequency, stim against post, 7 Hz Ring ADMES, GIN. Reproduced when the comparison has
+    adjusted p < 0.05 in the stated direction and both means are within tolerance. Partially
+    reproduced when the comparison holds and a mean is outside tolerance.
+- id: fig3d-gin-ring-frequency-post-below-pre
+  statement: In the GIN cohort seizure frequency after 7 Hz Ring ADMES was also lower than before
+    it (0.14 against 0.25 seizures/min).
+  source: Results, first section, paragraph 2; Figure 3D; Table 1
+  quote: the seizure frequency during the post 7 Hz Ring ADMES period was also lower than the
+    pre-stimulation period (p-values = 0.005)
+  statistics:
+  - about: pre against post
+    test: GEE, pairwise post hoc
+    p: 0.005
+    corrected: Sidak
+    n: GIN blocks of 7 Hz Ring ADMES, 3 hemispheres in 2 animals (number of blocks not printed)
+  expected:
+  - quantity: seizure frequency, 7 Hz Ring ADMES, pre, mean
+    value: 0.25
+    tolerance: 0.025
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, post, mean
+    value: 0.14
+    tolerance: 0.014
+    unit: seizures/min
+  criterion: Phase test of the opening comment (Methods, Statistics), with readings O1, O2 and O3.
+    Seizure frequency, pre against post, 7 Hz Ring ADMES, GIN. Reproduced when the comparison has
+    adjusted p < 0.05 in the stated direction and both means are within tolerance. Partially
+    reproduced when the comparison holds and a mean is outside tolerance.
+- id: fig3d-gin-no-pre-stim-difference
+  statement: In the GIN cohort no seizure metric differed between the pre and stim periods for any
+    of the three settings.
+  source: Results, first section, paragraph 2; Figure 3D
+  quote: Combining the data from all three hemispheres, we found no significant difference between
+    pre and stim periods for any of the simulation patterns tested
+  criterion: A claim of absence, judged on the paper's test, the phase test of the opening comment
+    (Methods, Statistics), pre against stim with Sidak adjustment at p < 0.05, for three metrics
+    by three settings. Open details O1 to O4 are run in every reading; the outcome rests on the
+    test as the paper words it, with the animal as cluster and the SPSS defaults, and the others
+    are shown. Reproduced when none of the nine comparisons is significant; not reproduced when
+    any is. The nine differences are reported with their size.
+- id: tables2-gin-other-phase-effects-absent
+  statement: In the GIN cohort the overall effect of phase was not significant for any metric with
+    20 Hz or 125 Hz Dual Ring stimulation, nor for mean seizure duration with 7 Hz Ring ADMES.
+  source: Table S2, GIN rows
+  inferred: Read from the p-values of Table S2; no sentence of the paper states these seven
+    results.
+  statistics:
+  - about: 7 Hz Ring ADMES, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.101
+  - about: 20 Hz Dual Ring, frequency
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.088
+  - about: 20 Hz Dual Ring, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.462
+  - about: 20 Hz Dual Ring, time in seizure
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.553
+  - about: 125 Hz Dual Ring, frequency
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.302
+  - about: 125 Hz Dual Ring, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.701
+  - about: 125 Hz Dual Ring, time in seizure
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.652
+  criterion: A claim of absence, judged on the overall phase effect of the GEE (Table S2) at p <
+    0.05, for the seven combinations. Open details O1 to O4 as for
+    fig3d-gin-no-pre-stim-difference. Where the overall test is singular with the animal as
+    cluster, the paper's test cannot be formed that way, and the block as cluster (O1c) is used
+    and recorded as an assumption. Reproduced when none of the seven is significant; not
+    reproduced when any is.
+- id: tables4-gin-settings-do-not-differ
+  statement: In the GIN cohort no seizure metric differed between the three stimulation settings,
+    in the pre, stim or post period.
+  source: Results, first section, paragraph 3; Table S4, GIN rows (the text cites Table S3)
+  quote: We did not find any significant difference when comparing seizure metrics between
+    stimulation settings.
+  statistics:
+  - about: GIN, pre, frequency
+    test: between-groups ANOVA across settings
+    p: 0.65
+  - about: GIN, pre, mean duration
+    test: between-groups ANOVA across settings
+    p: 0.526
+  - about: GIN, pre, time in seizure
+    test: between-groups ANOVA across settings
+    p: 0.712
+  - about: GIN, stim, frequency
+    test: between-groups ANOVA across settings
+    p: 0.963
+  - about: GIN, stim, mean duration
+    test: between-groups ANOVA across settings
+    p: 0.787
+  - about: GIN, stim, time in seizure
+    test: between-groups ANOVA across settings
+    p: 0.976
+  - about: GIN, post, frequency
+    test: between-groups ANOVA across settings
+    p: 0.059
+  - about: GIN, post, mean duration
+    test: between-groups ANOVA across settings
+    p: 0.512
+  - about: GIN, post, time in seizure
+    test: between-groups ANOVA across settings
+    p: 0.286
+  criterion: A claim of absence, judged on the paper's test, the setting test of the opening
+    comment (Methods, Statistics; Table S4), at p < 0.05, with 3 settings, for three metrics in
+    each of the pre, stim and post periods. The Methods name the stim and post/sham periods and
+    Table S4 also prints pre; all nine tests are used. The unit of the ANOVA is not stated; the
+    block is used, as the settings are compared between groups, and an ANOVA on hemisphere means
+    is shown as a variant. O3 and O4 are run in each reading. Reproduced when none of the nine is
+    significant; not reproduced when any is. The setting means and Kruskal-Wallis results are
+    reported beside it.
+- id: fig4d-epc-full-frequency-stim-above-pre
+  statement: In the EPC cohort seizure frequency was higher during 7 Hz Full ADMES than in the
+    pre-stimulation period (0.20 against 0.17 seizures/min).
+  source: Results, second section, paragraph 2; Figure 4D; Tables 2 and S2
+  quote: we found an increase in the seizure frequency in the 7 Hz Full ADMES stimulation period
+    compared to the pre-stimulation period (number of seizures/min change from 0.17 ± 0.07 in the
+    pre to 0.20 ± 0.06 in the stim, p-value = 0.036
+  statistics:
+  - about: pre against stim
+    test: GEE, pairwise post hoc
+    p: 0.036
+    corrected: Sidak
+    n: EPC blocks of 7 Hz Full ADMES, 2 animals (number of blocks not printed)
+  - about: overall phase effect
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.042
+  expected:
+  - quantity: seizure frequency, 7 Hz Full ADMES, pre, mean
+    value: 0.17
+    tolerance: 0.017
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Full ADMES, stim, mean
+    value: 0.2
+    tolerance: 0.02
+    unit: seizures/min
+  criterion: Phase test of the opening comment (Methods, Statistics), with readings O1, O2 and O3.
+    Seizure frequency, pre against stim, 7 Hz Full ADMES, EPC. Reproduced when the comparison has
+    adjusted p < 0.05 in the stated direction and both means are within tolerance. Partially
+    reproduced when the comparison holds and a mean is outside tolerance. The abstract names
+    post-stimulation as the comparison for this setting; stim against post is shown as a variant
+    and does not decide the outcome.
+- id: fig4d-epc-ring-frequency-stim-above-post
+  statement: In the EPC cohort seizure frequency fell from 0.17 seizures/min during 7 Hz Ring
+    ADMES to 0.10 in the post-stimulation period.
+  source: Results, second section, paragraph 2; Figure 4D; Tables 2 and S2
+  quote: we found a decrease of the seizure frequency after the 7 Hz Ring ADMES (from 0.17 ± 0.11
+    seizure/min during stimulation to 0.10 ± 0.07 during post-stimulation periods, p = 0.049)
+  statistics:
+  - about: stim against post
+    test: GEE, pairwise post hoc
+    p: 0.049
+    corrected: Sidak
+    n: EPC blocks of 7 Hz Ring ADMES, 2 animals (number of blocks not printed)
+  - about: overall phase effect
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.049
+  expected:
+  - quantity: seizure frequency, 7 Hz Ring ADMES, stim, mean
+    value: 0.17
+    tolerance: 0.017
+    unit: seizures/min
+  - quantity: seizure frequency, 7 Hz Ring ADMES, post, mean
+    value: 0.1
+    tolerance: 0.01
+    unit: seizures/min
+  criterion: Phase test of the opening comment (Methods, Statistics), with readings O1, O2 and O3.
+    Seizure frequency, stim against post, 7 Hz Ring ADMES, EPC. Reproduced when the comparison has
+    adjusted p < 0.05 in the stated direction and both means are within tolerance. Partially
+    reproduced when the comparison holds and a mean is outside tolerance. The text and Table S2
+    print the same p (0.049) for the pairwise and the overall test; both are reported.
+- id: tables2-epc-other-phase-effects-absent
+  statement: In the EPC cohort the overall effect of phase was not significant for time spent in
+    seizure or mean seizure duration with any setting, nor for seizure frequency with 31 Hz Wide
+    Ring or 31 Hz Dual Ring stimulation.
+  source: Table S2, EPC rows
+  inferred: Read from the p-values of Table S2; no sentence of the paper states these ten results.
+  statistics:
+  - about: 7 Hz Full ADMES, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.197
+  - about: 7 Hz Full ADMES, time in seizure
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.279
+  - about: 7 Hz Ring ADMES, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.647
+  - about: 7 Hz Ring ADMES, time in seizure
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.714
+  - about: 31 Hz Wide Ring, frequency
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.91
+  - about: 31 Hz Wide Ring, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.173
+  - about: 31 Hz Wide Ring, time in seizure
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.403
+  - about: 31 Hz Dual Ring, frequency
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.303
+  - about: 31 Hz Dual Ring, mean duration
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.195
+  - about: 31 Hz Dual Ring, time in seizure
+    test: GEE, overall effect of phase (Table S2)
+    p: 0.061
+  criterion: As for tables2-gin-other-phase-effects-absent, for the ten combinations of the EPC
+    cohort. Judged on the overall phase effect of the GEE (Table S2) at p < 0.05, with open
+    details O1 to O4 and the same rule where the overall test is singular. Reproduced when none of
+    the ten is significant; not reproduced when any is.
+- id: tables4-epc-settings-do-not-differ
+  statement: In the EPC cohort no seizure metric differed between the four stimulation settings,
+    in the pre, stim or post period.
+  source: Results, second section, last paragraph; Table S4, EPC rows
+  quote: Similarly to the GIN cohort, we did not find any significant difference when comparing
+    seizure metrics between stimulation settings
+  statistics:
+  - about: EPC, pre, frequency
+    test: between-groups ANOVA across settings
+    p: 0.587
+  - about: EPC, pre, mean duration
+    test: between-groups ANOVA across settings
+    p: 0.99
+  - about: EPC, pre, time in seizure
+    test: between-groups ANOVA across settings
+    p: 0.864
+  - about: EPC, stim, frequency
+    test: between-groups ANOVA across settings
+    p: 0.487
+  - about: EPC, stim, mean duration
+    test: between-groups ANOVA across settings
+    p: 0.283
+  - about: EPC, stim, time in seizure
+    test: between-groups ANOVA across settings
+    p: 0.963
+  - about: EPC, post, frequency
+    test: between-groups ANOVA across settings
+    p: 0.133
+  - about: EPC, post, mean duration
+    test: between-groups ANOVA across settings
+    p: 0.23
+  - about: EPC, post, time in seizure
+    test: between-groups ANOVA across settings
+    p: 0.18
+  criterion: A claim of absence, judged on the paper's test, the setting test of the opening
+    comment (Methods, Statistics; Table S4), at p < 0.05, with 4 settings, for three metrics in
+    each of the pre, stim and post periods. The Methods name the stim and post/sham periods and
+    Table S4 also prints pre; all nine tests are used. The unit of the ANOVA is not stated; the
+    block is used, as the settings are compared between groups, and an ANOVA on animal means is
+    shown as a variant. O3 and O4 are run in each reading. Reproduced when none of the nine is
+    significant; not reproduced when any is. The setting means and Kruskal-Wallis results are
+    reported beside it.
+- id: post-stimulation-decrease-both-cohorts
+  statement: Seizure frequency decreased in the post-stimulation period after 7 Hz Ring ADMES in
+    both cohorts.
+  source: Discussion, paragraph 1
+  quote: a decrease of seizure frequency in the post-stimulation period after 7 Hz Ring
+    stimulation in both cohorts
+  criterion: Judged on the stim against post comparison of seizure frequency for 7 Hz Ring ADMES
+    in each cohort, the one the Results report for both. Reproduced when it has Sidak-adjusted p <
+    0.05 with post lower in both cohorts; partially reproduced when that holds in one; not
+    reproduced otherwise.
+  depends_on:
+  - fig3d-gin-ring-frequency-stim-above-post
+  - fig4d-epc-ring-frequency-stim-above-post
+- id: no-therapeutic-effect
+  statement: None of the hippocampal stimulation settings tested, in either cohort, had a
+    therapeutic effect on the seizure metrics.
+  source: Discussion, paragraph 1; also Results, first section, paragraph 3, and Conclusion
+  quote: In this NHP PCN model, we did not observe a therapeutic effect on seizure metric with any
+    of the stimulation tested.
+  criterion: A claim of absence. The paper does not define therapeutic effect. Its use of the
+    term, with the post-stimulation decrease reported apart from it, is read as a significant
+    decrease of a seizure metric during stimulation compared with pre. Judged on the pre against
+    stim comparison of the phase test of the opening comment (Methods, Statistics), Sidak-adjusted
+    p < 0.05, for three metrics by the three GIN and four EPC settings, with open details handled
+    as in fig3d-gin-no-pre-stim-difference. Reproduced when no comparison shows a significant
+    decrease during stimulation; not reproduced when any does. A significant increase, as reported
+    for 7 Hz Full ADMES, does not count against it.
+  depends_on:
+  - fig3d-gin-no-pre-stim-difference
+  - fig4d-epc-full-frequency-stim-above-pre

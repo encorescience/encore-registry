@@ -1,30 +1,36 @@
-I stopped under the protocol's rule on missing supplements. **No claims were written**, and `claims/connolly-2024.yaml` does not exist.
+I wrote `claims/connolly-2024.yaml` with 20 claims, and it is ready for the second reader.
 
 **Text read**
-- I read the version of record, a flattened Europe PMC XML (PMC11296028), in full: main text, Methods, legends, and Tables 1 and 2.
-- There is no PDF. The paper links no analysis code; it says the statistics were run in SPSS v.27.
+- I read the version of record in full (Europe PMC, PMC11296028).
+- I also read the supplement, `mmc1.docx` (Supplementary Figure 1, Tables S1 to S5). It is the authors' manuscript with tracked changes, so I kept insertions and ignored deletions, including two superseded versions of Figures 3 and 4.
+- There was no PDF, and the paper links no code; it only names SPSS v.27.
+- Of the dataset, I read only the archive title and description.
 
-**What is missing**
+**Counts**
 
-The supplement, "Multimedia component 1", is not in `paper/`, and `papers/manifest.yaml` records `supplements: 0`. The text cites these items from it:
+| Claims | Quotes | Inferred | With statistics | With expected values | With a criterion |
+|---|---|---|---|---|---|
+| 20 | 16 | 4 | 9 (44 p-values) | 10 | 19 |
 
-| Item | Content, as the text cites it | Why it matters |
-|---|---|---|
-| Table S2 | GEE (generalized estimating equations) model results, both cohorts | Source for every pre/stim/post test. The main text prints only four p-values and none for the "no difference" findings. |
-| Table S3 | GIN data per animal; also cited for the comparison between settings | Only cited evidence for "no difference between stimulation settings" in GIN |
-| Table S4 | EPC comparison between settings | Only cited evidence for the same finding in EPC |
-| Table S5 | EPC data per animal | Per-animal values behind Table 2 |
-| Table S1 | Stimulation amplitudes | Context only |
-| Sup Fig. 1 | Amplitude fluctuation during 7 Hz Ring ADMES | Context only |
+- **Quotes:** all 16 are found word for word in the paper text.
+- **Checker:** run on the paper text alone, it exits with 34 "VALUE NOT FOUND" lines. All are p-values printed only in Tables S2 and S4. With the supplement's extracted text added, it reports 0 problems.
 
-Some claims files in the registry went ahead without a supplement when no claim rested on it. Here the GEE findings and both between-settings findings do.
+**Details the paper leaves open, with the readings named**
+- **What the GEE (the paper's repeated-measures model) clusters on:** animal, hemisphere (GIN only) or block. With only two animals, the overall phase test is singular when clustered by animal.
+- **GEE working correlation:** independent (the SPSS 27 default) or exchangeable. The distribution, link and covariance are also unstated and take the SPSS defaults.
+- **Seizures crossing a period boundary:** three ways of counting them.
+- **Mean duration when a period has no seizures:** zero or missing.
+- **What the table means are taken over:** pooled blocks, or animal/hemisphere means.
+- **Artifact fluctuation (Supplementary Figure 1):** no measure is given, so two amplitude readings are named. The comparison itself is my stand-in and is marked as a deviation.
+- **Other choices of mine:** the ANOVA unit is taken as the block. "Therapeutic effect" is read as a significant decrease during stimulation compared with before. "Partially reproduced" for Tables 1 and 2 means more than half of the means match.
 
-**What the main text leaves open, which the supplement may settle**
-- **GEE specification:** the distribution, link and working correlation are not stated. The cluster is "within each animal", but GIN has 3 hemispheres in 2 animals, so it could be the animal or the hemisphere.
-- **GEE scope:** one model per stimulation setting, or one model with a setting-by-period interaction.
-- **Between-settings ANOVA:** the Methods name "the stim and post/sham periods", while the GIN Results describe "the pre and post stimulation periods".
-- **7 Hz Full ADMES in EPC:** the Results report stim above pre (0.20 against 0.17, p = 0.036). The abstract reports stim above post, and says pre and stim did not differ. Table S2 should show which comparison was significant.
+**Missing from the paper**
+- There is no seizure detection rule, only manual marking. Without the authors' marks, the seizure claims have no method defined by the paper.
+- The number of blocks per setting is not printed.
+- The behavior and histology claims need notes, video or sections; the recordings cannot test them.
 
-**Next step**
-
-Please add the supplement to the paper store under `001054`, as `10.1016-j.heliyon.2024.e34257.supp.pdf` or appended to the `.txt`, then rerun the `claims` role. The paper says it is online at https://doi.org/10.1016/j.heliyon.2024.e34257. I did not try to fetch it.
+**Conflicts inside the paper, recorded in the file**
+- For 7 Hz Full ADMES, the abstract says seizure frequency rose compared with post-stimulation; the Results say compared with pre-stimulation (p = 0.036). I followed the Results.
+- The text cites Table S3 for the comparison between settings, which is in Table S4.
+- Table S5 appears to have two blocks swapped and a 2.20 that does not fit the pooled 0.18.
+- Some Table S3 values cannot be squared with Table 1, and some Figure 4D boxes cannot be squared with Table 2.
