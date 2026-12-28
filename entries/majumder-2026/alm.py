@@ -134,6 +134,7 @@ def _load_session(asset):
     s["lo"], s["hi"] = lo, hi                               # first and last good trial with a spike [code], M3
     s["rate"] = np.bincount(unit, minlength=s["n_units"]) / (14.0 * np.maximum(hi - lo + 1, 1))
     s["fingerprint"] = [hash(np.round(st[a:a + 300], 4).tobytes()) for a in np.r_[0, index[:-1]]]
+    s["span"] = (float((st - s["start"][tid]).min()), float((st - s["start"][tid]).max()))   # recorded window around the trial start
     rel = st - s["start"][tid] - s["cue_on"][tid]
     # Spikes are kept to 2.2 s after the cue (3.4 s without a cue) or to the first lick, whichever is later. The files
     # hold them to 7 s after the trial's start, so a lick after s["rec_end"] has no spikes before it.
@@ -533,16 +534,17 @@ MBINS = (0, 1, 2, 3)                 # 0.15 to 0.75 s
 MTYPES = MBINS + (NOLICK,)
 CGRID = grid(-0.5, 0.75)             # from the cue
 LGRID = grid(-0.6, 0.0)              # from the lick
+MIN_TYPE = 10                        # least trials of every type, O6; the notebook raises it in one variant only
 
 
 def mode_rules(s):
-    """Per unit: 10 trials of every type (O6); at least 20 cue trials with a lick left for the regression once 10 per
+    """Per unit: MIN_TYPE trials of every type (O6); at least 20 cue trials with a lick left for the regression once 10 per
     lick bin are held out; at least one no-cue trial with a lick, for the lick state. The last two are the attempt's
     own [standard]; the notebook counts the cells they leave out. Also the usable uncued licks (units by trials)."""
     n = np.array([(s["valid"] & (s["type"] == q)).sum(1) for q in MTYPES])
     reg = s["valid"] & s["cuelick"] & (s["fl"] >= 0.1) & (s["fl"] <= 2.0)
     unc = s["valid"] & s["nocue"] & (s["fl"] > 0.0) & (s["fl"] < s["rec_end"])
-    return (n >= 10).all(0), reg.sum(1) - 10 * len(MBINS) >= 20, unc.sum(1) >= 1, unc
+    return (n >= MIN_TYPE).all(0), reg.sum(1) - 10 * len(MBINS) >= 20, unc.sum(1) >= 1, unc
 
 
 def mode_session(s, rng):

@@ -85,6 +85,6 @@ against the span of the recorded spikes, and the mice and training days against 
 The attempt record, with the reasons, the assumptions and the differences from the paper's method, is
 [`attempts/majumder-2026-01.yaml`](../../attempts/majumder-2026-01.yaml).
 
-- `reproduce_majumder_2026.ipynb`: the analysis. It takes about five minutes.
+- `reproduce_majumder_2026.ipynb`: the analysis. It takes about nine minutes on 4 CPUs, and prints its run time at the end.
 - `alm.py`: loading the files, cue responses, regressions, population modes, the bootstrap and the two-attractor
   model. Other notebooks on this dandiset can import it.
