@@ -1,0 +1,861 @@
+schema_version: 3
+id: chang-2023-02
+datasets:
+  - archive: dandi
+    id: "000232"
+    version: 0.240510.2038
+    doi: 10.48324/dandi.000232/0.240510.2038
+    relation: primary
+paper: doi:10.7554/elife.92620
+date: 2026-12-28
+entry: chang-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52366438813
+inputs:
+  - what: The paper's analysis code, for method details the Methods leave open (discriminant type, bootstrap
+      levels, definition of the transition periods, permutation test, array bins).
+    source: https://github.com/YitingChang/cross_modal_task at commit 227631ee133709df979b9914c9031cfa992c3736
+  - what: The authors' processed data, file cm_ephy_100msBin.mat, for the original trial number of the
+      first hit in each block, which the dandiset lacks. Used beside an estimate from the dandiset in
+      fig5b-first-hit-near-cue.
+    source: doi:10.5281/zenodo.11176244
+outcomes:
+  - claim: fig1d-trial-outcomes
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1d-trial-outcomes
+    measured:
+      - 35.6
+      - 35.2
+      - 38.1
+      - 39.6
+      - 13.0
+      - 13.6
+      - 13.3
+      - 11.6
+    notes: All eight means over 12 mice are within tolerance. Touch blocks have 35.6% hits, 38.1% correct
+      rejections, 13.0% misses and 13.3% false alarms; light blocks 35.2, 39.6, 13.6 and 11.6%. No outcome
+      differs between the rules in a paired t-test (smallest p = 0.087, false alarms; this test is not
+      in the paper).
+    deviations:
+      - The two readings of the trials removed (licks from -1 s, or only from -0.2 s) cannot be told apart,
+        as the files hold no trial with a lick from -1 to 0.1 s.
+      - The files already lack the trials the paper removes (Methods, last 20 trials and early licks),
+        so none is removed again.
+  - claim: fig1d-performance-equal
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1d-performance-equal
+    measured:
+      - 73.6
+      - 74.8
+    notes: 73.6% correct in touch and 74.8% in light blocks, paired t-test over 12 mice t = -0.60, p =
+      0.561, the paper's p of 0.56. The difference is 1.2 points (95% interval -3.1 to 5.5). Single mice
+      differ by up to 17.5 points (YT071, 68.6 against 86.1%).
+    deviations:
+      - The files already lack the trials the paper removes (Methods, last 20 trials and early licks),
+        so none is removed again.
+  - claim: fig1-lick-onsets-after-stimulus
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1-lick-onsets-after-stimulus
+    measured: 99.3
+    notes: Later than 150 ms are 99.3% of first licks in tHit trials (reading a, n 1659) and 99.2% in
+      all lick trials (reading b, n 4580), against 97% printed and a tolerance of 3 points. Neither reading
+      gives 97%; the share later than 200 ms is 98.0 and 97.8%. The lowest session has 91.3%.
+    deviations:
+      - The paper does not say which licks it counts; both readings of the claims file and every lick
+        onset from 0 to 2 s (99.8%) are shown.
+  - claim: fig1g-alm-gating
+    outcome: partially_reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1g-alm-gating
+    notes: Two of three parts hold, under both readings and all five seeds. The tCR response is above
+      0 (window mean z 0.075, 95% interval 0.026 to 0.128) and below tHit (0.283, 0.200 to 0.372). Light
+      without a lick (vCR) gives a small mean above 0 (0.024, 0.008 to 0.040), with six consecutive bins
+      above 0. It appears only from 90 ms on; over 0 to 100 ms the interval includes 0 (-0.003 to 0.031).
+      It is a third of the tCR response, and only 49% of the 256 neurons are above 0. The paper's sentence
+      that light evokes no activity in ALM holds for the first 90 ms and not strictly for the whole 150
+      ms.
+    deviations:
+      - The paper names no test for this sentence. The window mean and the three consecutive bins of the
+        claims file are both used and agree.
+  - claim: fig1s1k-amm-visual
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1s1k-amm-visual
+    notes: Over 110 AMM neurons (9 sessions, 7 mice) the mean z-score from 0 to 150 ms is 0.146 (0.071
+      to 0.235) for vHit and 0.096 (0.030 to 0.180) for vCR trials, with 7 and 5 consecutive bins above
+      0, under all five seeds. Sessions differ, from -0.04 to 0.44 for vHit.
+    deviations:
+      - The paper does not say which visual trials or window; both readings are shown and agree.
+  - claim: fig1s2b-rates-span-orders
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1s2b-rates-span-orders
+    notes: Over 735 neurons the largest peak rate is 1009 times the smallest non-zero one in tHit (0.151
+      to 152.8 spikes/s) and 782 times in tCR trials (0.182 to 142.1). Each area alone spans a factor
+      of 117 or more. The 5th to 95th percentile ratio is 55 and 35, so the bulk of the neurons spans
+      about one and a half orders. 18 and 14 neurons are silent and left out.
+  - claim: fig1h-thit-tcr-discriminability
+    outcome: partially_reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1h-thit-tcr-discriminability
+    measured:
+      - 29.9
+      - 18.5
+      - 37.1
+      - 22.3
+    seed_sensitive: true
+    notes: 29.9% in S1, 18.5% in S2, 37.1% in MM and 22.3% in ALM; three of four are within tolerance,
+      MM is above it (32.9 plus or minus 3.3). Over the five seeds S1 is 29.9, 28.2, 30.5, 28.2, 29.4;
+      S2 18.5, 17.9, 19.8, 16.7, 19.1; MM 37.1, 34.3, 34.3, 34.3, 34.3; ALM 22.3, 22.3, 22.3, 21.9, 22.7.
+      Seeds +1000, +3000 and +4000 put all four within tolerance (reproduced), +2000 three. With permuted
+      labels at most 0.7% are significant.
+    deviations:
+      - The Bonferroni bounds are the smallest and largest of 1000 bootstrap samples (CM_ROC_block_stimulus.m
+        and CM_ROC_tHit_tCR.m), which makes counts near the threshold depend on the draw.
+      - The files already lack the trials the paper removes (Methods, last 20 trials and early licks),
+        so none is removed again.
+  - claim: fig1h-enhanced-when-relevant
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1h-enhanced-when-relevant
+    notes: Among significant neurons the mean AUC is above 0.5 in 50 of 53 (S1), 29 of 30 (S2), 38 of
+      52 (MM) and 50 of 57 (ALM). Over the five seeds the shares are 90 to 94, 96 to 100, 73 to 77 and
+      84 to 88%.
+    deviations:
+      - Uses the significant neurons and the seed of fig1h-thit-tcr-discriminability.
+  - claim: disc-thit-tfa-similar
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:disc-thit-tfa-similar
+    measured:
+      - 0
+      - 2
+      - 0
+      - 6
+    seed_sensitive: true
+    notes: 0 of 177, 2 of 162, 0 of 140 and 6 of 256 neurons differ, the paper's counts. Over the five
+      seeds S1 has 0, 0, 0, 1, 0; S2 2, 1, 0, 1, 0; MM 0, 1, 0, 0, 0; ALM 6, 5, 9, 8, 6. Seed +2000 (ALM
+      9) gives partially reproduced. With 1000 shuffles only p = 0 passes the corrected level. With 120000
+      shuffles, enough to resolve it, 0, 0, 0 and 2 neurons differ. Sessions have only 2 to 13 false alarm
+      trials, so the test has little power; without correction 5.7 to 12.1% of neurons have p < 0.05.
+    deviations:
+      - Bins, 1000 shuffles and the one-tailed p are from CM_zScore.m, section Permutation test.
+  - claim: disc-no-lick-mostly-cr
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:disc-no-lick-mostly-cr
+    measured:
+      - 74.2
+      - 75.0
+    notes: Correct rejections are 74.2 and 75.0% of no-lick trials pooled (a), 75.2 and 75.6% as the mean
+      of sessions (b), 75.3 and 75.5% as the mean of mice (c); all are within tolerance of 75 and 76%.
+    deviations:
+      - The paper does not say how trials are pooled; three readings are shown and agree.
+  - claim: disc-wrong-port-rare
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:disc-wrong-port-rare
+    measured:
+      - 0.121
+      - 0.113
+    notes: By scored response the unrewarded port gets 0.121 (touch) and 0.113 (light) of licks pooled,
+      0.126 and 0.117 as the mean of sessions, both within tolerance of 0.13 and 0.11. Counting all lick
+      onsets from 0.1 to 2 s gives 0.091 and 0.046 pooled, outside it. Every reading is below 0.2.
+    deviations:
+      - The paper does not define a lick; the readings of the claims file are shown, and the scored response
+        matches.
+  - claim: fig2b-both-preferences
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig2b-both-preferences
+    notes: 38 neurons with a significant rule AUC prefer touch blocks (6 S1, 2 S2, 13 MM, 17 ALM) and
+      27 prefer light blocks (2, 1, 16, 8). Over the five seeds 38 to 47 and 24 to 27.
+    deviations:
+      - Uses the significant neurons and the seed of fig2c-rule-discriminability.
+  - claim: fig2c-rule-discriminability
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig2c-rule-discriminability
+    measured:
+      - 4.5
+      - 1.9
+      - 20.7
+      - 9.8
+    seed_sensitive: true
+    notes: 4.5% in S1, 1.9% in S2, 20.7% in MM and 9.8% in ALM, all within tolerance. Over the five seeds
+      S1 is 4.5, 4.5, 5.6, 5.1, 4.5; S2 1.9, 2.5, 3.1, 2.5, 1.9; MM 20.7, 20.0, 22.1, 20.0, 19.3; ALM
+      9.8, 9.8, 10.2, 9.8, 10.9. Seed +2000 gives not reproduced (S1 5.6%, above both the tolerance and
+      5%) and +4000 partially reproduced (ALM 10.9%). The motor areas are far above the sensory areas
+      under every seed. With permuted labels at most 1.1% are significant.
+    deviations:
+      - The Bonferroni bounds are the smallest and largest of 1000 bootstrap samples (CM_ROC_block_stimulus.m
+        and CM_ROC_tHit_tCR.m), which makes counts near the threshold depend on the draw.
+      - The files already lack the trials the paper removes (Methods, last 20 trials and early licks),
+        so none is removed again.
+  - claim: fig2d-no-stimulus-discriminability-before
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig2d-no-stimulus-discriminability-before
+    measured:
+      - 0.0
+      - 0.6
+      - 0.0
+      - 0.4
+    seed_sensitive: true
+    notes: 0, 0.6, 0 and 0.4% (one neuron in S2, one in ALM). Over the five seeds S1 is always 0; S2 0.6,
+      0, 0, 0, 0; MM 0, 0.7, 1.4, 0.7, 0.7; ALM 0.4, 0.4, 0.4, 1.2, 0.8. Seed +2000 gives partially reproduced
+      (two MM neurons, 1.4%).
+    deviations:
+      - The Bonferroni bounds are the smallest and largest of 1000 bootstrap samples (CM_ROC_block_stimulus.m
+        and CM_ROC_tHit_tCR.m), which makes counts near the threshold depend on the draw.
+      - The files already lack the trials the paper removes (Methods, last 20 trials and early licks),
+        so none is removed again.
+  - claim: fig2e-stimulus-discriminability-after
+    outcome: partially_reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig2e-stimulus-discriminability-after
+    measured:
+      - 35.0
+      - 35.2
+      - 17.9
+      - 13.7
+    seed_sensitive: true
+    notes: 35.0% in S1, 35.2% in S2, 17.9% in MM and 13.7% in ALM. MM is above its tolerance (15 plus
+      or minus 1.5); both sensory areas are far above both motor areas. Over the five seeds S1 is 35.0,
+      35.6, 37.9, 35.0, 35.6; S2 35.2, 33.3, 35.2, 35.2, 35.2; MM 17.9, 15.7, 15.0, 16.4, 17.1; ALM 13.7,
+      12.9, 12.1, 13.7, 13.7. Seeds +1000 and +3000 give reproduced, the others partially reproduced.
+    deviations:
+      - The Bonferroni bounds are the smallest and largest of 1000 bootstrap samples (CM_ROC_block_stimulus.m
+        and CM_ROC_tHit_tCR.m), which makes counts near the threshold depend on the draw.
+      - The files already lack the trials the paper removes (Methods, last 20 trials and early licks),
+        so none is removed again.
+  - claim: fig2f-prestim-predicts-touch-response
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig2f-prestim-predicts-touch-response
+    measured:
+      - 0.69
+      - 0.97
+      - 0.94
+      - 0.85
+    notes: r = 0.94 in MM (n 29, p = 8.7e-14) and 0.85 in ALM (n 25, p = 8.7e-08); S1 0.69 (n 8, p = 0.057)
+      and S2 0.97 (n 3, p = 0.15), as in the paper not significant. Over the five seeds MM 0.94 to 0.96,
+      ALM 0.83 to 0.87, all reproduced. The two measures share trials and smoothing carries spikes across
+      onset. Without smoothing r is 0.87 and 0.80; with the two measures from separate halves of the trials
+      it is 0.84 (p = 1.4e-08) and 0.71 (p = 6.8e-05).
+    deviations:
+      - The Bonferroni bounds are the smallest and largest of 1000 bootstrap samples (CM_ROC_block_stimulus.m
+        and CM_ROC_tHit_tCR.m), which makes counts near the threshold depend on the draw.
+  - claim: fig3b-lda-rule-decoding
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3b-lda-rule-decoding
+    measured:
+      - 0.602
+      - 0.524
+      - 0.621
+      - 0.503
+      - 0.675
+      - 0.497
+      - 0.676
+      - 0.5
+    notes: Median accuracy per session is 0.602 (S1), 0.621 (S2), 0.675 (MM) and 0.676 (ALM), against
+      0.524, 0.503, 0.497 and 0.500 with shuffled labels. All true values are within tolerance under the
+      five seeds (S1 0.596 to 0.621, S2 0.603 to 0.638, MM 0.665 to 0.695, ALM 0.662 to 0.685). The full
+      discriminant gives 0.597, 0.605, 0.682 and 0.650.
+    deviations:
+      - The discriminant is of the diagonal type, from the code (CM_Classification_correctTrials.m); the
+        Methods name only fitcdiscr.
+      - Normalization is left out, as it cannot change this classifier.
+  - claim: fig3s1a-svm-rule-decoding
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3s1a-svm-rule-decoding
+    measured:
+      - 0.596
+      - 0.594
+      - 0.665
+      - 0.655
+    notes: Medians 0.596, 0.594, 0.665 and 0.655, all within tolerance and above the shuffled 0.573, 0.557,
+      0.531 and 0.553. Over the five seeds 0.582 to 0.609, 0.587 to 0.600, 0.646 to 0.665 and 0.640 to
+      0.661, all reproduced. With the code's z-score 0.595, 0.600, 0.714 and 0.669. In S1 the margin over
+      one shuffle is small (0.02 to 0.06).
+    deviations:
+      - scikit-learn's SVC with a linear kernel and C = 1 stands for MATLAB's fitcsvm.
+      - Mean and range of the soft normalization are taken over the single trials of all types in the
+        decoded bin, as the claims file says; the paper does not state it.
+  - claim: fig3s1b-random-forest-rule-decoding
+    outcome: partially_reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3s1b-random-forest-rule-decoding
+    measured:
+      - 0.583
+      - 0.59
+      - 0.69
+      - 0.626
+    seed_sensitive: true
+    notes: Out-of-bag medians 0.583, 0.590, 0.690 and 0.626, above the shuffled 0.500, 0.499, 0.506 and
+      0.500 in every area. ALM is just below its tolerance (0.70 plus or minus 0.07). Over the five seeds
+      S1 is 0.583, 0.589, 0.579, 0.572, 0.596; S2 0.590, 0.592, 0.615, 0.579, 0.592; MM 0.690, 0.662,
+      0.669, 0.676, 0.655; ALM 0.626, 0.647, 0.633, 0.662, 0.647. The other four seeds give reproduced.
+      Ten-fold cross-validation gives 0.586, 0.608, 0.641 and 0.655.
+    deviations:
+      - scikit-learn's random forest (500 trees, square root of the units per split, leaves of one trial)
+        stands for MATLAB's TreeBagger.
+      - Scored by the out-of-bag trials, from the code; ten-fold cross-validation is a variant.
+  - claim: fig3c-motor-rule-decoding-robust
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3c-motor-rule-decoding-robust
+    notes: MM 0.668 (0.605 to 0.736) against shuffled 0.473 to 0.529; ALM 0.614 (0.569 to 0.662) against
+      0.492 to 0.543. The intervals are apart in both areas under all five seeds, and with mice resampled
+      first. The paper prints 0.60 to 0.73 and 0.56 to 0.66.
+    deviations:
+      - The discriminant is of the diagonal type, from the code (CM_Classification_correctTrials.m); the
+        Methods name only fitcdiscr.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig3c-sensory-rule-decoding-limited
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3c-sensory-rule-decoding-limited
+    notes: S1 0.570 (0.528 to 0.616) against shuffled 0.492 to 0.546; S2 0.572 (0.526 to 0.622) against
+      0.487 to 0.541. Both intervals are above 0.5 and overlap the shuffled ones, under all five seeds.
+      The paper prints 0.52 to 0.61 and 0.53 to 0.63.
+    deviations:
+      - The discriminant is of the diagonal type, from the code (CM_Classification_correctTrials.m); the
+        Methods name only fitcdiscr.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig3e-stimulus-decoding-after
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3e-stimulus-decoding-after
+    notes: S1 0.783 (0.731 to 0.830), S2 0.805 (0.705 to 0.897), MM 0.640 (0.574 to 0.716) and ALM 0.661
+      (0.602 to 0.721); the highest shuffled bound is 0.538. The intervals are apart in all four areas
+      under all five seeds and with mice resampled first.
+    deviations:
+      - The discriminant is of the diagonal type, from the code (CM_Classification_correctTrials.m); the
+        Methods name only fitcdiscr.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig3d-no-stimulus-decoding-before
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3d-no-stimulus-decoding-before
+    notes: S1 0.496 (0.464 to 0.530), S2 0.510 (0.472 to 0.546), MM 0.500 (0.462 to 0.540) and ALM 0.508
+      (0.476 to 0.540). Each overlaps its shuffled interval and includes 0.5, under all five seeds.
+    deviations:
+      - The discriminant is of the diagonal type, from the code (CM_Classification_correctTrials.m); the
+        Methods name only fitcdiscr.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig4c-prestim-distance-predicts-poststim
+    outcome: partially_reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4c-prestim-distance-predicts-poststim
+    notes: The half of the sessions with the larger distance before onset has the larger one after it
+      (mean 1.17 against 0.97), p = 0.009, above the paper's p < 0.001. The five seeds give p from 0.006
+      to 0.009. The constant of the soft normalization matters. Without it, as in the code, p = 0.0007
+      (20000 shuffles), and with the code's window 10 ms earlier 0.00045. Without smoothing p = 0.0001.
+      Centered components give 0.010. Sessions with a large distance before onset also tend to have more
+      units (Spearman r 0.33, and 0.53 after onset).
+    deviations:
+      - Range plus 5 in the normalization (Methods); the code (CM_PCA_distnace.m) adds nothing, a variant
+        that gives p < 0.001.
+      - Components by singular value decomposition without centering, from the code; centered components
+        are a variant.
+  - claim: fig4e-subspace-overlap-lower
+    outcome: partially_reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4e-subspace-overlap-lower
+    measured:
+      - -0.299
+      - -0.194
+      - -0.447
+      - -0.443
+    notes: The tCR overlap is lower than the control in all four areas, S1 -0.299 (p = 0.00065, n 8),
+      S2 -0.194 (p = 0.046, n 7), MM -0.447 (p = 0.00083, n 5) and ALM -0.443 (p = 2.8e-07, n 12), but
+      no value is within tolerance of -0.23, -0.23, -0.36 and -0.35. Over the five seeds S1 is -0.263
+      to -0.299, S2 -0.182 to -0.219 (p 0.020 to 0.059), MM -0.447 to -0.487, ALM -0.380 to -0.443; a
+      split per neuron (reading b) gives the same outcome. Of 100 further splits none puts all four within
+      tolerance. A centered PCA gives medians of -0.234, -0.163, -0.381 and -0.339, near the paper in
+      S1, MM and ALM, but loses significance in S2 (p = 0.093).
+    deviations:
+      - Components by singular value decomposition without centering, from the code; centered components
+        are a variant.
+      - At least 10 units (Methods), which gives 12 ALM sessions; more than 10 (code) gives the paper's
+        11 and the same outcome.
+      - The paper does not say whether one split serves all neurons; both readings give the same outcome.
+  - claim: fig4f-overlap-pre-post-correlated
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4f-overlap-pre-post-correlated
+    measured: 0.705
+    notes: r = 0.705 (p = 6.5e-06, n 32) with one split per session, 0.717 with a split per neuron. Over
+      the five seeds 0.690 to 0.732, all reproduced. With more than 10 units r = 0.650 (n 31). Of 100
+      further splits 83 are within tolerance (median 0.664, range 0.538 to 0.752). A centered PCA gives
+      0.516 (p = 0.0025), which would be partially reproduced. S1 alone shows little correlation (0.24,
+      n 8).
+    deviations:
+      - Components by singular value decomposition without centering, from the code; with centered components
+        the outcome would be partially reproduced.
+      - At least 10 units (Methods) gives 32 sessions against the paper's 31.
+  - claim: fig4s1e-stimulus-cd-aligned
+    outcome: partially_reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4s1e-stimulus-cd-aligned
+    measured:
+      - 0.57
+      - 0.64
+      - 0.38
+    notes: S1 0.57 (0.414 to 0.717, shuffled 0.139 to 0.378) and S2 0.64 (0.460 to 0.813, shuffled 0.115
+      to 0.353) are aligned and within tolerance. MM is not, 0.38 (0.221 to 0.549) against shuffled 0.150
+      to 0.442, where the paper has 0.48 (0.38 to 0.59) against 0.16 to 0.33. The five seeds agree (MM
+      0.38 to 0.39). The code's filter of more than 10 units leaves 5 MM sessions and lowers MM to 0.31.
+      Four of the nine MM sessions have 4 to 9 units, for which shuffled dimensions align by chance more
+      (0.31 to 0.46).
+    deviations:
+      - All sessions are used, as the paper prints; the code's filter of more than 10 units is a variant.
+      - The constant of the soft normalization is 5 (Methods); the code's 0.01 is a variant and changes
+        no outcome.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig4s1e-stimulus-cd-alm-not-aligned
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4s1e-stimulus-cd-alm-not-aligned
+    measured: 0.37
+    notes: 0.37 (0.244 to 0.492) against shuffled 0.143 to 0.323; the intervals overlap under all five
+      seeds (0.37 in each). With the code's filter 0.35 (0.224 to 0.485). The true value is above the
+      shuffled mean of 0.23, so this shows no clear alignment, not its absence.
+    deviations:
+      - All sessions are used, as the paper prints; the code's filter of more than 10 units is a variant.
+      - The constant of the soft normalization is 5 (Methods); the code's 0.01 is a variant and changes
+        no outcome.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig4s1f-choice-cd-not-aligned
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4s1f-choice-cd-not-aligned
+    measured:
+      - 0.3
+      - 0.25
+      - 0.3
+      - 0.29
+    notes: 0.30, 0.25, 0.30 and 0.29 (S1, S2, MM, ALM) against shuffled means of 0.25, 0.22, 0.28 and
+      0.23; all intervals overlap, under all five seeds and with the code's filter. Values are within
+      0.01 over the seeds.
+    deviations:
+      - All sessions are used, as the paper prints; the code's filter of more than 10 units is a variant.
+      - The constant of the soft normalization is 5 (Methods); the code's 0.01 is a variant and changes
+        no outcome.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig4s1h-choice-cd-lick-direction
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig4s1h-choice-cd-lick-direction
+    measured:
+      - 0.45
+      - 0.44
+      - 0.46
+      - 0.32
+    notes: 0.45, 0.44, 0.46 and 0.32 (S1, S2, MM, ALM), above the printed 0.39, 0.32, 0.35 and 0.28; shuffled
+      means 0.24, 0.23, 0.27 and 0.22. The true and shuffled intervals overlap in all areas under all
+      five seeds. The overlap is partial, for example S1 0.294 to 0.604 against 0.140 to 0.372, so the
+      test leaves room for a weak alignment.
+    deviations:
+      - All sessions are used, as the paper prints; the code's filter of more than 10 units is a variant.
+      - The constant of the soft normalization is 5 (Methods); the code's 0.01 is a variant and changes
+        no outcome.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+      - A trial type that a session lacks (left licks to touch in touch blocks, right licks to light in
+        light blocks, in 30 of 40 sessions) is skipped, as in the code.
+  - claim: fig5a-lick-switch
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig5a-lick-switch
+    notes: Into touch blocks right licks rise from 0.034 to 0.433 and left licks fall from 0.465 to 0.014;
+      into light blocks left licks rise from 0.035 to 0.450 and right licks fall from 0.441 to 0.003.
+      All four pairs of 95% intervals are apart, under all five seeds, and each of the 12 mice changes
+      in these directions.
+    deviations:
+      - Trials are counted over the retained trials, as in the code's arrays, so trial 10 here can be
+        a later trial of the session.
+  - claim: fig5b-first-hit-near-cue
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig5b-first-hit-near-cue
+    measured:
+      - 88
+      - 91
+    notes: Counting all blocks, a session's first included (reading iii), there are 88 respond-to-touch
+      and 91 respond-to-light blocks, the printed counts. Of these 64 and 75 follow a switch, and 63 and
+      75 of those have a hit. By trial 10 (reading a) 59 and 65% of first hits have come, by trial 14
+      (reading b) 94 and 89%, with 41 and 40% before the cue. The authors' own trial numbers give 60 and
+      67%, 92 and 92%, 43 and 41%. For touch, 59% by trial 10 is not distinguishable from one half (p
+      = 0.21). The printed 88 and 91 are thus blocks, not switches.
+    deviations:
+      - The files lack the original trial numbers. They are estimated with one removed trial for every
+        gap in time between retained trials, which equals the authors' number in 110 of 138 blocks; the
+        authors' numbers from their Zenodo deposit are shown beside it.
+  - claim: fig5d-motor-touch-to-light
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig5d-motor-touch-to-light
+    measured:
+      - -0.358
+      - -0.249
+    seed_sensitive: true
+    notes: Tau is -0.358 (-0.619 to -0.091) in MM and -0.249 (-0.479 to -0.009) in ALM. Over the five
+      seeds MM is -0.358, -0.360, -0.358, -0.351, -0.358 and ALM -0.249, -0.250, -0.249, -0.250, -0.255.
+      The ALM interval ends at 0.002 under seed +1000, which gives partially reproduced. With the posterior
+      probability, as in the code, -0.385 (-0.630 to -0.111) and -0.290 (-0.538 to -0.051), close to the
+      printed intervals and below 0 under all seeds. With mice resampled first the ALM interval for the
+      fraction reaches 0.021.
+    deviations:
+      - The full linear discriminant is used, as in CM_Classification_transition.m. Resampled neurons
+        make its covariance singular; a correlation shrinkage of 1e-6 stands for MATLAB's least regularization.
+        Shrinkage of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
+      - The fraction of trials classified is ranked (text and legend); the code ranks the mean posterior,
+        a variant.
+      - Sessions, neurons and trials are resampled, not mice, as in the code.
+  - claim: fig5e-motor-light-to-touch
+    outcome: partially_reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig5e-motor-light-to-touch
+    measured:
+      - 0.339
+      - 0.213
+    notes: MM rises, tau 0.339 (0.058 to 0.603). In ALM tau is 0.213 with an interval that reaches below
+      0 (-0.025 to 0.435), under all five seeds (MM 0.333 to 0.344, ALM 0.206 to 0.213). With the posterior
+      probability that the code ranks, both are above 0, MM 0.370 (0.111 to 0.630) and ALM 0.267 (0.026
+      to 0.513), the printed 0.37 and 0.27. The outcome therefore rests on the fraction, the measure the
+      text and the legend name.
+    deviations:
+      - The full linear discriminant is used, as in CM_Classification_transition.m. Resampled neurons
+        make its covariance singular; a correlation shrinkage of 1e-6 stands for MATLAB's least regularization.
+        Shrinkage of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
+      - The fraction of trials classified is ranked (text and legend); with the code's mean posterior
+        the outcome would be reproduced.
+      - Sessions, neurons and trials are resampled, not mice, as in the code.
+  - claim: fig5s1-sensory-no-trend
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig5s1-sensory-no-trend
+    notes: Touch to light, tau -0.145 (-0.418 to 0.121) in S1 and -0.128 (-0.508 to 0.235) in S2; light
+      to touch 0.176 (-0.134 to 0.458) and 0.236 (-0.161 to 0.588). All include 0 under all five seeds,
+      for the fraction and the posterior. The signs are those of the motor areas and the intervals are
+      wide, so a weaker trend is not excluded. Held-out trials are called respond-to-touch in 57 against
+      43% (S1) and 52 against 39% (S2) of touch and light blocks.
+    deviations:
+      - The full linear discriminant is used, as in CM_Classification_transition.m. Resampled neurons
+        make its covariance singular; a correlation shrinkage of 1e-6 stands for MATLAB's least regularization.
+        Shrinkage of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
+      - The fraction is ranked; the code's posterior gives the same outcome.
+  - claim: fig6c-motor-prestim-tactile
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6c-motor-prestim-tactile
+    notes: MM -0.39 (-0.658 to -0.125), ALM -0.37 (-0.706 to -0.013), below 0 under all five seeds; the
+      ALM upper bound lies between -0.029 and -0.005. The code's variant gives -0.644 to -0.139 and -0.677
+      to -0.014. One of the four ALM mice (YT083) shows no fall (0.11).
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6c-sensory-sham-amm-prestim-tactile
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6c-sensory-sham-amm-prestim-tactile
+    notes: S1/S2 -0.18 (-0.472 to 0.096), sham 0.01 (-0.139 to 0.140), AMM -0.06 (-0.203 to 0.086); all
+      include 0 under all five seeds. The S1/S2 interval is wide and its mean is not small.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6s1b-prestim-hit-rate
+    outcome: not_reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6s1b-prestim-hit-rate
+    seed_sensitive: true
+    notes: Under the claim's seed the ALM interval just includes 0, so the criterion fails. ALM -0.23
+      (-0.459 to 0.005), MM -0.32 (-0.496 to -0.168), S1/S2 -0.15 (-0.298 to -0.006, just excluding 0).
+      The other four seeds give reproduced, with ALM upper bounds of -0.008, -0.009, -0.006, -0.007 and
+      S1/S2 upper bounds of 0.011, 0.005, 0.012, 0.012. So do 10000 bootstraps (ALM -0.465 to -0.004,
+      S1/S2 -0.305 to 0.013). The point values are the same under every seed, so the effect is there and
+      its ALM bound sits at 0. The paper prints -0.07 for that bound; the other five printed bounds agree
+      with 10000 bootstraps to 0.01. The fall in hits is larger than the rise in visual false alarms (0.07
+      in MM, 0.15 in ALM).
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6d-poststim-tactile
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6d-poststim-tactile
+    notes: S1/S2 -0.39 (-0.698 to -0.075), MM -0.49 (-0.613 to -0.333), ALM -0.40 (-0.587 to -0.249),
+      below 0 under all five seeds and in every mouse.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6s2g-prestim-visual
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6s2g-prestim-visual
+    notes: MM -0.38 (-0.607 to -0.172) and AMM -0.22 (-0.356 to -0.081) are below 0, ALM -0.21 (-0.519
+      to 0.049) includes 0, under all five seeds. The ALM mean is as large as that of AMM, over 4 mice
+      against 7, so the difference between them is one of precision.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6s2h-poststim-visual
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6s2h-poststim-visual
+    notes: MM -0.67 (-0.848 to -0.515), ALM -0.63 (-0.874 to -0.370), AMM -0.54 (-0.728 to -0.361), below
+      0 under all five seeds and in every mouse.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6s2gh-sensory-visual-unaffected
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6s2gh-sensory-visual-unaffected
+    notes: Before onset -0.10 (-0.277 to 0.062), after onset -0.20 (-0.437 to 0.047); both include 0 under
+      all five seeds. Three of four mice fall by 0.19 to 0.34 after onset, so the absence rests on wide
+      intervals.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6-ppc-sensitivity
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6-ppc-sensitivity
+    seed_sensitive: true
+    notes: Tactile -0.23 (-0.405 to -0.052) before and -0.22 (-0.462 to -0.004) after onset; visual -0.17
+      (-0.334 to -0.029) before and -0.30 (-0.565 to -0.074) after. All four are below 0. Over the five
+      seeds the upper bound for tactile after onset is -0.004, -0.012, -0.017, -0.014 and 0.001; seed
+      +4000 gives partially reproduced. The point values do not depend on the seed. The code's variant
+      gives -0.434 to -0.033 there.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6s12-ppc-hit-and-fa
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6s12-ppc-hit-and-fa
+    seed_sensitive: true
+    notes: Before onset tactile hits change by -0.20 (-0.361 to -0.064) and visual hits by -0.13 (-0.266
+      to 0.000); after onset visual false alarms by 0.26 (0.118 to 0.382) and tactile false alarms by
+      0.12 (-0.001 to 0.238). The two bounds at 0.00 are accepted by the criterion. Over the five seeds
+      the visual hit bound is 0.000, 0.007, 0.004, -0.004 and -0.004, and the tactile false alarm bound
+      -0.001, 0.003, 0.006, -0.000 and -0.004; seed +1000 gives partially reproduced. The point values
+      do not depend on the seed.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6f-simple-task-prestim-unaffected
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6f-simple-task-prestim-unaffected
+    notes: S1/S2 -0.04 (-0.380 to 0.255), MM -0.09 (-0.283 to 0.093), ALM -0.11 (-0.340 to 0.131); all
+      include 0 under all five seeds. With 3 to 5 sessions the MM and ALM intervals do not exclude falls
+      of about 0.3.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+      - NoGo onset is the time the files give as the stimulus onset of trials without a stimulus.
+  - claim: fig6g-simple-task-poststim
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6g-simple-task-poststim
+    notes: Sensitivity falls in S1/S2 by 0.45 (-0.633 to -0.249), MM 0.43 (-0.638 to -0.219) and ALM 0.27
+      (-0.475 to -0.070), and the hit rate by 0.45, 0.42 and 0.40 (upper bounds -0.285, -0.191 and -0.044),
+      under all five seeds and in every mouse. Licks on NoGo trials change by 0.00, 0.01 and -0.13, all
+      with 0 in the interval.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6fg-simple-task-amm-ppc-unaffected
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6fg-simple-task-amm-ppc-unaffected
+    notes: AMM 0.00 (-0.283 to 0.197) before and -0.11 (-0.338 to 0.131) after onset; PPC 0.00 (-0.173
+      to 0.163) and -0.08 (-0.271 to 0.090). All include 0 under all five seeds. The printed intervals
+      after onset (-0.17 to 0.18 and -0.14 to 0.30) lie higher than ours, also with the code's variant.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+  - claim: fig6i-lick-production-cross-modal
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6i-lick-production-cross-modal
+    notes: With the short trains S1/S2 change by 0.00 (-0.115 to 0.126), MM by 0.00 (-0.140 to 0.151)
+      and ALM by 0.11 (-0.056 to 0.290); all include 0 under all five seeds. The printed intervals (-0.18
+      to 0.24, -0.31 to 0.03, -0.24 to 0.16) are those of the long trains with licks from laser onset
+      (-0.179 to 0.254, -0.307 to 0.032, -0.241 to 0.157), which also include 0. If the long trains keep
+      trials with a lick around laser onset, MM falls by 0.19 (-0.342 to -0.024).
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+      - Trials with a lick from -0.2 to 0.1 s of the laser's offset are removed, as in the code; keeping
+        them changes nothing for the short trains.
+  - claim: fig6j-lick-production-simple-task
+    outcome: reproduced
+    notebook: 3_inhibition.ipynb
+    output: claim:fig6j-lick-production-simple-task
+    notes: With the short trains S1/S2 change by -0.01 (-0.268 to 0.227), MM by 0.17 (-0.114 to 0.417)
+      and ALM by 0.03 (-0.267 to 0.279); all include 0 under all five seeds. This depends on the trials
+      and window. With licks counted from laser onset, as in the code, MM rises by 0.26 (0.044 to 0.490),
+      and with no trial removed MM by 0.24 (0.016 to 0.440) and ALM by 0.19 (0.018 to 0.366). These are
+      rises in licking, so none points to an inability to lick.
+    deviations:
+      - 1000 bootstraps with all trials resampled (Methods). The code uses 10000 and does not resample
+        the false alarm trials; this is shown as a variant.
+      - Licks are counted 0 to 2 s after laser offset (legend of Figure 6h and j); the code counts them
+        from laser onset, a variant in which the MM interval excludes 0.
+findings:
+  - kind: selection_undocumented
+    about: data
+    severity: major
+    statement: The recordings lack the trials the paper removed (the last 20 of a session and those with
+      a lick from 1 s before to 0.1 s after the stimulus), and nothing in the files says so. Row ids are
+      consecutive and the behavior system's trial numbers are absent. Gaps in time (1419 over 11980 rows)
+      are the only trace. Rates of early licking, trial counts and the trial of the first hit after a
+      block switch cannot be computed exactly.
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: finding-removed-trials
+  - kind: metadata_error
+    about: data
+    severity: major
+    statement: In the simple tactile detection task the trialType column labels trials without any stimulus
+      Stim_Vis_NoCue (1943 trials) or Stim_Vis (816, with light), although no visual stimulus was given;
+      these are the NoGo trials. In 369 cross-modal trials with the type otherwise used for trials with
+      light (Stim_Som, Stim_Vis) no laser time is given, and the TTT to VVN columns leave them blank.
+    notebook: 3_inhibition.ipynb
+    output: finding-trial-type-labels
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: Only 6 of the 22 (recordings) or 36 (behavior) columns of the trial table have a description.
+      The meaning of response 0, 1 and 2 (none, right, left), of blockType Whisker, Visual and Change
+      (the free drop trial), of trialType and of TTT to VVN has to be inferred from the licks, the stimulus
+      times and the paper's code.
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: finding-undocumented-columns
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The location of every electrode is unknown in all 49 recordings. The recorded area is only
+      in the free text of experiment_description.
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: finding-electrode-location
+  - kind: other
+    about: data
+    severity: minor
+    statement: 12 of 845 units have more than 0.5% of their inter-spike intervals below 1.5 ms (up to
+      0.98%), the limit above which the Methods exclude a unit, and 14 units hold 49 spikes with the same
+      time as the spike before. The units table has no quality measures (violation rate, L-ratio, drift).
+      The paper's neuron counts include these units.
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: finding-isi-violations
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: In session YT080_190503 (sham) stimOnset_times of the 31 short laser-only trials is the
+      laser's onset, where in all other sessions it is the offset, so windows around stimOnset_times are
+      0.8 s off. Three other sessions hold four laser trains of another onset or duration (YT053_181121,
+      YT083_191219, YT092_201209).
+    notebook: 3_inhibition.ipynb
+    output: finding-laser-only-alignment
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: In all 130 behavior files start_time equals the stimulus onset. 57178 lick onsets and 7983
+      laser onsets are therefore earlier than the start of the trial they belong to. In the recordings
+      start_time precedes the stimulus by 3.3 to 4.6 s.
+    notebook: 3_inhibition.ipynb
+    output: finding-start-time
+  - kind: code_mismatch
+    about: paper
+    statement: The intervals printed for Figure 6i match laser-only trials with the long (2 s) trains
+      and licks counted from laser onset, to within 0.02. The legend of Figure 6h and 6i describes licks
+      after the laser's offset, and the code names the short (0.8 s) trains but its index picks the long
+      ones. Which trains were meant? Both give intervals that include 0.
+  - kind: code_mismatch
+    about: paper
+    statement: For Figure 5d and 5e the text and legend give the fraction of trials classified as respond-to-touch,
+      and the code (CM_Classification_transition.m) ranks the mean posterior probability. The printed
+      taus match the posterior. For ALM entering respond-to-touch blocks the fraction gives an interval
+      that includes 0 and the posterior one that does not. Which was used?
+  - kind: code_mismatch
+    about: paper
+    statement: For Figure 4c the Methods add 5 to the range in the soft normalization and the code adds
+      nothing. This changes the test from p = 0.009 to p < 0.001, the printed value. Which was used?
+  - kind: methods_unavailable
+    about: paper
+    statement: The differences in subspace overlap printed for Figure 4e (-0.23, -0.23, -0.36, -0.35)
+      are not obtained with the components of the code (singular value decomposition without centering),
+      which give larger differences in S1, MM and ALM in nearly every random split. A centered PCA comes
+      closer there but not in S2, and gives a weaker correlation in Figure 4f. Was the data centered,
+      was one split of the tHit trials used for all neurons, and which random split is shown?
+  - kind: methods_unavailable
+    about: paper
+    statement: The stimulus coding dimensions of MM are not aligned here above shuffled data, and the
+      shuffled interval is wider than printed (0.15 to 0.44 against 0.16 to 0.33). The paper reports 9
+      MM sessions and the code keeps only those with more than 10 units, which are 5. Which sessions were
+      used, and are trials permuted within each neuron for the shuffled data?
+  - kind: code_mismatch
+    about: paper
+    statement: For Figure 6 the Methods describe 1000 bootstraps that resample trials, and the code runs
+      10000 and leaves the false alarm trials unresampled. Most printed intervals match the code. Changes
+      that sit near 0 (ALM tactile hit rate before onset, PPC tactile sensitivity after onset) pass or
+      fail with the random draw at 1000 iterations.
+  - kind: other
+    about: paper
+    statement: Some printed intervals of Figure 6 are not obtained by any variant, while the others agree
+      to about 0.01. These are the upper bound of the ALM change in tactile hit rate before onset (printed
+      -0.07, here -0.004 with 10000 bootstraps), AMM and PPC after onset in the simple task (printed -0.17
+      to 0.18 and -0.14 to 0.30, here -0.30 to 0.10 and -0.24 to 0.06), and the three laser-only intervals
+      of Figure 6j. Can the authors confirm them?
+  - kind: other
+    about: paper
+    statement: The corrected significance levels are not resolved by 1000 samples. The AUC bounds are
+      the smallest and largest bootstrap sample, so the percentages of Figures 1h and 2c to 2e move by
+      up to 3 points with the seed. The comparison of tactile hits and false alarms counts neurons with
+      p = 0 of 1000 shuffles; with 120000 shuffles 2 ALM neurons differ, not 6.
+  - kind: methods_unavailable
+    about: paper
+    statement: The paper does not say which lick onsets its 97% later than 150 ms counts. First licks
+      give 99.3% (tactile hits) and 99.2% (all lick trials), every lick onset 99.8%. Which licks, and
+      before or after removing trials with early licks?
+  - kind: methods_unavailable
+    about: paper
+    statement: The 88 and 91 switches of Figure 5b equal the number of all blocks, a session's first included;
+      64 and 75 blocks follow a switch. Are the bars fractions of all blocks, and what range is meant
+      by immediately after the cue?
+  - kind: methods_unavailable
+    about: paper
+    statement: The paper names no test for the statement that ALM shows no visually evoked activity. Correct
+      rejections of light give a small rise from 90 ms after onset. Which trials, window and test is the
+      statement based on?
+  - kind: methods_unavailable
+    about: paper
+    statement: Details of the decoders are not in the Methods. These are the diagonal type of the discriminant,
+      the responses over which mean and range are taken for the support vector machine, the out-of-bag
+      score of the forest, and how the full discriminant deals with neurons drawn twice. They are taken
+      from the code or a standard choice, and no outcome here depends on them.
