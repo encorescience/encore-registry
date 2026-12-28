@@ -106,7 +106,9 @@ def behavior_raw() -> pd.DataFrame:
 #   cued changes, correct rejects on foil changes). Assumed, because the phase labelled "before" has
 #   more completed trials in 11 of 13 sessions (648 in session 13, above the 544-trial maximum of the
 #   before phase), where the Methods (Neuronal recordings and
-#   inactivation, paragraph 2) give 6 to 8 blocks before and 8 to 14 during; and because x / y on
+#   inactivation, paragraph 2) give 6 to 8 blocks before and 8 to 14 during; because the trials per
+#   session behind the classifier's before and during outputs (class_sizes) follow the trial totals
+#   only with the phases swapped; and because x / y on
 #   foil changes is 0.48 to 1.0, which as a false-alarm rate is implausible.
 # - "cue_swapped": column 3 is 1 for the cue outside the deficit area, x counts correct responses.
 # - "response_swapped": phases and cue as labelled, x counts trials without release on every row. It
@@ -420,15 +422,80 @@ def class_frame(side: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def class_logistic(side: str, ref: str = "correct", interaction: bool = True):
+def _denominator(rates: np.ndarray, n_max: int = 700) -> int:
+    """The smallest whole number that turns all the given rates into whole numbers of vectors."""
+    m = np.arange(1, n_max + 1)
+    v = m[:, None] * rates[None]
+    return int(m[np.argmax((np.abs(v - np.round(v)) < 1e-7).all(1))])
+
+
+def class_sizes(side: str, phase: str) -> tuple[np.ndarray, list]:
+    """The number of classified vectors behind each per-session rate (true classes x sessions), which the
+    deposit does not state. Returns the sizes and, per class, how many combinations fit exactly.
+
+    Each rate is a count over a whole number of vectors, so the size is a multiple of the rates' common
+    denominator. The aggregated confusion matrix pools the same vectors over sessions, so the sizes of a
+    class must also give its pooled correct and epoch-error rates exactly. Multiples are searched near the
+    largest denominator of the session's epochs 1 to 4 on that cue side, or near twice it (within a factor
+    exp(0.3), and exp(0.45) for epoch 5, which fewer trials reach). Where several combinations fit, the one
+    nearest to that size is taken. The search limits are a registry choice; the notebook checks the result
+    against the four totals the Methods print (Data analysis, paragraph 13)."""
+    x, m = class_rates(side, phase), confusion(side, phase)
+    n_s = x.shape[1]
+    d = np.array([[_denominator(x[c, s]) for s in range(n_s)] for c in range(10)])
+    top = np.array([d[c // 5 * 5:c // 5 * 5 + 4].max(0) for c in range(10)])
+    out, n_fit = np.zeros_like(d), []
+    for c in range(10):
+        own = slice(c // 5 * 5, c // 5 * 5 + 5)
+        pooled = np.array([m[c, c], m[own, c].sum() - m[c, c]])
+        cand, cost = [], []
+        for s in range(n_s):
+            v = d[c, s] * np.arange(1, 700 // d[c, s] + 1)
+            once, twice = np.abs(np.log(v / top[c, s])), np.abs(np.log(v / top[c, s] / 2))
+            keep = np.minimum(once, twice) < (0.45 if c % 5 == 4 else 0.3)
+            cand.append(v[keep])
+            cost.append(np.minimum(once, twice + 0.05)[keep] ** 2)
+
+        def combine(sessions):
+            """Every combination of sizes of some sessions: distance from the pooled rates, sizes, cost."""
+            tot, pick, sc = np.zeros((1, 2)), np.zeros((1, 0), int), np.zeros(1)
+            for s in sessions:
+                v = cand[s]
+                tot = (tot[:, None] + (v[:, None] * (x[c, s, :2] - pooled))[None]).reshape(-1, 2)
+                pick = np.concatenate([np.repeat(pick, len(v), 0), np.tile(v, len(pick))[:, None]], 1)
+                sc = (sc[:, None] + cost[s][None]).ravel()
+            return tot, pick, sc
+
+        # Two halves of the sessions are combined apart and matched, to keep the search small.
+        order = np.argsort([-len(v) for v in cand])
+        a, b = order[::2], order[1::2]
+        (ta, pa, sa), (tb, pb, sb) = combine(a), combine(b)
+        o = np.argsort(tb[:, 0])
+        tb, pb, sb = tb[o], pb[o], sb[o]
+        lo, hi = np.searchsorted(tb[:, 0], -ta[:, 0] - 1e-6), np.searchsorted(tb[:, 0], -ta[:, 0] + 1e-6)
+        pairs = [(i, j) for i in np.flatnonzero(hi > lo) for j in range(lo[i], hi[i]) if abs(ta[i, 1] + tb[j, 1]) < 1e-6]
+        n_fit.append(len(pairs))
+        if pairs:
+            i, j = min(pairs, key=lambda q: sa[q[0]] + sb[q[1]])
+            out[c, a], out[c, b] = pa[i], pb[j]
+    return out, n_fit
+
+
+def class_logistic(side: str, ref: str = "correct", interaction: bool = True, sizes: dict | None = None,
+                   scaled: bool = False):
     """Logistic regression on rates with state, session, outcome category and true epoch index as
     categorical predictors (Results, Changes in classifier performance, paragraph 4), and the state by
     category interaction the Results read. The rates are fit as binomial proportions of one trial each,
     as MATLAB's fitglm does for a proportion response with no binomial size; the paper does not give the
-    size, so this is an assumption, stated in the record."""
+    size, so this is an assumption, stated in the record and the notebook. As a variant, `sizes` (phase ->
+    class_sizes) gives the numbers of classified vectors as binomial sizes, and `scaled` widens the standard
+    errors by the Pearson dispersion, for rates that vary between sessions more than binomial counts do."""
     import statsmodels.api as sm
     import statsmodels.formula.api as smf
     df = class_frame(side)
     cat = f'C(cat, Treatment("{ref}"))'
     f = f"rate ~ state + {cat} + C(session) + C(cls)" + (f" + state:{cat}" if interaction else "")
-    return smf.glm(f, df, family=sm.families.Binomial()).fit()
+    w = None
+    if sizes is not None:
+        w = np.array([sizes["during" if r.state else "before"][r.cls - 1, r.session - 1] for r in df.itertuples()], float)
+    return smf.glm(f, df, family=sm.families.Binomial(), var_weights=w).fit(scale="X2" if scaled else None)
