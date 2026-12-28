@@ -1,63 +1,65 @@
-# Yang, Inagaki and colleagues (2025) from dandiset 001610
+# Yang et al. (2025) from dandiset 001610
 
-Tests the claims of [Yang et al. (2025)](https://doi.org/10.1038/s41586-025-09778-2),
-"Integrator dynamics in the cortico-basal ganglia loop for flexible motor timing", on
-[DANDI:001610](https://dandiarchive.org/dandiset/001610/0.251125.0504) (version 0.251125.0504, the
-only published one). The dandiset holds 261 sessions of ALM and striatal spike-sorted recordings in
-48 mice under the switching delay condition, with ALM silencing and D1-SPN inhibition.
+Tests the findings of [Yang et al. (2025)](https://doi.org/10.1038/s41586-025-09778-2), "Integrator dynamics in the
+cortico-basal ganglia loop for flexible motor timing", on
+[DANDI:001610](https://dandiarchive.org/dandiset/001610/0.251125.0504): spikes from the anterior lateral motor cortex (ALM)
+and the striatum of 48 mice that time their licks, with ALM silencing and D1-SPN inhibition in part of the sessions.
 
 | Claim | Outcome |
 |---|---|
-| Block adaptation of lick timing within about 10 trials (Fig. 2b,c) | Reproduced |
-| Trial-history regression, switching against constant delay (Fig. 2d) | Blocked: data missing |
-| Cortical silencing screen (Fig. 2e) | Blocked: data missing |
-| Single-cell peaks and monotonic ramping (Extended Data Fig. 2a-d) | Not reproduced |
-| Temporal scaling of single cells (Extended Data Fig. 2e-g) | Not reproduced (assumption) |
-| Population activity unfolds faster or slower with lick time (Fig. 3b-d, g-i) | Reproduced |
-| Three modes explain most task-modulated activity (Extended Data Fig. 3) | Not reproduced |
-| Middle and ramp modes scale in time (Extended Data Fig. 3k,l) | Reproduced |
-| Striatal cell types (64% SPN, 30% FSI) | Not reproduced |
-| ALM and striatal timing coupled trial by trial (Extended Data Fig. 4) | Reproduced |
-| Trial-history mode predicts striatal ramp slope (Extended Data Fig. 4f-i) | Blocked: data missing |
-| ALM and striatal ramps reach 75% at the same time (Extended Data Fig. 4k) | Not reproduced |
-| ITI activity predicts upcoming lick time in 22.8% of ALM cells (Extended Data Fig. 2k) | Not reproduced |
-| Trial-history encoding, mode, orthogonality and cue intensity (Extended Data Figs. 2l, 3m, 5) | Blocked: data missing (four claims) |
-| ALM delay silencing shifts lick time by 0.47 s (Fig. 4a,b) | Reproduced |
-| 60% of striatal neurons decrease during ALM silencing (Fig. 4c) | Not reproduced |
-| ALM activity recovers after silencing (Fig. 4f-i) | Partially reproduced (assumption) |
-| ALM decodability lost and recovered (Extended Data Fig. 7c,d) | Partially reproduced |
-| Striatal dynamics during ALM silencing (Fig. 4j-m) | Reproduced (assumption) |
-| Bilateral D1-SPN inhibition shifts lick time by 1.0 s (Fig. 5c,d) | Reproduced |
-| Unilateral inhibition has about half the effect (Fig. 5c,d) | Reproduced |
-| Efficacy of D1-SPN inhibition (Fig. 5e) | Not reproduced |
-| Striatal rewind during D1-SPN inhibition (Fig. 5h-k) | Partially reproduced |
-| ALM rewind during D1-SPN inhibition (Fig. 5l-o) | Partially reproduced |
-| Rewind direction in the ramp-middle plane (Extended Data Fig. 11) | Blocked: too few states |
-| Onset dependence, durations, weak silencing, attenuation, D2 and DMS (five claims) | Blocked: metadata insufficient |
-| Timer model, pause against rewind (Fig. 6a-c; simulation) | Partially reproduced (assumption) |
-| Two-region network models (Extended Data Fig. 1; the paper's code) | Partially reproduced |
-| Feedforward network models (Extended Data Fig. 9; MATLAB) | Blocked: not runnable |
+| Lick time follows the block's delay within about 10 trials | Reproduced |
+| Lick time depends on the last lick times and their reward | Partially reproduced |
+| Of seven cortical areas, silencing the ALM delays licks most | Blocked (data missing) |
+| Peaks near cue or lick, and monotonic ramping | Partially reproduced |
+| Warping to the lick time reduces across-trial variance | Partially reproduced, on an assumption |
+| Population activity unfolds faster before earlier licks | Reproduced |
+| Three modes explain most of the task-modulated activity | Reproduced, on an assumption |
+| Middle and ramp modes scale with lick time, the cue mode does not | Reproduced |
+| Shares of striatal cell types | Not reproduced |
+| ALM and striatum agree trial by trial | Reproduced |
+| Trial-history activity predicts the slope of the striatal ramp | Partially reproduced |
+| The two areas reach 75% of their ramp at the same time | Reproduced, depends on the seed |
+| Activity before the cue goes with the next lick time | Reproduced, on an assumption |
+| Activity before the cue holds the previous lick time | Partially reproduced, on an assumption |
+| The trial-history mode predicts lick time in the ALM only | Partially reproduced |
+| Ramp and trial-history modes are orthogonal | Reproduced |
+| Fainter and louder cues | Blocked (data missing) |
+| ALM silencing in the delay shifts licks by about its duration | Reproduced, on an assumption |
+| Most striatal units fall silent with the ALM | Reproduced |
+| ALM activity returns to where it was | Partially reproduced, depends on the seed |
+| Decoding of lick time is lost and comes back | Partially reproduced |
+| The striatum decays but keeps its trial order | Not reproduced, on an assumption |
+| D1-SPN inhibition delays licks by more than its duration | Reproduced, on an assumption |
+| One side has about half the effect of two | Reproduced, on an assumption |
+| How many units D1-SPN inhibition reaches | Partially reproduced |
+| Striatal activity recedes through D1-SPN inhibition | Not reproduced |
+| ALM activity does not bounce back after D1-SPN inhibition | Partially reproduced |
+| Direction of the ALM state during inhibition | Blocked (too few states) |
+| Two onsets and the hazard rate | Blocked (metadata insufficient) |
+| A timer that pauses or rewinds | Reproduced, on an assumption |
+| Longer inhibition, and no-lick trials | Blocked (metadata insufficient) |
+| Weak ALM silencing | Blocked (metadata insufficient) |
+| Effects weaken over days | Blocked (metadata insufficient) |
+| D2-SPN, pan-SPN and dorsomedial inhibition | Blocked (metadata insufficient) |
+| Feedback networks, striatal integrator | Reproduced, on an assumption |
+| Feedforward networks, striatal integrator | Partially reproduced |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The record, with the reasons and the differences from the paper's method, is
-[`attempts/yang-2025-integrator-01.yaml`](../../attempts/yang-2025-integrator-01.yaml).
+"On an assumption" marks a result that rests on a choice the paper leaves open. The notebook shows it under the other readings
+too. "Depends on the seed" marks a result that is not the same under all five random seeds.
 
-What was found about the dataset: the 370 striatal units of 16 optrode days are also in the ALM files
-of those days, labelled as ALM units; the stimulation codes are not defined and differ between the
-two files of some days; the constant delay, random delay, cue-intensity and clear-skull sessions and
-the laser parameters are not in the files; and more units pass the paper's selection than it
-reports, with no quality metrics to narrow them.
+Checks made on the data: the counts of files, mice, units and trials; the ranges of lick times, delays, spike widths and rates;
+Rewarded against lick time and delay; that spikes and trial table share trials and the cue's time, per file (not established in 7
+of the 261 files, five of them with at most one unit); the time of the light from the drop of the ALM rate; spike trains and lick
+times present in more than one file; and that the two files of a day hold the same lick times. The problems found are in the
+notebook under "What is wrong or missing in the files". The one to know before using the files: on 16 days the ALM file also holds
+the units of the striatal file, labelled as cortex.
 
-Checks made in the notebook: counts of files, mice, units and trials by area and experiment;
-`FirstLick` against the reward flags (it is relative to the cue); the cue response in every file
-against a control window (one file with four units shows none); the timing of each stimulation code
-from ALM silencing; identical spike trains and trial tables across files.
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/yang-2025-integrator-02.yaml`](../../attempts/yang-2025-integrator-02.yaml).
 
-- `reproduce_yang_2025_integrator.ipynb`: the analysis, about 17 minutes, four of them streaming
-  the files.
-- `seeds_1000_2000.ipynb`, `seeds_3000_4000.ipynb`: the random parts under the four further seeds,
-  about 29 minutes each.
-- `integrator.py`: loading (per-trial spike counts aligned to the cue, unit selection), the
-  hierarchical bootstrap and small shared measures. Other notebooks on this dandiset can import it.
+- `reproduce_yang_2025_integrator.ipynb`: the analysis. It streams all 261 files and takes about 30 minutes.
+- `timer_io.py`: loading and unit selection. `timer_behaviour.py`: lick times and the hierarchical bootstrap. `timer_cells.py`:
+  single-cell measures. `timer_pop.py`: pooled population modes. `timer_single.py`: single-session decoding and modes.
+  `timer_models.py`: the timer and network models.

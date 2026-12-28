@@ -1,0 +1,636 @@
+schema_version: 3
+id: yang-2025-integrator-02
+datasets:
+- archive: dandi
+  id: "001610"
+  version: 0.251125.0504
+  doi: 10.48324/dandi.001610/0.251125.0504
+  relation: primary
+paper: doi:10.1038/s41586-025-09778-2
+date: 2026-12-28
+entry: yang-2025-integrator
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52259168625
+inputs:
+- what: The paper's model code, for the Extended Data Fig. 1 networks (codeForEDF1_github, run as published)
+    and the Extended Data Fig. 9 networks (codeForEDF15_github.m, ported to numpy). Its loading script
+    plotNWBdata.m was read for the trial selection and alignment and is not run.
+  source: https://github.com/inagaki-lab/Yang_et_al_2024 at commit 1d500d7d3192fde532f9bf5d716c34c56685e9cc
+    (Zenodo 10.5281/zenodo.17343841)
+- what: The parameters of Supplementary Table 2, run as a variant of the network models.
+  source: doi:10.1038/s41586-025-09778-2, Supplementary Table 2
+outcomes:
+- claim: fig2c-block-adaptation
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig2c-block-adaptation
+  notes: 51 days, 11 mice (paper 56 sessions, 10 mice). Median lick time 1.009 s in 1-s and 1.735 s in
+    3-s blocks; bootstrap difference +0.747 s [0.474, 1.150], p < 0.001; five seeds 0.747 to 0.756 s.
+    Reading (a), 107% (1 to 3 s) and 98% (3 to 1 s) of the way by trials 11 to 20; reading (b), time constants
+    4.0 and 1.7 trials.
+  deviations:
+  - Unperturbed cue trials with a lick are used without the engagement rule of the Methods (Behavioural
+    analysis); the rule, recomputed, is shown as a variant and gives the same outcome.
+- claim: fig2d-trial-history-regression
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig2d-trial-history-regression
+  notes: '48 mice, 227 days. R coded 1 and 0, fit per session: lag-1 T +0.50, lag-1 T x R -0.39, signed-rank
+    p < 1e-13 for each; both signs hold with R coded +1 and -1, with one fit per mouse, and in the bootstrap
+    of mice and sessions under all five seeds. The constant delay part cannot be tested (no such sessions),
+    so the result covers half of the claim.'
+  deviations:
+  - The dataset has no constant delay sessions, so the part of the claim about them is not tested.
+- claim: fig2e-cortical-screen-alm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No clear-skull screening sessions are in the dataset. The silencing sessions it labels are of
+    the ALM only, and the sessions called Others give the stimulation site as NA. No other archive is
+    named in the paper.
+- claim: ed2-single-cell-ramping
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed2-single-cell-ramping
+  measured:
+  - 65.1
+  - 35.4
+  - 76.5
+  - 34.4
+  notes: 'Reading i (mean PSTH): ALM 65.1% at an edge, 35.4% of these monotonic (n = 3,115, 36 mice);
+    striatum 76.5% and 34.4% (n = 941, 9 mice). Reading ii (PSTH up to each trial''s lick): ALM 64.8%
+    and 39.3%, striatum 75.3% and 40.1%. Five seeds, reading i: ALM edge 64.2 to 65.2%, striatal edge
+    76.0 to 77.4%, never within 60.3 to 73.7%.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - The final fit of the most frequent order is made to all trials, and the PSTH is sampled every 10 ms;
+    the Methods do not say either.
+- claim: ed2-temporal-scaling-cells
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed2-temporal-scaling-cells
+  measured:
+  - 76.0
+  - 62.6
+  assumed: true
+  notes: 'Reading (a), licks after the delay, warped rate divided by the real time of each window: ALM
+    76.0% (five seeds 75.7 to 76.1; tolerance to 74.9), n = 1,601, 20 mice; striatum 62.6% (62.4 to 63.2;
+    tolerance to 61.6), n = 372, 6 mice. Reading (b), all licks: 43.8% and 29.0%. Control, warped with
+    another trial''s lick time: 28.7% and 25.0% (a), 16.1% and 13.8% (b). Counts as the formula gives
+    them: 0.0% and 0.3% (a), 6.9% and 11.2% (b). Open question for the authors: was the warped rate divided
+    by the warped or the real duration of the window (Methods, Single-cell analyses, ''Spike time warped''
+    and ''Across-trial variance'')?'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - 'Assumed: warping keeps the rate (spikes in a warped window over the real time it spans). The Methods
+    scale the spike times and take the variance of the spiking activity; taken literally, trials with
+    later licks gain spikes per window, variance rises and nearly no cell passes, which cannot be what
+    gave 68%.'
+- claim: fig3bcd-population-scaling
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig3bcd-population-scaling
+  notes: 'ALM, 3,875 units, 42 mice: slopes 1.59, 1.31, 1.15 for the earlier and 0.88, 0.76 for the later
+    ranges. Striatum, 1,824 units, 15 mice: 1.61, 1.33, 1.15, 0.88, 0.76. All points used have r > 0.8.
+    Holds for five of five ranges in each area.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - Spike rates, not z-scored; the Methods correlate mean spike activity. Z-scored rates are shown as
+    a variant.
+- claim: ed3-three-modes-explain
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed3-three-modes-explain
+  measured: 81.2
+  assumed: true
+  notes: 'Means of 10 trials: ALM 81.2% (five seeds 81.2 to 81.3; limit 81.4), striatum 74.2% (74.2 to
+    74.9). Means of all trials: ALM 86.7%, above the tolerance, striatum 80.3%. Open question for the
+    authors: how many trials were averaged per range (Methods, ''at least 10 trials'')?'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - 'Assumed: 10 trials are averaged per lick-time range, the minimum the Methods give (''we averaged
+    across at least 10 trials''). Noise in the means lowers the explained share, so the number matters.'
+  - 'The rule of no lick in the 3 s before the cue cannot be applied: the files hold only the first lick
+    after the cue.'
+- claim: ed3l-mode-temporal-scaling
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed3l-mode-temporal-scaling
+  notes: '1,000 bootstraps, readings (a) and (b) alike and under all five seeds: ALM ramp and middle p
+    < 0.001, cue p 0.89 (a) and 0.80 (b); striatum middle p < 0.001, cue p 0.72 and 0.59, ramp p < 0.001
+    (the paper has p = 0.057 for the striatal ramp mode).'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - The rule of no lick in the 3 s before the cue cannot be applied (not in the files).
+- claim: str-cell-types
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:str-cell-types
+  measured:
+  - 71.1
+  - 22.4
+  - 3274
+  notes: 'All selected striatal units, 16 mice: SPN 71.1%, fast-spiking 22.4%, n = 3,274. Neuropixels
+    sessions only: 70.3%, 23.2%, n = 3,013. Neuropixels and at most 0.1% of intervals under 2 ms: 69.2%,
+    22.0%, n = 1,749. The rules of the Methods, recomputed from spike width, suppression and long-interval
+    share, give the shares of the cell_type column. The paper''s further quality metrics (Methods, citing
+    Majumder et al.) are not in the files.'
+  deviations:
+  - The unit quality metrics of the paper are not applied, as the files hold none; variants with interval-violation
+    cut-offs are shown.
+- claim: ed4-alm-str-coupling
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed4-alm-str-coupling
+  measured:
+  - 11
+  - 11
+  notes: 'With the 0.35 decodability selection: 11 of 11 sessions for decoded time and 11 of 11 for slopes,
+    and all selected sessions under every seed. Without it: 21 and 23 of 23 (five seeds 20 to 21, and
+    22 to 23). 23 days qualify, of 34 in the files (paper 19). With the units both files hold: 22 and
+    22 of 23.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - Counts are of the 11 sessions selected, so the shares (100%) are what is compared with 18 of 19.
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+- claim: ed4-trial-history-predicts-slope
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed4-trial-history-predicts-slope
+  measured: 13
+  notes: 'Significant negative correlation in 13 of 23 sessions (57%); five seeds 12 to 16 (52 to 70%);
+    mean r -0.20. Sessions with decodability above 0.35: 6 of 11 (five seeds 45 to 75%). Mode from half
+    of all trials: 12 of 23 (12 to 16). Expected 16 of 19 (76 to 93%). No seed or variant with all sessions
+    reaches 76%. Chance is 5%.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - The slope is the time to 75% of the peak on single-trial ramp activity after a 200-ms causal boxcar;
+    50-ms bins are shown as a variant (13 of 23).
+  - The sign of the trial-history mode is turned so that high activity goes with early predicted licks,
+    as the figures have it; as the Methods define the mode it is the opposite (finding on the paper).
+- claim: ed4k-alm-str-ramp-timing
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed4k-alm-str-ramp-timing
+  seed_sensitive: true
+  notes: '23 sessions, signed-rank p = 0.261 under the claim''s seed; the other four 0.094, 0.075, 0.0435
+    and 0.183, so one of five gives a significant difference. Variant, median of single trials: p = 0.107
+    (0.031 to 0.107).'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+- claim: ed2k-iti-predicts-lick
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed2k-iti-predicts-lick
+  measured: 26.0
+  assumed: true
+  notes: 'ALM, n = 5,510, 44 mice: (a) 0 to 1 s before the cue 26.0% (five seeds 25.8 to 26.1), (b) 1
+    to 2 s before 25.1%; tolerance 19.1 to 26.5%. Two-sided: 38.0% and 36.7%. Striatum (n = 3,137, 16
+    mice): 19.5% and 13.6%. Open question for the authors: does ''higher than the chance level'' count
+    only positive correlations (Methods, Single-cell analyses)?'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - 'Assumed: a unit counts when its rho is above the 95th percentile of the shuffles (positive correlations
+    only), as the Methods'' ''cells with a correlation higher than the chance level'' reads. Counting
+    both signs at 5% gives 38.0%.'
+- claim: ed2l-trial-history-encoding
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed2l-trial-history-encoding
+  assumed: true
+  notes: 'n = 3,811 units, 36 mice. Two-sided share above chance in the windows -3 to -2, -2 to -1, -1
+    to 0 and 0 to 1 s: 16.2, 17.9, 18.2, 21.6% against trial shuffle and 13.4, 14.8, 15.0, 17.6% against
+    other sessions'' lick times; bootstrap p < 0.001 against 5% in each, all five seeds. The switching
+    against constant delay test cannot be made.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - The dataset has no constant delay sessions, so the part of the claim about them is not tested.
+  - 'Assumed: the four windows are 1 s long and run from 3 s before to 1 s after the cue; they are on
+    the figure''s axis, which the text supplied does not hold.'
+  - The session permutation lays the lick times of other sessions on the trials of this one (Methods,
+    citing ref. 45, give no more).
+- claim: ed5d-trial-history-mode-predicts
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed5d-trial-history-mode-predicts
+  notes: 'Slope of trial-history activity on lick time, 1,000 bootstraps: ALM -53.8 [-74.3, -35.3] a.u./s,
+    p < 0.001; striatum -24.8 [-40.7, -11.0], p < 0.001 (paper p = 0.33). Same outcome under five seeds.
+    ALM with the striatal number of units: -38.4. Mode from half of all trials: -85.7 and -41.5. This
+    dataset has 1,824 striatal units in the analysis against 1,073 in the paper, which may be why the
+    striatal slope is detected.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - The dataset has no constant delay sessions, so the part of the claim about them is not tested.
+  - The sign of the mode is turned so that high activity goes with early predicted licks (finding on the
+    paper).
+- claim: ed3m-modes-orthogonal
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed3m-modes-orthogonal
+  notes: 'ALM two-sided p = 0.086 (five seeds 0.080 to 0.100), angle 87.8 degrees; striatum p = 0.120
+    (0.096 to 0.126), 85.5 degrees. Variant with the trial-history mode from half of all trials: ALM p
+    = 0.008, striatum p = 0.062.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+- claim: ed5k-cue-intensity
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'No cue-intensity sessions are in the dataset: no trial column holds an intensity, no session
+    description names one, and there are no constant delay sessions.'
+- claim: fig4ab-alm-delay-silencing-shift
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig4ab-alm-delay-silencing-shift
+  measured: 0.525
+  assumed: true
+  notes: 'First two sessions per mouse, 22 days, 11 mice, 766 stimulated trials: +0.525 s [0.396, 0.677],
+    p < 0.001; five seeds 0.521 to 0.525. Before the cue, 20 days, 10 mice: -0.059 s, two-sided p = 0.162,
+    not significant under any seed. Mean of session medians: +0.609 s. Licks within 5 s only: +0.484 s.
+    Engaged trials by the Methods'' rule: +0.507 s. Open question for the authors: pooled or session medians,
+    and are licks after 5 s counted?'
+  deviations:
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - 'Assumed: the median is taken over the trials pooled over sessions in each bootstrap iteration. The
+    Methods and legends say hierarchical bootstrap and median lick time, not whether medians are pooled
+    or averaged over sessions. Pooling was chosen because the Methods pool trials after resampling in
+    the matched analysis (Single-session analyses, paragraph 3).'
+  - Licks later than 5 s count as licks in the median; the 5-s limit of the Methods is for the no-lick
+    rate. A variant without them is shown.
+- claim: fig4c-str-decrease-alm-silencing
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig4c-str-decrease-alm-silencing
+  measured: 63.1
+  notes: '256 of 406 units inhibited (63.1%), 7 mice, first two sessions per mouse. Reading (b), base
+    of all units with enough trials: 44.8%. The paper analyses 238 units.'
+  deviations:
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+- claim: fig4fghi-alm-recovery
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig4fghi-alm-recovery
+  seed_sensitive: true
+  notes: 'Sessions with silencing, first two per mouse. (1) r(after, before) median 0.20, p = 0.023; (2)
+    after minus before p = 0.984; (3) correlation of slopes p = 0.0599 under the claim''s seed, 0.043,
+    0.048, 0.039 and 0.0599 under the others, so the outcome would be reproduced under three of five.
+    Boxcar variant: (1) and (3) hold, (2) fails (p 0.026 to 0.040).'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+- claim: ed7c-alm-decodability-recovers
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed7c-alm-decodability-recovers
+  notes: 12 sessions, 10 mice, 260 units with decodability above 0.35. r(decoded, actual) 0.47 at 0.6
+    s, 0.27 [-0.03, 0.56] at 0.9 s, 0.40 [0.24, 0.56] at 1.25 s. Later than matched controls by 0.298
+    s [0.10, 0.48] at 1.25 s and 0.062 s at 1.5 s, ratio 0.21; with 0 after the lick 0.76. Same outcome
+    under five seeds.
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+- claim: fig4jm-str-during-alm-silencing
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig4jm-str-during-alm-silencing
+  assumed: true
+  notes: '(1) 0.9 minus 0.6 s: -0.92 control SD, p < 0.001. (2) r(during, before) median 0.21, p = 0.037
+    (0.084 under seed +3000). (3) 95% interval of r(decoded, actual) above 0 in 10 of 12 bins from 0.65
+    to 1.2 s (8 to 11 over seeds; 11 to 12 with a 200-ms boxcar), mean over silencing 0.36 [0.22, 0.50].
+    (4) after minus before p = 0.557. 10 sessions of 5 mice qualify, 8 with decodability above 0.35. The
+    criterion gives partially reproduced when (1) to (3) hold; (3) fails when every bin is asked for.
+    At 0.9 s the correlation is 0.43 [0.11, 0.62]. With (3) taken at 0.9 s or as the mean over silencing
+    all four parts hold and the claim would be reproduced under the claim''s seed. Open question for the
+    authors: over which times is the correlation judged?'
+  deviations:
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+  - 'Assumed: ''stays above 0 through silencing'' is judged in every 50-ms bin from 0.65 to 1.2 s, as
+    the paper plots the correlation with its interval at each time bin (Extended Data Fig. 7). The value
+    at 0.9 s and the mean over silencing give the opposite outcome.'
+- claim: fig5cd-d1-inhibition-behaviour
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig5cd-d1-inhibition-behaviour
+  measured:
+  - 0.892
+  - 25.5
+  assumed: true
+  notes: 'First bilateral session per mouse. Shift +0.892 s [0.653, 1.642] (five seeds 0.892 to 0.942);
+    no-lick +25.5 points [9.8, 50.4]; p(shift <= 0.6 s) = 0.006; p(shift <= ALM shift) = 0.002. Before
+    the cue: shift p = 0.656, no-lick p = 0.656. Mean of session shifts 2.14 s. Licks within 5 s only:
+    +0.702 s, p(<= 0.6 s) = 0.108. As a relative increase the no-lick rate rises by 340%. Open question
+    for the authors, as for fig4ab-alm-delay-silencing-shift.'
+  deviations:
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - 'Assumed: the median is taken over the trials pooled over sessions in each bootstrap iteration. The
+    Methods and legends say hierarchical bootstrap and median lick time, not whether medians are pooled
+    or averaged over sessions. Pooling was chosen because the Methods pool trials after resampling in
+    the matched analysis (Single-session analyses, paragraph 3).'
+  - Licks later than 5 s count as licks in the median, and as no-lick trials in the no-lick rate (Methods,
+    no lick within 5 s).
+- claim: fig5cd-unilateral-half
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig5cd-unilateral-half
+  assumed: true
+  notes: Unilateral shift +0.549 s; ratio to bilateral 0.61 pooled (five seeds 0.60 to 0.63), 0.22 as
+    mean of sessions, 0.76 with licks within 5 s only; no-lick ratio 0.17.
+  deviations:
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - 'Assumed: the median is taken over the trials pooled over sessions in each bootstrap iteration. The
+    Methods and legends say hierarchical bootstrap and median lick time, not whether medians are pooled
+    or averaged over sessions. Pooling was chosen because the Methods pool trials after resampling in
+    the matched analysis (Single-session analyses, paragraph 3).'
+- claim: fig5e-inhibition-efficacy
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig5e-inhibition-efficacy
+  measured:
+  - 20
+  - 17.5
+  - 23.6
+  - -0.037
+  notes: 'Optrode, first session per mouse: 20 of 35 SPNs inhibited (57%); all sessions 50 of 93 (54%).
+    ALM in the delay: 17.5% inhibited, 23.6% excited. ALM rate during inhibition before the cue: (a) +0.037
+    +/- 0.105 spikes/s, (b) +0.152 +/- 0.131, no reduction. The SPN count is a share of 35 units, compared
+    with the claim''s 9 of 25 as a share.'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+- claim: fig5hk-str-rewind
+  outcome: not_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig5hk-str-rewind
+  notes: 0.9 minus 0.6 s -0.425 control SD, p < 0.001; 1.2 minus 0.9 s +0.048, p = 0.727, not significant
+    under any seed (200-ms boxcar p 0.17 to 0.28). Below matched controls by 0.90 at 0.9 s and 1.01 at
+    1.25 s, so there is no sign of a rapid recovery, but the difference between them is not significant
+    (p = 0.389).
+  deviations:
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+  - Both optrode sessions per mouse are used, as in Fig. 5k (10 sessions, 5 mice).
+- claim: fig5lo-alm-rewind
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig5lo-alm-rewind
+  notes: '5 sessions qualify and 3 pass the 0.35 decodability rule. (1) Rise from 0.9 to 1.2 s +0.748
+    (ALM silencing) against -0.045 (D1-SPN inhibition), p < 0.001. (2) Return time, reading (b) 0.30 s
+    for ALM silencing and 0.40 s for D1-SPN inhibition, p = 0.584; reading (a) p = 1.0; not significant
+    under any seed. (3) After minus before -0.343, p = 0.006 (signed-rank over 5 sessions p = 0.0625,
+    the smallest it can give). Open question for the authors: how is the return time defined?'
+  deviations:
+  - ALM units that are also in the striatal file of the same day (216 of 5,940 selected) are left out
+    of the ALM; they are striatal units under the wrong label (finding on the files).
+  - PhotostimulationType has no key; code 1 is taken as before the cue and code 2 as the delay, which
+    the drop of the ALM rate confirms (data check).
+  - The Methods bin single-trial activity at 50 ms and do not say whether it was smoothed; 50-ms bins
+    are used, and a 200-ms causal boxcar (the filter of the paper's PSTHs, Methods, Single-cell analyses)
+    is shown as a variant.
+  - The return time is given under both readings of the claim, neither of which the paper defines; both
+    give the same outcome.
+- claim: ed11-rewind-direction
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed11-rewind-direction
+  notes: Only 1 state holds 30 inhibited points for D1-SPN inhibition (18 for ALM silencing), of the first
+    labelled sessions; the other sessions the paper uses are in Others with undocumented stimulation.
+    With at least 10 points per state the median angle to the control vector for D1-SPN inhibition is
+    43 degrees with 50-ms bins and 148 degrees with a 200-ms boxcar, on opposite sides of the claim's
+    90 degrees.
+- claim: fig6-onset-and-hazard
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs sessions with 0.6-s and 0.9-s onsets. No column gives the light's onset. Later sessions
+    are in Others, where every stimulated trial is type 3 and the site is NA, so sessions, onset and target
+    cannot be told apart. The light times seen in the ALM rate differ between sessions of that group.
+- claim: fig6bc-timer-model
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:fig6bc-timer-model
+  assumed: true
+  notes: '10,000 trials. Pause +0.450 and +0.451 s, slowdown +0.225 and +0.225 s for the 0.6-s and 0.9-s
+    onsets, hazard above 0. Rewind of 25, 50 and 100% of the state: ratio of the two shifts 1.120, 1.199,
+    1.277, hazard 0. Other readings: each trial''s own state, ratio 1.100, 1.167, 1.250; one decay for
+    both onsets, 1.01 to 1.08; inflow returning as the rewind fades, hazard 0.25 per s at a rewind of
+    25%. Open question for the authors: the value of r_decay (Methods, Timer model).'
+  deviations:
+  - 'Assumed: during the rewind only the decay acts, as the Methods'' formula reads, and the decay is
+    set so that the median trial loses the given share of its state at each onset. The claim''s readings
+    (25, 50, 100% of the state at onset) do not say whose state.'
+  - No outside data are used; the model is simulated from the Methods.
+- claim: ed10-duration-and-no-lick
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: ed10-shown
+  notes: 'Parts (1) and (2) need the duration of the light, which no column gives; the sessions are in
+    Others (type 3, site NA). Part (3), shown and deciding nothing: decoded time at 0.6 s is later in
+    no-lick trials by 0.22 s, p = 0.081 (five seeds 0.037 to 0.081) with 50-ms bins and by 0.35 s, p =
+    0.017 with a 200-ms boxcar, over 5 mice.'
+- claim: ed12-weak-alm-silencing
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs trials at 0.3 mW and 1.5 mW. No column gives the light's power, and later sessions are
+    in Others (type 3, site NA).
+- claim: ed6-effect-attenuation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: ed6-shown
+  notes: 'Only the first two ALM silencing sessions per mouse and the first D1-SPN session have a documented
+    manipulation; later days are in Others with type 3 only, so the session series the claim tests cannot
+    be built. Shown and deciding nothing: the ALM shift is 0.628 s on day 1 and 0.452 s on day 2, p =
+    0.065 (five seeds 0.064 to 0.073); no-cue trials with a lick within 0.6 s of the offset are 2 of 20
+    against 26 of 335 control on day 1 and 1 of 22 against 14 of 332 on day 2.'
+- claim: suppfig7-d2-and-dms
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: suppfig7-shown
+  notes: 'The mice with D2-SPN inhibition are known by their strain (Adora2-cre), but all their stimulated
+    trials are type 3 in Others, without the light''s time or site; no mouse is named as pan-SPN, and
+    VLS and dorsomedial D1-SPN sessions cannot be told apart (site NA). Shown and deciding nothing: the
+    4 mice with stimulated trials (11 days, 1,259 trials) the first lick falls 0 to 0.6 s after the cue
+    in 21 points more of the stimulated than of the control trials [13, 33], p < 0.001 under all five
+    seeds, in the direction of the claim for D2-SPNs.'
+- claim: ed1-network-models
+  outcome: reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed1-network-models
+  assumed: true
+  notes: 'Data model: ALM shift 0.71, 0.60, 0.60, 0.61, 0.61 s over the five input levels, mean 0.63;
+    striatal shift 0.45, 0.57, 0.73, 0.88 s and no lick by 3 s at the slowest, mean at least 0.71. The
+    other five have an ALM shift outside 0.3 to 0.9 s (0, 1.26, 1.15, 1.16, 1.13 s) and a striatal shift
+    that is not longer. Full ALM silencing abolishes the ramp in all six. With the table''s S1 from A1
+    (0.3 for the code''s 0.03) the control licks at 0.11 to 0.23 s and no perturbation at 0.6 s can matter.
+    Open question for the authors: how are the shifts summarised over input levels?'
+  deviations:
+  - 'Assumed: each model''s shift is the mean over its five input levels, with a level that never licks
+    by the end (3 s) counted at the shift it at least has. The claim and paper give no summary; at the
+    two fastest levels alone the order reverses.'
+  - The code's hard-coded network type is changed to run each model, and its files are kept in memory.
+- claim: ed9-feedforward-models
+  outcome: partially_reproduced
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed9-feedforward-models
+  notes: 'STRintegrator, code''s values: ALM shift mean 0.72 s, striatal shift mean 0.55 s, above the
+    ALM shift only at the slowest input (1.04 s). ALMintegrator, distributed and redundant: ALM shift
+    1.00, 1.51 and 1.61 s. With Supplementary Table 2: 0.78 and 0.14 s for STRintegrator.'
+  deviations:
+  - The MATLAB script was ported to numpy, as MATLAB is not available; the network equations, inputs and
+    integration are the script's.
+findings:
+- kind: metadata_error
+  statement: On all 16 simultaneous days of the D1-SPN optrode mice (ZY134, ZY135, ZY138, ZY144, ZY147)
+    the ALM file also holds every unit of the striatum file of that day, 370 units with identical spike
+    times, labelled "MOs" in the ALM file. 216 of them pass the paper's ALM selection. An analysis of
+    the ALM files counts striatal units as cortical, and a comparison of the two areas compares units
+    with themselves. The other 18 simultaneous days are not affected.
+  severity: critical
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-striatal-units-count
+- kind: metadata_insufficient
+  statement: PhotostimulationType is a number without a key; its description in the files reads "Stop
+    time of epoch, in seconds.". All 24,784 stimulated trials of the sessions described as "Others" are
+    type 3, with the stimulation site "NA", and the drop of the ALM rate puts the light at different times
+    in different sessions of that group. No column gives the light's power, onset or duration. Five claims
+    are blocked by this.
+  severity: major
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-photostim-type-undocumented
+- kind: metadata_error
+  statement: 'On 6 of the 34 days with an ALM and a striatum file (ZY134-20230328, ZY135-20221208, ZY138-20230127,
+    ZY144-20230314, ZY147-20230214, ZY82-20211028NP) the two files code the same trials differently: the
+    ALM file has type 3 only and the description "Others", the striatum file types 1, 2 and 3.'
+  severity: major
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-photostim-codes-disagree
+- kind: metadata_error
+  statement: 567 trials in 14 files (a trial in two files of one day is counted twice) have PhotostimulationType
+    NaN and StimTrials false. In the six ALM files with enough of them the ALM rate shows that they were
+    silenced (ZY211 and ZY212 in the delay, ZY89 before the cue). Taken as they are labelled they count
+    as unperturbed.
+  severity: major
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-silenced-trials-without-type
+- kind: format_error
+  statement: start_time and stop_time are 0 for every trial in all 261 files, spike times are relative
+    to the trial (-7 to 7 s) and so unsorted in every file, and the task columns of the trial table carry
+    the description of stop_time. The files hold no session time, so trials cannot be placed in the session
+    or compared with other streams.
+  severity: major
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-trial-times-zero
+- kind: data_missing
+  statement: The dataset has no constant delay, random delay, cue-intensity or clear-skull screening sessions,
+    which the paper reports. It has 34 simultaneous days in 12 mice, against 19 sessions in 14 mice in
+    the paper. Two claims are blocked by this and three are tested in part.
+  severity: major
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-conditions-missing
+- kind: selection_undocumented
+  about: data
+  statement: More units pass the paper's rules than the paper reports (5,724 against 4,467 in the ALM,
+    3,274 against 1,972 in the striatum), and no column flags the units it used or gives the quality metrics
+    it selected on. The GoodTrials column does not carry out the paper's engagement rule either.
+  severity: major
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-unit-selection-undocumented
+- kind: methods_unavailable
+  statement: Are the medians of lick time in the photostimulation comparisons (Figs. 4b, 5d) taken over
+    trials pooled over sessions, or averaged over session medians, and do first licks later than 5 s count?
+    The ALM shift is 0.53 s pooled and 0.61 s by session, and the bilateral D1-SPN shift 0.89 and 2.14
+    s; the D1-SPN shift falls to 0.70 s without licks after 5 s.
+- kind: methods_unavailable
+  statement: Was single-trial activity in 50-ms bins smoothed before projection and decoding (Methods,
+    Single-session analyses)? A 200-ms causal boxcar changes parts of fig4fghi-alm-recovery and the direction
+    in ed11-rewind-direction.
+- kind: methods_unavailable
+  statement: For the across-trial variance after warping (Methods, Single-cell analyses), was the count
+    in a warped window divided by the warped or by the real time it spans? With the real time 76.0% of
+    ALM cells are significant, with the warped time none.
+- kind: methods_unavailable
+  statement: How many trials were averaged per lick-time range for the square sum explained by the modes
+    (Methods, "at least 10 trials")? The ALM value is 81.2% with 10 trials and 86.7% with all.
+- kind: methods_unavailable
+  statement: Does a correlation "higher than the chance level" (Methods, Single-cell analyses; Extended
+    Data Fig. 2k) count positive correlations only, or both signs? The ALM share is 26.0% and 38.0%. Over
+    which four time windows is Extended Data Fig. 2l computed?
+- kind: methods_unavailable
+  statement: What value has r_decay in the timer model (Methods, Timer model and hazard rate analyses),
+    is it the same for both onsets, and does the inflow return as the rewind fades? With one decay for
+    both onsets the two shifts differ by 1 to 8% only.
+- kind: methods_unavailable
+  statement: Over which times during ALM silencing is the correlation of decoded with actual lick time
+    in the striatum judged to stay above 0 (Fig. 4m, Extended Data Fig. 7e-h)? It does in 10 of 12 bins
+    and in the mean over silencing.
+- kind: methods_unavailable
+  statement: How is the time for decoded time to return to its level before the perturbation defined (Extended
+    Data Fig. 7u), and how is the lick-time shift of a network model summarised over its input levels
+    (Extended Data Figs. 1g, 9e)?
+- kind: paper_inconsistency
+  statement: The trial-history mode, as the Methods define it (rank correlation of each neuron with the
+    predicted lick time), gives high activity to trials with late predicted licks and so a positive slope
+    on lick time by construction, while Extended Data Fig. 5d and its legend have a negative slope. The
+    sign was turned here.
+- kind: code_mismatch
+  statement: The code of Extended Data Fig. 9 (codeForEDF15_github.m) and Supplementary Table 2 give different
+    inputs and inhibition strengths for all four models, for example a step input of 0.8 against 1.5,
+    a cue input of 3 against 2 and a striatal inhibition of -0.055 against -0.04 for STRintegrator.
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: finding-edf15-parameters
+- kind: code_mismatch
+  statement: For the model "consistent with data" of Extended Data Fig. 1f, the connection from A1 to
+    S1 is 0.03 in the code and 0.3 in Supplementary Table 2, and the striatal inhibition is -0.3 in the
+    code, -0.07 in the table and -0.03 in the Methods; ALM silencing is -1 in the code and -10 in the
+    other two. With the table's connection the model licks 0.11 to 0.23 s after the cue.
+  notebook: reproduce_yang_2025_integrator.ipynb
+  output: claim:ed1-network-models
