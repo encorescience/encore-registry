@@ -592,10 +592,60 @@ def neighbour(n: dict, labels, side):
     return lab, float(np.median(gaps)), len(gaps) / max(nrend, 1)
 
 
-EDGE = 0.003   # s; a peak this close to the window's edge is the tail of a burst outside it (standard choice)
+EDGE = 0.003   # s; a peak this close to the window's edge is the tail of a burst outside it (the author's setting)
+# Settings of the double-detection rule. The paper gives none of them for this step, so each is part of the
+# assumption: `match` and `cut` take the Methods' 25 ms "similar latency" of the bout-related analysis, `edge` is
+# EDGE, `owner` "far" leaves the burst to the syllable whose window holds it furthest from an edge, and `both`
+# False asks only the neighbour's test to be significant. The notebook varies each of them.
+DOUBLE_SETTINGS = dict(match=SAME_LATENCY, cut=SAME_LATENCY, edge=EDGE, owner="far", both=False)
+
+_TYPE_TESTS = {}
 
 
-def _double(n, X, rX, label_sets, align, reading, cache):
+def _type_test(n, labels, align, reading, exclude=None):
+    """`type_test`, remembered: each test has its own seeded generator, so a repeated call gives the
+    same result, and tables that share a neuron and a syllable type need not compute it twice."""
+    k = (n["key"], "".join(sorted(labels)), align, reading, exclude)
+    if k not in _TYPE_TESTS:
+        _TYPE_TESTS[k] = type_test(n, labels, align, reading, exclude=exclude)
+    return _TYPE_TESTS[k]
+
+
+def _one_type_test(task):
+    n, labels, align, reading = task
+    return type_test(n, labels, align, reading)
+
+
+def fill_type_tests(tasks, processes=4):
+    """Run the unadjusted type tests of `tasks` (neuron, labels, align, reading) in worker processes
+    and remember them for `pair_table`; results do not depend on the order or the number of processes."""
+    import multiprocessing as mp
+    todo = {(n["key"], "".join(sorted(l)), al, rd, None): (n, l, al, rd) for n, l, al, rd in tasks}
+    todo = {k: t for k, t in todo.items() if k not in _TYPE_TESTS}
+    with mp.get_context("fork").Pool(processes) as pool:
+        for k, r in zip(todo, pool.map(_one_type_test, list(todo.values()), chunksize=8)):
+            _TYPE_TESTS[k] = r
+    return len(todo)
+
+
+def pair_tables_with(settings, specs, processes=4):
+    """For each dict of rule settings, the double-detection pair tables of `specs` (name: (neurons, A, B,
+    align)); one worker per setting. Returns a list of dicts of tables, in the order of `settings`."""
+    import multiprocessing as mp
+    global _SPECS
+    _SPECS = specs
+    with mp.get_context("fork").Pool(processes) as pool:
+        return pool.map(_tables_for, settings, chunksize=1)
+
+
+_SPECS = None
+
+
+def _tables_for(st):
+    return {k: pair_table(ns, A, B, al, adjust="double", **st) for k, (ns, A, B, al) in _SPECS.items()}
+
+
+def _double(n, X, rX, label_sets, align, reading, cache, st=DOUBLE_SETTINGS):
     """The paper's adjustment, as a rule (assumption): "adjusted the interval if necessary to
     avoid the same burst being detected twice (that is, being associated with an offset of one
     syllable and an onset of the next syllable)" (Methods, Shared and specific neurons).
@@ -608,9 +658,11 @@ def _double(n, X, rX, label_sets, align, reading, cache):
     peak that is not at the edge of its window (EDGE), and the burst is left to the syllable whose
     window [-30 ms, offset + 10 ms] holds it furthest from an edge. The other syllable's window
     then leaves out SAME_LATENCY on either side of the burst, and its peak is searched and tested
-    again. Returns dict(dbl, owner 'X' or 'Y', Y label set, burst time from X's and from Y's onset)
+    again. `st` holds the settings (DOUBLE_SETTINGS); its variants are `owner` "earlier" or "later"
+    (the burst always left to the first or the second of the two syllables) and `both` True (X's own
+    test must be significant too). Returns dict(dbl, owner 'X' or 'Y', Y label set, burst time from X's and from Y's onset)
     or None when the burst is not detected twice."""
-    if rX is None:
+    if rX is None or (st["both"] and not rX["p"] < ALPHA):
         return None
     md, L = rX["mean_dur"], rX["lat"]
     if 0.0 <= L <= md:
@@ -623,16 +675,16 @@ def _double(n, X, rX, label_sets, align, reading, cache):
     Y = next((s for s in label_sets if ylab in s), {ylab})
     key = "".join(sorted(Y))
     if key not in cache:
-        cache[key] = type_test(n, Y, align, reading)
+        cache[key] = _type_test(n, Y, align, reading)
     rY = cache[key]
     if rY is None or not rY["p"] < ALPHA:
         return None
     mdY = rY["mean_dur"]
     shift = -(md + gap) if side == "after" else mdY + gap      # time from Y's onset = time from X's onset + shift
-    if abs(rY["lat"] - (L + shift)) > SAME_LATENCY:
+    if abs(rY["lat"] - (L + shift)) > st["match"]:
         return None
     def edge(lat, m):
-        return min(lat + PRE_ONSET, m + POST_OFFSET - lat) < EDGE
+        return min(lat + PRE_ONSET, m + POST_OFFSET - lat) < st["edge"]
     eX, eY = edge(L, md), edge(rY["lat"], mdY)
     tX = L if (eY or not eX) and not (eX and not eY) else rY["lat"] - shift
     if eX and eY:
@@ -640,10 +692,14 @@ def _double(n, X, rX, label_sets, align, reading, cache):
     tY = tX + shift
     dX = min(tX + PRE_ONSET, md + POST_OFFSET - tX)
     dY = min(tY + PRE_ONSET, mdY + POST_OFFSET - tY)
-    return dict(owner="X" if dX >= dY else "Y", Y=Y, tX=tX, tY=tY, nb=ylab)
+    if st["owner"] == "far":
+        keep = dX >= dY
+    else:
+        keep = (side == "after") == (st["owner"] == "earlier")
+    return dict(owner="X" if keep else "Y", Y=Y, tX=tX, tY=tY, nb=ylab)
 
 
-def pair_table(neurons, A, B, align="onset", reading="wide", adjust=False):
+def pair_table(neurons, A, B, align="onset", reading="wide", adjust=False, **settings):
     """For each neuron, the type test for syllable types A and B (sets of labels); class
     'shared' (both significant), 'specific_A', 'specific_B' or 'none'.
 
@@ -652,10 +708,12 @@ def pair_table(neurons, A, B, align="onset", reading="wide", adjust=False):
     (variant: every peak outside the syllable is searched again inside it, `type_test(adjust=True)`).
     Columns out_X, dbl_X and adj_X say, per type, whether the peak lay outside the syllable,
     whether the neighbouring syllable detected the same burst, and whether X's window was adjusted;
-    lat0_X and p0_X are the unadjusted peak latency and P."""
+    lat0_X and p0_X are the unadjusted peak latency and P. `settings` changes the settings of the
+    double-detection rule (DOUBLE_SETTINGS), for the sensitivity check."""
+    st = {**DOUBLE_SETTINGS, **settings}
     rows = []
     for n in neurons:
-        res = {"A": type_test(n, A, align, reading), "B": type_test(n, B, align, reading)}
+        res = {"A": _type_test(n, A, align, reading), "B": _type_test(n, B, align, reading)}
         raw = dict(res)
         sets = {"A": A, "B": B}
         inf = {nm: dict(out=False, dbl=False, adj=False, nb="") for nm in "AB"}
@@ -671,7 +729,7 @@ def pair_table(neurons, A, B, align="onset", reading="wide", adjust=False):
             for nm, other in (("A", "B"), ("B", "A")):
                 if inf[nm]["adj"]:
                     continue
-                d = _double(n, sets[nm], raw[nm], (A, B), align, reading, cache)
+                d = _double(n, sets[nm], raw[nm], (A, B), align, reading, cache, st)
                 if d is None:
                     continue
                 inf[nm]["dbl"] = True; inf[nm]["nb"] = d["nb"]
@@ -683,7 +741,7 @@ def pair_table(neurons, A, B, align="onset", reading="wide", adjust=False):
                 else:
                     continue
                 if not inf[tgt]["adj"]:
-                    res[tgt] = type_test(n, sets[tgt], align, reading, exclude=(t - SAME_LATENCY, t + SAME_LATENCY))
+                    res[tgt] = _type_test(n, sets[tgt], align, reading, exclude=(t - st["cut"], t + st["cut"]))
                     inf[tgt]["adj"] = True
         sa = res["A"] is not None and res["A"]["p"] < ALPHA; sb = res["B"] is not None and res["B"]["p"] < ALPHA
         cls = "shared" if sa and sb else "specific_A" if sa else "specific_B" if sb else "none"
