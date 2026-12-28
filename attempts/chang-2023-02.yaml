@@ -200,8 +200,9 @@ outcomes:
     notes: 4.5% in S1, 1.9% in S2, 20.7% in MM and 9.8% in ALM, all within tolerance. Over the five seeds
       S1 is 4.5, 4.5, 5.6, 5.1, 4.5; S2 1.9, 2.5, 3.1, 2.5, 1.9; MM 20.7, 20.0, 22.1, 20.0, 19.3; ALM
       9.8, 9.8, 10.2, 9.8, 10.9. Seed +2000 gives not reproduced (S1 5.6%, above both the tolerance and
-      5%) and +4000 partially reproduced (ALM 10.9%). The motor areas are far above the sensory areas
-      under every seed. With permuted labels at most 1.1% are significant.
+      5%) and +4000 partially reproduced (MM 19.3%, just below its tolerance of 21.4 plus or minus 2.1).
+      The motor areas are far above the sensory areas under every seed. With permuted labels at most 1.1%
+      are significant.
     deviations:
       - The Bonferroni bounds are the smallest and largest of 1000 bootstrap samples (CM_ROC_block_stimulus.m
         and CM_ROC_tHit_tCR.m), which makes counts near the threshold depend on the draw.
@@ -313,12 +314,15 @@ outcomes:
       0.500 in every area. ALM is 0.004 below its tolerance (0.70 plus or minus 0.07), and at the limit
       when rounded to two digits like the printed value. Over the five seeds S1 is 0.583, 0.589, 0.579,
       0.572, 0.596; S2 0.590, 0.592, 0.615, 0.579, 0.592; MM 0.690, 0.662, 0.669, 0.676, 0.655; ALM 0.626,
-      0.647, 0.633, 0.662, 0.647. The other four seeds give reproduced. Ten-fold cross-validation gives
-      0.586, 0.608, 0.641 and 0.655.
+      0.647, 0.633, 0.662, 0.647. The other four seeds give reproduced. The outcome depends on the scoring
+      as well as on the seed. Ten-fold cross-validation gives 0.586, 0.608, 0.641 and 0.655 (shuffled
+      0.514, 0.506, 0.473 and 0.492) under the claim's seed, all within tolerance, which would be reproduced;
+      ALM is then 0.647 to 0.676 under the other four seeds.
     deviations:
       - scikit-learn's random forest (500 trees, square root of the units per split, leaves of one trial)
         stands for MATLAB's TreeBagger.
-      - Scored by the out-of-bag trials, from the code; ten-fold cross-validation is a variant.
+      - Scored by the out-of-bag trials, from the code, as the Methods do not say how the forest was scored.
+        With ten-fold cross-validation, a variant, the outcome would be reproduced.
   - claim: fig3c-motor-rule-decoding-robust
     outcome: reproduced
     notebook: 2_populations.ipynb
@@ -373,16 +377,19 @@ outcomes:
     notes: The half of the sessions with the larger distance before onset has the larger one after it
       (mean 1.17 against 0.97), p = 0.009, above the paper's p < 0.001. The five seeds give p from 0.006
       to 0.009. The constant of the soft normalization matters. Without it, as in the code, p = 0.0007
-      (20000 shuffles), and with the code's window 10 ms earlier 0.00045. Without smoothing p = 0.0001.
-      Centered components give 0.010. Sessions with a large distance before onset also tend to have more
-      units (Spearman r 0.33, and 0.53 after onset). The direction holds in every variant, and whether
-      p falls below 0.001 depends on the constant, so the partial outcome may show no more than this difference
-      between the Methods and the code.
+      (20000 shuffles), and with the code's window 10 ms earlier 0.00045. Without smoothing, and with
+      the constant, p = 0.0001. Centered components give 0.010. Sessions with a large distance before
+      onset also tend to have more units (Spearman r 0.33, and 0.53 after onset). The direction holds
+      in every variant, and whether p falls below 0.001 depends on the constant and on the smoothing.
+      The Methods add the constant and smooth the rates of stimulus-evoked analyses, so the outcome follows
+      them. It may show no more than the difference in the constant between the Methods and the code.
     deviations:
       - Range plus 5 in the normalization (Methods); the code (CM_PCA_distnace.m) adds nothing, a variant
         that gives p < 0.001.
       - Components by singular value decomposition without centering, from the code; centered components
         are a variant.
+      - Rates are smoothed, as the Methods say for stimulus-evoked responses ("calculated in 10 ms bins
+        and smoothed with a Gaussian kernel (50 ms)"). Unsmoothed rates are a variant that gives p < 0.001.
   - claim: fig4e-subspace-overlap-lower
     outcome: partially_reproduced
     notebook: 2_populations.ipynb
@@ -397,8 +404,9 @@ outcomes:
       no value is within tolerance of -0.23, -0.23, -0.36 and -0.35. Over the five seeds S1 is -0.263
       to -0.299, S2 -0.182 to -0.219 (p 0.020 to 0.059), MM -0.447 to -0.487, ALM -0.380 to -0.443; a
       split per neuron (reading b) gives the same outcome. Of 100 further splits none puts all four within
-      tolerance. A centered PCA gives medians of -0.234, -0.163, -0.381 and -0.339, near the paper in
-      S1, MM and ALM, but loses significance in S2 (p = 0.093).
+      tolerance. Over 100 splits a centered PCA gives medians of -0.234, -0.163, -0.381 and -0.339, near
+      the paper in S1, MM and ALM but not in S2, where p is below 0.05 in 46 of the 100 splits (median
+      p 0.051). Under the claim's own split it gives -0.120 in S2 (p = 0.093).
     deviations:
       - Components by singular value decomposition without centering, from the code; centered components
         are a variant.
@@ -432,13 +440,15 @@ outcomes:
       to 0.442, where the paper has 0.48 (0.38 to 0.59) against 0.16 to 0.33. The five seeds agree (MM
       0.38 to 0.39). The code's filter of more than 10 units leaves 5 MM sessions and lowers MM to 0.31.
       Four of the nine MM sessions have 4 to 9 units, for which shuffled dimensions align by chance more
-      (0.31 to 0.46). The authors' script does not clear its arrays between areas, so when it is run through
-      the areas in one go the MM average keeps three values from S1 and S2. Our version of that loop,
-      with the code's filter and constant, gives MM 0.46 (0.36 to 0.57) against 0.29 (0.14 to 0.48) with
-      the arrays cleared, and an interval as wide as the printed one (0.21, against 0.34 cleared). The
-      mean depends on the last bootstrap sample (0.29 to 0.49), and MM is then apart from the shuffled
-      data for 64% of 1000 last samples. An average over MM sessions alone does not show the alignment,
-      so the outcome stands.
+      (0.31 to 0.46). A likely cause of the printed MM values is the authors' script, which was not run
+      here. It does not clear its arrays between areas, so when it is run through the areas in one go
+      the MM average keeps three values from S1 and S2. Our version of that loop, with the code's filter
+      and constant, gives MM 0.46 (0.36 to 0.57) against 0.29 (0.14 to 0.48) with the arrays cleared,
+      and an interval as wide as the printed one (0.21, against 0.34 cleared). The mean depends on the
+      last bootstrap sample (0.29 to 0.49 for the central 95% of 1000 last samples), and MM is then apart
+      from the shuffled data for 64% of 1000 last samples. The carried-over means of the two choice dimensions
+      fit the printed ones less well (finding 20), so this remains a hypothesis. An average over MM sessions
+      alone does not show the alignment, so the outcome stands.
     deviations:
       - All sessions are used, as the paper prints; the code's filter of more than 10 units is a variant.
       - The constant of the soft normalization is 5 (Methods); the code's 0.01 is a variant and changes
@@ -545,7 +555,8 @@ outcomes:
     deviations:
       - The full linear discriminant is used, as in CM_Classification_transition.m. Resampled neurons
         make its covariance singular; a correlation shrinkage of 1e-6 stands for MATLAB's least regularization.
-        Shrinkage of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
+        The paper does not give this detail, and this is a standard choice that changes no outcome. Shrinkage
+        of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
       - The fraction of trials classified is ranked (text and legend); the code ranks the mean posterior,
         a variant.
       - Sessions, neurons and trials are resampled, not mice, as in the code.
@@ -564,7 +575,8 @@ outcomes:
     deviations:
       - The full linear discriminant is used, as in CM_Classification_transition.m. Resampled neurons
         make its covariance singular; a correlation shrinkage of 1e-6 stands for MATLAB's least regularization.
-        Shrinkage of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
+        The paper does not give this detail, and this is a standard choice that changes no outcome. Shrinkage
+        of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
       - The fraction of trials classified is ranked (text and legend); with the code's mean posterior
         the outcome would be reproduced.
       - Sessions, neurons and trials are resampled, not mice, as in the code.
@@ -580,7 +592,8 @@ outcomes:
     deviations:
       - The full linear discriminant is used, as in CM_Classification_transition.m. Resampled neurons
         make its covariance singular; a correlation shrinkage of 1e-6 stands for MATLAB's least regularization.
-        Shrinkage of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
+        The paper does not give this detail, and this is a standard choice that changes no outcome. Shrinkage
+        of 1e-3 and 0.1 and a diagonal discriminant move the interval bounds by less than 0.05.
       - The fraction is ranked; the code's posterior gives the same outcome.
   - claim: fig6c-motor-prestim-tactile
     outcome: reproduced
@@ -764,16 +777,17 @@ findings:
       consecutive and the behavior system's trial numbers are absent. Gaps in time (1419 over 11980 rows)
       are the only trace. Rates of early licking, trial counts and the trial of the first hit after a
       block switch cannot be computed exactly. The trials present are those the paper analysed. The authors'
-      processed arrays at Zenodo hold the same number of trials of every type in all 49 recordings.
+      processed arrays at Zenodo hold the same number of trials of every type in all 49 recordings, as
+      the data check at the start of the same notebook prints.
     notebook: 1_behavior_and_single_neurons.ipynb
     output: finding-removed-trials
   - kind: metadata_error
     about: data
-    severity: major
+    severity: minor
     statement: In the simple tactile detection task the trialType column labels trials without any stimulus
       Stim_Vis_NoCue (1943 trials) or Stim_Vis (816, with light), although no visual stimulus was given;
       these are the NoGo trials. In 369 cross-modal trials with the type otherwise used for trials with
-      light (Stim_Som, Stim_Vis) no laser time is given, and the TTT to VVN columns leave them blank.
+      light (Stim_Som, Stim_Vis) no laser time is given, and all twelve TTT to VVN columns are 0 for them.
     notebook: 3_inhibition.ipynb
     output: finding-trial-type-labels
   - kind: metadata_insufficient
@@ -836,7 +850,9 @@ findings:
   - kind: code_mismatch
     about: paper
     statement: For Figure 4c the Methods add 5 to the range in the soft normalization and the code adds
-      nothing. This changes the test from p = 0.009 to p < 0.001, the printed value. Which was used?
+      nothing. This changes the test from p = 0.009 to p < 0.001, the printed value. Leaving out the smoothing
+      of the Methods, with the constant kept, also gives p < 0.001. Which constant and which smoothing
+      were used?
   - kind: methods_unavailable
     about: paper
     statement: The differences in subspace overlap printed for Figure 4e (-0.23, -0.23, -0.36, -0.35)
@@ -850,7 +866,7 @@ findings:
       shuffled interval is wider than printed (0.15 to 0.44 against 0.16 to 0.33). The paper reports 9
       MM sessions and the code keeps only those with more than 10 units, which are 5. Which sessions were
       used, and are trials permuted within each neuron for the shuffled data? A likely cause is given
-      in the last finding.
+      in finding 20.
   - kind: code_mismatch
     about: paper
     statement: For Figure 6 the Methods describe 1000 bootstraps that resample trials, and the code runs
@@ -891,7 +907,10 @@ findings:
     statement: Details of the decoders are not in the Methods. These are the diagonal type of the discriminant,
       the responses over which mean and range are taken for the support vector machine, the out-of-bag
       score of the forest, and how the full discriminant deals with neurons drawn twice. They are taken
-      from the code or a standard choice, and no outcome here depends on them.
+      from the code or a standard choice. The outcome of fig3s1b-random-forest-rule-decoding depends on
+      the score of the forest. It is partially reproduced with the out-of-bag score of the code and would
+      be reproduced with ten-fold cross-validation. The variants run of the other details change no outcome.
+      How was the forest scored?
   - kind: other
     about: paper
     statement: The published script for the coding dimensions (CM_coding_dimension_bootstrapping.m) does
@@ -900,7 +919,11 @@ findings:
       value left from S1 into S2, and three from S1 and S2 into MM. Our version of that loop gives intervals
       as wide as the printed ones for S2 and MM in all three dimensions, where the cleared arrays give
       wider ones (MM stimulus 0.21 carried over, 0.21 printed, 0.34 cleared), and can give the printed
-      mean of 0.48 for MM, which is 0.29 when cleared. The authors' MATLAB code was not run. Were the
+      mean of 0.48 for MM, which is 0.29 when cleared. The means of the choice dimensions fit less well.
+      For right against left licks in MM the carried-over mean is 0.53 (0.37 to 0.56 for the central 95%
+      of 1000 last samples) and the paper prints 0.35. For lick against no lick this seed gives 0.34 in
+      MM and 0.31 in S2 against 0.22 printed in both, which is inside the range over last samples (0.17
+      to 0.33 and 0.20 to 0.30). The authors' MATLAB code was not run, so this is a hypothesis. Were the
       printed values made this way, and is MM aligned when its own sessions alone are averaged?
 verifications:
   - date: '2026-12-28'
@@ -915,19 +938,20 @@ verifications:
       - claim: fig1d-trial-outcomes
         agrees: true
         outcome: reproduced
-        reason: '8 of 8 values are within tolerance (nb1 [13]). (Problem 8) nb1 [12] says readings (a)
-          and (b) of the removed trials "are the same here". They are not: trials with licks from -1 s
-          are absent from the files, so reading (b) cannot be tested. This also applies to fig1d-performance-equal.'
+        reason: '8 of 8 values are within tolerance (nb1 [13]). (Problem 8, marked "does not affect a
+          conclusion") nb1 [12] says readings (a) and (b) of the removed trials "are the same here". They
+          are not: trials with licks from -1 s are absent from the files, so reading (b) cannot be tested.
+          This also applies to fig1d-performance-equal.'
         response: The text now says that reading (b) cannot be tested, in the notebook and in the deviations.
           A new check shows that the trial counts of every type equal those of the authors' processed
           arrays in all 49 recordings, so the last 20 trials are gone as in the paper's own data.
       - claim: fig1d-performance-equal
         agrees: true
         outcome: reproduced
-        reason: '73.6% and 74.8%, p = 0.561, against the paper''s 74, 75 and 0.56. (Problem 8) nb1 [12]
-          says readings (a) and (b) of the removed trials "are the same here". They are not: trials with
-          licks from -1 s are absent from the files, so reading (b) cannot be tested. This also applies
-          to fig1d-performance-equal.'
+        reason: '73.6% and 74.8%, p = 0.561, against the paper''s 74, 75 and 0.56. (Problem 8, marked
+          "does not affect a conclusion") nb1 [12] says readings (a) and (b) of the removed trials "are
+          the same here". They are not: trials with licks from -1 s are absent from the files, so reading
+          (b) cannot be tested. This also applies to fig1d-performance-equal.'
         response: The text now says that reading (b) cannot be tested, in the notebook and in the deviations.
       - claim: fig1-lick-onsets-after-stimulus
         agrees: true
@@ -953,11 +977,14 @@ verifications:
       - claim: fig1h-thit-tcr-discriminability
         agrees: true
         outcome: partially_reproduced
-        reason: MM is 37.1% against 32.9 ± 3.3; the other three areas are within. Three of five seeds
-          give "reproduced". (Problem 3) fig1h, fig2e and fig3s1b are partial at the claim's seed but
-          reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded
-          to two digits like the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar
-          pass at the claim's seed but fail or drop at one or two others.
+        reason: 'MM is 37.1% against 32.9 ± 3.3; the other three areas are within. Three of five seeds
+          give "reproduced". (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b are partial
+          at the claim''s seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004
+          and would pass if rounded to two digits like the paper''s value. fig2c, fig5d, fig6-ppc-sensitivity,
+          fig6s12 and disc-thit-tfa-similar pass at the claim''s seed but fail or drop at one or two others.
+          (Problem 9, marked "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s
+          0.5% interval-violation limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e.
+          The population analyses were not repeated without them.'
         response: No change. The outcome is that of the claim's own seed, as the protocol asks (author,
           step 3), and the record marks it as depending on the seed.
       - claim: fig1h-enhanced-when-relevant
@@ -969,10 +996,10 @@ verifications:
         agrees: true
         outcome: reproduced
         reason: Counts are 0, 2, 0 and 6, as printed. With 120,000 permutations they are 0, 0, 0 and 2.
-          (Problem 3) fig1h, fig2e and fig3s1b are partial at the claim's seed but reproduced at 3, 2
-          and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded to two digits like
-          the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar pass
-          at the claim's seed but fail or drop at one or two others.
+          (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b are partial at the claim's
+          seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass
+          if rounded to two digits like the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12
+          and disc-thit-tfa-similar pass at the claim's seed but fail or drop at one or two others.
         response: No change to the outcome; the record already marks it as depending on the seed.
       - claim: disc-no-lick-mostly-cr
         agrees: true
@@ -993,11 +1020,14 @@ verifications:
       - claim: fig2c-rule-discriminability
         agrees: true
         outcome: reproduced
-        reason: 4.5, 1.9, 20.7 and 9.8%, all within. One other seed gives "partially" and one gives "not".
-          (Problem 3) fig1h, fig2e and fig3s1b are partial at the claim's seed but reproduced at 3, 2
-          and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded to two digits like
-          the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar pass
-          at the claim's seed but fail or drop at one or two others.
+        reason: '4.5, 1.9, 20.7 and 9.8%, all within. One other seed gives "partially" and one gives "not".
+          (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b are partial at the claim''s
+          seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass
+          if rounded to two digits like the paper''s value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12
+          and disc-thit-tfa-similar pass at the claim''s seed but fail or drop at one or two others. (Problem
+          9, marked "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5%
+          interval-violation limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e.
+          The population analyses were not repeated without them.'
         response: No change to the outcome; the record already marks it as depending on the seed.
       - claim: fig2d-no-stimulus-discriminability-before
         agrees: true
@@ -1007,11 +1037,14 @@ verifications:
       - claim: fig2e-stimulus-discriminability-after
         agrees: true
         outcome: partially_reproduced
-        reason: MM is 17.9% against 15 ± 1.5; the sensory areas are above the motor areas. Two of five
-          seeds give "reproduced". (Problem 3) fig1h, fig2e and fig3s1b are partial at the claim's seed
-          but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded
-          to two digits like the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar
-          pass at the claim's seed but fail or drop at one or two others.
+        reason: 'MM is 17.9% against 15 ± 1.5; the sensory areas are above the motor areas. Two of five
+          seeds give "reproduced". (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b
+          are partial at the claim''s seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses
+          by 0.004 and would pass if rounded to two digits like the paper''s value. fig2c, fig5d, fig6-ppc-sensitivity,
+          fig6s12 and disc-thit-tfa-similar pass at the claim''s seed but fail or drop at one or two others.
+          (Problem 9, marked "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s
+          0.5% interval-violation limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e.
+          The population analyses were not repeated without them.'
         response: No change. The outcome is that of the claim's own seed, as the protocol asks (author,
           step 3), and the record marks it as depending on the seed.
       - claim: fig2f-prestim-predicts-touch-response
@@ -1023,26 +1056,32 @@ verifications:
       - claim: fig3b-lda-rule-decoding
         agrees: true
         outcome: reproduced
-        reason: 'All four medians are within tolerance and above shuffled, for all seeds. (Problem 9)
-          nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping
-          them barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without
-          them.'
+        reason: 'All four medians are within tolerance and above shuffled, for all seeds. (Problem 9,
+          marked "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation
+          limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses
+          were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig3s1a-svm-rule-decoding
         agrees: true
         outcome: reproduced
-        reason: All within tolerance and above shuffled, with either normalization.
+        reason: 'All within tolerance and above shuffled, with either normalization. (Problem 9, marked
+          "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation
+          limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses
+          were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig3s1b-random-forest-rule-decoding
         agrees: true
         outcome: partially_reproduced
-        reason: ALM is 0.626 against a lower limit of 0.630. The other four seeds give "reproduced". (Problem
-          3) fig1h, fig2e and fig3s1b are partial at the claim's seed but reproduced at 3, 2 and 4 of
-          5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded to two digits like the paper's
-          value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar pass at the claim's
-          seed but fail or drop at one or two others.
+        reason: 'ALM is 0.626 against a lower limit of 0.630. The other four seeds give "reproduced".
+          (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b are partial at the claim''s
+          seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass
+          if rounded to two digits like the paper''s value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12
+          and disc-thit-tfa-similar pass at the claim''s seed but fail or drop at one or two others. (Problem
+          9, marked "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5%
+          interval-violation limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e.
+          The population analyses were not repeated without them.'
         response: Outcome kept, as the criterion is applied to the claim's own seed and does not round.
           The notes and the conclusion now say that ALM misses by 0.004 and would be at the limit when
           rounded. Run again without the units above the interval limit, in a new section of part 2, with
@@ -1050,54 +1089,76 @@ verifications:
       - claim: fig3c-motor-rule-decoding-robust
         agrees: true
         outcome: reproduced
-        reason: True and shuffled intervals are apart in MM and ALM.
+        reason: 'True and shuffled intervals are apart in MM and ALM. (Problem 9, marked "does not affect
+          a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and
+          are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses were
+          not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig3c-sensory-rule-decoding-limited
         agrees: true
         outcome: reproduced
-        reason: Both true intervals are above 0.5 and overlap the shuffled ones.
+        reason: 'Both true intervals are above 0.5 and overlap the shuffled ones. (Problem 9, marked "does
+          not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation
+          limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses
+          were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig3e-stimulus-decoding-after
         agrees: true
         outcome: reproduced
-        reason: Intervals are apart in 4 of 4 areas.
+        reason: 'Intervals are apart in 4 of 4 areas. (Problem 9, marked "does not affect a conclusion")
+          nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping
+          them barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without
+          them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig3d-no-stimulus-decoding-before
         agrees: true
         outcome: reproduced
-        reason: Intervals overlap in 4 of 4 areas, and all true intervals include 0.5.
+        reason: 'Intervals overlap in 4 of 4 areas, and all true intervals include 0.5. (Problem 9, marked
+          "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation
+          limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses
+          were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig4c-prestim-distance-predicts-poststim
         agrees: true
         outcome: partially_reproduced
         reason: 'p = 0.009 with the Methods'' constant. The top half is larger (1.17 against 0.97). (Problem
-          4) fig4c, nb2 [19]: the outcome depends on the normalization constant. The Methods'' constant
-          of 5 gives p = 0.0065. The code''s version without a constant gives 0.0007 (20,000 shuffles),
-          and unsmoothed rates give 0.0001. The partial outcome follows the criterion, but the discrepancy
-          may be only this Methods/code difference.'
+          4, marked "affects a conclusion") fig4c, nb2 [19]: the outcome depends on the normalization
+          constant. The Methods'' constant of 5 gives p = 0.0065. The code''s version without a constant
+          gives 0.0007 (20,000 shuffles), and unsmoothed rates give 0.0001. The partial outcome follows
+          the criterion, but the discrepancy may be only this Methods/code difference. (Problem 9, marked
+          "does not affect a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation
+          limit and are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses
+          were not repeated without them.'
         response: Outcome kept. The conclusion and notes now say that the partial outcome may show no
           more than the difference in the constant between the Methods and the code. Run again without
           the units above the interval limit, in a new section of part 2, with the same outcome.
       - claim: fig4e-subspace-overlap-lower
         agrees: true
         outcome: partially_reproduced
-        reason: All four differences are negative with p < 0.05, but none is within tolerance (-0.299,
-          -0.194, -0.447, -0.443). None of 100 further splits fits all four. (Problem 10) fig4e and fig4f
-          use 12 ALM sessions where the paper has 11. One session has exactly 10 units, so the Methods
-          keep it and the code drops it. The variant with more than 10 units gives the same outcomes.
+        reason: 'All four differences are negative with p < 0.05, but none is within tolerance (-0.299,
+          -0.194, -0.447, -0.443). None of 100 further splits fits all four. (Problem 10, marked "does
+          not affect a conclusion") fig4e and fig4f use 12 ALM sessions where the paper has 11. One session
+          has exactly 10 units, so the Methods keep it and the code drops it. The variant with more than
+          10 units gives the same outcomes. (Problem 9, marked "does not affect a conclusion") nb1 [11]:
+          12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping them
+          barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without them.'
         response: No change; the session of exactly 10 units is kept, as the Methods say, and the variant
           without it stays shown. Run again without the units above the interval limit, in a new section
           of part 2, with the same outcome.
       - claim: fig4f-overlap-pre-post-correlated
         agrees: true
         outcome: reproduced
-        reason: r = 0.705 (a) and 0.717 (b), p < 0.001. Centered PCA gives only 0.516. (Problem 10) fig4e
-          and fig4f use 12 ALM sessions where the paper has 11. One session has exactly 10 units, so the
-          Methods keep it and the code drops it. The variant with more than 10 units gives the same outcomes.
+        reason: 'r = 0.705 (a) and 0.717 (b), p < 0.001. Centered PCA gives only 0.516. (Problem 10, marked
+          "does not affect a conclusion") fig4e and fig4f use 12 ALM sessions where the paper has 11.
+          One session has exactly 10 units, so the Methods keep it and the code drops it. The variant
+          with more than 10 units gives the same outcomes. (Problem 9, marked "does not affect a conclusion")
+          nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping
+          them barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without
+          them.'
         response: No change; the session of exactly 10 units is kept, as the Methods say, and the variant
           without it stays shown. Run again without the units above the interval limit, in a new section
           of part 2, with the same outcome.
@@ -1105,14 +1166,17 @@ verifications:
         agrees: true
         outcome: partially_reproduced
         reason: 'S1 and S2 are apart and within tolerance. MM overlaps, [0.221, 0.549] against [0.150,
-          0.442]. (Problem 5) fig4s1e, MM: there is a likely explanation the notebook does not mention.
-          In `CM_coding_dimension_bootstrapping.m`, `DP_stim` and `DP_choice` are not cleared between
-          areas (line 117 clears only the `resampled_*` arrays). With the filter of more than 10 units,
-          S1, S2 and MM have 8, 7 and 5 sessions. The MM average would then include three stale values
-          from S1 and S2. My arithmetic from the notebook''s filtered results gives an interval width
-          of about 0.21, equal to the paper''s 0.21. It gives a mean of about 0.42, against 0.31 clean
-          and 0.48 printed. This is inferred from reading the code, not from running it. `CM_coding_dimension_lick_trials.m`
-          has the same pattern.'
+          0.442]. (Problem 5, marked "does not affect a conclusion") fig4s1e, MM: there is a likely explanation
+          the notebook does not mention. In `CM_coding_dimension_bootstrapping.m`, `DP_stim` and `DP_choice`
+          are not cleared between areas (line 117 clears only the `resampled_*` arrays). With the filter
+          of more than 10 units, S1, S2 and MM have 8, 7 and 5 sessions. The MM average would then include
+          three stale values from S1 and S2. My arithmetic from the notebook''s filtered results gives
+          an interval width of about 0.21, equal to the paper''s 0.21. It gives a mean of about 0.42,
+          against 0.31 clean and 0.48 printed. This is inferred from reading the code, not from running
+          it. `CM_coding_dimension_lick_trials.m` has the same pattern. (Problem 9, marked "does not affect
+          a conclusion") nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and
+          are kept. Dropping them barely changes fig1h, fig2c and fig2e. The population analyses were
+          not repeated without them.'
         response: Outcome kept. The variant asked for was added (cross_modal.carry_over). With the values
           carried over between areas the MM interval is 0.21 wide, as printed, and its mean is 0.46 under
           the claim's seed and 0.29 to 0.49 over 1000 possible last samples. It is reported as a finding
@@ -1121,19 +1185,26 @@ verifications:
       - claim: fig4s1e-stimulus-cd-alm-not-aligned
         agrees: true
         outcome: reproduced
-        reason: '[0.244, 0.492] overlaps [0.143, 0.323].'
+        reason: '[0.244, 0.492] overlaps [0.143, 0.323]. (Problem 9, marked "does not affect a conclusion")
+          nb1 [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping
+          them barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without
+          them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig4s1f-choice-cd-not-aligned
         agrees: true
         outcome: reproduced
-        reason: Overlap in all four areas.
+        reason: 'Overlap in all four areas. (Problem 9, marked "does not affect a conclusion") nb1 [11]:
+          12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping them
+          barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig4s1h-choice-cd-lick-direction
         agrees: true
         outcome: reproduced
-        reason: Overlap in all four areas.
+        reason: 'Overlap in all four areas. (Problem 9, marked "does not affect a conclusion") nb1 [11]:
+          12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping them
+          barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig5a-lick-switch
@@ -1151,24 +1222,33 @@ verifications:
         agrees: true
         outcome: reproduced
         reason: 'MM -0.358 [-0.619, -0.091] and ALM -0.249 [-0.479, -0.009]. ALM is marginal: one seed
-          reaches 0.002, and resampling mice gives 0.021. (Problem 3) fig1h, fig2e and fig3s1b are partial
-          at the claim''s seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004
-          and would pass if rounded to two digits like the paper''s value. fig2c, fig5d, fig6-ppc-sensitivity,
-          fig6s12 and disc-thit-tfa-similar pass at the claim''s seed but fail or drop at one or two others.'
+          reaches 0.002, and resampling mice gives 0.021. (Problem 3, marked "affects a conclusion") fig1h,
+          fig2e and fig3s1b are partial at the claim''s seed but reproduced at 3, 2 and 4 of 5 seeds.
+          In fig3s1b, ALM misses by 0.004 and would pass if rounded to two digits like the paper''s value.
+          fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar pass at the claim''s seed
+          but fail or drop at one or two others. (Problem 9, marked "does not affect a conclusion") nb1
+          [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping
+          them barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without
+          them.'
         response: No change to the outcome; the record already marks it as depending on the seed. Run
           again without the units above the interval limit, in a new section of part 2, with the same
           outcome.
       - claim: fig5e-motor-light-to-touch
         agrees: true
         outcome: partially_reproduced
-        reason: MM holds. ALM is 0.213 [-0.025, 0.435] for the fraction classified. The posterior variant
-          passes in both areas.
+        reason: 'MM holds. ALM is 0.213 [-0.025, 0.435] for the fraction classified. The posterior variant
+          passes in both areas. (Problem 9, marked "does not affect a conclusion") nb1 [11]: 12 of 845
+          units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping them barely changes
+          fig1h, fig2c and fig2e. The population analyses were not repeated without them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig5s1-sensory-no-trend
         agrees: true
         outcome: reproduced
-        reason: All four intervals include 0.
+        reason: 'All four intervals include 0. (Problem 9, marked "does not affect a conclusion") nb1
+          [11]: 12 of 845 units exceed the paper''s 0.5% interval-violation limit and are kept. Dropping
+          them barely changes fig1h, fig2c and fig2e. The population analyses were not repeated without
+          them.'
         response: Run again without the units above the interval limit, in a new section of part 2, with
           the same outcome.
       - claim: fig6c-motor-prestim-tactile
@@ -1185,10 +1265,10 @@ verifications:
         agrees: true
         outcome: not_reproduced
         reason: 'At the claim''s seed ALM is [-0.459, 0.005], and S1/S2 [-0.298, -0.006] excludes 0. This
-          is sampling noise at the boundary; see B1. (Problem 1) fig6s1b, nb3 [17]: the outcome comes
-          from 1000-sample noise. The other four seeds give "reproduced". So does the same estimator with
-          10,000 samples: ALM [-0.465, -0.004], S1/S2 [-0.305, 0.013]. "Not reproduced" should not be
-          presented as evidence against the paper.'
+          is sampling noise at the boundary; see B1. (Problem 1, marked "affects a conclusion") fig6s1b,
+          nb3 [17]: the outcome comes from 1000-sample noise. The other four seeds give "reproduced".
+          So does the same estimator with 10,000 samples: ALM [-0.465, -0.004], S1/S2 [-0.305, 0.013].
+          "Not reproduced" should not be presented as evidence against the paper.'
         response: Outcome kept, as the protocol takes the outcome from the claim's own seed. The conclusion,
           summary, README and notes now say that it is sampling noise at a bound near 0 and no evidence
           against the paper.
@@ -1216,19 +1296,19 @@ verifications:
         agrees: true
         outcome: reproduced
         reason: All four are below 0. Tactile after onset is marginal (-0.004), and one seed gives "partially".
-          (Problem 3) fig1h, fig2e and fig3s1b are partial at the claim's seed but reproduced at 3, 2
-          and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded to two digits like
-          the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar pass
-          at the claim's seed but fail or drop at one or two others.
+          (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b are partial at the claim's
+          seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass
+          if rounded to two digits like the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12
+          and disc-thit-tfa-similar pass at the claim's seed but fail or drop at one or two others.
         response: No change to the outcome; the record already marks it as depending on the seed.
       - claim: fig6s12-ppc-hit-and-fa
         agrees: true
         outcome: reproduced
         reason: It holds with the criterion's rounding allowance (bounds 0.000 and -0.001). One seed gives
-          "partially". (Problem 3) fig1h, fig2e and fig3s1b are partial at the claim's seed but reproduced
-          at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004 and would pass if rounded to two digits
-          like the paper's value. fig2c, fig5d, fig6-ppc-sensitivity, fig6s12 and disc-thit-tfa-similar
-          pass at the claim's seed but fail or drop at one or two others.
+          "partially". (Problem 3, marked "affects a conclusion") fig1h, fig2e and fig3s1b are partial
+          at the claim's seed but reproduced at 3, 2 and 4 of 5 seeds. In fig3s1b, ALM misses by 0.004
+          and would pass if rounded to two digits like the paper's value. fig2c, fig5d, fig6-ppc-sensitivity,
+          fig6s12 and disc-thit-tfa-similar pass at the claim's seed but fail or drop at one or two others.
         response: No change to the outcome; the record already marks it as depending on the seed.
       - claim: fig6f-simple-task-prestim-unaffected
         agrees: true
@@ -1248,13 +1328,14 @@ verifications:
       - claim: fig6i-lick-production-cross-modal
         agrees: true
         outcome: reproduced
-        reason: 'All three include 0 on short trains. (Problem 6) fig6i, nb3 [37]: the long-train variant
-          gives [-0.179, 0.254], [-0.307, 0.032] and [-0.241, 0.157]. These match the paper''s printed
-          intervals, so the printed numbers appear to come from 2 s trains counted from laser onset, not
-          the short trains in the legend. Both readings include 0. The long-train variant with no trials
-          removed does not (MM [-0.342, -0.024]). (Problem 7) `change_boot`: "before" and "after" licks
-          on the same laser-only trials are resampled independently, which ignores the pairing. The authors''
-          code does the same. It can bias the interval width in the no-change claims fig6i and fig6j.'
+        reason: 'All three include 0 on short trains. (Problem 6, marked "does not affect a conclusion")
+          fig6i, nb3 [37]: the long-train variant gives [-0.179, 0.254], [-0.307, 0.032] and [-0.241,
+          0.157]. These match the paper''s printed intervals, so the printed numbers appear to come from
+          2 s trains counted from laser onset, not the short trains in the legend. Both readings include
+          0. The long-train variant with no trials removed does not (MM [-0.342, -0.024]). (Problem 7,
+          marked "does not affect a conclusion") `change_boot`: "before" and "after" licks on the same
+          laser-only trials are resampled independently, which ignores the pairing. The authors'' code
+          does the same. It can bias the interval width in the no-change claims fig6i and fig6j.'
         response: Outcome unchanged. Added are each window with its own trials removed, a bootstrap that
           draws both windows of a trial together, and the coverage of the time before the laser. In 14
           of 483 trials the only lick in that time is listed in the row of the trial before, and with
@@ -1264,21 +1345,405 @@ verifications:
         agrees: true
         outcome: reproduced
         reason: 'All three include 0 in the main reading, but this depends on a trial-removal choice;
-          see B2. (Problem 2) fig6j, nb3 [39] and `inhibition_counts`: the result depends on which laser-only
-          trials are removed, and the authors'' own computation was not run. The main reading removes
-          trials with a lick from -0.2 to 0.1 s of laser offset. The 0 to 0.1 s part lies inside the "after"
-          window, so this lowers the "after" probability. With no removal, MM [0.016, 0.440] and ALM [0.018,
-          0.366] exclude 0, which would mean "not reproduced". The direction is more licking, so it does
-          not suggest an inability to lick. The helper''s comment says the simple-task code counts short-train
-          licks from laser onset. That is incomplete. `photoinhibition_analysis_tactileDetection.m` line
-          219 computes `lick_prob(2,2) - lick_prob(4,1)`, and the section titled "iti vs. window after
-          laser offset" plots it. That takes "after" from laser offset, with removal around offset, and
-          "before" with removal around laser onset. This matches the legend and is missing from the variants.
-          (Problem 7) `change_boot`: "before" and "after" licks on the same laser-only trials are resampled
-          independently, which ignores the pairing. The authors'' code does the same. It can bias the
-          interval width in the no-change claims fig6i and fig6j.'
+          see B2. (Problem 2, marked "affects a conclusion") fig6j, nb3 [39] and `inhibition_counts`:
+          the result depends on which laser-only trials are removed, and the authors'' own computation
+          was not run. The main reading removes trials with a lick from -0.2 to 0.1 s of laser offset.
+          The 0 to 0.1 s part lies inside the "after" window, so this lowers the "after" probability.
+          With no removal, MM [0.016, 0.440] and ALM [0.018, 0.366] exclude 0, which would mean "not reproduced".
+          The direction is more licking, so it does not suggest an inability to lick. The helper''s comment
+          says the simple-task code counts short-train licks from laser onset. That is incomplete. `photoinhibition_analysis_tactileDetection.m`
+          line 219 computes `lick_prob(2,2) - lick_prob(4,1)`, and the section titled "iti vs. window
+          after laser offset" plots it. That takes "after" from laser offset, with removal around offset,
+          and "before" with removal around laser onset. This matches the legend and is missing from the
+          variants. (Problem 7, marked "does not affect a conclusion") `change_boot`: "before" and "after"
+          licks on the same laser-only trials are resampled independently, which ignores the pairing.
+          The authors'' code does the same. It can bias the interval width in the no-change claims fig6i
+          and fig6j.'
         response: Line 219 is now the main reading, with each window's own trials removed, and the earlier
           one is a variant. All intervals include 0 under all five seeds, and with 10000 samples they
           equal the printed ones to two digits, so the outcome stays reproduced. The helper's comment
           was corrected. A bootstrap that draws both windows of a trial together and one with the licks
           of all rows of the session were added; both give the same outcome.
+  - date: '2026-12-28'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+    reviewed: The full executed notebooks with their conclusions and summaries, the README, the helper
+      module, the claims file and the attempt record, with the paper's full text. Its report is transcripts/chang-2023/verifier-2-report.md.
+      It found no misreading in the claims file that changes an outcome. One point is about no single
+      claim. The README listed "the clock shared by spikes and trials" without the exception of YT085_200322,
+      for which it could not be shown; the README now gives it. No finding was rated critical, and the
+      verifier said of its own accord what it would give findings 1, 2 and 6.
+    results:
+      - claim: fig1d-trial-outcomes
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1d-performance-equal
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1-lick-onsets-after-stimulus
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1g-alm-gating
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1s1k-amm-visual
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1s2b-rates-span-orders
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1h-thit-tcr-discriminability
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig1h-enhanced-when-relevant
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: disc-thit-tfa-similar
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: disc-no-lick-mostly-cr
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: disc-wrong-port-rare
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig2b-both-preferences
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig2c-rule-discriminability
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. "+4000 partially reproduced (ALM
+          10.9%)" is wrong. nb1 [53] prints "within [1 1 0 1]" for that seed, so the area that fails is
+          MM (19.3% against 21.4 ± 2.1). ALM at 10.9% is within 10.2 ± 1.0. The seed's outcome is right;
+          the reason is wrong.
+        response: Corrected in the conclusion and the notes, which now name MM (19.3%).
+      - claim: fig2d-no-stimulus-discriminability-before
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig2e-stimulus-discriminability-after
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig2f-prestim-predicts-touch-response
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig3b-lda-rule-decoding
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim''s own seed. No printed output contradicts one. All 49 round-1 reasons are recorded
+          in my own words. Two things were lost: my tags "affects a conclusion" and "does not affect a
+          conclusion" were dropped, and problem 9 is attached only to fig3b, although it also concerned
+          fig1h, fig2c, fig2e and the other population claims.'
+        response: Both restored in the record of round 1.
+      - claim: fig3s1a-svm-rule-decoding
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig3s1b-random-forest-rule-decoding
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. Finding 19 says "no outcome here
+          depends on them", and the list includes the forest's out-of-bag score. Ten-fold cross-validation
+          gives 0.586, 0.608, 0.641 and 0.655. All four are within tolerance, against 0.626 for ALM out
+          of bag. fig3s1b would therefore probably be "reproduced" under that scoring. Shuffled values
+          for it are not printed. The note and nb2 [12] give the numbers but not this consequence.
+        response: Outcome kept, as the criterion follows the out-of-bag score of the code and names cross-validation
+          as a variant. The shuffled values under cross-validation (0.514, 0.506, 0.473, 0.492) and ALM
+          under the four other seeds (0.647 to 0.676) are now printed, and the variant would be reproduced.
+          The conclusion, summary, notes, deviation and finding 19 say so.
+      - claim: fig3c-motor-rule-decoding-robust
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig3c-sensory-rule-decoding-limited
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig3e-stimulus-decoding-after
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig3d-no-stimulus-decoding-before
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig4c-prestim-distance-predicts-poststim
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. "Whether p falls below 0.001 depends
+          on the constant" is incomplete. It also depends on smoothing. With the constant of 5 and no
+          smoothing, p = 0.0001. The Methods do smooth stimulus-evoked rates, so the outcome stands.
+        response: The conclusion, summary, notes and finding 10 now name the smoothing too, and a deviation
+          cites the passage of the Methods.
+      - claim: fig4e-subspace-overlap-lower
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. The centered-PCA medians come from
+          100 splits (nb2 [31]), but "p = 0.093" for S2 comes from one split whose difference is -0.120
+          (nb2 [30]). The sentence joins the two.
+        response: The two are now separate sentences. The p-values over the 100 splits were added to the
+          output; in S2 the median is 0.051 and 46 of 100 are below 0.05.
+      - claim: fig4f-overlap-pre-post-correlated
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig4s1e-stimulus-cd-aligned
+        agrees: true
+        outcome: partially_reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. "The printed MM values can be explained
+          by the authors' script" is a hypothesis; the MATLAB script was not run. The record's "A likely
+          cause" is the better wording. "0.29 to 0.49 over 1000 of them" is the 2.5th to 97.5th percentiles,
+          so this is the central 95%, not the full range. Finding 20 reports that interval widths match
+          in all three dimensions, but omits where the means do not (right against left licks in MM, 0.53
+          with a range of 0.37 to 0.56 against 0.35 printed; lick against no lick, 0.34 in MM and 0.31
+          in S2 against 0.22 printed in both, which are inside the ranges).
+        response: The conclusion and notes say "a likely cause" and that the script was not run, and call
+          0.29 to 0.49 the central 95%. This also corrects the response to round 1, which called it the
+          range over 1000 possible last samples. The means that do not fit are given in the conclusion
+          and in finding 20, and the printed means were added to the table.
+      - claim: fig4s1e-stimulus-cd-alm-not-aligned
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig4s1f-choice-cd-not-aligned
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig4s1h-choice-cd-lick-direction
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig5a-lick-switch
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig5b-first-hit-near-cue
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig5d-motor-touch-to-light
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim''s own seed. No printed output contradicts one. No outcome is marked "assumed:
+          true". One assumption is stated only in text: nb2 [56] says the least regularization "is assumed
+          (gamma 1e-6)" for fig5d, fig5e and fig5s1. It is reasonable, and the shrinkage and diagonal
+          variants change no outcome. The record lists it as a deviation; flag it as assumed if the protocol
+          requires that.'
+        response: Not flagged as assumed. The protocol asks for the flag where a choice could change the
+          outcome, and every variant of this one gives the same outcome. The notebook, the helper and
+          the deviation now call it a choice standing for MATLAB's that changes no outcome, and no longer
+          an assumption.
+      - claim: fig5e-motor-light-to-touch
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim''s own seed. No printed output contradicts one. No outcome is marked "assumed:
+          true". One assumption is stated only in text: nb2 [56] says the least regularization "is assumed
+          (gamma 1e-6)" for fig5d, fig5e and fig5s1. It is reasonable, and the shrinkage and diagonal
+          variants change no outcome. The record lists it as a deviation; flag it as assumed if the protocol
+          requires that.'
+        response: Not flagged as assumed. The protocol asks for the flag where a choice could change the
+          outcome, and every variant of this one gives the same outcome. The notebook, the helper and
+          the deviation now call it a choice standing for MATLAB's that changes no outcome, and no longer
+          an assumption.
+      - claim: fig5s1-sensory-no-trend
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim''s own seed. No printed output contradicts one. No outcome is marked "assumed:
+          true". One assumption is stated only in text: nb2 [56] says the least regularization "is assumed
+          (gamma 1e-6)" for fig5d, fig5e and fig5s1. It is reasonable, and the shrinkage and diagonal
+          variants change no outcome. The record lists it as a deviation; flag it as assumed if the protocol
+          requires that.'
+        response: Not flagged as assumed. The protocol asks for the flag where a choice could change the
+          outcome, and every variant of this one gives the same outcome. The notebook, the helper and
+          the deviation now call it a choice standing for MATLAB's that changes no outcome, and no longer
+          an assumption.
+      - claim: fig6c-motor-prestim-tactile
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6c-sensory-sham-amm-prestim-tactile
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6s1b-prestim-hit-rate
+        agrees: true
+        outcome: not_reproduced
+        reason: 'I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim''s own seed. No printed output contradicts one. README: "One interval bound sits
+          at 0". At the claim''s seed two parts fail: ALM includes 0 (0.005) and S1/S2 excludes it (-0.006)
+          (nb3 [20]). The notebook and the note say so.'
+        response: The README and the summary of part 3 now give both bounds and say that both parts fail.
+      - claim: fig6d-poststim-tactile
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6s2g-prestim-visual
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6s2h-poststim-visual
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6s2gh-sensory-visual-unaffected
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6-ppc-sensitivity
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6s12-ppc-hit-and-fa
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6f-simple-task-prestim-unaffected
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6g-simple-task-poststim
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6fg-simple-task-amm-ppc-unaffected
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one.
+        response: No change.
+      - claim: fig6i-lick-production-cross-modal
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. nb3 [6] says "in every session and
+          condition". The code of nb3 [5] does not compare laser-only trials in respond-to-light blocks.
+          No claim uses them.
+        response: The comparison now includes them. All 404 further conditions are identical, and the
+          sentence names what is compared.
+      - claim: fig6j-lick-production-simple-task
+        agrees: true
+        outcome: reproduced
+        reason: I agree with all 49 outcomes in the attempt record. Each outcome follows its criterion
+          at the claim's own seed. No printed output contradicts one. Now follows line 219 of the authors'
+          code. The outcome is unchanged. The 10,000-sample intervals equal the printed ones to two digits
+          (nb3 [53]). "Reproduced" still depends on the trial-removal rule. With no trial removed, MM
+          and ALM exclude 0. This is now disclosed, and the rule used is the authors' own.
+        response: No change; the conclusion and notes give these variants.
+    findings:
+      - finding: 1
+        agrees: true
+        reason: 'No finding is rated critical. Removed trials (major): I agree. The data are incomplete
+          and not wrong, and gaps in time show it (nb1 [9]). The match with the authors'' counts is
+          printed in nb1 [6], not in the cell the finding names.'
+        response: Severity kept. The statement now says that the match is printed in the data check of
+          the notebook.
+      - finding: 2
+        agrees: false
+        severity: minor
+        reason: 'Trial type labels (major): I would rate it minor. The mislabelled trials have no visual
+          stimulus in the same table, so the values show the problem (nb3 [11]). The named cell shows
+          the 1943, 816 and 369 trials, but not the statement about the TTT to VVN columns. That statement
+          rests on nb3 [12], which prints that the columns "differ", not that they are blank.'
+        response: Changed to minor, as the values show the problem. The named cell now prints that all
+          twelve columns are 0 in the 369 trials, and the statement says 0 in place of blank.
+      - finding: 6
+        agrees: true
+        reason: 'Laser-only alignment in YT080_190503 (minor): I agree. The recorded laser times reveal
+          it (nb3 [3], [8]).'
+        response: No change.

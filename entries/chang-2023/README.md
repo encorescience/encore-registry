@@ -62,11 +62,14 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 "Depends on the seed" means that the five seeds tried do not all give the outcome shown, which is
 that of the claim's own seed. For `fig6s1b-prestim-hit-rate`, the claim not reproduced, the other
-four seeds do reproduce it, and so does the same bootstrap with 10000 samples. One interval bound
-sits at 0, so this outcome is sampling noise and no evidence against the paper.
+four seeds do reproduce it, and so does the same bootstrap with 10000 samples. Two interval
+bounds lie close to 0. At the claim's seed the ALM interval includes 0 (upper bound 0.005) and the S1/S2
+interval excludes it (-0.006), and both parts of the criterion fail. This outcome is sampling noise and
+no evidence against the paper.
 
 Checks made on the data are the counts of mice, sessions and neurons, the response codes against the
-licks, the trial outcomes, the clock shared by spikes and trials, the behavioral filter of the
+licks, the trial outcomes, the clock shared by spikes and trials (shown in 48 of 49 recordings; it could not be
+shown for YT085_200322, which has 2 units), the behavioral filter of the
 Methods, and the laser times. The authors' processed data at Zenodo hold the same number of trials of
 every type in all 49 recordings and the same lick outcome for every trial compared in all 130
 inhibition sessions, so the files hold the trials the paper analysed. Leaving out the units above the

@@ -483,7 +483,8 @@ def transition_boot(X, N, K, E, KE, mice, nboot, seed, gamma=1e-6, diagonal=Fals
       tau: nboot x 2 (measure: fraction classified as respond-to-touch, posterior) x 2 (into light, into touch),
       frac: nboot x 2 x 6 session averages (held-out touch, held-out light, then the four transition sets).
     A neuron drawn twice makes the pooled correlation matrix singular; MATLAB then applies the smallest
-    regularisation (gamma) that makes it invertible. gamma = 1e-6 stands for that limit."""
+    regularisation (gamma) that makes it invertible. gamma = 1e-6 stands for that limit, a standard choice: the paper
+    does not give it, and gamma = 1e-3 or 0.1 and a diagonal discriminant change no outcome."""
     S = X.shape[0]
     tau, frac = np.full((nboot, 2, 2), np.nan), np.full((nboot, 2, 6), np.nan)
     for b in nb.prange(nboot):
