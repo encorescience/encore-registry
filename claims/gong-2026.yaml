@@ -57,12 +57,17 @@
 #    (a) the whole brain mask; (b) white and gray matter voxels. The mean is over voxels.
 # O2 T2 fit. The paper does not give the decay model, the fitting method, the echoes used, the
 #    masks or the summary of the distribution. Readings (a) mono-exponential fit to all 32 echoes;
-#    (b) the same without the first echo; summary by mean, median or mode over voxels.
+#    (b) the same without the first echo; summary by mean or median over voxels. The mode is not a
+#    reading. In the histograms of Extended Data Fig. 1C the peaks lie near 32 ms (macaque white
+#    matter), 55 and 64 ms (human white and gray matter), read by eye, below the 37, 58 and 72 ms of
+#    the table.
 # O3 Network. The number and width of hidden layers, dropout, loss and epochs are not given ("a
 #    larger neural network" for MTE-SANDI). Readings (a) the package's automatic architecture
 #    (NetworkArg, hidden layers of 4 nin, nin nout and 8 nout units, dropout 0.2); (b) the
 #    package's SANDI guide (three layers of 48, dropout 0.1, RMSE loss, 100 posterior draws).
-#    Training defaults of TrainingArg (batch 128, Adam 0.001, 100 epochs, 20% validation).
+#    Training defaults of TrainingArg (batch 128, Adam 0.001, 100 epochs, 20% validation). Whether the
+#    training noise has one level or a spread is not said; the package's sigma_level draws it from a
+#    normal distribution centered on 1 / mean SNR, with limits from the 5th and 95th percentiles.
 # O4 Fixed diffusivities. The symbol before "to 0.6 um2/ms" is lost in the text. It is read as the
 #    intra-neurite parallel diffusivity, since SANDIdot's default is Stick(dpara=0.6e-9) and
 #    Extended Data Fig. 5 and 6 show no estimate of it. The Methods also list it as a free
@@ -89,7 +94,8 @@
 # every compartment T2 20 to 70 ms. Human priors, soma radius 3 to 12 um, T2 20 to 100 ms. Signal
 # fractions from a Dirichlet distribution with concentration 1.0 for soma and neurite and 0.3 for
 # extra-cellular (and dot). Gaussian noise from the temporal SNR of the b=0 images and the number of
-# measurements averaged. Open details O3 and O4 apply.
+# measurements averaged, for MTE-SANDI those at the shortest TE (Methods, Multi-TE SANDI, paragraph 3).
+# Open details O3 and O4 apply.
 schema_version: 2
 paper: doi:10.64898/2026.02.18.705310
 claims:
@@ -411,8 +417,8 @@ claims:
     of the two fractions differs so, or not in every macaque. The dependence on the T2 difference is
     reported as the bias against the difference of the compartment T2s and does not decide the outcome.
 - id: fig6-cerebellum-soma-fraction
-  statement: The intra-soma fraction from multi-TE SANDI is highest in the cerebellum, as expected from its
-    densely packed small cells.
+  statement: The intra-soma fraction map from multi-TE SANDI highlights the cerebellum, which the paper reads
+    as its densely packed cells and smaller cell bodies.
   source: Results, Disentangling tissue microstructure and composition, paragraph 2; Figure 6a and 6b
   quote: Notably, the non-T2 weighted (and therefore less biased) soma volume fraction map obtained with
     MTE-SANDI highlighted the cerebellum, reflecting its densely packed cells and smaller cell bodies
@@ -436,8 +442,9 @@ claims:
   criterion: Soma radius from the MTE-SANDI fit of fig6-t2-soma-below-neurite, median over voxels per
     macaque. The paper does not say larger than what. Readings (a) than frontal cortex and cerebellum
     gray matter, the other ROIs of Fig. 6b; (b) than frontal cortex; (c) than the rest of the cortex.
-    Reproduced when motor cortex is larger in every macaque under one reading; partially reproduced
-    when in most.
+    Reading (b) is part of (a) and is the weaker. Reproduced when motor cortex is larger in every
+    macaque under (a) or (c); partially reproduced when in most macaques under (a) or (c), or in every
+    macaque under (b) alone.
 - id: fig6-consistent-across-macaques
   statement: The variation of the SANDI parameters among frontal cortex, motor cortex and cerebellum gray
     matter is consistent across the four macaques.
@@ -452,8 +459,9 @@ claims:
     detail O6. The paper gives no measure of consistency. Readings (a) the three ROIs have the same
     order of medians in all four macaques; (b) the ROI with the highest median is the same in all four.
     Reproduced when one reading holds for all five parameters; partially reproduced when it holds for
-    at least three; not reproduced otherwise. The interquartile ranges per ROI and macaque, and the
-    single-TE parameters, are reported.
+    at least three; not reproduced otherwise. "Consistent variabilities" could also mean the spread
+    within each ROI. The paper gives no measure for that either, so the interquartile ranges per ROI
+    and macaque are reported and do not decide the outcome. The single-TE parameters are reported.
 - id: edfig6-mte-sandi-simulation
   statement: On synthetic data for the macaque protocol, multi-TE SANDI estimates the intra-soma fraction and
     the soma radius more accurately than single-TE SANDI (soma fraction R 0.90 against 0.89 and mean
@@ -566,6 +574,16 @@ claims:
   where: DANDI dandiset 001278 (the paper gives no version)
   depends_on:
   - human-highres-protocol
+  expected:
+  - quantity: mean temporal SNR, average of the two hemispheres, reading (a), the text
+    value: 25
+    tolerance: 2.5
+  - quantity: mean temporal SNR, Ha1 (H1), reading (b), the table
+    value: 35.2
+    tolerance: 3.52
+  - quantity: mean temporal SNR, Hb1 (H2), reading (b), the table
+    value: 23.4
+    tolerance: 2.34
   criterion: Temporal SNR as in macaque-highres-snr (open detail O1), on the preprocessed interleaved b=0
     images. The paper disagrees with itself. The text says about 25, and Extended Data Table 1 gives 35.2
     (Ha1) and 23.4 (Hb1), whose mean is 29.3. Readings (a) the text, an average over the two hemispheres of
@@ -580,6 +598,43 @@ claims:
   where: DANDI dandiset 001278 (the paper gives no version)
   depends_on:
   - human-multidim-protocols
+  expected:
+  - quantity: mean temporal SNR, Ha1 (H1), S1
+    value: 39.4
+    tolerance: 3.94
+  - quantity: mean temporal SNR, Ha1 (H1), S2
+    value: 30.8
+    tolerance: 3.08
+  - quantity: mean temporal SNR, Ha1 (H1), S3
+    value: 61.6
+    tolerance: 6.16
+  - quantity: mean temporal SNR, Ha1 (H1), S4
+    value: 65.8
+    tolerance: 6.58
+  - quantity: mean temporal SNR, Ha1 (H1), S5
+    value: 54.4
+    tolerance: 5.44
+  - quantity: mean temporal SNR, Ha1 (H1), S6
+    value: 46.6
+    tolerance: 4.66
+  - quantity: mean temporal SNR, Hb1 (H2), S1
+    value: 60.9
+    tolerance: 6.09
+  - quantity: mean temporal SNR, Hb1 (H2), S2
+    value: 45.4
+    tolerance: 4.54
+  - quantity: mean temporal SNR, Hb1 (H2), S3
+    value: 68.5
+    tolerance: 6.85
+  - quantity: mean temporal SNR, Hb1 (H2), S4
+    value: 46.1
+    tolerance: 4.61
+  - quantity: mean temporal SNR, Hb1 (H2), S5
+    value: 43.6
+    tolerance: 4.36
+  - quantity: mean temporal SNR, Hb1 (H2), S6
+    value: 32.8
+    tolerance: 3.28
   criterion: Temporal SNR as in macaque-highres-snr, for each diffusion-time session (S1, S2) and echo-time
     session (S3 to S6). Table values, Ha1 39.4, 30.8, 61.6, 65.8, 54.4, 46.6 and Hb1 60.9, 45.4, 68.5, 46.1,
     43.6, 32.8. Reproduced when all twelve are within 10% under one mask of O1; partially reproduced when
@@ -648,7 +703,9 @@ claims:
   depends_on:
   - human-highres-protocol
   criterion: As for macaque-hippocampal-tracts, with ROIs from the manual hippocampal annotation of the human
-    data (Methods, Hippocampal subfield annotation).
+    data (Methods, Hippocampal subfield annotation). That annotation has no entorhinal cortex, which the
+    cingulate bundle needs; it is taken from the FreeSurfer segmentation (Methods, Brain segmentation), as
+    an assumption, since the paper does not say which segmentation gave it.
 - id: fig4-dgg-srlm-contrast
   statement: In the human hippocampus the granular layer of the dentate gyrus has a high intra-soma signal
     fraction, while the surrounding SRLM has a low intra-soma and a high intra-neurite signal fraction.
@@ -719,7 +776,8 @@ claims:
   depends_on:
   - human-highres-protocol
   criterion: The mean b=0 image, corrected for intensity bias and up-sampled to 0.12 mm, segmented with the
-    published network of ref. 28 (Methods, Cortical layer segmentation). The paper gives no accuracy and judges
+    published network of ref. 28 (Methods, Cortical layer segmentation). The Results print the
+    supragranular layers as "layer I-VI", read as I to IV since the infragranular ones are V and VI. The paper gives no accuracy and judges
     by eye (open detail O7). Reproduced when the network returns two continuous layers over the cortex whose
     border follows a change in the b=0 intensity. If the network is not public, a segmentation in the dataset
     is inspected and the deviation recorded.
@@ -763,9 +821,10 @@ claims:
   depends_on:
   - fig5-supra-infragranular-boundary
   criterion: Median supragranular soma fraction per region, fit as in fig4-dgg-srlm-contrast. The comparison is not
-    spelled out. Readings (a) lower than primary visual cortex; (b) lower than both primary visual and primary motor
-    cortex. Reproduced when one holds in each hemisphere tested; partially reproduced when in one of two. The spread
-    ("heterogeneous") is reported.
+    spelled out, but the sentence follows ones on both primary motor and primary visual cortex and begins "In
+    comparison". Readings (a) lower than primary visual cortex; (b) lower than both. Reading (b) contains (a) and is
+    the one the paragraph supports. Reproduced when (b) holds in each hemisphere tested; partially reproduced when
+    only (a) does, or (b) in one of two. The spread ("heterogeneous") is reported.
 - id: fig5-infragranular-lower
   statement: Infragranular layers tend to have a lower intra-soma signal fraction than supragranular layers in visual and
     especially motor cortex.
@@ -831,8 +890,10 @@ claims:
   statement: On synthetic data for the human high-resolution protocol, training with fewer samples of high extra-cellular
     and dot fractions improves the estimates of soma and neurite fractions and soma radius, for both SANDI and SANDIdot.
   source: Extended Data Fig. 5; Methods, Soma and neurite density imaging (SANDI), paragraph 3
-  quote: we constrained the training distributions to improve estimation accuracy for intra-soma and intra-neurite
-    fractions
+  inferred: Stated in the legend of Extended Data Fig. 5 in the supplement ("For both SANDI and SANDIdot, incorporating
+    prior information of low extra-cellular and dot signal fractions improved the estimation of the
+    intra-soma/intra-neurite signal fraction and soma radius"), with the numbers printed above its panels. The main
+    text gives only the aim, to improve the two fractions, and cites the figure.
   data: elsewhere
   where: DANDI dandiset 001278 (the paper gives no version); a simulation that needs only its protocol and SNR
   expected:
@@ -854,12 +915,31 @@ claims:
   - quantity: R, intra-soma fraction, SANDIdot, lower concentrations
     value: 0.83
     tolerance: 0.083
+  - quantity: R, soma radius, SANDIdot, uniform concentration
+    value: 0.7
+    tolerance: 0.07
+  - quantity: R, soma radius, SANDIdot, lower concentrations
+    value: 0.86
+    tolerance: 0.086
+  - quantity: R, intra-neurite fraction, SANDI, uniform concentration
+    value: 0.97
+    tolerance: 0.097
+  - quantity: R, intra-neurite fraction, SANDI, lower extra-cellular concentration
+    value: 0.98
+    tolerance: 0.098
+  - quantity: R, intra-neurite fraction, SANDIdot, uniform concentration
+    value: 0.84
+    tolerance: 0.084
+  - quantity: R, intra-neurite fraction, SANDIdot, lower concentrations
+    value: 0.94
+    tolerance: 0.094
   criterion: As for edfig6-mte-sandi-simulation, with the human priors and the four-shell protocol (TE 43 ms,
     delta/Delta 10.4/19.5 ms), for SANDI and SANDIdot, each trained with concentration 1.0 for every compartment and
     with 0.3 for the extra-cellular (and dot) one. Reproduced when R is higher under the lower concentration for soma
     fraction, neurite fraction and soma radius in both models and the values are within tolerance; partially reproduced
-    when the direction holds and some values are outside. Printed for the neurite fraction, R 0.97 to 0.98 (SANDI) and
-    0.84 to 0.94 (SANDIdot).
+    when the direction holds and some values are outside. The mean absolute errors are
+    reported against the printed ones, uniform then lower. SANDI, soma fraction 0.14 and 0.1, neurite fraction 0.03
+    and 0.03, radius 1.13 and 0.74 um. SANDIdot, 0.11 and 0.1, 0.08 and 0.06, 1.39 and 0.86 um.
 - id: human-dot-increases-noise
   statement: Including the dot compartment makes the microstructure maps of the human high-resolution data noisier.
   source: Methods, Soma and neurite density imaging (SANDI), paragraph 2
@@ -873,3 +953,27 @@ claims:
     Readings (a) the median posterior standard deviation of the soma and neurite fractions over gray matter; (b) the
     standard deviation of the fractions within a homogeneous gray matter region. Reproduced when both fractions are
     noisier with the dot compartment under both readings; partially reproduced when under one.
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header O2 (macaque-t2-wm-gm, human-t2-wm-gm). Removed the mode as a summary of T2; the histogram peaks of Extended Data Fig. 1C lie below the table's values for macaque white matter and both human tissues, so the table does not give modes.
+  - Header O3. Added that the spread of the training noise is not given, with the package's default (sigma_level in estimators_nn.jl), since it can change the simulated R and errors.
+  - Header, SANDI recipe. Added that the noise for MTE-SANDI is set at the shortest TE, as Methods, Multi-TE SANDI, paragraph 3 says.
+  - fig6-cerebellum-soma-fraction. The statement said "highest"; the paper says the map "highlighted the cerebellum". Restated; the criterion already names higher than elsewhere as a reading.
+  - fig6-motor-soma-radius. Reading (b), larger than frontal cortex, is contained in (a), so accepting any reading made (a) void. (b) alone now gives partially reproduced.
+  - fig6-consistent-across-macaques. Named the other meaning of "consistent variabilities", the spread within each ROI, as reported and not deciding.
+  - human-highres-snr, human-multidim-snr. Added the values of the text and of Extended Data Table 1 to expected (10%); they stood only in the criteria.
+  - human-hippocampal-tracts. The manual annotation cited for the ROIs has no entorhinal cortex (Methods, Hippocampal subfield annotation); its source is now named as an assumption.
+  - fig5-supra-infragranular-boundary. Noted that the Results print the supragranular layers as I-VI, read as I to IV.
+  - fig5-prefrontal-supragranular-lower. Reading (a) is contained in (b), so accepting either made (b) void. The paragraph compares with both motor and visual cortex, so (b) now decides and (a) alone is partial.
+  - edfig5-prior-concentration-simulation. The quote gave the aim for two fractions and not the finding, which is in the supplement legend; replaced by an inferred note. Added the printed R of the soma radius (SANDIdot) and of the neurite fraction (both models) to expected, as the criterion judges them, and the printed errors to the criterion.
+  - Open. The main-text PDF is not under paper/, so Figures 1 to 6 could not be seen. The boxplots of Fig. 6b, the regions and direction of Fig. 6e and the distributions of Fig. 4 were not checked, and claims on them rest on text and legends.
+  - Open. The paper's text (about 25) and Extended Data Table 1 (35.2 and 23.4, mean 29.3) disagree on the human high-resolution SNR; both are kept as readings.
+  - Open. The symbol of the diffusivity fixed to 0.6 um2/ms is lost in the text; the reading in O4 agrees with the package default and with Extended Data Fig. 5 and 6 and is not proved by the paper.
+  - Open. The topographic rules of macaque-internal-capsule-topography are in ref. 24 and not in the paper, so that half of the statement is reported and not judged.
+  - Open. Several criteria use this file's own rules where the paper judges by eye or gives no measure (every macaque in the Fig. 6 claims, three of five parameters in fig6-consistent-across-macaques, the posterior standard deviation in the axon diameter claims, the gray matter regions in fig4-alveus-fimbria-neurite). An outcome that turns on one rests on an assumption.
+  - Open. The Methods sentence that the dot compartment "did not affect estimation accuracy" for datasets with more b-values has no claim; the paper shows no data or measure for it.
+  - Checked, unchanged. Every quote, protocol value and SNR value against the text and Extended Data Fig. 1 and Tables 1 and 2; the printed R and errors of Extended Data Fig. 5 and 6; the statements on Microstructure.jl against the cited commit (SNR, normalization, model defaults, network and training defaults, SANDI and MCMC guides). The repositories under github.com/lincbrain were not read again.
