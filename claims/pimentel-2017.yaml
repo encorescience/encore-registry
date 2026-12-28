@@ -42,7 +42,8 @@
 # Signal quality index (Section III-A)
 #   S1 SQI = F1 x K, and windows with SQI below 0.9 are discarded for every method.
 #   S2 F1 is the F1-score of the agreement of two beat detectors, Li et al. 2010 (reference 18) and
-#      Zong et al. 2003 (reference 19), beats coincident within a 150 ms window. Open: (a) at most 150
+#      Zong et al. 2003 (reference 19), beats coincident within a 150 ms window. The paper takes the
+#      measure from Pimentel et al. 2015 (reference 34), not read here. Open: (a) at most 150
 #      ms apart; (b) within 75 ms either side. Open: which point of the beat is matched, as
 #      reference 19 marks onsets and reference 18 peaks and troughs: (a) troughs with
 #      onsets; (b) each detector's following peak.
@@ -53,7 +54,8 @@
 #   S4 the index is computed for each window on its own (Section VI, "each single window").
 # Proposed method (Sections II-A, III-A and III-B)
 #   A1 beats by the segmentation of Li et al. 2010 (reference 18).
-#   A2 RIAV is peak minus trough of consecutive pairs, at the peak's time; RIFV is the time between
+#   A2 RIAV is peak minus trough of consecutive pairs, at the peak's time (Figure 2(a) draws each
+#      trough with the peak that follows it); RIFV is the time between
 #      successive peaks, at the first peak's time. RIIV: the paper disagrees with itself. (a) The PPG
 #      peaks, as the text of Section II-A says and Figure 2(a) draws; (b) the troughs, as the
 #      formula in Section II-A has it.
@@ -61,9 +63,11 @@
 #      variance within the window (Section III-A, Figure 2).
 #   A4 AR models by Burg's algorithm, every order from 2 to 19, for each of the three signals.
 #   A5 amplitude spectrum |H| of each model. Open: its scale, which matters as the median is taken
-#      across signals. (a) H = 1/(1 - sum of a_k z^-k), with no noise term, as Section III-B
-#      writes it; (b) the AR spectrum scaled by the model's estimated noise variance, the usual
-#      AR spectral estimate.
+#      across signals. (a) |H| times the square root of the model's estimated noise variance, the
+#      usual AR amplitude spectrum; (b) H = 1/(1 - sum of a_k z^-k), with no noise term, as
+#      Section III-B writes it. Figure 2(e) to 2(g) supports (a). The log of |H| in (b) averages
+#      to zero from 0 to 2 Hz, so every curve must exceed 1 somewhere, but the low-order curves
+#      drawn, with their one peak near 18 breaths per minute, stay far below 1.
 #   A6 the median of the 54 spectra (3 signals by 18 orders) at each frequency; the RR is
 #      the peak of maximum amplitude. The number of frequencies is not given: a standard choice, fine
 #      enough not to matter (0.1 breaths per minute or finer).
@@ -75,7 +79,9 @@
 #      segmentation algorithm"). K2 for each, the RR is the largest FFT peak within the range. Open: FFT
 #      length and taper: (a) zero-padded, no taper; (b) no padding, no taper (Section
 #      IV-B says the windows "did not need zero padding"). K3 the mean of the three, discarded when their standard deviation
-#      exceeds 4 breaths per minute.
+#      exceeds 4 breaths per minute. Open: (a) the
+#      sample standard deviation (divisor 2); (b) the population one (divisor 3), which
+#      discards fewer windows.
 # Fleming (2007) (Sections II-B and VI)
 #   F1 one respiratory signal, "which corresponds to the RIIV component" (Results, last
 #      paragraph). Open: (a) the PPG low-pass or band-pass filtered to remove the cardiac component,
@@ -103,7 +109,8 @@
 #
 # Tolerances. Errors and percentages take 10% of the printed value. Table I's quartiles and SDs
 # describe the spread over recordings, not the uncertainty of the median or mean, and the
-# method is deterministic on the same recordings, so they are not used as tolerances.
+# method is deterministic on the same recordings, so they are not used as tolerances. Where 10% is
+# less than half the last printed digit (the quartile 0.3), the tolerance is that half digit, 0.05.
 #
 # Not made claims: the processing time (1.6 s for a recording), which depends on the authors' computer, and
 # the dataset's demographics above, which are description.
@@ -175,7 +182,8 @@ claims:
   criterion: >-
     The value is the mean over the 53 recordings of the percentage of windows retained
     (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
-    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open, though
+    Section IV-B speaks of "the number of valid windows retained by our SQI". Readings are
     (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
     among windows with a valid reference; (c) all windows of the recording, retained only
     when both SQI and reference are valid. Reproduced when both values are within tolerance
@@ -206,7 +214,8 @@ claims:
   criterion: >-
     The value is the mean over the 53 recordings of the percentage of windows retained
     (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
-    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open, though
+    Section IV-B speaks of "the number of valid windows retained by our SQI". Readings are
     (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
     among windows with a valid reference; (c) all windows of the recording, retained only
     when both SQI and reference are valid. A window is further discarded when the standard
@@ -549,15 +558,16 @@ claims:
   criterion: >-
     For each of the five methods, the per-record MAE at 64 s against 32 s. The paper gives
     no test and does not say which summary shows the trend. Readings from Figure 3, which
-    plots them, are (a) the median and (b) the mean over recordings. Reproduced when all
-    five methods have the lower error at 64 s under either reading. Partially reproduced
-    when three or four do. Not reproduced otherwise. The paper's own Table I has one
-    exception on this dataset, the median of Fleming (2007), 5.2 at 32 s and 5.5 at 64 s.
-    The size of each change is reported.
+    plots them, are (a) the median and (b) the mean over recordings. Reproduced when at
+    least four of the five methods have the lower error at 64 s under either reading, as
+    four medians do in the paper's own Table I (the exception is Fleming (2007), 5.2 at 32 s
+    and 5.5 at 64 s), and the text says "in general" and "a trend". Partially reproduced
+    when three do. Not reproduced otherwise. In Figure 3(b) the means of Karlen (2013) and
+    Fleming (2007) are about the same at both sizes. The size of each change is reported.
 - id: bidmc-karlen-larger-error
   statement: >-
-    Discarding windows whose three estimates disagree (Karlen 2013) does not improve
-    accuracy on the BIDMC dataset, where it gives larger errors than the proposed method.
+    Discarding windows whose three estimates disagree (Karlen 2013) may not improve
+    accuracy, as on the BIDMC dataset it gives larger errors than the proposed method.
   source: >-
     Discussion, paragraph on Karlen et al., last sentence; Figure 3(b), Table I
   quote: >-
@@ -606,7 +616,7 @@ claims:
   - bidmc-proposed-mae-32s
   criterion: >-
     Windows of 32 s with SQI of at least 0.9 and a valid reference of 12 to 25 breaths per
-    minute; the error is the estimate minus the reference, as plotted in Figure 4(b). The
+    minute; the error is the estimate minus the reference (Figure 4(b) plots one against the other). The
     paper gives no threshold or proportion, so both are set here. A window is underestimated
     when the estimate is more than 2 breaths per minute below the reference, 2 being the
     agreement the paper asks of its annotators (Section IV-A), and overestimated when more
@@ -628,7 +638,8 @@ claims:
   depends_on:
   - bidmc-proposed-underestimates
   criterion: >-
-    The paper offers this as an explanation, without a test. What its text allows to be
+    The paper offers this as an explanation, without a test (the Discussion says "is caused
+    by", the Results only "may be caused by"). What its text allows to be
     checked is whether the wrong estimates lie at the frequencies it names (about 0.12 Hz,
     7.2 per minute, and about 0.05 Hz, 3 per minute). Among the underestimated windows of
     bidmc-proposed-underestimates, the share with an estimate of at most 0.15 Hz (9 per
@@ -708,7 +719,8 @@ claims:
   criterion: >-
     The value is the mean over the 42 recordings of the percentage of windows retained
     (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
-    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open, though
+    Section IV-B speaks of "the number of valid windows retained by our SQI". Readings are
     (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
     among windows in which the reference has at least two breaths. Reproduced when both
     values are within tolerance under a denominator reading.
@@ -739,7 +751,8 @@ claims:
   criterion: >-
     The value is the mean over the 42 recordings of the percentage of windows retained
     (Table I caption, "per record"), windows every 3 s for 32 s and every 6 s for 64 s
-    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open. Readings are
+    (Section IV-B). SQI as in the header (S1 to S4). The denominator is open, though
+    Section IV-B speaks of "the number of valid windows retained by our SQI". Readings are
     (a) all windows of the recording, those with SQI of at least 0.9 retained; (b) the same
     among windows in which the reference has at least two breaths. A window is further
     discarded when the standard deviation of the three FFT estimates exceeds 4 breaths per
@@ -770,7 +783,7 @@ claims:
     unit: breaths per minute
   - quantity: proposed method, CapnoBase, 32 s, 25th percentile of per-record MAE
     value: 0.3
-    tolerance: 0.03
+    tolerance: 0.05
     unit: breaths per minute
   - quantity: proposed method, CapnoBase, 32 s, 75th percentile of per-record MAE
     value: 3.3
@@ -804,7 +817,7 @@ claims:
     unit: breaths per minute
   - quantity: proposed method, CapnoBase, 64 s, 25th percentile of per-record MAE
     value: 0.3
-    tolerance: 0.03
+    tolerance: 0.05
     unit: breaths per minute
   - quantity: proposed method, CapnoBase, 64 s, 75th percentile of per-record MAE
     value: 3.4
@@ -884,8 +897,10 @@ claims:
     unit: breaths per minute
   criterion: >-
     Per-record MAE (equation 2) of each method over the windows it gives an estimate for,
-    among those with SQI of at least 0.9 and a valid reference (Section IV-B), and its
-    median over recordings. The four methods are as in the header (K, F, L and N), with the
+    among those with SQI of at least 0.9 (Section IV-B), and its median over recordings. The
+    reference is 60 over the average time between consecutive breaths annotated on the
+    capnogram (Section IV-A); it has one annotator, so the agreement rule of BIDMC does not
+    apply. The four methods are as in the header (K, F, L and N), with the
     rule there for their open details. Reproduced when all four medians are within
     tolerance. Partially reproduced when two or three are. Not reproduced otherwise. The
     tolerance is 10% (header, Tolerances). The table's differences from the proposed method
@@ -960,8 +975,10 @@ claims:
     unit: breaths per minute
   criterion: >-
     Per-record MAE (equation 2) of each method over the windows it gives an estimate for,
-    among those with SQI of at least 0.9 and a valid reference (Section IV-B), and its
-    median over recordings. The four methods are as in the header (K, F, L and N), with the
+    among those with SQI of at least 0.9 (Section IV-B), and its median over recordings. The
+    reference is 60 over the average time between consecutive breaths annotated on the
+    capnogram (Section IV-A); it has one annotator, so the agreement rule of BIDMC does not
+    apply. The four methods are as in the header (K, F, L and N), with the
     rule there for their open details. Reproduced when all four medians are within
     tolerance. Partially reproduced when two or three are. Not reproduced otherwise. The
     tolerance is 10% (header, Tolerances). The table's differences from the proposed method
@@ -1143,11 +1160,11 @@ claims:
   criterion: >-
     For each of the five methods, the per-record MAE at 64 s against 32 s. The paper gives
     no test and does not say which summary shows the trend. Readings from Figure 3, which
-    plots them, are (a) the median and (b) the mean over recordings. Reproduced when all
-    five methods have the lower error at 64 s under either reading. Partially reproduced
-    when three or four do. Not reproduced otherwise. The paper's own Table I has one
-    exception on this dataset, the median of the proposed method, 1.5 at 32 s and 1.9 at 64
-    s. The size of each change is reported.
+    plots them, are (a) the median and (b) the mean over recordings. Reproduced when at
+    least four of the five methods have the lower error at 64 s under either reading, as
+    four medians do in the paper's own Table I (the exception is the proposed method, 1.5 at
+    32 s and 1.9 at 64 s), and the text says "in general" and "a trend". Partially
+    reproduced when three do. Not reproduced otherwise. The size of each change is reported.
 - id: capnobase-reference-rr-range
   statement: >-
     Most CapnoBase windows have reference respiratory rates of about 10 to 20 breaths per
@@ -1242,3 +1259,26 @@ claims:
     0.05 or more at both sizes, not reproduced when it is below at either. The two medians
     are given either way. The outcome rests on the assumption that this is the supplement's
     test.
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header A5. The order of the two readings of the spectrum's scale is swapped, so that the spectrum scaled by the noise term is the main one. Figure 2(e) to 2(g) cannot come from the unscaled H, whose log averages to zero over 0 to 2 Hz, as the low-order curves drawn stay far below 1. The formula as printed in Section III-B is kept as the second reading.
+  - Header S2. Added that the beat agreement measure is taken from reference 34 (Section III-A), which the file did not name.
+  - Header A2. Added that Figure 2(a) pairs each trough with the peak that follows it; the text says only consecutive.
+  - Header K3. Added the two readings of the standard deviation of three estimates (divisor 2 or 3). The paper does not say which, and it changes which windows pass the limit of 4 breaths per minute.
+  - Header Tolerances, capnobase-proposed-mae-32s, capnobase-proposed-mae-64s. The tolerance of the 25th percentile 0.3 was 0.03, finer than the printed digit; now 0.05, with the reason in the header.
+  - bidmc-larger-window-trend, capnobase-larger-window-trend. The criterion asked for all five methods, which the medians of the paper's own Table I do not meet (four of five on each dataset). It now asks for at least four, as the text says "in general" and "a trend", and partial is three.
+  - bidmc-karlen-larger-error. The statement said that discarding does not improve accuracy; the Discussion says it "may not". Reworded.
+  - bidmc-proposed-underestimates. The criterion said that Figure 4(b) plots the error; it plots the estimate against the reference. Reworded.
+  - bidmc-underestimation-low-frequency. Added that the Results say only "may be caused by", where the Discussion says "is caused by".
+  - capnobase-comparators-mae-32s, capnobase-comparators-mae-64s. The criterion asked for a valid reference, a rule of the BIDMC dataset with its two annotators (Section IV-A). It now gives the CapnoBase reference, which has one annotator.
+  - bidmc-proposed-retention, bidmc-karlen-retention, capnobase-proposed-retention, capnobase-karlen-retention. Added the sentence of Section IV-B on windows retained by the SQI, which bears on the open denominator.
+  - Open. The supplement is not under paper/, so the test, dataset and numbers of controlled-vs-spontaneous-no-difference are not known; its criterion rests on an assumption and says so.
+  - Open. The paper does not say whether the post-hoc p-values are printed after Bonferroni correction; the corrected field follows the Methods, and the criteria name both readings.
+  - Open. The flat-line threshold, the filter of Fleming (2007) and the automation of Nilsson (2000) are not in the paper; the header names readings.
+  - Open. With the 10% rule, the tolerances of the proposed method's retention (94 and 92) also accept 100%, so those claims cannot fail for keeping too many windows.
+  - Open. The thresholds and tests of bidmc-proposed-underestimates, bidmc-underestimation-low-frequency, bidmc-spectrum-magnitude-weights-noise and capnobase-largest-errors-low-rr are set in this file, as the paper gives none; each criterion says so.
+  - Open. The header's notes on the RRest toolbox and the Borealis record come from outside the paper and were not checked again; no criterion takes a method from RRest.
