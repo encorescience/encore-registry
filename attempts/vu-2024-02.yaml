@@ -564,6 +564,34 @@ findings:
   statement: The deposit has no fiber positions for OptoD1_10. The code loads D1_2_coronal_reg_manually_adjusted_fibers.mat,
     which is not in the archives, so the location of the effective fiber of this mouse (13) in Figure 7F cannot be checked.
     Can the table be shared?
+- kind: metadata_error
+  statement: The files give the indicator of UG21 as tdTomato. Its 3 sessions of 2023-03-21 and its stimulated fibers 12, 18 and
+    24 are those of the paper's rDAm3.0 mouse without opsin (Figure S7A), as the folders of the Zenodo deposit name them, so
+    the label is probably wrong. The files cannot show which indicator was expressed. Can the lab confirm it?
+  severity: major
+  found: on_prompt
+  versions:
+  - 0.241023.2011
+  - 0.261211.1238
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-5
+- kind: metadata_insufficient
+  statement: The archive's summary of the dandiset gives the approach as "microscopy approach; cell population imaging" and lists
+    only names of NWB types as variables measured (OpticalChannel, ProcessingModule, PlaneSegmentation, OnePhotonSeries, ImagingPlane).
+    Nothing in it says that the files hold multi-fiber photometry, treadmill velocity and behavioural events.
+  severity: minor
+  found: on_prompt
+  versions:
+  - 0.241023.2011
+  - 0.261211.1238
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-13
+- kind: code_mismatch
+  statement: The legend of Figure 1C describes 23 example fibers of a 93-fiber array. The code of the figure (Fig01/C, plot_data.m)
+    plots 33 fibers of mouse 842, whose recording has 82.
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-12
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -928,3 +956,151 @@ verifications:
       matches the legend's trial numbers to the fibers of both mice. Removed seed_sensitive, since the test that decides
       gives the same answer under all five seeds. Corrected finding 21, and added the omitted sentence to the round-1
       reason.
+reconciliation:
+  earlier: vu-2024-01
+  date: '2026-12-28'
+  blind: true
+  findings:
+  - finding: 1
+    status: fixed
+    note: earlier_findings.ipynb finds OptogeneticStimulation events (5 to 9) and exactly one fiber flagged as stimulated
+      in all 58 sessions of Opto2, Opto4, Opto9 and UG21.
+  - finding: 2
+    status: partly_fixed
+    now: 1
+    note: Finding 1 reports the same 44 tones of DL18, all labelled Tone, of which the paper used 14. The part on the tone
+      times is fixed, as the event descriptions now say that they are trigger times and that the paper's code moves them later
+      by 11 frames at 30 Hz (earlier_findings.ipynb).
+  - finding: 3
+    status: fixed
+    note: All 28 DL15 sessions with more than 25 rewards now hold a signal that separates the unpredicted rewards, VirmenPhase
+      in 17 and Tone1 and Tone2 events in 11 (earlier_findings.ipynb).
+  - finding: 4
+    status: partly_fixed
+    now: 4
+    note: The included column is now described, in all 117 files, as marking the fibers the lab included, those within the
+      striatum (earlier_findings.ipynb). Finding 4 reports the part that remains, the two Caudoputamen fibers of Opto2 that
+      are not flagged and would make 24.
+  - finding: 5
+    status: still_present
+    now: 22
+    note: The indicator of UG21 is still tdTomato in its 3 sessions. The deposit's folders for Figure S7A name fibers 12,
+      18 and 24 on 2023-03-21, as in these sessions (earlier_findings.ipynb).
+  - finding: 6
+    status: fixed
+    note: Every photometry series of DL31 and DL32 now stores timestamps, within 2 ms of the behaviour at 415 nm and 30 ms
+      at 470 nm, and no photometry series in the dandiset has a regular rate (earlier_findings.ipynb). Finding 6 is a different
+      problem, the event times at the 415 nm frames.
+  - finding: 7
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same missing recordings of Figures 3, 7 and S5A to D and where they are; it does not list
+      the CT scans and the histology. The 12 sessions of Opto9 are in finding 4.
+  - finding: 8
+    status: still_present
+    now: 13
+    note: Finding 13 reports that the planned positions (calib files read by planned_v_actual.m) are in neither deposit, and
+      that they could be read from Figure S3B for 7 mice.
+  - finding: 9
+    status: still_present
+    now: 19
+    note: Finding 19 reports the same p < 1e-6 that assumes independent frames, with a chance rate of 2.3% for an increase
+      against the earlier 0.024.
+  - finding: 10
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same 1-based index in the latency code, with 220.5, 308.8 and 425.4 ms when the extra frame
+      is counted.
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same unshifted negative lags in sal_stim_iti_acc_cc.m.
+  - finding: 12
+    status: still_present
+    now: 24
+    note: The code of Figure 1C still plots 33 fibers of mouse 842, whose recording has 82, against 23 of 93 in the legend
+      (earlier_findings.ipynb).
+  - finding: 13
+    status: still_present
+    now: 23
+    note: The summary of version 0.261211.1238 still gives "microscopy approach; cell population imaging" and only NWB type
+      names as variables (earlier_findings.ipynb).
+  outcomes:
+  - claim: fig1d-chronic-reward-stability
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The earlier criterion used only sessions with 25 rewards or fewer, which end in week 8, and this attempt also had
+      partially reproduced under it. The amended criterion adds the larger sessions by the code's rule and tests weeks 5 to
+      12, where the medians are 0.90 to 1.25. It could be applied only because version 0.261211.1238 added the task phase
+      and cue tones; week 13, at 1.39, is outside the band and does not count.
+    supports: reproduced
+    confidence: high
+  - claim: figs5-isosbestic-no-pattern
+    earlier: partially_reproduced
+    cause: error
+    error_in: this
+    note: The criterion asks for the GLM of the code at 18 Hz, which has 9 splines (run_sal_stim_glm_470_415.m, a knot every
+      3 frames), but spline_basis in microfiber.py always gives 13, the number of the 30 Hz code, and the record does not
+      say so. With 9 splines this attempt's light ratio is 0.486 and not 0.550, below the half the criterion asks, and the
+      tone's 0.645 and not 0.717, still above it (earlier_findings.ipynb); vu-2024-01 had 0.49 and 0.68 with 9 and 0.55 and
+      0.70 with 13. The header of the claims file gives 13 splines for Figure S5 too, which may have led to it.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: figs6cd-gradients-individual-mice
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: The light count turns on DL21 alone. The cell claim:figs6cd-gradients-individual-mice of the earlier notebook rounds
+      each rho to 3 decimals before counting those below 0, and its code, run again with its seed and version, gives DL21
+      -0.0003, which rounds to 0 and is not counted, so 4 of 7 and not 5. This attempt has -0.02. DL21 has no gradient in
+      either, and with seven other seeds the earlier code gives -0.053 to +0.012, so the count of 5 is the smallest margin.
+    supports: reproduced
+    confidence: high
+  - claim: figs1-no-tissue-damage
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt used
+      the deposit's neuron densities (density_compiled.mat) without counting neurons again, and the paper's test holds at
+      all 41 depths, though that test could not find a reduction below the tips.
+    confidence: high
+  - claim: figs3-targeting-errors
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked the claim because the planned positions are in neither deposit. This attempt read them
+      from the drawing of Figure S3B and took the implanted ones from the deposit's fiber tables, and all three parts of the
+      criterion hold for 541 fibers. The claim gained its criterion in between, but this attempt had reproduced it on an assumption
+      before that.
+    supports: reproduced
+    confidence: high
+  - claim: fig3-freely-moving-signals
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt tested
+      the dopamine part on the recording in Fig03.zip, under a rule it assumed, and could not test the calcium part, whose
+      recordings are in neither deposit.
+    confidence: high
+  - claim: fig7d-ventral-not-dorsal-jaw
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt ran the
+      code's test on Fig07.zip and finds the interaction (p = 1.0e-06), the ventral effect (p = 2.8e-06) and no dorsal one
+      (p = 0.45).
+    supports: reproduced
+    confidence: high
+  - claim: fig7ef-single-ventral-fiber
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt finds
+      exactly one fiber at p < 0.01 in two of three mice and p = 0.0105 in the third. Whether the threshold is 0.01 or the
+      0.05 of the legend of Figure S7B is still asked in questions/vu-2024.yaml.
+    confidence: high
+  protocol: The earlier attempt was made under pilot-7 and this one under pilot-20. docs/pilot-notes.md describes pilot-8,
+    9, 10, 12, 13 and 14 and has no heading after that; the later changes are read from docs/protocol.md. pilot-8 added quotes
+    and statistics to the claims file. pilot-9 and pilot-10 require the full text and let a reader answer questions on the
+    claims file; the answers to this attempt's questions changed four claims, and through that the outcome of fig1d-chronic-reward-stability.
+    pilot-12 made this attempt blind and moved the comparison into this block. pilot-13 (an hour a notebook) and pilot-14
+    (records filed by paper) changed no outcome. The present protocol also takes seeds from the claim and repeats a result
+    under five of them, which showed that the first p of fig7ef-single-ventral-fiber was below 0.01 by chance. Findings are
+    now rated by severity (pilot-18) and tied to a cell and versions (pilot-19), and passed checks are not recorded (pilot-20).
+    Claims on data in another archive were already to be tested under pilot-7, so no change of protocol explains the four
+    that the earlier attempt left untried.

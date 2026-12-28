@@ -55,6 +55,8 @@ paper's method.
 - `zenodo_vu_2024.ipynb`: the dandiset against the paper's published results, and the claims on histology, targeting
   errors and freely moving mice. About 5 minutes.
 - `jaw_vu_2024.ipynb`: the claims on jaw movements. About 5 minutes, most of it reading from Zenodo.
+- `earlier_findings.ipynb`: the findings of the earlier attempt vu-2024-01 that this one did not report in full, checked on
+  this version, and a check of why one outcome differs. About 2 minutes. Written by the reconciliation of the two attempts.
 - `microfiber.py`: loading of the dandiset, the GLM of the salient stimuli with its null, latencies, and stimulation responses.
 - `zenodo.py`: reads single files, and MATLAB tables, out of the archives of the Zenodo deposit.
 - `jaw.py`: the jaw measures of the paper's code.
