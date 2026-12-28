@@ -661,6 +661,64 @@ findings:
   severity: major
   notebook: reproduce_mantas_2024.ipynb
   output: finding-video-frames
+- kind: metadata_error
+  found: on_prompt
+  statement: 87 of the 161 open field files are named ses-tmaze and have a session_id that starts
+    with tmaze, as the 168 arrow maze files do. Their session_description says that they are open
+    field sessions and that the prefix of the session ID does not indicate the task.
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-3
+- kind: metadata_insufficient
+  found: on_prompt
+  statement: The group names in general/session_metadata differ between experiments. Controls are
+    ctrl, arch_ctrl, asc_acid, asc.acid, asc.acid_ts, TS_AA, Ctrl 10-11 wks or Ctrl 15-18 wks. The
+    79 water drop and evoked-release files have no cohort.
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4
+- kind: metadata_error
+  found: on_prompt
+  statement: Two mice have different groups in the experiments on Anxa1-TeTx mice. Mouse 730156 is
+    a TeTx mouse in the open field (21 September 2023) and a control in the arrow maze (6 to 9 October
+    2023). Mouse 779575 is a control in the open field and the arrow maze (27 February to 6 March
+    2024) and a TeTx mouse in reaching (16 April 2024). The other 25 mice that were in more than one
+    of these experiments have the same group in each. The files do not say which label is right.
+  severity: major
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-5
+- kind: metadata_insufficient
+  found: on_prompt
+  statement: The 30 Hz z-scored photometry of the 31 open field recordings (FiberPhotometrySeriesZScored)
+    is smoothed and shifted, and its description says neither. It correlates at 0.416 to 0.918 with
+    the dF/F at the same times and at 0.859 to 0.967 with a 0.2 s running mean of the dF/F 0.05 to
+    0.1 s earlier. Its first 7 or 8 samples are equal in every recording, and its last 8 in 24 of
+    31.
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-8
+- kind: other
+  about: data
+  found: on_prompt
+  statement: The dandiset holds experiments that are not in the preprint, and neither the files nor
+    the dandiset's description says which they are. They are the cohorts oft_6ohda_tailStriatum (17
+    files), tmaze_6ohda (56), reaching_test_6ohda_ts (28) and oft_anti_anxa1 (4), and 26 files of
+    8 mice in reaching_test_anxa1_arch that were recorded after the preprint and have the same cohort
+    and group names as the 29 recorded before it.
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-10
+- kind: metadata_error
+  found: on_prompt
+  statement: The 59 water drop photometry files describe another task. They are named ses-reaching-test,
+    their session_description opens with a forelimb reaching-for-water session and their experiment_description
+    gives the reaching task, and none mentions water consumption. Only the dandiset's description
+    says that names with a reaching_test prefix include the water consumption sessions. The archive's
+    variableMeasured lists only ProcessingModule and BehavioralTimeSeries, though 110 files hold fiber
+    photometry.
+  severity: major
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-13
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -1277,3 +1335,158 @@ verifications:
     reason: Shown for all eight sessions. Major. Pose and video are on different clocks, but the frame
       counts show it.
     response: No change.
+reconciliation:
+  earlier: mantas-2024-01
+  date: 2026-12-28
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same missing nosepoke tasks, histology, counts, images and RT-qPCR
+      values, and finding 20 the missing cMfn2KO counts in GSE282753.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same, the 168 arrow maze files hold pose only, without end-zone entries,
+      trials, rewards or zone positions.
+  - finding: 3
+    status: partly_fixed
+    now: 22
+    note: Checked in earlier_findings.ipynb, 87 of 161 open field files are still named ses-tmaze
+      with a tmaze session_id. All 87 now say in session_description that the prefix does not indicate
+      the task.
+  - finding: 4
+    status: partly_fixed
+    now: 23
+    note: Checked in earlier_findings.ipynb, general/session_metadata now gives the group in all 525
+      files, the cohort in 446, the day in 285 and the light condition in 55. The names of the groups
+      still differ between experiments.
+  - finding: 5
+    status: partly_fixed
+    now: 4
+    note: Checked in earlier_findings.ipynb, each of the 181 mice now has one genotype in all its
+      files, and 687662 is Anxa1-Flp throughout. The four evoked-release mice among those named are
+      WT although their opsin needs Flp (finding 4), and 779575 still has two groups, as does 730156,
+      which the earlier attempt did not name (finding 24, added on prompt).
+  - finding: 6
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same, one labelling with 42 clusters (0 to 41), no categories and
+      no mapping to the paper's 37 motifs.
+  - finding: 7
+    status: fixed
+    note: Checked in earlier_findings.ipynb, the labels now start at 0.5 s in all 161 files, where
+      the file read from version 0.261020.1002 has the same labels starting at 0 s. The shift at which
+      they explain speed best has a median of 18 frames by array position and 3 frames on the files'
+      time axis.
+  - finding: 8
+    status: still_present
+    now: 25
+    note: Checked in earlier_findings.ipynb, the z-scored series matches a smoothed dF/F 0.1 s earlier
+      in 29 of 31 recordings and 0.05 s earlier in 2, its first 7 or 8 samples are equal, and its
+      description mentions neither.
+  - finding: 9
+    status: partly_fixed
+    now: 8
+    note: The four arrow maze sessions of control 720084 were added, which gives the legend's 18 controls
+      (earlier_findings.ipynb). Finding 8 reports that the photometry counts still differ, with 16,
+      7, 21 and 15 water drop recordings against 10, 4, 13 and 11 and 6 open field DAT recordings
+      against 7.
+  - finding: 10
+    status: partly_fixed
+    now: 26
+    note: Checked in earlier_findings.ipynb, the cohorts are now a field of the files and are named
+      in the dandiset's description. Neither says which are not in the preprint, and the 26 Arch files
+      recorded after it have the same cohort name as the earlier ones.
+  - finding: 11
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same label, on_after_first_reach, on the day 1 sessions of all 17
+      Arch cohort mice.
+  - finding: 12
+    status: partly_fixed
+    now: 5
+    note: The descriptions of the 23 GCaMP water drop files now say that axonal activity was recorded
+      in the dorsal caudoputamen (earlier_findings.ipynb). Finding 5 reports that the evoked-release
+      sessions are still described as self-stimulation while the trains follow a fixed schedule.
+  - finding: 13
+    status: partly_fixed
+    now: 27
+    note: Checked in earlier_findings.ipynb, variableMeasured is unchanged and the 59 water drop files
+      still describe a reaching task. The dandiset's description now says that names with a reaching_test
+      prefix include the water consumption sessions.
+  - finding: 14
+    status: still_present
+    now: 7
+    note: Finding 7 reports seven open field sessions whose photometry and video differ in length.
+      They are the seven recordings with 2.9 to 11.9 min of photometry.
+  outcomes:
+  - claim: fig3e-dlight-dcp-ccp-reward
+    earlier: not_reproduced
+    cause: label
+    confidence: high
+    note: Both attempts used 21 dLight-dCP and 15 dLight-cCP recordings and found the dCP half met
+      in none of eight readings (ANOVA p = 0.21 to 0.76 earlier, 0.2729 to 0.6452 now) and the cCP
+      half in some (5 of 8 earlier, 2 of 8 now, as the baselines of the second z-score differ; with
+      1 s windows, correct touches and the session z-score, second against first window p = 0.041
+      and 0.0445). The earlier attempt called this not reproduced because the dCP half is the point
+      of the claim, and this one partially reproduced because one half holds.
+  - claim: fig4b-speed-correlation-dcp
+    earlier: not_reproduced
+    cause: label
+    confidence: high
+    note: In both attempts dLight-dCP passes against permuted samples (p = 0.010 earlier, 0.0192 to
+      0.0292 now) and Anxa1 does not (p = 0.080 earlier, 0.1496 to 0.1672 now), with 9 of 10 Anxa1
+      recordings positive. The mean r differs (Anxa1 0.066 and 0.041, dLight-dCP 0.067 and 0.045)
+      because the earlier attempt used the deposited z-scored trace, which is smoothed, and this one
+      the dF/F. The earlier attempt counted a failure of Anxa1, the subject of the claim, as not reproduced,
+      and this one counted one group of two as partial.
+  - claim: fig6c-maze-locomotion
+    earlier: not_reproduced
+    cause: label
+    confidence: medium
+    note: With the tail base and low-confidence positions interpolated, both attempts find a group
+      effect (F = 4.98, p = 0.035 with 17 controls earlier; F = 6.45, p = 0.0174 with 18 now) and
+      no day 4 difference (p = 0.0817 now, and at least 0.11 in every earlier reading), which the
+      earlier attempt called not reproduced and this one partially reproduced. The added control 720084
+      is not the reason, as the earlier code on this version's 28 mice gives F = 5.70, p = 0.0246
+      and day 4 p = 0.157. The earlier attempt also weighed three readings without this effect (raw
+      tail base p = 0.75; mean of six points p = 0.021 with TeTx mice faster, and 0.44), which keep
+      tracking jumps that this attempt leaves out.
+  - claim: fig6d-maze-preference-learning
+    earlier: blocked
+    cause: reading
+    confidence: high
+    note: The files hold pose and no end-zone entries in both versions. The earlier attempt blocked
+      the claim as data_missing, and this one rebuilt the entries from the tracked position and found
+      every part but the interaction (p = 0.0916 to 0.1560). The added control 720084 does not decide
+      it, as without this mouse the same code gives an interaction p of 0.0845 to 0.1322 and the other
+      parts hold.
+    choice: Whether end-zone entries may be rebuilt from the tracked position when the entries Bonsai
+      logged are not deposited; the earlier attempt judged that they may not, and this one used discs
+      of 60, 90 and 120 px around the ends of the corridors.
+  - claim: fig6d-maze-efficiency
+    earlier: blocked
+    cause: reading
+    confidence: high
+    note: The earlier attempt blocked the claim because no rewards are in the files, and this one
+      inferred the rewards from entries rebuilt from pose, with an interaction p of 0.0355 in its
+      main reading. The result is fragile, as 17 of 36 variants meet the whole criterion, and without
+      the added control 720084 the main reading gives p = 0.0487.
+    choice: Whether the rewards received may be inferred from end-zone entries rebuilt from the tracked
+      position; the earlier attempt judged that they may not, and this one counted every drop, central
+      ones included, over the distance of the tail base.
+  protocol: The earlier attempt was made under pilot-10 and this one under pilot-20. docs/pilot-notes.md
+    has sections for pilot-12, pilot-13 and pilot-14 only. Pilot-12 made repeat attempts blind and
+    added this reconciliation, so this attempt wrote its entry and notebook without the earlier one.
+    Pilot-13 raised the notebook limit to 60 minutes, which changed nothing here, as both notebooks
+    run in about 3 minutes or less. Pilot-14 files records by paper, which changed nothing here, as
+    the paper has one dandiset. The later changes are read from docs/protocol.md. Findings about the
+    data are rated by the attempt (pilot-18; the earlier ones were rated afterwards under findings_review),
+    name the cell that shows them (pilot-19) and leave out checks that passed (pilot-20). An author
+    now takes a method detail from the paper and may adopt the best-supported choice as an assumption,
+    where under pilot-10 it asked a reader. This fits the two arrow maze claims of Figure 6D, tested
+    here on entries rebuilt from pose, though the earlier record blocks them for missing data and
+    names no rule. The criteria of the five claims whose outcomes differ are the ones the earlier
+    attempt was judged on.
