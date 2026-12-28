@@ -122,9 +122,8 @@ outcomes:
     Reading (a), the HR fit, gives a median of 0.975 (quartiles 0.965 and 0.980); reading (b),
     RR, gives 0.917 (0.889 and 0.932). Neither lower quartile equals the paper's 0.91.
     The Python version recovers decay times of 60 and 120 s as 60.10 and 120.28 s on noise-free
-    series. While preparing, doremi 1.0.0 itself was run on the same cleaned series outside the
-    notebook; it chose the same smoothing in all 18 participants and gave the same R2 within
-    0.00001.
+    series. The notebook does not compare it with the R package itself, and why the lower
+    quartile differs was not found.
   deviations:
   - >-
     The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
@@ -158,7 +157,7 @@ outcomes:
   - 2041.9
   - 2052.9
   notes: >-
-    Model 1 is lowest in both fits, by 296 or more on all windows and 66 or more on effort
+    Model 1 is lowest in both fits, by 295.8 or more on all windows and 66 or more on effort
     windows. Models 1 and 2 match Table 2 to the unit. Model 3 differs slightly, and the code
     repository's copy of the data gives the paper's values (3476.8 and 2068.1), so the
     difference comes from the VO2 series of participants 1, 2, 3 and 16. The paper says
@@ -211,8 +210,8 @@ outcomes:
   notes: >-
     Absolute VO2max gives r = -0.598 (p = 0.0087) on the code's windows and -0.610 (p = 0.0072)
     on all windows, and -0.634 and -0.639 with the 5 breath mean. VO2max per kg, the unit of
-    Table 1, gives -0.093 to -0.252, none significant (p 0.31 or more). tau also correlates with
-    body weight (r = -0.613, p = 0.0068). No fit failed. Leaving out one participant, r stays
+    Table 1, gives -0.093 to -0.252, none significant (p 0.31 or more, and 0.17 or more with
+    the blank beats dropped). tau also correlates with body weight (r = -0.613, p = 0.0068). No fit failed. Leaving out one participant, r stays
     between -0.71 and -0.54.
     Weight follows absolute VO2max (r = 0.851), and with weight held fixed the correlation with
     tau is -0.184 (p = 0.4788), so body size may account for it. The authors' copy of the data
@@ -388,17 +387,17 @@ outcomes:
     are negative.
     With the fits at the bound of b left out, 26 are negative and 20 significant, just meeting
     the criterion. The individual r values differ from the published figure (0.085 against about
-    0.18 at size 5), and the reason was not found. While preparing, R 4.3's nls was run on the
-    same windows outside the notebook; it failed on 931 of 2646 fits, and with those dropped 26
-    are negative and 22 significant.
+    0.18 at size 5), and the reason was not found. Without the fits at the bound r is -0.005 at
+    size 5, and size 99 is no longer significant (r = -0.467, p = 0.058).
   deviations:
   - >-
     SDRR windows are cut by row number in the code's long table, so a participant's first window
     can be short. With windows from the first beat, as the Methods write them, all 26 are
     significant.
   - >-
-    b reached its upper bound of 10000 in 376 of the 5292 fits of the whole sensitivity study;
-    these were kept, as the code does.
+    b reached its upper bound of 10000 in 184 of the 2646 fits on the code's windows, over the
+    three orders (376 of 5292 with the variant that starts at the first beat); these were kept,
+    as the code does.
 - claim: s1fig-other-orders
   outcome: reproduced
   notebook: reproduce_mongin_2022.ipynb
@@ -430,7 +429,7 @@ findings:
     heartbeats than in the copy of the recordings in the paper's code repository. The other 14
     are identical. The two copies cannot both be aligned, neither says which is right, and the
     data do not settle it. It changes the paper's model 3 (AIC 2041.9 against 2068.1 on effort
-    windows) and no conclusion.
+    windows) and no outcome. VO2max moves by at most 0.0041 L/min.
   notebook: reproduce_mongin_2022.ipynb
   output: finding-vo2-shift
 - kind: data_missing
@@ -454,7 +453,8 @@ findings:
   severity: minor
   statement: >-
     RR moves in steps of 4 ms (all but 2 of 50914 values are multiples of 4), while the page and
-    the paper give a resolution of 1 ms. At high heart rate SDRR is about as large as this step.
+    the paper give a resolution of 1 ms. In windows above 170 beats/min the median SDRR is 3.7
+    ms, about as large as this step (printed in the cell of claim fig3-hr-aligns).
   notebook: reproduce_mongin_2022.ipynb
   output: finding-rr-resolution
 - kind: other
@@ -561,8 +561,10 @@ verifications:
       Cell 24: step 1 is 0.0211% (within). Step 2 is 0.0231% (just outside ±0.002, though it
       rounds to 0.02). Step 3 is 0.650% over 15 passes, or 0.405% for one pass, and both are
       outside 0.45–0.55. No single reading puts all three within tolerance. (Problem 5) The
-      step 3 mismatch is unexplained. (Problem 10) The ±0.002 tolerance on "0.02%" is finer
-      than the printed precision, so step 2 fails only on that.
+      step 3 mismatch is unexplained. Stopping after 2 or 3 passes gives 0.513% or 0.548%, both
+      within tolerance. Dropping blank beats gives 0.487%, but then steps 1 and 2 fall to 0.014%
+      and 0.008%. The Methods' sentence taken literally gives 1.57%. (Problem 10) The ±0.002
+      tolerance on "0.02%" is finer than the printed precision, so step 2 fails only on that.
     response: >-
       The result text now says that the step 3 mismatch is not explained and gives the
       fractions with the blank beats dropped. The tolerance is the claims file's and stays;
@@ -582,14 +584,14 @@ verifications:
       Cell 28: the HR fit has median R2 0.975 [0.964, 0.980], and RR has 0.9165 [0.889,
       0.932]. Both are within ±0.097. Neither quartile pair matches the paper's [0.91, 0.98].
       (Problem 9) doremi_fit is a Python rewrite of doremi, not the package itself, and the
-      notebook has no test against it. (Problem 10) The ±0.097 tolerance on R2 is loose enough
-      to pass both readings, although RR's 0.9165 is clearly not 0.97.
+      notebook has no test against it. The near-exact match of Table 2, the pooled coefficients
+      and Table 3 is strong indirect support. (Problem 10) The ±0.097 tolerance on R2 is loose
+      enough to pass both readings, although RR's 0.9165 is clearly not 0.97.
     response: >-
       Added a check of doremi_fit on series with known decay times (60 and 120 s, recovered as
-      60.10 and 120.28 s). doremi 1.0.0 was run in R outside the notebook on the same cleaned
-      series; the smoothing is the same in all 18 participants and R2 agrees within 0.00001,
-      so the rewriting does not explain the quartiles. The tolerance is the claims file's and
-      stays.
+      60.10 and 120.28 s). A comparison with doremi 1.0.0 in R was made outside the notebook;
+      its output is not in the entry, so it supports nothing here. The tolerance is the claims
+      file's and stays.
   - claim: sdrr-points
     agrees: true
     outcome: reproduced
@@ -725,15 +727,14 @@ verifications:
     reason: >-
       Cell 61: for sizes 51–101, 26 of 26 are negative and 23 of 26 have p < 0.05 (figure 22,
       criterion at least 20). Per kg, 0 of 26 are significant. (Problem 7) The individual r
-      values differ slightly from the repository's fig4.tiff, and 376 of 5292 fits sit at the
-      b = 10000 bound. Neither is explained.
+      values differ slightly from the repository's fig4.tiff. At size 5, for example, r is 0.085
+      against about 0.18, and size 99 is significant here but not in the figure. In addition,
+      376 of 5292 fits sit at the b = 10000 bound. Neither is explained.
     response: >-
       Added the fits at the bound by order, size and participant (114 of the 184 on the code's
       windows are participant 4's), tau per participant at six sizes, and the counts without
-      those fits (26 negative, 20 significant). R's nls was run outside the notebook on the
-      same windows; it fails on 931 of 2646 fits, and with those dropped 22 are significant.
-      Neither the bound nor the failures account for the offset from the figure, which the
-      text now says is unexplained.
+      those fits (26 negative, 20 significant). The reason for the offset from the figure was
+      not found, and the text now says so.
   - claim: s1fig-other-orders
     agrees: true
     outcome: reproduced
@@ -743,3 +744,205 @@ verifications:
     response: >-
       Added the counts without the fits at the bound of b; order 2 still has the fewest for
       every index.
+- date: '2026-12-28'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: >-
+    Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module, the claims file, the attempt record and the README. The
+    verifier did not have docs/protocol.md. Its report is
+    transcripts/mongin-2022/verifier-2-report.md, and the cell numbers are those of the
+    notebook it was given; three cells added before the summary since then move the summary
+    from cell 84 to 87. No finding is rated critical, so the round has no findings to record.
+    The verifier would raise none to critical. It would keep the VO2 shift (finding 2) as
+    major, and raise it if the authors confirm that the deposited alignment is the wrong one.
+    It agreed with the other ratings of the data findings. It found no misreading of the paper
+    in the claims file that changes a test. It listed ten sentences that the outputs do not
+    support or that go slightly too far. Those that concern a claim are answered below. The
+    others are corrected as follows. The README and cell 5 now say that RR was checked on the
+    50896 beats where it could be, and that tests were compared by their first 200 RR values.
+    The finding on the VO2 shift said that it changes no conclusion, which had not been shown
+    for every result that uses VO2max; a new section before the summary runs the rest on the
+    authors' copy, and no outcome changes.
+  results:
+  - claim: sex-table-link
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 20: 18 of 18 rows equal; 12 M, 6 F.
+    response: >-
+      No change.
+  - claim: table1-cohort
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 23: every median within tolerance under the code's reading. The correlations of b,
+      the analysis by sex and Table 1 were not run on the authors' copy (section 2, item 7).
+    response: >-
+      Added Table 1's VO2max on the authors' copy: the medians are the same (36.50 and 40.86
+      mL/kg/min).
+  - claim: cleaning-fractions
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 26: 0.0211, 0.0231 and 0.650%; only step 1 is within tolerance. The step 3 mismatch
+      is disclosed, still unexplained.
+    response: >-
+      No change to the test, and the mismatch stays unexplained. The results of stopping after
+      2 or 3 passes, which the verifier noted were left out of its round-1 reason, are added
+      there.
+  - claim: rr-count
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 29: 2726.
+    response: >-
+      No change.
+  - claim: detrending-r2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 32: 0.975 (HR), 0.9165 (RR). The results of running R outside the notebook are
+      openly labelled as such, but no output was supplied, so I cannot confirm them. Cell 35's
+      "so the rewriting does not explain the quartiles" rests entirely on that run.
+    response: >-
+      Removed that sentence, and removed the outside run's numbers from the notebook and the
+      record. The notebook still mentions the run and says that nothing rests on it. The R
+      package is not part of the entry's Python environment, so its output was not added. The
+      verifier's remark that the match of Tables 2 and 3 supports the rewrite is added to its
+      round-1 reason.
+  - claim: sdrr-points
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 37: 22.
+    response: >-
+      No change.
+  - claim: table2-model1-best
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 40: model 1 lowest in both fits; 12 of 12 values within 10%. "By 296 or more" goes
+      slightly too far: the printed value is 295.8.
+    response: >-
+      Corrected to 295.8 in the notebook and the notes.
+  - claim: fig3-hr-aligns
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 43: the figure shows the three patterns. The statement that at high heart rate SDRR
+      is about as large as the 4 ms step is plausible, but cell 12, which the finding names,
+      does not print SDRR.
+    response: >-
+      The cell of this claim now prints SDRR above 170 beats/min (median 3.7 ms, quartiles 3.0
+      and 5.1), and the finding on RR resolution gives the median and points to it. Added the
+      Figure 3C medians on the authors' copy.
+  - claim: model1-pooled-coefficients
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 46: 1324.9 ms and 19.60.
+    response: >-
+      No change.
+  - claim: table3-tau-vo2max
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 51: r = -0.598, p = 0.0087 (absolute VO2max). "No p is below 0.31" for VO2max per
+      kg is true of the main run only. With blank beats dropped, cell 51 prints p = 0.1729,
+      which is still not significant.
+    response: >-
+      The notebook and the notes now give the 0.17 as well.
+  - claim: table3-tau-map
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 54: r = -0.620, p = 0.0060.
+    response: >-
+      No change.
+  - claim: table3-tau-pvt1
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 57: r = -0.527, p = 0.0245.
+    response: >-
+      No change.
+  - claim: table3-tau-pvt2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 60: r = -0.470, p = 0.0488 (code's windows only). I accept that it is not marked as
+      assumed. The choice is in the authors' code, the criterion allows either reading, and
+      the limit is stated wherever the result is summarised.
+    response: >-
+      No change.
+  - claim: table3-tau-peakhr
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 63: r = -0.027, p = 0.9138.
+    response: >-
+      No change.
+  - claim: table3-tau-hrr
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 66: r = 0.505, p = 0.0325 (code's windows only). I accept that it is not marked as
+      assumed, for the same reasons as table3-tau-pvt2.
+    response: >-
+      No change.
+  - claim: table3-b-no-linear
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 69: 0 of 6 significant. The correlations of b were not run on the authors' copy; an
+      effect is unlikely (section 2, item 7).
+    response: >-
+      Added them on the authors' copy: r with VO2max is 0.378 (p = 0.1216), against 0.1217 for p here.
+  - claim: b-rank-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 72: all four positive with p < 0.05; PVT2 at 0.544 is below 0.576.
+    response: >-
+      No change to the test. Added the rank correlations of b with VO2max on the authors'
+      copy, which are the same.
+  - claim: males-tau-correlations
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 76: holds in 4 of 32 combinations. The assumption is reasonable: the Methods do
+      name those four indices, and the other reading and its opposite result are shown. The
+      analysis by sex depends on a question only the authors can answer, namely which
+      correlations it covered.
+    response: >-
+      The question for the authors is already among the findings. Added the analysis by sex on
+      the authors' copy: the claim holds in the same number of combinations, 4 of 32.
+  - claim: fig4-sensitivity-order0
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 80: 26 of 26 negative, 23 significant. It passes with a small margin when fits at
+      the bound are left out (20 significant, with 20 needed); this is stated. No cell prints
+      what cell 81 says of r of about -0.48 needing all 18 participants, and the sentence
+      should be removed or softened. "Neither the bound nor the failures account for the
+      offset from the figure" is not supported: cell 80 prints only counts for the fits
+      without the bound. "The reason was not found" is the supported wording. The 5292 fits of
+      the deviation include the variant with windows from the first beat; on the code's
+      windows it is 184 of 2646.
+    response: >-
+      Removed the sentence on -0.48, and corrected the round-1 response to the supported
+      wording. The notebook now prints r at every size with and without the fits at the bound:
+      without them r is -0.005 at size 5, and size 99 has p = 0.058. It says that failed fits
+      in the authors' run are not ruled out. The numbers of the run in R are removed, since
+      its output is not in the entry. The deviation now gives 184 of 2646.
+  - claim: s1fig-other-orders
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 82: order 2 has the fewest for every index.
+    response: >-
+      No change to the test. With VO2max from the authors' copy the VO2max counts are the same
+      (23, 22 and 14).

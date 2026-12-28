@@ -30,8 +30,8 @@ How far the outcomes reach:
 - The result for males and females rests on an assumption about which correlations that analysis covered.
 
 Checks made on the data: files against their published SHA-256, counts of participants, sports, beats and
-durations against the archive's page, RR against the time column on every beat, the power protocol,
-duplicated tests, and the recordings against the copy in the paper's code repository. The problems they
+durations against the archive's page, RR against the time column on the 50896 beats where both can
+be read, the power protocol, duplicated tests (by the first 200 RR values of each), and the recordings against the copy in the paper's code repository. The problems they
 found, the reasons for each outcome and the differences from the paper's method are in
 [`attempts/mongin-2022-01.yaml`](../../attempts/mongin-2022-01.yaml).
 
