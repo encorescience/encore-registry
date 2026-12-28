@@ -6,10 +6,10 @@ paper's Methods and its Matlab code (Zenodo 10.5281/zenodo.6723946, Script1 to S
 - Parameters, their order and the z-scores (`load_matrix`, `zscore`): criterion (header of the claims file; Script1
   loads columns 1 to 22 and 24 to 25, leaving VIP out; Matlab `zscore`, sample SD, a constant column gives zeros).
 - Ward tree, Thorndike count, size order, k-means from the Ward centroids (`thorndike`, `ward_labels`, `kmeans`,
-  `cluster_cells`): criterion (Script1, ClusterDist, SortClusterBySize). `kmeans` follows Matlab's documented two
-  phases, batch and then online updates; `online=False` is the batch phase alone (open detail K).
-- Silhouettes (`silhouette`): Euclidean distance is the criterion. `squared=True` is the default of Matlab's
-  `silhouette`, which Script1 and Script2 call without naming a distance; it is shown as a variant.
+  `cluster_cells`): criterion (Script1, ClusterDist, SortClusterBySize). `kmeans` runs the batch phase only, Matlab's
+  default and the claims file's detail K; `online=True` adds the online phase, a variant.
+- Silhouettes (`silhouette`): criterion, squared Euclidean distance, the default of Matlab's `silhouette`, which
+  Script1 and Script2 call without naming a distance. `squared=False` is Euclidean distance, a variant.
 - Tests (`association`, `pca_perm_test`, `pc1_angle_test`, `mahalanobis_test`, `cc_projection`): criterion
   (AssociationTest, PCAPermTest, PCAAngleTest, CentroidMahalDistTest, CCAxeProjection).
 - Seeds: zlib.crc32 of "<paper key>/<claim id>" plus 0, 1000, 2000, 3000 and 4000 (docs/protocol.md, Author, step 3);
@@ -142,9 +142,9 @@ def ward_labels(tree, k, by_size=True):
     return raw + 1
 
 
-def kmeans(z, start, online=True, batches=100):
-    """Matlab's kmeans on squared Euclidean distance from given centroids: a batch phase, then (`online`) single moves
-    that each lower the summed distance, taken in turn. Labels from 1."""
+def kmeans(z, start, online=False, batches=100):
+    """Matlab's kmeans on squared Euclidean distance from given centroids: a batch phase, then (with `online`) single
+    moves that each lower the summed distance, taken in turn. Labels from 1."""
     centres, k = np.array(start, float), len(start)
     labels = None
     for _ in range(batches):
@@ -175,7 +175,7 @@ def kmeans(z, start, online=True, batches=100):
     return labels + 1
 
 
-def silhouette(z, labels, squared=False):
+def silhouette(z, labels, squared=True):
     d = cdist(z, z, "sqeuclidean" if squared else "euclidean")
     groups = np.unique(labels)
     member = (labels[:, None] == groups[None]).astype(float)
@@ -189,7 +189,7 @@ def silhouette(z, labels, squared=False):
     return s
 
 
-def cluster_cells(z, k=None, online=True, by_size=True):
+def cluster_cells(z, k=None, online=False, by_size=True):
     """Ward, the Thorndike count unless k is given, k-means from the Ward centroids."""
     tree = linkage(z, "ward")
     curve = thorndike(tree)
@@ -334,9 +334,9 @@ def profile(table, marker, kind, deposited=False):
     return d[d.kind == kind].groupby("bin").value.mean()
 
 
-def scramble(z, start, observed, seed, online, draws=1000):
+def scramble(z, start, observed, seed, online=False, draws=1000):
     """Script1's scrambling: for each parameter, the 95th percentile of the mean silhouette over `draws` permutations
-    of that parameter, less the observed one (negative is significant), for Euclidean and squared distances."""
+    of that parameter, less the observed one (negative is significant), for squared Euclidean and Euclidean distances."""
     rng, out = np.random.default_rng(seed), np.empty((z.shape[1], 2))
     for p in range(z.shape[1]):
         values = np.empty((draws, 2))
@@ -344,7 +344,7 @@ def scramble(z, start, observed, seed, online, draws=1000):
             x = z.copy()
             x[:, p] = rng.permutation(x[:, p])
             labels = kmeans(x, start, online)
-            values[i] = [silhouette(x, labels, sq).mean() for sq in (False, True)]
+            values[i] = [silhouette(x, labels, sq).mean() for sq in (True, False)]
         out[p] = np.quantile(values, 0.95, axis=0) - observed
     out[np.abs(out) < 1e-12] = 0.0
     return out

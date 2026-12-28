@@ -1,7 +1,7 @@
 # Interneurons of the dentate gyrus and cortex (Perrenoud et al. 2022)
 
 Tests 28 findings of Perrenoud et al. (2022), [doi:10.1371/journal.pone.0270981](https://doi.org/10.1371/journal.pone.0270981),
-on Dryad [37pvmcvp1](https://doi.org/10.5061/dryad.37pvmcvp1), version id 184668. 19 are reproduced and 9 partially reproduced.
+on Dryad [37pvmcvp1](https://doi.org/10.5061/dryad.37pvmcvp1), version id 184668. 22 are reproduced and 6 partially reproduced.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
@@ -17,10 +17,10 @@ paper's method.
 | histo-vip-rare | reproduced |
 | hilus-sample-composition | reproduced |
 | hilus-51-gabaergic | reproduced |
-| fig2abc-three-clusters | partially reproduced |
+| fig2abc-three-clusters | reproduced |
 | fig2d-pca | reproduced |
-| fig2e-scrambling | partially reproduced |
-| fig2f-parameter-subsets | partially reproduced (rests on an assumption) |
+| fig2e-scrambling | reproduced |
+| fig2f-parameter-subsets | reproduced |
 | fig3a-cluster1-mossy-like | partially reproduced |
 | figs6-cluster1-with-glutamatergic | reproduced |
 | fig3a-cluster2-som-npy | partially reproduced |
@@ -31,7 +31,7 @@ paper's method.
 | fig4ab-cortex-four-clusters | partially reproduced |
 | figs8-rmp-csat-bias | reproduced |
 | figs8-twelve-differences | reproduced |
-| fig4c-projection | partially reproduced (rests on an assumption) |
+| fig4c-projection | partially reproduced |
 | fig4d-pc1-misaligned | reproduced |
 | pc1-variance-explained | reproduced |
 | fig5-mahalanobis | reproduced |

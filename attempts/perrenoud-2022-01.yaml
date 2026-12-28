@@ -147,56 +147,52 @@ outcomes:
   measured: 51
   notes: GAD = 1 in 51 rows. GAD65 and GAD67 are not in the file, so the check on them could not be made.
 - claim: fig2abc-three-clusters
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig2abc-three-clusters
   measured:
   - 3
   - 1
-  - 0.1724
-  notes: The largest step gives 3 clusters and, with the batch phase alone, one cell is reassigned (two
-    with the online phase). The mean Euclidean silhouette is 0.172 (batch) or 0.171 (online), not 0.294,
-    with one negative value under batch. With squared Euclidean distance, Matlab's default, the batch
-    reading gives the paper's result in full (0.2936, none negative, one reassigned). The criterion names
-    one case of partial reproduction, which this is not; the label is used because the cluster count and
-    the reassignment hold and the silhouettes do not. Asked in questions/perrenoud-2022.yaml.
-  deviations:
-  - Silhouettes use Euclidean distance as the claims file says; Script1 and Script2 call Matlab's silhouette
-    without a distance, whose default is squared Euclidean. That is shown as a variant and asked of a
-    reader.
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
+  - 0.2936
+  notes: Three clusters, one cell reassigned, mean silhouette 0.2936 and no negative value (minimum
+    0.0039). With the online phase (variant) two cells are reassigned and one silhouette is negative
+    (mean 0.291). With Euclidean distance (variant) the mean is 0.172, with one negative value. What the
+    reader's answers changed (questions/perrenoud-2022.yaml, 2026-12-28). The claims file first said
+    Euclidean distance and left the k-means phases open, and the outcome was partially reproduced with a
+    mean silhouette of 0.172. It now says squared Euclidean distance and the batch phase only, the
+    defaults of the Matlab calls in Script1, and every part of the criterion holds.
 - claim: fig2d-pca
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig2d-pca
   measured: 36.65
-  notes: 36.65% for PC1 and PC2. Centroid separations in pooled SDs 4.97 (1 to 2), 4.26 (1 to 3) and 2.87
-    (2 to 3); 4.85, 4.26 and 2.78 with the online phase.
+  notes: 36.65% for PC1 and PC2. Centroid separations in pooled SDs 4.97 (1 to 2), 4.26 (1 to 3) and
+    2.87 (2 to 3); 4.85, 4.26 and 2.78 with the online phase (variant). The reader's answer
+    (questions/perrenoud-2022.yaml, 2026-12-28) made the batch phase of k-means the only reading the
+    claim is judged on, with the online phase a variant. The outcome and the measured values are
+    unchanged.
   deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
   - The separation measure is the claims file's; the paper judges by eye.
 - claim: fig2e-scrambling
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig2e-scrambling
   measured: 10
   seed_sensitive: true
-  notes: Ten electrophysiological parameters, the same as in the paper's code, under both k-means readings
-    and all seeds. The molecular set differs from the paper's by one marker, CCK added (batch) or VGluT1
-    missing (online). Over the five seeds the batch reading differs by 1, 1, 1, 2 and 1 markers, the online
-    one by 1 each time, and the count of electrophysiological parameters is 10 each time. With squared
-    Euclidean distance and the batch phase the claim's seed gives the paper's set exactly, and the five
-    seeds differ from it by 0, 0, 1, 2 and 1.
+  notes: Under the claim's seed ten electrophysiological parameters, the same as in the paper's code,
+    and exactly VGluT1, CR, NPY and SOM. Over the five seeds the count of electrophysiological
+    parameters is 10 each time and the molecular set differs from the paper's by 0, 0, 1, 2 and 1
+    markers, so two seeds meet the criterion in full, two in part (CCK added), and one, which adds CCK
+    and loses VGluT1, meets neither rule. VGluT1 and CCK lie at the threshold (95th percentiles 0.0008 below
+    and 0.0003 above the observed mean silhouette). With Euclidean distance (variant) CCK is added under
+    the claim's seed. With the online phase (variant) VGluT1 is missing and 8 electrophysiological
+    parameters are significant. What the reader's answers changed (questions/perrenoud-2022.yaml,
+    2026-12-28). Silhouettes are now squared Euclidean, not Euclidean, and k-means is the batch phase
+    only. The outcome was partially reproduced, with CCK added to the molecular set.
   deviations:
-  - Silhouettes use Euclidean distance as the claims file says; Script1 and Script2 call Matlab's silhouette
-    without a distance, whose default is squared Euclidean. That is shown as a variant and asked of a
-    reader.
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
+  - Permutations are drawn with NumPy under the claim's seed, not with Matlab's generator and seed 1984.
 - claim: fig2f-parameter-subsets
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig2f-parameter-subsets
   measured:
@@ -205,21 +201,16 @@ outcomes:
   - 12
   - 15
   - 5
-  - 0.137
-  - 0.067
-  assumed: true
-  notes: Reassignments 0, 14, 12, 15 and 5, the paper's exactly. Euclidean silhouettes on the full data
-    0.137 and 0.067, and no Euclidean reading matches both; squared Euclidean ones, on the full data at
-    each subset's own cluster count, are 0.234 and 0.104, the paper's. With the online phase the reassignments
-    are 1, 14, 7, 14 and 4. Question for the authors, which kmeans options and silhouette distance were
-    used.
-  deviations:
-  - Assumed that k-means ran its batch phase only. The two readings give different outcomes; MathWorks
-    documents OnlinePhase as off by default, the scripts do not set it, and this reading gives the paper's
-    cluster sizes exactly.
-  - Silhouettes use Euclidean distance as the claims file says; Script1 and Script2 call Matlab's silhouette
-    without a distance, whose default is squared Euclidean. That is shown as a variant and asked of a
-    reader.
+  - 0.234
+  - 0.104
+  notes: Reassignments 0, 14, 12, 15 and 5 and silhouettes 0.234 and 0.104, all the paper's. The
+    silhouettes are those on the full data at each subset's own cluster count; the other three readings
+    miss at least one value. With Euclidean distance (variant) they are 0.137 and 0.067. With the online
+    phase (variant) the reassignments are 1, 14, 7, 14 and 4. What the reader's answers changed
+    (questions/perrenoud-2022.yaml, 2026-12-28). The outcome was partially reproduced, as the Euclidean
+    silhouettes missed, and rested on an assumption that k-means ran its batch phase only. The claims
+    file now gives squared Euclidean distance and the batch phase, so both silhouettes match and nothing
+    is assumed.
 - claim: fig3a-cluster1-mossy-like
   outcome: partially_reproduced
   notebook: reproduce_perrenoud_2022.ipynb
@@ -232,23 +223,24 @@ outcomes:
   - -53.0
   - 1.155
   notes: Size and detection rates match, and spikes are longer than in cluster 2 (1.155 against 0.912
-    ms, p = 0.040). RMP is less depolarized than in cluster 2, not more (-53.0 against -43.7 mV, p = 0.0099).
-    The paper's values are reproduced to the digits it prints by Script2's indexing, which averages the
-    first 51 rows of the 147-cell matrix (-51.1 +- 1.5 mV, p = 0.035; 1.30 +- 0.08 ms, p = 0.040). Both
-    k-means readings give this outcome.
-  deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
+    ms, p = 0.040). RMP is less depolarized than in cluster 2, not more (-53.0 against -43.7 mV, p =
+    0.0099). The paper's values are reproduced to the digits it prints by Script2's indexing, which
+    averages the first 51 rows of the 147-cell matrix (-51.1 +- 1.5 mV, p = 0.035; 1.30 +- 0.08 ms, p =
+    0.040). The online phase (variant) gives the same outcome. The reader's answer
+    (questions/perrenoud-2022.yaml, 2026-12-28) made the batch phase of k-means the only reading the
+    claim is judged on, with the online phase a variant. The outcome and the measured values are
+    unchanged.
 - claim: figs6-cluster1-with-glutamatergic
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:figs6-cluster1-with-glutamatergic
   measured: 6
-  notes: 6 of 7 cluster 1 cells and none of clusters 2 and 3, under both k-means readings. Without CL512
-    or CL522, which share a recording, 7 of 7.
+  notes: 6 of 7 cluster 1 cells and none of clusters 2 and 3, with or without the online phase of
+    k-means. Without CL512 or CL522, which share a recording, 7 of 7. The reader's answer
+    (questions/perrenoud-2022.yaml, 2026-12-28) made the batch phase of k-means the only reading the
+    claim is judged on, with the online phase a variant. The outcome and the measured values are
+    unchanged.
   deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
   - Both cells that share a recording are kept, as the file does not show whose recording it is.
 - claim: fig3a-cluster2-som-npy
   outcome: partially_reproduced
@@ -263,15 +255,14 @@ outcomes:
   - 71.58
   - 133.5
   - 25.2
-  notes: 14 cells, all with NPY and SOM, and a high input resistance (875 MOhm, above cluster 3, p = 0.0085).
-    No mean is within tolerance. Cm equals that of cluster 3 (71.6 and 70.4 pF), the first spike is not
-    delayed (133 ms, against 219 and 501 ms in clusters 3 and 1), and Asat is lower than in cluster 3
-    (25.2 against 38.9 Hz, p = 0.045). Script2's indexing of the first 51 rows gives the paper's values
-    exactly (480.6, 90.730, 200.0, 534.0 and 35.6, p = 0.040). With the online phase 15 cells and the
-    same outcome.
-  deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
+  notes: 14 cells, all with NPY and SOM, and a high input resistance (875 MOhm, above cluster 3, p =
+    0.0085). No mean is within tolerance. Cm equals that of cluster 3 (71.6 and 70.4 pF), the first
+    spike is not delayed (133 ms, against 219 and 501 ms in clusters 3 and 1), and Asat is lower than in
+    cluster 3 (25.2 against 38.9 Hz, p = 0.045). Script2's indexing of the first 51 rows gives the
+    paper's values exactly (480.6, 90.730, 200.0, 534.0 and 35.6, p = 0.040). With the online phase
+    (variant) 15 cells and the same outcome. The reader's answer (questions/perrenoud-2022.yaml,
+    2026-12-28) made the batch phase of k-means the only reading the claim is judged on, with the online
+    phase a variant. The outcome and the measured values are unchanged.
 - claim: fig3a-cluster3-heterogeneous
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
@@ -282,33 +273,31 @@ outcomes:
   - 33.3
   - 30.0
   - 30.0
-  notes: The paper's values with the batch phase; 29 cells with 55.2, 31.0, 31.0 and 31.0% with the online
-    phase.
-  deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
+  notes: The paper's values; 29 cells with 55.2, 31.0, 31.0 and 31.0% with the online phase (variant).
+    The reader's answer (questions/perrenoud-2022.yaml, 2026-12-28) made the batch phase of k-means the
+    only reading the claim is judged on, with the online phase a variant. The outcome and the measured
+    values are unchanged.
 - claim: s1table-no-marker-association
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:s1table-no-marker-association
-  notes: Smallest p among the six classical markers 0.091 (PV and NPY, phi = -0.31); 0.12 with the online
-    phase. VGluT1 with CR 0.0098. Compared by hand with S1 Table, every row but SOM is the same; the SOM
-    row of S1 Table is what the Matlab function gives for a single SOM cell, whose one row it averages
-    over the columns. With one SOM cell its pairs have almost no power.
-  deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
+  notes: Smallest p among the six classical markers 0.091 (PV and NPY, phi = -0.31); 0.12 with the
+    online phase (variant). VGluT1 with CR 0.0098. Compared by hand with S1 Table, every row but SOM is
+    the same; the SOM row of S1 Table is what the Matlab function gives for a single SOM cell, whose one
+    row it averages over the columns. With one SOM cell its pairs have almost no power. The reader's
+    answer (questions/perrenoud-2022.yaml, 2026-12-28) made the batch phase of k-means the only reading
+    the claim is judged on, with the online phase a variant. The outcome and the numbers are unchanged.
 - claim: fig3e-correlational-structure
   outcome: reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig3e-correlational-structure
   notes: Reading (a), eight molecular parameters, p = 0.064, below 0.0001 and 0.35 in clusters 1, 2 and
-    3; over five seeds 0.0525 to 0.0640, at most 0.0001, and 0.33 to 0.35. The same with the online phase.
-    On the six classical markers cluster 1 is significant (p = 0.0115), and on all 24 parameters cluster
-    3 is (p below 0.0001).
+    3; over five seeds 0.0525 to 0.0640, at most 0.0001, and 0.33 to 0.35. The same with the online
+    phase (variant). On the six classical markers cluster 1 is significant (p = 0.0115), and on all 24
+    parameters cluster 3 is (p below 0.0001). The reader's answer (questions/perrenoud-2022.yaml,
+    2026-12-28) made the batch phase of k-means the only reading the claim is judged on, with the online
+    phase a variant. The outcome and the numbers are unchanged.
   deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
   - 10000 permutations, as the Methods and the code; the Results say 1000, shown as a variant.
 - claim: cortex-sample-268
   outcome: reproduced
@@ -337,13 +326,13 @@ outcomes:
   - 93.8
   - 0.518
   - 190.8
-  notes: At 4 clusters all 16 values are within tolerance under both k-means readings, and the sizes are
-    exact with the batch phase. Thorndike's rule, which the paper names, gives 2 clusters (step 15.8);
-    the step at 4 is 4.95, below those at 3, 6 and 8 (6.99, 5.15 and 6.04). Script5 fixes 4. Question
-    for the authors, how was 4 chosen.
+  notes: At 4 clusters all 16 values are within tolerance and the sizes are exact; with the online phase
+    (variant) all 16 are within tolerance too. Thorndike's rule, which the paper names, gives 2 clusters
+    (step 15.8); the step at 4 is 4.95, below those at 3, 6 and 8 (6.99, 5.15 and 6.04). Script5 fixes
+    4. Question for the authors, how was 4 chosen. The reader's answer (questions/perrenoud-2022.yaml,
+    2026-12-28) made the batch phase of k-means the only reading the claim is judged on, with the online
+    phase a variant. The outcome and the measured values are unchanged.
   deviations:
-  - Two k-means readings were run (batch phase alone, and batch then online phase), as the claims file
-    asks.
   - The first spike delay the paper prints in s is read as ms, as the claims file says.
 - claim: figs8-rmp-csat-bias
   outcome: reproduced
@@ -361,17 +350,16 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig4c-projection
-  assumed: true
   notes: All 14 cells of hilar cluster 2 are nearest to cortical cluster 1 or 2, and cluster 3 spreads
     over cortical clusters 2, 3 and 4 (17, 37 and 20%). The part on markers fails by a thin margin, as
-    PV cells differ on PC1 (p = 0.0465, uncorrected, 9 of 30 cells). With the online phase p = 0.0504
-    and every part holds. With all parameters PV and NOS1 both separate cells, under both readings. SOM
-    is in one cell of cluster 3 (none with the online phase). Question for the authors, which kmeans options
-    were used.
+    PV cells differ on PC1 (p = 0.0465, uncorrected, 9 of 30 cells). With the online phase (variant) p =
+    0.0504 and every part holds. With all parameters PV and NOS1 both separate cells, with or without
+    the online phase. SOM is in one cell of cluster 3. What the reader's answer changed
+    (questions/perrenoud-2022.yaml, 2026-12-28). The claims file now judges on the batch phase only,
+    which was assumed before, so the outcome no longer rests on an assumption. The outcome and the
+    numbers are the same. Question for the authors, which Matlab version was used, as its default for
+    the online phase decides the part on markers.
   deviations:
-  - Assumed that k-means ran its batch phase only. The two readings give different outcomes; MathWorks
-    documents OnlinePhase as off by default, the scripts do not set it, and this reading gives the paper's
-    cluster sizes exactly.
   - The measures are the claims file's; the paper judges by eye.
 - claim: fig4d-pc1-misaligned
   outcome: reproduced
@@ -504,10 +492,12 @@ findings:
 - kind: methods_unavailable
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:fig2abc-three-clusters
-  statement: The Methods do not give the distance of the silhouettes or the phases of k-means. Matlab's
-    defaults (squared Euclidean distance, no online phase) give the paper's 0.294, 0.234, 0.104 and all
-    cluster sizes. Were these the settings? The outcomes of fig2f-parameter-subsets and fig4c-projection
-    depend on them.
+  statement: The Methods do not give the distance of the silhouettes or the phases of k-means, and the
+    paper does not name its Matlab version. The scripts leave both to Matlab's defaults, which are
+    documented today as squared Euclidean distance and no online phase, and these give the paper's
+    0.294, 0.234, 0.104 and all cluster sizes. Did the version used have the same defaults? With an
+    online phase the outcomes of fig2abc-three-clusters, fig2e-scrambling, fig2f-parameter-subsets and
+    fig4c-projection would differ.
 - kind: code_mismatch
   notebook: reproduce_perrenoud_2022.ipynb
   output: claim:s1table-no-marker-association
