@@ -1,0 +1,462 @@
+# Claims for Ludlow, Dhawan, Whitehead, Teoh, Ehrhardt, Cowan, Dickerson & Cohen (2026), "A
+# multi-muscular, redundant strategy for free-flight roll stability", eLife, doi:10.7554/elife.112125,
+# tested on DANDI:001851.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The eLife reviewed preprint, version 1 (eLife API, HTML flattened), in
+# paper/10.7554-elife.112125.txt: eLife assessment and public reviews, main text, Methods and
+# Materials, the legends of Figures 1 to 6 and of every figure supplement (Figure 1 supplements 1
+# and 2, Figure 2 supplement 1, Figure 3 supplements 1 and 2, Figure 4 supplements 1 to 4), Data
+# availability. There is no separate supplementary text. No PDF was supplied, so no figure could be
+# read. What the extraction lost: the contents of Table 1 (fly stocks) and Table 2 (simulation
+# constants), every equation (the PI controller, the quasi-steady force, lift and drag coefficients
+# and torque), and all values printed only in figures (p-values, medians, the order of groups in
+# Figures 1N-Q, 2J-K and their supplements). The text states no p-value. No claim here needs a
+# number the text lacks except where noted; the quasi-steady claims take their constants from the
+# code (below) because Table 2 was not read. The legends name the tests (Kruskal-Wallis with
+# Bonferroni correction for Figures 1N-Q, 2J-K and their supplements) but the text gives no p-value
+# or interval, so no claim carries a statistics entry; the tests are named in the criteria.
+#
+# Code read. https://github.com/itaicohengroup/Fly-Hull-Reconstruction, commit a201b11 (12 August
+# 2024), the repository the Data availability statement links. It is the lab's general MATLAB
+# toolkit (hull reconstruction, kinematics, controller fitting, quasi-steady aerodynamics, pitch
+# simulation); it predates this paper and holds no script for its figures. What it settles.
+# - Roll PI controller (controller fitting/getControllerKinData.m, fitControllerGains.m,
+#   fitController_dt.m, setControllerFitParams.m). Per wing, the stroke amplitude is the absolute
+#   difference of the smoothed stroke angle between successive wing flips (one value per half
+#   stroke); the input is phiR_amp minus phiL_amp at times aligned across wings. The model is
+#   dPhi_LR(t) = K_i (rho(t - dT) - rho_init) + K_p rho_dot(t - dT), with rho the body roll angle. dT
+#   is searched on linspace(2 ms, 13 ms, 100); at each dT the gains are fit by nonlinear least
+#   squares (initial guesses K_i 0.7, K_p 0.006 s); the chosen dT is the local minimum of the
+#   residual norm (the one nearest 4.6 ms when there are several, the global minimum when there is
+#   none). The fit window is from 10 ms before the magnetic pulse to t = 50 ms. Uncertainty from the
+#   Jacobian, as the Methods say.
+# - Quasi-steady model (aerodynamics/defineQuasiSteadyParams.m, getForceCoeffs.m,
+#   quasiSteadyTorque.m). Air density 1.2041 kg/m3; wing span 2.125 mm; chord 0.7 mm; mean chord
+#   chord/1.2681; second moment of area r22 = 0.313; CoM to hinge 0.219 mm along the long body axis;
+#   stroke plane at 45 degrees to the body; C_L = 1.8 sin(2 alpha); C_D = (3.4 + 0.4)/2 (1 - cos(2
+#   alpha)); centre of pressure at 70% of span. The Methods say the wing area is the area of an
+#   ellipse; the code computes it as 2.023e-6 + span x 1.748e-3 m2 (Fry et al. 2005) with the
+#   ellipse line commented out. The Methods come first (ellipse, pi x span/2 x chord/2); the code's
+#   area is a variant. Whether these defaults equal Table 2 cannot be checked, as Table 2 was not
+#   read.
+# - Statistics. util/myKruskalWallis.m and util/myPairwiseRankSum.m are scripts from the earlier
+#   Kir2.1 study (Whitehead et al. 2022); they run an omnibus kruskalwallis over genotypes and
+#   pairwise ranksum tests. They show how the lab has applied the test, not how this paper did.
+#
+# The dataset. DANDI:001851, "A multi-muscular, redundant strategy for free-flight roll stability
+# behavioral data archive", described as the behavioral data presented in the paper. The paper
+# (Data availability) says all behavioral data collected for this manuscript are deposited there.
+# The b1 and b2 data (Kir2.1 inhibition with roll perturbations, CsChrimson activation) are reused
+# from Whitehead et al. (2022) and were not collected for this paper; the paper gives no archive for
+# them. Whether the dandiset holds them is the author's to find. The connectome analysis (Figure 5)
+# uses the BANC (Brain and Nerve Cord) electron-microscopy dataset, which the paper names without a
+# version, link or materialization.
+#
+# Data the paper used, as it reports them.
+# - Flies. Female Drosophila melanogaster, 3 to 6 days after eclosion. Optogenetic flies reared in
+#   the dark on 0.4 mM retinal food. Lines: SS41039 (i1), SS37246 (i2), SS98650 (b3), SS01062
+#   (genetic control), crossed to UAS-CsChrimson (activation) or UAS-GtACR1 (inhibition). b1 and b2
+#   from Whitehead et al. (2022), Kir2.1 (inhibition) and CsChrimson (activation).
+# - Recording. Three high-speed cameras, 8000 frames/s, 512 x 512 pixels; 10 to 30 flies per
+#   experiment, one genotype each. Hull reconstruction gives 12 degrees of freedom per frame: centre
+#   of mass, body Euler angles (pitch, roll, yaw) and left and right wing Euler angles (stroke,
+#   deviation, wing pitch). Gaps filled by cubic spline; body kinematics low-pass filtered at
+#   100 Hz; wing stroke smoothed by Savitzky-Golay (order 7, 21 frames), deviation and wing pitch
+#   (order 5, 11 frames). Wingbeats segmented at back flips (wing pitch crossing 90 degrees at the
+#   rearmost stroke position), resampled by a sixth-order Fourier fit for averaging.
+# - Free-flight optogenetics (Figure 2 and supplement). 50 ms light pulse from t = 0 (625 nm red
+#   for CsChrimson, 731 uW/mm2; 565 nm green for GtACR1, 316 uW/mm2). Pre-stim period the four
+#   wingbeats before LED onset (not the onset wingbeat); stim period the fourth to seventh
+#   wingbeats after onset. Movies kept when the fly is in view of all cameras from 10 ms before to
+#   45 ms after onset and flying stably at onset. N movies (legends) i1 activation 119, i2
+#   activation 38, b3 inhibition 139, CsChrimson control 195, GtACR1 control 557 (Figure 2G) or 345
+#   (Figure 2 supplement 1), i1 inhibition 100, i2 inhibition 34, b3 activation 68; b1 and b2
+#   activation 75 and 84 (Figure 2J, order assumed from the legend's list).
+# - Roll perturbations with optogenetic silencing (Figure 1). Ferromagnetic pin on the notum; LED
+#   (GtACR1) from t = 0 to 50 ms; magnetic pulse from t = 15 to 22 ms. Movies kept when the
+#   perturbation is principally about roll. Pre-perturbation wingbeat the last before LED onset;
+#   peak corrective wingbeat the one in t = 22 to 50 ms with the minimum upper-wing stroke
+#   amplitude. Upper wing is the wing uppermost just after the perturbation (contralateral to the
+#   roll). Genetic control SS01062 > UAS-GtACR1, N = 17 (Figure 1I). Figure 1N-Q N = 30, 50, 20,
+#   30, 31 and 12 over six groups, Figure 1 supplement 2 N = 50, 20, 30, 31, 9 and 30; the order of
+#   the groups is in the figure only, not read. None of the six Figure 1N counts is 17, so the
+#   control group of Figures 1N-Q is not the 17 movies of Figure 1I; the text does not say how the
+#   two sets of control movies differ.
+# - Figure 2J lists one control (N = 195, the CsChrimson control of panel A) for all six groups,
+#   b3 inhibition included, while panel G compares b3 inhibition with the GtACR1 control (N = 557).
+#
+# Details the paper leaves open that recur below.
+# - O1, stroke amplitude per wingbeat. (a) maximum minus minimum stroke angle within the wingbeat
+#   (back flip to back flip); (b) as in the code, the stroke-angle difference between successive
+#   flips, averaged over the two half strokes of the wingbeat.
+# - O2, peak wing pitch and wing pitch amplitude. Peak is the maximum of the wing pitch angle
+#   within the wingbeat (the text ties it to the back-to-front sweep); amplitude is maximum minus
+#   minimum. The text fixes no other definition; this is the plain reading and is named as one.
+# - O3, how the Kruskal-Wallis test with Bonferroni correction is applied (legends of Figures 1,
+#   2 and supplements). (a) each manipulated group against its genetic control by a two-group
+#   Kruskal-Wallis test, Bonferroni over the number of such comparisons in the panel; (b) one
+#   omnibus Kruskal-Wallis test over all groups of the panel, Bonferroni over the panels of the
+#   figure. Which control the b1 and b2 groups are tested against (the SS01062 control of this
+#   paper or the controls of Whitehead et al. 2022) is not stated.
+# - O4, change per movie in Figure 2. Mean over the four stim wingbeats minus mean over the four
+#   pre-stim wingbeats; whether the two wings are averaged per movie (a) or entered as two values
+#   (b) is not stated.
+# - O5, the representative movies of Figures 3 and 4 are chosen by hand and not identified. (a)
+#   every movie of the condition that meets the Methods' criteria 1 and 2 (in view from -20 to
+#   50 ms, no volitional maneuver), judged by the majority; (b) the condition's average wingbeats
+#   (as in Figures 1I-M and 2B-I) used as the example. For Figure 4 the post-stimulus wingbeat is
+#   the one beginning 30 to 40 ms after LED onset (the first such, in both readings).
+# - O6, how a heatmap contrast is read (Figures 3 and 4). The paper reads heatmaps by eye. The
+#   y-contrast of a panel is the torque change as the y variable goes from 0% to 100%, (a) averaged
+#   over the x axis, (b) at x = 0% (the variable alone), (c) at x = 100%; the x-contrast likewise
+#   along x. "Little" or "no" effect is read as (i) a contrast below one contour interval,
+#   5 x 10^-10 N m (the legends' contour spacing), or (ii) below a quarter of the largest contrast
+#   in the same analysis. Reading (ii) and its quarter are not from the paper; an outcome that
+#   rests on (ii) alone rests on an assumption. The corrective sign of roll and z torque is that of the torque change in
+#   Figure 3 when all six variables go from pre-perturbation to maximally corrective.
+schema_version: 2
+paper: doi:10.7554/elife.112125
+claims:
+- id: fig1ij-stroke-amplitude-asymmetry
+  statement: Across roll perturbations of genetic control flies, the upper wing's stroke amplitude
+    decreases markedly from the pre-perturbation to the peak corrective wingbeat, and the lower
+    wing's stroke amplitude increases by a smaller but significant amount.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 2;
+    Figure 1I and 1J
+  quote: On average, across all roll perturbations of genetic controls, we found a large, significant
+    decrease in the upper stroke amplitude, as well as a smaller but still significant increase in
+    the lower stroke amplitude
+  criterion: Movies of SS01062 > UAS-GtACR1 flies with roll perturbations, pre-perturbation and
+    peak corrective wingbeats as the Methods define them (Mechanical perturbation experiments,
+    paragraph 4), upper and lower wings as the Results define them (paragraph 2); stroke amplitude
+    by O1. The test is not named (open). Readings (a) a two-sided Wilcoxon signed-rank test of the
+    per-movie change, p < 0.05; (b) a bootstrapped confidence interval of the mean change (as the
+    legend's shading; the legend gives no level, 95% is a standard choice) that excludes zero. Reproduced when, under a reading, the upper-wing change is negative and
+    significant, the lower-wing change is positive and significant, and the mean upper decrease
+    is larger in magnitude than the mean lower increase. Partially reproduced when only the upper
+    change holds.
+- id: fig1lm-wing-pitch-changes
+  statement: During roll correction in genetic controls the peak wing pitch angle of the upper wing
+    decreases, consistently across perturbations, and the amplitude of the lower wing's pitch angle
+    decreases slightly.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 2;
+    Figure 1K, 1L and 1M
+  quote: Here, we also observed a decrease in the peak wing pitch angle on the upper wing ... This
+    decrease in the peak wing pitch angle is generally conserved across roll perturbations ... We
+    also observed a small overall decrease in the amplitude of the wing pitch angle on the lower wing
+  criterion: As fig1ij-stroke-amplitude-asymmetry, with peak and amplitude of wing pitch by O2.
+    "Generally conserved" is read as a decrease in the upper-wing peak in more than half of the
+    movies. Reproduced when, under a reading of the test, the upper-wing peak decrease is
+    significant and present in more than half of the movies, and the mean change of lower-wing
+    pitch amplitude is negative. Partially reproduced when only the upper-wing result holds.
+- id: fig1n-upper-stroke-unchanged-by-inhibition
+  statement: Inhibiting any one of the i1, i2, b3, b1 or b2 motor neurons leaves the decrease in
+    upper-wing stroke amplitude during roll correction similar to that of controls.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 3;
+    Figure 1N
+  quote: We found that no matter which motor neuron was inhibited, flies still decreased their upper
+    stroke amplitude by similar amounts in response to roll perturbations when compared with
+    controls
+  criterion: A claim of absence, judged on the paper's test, Kruskal-Wallis with Bonferroni
+    correction at alpha 0.05, applied as O3 allows; i1, i2 and b3 by GtACR1 during the LED
+    pulse, b1 and b2 by Kir2.1 (data of Whitehead et al. 2022). Change per movie is the peak
+    corrective minus the pre-perturbation upper-wing stroke amplitude (O1). Reproduced when no
+    group differs significantly from control under reading O3(a) and the omnibus test of O3(b)
+    is not significant; not reproduced when both find a difference; when they disagree the
+    outcome rests on the reading and both are shown. The control movies are open (opening
+    comment, Figure 1N counts), readings (a) every SS01062 > UAS-GtACR1 roll perturbation movie that
+    meets the Methods' selection, (b) the 17 movies of Figure 1I; both are run. Medians per group
+    are reported. If the b1
+    and b2 data are not in the dandiset, the four groups recorded here are tested and the result
+    is at most partially reproduced.
+- id: fig1o-lower-stroke-unchanged-by-inhibition
+  statement: The distributions of lower-wing stroke amplitude changes during roll correction are
+    similar across all inhibition conditions and controls.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 3;
+    Figure 1O
+  quote: Likewise, the distributions of lower stroke amplitude changes were similar across all
+    conditions
+  depends_on:
+  - fig1n-upper-stroke-unchanged-by-inhibition
+  criterion: As fig1n-upper-stroke-unchanged-by-inhibition, for the lower wing.
+- id: fig1pq-wing-pitch-unchanged-by-inhibition
+  statement: The change in peak wing pitch angle of both the upper and the lower wing during roll
+    correction is comparable across inhibition conditions and consistent with genetic controls.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 3;
+    Figure 1P and 1Q
+  quote: For wing pitch, we also observed comparable distributions of change in peak wing pitch
+    angle for both wings across conditions, with a wide range of values consistent with our genetic
+    controls
+  depends_on:
+  - fig1n-upper-stroke-unchanged-by-inhibition
+  criterion: As fig1n-upper-stroke-unchanged-by-inhibition, for the change in peak wing pitch
+    (O2) of the upper wing (1P) and of the lower wing (1Q), each judged separately. Reproduced
+    when neither panel shows a difference; partially reproduced when one does.
+- id: figs1-2-controller-gains-unchanged
+  statement: Fitting the proportional-integral roll controller of Beatus et al. (2015) to each
+    perturbation, none of its parameters (integral gain, proportional gain, time delay) changes
+    significantly across the motor-neuron inhibition conditions.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 4;
+    Figure 1 supplement 2B-D; Methods, Controller model fitting for single-trial data
+  quote: We found that across silencing conditions, there was no significant change in any of the
+    model fit parameters
+  criterion: A claim of absence. Fits as the Methods describe and the code fixes (opening comment),
+    for every roll perturbation movie of each group; fits whose best time delay falls on the 2 ms
+    lower bound are excluded (Methods). The equation itself is lost from the text; the code's form
+    is used. The fit window is the code's, 10 ms before the magnetic pulse (t = 5 ms) to t = 50 ms.
+    The test is Kruskal-Wallis with Bonferroni correction at alpha 0.05, applied as O3 allows,
+    separately for K_i, K_p and the time delay. Reproduced when no parameter differs under
+    reading O3(a) and none under O3(b); not reproduced when a parameter differs under both;
+    otherwise the outcome rests on the reading. Group medians are reported. The b1 and b2 groups
+    as in fig1n-upper-stroke-unchanged-by-inhibition.
+- id: fig2abc-i1-activation
+  statement: Optogenetic activation of the i1 motor neuron in free flight pitches flies steeply
+    down, leaves body roll and yaw mostly unchanged, and greatly decreases wing stroke amplitude,
+    with decreases in the peak and amplitude of the wing pitch angle.
+  source: Results, Free-flight optogenetic manipulation of i1, i2, and b3, paragraph 2; Figure 2A-C
+    and 2J-K
+  quote: When activating the i1 motor neuron, we observed flies pitch steeply down, while body roll
+    and yaw angles remained mostly unchanged ... This change seems to be primarily driven by a large
+    decrease in stroke amplitude ... additionally we observed a decrease in the peak and amplitude
+    of the wing pitch angle
+  criterion: Changes in stroke amplitude (O1), peak wing pitch and wing pitch amplitude (O2) per
+    movie as O4 defines them, i1 activation against the CsChrimson control by the Kruskal-Wallis
+    test with Bonferroni correction (O3, either reading, alpha 0.05). Body angles per movie. The
+    paper plots averages with bootstrapped confidence intervals (Figure 2A) and names no time
+    point, so (a) the change from LED onset to t = 45 ms (the last time every selected movie is in
+    view, Methods, Flight data selection) and (b) the mean over the stim period minus the mean
+    over the pre-stim period (Methods, Free-flight optogenetic experiments) are both run. They
+    are tested against control by the same Kruskal-Wallis test, as the Figure 2 legend says all
+    its statistics are. Reproduced when stroke amplitude and peak wing pitch decrease
+    significantly against control, the mean change in wing pitch amplitude is negative, body pitch
+    falls significantly against control, and the mean roll and yaw changes are each smaller in
+    magnitude than the mean pitch change. Partially reproduced when the stroke amplitude result
+    holds and one other part fails.
+- id: fig2def-i2-activation
+  statement: Activation of the i2 motor neuron gives results very similar to i1, a drop in body
+    pitch with decreased stroke amplitude and decreased peak and amplitude of wing pitch.
+  source: Results, Free-flight optogenetic manipulation of i1, i2, and b3, paragraph 2; Figure 2D-F
+    and 2J-K
+  quote: "Activating the i2 motor neuron yielded very similar results: a drop in body pitch angle
+    likely caused by decreasing stroke amplitude, as well as a decrease in the peak and amplitude of
+    the wing pitch angle"
+  depends_on:
+  - fig2abc-i1-activation
+  criterion: As fig2abc-i1-activation, for i2 activation; the roll and yaw comparison is not part of
+    this claim.
+- id: fig2ghi-b3-inhibition
+  statement: Optogenetic inhibition of the b3 motor neuron has the opposite effect, flies pitch
+    slightly up and increase their stroke amplitude, with a comparatively small effect on wing pitch.
+  source: Results, Free-flight optogenetic manipulation of i1, i2, and b3, paragraphs 2 and 3;
+    Figure 2G-I and 2J-K
+  quote: Inhibiting b3 produced results in the opposite direction; flies pitched slightly up while
+    increasing their stroke amplitudes ... A comparatively small effect on the wing pitch angle was
+    observed from b3 inhibition
+  criterion: As fig2abc-i1-activation, for b3 inhibition. The control is open (opening comment,
+    Figure 2J); readings (a) the GtACR1 control of panel G (N = 557), (b) the one control of panel
+    J (N = 195, CsChrimson). Reproduced when stroke amplitude increases significantly against
+    control, body pitch rises significantly against control (test as in fig2abc-i1-activation),
+    and the median change in peak wing pitch is smaller in magnitude than
+    that of i1 activation. Partially reproduced when the stroke amplitude increase holds alone.
+- id: fig2s1-no-effect-other-manipulations
+  statement: Inhibition of i1 or i2 and activation of b3 have no significant effect on the flies'
+    wing or body motions; in particular b3 activation does not significantly shorten the stroke.
+  source: Results, Free-flight optogenetic manipulation of i1, i2, and b3, paragraphs 2 and 4;
+    Figure 2 supplement 1
+  quote: as well as activation of b3, which showed no significant effect on the flies' wing or body
+    motions ... Interestingly, activating b3 in free flight did not significantly shorten the wing
+    stroke amplitude
+  criterion: A claim of absence, judged on the Kruskal-Wallis test with Bonferroni correction
+    (alpha 0.05) for change in stroke amplitude and in peak wing pitch (O1, O2, O4), O3 readings
+    as in fig1n-upper-stroke-unchanged-by-inhibition. The supplement's legend names no test; the
+    test is the one the Figure 2 legend names for the same measures. The control is open, as the
+    supplement's legend lists one control of N = 345 for all three groups while panel G names the
+    CsChrimson control (N = 195) for b3 activation; readings (a) each group against its own
+    effector's control, (b) all three against the GtACR1 control. Body angle changes as in
+    fig2abc-i1-activation, by the same test. Reproduced when no wing or body pitch measure differs
+    under the readings; not reproduced when one does under all of them; otherwise the outcome
+    rests on the reading. Effect sizes are reported.
+- id: fig2jk-two-functional-groups
+  statement: The muscles fall into functional groups for the wing stroke, i1, i2 and b3 reduce the
+    stroke amplitude or keep it from increasing, while b1 and b2 increase it; i1 and i2 also change
+    wing pitch in the way seen during roll corrections.
+  source: Results, Free-flight optogenetic manipulation of i1, i2, and b3, paragraph 5; Figure 2J
+    and 2K
+  quote: "Collectively, our free-flight optogenetic experiments show that these muscles appear to be
+    clustered in their function for changing the wing stroke: i1, i2, and b3 all act to reduce the
+    stroke amplitude or prevent it from increasing further, while b1 and b2 act to increase the
+    stroke amplitude"
+  depends_on:
+  - fig2abc-i1-activation
+  - fig2def-i2-activation
+  - fig2ghi-b3-inhibition
+  criterion: Reproduced when the three claims it depends on are reproduced and b1 and b2
+    activation each increase stroke amplitude significantly against control (test as in
+    fig2abc-i1-activation). The b1 and b2 activation data are from Whitehead et al. (2022); if the
+    dandiset lacks them, this claim is at most partially reproduced. Of the b3 inhibition,
+    "prevent it from increasing" is the paper's reading of an increase and is not tested further.
+- id: fig3de-stroke-amplitude-little-roll-torque
+  statement: In the quasi-steady model of a representative roll correction, increasing the lower
+    stroke amplitude and decreasing the upper stroke amplitude each add little roll torque compared
+    with the changes of the other five kinematic variables.
+  source: Results, Quasi-steady aerodynamic analysis of roll torque generation, paragraph 2; Figure
+    3D and 3E
+  quote: As the lower stroke amplitude increased from pre-perturbation to peak correction levels, we
+    found little impact on the roll torque compared with the changes from the other five kinematic
+    variables. Similarly, decreasing the upper stroke amplitude did not significantly increase the
+    roll torque compared with the changes to the other five kinematic variables
+  criterion: Model and constants as the Methods and the code fix them (opening comment; wing area
+    by the Methods' ellipse, the code's area as a variant); interpolation of 50 profiles per
+    variable on a 50-point non-dimensional wingbeat (interp1, Methods); wingbeat-averaged roll
+    torque on the 50 x 50 grid. Movie and wingbeats by O5, the maximally corrective wingbeat being
+    the one with the greatest decrease in upper stroke amplitude. Reproduced when, under a reading
+    of O5 and O6, the y-contrast of roll torque for each stroke amplitude is smaller in magnitude
+    than the x-contrast of its panel.
+- id: fig3f-upper-wing-pitch-drives-roll-torque
+  statement: Decreasing the upper wing's peak pitch angle contributes more to the corrective roll
+    torque than the stroke amplitude changes do, and is the key contributor to roll torque in the
+    modelled perturbation.
+  source: Results, Quasi-steady aerodynamic analysis of roll torque generation, paragraph 2; Figure
+    3D-F, Figure 3 supplement 1 and Figure 3 supplement 2A-C
+  quote: These calculations lead us to conclude that the key contributor to roll torque in this
+    perturbation was the fly's decrease in peak upper wing pitch angle
+  depends_on:
+  - fig3de-stroke-amplitude-little-roll-torque
+  criterion: As fig3de-stroke-amplitude-little-roll-torque. Reproduced when, under a reading of O5
+    and O6, the roll-torque y-contrast of upper wing pitch is in the corrective direction and
+    larger in magnitude than the y-contrast of every other single variable (lower and upper stroke,
+    Figure 3D-E; lower pitch, upper and lower deviation, Figure 3 supplement 2A-C).
+- id: fig3hj-stroke-amplitude-drives-z-torque
+  statement: About the body z axis, increasing the lower stroke amplitude and decreasing the upper
+    stroke amplitude both increase the corrective z torque, while decreasing the peak wing pitch has
+    little to no effect on it.
+  source: Results, Quasi-steady aerodynamic analysis of roll torque generation, paragraph 3; Figure
+    3H-J
+  quote: This time, we found that increasing lower stroke amplitude ... and decreasing upper stroke
+    amplitude ... both increased the amount of z torque. Conversely, decreasing the peak wing pitch
+    value had little to no effect on z torque generation
+  depends_on:
+  - fig3de-stroke-amplitude-little-roll-torque
+  criterion: As fig3de-stroke-amplitude-little-roll-torque, for wingbeat-averaged z torque.
+    Reproduced when, under a reading of O5 and O6, both stroke amplitude y-contrasts are in the
+    corrective direction and are not "little", and the upper wing pitch y-contrast is "little".
+- id: fig3s2-other-variables-small-torque
+  statement: Changes in the deviation angles of both wings and in the lower wing pitch produce no
+    significant corrective roll or z torque.
+  source: Results, Detailed wing kinematics during free-flight roll perturbations, paragraph 2, and
+    Quasi-steady aerodynamic analysis of roll torque generation, paragraph 2; Figure 3 supplement 2
+  quote: for changes to the deviation angle, which we found are not aerodynamically significant ...
+    Results for the other three kinematic variables, which were not found to produce significant
+    corrective torques, are shown in
+  depends_on:
+  - fig3de-stroke-amplitude-little-roll-torque
+  criterion: As fig3de-stroke-amplitude-little-roll-torque. Reproduced when, under a reading of O5
+    and O6, the roll and z torque y-contrasts of lower wing pitch, upper deviation and lower
+    deviation are all "little".
+- id: fig4cf-i1-unilateral-torques
+  statement: Applied to one wing, the i1-driven decrease in stroke amplitude contributes to roll
+    torque but less than the decrease in peak wing pitch does, and it gives most of the z torque,
+    to which the wing pitch decrease adds very little.
+  source: Results, Quasi-steady aerodynamic analysis of roll torque generation, paragraphs 4 and 5;
+    Figure 4C-F
+  quote: We found that the observed decrease in stroke amplitude can contribute to roll torque, but a
+    larger contribution came from the decrease in peak wing pitch angle ... The observed decrease in
+    stroke amplitude did, however, contribute the majority of z torque ... while very little z
+    torque was generated by the decrease in peak wing pitch angle
+  criterion: Model as in fig3de-stroke-amplitude-little-roll-torque; i1 activation movie and
+    wingbeats by O5; the stimulus kinematics are applied to the right wing only, the left held at
+    pre-stimulus (Results, paragraph 4). Reproduced when, under a reading of O5 and O6, the
+    stroke-amplitude roll y-contrast is corrective and smaller than the wing-pitch roll y-contrast,
+    the stroke-amplitude z y-contrast is more than half the z torque change with all three
+    right-wing variables at 100%, and the wing-pitch z y-contrast is "little".
+- id: fig4gj-i2-unilateral-torques
+  statement: For i2 activation the stroke amplitude decrease contributes more roll torque than the
+    wing pitch changes and drives a large increase in z torque, while the wing pitch changes have
+    little to no effect on z torque.
+  source: Results, Quasi-steady aerodynamic analysis of roll torque generation, paragraph 5; Figure
+    4G-J and Figure 4 supplement 1
+  quote: In the case of i2 activation, we found that the stroke amplitude decrease also contributed to
+    the total roll torque ... but in this case the observed changes in wing pitch angle, while able
+    to generate some roll torque, contributed to a lesser magnitude than the stroke amplitude
+    changes ... the stroke amplitude decrease caused by i2 activation can drive a large increase in
+    z torque ... but the corresponding changes in wing pitch angle have little to no effect on the z
+    torque
+  depends_on:
+  - fig4cf-i1-unilateral-torques
+  criterion: As fig4cf-i1-unilateral-torques for i2 activation. Reproduced when, under a reading of
+    O5 and O6, the stroke-amplitude roll y-contrast is corrective and larger than the wing-pitch
+    roll y-contrast, the stroke-amplitude z y-contrast is corrective and not "little", and the
+    wing-pitch z y-contrast is "little".
+- id: fig4kp-stroke-increase-torques
+  statement: Stroke amplitude increases from b1 activation, b2 activation and b3 inhibition,
+    applied to the lower wing, give torques about 2 to 4 times smaller than the i1 and i2 decreases;
+    b1 increases both roll and z torque, b2 has little effect on either, and b3 inhibition has very
+    little effect on roll torque but slightly increases z torque.
+  source: Results, Quasi-steady aerodynamic analysis of roll torque generation, paragraph 6; Figure
+    4K-P and Figure 4 supplements 2 to 4
+  quote: Consequently, the torques these wing stroke increases were predicted to produce were about 2
+    to 4 times smaller. We found that the stroke amplitude increase caused by b1 activation increased
+    both roll and z torque ... The stroke amplitude increase caused by b2 activation showed little
+    effect on roll or z torques when implemented in isolation from the other wing kinematics ...
+    Finally, the stroke amplitude increase during b3 inhibition appeared to have very little effect
+    on roll torque ... but did slightly increase z torque
+  depends_on:
+  - fig4cf-i1-unilateral-torques
+  expected:
+  - quantity: ratio of the torque from the i1 and i2 stroke decreases to that from the b1, b2 and
+      b3 stroke increases
+    value: 3.1
+    tolerance: 1.3
+    unit: ratio
+  criterion: Model as in fig4cf-i1-unilateral-torques, the stimulus kinematics applied to the left
+    wing only, the right held at pre-stimulus (Results, paragraph 4). The expected range 2 to 4 is
+    widened by 10% of each bound, 1.8 to 4.4. The ratio is the magnitude of the stroke-amplitude
+    y-contrast (O6) of i1 or i2 over that of b1, b2 or b3; which torque and which pairs is open,
+    readings (a) z torque, (b) roll torque, (c) the larger of the two per condition, each taken as
+    the median over the six pairs. Reproduced when, under a reading of O5 and O6, the median ratio
+    is in range, the b1 roll and z y-contrasts are corrective and not "little", both b2
+    y-contrasts are "little", and for b3 the roll y-contrast is "little" while the z y-contrast is
+    corrective and larger than the roll one. Partially reproduced when the ratio holds and one
+    muscle's pattern fails. The b1 and b2 movies are from Whitehead et al. (2022); if the dandiset
+    lacks them, only b3 is tested and the claim is at most partially reproduced.
+- id: fig5c-two-input-clusters
+  statement: In the BANC connectome, cosine similarity of direct haltere-afferent inputs groups the
+    wing steering motor neurons into two clusters, b1 with b2 and i1 with i2 and b3; on the right
+    side i2 falls outside the i1 and b3 cluster, which the authors attribute to segmentation errors.
+  source: Results, Connectome evidence for redundancy in roll control, paragraph 1; Figure 5B and 5C
+  quote: "We found that the motor neurons can be grouped into two distinct clusters based on their
+    inputs: one containing b1 and b2, the other containing i1, i2, and b3. Although i2 does not
+    appear to be included in the same cluster as i1 and b3 when looking at the data for the right
+    hand side of the fly"
+  data: elsewhere
+  where: BANC (Brain and Nerve Cord) connectome; the paper gives no version, link or identifier
+- id: fig5d-midline-pathways-cluster
+  statement: Pathways carrying haltere information across the midline, such as those through the
+    wing contralateral haltere interneurons, show the same clustering as the direct haltere inputs.
+  source: Results, Connectome evidence for redundancy in roll control, paragraph 1; Figure 5D
+  quote: Interestingly, such pathways show similar clustering to the direct haltere sensory inputs
+  data: elsewhere
+  where: BANC (Brain and Nerve Cord) connectome; the paper gives no version, link or identifier
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1ij-stroke-amplitude-asymmetry, criterion. The upper and lower wings are defined in the Results (paragraph 2), not in the Methods paragraph cited; the confidence level of reading (b) is not in the legend, so 95% is now named as a standard choice.
+  - fig1n-upper-stroke-unchanged-by-inhibition, criterion and opening comment. None of the Figure 1N group counts (30, 50, 20, 30, 31, 12) is the 17 control movies of Figure 1I, so which control movies enter the test is open; both readings are named.
+  - fig2abc-i1-activation, criterion. The body-angle test was a Mann-Whitney test the paper does not use; replaced by the Kruskal-Wallis test the Figure 2 legend names for all its statistics. The time point t = 50 ms lies past the 45 ms the Methods guarantee each movie is in view, and the 25 to 50 ms window was not from the paper; the readings are now onset to 45 ms and the Methods' stim period minus pre-stim period.
+  - fig2abc-i1-activation, criterion. The statement includes a decrease in wing pitch amplitude, which the criterion did not test; a negative mean change is now required.
+  - fig2ghi-b3-inhibition, criterion and opening comment. Figure 2J lists only the CsChrimson control (N = 195) beside b3 inhibition while panel G uses the GtACR1 control (N = 557); the control is now open with both readings. The Mann-Whitney test for body pitch is replaced as in fig2abc-i1-activation.
+  - fig2s1-no-effect-other-manipulations, criterion. The supplement's legend names no test; this is now said, and the test is taken from the Figure 2 legend. The Mann-Whitney body-angle test at 0.05 / 3 was not from the paper; body angles now use the same test and body pitch enters the outcome, as the statement includes body motion.
+  - fig3f-upper-wing-pitch-drives-roll-torque, source. The criterion compares with Figure 3D-E and Figure 3 supplement 2A-C, which the source did not cite.
+  - fig4kp-stroke-increase-torques, expected. Value 3 with tolerance 1.4 gave 1.6 to 4.4, not the 1.8 to 4.4 the criterion states (2 to 4 widened by 10% of each bound); now value 3.1, tolerance 1.3.
+  - fig5d-midline-pathways-cluster, source. The connectome section is one paragraph in the text; there is no paragraph 2.
+  - O6, opening comment. Reading (ii), a quarter of the largest contrast, is not from the paper; it is now marked as such, and an outcome resting on it alone rests on an assumption.
+  - Checked, no change. Opening comment's account of the code (controller fit window, delay grid and selection, initial gains, quasi-steady constants, wing area variant) matches commit a201b11 of the linked repository.
+  - Open. fig4kp-stroke-increase-torques takes the ratio as the median over six pairs; the paper says only about 2 to 4 times smaller and fixes neither the torque nor the aggregation.
+  - Open. fig1lm-wing-pitch-changes reads generally conserved as a decrease in more than half of the movies; the paper gives no number.
+  - Open. Table 2 and every equation are lost from the text and no PDF was supplied, so the quasi-steady constants rest on the code's defaults; whether these equal Table 2 cannot be checked.
+  - Open. The b1 and b2 data (Whitehead et al. 2022) have no archive named in the paper; claims that use them are capped at partial reproduction if the dandiset lacks them.

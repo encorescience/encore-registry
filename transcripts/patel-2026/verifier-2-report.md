@@ -1,58 +1,86 @@
-**Round 2 verifier report: patel-2026-01 (DANDI:001454, version 0.260911.2319)**
+**Verifier report, round 2: Patel, Kim et al. (2026), DANDI:001454 version 0.260911.2319**
 
-Counts are taken from the claims file and the attempt record. There are 61 claims and 61 outcomes, and the claim ids match one to one. The outcomes are: 11 reproduced, 1 partially reproduced, 14 not reproduced, and 35 blocked (31 data_missing, 3 other, 1 not_runnable). 13 outcomes carry `assumed: true`.
+Cell numbers below are indices in the re-executed notebook, counted from 0. In round 1 I used the numbers of the handover notebook.
 
-## 1. Agreement with the stated outcomes
+**1. Outcomes**
 
-I agree with all 61 outcomes, including the three that changed since round 1:
-- **fig2c, now not_reproduced.** This is my round-1 outcome. No Sidak step is significant with the 2022 cohort (ephys cell 10).
-- **fig2e, now reproduced.** With the 1 mV re-arm, females fire more at 16 and 14 of 26 steps, and Sidak tests are significant at 80–200 and 80–180 pA (cell 13). That meets the criterion.
-  - The −20 mV count still undercounts some female sweeps. One mouse averages 2.08 spikes per step at −20 mV against 5.46 at 0 mV, and 77 sweeps count fewer spikes at −20 mV than at 0 mV (cell 5). This bias works against the claim, so the outcome stands.
-  - The curves cross, and females fire significantly less at 400–500 pA. The fig2c notes give crossing curves as a reason against fig2c, so the record should say why crossing does not count against fig2e.
-- **fig3f, now not_reproduced.** p = 0.88 and 0.26 under reading A, and 0.083 and 0.15 under reading C (imaging cell 17). Under reading A, though, the k = 2 cut leaves *both* clusters within ±1.98 (cluster 2 ranges 0.14 to 1.42, and 0.16 to 0.76). So the cut rule stops at the first cut it tries, and the chi-square compares two clusters that are both nonresponsive. The Methods ("highest value yielding at least one nonresponsive cluster") and the claims file are followed. The outcome is right by the criterion, but the test says little about the paper's functional clusters. Low confidence.
-- **ed9c, blocked as not_runnable.** Footprints equal the trace ROIs in all 24 files (cell 77), so the claims file's "cannot be tested" condition does not apply. CellReg is not available here, so not_runnable is the right label.
+The claims file has 61 claims and the attempt record has 61 outcomes:
+- 11 reproduced
+- 5 partially reproduced
+- 10 not reproduced
+- 35 blocked: 31 data_missing, 3 other, 1 not_runnable
 
-Assumptions:
-- **Stated and reasonable:**
-  - fig2c, fig2e and supt1-male: the 2022 cohort is taken as Figure 2c's group-housed males.
-  - Imaging: cohorts 9 and 10 are taken as nonspecific BLA and cohort 16 as BLA-mPFC.
-  - Imaging reading A: cohort 9 is left out of the baseline z. This defensibly leaves the nonspecific claims on 4 mice, which the record says.
-  - fig5b, fig6lm and ed8n: random matching of bouts (reading a).
-- **ed5d.** The outcome depends on reading "falls back toward 0" as "at most half the peak". Under the first version's reading ("below the peak"), reading A would pass both populations: 0.026 < 0.031 and 0.103 < 0.106 (cell 13). The deviation is listed, and I agree with the stricter reading, since the peaks fall at 2.7–2.9 s. But cell 14's heading names only the cohort assignment as the assumption.
-- **ed2e is not marked assumed, but its outcome depends on the re-arm rule.** Without a re-arm, the −20 mV interaction has p = 0.07 (cell 19), and the criterion requires both spike readings. The re-arm is justified, because the literal rule counts plateau noise as 417 spikes in the synthetic check (cell 5). fig2e is marked for the same rule, so ed2e should be too.
-- **ed5ef.** Reproduced by the criterion, but under reading A the excited sets hold only 2–6 ROIs (cell 20).
+I agree with every outcome. Where I accept an outcome with a reservation, the reason is given below.
 
-## 2. Text against the printed outputs
+- **fig2c and supt1-male (partially reproduced, assumed); fig2e (partially reproduced, assumed).** I agree. The assumption that the paper's sample is the 21 group-housed cells recorded in 2022 is stated in cell 28 and in the deviations, and it is reasonable: the 21 cells from 7 mice match the paper's count exactly (cell 27). The pooled-error Sidak tests leave the fig2c result unchanged (cell 31).
+  - Grading of fig2e: one required condition, "most steps", fails at −20 mV (11 of 26 steps). That could be read as not reproduced on the same rule used for ed2e. Partial is defensible because the core interaction test holds under both spike readings, whereas in ed2e it is the interaction itself that fails.
+- **ed2e (not reproduced).** I agree.
+- **ed5d (partially reproduced).** I now accept partial. The statement has two parts: "modest" holds and "transient" does not. This replaces my round-1 "not reproduced".
+- **fig3f (not reproduced, assumed).** I agree. The assumption is stated, and it is reasonable given cell 59: the only cluster that separates the two populations holds cohort 9 neurons only, and with cohort 10 alone no reading gives a difference (p = 0.15 to 0.61).
+  - Note that this reading uses 4 of the 10 nonspecific mice.
+  - The criterion's k = 1 defect is still open and has been sent to a reader.
+- **ed5ef, fig3k, fig3ijl, ed6ij, ed6k (assumed).** These rest on taking cohort 16 as BLA-mPFC and cohorts 9 and 10 as nonspecific. The assumption is stated and reasonable: the mouse counts are 11 and 10, as in the paper, and cohort 16 has fewer neurons per mouse (cell 10).
+- **fig5b (not reproduced, assumed: random matching).** The assumption is stated. It is reasonable, and the outcome does depend on it: matching by the first bouts reproduces the claim (cell 83).
+- **Decoding (fig3h-nonspecific-decoding-85, fig3h-blampfc-decodes-better, ed6b; blocked, other).** I agree with the block. Two sentences supporting it are wrong; see section 2.
+- **ed9c (blocked, not_runnable).** I now accept this, since the criterion names CellReg, which is MATLAB software. This is a limitation of the attempt's environment, not of the data.
+- **Missing assumption on the stimulation claims.** fig6c, fig6de, fig6f, fig6gj, fig6k, fig6lm, fig6n, ed8n and ed8op all rest on trial code 4 meaning that light was delivered. That meaning comes only from the series comment:
+  - Cell 18 finds no difference between cue responses on code-4 and code-3 trials (p = 0.41).
+  - Cohort 16, which the paper does not stimulate, has code-4 trials, and its trial-code sequence is identical to cohort 13b's (cell 6).
+  - These outcomes, the reproduced fig6lm in particular, should carry `assumed: true` with this assumption stated.
 
-- **Ephys cell 32 (Summary):** "13 of the 205 files (11 isolated and 2 group-housed female BLA-mPFC neurons, 7 mice)". Cell 4 shows 5 isolated mice and 1 group-housed mouse (M2.2), so 6 mice. The record's finding names those 6.
-- **Ephys cell 32:** "15 nonspecific neurons (2021 mice) carry no rank". Cell 6 gives 15 group-housed plus 14 isolated, so 29, as the record's finding says.
-- **Ephys cell 7:** "every recorded file has "VmPrime" or "ImPrime2"". Cell 4 also lists 16 recorded files with ImPrime. The record has this right.
-- **Imaging cell 18, and the record's fig3f notes:** "the enrichments are within 5%". Cell 17 prints 5.0% and −5.3%.
-- **Imaging cell 11:** "most of them in three isolation sessions, one of which has 13 ROIs with a constant trace". No printed output shows this.
-- **README:** "the paper's z-score against a 3-s baseline is not defined on them". Cell 10 shows it undefined for 62% of cohort-9 pairs with the floor and 3.4% without, and biased where it is defined. "Not defined" overstates this.
-- **Everything else checked agrees with the printed numbers.** That covers every other number in the Result cells, the Summary sections, the README table (including 28 data missing and 1 not runnable), and the record's notes and findings.
-- **My round-1 reasons are in my own words, with one exception.** The fig2d reason reads "Not shown to be missing data and not a loader problem". I wrote "Not shown to be missing data rather than a loader problem". The meaning is slightly garbled, though the point survives.
+**2. Sentences the printed outputs do not support**
 
-## 3. Round-1 points
+- **Cell 66, and the attempt record's notes for fig3h-nonspecific-decoding-85:** "Three nonspecific mice and one BLA-mPFC mouse have no eligible water bout at all."
+  - The columns of cell 65 are alcohol/water: the all_bouts value 27/130 for Cohort16-M2-3 matches the 27 alcohol and 130 water bouts in cell 6.
+  - The BLA-mPFC mouse in question, Cohort16-M3-1, is listed as 0/2. It has no eligible *alcohol* bout.
+- **Cell 66, and the same notes:** "Every mouse has five bouts of each liquid only when the rule is dropped altogether."
+  - Cell 65 gives all_bouts_5 = 7 of 9 nonspecific mice. Cohort10-M5-2 (18/4) and Cohort9-M5-3 (22/3) fall short even with no rule.
+- **The methods_unavailable finding on decoding:** "four have no eligible water bout". The count is three without a water bout and one without an alcohol bout, as above.
+- **Cell 66 and the attempt record:** BLA-mPFC decoding accuracy "0.784". Cell 65 prints 0.785.
+- **Cell 32, and the fig2c notes:** "isolated neurons fire more at only 14 and 13 of 26 steps"; notes: '"most steps" … do not [hold]'.
+  - 14 of 26 is a majority, so "most steps" holds at 0 mV and fails only at −20 mV (cell 31).
+  - The outcome is unaffected, because no Sidak test is significant under either reading.
+- **finding-stimulus-no-step:** the 11 cells' stimulus series "hold only noise". The example printed in cell 26 (M3.1_male_2024-07-18) shows −123, −103, −82, −61, −41, −21, 0, 21 pA, which are clear steps for the first 8 sweeps. Whatever fails the check lies further on and is not shown.
+- **README:** "the files hold two to three times the paper's neurons". Cell 11 gives ratios from 1.6 (isolated alcohol, 439 against 281) to 3.3 (925 against 284).
 
-**Resolved:**
-- **B1 (spike rule):** the 1 mV re-arm, the variants and the synthetic check are all shown.
-- **B2 (flat icephys files):** only VmSec series, and the file sizes come from histology images, so data_missing is established.
-- **B3 (cohort-9 z-score):** three z readings are run, and the cohort makeup of the clusters is printed.
-- **B4 (ed3c post hoc):** a pooled-error Tukey test was added; the smallest p is 0.065, so the outcome stays partial.
-- **B5 (nonstimulated trials):** type-3 trials only, now applied to every stimulation claim.
-- **B8 (forced-type swap):** the swap is documented and the matched subset dropped.
-- **B10 (`t0`):** printed, and all values are 0.
-- **C items:** ed9c footprint counts are given.
+I checked every other "**Result:**" sentence, the Summary (cell 119), the intro table (cell 0), the README table and the record's notes against the outputs, and they match. The README table's counts sum to the attempt record's: 11, 5, 10 and 35.
 
-**Remaining, bearing on a conclusion:**
-- **B6:** fig2c and supt1-male flip with the choice of group-housed neurons. This is stated and cannot be settled from the files.
-- **B7:** the cohort-to-population assignment and the use of uncurated ROIs underlie every imaging outcome. Stated.
-- **fig3f:** under reading A the cut rule gives two nonresponsive clusters (section 1). Under no reading does it give "several" clusters.
-- **ed5d:** the outcome depends on the reading of "falls back toward 0", which cell 14's heading does not name.
-- **ed2e:** should be marked as depending on the spike rule.
-- **fig2e:** the −20 mV undercount remains, though it works against the claim.
+The round-1 reasons in the verifications block are faithful, close paraphrases of my report, with the B-numbered problems attached to the right claims.
 
-**Remaining, not bearing on a conclusion:**
-- **B11:** single licks inside baselines; not addressed.
-- **B9:** the chi-square treats ROIs from 19 mice as independent units.
+**3. Round-1 points**
+
+Resolved:
+- B2: the 2022 cells are now the main reading.
+- B3: cell 25 lists every series in the flat files. The larger files hold a second histology image, not a second recording, so the female block stands.
+- B4: PlaneSegmentation holds only `pixel_mask`, with no accepted/rejected flag. This is now stated.
+- B5: means over 200 random draws are added.
+- B6: pooled-error Sidak tests are added.
+- B9: subject descriptions are printed for all 53 sessions and give no rank.
+- B10: the variant with no 50-lick rule is added.
+- B11: `t0` is 0 s in every session, the 65,535-frame session has a variant without it, and this is recorded as a finding.
+- B13: the header now says 7 of 10 patch claims are tested.
+- The C-list crosstab for fig3f is done.
+
+Resolved in part:
+- B1 (cohort 9 traces): cohort 10 variants are now shown for every nonspecific claim. The ed5ef nonspecific result still rests mainly on cohort 9; with cohort 10 alone only 1 to 3 neurons are excited by each liquid. This is stated.
+- B7 (decoding): the bout readings were varied and the decoder was run. Its summary sentences are wrong, as listed in section 2.
+
+Remaining that bears on a conclusion:
+- (a) The fig3h block text and the decoding finding misstate which mice lack bouts, and how many mice qualify with no rule.
+- (b) Code 4 as stimulation is unverified and not marked as an assumption on the 9 stimulation outcomes (B12).
+- (c) The fig3f criterion's k = 1 defect is still with the reader.
+- (d) Supplementary Table 1 is unavailable, so no input-resistance number is checked.
+
+**4. Critical findings**
+
+Only finding 1 of 19 (`finding-duplicate-traces`) is rated critical.
+
+- **Does cell 8 show what it states?** Yes.
+  - Three pairs of sessions have identical traces: Cohort16-M1-4/M2-1 (29 neurons), Cohort16-M3-3/M3-4 (14) and the isolation sucrose sessions of Cohort13b-M2-2/M3-2 (109).
+  - Movie frame counts and lick counts differ within each pair, including the quoted example of 40,856 against 48,135 frames and 658 against 552 alcohol licks.
+  - Cell 8 compares only the first 2,000 frames. The whole-trace minimum and 99th percentile are also identical within each pair (cell 6), which supports identity over the whole trace.
+  - Cell 6 and cell 9 confirm the stated frame matches: the trace matches the movie for M1-4 (39,787) and for 13b-M2-2 (40,570), and for M3-3/M3-4 the traces (40,370 frames) match neither movie.
+  - The finding gives no `versions` or `fixed_in`.
+- **Rating.** Critical is right: one recording is deposited under two mice, nothing in the metadata shows it, and an analysis that takes the files as given would count those neurons twice and pair them with the wrong licks.
+
+Outside the critical list, I would also rate `finding-forced-trial-codes` (finding 6, rated major) as critical. In 13 of 30 mice the codes contradict the series comment ("1 is water"), so the forced-trial data are filed under the wrong label (cell 17). Nothing in the files shows this unless you cross-check the licks, and an analysis that trusts the codes would mislabel the forced trials.

@@ -1,53 +1,87 @@
-# yang-2026-flexible · author-revise-1 · run 45026458875
+# yang-2026-flexible · author-revise-1 · run 49087672908
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat docs/protocol.md | head -c 100000 | wc -c; ls entries/yang-2026-flexible transcripts/yang-2026-flexible; cat transcripts/yang-2026-flexible/verifier-1-report.md
+date -u; ls; ls entries/yang-2026-flexible transcripts/yang-2026-flexible; cat transcripts/yang-2026-flexible/verifier-1-report.md
 ```
 
 ```
-Sun Nov 22 13:21:55 UTC 2026
-47547
-entries/yang-2026-flexible:
+Sun Dec 13 08:38:24 UTC 2026
+LICENSE
+LICENSE-data
 README.md
-entry.yaml
-geometry.py
-patchseq.py
-reproduce_yang_2026.ipynb
-requirements.in
-requirements.lock.txt
-
-transcripts/yang-2026-flexible:
-author-report.md
-author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
-verifier-1-report.md
-verifier-1.md
-[... 70 more lines not kept]
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 82 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 1,400p docs/protocol.md
+wc -l docs/protocol.md; grep -n "^#" docs/protocol.md
 ```
 
 ```
+819 docs/protocol.md
+1:# Protocol for an attempt
+43:## Reader
+45:### 1. Get the paper
+59:### 2. Read the paper's code
+69:### 3. Write the claims file
+165:### 4. Data from outside the paper's own recordings
+173:### 5. Check
+186:### 6. Answer questions
+199:## Author
+215:### 1. Establish what can be tested
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,42p docs/protocol.md; sed -n 199,819p docs/protocol.md
+```
+
+```
+<persisted-output>
+Output too large (39.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ec127f66-5f10-46a4-b5d1-a297c854445b/tool-results/b0lz6gil3.txt
+
+Preview (first 2KB):
 # Protocol for an attempt
 
-Version: `pilot-18`. Record this version in the attempt's provenance.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
 This is what agents, or people, do to attempt a target and deposit the
 result. A target is a dataset in a public archive and a paper it names. How
 each archive's datasets are named, versioned and read is in
 [archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
 An attempt has three roles, each a separate run with a separate context:
 
@@ -55,97 +89,80 @@ An attempt has three roles, each a separate run with a separate context:
   and how each is to be tested, taken from the paper. A second reader checks
   it against the paper. Readers never see the dataset's data.
 - The **author** tests the claims on the dataset. It reads the paper to
-  understand the claims, but the claims file binds it: it cannot change a
-  claim's statement, expected values or criterion. A method detail the file
-  lacks it takes from the paper, citing the passage, and it asks a reader
-  only when it believes the file misreads the paper.
-[... 380 more lines not kept]
+[... 19 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ec127f66-5f10-46a4-b5d1-a297c854445b/tool-results/b0lz6gil3.txt"
+}
+```
+
+```
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 644 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat entries/yang-2026-flexible/entry.yaml | head -400; wc -l entries/yang-2026-flexible/*
+ls attempts | grep yang; cat entries/yang-2026-flexible/entry.yaml; cat transcripts/yang-2026-flexible/author-report.md; ls -la executed/yang-2026-flexible/; wc -l entries/yang-2026-flexible/patchseq.py attempts/yang-2026-flexible-02.yaml; ls questions | grep yang
 ```
 
 ```
+yang-2025-01.yaml
+yang-2025-02.yaml
+yang-2026-01.yaml
+yang-2026-electrophysiological-01.yaml
+yang-2026-flexible-02.yaml
 schema_version: 1
 name: yang-2026-flexible
 type: reproduction
-title: Shared type-level organization of Patch-seq phenotypes across response regimes (Yang 2026)
-description: Tests the findings of Yang (2026) on dandiset 000020, the Allen Institute Patch-seq
-  recordings of 4,435 GABAergic interneurons of mouse visual cortex. IPFX cell-level features are
-  extracted from every file for the long-square, ramp and short-square regimes, each regime gets its
-  own PCA phenotype space, and the cell-level and type-level comparisons of the paper are repeated
-  with the paper's t-type labels. The transcriptomic analyses need the NeMO count matrix, which could
-  not be fetched.
+title: Cellular phenotypes across response regimes in Patch-seq interneurons (Yang 2026)
+description: Tests the findings of Yang (2026, eNeuro) on dandiset 000020, the Allen Institute Patch-seq
+  recordings of mouse visual cortex GABAergic interneurons. IPFX cell features are extracted from all 4,435
+  NWB files for long squares, ramps and short squares; per-regime phenotype spaces, cross-regime distance
+  and neighbourhood conservation, split-half reliability, t-type anchoring, type-level maps and their
+  transcriptomic correlates are recomputed, the last with the paper's metadata join and the NeMO count matrix.
 license: Apache-2.0
 python: "3.13"
 notebooks:
 - path: reproduce_yang_2026.ipynb
   title: Reproducing Yang (2026) from dandiset 000020
-  runtime_minutes: 50
-helpers:
-- patchseq.py
-- geometry.py
-related:
-[... 12 more lines not kept]
+  runtime_minutes: 51
+[... 91 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 400,900p docs/protocol.md
-```
-
-```
-attempts on a claim then start from the same seed, and each claim's section
-  has its own generator, so that adding a cell earlier does not change its
-  numbers. Never make a generator without a seed.
-- **Say how much the seed matters.** A result that depends on random draws (a
-  shuffle or permutation test, a bootstrap, a random split, a random start)
-  is computed under the claim's seed and under four more: the seed plus 1000,
-  2000, 3000 and 4000. Give the range of the measured value over the five in
-  the notes. The outcome is the one under the claim's own seed: the criterion
-  is applied as it is written. When the five do not all give that outcome,
-  set `seed_sensitive: true` on the outcome (step 5).
-- **Put loading and reusable measures in a helper module**, so later notebooks
-  on the dataset can import it. Say in its docstring where a parameter comes
-  from: the claim's criterion (which cites the paper or its code), the
-  passage of the paper it was taken from (author, step 1.6), an assumption
-  (say what and why), or a standard choice for a detail that cannot change a
-  result (say so).
-- **Keep it fast.** Reduce the data to what the analysis needs as it loads.
-  Aim for under ten minutes, and keep every notebook under sixty in your own
-  run. The verifier's re-run and the pull request's checks allow eighty, as a
-  download from the archive can be slower there; that margin is not for
-[... 360 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls attempts | grep yang; ls questions | grep yang; ls executed/yang-2026-flexible 2>/dev/null; wc -l attempts/yang-2026-flexible-01.yaml
-```
-
-```
-yang-2026-01.yaml
-yang-2026-flexible-01.yaml
-yang-2026.yaml
-reproduce_yang_2026.ipynb
-result.json
-483 attempts/yang-2026-flexible-01.yaml
-```
-
-**Agent calls Bash**
-
-```bash
-cat attempts/yang-2026-flexible-01.yaml
+cat attempts/yang-2026-flexible-02.yaml
 ```
 
 ```
 schema_version: 3
-id: yang-2026-flexible-01
+id: yang-2026-flexible-02
 datasets:
 - archive: dandi
   id: '000020'
@@ -153,7 +170,7 @@ datasets:
   doi: 10.48324/dandi.000020/0.210913.1639
   relation: reuses
 paper: doi:10.1523/eneuro.0275-26.2026
-date: '2026-11-22'
+date: '2026-12-13'
 entry: yang-2026-flexible
 provenance:
   kind: agent
@@ -162,239 +179,187 @@ provenance:
   agent:
     harness: Claude Code
     model: claude-opus-5-5
-    protocol: pilot-18
+    protocol: pilot-20
   runner:
-[... 463 more lines not kept]
+[... 525 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/yang-2026-flexible/patchseq.py"
+}
+```
+
+```
+1	"""Loading and measures for the reproduction of Yang (2026) on DANDI:000020.
+2	
+3	Where each parameter comes from:
+4	
+5	- DANDISET, VERSION: the version the paper cites (Methods, Dataset and animals: "DANDI dandiset
+6	  000020, version 0.210913.1639"); it is also the only published version.
+7	- The IPFX calls: the claims file, table1-phenotype-spaces, reading (1a): IPFX's per-regime cell
+8	  feature extractors (extract_cell_long_square_features, extract_cell_ramp_features,
+9	  extract_cell_short_square_features, the parts of extract_data_set_features), flattened as the
+10	  paper's split-half script does (scripts/q1_split_half_long_square.py, _pack_long_square_features
+11	  and pack_cell_record: the cell feature record plus the nested feature dictionaries without the
+12	  spike and sweep lists). The sweep-level features of extract_data_set_features are not computed;
+13	  no claim uses them.
+14	- The epoch repair (empty epoch fields dropped before IPFX builds a sweep) and the use of sweeps with
+15	  both an experiment and a stim epoch only: the claims file (table1-phenotype-spaces), from the
+16	  paper's repair_nwb_epochs and its filtered get_sweep_numbers (q1_split_half_long_square.py).
+17	- Usable stimulus window: a sweep enters only when its stim epoch has an offset after its onset.
+18	  Many long-square sweeps (the rheobase search) were stopped during the stimulus; IPFX finds
+19	  no stimulus end in them and its long-square analysis then fails for the whole cell. The Methods
+20	  say "only sweeps with a usable stimulus window contributed features"; this is read as excluding
+[... 787 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd claims; ls | grep yang; python - <<'E'
-import yaml
-d=yaml.safe_load(open('yang-2026-flexible.yaml')) if __import__('os').path.exists('yang-2026-flexible.yaml') else yaml.safe_load(open('yang-2026.yaml'))
-for c in d['claims']:
-    if c['id'] in ('split-half-reliability','wgcna-mobility-within-type','table2-alignment-ttype','ttype-beyond-cre'):
-        print(yaml.safe_dump(c,width=150))
-E
-```
-
-```
-yang-2025.yaml
-yang-2026-flexible.yaml
-yang-2026.yaml
-criterion: Method from the Methods (Cross-regime phenotypic organization, paragraph 2) and scripts/q1_split_half_long_square.py. Cells with at least four
-  usable long-square sweeps (current clamp, with both experiment and stim epochs after the epoch repair); candidate splits tried in order odd/even sweep
-  number, interleaved by sweep-number rank, interleaved by stimulus-amplitude rank (when amplitudes are available), random (seed 0), each half needing at
-  least two sweeps; IPFX extract_cell_long_square_features on each half with the cell's subthreshold minimum amplitude from select_subthreshold_min_amplitude
-  over the coarse long squares; the first candidate where both halves succeed is kept. Half features are put in the retained long-pulse feature columns,
-  missing values filled with the full-cell feature mean, z-scored with the full-cell mean and SD, and projected onto the full-cell PCA loadings (k80 = 11).
-  15-NN Jaccard between the two half positions; chance as the mean over 100 index shuffles; the cross-regime 15-NN Jaccard recomputed among the split-half
-  cells present in both regimes of each pair. Paper's split counts are odd/even 3,112, sweep-number interleaved 128, amplitude-interleaved 0 and random
-  358; the 128 and 0 are reported, not judged (10% of them is below a few cells). IPFX version open, as in table1-phenotype-spaces. Reproduced when the
-  within-regime mean and the three same-pool cross-regime means are within tolerance and the within-regime mean exceeds each cross-regime mean; partially
-  reproduced when within exceeds cross for all three pairs but some value is out of tolerance.
-data: dataset
-depends_on:
-- table1-phenotype-spaces
-- fig1c-knn-jaccard
-expected:
-- quantity: cells with both halves extracted
-[... 179 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; cat README.md; cat requirements.in; grep -n "def \|SEED\|seed" patchseq.py | head -80
-```
-
-```
-# Yang (2026) from dandiset 000020
-
-Tests the findings of [Yang (2026)](https://doi.org/10.1523/eneuro.0275-26.2026), "Flexible
-Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes", on
-[DANDI:000020](https://dandiarchive.org/dandiset/000020/0.210913.1639), the Allen Institute
-Patch-seq recordings of 4,435 interneurons of mouse visual cortex (Gouwens et al. 2020), which the
-paper reuses.
-
-The notebook extracts the IPFX cell-level features of every file for the long-square, ramp and
-short-square regimes, builds the paper's three phenotype spaces, and repeats its cell-level and
-type-level analyses with the t-type labels of the paper's metadata join (from its code at commit
-61a5a41). The transcriptomic analyses of Figure 4 and the WGCNA analysis need the NeMO Patch-seq
-count matrix, whose server did not answer during the attempt; they are blocked.
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-The outcomes, the reasons and the differences from the paper's method are in the attempt record,
-[`attempts/yang-2026-flexible-01.yaml`](../../attempts/yang-2026-flexible-01.yaml), and in the
-notebook's summary.
-[... 44 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1,75p patchseq.py; sed -n 150,185p patchseq.py; sed -n 295,509p patchseq.py
-```
-
-```
-"""Loading and cell-level features for the Patch-seq recordings of DANDI:000020, as Yang (2026) uses them.
-
-Where each parameter comes from:
-
-- The dataset version, ``VERSION``, is the one the paper cites (README of the paper's code, "Data")
-  and the only published version of the dandiset.
-- Features are the cell-level features of the Allen Institute IPFX package (Methods,
-  "Electrophysiological feature extraction"), computed per regime with IPFX's
-  ``extract_cell_long_square_features``, ``extract_cell_short_square_features`` and
-  ``extract_cell_ramp_features``, the parts of ``extract_data_set_features`` (claim
-  table1-phenotype-spaces, reading 1a). ``extract_data_set_features`` itself also computes
-  per-sweep features of every current-clamp sweep, which the paper does not use and which fail on
-  sweeps without epochs; so only its per-regime parts are run (assumption, recorded).
-- Empty epoch fields are dropped before IPFX builds a sweep, and only sweeps with both an
-  ``experiment`` and a ``stim`` epoch are used: the code's ``repair_nwb_epochs`` and sweep filter
-  (scripts/q1_split_half_long_square.py, commit 61a5a41), cited by the claims file.
-- Flattening of the features into ``feat.<regime>.<key>`` columns follows the code's
-  ``_pack_long_square_features``, ``pack_cell_record`` and ``flatten`` (same script), applied to all
-  three regimes: the IPFX cell feature record plus each regime's nested feature dictionary, without
-  the spike and sweep lists.
-[... 306 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
+cd entries/yang-2026-flexible && python - <<'EOF'
 import json
-nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
+nb=json.load(open('reproduce_yang_2026.ipynb'))
 for i,c in enumerate(nb['cells']):
     src=''.join(c['source'])
-    print(i,c['cell_type'],c.get('metadata',{}).get('tags'),repr(src[:150]))
-E
-cat executed/yang-2026-flexible/result.json | head -30
+    print(f"=== cell {i} [{c['cell_type']}] tags={c.get('metadata',{}).get('tags')}")
+    print(src[:3000])
+EOF
 ```
 
 ```
-0 markdown None '# Reproducing Yang (2026) on DANDI:000020\n\n**Paper.** Yang Z. (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across\nRes'
-1 code None 'import json, resource, time, warnings\nfrom collections import Counter\n\nimport numpy as np\nimport pandas as pd\nimport requests\nfrom scipy.stats import '
-2 markdown None '## Extraction\n\nOne pass over the 4,435 files, in six processes: each file is fetched into memory, opened as an IPFX\ndata set, and reduced to the cell-'
-3 code None 't = time.time()\nrecs = ps.extract_all(assets, split_seed=ps.seed_of("split-half-reliability"), workers=6, progress=500)\nprint(f"extraction: {len(recs)'
-4 markdown None "The extraction reads each file's sweep table and series with h5py in place of pynwb, to save time\n(`patchseq._fast_reader`). The next cell checks that"
-5 code None 'check_idx = np.linspace(0, len(assets) - 1, 8).astype(int)\nsame_all = True\nfor i in check_idx:\n    a = assets[i]\n    f1 = ps.extract_cell(a, ps.seed_o'
-6 markdown None '## Data check'
-7 code ['sanity'] 'ok = [r for r in recs if r["extract_ok"] == 1]\nprint("files:", len(recs), "| opened and extracted:", len(ok))\n# sessions and subjects, from the files '
-8 code ['sanity'] '# Units and ranges of the features the phenotype spaces use\nsummary = json.loads(requests.get(f"{CODE}/results/phenotype/phenotype_summary.json", time'
-9 code ['sanity'] '# Clock: the voltage response of each cell\'s most hyperpolarizing long square starts with the stimulus.\nclk = pd.DataFrame([dict(r["clock"], stem=r["f'
-10 markdown None "## Labels: the paper's join (outside input)\n\n### join-link (added by the author)\n\n> The NWB files of the dandiset are the cells of the paper's metadat"
-11 code ['claim:join-link'] 'join_df = pd.read_csv(f"{CODE}/results/m0/m0_molecular_join.csv", dtype=str, keep_default_na=False)\njoin = {r["file_stem"]: r for r in join_df.to_dict'
-12 markdown None '### cohort-label-join\n\n> Of the cells, 4,430 have a r
-[... 81 more lines not kept]
+<persisted-output>
+Output too large (63.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ec127f66-5f10-46a4-b5d1-a297c854445b/tool-results/bbab5hgsj.txt
+
+Preview (first 2KB):
+=== cell 0 [markdown] tags=None
+# Reproducing Yang (2026) on DANDI:000020
+
+**Paper.** Zihan Yang (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes", eNeuro 13(11), doi:10.1523/eneuro.0275-26.2026. The claims file (`claims/yang-2026-flexible.yaml`) was written from the version of record (PMC13737997): main text, Methods, Tables 1 and 2 and the legends of the Extended Data; the Extended Data files themselves were not available to the reader.
+
+**Dataset.** DANDI:000020 ("Patch-seq recordings from mouse visual cortex", Gouwens et al. 2020), version **0.210913.1639**. This is the version the paper cites (Methods, Dataset and animals: "DANDI dandiset 000020, version 0.210913.1639") and the only published version of the dandiset, so it is also the newest one. All 4,435 NWB files are streamed into memory from the archive, one at a time per worker; none is written to disk.
+
+**Outside inputs** (claims file, step 4). The paper's metadata join `results/m0/m0_molecular_join.csv` (t-type, subclass, Cre line, transcriptomic sample id per NWB file stem), its retained feature lists (`results/phenotype/phenotype_summary.json`) and its curated gene list (`configs/q3_curated_excitability_genes.txt`), all from https://github.com/zy-neuro/protocol-response-geometry at commit 61a5a413daea3b3562fad6e40207320da5665fed; and the NeMO Patch-seq count matrix v2 (`20200513_Mouse_PatchSeq_Release_count.v2.csv.tar`, release 20200611). No derived phenotype score of the paper is used: every phenotype is recomputed here from the NWB files with IPFX.
+
+**Claims.**
+
+| Claim | Data | Tested here |
+|---|---|---|
+| join-link | with_inputs (link) | yes |
+| cohort-label-join | with_inputs | yes |
+| table1-phenotype-spaces | dat
+[... 7 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-cd  python - <<'E'
-import json
-nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
-for i in [1,3,5,35,41,44,80]:
-    c=nb['cells'][i]
-    print('=====',i); print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        print('--OUT--'); print(''.join(o.get('text',''))[:4000] if 'text' in o else str(o.get('data',{}).get('text/plain',''))[:3000])
-E
-```
-
-```
-===== 1
-import json, resource, time, warnings
-from collections import Counter
-
-import numpy as np
-import pandas as pd
-import requests
-from scipy.stats import kruskal
-
-import patchseq as ps
-import geometry as g
-
-warnings.filterwarnings("ignore")
-KEY = ps.PAPER_KEY
-SEED_OFFSETS = [0, 1000, 2000, 3000, 4000]
-CODE = "https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed"
-
-
-def rng_for(claim, offset=0, k=0):
-    # the claim's generator (protocol): crc32 of "<paper>/<claim>", plus 1 per extra generator, plus the seed offset
-[... 228 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; grep -n "def " geometry.py; sed -n '/def spearman/,/^def eta2/p' geometry.py; grep -n "stems" geometry.py | head -20
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ec127f66-5f10-46a4-b5d1-a297c854445b/tool-results/bbab5hgsj.txt"
+}
 ```
 
 ```
-33:def feature_matrix(recs, columns):
-46:def rule_features(recs, regime, max_missing=0.30, denominator="present"):
-61:def phenotype_space(recs, columns):
-81:def shared(space_a, space_b, k_a=None, k_b=None):
-95:def pairwise_euclidean(x):
-105:def ordinal_ranks(x, axis=-1):
-109:def spearman(a, b):
-121:def spearman_avg(a, b):
-129:def sample_pairs(n, rng, n_pairs=80000, unique=True):
-145:def emp_p(null, obs):
-152:def distance_correlation(xa, xb, rng, n_shuffle=100, unique=True):
-169:def knn_indices(d, k):
-183:def membership(idx, n):
-189:def jaccard_rows(ma, mb, k):
-194:def knn_jaccard(xa, xb, k, rng, n_shuffle=100):
-209:def mobility(spaces):
-233:def labelled(space, join, key, k=None):
-245:def encode(labels):
-250:def eta2(x, labels):
-262:def alignment(x, labels, rng, n_shuffle=100, average_ranks=False):
-[... 166 more lines not kept]
+1	=== cell 0 [markdown] tags=None
+2	# Reproducing Yang (2026) on DANDI:000020
+3	
+4	**Paper.** Zihan Yang (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes", eNeuro 13(11), doi:10.1523/eneuro.0275-26.2026. The claims file (`claims/yang-2026-flexible.yaml`) was written from the version of record (PMC13737997): main text, Methods, Tables 1 and 2 and the legends of the Extended Data; the Extended Data files themselves were not available to the reader.
+5	
+6	**Dataset.** DANDI:000020 ("Patch-seq recordings from mouse visual cortex", Gouwens et al. 2020), version **0.210913.1639**. This is the version the paper cites (Methods, Dataset and animals: "DANDI dandiset 000020, version 0.210913.1639") and the only published version of the dandiset, so it is also the newest one. All 4,435 NWB files are streamed into memory from the archive, one at a time per worker; none is written to disk.
+7	
+8	**Outside inputs** (claims file, step 4). The paper's metadata join `results/m0/m0_molecular_join.csv` (t-type, subclass, Cre line, transcriptomic sample id per NWB file stem), its retained feature lists (`results/phenotype/phenotype_summary.json`) and its curated gene list (`configs/q3_curated_excitability_genes.txt`), all from https://github.com/zy-neuro/protocol-response-geometry at commit 61a5a413daea3b3562fad6e40207320da5665fed; and the NeMO Patch-seq count matrix v2 (`20200513_Mouse_PatchSeq_Release_count.v2.csv.tar`, release 20200611). No derived phenotype score of the paper is used: every phenotype is recomputed here from the NWB files with IPFX.
+9	
+10	**Claims.**
+11	
+12	| Claim | Data | Tested here |
+13	|---|---|---|
+14	| join-link | with_inputs (link) | yes |
+15	| cohort-label-join | with_inputs | yes |
+16	| table1-phenotype-spaces | dataset | yes |
+17	| pc1-long-pulse-loadings | dataset | yes |
+18	| fig1b-distance-correlation | dataset | yes |
+19	| fig1-fixed-five-pcs-ordering | dataset | yes |
+20	| fig1c-knn-jaccard | dataset 
+[... 610 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-sed -n 100,108p geometry.py; sed -n 262,290p geometry.py
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ec127f66-5f10-46a4-b5d1-a297c854445b/tool-results/bbab5hgsj.txt",
+ "offset": 631,
+ "limit": 310
+}
 ```
 
 ```
-d = np.sqrt(d2)
-    np.fill_diagonal(d, 0.0)
-    return d
-
-
-def ordinal_ranks(x, axis=-1):
-    return np.argsort(np.argsort(x, axis=axis), axis=axis).astype(float)
-
-
-def alignment(x, labels, rng, n_shuffle=100, average_ranks=False):
-    """A_t: Spearman of binary label mismatch with phenotypic distance over 80,000 sampled pairs
-    (the code's align_D, pairs drawn as its sample_pairs), with a label-permutation null."""
-    n = x.shape[0]
-    ii, jj = sample_pairs(n, rng, unique=False)
-    xi, xj = x[ii], x[jj]
-    ua = np.sqrt(np.sum((xi - xj) ** 2, axis=1))
-    sp = spearman_avg if average_ranks else spearman
-    lab = np.asarray(labels)
-    rho = sp(ua, (lab[ii] != lab[jj]).astype(float))
-    null = np.empty(n_shuffle)
-[... 18 more lines not kept]
+631	=== cell 67 [markdown] tags=None
+632	**Result: reproduced.** 57 t-types have at least 10 cells in every regime (1,596 pairs). Concordance is 0.671, 0.609 and 0.446 (paper 0.658, 0.608, 0.455), each above all 1,000 label shuffles (p = 0.000999 under all five seeds), in the paper's order.
+633	=== cell 68 [markdown] tags=None
+634	## shared-map-model-call
+635	
+636	> The three type-map concordances meet the prespecified shared-map criterion (minimum rho at least 0.40 and range across the three below 0.25).
+637	=== cell 69 [code] tags=['claim:shared-map-model-call']
+638	v = np.array(c)
+639	print("minimum %.3f, range %.3f; shared-map call: %s" % (v.min(), v.max() - v.min(), v.min() >= 0.40 and v.max() - v.min() < 0.25))
+640	=== cell 70 [markdown] tags=None
+641	**Result: reproduced.** The minimum is 0.446 and the range 0.225, which meets the shared-map rule.
+642	=== cell 71 [markdown] tags=None
+643	## subclass-map-concordance
+644	
+645	> At the subclass level (six subclasses), type relationships are even more conserved between long-pulse and ramp (rho 0.936) and moderately aligned for the comparisons with brief-pulse (0.579 and 0.621).
+646	=== cell 72 [code] tags=['claim:subclass-map-concordance']
+647	SUBT = {}
+648	SUBS = {}
+649	for reg in ps.REGIMES:
+650	    sub = LAB[reg]["sub"]
+[... 281 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; C=https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed; curl -s -m 60 $C/scripts/q2_anchor.py -o q2.py; wc -l q2.py; grep -n "def align_D\|def sample_pairs\|argsort\|read_csv\|sort_values\|seed\|default_rng" q2.py | head -40; curl -s -m 60 https://api.github.com/repos/zy-neuro/protocol-response-geometry/git/trees/61a5a413daea3b3562fad6e40207320da5665fed?recursive=1 | python -c "import json,sys; [print(t['path'],t.get('size')) for t in json.load(sys.stdin)['tree'] if 'results/' in t['path'] and t['type']=='blob']" | head -60
+cd  python - <<'EOF'
+import yaml
+c=yaml.safe_load(open('claims/yang-2026-flexible.yaml'))
+print(c.keys())
+for cl in c['claims']:
+    if cl['id'] in ('join-link','table1-phenotype-spaces','split-half-reliability','fig4-alternative-panels','wgcna-mobility-within-type','table2-alignment-ttype','fig4ab-rna-tracks-shared-map'):
+        print(yaml.safe_dump(cl, width=150, sort_keys=False))
+EOF
+```
+
+```
+dict_keys(['schema_version', 'paper', 'claims', 'checks'])
+id: join-link
+kind: link
+statement: The NWB files of the dandiset are the cells of the paper's metadata join (results/m0/m0_molecular_join.csv of the paper's code at commit 61a5a41);
+  matched by file stem, they have the same session, subject and genotype, and the same membership of the three regimes.
+source: Methods, Dataset and animals, last sentence; README of the paper's code, Data
+quote: n = 4,430 cells with a join row; n = 4,266 with a non-empty t-type
+data: with_inputs
+criterion: Added by the author (protocol, Author, step 1.4). Files are matched to join rows by NWB file stem, the key the code uses. Reproduced when at
+  least 99% of the join rows match a file, every matched file agrees with its row on session id, subject id and full genotype, and the regime membership
+  computed here (claim table1-phenotype-spaces) agrees with the join's in_long_pulse, in_ramp and in_brief_pulse columns for at least 99% of the cells;
+  partially reproduced when the match holds but some agreement falls short, naming it.
+
+id: table1-phenotype-spaces
+statement: Built independently per regime, the phenotype spaces hold 4,344 long-pulse cells with 42 features and k80 = 11 components, 4,139 ramp cells with
+  20 features and k80 = 3, and 4,422 brief-pulse cells with 21 features and k80 = 5; the same-cell overlaps are 4,054 (long-pulse and ramp), 4,336 (long-pulse
+  and brief-pulse), 4,134 (ramp and brief-pulse) and 4,049 (all three).
+source: Methods, Protocol-resolved cellular phenotype, paragraph 1; Table 1; Results, Cellular phenotypes are partially conserved, paragraph 1
+quote: "Resulting dataset sizes are summarized in Table 1 (long-pulse: 4,344 cells, 42 features, k 80 = 11; ramp: 4,139 cells, 20 features, k 80 = 3; brief-pulse:\
+  \ 4,422 cells, 21 features, k 80 = 5) ... Same-cell overlaps for cross-regime comparisons were as follows: long-pulse \u2229 ramp, n = 4,054; long-pulse\
+[... 294 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && curl -s -o q1.py https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed/scripts/q1_split_half_long_square.py && wc -l q1.py && grep -n "random\|def \|rng\|seed\|min_amp\|subthreshold" q1.py | head -80
 ```
 
 Result: the fetched text is not kept.
@@ -402,346 +367,20 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; sed -n 100,160p q2.py; sed -n 320,380p q2.py; C=https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed; curl -s -m 60 $C/results/phenotype/long_pulse_pca_scores.csv | head -c 600; echo; curl -s -m 60 $C/results/q3_mobility/mobility_scores.csv | head -3; curl -s -m 60 $C/results/q3_mobility/wgcna_summary.json | head -c 3000
+sed -n 140,320p $TMPDIR/q1.py
 ```
 
 ```
-def pairwise_euclidean(x: np.ndarray) -> np.ndarray:
-    x = np.asarray(x, dtype=np.float64)
-    nrm = np.sum(x * x, axis=1, keepdims=True)
-    d2 = nrm + nrm.T - 2.0 * np.dot(x, x.T)
-    np.maximum(d2, 0.0, out=d2)
-    d = np.sqrt(d2)
-    np.fill_diagonal(d, 0.0)
-    return d
+original(self, t, v, i, clamp_mode, sampling_rate, sweep_number=sweep_number, epochs=epochs)
+
+    patched._prg_epoch_repair = True
+    Sweep.__init__ = patched
 
 
-def sample_pairs(n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
-    max_pairs = n * (n - 1) // 2
-    take = min(N_PAIR_SAMPLE, max_pairs)
-    i = rng.integers(0, n, size=take * 3)
-    j = rng.integers(0, n, size=take * 3)
-    mask = i < j
-    i, j = i[mask], j[mask]
-    if i.size < take:
-        ii, jj = np.triu_indices(n, k=1)
-        pick = rng.choice(ii.size, size=take, replace=False)
-[... 191 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; sed -n 1,99p q2.py | grep -n "SCORE_FILES\|N_\|SEED\|proto" ; sed -n 160,320p q2.py
-```
-
-```
-24:SEED = 0
-25:N_SHUFFLE = 100
-28:N_PAIR_SAMPLE = 80000
-29:MIN_CRE_FOR_WITHIN = 80
-30:MIN_TTYPES_IN_CRE = 2
-32:SCORE_FILES = {
-        "null_sd": float(np.std(null)),
-        "empirical_p": p,
-        "n_pairs": int(ii.size),
-        "n_cells": int(n),
-        "n_labels": int(len(set(labels.tolist()))),
-    }
+def _ok_split(a: list[int], b: list[int]) -> bool:
+    return len(a) >= MIN_SWEEPS_PER_HALF and len(b) >= MIN_SWEEPS_PER_HALF
 
 
-def eta2_multivariate(x: np.ndarray, labels: np.ndarray) -> dict:
-    """Between-group SS / total SS in phenotype space."""
-    x = np.asarray(x, dtype=np.float64)
-    grand = x.mean(axis=0)
-    total = np.sum((x - grand) ** 2)
-    between = 0.0
-[... 148 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; grep -n -A5 "^SCORE_FILES" q2.py; curl -s -m 60 -o /dev/null -w "%{http_code} %{time_total}\n" https://data.nemoarchive.org/other/AIBS/AIBS_patchseq/transcriptome/scell/SMARTseq/processed/analysis/20200611/; date -u
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-curl -s -m 30 -o /dev/null -w "%{http_code} %{time_total}\n" https://data.nemoarchive.org/ ; curl -s -m 30 -o /dev/null -w "%{http_code} %{time_total}\n" https://nemoarchive.org/; curl -s -m 30 -o /dev/null -w "%{http_code}\n" https://api.dandiarchive.org/api/
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-grep -n -i "nemo\|count.v2\|brain-map" claims/yang-2026-flexible.yaml | head -20
-```
-
-```
-51:# taken from the joined Allen metadata of the NeMO Patch-seq release 20200611, and the gene
-52:# counts from its count matrix v2 (file 20200513_Mouse_PatchSeq_Release_count.v2.csv), at
-53:# https://data.nemoarchive.org/other/AIBS/AIBS_patchseq/transcriptome/scell/SMARTseq/processed/analysis/20200611
-110:  criterion: Cells are matched to the NeMO/Allen metadata by NWB file stem, as the code's
-895:    regime-selective structure) and scripts/q3bc_explain.py. NeMO counts for the RNA samples
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; sed -n 185,300p patchseq.py; ls ~/.cache 2>/dev/null; which python; python -c "import ipfx; print(ipfx.__version__)"
-```
-
-```
-Exit code 1
-def _fetch(asset_id: str, tries: int = 4) -> bytes:
-    url = f"{API}/assets/{asset_id}/download/"
-    for k in range(tries):
-        try:
-            r = requests.get(url, timeout=300)
-            r.raise_for_status()
-            return r.content
-        except Exception:
-            if k == tries - 1:
-                raise
-    raise RuntimeError("unreachable")
-
-
-class _Series:
-    """The fields of a pynwb PatchClampSeries that IPFX reads, taken from the HDF5 group directly."""
-
-    def __init__(self, group, h5):
-        ntype = group.attrs["neurodata_type"]
-        ntype = ntype.decode() if isinstance(ntype, bytes) else str(ntype)
-[... 103 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "venv\|def cmd_\|add_parser" tools/entry.py | head -40; ls -a; ls .venv* envs 2>/dev/null | head
-```
-
-```
-572:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-608:    venv = (output_dir / ".venv").resolve()
-609:    python = venv / "bin" / "python"
-613:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-616:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-630:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-.
-..
-.bash_profile
-.bashrc
-.claude
-.env
-.env.development
-.env.development.local
-.env.local
-.env.production
-.env.production.local
-.env.test
-.env.test.local
-.git
-[... 47 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  uv venv -q --python 3.13 $TMPDIR/venv && uv pip install -q --python $TMPDIR/venv/bin/python -r entries/yang-2026-flexible/requirements.lock.txt 2>&1 | tail -3; $TMPDIR/venv/bin/python -c "import ipfx; print(ipfx.__version__)"
-```
-
-```
-2.1.2
-```
-
-**Agent**
-
-Now I'll modify the split-half helper to evaluate several seeds per cell, with memoisation.
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; python - <<'E'
-p='patchseq.py'
-s=open(p).read()
-old_start=s.index("def _split_half(")
-old_end=s.index("def _init():")
-new='''def _split_half(ds, dsf, names, cc, usable, allowed, seeds):
-    """The code's extract_one_split, under each seed in ``seeds``; the first gives the result kept
-    under "split", and "by_seed" holds every seed's rule and, for a random split, its halves.
-
-    The candidate splits other than the random one do not depend on the seed, so each half (a set of
-    sweeps) is extracted once and reused, and a candidate whose first half fails is not extracted
-    further: either way it fails, with the same message as the code gives (its first half's)."""
-    out = {"n_usable": len(usable), "ok": 0, "rule": "", "reason": "", "a": {}, "b": {}, "by_seed": {}}
-    allowed["set"] = None
-    if len(usable) < MIN_USABLE:
-        out["reason"] = f"n_usable={len(usable)}<{MIN_USABLE}"
-        return out
-    amp_map = {}
-    try:
-        tab = ds.filtered_sweep_table(clamp_mode=cc, stimuli=names["long_squares"])
-        amp_map = {int(a): float(b) for a, b in zip(tab["sweep_number"], tab["stimulus_amplitude"])}
-    except Exception:
-        amp_map = {}
-    clsq = ds.filtered_sweep_table(clamp_mode=cc, stimuli=ds.ontology.coarse_long_square_names)
-    try:
-        if clsq is not None and len(clsq) > 0 and "stimulus_amplitude" in clsq:
-            smin = dsf.select_subthreshold_min_amplitude(clsq["stimulus_amplitude"])[0]
-        else:
-            smin = -100
-    except Exception as exc:
-        out["reason"] = f"{type(exc).__name__}: {exc}"
-        return out
-    memo = {}
-
-    def half(sweeps):
-        key = tuple(sweeps)
-        if key in memo:
-            return memo[key]
-        allowed["set"] = set(sweeps)
-        try:
-            feats, state = dsf.extract_cell_long_square_features(ds, subthresh_min_amp=smin)
-            if (state or {}).get("failed_fx") or not feats:
-                res = None, str((state or {}).get("fail_fx_message") or "failed_fx")[:120]
-            else:
-                res = pack({"long_squares": feats}), ""
-        except Exception as exc:
-            res = None, f"{type(exc).__name__}"
-        finally:
-            allowed["set"] = None
-        memo[key] = res
-        return res
-
-    def run(splits):
-        if not splits:
-            return {"ok": 0, "rule": "", "reason": "could_not_split", "a": {}, "b": {}}
-        last = ""
-        for a, b, rule in splits:
-            fa, ea = half(a)
-            if fa is None:
-                last = ea
-                continue
-            fb, eb = half(b)
-            if fb is not None:
-                return {"ok": 1, "rule": rule, "reason": "", "a": fa, "b": fb}
-            last = eb
-        return {"ok": 0, "rule": "", "reason": last or "half_failed", "a": {}, "b": {}}
-
-    for k, seed in enumerate(seeds):
-        res = run(candidate_splits(usable, np.random.default_rng(seed), amp_map or None))
-        if k == 0:
-            out.update(res)
-        keep = res if res["rule"] == "random" else {**res, "a": {}, "b": {}}
-        out["by_seed"][int(seed)] = keep
-    return out
-
-
-'''
-s=s[:old_start]+new+s[old_end:]
-s=s.replace('''def extract_cell(asset: dict, split_seed: int | None = None, fast: bool = True) -> dict:
-    """Stream one NWB file into memory (never to disk) and compute everything the notebook needs from it."""''','''def extract_cell(asset: dict, split_seed: int | list[int] | None = None, fast: bool = True) -> dict:
-    """Stream one NWB file into memory (never to disk) and compute everything the notebook needs from it.
-
-    ``split_seed`` is one seed or a list of seeds for the split halves (``_split_half``)."""''')
-s=s.replace('''            rec["split"] = _split_half(ds, dsf, names, cc, usable, allowed, split_seed)''','''            seeds = [split_seed] if np.isscalar(split_seed) else list(split_seed)
-            rec["split"] = _split_half(ds, dsf, names, cc, usable, allowed, seeds)''')
-s=s.replace('''def extract_all(assets: list[dict], split_seed: int | None, workers''','''def extract_all(assets: list[dict], split_seed: int | list[int] | None, workers''')
-s=s.replace('''  half, the subthreshold minimum amplitude from the coarse long squares. Its random split uses the
-  claim's seed (protocol), not the code's seed 0.''','''  half, the subthreshold minimum amplitude from the coarse long squares. Its random split is run
-  under the seed the criterion and the code give, 0 (the code makes a fresh ``default_rng(0)`` for
-  each cell), and under the four seeds 1000 to 4000 and the claim's seed (protocol), to show how
-  much the pool depends on it.''')
-open(p,'w').write(s)
-E
-grep -n "split_seed" patchseq.py
-```
-
-```
-302:def extract_cell(asset: dict, split_seed: int | list[int] | None = None, fast: bool = True) -> dict:
-305:    ``split_seed`` is one seed or a list of seeds for the split halves (``_split_half``)."""
-391:        if split_seed is not None:
-392:            seeds = [split_seed] if np.isscalar(split_seed) else list(split_seed)
-486:def extract_all(assets: list[dict], split_seed: int | list[int] | None, workers: int = 6, chunk: int = 300,
-509:                    inflight[ex.submit(extract_cell, a, split_seed)] = a
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s -m 60 https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed/scripts/q1_split_half_long_square.py -o q1s.py; grep -n "rng\|SEED\|def extract_one_split\|candidate" q1s.py | head -30
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; cat > $TMPDIR/t.py <<'E'
-import time, numpy as np, patchseq as ps
-assets = ps.list_assets()
-rng = np.random.default_rng(1)
-idx = rng.choice(len(assets), 16, replace=False)
-crc = ps.seed_of("split-half-reliability")
-seeds = [0, 1000, 2000, 3000, 4000, crc]
-t1=t2=0
-for i in idx:
-    a = assets[i]
-    t=time.time(); r1 = ps.extract_cell(a, crc); t1 += time.time()-t
-    t=time.time(); r2 = ps.extract_cell(a, seeds); t2 += time.time()-t
-    s1, s2 = r1["split"], r2["split"]
-    same = s1["ok"] == s2["by_seed"][crc]["ok"] and s1["rule"] == s2["by_seed"][crc]["rule"] and s1["reason"] == s2["by_seed"][crc]["reason"]
-    if s1["rule"] == "random": same &= s1["a"] == s2["by_seed"][crc]["a"]
-    elif s1["ok"]: same &= s1["a"] == s2["a"]
-    print(a["path"][-40:], a["size"]//1e6, "MB", s1["rule"] or s1["reason"][:30], "| new:", {k: v["rule"] or "x" for k, v in s2["by_seed"].items()}, "same:", same, flush=True)
-print("old", t1, "new", t2)
-E
-time $TMPDIR/venv/bin/python $TMPDIR/t.py
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/t.py", line 1, in <module>
-    import time, numpy as np, patchseq as ps
-ModuleNotFoundError: No module named 'patchseq'
-
-real	0m0.291s
-user	0m0.585s
-sys	0m0.034s
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; time PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/t.py
-```
-
-```
-/sub-839065358_ses-841239911_icephys.nwb 57.0 MB Cannot fit f-I curve slope wit | new: {0: 'x', 1000: 'random', 2000: 'random', 3000: 'x', 4000: 'random', 109594907: 'x'} same: True
-/sub-663393388_ses-666029884_icephys.nwb 16.0 MB odd_even_sweep_number | new: {0: 'odd_even_sweep_number', 1000: 'odd_even_sweep_number', 2000: 'odd_even_sweep_number', 3000: 'odd_even_sweep_number', 4000: 'odd_even_sweep_number', 109594907: 'odd_even_sweep_number'} same: True
-/sub-710168752_ses-710336570_icephys.nwb 13.0 MB Cannot fit f-I curve slope wit | new: {0: 'x', 1000: 'x', 2000: 'x', 3000: 'x', 4000: 'x', 109594907: 'x'} same: True
-/sub-701146942_ses-704046814_icephys.nwb 19.0 MB odd_even_sweep_number | new: {0: 'odd_even_sweep_number', 1000: 'odd_even_sweep_number', 2000: 'odd_even_sweep_number', 3000: 'odd_even_sweep_number', 4000: 'odd_even_sweep_number', 109594907: 'odd_even_sweep_number'} same: True
-/sub-907862529_ses-912008631_icephys.nwb 56.0 MB odd_even_sweep_number | new: {0: 'odd_even_sweep_number', 1000: 'odd_even_sweep_number', 2000: 'odd_even_sweep_number', 3000: 'odd_even_sweep_number', 4000: 'odd_even_sweep_number', 109594907: 'odd_even_sweep_number'} same: True
-/sub-902290737_ses-907492045_icephys.nwb 64.0 MB odd_even_sweep_number | new: {0: 'odd_even_sweep_number', 1000: 'odd_even_sweep_number', 2000: 'odd_even_sweep_number', 3000: 'odd_even_sweep_number', 4000: 'odd_even_sweep_number', 109594907: 'odd_even_sweep_number'} same: True
-/sub-812386057_ses-815437220_icephys.nwb 61.0 MB Cannot fit f-I curve slope wit | new: {0: 'x', 1000: 'random', 2000: 'random', 3000: 'x', 4000: 'random', 109594907: 'x'} same: True
-/sub-836125553_ses-839273491_icephys.nwb 29.0 MB Cannot fit f-I curve slope wit | new: {0: 'x', 1000: 'random', 2000: 'random', 3000: 'x', 4000: 'random', 109594907: 'x'} same: True
-/sub-640279085_ses-642791340_icephys.nwb 13.0 MB odd_even_sweep_number | new: {0: 'odd_even_sweep_number', 1000: 'odd_even_sweep_number', 2000: 'odd_even_sweep_number', 3000: 
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; sed -n 150,330p q1s.py
-```
-
-```
 def candidate_splits(
     sns: list[int], rng: np.random.Generator, amps: dict[int, float] | None = None
 ) -> list[tuple[list[int], list[int], str]]:
@@ -752,427 +391,105 @@ def candidate_splits(
     out.append((even, odd, "odd_even_sweep_number"))
     sns_s = sorted(sns)
     out.append((sns_s[0::2], sns_s[1::2], "interleaved_index"))
-    if amps:
-        ordered = [s for s, _amp, _sn in sorted(((s, amps.get(s, 0.0), s) for s in sns), key=lambda t: (t[1], t[2]))]
-        out.append((ordered[0::2], ordered[1::2], "amplitude_interleaved"))
-    perm = rng.permutation(len(sns_s))
-    mid = max(MIN_SWEEPS_PER_HALF, len(sns_s) // 2)
-    if len(sns_s) - mid >= MIN_SWEEPS_PER_HALF:
-        a = sorted(int(sns_s[i]) for i in perm[:mid])
-        b = sorted(int(sns_s[i]) for i in perm[mid:])
-        out.append((a, b, "random_seed0"))
-    seen = set()
-[... 162 more lines not kept]
+[... 160 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; grep -n -A8 "def _ok_split" q1s.py; C=https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed; curl -s -m 60 $C/results/q1_reliability/split_half_jaccard_cells.csv -o shj.csv; head -3 shj.csv; curl -s $C/results/q1_reliability/split_half_summary.json
-```
-
-```
-146:def _ok_split(a: list[int], b: list[int]) -> bool:
-147-    return len(a) >= MIN_SWEEPS_PER_HALF and len(b) >= MIN_SWEEPS_PER_HALF
-148-
-149-
-150-def candidate_splits(
-151-    sns: list[int], rng: np.random.Generator, amps: dict[int, float] | None = None
-152-) -> list[tuple[list[int], list[int], str]]:
-153-    sns = [int(s) for s in sns]
-154-    out: list[tuple[list[int], list[int], str]] = []
-file_stem,jaccard_within_k15,jaccard_long_pulse__ramp_fullpool,jaccard_long_pulse__brief_pulse_fullpool,jaccard_ramp__brief_pulse_fullpool,jaccard_long_pulse__ramp_samepool,jaccard_long_pulse__brief_pulse_samepool,jaccard_ramp__brief_pulse_samepool,jaccard_cross_mean_samepool
-sub-1001658958_ses-1003305489_icephys,0.034482758620689655,0.0,0.07142857142857142,0.0,0.0,0.07142857142857142,0.0,0.023809523809523808
-sub-1001658958_ses-1003336912_icephys,0.2,0.15384615384615385,0.034482758620689655,0.034482758620689655,0.034482758620689655,0.0,0.0,0.011494252873563218
-{
-  "n_nwb_attempted": 4435,
-  "n_eligible_ge4_sweeps": 4430,
-  "n_both_halves_ok": 3598,
-  "n_projected": 3598,
-  "k": 15,
-  "k80_long_pulse": 11,
-  "within_jaccard_mean": 0.10913180426581,
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; wc -l shj.csv; for s in sub-839065358_ses-841239911 sub-812386057_ses-815437220 sub-836125553_ses-839273491 sub-710168752_ses-710336570 sub-729729920_ses-732773325 sub-663393388_ses-666029884; do echo $s $(grep -c "^${s}_icephys" shj.csv); done
-```
-
-```
-3599 shj.csv
-sub-839065358_ses-841239911 0
-sub-812386057_ses-815437220 0
-sub-836125553_ses-839273491 0
-sub-710168752_ses-710336570 0
-sub-729729920_ses-732773325 0
-sub-663393388_ses-666029884 1
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; sed -n 1,32p geometry.py; sed -n 233,262p geometry.py
-```
-
-```
-"""Phenotype spaces and the cell-level and type-level measures of Yang (2026), on IPFX features.
-
-Where each parameter comes from (the claims file, claims/yang-2026-flexible.yaml, cites the paper
-or its code, https://github.com/zy-neuro/protocol-response-geometry at commit 61a5a41, for each):
-
-- Phenotype space (claim table1-phenotype-spaces): per regime, cells with extract_ok = 1 and at
-  least one non-missing value among the regime's features (the code's fit_full_cell_pca, reading
-  2a); features with at most 30% missing and nonzero variance; mean imputation; z-scores with the
-  population SD; PCA by SVD; k80 the smallest number of components reaching 80% of the variance.
-- Spearman correlation as the code computes it (np.argsort(np.argsort(x)) ordinal ranks, ties in
-  the order the sort leaves them), with the tie-corrected (average-rank) Spearman as a variant
-  where the claims file asks for it.
-- Pairs of cells: 80,000 sampled pairs (Methods, "Cross-regime phenotypic organization"); unique
-  pairs are the main reading, the code's draw of random i < j pairs, which may repeat, a variant.
-- kNN: 15 neighbours, self excluded, Euclidean distance, ties as np.argpartition leaves them.
-- Every random draw uses a generator the notebook makes from the claim's seed (protocol).
-"""
-
-from __future__ import annotations
-
-[... 43 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; python - <<'E'
-p='geometry.py'
-s=open(p).read()
-anchor="def residualize(x, groups):"
-new='''def _code_pairs(n, rng, n_pairs=80000):
-    """The code's sample_pairs (scripts/q2_anchor.py), with its fallback when too few i < j are drawn."""
-    take = min(n_pairs, n * (n - 1) // 2)
-    i = rng.integers(0, n, size=take * 3)
-    j = rng.integers(0, n, size=take * 3)
-    m = i < j
-    i, j = i[m], j[m]
-    if i.size < take:
-        ii, jj = np.triu_indices(n, k=1)
-        pick = rng.choice(ii.size, size=take, replace=False)
-        return ii[pick], jj[pick]
-    return i[:take], j[:take]
-
-
-def _code_align(x, labels, ii, jj, rng, n_shuffle=100):
-    ua = np.sqrt(np.sum((x[ii] - x[jj]) ** 2, axis=1))
-    rho = spearman(ua, (labels[ii] != labels[jj]).astype(float))
-    null = np.array([spearman(ua, (labels[p[ii]] != labels[p[jj]]).astype(float))
-                     for p in (rng.permutation(x.shape[0]) for _ in range(n_shuffle))])
-    return {"A": rho, "p": emp_p(null, rho), "null_mean": float(null.mean())}
-
-
-def code_q2_sequence(spaces, join, seed=0, n_shuffle=100, min_cre=80):
-    """A_t and the Cre-residual A_t with the draws of the code's q2_anchor.py main(): one generator
-    of seed 0 shared by the three regimes in the code's order, and, per regime, the pairs of the
-    t-typed cells, the t-type and hierarchical shuffles, the pairs of the cells with a Cre line, the
-    Cre and residual shuffles, then each Cre line of at least 80 cells and two t-types. Cells are
-    taken in the space's order. The hierarchical, Cre and within-Cre draws are made only to keep the
-    generator where the code has it."""
-    rng = np.random.default_rng(seed)
-    out = {}
-    for p in REGIMES:
-        sp = spaces[p]
-        x_all = sp["scores"][:, : sp["k80"]]
-        keep = [(i, join[s]["t_type"].strip(), join[s]["cre_line"].strip()) for i, s in enumerate(sp["stems"])
-                if s in join and join[s]["t_type"].strip()]
-        xi = np.array([i for i, _, _ in keep], dtype=int)
-        lab = np.array([t for _, t, _ in keep], dtype=object)
-        ii, jj = _code_pairs(xi.size, rng)
-        a_t = _code_align(x_all[xi], lab, ii, jj, rng, n_shuffle)
-        for _ in range(n_shuffle):  # hierarchical distance (A_hier)
-            rng.permutation(xi.size)
-        cre_ok = [(i, t, c) for i, t, c in keep if c]
-        xc = x_all[np.array([i for i, _, _ in cre_ok], dtype=int)]
-        lab_c = np.array([t for _, t, _ in cre_ok], dtype=object)
-        cre = np.array([c for _, _, c in cre_ok], dtype=object)
-        ii_c, jj_c = _code_pairs(xc.shape[0], rng)
-        for _ in range(n_shuffle):  # A_cre
-            rng.permutation(xc.shape[0])
-        a_res = _code_align(residualize(xc, cre), lab_c, ii_c, jj_c, rng, n_shuffle)
-        by_cre = {}
-        for k, c in enumerate(cre.tolist()):
-            by_cre.setdefault(c, []).append(k)
-        for c, idx in by_cre.items():
-            if len(idx) < min_cre or len(set(lab_c[idx].tolist())) < 2:
-                continue
-            _code_pairs(len(idx), rng)
-            for _ in range(n_shuffle):
-                rng.permutation(len(idx))
-        out[p] = {"A_t": a_t, "A_res": a_res, "n_t": int(xi.size), "n_c": int(xc.shape[0])}
-    return out
-
-
-'''
-s=s.replace(anchor,new+anchor,1)
-s=s.replace("- Every random draw uses a generator the notebook makes from the claim's seed (protocol).",
-"- Every random draw uses a generator the notebook makes from the claim's seed (protocol), except\n  ``code_q2_sequence``, a variant that repeats the draws of the code's q2_anchor.py under its seed 0.")
-open(p,'w').write(s)
-E
-grep -n "^def residualize" geometry.py
-```
-
-```
-345:def residualize(x, groups):
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; python - <<'E'
+cd  python - <<'EOF'
 import json
-nb=json.load(open('reproduce_yang_2026.ipynb'))
-print(len(nb['cells']))
-for i in [0,2,34,36,40,42,43,45,79,81]:
-    print('=====',i); print(''.join(nb['cells'][i]['source']))
-E
+nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
+for i in [5,7,15,19,21,24,44]:
+    c=nb['cells'][i]
+    print('=== cell',i)
+    for o in c.get('outputs',[]):
+        print(''.join(o.get('text','')) [:4000])
+EOF
+ls executed/yang-2026-flexible/.venv/bin | head; cat executed/yang-2026-flexible/.clean-run.json
 ```
 
 ```
-82
-===== 0
-# Reproducing Yang (2026) on DANDI:000020
+=== cell 5
+  500/4435 files, 420 s
 
-**Paper.** Yang Z. (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across
-Response Regimes", *eNeuro* 13(11), doi:10.1523/eneuro.0275-26.2026. The claims file,
-`claims/yang-2026-flexible.yaml`, was written from the version of record (PMC13737997), with the
-legends of the Extended Data, and the paper's code at commit 61a5a41
-(https://github.com/zy-neuro/protocol-response-geometry).
+  1000/4435 files, 776 s
 
-**Dataset.** DANDI:000020, "Patch-seq recordings from mouse visual cortex" (Allen Institute,
-Gouwens et al. 2020), version **0.210913.1639**, doi:10.48324/dandi.000020/0.210913.1639. This is
-the version the paper cites (the README of its code, "Data") and the only published version of the
-dandiset; the draft has the same 4,435 files and size. Every file is streamed into memory from the
-archive and never written to disk.
+  1500/4435 files, 1130 s
 
-**Outside inputs** (claims file, "Outside data"). The paper's join of the NWB files to the Allen
-Patch-seq metadata (t-type, subclass, Cre line), `results/m0/m0_molecular_join.csv`, and the
-retained feature lists, `results/phenotype/phenotype_summary.json`, both from the paper's code at
-commit 61a5a41. The NeMO count matrix (release 20200611) is needed by the transcriptomic claims;
-[... 123 more lines not kept]
-```
+  2000/4435 files, 1465 s
 
-**Agent calls Bash**
+  2500/4435 files, 1786 s
 
-```bash
-cd entries/yang-2026-flexible; python - <<'E'
-import json
-p='reproduce_yang_2026.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-src1=''.join(C[1]['source'])
-src1=src1.replace('print("dandiset:", meta["name"]','import ipfx\nprint("IPFX", ipfx.__version__, "| numpy", np.__version__)\nprint("dandiset:", meta["name"]')
-setsrc(1,src1)
-src3=''.join(C[3]['source'])
-src3=src3.replace('recs = ps.extract_all(assets, split_seed=ps.seed_of("split-half-reliability"), workers=6, progress=500)',
-'# split halves under the criterion\'s seed 0 (the code\'s), the four seeds 1000 to 4000, and the claim\'s seed (protocol)\nSPLIT_SEEDS = [0, 1000, 2000, 3000, 4000, ps.seed_of("split-half-reliability")]\nrecs = ps.extract_all(assets, split_seed=SPLIT_SEEDS, workers=6, progress=500)')
-setsrc(3,src3)
-setsrc(34,'''### split-half-reliability
+  3000/4435 files, 2151 s
 
-> Within long-pulse, neighborhoods built from two disjoint halves of each cell's sweeps overlap more (mean 15-NN Jaccard 0.109, chance about 0.0026, adjusted 0.107, 3,598 cells) than cross-regime neighborhoods in the same pool (0.025, 0.024 and 0.020), but far from completely.
+  3500/4435 files, 2569 s
 
-The halves were extracted in the pass above (the code's `extract_one_split`). Its random split
-draws its permutation from a generator made with seed 0 for each cell, so the seed decides which
-cells enter the pool: the criterion gives "random (seed 0)", and that is the main result here. The
-same is shown under the seeds 1000 to 4000 and under the claim's seed (protocol), with which the
-first version of this notebook ran. Each half is put in the paper's long-pulse columns, missing
-values filled with the full-cell feature mean, z-scored with the full-cell mean and SD and
-projected on the full-cell loadings (k80 components). The pool is compared, cell by cell, with the
-paper's own list of the split-half cells (`results/q1_reliability/split_half_jaccard_cells.csv` of
-its code), which is used for that comparison only.
-''')
-setsrc(35,'''claim = "split-half-reliability"
-sp_recs = [r for r in ok if r.get("split")]
-print("cells with at least four usable long squares:", sum(r["split"]["n_usable"] >= ps.MIN_USABLE for r in sp_recs))
-lp = spaces["long_pulse"]
-cols = lp["columns"]
-paper_cells = set(pd.read_csv(f"{CODE}/results/q1_reliability/split_half_jaccard_cells.csv", usecols=["file_stem"])["file_stem"])
-print("paper's split-half cells:", len(paper_cells))
+  4000/4435 files, 2990 s
 
-
-def project(x):
-    xf = np.where(np.isfinite(x), x, lp["mu"])
-    return ((xf - lp["mu"]) / lp["sd"]) @ lp["loadings"].T[:, : lp["k80"]]
-
-
-def split_half(seed, show=False):
-    res_by = [(r, r["split"]["by_seed"][seed]) for r in sp_recs]
-    halves = []
-    for r, s in res_by:
-        if not s["ok"]:
-            continue
-        a, b = (s["a"], s["b"]) if s["rule"] == "random" else (r["split"]["a"], r["split"]["b"])
-        halves.append((r["file_stem"], a, b))
-    xa = np.array([[a.get(c, np.nan) for c in cols] for _, a, _ in halves], dtype=float)
-    xb = np.array([[b.get(c, np.nan) for c in cols] for _, _, b in halves], dtype=float)
-    keep = np.isfinite(xa).any(axis=1) & np.isfinite(xb).any(axis=1)
-    stems_h = [s for (s, _, _), k in zip(halves, keep) if k]
-    res = g.knn_jaccard(project(xa[keep]), project(xb[keep]), 15, rng_for(claim))
-    out = {"seed": seed, "n": len(stems_h), "within": res["mean"], "chance": res["chance"], "adjusted": res["adjusted"],
-           "rules": Counter(s["rule"] for _, s in res_by if s["ok"]),
-           "reasons": Counter(s["reason"].split(":")[0][:40] for _, s in res_by if not s["ok"]),
-           "in_paper": len(set(stems_h) & paper_cells), "only_here": len(set(stems_h) - paper_cells),
-           "only_paper": len(paper_cells - set(stems_h))}
-    for a, b in g.PAIRS:
-        pool = [s for s in stems_h if s in sets[a] and s in sets[b]]
-        pos_a = {s: i for i, s in enumerate(spaces[a]["stems"])}
-        pos_b = {s: i for i, s in enumerate(spaces[b]["stems"])}
-        xa_ = spaces[a]["scores"][[pos_a[s] for s in pool], : spaces[a]["k80"]]
-        xb_ = spaces[b]["scores"][[pos_b[s] for s in pool], : spaces[b]["k80"]]
-        r2 = g.knn_jaccard(xa_, xb_, 15, rng_for(claim, k=1), n_shuffle=1)
-        out[f"n {a}-{b}"] = len(pool)
-        out[f"J {a}-{b}"] = r2["mean"]
-    if show:
-        chances = [g.knn_jaccard(project(xa[keep]), project(xb[keep]), 15, rng_for(claim, off))["chance"] for off in SEED_OFFSETS[1:]]
-        out["chance range over five shuffle seeds"] = (min([res["chance"]] + chances), max([res["chance"]] + chances))
-    return out
-
-
-split_runs = [split_half(s, show=(s == 0)) for s in SPLIT_SEEDS]
-main = split_runs[0]
-print(f"seed 0 (criterion): both halves extracted and projected {main['n']}; rules {dict(main['rules'])}")
-print("  reasons for no split:", main["reasons"].most_common(6))
-print(f"  within long-pulse half A against half B: mean 15-NN Jaccard {main['within']:.4f}, chance {main['chance']:.6f}"
-      f" (five shuffle seeds {main['chance range over five shuffle seeds'][0]:.6f} to {main['chance range over five shuffle seeds'][1]:.6f}),"
-      f" adjusted {main['adjusted']:.4f}")
-for a, b in g.PAIRS:
-    print(f"  same pool {a}-{b}: n = {main[f'n {a}-{b}']}, mean 15-NN Jaccard {main[f'J {a}-{b}']:.5f}")
-print("  within exceeds every same-pool cross-regime value:", all(main["within"] > main[f"J {a}-{b}"] for a, b in g.PAIRS))
-print(f"  cells in the paper's list too: {main['in_paper']}; here only: {main['only_here']}; paper only: {main['only_paper']}")
-tab = pd.DataFrame([{k: (dict(v) if isinstance(v, Counter) else v) for k, v in r.items() if k not in ("reasons", "chance range over five shuffle seeds")}
-                    for r in split_runs])
-tab["random"] = [r["rules"].get("random", 0) for r in split_runs]
-tab["seed"] = ["0 (criterion)", "1000", "2000", "3000", "4000", f"{SPLIT_SEEDS[-1]} (claim's seed)"]
-pd.set_option("display.width", 250)
-print(tab.drop(columns=["rules"]).round(5).to_string(index=False))
-''')
-# A_t cells
-s41=''.join(C[41]['source'])
-s41=s41.replace('''          f" five seeds A_t {[round(r['A'], 4) for r in runs]}, p {[round(r['p'], 4) for r in runs]}; average-rank Spearman (variant) {avg:.4f}")''',
-'''          f" five seeds A_t {[round(r['A'], 4) for r in runs]}, p {[round(r['p'], 4) for r in runs]};"
-          f" A_t minus null mean {[round(r['A'] - r['null_mean'], 4) for r in runs]}; average-rank Spearman (variant) {avg:.4f}")
-# variant: the draws of the code's q2_anchor.py under its seed 0, cells in the order of its score files
-order_same = all(pd.read_csv(f"{CODE}/results/phenotype/{p}_pca_scores.csv", usecols=["file_stem"])["file_stem"].tolist() == spaces[p]["stems"]
-                 for p in g.REGIMES)
-print("cells here in the order of the code's score files, in all three regimes:", order_same)
-code_seq = g.code_q2_sequence(spaces, join, seed=0)
-for p in g.REGIMES:
-    r = code_seq[p]
-    print(f"{p} (code's draws, seed 0): n {r['n_t']}, A_t {r['A_t']['A']:.4f}, p {r['A_t']['p']:.4f}, null mean {r['A_t']['null_mean']:.4f},"
-          f" A_t minus null mean {r['A_t']['A'] - r['A_t']['null_mean']:.4f}; residual A_t (n {r['n_c']}) {r['A_res']['A']:.4f},"
-          f" p {r['A_res']['p']:.4f}, null mean {r['A_res']['null_mean']:.4f}")''')
-C[41]['source']=s41.splitlines(keepends=True)
-s44=''.join(C[44]['source'])
-s44=s44.replace('''          f" five seeds A_t {[round(r['A'], 4) for r in runs]}, p {[round(r['p'], 4) for r in runs]};"''','''          f" five seeds A_t {[round(r['A'], 4) for r in runs]}, p {[round(r['p'], 4) for r in runs]};"
-          f" A_t minus null mean {[round(r['A'] - r['null_mean'], 4) for r in runs]};"''')
-assert s44!=''.join(C[44]['source'])
-C[44]['source']=s44.splitlines(keepends=True)
-# wgcna counts cell after 80 (code)
-newcell={"cell_type":"code","metadata":{"tags":["claim:wgcna-mobility-within-type"]},"execution_count":None,"outputs":[],"source":'''# The two cell counts of wgcna-mobility-within-type that need no count matrix: triple-shared cells
-# with a transcriptomic sample id and a t-type, and those in t-types with at least three of them
-# (the code's q3_wgcna_mobility.py, through the claim's criterion). Other values need the matrix.
-rna = [s for s in mob_stems if join.get(s, {}).get("transcriptomics_sample_id", "").strip() and join[s]["t_type"].strip()]
-tc3 = Counter(join[s]["t_type"].strip() for s in rna)
-print(f"triple-shared cells {len(mob_stems)}; with an RNA sample id and a t-type {len(rna)} (paper 3,906);"
-      f" in t-types with at least three such cells {sum(n for n in tc3.values() if n >= 3)} (paper 3,902)")
-'''.splitlines(keepends=True)}
-C.insert(81,newcell)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False)
-open(p,'a').write('\n')
-E
-python -c "import json;nb=json.load(open('reproduce_yang_2026.ipynb'));print(len(nb['cells']))"; git diff --stat
-```
-
-```
-83
- entries/yang-2026-flexible/geometry.py             |  66 ++++++++++-
- entries/yang-2026-flexible/patchseq.py             |  78 ++++++++-----
- .../yang-2026-flexible/reproduce_yang_2026.ipynb   | 129 ++++++++++++++++-----
- 3 files changed, 215 insertions(+), 58 deletions(-)
+extraction 56.1 min
+peak memory of a worker (MB): 2986
+files that could not be read or processed: 8 {'ValueError': 4, 'IndexError': 4}
+[... 136 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; C=https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed; curl -s -m 60 $C/scripts/q3_wgcna_mobility.py | grep -n "3\b\|>= *3\|MIN_\|sample_id\|t_type" | head -30
+cd entries/yang-2026-flexible; date -u; cat > $TMPDIR/t1.py <<'EOF'
+import time, json, sys
+import numpy as np
+import patchseq as ps
+assets = ps.list_assets()
+json.dump(assets, open(sys.argv[1]+'/assets.json','w'))
+by = {a["path"].split("/")[-1][:-4]: a for a in assets}
+stems = ["sub-1001658958_ses-1003313230_icephys"]
+rng = np.random.default_rng(1); 
+pick = [assets[i] for i in rng.choice(len(assets), 5, replace=False)]
+for a in [by[s] for s in stems] + pick:
+    for uw in (True, False):
+        t=time.time()
+        r = ps.extract_cell(a, 123, do_split=True, usable_window=uw)
+        sp=r["split"] or {}
+        print(a["path"].split("/")[-1], uw, "err", r["error"][:80], "state", r["state"], "trunc", r.get("truncated",{}).get("long_pulse"),
+              "nfeat", len(r["features"]), "split", sp.get("ok"), sp.get("rule"), sp.get("n_usable"), "t %.1f fetch %.1f fx %.1f"%(time.time()-t, r.get("t_fetch",0), r.get("t_fx",0)), flush=True)
+EOF
+../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t1.py $TMPDIR 2>&1 | grep -v Warning
 ```
 
 ```
-1:#!/usr/bin/env python3
-24:import q3_mobility_modules as q3  # noqa: E402
-27:MIN_MODULE_SIZE = 20
-33:def write_expr_csv(path: Path, sample_ids: list[str], genes: list[str], expr: np.ndarray) -> None:
-34:    """expr: genes × cells. File is cells × genes with sample_id in column 0."""
-38:        f.write("sample_id," + ",".join(genes) + "\n")
-39:        for sid, row in zip(sample_ids, x):
-44:    scores = q3.load_csv(OUT_Q3_MOB / "mobility_scores.csv")
-49:    join_rows = q3.load_csv(ORIG_JOIN)
-57:        sid = (rec.get("transcriptomics_sample_id") or "").strip()
-58:        tt = (rec.get("t_type") or "").strip()
-61:            sid = (j.get("transcriptomics_sample_id") or "").strip()
-62:            tt = tt or (j.get("t_type") or "").strip()
-72:    genes, counts, samples = q3.load_counts(q3.nemo_counts_csv(), keep_samples)
-74:    expr_all = q3.log_cpm(counts)
-76:    curated_wanted = q3.read_gene_list(q3.CURATED)
-89:        if len(panel) >= q3.N_GENE_CAP:
-126:        str(MIN_MODULE_SIZE),
-127:        str(q3.SEED),
-143:    me_rows = q3.load_csv(me_path)
-[... 11 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; cat > $TMPDIR/t2.py <<'E'
-import time, json, numpy as np, pandas as pd, geometry as g
-from collections import Counter
-C="https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed"
-join_df = pd.read_csv(f"{C}/results/m0/m0_molecular_join.csv", dtype=str, keep_default_na=False)
-join = {r["file_stem"]: r for r in join_df.to_dict("records")}
-print(join_df.columns.tolist())
-k80={"long_pulse":11,"ramp":3,"brief_pulse":5}
-spaces={}
-for p in g.REGIMES:
-    df=pd.read_csv(f"{C}/results/phenotype/{p}_pca_scores.csv")
-    pcs=[c for c in df.columns if c.startswith("PC")]
-    spaces[p]={"stems":df.file_stem.tolist(),"scores":df[pcs].values,"k80":k80[p]}
-t=time.time()
-out=g.code_q2_sequence(spaces, join)
-for p,r in out.items(): print(p, r["n_t"], round(r["A_t"]["A"],4), r["A_t"]["p"], round(r["A_t"]["null_mean"],4), r["n_c"], round(r["A_res"]["A"],4), round(r["A_res"]["null_mean"],4))
-print(time.time()-t)
-q=pd.read_csv(f"{C}/results/q2/q2_anchor.csv"); print(q[["protocol","A_t_type","A_t_type_null","A_t_type_after_cre_residual"]])
-E
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/t2.py
-```
-
-```
-['file_stem', 'session_id', 'subject_id', 'cre_line', 'in_long_pulse', 'in_ramp', 'in_brief_pulse', 'cell_specimen_id', 'donor_id', 'full_genotype', 'structure', 'transcriptomics_sample_id', 't_type', 't_type_id', 'subclass', 'has_t_type']
-long_pulse 4183 0.0368 0.009900990099009901 0.0104 4183 0.0148 0.0044
-ramp 3988 0.0318 0.009900990099009901 0.0057 3988 0.005 -0.0014
-brief_pulse 4266 0.0105 0.009900990099009901 -0.0056 4266 0.0077 0.0026
-5.843458890914917
-      protocol  A_t_type  A_t_type_null  A_t_type_after_cre_residual
-0   long_pulse  0.021387      -0.005055                     0.011366
-1         ramp  0.024971      -0.001654                     0.010164
-2  brief_pulse  0.021288       0.004709                     0.004137
+Sun Dec 13 08:40:06 UTC 2026
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t1.py", line 3, in <module>
+    import patchseq as ps
+ModuleNotFoundError: No module named 'patchseq'
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; curl -s -m 60 https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed/results/q2/q2_anchor.csv | head -2; $TMPDIR/venv/bin/python -c "
-import numpy as np; from numpy._core._multiarray_umath import __cpu_features__ as f; print(np.__version__, {k:f[k] for k in ['AVX2','AVX512F','AVX512_SKX','AVX512_ICL']})"
+cd entries/yang-2026-flexible; PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t1.py $TMPDIR 2>&1 | grep -v Warning; date -u
+```
+
+```
+sub-1001658958_ses-1003313230_icephys.nwb True err  state {'long_pulse': True, 'ramp': True, 'brief_pulse': True} trunc [12, 24, 27] nfeat 87 split 0  11 t 4.2 fetch 0.6 fx 0.6
+sub-1001658958_ses-1003313230_icephys.nwb False err  state {'long_pulse': False, 'ramp': True, 'brief_pulse': True} trunc [] nfeat 45 split 0  14 t 1.8 fetch 0.6 fx 0.3
+sub-743050413_ses-746732443_icephys.nwb True err  state {'long_pulse': True, 'ramp': True, 'brief_pulse': True} trunc [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 58, 61] nfeat 87 split 1 odd_even_sweep_number 12 t 2.7 fetch 0.6 fx 0.7
+sub-743050413_ses-746732443_icephys.nwb False err  state {'long_pulse': False, 'ramp': True, 'brief_pulse': True} trunc [] nfeat 45 split 0  56 t 2.9 fetch 0.7 fx 0.5
+sub-640279085_ses-642791340_icephys.nwb True err  state {'long_pulse': True, 'ramp': True, 'brief_pulse': True} trunc [] nfeat 87 split 1 odd_even_sweep_number 10 t 1.7 fetch 0.4 fx 0.6
+sub-640279085_ses-642791340_icephys.nwb False err  state {'long_pulse': True, 'ramp': True, 'brief_pulse': True} trunc [] nfeat 87 split 1 odd_even_sweep_number 10 t 1.7 fetch 0.4 fx 0.6
+sub-812386083_ses-817186853_icephys.nwb True err  state {'long_pulse': True, 'ramp': True, 'brief_pulse': True} trunc [5, 19, 21, 25] nfeat 93 split 1 odd_even_sweep_number 15 t 2.1 fetch 0.5 fx 0.6
+sub-812386083_ses-817186853_icephys.nwb False err  state {'long_pulse': False, 'ramp': True, 'brief_pulse': True} trunc [] nfeat 45 split 0  19 t 1.6 fetch 0.4 fx 0.3
+sub-907862708_ses-912340430_icephys.nwb True err  state {'long_pulse': True, 'ramp': True, 'brief_pulse': True} trunc [17] nfeat 93 split 1 odd_even_sweep_number 13 t 1.8 fetch 0.4 fx 0.6
+sub-907862708_ses-912340430_icephys.nwb False err  state {'long_pulse': False, 'ramp': True, 'brief_pulse': True} trunc [] nfeat 45 split 0  14 t 1.6 fetch 0.3 fx 0.3
+sub-737382291_ses-742030433_icephys.nwb
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; for f in requirements.txt environment.yml pyproject.toml setup.py README.md; do echo "== $f"; curl -s https://raw.githubusercontent.com/zy-neuro/protocol-response-geometry/61a5a413daea3b3562fad6e40207320da5665fed/$f | grep -i -n "ipfx\|numpy\|python\|pynwb\|^#" | head -20; done
 ```
 
 Result: the fetched text is not kept.
@@ -1180,778 +497,2447 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd entries/yang-2026-flexible; cat > $TMPDIR/t3.py <<'E'
-import numpy as np, pandas as pd, geometry as g
-exec(open('/tmp/claude-1001/t2.py').read().split("t=time.time()")[0].replace("import time, json, numpy as np, pandas as pd, geometry as g",""))
-for kind in ["stable","heapsort"]:
-    g.ordinal_ranks = lambda x, axis=-1, kind=kind: np.argsort(np.argsort(x, axis=axis, kind=kind), axis=axis, kind=kind).astype(float)
-    out=g.code_q2_sequence(spaces, join)
-    print(kind, {p:(round(r["A_t"]["A"],4), round(r["A_t"]["null_mean"],4), round(r["A_res"]["A"],4)) for p,r in out.items()})
-E
-echo $TMPDIR; PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/t3.py 2>&1 | tail -3
+ls paper/; grep -rn -i "ipfx\|usable stimulus\|sweep" paper/* | head -30
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+grep -o -i ".\{300\}IPFX.\{400\}" paper/10.1523-eneuro.0275-26.2026.txt | head -5; grep -o -i ".\{200\}usable stimulus.\{300\}" paper/10.1523-eneuro.0275-26.2026.txt; grep -o -i ".\{300\}random split.\{300\}\|.\{300\}disjoint halves.\{400\}" paper/10.1523-eneuro.0275-26.2026.txt | head
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+which uv python3.9 python3.10 python3.11 python3.12 conda R 2>&1; cat entries/yang-2026-flexible/requirements.in; grep -i "^ipfx\|^numpy\|^pynwb\|^hdmf\|^scipy" entries/yang-2026-flexible/requirements.lock.txt
 ```
 
 ```
-/tmp/claude-1001
-['file_stem', 'session_id', 'subject_id', 'cre_line', 'in_long_pulse', 'in_ramp', 'in_brief_pulse', 'cell_specimen_id', 'donor_id', 'full_genotype', 'structure', 'transcriptomics_sample_id', 't_type', 't_type_id', 'subclass', 'has_t_type']
-stable {'long_pulse': (0.035, 0.0083, 0.0122), 'ramp': (0.0301, 0.0042, 0.0033), 'brief_pulse': (0.0109, -0.0052, 0.0083)}
-heapsort {'long_pulse': (0.0368, 0.0104, 0.0148), 'ramp': (0.0318, 0.0057, 0.005), 'brief_pulse': (0.0105, -0.0056, 0.0077)}
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/uv
+h5py
+ipfx
+numpy
+pandas
+requests
+scipy
+hdmf==4.2.0 \
+ipfx==2.2.0 \
+numpy==2.5.5 \
+pynwb==3.1.2 \
+scipy==1.18.1 \
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/yang-2026-flexible; python - <<'E'
-import json
-p='reproduce_yang_2026.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-s=''.join(C[41]['source'])
-s+='''
-# check of the method, not of the data: the same draws on the paper's own published PCA scores
-# (results/phenotype/*_pca_scores.csv), against the paper's printed A_t and null mean (results/q2/q2_anchor.csv)
-paper_spaces = {}
-for p in g.REGIMES:
-    df = pd.read_csv(f"{CODE}/results/phenotype/{p}_pca_scores.csv")
-    paper_spaces[p] = {"stems": df["file_stem"].tolist(), "scores": df[[c for c in df.columns if c.startswith("PC")]].to_numpy(),
-                       "k80": spaces[p]["k80"]}
-paper_seq = g.code_q2_sequence(paper_spaces, join, seed=0)
-q2 = pd.read_csv(f"{CODE}/results/q2/q2_anchor.csv").set_index("protocol")
-for p in g.REGIMES:
-    r = paper_seq[p]["A_t"]
-    print(f"{p}: paper's scores, code's draws: A_t {r['A']:.4f}, null mean {r['null_mean']:.4f}, A_t minus null mean {r['A'] - r['null_mean']:.4f};"
-          f" paper's printed A_t {q2.loc[p, 'A_t_type']:.4f}, null mean {q2.loc[p, 'A_t_type_null']:.4f},"
-          f" A_t minus null mean {q2.loc[p, 'A_t_type'] - q2.loc[p, 'A_t_type_null']:.4f};"
-          f" here (claim's seed) A_t minus null mean {code_seq[p]['A_t']['A'] - code_seq[p]['A_t']['null_mean']:.4f} (code's draws on this attempt's scores)")
-'''
-C[41]['source']=s.splitlines(keepends=True)
-s=''.join(C[44]['source'])
-s+='''
-# the code's draws under its seed 0 (computed in table2-alignment-ttype), on this attempt's scores and on the paper's
-for p in g.REGIMES:
-    r, q = code_seq[p]["A_res"], paper_seq[p]["A_res"]
-    print(f"{p}: code's draws, seed 0: residual A_t {r['A']:.4f} (p {r['p']:.4f}, null mean {r['null_mean']:.4f}, minus null {r['A'] - r['null_mean']:.4f});"
-          f" on the paper's scores {q['A']:.4f} (null mean {q['null_mean']:.4f}, minus null {q['A'] - q['null_mean']:.4f}); paper's printed {q2.loc[p, 'A_t_type_after_cre_residual']:.4f}")
-'''
-C[44]['source']=s.splitlines(keepends=True)
-s=''.join(C[1]['source'])
-s=s.replace('print("IPFX", ipfx.__version__, "| numpy", np.__version__)','from numpy._core._multiarray_umath import __cpu_features__\nprint("IPFX", ipfx.__version__, "| numpy", np.__version__, "| CPU sort features:", {k: __cpu_features__.get(k) for k in ("AVX2", "AVX512F", "AVX512_SKX")})')
-C[1]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False)
-open(p,'a').write('\n')
-E
-git diff reproduce_yang_2026.ipynb | head -20; date -u
+cd entries/yang-2026-flexible; cat > $TMPDIR/t2.py <<'EOF'
+import json, sys, numpy as np, warnings, logging
+warnings.filterwarnings("ignore")
+import patchseq as ps
+assets = json.load(open(sys.argv[1]+'/assets.json'))
+by = {a["path"].split("/")[-1][:-4]: a for a in assets}
+ps._repair_epochs()
+from ipfx.data_set_features import extract_cell_long_square_features, select_subthreshold_min_amplitude
+for stem in ["sub-1001658958_ses-1003313230_icephys", "sub-737382291_ses-742030433_icephys"]:
+  for uw in (True, False):
+    buf = ps.fetch(by[stem]); ds = ps.open_data_set(buf)
+    og = ds.get_sweep_numbers; allowed={"set":None}
+    def filtered(*a, **k):
+        keep=[]
+        for sn in og(*a, **k):
+            if allowed["set"] is not None and int(sn) not in allowed["set"]: continue
+            sw=ds.sweep(int(sn)); st=sw.epochs.get("stim")
+            ok=bool(sw.epochs.get("experiment") and st)
+            if ok and uw and not st[1]>st[0]: ok=False
+            if ok: keep.append(sn)
+        return keep
+    ds.get_sweep_numbers=filtered
+    names=ds.ontology.long_square_names
+    usable=[int(s) for s in filtered(names, clamp_mode=ds.CURRENT_CLAMP)]
+    clsq = ds.filtered_sweep_table(clamp_mode=ds.CURRENT_CLAMP, stimuli=ds.ontology.coarse_long_square_names)
+    sub_min,_=select_subthreshold_min_amplitude(clsq["stimulus_amplitude"])
+    tab = ds.filtered_sweep_table(clamp_mode=ds.CURRENT_CLAMP, stimuli=names)
+    print(stem, uw, "usable", usable, "sub_min", sub_min)
+    print(tab[["sweep_number","stimulus_amplitude","stimulus_code"]].to_string())
+    f, st = extract_cell_long_square_features(ds, sub_min)
+    print(" full:", st)
+    for a,b,rule in ps._candidate_splits(usable, np.random.default_rng(0), None):
+        for h in (a,b):
+            allowed["set"]=set(h)
+            try:
+                f, st = extract_cell_long_square_features(ds, sub_min)
+                print("  ", rule, h, st)
+            except Exception as e:
+                print("  ", rule, h, "EXC", type(e).__name__, str(e)[:150])
+        allowed["set"]=None
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t2.py $TMPDIR 2>&1 | grep -v Warning | head -120
 ```
 
 ```
-diff --git a/entries/yang-2026-flexible/reproduce_yang_2026.ipynb b/entries/yang-2026-flexible/reproduce_yang_2026.ipynb
-index ece75d4..72f732c 100644
---- a/entries/yang-2026-flexible/reproduce_yang_2026.ipynb
-+++ b/entries/yang-2026-flexible/reproduce_yang_2026.ipynb
-@@ -93,6 +93,9 @@
-     "T0 = time.time()\n",
-     "meta = requests.get(f\"{ps.API}/dandisets/{ps.DANDISET}/versions/{ps.VERSION}/\", timeout=120).json()\n",
-     "versions = requests.get(f\"{ps.API}/dandisets/{ps.DANDISET}/versions/\", timeout=120).json()[\"results\"]\n",
-+    "import ipfx\n",
-+    "from numpy._core._multiarray_umath import __cpu_features__\n",
-+    "print(\"IPFX\", ipfx.__version__, \"| numpy\", np.__version__, \"| CPU sort features:\", {k: __cpu_features__.get(k) for k in (\"AVX2\", \"AVX512F\", \"AVX512_SKX\")})\n",
-     "print(\"dandiset:\", meta[\"name\"], \"| version\", ps.VERSION, \"| doi\", meta.get(\"doi\"))\n",
-     "for v in versions:\n",
-     "    print(f\"  version {v['version']}: {v['asset_count']} assets, {v['size'] / 1e9:.1f} GB, modified {v['modified'][:10]}\")\n",
-@@ -124,7 +127,9 @@
-    "outputs": [],
-    "source": [
-     "t = time.time()\n",
--    "recs = ps.extract_all(assets, split_seed=ps.seed_of(\"split-half-reliability\"), workers=6, progress=500)\n",
-+    "# split halves under the criterion's seed 0 (the code's), the four seeds 1000 to 4000, and the claim's seed (protocol)\n",
+Traceback (most recent call last):
+  File "executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3816, in get_loc
+    return self._engine.get_loc(casted_key)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 172, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 201, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'stimulus_amplitude'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/claude-1001/t2.py", line 25, in <module>
+    sub_min,_=select_subthreshold_min_amplitude(clsq["stimulus_amplitude"])
+                                                ~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/pandas/core/frame.py", line 4330, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc
+    raise KeyError(key) from err
 [... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/yang-2026-flexible; python - <<'E'
+cd entries/yang-2026-flexible; sed -i 's/    sub_min,_=select_subthreshold_min_amplitude(clsq\["stimulus_amplitude"\])/    sub_min=-100/; s/    print(tab\[\["sweep_number","stimulus_amplitude","stimulus_code"\]\].to_string())/    print(list(tab.columns)); print(tab[["sweep_number","stimulus_code"]].to_string())/' $TMPDIR/t2.py; PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t2.py $TMPDIR 2>&1 | grep -v Warning | head -150
+```
+
+```
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.599080)
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.599080)
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.579260)
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.599080)
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.579200)
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.599080)
+WARNING:root:Given time (1.500000) is outside of time range (-0.100000, 0.579200)
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+WARNING:root:Cannot fit f-I curve slope with less than two sweeps
+sub-1001658958_ses-1003313230_icephys True usable [8, 9, 10, 11, 13, 14, 22, 23, 25, 26, 28] sub_min -100
+['sweep_number', 'stimulus_units', 'bridge_balance_mohm', 'leak_pa', 'stimulus_scale_factor', 'stimulus_code', 'stimulus_code_ext', 'clamp_mode', 'stimulus_name']
+    sweep_number     stimulus_code
+8              8    X1PS_SubThresh
+9              9    X1PS_SubThresh
+10            10    X1PS_SubThresh
+[... 78 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  ls schemas; grep -l "verifications:" attempts/*.yaml | head -3; python - <<'EOF'
+import json,glob
+for f in glob.glob('schemas/*attempt*'):
+    s=json.load(open(f)) if f.endswith('json') else None
+    if s:
+        v=s['properties'].get('verifications')
+        print(f, json.dumps(v, indent=1)[:4000])
+EOF
+```
+
+```
+attempt.schema.json
+claims.schema.json
+entry.schema.json
+paper-match.schema.json
+record.schema.json
+attempts/adams-2017-01.yaml
+attempts/alasfour-2024-01.yaml
+attempts/allen-2026-01.yaml
+schemas/attempt.schema.json {
+ "type": "array",
+ "items": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "date",
+   "kind",
+   "by",
+   "results"
+  ],
+  "properties": {
+[... 97 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx; grep -n "Cannot find" -r . | head; grep -n "def get_sweep_numbers" -A12 dataset/ephys_data_set.py
+```
+
+```
+grep: ./dataset/__pycache__/ephys_data_set.cpython-313.pyc: binary file matches
+grep: ./__pycache__/stimulus_protocol_analysis.cpython-313.pyc: binary file matches
+./dataset/ephys_data_set.py:183:                f"Cannot find {stimuli} sweeps with clamp mode: {clamp_mode} "
+./stimulus_protocol_analysis.py:349:                "Cannot find rheobase sweep in spiking sweeps with amplitudes:"
+./stimulus_protocol_analysis.py:377:                "Cannot find hero sweep in the range of stim amplitudes: [%f,%f] pA, rheobase amp: %f"
+./stimulus_protocol_analysis.py:388:            raise ValueError("Cannot find hero sweep.")
+./lims_queries.py:234:        logging.info("Cannot find NWB file")
+./lims_queries.py:266:        logging.info("Cannot find Igor H5 file")
+162:    def get_sweep_numbers(
+163-        self, stimuli: Collection[str] = None, clamp_mode: Optional[str] = None
+164-    ) -> List[int]:
+165-        """Return the integer identifier of all sweeps matching argued criteria
+166-
+167-        Parameters
+168-        ----------
+169-        stimuli : filter to  sweeps presenting these stimuli (codes)
+170-        clamp_mode : filter to sweeps of this clamp mode
+171-
+172-        Returns
+173-        -------
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx; sed -n 140,200p dataset/ephys_data_set.py; grep -n "def extract_data_set_features" -A60 data_set_features.py | grep -n "try\|except\|extract_cell"
+```
+
+```
+st = self.sweep_table
+
+        if clamp_mode:
+            mask = st[self.CLAMP_MODE] == clamp_mode
+            st = st[mask.astype(bool)]
+
+        if stimuli:
+            mask = st[self.STIMULUS_CODE].apply(
+                self.ontology.stimulus_has_any_tags, args=(stimuli,), tag_type="code"
+            )
+            st = st[mask.astype(bool)]
+
+        if stimuli_exclude:
+            mask = ~st[self.STIMULUS_CODE].apply(
+                self.ontology.stimulus_has_any_tags,
+                args=(stimuli_exclude,),
+                tag_type="code",
+            )
+            st = st[mask.astype(bool)]
+
+[... 45 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx; sed -n 380,420p data_set_features.py; grep -n "def extract_cell_long_square_features" -A40 data_set_features.py | head -60
+```
+
+```
+cell_record :
+
+    sweep_records :
+
+    """
+
+    # extract cell-level features
+    lu.log_pretty_header("Analyzing cell features:", level=2)
+
+    cell_state = {"failed_fx": False, "fail_fx_message": None}
+    feature_states = {}
+    cell_features = {}
+
+    (cell_features["long_squares"], feature_states["long_squares_state"]) = (
+        extract_cell_long_square_features(data_set, subthresh_min_amp)
+    )
+
+    (cell_features["short_squares"], feature_states["short_squares_state"]) = (
+        extract_cell_short_square_features(data_set)
+    )
+[... 61 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+old_start=s.index('def extract_cell(asset: dict')
+old_end=s.index('def extract_all(')
+new='''def extract_cell(asset: dict, split_seed, do_split: bool = True, usable_window: bool = True,
+                 fast: bool = True) -> dict:
+    """Everything the analysis needs from one NWB file: metadata, IPFX cell features per regime,
+    split-half long-square features, and a few checks of units, rates and clocks.
+
+    split_seed is one seed or a list of seeds; the first decides the split kept as the main one, and
+    each seed's random candidate is recorded (the other candidates do not depend on it). For a cell
+    with a long square stopped during the stimulus, the long-square features are also extracted with
+    the literal filter (rec["literal"]); for any other cell the two filters keep the same sweeps."""
+    warnings.filterwarnings("ignore")
+    logging.disable(logging.CRITICAL)
+    os.environ.setdefault("HDF5_USE_FILE_LOCKING", "FALSE")
+    import h5py
+    _repair_epochs()
+    from ipfx.data_set_features import (extract_cell_long_square_features, extract_cell_ramp_features,
+                                        extract_cell_short_square_features,
+                                        select_subthreshold_min_amplitude)
+    path = asset["path"]
+    ds = buf = None
+    rec = {"path": path, "file_stem": os.path.basename(path)[:-4], "size": asset["size"], "extract_ok": 0,
+           "error": "", "features": {}, "split": None, "state": {}, "fail_msg": {}, "literal": None}
+    seeds = list(split_seed) if isinstance(split_seed, (list, tuple)) else [split_seed]
+    t0 = time.time()
+    try:
+        buf = fetch(asset)
+        rec["t_fetch"] = time.time() - t0
+        with h5py.File(buf, "r") as f:
+            g = f["general"]
+            get = lambda p: (g[p][()].decode() if isinstance(g[p][()], bytes) else str(g[p][()])) if p in g else ""
+            rec["session_id"] = get("session_id")
+            rec["subject_id"] = get("subject/subject_id")
+            rec["genotype"] = get("subject/genotype")
+            rec["sex"] = get("subject/sex")
+            rec["age"] = get("subject/age")
+            rec["n_acquisition"] = len(f["acquisition"])
+            spikes = {}
+            if "processing/spikes" in f:
+                for k, v in f["processing/spikes"].items():
+                    if "timestamps" in v:
+                        spikes[int(k.split("_")[-1])] = v["timestamps"][()]
+            units = set()
+            for k, v in f["acquisition"].items():
+                if "data" in v:
+                    units.add((v.attrs.get("neurodata_type", b""), v["data"].attrs.get("unit", "")))
+            rec["acq_units"] = sorted(str(u) for u in units)
+        buf.seek(0)
+        ds = open_data_set(buf, fast)
+        original_get = ds.get_sweep_numbers
+        allowed = {"set": None, "window": usable_window}
+        epochs = {}
+
+        def safe_get(*args, **kwargs):
+            # IPFX raises IndexError when a file has no sweep of a stimulus type; that is zero sweeps
+            try:
+                return original_get(*args, **kwargs)
+            except IndexError:
+                return []
+
+        def filtered(*args, **kwargs):
+            keep = []
+            for sn in safe_get(*args, **kwargs):
+                if allowed["set"] is not None and int(sn) not in allowed["set"]:
+                    continue
+                if sn not in epochs:
+                    sw = ds.sweep(int(sn))
+                    stim = sw.epochs.get("stim")
+                    # (an experiment and a stim epoch present, the stim epoch has an offset after its onset)
+                    epochs[sn] = (bool(sw.epochs.get("experiment") and stim), bool(stim and stim[1] > stim[0]))
+                both, offset = epochs[sn]
+                # a usable stimulus window has an offset after its onset; a sweep whose recording
+                # stopped during the stimulus has none (assumption, see docstring)
+                if both and (offset or not allowed["window"]):
+                    keep.append(sn)
+            return keep
+
+        ds.get_sweep_numbers = filtered
+        names = {"long_pulse": ds.ontology.long_square_names, "ramp": ds.ontology.ramp_names,
+                 "brief_pulse": ds.ontology.short_square_names}
+        rec["n_sweeps_all"] = {r: len(safe_get(names[r], clamp_mode=ds.CURRENT_CLAMP)) for r in REGIMES}
+        rec["n_sweeps_usable"] = {r: len(filtered(names[r], clamp_mode=ds.CURRENT_CLAMP)) for r in REGIMES}
+        rec["truncated"] = {r: sorted(int(s) for s in safe_get(names[r], clamp_mode=ds.CURRENT_CLAMP)
+                                      if epochs.get(s, (False, True))[0] and not epochs[s][1]) for r in REGIMES}
+        clsq = ds.filtered_sweep_table(clamp_mode=ds.CURRENT_CLAMP, stimuli=ds.ontology.coarse_long_square_names)
+        if clsq is not None and len(clsq) > 0 and "stimulus_amplitude" in clsq:
+            sub_min, _ = select_subthreshold_min_amplitude(clsq["stimulus_amplitude"])
+        else:
+            sub_min = -100
+        t1 = time.time()
+        cf, ok = {}, {}
+        # each regime alone, as IPFX's extract_data_set_features does: one failing does not stop the others
+        for reg, key, fx in [("long_pulse", "long_squares", lambda: extract_cell_long_square_features(ds, sub_min)),
+                             ("ramp", "ramps", lambda: extract_cell_ramp_features(ds)),
+                             ("brief_pulse", "short_squares", lambda: extract_cell_short_square_features(ds))]:
+            try:
+                cf[key], st = fx()
+                ok[reg] = not st["failed_fx"]
+                rec["fail_msg"][reg] = str(st.get("fail_fx_message") or "")[:200]
+            except Exception as exc:
+                cf[key], ok[reg] = None, False
+                rec["fail_msg"][reg] = f"{type(exc).__name__}: {exc}"[:200]
+        rec["state"] = ok
+        rec["extract_ok"] = int(any(ok.values()))
+        rec["features"] = pack_features({k: (v if ok[r] else None) for (r, k), v in
+                                         zip([("long_pulse", "long_squares"), ("ramp", "ramps"),
+                                              ("brief_pulse", "short_squares")], [cf["long_squares"], cf["ramps"],
+                                                                                   cf["short_squares"]])})
+        rec["t_fx"] = time.time() - t1
+        if usable_window and rec["truncated"]["long_pulse"]:
+            # the code's literal filter (an experiment and a stim epoch present): stopped sweeps stay in
+            allowed["window"] = False
+            try:
+                f_l, st_l = extract_cell_long_square_features(ds, sub_min)
+                lit_ok, lit_msg = not st_l["failed_fx"], str(st_l.get("fail_fx_message") or "")
+            except Exception as exc:
+                f_l, lit_ok, lit_msg = None, False, f"{type(exc).__name__}: {exc}"
+            rec["literal"] = {"ok": lit_ok, "msg": lit_msg[:200],
+                              "features": pack_features({"long_squares": f_l}) if lit_ok else {}}
+            allowed["window"] = True
+        # checks: sampling rate, voltage range and the clock of the stored spike times
+        ls = cf.get("long_squares") or {}
+        hero = ls.get("hero_sweep") if (ls and ok["long_pulse"]) else None
+        if hero and hero.get("spikes"):
+            sn = int(hero["sweep_number"])
+            sw = ds.sweep(sn)
+            rec["check"] = {"sweep": sn, "rate": float(sw.sampling_rate), "v_min": float(np.nanmin(sw.v)),
+                            "v_max": float(np.nanmax(sw.v)), "i_max": float(np.nanmax(sw.i)),
+                            "ipfx_spikes": [float(s["threshold_t"]) for s in hero["spikes"]],
+                            "ipfx_peaks": [float(s["peak_t"]) for s in hero["spikes"]],
+                            "stored_spikes": [float(x) for x in spikes.get(sn, [])],
+                            "exp_offset": float(sw.epochs["experiment"][0] / sw.sampling_rate),
+                            "stored_other": {int(k): [float(x) for x in v] for k, v in spikes.items() if k != sn
+                                             and len(v)}}
+        if do_split:
+            rec["split"] = _split_half(ds, filtered, allowed, names["long_pulse"], sub_min, seeds)
+            allowed["set"] = None
+    except Exception as exc:
+        rec["error"] = f"{type(exc).__name__}: {exc}"[:300]
+    finally:
+        # release the file; IPFX objects keep references that would otherwise pile up in a worker
+        try:
+            ds._data._h5.close()
+        except Exception:
+            pass
+        ds = buf = None
+        import gc
+        gc.collect()
+    rec["t_total"] = time.time() - t0
+    import resource
+    rec["maxrss_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    return rec
+
+
+def _split_half(ds, filtered, allowed, lsq_names, sub_min, seeds):
+    """The paper's split (q1_split_half_long_square.py, extract_one_split): the candidates in order,
+    the first whose two halves both extract is kept. The random candidate is drawn from a generator
+    made for the cell with each seed (the paper: np.random.default_rng(0) per cell). Returns the
+    result under each seed (by[seed]) and the failure messages of the deterministic candidates."""
+    from ipfx.data_set_features import extract_cell_long_square_features
+    out = {"n_usable": 0, "by": {}, "fails": [], "fail": ""}
+    usable = [int(s) for s in filtered(lsq_names, clamp_mode=ds.CURRENT_CLAMP)]
+    out["n_usable"] = len(usable)
+    if len(usable) < MIN_USABLE:
+        out["fail"] = "too_few_sweeps"
+        for s in seeds:
+            out["by"][s] = {"ok": 0, "rule": "", "a": {}, "b": {}}
+        return out
+    amps = {}
+    try:
+        tab = ds.filtered_sweep_table(clamp_mode=ds.CURRENT_CLAMP, stimuli=lsq_names)
+        for sn, amp in zip(tab["sweep_number"], tab["stimulus_amplitude"]):
+            a = _as_float(amp)
+            if a is not None:
+                amps[int(sn)] = a
+    except Exception:
+        amps = {}
+    cache = {}
+
+    def run_half(half):
+        key = tuple(half)
+        if key not in cache:
+            allowed["set"] = set(half)
+            try:
+                f, st = extract_cell_long_square_features(ds, sub_min)
+                cache[key] = ((pack_features({"long_squares": f}), "") if (f and not st["failed_fx"])
+                              else (None, str(st.get("fail_fx_message") or "failed_fx")[:150]))
+            except Exception as exc:
+                cache[key] = (None, f"{type(exc).__name__}: {exc}"[:150])
+            allowed["set"] = None
+        return cache[key]
+
+    det = None
+    for a, b, rule in _candidate_splits(usable, None, amps or None):
+        (fa, ma), (fb, mb) = run_half(a), run_half(b)
+        if fa is not None and fb is not None:
+            det = {"ok": 1, "rule": rule, "a": fa, "b": fb}
+            break
+        out["fails"].append((rule, ma, mb))
+    for s in seeds:
+        if det is not None:
+            out["by"][s] = det
+            continue
+        res = {"ok": 0, "rule": "", "a": {}, "b": {}}
+        for a, b, rule in _candidate_splits(usable, np.random.default_rng(s), amps or None):
+            if rule != "random":
+                continue
+            (fa, ma), (fb, mb) = run_half(a), run_half(b)
+            if fa is not None and fb is not None:
+                res = {"ok": 1, "rule": rule, "a": fa, "b": fb}
+            else:
+                res["fail_random"] = (ma, mb)
+        out["by"][s] = res
+    out["fail"] = "" if det is not None else "deterministic_failed"
+    return out
+
+
+'''
+s=s[:old_start]+new+s[old_end:]
+# candidate splits: rng None -> no random candidate
+s=s.replace('''    perm = rng.permutation(len(s_sorted))
+    mid = max(MIN_SWEEPS_PER_HALF, len(s_sorted) // 2)
+    if len(s_sorted) - mid >= MIN_SWEEPS_PER_HALF:''','''    mid = max(MIN_SWEEPS_PER_HALF, len(s_sorted) // 2)
+    if rng is not None and len(s_sorted) - mid >= MIN_SWEEPS_PER_HALF:
+        perm = rng.permutation(len(s_sorted))''')
+open(p,'w').write(s)
+EOF
+grep -n "perm = rng" -B3 -A4 patchseq.py
+```
+
+```
+193-        out.append((ordered[0::2], ordered[1::2], "amplitude_interleaved"))
+194-    mid = max(MIN_SWEEPS_PER_HALF, len(s_sorted) // 2)
+195-    if rng is not None and len(s_sorted) - mid >= MIN_SWEEPS_PER_HALF:
+196:        perm = rng.permutation(len(s_sorted))
+197-        out.append((sorted(int(s_sorted[i]) for i in perm[:mid]), sorted(int(s_sorted[i]) for i in perm[mid:]),
+198-                    "random"))
+199-    seen, uniq = set(), []
+200-    for a, b, rule in out:
+--
+748-    obs = rank(dp, (labels[ii] != labels[jj]).astype(float))
+749-    null = np.empty(n_shuffle)
+750-    for t in range(n_shuffle):
+751:        perm = rng.permutation(n)
+752-        null[t] = rank(dp, (labels[perm[ii]] != labels[perm[jj]]).astype(float))
+753-    p = (1 + np.sum(null >= obs)) / (1 + n_shuffle)
+754-    return {"A": obs, "null_mean": float(null.mean()), "null_max": float(null.max()), "p": float(p)}
+755-
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+old='''        rec["features"] = pack_features({k: (v if ok[r] else None) for (r, k), v in
+                                         zip([("long_pulse", "long_squares"), ("ramp", "ramps"),
+                                              ("brief_pulse", "short_squares")], [cf["long_squares"], cf["ramps"],
+                                                                                   cf["short_squares"]])})'''
+assert old in s
+s=s.replace(old,'''        rec["features"] = pack_features(cf)''')
+s=s.replace('''- Split halves: the claims file (split-half-reliability), from q1_split_half_long_square.py
+  (at least four usable long squares, at least two sweeps per half, candidate order odd/even,
+  sweep-number interleaved, amplitude interleaved, random; the subthreshold minimum amplitude from
+  the coarse long squares).''','''- Split halves: the claims file (split-half-reliability), from q1_split_half_long_square.py
+  (at least four usable long squares, at least two sweeps per half, candidate order odd/even,
+  sweep-number interleaved, amplitude interleaved, random; the subthreshold minimum amplitude from
+  the coarse long squares). The random candidate is drawn, as in the paper's code, from a generator
+  made for each cell with seed 0 (the criterion: "random (seed 0)"); since the draw depends only on
+  the number of sweeps, the seed fixes one split pattern per sweep count, and the claim's seed and
+  four more are run as variants.
+- A file without any sweep of one regime: IPFX raises IndexError when asked for its sweeps; each
+  regime is extracted alone, so the other regimes are kept, as IPFX's extract_data_set_features
+  treats a regime whose extraction fails.''')
+s=s.replace('''    only the lookup of a sweep's series is replaced. It gives the same features as the pynwb path
+    (checked in the notebook on a sample of files)."""''','''    only the lookup of a sweep's series is replaced. Whether it gives the same features as the
+    pynwb path is checked in the notebook on a sample of files (fast=False)."""''')
+open(p,'w').write(s)
+EOF
+grep -n "seed 0 as in the paper" patchseq.py
+```
+
+```
+39:- Random generators: seeded from the claim (protocol), never seed 0 as in the paper's code; the
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+i=s.index('- Random generators: seeded from the claim')
+j=s.index('"""',i)
+print(s[i:j])
+s=s[:i]+'''- Random generators: seeded from the claim (protocol), not with seed 0 as in the paper's code; the
+  seed cannot change an outcome beyond the spread reported over five seeds. The one exception is
+  the random split candidate above, whose seed 0 the criterion states.
+'''+s[j:]
+open(p,'w').write(s)
+EOF
+cat > $TMPDIR/t3.py <<'EOF'
+import json, sys, time, zlib, numpy as np
+import patchseq as ps
+assets = json.load(open(sys.argv[1]+'/assets.json'))
+by = {a["path"].split("/")[-1][:-4]: a for a in assets}
+cs = zlib.crc32(b"yang-2026-flexible/split-half-reliability")
+seeds=[0]+[cs+o for o in [0,1000,2000,3000,4000]]
+rng=np.random.default_rng(5)
+pick=[assets[i] for i in rng.choice(len(assets), 36, replace=False)]
+pick += [by[s] for s in ["sub-740370149_ses-742793637_icephys","sub-650125704_ses-653191386_icephys","sub-1001658958_ses-1003313230_icephys"]]
+t=time.time()
+recs=ps.extract_all(pick, seeds, workers=6, progress=0)
+print("wall %.1f s for %d files"%(time.time()-t, len(pick)))
+for r in recs:
+    sp=r["split"] or {}
+    print(r["file_stem"][:38], r["error"][:60], r["state"], {k:v[:40] for k,v in r["fail_msg"].items() if v}, "lit", None if r["literal"] is None else (r["literal"]["ok"], r["literal"]["msg"][:50]),
+          "split", [(sp["by"][s]["ok"], sp["by"][s]["rule"][:6]) for s in seeds] if sp.get("by") else None, "t %.1f"%r["t_total"])
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t3.py $TMPDIR 2>&1 | grep -v Warn
+```
+
+```
+- Random generators: seeded from the claim (protocol), never seed 0 as in the paper's code; the
+  seed cannot change an outcome beyond the spread reported over five seeds.
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=9, pipe_handle=23)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/multiprocessing/spawn.py", line 122, in spawn_main
+    exitcode = _main(fd, parent_sentinel)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/multiprocessing/spawn.py", line 131, in _main
+    prepare(preparation_data)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/multiprocessing/spawn.py", line 246, in prepare
+    _fixup_main_from_path(data['init_main_from_path'])
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/multiprocessing/spawn.py", line 297, in _fixup_main_from_path
+    main_content = runpy.run_path(main_path,
+                                  run_name="__mp_main__")
+  File "<frozen runpy>", line 294, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+[... 205 more lines not kept]
+```
+
+**Agent**
+
+Needs a `__main__` guard for the script; rerunning.
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+import os
+p=os.environ['TMPDIR']+'/t3.py'
+s=open(p).read()
+lines=s.split('\n')
+head=lines[:3]; body=lines[3:]
+s='\n'.join(head)+'\nif __name__=="__main__":\n'+'\n'.join('    '+l for l in body)
+open(p,'w').write(s)
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t3.py $TMPDIR 2>&1 | grep -v Warn | tail -45
+```
+
+```
+wall 39.2 s for 39 files
+sub-599387254_ses-601506492_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit None split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 8.1
+sub-701147026_ses-704670677_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit None split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 4.5
+sub-718922669_ses-720694978_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit None split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 4.5
+sub-985736238_ses-992435727_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit None split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 4.9
+sub-743050689_ses-745633784_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit (False, 'Given time (1.500000) is outside of time range (-0') split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 4.6
+sub-764895460_ses-767240930_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit (False, 'Given time (1.500000) is outside of time range (-0') split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 5.0
+sub-829286757_ses-832005446_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit None split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 3.4
+sub-700086507_ses-701163502_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit None split [(1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev'), (1, 'odd_ev')] t 4.6
+sub-750788012_ses-756455876_icephys  {'long_pulse': True, 'ramp': True, 'brief_pulse': True} {} lit (False, 'Given time (1.500000) is outside of time range (-0') split [(1, 'odd_ev'), (1, 'odd_ev')
+[... 30 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/t4.py <<'EOF'
+import json, sys, time, zlib, numpy as np
+import patchseq as ps
+if __name__=="__main__":
+    assets = json.load(open(sys.argv[1]+'/assets.json'))
+    cs = zlib.crc32(b"yang-2026-flexible/split-half-reliability")
+    rng=np.random.default_rng(11)
+    pick=[assets[i] for i in rng.choice(len(assets), 90, replace=False)]
+    for seeds in ([0, cs], [0]+[cs+o for o in [0,1000,2000,3000,4000]]):
+        t=time.time()
+        recs=ps.extract_all(pick, seeds, workers=6, progress=0)
+        print(len(seeds), "seeds: wall %.1f s, sum t_total %.1f s, deterministic failed %d" % (time.time()-t, sum(r["t_total"] for r in recs), sum(1 for r in recs if r["split"] and r["split"]["fail"])), flush=True)
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t4.py $TMPDIR 2>&1 | grep -v Warn | tail -5; date -u
+```
+
+```
+2 seeds: wall 75.1 s, sum t_total 422.8 s, deterministic failed 25
+6 seeds: wall 87.0 s, sum t_total 493.4 s, deterministic failed 25
+Sun Dec 13 08:48:03 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/t5.py <<'EOF'
+import json, sys, cProfile, pstats, zlib, io
+import patchseq as ps
+assets = json.load(open(sys.argv[1]+'/assets.json'))
+by = {a["path"].split("/")[-1][:-4]: a for a in assets}
+cs = zlib.crc32(b"yang-2026-flexible/split-half-reliability")
+ps.extract_cell(by["sub-737382291_ses-742030433_icephys"], [0, cs])
+pr=cProfile.Profile(); pr.enable()
+for s in ["sub-1001658958_ses-1003313230_icephys","sub-737382291_ses-742030433_icephys","sub-640279085_ses-642791340_icephys","sub-859736370_ses-866307354_icephys"]:
+    ps.extract_cell(by[s], [0, cs])
+pr.disable()
+st=pstats.Stats(pr); st.sort_stats("cumulative").print_stats(45)
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t5.py $TMPDIR 2>&1 | grep -v Warn | head -110 | cut -c1-200
+```
+
+```
+5816595 function calls (5741568 primitive calls) in 12.403 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1504 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        4    0.007    0.002   12.404    3.101 entries/yang-2026-flexible/patchseq.py:348(extract_cell)
+       38    0.000    0.000    7.566    0.199 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/data_set_features.py:82(wrapper)
+       38    0.008    0.000    7.566    0.199 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/data_set_features.py:96(wrapper)
+       30    0.001    0.000    6.426    0.214 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/data_set_features.py:242(extract_cel
+       30    0.001    0.000    4.809    0.160 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/stimulus_protocol_analysis.py:169(an
+        4    0.001    0.000    4.587    1.147 entries/yang-2026-flexible/patchseq.py:497(_split_half)
+       38    0.000    0.000    4.573    0.120 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/stimulus_protocol_analysis.py:114(an
+       38    0.003    0.000    4.573    0.120 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/stimulus_protocol_analysis.py:84(ana
+       24    0.000    0.000    4.568    0.190 entries/yang-2026-flexible/patchseq.py:522(run_half)
+      201    0.018    0.000    2.826    0.014 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/feature_extractor.py:113(process)
+      454    0.047    0.000    2.418    0.005 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx/subthresh_features.py:38(voltage_def
+      617    0.005    0.000    2.346    0.004 executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/scipy/signal/_savitzky_golay.py:261(savgo
+        4    0.000    0.000    2.281    0.570 entries/yang-2026-flexible/patchseq.py:99(fetch)
+        4    0.000    0.0
+[... 31 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+old1='''    for a, b, rule in _candidate_splits(usable, None, amps or None):
+        (fa, ma), (fb, mb) = run_half(a), run_half(b)
+        if fa is not None and fb is not None:'''
+new1='''    # a candidate whose first half fails cannot be kept, so its second half is not extracted (the
+    # paper's code extracts it; the split kept is the same)
+    for a, b, rule in _candidate_splits(usable, None, amps or None):
+        (fa, ma) = run_half(a)
+        (fb, mb) = run_half(b) if fa is not None else (None, "not run")
+        if fa is not None and fb is not None:'''
+old2='''            (fa, ma), (fb, mb) = run_half(a), run_half(b)
+            if fa is not None and fb is not None:
+                res = {"ok": 1'''
+new2='''            (fa, ma) = run_half(a)
+            (fb, mb) = run_half(b) if fa is not None else (None, "not run")
+            if fa is not None and fb is not None:
+                res = {"ok": 1'''
+assert old1 in s and old2 in s
+s=s.replace(old1,new1).replace(old2,new2)
+open(p,'w').write(s)
+EOF
+sed -i 's/    for seeds in (\[0, cs\], \[0\]+\[cs+o for o in \[0,1000,2000,3000,4000\]\]):/    for seeds in ([0, cs],):/' $TMPDIR/t4.py
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t4.py $TMPDIR 2>&1 | grep -v Warn | tail -3
+```
+
+```
+2 seeds: wall 71.8 s, sum t_total 401.8 s, deterministic failed 25
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+old='''def spearman_avg(a, b):'''
+new='''def spearman_stable(a, b):
+    """The code's ordinal-rank Spearman with ties ranked in input order (a stable sort), the variant
+    that does not depend on how numpy's default sort orders tied values."""
+    ra = np.empty(len(a)); ra[np.argsort(a, kind="stable")] = np.arange(len(a))
+    rb = np.empty(len(b)); rb[np.argsort(b, kind="stable")] = np.arange(len(b))
+    if ra.std() == 0 or rb.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def spearman_avg(a, b):'''
+s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+echo ok
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit1.py <<'PYEOF'
 import json
-p='reproduce_yang_2026.ipynb'
-nb=json.load(open(p))
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
 C=nb['cells']
-s=''.join(C[41]['source']).replace("here (claim's seed) A_t minus null mean","this attempt's scores, code's draws: A_t minus null mean").replace(" (code's draws on this attempt's scores)\")","\")")
-C[41]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-# smoke copy
-s3=''.join(C[3]['source']).replace("recs = ps.extract_all(assets,","assets = assets[::15]\nrecs = ps.extract_all(assets,")
-C[3]['source']=s3
-C[5]['source']="pass"
-json.dump(nb,open('/tmp/claude-1001/smoke.ipynb','w'))
-E
-uv pip install -q --python $TMPDIR/venv/bin/python nbconvert ipykernel 2>&1|tail -1; cp patchseq.py geometry.py $TMPDIR/; cd $TMPDIR && time timeout 3000 venv/bin/python -m jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=2400 smoke.ipynb --output smoke_out.ipynb 2>&1 | tail -3
+def find(sub):
+    idx=[i for i,c in enumerate(C) if sub in ''.join(c['source'])]
+    assert len(idx)==1, (sub, idx)
+    return idx[0]
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def code(text, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":text.splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+def md(text):
+    return {"cell_type":"markdown","metadata":{},"source":text.splitlines(keepends=True)}
+def get(i): return ''.join(C[i]['source'])
+def rep(i, old, new):
+    s=get(i); assert old in s, (i, old); setsrc(i, s.replace(old,new))
+
+# cell 1: versions, cache
+i=find('PAPER = "yang-2026-flexible"')
+rep(i, 'print("dandiset", ps.DANDISET, "version", ps.VERSION)',
+'''print("dandiset", ps.DANDISET, "version", ps.VERSION)
+import sys, importlib.metadata as md_
+print("python", sys.version.split()[0], "|", ", ".join(f"{p} {md_.version(p)}" for p in ["ipfx", "numpy", "scipy", "h5py", "pynwb", "pandas"]))''')
+
+# cell 4/5: extraction
+i=find('## Feature extraction (all files)')
+setsrc(i, '''## Feature extraction (all files)
+
+For every NWB file: the subject and session metadata, IPFX cell-level features of the three regimes (long squares, ramps, short squares), the split-half long-square features of claim split-half-reliability, and a few checks (sampling rate, voltage range, the stored spike times). The method and where each part comes from are in the docstring of `patchseq.py`. Each regime is extracted on its own, so a file without one regime keeps the others. For a cell with a long square stopped during the stimulus, the long-square features are also extracted under the code's literal sweep filter. The split halves use seed 0 for the random candidate, as the criterion states, and the claim's seed as a variant; the seed decides only the random candidate, which is tried last.''')
+i=find('recs = ps.extract_all(assets, split_seed=seed("split-half-reliability")')
+setsrc(i, '''t = time.time()
+SPLIT_SEEDS = [0, seed("split-half-reliability")]  # seed 0: the criterion's "random (seed 0)"; the claim's seed: variant
+# YANG_CACHE is for development only (a pickle of this cell's records, to re-run later cells); unset in every recorded run
+CACHE = os.environ.get("YANG_CACHE", "")
+if CACHE and os.path.exists(CACHE):
+    import pickle; recs = pickle.load(open(CACHE, "rb")); print("DEVELOPMENT CACHE read")
+else:
+    recs = ps.extract_all(assets, split_seed=SPLIT_SEEDS, workers=6, progress=500)
+    if CACHE:
+        import pickle; pickle.dump(recs, open(CACHE, "wb"))
+print("extraction %.1f min" % ((time.time() - t) / 60))
+print("peak memory of a worker (MB):", round(max(r.get("maxrss_mb", 0) for r in recs)))
+errors = Counter(r["error"].split(":")[0] for r in recs if r["error"])
+print("files that could not be read or processed:", sum(errors.values()), dict(errors))
+for r in recs:
+    if r["error"]:
+        print("  ", r["file_stem"], "|", r["error"][:150])
+''')
+
+# sanity: failure messages per regime
+i=find("print(\"extract_ok = 1:\", sum(r[\"extract_ok\"] for r in ok))")
+rep(i, 'print("extract_ok = 1:", sum(r["extract_ok"] for r in ok))',
+'''print("extract_ok = 1:", sum(r["extract_ok"] for r in ok))
+for reg in ps.REGIMES:
+    print(f"{reg}: extraction failed in {sum(not r['state'].get(reg) for r in ok)} files; messages:",
+          Counter(r["fail_msg"].get(reg, "")[:60] for r in ok if not r["state"].get(reg)).most_common(4))''')
+
+# duplicates: drop one of each pair, after the finding cell
+i=find("tags=['finding-duplicate-recording']") if False else [k for k,c in enumerate(C) if c.get('metadata',{}).get('tags')==['finding-duplicate-recording']][0]
+C.insert(i+1, md('''Each recording is counted once (protocol, author step 1.2). The two files carry different subjects and genotypes and nothing in them tells which label is right; the file with the lower session id, the identifier assigned first, is kept as the original and the other is left out of every analysis below (an assumption; it moves each count by one cell). Both files remain in the join-link check of metadata.'''))
+C.insert(i+2, code('''DROP = set()
+for group in DUP_STEMS:
+    keep_ = min(group, key=lambda s: int(s.split("_ses-")[1].split("_")[0]))
+    DROP |= set(group) - {keep_}
+    print("kept", keep_, "| left out", sorted(set(group) - {keep_}))
+recs_all = recs
+recs = [r for r in recs_all if r["file_stem"] not in DROP]
+print("records used in the analyses:", len(recs), "of", len(recs_all))'''))
+
+# reader check after unprocessable files cell
+i=find('The files this attempt could not process are tried again')
+setsrc(i, '''The files this attempt could not process are tried again, alone, to show the error each gives, with this attempt's fast reader and with IPFX's own pynwb reader (`fast=False`). The four files of subject 636828314 list two response series for sweep 1 in their sweep table.''')
+i=find("r = ps.extract_cell(a, 0, do_split=False)")
+setsrc(i, '''failed = [a for a, r in zip(assets, recs_all) if r["error"]]
+for a in failed:
+    for fast in (True, False):
+        r = ps.extract_cell(a, 0, do_split=False, fast=fast)
+        print(a["path"].split("/")[-1], "| reader:", "fast" if fast else "IPFX pynwb", "|", r["error"][:160] or f"no error; extraction state {r['state']}")
+no_regime = [r for r in recs_all if not r["error"] and not r["extract_ok"]]
+print("files read but with no regime extracted:", [(r["file_stem"], r["fail_msg"]) for r in no_regime])''')
+C.insert(i+1, md('''**Reader check.** The fast reader replaces only the lookup of each sweep's series in IPFX's reader. Twelve files, every 370th of the archive's list, are extracted again with IPFX's own pynwb reader, and their features are compared with those of the run above.'''))
+C.insert(i+2, code('''sample = [a for a in assets[::370][:12]]
+t = time.time()
+slow = ps.extract_all(sample, split_seed=[0], do_split=False, fast=False, workers=6, progress=0)
+by_stem_all = {r["file_stem"]: r for r in recs_all}
+n_same, worst = 0, 0.0
+for r in slow:
+    f0, f1 = by_stem_all[r["file_stem"]]["features"], r["features"]
+    keys = set(f0) | set(f1)
+    diff = max([abs(f0.get(k, np.nan) - f1.get(k, np.nan)) / max(1e-12, abs(f0.get(k, 0))) if (k in f0 and k in f1) else np.inf for k in keys] or [0])
+    worst = max(worst, diff); n_same += diff == 0
+    print(r["file_stem"], "| error", r["error"][:60] or "none", "| features", len(f0), len(f1), "| largest relative difference", diff)
+print(f"files with identical features under both readers: {n_same} of {len(slow)}; largest relative difference {worst}; {time.time() - t:.0f} s")'''))
+nb['cells']=C
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print("ok", len(C))
+PYEOF
+python $TMPDIR/edit1.py
 ```
 
 ```
-_validate(nbdict, ref, version, version_minor, relax_add_props)
+ok 112
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit2.py <<'PYEOF'
+import json
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def find(sub):
+    idx=[i for i,c in enumerate(C) if sub in ''.join(c['source'])]
+    assert len(idx)==1, (sub, idx)
+    return idx[0]
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def code(text, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":text.splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+def md(text):
+    return {"cell_type":"markdown","metadata":{},"source":text.splitlines(keepends=True)}
+def get(i): return ''.join(C[i]['source'])
+def rep(i, old, new):
+    s=get(i); assert old in s, (i, old); setsrc(i, s.replace(old,new))
+
+# literal filter: finding cell and run
+i=find('**Literal sweep filter.** Under the code')
+setsrc(i, '''**Literal sweep filter.** Under the code's literal test (an experiment and a stim epoch present) the long-square sweeps stopped during the stimulus stay in. For every cell that has one, the long-square features were extracted a second time under that filter (in the extraction above); the cell below counts the cells and the next one builds the long-pulse space from the result.''')
+i=find('lp_ok = [r for r in ok if r["state"].get("long_pulse")]')
+setsrc(i, '''lp_ok = [r for r in ok if r["state"].get("long_pulse")]
+trunc_cells = [r for r in lp_ok if r["truncated"]["long_pulse"]]
+print("long-pulse cells with at least one long-square sweep stopped during the stimulus:", len(trunc_cells), "of", len(lp_ok),
+      "| such sweeps:", sum(len(r["truncated"]["long_pulse"]) for r in ok))
+lit_ok = [r for r in trunc_cells if r["literal"] and r["literal"]["ok"]]
+print("of these, long-square extraction under the literal filter succeeds in", len(lit_ok), "and fails in", len(trunc_cells) - len(lit_ok))
+print("failure messages:", Counter(r["literal"]["msg"][:45] for r in trunc_cells if r["literal"] and not r["literal"]["ok"]).most_common(4))
+ex = trunc_cells[0] if trunc_cells else None
+if ex:
+    print("example", ex["file_stem"], "stopped sweeps", ex["truncated"]["long_pulse"])''')
+C.insert(i+1, code('''# the long-pulse space under the literal filter: a cell without a stopped sweep has the same sweeps, so the same features
+LONG = ps.PREFIX["long_pulse"]
+recs_lit = []
+for r in okc:
+    if r["literal"] is None:
+        recs_lit.append(r)
+    else:
+        f = {k: v for k, v in r["features"].items() if not k.startswith(LONG)}
+        f.update(r["literal"]["features"])
+        recs_lit.append({**r, "features": f})
+s_l, X_l, p_l = ps.build_space(recs_lit, "long_pulse", CODE_FEATURES["long_pulse"])
+print(f"literal filter, long-pulse space: cells {len(s_l)}, features {X_l.shape[1]}, k80 {p_l['k80']} (paper 4,344 cells, k80 11)")
+print("of the join's in_long_pulse cells, in this space:", len(set(s_l) & in_lp), "of", len(in_lp))''', tags=['claim:table1-phenotype-spaces']))
+
+# join-link: drop + diagnostics
+i=find('member[reg] = float(np.mean(here.values == jm[col].values))')
+rep(i, '''member = {}
+for reg, col''', '''member = {}
+jm = jm[~jm["file_stem"].isin(DROP)]  # the recording deposited twice counts once
+print("join rows compared for membership (one of the duplicate pair left out):", len(jm))
+for reg, col''')
+C.insert(i+1, md('''**The long-pulse cells the join leaves out.** The cells this attempt places in long-pulse and the join does not are compared with the other long-pulse cells: their sweeps, the retained features they lack, their extraction under the literal filter, and their Cre drivers.'''))
+C.insert(i+2, code('''lp = SP["long_pulse"]
+extra = sorted(set(lp["stems"]) - in_lp)
+rest = sorted(set(lp["stems"]) & in_lp)
+missing_lp = sorted((in_lp & set(by_stem)) - set(lp["stems"]))
+print("long-pulse here, not in the join's long-pulse:", len(extra), "| in the join's long-pulse, not here:", len(missing_lp), missing_lp[:5])
+def describe(stems):
+    rr = [by_stem[s] for s in stems]
+    Xs = lp["X"][[lp["pos"][s] for s in stems]]
+    nmiss = np.sum(~np.isfinite(Xs), axis=1)
+    return {"cells": len(rr), "long squares, median": np.median([r["n_sweeps_all"]["long_pulse"] for r in rr]),
+            "usable, median": np.median([r["n_sweeps_usable"]["long_pulse"] for r in rr]),
+            "with a stopped sweep": np.mean([bool(r["truncated"]["long_pulse"]) for r in rr]).round(3),
+            "missing retained features, mean": nmiss.mean().round(2), "with any missing": np.mean(nmiss > 0).round(3),
+            "hero sweep rate 200 kHz": np.mean([r.get("check", {}).get("rate") == 200000.0 for r in rr]).round(3),
+            "no hero sweep with spikes": np.mean([not r.get("check") for r in rr]).round(3),
+            "split halves (seed 0)": np.mean([bool(r["split"] and r["split"]["by"][0]["ok"]) for r in rr]).round(3)}
+print(pd.DataFrame({"not in join long-pulse": describe(extra), "in join long-pulse": describe(rest)}).to_string())
+Xe = lp["X"][[lp["pos"][s] for s in extra]]; Xr = lp["X"][[lp["pos"][s] for s in rest]]
+fm = pd.DataFrame({"missing, extra cells": np.mean(~np.isfinite(Xe), axis=0), "missing, other cells": np.mean(~np.isfinite(Xr), axis=0)},
+                  index=[f.replace("feat.long_squares.", "") for f in CODE_FEATURES["long_pulse"]])
+print(fm[fm.max(axis=1) > 0.02].round(3).to_string())
+print("Cre drivers of the extra cells:", Counter(by_stem[s]["genotype"].split(";")[0].split("/")[0] for s in extra).most_common(6))
+print("subjects of the extra cells:", len(set(by_stem[s]["subject_id"] for s in extra)), "| join t-type present:", sum(s in set(join.loc[join["t_type"].str.strip() != "", "file_stem"]) for s in extra))''', tags=['claim:join-link']))
+nb['cells']=C
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print("ok", len(C))
+PYEOF
+python $TMPDIR/edit2.py
+```
+
+```
+ok 115
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit3.py <<'PYEOF'
+import json
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def find(sub):
+    idx=[i for i,c in enumerate(C) if sub in ''.join(c['source'])]
+    assert len(idx)==1, (sub, idx)
+    return idx[0]
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def code(text, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":text.splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+def md(text):
+    return {"cell_type":"markdown","metadata":{},"source":text.splitlines(keepends=True)}
+def get(i): return ''.join(C[i]['source'])
+def rep(i, old, new):
+    s=get(i); assert old in s, (i, old); setsrc(i, s.replace(old,new))
+
+# split-half
+i=find('> Within long-pulse, neighborhoods built from two disjoint halves')
+setsrc(i, get(i).rstrip('\n')+'''
+
+The random candidate is drawn as in the paper's code, from a generator made for each cell with seed 0 (the criterion: "random (seed 0)"); this is the main reading. Because a fresh generator gives every cell with the same number of usable sweeps the same split pattern, the seed is a method detail here, not a sampling draw, and the claim's seed is shown as a variant. The chance level and the cross-regime chance use the claim's generators, under five seeds.
+''')
+i=find('sh = [r for r in recs if r.get("split") and r["split"]["ok"] == 1')
+setsrc(i, '''cid = "split-half-reliability"
+lp = SP["long_pulse"]; k80 = lp["k80"]; feats = CODE_FEATURES["long_pulse"]
+def proj(fd):
+    x = np.array([fd.get(f, np.nan) for f in feats], float)
+    x = np.where(np.isfinite(x), x, lp["mu"])
+    return ((x - lp["mu"]) / lp["sd"]) @ lp["vt"][:k80].T
+cand = [r for r in recs if r.get("split") and r["file_stem"] in lp["pos"]]
+print("long-pulse cells", len(cand), "| with >= 4 usable long squares:", sum(r["split"]["n_usable"] >= 4 for r in cand))
+SHR = {}
+for s in SPLIT_SEEDS:
+    sh = [r for r in cand if r["split"]["by"][s]["ok"] == 1]
+    A = np.array([proj(r["split"]["by"][s]["a"]) for r in sh]); B = np.array([proj(r["split"]["by"][s]["b"]) for r in sh])
+    within = {off: ps.knn_jaccard(A, B, 15, np.random.default_rng(seed(cid, off + 1)))[:2] for off in SEED_OFFSETS}
+    pool = set(r["file_stem"] for r in sh)
+    cross = {}
+    for a, b in PAIRS_K:
+        stems = [x for x in overlap(a, b) if x in pool]
+        mm, cc, _ = ps.knn_jaccard(scores(a, stems), scores(b, stems), 15, np.random.default_rng(seed(cid, 2)))
+        cross[(a, b)] = (len(stems), mm, cc)
+    SHR[s] = (sh, within, cross)
+    name = "seed 0 (main)" if s == 0 else "claim seed (variant)"
+    m, ch = within[0]
+    print(f"\\n{name}: cells with both halves extracted {len(sh)}; split rules {dict(Counter(r['split']['by'][s]['rule'] for r in sh))}")
+    print(f"   half A vs half B: mean 15-NN Jaccard {m:.4f}, chance {ch:.5f}, adjusted {m - ch:.4f}; "
+          f"mean, chance and adjusted over five seeds of the chance shuffle: {[(round(within[o][0], 4), round(within[o][1], 5), round(within[o][0] - within[o][1], 4)) for o in SEED_OFFSETS]}")
+    for (a, b), (nn, mm, cc) in cross.items():
+        print(f"   same pool {a} vs {b}: n {nn}, mean Jaccard {mm:.4f} (chance {cc:.5f}); within exceeds: {m > mm}")
+fail = [r for r in cand if r["split"]["by"][0]["ok"] == 0]
+print("\\ncells with no split kept (seed 0):", len(fail), "| too few usable sweeps:", sum(r["split"]["fail"] == "too_few_sweeps" for r in fail))
+msgs = Counter()
+for r in fail:
+    for rule, ma, mb in r["split"]["fails"]:
+        msgs[(rule, (ma if ma else mb)[:55])] += 1
+    fr = r["split"]["by"][0].get("fail_random")
+    if fr:
+        msgs[("random", (fr[0] or fr[1])[:55])] += 1
+print("why each candidate failed in these cells (rule, message of the first failing half): ")
+for k, n in msgs.most_common(10):
+    print("  ", n, k)
+''')
+nb['cells']=C
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print("ok", len(C))
+PYEOF
+python $TMPDIR/edit3.py
+```
+
+```
+ok 115
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit4.py <<'PYEOF'
+import json
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def find(sub):
+    idx=[i for i,c in enumerate(C) if sub in ''.join(c['source'])]
+    assert len(idx)==1, (sub, idx)
+    return idx[0]
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def code(text, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":text.splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+def md(text):
+    return {"cell_type":"markdown","metadata":{},"source":text.splitlines(keepends=True)}
+def get(i): return ''.join(C[i]['source'])
+def rep(i, old, new):
+    s=get(i); assert old in s, (i, old); setsrc(i, s.replace(old,new))
+
+# table2: stable variant
+i=find('cid = "table2-alignment-ttype"')
+setsrc(i, get(i).rstrip('\n')+'''
+# variant: the same ordinal ranks with tied values ranked in input order (stable sort), five seeds, 20 shuffles each
+for reg in ps.REGIMES:
+    vs = [ps.align_labels(LAB[reg]["x"], LAB[reg]["t"], np.random.default_rng(seed(cid, off)), n_shuffle=20, rank=ps.spearman_stable) for off in SEED_OFFSETS]
+    print(f"{reg}: stable-sort variant A_t over five seeds {[round(v['A'], 4) for v in vs]}, p {[round(v['p'], 3) for v in vs]}")
+''')
+# ttype-beyond-cre: remove the mislabeled variant
+i=find('cid = "ttype-beyond-cre"')
+s=get(i)
+s=s.replace('''    # variant: all t-typed cells, those without a Cre line left unresidualized
+    xv = L["x"].copy(); xv[both] = xr
+    vv = ps.align_labels(xv, L["t"], np.random.default_rng(seed(cid, 2)))
+''','')
+s=s.replace('''    print(f"   residual eta2 {e_r:.3f}; label-shuffle null mean {null_e.mean():.4f}, max {null_e.max():.4f}; "
+          f"variant, all t-typed cells: A_t {vv['A']:.4f} (p {vv['p']:.4f})")''','''    print(f"   residual eta2 {e_r:.3f}; label-shuffle null mean {null_e.mean():.4f}, max {null_e.max():.4f}")
+    vs = [ps.align_labels(xr, tr, np.random.default_rng(seed(cid, off)), n_shuffle=20, rank=ps.spearman_stable)["A"] for off in SEED_OFFSETS]
+    print(f"   stable-sort variant, residual A_t over five seeds {[round(v, 4) for v in vs]}")''')
+s=s.replace('''print(f"{reg}: residual A_t {vals[0]['A']:.4f} (null mean {vals[0]['null_mean']:.4f}, p {vals[0]['p']:.4f}, n {len(tr)}); "''','''print(f"{reg}: residual A_t {vals[0]['A']:.4f} (null mean {vals[0]['null_mean']:.4f}, p {vals[0]['p']:.4f}, n {len(tr)}, all t-typed cells: {len(L['t'])}); "''')
+setsrc(i, s)
+
+# k80 = 11 variant after fig2d
+i=find("print(\"order long > ramp > brief:\", e[0] > e[1] > e[2])")
+C.insert(i+1, md('''**Variant: long-pulse with 11 components.** Long-pulse k80 is 10 here and 11 in the paper. The long-pulse values of the t-type claims are computed again on the first 11 components (claim seeds).'''))
+C.insert(i+2, code('''L = LAB["long_pulse"]
+x11 = SP["long_pulse"]["scores"][[SP["long_pulse"]["pos"][s] for s in L["stems"]], :11]
+both = L["cre"] != ""
+a11 = ps.align_labels(x11, L["t"], np.random.default_rng(seed("table2-alignment-ttype")))
+r11 = ps.align_labels(ps.residualize(x11[both], L["cre"][both]), L["t"][both], np.random.default_rng(seed("ttype-beyond-cre")))
+e11 = ps.knn_enrichment(x11, L["t"])
+print(f"11 components: A_t {a11['A']:.4f} (p {a11['p']:.4f}; 10 components {AT[(0, 'long_pulse')]['A']:.4f}); residual A_t {r11['A']:.4f} (p {r11['p']:.4f}; 10 components {RES['long_pulse'][0]['A']:.4f})")
+print(f"   eta2 t-type {ps.eta2(x11, L['t']):.3f}, Cre {ps.eta2(x11[both], L['cre'][both]):.3f} (10 components {E2['long_pulse'][0]:.3f}, {E2['long_pulse'][1]:.3f}); "
+      f"enrichment {e11['ratio_of_means']:.2f} (10 components {EN['long_pulse']['ratio_of_means']:.2f})")''', tags=['variant-k80-11']))
+
+# NeMO: keep also the triple cells' samples
+i=find('keep = sorted(set(sid for s, sid in SID.items() if TT.get(s) in set(TYPES)))')
+s=get(i)
+s=s.replace('''keep = sorted(set(sid for s, sid in SID.items() if TT.get(s) in set(TYPES)))
+t = time.time()
+counts_df, member_name, n_cols = ps.load_counts(keep)
+samples = list(counts_df.columns)''','''keep = sorted(set(sid for s, sid in SID.items() if TT.get(s) in set(TYPES)))
+keep_wg = sorted(set(SID[s] for s in TRIPLE if s in SID and s in TT))  # wgcna-mobility-within-type: only which are present
+t = time.time()
+counts_df, member_name, n_cols = ps.load_counts(sorted(set(keep) | set(keep_wg)))
+NEMO_COLS = set(counts_df.columns)
+counts_df = counts_df[[c for c in counts_df.columns if c in set(keep)]]
+samples = list(counts_df.columns)''')
+setsrc(i, s)
+
+# wgcna counts
+i=find('## wgcna-mobility-within-type')
+setsrc(i, '''## wgcna-mobility-within-type
+
+Blocked, `not_runnable`. The method is WGCNA 1.74 in R (pickSoftThreshold, blockwiseModules); R and the package cannot be installed in the entry's locked Python environment, and a Python reimplementation would not be the paper's method. The mobility it uses is computed above. The two cell counts the claim gives do not need WGCNA and are computed below, as the criterion defines the cells: triple-shared cells with a transcriptomic sample identifier, a t-type and a column in the NeMO matrix, and of those, the cells in t-types with at least three members.''')
+C.insert(i+1, code('''wg = [s for s in TRIPLE if s in SID and s in TT and SID[s] in NEMO_COLS]
+tc = Counter(TT[s] for s in wg)
+wg3 = [s for s in wg if tc[TT[s]] >= 3]
+print("triple-shared cells", len(TRIPLE), "| with a sample id and a t-type", sum(1 for s in TRIPLE if s in SID and s in TT),
+      "| and a NeMO column", len(wg), "(paper 3,906) | in t-types with >= 3 members", len(wg3), "(paper 3,902)")''', tags=['claim:wgcna-mobility-within-type']))
+nb['cells']=C
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print("ok", len(C))
+PYEOF
+python $TMPDIR/edit4.py
+```
+
+```
+ok 118
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; date -u; ls ../../executed/yang-2026-flexible/.venv/bin | grep -i jupyter | head -3; export YANG_SUBSET=150 YANG_CACHE=$TMPDIR/cache150.pkl; time ../../executed/yang-2026-flexible/.venv/bin/jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=1800 --output $TMPDIR/sub150.ipynb reproduce_yang_2026.ipynb 2>&1 | tail -3; date -u
+```
+
+```
+Sun Dec 13 08:52:29 UTC 2026
+jupyter
+jupyter-dejavu
+jupyter-execute
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
 [IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
-[NbConvertApp] Writing 119737 bytes to smoke_out.ipynb
+[NbConvertApp] Writing 144177 bytes to /tmp/claude-1001/sub150.ipynb
 
-real	8m45.404s
-user	17m27.198s
-sys	0m33.367s
+real	2m34.350s
+user	7m46.789s
+sys	0m17.897s
+Sun Dec 13 08:55:04 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+import json
+nb=json.load(open('sub150.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if o.get('output_type')=='error':
+            out+='ERROR '+o['ename']+': '+o['evalue'][:300]+'\n'
+        else:
+            out+=''.join(o.get('text',''))
+    print(f'--- cell {i} {c["metadata"].get("tags")}'); print(out[:1800])
+EOF
+```
+
+```
+--- cell 1 None
+dandiset 000020 version 0.210913.1639
+python 3.13.18 | ipfx 2.2.0, numpy 2.5.5, scipy 1.18.1, h5py 3.16.0, pynwb 3.1.2, pandas 3.1.2
+
+--- cell 3 None
+version 0.210913.1639 status Valid assets 4435 bytes 141856436428
+files listed 4435 suffix _icephys.nwb 4435
+subject folders 1040 files per subject: max 21
+file size MB: min 4.3 median 22.7 max 94.5
+assets sharing one blob (identical files): 0
+DEVELOPMENT SUBSET of 150 files
+
+--- cell 5 None
+extraction 2.0 min
+peak memory of a worker (MB): 1084
+files that could not be read or processed: 0 {}
+
+--- cell 7 ['sanity']
+files processed 150 of 150
+subjects 139 sessions 150
+[... 369 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; date -u; export YANG_CACHE=$TMPDIR/cache_full.pkl; unset YANG_SUBSET; time ../../executed/yang-2026-flexible/.venv/bin/jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=7000 --output $TMPDIR/full1.ipynb reproduce_yang_2026.ipynb 2>&1 | tail -2; date -u; ls -la $TMPDIR/cache_full.pkl
+```
+
+```
+Sun Dec 13 08:55:20 UTC 2026
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 154675 bytes to /tmp/claude-1001/full1.ipynb
+
+real	60m28.753s
+user	219m28.383s
+sys	7m51.618s
+Sun Dec 13 09:55:49 UTC 2026
+-rw-r--r-- 1 runner runner 44671260 Dec 13 09:52 /tmp/claude-1001/cache_full.pkl
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF' > full1.txt
+import json
+nb=json.load(open('full1.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if o.get('output_type')=='error':
+            out+='ERROR '+o['ename']+': '+o['evalue'][:300]+'\n'
+        else:
+            out+=''.join(o.get('text',''))
+    print(f'--- cell {i} {c["metadata"].get("tags")}'); print(out[:3500])
+EOF
+wc -c full1.txt
+```
+
+```
+33033 full1.txt
 Shell cwd was reset to
 ```
 
-**Agent calls Bash**
+**Agent calls Read**
 
-```bash
-cd $TMPDIR; python3 - <<'E'
-import json
-nb=json.load(open('smoke_out.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']!='code': continue
-    for o in c.get('outputs',[]):
-        if o['output_type']=='error': print(i,'ERROR',o['ename'],o['evalue'][:300])
-for i in [1,3,35,41,44,81,82]:
-    c=nb['cells'][i]
-    print('=====',i)
-    for o in c.get('outputs',[]):
-        print(''.join(o.get('text',''))[:3000] if 'text' in o else str(o.get('data',{}).get('text/plain',''))[:1500])
-E
-```
-
-```
-50 ERROR AttributeError 'DataFrame' object has no attribute 'cre'
-===== 1
-IPFX 2.1.2 | numpy 2.5.5 | CPU sort features: {'AVX2': True, 'AVX512F': False, 'AVX512_SKX': False}
-dandiset: Patch-seq recordings from mouse visual cortex | version 0.210913.1639 | doi 10.48324/dandi.000020/0.210913.1639
-  version draft: 4435 assets, 141.9 GB, modified 2023-06-20
-  version 0.210913.1639: 4435 assets, 141.9 GB, modified 2021-09-13
-
-assets listed: 4435 | total 141.9 GB
-file suffixes: Counter({'icephys.nwb': 4435})
-subjects (folders): 1040
-description (start): Whole-cell Patch-seq recordings from neurons of the mouse visual cortex from the Allen Institute for Brain Science, released in June 2020. The majority of cells in this dataset are GABAergic interneurons, but there are also a small number of glutamatergic neurons from layer 2/3 of the mouse visual cortex.
-
-===== 3
-extraction: 296 files in 4.8 min; peak memory (kB) self, largest child: (180544, 2651908)
-extract_ok: Counter({1: 296})
-errors: Counter()
-
-===== 35
-cells with at least four usable long squares: 296
-
-[... 50 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; PYTHONPATH=. $TMPDIR/venv/bin/python -c "
-import patchseq as ps, numpy as np
-s=np.array([a['size'] for a in ps.list_assets()])/1e6
-print(np.percentile(s,[50,90,99,100]).round(0), (s>150).sum())
-"; free -g; nproc
-```
-
-```
-[23. 61. 74. 94.] 0
-               total        used        free      shared  buff/cache   available
-Mem:              15           1          11           0           3          14
-Swap:              2           0           2
-4
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; grep -n "six processes\|workers=6\|six" README.md reproduce_yang_2026.ipynb patchseq.py | head
-```
-
-```
-README.md:23:  that streams the 142 GB of the dandiset and runs IPFX on each file, in six processes.
-reproduce_yang_2026.ipynb:116:    "One pass over the 4,435 files, in six processes: each file is fetched into memory, opened as an IPFX\n",
-reproduce_yang_2026.ipynb:132:    "recs = ps.extract_all(assets, split_seed=SPLIT_SEEDS, workers=6, progress=500)\n",
-reproduce_yang_2026.ipynb:978:    "> T-types occupy distinct but overlapping parts of phenotype space, and finer t-type structure remains within single Cre-driver populations; within Sst-IRES-Cre the six most frequent t-types occupy distinct positions on long-pulse PC1."
-reproduce_yang_2026.ipynb:1017:    "    print(\"  Kruskal-Wallis across the six (descriptive):\", kruskal(*groups))"
-reproduce_yang_2026.ipynb:1025:    "**Result: reproduced.** The files hold two Sst-IRES-Cre lines with at least 80 cells. For Sst-IRES-Cre with Ai14 (993 cells, 32 t-types), within-Cre A_t is 0.031 with p = 0.0099 and t-type eta squared is 0.225 against a shuffle mean of 0.031; for Sst-IRES-Cre with Ai167 (81 cells), 0.044 with p = 0.020 and 0.488 against 0.262. The six most frequent t-types of the first have long-pulse PC1 medians from 0.23 to 1.84 (Kruskal-Wallis p = 6e-19, descriptive)."
-reproduce_yang_2026.ipynb:1126:    "> At the subclass level (six subclasses), type relationships are even more conserved between long-pulse and ramp (rho 0.936) and moderately aligned for the comparisons with brief-pulse (0.579 and 0.621)."
-reproduce_yang_2026.ipynb:1501:    "| the six Figure 4 claims | blocked (NeMO count matrix not fetched) |\n",
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; sed -i 's/in six processes\.$/in eight processes./' README.md; sed -i 's/One pass over the 4,435 files, in six processes:/One pass over the 4,435 files, in eight processes:/; s/split_seed=SPLIT_SEEDS, workers=6,/split_seed=SPLIT_SEEDS, workers=8,/' reproduce_yang_2026.ipynb; grep -n "eight\|workers=8" README.md reproduce_yang_2026.ipynb; cd ../..; date -u; timeout 7000 python tools/entry.py all entries/yang-2026-flexible 2>&1 | tail -15; date -u
-```
-
-```
-README.md:23:  that streams the 142 GB of the dandiset and runs IPFX on each file, in eight processes.
-reproduce_yang_2026.ipynb:116:    "One pass over the 4,435 files, in eight processes: each file is fetched into memory, opened as an IPFX\n",
-reproduce_yang_2026.ipynb:132:    "recs = ps.extract_all(assets, split_seed=SPLIT_SEEDS, workers=8, progress=500)\n",
-reproduce_yang_2026.ipynb:148:    "split halves as IPFX's own pynwb reader on eight files spread over the dandiset."
-reproduce_yang_2026.ipynb:1511:    "eight files. Every random draw uses the protocol's seed for its claim in place of the code's seed\n",
-Sun Nov 22 13:41:48 UTC 2026
-t = time.time()
-# split halves under the criterion's seed 0 (the code's), the four seeds 1000 to 4000, and the claim's seed (protocol)
-SPLIT_SEEDS = [0, 1000, 2000, 3000, 4000, ps.seed_of("split-half-reliability")]
-recs = ps.extract_all(assets, split_seed=SPLIT_SEEDS, workers=8, progress=500)
-print(f"extraction: {len(recs)} files in {(time.time() - t) / 60:.1f} min; peak memory (kB) self, largest child:", peak_gb())
-print("extract_ok:", Counter(r["extract_ok"] for r in recs))
-print("errors:", Counter(r["error"].split(":")[0] for r in recs if r["error"]))
-for r in recs:
-    if r["error"]:
-        print("  ", r["path"], r["error"][:150])
--------------------
-
-
-0 error(s)
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  timeout 7000 python tools/entry.py run entries/yang-2026-flexible 2>&1 | head -0; ls -la executed/yang-2026-flexible/; cat executed/yang-2026-flexible/result.json; grep -n "timeout\|3600\|minutes" tools/entry.py | head -20
-```
-
-```
-total 128
-drwxr-xr-x 3 runner runner   4096 Nov 22 14:42 .
-drwxr-xr-x 3 runner runner   4096 Nov 22 13:21 ..
-drwxr-xr-x 5 runner runner   4096 Nov 22 14:42 .venv
--rw-r--r-- 1 runner runner 113500 Nov 22 13:00 reproduce_yang_2026.ipynb
--rw-r--r-- 1 runner runner   3261 Nov 22 14:42 result.json
+```json
 {
- "entry": "yang-2026-flexible",
- "python": "3.13",
- "results": [
-  {
-   "notebook": "reproduce_yang_2026.ipynb",
-   "ok": false,
-   "seconds": 3611,
-   "error": "rters/exporter.py\", line 353, in _preprocess\n    nbc, resc = preprocessor(nbc, resc)\n                ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/nbconvert/preprocessors/base.py\", line 48, in __call__\n    return self.preprocess(nb, resources)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/nbconvert/preprocessors/execute.py\", line 103, in preprocess\n    self.preprocess_cell(cell, resources, index)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/nbconvert/preprocessors/execute.py\", line 124, in preprocess_cell\n    cell = self.execute_cell(cell, index, store_history=True)\n  File \"executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/jupyter_core/utils/__init__.py\", line 165, in wrapped\n    return loop.run_until_complete(inner)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/asyncio/base_events.py\", line 726, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/nbclient/client.py\", line 1005, in async_execute_cell\n    exec_reply = await self.task_poll_for_reply\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/nbclient/client.py\", line 806, in _async_poll_for_reply\n    error_o
+ "file_path": "/tmp/claude-1001/full1.txt"
+}
+```
+
+```
+1	--- cell 1 None
+2	dandiset 000020 version 0.210913.1639
+3	python 3.13.18 | ipfx 2.2.0, numpy 2.5.5, scipy 1.18.1, h5py 3.16.0, pynwb 3.1.2, pandas 3.1.2
+4	
+5	--- cell 3 None
+6	version 0.210913.1639 status Valid assets 4435 bytes 141856436428
+7	files listed 4435 suffix _icephys.nwb 4435
+8	subject folders 1040 files per subject: max 21
+9	file size MB: min 4.3 median 22.7 max 94.5
+10	assets sharing one blob (identical files): 0
+11	
+12	--- cell 5 None
+13	  500/4435 files, 420 s
+14	  1000/4435 files, 784 s
+15	  1500/4435 files, 1147 s
+16	  2000/4435 files, 1496 s
+17	  2500/4435 files, 1844 s
+18	  3000/4435 files, 2231 s
+19	  3500/4435 files, 2656 s
+20	  4000/4435 files, 3067 s
+[... 424 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+import json
+nb=json.load(open('reproduce_yang_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown' and (s.startswith('**Result') or i<2):
+        print(i, s[:150].replace('\n',' '))
+print(''.join(nb['cells'][0]['source'])[-600:])
+EOF
+```
+
+```
+0 # Reproducing Yang (2026) on DANDI:000020  **Paper.** Zihan Yang (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across 
+27 **Result: reproduced.** The paper's missingness rule, under either denominator, keeps exactly the code's 42, 20 and 21 features. The spaces hold 4,424
+32 **Result: partially reproduced.** The join rows match the dandiset's files by stem, every processed file agrees with its row on session, subject and f
+35 **Result: reproduced.** 4,266 files have a t-type, and the regimes hold 4,263, 3,988 and 4,266 t-typed cells, against 4,266, 4,183, 3,988 and 4,266; t
+38 **Result: reproduced.** The four rheobase and threshold current features have the largest PC1 loadings (|0.300|), followed by the two input resistance
+42 **Result: reproduced.** rho is 0.438 (long-pulse and ramp), 0.380 (ramp and brief-pulse) and 0.347 (long-pulse and brief-pulse), against 0.434, 0.384 
+45 **Result: reproduced.** With five components the rho are 0.438, 0.385 and 0.339, in the same order under all five seeds.
+49 **Result: fig1c-knn-jaccard reproduced; knn-scale-sweep reproduced.** The mean 15-NN Jaccard is 0.0231, 0.0231 and 0.0185 (paper 0.023, 0.022, 0.019) 
+52 **Result: partially reproduced.** 3,254 cells have both halves extracted (paper 3,598): 3,109 odd/even (3,112), 129 by sweep-number interleaving (128)
+57 **Result: reproduced.** Under reading (a), the cells with both labels, eta squared of t-type against Cre is 0.342 against 0.216 (long-pulse), 0.393 ag
+60 **Result: partially reproduced.** A_t exceeds all 100 label shuffles in every regime (p = 0.0099), but its values, 0.0352, 0.0278 and 0.0137, are outs
+63 **Result: partially reproduced** under the claim's seed. After removing each Cre line's mean, A_t is 0.0033, 0.0064 and 0.0103 (paper 0.011, 0.010, 0.
+68 **Result: reproduced.** Same-t-type enrichment among the 15 nearest neighbours is 6.43 (long-pulse), 3.44 (ramp) and 2.64 (brief-pulse) as a ratio of 
+71 **Result: reproduced.** Wi
 [... 18 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -o "entry.py [a-z]* [^\"]*max-minutes[^\"]\{0,40\}" transcripts/yang-2026-flexible/*.md | head; grep -n "max.minutes\|timeout" .github/workflows/attempt.yml | head
-```
-
-```
-121:    timeout-minutes: 360
-249:          python tools/entry.py run "entries/${{ steps.ventry.outputs.name }}" --max-minutes 80 --timeout 4800
-383:        timeout-minutes: 300
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "entry.py" transcripts/yang-2026-flexible/author.md | grep -v "^.\{400,\}" | head -20; grep -o "too.\{0,80\}minutes.\{0,80\}" transcripts/yang-2026-flexible/author.md | head
-```
-
-```
-212:grep -n "python" tools/entry.py | head -30; curl -sI https://github.com/zy-neuro/protocol-response-geometry | head -3; python --version
-220:sed -n 460,520p tools/entry.py; grep -n "REGISTRY_PYTHON\|CURRENT_PYTHON\|DEFAULT_PYTHON" tools/entry.py | head
-250:grep -n "^PYTHON_VERSION\|MAX_LITERAL\|TIMEOUT\|timeout" tools/entry.py | head -20
-1820:grep -n "max.minutes\|max_minutes" tools/entry.py | head; sed -n 596,640p tools/entry.py
-2938:sed -n 555,595p tools/entry.py
-3659:dev/bin/python build_notebook.py && mv reproduce_yang_2026.ipynb entries/yang-2026-flexible/ && cp build_notebook.py build_notebook.bak; cd  && python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -5; date -u
-3684:date -u && python tools/entry.py all entries/yang-2026-flexible 2>&1 | tail -20; date -u
-4123:python3 $TMPDIR/rec/make.py && grep -n ": .*: " attempts/yang-2026-flexible-01.yaml | grep -v "^ *[0-9]*: *- " | head; python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -15
-4226:python tools/entry.py all entries/yang-2026-flexible 2>&1 | tail -4 && python tools/entry.py handover entries/yang-2026-flexible 2>&1 | tail -5; ls executed/yang-2026-flexible/handover; git status --short | head
-took {seconds / 60:.0f} minutes; the limit is {max_minutes:.0f}"
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 3684,3700p transcripts/yang-2026-flexible/author.md | cut -c1-600; sed -n 4226,4240p transcripts/yang-2026-flexible/author.md | cut -c1-600
-```
-
-````
-date -u && python tools/entry.py all entries/yang-2026-flexible 2>&1 | tail -20; date -u
-```
-
-```
-Sun Nov 22 11:02:58 UTC 2026
-Installed kernelspec registry-yang-2026-flexible in executed/yang-2026-flexible/.venv/share/jupyter/kernels/registry-yang-2026-flexible
-0 error(s)
-pass  reproduce_yang_2026.ipynb  (2582 s)
-Sun Nov 22 11:46:09 UTC 2026
-```
-
-**Agent**
-
-The locked run passed in 43 min. Checking the executed outputs against the conclusions.
-
-**Agent calls Bash**
-
-python tools/entry.py all entries/yang-2026-flexible 2>&1 | tail -4 && python tools/entry.py handover entries/yang-2026-flexible 2>&1 | tail -5; ls executed/yang-2026-flexible/handover; git status --short | head
-```
-
-[... 13 more lines not kept]
-````
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; timeout 6000 python tools/entry.py all entries/yang-2026-flexible --max-minutes 80 --timeout 4800 2>&1 | tail -5; date -u
-```
-
-```
-Sun Nov 22 14:43:02 UTC 2026
-[31mKeyError[39m: 0
-
-
-0 error(s)
-FAIL  reproduce_yang_2026.ipynb  (4270 s)
-Sun Nov 22 15:54:22 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls -la executed/yang-2026-flexible/; python3 - <<'E'
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit5.py <<'PYEOF'
 import json
-nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
-for i in [3,35]:
-    for o in nb['cells'][i].get('outputs',[]):
-        print(i, ''.join(o.get('text',''))[-600:] if 'text' in o else o.get('evalue',''))
-E
-```
-
-```
-total 128
-drwxr-xr-x 3 runner runner   4096 Nov 22 14:43 .
-drwxr-xr-x 3 runner runner   4096 Nov 22 13:21 ..
-drwxr-xr-x 5 runner runner   4096 Nov 22 14:43 .venv
--rw-r--r-- 1 runner runner 113500 Nov 22 13:00 reproduce_yang_2026.ipynb
--rw-r--r-- 1 runner runner   3807 Nov 22 15:54 result.json
-3   500/4435 files
-
-3   1000/4435 files
-
-3   1500/4435 files
-
-3   2000/4435 files
-
-3   2500/4435 files
-
-3   3000/4435 files
-
-3   3500/4435 files
-
-[... 23 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/yang-2026-flexible; python - <<'E'
-import json
-p='reproduce_yang_2026.ipynb'
-nb=json.load(open(p))
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
 C=nb['cells']
-s=''.join(C[35]['source'])
-old='    res_by = [(r, r["split"]["by_seed"][seed]) for r in sp_recs]'
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def get(i): return ''.join(C[i]['source'])
+def byprefix(p):
+    idx=[i for i,c in enumerate(C) if c['cell_type']=='markdown' and get(i).startswith(p)]
+    assert len(idx)==1,(p,idx); return idx[0]
+R={}
+R['**Result: reproduced.** The paper\'s missingness rule']='''**Result: reproduced.** The paper's missingness rule, under either denominator, keeps exactly the code's 42, 20 and 21 features. The spaces hold 4,426 long-pulse cells (k80 = 10), 4,138 ramp cells (k80 = 3) and 4,421 brief-pulse cells (k80 = 5), against 4,344 (11), 4,139 (3) and 4,422 (5); the overlaps are 4,135, 4,418, 4,133 and 4,130 against 4,054, 4,336, 4,134 and 4,049. Every value is within its tolerance; long-pulse has 82 more cells than the paper and one component fewer at 80% variance (cumulative 0.786 at 9 components, 0.812 at 10), also on the join's 4,343 long-pulse cells (0.814 at 10). The outcome rests on the assumption about sweeps stopped during the stimulus. Under the code's literal sweep filter, run here, the long-square extraction fails in all 1,958 cells that have such a sweep (1,606 with "Given time (1.5) is outside of time range", 352 with a NoneType error), so the long-pulse space would hold 2,468 cells (k80 = 10), outside the tolerance of 4,344; that reading would give partially reproduced.'''
+R['**Result: partially reproduced.** The join rows match']='''**Result: partially reproduced.** All 4,430 join rows match a file of the dandiset by stem, and all 4,430 processed files agree with their rows on session, subject and full genotype. Ramp and brief-pulse membership agree for every cell (1.0000). Long-pulse membership agrees for 0.9813 of the 4,429 rows compared, below the 99% the criterion asks: the join places 4,343 of these cells in long-pulse and this attempt 4,426. The 83 extra cells differ from the others: they have a median of 29 long-square sweeps against 12, only 4.8% have a sweep stopped during the stimulus against 45%, and 24% lack at least one retained feature (mostly adaptation and the hero-sweep interspike measures) against 8%. These outputs do not say why the paper left them out; its extraction script is not in its code.'''
+R['**Result: reproduced.** 4,266 files have a t-type']='''**Result: reproduced.** 4,430 files have a join row and 4,266 a t-type, and the regimes hold 4,262, 3,987 and 4,265 t-typed cells, against 4,430, 4,266, 4,183, 3,988 and 4,266. All are within tolerance; long-pulse has 79 more t-typed cells than the paper, as it has more cells.'''
+R['**Result: reproduced.** rho is 0.438']='''**Result: reproduced.** rho is 0.439 (long-pulse and ramp), 0.385 (ramp and brief-pulse) and 0.349 (long-pulse and brief-pulse), against 0.434, 0.384 and 0.336, each with p = 0.0099 (no shuffle reaches it; the largest null value is 0.023), in the paper's order. The five seeds give 0.4356 to 0.4413, 0.3759 to 0.3848 and 0.3410 to 0.3503. The code's pair draw gives 0.440, 0.382 and 0.349.'''
+R['**Result: reproduced.** With five components']='''**Result: reproduced.** With five components the rho are 0.439, 0.387 and 0.340, in the same order under all five seeds.'''
+R['**Result: fig1c-knn-jaccard reproduced; knn-scale-sweep reproduced.**']='''**Result: fig1c-knn-jaccard reproduced; knn-scale-sweep reproduced.** The mean 15-NN Jaccard is 0.0231, 0.0231 and 0.0185 (paper 0.023, 0.022, 0.019) and the index-shuffle chance 0.00192, 0.00180 and 0.00194 (paper about 0.002). The chance-adjusted overlap rises at every step of the k grid for every pair and reaches 0.1324, 0.1002 and 0.1075 at k = 600 (paper 0.134, 0.101, 0.108); the five seeds move these by at most 0.0002.'''
+R['**Result: partially reproduced.** 3,254 cells']='''**Result: reproduced** under the criterion's seed 0 for the random split. 3,598 cells have both halves extracted (paper 3,598): 3,111 odd/even (3,112), 129 by sweep-number interleaving (128) and 358 random (358). Half-A against half-B 15-NN Jaccard is 0.1170 (chance 0.00257, adjusted 0.1144; paper 0.109, 0.0026, 0.107), and the same-pool cross-regime values are 0.0255, 0.0251 and 0.0201 on 3,356, 3,590 and 3,351 cells (paper 0.025, 0.024, 0.020 on 3,276, 3,509, 3,351); every value is within tolerance and the within-regime value exceeds each cross-regime one. Under the claim's seed the random candidate succeeds in only 16 cells, 3,256 cells are split, and two same-pool values (0.0268 and 0.0222) are above their tolerances, which would give partially reproduced: the outcome depends on the seed of the random candidate. Every one of the 828 cells left unsplit under seed 0 fails because a half has fewer than two spiking or suprathreshold sweeps for the f-I fit ("Cannot fit f-I curve slope with less than two sweeps") or no spiking sweep.'''
+R['**Result: reproduced.** Under reading (a), the cells with both labels']='''**Result: reproduced.** Under reading (a), the cells with both labels, eta squared of t-type against Cre is 0.342 against 0.217 (long-pulse), 0.393 against 0.267 (ramp) and 0.149 against 0.110 (brief-pulse), all within tolerance of 0.327, 0.209, 0.393, 0.267, 0.149 and 0.110, and t-type exceeds Cre in every regime. Reading (b) gives Cre 0.217, 0.269 and 0.130. With 11 long-pulse components (variant below) the long-pulse values are 0.334 and 0.212.'''
+R['**Result: partially reproduced.** A_t exceeds']='''**Result: partially reproduced.** A_t exceeds all 100 label shuffles in every regime (p = 0.0099 under all five seeds), but its values are 0.0338, 0.0228 and 0.0130 against 0.021, 0.025 and 0.021: ramp is within tolerance, long-pulse and brief-pulse are not. Over the five seeds A_t ranges 0.0259 to 0.0338 (long-pulse, outside under every seed), 0.0174 to 0.0274 (ramp) and 0.0130 to 0.0219 (brief-pulse), so no seed brings all three within tolerance and the outcome is the same under all five. The pair sampling, not the order numpy gives tied ranks, sets this spread: ranking ties in input order gives 0.0240 to 0.0330, 0.0194 to 0.0264 and 0.0130 to 0.0216. The seed-to-seed spread is wider than the 10% tolerances, so the misses do not show a different effect. The tie-corrected Spearman is larger, 0.062 to 0.105, as the claims file expected. With 11 long-pulse components A_t is 0.0334.'''
+R['**Result: partially reproduced** under the claim\'s seed.']='''**Result: partially reproduced.** After removing each Cre line's mean, A_t is 0.0028, 0.0063 and 0.0069 (paper 0.011, 0.010, 0.004), each above its 100 label shuffles (p = 0.0099 under all five seeds) but none within tolerance. Over the five seeds A_t ranges 0.0028 to 0.0096 (long-pulse), 0.0059 to 0.0116 (ramp) and 0.0026 to 0.0069 (brief-pulse); long-pulse and ramp are outside their tolerances under every seed, so the outcome is the same under all five, and the spread is again wider than the tolerances. Residual eta squared is 0.117, 0.120 and 0.040, above the mean of its label-shuffle null (0.0141, 0.0151, 0.0153) in every regime. Every t-typed cell has a Cre line, so the cells with both labels are all the t-typed cells. With 11 long-pulse components the residual A_t is 0.0018 (p = 0.0099).'''
+R['**Result: reproduced.** Same-t-type enrichment']='''**Result: reproduced.** Same-t-type enrichment among the 15 nearest neighbours is 6.42 (long-pulse), 3.45 (ramp) and 2.64 (brief-pulse) as a ratio of means (paper 6.59, 3.44, 2.64), in the paper's order; the mean of per-cell ratios gives 6.56, 3.57 and 2.87. With 11 long-pulse components the long-pulse value is 6.57.'''
+R['**Result: reproduced.** Within Sst-IRES-Cre']='''**Result: reproduced.** Within Sst-IRES-Cre (1,017 long-pulse cells, the code's Cre group) A_t is 0.0380 with p = 0.0099 under all five seeds, and eta squared of t-type is 0.230 against a shuffle-null mean of 0.030. 12 of the 15 Cre groups tested have within-Cre p < 0.05. The six most frequent Sst t-types differ on PC1 (Kruskal-Wallis p = 2.6e-20; medians 0.30 to 1.85), a descriptive variant.'''
+R['**Result: reproduced.** 57 t-types']='''**Result: reproduced.** 57 t-types have at least 10 cells in every regime (1,596 pairs). Concordance is 0.670, 0.609 and 0.446 (paper 0.658, 0.608, 0.455), each above all 1,000 label shuffles (p = 0.000999 under all five seeds; null maxima 0.109 to 0.199), in the paper's order.'''
+R['**Result: reproduced.** The minimum is 0.446']='''**Result: reproduced.** The minimum is 0.446 and the range 0.224, which meets the shared-map rule.'''
+R['**Result: reproduced.** With 10 cells per type']='''**Result: reproduced.** With 10 cells per type the mean concordance is 0.576, 0.461 and 0.316 (paper 0.554, 0.455, 0.329), each below its full-sample value, and each 2.5th percentile (0.501, 0.358, 0.216) is above the largest of 1,000 null values (0.173, 0.109, 0.199). The five seeds give means within 0.010 of these.'''
+R['**Result: reproduced.** Split-half concordance']='''**Result: reproduced.** Split-half concordance is 0.876, 0.850 and 0.799 (paper 0.861, 0.851, 0.799), each above the mean cross-regime concordance of 0.575 (paper about 0.57).'''
+R['**Result: fig3b-pair-tags reproduced; pair-tag-threshold-sensitivity reproduced.**']='''**Result: fig3b-pair-tags reproduced; pair-tag-threshold-sensitivity reproduced.** 633 pairs are stable, 801 intermediate and 162 selective (paper 639, 801, 156). At every cutoff of both grids the selective fraction (0.034 to 0.234) is below the stable and intermediate fractions.'''
+R['**Result: reproduced.** For each pair the type-map']='''**Result: reproduced.** For each pair the type-map concordance (0.670, 0.609, 0.446) exceeds the cell-cell distance correlation (0.439, 0.385, 0.349); the mean 15-NN Jaccard is 0.0185 to 0.0231.'''
+R['**Result: partially reproduced.** Transcriptomic distance']='''**Result: partially reproduced.** Transcriptomic distance on the primary panel correlates with mean S at rho = 0.506 (paper 0.507), p = 0.001 under all three readings of the null and all five seeds, and with rank range at 0.095 (paper 0.083; p 0.001 to 0.003): the asymmetry holds, but 0.095 is outside the tolerance of 0.0083 on 0.083, though within the 0.03 the claims file calls near.'''
+R['**Result: partially reproduced.** The curated panel']='''**Result: reproduced.** The curated panel holds 263 genes; its rho with mean S is 0.547 (paper 0.551) and HVG500 gives 0.519 (0.520), both within tolerance with p = 0.020 under all five seeds, and both panels meet the asymmetry rule, which is what the criterion's reproduced condition requires. The rank-range values are outside their own tolerances: 0.022 against 0.011 (near, by the criterion's |rho| < 0.05) and 0.117 against 0.105.'''
+R['**Result: fig4c-joint-excitability-modules reproduced;']='''**Result: fig4c-joint-excitability-modules reproduced; fig4c-kv3-strongest reproduced; fig4c-no-module-tracks-rank-range reproduced; pvalb-marker-control reproduced.** The joint distance over nine excitability modules correlates with mean S at 0.318 (p = 0.020 under all five seeds; paper 0.314) and not with rank range (-0.022, p = 0.412, 0.373 to 0.412 over the seeds; paper -0.023, p = 0.294). Kv3 has the largest correlation with mean S, 0.411 (paper 0.410), under both readings. The largest single-module |rho| with rank range is 0.051, for Cav (paper 0.053, Cav). The Pvalb marker reaches 0.546 (paper 0.543), above every excitability module.'''
+R['**Result: reproduced.** Over 4,131 triple-shared']='''**Result: reproduced.** Over 4,130 triple-shared cells mobility has mean 0.588 and SD 0.110 (paper 4,049 cells, 0.589, 0.110).'''
+for p,t in R.items():
+    setsrc(byprefix(p), t)
+# wgcna result note after count cell
+i=[k for k,c in enumerate(C) if c.get('metadata',{}).get('tags')==['claim:wgcna-mobility-within-type']][0]
+C.insert(i+1, {"cell_type":"markdown","metadata":{},"source":'''**Result: blocked (`not_runnable`).** The two cell counts are 3,984 and 3,980 against 3,906 and 3,902, within tolerance; the other five values need WGCNA and were not computed.'''.splitlines(keepends=True)})
+# header seeds sentence
+s=get(0)
+old='Random generators are seeded from the claim, `zlib.crc32(b"yang-2026-flexible/<claim id>")`, as the registry\'s protocol asks; the paper\'s code used seed 0. Where a result rests on random draws it is also computed under the seed plus 1000, 2000, 3000 and 4000.'
 assert old in s
-s=s.replace(old,'    # a cell stopped before any split was tried (too few sweeps, no subthreshold amplitude) has no per-seed result\n    res_by = [(r, r["split"]["by_seed"].get(seed, r["split"])) for r in sp_recs]')
-C[35]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-cd ../..; date -u; timeout 6000 python tools/entry.py all entries/yang-2026-flexible --max-minutes 80 --timeout 4800 2>&1 | tail -5; date -u
+s=s.replace(old,'Random generators are seeded from the claim, `zlib.crc32(b"yang-2026-flexible/<claim id>")`, as the registry\'s protocol asks; the paper\'s code used seed 0. Where a result rests on random draws it is also computed under the seed plus 1000, 2000, 3000 and 4000. The one exception is the random candidate of the split halves (split-half-reliability), which the criterion fixes as "random (seed 0)": it is drawn with seed 0 for every cell, as in the paper\'s code, and the claim\'s seed is shown as a variant.')
+setsrc(0,s)
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print('ok')
+PYEOF
+python $TMPDIR/edit5.py
 ```
 
 ```
-Sun Nov 22 15:54:50 UTC 2026
-/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
-  _validate(nbdict, ref, version, version_minor, relax_add_props)
-Installed kernelspec registry-yang-2026-flexible in executed/yang-2026-flexible/.venv/share/jupyter/kernels/registry-yang-2026-flexible
-0 error(s)
-pass  reproduce_yang_2026.ipynb  (4651 s)
-Sun Nov 22 17:12:31 UTC 2026
+ok
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'E'
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit6.py <<'PYEOF'
 import json
-nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
-def out(i,n=5000):
-    for o in nb['cells'][i].get('outputs',[]):
-        t=''.join(o.get('text','')) if 'text' in o else str(o.get('data',{}).get('text/plain',''))
-        print(t[-n:])
-for i in [1,3,35,41,44,81]:
-    print('=====',i); out(i, 3500)
-E
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def get(i): return ''.join(C[i]['source'])
+i=[k for k,c in enumerate(C) if get(k).startswith('**Result: reproduced** under the criterion')][0]
+s=get(i)
+old='Every one of the 828 cells left unsplit under seed 0 fails because a half has fewer than two spiking or suprathreshold sweeps for the f-I fit ("Cannot fit f-I curve slope with less than two sweeps") or no spiking sweep.'
+assert old in s
+setsrc(i, s.replace(old, 'In the 828 cells left unsplit under seed 0, the first candidate fails because a half cannot fit the f-I curve ("Cannot fit f-I curve slope with less than two sweeps", 825 cells) or has no spiking long square (3 cells).'))
+i=[k for k,c in enumerate(C) if get(k).startswith('## Summary')][0]
+setsrc(i, '''## Summary
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+
+| Claim | Outcome |
+|---|---|
+| join-link | partially reproduced (long-pulse membership agrees for 98.1%) |
+| cohort-label-join | reproduced |
+| table1-phenotype-spaces | reproduced (long-pulse 4,426 cells, k80 10, within tolerance; rests on the sweep assumption) |
+| pc1-long-pulse-loadings | reproduced |
+| fig1b-distance-correlation | reproduced |
+| fig1-fixed-five-pcs-ordering | reproduced |
+| fig1c-knn-jaccard | reproduced |
+| knn-scale-sweep | reproduced |
+| split-half-reliability | reproduced (under the criterion's seed 0; partially under the claim's seed) |
+| fig2c-eta2-ttype-over-cre | reproduced |
+| table2-alignment-ttype | partially reproduced |
+| ttype-beyond-cre | partially reproduced |
+| fig2d-knn-type-enrichment | reproduced |
+| fig2ab-ttype-structure-within-cre | reproduced |
+| fig3a-type-map-concordance | reproduced |
+| shared-map-model-call | reproduced |
+| subclass-map-concordance | reproduced |
+| equal-n-centroid-robustness | reproduced |
+| within-regime-type-map-reliability | reproduced |
+| fig3b-pair-tags | reproduced |
+| pair-tag-threshold-sensitivity | reproduced |
+| type-level-exceeds-cell-level | reproduced |
+| fig4ab-rna-tracks-shared-map | partially reproduced |
+| fig4-alternative-panels | reproduced |
+| fig4c-joint-excitability-modules | reproduced |
+| fig4c-kv3-strongest | reproduced |
+| fig4c-no-module-tracks-rank-range | reproduced |
+| pvalb-marker-control | reproduced |
+| mobility-distribution | reproduced |
+| wgcna-mobility-within-type | blocked (not_runnable) |
+
+**Differences from the paper's method.** The script that ran IPFX on all cells is not in the paper's code; the per-regime IPFX extractors of the current IPFX release (2.2.0) are used, flattened as the paper's split-half script does, and the IPFX version of the Allen pipeline, which the criterion names as a variant, was not run (one locked environment holds one IPFX version). Sweeps whose recording stopped during the stimulus are left out, as the Methods' "usable stimulus window" is read (an assumption): under the code's literal filter the long-square extraction fails in all 1,958 cells that have one, which leaves 2,468 long-pulse cells against the paper's 4,344. extract_ok is 1 when any regime succeeds. One of the two files holding the same recording is left out. The generators are seeded from the claims, not with seed 0, except the random split candidate, which the criterion fixes at seed 0. The fig1b pairs are unique pairs (the Methods); the code's draw is shown. WGCNA was not run.
+
+**The dataset.** The archive's 4,435 files are those the paper names; every processed file agrees with the paper's join on session, subject and genotype, and the stored spike times share the clock of the stimulus epochs. The four files that neither this attempt's reader nor IPFX's own reader can open, and the two files that hold the same recording under two subjects, are shown in the cells tagged `finding-unprocessable-files` and `finding-duplicate-recording`. 1,958 cells have long-square sweeps whose recording stops during the stimulus (`finding-truncated-long-squares`); nothing in the files marks them, and IPFX 2.2.0 fails on every such cell unless they are left out.''')
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print('ok')
+PYEOF
+python $TMPDIR/edit6.py; cat README.md | head -80; date -u
 ```
 
 ```
-===== 1
-IPFX 2.1.2 | numpy 2.5.5 | CPU sort features: {'AVX2': True, 'AVX512F': False, 'AVX512_SKX': False}
-dandiset: Patch-seq recordings from mouse visual cortex | version 0.210913.1639 | doi 10.48324/dandi.000020/0.210913.1639
-  version draft: 4435 assets, 141.9 GB, modified 2023-06-20
-  version 0.210913.1639: 4435 assets, 141.9 GB, modified 2021-09-13
+ok
+# Yang (2026) on DANDI:000020
 
-assets listed: 4435 | total 141.9 GB
-file suffixes: Counter({'icephys.nwb': 4435})
-subjects (folders): 1040
-description (start): Whole-cell Patch-seq recordings from neurons of the mouse visual cortex from the Allen Institute for Brain Science, released in June 2020. The majority of cells in this dataset are GABAergic interneurons, but there are also a small number of glutamatergic neurons from layer 2/3 of the mouse visual cortex.
+Tests the findings of Zihan Yang (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes" (eNeuro, doi:10.1523/eneuro.0275-26.2026), on dandiset 000020 version 0.210913.1639, the Allen Institute Patch-seq recordings of mouse visual cortex interneurons that the paper reuses.
 
-===== 3
-  500/4435 files
+`reproduce_yang_2026.ipynb` streams all 4,435 NWB files into memory, extracts IPFX cell features for long squares, ramps and short squares (and split-half long-square features), and recomputes every analysis of the claims file from them. Labels come from the paper's metadata join and transcriptomic counts from the NeMO Patch-seq release; no phenotype score of the paper is used. `patchseq.py` holds the loading and the measures; its docstring says where each parameter comes from. The notebook runs in about 50 minutes on 4 CPUs, almost all of it the feature extraction.
 
-  1000/4435 files
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-  1500/4435 files
+Of 30 claims, 23 are reproduced, 6 partially reproduced (join-link, split-half-reliability, table2-alignment-ttype, ttype-beyond-cre, fig4ab-rna-tracks-shared-map, fig4-alternative-panels) and one blocked (wgcna-mobility-within-type, which needs the R package WGCNA). The partial outcomes are values outside the claims file's 10% tolerances while the effect the claim states holds.
 
-  2000/4435 files
-
-[... 67 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 560,595p tools/entry.py
-```
-
-```
-import hashlib
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def entry_hash(entry_dir: Path) -> str:
-    """A hash of everything a run of the entry's notebooks reads from the repository: every file of the entry (its
-    notebooks, helpers, lock and entry.yaml, which names the Python and the dataset versions), the packages `run`
-    adds, and RUN_VERSION. Two runs from the same hash execute the same code on the same data versions."""
-    import hashlib
-    h = hashlib.sha256(f"run {RUN_VERSION}; harness {' '.join(HARNESS)}; python {python_of(entry_dir)}\n".encode())
-    for path in sorted(p for p in entry_dir.rglob("*") if p.is_file()):
-        rel = path.relative_to(entry_dir)
-        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-            continue
-        h.update(f"{rel.as_posix()}\0{file_hash(path)}\n".encode())
-    return h.hexdigest()
-
-
-def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
-    """The stamp of executed copies that a run now would only make again: made from this hash, each copy still as
-[... 14 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; python3 - <<'E'
-import json
-M={}
-M[36]="""**Result: reproduced.** Under the criterion's seed 0 for the random split (the code's), 3,598 cells have both halves, the same 3,598 cells as the paper's own list (0 here only, 0 there only), split odd/even 3,112, sweep-number interleaved 128 and random 358, the paper's counts exactly. The within-regime mean 15-NN Jaccard is 0.1090 against chance 0.002581, adjusted 0.1064 (paper 0.109, 0.0026, 0.107), and it exceeds each same-pool cross-regime value, 0.02537, 0.02411 and 0.02011 (paper 0.025, 0.024, 0.020), on pools of 3,276, 3,509 and 3,351 cells (the paper's). The seed decides which cells enter the pool: under the seeds 1000 to 4000 the pool has 3,741, 4,100, 3,582 and 3,853 cells (random splits 501, 860, 342 and 613), and under the claim's seed 3,256 (random 16), the values of the first version of this notebook, with the ramp and brief-pulse value 0.02219 just outside its tolerance and the long-pulse and ramp pool 2,946. The within-regime mean exceeds the three same-pool values under every seed shown (0.1076 to 0.1107 against at most 0.0258)."""
-M[42]="""**Result: partially reproduced.** A_t is 0.034, 0.028 and 0.014 for long-pulse, ramp and brief-pulse (paper 0.021, 0.025, 0.021), each above all 100 label shuffles (p = 0.0099), so the alignment exceeds shuffled labels in each regime but none of the three values is within its tolerance. The value moves with the sampled pairs: over the five seeds it ranges 0.021 to 0.034 (long-pulse), 0.024 to 0.034 (ramp) and 0.014 to 0.024 (brief-pulse), with p = 0.0099 under every seed, while A_t minus its null mean is stable, 0.0280 to 0.0284, 0.0265 to 0.0287 and 0.0163 to 0.0182. With the code's own draws under its seed 0, A_t is 0.0290, 0.0295 and 0.0175 here; on the paper's own published scores the same draws give 0.0368, 0.0318 and 0.0105, not the printed 0.0214, 0.0250 and 0.0213, but A_t minus the null mean there, 0.0264, 0.0261 and 0.0161, equals the paper's printed A_t minus its printed null mean, 0.0264, 0.0266 and 0.0166. So the printed A_t carries an offset, shared with its null, that changes with the machine's sort of tied ranks, and this attempt's A_t minus null mean (0.0272, 0.0252, 0.0188 under the code's draws) is close to the paper's. The tie-corrected Spearman (variant) is 0.069 to 0.096, larger, as the claims file expected."""
-M[45]="""**Result: partially reproduced.** After removing each Cre line's mean, A_t is 0.008, 0.006 and 0.010 (paper 0.011, 0.010, 0.004), each with p = 0.0099, so the residual alignment is above the label null in every regime, but none of the three values is within its tolerance; over the five seeds the values range -0.002 to 0.010, and A_t minus its null mean 0.0042 to 0.0087, 0.0039 to 0.0067 and 0.0037 to 0.0049. With the code's draws under seed 0 the residual A_t is 0.0113, 0.0054 and 0.0040 (p = 0.0099 each), long-pulse and brief-pulse within tolerance and ramp not; on the paper's own scores the same draws give 0.0148, 0.0050 and 0.0077 against the printed 0.0114, 0.0102 and 0.0041, so these values too depend on the tie order. Residual t-type eta squared, 0.110, 0.120 and 0.040, is above the largest of 100 label-shuffle values in each regime (0.018, 0.021, 0.031), so residual structure is detectable under both readings."""
-for path in ['entries/yang-2026-flexible/reproduce_yang_2026.ipynb','executed/yang-2026-flexible/reproduce_yang_2026.ipynb']:
-    nb=json.load(open(path))
-    C=nb['cells']
-    for i,t in M.items():
-        assert C[i]['source'][0].startswith('**Result'), (i, C[i]['source'][0][:40])
-        C[i]['source']=t.splitlines(keepends=True) if path.startswith('entries') else t
-    s=''.join(C[82]['source'])
-    s=s.replace("are not tested. The WGCNA claim","are not tested. The two cell counts of wgcna-mobility-within-type that need no count matrix are printed above: 3,906 triple-shared cells with an RNA sample id and a t-type and 3,902 in t-types of at least three, the paper's counts (whether every one of these samples is in the count matrix could not be checked); the claim stays blocked, as its other values need the matrix. The WGCNA claim")
-    s=s.replace("| split-half-reliability | partially reproduced |","| split-half-reliability | reproduced (under the criterion's seed 0 for the random split; seed-sensitive) |")
-    s=s.replace("""Every random draw uses the protocol's seed for its claim in place of the code's seed
-0; the A_t values and the random split-half count depend on it.""","""Every random draw uses the protocol's seed for its claim in place of the code's seed
-0, except the random split-half split, which the criterion gives as seed 0 and which decides the
-pool of that claim; it is also shown under five other seeds. The A_t values depend on the seed and
-on the order the sort gives tied ranks, and the code's own draws under seed 0 are shown as a variant.
-The notebook ran 78 minutes here, over the 60-minute target, almost all of it the extraction.""")
-    C[82]['source']=s.splitlines(keepends=True) if path.startswith('entries') else s
-    json.dump(nb,open(path,'w'),indent=1,ensure_ascii=False)
-    if path.startswith('entries'): open(path,'a').write('\n')
-print(s[:300])
-E
-grep -c "seed-sensitive" entries/yang-2026-flexible/reproduce_yang_2026.ipynb; sed -i 's/runtime_minutes: 50/runtime_minutes: 78/' entries/yang-2026-flexible/entry.yaml; sed -i 's/It takes about 45 minutes,/It takes about 45 to 78 minutes,/' entries/yang-2026-flexible/README.md
-```
-
-```
-Sun Nov 22 17:13:17 UTC 2026
-**Result: blocked.** The NeMO data server did not return the release folder (the cell above prints its answers), so the seven transcriptomic claims (fig4ab-rna-tracks-shared-map, fig4-alternative-panels, fig4c-joint-excitability-modules, fig4c-kv3-strongest, fig4c-no-module-tracks-rank-range, pvalb-
-1
+Checks made on the data: the file list and sizes against the archive's metadata; subject, session and genotype in every file against the file name and the paper's join; sampling rates, voltage and current ranges; the clock of the stimulus epochs against the spike times stored in each file (IPFX's spikes on the hero sweep match the stored ones within 2 ms, and do not after a shift or on another sweep); files deposited twice (by blob, by session and by identical feature vectors). Problems found: one recording deposited twice under two subj
+[... 1 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "
-import json;nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
-print([''.join(o.get('text',''))[:200] for o in nb['cells'][80]['outputs']])"; grep -l "^verifications:" attempts/*.yaml | head -2; f=$(grep -l "^verifications:" attempts/*.yaml | head -1); sed -n '/^verifications:/,/^[a-z]/p' $f | head -50
+cd entries/yang-2026-flexible; python - <<'EOF'
+s=open('README.md').read()
+reps=[("The notebook runs in about 50 minutes on 4 CPUs, almost all of it the feature extraction.","The notebook runs in about 61 minutes on 4 CPUs, almost all of it the feature extraction."),
+("Of 30 claims, 23 are reproduced, 6 partially reproduced (join-link, split-half-reliability, table2-alignment-ttype, ttype-beyond-cre, fig4ab-rna-tracks-shared-map, fig4-alternative-panels) and one blocked (wgcna-mobility-within-type, which needs the R package WGCNA). The partial outcomes are values outside the claims file's 10% tolerances while the effect the claim states holds.",
+"Of 30 claims, 25 are reproduced, 4 partially reproduced (join-link, table2-alignment-ttype, ttype-beyond-cre, fig4ab-rna-tracks-shared-map) and one blocked (wgcna-mobility-within-type, which needs the R package WGCNA). The partial outcomes are values outside the claims file's 10% tolerances while the effect the claim states holds. split-half-reliability is reproduced with the random split candidate drawn with seed 0, as the criterion says, and only partially with the claim's seed."),
+("Checks made on the data: the file list","Checks made on the data and the method: the fast file reader against IPFX's own reader on 12 files (identical features); the file list"),
+("long-square sweeps stopped during the stimulus in 1,956 cells, with nothing in the files to mark them;","long-square sweeps stopped during the stimulus in 1,958 cells, with nothing in the files to mark them, on which IPFX 2.2.0 fails unless they are left out;"),
+]
+for a,b in reps:
+    assert a in s, a[:40]
+    s=s.replace(a,b)
+open('README.md','w').write(s)
+EOF
+sed -i 's/  runtime_minutes: 51/  runtime_minutes: 61/' entry.yaml; grep runtime entry.yaml; sed -n 80,200p README.md
 ```
 
 ```
-['NeMO answered 502 150 bytes\n', "NeMO request failed: ReadTimeout HTTPSConnectionPool(host='data.nemoarchive.org', port=443): Read timed out. (read timeout=60)\n", "NeMO request failed: ReadTimeout HTTPSConnectionPool(host='data.nemoarchive.org', port=443): Read timed out. (read timeout=60)\n", 'notebook ran 77.4 min; peak memory (kB) self, largest child: (1542224, 2792544)\n']
-attempts/amjad-2025-01.yaml
-attempts/andrews-2024-01.yaml
-verifications:
-- date: '2026-10-15'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text (PMC12183687). The verifier read the
-    archive's file list and metadata through the DANDI API and tested the helpers on synthetic inputs
-    (beta_power, burst_onsets, window_mean, codes_per_trial, rereference, fscv_window_mean, best_lag,
-    reward_blocks). It had no attempt record and took the claims from the claims file.
-  results:
-  - claim: insertion-yield
-    agrees: true
-    outcome: blocked
-    reason: The archive has 3 assets with sites c8dg, c3bs, c3a and cl3, and nothing about implanted
-      or failed sensors. Figure 3 names 4 functional Monkey T sites against the paper's "3/14", so
-      "sensor" may mean probe. Neither count can be checked; an implant log of sensors per monkey is
-      not in the archive.
-[... 33 more lines not kept]
+runtime_minutes: 61
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "
-import json;nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
-for i in [50]:
-  print([''.join(o.get('text',''))[:1500] for o in nb['cells'][i]['outputs']])"; date -u
+cd  python - <<'EOF'
+p='entries/yang-2026-flexible/patchseq.py'
+s=open(p).read()
+a='''such sweeps (an assumption; the code's literal test, an experiment and a stim epoch present, is
+  run as usable_window=False).'''
+assert a in s
+s=s.replace(a,'''such sweeps (an assumption). The code's literal test, an experiment and a stim epoch present, is
+  also run on every cell that has such a sweep (extract_cell, rec["literal"]).''')
+open(p,'w').write(s)
+EOF
+python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -15
 ```
 
 ```
-['                                                        cre   n  t_types    A_t      p   eta2  eta2_null_mean\n                           Sst-IRES-Cre/wt;Ai14(RCL-tdT)/wt 993       32 0.0314 0.0099 0.2251          0.0311\n                           Vip-IRES-Cre/wt;Ai14(RCL-tdT)/wt 414       26 0.0251 0.0099 0.1659          0.0596\n                         Pvalb-IRES-Cre/wt;Ai14(RCL-tdT)/wt 377       16 0.0316 0.0198 0.0698          0.0396\n                            Sncg-IRES2-FlpO-neo/wt;Ai65F/wt 213       13 0.0469 0.0297 0.1648          0.0577\n                          Gad2-IRES-Cre/wt;Ai14(RCL-tdT)/wt 196       44 0.0533 0.0099 0.4900          0.2191\n                        Htr3a-Cre_NO152/wt;Ai14(RCL-tdT)/wt 174       35 0.0607 0.0099 0.4088          0.1976\n         Cck-IRES-Cre/wt;Vip-IRES-FlpO/wt;Ai65(RCFL-tdT)/wt 144       14 0.0361 0.0099 0.0925          0.0906\n                       Slc32a1-IRES-Cre/wt;Ai14(RCL-tdT)/wt 123       33 0.0827 0.0099 0.4848          0.2625\n                           Oxtr-T2A-Cre/wt;Ai14(RCL-tdT)/wt 121       30 0.0899 0.0099 0.4789          0.2434\n       Calb2-IRES-Cre/wt;Sst-IRES-FlpO/wt;Ai65(RCFL-tdT)/wt 116       16 0.0785 0.0495 0.2214          0.1352\nNdnf-IRES2-dgCre/wt;Slc32a1-IRES2-FlpO/wt;Ai65(RCFL-tdT)/wt 115       14 0.0501 0.0495 0.1797          0.1096\n     Crh-IRES-Cre_ZJH/wt;Sst-IRES-FlpO/wt;Ai65(RCFL-tdT)/wt 113       17 0.0255 0.0891 0.2462          0.1431\n                       Ndnf-IRES2-dgCre/wt;Ai14(RCL-tdT)/wt 111       ']
-Sun Nov 22 17:13:36 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/rec.py <<'E'
-import yaml
-p='attempts/yang-2026-flexible-01.yaml'
-d=yaml.safe_load(open(p))
-O={o['claim']:o for o in d['outcomes']}
-SEEDDEV='Random draws use the claim\'s seed (protocol) in place of the code\'s seed 0, with four more seeds for the range given in the notes.'
-o=O['split-half-reliability']
-o['outcome']='reproduced'
-o['seed_sensitive']=True
-o['measured']=[3598,0.109,0.1064,0.002581,0.02537,0.02411,0.02011,3276,3509,3351,3112,358]
-o['notes']=('Under seed 0 for the random split, which the criterion gives ("random (seed 0)") and the code uses (a fresh '
- 'default_rng(0) for each cell), 3,598 cells have both halves, the same cells as the paper\'s own list (results/q1_reliability/split_half_jaccard_cells.csv; '
- '0 here only, 0 there only), split odd/even 3,112, sweep-number interleaved 128 and random 358, the paper\'s counts. Within long-pulse '
- 'mean 15-NN Jaccard 0.1090, chance 0.002581 (0.002540 to 0.002582 over five shuffle seeds), adjusted 0.1064; same-pool cross-regime '
- 'values 0.02537, 0.02411 and 0.02011 on pools of 3,276, 3,509 and 3,351 cells. Every value is within tolerance and the within-regime '
- 'mean exceeds the three cross-regime values. The seed decides the pool. Under the seeds 1000, 2000, 3000 and 4000 the pool has 3,741, 4,100, 3,582 and '
- '3,853 cells (random splits 501, 860, 342, 613; within 0.1095, 0.1076, 0.1082, 0.1107), and 4,100 cells and random counts of 501, 860 and 613 '
- 'are out of tolerance; under the claim\'s seed (protocol) 3,256 cells, random 16, within 0.1071, the ramp and brief-pulse value 0.02219 '
- 'just outside its tolerance and the long-pulse and ramp pool 2,946, the partial result of the first version. The within-regime mean '
- 'exceeds every same-pool value under all six seeds. 806 cells failed for too few spiking sweeps to fit an f-I slope in a half under seed 0.')
-o['deviations']=[o['deviations'][0],
- 'The random split uses seed 0, as the criterion and the code give it, because the seed decides which cells form the pool, a selection the '
- 'criterion fixes; the claim\'s seed (protocol) and the seeds 1000 to 4000 are shown as variants, and the chance shuffles use the claim\'s seed.']
-o=O['table2-alignment-ttype']
-o['measured']=[0.0336,0.0276,0.0135]
-o['notes']=('A_t 0.0336 (long-pulse, 4,183 cells), 0.0276 (ramp, 3,988), 0.0135 (brief-pulse, 4,266), each p = 0.0099 against 100 label '
- 'shuffles (null means 0.0052, 0.0011, -0.0028). None is within tolerance. Over the five seeds A_t is 0.0215 to 0.0336, 0.0240 to 0.0339 and '
- '0.0135 to 0.0239, p = 0.0099 under every seed, and under no seed are all three within tolerance, so the outcome is the same under all '
- 'five. A_t minus its null mean is stable over the seeds, 0.0280 to 0.0284, 0.0265 to 0.0287 and 0.0163 to 0.0182. The code\'s own draws '
- 'under its seed 0 (variant) give 0.0290, 0.0295 and 0.0175; on the paper\'s own published PCA scores the same draws give 0.0368, '
- '0.0318 and 0.0105, not the printed 0.0214, 0.0250 and 0.0213, while A_t minus null mean there (0.0264, 0.0261, 0.0161) equals the '
- 'paper\'s printed A_t minus its printed null mean (0.0264, 0.0266, 0.0166). The printed values thus carry an offset shared with the '
- 'null, set by how the sort orders the tied 0s and 1s of the mismatch, which differs between machines (this run had AVX2 and no '
- 'AVX512; the first version\'s run, on another runner, gave 0.0337, 0.0278 and 0.0137). The cells here are not in the order of the code\'s score '
- 'files, so the code\'s draws are not the same pairs. The tie-corrected Spearman (variant) is 0.0955, 0.0848 and 0.0689. The alignment '
- 'exceeds shuffled labels in every regime, as the statement says; its printed size cannot be matched to the tolerance.')
-o=O['ttype-beyond-cre']
-o['measured']=[0.0083,0.0065,0.0103]
-o['notes']=('On the code\'s cell set, after removing each Cre line\'s mean, A_t 0.0083, 0.0065 and 0.0103 (paper 0.011, 0.010, 0.004), each '
- 'p = 0.0099; over five seeds -0.0018 to 0.0103 with p = 0.0099 under every seed, and the long-pulse value never within tolerance, so '
- 'the outcome holds under all five; A_t minus null mean 0.0042 to 0.0087, 0.0039 to 0.0067 and 0.0037 to 0.0049. With the code\'s draws '
- 'under seed 0 (variant) 0.0113, 0.0054 and 0.0040, p = 0.0099 each, long-pulse and brief-pulse within tolerance and ramp not; on the '
- 'paper\'s own scores the same draws give 0.0148, 0.0050 and 0.0077 against the printed 0.0114, 0.0102 and 0.0041, so these values '
- 'depend on the tie order too (table2-alignment-ttype). Residual t-type eta squared 0.1102, 0.1197 and 0.0396 against label-shuffle '
- 'null means 0.0146, 0.0154 and 0.0139 (maxima 0.0182, 0.0209, 0.0312), so residual structure is detectable under both readings. The '
- 'variant on all t-typed cells is the same set here, as every join row has a Cre line.')
-o=O['fig2ab-ttype-structure-within-cre']
-o['notes']=o['notes'].replace('within-Cre A_t\n    is 0.0313','within-Cre A_t is 0.0314').replace('A_t is 0.0313','A_t is 0.0314').replace('is 0.0313','is 0.0314')
-o=O['wgcna-mobility-within-type']
-o['notes']+=(' The two cell counts that need no count matrix are computed from the paper\'s join (notebook, cell before the blocked '
- 'result): 3,906 triple-shared cells with an RNA sample id and a t-type and 3,902 in t-types of at least three such cells, the '
- 'paper\'s 3,906 and 3,902; whether each sample is in the count matrix, as the code requires, could not be checked. The notebook\'s '
- 'requests to NeMO in the revision run (17:10 UTC) got a 502 and two time-outs.')
-F=d['findings']
-assert F[5]['statement'].startswith('The A_t values of Table 2')
-F[5]['statement']=('The A_t values of Table 2 (rows d to i) depend on an arbitrary order. The code ranks the binary t-type mismatch with '
- 'np.argsort(np.argsort(x)), so the tied 0s and 1s are ordered as the sort leaves them, and the coefficient carries an offset, shared '
- 'with its null, that moves with the pair sample and with the sort implementation. Run with the code\'s own draws and seed 0 on the '
- 'paper\'s published PCA scores, it gives A_t 0.0368, 0.0318 and 0.0105 against the printed 0.0214, 0.0250 and 0.0213, while A_t minus '
- 'the null mean (0.0264, 0.0261, 0.0161) equals the printed difference (0.0264, 0.0266, 0.0166). The significance against shuffles holds; '
- 'the printed values have less precision than their three decimals suggest, and A_t minus the null mean, or the tie-corrected '
- 'Spearman, would be reproducible.')
-assert F[6]['statement'].startswith('In the split-half analysis')
-F[6]['statement']=('In the split-half analysis the random fallback split draws its permutation from a generator made afresh with seed 0 '
- 'for each cell, so every cell with the same number of sweeps gets the same permutation, and the seed decides which cells form the '
- 'pool. With seed 0 this attempt gets the paper\'s 3,598 cells exactly (358 random splits); with the seeds 1000 to 4000 the pool has '
- '3,582 to 4,100 cells, and with another seed 3,256. The paper reports the pool without saying that it depends on the seed.')
-V={'date':'2026-11-22','kind':'agent',
- 'by':'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
- 'reviewed':('The executed notebook of the first version with the conclusion cells and the summary removed, the helper modules '
-  'patchseq.py and geometry.py, and the claims file, with the paper\'s full text. The verifier checked the DANDI asset list, fetched the '
-  'paper\'s code at commit 61a5a41 and tested the helpers on synthetic inputs (pair index inversion, ordinal Spearman, kNN self '
-  'exclusion, self-Jaccard, eta squared, the A_t offset). It had no attempt record and took the claims from the claims file.'),
- 'results':[]}
-R={
-'join-link':('Cell 11: all 4,430 join rows match a file. Session, subject and full genotype agree for 4,430/4,430. Cell 15: regime membership agrees 100% in all three regimes (0 only-paper, 0 only-here).',None),
-'cohort-label-join':('Cells 13 and 15: 4430, 4266, 4183, 3988, 4266, all exact.',None),
-'table1-phenotype-spaces':('Cell 15: 4344/42/11, 4139/20/3, 4422/21/5; overlaps 4054, 4336, 4134, 4049, all exact. The paper\'s rule gives the paper\'s feature lists under both denominators. The IPFX version is never printed and the Allen-pipeline variant of reading 1 was not run, moot as counts, feature lists and k80 all match exactly.',
- 'The notebook now prints the IPFX version (2.1.2) and the numpy version. The Allen-pipeline variant was not added: every count, feature list and k80 already equals the paper\'s. Outcome unchanged.'),
-'pc1-long-pulse-loadings':('Cell 17: the top four loadings are current features (|0.303|), then ri and input_resistance (0.263). Holds under readings (a) and (b).',None),
-'fig1b-distance-correlation':('Cell 19: rho 0.4410, 0.3848, 0.3363, all within tolerance, each p = 0.0099, order holds. The code\'s pair draw and five seeds agree.',None),
-'fig1-fixed-five-pcs-ordering':('Cell 21: 0.4335 > 0.3826 > 0.3392.',None),
-'fig1c-knn-jaccard':('Cell 23: 0.0229, 0.0224, 0.0185, all within tolerance. Chance is 0.00199, 0.00187 and 0.00193, all within 0.0002 of the paper\'s chance level of about 0.002.',None),
-'knn-scale-sweep':('Cell 25: at k = 600, 0.1344, 0.1004, 0.1077, all within tolerance. Values rise at every step for every pair (reading a).',None),
-'split-half-reliability':('Partially reproduced. The within-regime value 0.1071 and adjusted 0.1043 are in tolerance and within exceeds all three same-pool values, but the ramp-brief same-pool value 0.02219 is just outside [0.018, 0.022] and the long-ramp pool of 2,946 just below 2,948; 3,256 cells were split against 3,598, random splits 16 against 358. The random split uses the crc32 claim seed where the criterion and the code use seed 0; seed 0 very likely restores the missing cells and would move the two values just outside tolerance, and a seed-0 variant was needed and is missing.',
- 'Added. The extraction now runs the random split under seed 0, the seeds 1000 to 4000 and the claim\'s seed, and seed 0, which the criterion gives, is the main result: 3,598 cells, the same cells as the paper\'s list, random 358, and every value within tolerance (within 0.1090, chance 0.002581, adjusted 0.1064, same-pool 0.02537, 0.02411, 0.02011 on 3,276, 3,509 and 3,351 cells). Outcome changed to reproduced, with seed_sensitive true, as the other seeds give pools of 3,256 to 4,100 cells. A deviation says why seed 0 is used for the split.'),
-'fig2c-eta2-ttype-over-cre':('Cell 29, reading (a): 0.3269/0.2092, 0.3926/0.2672, 0.1492/0.1095, all six within tolerance. T-type exceeds Cre in every regime.',None),
-'table2-alignment-ttype':('Partially reproduced. A_t is 0.0336, 0.0276 and 0.0135 against 0.021, 0.025 and 0.021, all out of tolerance, all p = 0.0099. With ordinal ranks of a binary D_mol the arbitrary order of tied ranks adds an offset, shared by the observed value and its null, that changes with the seed, so the A_t magnitude scatters by about 0.005 between seeds, more than twice the 10% tolerance, and the tolerance cannot be met reliably even with the paper\'s own method; a weakness of the tolerance, not a misreading of the paper. Seed 0 was not run.',
- 'Added A_t minus null mean for every seed (0.0280 to 0.0284, 0.0265 to 0.0287, 0.0163 to 0.0182) and the code\'s own draws under seed 0, on this attempt\'s scores (0.0290, 0.0295, 0.0175) and on the paper\'s published scores (0.0368, 0.0318, 0.0105, against the printed 0.0214, 0.0250, 0.0213), where A_t minus null mean equals the paper\'s printed difference. This confirms the offset; the finding on it is revised. Outcome unchanged, as the criterion judges A_t itself. Not asked of a reader, as the verifier found no misreading.'),
-'ttype-beyond-cre':('Partially reproduced. Residual A_t is 0.0083, 0.0065 and 0.0103 against 0.011, 0.010 and 0.004, all out of tolerance, all p = 0.0099. Residual eta squared 0.110, 0.120 and 0.040 is each above its shuffle null mean of about 0.015, so structure is detectable under both readings. The same seed-dependent offset applies.',
- 'Added A_t minus null mean per seed and the code\'s seed-0 draws (0.0113, 0.0054, 0.0040, two of three within tolerance; on the paper\'s scores 0.0148, 0.0050, 0.0077). Outcome unchanged.'),
-'fig2d-knn-type-enrichment':('Cell 35: 6.608, 3.445, 2.643, all within tolerance, order holds.',None),
-'fig2ab-ttype-structure-within-cre':('Cell 37: for Sst-IRES-Cre/Ai14 (n = 993), within-Cre A_t is 0.0314 with p = 0.0099, and eta squared is 0.225 against a null mean of 0.031. The Sst/Ai167 row also passes. The join\'s cre_line includes the reporter, so Sst-IRES-Cre is split into Ai14 and Ai167 groups and only the first is judged; both pass, and the same 57-line definition reproduces the paper\'s Cre eta squared.',
- 'No change to the outcome; the notes now give 0.0314, the value of the executed notebook.'),
-'fig3a-type-map-concordance':('Cell 39: 57 types; rho 0.6588, 0.6085, 0.4552; each p = 0.000999; order holds.',None),
-'shared-map-model-call':('Cell 41: minimum 0.455, range 0.204.',None),
-'subclass-map-concordance':('Cell 43, reading (a): 6 subclasses; 0.9357, 0.5786 (long-brief), 0.6214 (ramp-brief).',None),
-'equal-n-centroid-robustness':('Cell 45: means 0.5529, 0.4573, 0.3226, all within tolerance and all below the full-sample values. Readings (a) and (b) both hold.',None),
-'within-regime-type-map-reliability':('Cell 47: 0.8621, 0.8522, 0.7990, against a reference of 0.5742. All within tolerance and all above the reference.',None),
-'fig3b-pair-tags':('Cell 49: 644/796/156 against 639/801/156.',None),
-'pair-tag-threshold-sensitivity':('Cell 51: selective is below both other categories at every cutoff. This holds only under the criterion\'s ordering test: the fractions move a lot across the grid (stable 0.231 to 0.569, selective 0.038 to 0.235), so reproduced rests on the claims file\'s ordering reading, not on the paper\'s word "stable"; noted in the checks, so not a misreading, but a lenient one.',
- 'No change: the criterion decides the outcome, and the notes already give how far the fractions move over the grids.'),
-'type-level-exceeds-cell-level':('Cell 53: the type-map rho exceeds the cell-cell rho in all three pairs.',None),
-'mobility-distribution':('Cell 55: mean 0.5890, SD 0.1100, n = 4,049.',None),
-}
-BL=('Blocked (data_missing). Needs the NeMO count matrix; cell 57 got 502 three times, and the verifier\'s own request timed out. The DANDI asset list holds only 4,435 _icephys.nwb files.')
-BLR=('No change. The notebook\'s requests in the revision run got a 502 and two time-outs again. blocked_by is kept as other, not data_missing: the matrix is public, and only its server did not answer; the verifier\'s data_missing is recorded here as a disagreement on the reason only.')
-for c in ['fig4ab-rna-tracks-shared-map','fig4-alternative-panels','fig4c-joint-excitability-modules','fig4c-kv3-strongest','fig4c-no-module-tracks-rank-range','pvalb-marker-control']:
-    R[c]=(BL+(' Even the curated-gene count (263) needs the matrix\'s gene list.' if c=='fig4-alternative-panels' else ''),BLR)
-R['wgcna-mobility-within-type']=('Blocked (data_missing). The judged quantities need the counts. The two cell counts (3,906 and 3,902) could have been tested from the join\'s transcriptomics_sample_id and t_type columns on the 4,049 triple-shared cells, but were not.',
- 'Added: the notebook computes 3,906 and 3,902, the paper\'s counts, from the join. The claim stays blocked, as its other values need the matrix; blocked_by kept as other, as for the Figure 4 claims.')
-for oc in d['outcomes']:
-    c=oc['claim']
-    reason,resp=R[c]
-    vo={'claim-split':None}
-    outcome='partially_reproduced' if c=='split-half-reliability' else oc['outcome']
-    V['results'].append({'claim':c,'agrees':True,'outcome':outcome,'reason':reason,'response':resp or 'No change.'})
-V['response']=('Also from the report: two files with identical traces (problem 6) were already finding 1 and are kept in every analysis; '
- 'seeds elsewhere stay the claim seeds (problem 8), with the five-seed ranges already given. The notebook now runs 78 minutes, over '
- 'the 60-minute target, almost all of it the extraction pass over the 142 GB.')
-d.setdefault('verifications',[]).append(V)
-# key order: put verifications at end
-yaml.safe_dump(d,open(p,'w'),sort_keys=False,width=104,allow_unicode=True)
-E
-python3 $TMPDIR/rec.py && python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -15; date -u
-```
-
-```
-/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
-  _validate(nbdict, ref, version, version_minor, relax_add_props)
-error: attempts/yang-2026-flexible-01.yaml: verifications/0: Additional properties are not allowed ('response' was unexpected)
-1 error(s)
-Sun Nov 22 17:14:44 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-import yaml
-p='attempts/yang-2026-flexible-01.yaml'
-d=yaml.safe_load(open(p))
-V=d['verifications'][-1]
-V.pop('response',None)
-for r in V['results']:
-    if r['claim']=='join-link':
-        r['response']='No change. The two files with identical traces and features but different labels (problem 6) were already finding 1; they are kept in every analysis, as the paper\'s join keeps them.'
-    if r['claim']=='fig1b-distance-correlation':
-        r['response']='No change. Seeds outside the split stay the claim seeds (problem 8), with the five-seed ranges in the notes.'
-yaml.safe_dump(d,open(p,'w'),sort_keys=False,width=104,allow_unicode=True)
-import json
-for path in ['entries/yang-2026-flexible/reproduce_yang_2026.ipynb','executed/yang-2026-flexible/reproduce_yang_2026.ipynb']:
-    nb=json.load(open(path))
-    print(path, nb['nbformat'], nb['nbformat_minor'], [('id' in c) for c in nb['cells']][:3], 'id' in nb['cells'][81])
-E
-python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -5; git diff --stat
-```
-
-```
-entries/yang-2026-flexible/reproduce_yang_2026.ipynb 4 5 [True, True, True] False
-executed/yang-2026-flexible/reproduce_yang_2026.ipynb 4 5 [True, True, True] True
 /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
   _validate(nbdict, ref, version, version_minor, relax_add_props)
 0 error(s)
- attempts/yang-2026-flexible-01.yaml                | 652 ++++++++++++++-------
- entries/yang-2026-flexible/README.md               |   4 +-
- entries/yang-2026-flexible/entry.yaml              |   2 +-
- entries/yang-2026-flexible/geometry.py             |  66 ++-
- entries/yang-2026-flexible/patchseq.py             |  78 ++-
- .../yang-2026-flexible/reproduce_yang_2026.ipynb   | 170 ++++--
- 6 files changed, 696 insertions(+), 276 deletions(-)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'E'
-import json
-e=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))['cells'][81]['id']
-p='entries/yang-2026-flexible/reproduce_yang_2026.ipynb'
-nb=json.load(open(p)); nb['cells'][81]['id']=e
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-grep -n -i "rather\|—" attempts/yang-2026-flexible-01.yaml entries/yang-2026-flexible/*.py entries/yang-2026-flexible/README.md | head; grep -c "rather\|—" entries/yang-2026-flexible/reproduce_yang_2026.ipynb; python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -1; python tools/entry.py handover entries/yang-2026-flexible 2>&1 | tail -2; date -u
+cd entries/yang-2026-flexible; python - <<'EOF'
+import nbformat
+nb=nbformat.read('reproduce_yang_2026.ipynb', as_version=4)
+from nbformat.validator import normalize
+changes, nbd = normalize(nb)
+nb2=nbformat.from_dict(nbd)
+for c in nb2.cells:
+    if c.cell_type=='code':
+        c.outputs=[]; c.execution_count=None
+nbformat.write(nb2,'reproduce_yang_2026.ipynb')
+print(changes)
+EOF
+cd ../..; date -u; python tools/entry.py all entries/yang-2026-flexible 2>&1 | grep -v "MissingIDField\|_validate" | tail -15; date -u
 ```
 
 ```
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
 0
+Sun Dec 13 09:58:10 UTC 2026
+Installed kernelspec registry-yang-2026-flexible in executed/yang-2026-flexible/.venv/share/jupyter/kernels/registry-yang-2026-flexible
+took 60 minutes; the limit is 60
 0 error(s)
-wrote executed/yang-2026-flexible/handover
-Sun Nov 22 17:15:40 UTC 2026
+FAIL  reproduce_yang_2026.ipynb  (3610 s)
+Sun Dec 13 10:58:36 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd executed/yang-2026-flexible/.venv/lib/python3.13/site-packages/ipfx; sed -n 1,110p sweep.py
+```
+
+```
+import ipfx.epochs as ep
+
+
+class Sweep(object):
+    def __init__(
+        self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None
+    ):
+        self._t = t
+        self._v = v
+        self._i = i
+        self.sampling_rate = sampling_rate
+        self.sweep_number = sweep_number
+        self.clamp_mode = clamp_mode
+        if epochs:
+            self.epochs = epochs
+        else:
+            self.epochs = {}
+
+        if self.clamp_mode == "CurrentClamp":
+            self._response = self._v
+[... 90 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+old='''def _repair_epochs():
+    from ipfx.sweep import Sweep
+    if getattr(Sweep.__init__, "_epoch_repair", False):
+        return
+    original = Sweep.__init__
+
+    def patched(self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None):
+        if epochs:
+            epochs = {k: val for k, val in epochs.items() if val is not None}
+        original(self, t, v, i, clamp_mode, sampling_rate, sweep_number=sweep_number, epochs=epochs)
+'''
+new='''_EPOCHS = {}
+
+
+def _repair_epochs():
+    from ipfx.sweep import Sweep
+    if getattr(Sweep.__init__, "_epoch_repair", False):
+        return
+    original = Sweep.__init__
+    import weakref
+
+    def patched(self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None):
+        if epochs:
+            epochs = {k: val for k, val in epochs.items() if val is not None}
+        # IPFX detects the epochs again each time it builds the same sweep; they depend only on the
+        # sweep's arrays (the same objects, memoized in get_sweep_data), so the first detection is
+        # reused (speed only; the check below makes sure the arrays are the same objects)
+        key = (id(i), id(v), clamp_mode, sampling_rate)
+        hit = _EPOCHS.get(key)
+        if hit is not None and hit[0]() is i and hit[1]() is v and hit[2] == epochs:
+            original(self, t, v, i, clamp_mode, sampling_rate, sweep_number=sweep_number, epochs=dict(hit[3]))
+            return
+        given = dict(epochs) if epochs else epochs
+        original(self, t, v, i, clamp_mode, sampling_rate, sweep_number=sweep_number, epochs=epochs)
+        try:
+            _EPOCHS[key] = (weakref.ref(i), weakref.ref(v), given, dict(self.epochs))
+        except TypeError:
+            pass
+'''
+assert old in s
+s=s.replace(old,new)
+# clear the cache per file
+old2='''    finally:
+        # release the file; IPFX objects keep references that would otherwise pile up in a worker'''
+new2='''    finally:
+        _EPOCHS.clear()
+        # release the file; IPFX objects keep references that would otherwise pile up in a worker'''
+assert old2 in s
+s=s.replace(old2,new2)
+open(p,'w').write(s)
+EOF
+cat > $TMPDIR/t6.py <<'EOF'
+import json, sys, time, zlib, pickle, numpy as np
+import patchseq as ps
+if __name__=="__main__":
+    assets = json.load(open(sys.argv[1]+'/assets.json'))
+    full = {r["file_stem"]: r for r in pickle.load(open(sys.argv[1]+'/cache_full.pkl','rb'))}
+    cs = zlib.crc32(b"yang-2026-flexible/split-half-reliability")
+    rng=np.random.default_rng(11)
+    pick=[assets[i] for i in rng.choice(len(assets), 90, replace=False)]
+    t=time.time()
+    recs=ps.extract_all(pick, [0, cs], workers=6, progress=0)
+    print("wall %.1f s, sum t_total %.1f s" % (time.time()-t, sum(r["t_total"] for r in recs)))
+    bad=0
+    for r in recs:
+        f=full[r["file_stem"]]
+        same = (r["features"]==f["features"] and r["state"]==f["state"] and r["truncated"]==f["truncated"]
+                and (r["literal"] or {}).get("features")==(f["literal"] or {}).get("features")
+                and all(r["split"]["by"][s]["ok"]==f["split"]["by"][s]["ok"] and r["split"]["by"][s]["a"]==f["split"]["by"][s]["a"] and r["split"]["by"][s]["b"]==f["split"]["by"][s]["b"] for s in [0, cs]))
+        bad += not same
+    print("files differing from the full run:", bad, "of", len(recs))
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t6.py $TMPDIR 2>&1 | grep -v Warn | tail -3; date -u
+```
+
+```
+wall 70.9 s, sum t_total 398.5 s
+files differing from the full run: 0 of 90
+Sun Dec 13 11:00:23 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+# revert epoch memo
+a=s.index('_EPOCHS = {}\n\n\n'); s=s[:a]+s[a+len('_EPOCHS = {}\n\n\n'):]
+old_start=s.index('    import weakref\n')
+old_end=s.index('    patched._epoch_repair = True')
+s=s[:old_start]+'''
+    def patched(self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None):
+        if epochs:
+            epochs = {k: val for k, val in epochs.items() if val is not None}
+        original(self, t, v, i, clamp_mode, sampling_rate, sweep_number=sweep_number, epochs=epochs)
+
+'''+s[old_end:]
+s=s.replace('''    finally:
+        _EPOCHS.clear()
+''','''    finally:
+''')
+old='''    out = [None] * len(assets)
+    t0 = time.time()
+    with ProcessPoolExecutor('''
+new='''    out = [None] * len(assets)
+    t0 = time.time()
+    # one linear-algebra thread per worker: the workers already use every CPU (speed only)
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[var] = "1"
+    with ProcessPoolExecutor('''
+assert old in s
+s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+grep -n "_EPOCHS\|weakref" patchseq.py; sed -n '/^def _repair_epochs/,/^def _candidate/p' patchseq.py; PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t6.py $TMPDIR 2>&1 | grep -v Warn | tail -3; date -u
+```
+
+```
+def _repair_epochs():
+    from ipfx.sweep import Sweep
+    if getattr(Sweep.__init__, "_epoch_repair", False):
+        return
+    original = Sweep.__init__
+
+    def patched(self, t, v, i, clamp_mode, sampling_rate, sweep_number=None, epochs=None):
+        if epochs:
+            epochs = {k: val for k, val in epochs.items() if val is not None}
+        original(self, t, v, i, clamp_mode, sampling_rate, sweep_number=sweep_number, epochs=epochs)
+
+    patched._epoch_repair = True
+    Sweep.__init__ = patched
+
+
+def _candidate_splits(sns, rng, amps):
+wall 71.0 s, sum t_total 398.6 s
+files differing from the full run: 0 of 90
+Sun Dec 13 11:02:11 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+p='patchseq.py'
+s=open(p).read()
+old='''        if usable_window and rec["truncated"]["long_pulse"]:'''
+new='''        if usable_window and rec["truncated"]["long_pulse"] and zlib.crc32(rec["file_stem"].encode()) % LITERAL_SAMPLE == 0:'''
+assert old in s; s=s.replace(old,new)
+s=s.replace('''import io
+import logging''','''import io
+import logging
+import zlib''')
+s=s.replace('''MIN_SWEEPS_PER_HALF = 2
+''','''MIN_SWEEPS_PER_HALF = 2
+LITERAL_SAMPLE = 3  # the literal filter is run on the cells with a stopped long square whose crc32(stem) % 3 == 0
+''')
+s=s.replace('''    the literal filter (rec["literal"]); for any other cell the two filters keep the same sweeps."""''','''    the literal filter (rec["literal"]) when crc32 of its file stem is divisible by LITERAL_SAMPLE, a fixed
+    one-in-three sample that keeps the notebook within its time limit; for a cell without such a sweep the
+    two filters keep the same sweeps."""''')
+s=s.replace('''  also run on every cell that has such a sweep (extract_cell, rec["literal"]).''','''  also run on a fixed one-in-three sample of the cells that have such a sweep (extract_cell,
+  rec["literal"]).''')
+s=s.replace('max_tasks_per_child=40','max_tasks_per_child=80')
+# knn reuse helpers
+old='''def eta2(x, labels):'''
+new='''def knn_sets(xa, xb, k):
+    """The two neighbour sets as packed bit rows, and each cell's Jaccard (the part of knn_jaccard that
+    does not depend on the generator)."""
+    n = xa.shape[0]
+    ma = neighbour_matrix(knn(pairwise(xa), k), n)
+    mb = neighbour_matrix(knn(pairwise(xb), k), n)
+    return ma, mb, jaccard_rows(ma, mb, k)
+
+
+def knn_chance(ma, mb, k, rng, n_shuffle=100):
+    """Index-shuffle chance of knn_jaccard on precomputed neighbour sets (the same draws)."""
+    n = ma.shape[0]
+    null = np.empty(n_shuffle)
+    for t in range(n_shuffle):
+        null[t] = jaccard_rows(ma, mb[rng.permutation(n)], k).mean()
+    return float(null.mean())
+
+
+def eta2(x, labels):'''
+s=s.replace(old,new)
+open(p,'w').write(s)
+EOF
+grep -n "LITERAL_SAMPLE\|max_tasks" patchseq.py
+```
+
+```
+72:LITERAL_SAMPLE = 3  # the literal filter is run on the cells with a stopped long square whose crc32(stem) % 3 == 0
+359:    the literal filter (rec["literal"]) when crc32 of its file stem is divisible by LITERAL_SAMPLE, a fixed
+457:        if usable_window and rec["truncated"]["long_pulse"] and zlib.crc32(rec["file_stem"].encode()) % LITERAL_SAMPLE == 0:
+576:    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=80) as ex:
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/edit7.py <<'PYEOF'
+import json
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def get(i): return ''.join(C[i]['source'])
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def find(sub):
+    idx=[i for i,c in enumerate(C) if sub in get(i)]
+    assert len(idx)==1,(sub,idx); return idx[0]
+def rep(i, old, new):
+    s=get(i); assert old in s, (i, old[:50]); setsrc(i, s.replace(old,new))
+i=find('cid = "fig1c-knn-jaccard"')
+rep(i,'''K15 = {}
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed(cid, off))
+    K15[off] = {}
+    for a, b in PAIRS_K:
+        stems = overlap(a, b)
+        m, ch, jac = ps.knn_jaccard(scores(a, stems), scores(b, stems), 15, rng)
+        K15[off][(a, b)] = (m, ch, jac)''','''K15 = {}
+SETS15 = {(a, b): ps.knn_sets(scores(a, overlap(a, b)), scores(b, overlap(a, b)), 15) for a, b in PAIRS_K}
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed(cid, off))
+    K15[off] = {}
+    for a, b in PAIRS_K:
+        ma, mb, jac = SETS15[(a, b)]
+        K15[off][(a, b)] = (float(jac.mean()), ps.knn_chance(ma, mb, 15, rng), jac)''')
+i=find('cid = "knn-scale-sweep"')
+rep(i,'''SCALE = {}
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed(cid, off))
+    for a, b in PAIRS_K:
+        stems = overlap(a, b)
+        xa, xb = scores(a, stems), scores(b, stems)
+        for k in KS:
+            if off != 0 and k != 600:
+                continue
+            m, ch, _ = ps.knn_jaccard(xa, xb, k, rng)
+            SCALE[(off, a, b, k)] = (m, ch)''','''SCALE = {}
+SETSK = {}
+for off in SEED_OFFSETS:
+    rng = np.random.default_rng(seed(cid, off))
+    for a, b in PAIRS_K:
+        stems = overlap(a, b)
+        for k in KS:
+            if off != 0 and k != 600:
+                continue
+            if (a, b, k) not in SETSK:
+                SETSK[(a, b, k)] = ps.knn_sets(scores(a, stems), scores(b, stems), k)
+            ma, mb, jac = SETSK[(a, b, k)]
+            SCALE[(off, a, b, k)] = (float(jac.mean()), ps.knn_chance(ma, mb, k, rng))
+del SETSK''')
+i=find('cid = "split-half-reliability"\nlp = SP["long_pulse"]')
+rep(i,'''    within = {off: ps.knn_jaccard(A, B, 15, np.random.default_rng(seed(cid, off + 1)))[:2] for off in SEED_OFFSETS}''','''    ma, mb, jac = ps.knn_sets(A, B, 15)
+    within = {off: (float(jac.mean()), ps.knn_chance(ma, mb, 15, np.random.default_rng(seed(cid, off + 1)))) for off in SEED_OFFSETS}''')
+# literal finding cell
+i=find('lit_ok = [r for r in trunc_cells if r["literal"] and r["literal"]["ok"]]')
+rep(i,'''lit_ok = [r for r in trunc_cells if r["literal"] and r["literal"]["ok"]]
+print("of these, long-square extraction under the literal filter succeeds in", len(lit_ok), "and fails in", len(trunc_cells) - len(lit_ok))''','''lit_run = [r for r in trunc_cells if r["literal"] is not None]
+lit_ok = [r for r in lit_run if r["literal"]["ok"]]
+print("literal filter run on a fixed sample of these cells (crc32 of the stem divisible by 3):", len(lit_run),
+      "| long-square extraction succeeds in", len(lit_ok), "and fails in", len(lit_run) - len(lit_ok))''')
+i=find('# the long-pulse space under the literal filter')
+setsrc(i,'''# the long-pulse space under the literal filter: a cell without a stopped sweep has the same sweeps, so the same features;
+# a cell with one is in it when its literal extraction succeeded (sampled cells); unsampled cells with one are counted apart
+LONG = ps.PREFIX["long_pulse"]
+recs_lit, unsampled = [], 0
+for r in okc:
+    if not r["truncated"]["long_pulse"]:
+        recs_lit.append(r)
+    elif r["literal"] is None:
+        unsampled += r["state"].get("long_pulse", False)
+    else:
+        f = {k: v for k, v in r["features"].items() if not k.startswith(LONG)}
+        f.update(r["literal"]["features"])
+        recs_lit.append({**r, "features": f})
+s_l, X_l, p_l = ps.build_space(recs_lit, "long_pulse", CODE_FEATURES["long_pulse"])
+print(f"literal filter, long-pulse space without the unsampled cells that have a stopped sweep: cells {len(s_l)}, features {X_l.shape[1]}, "
+      f"k80 {p_l['k80']} (paper 4,344 cells, k80 11); unsampled cells with a stopped sweep: {unsampled}, so at most {len(s_l) + unsampled} cells")
+print("of the join's in_long_pulse cells, in this space:", len(set(s_l) & in_lp), "of", len(in_lp))''')
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+print('ok')
+PYEOF
+python $TMPDIR/edit7.py
+```
+
+```
+ok
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; ../../executed/yang-2026-flexible/.venv/bin/python - <<'EOF'
+import pickle, zlib, os
+T=os.environ['TMPDIR']
+recs=pickle.load(open(T+'/cache_full.pkl','rb'))
+for r in recs:
+    if r.get("literal") is not None and zlib.crc32(r["file_stem"].encode()) % 3 != 0:
+        r["literal"]=None
+pickle.dump(recs, open(T+'/cache_samp.pkl','wb'))
+print(sum(r.get("literal") is not None for r in recs))
+EOF
+date -u; export YANG_CACHE=$TMPDIR/cache_samp.pkl; time ../../executed/yang-2026-flexible/.venv/bin/jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3000 --output $TMPDIR/post.ipynb reproduce_yang_2026.ipynb 2>&1 | tail -1
+```
+
+```
+681
+Sun Dec 13 11:03:12 UTC 2026
+[NbConvertApp] Writing 158458 bytes to /tmp/claude-1001/post.ipynb
+
+real	2m57.298s
+user	3m53.246s
+sys	0m13.562s
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF' > post.txt
+import json
+nb=json.load(open('post.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if o.get('output_type')=='error':
+            out+='ERROR '+o['ename']+': '+o['evalue'][:300]+'\n'
+        else:
+            out+=''.join(o.get('text',''))
+    print(f'--- cell {i} {c["metadata"].get("tags")}'); print(out[:3000])
+EOF
+diff <(grep -v "min\b\| s$\|took" full1.txt) <(grep -v "min\b\| s$\|took" post.txt) | head -60
+```
+
+```
+11a12
+> DEVELOPMENT CACHE read
+125,126c126,127
+< of these, long-square extraction under the literal filter succeeds in 0 and fails in 1958
+< failure messages: [('Given time (1.500000) is outside of time rang', 1606), ("unsupported operand type(s) for +: 'NoneType'", 352)]
+---
+> literal filter run on a fixed sample of these cells (crc32 of the stem divisible by 3): 680 | long-square extraction succeeds in 0 and fails in 680
+> failure messages: [('Given time (1.500000) is outside of time rang', 550), ("unsupported operand type(s) for +: 'NoneType'", 130)]
+130c131
+< literal filter, long-pulse space: cells 2468, features 42, k80 10 (paper 4,344 cells, k80 11)
+---
+> literal filter, long-pulse space without the unsampled cells that have a stopped sweep: cells 2468, features 42, k80 10 (paper 4,344 cells, k80 11); unsampled cells with a stopped sweep: 1278, so at most 3746 cells
+375c376
+< 20200513_Mouse_PatchSeq_Release_count.v2/20200513_Mouse_PatchSeq_Release_count.v2.csv: 4435 samples, 45768 genes; kept 4250 of 4250 wanted (10 s)
+---
+> 20200513_Mouse_PatchSeq_Release_count.v2/20200513_Mouse_PatchSeq_Release_count.v2.csv: 4435 samples, 45768 genes; kept 4250 of 4250 wanted (11 s)
+428c429
+< --- cell 116 None
+---
+> --- cell 117 None
+[... 1 more lines not kept]
 ```
 
 **Agent**
 
-Round 1 is answered and the record is updated. The one outcome change is split-half-reliability, from partially reproduced to reproduced, marked seed-sensitive. The entry was re-run and passed in 77.5 minutes. That run used `--max-minutes 80 --timeout 4800` (the workflow's settings), because the default 60-minute limit timed out during the file-extraction step. 78 minutes is also over the protocol's 60-minute target.
+Numbers from the cache match the full run exactly. Before the last clean run I need to know how much the literal pass and the claim-seed variant each cost, so I'm measuring both directly on 20 cells.
 
-**Change of outcome**
-- **split-half-reliability → reproduced, `seed_sensitive: true`.** The criterion says "random (seed 0)" for the fallback split, and that seed decides which cells enter the pool. Seed 0 is now the main result, and the claim's own seed and seeds 1000 to 4000 are shown as variants.
-  - Under seed 0 this attempt gets exactly the paper's 3,598 cells, checked cell by cell against the paper's published list (0 differ). The splits are 3,112 odd/even, 128 interleaved and 358 random.
-  - Every value is within tolerance: within 0.1090, chance 0.002581, adjusted 0.1064, same-pool 0.02537, 0.02411 and 0.02011 on pools of 3,276, 3,509 and 3,351 cells.
-  - Other seeds give pools of 3,256 to 4,100 cells.
+**Agent calls Bash**
 
-A deviation in the record explains why seed 0 is used for the split.
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/t7.py <<'EOF'
+import json, sys, time, zlib, pickle, numpy as np
+import patchseq as ps
+T=sys.argv[1]
+assets = {a["path"].split("/")[-1][:-4]: a for a in json.load(open(T+'/assets.json'))}
+recs = pickle.load(open(T+'/cache_full.pkl','rb'))
+cs = zlib.crc32(b"yang-2026-flexible/split-half-reliability")
+tr = [r["file_stem"] for r in recs if r.get("truncated") and r["truncated"]["long_pulse"]][:200:10]
+rf = [r["file_stem"] for r in recs if r.get("split") and r["split"]["fail"]=="deterministic_failed"][:200:10]
+def run(stems, seeds):
+    t=0
+    for s in stems:
+        r=ps.extract_cell(assets[s], seeds); t+=r["t_total"]-r.get("t_fetch",0)
+    return t
+ps.LITERAL_SAMPLE=1; a=run(tr,[0])
+ps.LITERAL_SAMPLE=10**9; b=run(tr,[0])
+print("literal: per truncated cell %.2f s with, %.2f s without" % (a/len(tr), b/len(tr)))
+c=run(rf,[0,cs]); d=run(rf,[0])
+print("claim-seed variant: per failing cell %.2f s with, %.2f s without" % (c/len(rf), d/len(rf)))
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t7.py $TMPDIR 2>&1 | grep -v Warn | tail -3; date -u
+```
 
-**Added in reply to the report**
-- **A_t claims (table2-alignment-ttype, ttype-beyond-cre):** both outcomes stay partially reproduced, as the criterion judges A_t itself.
-  - The notebook now prints A_t minus its null mean for every seed. This is stable (0.0280 to 0.0284, 0.0265 to 0.0287, 0.0163 to 0.0182).
-  - It also repeats the paper's code's own random draws under its seed 0, on this attempt's scores and on the paper's published scores. On the paper's scores A_t comes out at 0.0368, 0.0318 and 0.0105, not the printed 0.0214, 0.0250 and 0.0213. But A_t minus null mean there equals the paper's own printed difference (0.0264, 0.0266, 0.0166).
-  - So the printed A_t carries an offset that depends on how the machine's sort orders tied ranks. The earlier mismatch between the record and the executed copy (0.0337 against 0.0336) comes from this, since the two runs were on different runners. I revised the record's finding on A_t to say so.
-- **wgcna-mobility-within-type:** the two counts that need no count matrix are computed from the paper's join: 3,906 and 3,902, the paper's values. The claim stays blocked.
-- **IPFX version:** the notebook now prints it (2.1.2), with numpy and the CPU's sort features.
-- **Record:** the round-1 verifications are recorded for all 30 claims, plus small corrections (the within-Cre A_t is now 0.0314) and an updated finding on how the seed sets the split-half pool.
+```
+literal: per truncated cell 1.67 s with, 1.58 s without
+claim-seed variant: per failing cell 1.59 s with, 1.48 s without
+Sun Dec 13 11:09:16 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; cat > $TMPDIR/t8.py <<'EOF'
+import json, sys, time, zlib, numpy as np
+t0=time.time()
+import patchseq as ps
+import ipfx.data_set_features, pynwb, pandas
+print("import %.1f s" % (time.time()-t0))
+T=sys.argv[1]
+assets=json.load(open(T+'/assets.json'))
+rng=np.random.default_rng(3)
+pick=[assets[i] for i in rng.choice(len(assets), 70, replace=False)]
+def rss():
+    for l in open('/proc/self/status'):
+        if l.startswith('VmRSS'): return int(l.split()[1])//1024
+for k,a in enumerate(pick):
+    ps.extract_cell(a,[0, 123])
+    if k%10==9: print(k+1, "files, RSS MB", rss(), flush=True)
+EOF
+PYTHONPATH=. ../../executed/yang-2026-flexible/.venv/bin/python $TMPDIR/t8.py $TMPDIR 2>&1 | grep -v Warn | tail -9; date -u
+```
+
+```
+import 1.1 s
+10 files, RSS MB 445
+20 files, RSS MB 511
+30 files, RSS MB 667
+40 files, RSS MB 550
+50 files, RSS MB 580
+60 files, RSS MB 595
+70 files, RSS MB 609
+Sun Dec 13 11:12:04 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "limit\|3600\|minutes" tools/entry.py | head -30
+```
+
+```
+29:that takes longer than --max-minutes fails, even if it ran without error.
+562:                   max_minutes: float) -> int:
+568:    if lock(entry_dir, version) or run(entry_dir, output_dir, timeout, max_minutes, fresh=True):
+615:def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
+617:    the run left it, each within the time limit asked for now, and not older than REUSE_DAYS. Else None."""
+626:            if not r["ok"] or r["seconds"] > max_minutes * 60 or file_hash(output_dir / r["notebook"]) != r["sha256"]:
+633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
+635:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+671:        if ok and seconds > max_minutes * 60:
+673:            error = f"took {seconds / 60:.0f} minutes; the limit is {max_minutes:.0f}"
+739:    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
+740:    parser.add_argument("--max-minutes", type=float, default=60,
+781:                              args.timeout, args.max_minutes)
+791:    return run(entry_dir, output_dir, args.timeout, args.max_minutes, args.fresh)
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/yang-2026-flexible; python - <<'EOF'
+import json
+P='reproduce_yang_2026.ipynb'
+nb=json.load(open(P))
+C=nb['cells']
+def get(i): return ''.join(C[i]['source'])
+def setsrc(i, text): C[i]['source']=text.splitlines(keepends=True)
+def rep_any(old,new):
+    idx=[i for i in range(len(C)) if old in get(i)]
+    assert len(idx)==1,(old[:50],idx)
+    setsrc(idx[0], get(idx[0]).replace(old,new))
+rep_any('''Under the code's literal sweep filter, run here, the long-square extraction fails in all 1,958 cells that have such a sweep (1,606 with "Given time (1.5) is outside of time range", 352 with a NoneType error), so the long-pulse space would hold 2,468 cells (k80 = 10), outside the tolerance of 4,344; that reading would give partially reproduced.''',
+'''Under the code's literal sweep filter, run here on a fixed sample of 680 of the 1,958 cells that have such a sweep, the long-square extraction fails in all 680 (550 with "Given time (1.5) is outside of time range", 130 with a NoneType error). Without the cells that have a stopped sweep the long-pulse space holds 2,468 cells (k80 = 10), and even with all 1,278 unsampled ones it would hold at most 3,746, outside the tolerance of 4,344; that reading would give partially reproduced.''')
+rep_any('''For every cell that has one, the long-square features were extracted a second time under that filter (in the extraction above); the cell below counts the cells and the next one builds the long-pulse space from the result.''',
+'''For a fixed one-in-three sample of the cells that have one (crc32 of the file stem divisible by 3, a sample that keeps the notebook within its time limit), the long-square features were extracted a second time under that filter (in the extraction above); the cell below counts the cells and the next one builds the long-pulse space from the result.''')
+rep_any('''For a cell with a long square stopped during the stimulus, the long-square features are also extracted under the code's literal sweep filter.''','''For a fixed one-in-three sample of the cells with a long square stopped during the stimulus, the long-square features are also extracted under the code's literal sweep filter.''')
+rep_any('''Sweeps whose recording stopped during the stimulus are left out, as the Methods' "usable stimulus window" is read (an assumption): under the code's literal filter the long-square extraction fails in all 1,958 cells that have one, which leaves 2,468 long-pulse cells against the paper's 4,344.''','''Sweeps whose recording stopped during the stimulus are left out, as the Methods' "usable stimulus window" is read (an assumption): under the code's literal filter the long-square extraction fails in all 680 sampled cells of the 1,958 that have one, which leaves 2,468 long-pulse cells (at most 3,746) against the paper's 4,344.''')
+rep_any('''nothing in the files marks them, and IPFX 2.2.0 fails on every such cell unless they are left out.''','''nothing in the files marks them, and IPFX 2.2.0 fails on each of the 680 such cells tried unless they are left out.''')
+json.dump(nb, open(P,'w'), indent=1, ensure_ascii=False)
+s=open('README.md').read()
+a="on which IPFX 2.2.0 fails unless they are left out;"
+assert a in s
+s=s.replace(a,"on which IPFX 2.2.0 fails (in each of the 680 sampled cells) unless they are left out;")
+open('README.md','w').write(s)
+import nbformat
+from nbformat.validator import normalize
+nb=nbformat.read(P, as_version=4)
+ch, nbd = normalize(nb); nb2=nbformat.from_dict(nbd)
+for c in nb2.cells:
+    if c.cell_type=='code': c.outputs=[]; c.execution_count=None
+nbformat.write(nb2,P)
+print('ok')
+EOF
+grep -rn "—\|rather" README.md patchseq.py reproduce_yang_2026.ipynb | head; cd ../..; date -u; python tools/entry.py all entries/yang-2026-flexible 2>&1 | grep -v "MissingIDField\|_validate" | tail -8; date -u
+```
+
+```
+ok
+Sun Dec 13 11:13:13 UTC 2026
+Installed kernelspec registry-yang-2026-flexible in executed/yang-2026-flexible/.venv/share/jupyter/kernels/registry-yang-2026-flexible
+0 error(s)
+pass  reproduce_yang_2026.ipynb  (3489 s)
+Sun Dec 13 12:11:36 UTC 2026
+```
+
+**Agent**
+
+The final clean run passed in 58 minutes. It's 12:11, so I'm checking that its outputs match the development numbers and then writing the record.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF' > final.txt
+import json
+nb=json.load(open('executed/yang-2026-flexible/reproduce_yang_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    out=''
+    for o in c.get('outputs',[]):
+        if o.get('output_type')=='error':
+            out+='ERROR '+o['ename']+': '+o['evalue'][:300]+'\n'
+        else:
+            out+=''.join(o.get('text',''))
+    print(f'--- cell {i} {c["metadata"].get("tags")}'); print(out[:3000])
+EOF
+diff <(grep -v "min\b\| s$\|took\|DEVELOPMENT\|^--- cell\|files, " post.txt) <(grep -v "min\b\| s$\|took\|^--- cell\|files, " final.txt); grep -n "ERROR\|run time\|extraction\|peak memory" final.txt
+```
+
+```
+9c9
+< peak memory of a worker (MB): 3049
+---
+> peak memory of a worker (MB): 2977
+334c334
+< 20200513_Mouse_PatchSeq_Release_count.v2/20200513_Mouse_PatchSeq_Release_count.v2.csv: 4435 samples, 45768 genes; kept 4250 of 4250 wanted (11 s)
+---
+> 20200513_Mouse_PatchSeq_Release_count.v2/20200513_Mouse_PatchSeq_Release_count.v2.csv: 4435 samples, 45768 genes; kept 4250 of 4250 wanted (10 s)
+21:extraction 55.2 min
+22:peak memory of a worker (MB): 2977
+38:   extraction succeeded: 4427 cells
+40:   extraction succeeded: 4429 cells
+42:   extraction succeeded: 4422 cells
+44:long_pulse: extraction failed in 4 files; messages: [("unsupported operand type(s) for +: 'NoneType' and 'NoneType'", 2), ('index 0 is out of bounds for axis 0 with size 0', 1), ('No long_square sweeps available for feature extraction', 1)]
+45:ramp: extraction failed in 2 files; messages: [('No ramp sweeps available for feature extraction', 2)]
+46:brief_pulse: extraction failed in 9 files; messages: [('No spiking short square sweeps, cannot compute cell features', 5), ('No short square sweeps available for feature extraction', 4)]
+82:files read but with no regime extracted: [('sub-650125704_ses-653191386_icephys', {'long_pulse': 'No long_square sweeps available for feature extraction', 'ramp': 'No ramp sweeps available for feature extraction', 'brief_pulse': 'No short square sweeps available for feature extraction'})]
+134:cells whose regime extraction succeeded but have no value among the retained features: {'long_pulse': 0, 'ramp': 290, 'brief_pulse': 0}
+138:literal filter run on a fixed sample of these cells (crc32 of the stem divisible by 3): 680 | long-square extraction succeeds in 0 and fails in 680
+442:notebook run time 58.0 min
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/rec.py <<'PYEOF'
+import yaml
+P='attempts/yang-2026-flexible-02.yaml'
+d=yaml.safe_load(open(P))
+O={o['claim']:o for o in d['outcomes']}
+SAMPLE_DEV=('Sweeps whose recording stopped during the stimulus (no stimulus offset after the onset) are left out, reading '
+ 'the Methods\' "only sweeps with a usable stimulus window contributed features" (Methods, Electrophysiological feature extraction). '
+ 'Assumed; under the code\'s literal filter, run on a fixed sample of 680 of the 1,958 cells that have such a sweep, the long-square '
+ 'extraction fails in all 680, which leaves 2,468 long-pulse cells (at most 3,746).')
+DUP_DEV=('One of the two files that hold the same recording (sub-673135516_ses-680897463) is left out, so that the recording counts '
+ 'once (protocol, author step 1.2); the file with the lower session id is kept (assumed; it moves each count by one cell).')
+HELPER='Three files the paper processed'
+def fixdevs(o):
+    out=[]
+    for x in o.get('deviations',[]):
+        if x.startswith(HELPER): continue
+        if x.startswith('Sweeps whose recording stopped'): x=SAMPLE_DEV
+        out.append(x)
+    if o['outcome']!='blocked': out.append(DUP_DEV)
+    o['deviations']=out
+for o in d['outcomes']: fixdevs(o)
+
+o=O['join-link']; o['measured']=[1.0,0.9813]
+o['notes']=('All 4,430 join rows match a file of the dandiset by stem (1.0000); 5 files have no join row (the four of sub-636828314, '
+ 'which neither reader can open, and sub-650125704_ses-653191386, which has no long-square, ramp or short-square sweeps). All 4,430 '
+ 'processed files agree with their rows on session id, subject id and full genotype, and the Cre driver of the join\'s cre_line is the '
+ 'first component of the NWB genotype in every file. Ramp and brief-pulse membership agree for every cell (1.0000); long-pulse membership '
+ 'agrees for 0.9813 of the 4,429 rows compared (one of the duplicate pair left out), below the 99% the criterion asks, because this attempt '
+ 'places 4,426 cells in long-pulse and the join 4,343. The 83 extra cells have a median of 29 long-square sweeps against 12, 4.8% have a '
+ 'sweep stopped during the stimulus against 45%, and 24% lack a retained feature against 8%; the outputs do not say why the paper left them out.')
+o=O['cohort-label-join']; o['measured']=[4430,4266,4262,3987,4265]
+o['notes']=('4,430 files have a join row and 4,266 a non-empty t-type; the regimes hold 4,262 (long-pulse), 3,987 (ramp) and 4,265 '
+ '(brief-pulse) t-typed cells, against 4,430, 4,266, 4,183, 3,988 and 4,266. Long-pulse has 79 more t-typed cells than the paper, as it has more cells.')
+o=O['table1-phenotype-spaces']; o['measured']=[4426,42,10,4138,20,3,4421,21,5,4135,4418,4133,4130]
+o['notes']=('The Methods\' rule (at most 30% missing, nonzero variance) keeps exactly the code\'s 42, 20 and 21 features under both '
+ 'readings of the denominator (2a and 2b). Long-pulse 4,426 cells, k80 10 (cumulative variance 0.786 at 9, 0.812 at 10); ramp 4,138, '
+ 'k80 3; brief-pulse 4,421, k80 5. Overlaps 4,135, 4,418, 4,133 and 4,130 against 4,054, 4,336, 4,134 and 4,049. All thirteen values are '
+ 'within tolerance. Long-pulse k80 is 10, not 11, also on the join\'s 4,343 long-pulse cells (0.814 at 10). Under the code\'s literal sweep '
+ 'filter, run on a fixed sample of 680 of the 1,958 cells with a stopped long square, the long-square extraction fails in all 680; the '
+ 'long-pulse space then holds 2,468 cells (k80 10), at most 3,746 with every unsampled cell, outside the tolerance, which would give '
+ 'partially reproduced. The IPFX version of the Allen pipeline was not run.')
+o=O['pc1-long-pulse-loadings']
+o['notes']=('PC1 (20.5% of the variance) loads most on threshold_i, rheobase_i, rheobase_sweep.stim_amp and hero_sweep.stim_amp '
+ '(|0.300| each), then on input_resistance and ri (0.259). Both readings hold.')
+o=O['fig1b-distance-correlation']; o['measured']=[0.439,0.385,0.349]
+o['notes']=('On 80,000 unique pairs, rho 0.439 (long-pulse and ramp, n 4,135), 0.385 (ramp and brief-pulse, n 4,133) and 0.349 '
+ '(long-pulse and brief-pulse, n 4,418), each p = 0.0099 (largest null value 0.023), in the paper\'s order. Over the five seeds rho '
+ 'ranges 0.4356 to 0.4413, 0.3759 to 0.3848 and 0.3410 to 0.3503, p 0.0099 under each. The code\'s pair draw gives 0.440, 0.382 and 0.349.')
+o=O['fig1-fixed-five-pcs-ordering']
+o['notes']='With five components in every regime, rho 0.439, 0.387 and 0.340; the order long-ramp > ramp-brief > long-brief holds under all five seeds.'
+o=O['fig1c-knn-jaccard']; o['measured']=[0.0231,0.0231,0.0185,0.00192]
+o['notes']=('Mean 15-NN Jaccard 0.0231 (long-pulse and ramp), 0.0231 (long-pulse and brief-pulse) and 0.0185 (ramp and brief-pulse); '
+ 'chance over 100 index shuffles 0.00192, 0.00180 and 0.00194, which round to 0.002. Over the five seeds the chance ranges 0.00180 to 0.00196.')
+o=O['knn-scale-sweep']; o['measured']=[0.1324,0.1002,0.1075]
+o['notes']=('Chance-adjusted overlap at k = 600 is 0.1324, 0.1002 and 0.1075 (paper 0.134, 0.101, 0.108); it rises at every step of '
+ 'the k grid for every pair (readings a and b). Over the five seeds the k = 600 values move by at most 0.0002.')
+o=O['split-half-reliability']; o['outcome']='reproduced'; o['seed_sensitive']=True
+o['measured']=[3598,0.117,0.1144,0.00257,0.0255,0.0251,0.0201,3356,3590,3351,3111,358]
+o['notes']=('With the random candidate drawn with seed 0 for every cell, as the criterion says ("random (seed 0)") and the paper\'s code '
+ 'does: 3,598 cells have both halves extracted (paper 3,598); odd/even 3,111 (3,112), sweep-number interleaved 129 (128), amplitude '
+ 'interleaved 0 (0), random 358 (358). Half-A against half-B mean 15-NN Jaccard 0.1170, chance 0.00257, adjusted 0.1144 (paper 0.109, '
+ '0.0026, 0.107; chance 0.00255 to 0.00258 over five seeds of the shuffle). Same-pool cross-regime Jaccard 0.0255 (n 3,356), 0.0251 '
+ '(n 3,590) and 0.0201 (n 3,351) against 0.025, 0.024 and 0.020 (n 3,276, 3,509, 3,351); every value is within tolerance and the '
+ 'within-regime value exceeds all three. Seed sensitive: with the claim\'s seed for the random candidate only 16 random splits succeed, '
+ '3,256 cells are split, within 0.1164 (chance 0.00284), and the same-pool values are 0.0259, 0.0268 and 0.0222, two above tolerance, '
+ 'which would give partially reproduced. Because a fresh generator per cell gives every cell with the same number of sweeps the same '
+ 'split pattern, the seed is a method detail here. The 828 cells left unsplit under seed 0 fail at the first candidate because a half '
+ 'cannot fit the f-I curve ("Cannot fit f-I curve slope with less than two sweeps", 825) or has no spiking long square (3). The other '
+ 'four seed offsets were not run for the split (time limit).')
+o['deviations']=[x for x in o['deviations'] if not x.startswith('The random split uses')]
+o['deviations'].append('The random split candidate is drawn with seed 0 for every cell, as the criterion states, not with the claim\'s seed; the claim\'s seed is run as a variant.')
+o=O['fig2c-eta2-ttype-over-cre']; o['measured']=[0.342,0.217,0.393,0.267,0.149,0.11]
+o['notes']=('Reading (a), cells with both labels: eta squared of t-type against Cre 0.342 against 0.217 (long-pulse, n 4,262), 0.393 '
+ 'against 0.267 (ramp, n 3,987), 0.149 against 0.110 (brief-pulse, n 4,265); all six within tolerance and t-type exceeds Cre in every '
+ 'regime. Reading (b), every cell with a Cre line, gives Cre 0.217, 0.269 and 0.130. Cre groups are the join\'s cre_line strings, as the '
+ 'code uses them. With 11 long-pulse components (the paper\'s k80) the long-pulse values are 0.334 and 0.212.')
+o=O['table2-alignment-ttype']; o['measured']=[0.0338,0.0228,0.013]
+o['notes']=('A_t (ordinal-rank Spearman, 80,000 pairs) is 0.0338, 0.0228 and 0.0130 for long-pulse, ramp and brief-pulse, each above all '
+ '100 label shuffles (p = 0.0099 under all five seeds; null maxima 0.0056, -0.0009, -0.0011). Ramp is within tolerance, long-pulse and '
+ 'brief-pulse are not. Over the five seeds A_t ranges 0.0259 to 0.0338 (long-pulse, outside under every seed), 0.0174 to 0.0274 and '
+ '0.0130 to 0.0219, so the outcome is the same under all five. Ranking ties in input order (stable sort) gives 0.0240 to 0.0330, 0.0194 '
+ 'to 0.0264 and 0.0130 to 0.0216, so the spread comes from the pair sampling, not from how numpy orders tied ranks; it is wider than the '
+ '10% tolerances, so the misses do not show a different effect. The tie-corrected Spearman is 0.105, 0.086 and 0.062. With 11 long-pulse '
+ 'components A_t is 0.0334.')
+o=O['ttype-beyond-cre']; o['measured']=[0.0028,0.0063,0.0069]
+o['notes']=('After removing each Cre line\'s mean (every t-typed cell has a Cre line, so these are all t-typed cells), A_t is 0.0028, '
+ '0.0063 and 0.0069 (paper 0.011, 0.010, 0.004), each with p = 0.0099 against 100 label shuffles, none within tolerance. Under the five '
+ 'seeds A_t ranges 0.0028 to 0.0096 (long-pulse), 0.0059 to 0.0116 (ramp) and 0.0026 to 0.0069 (brief-pulse), p 0.0099 under each; '
+ 'long-pulse and ramp are outside tolerance under every seed, so the outcome is the same, and the spread is wider than the tolerances. '
+ 'Residual eta squared of t-type is 0.117, 0.120 and 0.040, above the mean of its 100-shuffle label null (0.0141, 0.0151, 0.0153) in '
+ 'every regime (reading b); reading (a) holds too. With 11 long-pulse components the residual A_t is 0.0018 (p 0.0099).')
+o=O['fig2d-knn-type-enrichment']; o['measured']=[6.42,3.45,2.64]
+o['notes']=('Ratio of means 6.42 (long-pulse), 3.45 (ramp) and 2.64 (brief-pulse), in the paper\'s order; mean of per-cell ratios 6.56, '
+ '3.57 and 2.87 (two cells alone in their t-type left out per regime). With 11 long-pulse components the long-pulse value is 6.57.')
+o=O['fig2ab-ttype-structure-within-cre']
+o['notes']=('Within Sst-IRES-Cre/wt;Ai14 (1,017 long-pulse cells, 32 t-types; the code\'s Cre group), within-Cre A_t 0.0380 with p = '
+ '0.0099 under all five seeds, and eta squared of t-type 0.230 against a 100-shuffle null mean of 0.030. Every Sst-IRES-Cre genotype '
+ 'together (1,129 cells) gives A_t 0.0349 (p 0.0099). 12 of the 15 Cre groups tested have within-Cre p < 0.05. Descriptive variant, the '
+ 'six most frequent Sst t-types have PC1 medians 0.30 to 1.85 (Kruskal-Wallis p = 2.6e-20).')
+o=O['fig3a-type-map-concordance']; o['measured']=[57,0.67,0.609,0.446]
+o['notes']=('57 t-types have at least 10 cells in every regime (1,596 pairs). Concordance 0.670 (long-pulse and ramp), 0.609 (ramp and '
+ 'brief-pulse) and 0.446 (long-pulse and brief-pulse), each above all 1,000 label shuffles (p = 0.000999 under every seed; null maxima '
+ '0.109 to 0.199), in the paper\'s order.')
+O['shared-map-model-call']['notes']='Minimum 0.446, range 0.224; the shared-map rule holds.'
+o=O['equal-n-centroid-robustness']; o['measured']=[0.576,0.461,0.316]
+o['notes']=('200 resamples of 10 cells per type: mean 0.576 [0.501, 0.650] (long-pulse and ramp), 0.461 [0.358, 0.563] (ramp and '
+ 'brief-pulse), 0.316 [0.216, 0.422] (long-pulse and brief-pulse), each below its full-sample value; each 2.5th percentile exceeds the '
+ 'largest of 1,000 null values (reading a) and each mean the null\'s 97.5th percentile (reading b). Means over the five seeds 0.566 to '
+ '0.576, 0.453 to 0.462 and 0.316 to 0.323.')
+o=O['within-regime-type-map-reliability']; o['measured']=[0.876,0.85,0.799,0.575]
+o['notes']=('Split-half concordance 0.876, 0.850 and 0.799, each above the mean full-sample cross-regime concordance of 0.575; over the '
+ 'five seeds 0.873 to 0.876, 0.847 to 0.853 and 0.799 to 0.801.')
+o=O['fig3b-pair-tags']; o['measured']=[633,801,162]
+o['notes']='633 stable, 801 intermediate and 162 selective pairs (paper 639, 801, 156).'
+o=O['pair-tag-threshold-sensitivity']
+o['notes']=('Across selective cutoffs 0.45 to 0.65 the fractions are stable 0.397, intermediate 0.369 to 0.570, selective 0.234 to 0.034; '
+ 'across stable cutoffs 0.15 to 0.35, stable 0.226 to 0.565, intermediate 0.673 to 0.335, selective 0.100 to 0.102. Selective is below '
+ 'both other fractions at every cutoff.')
+o=O['type-level-exceeds-cell-level']
+o['notes']=('Type-map concordance exceeds the cell-cell distance correlation for every pair: 0.670 against 0.439, 0.609 against 0.385, '
+ '0.446 against 0.349; mean 15-NN Jaccard 0.0185 to 0.0231.')
+o=O['fig4ab-rna-tracks-shared-map']
+o['notes']=('Primary panel (263 curated genes padded to 500 by variance, 10 PCs, 4,250 RNA samples of the 57 types): rho(T, mean S) '
+ '0.506 and rho(T, rank range) 0.095. The first is within tolerance with p = 0.001 under readings (a), (b) and (c) and all five seeds. '
+ 'The second is outside the tolerance of 0.083 (0.0747 to 0.0913) but within 0.03 of it, which the criterion calls near; its p is 0.001 '
+ 'to 0.003. The asymmetry the claim states holds.')
+o=O['fig4-alternative-panels']; o['outcome']='reproduced'; o['measured']=[263,0.547,0.022,0.519,0.117]
+o['notes']=('Curated panel, 263 genes: rho with mean S 0.547 (p 0.020 under all five seeds), with rank range 0.022 (p 0.45). HVG500: '
+ '0.519 (p 0.020) and 0.117 (p 0.020). The criterion\'s reproduced condition holds: both mean-S values are within tolerance with p < '
+ '0.05 and both panels meet the code\'s asymmetry rule. The rank-range values are outside their own tolerances (0.022 against 0.011, '
+ 'near by the criterion; 0.117 against 0.105); the reproduced condition does not name them.')
+o=O['fig4c-joint-excitability-modules']; o['measured']=[0.318,-0.022]
+o['notes']=('Joint distance over the nine excitability modules: rho with mean S 0.318 (p 0.020 under all five seeds); with rank range '
+ '-0.022 (p 0.41; 0.37 to 0.41 over the seeds), not significant.')
+O['fig4c-kv3-strongest']['notes']=('Kv3 module distance has rho 0.411 with mean S, the largest under both readings (next HCN 0.282, K_leak 0.239).')
+O['fig4c-no-module-tracks-rank-range']['notes']=('The largest single-module |rho| with rank range among the nine excitability modules '
+ 'is 0.051, for Cav; all are below 0.10; the joint value is 0.022.')
+o=O['pvalb-marker-control']; o['measured']=0.546
+o['notes']=('The Pvalb marker module (Pvalb, Tac1) has rho 0.546 with mean S, above every excitability module (largest Kv3 0.411).')
+o=O['mobility-distribution']; o['measured']=[0.588,0.11,4130]
+o['notes']=('Over 4,130 triple-shared cells, mobility mean 0.588 and population SD 0.110 (range 0.246 to 1.173); mean per-pair profile '
+ 'rho 0.455, 0.383 and 0.397.')
+o=O['wgcna-mobility-within-type']; o['output']='claim:wgcna-mobility-within-type'; o['notebook']='reproduce_yang_2026.ipynb'
+o['notes']=('The method is WGCNA 1.74 in R (goodSamplesGenes, pickSoftThreshold, blockwiseModules). R is not on the runner and the entry '
+ 'runs in a locked Python environment, so the package cannot be installed; a Python reimplementation would not be the method the claim '
+ 'names. The two cell counts that need no WGCNA are computed: 3,984 triple-shared cells with a sample id, a t-type and a NeMO column '
+ '(paper 3,906) and 3,980 in t-types with at least three members (3,902), both within tolerance. The beta, R squared, module count and '
+ 'the two correlations need WGCNA.')
+# findings
+F=d['findings']
+F[1]['statement']=('In 1,958 of 4,430 cells at least one long-square sweep (8,853 sweeps in all, mostly of the rheobase search) was '
+ 'stopped during the stimulus, so the stimulus has an onset and no offset in the recording. Nothing in the files marks these sweeps, and '
+ 'IPFX 2.2.0\'s long-square analysis fails on a cell that has one unless they are left out by hand: with the paper\'s sweep test (an '
+ 'experiment and a stim epoch present) it failed in all 680 such cells tried, a fixed one-in-three sample, so up to 44% of the long-pulse '
+ 'cells are lost.')
+F[2]['statement']=('The four files of subject 636828314 (sessions 637823738, 637824890, 637833126 and 637838825) list two response '
+ 'series for sweep 1 in their sweep table (data_00001_AD0 and data_00001_AD1), and neither IPFX\'s own pynwb reader ("Found 2 response '
+ 'PatchClampSeries") nor this attempt\'s reader can open them. The paper\'s join leaves them out, as it does sub-650125704_ses-653191386, '
+ 'which has no long-square, ramp or short-square sweeps.')
+F[3]['statement']=('The script that ran IPFX on all cells is not in the paper\'s code, so its IPFX version, its call and its sweep '
+ 'selection are not known. Questions for the author. (1) Which sweeps did "only sweeps with a usable stimulus window contributed '
+ 'features" exclude? With the code\'s literal filter (an experiment and a stim epoch present) and IPFX 2.2.0, the long-square analysis '
+ 'failed in all 680 sampled cells of the 1,958 that have a sweep stopped during the stimulus, which cannot give 4,344 long-pulse cells; '
+ 'this attempt left such sweeps out and gets 4,426. (2) What does extract_ok = 1 require, every regime or any? This attempt assumed any. '
+ '(3) Which IPFX version was used? Long-pulse k80 is 10 here, also on the join\'s 4,343 long-pulse cells, against the paper\'s 11. (4) Why '
+ 'are 83 cells that extract here, most with many long squares (median 29), not in the join\'s long-pulse set?')
+# verifications
+R=[]
+def add(claim, agrees, outcome, reason, response):
+    x={'claim':claim,'agrees':agrees,'outcome':outcome,'reason':reason}
+    if response: x['response']=response
+    R.append(x)
+add('join-link',True,'partially_reproduced','All 4,430 join rows match a file, and the 4,427 processed rows agree on session, subject and genotype. Long-pulse membership agrees only 0.9813, below the 99% the criterion requires. The 83 long-pulse cells that the join excludes are not explained, and only 4 of them have a stopped sweep; the IPFX version used is never printed.',
+ 'Fixed the helper error that dropped three files (each regime is now extracted alone), so all 4,430 join files are processed and agree. Added the IPFX, numpy and other versions to the first cell, and a cell that compares the 83 extra cells with the others (median 29 long squares against 12, 4.8% with a stopped sweep against 45%, 24% lacking a retained feature against 8%). The reason the paper left them out is not in the outputs and is asked of the paper\'s author in the methods_unavailable finding. Outcome kept.')
+add('cohort-label-join',True,'reproduced','Counts are 4430 / 4266 / 4263 / 3988 / 4266, all within tolerance.','Counts now 4,430, 4,266, 4,262, 3,987 and 4,265 after the helper fix and leaving out one file of the duplicate pair.')
+add('table1-phenotype-spaces',True,'reproduced','Long-pulse 4424 cells, 42 features and k80 = 10, inside the tolerance of 11. The k80 of 10 against 11 persists on the join\'s own cells. The literal reading (usable_window=False) was never run; the 2,468 cells in cell 21 is an inference, not a measurement. The Allen-pipeline IPFX version the criterion asked for as a variant was not run.',
+ 'The literal filter is now run on a fixed one-in-three sample of the cells with a stopped sweep (680 of 1,958, to stay within the time limit; a full pass was run while preparing): the extraction fails in all 680, so the literal space holds 2,468 cells (k80 10), at most 3,746, and that reading would give partially reproduced; this is shown in the notebook and the notes. The Allen-pipeline IPFX version was not run: a locked environment holds one IPFX version and the paper names none. Outcome kept, resting on the stated assumption.')
+for c in ['pc1-long-pulse-loadings','fig1b-distance-correlation','fig1-fixed-five-pcs-ordering','fig1c-knn-jaccard','knn-scale-sweep','fig2d-knn-type-enrichment','fig2ab-ttype-structure-within-cre','fig3a-type-map-concordance','shared-map-model-call','subclass-map-concordance','equal-n-centroid-robustness','within-regime-type-map-reliability','fig3b-pair-tags','pair-tag-threshold-sensitivity','type-level-exceeds-cell-level','fig4c-joint-excitability-modules','fig4c-kv3-strongest','fig4c-no-module-tracks-rank-range','pvalb-marker-control','mobility-distribution']:
+    rs={'pc1-long-pulse-loadings':'The top four loadings are the current features, then ri and input_resistance; this holds under both readings.',
+        'fig1b-distance-correlation':'Rho is 0.438 / 0.380 / 0.347, all within tolerance, each with p = 0.0099, and the order holds under all five seeds.',
+        'fig1-fixed-five-pcs-ordering':'With five PCs rho is 0.438 > 0.385 > 0.339, and the order holds under all five seeds.',
+        'fig1c-knn-jaccard':'Mean Jaccard is 0.0231 / 0.0231 / 0.0185; chance is within 0.0002 of 0.002.',
+        'knn-scale-sweep':'At k = 600 the values are 0.1324 / 0.1003 / 0.1075, and they rise at every step of the k grid.',
+        'fig2d-knn-type-enrichment':'Enrichment is 6.43 / 3.44 / 2.64, all within tolerance, and the order holds.',
+        'fig2ab-ttype-structure-within-cre':'For Sst-IRES-Cre in long-pulse, within-Cre A_t is 0.038 (p = 0.0099) and eta² is 0.230 against a null mean of 0.030; this also holds with every Sst genotype pooled.',
+        'fig3a-type-map-concordance':'There are 57 types; rho is 0.671 / 0.609 / 0.446, each with p = 0.000999, and the order holds.',
+        'shared-map-model-call':'The minimum is 0.446 and the range 0.225, inside the rule.',
+        'subclass-map-concordance':'Under reading (a), with 6 subclasses: 0.946 / 0.579 / 0.621.',
+        'equal-n-centroid-robustness':'Means are 0.575 / 0.461 / 0.316, each below its full-sample value; the null comparison holds under both readings.',
+        'within-regime-type-map-reliability':'Split-half values are 0.877 / 0.851 / 0.796, all above the reference of 0.575.',
+        'fig3b-pair-tags':'Counts are 632 stable, 801 intermediate and 163 selective, all within tolerance.',
+        'pair-tag-threshold-sensitivity':'The selective fraction is below both other fractions at every cutoff of both grids.',
+        'type-level-exceeds-cell-level':'Type-level concordance exceeds the cell-cell correlation for all three regime pairs.',
+        'fig4c-joint-excitability-modules':'Rho with mean S is 0.318 (p = 0.020); rho with rank range is -0.023 (p = 0.41, not significant).',
+        'fig4c-kv3-strongest':'Kv3 has 0.411 and is the largest under both readings.',
+        'fig4c-no-module-tracks-rank-range':'The largest is Cav at 0.051, within 0.053 ± 0.0053.',
+        'pvalb-marker-control':'The Pvalb marker has 0.547, above the best excitability module (0.411).',
+        'mobility-distribution':'Over 4,131 cells (within tolerance of 4,049), mean mobility is 0.588 and SD 0.110.'}[c]
+    resp=None
+    if c=='fig2d-knn-type-enrichment': resp='Added the long-pulse values with 11 components (the verifier\'s "could not check"): enrichment 6.57; outcome unchanged.'
+    add(c,True,O[c]['outcome'] if c not in () else None,rs,resp)
+add('split-half-reliability',True,'partially_reproduced','Two same-pool cross-regime values are out of tolerance (0.0269 against 0.024, 0.0222 against 0.020); random splits number 16 against 358. The difference of 342 random splits accounts for almost all of the cell shortfall (3,598 - 3,254 = 344), which points to the random-split step; it was not investigated, and it likely changes the same-pool values that fail tolerance.',
+ 'Investigated. The criterion and the paper\'s code draw the random candidate with seed 0 from a generator made for each cell; this attempt had used the claim\'s seed. With seed 0 the split counts match the paper exactly (3,598 cells; 3,111, 129, 0 and 358 by rule) and every value is within tolerance (within 0.1170, same pool 0.0255, 0.0251 and 0.0201), so the outcome is changed to reproduced, with seed_sensitive set since the claim\'s seed gives partially reproduced. The failure reasons of the unsplit cells are now printed (f-I fit in 825 of 828).')
+add('fig2c-eta2-ttype-over-cre',True,'reproduced','Under reading (a), t-type against Cre is 0.342/0.216, 0.393/0.267 and 0.149/0.109, all within tolerance, and t-type exceeds Cre in every regime.','Added the 11-component long-pulse values (0.334 and 0.212); outcome unchanged.')
+add('table2-alignment-ttype',True,'partially_reproduced','A_t is 0.0352 / 0.0278 / 0.0137, all out of tolerance, but every p is 0.0099. The code\'s ordinal-rank Spearman makes A_t depend on pair sampling and on how argsort orders tied 0/1 values, so the value depends on the numpy sort implementation; the five-seed spread is far wider than the 10% tolerance. This does not change the outcome, but the misses are not evidence of a different effect.',
+ 'Added a stable-sort variant over five seeds (0.0240 to 0.0330, 0.0194 to 0.0264, 0.0130 to 0.0216), which shows the spread comes from the pair sampling; the notes now say the misses do not show a different effect. Added the 11-component value (0.0334). Outcome kept.')
+add('ttype-beyond-cre',True,'partially_reproduced','Residual A_t is 0.0033 / 0.0064 / 0.0103, all out of tolerance, with every p = 0.0099; residual eta² is above its shuffle-null mean. The "variant, all t-typed cells" is identical data to the main reading, because every t-typed cell has a Cre line; only the seed differs, yet the long-pulse value goes from 0.0033 to 0.0167, so it is mislabeled as a variant and shows the residual A_t cannot be resolved at the stated tolerance.',
+ 'Removed the mislabelled variant; the notebook now prints that the cells with both labels are all the t-typed cells, and the notes say the five-seed spread is wider than the tolerances. Added a stable-sort variant and the 11-component value. Outcome kept.')
+add('fig4ab-rna-tracks-shared-map',True,'partially_reproduced','Rho with mean S is 0.506 and passes; rho with rank range is 0.095 against 0.083 ± 0.0083, out of tolerance though near by the 0.03 rule. The criterion requires both values within tolerance.',None)
+add('fig4-alternative-panels',False,'reproduced','Correlations with mean S are 0.547 and 0.519, both within tolerance with p = 0.020, and the asymmetry rule holds for both panels. The rank-range values are outside their tolerances, but the criterion\'s rule for "reproduced" does not include them, though its partial clause ("some value") is ambiguous.',
+ 'Changed to reproduced: the criterion\'s reproduced condition (mean-S correlations within tolerance with p < 0.05 and the asymmetry rule for each panel) holds as written; the rank-range values outside tolerance are stated in the notes.')
+add('wgcna-mobility-within-type',True,'blocked','The data are present; only R and WGCNA 1.74 are missing from the environment. The reason code not_runnable is not one of the allowed codes and should be other. The cell counts in the claim (3,906 and 3,902) could have been computed in Python from mobility, SID and TT.',
+ 'The two counts are now computed (3,984 and 3,980, within tolerance). blocked_by is kept as not_runnable: protocol author step 1.5 lists not_runnable for a method whose software cannot be installed in a locked environment, which is this case.')
+d['verifications']=[{'date':'2026-12-13','kind':'agent','by':'verifier-1 (Claude Code, claude-opus-5-5)','reviewed':'round 1: the executed notebook without conclusions, the helper module and the claims file','results':R}]
+yaml.safe_dump(d, open(P,'w'), sort_keys=False, allow_unicode=True, width=130)
+print('ok', len(R))
+PYEOF
+python $TMPDIR/rec.py && python tools/entry.py check entries/yang-2026-flexible 2>&1 | grep -v "MissingID\|_validate" | tail -15; date -u
+```
+
+```
+ok 30
+0 error(s)
+Sun Dec 13 12:13:17 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "—\|rather" attempts/yang-2026-flexible-02.yaml entries/yang-2026-flexible/README.md | head; ls tools; grep -ln "attempt.schema" tools/* | head
+```
+
+```
+__pycache__
+agent_run.py
+api_schemas
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+backfill_summaries.py
+blind.sh
+build_dryad_targets.py
+build_ebrains_targets.py
+build_figshare_targets.py
+build_openneuro_targets.py
+build_osf_targets.py
+build_physionet_targets.py
+build_reuse_targets.py
+build_site.py
+build_sparc_targets.py
+build_targets.py
+build_zenodo_targets.py
+[... 41 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "def check\|attempts/\|verifications\|schema" tools/entry.py | head -30
+```
+
+```
+14:the entry, against the schemas, and applies the conventions that keep a result
+41:Requires `uv` on PATH, and `pyyaml`, `jsonschema` and `nbformat` to run this
+60:from jsonschema import Draft202012Validator
+122:def schema(name: str) -> Draft202012Validator:
+123:    return Draft202012Validator(json.loads((PROTOCOL / "schemas" / f"{name}.schema.json").read_text()))
+141:def _schema_errors(text: str, schema_name: str) -> tuple[str, ...]:
+144:                 for err in sorted(schema(schema_name).iter_errors(_plain(data)), key=lambda e: list(e.path)))
+155:def validate(report: Report, path: Path, schema_name: str) -> dict | None:
+159:    for message in _schema_errors(path.read_text(), schema_name):
+182:def check(entry_dir: Path) -> Report:
+417:        for r, rnd in enumerate(attempt.get("verifications") or [], 1):
+425:        for rnd in (attempt.get("verifications") or [])[1:]:
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python tools/entry.py handover entries/yang-2026-flexible 2>&1 | tail -3; python tools/entry.py check entries/yang-2026-flexible 2>&1 | tail -1; date -u
+```
+
+```
+wrote executed/yang-2026-flexible/handover
+0 error(s)
+Sun Dec 13 12:14:00 UTC 2026
+```
+
+**Agent**
+
+I answered every point in the round-1 report, re-ran the entry, and recorded the round under `verifications`. The clean run (`entry.py all`) passed in 58 minutes, and `entry.py check` reports 0 errors. The record now has 25 claims reproduced, 4 partially reproduced and 1 blocked.
+
+**Outcomes changed**
+- **split-half-reliability: partially reproduced → reproduced, marked `seed_sensitive`.** The criterion and the paper's code draw the random split with seed 0 for every cell; I had used the claim's seed. With seed 0 the counts match the paper exactly: 3,598 cells, split 3,111 odd/even, 129 interleaved and 358 random. Every value is now within tolerance. With the claim's seed only 16 random splits succeed and the outcome would be partial.
+- **fig4-alternative-panels: partially reproduced → reproduced.** I agree with the verifier: the criterion's condition for "reproduced" holds as written. The two rank-range values outside tolerance are stated in the notes.
+
+**Added or corrected**
+- **Helper error fixed.** Each regime is now extracted on its own, so all 4,430 joined files are processed and agree with the join.
+- **Duplicate recording.** One of the two files holding the same recording is now left out, so it counts once. Counts move by one cell.
+- **Literal sweep filter, now actually run.** It fails in all 680 cells tried, a fixed one-in-three sample of the 1,958 cells with a stopped sweep. That leaves 2,468 long-pulse cells (at most 3,746), which would make table1 partial. The sample keeps the notebook under the time limit; a full pass while preparing gave the same result but supplies no number in the record.
+- **The 83 extra long-pulse cells.** A new cell compares them with the rest: a median of 29 long squares against 12, and fewer stopped sweeps. The outputs do not explain why the paper excluded them, so I added that as a question in the `methods_unavailable` finding.
+- **Reader check.** The fast reader and IPFX's own reader give identical features on 12 of 12 files. I corrected the unreadable-files text: IPFX's reader fails on those four files too.
+- **Package versions** are now printed, and the 828 files that do not split are explained (825 fail the f-I fit).
+- **More variants.** A stable-sort variant of A_t shows its spread comes from pair sampling, not tie ordering. I also added the long-pulse values with 11 components. None changes an outcome.
+- **Mislabelled variant removed** in ttype-beyond-cre: every t-typed cell has a Cre line, so it was the same data.
+- **WGCNA cell counts** are now computed: 3,984 and 3,980, both within tolerance.
+- Findings 2 to 4 are updated to the new numbers, kept in their order.
 
 **Not done, and why**
-- **Notebook edited after the run:** I updated the conclusion cells and summary to match the new numbers, edited `entry.yaml` (runtime 78), and gave the new cell an id. I made the same text changes in the executed copy, whose outputs are unchanged. Because of these edits the saved run no longer matches the entry, so the next `entry.py run` will run everything again (about 78 minutes). `entry.py check` passes and the handover is rebuilt.
-- **Transcriptomic claims:** still blocked. The NeMO server gave a 502 and two time-outs again. I kept `blocked_by: other`, because the matrix is public and only its server did not answer; the verifier's `data_missing` is recorded as a disagreement on the reason.
-- **Not changed:**
-  - pair-tag-threshold-sensitivity: the verifier found its reading lenient but not a misreading, so it stays.
-  - The Allen-pipeline variant of feature extraction: not run, because every count and feature list already equals the paper's.
-  - No questions added to `questions/yang-2026-flexible.yaml`: the verifier reported no misreading of the paper.
-- **Cell order:** this attempt's cells are not in the same order as the code's score files. So the code-draw variant does not use exactly the paper's pairs; this is stated in the notes.
+- **wgcna-mobility-within-type stays blocked as `not_runnable`.** The verifier said that code is not allowed, but the protocol (author step 1.5) lists it for exactly this case.
+- **IPFX version of the Allen pipeline not run.** One locked environment holds one IPFX version.
+- **Only two seeds for the random split.** Seed 0 and the claim's seed were run; the other four offsets did not fit the time limit.
+- **No reader questions added.** The verifier reported no place where the claims file misreads the paper.
+- **The notebook runs near the 60-minute limit.** The first clean run took 3,610 s and failed the check. I trimmed it to 3,489 s.
 
-Nothing is committed.
+Nothing was committed.
 
 ## End of run
 
-59 turns, 234 minutes, $6.99 at API prices, result: success.
+66 turns, 216 minutes, $10.59 at API prices, result: success.

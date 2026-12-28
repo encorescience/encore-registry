@@ -1,30 +1,33 @@
-I've revised the attempt for every point in the round-1 report, re-run the entry (`python tools/entry.py all entries/wang-2025`: 0 errors, notebook passes in 42 min), and recorded round 1 under `verifications`. No outcome changed; one block reason did, on 27 claims. Nothing is committed.
+I've worked through all 11 points of the round-1 report and re-run the entry. The run passes in about 52 minutes and `entry.py check` reports 0 errors. No outcome changed, but the reason behind fig6e-marker-clustering is now different.
 
 **Outcomes**
-- **link-authors-deposit:** reproduced, as before. The verifier agreed.
-- **data-scale:** still reproduced, but on a new count; the verifier would give partially reproved. Its objection was that the 17 areas nest inside each other, which is right. I now count each unit once in its main Allen brain division, using the authors' own structure tree from their deposit, with cortex split into ALM and the rest of cortex as the claim's own list of areas does. That gives 13 structures under every filter and session set, so more than 12. The margin is one structure and depends on that split; the notes say so. The verifier's disagreement is recorded.
-- **fig6e-marker-clustering:** still partially reproduced, and the verifier agreed. The main set is now the authors' 106 sessions. The session AUC is now the average of the per-fold AUCs, as the paper's Methods do for their other cross-validated measures; the pooled AUC is kept as a variant.
-  - Main result: clustering score 6.83 against chance 1.03 ± 0.42, p < 0.001, with 4 nose-type and 5 jaw-type mice.
-  - The paper reports 12.57 ± 1.26; all 72 variants give 3.52 to 7.91, none in tolerance.
-  - Across the five seeds the score is 6.68 to 7.82.
-- **The 27 blocked claims:** the reason changed from `too_large` to `data_missing`, as the verifier said. Only 34 of the authors' 106 sessions have video in any version; the other 72 have none. For the 34, reading the video alone would take about 49 h, so `too_large` stays in the notes as a second reason.
+- **link-authors-deposit:** reproduced, unchanged.
+- **data-scale:** reproduced, unchanged, still resting on the `unit_quality` assumption.
+- **fig6e-marker-clustering:** still partially reproduced, now marked as resting on assumptions and as sensitive to the seed.
+  - The two readings the verifier asked for change the picture. Across 34 runs the score now ranges from 6.63 to 19.18, and 6 of those runs meet the whole criterion, so the readings disagree.
+  - I adopted the reading the paper best supports: the authors' own trial set, one value per marker (the vertical coordinate), and the session AUC as the mean of the fold AUCs (how the Methods define the neurons' decoding AUC).
+  - Under that reading the score is 16.72 against 12.57 ± 1.257, with p < 0.001 and both kinds of mice present. It falls inside the tolerance under only 2 of the 5 seeds.
+  - Another reading (authors' trials, x and y of the marker, pooled AUC) is inside the tolerance under 4 of 5 seeds. The notes say all of this.
+- **The other 27 claims:** still blocked as data_missing.
 
-**Added or corrected**
-- **Unit locations:** 92,769 of the 154,948 `unit_quality` good units have no brain-area location. The notebook and the record now say so.
-- **Zenodo deposit:** every file is listed with its size. `session_latents.pkl` holds 16 images per session, not per-frame embeddings.
-- **What the deposit does hold:** the authors' own per-neuron explained variances and AUCs. These are results of the paper's analysis, not data, so I don't use them; the notebook says why.
-- **Google Drive embeddings:** the notebook now says these are excluded by the protocol's rule that outside data must be pinned, not by a judgment call.
-- **Marker half of fig6-marker-vs-embedding-decoding:** now computed, not as an outcome. The better of jaw and nose gives a response-epoch AUC of 0.754 ± 0.006, and all three markers 0.819, both below the paper's 0.88. The claim stays blocked because it compares the markers with the embedding.
-- **Smaller fixes:**
-  - The docstring now says decoding runs every 20th frame, stated as an assumption.
-  - Outlier cleaning no longer takes velocity across the gaps between trial videos.
-  - The text on what the later version adds is corrected: raw electrophysiology in 169 files, video in 71.
-  - The link claim is described as added to the claims file by this attempt.
-  - The summary now gives 27 blocked claims, not 25.
-- **Findings:** findings 4, 6 and 8 are updated with the new numbers; their order is unchanged and none was added. In the claims file, fig6e now has `data: with_labels` and depends on link-authors-deposit, because its main set comes from the deposit. Its statement, expected values and criterion are unchanged.
-- **Housekeeping:** I added `openpyxl` to read the deposit's structure table and re-locked, and deleted `entries/wang-2025/p.out`, a stray profiler dump nothing uses.
+**What I added or corrected**
+- **The authors' trial selection.** I worked it out from their Zenodo deposit. They keep the trials flagged `auto_water`, use only trials with the 1.2 s delay, and leave out the first 10 trials of each session.
+  - This matches the deposit's left and right trial counts exactly in 97 of the 106 sessions.
+  - It gives the same 152 trials in the one session whose trial numbers the deposit lists.
+  - The deposit's "jaw height" trace is the dataset's y coordinate (correlation 0.998).
+  - None of these three rules is in the paper. I rewrote the paper finding about undocumented selection to say so, and updated the finding on the trial columns.
+- **The authors' Google Drive embeddings.** A new cell shows the folder can be reached and lists session files. It has no DOI or version, so the protocol does not let me use it, and the 27 blocked claims stay blocked. The same cell now shows what `session_latents.pkl` holds.
+- **The marker half of fig6-marker-vs-embedding-decoding.** It is now computed: a response-epoch AUC of 0.772 ± 0.007 for the better of jaw and nose per session, against the paper's 0.88. The claim stays blocked because its other half needs the embedding.
+- **New checks.**
+  - The decoder now agrees with scikit-learn to within 1e-7.
+  - It is at chance on shuffled labels.
+  - It is at chance before the sample epoch (AUC 0.506 for the jaw, 0.501 for the nose).
+  - The notebook now prints the number of units in each major division (the smallest holds 160).
+- **Text fixes.** I fixed the helper docstrings, the blocked-reason wording, and the double counting of nested area groups. I also refreshed the video-timing numbers from the new run.
+- **The record.** It now has the round-1 verification: the verifier agreed on all 30 outcomes, and each claim has its reason and my response. The record rates no finding `critical`, so there were no findings for the verifier to review, and the verifier reported no misreading of the claims file, so I added no questions.
 
 **Not done**
-- **Marker arm of fig2-ordering-across-methods:** not run. It needs every neuron's firing rate in every session and decides nothing without the other two methods. The notes say it could be computed and why it wasn't.
-- **New seeds for the marker half of fig6:** it runs under the claim's seed only, since it decides no outcome.
-- **Questions for a reader:** none added; the verifier found no misreading of the paper in the claims file.
+- **Restricting the run to the deposit's exact trials.** The deposit's trial groups are bare masks with no trial numbers. The reconstructed rule takes their place.
+- **Per-session marker AUCs from `auc_delay_data_new.pickle`.** That file holds per-neuron AUCs only, and the paper does not print how many sessions or mice Fig. 6e uses.
+- **Three-marker reading with the tongue.** I did not run this reading of the marker-vs-embedding claim.
+- **Fewer seeds for two variants.** To keep the run under 60 minutes, two variant readings on the Methods' stated exclusions use the claim's seed only. These are the single-frame reading and the one-value-per-marker reading.

@@ -1,0 +1,437 @@
+# Claims for Bianchi, Migliore, Vitale, Garad, Pousinha, Marie, Lessmann & Migliore (2022),
+# Biophysical Journal 121, 644-657, on EBRAINS VAV5-BXU.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-08, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access in PubMed Central (PMC8873947, JATS via Europe
+# PMC), main text with Methods and figure legends, and both supplements: Document S1 (mmc1.pdf,
+# equations of the Na+ and persistent Na+ channel models) and Document S2 (mmc2.pdf, the
+# article PDF). The figures could not be rendered in this run; every number used here is from
+# the text. Not read: the reference list (absent from the extracted text).
+#
+# Code read: ModelDB accession 266900, version 18 (2022-01-18), downloaded as
+# https://modeldb.science/download/266900. It holds the NEURON model of Figure 5, left
+# (fig5_Lab1_main.hoc.hoc, cell.hoc, .mod files with the dynamic shift; Table 1 parameters for
+# cell 203030003_R; 500 ms step from 88 ms on a 0.028 nA holding current; morphology
+# fx_CA1_8.CNG.swc) and seven experimental traces of that laboratory 1 cell, at 0.05 to 0.35 nA
+# (files 20303003_R_HM_<nA>.txt, time in s and voltage in mV; proc_print_exp.hoc reads them
+# and sets Vrest = -69.9 - 15 mV). It holds no model of cell 170518_4e, none of the
+# conventional, Nap or synaptic simulations, and no code computing the DBL, spike threshold,
+# AP amplitude or the statistics. The spike threshold was computed with the eFEL-based online
+# feature extraction tool (https://hbp-bsp-hhnb.cineca.it/efelg/), whose settings the paper
+# does not give.
+#
+# Data the paper used. Whole-cell current-clamp recordings at the soma of CA1 pyramidal neurons
+# in acute hippocampal slices from C57BL6J/Rj mice, in two laboratories.
+# - Laboratory 1: 3- to 10-month-old mice, 32 cells, 226 traces; 0 to 400 pA steps in 50 pA
+#   increments, 400 ms, from about -65 mV set by holding current; filtered 2 kHz, sampled
+#   10 kHz; traces in figures carry a -15 mV liquid junction potential correction. Cell
+#   203030003_R is the laboratory 1 cell modeled (Figs 3 to 7).
+# - Laboratory 2: 6-month-old mice, 7 cells, 350 traces; 0 to 450 pA steps in 50 pA
+#   increments, each repeated five times at 5 s intervals, 500 ms, from the resting potential
+#   with no holding current; filtered 3 kHz, sampled 10 kHz; traces in figures carry a -10 mV
+#   liquid junction potential correction. Cell 170518_4e is the laboratory 2 cell modeled.
+# The measured variables are the somatic membrane potential and the injected current. The
+# dataset's archive description says it holds the laboratory 2 experiments only. The paper
+# names no deposit for the laboratory 1 recordings beyond the seven traces of cell 203030003_R
+# in ModelDB 266900. Claims on the model rest on the simulations, which are not recordings; the
+# only deposited model is the one in ModelDB 266900.
+#
+# Definitions taken from the paper, used by several criteria.
+# - DBL of a trace: "the average value of the minimum voltage between spikes for all spikes in
+#   the train" (Methods, Modeling, last sentence); the Introduction defines it as "the minimum
+#   value of the membrane potential between action potentials during a sustained input".
+# - Spike threshold: from all APs in a train with the eFEL feature extraction tool (Figure 2B
+#   legend).
+# Details the paper leaves open, used by several criteria, with the readings it allows.
+# - Spike detection for the DBL: not given. Standard choice: eFEL's default detection
+#   (upward crossing of -20 mV); it cannot change which minima are found for full-size APs.
+# - Which minima form the DBL: (a) the N-1 minima between successive spikes of the step;
+#   (b) N minima, the last taken from the last spike to the end of the step. A trace with
+#   fewer than two spikes has no DBL under (a).
+# - Repeats in laboratory 2: a cell's DBL at a current is (a) the mean over its five repeats,
+#   or (b) each repeat taken as its own trace (the "350 traces").
+# - Liquid junction potential: absolute levels are compared after the -10 mV correction the
+#   Methods state for laboratory 2, so that they are on the scale of the figures. Whether the
+#   deposited traces already carry it is the author's to find.
+schema_version: 2
+paper: doi:10.1016/j.bpj.2022.01.002
+claims:
+- id: lab2-recordings
+  statement: Laboratory 2 recorded 7 CA1 pyramidal cells, 350 traces, with 500 ms depolarizing
+    steps of 0 to 450 pA in 50 pA increments, each repeated five times, from the resting
+    potential without holding current; cells had an input resistance of 141.6 +/- 25.95 MOhm
+    (n = 35) and a resting potential of -67.4 +/- 3.9 mV (range -74 to -62 mV).
+  source: Materials and methods, Experiments, Laboratory 2, paragraph 2
+  quote: The intrinsic excitability of CA1 pyramidal neurons was assessed by action potential
+    frequency readout in response to 0–450 pA (50-pA increments, repeated five times for each
+    current injection at 5-s intervals) depolarizing somatic current injections for 500-ms
+    duration ... Cells selected for recordings had an average input resistance of 141.6 ± 25.95 MΩ
+    ( n = 35), and a resting membrane potential of 67.4 ± 3.9 mV (range, −74 to −62 mV). ... In
+    total, 350 traces from 7 cells were used for this work.
+  expected:
+  - quantity: cells
+    value: 7
+    tolerance: 0
+  - quantity: traces
+    value: 350
+    tolerance: 0
+  - quantity: mean input resistance
+    value: 141.6
+    tolerance: 25.95
+    unit: MOhm
+  - quantity: mean resting membrane potential
+    value: -67.4
+    tolerance: 3.9
+    unit: mV
+  criterion: Counts are exact; 7 cells times 10 currents times 5 repeats gives 350. The resting
+    potential is the mean voltage before the step onset, with no current injected (a standard
+    choice; the Methods say only that it is the endogenous potential at the start of the
+    recording, with no holding current); the Methods
+    print "67.4" without a sign but give the range as negative, so the value is read as -67.4
+    mV. Open, with readings named. (1) Whether the resting value carries the -10 mV junction
+    correction; readings (a) uncorrected and (b) corrected; the stated range of -74 to -62 mV
+    is checked under the same reading. (2) How input resistance was measured; the Methods
+    give no method and the protocol has no hyperpolarizing step; readings (a) the
+    steady-state deflection in the last 100 ms of the 50 pA step over 50 pA, (b) the slope of
+    a line through steady-state voltage against current over the steps that evoke no spike.
+    (3) What n = 35 counts; readings (a) the 35 sweep series (7 cells times 5 repeats), each
+    measured on its own, (b) 35 cells recorded, of which the 7 used here are a subset ("Cells
+    selected for recordings"), in which case the 7 cells' means are compared with the values
+    for all 35 and the comparison is marked as resting on a subset. Reproduced when counts
+    match and, under one reading, both means are within tolerance (the reported SDs, 25.95
+    MOhm and 3.9 mV, the paper's stated spread).
+- id: fig1-dbl-increases-with-current
+  statement: In every recorded mouse CA1 pyramidal neuron the depolarization baseline (DBL)
+    increases with the injected current, with a maximum that differs between neurons.
+  source: Results, Experimental traces exhibit a large increase of DBL with current injection,
+    paragraph 1; Figure 1 and Figure 2A
+  quote: However, in contrast with the recordings obtained from rats, in mice, the DBL increased
+    systematically with increasing current injection for all CA1 neurons recorded. DBL values, its
+    progression with increasing current injections, and the maximum value (indicated by a dashed
+    line in Fig. 1 ) were different in different neurons.
+  criterion: DBL per trace as defined in the opening comment (Methods, Modeling), per cell and
+    current under the repeat readings there, on the currents at which the trace has a DBL. The
+    paper fixes no test of "increased systematically"; the Introduction calls the increase
+    "large and transient" and Figure 1 marks each neuron's highest DBL, so a strictly
+    monotonic curve is not required. Readings of "increased" for one cell, (a) the DBL at
+    the highest current with a DBL exceeds that at the lowest such current, (b) the Spearman
+    correlation between current and DBL over the cell's currents (or traces, under the
+    per-repeat reading) is positive. Reproduced when, under one reading of each open detail,
+    all 7 laboratory 2 cells show an increase; partially reproduced when at least 5 do; not
+    reproduced otherwise. The rise from lowest to highest current and the current of each
+    cell's maximum DBL are reported for every cell. Laboratory 1 cells are not in the dataset;
+    the result covers laboratory 2 only.
+- id: fig2a-dbl-up-to-60mv
+  statement: DBL levels spread over a wide range across neurons, with the somatic potential
+    depolarized by up to +60 mV from the resting potential.
+  source: Results, The DBL level can be different in different neurons and is associated with
+    an increase in the spike threshold as a function of the input, paragraph 1; Figure 2A
+  quote: We found that DBL levels were spread over a wide range of values, with the somatic
+    potential being depolarized up to +60 mV from the resting potential.
+  expected:
+  - quantity: largest DBL depolarization from the resting potential, over all cells and currents
+    value: 60
+    tolerance: 6
+    unit: mV
+  depends_on:
+  - fig1-dbl-increases-with-current
+  criterion: For each laboratory 2 cell and current, DBL minus the resting potential (the mean
+    voltage before step onset in the same traces; a difference, so it does not depend on the
+    junction correction). The largest value over cells and currents, under each repeat and
+    minima reading, is compared with 60 mV. The paper's figure pools both laboratories, and
+    the largest value may come from a laboratory 1 cell, which the dataset does not hold;
+    reproduced when the laboratory 2 maximum is within tolerance; partially reproduced when it
+    is below and the laboratory 2 cells still span a range of DBL values of at least 20 mV at
+    the highest current (a stated choice for "wide", as the paper gives none); not reproduced
+    when the maximum exceeds 66 mV or the range condition fails. The Discussion speaks of "a DBL up to more than 30 mV",
+    which is reported against the values found.
+- id: fig1-ap-amplitude-unchanged
+  statement: The peak amplitude of the first action potential does not differ significantly
+    between 0.15 and 0.4 nA current injections, despite the higher DBL.
+  source: Results, Experimental traces exhibit a large increase of DBL with current injection,
+    paragraph 1
+  quote: Furthermore, the peak amplitude of the action potentials (APs) was not changed
+    significantly (Mann-Whitney test, p = 0.244, calculated from the first AP of traces for 0.15-
+    and 0.4-nA current injection).
+  statistics:
+  - test: Mann-Whitney test
+    p: 0.244
+    n: first AP of the traces at 0.15 and 0.4 nA (laboratories not stated)
+  criterion: A claim of absence, judged on the paper's test, a Mann-Whitney test of the first
+    AP's peak amplitude in traces at 0.15 nA against traces at 0.4 nA at p < 0.05 (two-sided,
+    a standard choice; the paper does not say).
+    Laboratory 2 steps are in 50 pA increments, so 0.15 and 0.4 nA are both recorded there.
+    The paper does not say whether the test pools both laboratories; only laboratory 2 is in
+    the dataset, and the result is marked as resting on that subset. "Peak amplitude" is not
+    defined; readings (a) the peak voltage of the first AP (eFEL peak_voltage), (b) the peak
+    minus the AP's onset voltage (eFEL AP_amplitude, the tool the paper used for thresholds).
+    Samples are traces (each repeat one value), as the text says "traces"; the test on cell
+    means is shown as a variant. Reproduced when the test finds no difference at p < 0.05
+    under both readings of the measure; not reproduced when it finds one under both. When the
+    readings disagree, reading (b) is adopted as an assumption, since the paper took its AP
+    features from eFEL, and both results are shown. The medians at each current and their
+    difference are reported either way.
+- id: fig2a-labs-differ
+  statement: Average DBL values differ significantly between the cells of the two laboratories
+    at every current.
+  source: Results, The DBL level can be different in different neurons and is associated with
+    an increase in the spike threshold as a function of the input, paragraph 1; Figure 2A
+  quote: we found that groups of neurons from different laboratories exhibited average values of
+    DBL that are significantly different (Mann-Whitney or t -test, p < 0.001 for all currents)
+  statistics:
+  - test: Mann-Whitney or t-test, per current
+    p: 0.001
+    p_relation: "<"
+    n: 32 laboratory 1 and 7 laboratory 2 cells
+  criterion: Needs the laboratory 1 recordings (32 cells), which are not in EBRAINS VAV5-BXU
+    and which the paper deposits nowhere except seven traces of one cell in ModelDB 266900.
+    If they were available, per current shared by both protocols (50 to 400 pA), DBL per
+    cell (mean over traces), Mann-Whitney test of laboratory 1 against laboratory 2 cells;
+    reproduced when p < 0.001 at every current at which both groups have a DBL. The paper
+    does not say which test went with which current; the t-test is shown as a variant.
+- id: fig2b-threshold-increases-with-current
+  statement: The spike threshold rises with the injected current, alongside the DBL.
+  source: Results, The DBL level can be different in different neurons and is associated with
+    an increase in the spike threshold as a function of the input, paragraph 1; Figure 2B;
+    Results, Experimental traces exhibit a large increase of DBL with current injection,
+    paragraph 1
+  quote: A clear input current-dependent change was also observed for the spike threshold ( Fig.
+    2 B ).
+  criterion: Per trace, the average spike threshold over all APs in the train, from eFEL
+    (Figure 2B legend). The paper names the tool, not the feature or its settings; readings
+    (a) eFEL AP_begin_voltage with its default derivative threshold, (b) AP_begin_voltage
+    with a 20 mV/ms derivative threshold. Repeats as in the opening comment. Reproduced when,
+    under one reading, all 7 laboratory 2 cells have a higher average threshold at their
+    highest current with spikes than at their lowest such current; partially reproduced when
+    at least 5 do. The first sentence of the Results says "this increase was also associated
+    with an increase in the spike threshold", so the Spearman correlation, per cell, between
+    DBL and average threshold over currents is reported as well. Laboratory 2 only.
+- id: fig3a-threshold-shift-10mv
+  statement: In cell 203030003_R the spike threshold of the first APs is about 10 mV higher at
+    0.4 nA than at 0.1 nA, while the APs keep a very similar amplitude and shape.
+  source: Results, Conventional computational models cannot reproduce the observed change in the
+    spike threshold, paragraph 1; Figure 3A
+  quote: The spike threshold increase in this case was ∼10 mV (dashed lines in Fig. 3 A , center
+    panel), and the first two APs had a very similar amplitude and dynamics but shifted by
+    approximately the same amount
+  expected:
+  - quantity: threshold of the first APs at 0.4 nA minus that at 0.1 nA, cell 203030003_R
+    value: 10
+    tolerance: 1
+    unit: mV
+  criterion: Needs the 0.4 nA trace of laboratory 1 cell 203030003_R, which is not in
+    EBRAINS VAV5-BXU; ModelDB 266900 holds this cell's traces at 0.05 to 0.35 nA only. If it
+    were available, threshold by eFEL as in fig2b-threshold-increases-with-current, of the
+    first two APs.
+- id: fig3bc-conventional-model-depolarization-block
+  statement: A conventional model with Na, KDR and KA channels fitted to the first AP cannot
+    reproduce the higher DBL and threshold at 0.4 nA; Na+ inactivation cannot recover and the
+    model enters depolarization block after the first AP.
+  source: Results, Conventional computational models cannot reproduce the observed change in the
+    spike threshold, paragraph 1; Figure 3B and 3C
+  quote: The model is not able to reproduce the higher DBL, the higher spike threshold, and the
+    amplitude of the AP following the first one in the train; in contrast with the experimental
+    trace, the membrane potential quickly enters a depolarization block state after the first AP.
+  data: elsewhere
+  where: A simulation; the reduced model is not in ModelDB 266900 (version 18), the paper's only
+    model deposit, and its conductances are not given.
+- id: fig4a-shift-11mv-initial-dbl
+  statement: A conventional model of cell 203030003_R at 0.3 nA reproduces the number of APs
+    but not the initial DBL, and its DBL falls during the train; a +11 mV shift of all
+    channel kinetics reproduces the initial DBL.
+  source: Results, Biophysical mechanisms that can underlie the observed DBL level, paragraphs 1
+    and 2; Figure 4A
+  quote: the model was unable to reproduce the experimentally observed DBL at the beginning or the
+    current step, and 2) the DBL decreased further during the train of APs, in striking contrast
+    with experiments ... the model can reproduce the initial DBL by assuming a +11-mV shift of all
+    channels’ kinetics
+  data: elsewhere
+  where: A simulation; the conventional and shifted models of Figure 4A are not in ModelDB 266900
+    (version 18). The experimental 0.3 nA trace of cell 203030003_R is there.
+- id: fig4b-nap-increases-excitability
+  statement: A persistent Na+ current with 300 ms activation and 1 ms deactivation time
+    constants reproduces the DBL during the train, but makes the cell progressively more
+    excitable, shortening the interspike interval, unlike the experiment.
+  source: Results, Biophysical mechanisms that can underlie the observed DBL level, paragraph 3;
+    Figure 4B; Document S1, section 2
+  quote: We found that, by modifying the activation and deactivation time constants to 300 ms and
+    1 ms, respectively, the DBL was in very good agreement with the experiment ... However, this
+    mechanism has the major drawback of making the cell progressively more excitable than in the
+    experiments, decreasing the interspike interval during the current step
+  data: elsewhere
+  where: A simulation; the Nap model is described in Document S1, section 2 (which says "used
+    for Fig.5", while the main text places the Nap simulation in Fig. 4 B), and is not in
+    ModelDB 266900 (version 18).
+- id: fig5-dynamic-model-fits-two-cells
+  statement: With an input-dependent dynamic shift of reversal potentials and channel kinetics,
+    driven by an exponential moving average of the membrane potential, the model reproduces
+    the number of spikes and the DBL of cells 203030003_R and 170518_4e at all currents, with
+    the Table 1 parameters.
+  source: Results, Dynamic change in the cell’s local ionic permeability explains the DBL
+    increase, paragraphs 1 and 2; Figure 5; Table 1
+  quote: The model was in very good agreement with the experiments in terms of number of spikes
+    and extent of DBL.
+  data: elsewhere
+  where: ModelDB 266900, version 18 (2022-01-18), which holds the model and the experimental
+    traces of cell 203030003_R only; no model of cell 170518_4e is deposited.
+  criterion: For cell 203030003_R, run fig5_Lab1_main.hoc.hoc at the currents of the deposited
+    traces (0.05 to 0.35 nA), sampled at 10 kHz and filtered at 2 kHz as in the Figure 5
+    legend, and compare spike counts and DBL with the deposited traces. "Very good
+    agreement" is judged with the bound the paper states for Figure 6, a DBL deviation
+    "never higher than a few millivolts" (read as at most 5 mV, a stated choice); spike
+    counts within one spike, a stated choice. The cell 170518_4e half cannot be run, as its
+    model is not deposited; its experimental traces are in EBRAINS VAV5-BXU.
+- id: fig6-dbl-deviation-few-mv
+  statement: For both modeled cells the model follows the experimental DBL against current
+    with a deviation never above a few millivolts and matches the average spike frequency,
+    while a conventional HH-like model cannot reproduce the DBL level.
+  source: Results, Dynamic change in the cell’s local ionic permeability explains the DBL
+    increase, paragraph 3; Figure 6A and 6B
+  quote: The model was able to also capture the correct trend for the DBL level as a function of
+    the input current (black plots in Fig. 6 ), with a deviation from experimental values that was
+    never higher than a few millivolts. A conventional model was clearly not able to reproduce the
+    DBL level (blue plots in Fig. 6 ).
+  data: elsewhere
+  where: ModelDB 266900, version 18 (2022-01-18), model and traces of cell 203030003_R only; the
+    conventional model and the model of cell 170518_4e are not deposited.
+  depends_on:
+  - fig5-dynamic-model-fits-two-cells
+  criterion: As in fig5-dynamic-model-fits-two-cells, for cell 203030003_R; reproduced when
+    the absolute DBL difference between model and deposited trace is at most 5 mV at every
+    current with a DBL ("a few millivolts" read as 5 mV, a stated choice; 3 mV shown as a
+    variant). The conventional model half cannot be run.
+- id: fig6-cells-differ-dbl-range
+  statement: The two modeled cells differ in their experimental range of DBL, a difference the
+    authors relate to their different firing frequencies.
+  source: Results, Dynamic change in the cell’s local ionic permeability explains the DBL
+    increase, paragraph 3; Figure 6A and 6B
+  quote: The different experimental range of DBL level observed between the two cells can be
+    correlated to their different firing frequencies
+  data: with_inputs
+  criterion: Experimental DBL (opening comment) and average spike frequency (spikes over step
+    duration, as in Figure 6) against current, for cell 170518_4e from EBRAINS VAV5-BXU and
+    for cell 203030003_R from the traces in ModelDB 266900 version 18 (0.05 to 0.35 nA; the
+    files are named 20303003_R, one digit shorter than the paper's 203030003_R; Vrest there is
+    set with a -15 mV correction). Over the currents both cells share, the DBL range (maximum
+    minus minimum) and the mean frequency of each cell. The paper does not say which cell has
+    the larger range or the higher frequency, nor give a test; reproduced when the DBL ranges
+    differ by more than 5 mV and the cell with the higher frequency is the one with the larger
+    range, a reading of "correlated" stated here; the opposite pairing is reported as well.
+- id: fig7-predicted-shifts
+  statement: To reproduce the DBL, the model needs a shift of the Na+ reversal potential of 5
+    to 20 mV, similar in both cells, a larger shift of 15 to 65 mV for K+ (about 30 to 50 mV
+    for 203030003_R and 20 to 65 mV for 170518_4e), and kinetic shifts up to about 10 mV,
+    largest for Na+.
+  source: Results, Predicted shifts of channel kinetics and ion reversal potentials, paragraph 1;
+    Figure 7
+  quote: The change predicted in the two neurons for the reversal potential of Na + was between 5
+    and 20 mV, similar for the two neurons, whereas a much larger change, between 15 and 65 mV, was
+    required for the K + current, with a range that was different for the two neurons
+    (approximately 30–50 mV for neuron 203030003_R and 20–65 mV for neuron 170518_4e). For channel
+    kinetics, the model predicted a shift of up to approximately 10 mV for all channels, with the
+    Na + channel requiring a larger shift with respect to K + and Ca 2+ channels.
+  data: elsewhere
+  where: ModelDB 266900, version 18 (2022-01-18), model of cell 203030003_R only.
+  expected:
+  - quantity: Na+ reversal potential shift, lower bound of range
+    value: 5
+    tolerance: 0.5
+    unit: mV
+  - quantity: Na+ reversal potential shift, upper bound of range
+    value: 20
+    tolerance: 2
+    unit: mV
+  - quantity: K+ reversal potential shift, cell 203030003_R, lower bound of range
+    value: 30
+    tolerance: 3
+    unit: mV
+  - quantity: K+ reversal potential shift, cell 203030003_R, upper bound of range
+    value: 50
+    tolerance: 5
+    unit: mV
+  - quantity: largest kinetic shift
+    value: 10
+    tolerance: 1
+    unit: mV
+  criterion: For cell 203030003_R, the shifts alpha_E times fvrun and alpha_i times fvrun of
+    Eq. 1 over the step, per current, from the deposited model. The paper does not say
+    whether a current's shift is its maximum over the step or its value at the step end;
+    both are reported, and the claim holds under either. With one cell, its shifts over the
+    currents must lie inside the reported ranges widened by 10% of each bound (Na+ 4.5 to 22
+    mV, K+ 27 to 55 mV); the Na+ range is pooled over both cells, so one cell need not span
+    it. The kinetic shift, largest over currents, must be at most 11 mV for every channel and
+    largest for Na+ (alpha_Na times fvrun above those of K+ and Ca2+). Cell 170518_4e cannot
+    be run.
+- id: fig8-ion-concentration-change
+  statement: From the predicted reversal potential shifts and the Nernst equation at 35 C, a
+    strong input implies a local change of about 20 mM in Na+ and K+, roughly doubling
+    internal Na+, lowering external Na+ by less than 15%, lowering internal K+ by about 15%
+    and raising external K+ about 10-fold.
+  source: Results, A DBL implies a local, transient change of internal and external ion
+    concentrations, paragraph 1; Figure 8
+  quote: The results for the two neurons that were modeled are reported in Fig. 8 and suggest an
+    approximately 20 mM change in (local) concentration for Na + and K + during a strong input. ...
+    For K + ions, an approximate decrease of 15% of the internal concentration corresponded to a
+    10-fold increase in the external concentration.
+  data: elsewhere
+  where: ModelDB 266900, version 18 (2022-01-18), model of cell 203030003_R only; the initial
+    concentrations used are not stated in the text.
+  depends_on:
+  - fig7-predicted-shifts
+  expected:
+  - quantity: local concentration change, Na+ and K+, strong input
+    value: 20
+    tolerance: 2
+    unit: mM
+  - quantity: external K+ fold increase
+    value: 10
+    tolerance: 1
+  - quantity: internal Na+ fold increase
+    value: 2
+    tolerance: 0.2
+  - quantity: internal K+ decrease
+    value: 15
+    tolerance: 1.5
+    unit: percent
+  criterion: For cell 203030003_R, the concentrations implied by the model's Na+ and K+
+    reversal potential shifts (fig7-predicted-shifts) through the Nernst equation at 35 C,
+    from the initial concentrations (Results, A DBL implies a local, transient change,
+    paragraph 1). The Nernst equation fixes only the ratio; how the paper split the change
+    between the two sides is not stated. Open, with the reading the text allows, (a) a change
+    of equal size and opposite sign on either side, the sum of internal and external
+    concentration kept fixed (the paper gives one "20 mM change" per ion). The initial
+    concentrations are not stated in the text; they are taken from the deposited model files,
+    and the criterion is marked as resting on them if those files do not set them. A "strong
+    input" is read as the highest current modeled. External Na+ must fall by less than 15%.
+    Only one of the two cells can be run.
+- id: fig9-synaptic-theta-lost-without-dbl
+  statement: Under theta-burst synaptic input (20 simulations of 10 s), the model without DBL
+    has shorter interburst intervals, no depolarizing envelope, and filters out the theta
+    (4 to 8 Hz) component of somatic and dendritic potentials while amplifying low gamma
+    (about 30 Hz), compared with the model with DBL.
+  source: Results, Response to synaptic inputs, paragraph 1; Figure 9A and 9B
+  quote: The power spectra ( Fig. 9 B , black traces) show that the lack of DBL in a neuron model
+    subjected to a theta-burst synaptic activation protocol will essentially filter out the signal
+    component in the θ range (4–8 Hz) from the response and will amplify oscillations in the low γ
+    range (∼30 Hz).
+  data: elsewhere
+  where: A simulation; the synaptic input protocol and the model without DBL are not in ModelDB
+    266900 (version 18).
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - lab2-recordings. Tolerances were 10% of the means, but the Methods give their spread (141.6 +/- 25.95 MOhm, -67.4 +/- 3.9 mV); the protocol asks for the paper's own spread, so the tolerances are now 25.95 MOhm and 3.9 mV.
+  - lab2-recordings. Reading (b) of n = 35 called it impossible; "Cells selected for recordings ... (n = 35)" allows 35 cells recorded, of which the 7 used are a subset. It is now a reading, marked as resting on a subset. The pre-step baseline as resting potential is now named a standard choice, since the Methods say only "endogenous resting membrane potential" at the start of the recording.
+  - fig2a-dbl-up-to-60mv. The outcome rule left the case of a maximum below 54 mV with a range under 20 mV undecided; it is now not reproduced.
+  - fig1-ap-amplitude-unchanged. The rule did not say how the two readings of "peak amplitude" decide the outcome; it now requires the same result under both and, when they disagree, adopts eFEL AP_amplitude (the paper's feature tool) as an assumption. Two-sided is now named a standard choice, as the paper does not say.
+  - fig3a-threshold-shift-10mv. expected was a mapping, unlike every other claim; it is now a one-item list. Values unchanged.
+  - fig4b-nap-increases-excitability. Added to where that Document S1, section 2, says the Nap model was "used for Fig.5", while the main text puts it in Fig. 4 B.
+  - fig7-predicted-shifts. The criterion did not test "the Na+ channel requiring a larger shift with respect to K+ and Ca2+ channels", part of the statement, and did not say how the Na+ range, pooled over two cells, applies to the one cell that can be run. Both added, with the widened ranges written out.
+  - fig8-ion-concentration-change. The statement gives a doubling of internal Na+ and a 15% fall of internal K+, which expected lacked; added (10%). Added a criterion (Nernst at 35 C from the Fig. 7 shifts, as in Results) and depends_on fig7-predicted-shifts; how the ratio change is split across the membrane and the initial concentrations are named as open.
+  - Open. The opening comment says the deposited model of laboratory 1 cell 203030003_R uses a 500 ms step, while the Methods give 400 ms steps for laboratory 1; not checked here, as the code was not read in this run. The author should confirm before running fig5 to fig8.
+  - Open. Several outcome thresholds are stated choices, not the paper's ("a few millivolts" as 5 mV, spike counts within one, DBL ranges differing by more than 5 mV, a 20 mV range for "wide", partial outcomes at 5 of 7 cells); each is marked as a choice in its criterion.
+  - Open. fig6-cells-differ-dbl-range reads "correlated" as the higher-frequency cell having the larger DBL range; the paper gives no direction.

@@ -1,0 +1,324 @@
+schema_version: 3
+id: bakker-2025-01
+datasets:
+- archive: dandi
+  id: "001210"
+  version: 0.241111.1757
+  doi: 10.48324/dandi.001210/0.241111.1757
+  relation: primary
+paper: doi:10.1117/1.nph.12.s1.s14606
+date: 2026-12-09
+entry: bakker-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48344955775
+inputs:
+- what: The paper's MATLAB pipeline, read for the order and parameters of every processing step
+    (Umit_Pipeline_CaCl_GCaMP.m, CorrectDichroic.m, MakeOutlierMask.m, GetAverageCurves.m with
+    GetSpecs, NumberOfActivations.m, HemoCompute_nofilt.m, DANDI_NWB_conversion.m). No data or
+    numbers are taken from it.
+  source: https://github.com/marl1bakker/CaCl_P2 at commit ebeb6fe0711dab42bd3fccc4dfdd55e50273c4e1
+- what: The umIT package the paper's pipeline calls (HemoCorrection.m, NormalisationFiltering.m,
+    HemoCompute.m, ioi_epsilon_pathlength.m), read for the methods; the notebook reads the LED,
+    filter and camera spectra (SysSpect.mat), the extinction coefficients (ioi_get_extinctions.m)
+    and the 'Hillman' pathlength table (ioi_path_length_factor.m) from it at this commit to
+    compute the Beer-Lambert coefficients, as HemoCompute.m does. The commit is the last before
+    the paper's code commit.
+  source: https://github.com/LabeoTech/Umit at commit a63c336daacd5a92959aee65c5f837f025cc2d5d
+outcomes:
+- claim: fig2-nvc-present-rest
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig2-nvc-present-rest
+  notes: In M32, the one Sham mouse in the dataset, the whole-brain HbO rises 3.59 uM from the
+    detection frame to its peak 1.0 s after the GCaMP peak, and HbR at that frame is 1.27 uM below
+    its value at detection. The wide mask (3.33, -1.27), the code's filters (3.07, -1.07) and the
+    CaCl mouse M34 (2.22, -1.06) give the same signs. With one Sham mouse the group curve is that
+    mouse's curve, and whether all mice show similar dynamics cannot be tested.
+  deviations:
+  - One Sham mouse (M32) of the paper's 17; the dataset holds no other.
+  - The brain mask is not deposited (the paper's code uses a mask drawn by hand in ROImanager). It
+    is assumed here to be the Otsu threshold of the mean GCaMP image (largest component, holes
+    filled; 82194 pixels in M32); a wider mask is shown as a variant and gives the same outcome.
+  - The red camera's frames are registered to the green camera's by an integer translation found
+    by correlation of high-passed images (-6, -42 pixels in M32, r = 0.64). The paper's code
+    (CorrectDichroic.m) fits a similarity transform, checked by hand.
+  - Outlier frames come from the brain mean of every 16th image line (5142 pixels in M32), and the
+    across-line median of the outlier-pixel rule (MakeOutlierMask.m) from the same lines, not from
+    every brain pixel, to keep the computation within memory and time.
+  - Normalisation cutoffs from the Methods (Normalization and filtering; Hemodynamic calculations,
+    0.08 Hz); the paper's code uses 0.3 Hz for GCaMP (Umit_Pipeline_CaCl_GCaMP.m, line 213) and
+    1/120 Hz for the hemodynamics (umIT HemoCompute.m); the code's values are shown as a variant.
+- claim: fig2b-hbo-delay-1s
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig2b-hbo-delay-1s
+  measured: 1.0
+  notes: In M32 the HbO peak follows the GCaMP peak by 1.00 s and the HbT peak by 0.87 s (within
+    1.0 +- 0.25 s); the three group readings coincide for one mouse. HbR falls to a minimum 1.47 s
+    after detection, 1.47 uM below its value at the GCaMP peak. With the wide mask, the code's
+    filters and in M34 the HbO delays are 0.93 to 1.07 s and the HbT delays 0.80 to 0.87 s.
+  deviations:
+  - One Sham mouse (M32) of 17; brain mask assumed, camera registration, outlier frames and
+    cutoffs as in fig2-nvc-present-rest.
+  - The criterion's "HbR reaches a minimum after the GCaMP peak" is read here as HbR's first local
+    minimum at or after the GCaMP peak lying below its value at the GCaMP peak.
+- claim: fig2-back-to-baseline-5s
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig2-back-to-baseline-5s
+  notes: At +5 s M32's GCaMP is at 1.7%, HbO at 8.1% and HbR at 18.0% of their absolute peak
+    deviations within 0 to 5 s, all below the criterion's 25%. Wide mask 1.9%, 10.3%, 19.1%; the
+    code's filters 3.0%, 4.1%, 9.2%; M34 8.0%, 9.7%, 1.7%.
+  deviations:
+  - One Sham mouse (M32) of 17; brain mask assumed, camera registration, outlier frames and
+    cutoffs as in fig2-nvc-present-rest.
+- claim: fig2a-gcamp-dip-and-undershoot
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig2a-gcamp-dip-and-undershoot
+  notes: M32's whole-brain GCaMP curve has a dip of -1.02% at -1.47 s and an undershoot of -2.37%
+    at +1.67 s around a peak of +6.42% at +0.07 s, both below the -5 to -3 s reference (-0.30%)
+    and below 0. The same holds with the wide mask, the code's filters and in M34. Mice showing
+    each feature, 1 of 1 Sham.
+  deviations:
+  - One Sham mouse (M32) of 17; brain mask assumed, camera registration, outlier frames and
+    cutoffs as in fig2-nvc-present-rest.
+- claim: fig10-unfiltered-similar
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig10-unfiltered-similar
+  notes: In M32 the unfiltered curves (fluo_nofilt and HemoCompute_nofilt.m) show the GCaMP dip
+    (-1.4%) and undershoot (-2.9%) below the reference (-0.7%), and an HbO peak 1.07 s after the
+    GCaMP peak, 3.62 uM above detection. Filtered and unfiltered curves correlate at r = 0.998
+    (GCaMP), 0.997 (HbO) and 0.985 (HbR). Wide mask and M34, r 0.972 to 0.998.
+  deviations:
+  - One Sham mouse (M32) of 17; brain mask assumed, camera registration, outlier frames and
+    cutoffs as in fig2-nvc-present-rest.
+- claim: fig4b-hbo-detected-curves
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig4b-hbo-detected-curves
+  notes: Locked to HbO activations, M32's whole-brain HbO peak is 5.24 uM (2.51 uM locked to GCaMP)
+    and its GCaMP peak 3.67% (6.42%). At the GCaMP peak, 0.60 s before the HbO detection frame, HbO
+    is 0.47 uM, up from -0.81 uM 2 s earlier. The same holds with the wide mask and in M34.
+  deviations:
+  - One Sham mouse (M32) of 17; brain mask assumed, camera registration, outlier frames and
+    cutoffs as in fig2-nvc-present-rest.
+- claim: fig8cd-detection-matches
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig8cd-detection-matches
+  measured:
+  - 59.81
+  - 55.69
+  - 63.93
+  - 34.42
+  - 32.46
+  - 36.38
+  notes: With the Methods' cutoffs, 59.8% of HbO activations are preceded by a GCaMP activation
+    (Sham M32 55.7%, CaCl M34 63.9%; expected 50.5, 49.6, 51.5) and 34.4% of GCaMP activations are
+    followed by an HbO activation (32.5%, 36.4%; expected 10.8, 10.6, 11.1); none of the six is
+    within tolerance. With the wide mask only Sham preceded is within (54.4%). With the code's
+    cutoffs (0.3 Hz, 1/120 Hz) the "all mice" values are 50.5% and 11.0%, within tolerance, while
+    the groups are 61.7% and 15.9% (Sham) and 39.2% and 6.1% (CaCl); under that reading the
+    criterion's partial rule would be met. The Methods come before the code, so the outcome is the
+    Methods'. Each group value rests on one mouse.
+  deviations:
+  - One mouse per group (M32 Sham, M34 CaCl) of the paper's 17 and 14; "all mice" is their mean.
+  - Brain mask assumed, camera registration, outlier frames and cutoffs as in fig2-nvc-present-rest.
+- claim: fig8ef-random-matches
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig8ef-random-matches
+  measured:
+  - 10.39
+  - 10.97
+  - 9.80
+  - 20.56
+  - 23.00
+  - 18.13
+  notes: With the Methods' cutoffs, random GCaMP times are followed by an HbO activation 10.4% of
+    the time (Sham 11.0%, CaCl 9.8%; expected 5.1, 5.2, 5.0) and random HbO times are preceded by a
+    GCaMP activation 20.6% (23.0%, 18.1%; expected 25.8, 25.7, 26.0); none of the six is within
+    10%. Both random "all mice" values are below the observed ones (10.4 against 34.4, 20.6 against
+    59.8), as the claim states. With the code's cutoffs the values are 4.9% (within) and 29.3%,
+    with groups 6.8% and 3.0%, 31.7% and 26.9%. Over 10 draws the values range by at most 0.25
+    percentage points; under the five seeds the all-mice means are 10.386 to 10.392% and 20.542 to
+    20.563%.
+  deviations:
+  - One mouse per group; brain mask assumed, camera registration, outlier frames and cutoffs as in
+    fig8cd-detection-matches.
+- claim: fig8ab-gcamp-more-events
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bakker_2025.ipynb
+  output: claim:fig8ab-gcamp-more-events
+  measured: 2.09
+  notes: With the Methods' cutoffs GCaMP crosses the threshold 2.34 times (M32, 6348150 against
+    2718617 onsets) and 1.83 times (M34) as often as HbO. Reading (a) over all mice gives 2.09,
+    (b) and (c) 2.08, Sham only 2.34; the wide mask 2.15 to 2.42. With the code's cutoffs the ratios
+    are 5.07 (M32) and 7.98 (M34), readings 5.07 to 6.52, also outside 10 +- 2.5.
+  deviations:
+  - One mouse per group; brain mask assumed, camera registration, outlier frames and cutoffs as in
+    fig8cd-detection-matches.
+- claim: table1-nvc-differs-between-areas
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The test compares eight brain areas over 17 Sham mice. The dataset holds one Sham mouse,
+    and no atlas fit, region masks, or bregma and lambda positions to place the regions (the
+    paper's code reads ROImasks_data.mat and BigROI.mat, which are not deposited). The paper says
+    data are available from the corresponding author on request; no other dandiset of this paper
+    was found on the archive.
+- claim: fig3c-gcamp-right-higher-than-left
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table1-nvc-differs-between-areas; needs the eight regions and the 17 Sham mice.
+- claim: fig3c-motor-lowest-gcamp-peak
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table1-nvc-differs-between-areas; needs the eight regions and the 17 Sham mice.
+- claim: fig3c-hbo-sensory-visual-higher
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table1-nvc-differs-between-areas; needs the eight regions and the 17 Sham mice.
+- claim: fig3c-hbr-retrosplenial-highest
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table1-nvc-differs-between-areas; needs the eight regions and the 17 Sham mice.
+- claim: fig3c-no-hemisphere-difference-hemodynamics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The post hoc test compares homotopic regions over 17 Sham mice; the dataset holds one Sham
+    mouse and no region masks or atlas fit.
+- claim: fig3c-delay-retrosplenial-longest
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table1-nvc-differs-between-areas; needs the eight regions and the 17 Sham mice.
+- claim: fig3c-strength-homotopic-differences
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table1-nvc-differs-between-areas; needs the eight regions and the 17 Sham mice.
+- claim: fig9-ultrasound-diameter-change
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No ultrasound recording is in the dataset (six NWB files of widefield imaging), and none
+    was found elsewhere on the archive.
+- claim: table2-nvc-no-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The test compares 14 CaCl and 17 Sham mice over three acquisitions. The dataset holds one
+    mouse per group at the first acquisition only, and no hemisphere masks (the code's "Right" mask
+    comes from the atlas fit, not deposited).
+- claim: fig11-nvc-no-group-difference-areas
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table2-nvc-no-group-difference; also needs the region masks.
+- claim: fig6a-rsn-homotopic-retrosplenial-visual
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: The seeds are 3 x 3 pixels at the centroids of the eight atlas regions (GetSeeds.m), and
+    neither the atlas fit, the region masks, nor bregma and lambda are deposited, so the seeds
+    cannot be placed; any placement would be a choice of this attempt. The dataset also holds one
+    mouse per group of the paper's 17 and 15.
+- claim: fig6a-hbr-higher-connectivity
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig6a-rsn-homotopic-retrosplenial-visual; the seeds cannot be placed without the atlas fit.
+- claim: fig6a-sensory-motor-gcamp-stronger
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig6a-rsn-homotopic-retrosplenial-visual; the seeds cannot be placed without the atlas fit.
+- claim: table4-rsn-stable-over-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The Friedman test runs over the three acquisitions; the dataset holds only A1, and the
+    seeds cannot be placed (fig6a-rsn-homotopic-retrosplenial-visual).
+- claim: table3-rsn-no-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The Mann-Whitney tests compare the CaCl and Sham groups per acquisition; the dataset holds
+    one mouse per group at A1, which cannot be tested, and the seeds cannot be placed.
+- claim: fig13-gsr-same-conclusion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on table3-rsn-no-group-difference and table4-rsn-stable-over-time.
+- claim: fig7-movement-no-group-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The Kruskal-Wallis tests compare the groups at each of three acquisitions; the dataset
+    holds one mouse per group at A1. Their moved frames (movement mask, padded by 1 s) are 507
+    (M32, Sham) and 959 (M34, CaCl), printed in the notebook's data check.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_bakker_2025.ipynb
+  output: finding-two-mice-a1-only
+  statement: The dandiset, described as the dataset corresponding to the article, holds two of the
+    paper's 34 mice (M32 Sham, M34 CaCl) at the first acquisition only. The other mice, the second
+    and third acquisitions and the carotid ultrasound are not in it; 17 of the paper's 26 findings
+    cannot be tested, and the 9 that can rest on one mouse per group. The paper's code calls these
+    files example data, and the paper says data are available on request.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_bakker_2025.ipynb
+  output: finding-camera-offset
+  statement: The red reflectance frames (camera 2) are offset from the green and GCaMP frames
+    (camera 1) by about 42 pixels along file axis 1 and 5 to 6 along axis 0 in both mice (vessel
+    patterns correlate at 0.64 and 0.76 after the shift and at -0.01 and -0.17 before it). The
+    files are the raw frames before the paper's coregistration (CorrectDichroic.m) and do not say
+    so; HbO and HbR computed from them without registration combine different places of the brain.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_bakker_2025.ipynb
+  output: finding-no-masks
+  statement: No brain mask, atlas fit, region masks, seed positions, or bregma and lambda positions
+    are deposited (each file holds one raw series, and the GCaMP file the movement mask). The
+    paper's region, hemisphere and resting state analyses need them, so even the two deposited mice
+    cannot be analysed by brain area.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_bakker_2025.ipynb
+  output: finding-movement-unit
+  statement: The treadmill movement mask, a 0/1 series (0 = movement, padded by 1 s), is stored as
+    a Position SpatialSeries with unit "meters". The processing module's description says what it
+    holds.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_bakker_2025.ipynb
+  output: finding-green-saturation
+  statement: In M32, 51 pixels inside the brain mask have a mean green reflectance at or above 60000
+    counts, reaching the camera's 65535, so their green signal is clipped; the outlier-pixel rule
+    drops 11 of them for HbO.
+- kind: code_mismatch
+  statement: The Methods normalise GCaMP and the green and red reflectance by a low pass at 0.08 Hz
+    (Normalization and filtering; Hemodynamic calculations). The paper's code uses 0.3 Hz for GCaMP
+    (Umit_Pipeline_CaCl_GCaMP.m, NormalisationFiltering with 0.3, 3) and 1/120 Hz for the
+    hemodynamics (umIT HemoCompute.m, fixed in the function). On this dataset the choice changes
+    the number of HbO activations by a factor of 1.6 to 2.9 and the Figure 8 matches (for M32,
+    32.5% against 15.9% of GCaMP activations followed by HbO), and the code's values come closer
+    to the paper's Figure 8 numbers.
+- kind: methods_unavailable
+  statement: The whole-brain average uses a brain mask drawn by hand (ROImanager, saved in
+    ROImasks_data.mat), which is neither described in the paper nor deposited. Which part of the
+    window did it cover? This attempt assumed an intensity threshold of the mean GCaMP image (the
+    bright centre of the window, about 80000 pixels) and showed a wider mask; the whole-brain
+    outcomes are the same under both.

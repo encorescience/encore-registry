@@ -84,15 +84,19 @@ function fold(text) {
     return true;
   }
   function sorted(list) {
-    const desc = state.sort.startsWith('-');
-    const key = desc ? state.sort.slice(1) : state.sort;
-    const dir = desc ? -1 : 1;
+    // An order goes by one field of the row, or by several (`by`), each breaking the ties of the one before.
+    const sort = cfg.sorts.find((s) => s.key === state.sort);
+    const by = ((sort && sort.by) || [state.sort]).map((k) => k.startsWith('-') ? [k.slice(1), -1] : [k, 1]);
     return list.slice().sort((a, b) => {
-      const x = a[key], y = b[key];
-      if (x == null && y == null) return 0;
-      if (x == null) return 1;            // missing values last, either direction
-      if (y == null) return -1;
-      return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)));
+      for (const [key, dir] of by) {
+        const x = a[key], y = b[key];
+        if (x == null && y == null) continue;
+        if (x == null) return 1;            // missing values last, either direction
+        if (y == null) return -1;
+        const d = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y));
+        if (d) return dir * d;
+      }
+      return 0;
     });
   }
 
@@ -101,22 +105,23 @@ function fold(text) {
     const [text, css, icon] = cfg.outcomes[outcome];
     return `<span class="chip ${css}"><span class="icon" aria-hidden="true">${icon}</span>${esc(text)}</span>`;
   };
-  const miniBar = (counts) => {
+  const miniBar = (counts) => {   // the name is from when it drew a bar
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     if (!total) return '';
-    const segs = Object.keys(cfg.outcomes).filter((k) => counts[k]).map((k) =>
-      `<span class="seg ${cfg.outcomes[k][1]}" style="flex:${counts[k]}" title="${esc(cfg.outcomes[k][0])}: ${counts[k]}"></span>`).join('');
-    const text = Object.keys(cfg.outcomes).filter((k) => counts[k]).map((k) =>
-      `${counts[k]} ${esc(cfg.outcomes[k][0].toLowerCase())}`).join(' · ');
-    return `<div class="bar mini" role="img" aria-label="${text}">${segs}</div><span class="small muted">${text}</span>`;
+    // Words, not a bar of all four outcomes (build_site.py, reproduced_line): a row says how many claims reproduced,
+    // and the paper's page has every outcome.
+    const part = counts.partially_reproduced || 0;
+    return `<span class="reproduced"><strong>${(counts.reproduced || 0).toLocaleString()}</strong> of ${total.toLocaleString()} claim${total === 1 ? '' : 's'} reproduced${part ? `, ${part.toLocaleString()} more in part` : ''}</span>`;
   };
   // Claims on data outside the dataset are counted apart from the bar; a row whose claims are mostly
   // there would otherwise look empty.
   const elsewhere = (r) => r.elsewhere
     ? `<div class="small muted">${r.elsewhere} ${r.elsewhere === 1 ? 'claim' : 'claims'} on data outside the dataset, counted apart</div>`
     : '';
+  const human = (k) => k === 'human_verified' || k === 'author_endorsed';
+  const tierShort = { agent_verified: 'AI cross-checked', human_verified: 'Reviewed by a person', author_endorsed: 'Endorsed by an author' };
   const tier = (r) => r.tier
-    ? `<span class="tier${r.tier === 'runs' ? ' pending' : ''}">${esc(r.tier === 'runs' ? 'Not yet verified' : '✓ ' + label('tier', r.tier))}</span>` : '';
+    ? `<span class="tier${r.tier === 'runs' ? ' pending' : ''}">${esc(r.tier === 'runs' ? 'Not yet cross-checked' : (human(r.tier) ? '✓ ' : '') + label('tier', r.tier))}</span>` : '';
   // 38464.5 GB reads better as 38.5 TB, and 40982 files as 41k files (exact figure on hover).
   const size = (gb) => {
     const [v, unit] = gb >= 1000 ? [gb / 1000, 'TB'] : gb >= 1 ? [gb, 'GB'] : [gb * 1000, 'MB'];
@@ -128,11 +133,12 @@ function fold(text) {
     return `<span title="${n.toLocaleString()} files">${text} file${n === 1 ? '' : 's'}</span>`;
   };
   const tags = (list) => (list || []).map((t) => `<span class="tag">${esc(t)}</span>`).join(' ');
-  // In the papers list most attempts are verified, so a verified one gets a quiet mark (its tier on hover) and only
-  // the exception, an attempt not yet verified, is spelled out.
+  // In the papers list most attempts are cross-checked, so one gets quiet words that say who checked it (its tier on
+  // hover) and only the exception, an attempt not yet cross-checked, is spelled out. The same words as build_site.py
+  // (TIER_SHORT), with a check mark only where a person stands behind the check.
   const check = (r) => !r.tier ? ''
-    : r.tier === 'runs' ? '<span class="tier pending">Not yet verified</span>'
-    : `<span class="verified" title="${esc(label('tier', r.tier))}"><span aria-hidden="true">✓</span> Verified</span>`;
+    : r.tier === 'runs' ? '<span class="tier pending">Not yet cross-checked</span>'
+    : `<span class="verified" title="${esc(label('tier', r.tier))}">${human(r.tier) ? '<span aria-hidden="true">✓</span> ' : ''}${tierShort[r.tier] || esc(label('tier', r.tier))}</span>`;
 
   const render = {
     papers(r) {
@@ -140,7 +146,7 @@ function fold(text) {
       const right = r.status === 'attempted'
         ? `${check(r)}<span class="small muted">${esc(r.date)}</span>`
         : `<span class="tag">${esc(label('status', r.status))}</span>`;
-      const ds = r.datasets.map((d) => d.page ? `<a href="${root + d.page}">${esc(d.label)}</a>` : esc(d.label)).join(', ');
+      const ds = r.datasets.map((d) => d.report ? `<a href="${root + d.report}">${esc(d.label)}</a>` : esc(d.label)).join(', ');
       const reuse = r.relation.length === 1 && r.relation[0] === 'reuses' ? ' <span class="tag">Reused data</span>' : '';
       const missing = r.missing ? ` <span class="tag warn" title="Datasets the paper rests on that the attempt could not use">${r.missing} dataset${r.missing === 1 ? '' : 's'} missing</span>` : '';
       // The title is the row's link; the byline and journal sit above it, so that every title starts in one column.
@@ -154,10 +160,10 @@ function fold(text) {
     },
     // For a dataset's owner or a curator: the version tested and the open findings about the data, by kind.
     datasets(r) {
-      const href = r.page ? root + r.page : r.url;
+      const href = r.report ? root + r.report : r.url;
       const n = r.findings || 0;
       const kinds = Object.entries(r.found_counts || {}).map(([k, c]) =>
-        `<a class="tag" href="${href}#findings">${esc(label('found', k))}<span class="c">${c}</span></a>`).join(' ');
+        `<a class="tag" href="${r.report ? root + r.report_findings : href}">${esc(label('found', k))}<span class="c">${c}</span></a>`).join(' ');
       const versions = (r.versions || []).join('; ');
       // The papers associated with the dataset: how many, how many of them tested when not all, then the first few
       // by name (those tested first), each opening its page.
@@ -172,10 +178,11 @@ function fold(text) {
         <div class="id"><a href="${href}">${esc(r.label)}</a></div>
         <div><p class="title"><a href="${href}">${esc(r.name || r.paper_title)}</a></p>
           <div class="meta">${versions ? `<span>Tested on ${esc(versions)}</span>` : ''}
-            ${size(r.size_gb)} ${files(r.files)}</div>
+            ${r.files ? `${size(r.size_gb)} ${files(r.files)}` : ''}</div>
           ${papersLine}
           ${kinds ? `<div class="meta kinds" style="margin-top:6px">${kinds}</div>` : ''}</div>
-        <div class="right"><span class="open${n ? '' : ' none'}"><strong>${n}</strong> open finding${n === 1 ? '' : 's'}</span>
+        <div class="right">${r.changes ? `<span class="tag changes">${r.changes} change${r.changes === 1 ? 's' : ''} results</span>` : ''}
+          <span class="open${n ? '' : ' none'}"><strong>${n}</strong> open finding${n === 1 ? '' : 's'}</span>
           <span class="small muted">${esc(r.date)}</span></div></div>`;
     },
     // A person with an ORCID iD: the name opens their page; their papers here, each opening its own, and how

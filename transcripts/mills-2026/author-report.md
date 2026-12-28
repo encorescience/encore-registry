@@ -1,54 +1,58 @@
-Steps 1 to 6 are done. Of the 48 claims, 11 were tested and 37 blocked. Two reproduced, three partially reproduced, six did not reproduce. The record is `attempts/mills-2026-01.yaml` and the entry is `entries/mills-2026/` (notebook, `mills.py` helper, README, locked requirements). `entry.py all` passes with 0 errors and the notebook runs in 18.8 min at 2.7 GB peak memory. The handover is in `executed/mills-2026/handover/`. Nothing was committed.
+The attempt is finished: the entry is at `entries/mills-2026`, the record at `attempts/mills-2026-02.yaml`, and the handover package is built. `entry.py all` passes from a clean environment and `check` reports 0 errors. Of 48 claims, 3 are reproduced, 1 is partially reproduced, 7 are not reproduced and 37 are blocked. I did not come across any earlier attempt's results.
 
-**1. Outcomes**
+## 1. Outcomes
 
 | Claim | Outcome |
 |---|---|
-| fig2-recorded-neurons (link) | not reproduced: 1515 / 0 / 885 / 633 units against 193 / 212 / 145 / 71 |
-| figs9-sustained-only-cs-shock | partially reproduced: the statistics hold, but the slow-reward group has 112 neurons against 96 |
-| fig2q-trajectories-diverge | reproduced (PCA fitted on paired mice only, the code's variant) |
-| figs8-single-trial-divergence | partially reproduced (paired half only) |
-| fig3h-cs-decoded-paired-only | not reproduced: Mann-Whitney p 0.015 to 0.065, needs < 0.01 |
-| figs13-imaging-mice-discriminate | reproduced (rests on an assumption) |
-| fig5j-drd2-cs-shock-responses | partially reproduced: the effect holds, but the ROI counts are 4x the paper's |
-| fig5h, fig5k (no-difference claims) | not reproduced, on uncurated ROIs |
-| fig5m-drd2-rich-clusters-cs-shock | not reproduced under all 8 readings |
-| figs15-no-context-encoding | not reproduced (rests on an assumption): Drd2 peak rate p = 0.042, and Drd2 mice do not freeze more in Context A |
-| figs5, figs10lm, fig3fg | blocked, metadata_insufficient (pose clock) |
-| 18 claims needing TS, CeA, unpaired mice, the GLM or the US session | blocked, data_missing |
-| 13 RNAscope and optogenetics claims | blocked, data_missing |
-| fig1b, fig1j, figs2 (snRNA-seq at GEO, R pipeline) | blocked, not_runnable |
+| fig2-recorded-neurons (link) | not reproduced: 112 paired ASt units in 10 mice can be analysed (paper 193 in 15); CeA 22 in 2 mice (paper 145 in 8); no TS units, no unpaired units |
+| figs9-sustained-only-cs-shock | reproduced under 7 of 8 readings; 112 neurons against the expected 96 ± 10 |
+| fig2q-trajectories-diverge | reproduced (distance during the cue 7.36, baseline maximum 2.87) |
+| fig3h-cs-decoded-paired-only | reproduced (p = 0.0087), but seed-sensitive: 4 of 5 seeds give p ≥ 0.026 |
+| figs8-single-trial-divergence | partially reproduced: holds only with iterations pooled; unpaired half not testable |
+| fig5j, fig5h, fig5k | not reproduced |
+| fig5m | not reproduced; assumed normalization (clipping instead passes under 1 of 4 readings) |
+| figs13 | not reproduced; assumed pixel scale (Drd2 paired p = 0.137) |
+| figs15 | not reproduced; assumptions (Drd2 freezing p = 0.062 under every reading) |
+| 17 ephys claims (fig2e, fig2o ×2, fig2p, figs7 ×4, fig3j to fig3m, figs5, figs10 ×4) | blocked, data_missing |
+| fig3fg, fig3h-behavior-not-decoded | blocked, metadata_insufficient (pose clock) |
+| figs14, figs14q | blocked, data_missing (no US session) |
+| fig1b, fig1j, figs2 (GEO, analysed in R) | blocked, not_runnable |
+| 13 RNAscope and optogenetic claims | blocked, data_missing |
 
-**2. Dataset, assumptions and questions**
+## 2. What was found about the dataset
 
-I pinned 0.261103.1719, the only published version; the draft has the same assets.
+**Critical:**
+- The pose in the 12 Open Ephys sessions is not on the clock of the trials and spikes. Body speed never peaks at the recorded shock times; the peak sits 7 to 112.5 s away, depending on the session.
+- The Open Ephys session of mouse 6197 is deposited twice, identically.
+- Imaging session J933 is deposited twice with identical fluorescence, but the timestamps differ by 19.9 to 69.3 s, and both copies are marked as corrected.
 
-- **Neuropixels files:** the 13 files have spikes but no trial events, no behavior and no region per unit. That leaves no unpaired ephys mouse and no TS units to analyse. The Open Ephys files don't state the group; I took their 12 mice as paired from the paper's mouse counts.
-- **Pose clock (rated critical):** in the Open Ephys files the poses are offset from the spike and trial clock by a different amount in each session, and nothing in the files says so. Two independent checks show it (nose position at port entry, and the speed jump at shock). The imaging files pass the same check.
-- **Uncurated imaging ROIs:** the files hold every CNMF-E ROI, 2.4 to 4 times the paper's curated neuron counts, with no record of which ROIs were kept.
-- **Duplicates (rated critical):** two recordings are deposited twice. The 6197 Open Ephys copies are identical. One of the two J933 imaging copies has port entries 236 s off.
-- **Missing data:** the paper says its data are in the dandiset, but the RNAscope, optogenetics and unpredicted-US session are not.
-- **Minor:** poses have no pixel scale, and the imaging frame rate differs from the Methods.
+**Major:**
+- The 13 Neuropixels files have no trials, events or pose. They hold all TS units, 9 of the paper's mice and every unpaired ephys mouse. Their units also carry no per-unit region.
+- The imaging ROIs are uncurated, about five times the paper's neuron counts. The mice per group are 14, 4, 12 and 3, against the paper's 10, 8, 9 and 6.
+- 12 of 26 paired imaging sessions show no movement at the shock time, so either no shock was given or the events or pose are off the clock. The data don't settle which.
+- There are no RNAscope, optogenetic or US sessions, although the paper says all raw and processed data are on DANDI.
 
-Assumptions:
-- The pixel scale comes from the 30 x 40 cm chamber in the Methods (figs13, figs15).
-- The haunch is taken as the "rear body centre" for darting.
+**Minor:** the pose has no pixel scale; one imaging session has uncorrected timing; one imaging file holds no imaging; the Open Ephys files don't say whether a mouse was paired or unpaired.
 
-Questions for the paper's authors are recorded as a `methods_unavailable` finding:
-- How were the Figure S9 slow-reward trials selected?
-- What does the Figure 5M "soft normalization" mean?
-- How is "total displacement of all body points" computed?
-- Is there a record of the curated imaging neurons, and of the Neuropixels regions and events?
+**Assumptions:**
+- Pixel scale: 40 cm over the extent of the body points. The results are robust to ×0.8 and ×1.2.
+- The Open Ephys mice are paired, by elimination against the paper's counts.
+- fig5m normalization: an ROI is scaled down so its largest |z| is 10.
+- figs8: 100 ms bins (0.5 s and 1 s give the same outcome).
 
-I asked a reader no questions.
+**Questions for the paper's authors** (one `methods_unavailable` finding):
+1. What is the "soft normalization" in Figure 5M?
+2. How were calcium peaks and spikes estimated in Figure S15?
+3. In Figure S8, is the Wilcoxon test over animals or iterations, and what bin size?
+4. Which mice and trials enter the over-2-s latency group in Figure S9?
 
-**3. Protocol gaps**
-1. Partial link. The protocol blocks claims that depend on a failed link, but tests them when the link "holds only in part". Here the link's own criterion fails while 10 of the 15 paired ASt mice are usable. I recorded the link as not reproduced and tested its dependents on that subset, saying so in the notes.
-2. A claim with one testable half (the paired part) and one untestable half (the unpaired part) has no outcome that fits. I used partially reproduced when the tested half held and not reproduced when it failed, and said in the notes that the untested half is unknown.
-3. The reader wrote a link claim, which the protocol gives to the author. I kept it as written.
-4. Severity: the table rates "deposited twice" as critical even when the file names make it plain. I followed the table.
-5. For data elsewhere that need software the locked environment can't install (snRNA-seq in R), the protocol doesn't say whether to fetch the data first. I listed the GEO files without fetching them and used not_runnable.
+**Questions to a reader:** none.
 
-**4. Runtime and failures**
+## 3. Protocol gaps
+1. Some claims cannot be tested in full because half their data is missing (the unpaired half of figs8). The protocol has no outcome for this. I used `partially_reproduced` for figs8 and said why in the notes. Where the untestable part decided the claim (figs5, figs10), I blocked it with `data_missing`.
+2. When a claim's expected counts cannot match because only part of the data is usable (figs9), it is unclear whether that alone fails the claim. I judged by the criterion's own "reproduced when" clause and reported the count mismatch.
+3. The duplicates fit the "deposited as two" example under `critical`, even the byte-identical 6197 copy, which is easy to spot. I rated them critical as the table says.
+4. A check cell that also shows a problem needs a `finding-` tag. I gave that cell both tags.
 
-The run took about 1 h 50 min (09:03 to 10:52 UTC); the notebook takes 18.8 min. The first imaging load failed on files that store `starting_time` and `rate` in place of timestamps; I fixed the helper. A first calcium baseline gave NaNs because imaged clips start about 9.6 s before the cue; I made the baseline use the bins that hold frames. One shell command that read a saved output file was denied by the permission system; I used the file-reading tool instead.
+## 4. Runtime and failures
+The notebooks take 195 s (electrophysiology) and 329 s (imaging), with peak memory under 2 GB. Nothing failed in the final run. During development I hit a name clash between the helper and Python's `ast` module (renamed to `astz.py`), and an imaging file without fluorescence and one whose pose has no timestamps. All were fixed.

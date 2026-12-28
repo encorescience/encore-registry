@@ -1,46 +1,42 @@
-# 001454 · verifier-1 · run 41505110200
+# patel-2026 · verifier-1 · run 48973752836
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null; wc -c *
+cd  ls -la; ls paper docs 2>/dev/null; find . -maxdepth 3 -type f | head -50
 ```
 
 ```
-Exit code 1
-total 316
-drwxr-xr-x 6 runner runner    4096 Nov  2 19:05 .
-drwxr-xr-x 7 runner runner    4096 Nov  2 19:05 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  2 18:55 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  2 18:55 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov  2 19:05 .claude
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.development
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.local
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.production
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.test
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .env.test.local
-drwx------ 2 runner runner    4096 Nov  2 19:05 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  2 18:55 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  2 18:55 .github
--rw-r--r-- 1 runner runner       0 Nov  2 19:05 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  2 18:55 .idea
-[... 40 more lines not kept]
+total 388
+drwxr-xr-x 6 runner runner    4096 Dec 12 12:44 .
+drwxr-xr-x 8 runner runner    4096 Dec 12 12:44 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 12:22 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 12:22 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 12 12:44 .claude
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .env.test.local
+drwx------ 2 runner runner    4096 Dec 12 12:44 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 12:22 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 12:22 .github
+-rw-r--r-- 1 runner runner       0 Dec 12 12:44 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 12:22 .idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 12 12:22 .mcp.json
+[... 56 more lines not kept]
 ```
-
-**Agent**
-
-Two notebooks. Let me read the claims file first.
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "10.1038-s41593-026-02413-x.yaml"
+ "file_path": "patel-2026.yaml"
 }
 ```
 
@@ -65,684 +61,567 @@ Two notebooks. Let me read the claims file first.
 18	#
 19	# Data the paper used, as it reports them. Adult C57BL/6J mice, males and females, group
 20	# housed 3 to 4 per cage, then socially isolated for 11 to 16 days.
-[... 868 more lines not kept]
+[... 838 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "10.1038-s41593-026-02413-x.yaml",
- "offset": 889,
- "limit": 480
+ "file_path": "patel.py"
 }
 ```
 
 ```
-889	  quote: >-
-890	    BLA–mPFC terminal stimulation increased alcohol drinking in ChR2-expressing males compared
-891	    with eYFP controls ( N = 6 male mice per group, two-way ANOVA, F (2, 20) = 4.7, * P = 0.02;
-892	    Tukey’s multiple comparisons test).
-893	  statistics:
-894	  - test: two-way ANOVA, Tukey post hoc (effect not named)
-895	    statistic: F(2, 20) = 4.7
-896	    p: 0.02
-897	    n: 6 ChR2 and 6 eYFP male mice
-898	  criterion: >-
-899	    Alcohol licks per session for baseline, stimulation and recovery sessions (Methods,
-900	    Optogenetic stimulation during 2BC drinking). Two-way ANOVA group by session, session
-901	    repeated (df 20 = 2 times 10). The legend does not say which effect F(2, 20) is; both the
-902	    session main effect and the group by session interaction have these df, so both are
-903	    readings. Baseline is not defined; readings the last baseline session and the mean of the
-904	    last 3 baseline days (Methods, 2BC drinking). Reproduced when, under every reading, the
-905	    effect has p < 0.05, Tukey shows ChR2 stimulation above ChR2 baseline, and ChR2 recovery is
-906	    not above baseline at p < 0.05; methods_underspecified when readings disagree.
-907	- id: fig4cd-chr2-no-sucrose-water-effect
-908	  statement: BLA-mPFC terminal stimulation does not change sucrose or water drinking.
-[... 458 more lines not kept]
+1	"""Loading and measures for Patel, Kim et al. (2026) on dandiset 001454.
+2	
+3	Where each parameter comes from:
+4	
+5	- Lick bouts (`bouts`): two or more consecutive licks within 1 s, onset at the
+6	  first lick (Methods, Lick microstructure analysis; claims file M1). Bout end
+7	  is the last lick of the bout (claims file M1, a standard choice).
+8	- Bouts for calcium analyses (`separated`): bouts separated by 3 s or more
+9	  (Methods, Lick microstructure analysis; claims file M2). Reading "gap" counts
+10	  the gap from the last lick of the previous bout to the onset, reading
+11	  "onset" from onset to onset (M2).
+12	- Mice with fewer than 50 licks at the alcohol bottle are excluded from
+13	  calcium analyses (Methods, 2BC drinking; claims file M2).
+14	- Z-score (`zscore_snippets`): z = (F(t) - F_m)/s.d. over a 3-s pre-bout
+15	  baseline (Methods, Population-level mean response calculation; claims file
+16	  M3), on the CNMF-E trace the files hold. A neuron's scalar response is its
+17	  mean z from bout onset to 3 s (M3). Matching of bout counts across
+18	  conditions: reading "random" (bouts drawn at random) or "first" (M3).
+19	- Responsive neurons: mean z at least +1.98 (excited) or at most -1.98
+20	  (inhibited) (Methods; claims file M4); the Wilcoxon reading is a variant.
+[... 417 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "patel-2026.yaml",
+ "offset": 858,
+ "limit": 520
+}
+```
+
+```
+858	    BLA-mPFC alcohol responses correlate with alcohol bout number in lower-ranked (Ranks 3-4)
+859	    males ( d ; Pearson correlation, r 2 = 0.94, Bonferroni adjusted * p = 0.01) but not
+860	    higher-ranked (Ranks 1-2) males ( c ; r 2 = 0.42, Bonferroni adjusted p = 1).
+861	  statistics:
+862	  - about: ranks 3 and 4
+863	    test: Pearson correlation
+864	    statistic: r2 = 0.94
+865	    p: 0.01
+866	    corrected: Bonferroni
+867	  - about: ranks 1 and 2
+868	    test: Pearson correlation
+869	    statistic: r2 = 0.42
+870	    p: 1
+871	    corrected: Bonferroni
+872	  expected:
+873	  - quantity: r squared, ranks 3 and 4
+874	    value: 0.94
+875	    tolerance: 0.094
+876	  - quantity: r squared, ranks 1 and 2
+877	    value: 0.42
+[... 489 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -c "^- id:" 10.1038-s41593-026-02413-x.yaml; python3 - <<'EOF'
+cd  python3 -c "
 import json
-for nb in ['ephys_patel_2026.ipynb','imaging_patel_2026.ipynb']:
-    d=json.load(open(nb))
-    out=open('/tmp/claude/'+nb+'.txt','w') if False else None
-    import os
-    p=os.environ.get('TMPDIR','/tmp')+'/'+nb+'.txt'
-    with open(p,'w') as f:
-        for i,c in enumerate(d['cells']):
-            f.write(f"\n===== CELL {i} [{c['cell_type']}] =====\n")
-            f.write(''.join(c['source'])+'\n')
-            for o in c.get('outputs',[]):
-                if 'text' in o: f.write('--- out:\n'+''.join(o['text']))
-                elif 'data' in o:
-                    t=o['data'].get('text/plain')
-                    if t: f.write('--- data:\n'+''.join(t)+'\n')
-                elif o.get('output_type')=='error': f.write('--- ERROR: '+o['ename']+' '+o['evalue']+'\n')
-    print(p, len(d['cells']))
-EOF
+nb=json.load(open('reproduce_patel_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(f'=== [{i}] {c[\"cell_type\"]}')
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print('--OUT--'); print(''.join(o['text'])[:6000])
+        elif 'data' in o:
+            d=o['data']
+            if 'text/plain' in d: print('--OUT--'); print(''.join(d['text/plain'])[:6000])
+        if o.get('output_type')=='error': print('--ERR--', o.get('ename'), o.get('evalue'))
+" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt; grep -c '^=== ' $TMPDIR/nb.txt
 ```
 
 ```
-61
-/tmp/claude-1001/ephys_patel_2026.ipynb.txt 25
-/tmp/claude-1001/imaging_patel_2026.ipynb.txt 56
+1710 /tmp/claude-1001/nb.txt
+89
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/ephys_patel_2026.ipynb.txt"
+ "file_path": "/tmp/claude-1001/nb.txt"
 }
 ```
 
 ```
-1	
-2	===== CELL 0 [markdown] =====
-3	# Patel, Kim et al. (2026) from dandiset 001454: patch clamp
-4	
-5	Paper. Patel RR, Kim KN, Patarino M, et al. (2026). Social isolation recruits
-6	amygdala–medial prefrontal cortex projections to escalate alcohol drinking in male mice.
-7	*Nature Neuroscience*. [doi:10.1038/s41593-026-02413-x](https://doi.org/10.1038/s41593-026-02413-x).
-8	The claims file was written from the version of record (PMC13633117), its figure legends,
-9	Extended Data legends, Methods and reporting summary; Supplementary Tables 1 and 2 were not in the
-10	text read.
-11	
-12	Dandiset. [DANDI:001454](https://dandiarchive.org/dandiset/001454/0.260911.2319), version
-13	0.260911.2319. The paper cites the dandiset without a version ("Unprocessed data are available via
-14	the DANDI Archive at https://dandiarchive.org/dandiset/001454"). This is the only published
-15	version, and its release notes say it holds "all recordings and imaging data used in the Nature
-16	Neuroscience publication". The draft has the same 359 assets and size; it is not pinned because it
-17	can change.
-18	
-19	This notebook tests the patch-clamp claims (Figure 2, Extended Data Figs. 2 and 3, Supplementary
-20	Table 1). The imaging claims are in `imaging_patel_2026.ipynb`. No random numbers are drawn here.
-[... 601 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "patel2026.py"
-}
-```
-
-```
-1	"""Loading and measures for dandiset 001454 (Patel, Kim et al. 2026, Nature Neuroscience,
-2	doi:10.1038/s41593-026-02413-x).
+1	=== [0] markdown
+2	# Reproducing Patel, Kim et al. (2026) from dandiset 001454
 3	
-4	The dandiset holds three kinds of NWB file, all streamed from the archive at the pinned
-5	version; nothing is written to disk.
+4	Paper: Patel, Kim et al., "Social isolation recruits amygdala–medial prefrontal cortex projections to escalate
+5	alcohol drinking in male mice", Nature Neuroscience (2026), doi:10.1038/s41593-026-02413-x.
 6	
-7	- `*_icephys.nwb`: one BLA neuron per file, whole-cell current clamp at 10 kHz, one 2-s sweep
-8	  per current step. The electrode description says whether the cell was a BLA-mPFC projector
-9	  ("targeting BLA to mPFC projections") or a nonspecific neighbour ("targeting
-10	  Non-specific_BLA"); the session description gives the housing; the subject description gives
-11	  the rank where there is one.
-12	- `*_behavior+image+ophys.nwb` (cohorts 9, 10, 13b and 16): cued two-bottle choice sessions,
-13	  CNMF-E traces at 10 Hz (`RoiResponseSeries`, every ROI, not the paper's curated neurons), lick
-14	  onset and offset times of the two bottles, and the cue times with the trial type (1 forced
-15	  water, 2 forced alcohol or sucrose, 3 choice without light, 4 choice with light).
-16	- `*_image+ophys.nwb` (sub-M1-1 to sub-M2-3): resident-juvenile intruder sessions, CNMF-E traces
-17	  only.
-18	
-19	Where the parameters come from (claim criteria cite the paper; the claims file's shared methods
-20	are named M1 to M8):
-[... 528 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 1,400p $TMPDIR/imaging_patel_2026.ipynb.txt
-```
-
-```
-<persisted-output>
-Output too large (33.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/db8ebac9-45e9-443b-a123-336660a5dc83/tool-results/b81gej2tm.txt
-
-Preview (first 2KB):
-===== CELL 0 [markdown] =====
-# Patel, Kim et al. (2026) from dandiset 001454: calcium imaging in the cued two-bottle choice
-
-Paper. Patel RR, Kim KN, Patarino M, et al. (2026). Social isolation recruits
-amygdala–medial prefrontal cortex projections to escalate alcohol drinking in male mice.
-*Nature Neuroscience*. [doi:10.1038/s41593-026-02413-x](https://doi.org/10.1038/s41593-026-02413-x).
-The claims file was written from the version of record (PMC13633117), its legends, Methods and
-reporting summary.
-
-Dandiset. [DANDI:001454](https://dandiarchive.org/dandiset/001454/0.260911.2319), version
-0.260911.2319, the only published version (the paper cites the dandiset without a version; the
-release notes say this version holds all data used in the publication; the draft has the same
-assets but can change).
-
-This notebook tests the imaging claims of the cued two-bottle choice (Figs. 3, 5 and 6, Extended
-Data Figs. 5, 6 and 8). The patch-clamp claims are in `ephys_patel_2026.ipynb`, with the full
-[... 20 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/imaging_patel_2026.ipynb.txt",
- "limit": 330
-}
-```
-
-```
-1	
-2	===== CELL 0 [markdown] =====
-3	# Patel, Kim et al. (2026) from dandiset 001454: calcium imaging in the cued two-bottle choice
-4	
-5	Paper. Patel RR, Kim KN, Patarino M, et al. (2026). Social isolation recruits
-6	amygdala–medial prefrontal cortex projections to escalate alcohol drinking in male mice.
-7	*Nature Neuroscience*. [doi:10.1038/s41593-026-02413-x](https://doi.org/10.1038/s41593-026-02413-x).
-8	The claims file was written from the version of record (PMC13633117), its legends, Methods and
-9	reporting summary.
+7	Dataset: [DANDI:001454](https://dandiarchive.org/dandiset/001454/0.260911.2319), version 0.260911.2319.
+8	The paper cites the dandiset without a version. This is the only published version, and the newest; the
+9	draft differs from it only by uploads after publication, so the published version is pinned.
 10	
-11	Dandiset. [DANDI:001454](https://dandiarchive.org/dandiset/001454/0.260911.2319), version
-12	0.260911.2319, the only published version (the paper cites the dandiset without a version; the
-13	release notes say this version holds all data used in the publication; the draft has the same
-14	assets but can change).
-15	
-16	This notebook tests the imaging claims of the cued two-bottle choice (Figs. 3, 5 and 6, Extended
-17	Data Figs. 5, 6 and 8). The patch-clamp claims are in `ephys_patel_2026.ipynb`, with the full
-18	table of blocked claims. Each claim's section seeds its own generator.
-19	
-20	| Claim | Status |
-[... 310 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/imaging_patel_2026.ipynb.txt",
- "offset": 330,
- "limit": 300
-}
-```
-
-```
-330	52  Cohort9-M5-3_ses-20220123T163320_behavior     23  1.774  1.543       2.0     True
-331	sessions where alignment is shown: 40 of 53
-332	traces of the pair with the licks of Cohort16-M1-4: 0.339 at the true onsets, 0.191 shifted
-333	traces of the pair with the licks of Cohort16-M2-1: 0.239 at the true onsets, 0.163 shifted
-334	traces of the pair with the licks of Cohort16-M3-3: 0.374 at the true onsets, 0.200 shifted
-335	traces of the pair with the licks of Cohort16-M3-4: 0.198 at the true onsets, 0.166 shifted
-336	traces of the pair with the licks of Cohort13b-M2-2_ses-20230218: 0.437 at the true onsets, 0.306 shifted
-337	traces of the pair with the licks of Cohort13b-M3-2_ses-20230126: 0.215 at the true onsets, 0.167 shifted
-338	
-339	===== CELL 7 [markdown] =====
-340	The traces of each identical pair follow the licks of one member: cohort 16 M1-4 (0.339 against
-341	0.191 shifted) and M3-3, and cohort 13b M2-2's isolation sucrose session. The other member's file
-342	(cohort 16 M2-1 and M3-4, and cohort 13b M3-2's isolation sucrose session) carries another
-343	mouse's imaging and is left out. The clock is shown for the sessions marked aligned above; the
-344	others have few bouts or no peak near lag 0, and are named in the summary.
-345	
-346	===== CELL 8 [code] =====
-347	EXCLUDE = ("Cohort16-M2-1_ses", "Cohort16-M3-4_ses", "Cohort13b-M3-2_ses-20230126")
-348	SS = [s for s in S if not any(e in s["path"] for e in EXCLUDE)]
-349	NS = [s for s in SS if s["cohort"] in ("Cohort9", "Cohort10")]
-[... 280 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/imaging_patel_2026.ipynb.txt",
- "offset": 630,
- "limit": 400
-}
-```
-
-```
-630	alcohol and five of water. The counts per mouse:
-631	
-632	===== CELL 19 [code] =====
-633	DC = []
-634	for lab, grp in (("nonspecific", NS), ("BLA-mPFC", PR)):
-635	    for s in grp:
-636	        b = P.decoding_bouts(s)
-637	        DC.append(dict(population=lab, mouse=s["subject"], alcohol=int((b.liquid == "reward").sum()), water=int((b.liquid == "water").sum())))
-638	DC = pd.DataFrame(DC)
-639	DC["usable"] = (DC.alcohol >= 5) & (DC.water >= 5)
-640	print(DC.to_string(index=False))
-641	print(DC.groupby("population").usable.sum().to_dict(), "mice have five or more bouts of each class")
-642	--- out:
-643	 population         mouse  alcohol  water  usable
-644	nonspecific Cohort10-M2-1        4      2   False
-645	nonspecific Cohort10-M2-2       20      1   False
-646	nonspecific Cohort10-M5-1        5      6    True
-647	nonspecific Cohort10-M5-2        7      0   False
-648	nonspecific  Cohort9-M4-1        5      2   False
-649	nonspecific  Cohort9-M4-2        6      0   False
-[... 380 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/imaging_patel_2026.ipynb.txt",
- "offset": 1029,
- "limit": 400
-}
-```
-
-```
-1029	Criterion: per mouse, the percentage of its neurons inhibited (and excited) per M4 on stimulated
-1030	and nonstimulated trials, group-housed, paired over mice; reproduced when the inhibited proportion
-1031	falls with p < 0.05 and the excited proportion does not change at p < 0.05, under both sidedness
-1032	readings.
-1033	
-1034	===== CELL 41 [code] =====
-1035	FIG6DE = proportion_test(MP_A_GH, "reward", 62, "alcohol GH")
-1036	--- out:
-1037	alcohol GH, all sessions, bouts random, exc: 5 mice; nonstim 12.1%, stim 10.6%, t(4) = -1.18, two-sided p = 0.303, one-sided (stim lower) p = 0.151
-1038	alcohol GH, all sessions, bouts random, inh: 5 mice; nonstim 10.1%, stim 9.2%, t(4) = -1.36, two-sided p = 0.245, one-sided (stim lower) p = 0.123
-1039	         mouse   n  exc_stim  exc_nostim  inh_stim  inh_nostim
-1040	Cohort13b-M1-2  77      14.3        19.5      14.3        13.0
-1041	Cohort13b-M1-3 126       1.6         2.4       1.6         3.2
-1042	Cohort13b-M2-3 124       6.5         4.0       1.6         1.6
-1043	Cohort13b-M3-1 193      21.2        23.8      23.8        25.9
-1044	Cohort13b-M3-2  85       9.4        10.6       4.7         7.1
-1045	alcohol GH, all sessions, bouts first, exc: 5 mice; nonstim 10.8%, stim 10.6%, t(4) = -0.17, two-sided p = 0.872, one-sided (stim lower) p = 0.436
-1046	alcohol GH, all sessions, bouts first, inh: 5 mice; nonstim 12.1%, stim 9.2%, t(4) = -0.79, two-sided p = 0.472, one-sided (stim lower) p = 0.236
-1047	--- out:
-1048	   reading a over 20 further random draws, two-sided p: exc median 0.583, p < 0.05 in 5%; inh median 0.538, p < 0.05 in 0%
-[... 221 more lines not kept]
+11	Claims: `claims/patel-2026.yaml`, written from the version of record (main text, legends, Extended Data
+12	legends, Methods and the reporting summary). Methods not in the claims file are taken from the paper and
+13	cited where they are used (`patel.py` docstring and the claim sections).
+14	
+15	What the dandiset holds, as this notebook finds it: the cued two-bottle-choice imaging of BLA (21 mice) and of
+16	mPFC with BLA-mPFC stimulation (9 mice, before and during isolation, alcohol and sucrose), the
+17	resident-juvenile intruder imaging of mPFC (6 mice, 4 sessions) without any behaviour annotation, behaviour
+18	videos, and 205 whole-cell current-clamp recordings. It holds no home-cage 2BC licks, social ranks of imaged
+19	mice, blood alcohol, optogenetic behaviour, pose tracking or cell co-registration.
+20	
+[... 568 more lines not kept]
 ```
 
 **Agent**
 
-Ephys and imaging notebooks read. Now checking the archive for the claims the notebooks treat as blocked.
+I've read the claims file, the helper module, and the first part of the notebook; now reading the rest of it.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 589,
+ "limit": 560
+}
+```
+
+```
+589	for k, thr in enumerate(["sp0", "sp20"]):
+590	    ax[k].plot(np.arange(0, 520, 20), R2C[thr]["mean_hi"], label="isolated"); ax[k].plot(np.arange(0, 520, 20), R2C[thr]["mean_lo"], label="group")
+591	    ax[k].set_title(f"male BLA-mPFC, {thr}"); ax[k].set_xlabel("pA"); ax[k].legend()
+592	plt.show()
+593	print("plotted ranges:", {thr: (round(min(R2C[thr]['mean_hi'].min(), R2C[thr]['mean_lo'].min()), 2), round(max(R2C[thr]['mean_hi'].max(), R2C[thr]['mean_lo'].max()), 2)) for thr in R2C})
+594	--OUT--
+595	all cells, spikes sp0: n 29 vs 37 | interaction F(25, 1600) = 4.65, p = 3.6e-13 | steps higher 17/26, lower 6/26 | min Sidak p 0.018 at [120, 140, 160, 180] pA
+596	all cells, spikes sp20: n 29 vs 37 | interaction F(25, 1600) = 6.88, p = 1.7e-22 | steps higher 15/26, lower 8/26 | min Sidak p 0.018 at [120, 140, 160, 180] pA
+597	variant, 2022 group-housed cells, sp0: n 29 vs 21 | interaction F(25, 1200) = 4.70, p = 3.3e-13 | steps higher 14/26, lower 9/26 | min Sidak p 0.116 at [] pA
+598	variant, 2022 group-housed cells, sp20: n 29 vs 21 | interaction F(25, 1200) = 4.98, p = 2.6e-14 | steps higher 13/26, lower 10/26 | min Sidak p 0.116 at [] pA
+599	by mouse, mean spikes over 0-500 pA: {('group', 'M2.1_male_2022-07-29'): 8.3, ('group', 'M2.2_male_2022-07-30'): 7.0, ('group', 'M3.1_male_2022-06-30'): 4.7, ('group', 'M3.1_male_2024-07-18'): 5.9, ('group', 'M3.1_male_2024-07-19'): 5.2, ('group', 'M3.2_male_2022-07-01'): 7.4, ('group', 'M4.1_male_2024-07-16'): 6.6, ('group', 'M4.2_male_2024-07-17'): 6.1, ('group', 'M4.3_male_2024-07-17'): 5.7, ('group', 'M5.1_male_2022-08-01'): 10.2, ('group', 'M5.2_male_2022-08-03'): 4.3, ('group', 'M5.3_male_2022-08-03'): 8.8, ('isolated', 'M1.1_male_2022-07-04'): 7.2, ('isolated', 'M1.2_male_2022-07-06'): 7.3, ('isolated', 'M1.3_male_2022-07-09'): 2.3, ('isolated', 'M4.1_male_2022-07-13'): 9.2, ('isolated', 'M4.2_male_2022-07-15'): 10.1, ('isolated', 'M4.3_male_2022-07-17'): 5.9, ('isolated', 'M6.1_male_2022-07-25'): 6.5, ('isolated', 'M
+[... 549 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1148,
+ "limit": 570
+}
+```
+
+```
+1148	
+1149	A claim of absence: alcohol bouts (M1) of the 11 BLA-mPFC mice, mean bout duration (first to last lick) against
+1150	the number of bouts, Pearson p < 0.05. Licks need no traces, so all 11 cohort-16 mice are used.
+1151	=== [61] code
+1152	idx = list(S.index[S.population == "BLA-mPFC"])
+1153	d = pd.DataFrame({"subject": S.subject[idx].values,
+1154	                  "duration": [float((M[i]["bouts"].query("liquid == 'alc'").end - M[i]["bouts"].query("liquid == 'alc'").onset).mean()) for i in idx],
+1155	                  "bouts": [int((M[i]["bouts"].liquid == "alc").sum()) for i in idx]})
+1156	print(d.round(2).to_string())
+1157	r, pv = stats.pearsonr(d.bouts, d.duration)
+1158	print(f"n {len(d)}, r = {r:.3f}, r2 = {r * r:.3f}, p = {pv:.3g}")
+1159	dd = d[d.subject.isin(S.subject[BLA["BLA-mPFC"]])]
+1160	r, pv = stats.pearsonr(dd.bouts, dd.duration); print(f"variant, the {len(dd)} mice used for imaging: r = {r:.3f}, p = {pv:.3g}")
+1161	--OUT--
+1162	          subject  duration  bouts
+1163	0   Cohort16-M1-2      0.87     26
+1164	1   Cohort16-M1-3      2.47     46
+1165	2   Cohort16-M1-4      0.87      8
+1166	3   Cohort16-M2-1      1.74     32
+1167	4   Cohort16-M2-2      3.16      9
+[... 544 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; python3 - <<'EOF'
-import requests, collections, re
-url="https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/assets/?page_size=1000"
-rows=[]
-while url:
-    p=requests.get(url,timeout=60).json(); rows+=p['results']; url=p.get('next')
-print(len(rows))
-import json; json.dump(rows,open('assets.json','w'))
-kinds=collections.Counter()
-for a in rows:
-    path=a['path']
-    if not path.endswith('icephys.nwb'): print(path, a['size'])
-EOF
+cd  grep -c '^- id:' patel-2026.yaml; grep '^- id:' patel-2026.yaml | nl | tr -s ' ' ; python3 -c "
+import json
+nb=json.load(open('reproduce_patel_2026.ipynb'))
+for i in [6,17]:
+    c=nb['cells'][i]
+    for o in c['outputs']:
+        t=''.join(o.get('text',''))
+        print(t[5500:] if i==6 else t[-1500:])
+print(nb['metadata'])
+"
+```
+
+```
+61
+ 1	- id: fig1c-isolation-alcohol-sex-opposite
+ 2	- id: fig1-threeway-sex-liquid-housing
+ 3	- id: fig1d-male-escalation-time-course
+ 4	- id: fig1e-water-sex-not-housing
+ 5	- id: ed1c-rank-alcohol-males
+ 6	- id: ed1d-rank-water-none
+ 7	- id: ed1e-rank-alcohol-isolation
+ 8	- id: ed1g-subordinate-licks-per-bout
+ 9	- id: ed1i-dominant-bout-number
+ 10	- id: ed1l-rank-alcohol-females
+ 11	- id: ed1n-sex-alcohol-water
+ 12	- id: ed1r-licks-blood-alcohol
+ 13	- id: fig2c-male-blampfc-excitability-up
+ 14	- id: fig2d-female-blampfc-excitability-down
+ 15	- id: fig2e-female-higher-baseline-excitability
+ 16	- id: fig2-threeway-sex-current-housing
+ 17	- id: supt1-male-input-resistance-up
+ 18	- id: supt1-female-input-resistance-threshold
+ 19	- id: ed2e-nonspecific-bla-excitability
+[... 125 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/assets/?page_size=1000" -o assets.json && python3 -c "
+import json,collections
+a=json.load(open('assets.json'))
+print(a['count'], a['next'])
+paths=[x['path'] for x in a['results']]
+img=[p for p in paths if p.endswith('behavior+image+ophys.nwb')]
+soc=[p for p in paths if p.endswith('_image+ophys.nwb') and 'behavior' not in p]
+mp4=[p for p in paths if p.endswith('.mp4')]
+print('\n'.join(sorted(img)))
+print('---soc'); print('\n'.join(sorted(soc)))
+print('---mp4 by dir'); print(collections.Counter(p.split('/')[0] for p in mp4))
+print('\n'.join(sorted(mp4)[:15]))
+"
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python3 -c "
+import json
+a=json.load(open('assets.json'))['results']
+d={x['path']:x for x in a}
+import urllib.request
+def md(p):
+    aid=d[p]['asset_id']
+    return json.load(urllib.request.urlopen(f'https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/assets/{aid}/'))
+m=md('sub-Cohort16-M1-2/sub-Cohort16-M1-2_ses-20230323T115428_behavior+image+ophys.nwb')
+print(json.dumps({k:m[k] for k in m if k in ('wasAttributedTo','wasGeneratedBy','variableMeasured','measurementTechnique','approach')},indent=0)[:3000])
+ic=[p for p in d if 'icephys' in p and 'female_2024-09-03' in p]
+print(ic)
+for p in ic[:2]:
+    m=md(p); print(p, d[p]['size']); print(json.dumps({k:m[k] for k in m if k in ('wasAttributedTo','variableMeasured','wasGeneratedBy')})[:1500])
+"
+```
+
+```
+{
+"approach": [
+{
+"name": "microscopy approach; cell population imaging",
+"schemaKey": "ApproachType"
+},
+{
+"name": "behavioral approach",
+"schemaKey": "ApproachType"
+}
+],
+"wasGeneratedBy": [
+{
+"name": "Acquisition session",
+"endDate": "2023-03-23T13:02:02.300000-07:00",
+"schemaKey": "Session",
+"startDate": "2023-03-23T11:54:28-07:00",
+"description": "Pre-social isolation - 15% alcohol//water"
+},
+{
+[... 89 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python3 -c "
+import json,collections
+a=json.load(open('assets.json'))['results']
+ic=[x for x in a if 'icephys' in x['path']]
+print(len(ic)); 
+for x in ic:
+    if 'female' in x['path'] and ('2024-09' in x['path'] or '2025' in x['path']): print(x['path'], x['size'])
+print(collections.Counter(x['path'].split('/')[0] for x in ic).most_common(60))
+"
+```
+
+```
+205
+sub-2631-J8-1-female-2025-03-31/sub-2631-J8-1-female-2025-03-31_ses-20250331_obj-v1v2ml_icephys.nwb 4283632
+sub-2631-J8-1-female-2025-03-31/sub-2631-J8-1-female-2025-03-31_ses-20250331_obj-f2ayok_icephys.nwb 4286745
+sub-2631-J8-1-female-2025-03-31/sub-2631-J8-1-female-2025-03-31_ses-20250331_obj-ckkjba_icephys.nwb 4283718
+sub-2631-J8-1-female-2025-03-31/sub-2631-J8-1-female-2025-03-31_ses-20250331_obj-euj2fr_icephys.nwb 4320898
+sub-2631-I8-3-female-2025-03-27/sub-2631-I8-3-female-2025-03-27_ses-20250327_icephys.nwb 4344173
+sub-2631-J8-3-female-2025-04-01/sub-2631-J8-3-female-2025-04-01_ses-20250401_obj-2zckvj_icephys.nwb 4338738
+sub-2631-J9-female-2025-03-28/sub-2631-J9-female-2025-03-28_ses-20250328_obj-1icnpop_icephys.nwb 4306839
+sub-2631-J8-3-female-2025-04-01/sub-2631-J8-3-female-2025-04-01_ses-20250401_obj-p4b0wy_icephys.nwb 4365532
+sub-2631-J9-female-2025-03-28/sub-2631-J9-female-2025-03-28_ses-20250328_obj-1uslifc_icephys.nwb 4330765
+sub-2631-J9-female-2025-03-28/sub-2631-J9-female-2025-03-28_ses-20250328_obj-4pwns7_icephys.nwb 4319929
+sub-2631-K8-1-female-2025-04-02/sub-2631-K8-1-female-2025-04-02_ses-20250402_obj-11i5jek_icephys.nwb 4354832
+sub-2631-K8-1-female-2025-04-02/sub-2631-K8-1-female-2025-04-02_ses-20250402_obj-17bj2ne_icephys.nwb 4353423
+sub-2631-K8-1-female-2025-04-02/sub-2631-K8-1-female-2025-04-02_ses-20250402_obj-6w0mex_icephys.nwb 4374566
+sub-2631-K8-1-female-2025-04-02/sub-2631-K8-1-female-2025-04-02_ses-20250402_obj-95oj92_icephys.nwb 4352237
+sub-2631-K8-3-female-2025-04-03/sub-2631-K8-3-female-2025-04-03_ses-20250403_icephys.nwb 4351711
+sub-M3-1-female-2024-09-03/sub-M3-1-female-2024-09-03_ses-20240903_obj-nb0lo8_icephys.nwb 31599916
+sub-M3-1-female-2024-09-03/sub-M3-1-female-2024-09-03_ses-20240903_obj-1y84wnt_icephys.nwb 31598075
+sub-M3-1-female-2024-09-03/sub-M3-1-female-2024-09-03_ses-20240903_obj-sk3x9d_icephys.nwb 31564357
+sub-M3-1-female-2024-09-03/sub-M3-1-female-2024-09-03_ses-20240903_obj-yuwp7z_icephys.nwb 31563333
+[... 9 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python3 -c "
+import json,collections,re
+import numpy as np
+a=json.load(open('assets.json'))['results']
+ic=[x for x in a if 'icephys' in x['path']]
+g=collections.defaultdict(list)
+for x in ic:
+    s=x['path'].split('/')[0]
+    yr=re.search(r'(20\d\d)-\d\d',s).group(1); sex='F' if 'female' in s else 'M'
+    g[(yr,sex)].append(x['size']/1e6)
+for k,v in sorted(g.items()): print(k, len(v), np.round(np.percentile(v,[0,50,100]),1))
+for x in ic:
+    if x['size']>2e7: print(x['path'].split('/')[0], round(x['size']/1e6,1))
+"
 ```
 
 ```
 Exit code 1
 Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ModuleNotFoundError: No module named 'requests'
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-import urllib.request, json
-url="https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/assets/?page_size=1000"
-rows=[]
-while url:
-    p=json.load(urllib.request.urlopen(url,timeout=60)); rows+=p['results']; url=p.get('next')
-print(len(rows))
-json.dump(rows,open('assets.json','w'))
-for a in rows:
-    if not a['path'].endswith('icephys.nwb') and 'behavior+image+ophys' not in a['path']: print(a['path'], a['size'])
-EOF
-```
-
-```
-359
-sub-M1-1/sub-M1-1_ses-20221017T145811_image+ophys/722bc20b-240c-49e2-9d52-43a2423d08d7_external_file_0.mp4 88802641
-sub-M1-1/sub-M1-1_ses-20221018T154838_image+ophys/e4294eec-d0d5-4a28-81bc-135578d96e1e_external_file_0.mp4 64849798
-sub-M1-1/sub-M1-1_ses-20221031T143519_image+ophys/2380bf44-4163-4434-b14a-89b9f0cbd55c_external_file_0.mp4 72662284
-sub-M1-1/sub-M1-1_ses-20221101T133149_image+ophys/8d2d1493-08b1-49a4-b2e4-9f0835ce09c6_external_file_0.mp4 68779456
-sub-M1-2/sub-M1-2_ses-20221017T152528_image+ophys/59f8b3ff-9829-429d-9b13-4ef9dd0446f4_external_file_0.mp4 92333213
-sub-M1-2/sub-M1-2_ses-20221018T161117_image+ophys/d8c352df-1cf5-44b4-b6db-76cb9247e4cc_external_file_0.mp4 66029023
-sub-M1-2/sub-M1-2_ses-20221031T135545_image+ophys/001b9a1a-c7b7-4b0e-a11c-6ea29eb8e3cf_external_file_0.mp4 69145557
-sub-M1-2/sub-M1-2_ses-20221101T135545_image+ophys/3d920e17-12c2-4896-aa65-4f13dc638672_external_file_0.mp4 72448876
-sub-M1-3/sub-M1-3_ses-20221017T154816_image+ophys/d7301cb2-286a-4b41-bc8a-721c0f7a5b21_external_file_0.mp4 82378680
-sub-M1-3/sub-M1-3_ses-20221018T175241_image+ophys/2a98629a-7c43-4aa0-addf-6a9f53edcc3b_external_file_0.mp4 63220353
-sub-M1-3/sub-M1-3_ses-20221031T152334_image+ophys/b0eb8a42-1c88-4c1e-9915-e57538eff4a1_external_file_0.mp4 73080362
-sub-M1-3/sub-M1-3_ses-20221101T141533_image+ophys/9ad286ea-b5f7-4901-81a3-fb5480c50719_external_file_0.mp4 71817349
-sub-M2-1/sub-M2-1_ses-20221017T160838_image+ophys/94137f1d-1f7b-4ab6-b330-b27f59bbd1cb_external_file_0.mp4 80974728
-sub-M2-1/sub-M2-1_ses-20221018T163223_image+ophys/d9d70871-9516-40d1-90cb-43b6f252d0ed_external_file_0.mp4 65930847
-sub-M2-1/sub-M2-1_ses-20221031T154410_image+ophys/5c9221f1-2476-4bd0-bae9-0a85111321d1_external_file_0.mp4 73265646
-sub-M2-1/sub-M2-1_ses-20221101T143524_image+ophys/aa624575-1303-4752-8006-85c1f16c4153_external_file_0.mp4 69968490
-sub-M2-2/sub-M2-2_ses-20221017T163052_image+ophys/0a0624ac-1353-465f-b8d0-a61ef0314b17_external_file_0.mp4 78430053
-sub-M2-2/sub-M2-2_ses-20
-[... 31 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-import urllib.request, json
-rows=json.load(open('assets.json'))
-def meta(path):
-    a=[r for r in rows if r['path']==path][0]
-    return json.load(urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/assets/{a['asset_id']}/",timeout=60))
-m=meta('sub-M1-1/sub-M1-1_ses-20221017T145811_image+ophys.nwb')
-for k in ('variableMeasured','measurementTechnique','wasGeneratedBy','description','about'):
-    print(k, json.dumps(m.get(k),indent=0)[:1500])
-# video counts
-import collections
-print(collections.Counter(r['path'].split('/')[-1].split('_')[-1] if r['path'].endswith('.mp4') else r['path'].rsplit('_',1)[-1] for r in rows))
-mp4=[r['path'] for r in rows if r['path'].endswith('.mp4')]
-print(collections.Counter(p.split('/')[1].split('_')[-1] for p in mp4))
-print([p for p in mp4 if 'behavior' in p][:5])
-EOF
-```
-
-```
-variableMeasured [
-{
-"value": "PlaneSegmentation",
-"schemaKey": "PropertyValue"
-},
-{
-"value": "OpticalChannel",
-"schemaKey": "PropertyValue"
-},
-{
-"value": "OnePhotonSeries",
-"schemaKey": "PropertyValue"
-},
-{
-"value": "ProcessingModule",
-"schemaKey": "PropertyValue"
-},
-{
-"value": "ImagingPlane",
-"schemaKey": "PropertyValue"
-[... 48 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python3 -c "import h5py, remfile; print('ok')" 2>&1; python3 -c "import fsspec; print('fsspec')" 2>&1 | tail -1
-```
-
-```
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import h5py, remfile; print('ok')
-    ^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'h5py'
-ModuleNotFoundError: No module named 'fsspec'
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python3 - <<'EOF'
-import urllib.request, json
-rows=json.load(open('assets.json'))
-def meta(a):
-    return json.load(urllib.request.urlopen(f"https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/assets/{a['asset_id']}/",timeout=60))
-for key in ['sub-Cohort16-M1-2/','sub-Cohort13b-M3-1/','sub-M2-2/sub-M2-2_ses-20221018']:
-    a=[r for r in rows if r['path'].startswith(key) and r['path'].endswith('.nwb')][0]
-    m=meta(a); print(a['path']); print(json.dumps(m.get('wasAttributedTo'),indent=0)[:800]); print([v['value'] for v in m.get('variableMeasured',[])]); print([w.get('description') for w in m['wasGeneratedBy']])
-# icephys sizes: empty vs recorded female files
-names=['obj-1craycm','obj-1y84wnt','obj-19s2r47','sub-M4-1-female','obj-mhz14d']
-for r in rows:
-    if r['path'].endswith('icephys.nwb') and 'female' in r['path']:
-        print(r['size'], r['path'].split('/')[-1], '*' if any(n in r['path'] for n in names) else '')
-d=json.load(urllib.request.urlopen("https://api.dandiarchive.org/api/dandisets/001454/versions/0.260911.2319/",timeout=60))
-print(d.get('description')[:2000])
-EOF
-```
-
-```
-sub-Cohort16-M1-2/sub-Cohort16-M1-2_ses-20230323T115428_behavior+image+ophys.nwb
-[
-{
-"age": {
-"value": "P149D",
-"unitText": "ISO-8601 duration",
-"schemaKey": "PropertyValue",
-"valueReference": {
-"value": "dandi:BirthReference",
-"schemaKey": "PropertyValue"
-}
-},
-"sex": {
-"name": "Male",
-"schemaKey": "SexType",
-"identifier": "http://purl.obolibrary.org/obo/PATO_0000384"
-},
-"species": {
-"name": "Mus musculus - House mouse",
-"schemaKey": "SpeciesType",
-[... 102 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "import numpy, pandas, scipy, statsmodels, sklearn; print('ok')" 2>&1 | tail -1
-```
-
-```
+  File "<string>", line 3, in <module>
+    import numpy as np
 ModuleNotFoundError: No module named 'numpy'
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls /usr/bin/python3* /usr/local/bin/python* 2>/dev/null; which -a python python3 uv pip pip3 2>/dev/null; ls ~/.local/bin 2>/dev/null
+cd $TMPDIR; python3 -c "
+import json,collections,re,statistics as st
+a=json.load(open('assets.json'))['results']
+ic=[x for x in a if 'icephys' in x['path']]
+g=collections.defaultdict(list)
+for x in ic:
+    s=x['path'].split('/')[0]
+    yr=re.search(r'(20\d\d)-\d\d',s).group(1); sex='F' if 'female' in s else 'M'
+    g[(yr,sex)].append(round(x['size']/1e6,1))
+for k,v in sorted(g.items()): print(k, len(v), min(v), st.median(v), max(v))
+print([ (x['path'].split('/')[0], round(x['size']/1e6,1)) for x in ic if x['size']>1e7])
+"; which python python3; ls node_modules
 ```
 
 ```
-/usr/bin/python3
-/usr/bin/python3-config
-/usr/bin/python3.14
-/usr/bin/python3.14-config
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/python
-/opt/hostedtoolcache/Python/3.13.17/x64/python
-/usr/bin/python
-/bin/python
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/python3
-/usr/bin/python3
-/bin/python3
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/uv
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/pip
-/usr/bin/pip
-/bin/pip
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/pip3
-/usr/bin/pip3
-/bin/pip3
-```
-
-**Agent calls Bash**
-
-```bash
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/python -c "import numpy, pandas, scipy, statsmodels; print('ok')" 2>&1 | tail -1 || true; cd $TMPDIR && /opt/hostedtoolcache/Python/3.13.17/x64/bin/uv venv -q v 2>&1 | tail -2 && /opt/hostedtoolcache/Python/3.13.17/x64/bin/uv pip install -q -p v numpy pandas scipy statsmodels 2>&1 | tail -3; ls v/bin | head
-```
-
-```
-ModuleNotFoundError: No module named 'numpy'
-activate
-activate.bat
-activate.csh
-activate.fish
-activate.nu
-activate.ps1
-activate.xsh
-activate_this.py
-deactivate.bat
-f2py
+('2021', 'M') 29 1.2 1.3 1.6
+('2022', 'M') 128 1.2 1.4 69.0
+('2024', 'F') 17 31.5 31.6 62.9
+('2024', 'M') 16 2.3 62.3 62.9
+('2025', 'F') 15 4.3 4.3 4.4
+[('sub-M1-1-female-2024-08-22', 31.6), ('sub-M1-1-male-2022-07-04', 69.0), ('sub-M1-1-male-2022-07-04', 69.0), ('sub-M1-3-male-2022-07-09', 68.9), ('sub-M1-3-male-2022-07-09', 68.9), ('sub-M2-1-female-2024-08-20', 31.6), ('sub-M2-2-female-2024-08-21', 62.2), ('sub-M2-2-female-2024-08-21', 62.3), ('sub-M2-3-female-2024-08-21', 62.9), ('sub-M2-3-female-2024-08-21', 62.9), ('sub-M3-1-female-2024-09-03', 31.6), ('sub-M3-1-female-2024-09-03', 31.6), ('sub-M3-1-female-2024-09-03', 31.6), ('sub-M3-1-female-2024-09-03', 31.6), ('sub-M3-1-male-2024-07-18', 62.9), ('sub-M3-1-male-2024-07-18', 62.3), ('sub-M3-1-male-2024-07-18', 62.3), ('sub-M3-1-male-2024-07-19', 62.4), ('sub-M3-1-male-2024-07-18', 62.3), ('sub-M3-1-male-2024-07-19', 62.3), ('sub-M3-3-female-2024-09-04', 31.5), ('sub-M3-3-female-2024-09-04', 31.6), ('sub-M3-3-female-2024-09-04', 31.5), ('sub-M4-1-female-2024-09-06', 31.6), ('sub-M4-1-male-2022-07-13', 69.0), ('sub-M4-1-male-2022-07-13', 69.0), ('sub-M4-1-male-2022-07-13', 69.0), ('sub-M4-1-male-2022-07-13', 69.0), ('sub-M4-1-male-2022-07-13', 69.0), ('sub-M4-2-female-2024-09-06', 62.3), ('sub-M4-2-male-2024-07-17', 62.3), ('sub-M4-2-male-2024-07-17', 62.3), ('sub-M4-2-male-2024-07-17', 62.3), ('sub-M4-3-female-2024-09-05', 62.4), ('sub-M4-3-female-2024-09-05', 62.3), ('sub-M4-3-male-2024-07-17', 62.3), ('sub-M5-1-male-2022-08-01', 68.9), ('sub-M4-3-male-2024-07-17', 62.3), ('sub-M4-3-male-2024-07-17', 62.4), ('sub-M5-1-male-2022-08-01', 69.0), ('sub-M5-1-male-2022-08-01', 69.0), ('sub-M5-1-male-2022-08-01', 68.9)]
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3
 Shell cwd was reset to
 ```
 
-**Agent**
+**Agent calls Bash**
 
-Environment ready; testing the helper functions on synthetic data.
+```bash
+cd $TMPDIR; python3 -m venv v && ./v/bin/pip -q install numpy pandas scipy statsmodels scikit-learn pingouin 2>&1 | tail -2; ./v/bin/python -c "import numpy, pingouin; print('ok')"
+```
+
+```
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
+ok
+Shell cwd was reset to
+```
 
 **Agent calls Bash**
 
 ```bash
-cd  $TMPDIR/v/bin/python - <<'EOF'
+cd $TMPDIR; cat > t.py <<'EOF'
 import sys, types
-for m in ('h5py','remfile','requests'): sys.modules[m]=types.ModuleType(m)
-import numpy as np, pandas as pd
-import patel2026 as P
+for m in ("h5py","remfile"): sys.modules[m]=types.ModuleType(m)
+sys.path.insert(0,"
+import numpy as np, pandas as pd, pingouin as pg, patel
 rng=np.random.default_rng(0)
-# 1. count_spikes: spikes riding on a depolarised plateau, troughs at -22 mV
-t=np.arange(5000)
-V=np.full((3,6000),-70.0)
-for s,trough in enumerate((-50,-22,-3)):
-    seg=np.full(5000,float(trough))
-    for k in range(10): seg[200+k*450:200+k*450+10]=30
-    V[s,500:5500]=seg
-print("spikes, troughs -50/-22/-3 mV; thr 0:",P.count_spikes(V,500,5500,0),"thr -20:",P.count_spikes(V,500,5500,-20))
-# 2. split_plot_anova vs statsmodels mixedlm-free check: balanced design against AnovaRM-equivalent manual
-n_per=8;k=5
-grp=np.repeat(['a','b'],n_per)
-Y=rng.normal(size=(2*n_per,k))+np.outer(grp=='b',np.linspace(0,1.5,k))+rng.normal(size=(2*n_per,1))
-t=P.split_plot_anova(Y,pd.DataFrame({'grp':grp}))
-print(t)
-# manual classical split-plot
-N=2*n_per; gm=Y.mean()
-ss_subj_tot=k*((Y.mean(1)-gm)**2).sum()
-ss_g=k*n_per*sum((Y[grp==g].mean()-gm)**2 for g in 'ab')
-ss_err_b=ss_subj_tot-ss_g
-ss_level=N*((Y.mean(0)-gm)**2).sum()
-cell=np.array([Y[grp==g].mean(0) for g in 'ab'])
-ss_cells=n_per*((cell-gm)**2).sum()
-ss_int=ss_cells-ss_g-ss_level
-ss_tot=((Y-gm)**2).sum()
-ss_err_w=ss_tot-ss_subj_tot-ss_level-ss_int
-F_int=(ss_int/((k-1)))/(ss_err_w/((N-2)*(k-1)))
-F_g=ss_g/(ss_err_b/(N-2))
-print("manual F_int",F_int,"F_g",F_g)
-# 3. bouts / session_bouts
-lk=np.array([0,0.5,0.9, 5,5.2, 7.0, 10,10.4,10.8,11.5])
-print(P.bouts(lk))
-s={'licks':{'reward':lk,'water':np.array([2.0,2.3,12.0,12.5])},'cue_t':np.array([-1.0]),'cue_type':np.array([3])}
-print(P.session_bouts(s)[['onset','offset','liquid','isolated','prev_gap','next_gap']])
-# 4. event_z on flat-zero sparse trace: selection bias check
-F=np.zeros((20000,200),np.float32)
-for j in range(200):
-    for st in rng.choice(19900,60,replace=False):
-        F[st:st+30,j]+=np.exp(-np.arange(30)/8)*rng.uniform(1,3)
-on=np.sort(rng.uniform(10,1990,30))
-z=P.event_z(F,on,post_s=3)
-print("random onsets, sparse nonneg traces: mean z 0-3 s =",np.nanmean(P.window_mean(z)),"fraction NaN",np.isnan(z[...,0]).mean())
+# mixed anova vs pingouin
+n1,n2,L=7,11,6
+Y=rng.normal(size=(n1+n2,L)); Y[:n1]+=np.linspace(0,1,L)
+g=pd.DataFrame({"grp":["a"]*n1+["b"]*n2})
+print(patel.mixed_anova(Y,g).round(4))
+long=pd.DataFrame({"y":Y.ravel(),"lev":np.tile(np.arange(L),n1+n2),"subj":np.repeat(np.arange(n1+n2),L),"grp":np.repeat(g.grp.values,L)})
+print(pg.mixed_anova(long,dv="y",within="lev",between="grp",subject="subj",correction=False)[["Source","DF1","DF2","F","p_unc"]].round(4))
+# bouts
+lk=[0,0.5,0.9, 3,  5,5.8,6.7, 10]
+print(patel.bouts(lk))
+on,en,_=patel.bouts(lk)
+print(patel.separated(on,en,gap=3.0,reading="gap"), patel.separated(on,en,gap=3.0,reading="onset"))
+# spike counts
+V=np.full((1,20000),-70.0); 
+for k in range(5): V[0,2000+k*500:2000+k*500+20]=20.0
+V[0,4800:4810]=-15; 
+print(patel.spike_counts(V,0.0), patel.spike_counts(V,-20.0))
+# decode: signal in data
+def mk(sig):
+    groups=[]
+    for a in range(4):
+        d={}
+        for lab in (0,1):
+            d[lab]=[rng.normal(size=(15,5))+sig*lab for _ in range(8)]
+        groups.append(d)
+    return groups
+print("signal", patel.decode(mk(1.0),rng,T=2000).round(3))
+print("no signal", patel.decode(mk(0.0),rng,T=2000).round(3))
+print("shuffle train", patel.decode(mk(1.0),rng,T=2000,chance="train").round(3))
+print("shuffle bouts", patel.decode(mk(1.0),rng,T=2000,chance="bouts").round(3))
 EOF
+./v/bin/python t.py
 ```
 
 ```
-patel2026.py:386: RuntimeWarning: Mean of empty slice
-  return np.nanmean(trace[..., a:b], axis=-1)
-spikes, troughs -50/-22/-3 mV; thr 0: [10 10  1] thr -20: [10  1  1]
-           df1   df2         F         p
-effect                                  
-grp        1.0  14.0  6.902498  0.019892
-level      4.0  56.0  4.171486  0.005006
-level:grp  4.0  56.0  3.948433  0.006819
-manual F_int 3.94843293665367 F_g 6.9024984905075994
-   onset  offset  n_licks
-0    0.0     0.9        3
-1    5.0     5.2        2
-2   10.0    11.5        4
-   onset  offset  liquid  isolated  prev_gap  next_gap
-0    0.0     0.9  reward      True       inf       1.1
-1    2.0     2.3   water     False       1.1       2.7
-2    5.0     5.2  reward     False       2.7       4.8
-3   10.0    11.5  reward      True       4.8       0.5
-4   12.0    12.5   water     False       0.5       inf
-random onsets, sparse nonneg traces: mean z 0-3 s = -0.4546189 fraction NaN 0.837
+effect  df1   df2       F       p
+0              C(grp, Sum)  1.0  16.0  2.4434  0.1376
+1              C(lev, Sum)  5.0  80.0  2.8661  0.0197
+2  C(lev, Sum):C(grp, Sum)  5.0  80.0  2.3971  0.0445
+        Source  DF1  DF2       F   p_unc
+0          grp    1   16  2.4434  0.1376
+1          lev    5   80  3.0175  0.0151
+2  Interaction    5   80  2.3971  0.0445
+(array([0., 5.]), array([0.9, 6.7]), array([3, 3]))
+[ True  True] [ True  True]
+[5] [6]
+signal [0.996 0.964 0.979 0.984 0.998]
+no signal [0.52  0.547 0.536 0.625 0.548]
+shuffle train [0.49  0.49  0.338 0.695 0.456]
+shuffle bouts [0.671 0.41  0.65  0.678 0.144]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; grep -n -i -E "agglomerative|linkage|nonresponsive|non-responsive|dendrogram|cluster" 10.1038-s41593-026-02413-x.txt | head -40
+```
+
+```
+<persisted-output>
+Output too large (95.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/a3ba6e7d-8f13-4946-aa31-24b516fdf3dd/tool-results/bqdes0r3k.txt
+
+Preview (first 2KB):
+7:981 npgopen Nature Neuroscience Nat Neurosci PMC13633117 13633117 13633117 42642653 10.1038/s41593-026-02413-x Social isolation recruits amygdala–medial prefrontal cortex projections to escalate alcohol drinking in male mice Patel Reesha R 1 2 ✉ # Kim Kelly N 1 3 # Patarino Makenzie 1 Pamintuan Rachelle 1 Taschbach Felix H 1 4 Li Hao 1 2 Joo Bitna 1 3 Pallé Anna 1 Yu Xianru 2 Lee Christopher R 1 3 4 van Hoek Aniek 1 White Jesse 1 Castro Rogelio 1 4 Cazares Christian 1 Miranda Raymundo L 1 4 Jia Caroline 1 4 Delahanty Jeremy 1 Batra Kanha 1 4 Keyes Laurel R 1 3 Libster Avraham 1 4 Wichmann Romy 1 Pereira Talmo D 1 Benna Marcus K 4 Tye Kay M 1 3 4 5 6 ✉ 1 Salk Institute for Biological Studies, La Jolla, CA USA 2 Stephen M. Stahl Center for Psychiatric Neuroscience, Department of Psychiatry and Behavioral Sciences, Northwestern University Feinberg School of Medicine, Chicago, IL USA 3 Howard Hughes at Salk Institute, La Jolla, CA USA 4 University of California San Diego, La Jolla, CA USA 5 Howard Hughes Investigator and Wylie Vale Professor at Salk Institute, La Jolla, CA USA 6 Kavli Institute for the Brain and Mind, La Jolla, CA USA ✉ Corresponding author. # Contributed equally. 25 8 2026 29 10 2513 2513–2522 4 10 2026 © The Author(s) 2026 Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the mat
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; grep -o -i -E ".{0,400}(Agglomerative hierarchical clustering|Population-level mean response|Pseudo-simultaneous population|dF/F0|exclud).{0,700}" 10.1038-s41593-026-02413-x.txt | head -20
+```
+
+```
+LA and BLA–mPFC alcohol responses (nonspecific BLA: n = 540 neurons/ N = 10 male mice; BLA–mPFC projectors: n = 196 neurons/ N = 11 male mice). e , Mean ± s.e.m. Z -score traces for functional clusters. Inset shows proportion of neurons per cluster for each population. f , Enrichment analysis showing distribution of BLA–mPFC and nonspecific BLA neurons across functional clusters. g , Schematic of pseudo-simultaneous population sampling for decoding drinking from BLA population-level activity using a support vector machine. h , BLA–mPFC activity predicts alcohol drinking with greater accuracy than nonspecific BLA neurons (nonspecific BLA: n = 540 neurons/ N = 10; BLA–mPFC: n = 196 neurons/ N = 11 male mice, Kruskal–Wallis test, H (2) = 8.06, ** P = 0.009; Dunn’s multiple comparisons test, * P = 0.02). Mean ± s.e.m. across five cross-validation folds. i , Nonspecific BLA alcohol responses did not correlate with alcohol bouts ( N = 10 male mice). j , Nonspecific BLA water responses did not correlate with water bouts ( N = 10 male mice). k , BLA–mPFC alcohol responses predict alcohol bouts ( N = 11 male mice, two-sid
+mPFC neurons may represent a distinct functional subpopulation with specific response properties to alcohol, distinct from nonspecific BLA neurons (Fig. 3f ). To assess whether BLA neurons encode alcohol-related information, we trained a support vector machine classifier to distinguish activity during alcohol versus water consumption. Due to limited projection-defined neurons per mouse, we used a pseudo-simultaneous population sampling approach where drinking-associated time points were randomly sampled across all recorded neurons and mice to construct activity vectors (Fig. 3g ). For fivefold cross-validation, each animal’s data were split into five parts, training and testing pseudo-populations were generated separately using the corresponding 80% and 20% of each animal’s data, and this was repeated across folds and iterations. While this method does not 
+[... 8 more lines not kept]
 ```
 
 **Agent**
 
-**A. Outcomes (61 claims in the claims file: 32 tested in the two notebooks, 29 blocked)**
+I checked the analysis rather than taking it on trust. I tested the helper functions on synthetic inputs and queried the archive's API (asset list, file sizes, per-asset metadata). I could not check the duplicate-free female BLA–mPFC numbers or anything inside the NWB files, because I did not open any of them.
+
+**A. Outcomes (61 claims in the claims file; the notebook tests 26 and treats 35 as blocked)**
 
 | Claim | My outcome | Reason |
 |---|---|---|
-| fig2c-male-blampfc-excitability-up | not_reproduced | Ephys cell 10, group-housed = 2022 cohort (21 neurons/7 mice, the paper's n): the interaction is significant (p=3e-13), but no Sidak test reaches p<0.05 under either spike reading or either error term (smallest p 0.116). The curves cross over: isolated neurons fire more at 60–320 pA and less at 340–500 pA. With all 37 group-housed neurons it would pass. |
-| fig2e-female-higher-baseline-excitability | partially_reproduced | Cell 12: the interaction (p≈1e-68) and Sidak tests at 80–180 pA pass under both readings. Females fire more at "most steps" only at 0 mV (16/26), not at −20 mV (12/26). The −20 mV count is biased low by the re-arm rule (problem 1). Males fire significantly more at 440–500 pA. |
-| supt1-male-input-resistance-up | not_reproduced | Cell 14: right direction (+20 MΩ) but p=0.052 and 0.053 for the 21 neurons. With all 37 neurons p=0.002. |
-| ed2e-nonspecific-bla-excitability | reproduced | Cell 16: interaction p=0.021 and 0.0057; isolated neurons fire more at 17/26 steps. |
-| ed2bcd-nonspecific-bla-no-rank | reproduced | Cell 18: rank and rank×current p≥0.20 in b and c. In d, housing p=0.98 and rank×housing p=0.13. |
-| ed3c-male-rank-blampfc-excitability | partially_reproduced | Cell 20: interaction p=1e-13 and rank 1 fires least. Tukey puts rank 1 below rank 3 (360–500 pA) but never below rank 2. Only one Tukey reading was run (problem 4). |
-| ed3d-female-rank-blampfc-none | reproduced | Cell 22: rank p=0.43/0.83, interaction p≈1. |
-| fig2d-female-blampfc-excitability-down | blocked (data_missing, unverified) | 11 of 14 isolated-female files show flat traces, leaving 3 neurons from 1 mouse. Not shown to be missing data rather than a loader problem (problem 2). |
-| fig2-threeway-sex-current-housing | blocked (data_missing, unverified) | Needs the isolated females, as above. |
-| supt1-female-input-resistance-threshold | blocked (data_missing, unverified) | Needs the isolated females, as above. |
-| ed5d-cue-response-modest | not_reproduced | Imaging cell 12: the nonspecific mean peaks at −0.52 (3 s baseline) and −0.41 (5 s). The BLA-mPFC peak (0.11) comes at 2.9 s, so it is not transient. The nonspecific result is probably an artefact (problem 3). |
-| fig3f-blampfc-distinct-clusters | reproduced (low confidence) | Cell 15: chi-square p=1.9e-5 and 8e-4 under both spans, which meets the criterion. But the cut gives only 2 clusters (66 nonspecific against 3 BLA-mPFC neurons in the responsive one). The population labels are an assumption, and cohort 9's trace artefact may drive the difference (problem 3). |
-| ed5ef-alcohol-water-nonoverlapping | reproduced | Cell 17: overlap over the smaller excited set is 0.17/0.20 (reading a) and 0.12/0.00 (reading b), all below 0.5. BLA-mPFC excited sets are only 5–8 neurons. |
-| fig3h-nonspecific-decoding-85 | blocked (other) | Cell 19: under M5's own rule only 1 of 10 and 2 of 9 mice have ≥5 decoding bouts of each liquid; most have 0–2 water bouts. I agree the method cannot run. |
-| fig3h-blampfc-decodes-better | blocked (other) | Same as above. |
-| ed6b-decoding-above-chance | blocked (other) | Same as above; no chance level could be compared. |
-| fig3k-blampfc-response-predicts-bouts | not_reproduced | Cell 22: r²=0.083 (reading a) and 0.015 (reading b), against 0.59±0.059; corrected p≥0.85. n=9, not 11. |
-| fig3ijl-no-other-correlations | reproduced | Cell 24: all three correlations have uncorrected p≥0.14. |
-| ed6ij-cue-responses-no-correlation | not_reproduced | Cell 26: the BLA-mPFC cue response correlates with alcohol bouts (r²=0.54, p=0.025 at 3 s; p=0.019 at 5 s). |
-| ed6k-bout-duration-not-number | reproduced | Cell 28: p=0.68 (n=9). |
-| fig5b-isolation-increases-mpfc-alcohol | not_reproduced | Cell 32: bout reading a gives one-sided p=0.49 (nonstimulated) and 0.13 (all trials); over 20 draws the median p is 0.24/0.14. Only reading b passes (p=0.024/0.022). |
-| fig5c-isolation-no-water-change | reproduced | Cell 34: all p≥0.50. |
-| fig5d-isolation-decreases-mpfc-sucrose | not_reproduced | Cell 36: one-sided p 0.22–0.56; with all trials, reading a puts SI above GH. |
-| fig6c-stim-increases-mpfc-alcohol-gh | not_reproduced | Cell 39: one-sided p=0.34/0.30 and 0/20 draws significant; matched stimulated bouts per mouse are 0–8. |
-| fig6de-stim-fewer-alcohol-inhibited | not_reproduced | Cell 41: inhibited proportion two-sided p=0.25/0.47 (5 mice). |
-| fig6f-stim-decreases-mpfc-alcohol-si | not_reproduced | Cell 43: stimulated is higher than nonstimulated; one-sided p=0.78/0.55. |
-| fig6gj-stim-no-water-effect | reproduced | Cell 45: every test on all sessions has p≥0.12. |
-| fig6k-stim-decreases-mpfc-sucrose-gh | not_reproduced | Cell 47: one-sided p=0.63/0.11. |
-| fig6lm-stim-fewer-sucrose-excited | not_reproduced | Cell 49: excited proportion p=0.89 under reading a; one-sided 0.036 only under reading b; 1/20 draws significant. |
-| fig6n-isolation-occludes-sucrose-effect | reproduced | Cell 51: p=0.47/0.12. |
-| ed8n-stim-fewer-sucrose-inhibited-si | not_reproduced | Cell 53: the reading-a seed gives p=0.048, but reading b gives 0.18 and only 1/20 draws are significant (median p 0.09). |
-| ed8op-stim-no-alcohol-proportions-si | reproduced | Cell 55: all-session p≥0.65. |
-| fig1c, fig1-threeway, fig1d, fig1e, ed1c, ed1d, ed1e, ed1g, ed1i, ed1l, ed1n, ed1r, ed5c | blocked (data_missing) | Checked the archive: the 359 assets are icephys, cued-2BC imaging, resident-intruder imaging and mp4 videos. There are no multi-day home-cage licks, ranks, blood alcohol or unimplanted mice. |
-| fig4e, fig4cd, fig4hi, fig4g, fig6q | blocked (data_missing) | The optogenetics-with-behaviour cohorts (ChR2/eYFP, NpHR/eYFP) are not in the dandiset. |
-| ed4ef, ed4gm, ed4kl | blocked (data_missing) | The ChrimsonR/NpHR intruder cohorts are absent. All 77 videos belong to imaging sessions, and asset metadata lists no pose estimation, although the dandiset description advertises "pose tracking". |
-| ed7-mpfc-responses-stable | blocked (data_missing) | No group-housed T1/T2 stability sessions; every imaging session is labelled pre- or post-isolation. |
-| ed6cd-rank-stratified-correlation | blocked (metadata_insufficient) | Imaging subject metadata has no rank. |
-| ed9e, ed9fg, ed9hi, ed9k-o, ed9q | blocked (data_missing) | The 24 resident-intruder files (6 mice × 4 sessions) hold OnePhotonSeries, PlaneSegmentation and a video each, but no interaction annotations or pose data. Testing needs new pose tracking. |
-| ed9c-coregistered-fraction | blocked; possibly testable | PlaneSegmentation footprints are present in all 24 resident-intruder files. If they hold every ROI rather than only the 199 co-registered ones, a CellReg-style registration could test this claim. The notebooks never opened these files. |
+| fig1c, fig1-threeway, fig1d, fig1e, ed1c, ed1d, ed1e, ed1g, ed1i, ed1l, ed1n, ed1r (12) | blocked, data_missing | The asset list has only cued-2BC imaging, social imaging, patch clamp and mp4 files (cell 2). There are no home-cage 2BC licks, rank tables or blood alcohol values, so no part is testable. |
+| fig2c-male-blampfc-excitability-up | partially_reproduced | With all 66 cells, the interaction holds and Sidak tests are significant at 120–180 pA (cell 28). The paper's n (21 cells / 7 mice) is exactly the 2022 group-housed subset (cell 24). On that subset there is no significant Sidak step and, at −20 mV, isolated cells fire more at only 13 of 26 steps. |
+| fig2d-female-blampfc-excitability-down | blocked, data_missing (provisional) | Only 3 of 14 isolated female cells give a usable voltage trace (cells 22, 24). The block may be partly wrong; see B3. |
+| fig2e-female-higher-baseline-excitability | partially_reproduced | The interaction p is about 1e-90. But the curves cross: females fire up to 7 fewer spikes at 400–500 pA, and under the −20 mV reading females fire more at only 12 of 26 steps (cell 32). The criterion needs "most steps" under both spike readings. |
+| fig2-threeway-sex-current-housing | blocked, data_missing | Needs the isolated female cells (same issue as fig2d). |
+| supt1-male-input-resistance-up | partially_reproduced | p = 0.002 with all cells, but p = 0.0502 / 0.0505 on the 2022 subset that matches the paper's sample (cell 36). |
+| supt1-female-input-resistance-threshold | blocked, data_missing | Same as fig2d. |
+| ed2e-nonspecific-bla-excitability | not_reproduced | Interaction p = 0.02 at 0 mV but p = 0.88 at −20 mV (cell 34). The criterion requires both spike readings. |
+| ed2bcd-nonspecific-bla-no-rank | reproduced | No rank effect, interaction or housing effect reaches p < 0.05 (smallest p = 0.083; cell 38). |
+| ed3c-male-rank-blampfc-excitability | partially_reproduced | Interaction p < 1e-12 and rank 1 has the lowest mean. Tukey shows rank 1 below rank 3 at 360–500 pA but never below rank 2 (cell 40). |
+| ed3d-female-rank-blampfc-none | reproduced | All p ≥ 0.53 (cell 42). The sample is 16 cells, against 18 in the paper. |
+| ed4ef, ed4gm, ed4kl | blocked, data_missing | There is no optogenetic behaviour cohort or pose file. All mp4s belong to imaging sessions. |
+| ed5c-grin-no-effect-licks | blocked, data_missing | There are no baseline home-cage licks for unimplanted mice. |
+| ed5d-cue-response-modest | not_reproduced | The peak is below 0.5 but comes at 2.9 s, and the mean over the last 0.5 s of the cue is 0.316 against a peak of 0.363 (BLA–mPFC: 0.112 against 0.129), with both baselines (cell 46). The response rises through the cue and never falls back. |
+| fig3f-blampfc-distinct-clusters | partially_reproduced | The chi-square has p < 0.05 under all readings and both spans (cell 48). But the cut always gives only 2 clusters, so the statement's "several functional clusters" fails. The difference rests on 19–46 nonspecific neurons in a cluster that holds no BLA–mPFC neurons, which is plausibly a cohort 9 trace artefact (B1). |
+| ed5ef-alcohol-water-nonoverlapping | reproduced | The overlap is 0–0.33 of the smaller excited set in every reading (cell 50). The BLA–mPFC excited sets are only 4–8 neurons. |
+| fig3h-nonspecific-decoding-85, fig3h-blampfc-decodes-better, ed6b-decoding-above-chance | blocked, other | Under the notebook's reading of decoding-eligible bouts, only 1–2 mice per population have 5 or more eligible bouts of each liquid (cell 52). The block is reasonable, but no alternative bout reading was tried and `decode` was never run (B7). |
+| fig3k-blampfc-response-predicts-bouts | not_reproduced | r is negative in every reading (−0.43 to −0.60, r² 0.18–0.36, p ≥ 0.16; cell 55). With all 11 mice, r = −0.13. |
+| fig3ijl-no-other-correlations | reproduced | All corrected p ≥ 0.31 (cell 57). Power is low (7–9 mice). |
+| ed6ij-cue-responses-no-correlation | reproduced | p = 0.11–0.56 (cell 59). For BLA–mPFC, r = 0.66 with n = 7, so this absence is weak evidence. |
+| ed6k-bout-duration-not-number | reproduced | r² = 0.019, p = 0.68 over 11 mice (cell 61). |
+| ed6cd-rank-stratified-correlation | blocked, data_missing (unverified) | The notebook reads `subject/description` for imaging files but never prints it (B9). |
+| fig4e, fig4cd, fig4hi, fig4g | blocked, data_missing | There are no ChR2/eYFP 2BC licks in the dataset. |
+| fig5b-isolation-increases-mpfc-alcohol | not_reproduced | Isolated is above group-housed in all readings. One-sided p is 0.017–0.024 with first-bout matching but 0.08–0.33 with random matching, and 0.24–0.51 over the extra seeds (cell 65). The required readings disagree. |
+| fig5c-isolation-no-water-change | reproduced | Two-sided p ≥ 0.35 in all readings (cell 67). |
+| fig5d-isolation-decreases-mpfc-sucrose | not_reproduced | The only pass is nonstimulated trials, gap/random, with the claim's seed (p = 0.008). First-bout matching gives p = 0.35, all-trials gives p ≥ 0.15, and the four extra seeds give p = 0.10–0.47 (cell 69). |
+| ed7-mpfc-responses-stable | blocked, data_missing | The asset list has no repeated group-housed sessions 2–3 weeks apart. The 13b sessions are alcohol, sucrose, then isolation; the social sessions span isolation. |
+| fig6c-stim-increases-mpfc-alcohol-gh | not_reproduced | One-sided p is 0.13–0.37 (cell 72). Extra seeds give 0.04–0.37, so the random reading is unstable. |
+| fig6de-stim-fewer-alcohol-inhibited | not_reproduced | The inhibited percentage does not fall (two-sided p ≥ 0.51, one-sided ≥ 0.25; cell 74). Only 5 of 6 mice enter. |
+| fig6f-stim-decreases-mpfc-alcohol-si | not_reproduced | Stimulated responses are higher than nonstimulated, the wrong direction (one-sided p ≥ 0.77; cell 76). |
+| fig6gj-stim-no-water-effect | reproduced | All two-sided p ≥ 0.06 (cell 78). |
+| fig6k-stim-decreases-mpfc-sucrose-gh | not_reproduced | One-sided p is 0.22–0.63 (cell 80). |
+| fig6lm-stim-fewer-sucrose-excited | reproduced | Under both gap readings (M2's main), excited % falls (p = 0.006 / 0.0006) and inhibited % is unchanged (p ≥ 0.155). Onset/random fails (p = 0.46), but the claims file names the onset reading as a variant only (cell 82). |
+| fig6n-isolation-occludes-sucrose-effect | reproduced | p ≥ 0.086 in all readings (cell 84). One extra seed gives 0.048. |
+| ed8n-stim-fewer-sucrose-inhibited-si | not_reproduced | The criterion is two-sided: p = 0.09 and 0.18 under the gap readings (cell 86). |
+| ed8op-stim-no-alcohol-proportions-si | reproduced | All p ≥ 0.19 (cell 88). Only 4 of 5 mice enter. |
+| fig6q-nphr-decreases-alcohol-bouts | blocked, data_missing | There is no NpHR behaviour cohort in the dataset. |
+| ed9c-coregistered-fraction | not tested; should not count as blocked | The social files hold ImageSegmentation footprints (cell 3). Co-registration can be run; "not run" is not a block reason. |
+| ed9e, ed9fg, ed9hi, ed9k-o, ed9q | blocked, other | There is no interaction annotation or pose data. The 24 behaviour videos exist, but the SLEAP model and UMAP pipeline are not shared. |
 
 **B. Problems**
 
-1. [affects a conclusion] `count_spikes`, `REARM_MV=5`: this hysteresis is the author's own addition to the claims file's "upward crossings of −20 mV". On a synthetic train of 10 spikes with troughs at −22 mV it counts 1 at −20 mV and 10 at 0 mV. That is why female counts at −20 mV fall below the 0 mV counts at high currents (one mouse 12.48 at 0 mV against 8.92 at −20 mV, cell 12). It decides the "most steps" condition of fig2e. It also bears on the female groups of ed3d.
-2. [affects a conclusion] `load_cell` and cell 4: only the first acquisition series containing "Clamp" and the first stimulus series are read. The 11 "empty" isolated-female files are 31 or 62 MB, the same sizes as the recorded 2024-cohort files (the 2025 files are 4.3 MB). The notebook never lists the other series in those files, so data_missing for fig2d, fig2-threeway and supt1-female is not established.
-3. [affects a conclusion] `event_z`, `SD_FLOOR`: on sparse non-negative traces this rule keeps only baselines that contain a transient, which biases z downward. On synthetic traces with random onsets I get a mean z of −0.45 and 84% NaN; the true value is about 0. Cohort 9 has such traces (cell 10 removes 8.2% of bout-neuron pairs), and its cue peaks are −0.63 to −0.87 against about 0 for cohort 10 (cell 12). This undermines ed5d (nonspecific), the cluster and population contrast of fig3f, and the nonspecific parts of ed5ef, fig3ijl and ed6ij. No alternative handling (session s.d., or no floor) was run.
-4. [affects a conclusion] Cell 20, ed3c: Tukey uses per-step error only, while fig2c and fig2e ran both a per-step and a pooled-error post hoc. Rank 1 against rank 2 (for example 2.8 against 5.3 spikes at 200 pA) could reach significance under the pooled reading, which would change partial to reproduced.
-5. [affects a conclusion] `mpfc_stim` and `proportion_test` (cells 39–55): "nonstimulated" means trial types 1–3, so forced trials are included. The criteria of fig6c, fig6f and fig6de say "stimulated and nonstimulated **choice** trials", which is type 3 only.
-6. [affects a conclusion] Ephys cell 7: taking the 2022 cohort as Fig. 2c's group is a reasonable count-based assumption. But the fig2c and supt1-male outcomes flip with it (all 37 neurons pass both). The notebook shows both, but the dandiset cannot settle which is right.
-7. [affects a conclusion] Imaging cell 0: cohorts 9/10 = nonspecific and cohort 16 = BLA-mPFC is an assumption from mouse counts. All CNMF-E ROIs are used, uncurated (1113 and 347 ROIs against 540 and 196 neurons; mPFC 748/439/925/543 against 240/281/284/343). Every imaging outcome rests on both, and the population contrast in fig3f may be a cohort or preprocessing difference.
-8. [does not affect a conclusion] Cell 5 claims that a session whose forced-trial licks mismatch has wrong trial types, "and so which choice trials were stimulated". Cell 10's bout table shows a clean swap instead: in the mismatching sessions reward bouts fall only in type 1 and water bouts in type 2, consistent with counterbalanced coding of types 1 and 2. That says nothing against type 4. The "matched subset" variants therefore discard valid sessions; the primary analyses use all sessions.
-9. [does not affect a conclusion] `fig3f`, cell 15: the "highest cut with a nonresponsive cluster" gives 2 clusters, which hardly matches the statement's "several functional clusters". The chi-square treats ROIs from 19 mice as independent units. Both follow the criterion as written.
-10. [does not affect a conclusion] `load_session` stores `t0`, but `event_z` is always called with `t0=0`. The lag check in cell 6 supports alignment in 40 of 53 sessions, but `t0` is never printed.
-11. [does not affect a conclusion] Single licks (not part of a bout) are ignored when deciding M2 isolation (`session_bouts`), so a baseline can contain licks.
-12. [does not affect a conclusion] I confirmed on synthetic data that `split_plot_anova` matches a hand-computed balanced split-plot ANOVA exactly (F 3.948 and 6.902), and that `bouts` and `session_bouts` behave as documented.
+1. **[affects a conclusion]** Cohort 9 traces (cells 12, 18, 44, `zscore_snippets`). The Methods state that CNMF-E was run "without non-negative constraints", but cohort 9 traces have a minimum of exactly 0. With the same z-score, cohort 9 shows 70.6% "responsive" neurons at bout onset against 0.9% in cohort 10 (cell 18). Even with the 1% floor, which is the author's own rule, 20% of nonspecific windows have no defined z and the largest |z| is still 387. All nonspecific-BLA results (fig3f, ed5d, ed5ef, fig3ijl, ed6ij) mix two trace types, and no variant excluding cohort 9 was run.
+2. **[affects a conclusion]** Cell selection for the patch-clamp claims (cells 24, 25, 28, 36). The paper's Fig. 2c sample (21 cells / 7 mice) is exactly the 2022 subset, yet the author made "all cells" the main reading. On the paper-matched subset, fig2c loses its post hoc result and supt1-male gets p = 0.0502. The 2024 cells fit Extended Data Fig. 3c, the rank experiment, instead.
+3. **[affects a conclusion]** Female cells read as "no voltage" (`read_cell`, cell 22). The loader takes the first acquisition series with data. From the API: the flat files of M2.2, M4.2 and M4.3 (females) are about 62 MB, the same size as the usable 2024 male files, and about twice the 31.6-MB files. That suggests they hold a second series, possibly the primary Vm. The notebook never lists all acquisition series per file, so the fig2d / threeway / supt1-female blocks may be partly avoidable (up to 3 more isolated cells from 2 more mice).
+4. **[affects a conclusion]** Neuron curation was ignored (cells 11, 14). The files hold 2 to 3 times the paper's neurons (mPFC group-housed alcohol: 748 against 240; BLA: 1113 against 540). The Methods say neurons were visually curated. The notebook never checks PlaneSegmentation for an accepted/rejected column and does not state how it handles the mismatch, so every imaging claim uses an uncurated population.
+5. **[affects a conclusion]** Random bout matching uses a single draw (`matched`, cells 65, 69, 72). Outcomes flip with the seed (fig6c one-sided p from 0.04 to 0.37; fig5d passes only with the claim's seed). Averaging over many draws would give a stable estimate of this reading. Under my grading this does not change any outcome, because the "first" reading fails for fig5d and fig6c anyway.
+6. **[affects a conclusion]** Sidak post hoc tests (cell 26, `excitability`) use separate unpaired t-tests, not Prism's pooled-error test, which is more powerful. This is the author's choice and is stated. On the paper-matched fig2c sample, whether any step is significant could depend on it.
+7. **[affects a conclusion]** Decoding (cells 51 and 52). The eligibility count requires `has_window`, which needs 5 s before and 10 s after each bout and is not needed for decoding. It also requires a 2-s gap both before and after each bout, and the bout-duration measure is a reading. No other bout reading was tried and `decode` was never run, not even on the mice that qualify. I checked `decode` on synthetic data: about 0.98 accuracy with a signal, about 0.55 without, and shuffled controls behave correctly.
+8. **[affects a conclusion]** fig3f cluster cut (cell 48). Read literally, the claims-file rule picks k = 1, because the whole set is already nonresponsive. The notebook starts at k = 2, which is a stated deviation, and every reading stops at 2 clusters. This is a defect in the claims file's criterion, which I am reporting without correcting.
+9. **[affects a conclusion]** Imaging-file rank (`read_session` reads `subject/description` into `cage_mouse`). It is never printed, so the ed6cd block ("no ranks of imaged mice") is unverified.
+10. **[does not affect a conclusion]** The 50-lick exclusion (cell 14) applied to the session's licks gives 9 nonspecific mice against the paper's 10. The paper's BLA counts (10 and 11) match the file counts with no exclusion, so the rule may not apply to session licks. The fig3k variant with all 11 mice still gives a negative r.
+11. **[does not affect a conclusion]** Two sessions are exactly 65,535 frames long, the uint16 maximum (13b-M1-2 isolated sucrose is used). The shifted-onset alignment check (cell 18) covers only 4 sessions, and `t0` is read but never printed or subtracted in `snippets`.
+12. **[does not affect a conclusion]** That trial code 4 means stimulation is taken from the series comment. Cell 17 shows that the comment's meaning for code 1 is wrong in about half the mice, and cohort 16 (BLA imaging, no stimulation in the paper) also has code-4 trials. This was never checked against the data.
+13. **[does not affect a conclusion]** The intro table (cell 0) says 8 of the 10 patch claims were tested; the count is 7. The z-score floor and the spike hysteresis are author choices, both stated. `mixed_anova` matches pingouin for the between-group and interaction F tests in a synthetic check; its level main effect differs, but that effect is not used.
 
-**C. What I could not check, and which output would have let me**
+**C. Could not check, and the output that would settle it**
 
-- The acquisition and stimulus series names, shapes and conversions in the 14 flat icephys files, and whether any of them holds a response (B2).
-- Female and male excitability curves with `REARM_MV=0`, or a plain −20 mV crossing count (B1).
-- Per-cohort trace minima, the share of zero samples, and NaN rates under `SD_FLOOR`; ed5d and fig3f rerun without the floor or with a session-s.d. z; the cohort makeup of fig3f's cluster 1 (B3).
-- ed3c post hoc with pooled error (B4), and fig6c, fig6f and fig6de with type-3 trials only (B5).
-- ROI counts per resident-intruder file, and whether PlaneSegmentation holds all ROIs (decides whether ed9c is testable).
-- The `t0` values per session.
-- The blocked-claim reasons in the attempt record were not available to me, so for the 29 claims outside the notebooks I relied on my own check of the asset list and metadata.
+- Whether the flat female files hold a usable voltage series: print every `acquisition` key and its unit and range for those 13 files.
+- Whether curated-neuron flags exist: print the PlaneSegmentation column names, and any accepted/iscell counts, per session.
+- Which neurons make up the fig3f responsive cluster: crosstab of cluster by cohort, and the outcome with cohort 9 excluded.
+- Rank in imaging files: print `cage_mouse` for the 11 cohort 16 mice.
+- Random-matching stability: report the mean response over, say, 200 draws per neuron for fig5b, fig5d and fig6c.
+- Paper-matched patch analysis: Prism-style pooled-error Sidak tests on the 2022 subset for fig2c, and Supplementary Table 1 values (not in the text read).
+- Decoding feasibility: eligible-bout counts without the `has_window` requirement and with a before-only 2-s gap, and a `decode` run on the mice that qualify, for information.
+- Clock alignment: `t0` and the shifted-onset contrast for the two 65,535-frame sessions.
 
 ## End of run
 
-21 turns, 6 minutes, $1.80 at API prices, result: success.
+19 turns, 9 minutes, $2.43 at API prices, result: success.

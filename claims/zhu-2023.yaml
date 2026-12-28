@@ -1,0 +1,1092 @@
+# Claims for Zhu, Hasanbegović, Liu, Gao & Li (2023), Nature Neuroscience, "Activity map of a
+# cortico-cerebellar loop underlying motor planning", doi:10.1038/s41593-023-01453-x, on dandiset
+# 000572.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-09,
+# protocol pilot-20 as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read. The version of record, as the open access JATS text from Europe PMC (PMC10620095):
+# main text, Methods, the legends of Figures 1 to 8 and of Extended Data Figures 1 to 10. The
+# Supplementary information is a Reporting Summary only; the Source Data files (Excel, at the
+# article page) were not read. No PDF was available, so no figure was opened and no number below
+# is read from a figure; values shown only in figures are named as such.
+#
+# Code read. None. The Code availability statement says "Custom codes are available from the
+# corresponding authors upon request." Every method detail below is from the Methods or the
+# figure legends, and details they leave open are named in the criteria.
+#
+# Data the paper used, as it reports them. 66 mice (older than P60, both sexes). Electrophysiology:
+# 41 L7-cre x Ai32 mice (ChR2 in Purkinje cells), 64-channel Cambridge NeuroTech H2 probes (2
+# shanks, 25 um spacing), Intan at 20 kHz; cerebellar recordings in the left hemisphere, 1,366
+# single units from 36 mice, 271 sessions, 542 penetrations, unit positions in Allen CCFv3 from
+# DiI/DiR tracks; 244 of the units are identified Purkinje cells with simple (SS) and complex (CS)
+# spikes. ALM recordings (both hemispheres, Kilosort2 and Phy) during photostimulation of the right
+# cerebellum. Two Sim1_KJ18-cre x Ai32 mice: ALM photostimulation with cerebellar recordings in
+# naive, awake mice (Extended Data Fig. 2e-i). Behaviour: delayed response task; trial starts with
+# pole movement onset; sample epoch 1.3 s, delay epoch 1.3 s, auditory go cue (3.4 kHz, 0.1 s);
+# answer window 1.5 s; trial types 'lick right' and 'lick left' by instructed direction; outcomes
+# correct, error, early lick, ignore; licks and reaction times; side and bottom videos at 200 or
+# 294 Hz. Optogenetics: 4 x 4 grid over the left cerebellum (4 mice), a posterior vermis spot
+# (lobule VII; 6 or 7 mice, see fig4a-mapping-counts), a four-spot session design (5 mice), and
+# photostimulation during cerebellar (Fig. 5) and ALM (Fig. 6) recordings; photostimulus 40 Hz
+# near-sinusoid, 0.4 s plus 0.1 s ramp, in the first 500 ms of an epoch. Anatomy (19 C57BL/6J
+# mice): AAV1 anterograde tracing from right ALM (7 mice; 3 more with AAV1-cre and Cre-dependent
+# tdTomato in the pons), rabies tracing of Purkinje cells via VM thalamus and fastigial nucleus (5
+# mice) and via VAL thalamus and dentate nucleus (4 mice); annotated mossy fiber terminals and
+# Purkinje cells in CCF. The dandiset's archive description is "An activity map of the cerebellar
+# cortex during a delayed response task"; which of these parts it holds is for the author to find.
+# Outside data named by the paper: the MouseLight database (ml-neuronbrowser.janelia.org) and the
+# Source Data files at the article page (Figs. 1e,h, 3b,e-g, 4b,d, 7d; Extended Data Figs. 1c,h,i,
+# 2c,h,i, 3d,g,j, 4b, 6a, 7d, 8b-f).
+#
+# Methods common to the neural claims, from the Methods (Behavior; Selectivity; Registration of
+# units to CCF; Definition of lobules and sub-lobules; Definition of input-dominant,
+# output-dominant and conjunction regions). Time zero is pole movement onset; sample epoch 0 to 1.3
+# s, delay 1.3 to 2.6 s, go cue at 2.6 s; baseline the 500 ms before the sample epoch. A neuron is
+# selective in an epoch when its spike counts in that epoch differ between 'lick right' and 'lick
+# left' correct trials (two-tailed t-test, P < 0.01). Preference is set from 15 'lick right' and 15
+# 'lick left' correct trials, and selectivity is the spike rate of the preferred minus the
+# non-preferred trial type on the remaining correct trials; a neuron's delay selectivity is that
+# difference averaged over the delay epoch. Population time courses use a 200 ms averaging window
+# (Fig. 2e legend). Units are assigned to lobules by Allen Reference Atlas annotation of their CCF
+# coordinates; SIM, Crus 1 and Crus 2 are split at 2.5, 3.2 and 2.7 mm lateral from the midline.
+# Conjunction regions are medial SIM, medial Crus 1, medial Crus 2 and lobule VII; input-dominant
+# regions lateral SIM, lateral Crus 1, lateral Crus 2 and PRM; output-dominant regions COPY,
+# lobules II to VI and VIII to X; lobule I, PFL and FL are excluded (the Statistics section also
+# lists lobules II and III as excluded for not being sampled). Open details, shared by the claims
+# that use them (each criterion says which):
+#   W. The response epoch's length is not given. Readings: (a) 1.3 s from go cue onset, as long as
+#      the sample and delay epochs; (b) 1.5 s from go cue onset, the answer window of Methods,
+#      Behavior.
+#   T. Which trials enter the significance test. Readings: (a) all correct trials of the neuron;
+#      (b) only the trials left after the 15 + 15 used to set preference. The 15 + 15 trials are
+#      drawn at random (a standard choice; the Methods do not say how they are chosen), and a
+#      neuron with fewer than 16 correct trials of a type has no selectivity value.
+#   E. Whether early lick trials count as correct trials in neural analyses. Readings: (a)
+#      excluded, as in the performance calculation of the Methods; (b) included when the first lick
+#      after the go cue is correct.
+#   M. The CCF midline for the sub-lobule thresholds is the standard one, 5.7 mm from the left edge
+#      of the 11.4 mm wide CCFv3 volume; this is a standard choice.
+schema_version: 2
+paper: doi:10.1038/s41593-023-01453-x
+claims:
+- id: methods-recording-yield
+  statement: The cerebellar activity map holds 1,366 single units from 36 mice, recorded in 271
+    sessions over 542 penetrations, all in the left hemisphere.
+  source: Methods, Spike sorting, paragraph 2; Results, An activity map of the cerebellar cortex,
+    paragraph 2; Figure 2c legend; Extended Data Figure 4g legend
+  quote: In total, we obtained 1,366 single units from 36 mice across 271 sessions
+  expected:
+  - quantity: cerebellar single units
+    value: 1366
+    tolerance: 136.6
+  - quantity: mice with cerebellar units
+    value: 36
+    tolerance: 3.6
+  - quantity: sessions
+    value: 271
+    tolerance: 27.1
+  - quantity: penetrations
+    value: 542
+    tolerance: 54.2
+  criterion: Count the cerebellar single units recorded during the task, the mice and the
+    sessions that contribute them, and the distinct penetrations where the dataset records them;
+    the ALM units and the units from the Sim1_KJ18-cre mice are counted apart. The hemisphere of
+    each unit is reported.
+- id: methods-expert-performance
+  statement: Mice recorded during behaviour were expert, with a performance of 78.55% ± 6.83% (mean
+    ± s.d. across mice).
+  source: Methods, Electrophysiology, paragraph 4
+  quote: 'All electrophysiology recordings in behaving mice were performed in well-trained expert
+    mice (performance: 78.55% ± 6.83%, mean ± s.d. across mice)'
+  expected:
+  - quantity: performance, mean across mice
+    value: 78.55
+    tolerance: 6.83
+    unit: percent correct
+  criterion: Performance is the fraction of correct choices among trials without early licks and
+    without ignores (Methods, Performance calculation), in control (non-photostimulation) trials,
+    first per mouse over all its recording sessions, then the mean and s.d. across mice. The
+    tolerance is the reported s.d. Whether the paper took the mean over mice from pooled trials or
+    from per-session values is open; readings (a) pooled trials per mouse, (b) mean of session
+    performances per mouse.
+- id: methods-anatomy-counts
+  statement: The tracing data comprise 28,292 annotated mossy fiber terminals, 4,328 Purkinje cells
+    labeled from the fastigial nucleus and 2,254 labeled from the dentate nucleus; 134, 82 and 32
+    of them, and 13 of the 1,366 units (14 of 542 penetrations), fall past the end of the CCF
+    template.
+  source: Methods, Alignment to CCF, paragraph 2; Methods, Registration of units to CCF
+  quote: This encompassed a small number of mossy fiber terminals (134/28,292) and Purkinje cells
+    (82/4,328 for retrograde labeling from the fastigial nucleus, 32/2,254 for labeling from the
+    dentate nucleus
+  expected:
+  - quantity: annotated mossy fiber terminals
+    value: 28292
+    tolerance: 2829.2
+  - quantity: Purkinje cells labeled via the fastigial nucleus
+    value: 4328
+    tolerance: 432.8
+  - quantity: Purkinje cells labeled via the dentate nucleus
+    value: 2254
+    tolerance: 225.4
+  - quantity: units registered to the last template section
+    value: 13
+    tolerance: 1.3
+  criterion: Counts of annotated terminals and cells across the 7, 5 and 4 mice, and of units
+    whose CCF position is on the last coronal section of the template, where the dataset holds
+    them.
+- id: fig1e-alm-input-divergent
+  statement: ALM inputs to the cerebellar cortex (mossy fiber terminals from AAV1 tracing in 7
+    mice) are divergent, mainly targeting the hemispheres and the posterior vermis, with a
+    topography consistent across injections.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraphs 2 and 3; Figure 1e; Extended Data Figure 1c,d
+  quote: The ALM provided divergent inputs to the cerebellar cortex, primarily targeting the
+    hemispheres and posterior vermal regions
+  criterion: Normalized mossy fiber density per lobule as in the Methods (Normalized mossy fiber
+    projection density), per mouse, both hemispheres combined. The Methods' region lists fix
+    which lobules exceed the input threshold of 1e-11, namely SIM, Crus 1, Crus 2 (both portions), PRM
+    and lobule VII, and not COPY, lobules I to VI, VIII to X, PFL or FL. Reproduced when, in the
+    mean over mice, the lobules above 1e-11 are these five, give or take one lobule, so that the
+    input is spread over several hemispheric lobules and the posterior vermis. Consistency across
+    injections has no measure in the paper (Extended Data Fig. 1d is judged by eye); it is shown
+    as the same lobules lying above threshold in each mouse, reported per mouse. The per-lobule
+    values are shown only in Figure 1e; where the author can read them there, they are compared.
+- id: ed1h-contralateral-stronger
+  statement: Each ALM hemisphere innervates both cerebellar hemispheres, more strongly the
+    contralateral one.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 3; Figure 1e; Extended Data Figure 1h
+  quote: Each hemisphere of the ALM innervated both hemispheres of the cerebellar cortex, although
+    the projections were stronger in the contralateral hemisphere
+  criterion: Normalized mossy fiber density computed per hemisphere (Methods, Normalized mossy
+    fiber projection density, last sentence of paragraph 1; Extended Data Fig. 1h uses the 3
+    AAV1-cre mice, Fig. 1e the 7 AAV1 mice; the Results cite both, so readings (a) the 3 AAV1-cre
+    mice, (b) the 7 AAV1 mice). Reproduced when both hemispheres hold terminals in
+    every mouse and the contralateral (left) hemisphere's total density exceeds the ipsilateral in
+    the mean over mice. The paper reports no test.
+- id: ed1eg-cre-control-similar
+  statement: Labeling only ALM-recipient pontine neurons (AAV1-cre in ALM, Cre-dependent tdTomato
+    in the pons, 3 mice) gives an input topography similar to the AAV1 tracing.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 3; Extended Data Figure 1e-g,i
+  quote: The resulting input topography was similar
+  criterion: Per-lobule normalized densities (both hemispheres combined) of the two experiments,
+    mean over mice, compared as in Extended Data Fig. 1i. The paper gives no measure of
+    similarity; readings (a) Pearson correlation across lobules, (b) Spearman correlation across
+    lobules. Reproduced when the correlation is positive and significant (P < 0.05) under one
+    reading.
+- id: ed2-mouselight-divergent
+  statement: Of 21 MouseLight pontine neurons with cerebellar axons, 8 lie in ALM-recipient pons;
+    each sends divergent mossy fibers to several cerebellar lobules, and 7 of the 8 innervate both
+    conjunction and input-dominant regions.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 3; Methods, Analysis of pontine neuron reconstruction from the MouseLight database;
+    Extended Data Figure 2a-d; Discussion, paragraph 3
+  quote: In total, 8 pontine neurons were located in ALM-recipient pons (of 21)
+  data: with_inputs
+  expected:
+  - quantity: MouseLight pontine neurons with cerebellar axons
+    value: 21
+    tolerance: 2.1
+  - quantity: neurons in ALM-recipient pons
+    value: 8
+    tolerance: 0.8
+  - quantity: of these, neurons innervating both conjunction and input-dominant regions
+    value: 7
+    tolerance: 0.7
+  criterion: The MouseLight NeuronBrowser query of the Methods (soma in 'pons'; axon in
+    'cerebellum', threshold 'any'); ALM-recipient pons from the paper's two-colour ALM injections
+    (Extended Data Fig. 2a), which the author needs from the dataset or must block on; axon
+    endings assigned to lobules by CCF annotation. Reproduced when the counts are within
+    tolerance and each of the 8 neurons has axon in at least two lobules. The MouseLight database
+    has grown since 2023, so the count of 21 may differ for that reason, which is reported.
+- id: ed2ei-functional-alm-input
+  statement: The cerebellar response to photostimulating ALM pyramidal-tract neurons is correlated
+    with mossy fiber terminal density across regions; the effect size and the fraction of
+    responsive neurons differ between conjunction, input-dominant and output-dominant regions.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 3; Extended Data Figure 2e-i
+  quote: The light-evoked activity in different cerebellar regions was correlated with the density
+    of mossy fiber terminals
+  statistics:
+  - about: normalized firing rate change, three regions
+    test: Kruskal-Wallis one-way ANOVA
+    statistic: H(2) = 33.51
+    p: 5.28e-8
+    n: 202 conjunction, 113 input-dominant and 78 output-dominant neurons from 2 mice
+  - about: conjunction against input-dominant
+    test: post hoc pair-wise Mann-Whitney U test
+    p: 0.0137
+  - about: conjunction against output-dominant
+    test: post hoc pair-wise Mann-Whitney U test
+    p: 6.3769e-6
+  - about: input-dominant against output-dominant
+    test: post hoc pair-wise Mann-Whitney U test
+    p: 6.6871e-8
+  - about: fraction of responsive neurons, conjunction against input region
+    test: chi-squared test
+    statistic: Χ2(1) = 19.4713
+    p: 1.021e-5
+  - about: fraction of responsive neurons, conjunction against output region
+    test: chi-squared test
+    statistic: Χ2(1) = 24.7457
+    p: 6.541e-7
+  - about: fraction of responsive neurons, input against output region
+    test: chi-squared test
+    statistic: Χ2(1) = 59.682
+    p: 1.115e-14
+  expected:
+  - quantity: conjunction region neurons
+    value: 202
+    tolerance: 20.2
+  - quantity: input-dominant region neurons
+    value: 113
+    tolerance: 11.3
+  - quantity: output-dominant region neurons
+    value: 78
+    tolerance: 7.8
+  criterion: Sim1_KJ18-cre x Ai32 mice, awake and not in a task; 20 Hz pulse trains (455 ms) in
+    two-thirds of trials at 1.5 or 4 mW average power (Methods, ALM photostimulation). Effect size
+    per neuron is the firing rate during the photostimulation window divided by the rate in
+    control trials in the same window (Extended Data Fig. 2i legend). Open details. The window
+    is (a) the 455 ms pulse train, or (b) 500 ms from the first pulse. The power for the effect
+    size is not stated; readings (a) both powers pooled, (b) 4 mW only. A neuron's significant
+    change has no named test; readings (a) two-tailed t-test on spike counts, P < 0.01 (the
+    Methods' selectivity test), (b) Mann-Whitney U test, P < 0.05 (the Methods' ramping test);
+    proportions use 4 mW. Post hoc tests two-sided, uncorrected, as no correction is named.
+    Reproduced when, under one reading, the Kruskal-Wallis test and all three pairwise
+    Mann-Whitney tests and chi-squared tests have P < 0.05, and the ordering of median effect size
+    across the three regions follows the ordering of their mossy fiber density (Extended Data Fig.
+    2h, Figure 3b). Partially reproduced when the Kruskal-Wallis test holds but some pairwise test
+    does not.
+- id: fig1h-output-purkinje
+  statement: Purkinje cells projecting to the ALM-projecting thalamus through the fastigial
+    nucleus (5 mice) lie throughout the vermis and in parts of Crus 1/2 and simplex.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 5; Figure 1h
+  quote: Labeled Purkinje cells were prevalent throughout the vermal regions, and also notably in
+    parts of Crus 1/2 and the simplex lobule
+  criterion: Normalized Purkinje cell density per lobule, left hemisphere only, per mouse (Methods,
+    Normalized mossy fiber projection density and Purkinje cell density), with SIM, Crus 1 and
+    Crus 2 split as in the opening comment (M). The Methods' region lists imply that vermal
+    lobules II to X, COPY and medial SIM, medial Crus 1 and medial Crus 2 exceed the output
+    threshold of 1e-11, and that lobule I, lateral SIM, lateral Crus 1, lateral Crus 2, PRM, PFL
+    and FL do not. Reproduced when, in the mean over mice, this holds for all but at most two of
+    these 19 lobules and sub-lobules (lobules IV and V are one structure in the Allen annotation
+    and one unit, Lob IV/V, in the paper); the allowance of two is a choice made here.
+- id: ed3ab-vm-projecting-caudal-fn
+  statement: Fastigial neurons projecting to VM thalamus (the rabies starter cells) lie in the
+    caudal fastigial nucleus.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 4; Extended Data Figure 3a,b
+  quote: VM-projecting neurons were localized to the caudal portion of the fastigial nucleus
+  criterion: Starter cell positions in CCF, 5 mice pooled. Reproduced when more than half of the
+    starter cells lie posterior to the antero-posterior midpoint of the fastigial nucleus in the
+    Allen annotation. The paper gives no measure; the midpoint split is a reading chosen here for
+    "caudal portion".
+- id: ed3fj-dentate-distinct
+  statement: Rabies tracing via VAL thalamus and the dentate nucleus (4 mice) labels a Purkinje
+    cell pattern distinct from the fastigial pathway, located more laterally.
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 4; Extended Data Figures 3f-j and 7a
+  quote: In contrast, retrograde rabies tracing from thalamic ventral-anterior-lateral nucleus and
+    the dentate nucleus produced a distinct pattern of Purkinje cell labeling
+  criterion: Per-lobule normalized Purkinje cell density for the two pathways (Extended Data Fig.
+    3j) and the mediolateral distance of labeled cells from the midline. Reproduced when the mean
+    mediolateral distance of DN-pathway cells exceeds that of FN-pathway cells and the lobule
+    with the highest density differs between the pathways. No test or measure of distinctness is
+    reported; the lateral shift is from the Extended Data Fig. 7a legend, and the
+    highest-density lobule is a reading chosen here.
+- id: fig3b-input-output-misaligned
+  statement: Cerebellar regions giving outputs to the ALM are largely misaligned with those
+    receiving ALM inputs, but medial SIM, medial Crus 1, medial Crus 2 and lobule VII have both
+    (conjunction regions).
+  source: Results, Divergent and convergent connectivity of cerebellar cortex with the ALM,
+    paragraph 5; Figure 3b; Methods, Definition of input-dominant, output-dominant and
+    conjunction regions
+  quote: Interestingly, the cerebellar regions providing outputs to the ALM were largely
+    misaligned with the cerebellar regions receiving ALM inputs. Nevertheless, patches of
+    cerebellar regions exhibited a conjunction of input and output labeling
+  depends_on:
+  - fig1e-alm-input-divergent
+  - fig1h-output-purkinje
+  criterion: Per lobule and sub-lobule (thresholds of the Methods; opening comment, M), the mean
+    over mice of normalized mossy fiber density (both hemispheres) and of normalized Purkinje cell
+    density (left hemisphere), each against the threshold 1e-11. Reproduced when the
+    classification gives the Methods' lists (conjunction medial SIM, medial Crus 1, medial Crus
+    2, lobule VII; input-dominant lateral SIM, lateral Crus 1, lateral Crus 2, PRM;
+    output-dominant COPY, II to VI, VIII to X; neither lobule I, PFL, FL) for at least 17 of the
+    19 lobules and sub-lobules (lobules IV and V are one structure in the Allen annotation and one
+    unit, Lob IV/V, in the paper), and partially reproduced for 14 to 16. These cut points are a
+    choice made here; the paper gives none.
+- id: fig2e-selective-counts
+  statement: Few neurons are trial-type selective during the sample epoch (42 of 1,366), more
+    during the delay (134) and many during the response epoch (402).
+  source: Results, An activity map of the cerebellar cortex, paragraph 2; Figure 2e
+  quote: Neurons with significant selectivity were sparse during the sample epoch (42/1,366),
+    increased in number during the delay epoch (134/1,366) and became widespread across the
+    cerebellar cortex during the motor response (402/1,366
+  depends_on:
+  - methods-recording-yield
+  expected:
+  - quantity: sample-selective neurons
+    value: 42
+    tolerance: 4.2
+  - quantity: delay-selective neurons
+    value: 134
+    tolerance: 13.4
+  - quantity: response-selective neurons
+    value: 402
+    tolerance: 40.2
+  criterion: The selectivity test of the opening comment, correct trials, per epoch, over the
+    1,366 units, under readings W, T and E. Reproduced when, under one combination of readings,
+    all three counts are within tolerance; partially reproduced when the order sample < delay <
+    response holds but a count is outside tolerance.
+- id: ed4c-preference-counts
+  statement: Among neurons selective in any epoch, 248 prefer 'lick right' and 289 prefer 'lick
+    left', and neurons of the two preferences are spatially intermingled.
+  source: Results, An activity map of the cerebellar cortex, paragraph 2; Extended Data Figure
+    4b,c
+  quote: Neurons preferring ‘lick right’ or ‘lick left’ were spatially intermingled
+  depends_on:
+  - fig2e-selective-counts
+  expected:
+  - quantity: lick right preferring neurons
+    value: 248
+    tolerance: 24.8
+  - quantity: lick left preferring neurons
+    value: 289
+    tolerance: 28.9
+  criterion: Counts from Extended Data Fig. 4c legend. A neuron selective in several epochs with
+    different preferences must be counted once; the paper does not say by which epoch. Readings
+    (a) the preference in the first epoch in which it is selective, (b) the epoch of its largest
+    selectivity. Intermingling, for which no test is given, is judged as both preferences present
+    among the selective neurons of every region group (conjunction, input-dominant,
+    output-dominant) in each epoch with at least 10 selective neurons. Reproduced when both
+    counts are within tolerance under one reading and the intermingling holds.
+- id: fig2e-selectivity-dynamics
+  statement: Sample-epoch selectivity emerges during the stimulus and fades in the delay;
+    delay selectivity ramps up through the delay to a maximum just before the response, and
+    delay-selective neurons cluster in hotspots in Crus 1/2, simplex and lobule VII.
+  source: Results, An activity map of the cerebellar cortex, paragraph 3; Figure 2e
+  quote: Sample epoch selectivity emerged during the sensory stimulus but dissipated during the
+    delay epoch ... Selectivity ramped up throughout the delay, reaching a maximum just before the
+    motor response
+  depends_on:
+  - fig2e-selective-counts
+  criterion: Population selectivity (mean over neurons, 200 ms window) of sample-selective and of
+    delay-selective neurons, each with preference set in its own epoch (opening comment). The
+    paper gives no test. Reproduced when (1) for sample-selective neurons, the mean selectivity
+    in the last 500 ms of the delay is below half its peak in the sample epoch; (2) for
+    delay-selective neurons, the mean in the last 500 ms of the delay exceeds the mean in the
+    first 500 ms, and the peak within the delay falls in its last 300 ms; (3) the fraction of
+    delay-selective units is higher in medial SIM, medial Crus 1, medial Crus 2 and lobule VII
+    together than in the other sampled lobules together. The 500 ms windows follow the Methods'
+    ramping window ("last 500 ms of the delay epoch"); the half-peak and 300 ms bounds are
+    readings chosen here for "dissipated" and "just before". Partially reproduced when two of
+    the three hold.
+- id: fig2e-response-collapse
+  statement: Preparatory activity collapses at the response epoch; many delay-selective neurons
+    invert their trial-type preference, others become selective only in the response, and
+    response selectivity is widespread across the cerebellar cortex.
+  source: Results, An activity map of the cerebellar cortex, paragraph 3; Figure 2d,e; Extended
+    Data Figure 4b-d
+  quote: 'Preparatory activity collapsed during the response epoch (Fig. 2e ): many neurons
+    inverted their trial-type preference'
+  depends_on:
+  - fig2e-selective-counts
+  criterion: For delay-selective neurons, the selectivity with delay-epoch preference, averaged
+    over the response epoch (reading W), against its mean over the last 500 ms of the delay;
+    among delay-selective neurons also selective in the response epoch, the number whose
+    response-epoch preference is opposite. Reproduced when the response-epoch value is below the
+    late-delay value, at least a quarter of the delay-and-response-selective neurons invert
+    (a reading of "many" chosen here; the paper gives no number), and response-selective neurons
+    are found in at least two thirds of the sampled lobules. The counts and fractions are
+    reported in full.
+- id: ed4fg-ramping
+  statement: Most delay-selective neurons show ramping activity, and most ramping neurons ramp
+    up.
+  source: Results, An activity map of the cerebellar cortex, paragraph 4; Extended Data Figure
+    4e-g; Methods, Ramping activity
+  quote: Most neurons showing selectivity during the delay epoch also exhibited ramping activity
+    ... The majority of neurons exhibited ramp-up activity
+  depends_on:
+  - fig2e-selective-counts
+  criterion: Delay activity is the spike rate in the delay epoch minus the rate in the 500 ms
+    baseline, per trial type. A neuron ramps when delay activity in one trial type differs from 0
+    (Mann-Whitney U test, P < 0.05), and it ramps up or down by whether its rate in the last 500
+    ms of the delay is above or below baseline for the trial type with the larger change
+    (Methods). Open is the Mann-Whitney comparison; readings (a) delay-epoch rates against
+    baseline rates across trials, (b) a signed-rank test of per-trial differences against 0
+    (named here as the paired analogue). The population is (a) the delay-selective neurons, or
+    (b) all neurons with a trial-type preference in any epoch (Extended Data Fig. 4g). Reproduced
+    when, under one reading, more than half of the population ramps and more than half of the
+    ramping neurons ramp up.
+- id: ed5-movement-not-explaining
+  statement: Ongoing orofacial movements, predicted from video, do not explain delay-epoch
+    selectivity or ramping; selectivity persists in the residual activity of the 128
+    delay-selective neurons with video.
+  source: Results, An activity map of the cerebellar cortex, paragraph 4; Extended Data Figure 5;
+    Methods, Video data analysis
+  quote: Video analysis shows that ongoing movements could not explain the trial-type selectivity
+    nor the ramping activity during the delay epoch
+  depends_on:
+  - fig2e-selective-counts
+  expected:
+  - quantity: delay-selective neurons with video
+    value: 128
+    tolerance: 12.8
+  - quantity: of these, in conjunction regions
+    value: 70
+    tolerance: 7
+  - quantity: of these, in input-dominant regions
+    value: 19
+    tolerance: 1.9
+  - quantity: of these, in output-dominant regions
+    value: 39
+    tolerance: 3.9
+  criterion: Methods, Convolutional autoencoder and Generalized linear model. Per session, a
+    convolutional autoencoder (two residual blocks of three convolutional layers, then linear
+    layers of 128 and 32 outputs; frames at 120 x 112 pixels; 20,000 iterations, L2
+    regularization) gives a 32-dimensional embedding per frame; per unit, a Poisson GLM with L1
+    penalty on the embedding predicts the spike rate in frame-sized bins, fitted at lags of up to
+    five frames each way on 80% of trials, the lag with the best held-out R2 kept. The residual
+    (actual minus predicted rate) gives delay selectivity as in the opening comment. Open, and
+    taken here as standard choices with the outcome checked against them, are the kernel sizes
+    and widths of the convolutional layers, the camera view used (readings side, bottom, both
+    stacked), the penalty weights, and the link ("logistic link function with Poisson spiking
+    statistics"; readings exponential link with Poisson likelihood, logistic link). Reproduced
+    when the mean residual delay selectivity over the 128 neurons is above 0 (two-tailed t-test
+    against 0, P < 0.05, the test of the Results for Figure 7b) and at least half the size of the
+    selectivity of the actual rates, and residual ramping is found in the majority of the
+    neurons that ramp on actual rates (claim ed4fg-ramping). The "at least half" bound is a reading
+    chosen here.
+- id: ed6a-fraction-conjunction
+  statement: A higher fraction of neurons in conjunction regions is selective during the delay
+    than in input-dominant and output-dominant regions.
+  source: Results, Preparatory activity is enriched in regions with conjunction of ALM input-output
+    connectivity, paragraph 3; Extended Data Figure 6a
+  quote: A higher fraction of neurons in the conjunction regions exhibited trial-type selectivity
+    during the delay epoch compared to the input-dominant and output-dominant regions
+  statistics:
+  - test: chi-squared test, conjunction against input-dominant and output-dominant regions
+    statistic: Χ2(1) = 7.392
+    p: 0.007
+  depends_on:
+  - fig2e-selective-counts
+  criterion: Delay-selective and non-selective units in conjunction regions against the
+    input-dominant and output-dominant regions pooled (a 2 x 2 table, df 1), regions as in the
+    opening comment, units in excluded lobules left out. Open is the Yates continuity correction;
+    readings with and without it. Reproduced when, under one reading of W, T, E and Yates, P <
+    0.05 and the conjunction fraction is higher; the statistic is compared with 7.392.
+- id: fig3c-selectivity-conjunction
+  statement: Among delay-selective neurons, selectivity is stronger in conjunction regions (73
+    neurons) than in input-dominant (20) and output-dominant (41) regions.
+  source: Results, Preparatory activity is enriched in regions with conjunction of ALM input-output
+    connectivity, paragraph 3; Figure 3c; Extended Data Figure 6a
+  quote: Among the selective neurons, the conjunction regions also exhibited stronger selectivity
+    compared to the input-dominant and output-dominant regions
+  statistics:
+  - about: three regions
+    test: Kruskal-Wallis one-way ANOVA
+    statistic: H(2) = 12.02
+    p: 0.0025
+  - about: conjunction against input-dominant
+    test: post hoc Mann-Whitney U test
+    p: 0.0013
+  - about: conjunction against output-dominant
+    test: post hoc Mann-Whitney U test
+    p: 0.027
+  depends_on:
+  - fig2e-selective-counts
+  expected:
+  - quantity: delay-selective neurons in conjunction regions
+    value: 73
+    tolerance: 7.3
+  - quantity: delay-selective neurons in input-dominant regions
+    value: 20
+    tolerance: 2
+  - quantity: delay-selective neurons in output-dominant regions
+    value: 41
+    tolerance: 4.1
+  criterion: Per delay-selective neuron, its delay selectivity (opening comment). Kruskal-Wallis
+    across the three regions, then two-sided Mann-Whitney U tests, uncorrected as the paper
+    names no correction. The group sizes are printed two ways, 73, 20 and 41 (Figure 3c legend,
+    and the sum of the lobule counts of Figure 3e-g and Extended Data Fig. 6b-e) and 71, 22 and
+    40 (Extended Data Fig. 6a legend); both are readings of the expected counts. Reproduced when,
+    under one reading of W, T and E, the Kruskal-Wallis P < 0.05, the conjunction median is the
+    highest, and both post hoc tests have P < 0.05; partially reproduced when the Kruskal-Wallis
+    test holds and one post hoc test does.
+- id: fig3e-medial-vs-lateral
+  statement: In Crus 1, Crus 2 and simplex, the medial (conjunction) portion shows stronger delay
+    selectivity than the lateral (input-dominant) portion; delay-selective neuron counts are
+    medial/lateral Crus 1 12/9, SIM 17/2, Crus 2 29/3, with lobule IV/V 15, PRM 6, VI 11, VII 15,
+    VIII 12 and IX 3.
+  source: Results, Preparatory activity is enriched in regions with conjunction of ALM input-output
+    connectivity, paragraph 3; Figure 3e-g; Extended Data Figure 6b-e
+  quote: For Crus 1/2 and simplex that showed distinct patterns of ALM connectivity within lobule,
+    the medial portions with conjunctive input–output connectivity exhibited stronger delay epoch
+    selectivity than the lateral portions
+  depends_on:
+  - fig2e-selective-counts
+  expected:
+  - quantity: delay-selective neurons, medial Crus 1
+    value: 12
+    tolerance: 1.2
+  - quantity: delay-selective neurons, lateral Crus 1
+    value: 9
+    tolerance: 0.9
+  - quantity: delay-selective neurons, medial SIM
+    value: 17
+    tolerance: 1.7
+  - quantity: delay-selective neurons, lateral SIM
+    value: 2
+    tolerance: 0.2
+  - quantity: delay-selective neurons, medial Crus 2
+    value: 29
+    tolerance: 2.9
+  - quantity: delay-selective neurons, lateral Crus 2
+    value: 3
+    tolerance: 0.3
+  - quantity: delay-selective neurons, lobule IV/V
+    value: 15
+    tolerance: 1.5
+  - quantity: delay-selective neurons, PRM
+    value: 6
+    tolerance: 0.6
+  - quantity: delay-selective neurons, lobule VI
+    value: 11
+    tolerance: 1.1
+  - quantity: delay-selective neurons, lobule VII
+    value: 15
+    tolerance: 1.5
+  - quantity: delay-selective neurons, lobule VIII
+    value: 12
+    tolerance: 1.2
+  - quantity: delay-selective neurons, lobule IX
+    value: 3
+    tolerance: 0.3
+  criterion: Sub-lobules by the Methods' thresholds (opening comment, M). No test is reported; the
+    lateral groups are small. Reproduced when the mean delay selectivity of selective neurons is
+    higher in the medial than the lateral portion in all three lobules, partially in two. Counts
+    of 2 and 3 have a tolerance below one neuron, so they hold only when exact; a count off by one
+    is reported as such.
+- id: ed6g-voxel-product
+  statement: Over 100 um voxels, the fraction of delay-selective neurons and their selectivity
+    amplitude are better predicted by the product of input and output connectivity than by
+    either alone.
+  source: Results, Preparatory activity is enriched in regions with conjunction of ALM input-output
+    connectivity, paragraph 4; Extended Data Figure 6f,g; Methods, Definition of input-dominant,
+    output-dominant and conjunction regions, paragraph 3
+  quote: Both measures of preparatory activity were better predicted by the product of input and
+    output connectivity than either connectivity alone
+  depends_on:
+  - fig2e-selective-counts
+  - fig3b-input-output-misaligned
+  criterion: The cerebellar cortex in CCF tiled into 100 x 100 x 100 um voxels; per voxel, input
+    as its mossy fiber terminals over all terminals, output as its labeled Purkinje cells over
+    all labeled cells, all mice pooled; preparatory activity as the fraction of its units that
+    are delay-selective and their mean selectivity; voxels with 5 or more units; Pearson
+    correlation, two-sided (Methods; Extended Data Fig. 6g legend). Open details. The voxel grid
+    origin is the CCF origin (a standard choice). The mossy fiber terminals, labeled in both
+    hemispheres while units and labeled Purkinje cells are in the left, are read (a) left
+    hemisphere only, (b) both hemispheres mirrored onto the left. Reproduced when, for both
+    measures, the product's correlation is significant (P < 0.05) and higher than that of input
+    alone and of output alone; partially reproduced for one measure. The r values are shown only
+    in the figure.
+- id: ed7d-dentate-no-localization
+  statement: When output regions are defined by the dentate pathway, delay selectivity is not
+    localized to the conjunction regions.
+  source: Results, Preparatory activity is enriched in regions with conjunction of ALM input-output
+    connectivity, paragraph 5; Extended Data Figure 7b-e; Methods, Definition of lobules and
+    sub-lobules and Definition of input-dominant, output-dominant and conjunction regions,
+    paragraph 2
+  quote: Yet, when the output regions were defined by the dentate pathway, the delay epoch
+    selectivity was no longer localized to the conjunction regions
+  statistics:
+  - about: as printed in the Results
+    test: Kruskal-Wallis one-way ANOVA
+    statistic: H(2) = 1.61
+    p: 0.447
+  - about: as printed in the Extended Data Figure 7d legend
+    test: Kruskal-Wallis one-way ANOVA
+    statistic: H(2) = 2.84
+    p: 0.2416
+    n: 63, 30 and 3 delay-selective neurons in conjunction, input and output regions
+  depends_on:
+  - fig2e-selective-counts
+  criterion: A claim of absence, judged on the paper's test, a Kruskal-Wallis test of delay
+    selectivity across the three DN-defined regions at P < 0.05. Regions from the Methods,
+    sub-lobule thresholds SIM, Crus 1, Crus 2 and PRM at 2.2, 2.2, 1.7 and 2.2 mm; conjunction
+    lateral SIM, Crus 1, Crus 2, PRM; input-dominant medial SIM, Crus 1, Crus 2, PRM and lobule
+    VII; output-dominant lobules IX to X, COPY, PFL, FL; lobule IV to V excluded; lobules VI and
+    VIII, in no list, excluded. The group sizes are printed as 63, 30, 3 (Extended Data Fig. 7d)
+    and 55, 38, 3 (Extended Data Fig. 7e). Reproduced when P >= 0.05; not reproduced when P <
+    0.05 with the conjunction regions highest. The H, the P and the medians are reported.
+- id: fig4a-mapping-counts
+  statement: The optogenetic map tested 16 grid spots in 4 mice (153 sessions, 57,502 trials,
+    1,520 ± 161 photostimulation trials per spot) and a posterior vermis spot in a separate
+    experiment (31 sessions, 11,398 trials, 4,782 photostimulation trials).
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 1; Figure 4a legend; Methods, Mice
+  quote: 4 mice, 153 sessions, 57,502 trials, 1,520 ± 161 photostimulation trials per spot, mean ±
+    s.d.
+  expected:
+  - quantity: grid mapping sessions
+    value: 153
+    tolerance: 15.3
+  - quantity: grid mapping trials
+    value: 57502
+    tolerance: 5750.2
+  - quantity: photostimulation trials per grid spot, mean
+    value: 1520
+    tolerance: 161
+  - quantity: posterior spot sessions
+    value: 31
+    tolerance: 3.1
+  - quantity: posterior spot trials
+    value: 11398
+    tolerance: 1139.8
+  - quantity: posterior spot photostimulation trials
+    value: 4782
+    tolerance: 478.2
+  criterion: Counts from the dataset's behavioural sessions with photostimulation. The number of
+    mice for the posterior spot is printed as 6 (Results; Methods, Mice) and 7 (Figure 4a and c,
+    Extended Data Figure 8 legends); both are readings, and the count found is reported. Whether
+    the trial counts include early lick and ignore trials is open; readings with and without.
+    The tolerance for photostimulation trials per spot is the reported s.d.
+- id: fig4c-sample-little-effect
+  statement: Photostimulating most cerebellar regions during the sample epoch does not change
+    task performance significantly.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 2; Figure 4b,c; Extended Data Figure 8b
+  quote: During the sample epoch, photostimulation of most cerebellar regions did not induce
+    significant changes in task performance
+  depends_on:
+  - fig4a-mapping-counts
+  criterion: A claim of absence, judged on the paper's test (Methods, Performance calculation and
+    significance testing). Per spot and trial type, performance change (photostimulation minus
+    control, powers pooled); a hierarchical bootstrap resampling mice, sessions per mouse and
+    trials per session with replacement, 1,000,000 times; P is the fraction of resamples whose
+    change has the opposite sign; one-tailed alpha 0.025 with Benjamini-Hochberg over the 16 grid
+    spots; the posterior spot at alpha 0.025 alone, as it was a separate experiment. Reproduced
+    when, of the 34 spot and trial-type tests, the sample epoch gives significant changes at no
+    more than 8 of the 17 spots (most spots unaffected). The paper found one (spot 9, lick left,
+    P = 0.00125); the spots found are reported.
+- id: fig4c-delay-spots
+  statement: Delay-epoch photostimulation of parts of Crus 1/2, simplex and the posterior vermis
+    significantly reduces performance; most spots bias licking to the left (worse 'lick right'
+    performance), while the posterior vermis lowers performance in both trial types.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 2; Figure 4b,c; Extended Data Figure 8b
+  quote: A significant performance decrease was induced in parts of Crus 1/2, simplex lobule and
+    posterior vermis (Fig. 4c ), which coincided with the regions enriched in preparatory activity
+  statistics:
+  - about: lick right, delay epoch, spot 15
+    test: bootstrap, one-sided, Benjamini-Hochberg adjusted
+    p: 0.00059
+  - about: lick right, delay epoch, spot 10
+    test: bootstrap, one-sided, Benjamini-Hochberg adjusted
+    p: 0.00027
+  - about: lick right, delay epoch, spot 12
+    test: bootstrap, one-sided, Benjamini-Hochberg adjusted
+    p: 0.00025
+  - about: lick right, delay epoch, spot 9
+    test: bootstrap, one-sided, Benjamini-Hochberg adjusted
+    p: 0.00265
+  - about: lick right, delay epoch, spot 17 (posterior vermis)
+    test: bootstrap, one-sided
+    p: 0.00621
+  - about: lick left, delay epoch, spot 17 (posterior vermis)
+    test: bootstrap, one-sided
+    p: 2.0e-5
+  depends_on:
+  - fig4a-mapping-counts
+  criterion: The bootstrap of fig4c-sample-little-effect, for delay-epoch photostimulation. Spot
+    numbers as in Extended Data Fig. 8a,b, which the dataset must allow to be matched to grid
+    positions (posterior 0 to 3 mm, lateral 0 to 3 mm from lambda, 1 mm spacing); the numbering
+    is shown only in the figure. Reproduced when the 'lick right' performance decrease is
+    significant at at least four of spots 9, 10, 12, 15 and 17, at no more than two other
+    spots, and spot 17 also decreases 'lick left' performance significantly; partially
+    reproduced when two or three of the five spots hold. These counts of spots are a choice made
+    here; the paper gives none.
+- id: fig4c-response-left-bias
+  statement: Response-epoch photostimulation of most cerebellar regions biases licking to the
+    left, lowering 'lick right' and raising 'lick left' performance.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 3; Figure 4c; Extended Data Figure 8b
+  quote: During the response epoch, photoactivation of most cerebellar regions biased lick
+    direction to the left, resulting in decreased performance in the ‘lick right’ trials and
+    increased performance in the ‘lick left’ trials
+  depends_on:
+  - fig4a-mapping-counts
+  criterion: The bootstrap of fig4c-sample-little-effect, response-epoch photostimulation. The
+    paper found a significant 'lick right' decrease at 12 spots (2, 3, 5, 7, 8, 9, 10, 11, 12,
+    14, 15, 17) and a 'lick left' change at 6 (3, 5, 7, 8, 12, 15), the direction of which is
+    stated in the Results as an increase. Reproduced when the 'lick right' decrease is significant
+    at more than half of the 17 spots and the significant 'lick left' changes are increases;
+    partially reproduced when the 'lick right' decrease is significant at 6 to 8 spots.
+- id: ed8cd-reaction-ignore
+  statement: Response-epoch photostimulation lengthens reaction time and blocks licking on some
+    trials, raising the ignore rate.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 3; Extended Data Figure 8c,d
+  quote: Photoactivation also increased the reaction time of the first lick (Extended Data Fig. 8d
+    ). In some trials, photoactivation blocked licking response altogether, resulting in increased
+    ignore rate
+  statistics:
+  - about: ignore rate, spot 10
+    test: bootstrap
+    p: 0.002
+  - about: ignore rate, spot 15
+    test: bootstrap
+    p: 0.004
+  - about: ignore rate, spot 7
+    test: bootstrap
+    p: 0.001
+  - about: ignore rate, spot 8
+    test: bootstrap
+    p: 0.0012
+  - about: ignore rate, spot 14
+    test: bootstrap
+    p: 0.0011
+  depends_on:
+  - fig4a-mapping-counts
+  criterion: Reaction time from go cue onset to first lickport contact, over trials without early
+    licks or ignores; ignore rate over all trials; trial types pooled (Methods, Performance
+    calculation). The legend does not say which epoch's photostimulation the panels show; the
+    Results place them with the response epoch, the reading used, with all epochs shown as a
+    variant. Significance by the bootstrap of fig4c-sample-little-effect. Reproduced when the
+    reaction time change is positive at more than half of the spots and the ignore rate rises
+    significantly at at least three of spots 7, 8, 10, 14 and 15.
+- id: fig4d-conjunction-strongest
+  statement: Delay-epoch photostimulation of conjunction regions affects upcoming lick direction
+    more than photostimulation of input-dominant, output-dominant or outside regions.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 4; Figure 4d
+  quote: Photostimulation of the conjunction regions induced the strongest effect on upcoming lick
+    direction
+  statistics:
+  - about: four spot groups
+    test: Kruskal-Wallis one-way ANOVA
+    statistic: H(3) = 13.22
+    p: 0.0041
+    n: 5 conjunction, 3 input-dominant, 5 output-dominant and 4 outside spots
+  - about: conjunction against input-dominant
+    test: post hoc pair-wise Mann-Whitney U test
+    p: 0.034
+  - about: conjunction against output-dominant
+    test: post hoc pair-wise Mann-Whitney U test
+    p: 0.016
+  - about: conjunction against outside regions
+    test: post hoc pair-wise Mann-Whitney U test
+    p: 0.016
+  depends_on:
+  - fig4a-mapping-counts
+  criterion: Per spot, the change in 'lick right' performance under delay-epoch photostimulation,
+    all powers pooled; spots grouped as in Figure 4d (5 conjunction including the posterior
+    spot, 3 input-dominant, 5 output-dominant, 4 outside the cerebellum), a grouping the paper
+    shows only in the figure from the CCF alignment of the grid. Open details. A spot's change
+    is (a) from all its trials pooled, or (b) the mean of per-mouse changes. The Mann-Whitney
+    tests are (a) exact or (b) asymptotic, two-sided, uncorrected. Reproduced when, under one
+    reading, the Kruskal-Wallis P < 0.05 with the conjunction group's mean change the most
+    negative and all three post hoc tests have P < 0.05; partially reproduced when the
+    Kruskal-Wallis test holds and one or two post hoc tests do.
+- id: ed8e-side-by-side
+  statement: Tested in the same sessions (5 mice, 42 sessions), delay-epoch photostimulation of
+    either conjunction region (medial Crus 1/2, lobule VII) reduces performance more than of the
+    input-dominant (lateral simplex) or output-dominant (lobules IV/V) region.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 4; Extended Data Figure 8e; Methods, Cerebellar photostimulation, paragraph 3
+  quote: Delay epoch perturbation of either conjunction region induced stronger reduction in task
+    performance than the input-dominant or output-dominant region
+  statistics:
+  - about: lick right trials, as printed in the legend without naming spots
+    test: bootstrap
+    p: 0.017
+  - about: lick right trials, as printed in the legend without naming spots
+    test: bootstrap
+    p: 0.006
+  - about: lick left trials, as printed in the legend without naming the spot
+    test: bootstrap
+    p: 0.012
+  expected:
+  - quantity: mice
+    value: 5
+    tolerance: 0.5
+  - quantity: sessions
+    value: 42
+    tolerance: 4.2
+  criterion: Four spots at 1.5 mW in the first 500 ms of the sample or delay epoch, on 50% of
+    trials (Methods). Per spot, delay-epoch performance change by trial type, with the bootstrap
+    of fig4c-sample-little-effect (no Benjamini-Hochberg over 16 spots, as only four are tested;
+    the legend does not say whether a correction over the four was made, so the result is shown
+    both with and without one). Reproduced when the 'lick right' decrease for each conjunction
+    spot exceeds that for each of the two other spots and both conjunction spots are significant
+    in 'lick right' trials; partially reproduced when one conjunction spot meets this.
+- id: ed8f-dentate-misaligned
+  statement: The regions whose delay-epoch photostimulation affects performance do not match ALM
+    input-output connectivity through the dentate nucleus.
+  source: Results, Conjunction regions are required for motor planning of directional licking,
+    paragraph 4; Extended Data Figure 8f
+  quote: Finally, the cerebellar regions affecting task performance were misaligned with its ALM
+    input–output connectivity via the dentate nucleus
+  statistics:
+  - about: four spot groups, DN-defined
+    test: Kruskal-Wallis one-way ANOVA
+    statistic: H(3) = 10.81
+    p: 0.0128
+    n: 3 conjunction, 4 input-dominant, 5 no-connectivity and 4 outside spots
+  - about: input-dominant against no-connectivity
+    test: post hoc Mann-Whitney U test
+    p: 0.032
+  - about: input-dominant against outside
+    test: post hoc Mann-Whitney U test
+    p: 0.029
+  depends_on:
+  - fig4d-conjunction-strongest
+  criterion: As fig4d-conjunction-strongest, with spots grouped by DN-defined connectivity as in
+    Extended Data Fig. 8f (shown only in the figure). Reproduced when the Kruskal-Wallis P < 0.05,
+    the group with the most negative mean change is the DN input-dominant group (not the DN
+    conjunction group), and the two post hoc tests have P < 0.05.
+- id: fig5c-cerebellar-selectivity-abolished
+  statement: A transient perturbation of Purkinje cells in conjunction regions early in the delay
+    persistently abolishes delay selectivity of the recorded cerebellar neurons (88 neurons).
+  source: Results, Conjunction regions maintain preparatory activity, paragraph 1; Figure 5b,c;
+    Methods, Selectivity, paragraph 2
+  quote: Across the population, delay epoch selectivity was persistently abolished by transiently
+    perturbing the conjunction regions
+  expected:
+  - quantity: delay-selective neurons tested in all conditions
+    value: 88
+    tolerance: 8.8
+  criterion: Recordings in conjunction regions with photostimulation (0.8 to 1.2 mW) in the first
+    500 ms of the sample or delay epoch on 10 to 20% of trials. Neurons with significant delay
+    selectivity and more than 3 trials in every condition (Figure 5c legend); selectivity from
+    correct and error trials grouped by instructed type (Methods, Selectivity, paragraph 2). Open
+    details. Whether delay selectivity for inclusion is tested on control trials only (reading
+    a) or on all trials (b); how preference is set here, (a) by the 15 + 15 split of control
+    trials, (b) on all control trials with selectivity also on all of them. The paper gives no
+    test; selectivity is judged after the photostimulus ends (1.8 s to 2.6 s), against 0 by the
+    two-tailed t-test across neurons that the Results use for Figure 7b, and against control by
+    a paired two-tailed t-test (named here). Reproduced when, under one reading, late-delay
+    selectivity in delay-photostimulation trials is not above 0 at P < 0.05 or is below a quarter
+    of the control value (a bound chosen here for "abolished"), and is significantly lower than
+    control.
+- id: fig6b-alm-activity-changes
+  statement: Perturbing any of the four cerebellar regions, including the input-dominant lateral
+    simplex, changes ALM activity.
+  source: Results, Conjunction regions maintain preparatory activity, paragraph 2; Figure 6b
+  quote: Perturbing all cerebellar regions produced activity changes in the ALM
+  criterion: ALM units, both hemispheres pooled, photostimulation of the right cerebellum (1.0 to
+    1.5 mW) in the first 500 ms of the delay on 20% of trials. Per unit and condition, spike counts
+    in the photostimulation window against the same window in control trials; the paper names no
+    test, readings (a) two-tailed t-test, P < 0.01 (its selectivity test), (b) Mann-Whitney U
+    test, P < 0.05 (its ramping test). Reproduced when, for each of the four conditions, the
+    fraction of units with a significant change exceeds the false-positive rate of the test
+    (binomial test, P < 0.05, named here).
+- id: fig6c-alm-selectivity-conjunction
+  statement: A transient perturbation of the conjunction regions (medial Crus 1/2, lobule VII)
+    early in the delay persistently reduces ALM selectivity, while ALM selectivity recovers rapidly
+    after perturbing the input-dominant (lateral simplex) or output-dominant (lobule IV/V)
+    region.
+  source: Results, Conjunction regions maintain preparatory activity, paragraph 2; Figure 6c
+  quote: A transient perturbation in the conjunction regions during the early delay epoch
+    persistently reduced trial-type selectivity in ALM (Fig. 6c ). In contrast, selectivity rapidly
+    recovered after perturbations in the input-dominant or output-dominant regions
+  expected:
+  - quantity: ALM neurons, lobule IV/V condition
+    value: 213
+    tolerance: 21.3
+  - quantity: ALM neurons, lateral simplex condition
+    value: 250
+    tolerance: 25
+  - quantity: ALM neurons, medial Crus 1/2 condition
+    value: 314
+    tolerance: 31.4
+  - quantity: ALM neurons, lobule VII condition
+    value: 203
+    tolerance: 20.3
+  criterion: Per condition, ALM neurons with significant delay selectivity and more than 3 trials
+    in control and that photostimulation condition (Figure 6c legend), both hemispheres pooled;
+    selectivity from correct and error trials by instructed type (Methods, Selectivity, paragraph
+    2), with the inclusion and preference readings of fig5c-cerebellar-selectivity-abolished. The
+    paper gives no test. The late-delay window is (a) 1.8 to 2.6 s, after the photostimulus, or
+    (b) the last 500 ms of the delay (the Methods' ramping window). Per condition, late-delay
+    selectivity in photostimulation trials divided by control, and a paired two-tailed t-test
+    against control (named here). Reproduced when, under one reading, both conjunction
+    conditions are significantly reduced, both other conditions are not, and both conjunction
+    ratios are below both other ratios; partially reproduced when the ratio ordering holds but a
+    test does not.
+- id: fig6c-both-alm-hemispheres
+  statement: Unilateral photostimulation of the right cerebellum has similar effects on
+    preparatory activity in both ALM hemispheres.
+  source: Figure 6c legend; Discussion, paragraph 4
+  quote: Photostimulation produced similar effects across both ALM hemispheres; thus, data from
+    both ALM hemispheres were pooled
+  depends_on:
+  - fig6c-alm-selectivity-conjunction
+  criterion: The analysis of fig6c-alm-selectivity-conjunction, run on the left and right ALM
+    hemispheres separately, under its readings. The paper gives no test or measure of similarity.
+    Reproduced when, in each hemisphere, both conjunction conditions have a lower late-delay
+    ratio of photostimulation to control selectivity than both other conditions; the ratios per
+    hemisphere and condition are reported. This ordering is a reading chosen here for "similar
+    effects".
+- id: methods-purkinje-count
+  statement: 244 of the 1,366 cerebellar units are identified Purkinje cells (SS and CS from one
+    cell), 103 in conjunction, 74 in input-dominant and 67 in output-dominant regions.
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 2; Methods, Purkinje cell spike sorting; Figure 7d legend
+  quote: In total, we obtained 244 clearly distinguishable Purkinje cell units of 1,366 recorded
+    units
+  depends_on:
+  - methods-recording-yield
+  expected:
+  - quantity: identified Purkinje cells
+    value: 244
+    tolerance: 24.4
+  - quantity: Purkinje cells in conjunction regions
+    value: 103
+    tolerance: 10.3
+  - quantity: Purkinje cells in input-dominant regions
+    value: 74
+    tolerance: 7.4
+  - quantity: Purkinje cells in output-dominant regions
+    value: 67
+    tolerance: 6.7
+  criterion: Count the units that carry both SS and CS (as the dataset marks Purkinje cells), and
+    assign them to regions as in the opening comment.
+- id: fig7b-ss-selectivity
+  statement: In conjunction-region Purkinje cells with significant SS delay selectivity (19), SS
+    are selective during the delay in correct trials and their selectivity reverses in error
+    trials, tracking the actual lick direction.
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 2; Figure 7b
+  quote: In correct trials, SS exhibited robust selectivity during the delay epoch ... In error
+    trials where mice licked to the direction opposite to that instructed by the sensory stimulus,
+    SS selectivity was reversed
+  statistics:
+  - about: SS delay selectivity, correct trials
+    test: two-tailed t-test against 0
+    p: 0.001
+    p_relation: "<"
+    n: 19 Purkinje cells
+  - about: SS delay selectivity, error trials
+    test: two-tailed t-test against 0
+    p: 0.023
+    n: 19 Purkinje cells
+  depends_on:
+  - methods-purkinje-count
+  expected:
+  - quantity: conjunction-region Purkinje cells with significant SS delay selectivity
+    value: 19
+    tolerance: 1.9
+  criterion: Purkinje cells in conjunction regions with significant SS delay selectivity (opening
+    comment). Preference from SS delay activity in 15 + 15 correct trials; selectivity on the
+    remaining correct trials and on error trials, by instructed type. The minimum number of error
+    trials is not given; readings (a) at least one error trial of each type, (b) more than 3, as
+    in the Figure 5 and 6 legends. Reproduced when, under one reading, correct-trial selectivity
+    is positive with P < 0.05 and error-trial selectivity is negative with P < 0.05; partially
+    reproduced when only the correct-trial test holds.
+- id: fig7b-cs-no-selectivity
+  statement: CS activity of the same Purkinje cells does not distinguish trial type in correct or
+    error trials.
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 2; Figure 7b
+  quote: In contrast, CS activity did not distinguish trial type in either correct or error trials
+  statistics:
+  - about: CS delay selectivity, correct trials
+    test: two-tailed t-test against 0
+    p: 0.162
+  - about: CS delay selectivity, error trials
+    test: two-tailed t-test against 0
+    p: 0.439
+  depends_on:
+  - fig7b-ss-selectivity
+  criterion: A claim of absence, judged on the paper's test. CS delay selectivity of the cells of
+    fig7b-ss-selectivity, with the preference set by SS, in correct and in error trials; a
+    two-tailed t-test against 0 across cells at P < 0.05. Reproduced when neither test is
+    significant; not reproduced when either is. Means and P values are reported.
+- id: ed9b-few-cs-selective
+  statement: Few Purkinje cells show significant trial-type selectivity in CS activity.
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 2; Extended Data Figure 9b
+  quote: few Purkinje cells exhibited significant trial-type selectivity in CS activity
+  depends_on:
+  - methods-purkinje-count
+  criterion: Over all 244 Purkinje cells, per epoch, the fraction with significant selectivity
+    (two-tailed t-test on spike counts, P < 0.01) in CS and in SS. The fractions are shown only in
+    the figure. Reproduced when the delay-epoch CS fraction is below 5%, a reading of "few" chosen
+    here as five times the nominal false-positive rate of the test. The CS and SS fractions of
+    every epoch are reported; the comparison with SS is shown, and does not decide the claim.
+- id: fig7c-six-cs-types
+  statement: Clustering CS activity profiles gives six Purkinje cell response types (transients
+    at epoch transitions, at trial start, build-up before the response, modulation during the
+    response).
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 3; Figure 7c; Methods, Clustering of Purkinje cell response types
+  quote: We tested a range of cluster numbers (1–20), and 6 clusters produced the largest
+    Silhouette score (Euclidean distance); therefore, we clustered Purkinje cells into six response
+    types
+  depends_on:
+  - methods-purkinje-count
+  expected:
+  - quantity: number of CS response types
+    value: 6
+    tolerance: 0
+  criterion: CS PSTHs in correct trials, both trial types pooled, z-scored against the pre-sample
+    baseline, in 200 ms bins downsampled to 102 bins; PCA; k-means on the top six PC scores; the
+    number of clusters with the largest Euclidean silhouette score over 2 to 20 (silhouette is
+    undefined for one). Open details. The PSTH span and the downsampling are not given;
+    readings (a) the trial from the baseline to the end of the response epoch, resampled to 102
+    points by linear interpolation, (b) the same span in finer bins so that 102 bins result.
+    k-means initialization is k-means++ with many restarts (a standard choice). The tolerance is 0
+    because the claim is the count; reproduced when 6 gives the largest silhouette under one
+    reading, partially reproduced when 6 is within 0.02 of the largest.
+- id: fig7c-cs-correct-error-same
+  statement: No CS response type differs between correct and error trials.
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 3; Figure 7c; Extended Data Figure 9d,e
+  quote: The activity of all response types did not differentiate between correct and error trials
+  depends_on:
+  - fig7c-six-cs-types
+  criterion: The paper reports no test. Per response type, the mean z-scored CS PSTH in correct
+    and in error trials; per cell, the mean z-scored CS rate in each epoch (sample, delay,
+    response with reading W) for correct minus error trials, tested against 0 across the cells of
+    the type by a two-tailed t-test (the test the Results use for Figure 7b) with Bonferroni
+    correction over types and epochs (named here). Reproduced when no type and epoch differs.
+    Extended Data Fig. 9e notes that clusters 5 and 6 differ in the response epoch in step with
+    licking; such differences are reported and do not count against the claim when they occur
+    only there.
+- id: fig7d-cs-types-not-localized
+  statement: CS response types are not localized to the conjunction regions.
+  source: Results, Preparatory activity is maintained by Purkinje cell simple spikes but not
+    complex spikes, paragraph 3; Figure 7d
+  quote: Distinct CS response types were also not localized to the conjunction regions
+  statistics:
+  - test: chi-squared test
+    statistic: Χ2(10) = 10.893
+    p: 0.366
+    n: 103 conjunction, 74 input-dominant and 67 output-dominant Purkinje cells
+  depends_on:
+  - fig7c-six-cs-types
+  criterion: A claim of absence, judged on the paper's test, a chi-squared test of the six types
+    by three regions (df 10) at P < 0.05. Reproduced when P >= 0.05; not reproduced when P < 0.05.
+    The statistic and the table are reported.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1e-alm-input-divergent. The criterion counted COPY and lobules VI, VIII and IX among the lobules with the highest input density, but the Methods list them as output-dominant, that is below the input threshold. It now tests the input lobules the Methods' lists imply (SIM, Crus 1, Crus 2, PRM, lobule VII). It also names the consistency across injections, which the statement claims, as having no measure in the paper and gives the per-mouse reading.
+  - fig1h-output-purkinje. The criterion left out COPY, which the Methods put above the output threshold (output-dominant), and judged SIM, Crus 1 and Crus 2 as whole lobules, where only the medial portions exceed the threshold. It now tests the sub-lobules against the Methods' lists. The allowance of two lobules is marked as a choice made here.
+  - ed1h-contralateral-stronger. The Results cite both Fig. 1e (7 AAV1 mice) and Extended Data Fig. 1h (3 AAV1-cre mice), and the criterion did not say which mice are used. Both are now named as readings.
+  - ed2ei-functional-alm-input. The statement said firing changed "more in input regions", which the paper does not say. It now gives the paper's claim, a correlation with mossy fiber density across regions. The checker could not find P = 6.3769e-6 and 6.6871e-8, but both are printed in the Extended Data Fig. 2i legend, so they stand.
+  - ed3fj-dentate-distinct. The highest-density-lobule test was not marked as the reader's own. It is now marked as a reading chosen here, and the lateral shift is traced to the Extended Data Fig. 7a legend.
+  - fig3b-input-output-misaligned. The count of 20 lobules and sub-lobules is 19, since lobules IV and V are one Allen structure and one unit in the paper. The 17 and 14 to 16 cut points are now marked as a choice made here.
+  - ed9b-few-cs-selective. The statement added "fewer than in SS activity", which the paper does not state. It was removed, and the SS comparison no longer decides the claim; it is still reported.
+  - fig4c-delay-spots, fig5c-cerebellar-selectivity-abolished, fig6b-alm-activity-changes. Bounds the reader chose (the counts of spots, the quarter-of-control bound, the binomial test) were not marked as such. They now are.
+  - fig6c-both-alm-hemispheres. Added. The Figure 6c legend and Discussion paragraph 4 report that unilateral cerebellar perturbation affects both ALM hemispheres similarly, and the Discussion draws a conclusion from it, but no claim covered this.
+  - Open, not settled. Several numbers are printed differently in different places of the paper. Fig. 3c gives n = 73, 20, 41 and Extended Data Fig. 6a gives 71, 22, 40. For the dentate test the Results give H(2) = 1.61, P = 0.447 and the Extended Data Fig. 7d legend gives H(2) = 2.84, P = 0.2416, with n of 63, 30, 3 in Extended Data Fig. 7d and 55, 38, 3 in Extended Data Fig. 7e. The posterior spot is 6 mice in the Results and Methods and 7 in the legends. The claims carry both readings, and the paper does not settle which is right.
+  - Open, not settled. No code is available ("upon request"), and the Source Data files were not read. Values shown only in figures (per-lobule densities, the voxel r values, the CS and SS fractions, spot numbering and grouping) cannot be checked here.

@@ -1,42 +1,42 @@
-# 001749 · verifier-1 · run 41652173461
+# padilla-coreano-2022 · verifier-1 · run 48773975702
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls paper docs 2>/dev/null; wc -c *
+cd  ls -la; ls paper docs 2>/dev/null; find . -maxdepth 3 -type f | head -50
 ```
 
 ```
-Exit code 1
-total 208
-drwxr-xr-x 6 runner runner    4096 Nov  3 14:27 .
-drwxr-xr-x 7 runner runner    4096 Nov  3 14:27 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  3 14:17 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  3 14:17 .bashrc
-drwxr-xr-x 5 runner runner    4096 Nov  3 14:27 .claude
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.development
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.development.local
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.local
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.production
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.production.local
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.test
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .env.test.local
-drwx------ 2 runner runner    4096 Nov  3 14:27 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  3 14:17 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  3 14:17 .github
--rw-r--r-- 1 runner runner       0 Nov  3 14:27 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Nov  3 14:17 .idea
-[... 37 more lines not kept]
+total 196
+drwxr-xr-x 6 runner runner    4096 Dec 11 11:47 .
+drwxr-xr-x 8 runner runner    4096 Dec 11 11:47 ..
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 11:32 .bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 11:32 .bashrc
+drwxr-xr-x 5 runner runner    4096 Dec 11 11:47 .claude
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.development
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.local
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.production
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.test
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .env.test.local
+drwx------ 2 runner runner    4096 Dec 11 11:47 .git
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 11:32 .gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 11:32 .github
+-rw-r--r-- 1 runner runner       0 Dec 11 11:47 .gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 11:32 .idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 11 11:32 .mcp.json
+[... 56 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "10.1038-s41586-022-04507-5.yaml"
+ "file_path": "padilla-coreano-2022.yaml"
 }
 ```
 
@@ -71,134 +71,136 @@ cd  python3 -c "
 import json
 nb=json.load(open('reproduce_padilla_coreano_2022.ipynb'))
 for i,c in enumerate(nb['cells']):
-    print('=====CELL',i,c['cell_type'])
+    print('='*20,i,c['cell_type'])
     print(''.join(c['source']))
     for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--'); print(''.join(o['text']))
+        if 'text' in o: print('--OUT--');print(''.join(o['text'])[:6000])
         elif 'data' in o:
             d=o['data']
-            if 'text/plain' in d: print('--OUT--'); print(''.join(d['text/plain'])[:5000])
-        elif o.get('output_type')=='error': print('--ERR--',o['ename'],o['evalue'])
+            if 'text/plain' in d: print('--OUT--');print(''.join(d['text/plain'])[:6000])
+        if o.get('output_type')=='error': print('ERR',o['ename'],o['evalue'])
 "
 ```
 
 ```
 <persisted-output>
-Output too large (80KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/8583ea5c-5016-4ba5-9722-989f1cd44da5/tool-results/biq135r8s.txt
+Output too large (68.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/3970d73b-38df-4b26-873b-171292f82554/tool-results/b7zk8sldd.txt
 
 Preview (first 2KB):
-=====CELL 0 markdown
-# Reproducing Padilla-Coreano et al. (2022) from dandiset 001749
+==================== 0 markdown
+# Reproducing Padilla-Coreano et al. (2022) from DANDI:001749
 
-Paper. Padilla-Coreano N, Batra K, Patarino M, et al. (2022). Cortical ensembles orchestrate
-social competition through hypothalamic outputs. *Nature* 603, 667-671.
-[doi:10.1038/s41586-022-04507-5](https://doi.org/10.1038/s41586-022-04507-5). The claims file was
-written from the PMC author manuscript (PMC9576144) with its Extended Data legends, and the Nature
-supplementary information, which holds the Methods.
+Paper: Padilla-Coreano, N., Batra, K., Patarino, M. et al. (2022). Cortical ensembles orchestrate
+social competition through hypothalamic outputs. Nature 603, 667-671. doi:10.1038/s41586-022-04507-5.
 
-Dandiset. [DANDI:001749](https://dandiarchive.org/dandiset/001749/0.260311.1727), version
-0.260311.1727. The paper cites no version of the dandiset, which was created in 2026, after the
-paper. This is the only published version and the most recent one. The draft (modified
-2026-09-23) lists the same 105 assets with the same paths, sizes and modification times, so the two
-do not differ in content the analysis uses.
+Dataset: DANDI:001749, version 0.260311.1727 (doi:10.48324/dandi.001749/0.260311.1727). This version
+was asked for in the run's instructions. It is also the only published version (the other is the draft),
+and the paper cites no version. Files are streamed with remfile and h5py; nothing is downloaded to disk.
 
-What the dandiset holds. 53 NWB files, one per implanted mouse and competition: 10 from the
-[... 18 more lines not kept]
+Claims: `claims/padilla-coreano-2022.yaml`, written from the PMC author manuscript (PMC9576144) with
+the Nature supplementary information (Methods 1 to 17). The claims file decides what is tested; method
+details it lacks are taken from the paper and cited in `padilla.py` and below.
+
+| Claim | Status here |
+|---|---|
+[... 8 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/8583ea5c-5016-4ba5-9722-989f1cd44da5/tool-results/biq135r8s.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/3970d73b-38df-4b26-873b-171292f82554/tool-results/b7zk8sldd.txt"
 }
 ```
 
 ```
-1	=====CELL 0 markdown
-2	# Reproducing Padilla-Coreano et al. (2022) from dandiset 001749
+1	==================== 0 markdown
+2	# Reproducing Padilla-Coreano et al. (2022) from DANDI:001749
 3	
-4	Paper. Padilla-Coreano N, Batra K, Patarino M, et al. (2022). Cortical ensembles orchestrate
-5	social competition through hypothalamic outputs. *Nature* 603, 667-671.
-6	[doi:10.1038/s41586-022-04507-5](https://doi.org/10.1038/s41586-022-04507-5). The claims file was
-7	written from the PMC author manuscript (PMC9576144) with its Extended Data legends, and the Nature
-8	supplementary information, which holds the Methods.
-9	
-10	Dandiset. [DANDI:001749](https://dandiarchive.org/dandiset/001749/0.260311.1727), version
-11	0.260311.1727. The paper cites no version of the dandiset, which was created in 2026, after the
-12	paper. This is the only published version and the most recent one. The draft (modified
-13	2026-09-23) lists the same 105 assets with the same paths, sizes and modification times, so the two
-14	do not differ in content the analysis uses.
-15	
-16	What the dandiset holds. 53 NWB files, one per implanted mouse and competition: 10 from the
-17	"ephys" cohort (spikes and tone times only), 21 from the mPFC-LH ("chrimson") cohort and 22 from the
-18	mPFC-BLA cohort (with AlphaTracker poses, port entries and, in 34 files, the nine hand-scored
-19	behaviour labels of Figure 1f). No file holds an alone session, a phototagging light pulse, an
-20	optogenetic stimulation, the unimplanted cohort, or the ex vivo recordings.
-[... 605 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/8583ea5c-5016-4ba5-9722-989f1cd44da5/tool-results/biq135r8s.txt",
- "offset": 626,
- "limit": 420
-}
-```
-
-```
-626	         80999       0.001      0.033   2699.967 LeftEar,Logger,RightEar,TailBase          80999       0.002      0.033   2699.967 20191025-chrimson2-2-2v4
-627	         80987       0.003      0.033   2699.967 LeftEar,Logger,RightEar,TailBase          80987       0.002      0.033   2699.967 20191025-chrimson2-3-1v3
-628	         80999       0.001      0.033   2699.967 LeftEar,Logger,RightEar,TailBase          80999       0.006      0.033   2699.967 20191025-chrimson2-3-2v3
-629	         80999       0.001      0.033   2699.967 LeftEar,Logger,RightEar,TailBase          80999       0.002      0.033   2699.967 20191025-chrimson2-4-2v4
-630	         80997       0.003      0.033   2699.967 LeftEar,Logger,RightEar,TailBase          80997       0.005      0.033   2699.967 20191028-chrimson1-2-2v3
-631	         97758       0.045      0.033   3274.267 LeftEar,Logger,RightEar,TailBase          97758       0.043      0.033   3274.267 20191028-chrimson1-2-2v4
-632	         97758       0.045      0.033   3274.267 LeftEar,Logger,RightEar,TailBase          97758       0.043      0.033   3274.267 20191028-chrimson1-4-2v4
-633	         80992       0.003      0.033   2699.967 LeftEar,Logger,RightEar,TailBase          80992       0.007      0.033   2699.967 20191028-chrimson1-4-3v4
-634	         81596       0.002      0.033   2719.967 LeftEar,Logger,RightEar,TailBase          81596       0.003      0.033   2719.967 20191029-chrimson1-1-1v2
-635	         81289       0.004      0.033   2709.967 LeftEar,Logger,RightEar,TailBase          81289       0.003      0.033   2709.967 20191029-chrimson1-1-1v3
-636	         81596       0.002      0.033   2719.967 LeftEar,Logger,RightEar,TailBase          81596       0.003      0.033   2719.967 20191029-chrimson1-2-1v2
-637	         81289       0.004      0.033   2709.967 LeftEar,Logger,RightEar,TailBase          81289       0.003      0.033   2709.967 20191029-chrimson2-1-1v3
-638	         80998       0.001      0.033   2699.967 LeftEar,Logger,RightEar,Tai
-[... 399 more lines not kept]
-```
-
-**Agent**
-
-Notebook read. Now reading the helper module.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "competition.py"
-}
-```
-
-```
-1	"""Loading and behavioural measures for dandiset 001749 (Padilla-Coreano et al. 2022, Nature 603, 667-671).
-2	
-3	Each NWB file holds one implanted mouse in one reward competition with a cagemate: the wireless
-4	logger recording (32 channels at 20 kHz), Klusta clusters (`units`), the tone onsets
-5	(`cs_onsets`) and reward deliveries (`us_deliveries`), and, for the mPFC-LH ("chrimson") and
-6	mPFC-BLA ("BLA") cohorts, AlphaTracker poses of two mice, the subject's port entries
-7	(`port_entries`) and the hand-scored labels (`manual_behavior_labels`, 20 Hz, -2 to +12 s from
-8	each tone onset). Files are streamed from the archive at the pinned version; nothing is written
-9	to disk.
+4	Paper: Padilla-Coreano, N., Batra, K., Patarino, M. et al. (2022). Cortical ensembles orchestrate
+5	social competition through hypothalamic outputs. Nature 603, 667-671. doi:10.1038/s41586-022-04507-5.
+6	
+7	Dataset: DANDI:001749, version 0.260311.1727 (doi:10.48324/dandi.001749/0.260311.1727). This version
+8	was asked for in the run's instructions. It is also the only published version (the other is the draft),
+9	and the paper cites no version. Files are streamed with remfile and h5py; nothing is downloaded to disk.
 10	
-11	Where the parameters come from:
-12	
-13	- Label codes are the files' own (`LABELS`); 4 and 5 are "self in port", 6 and 7 "other in port",
-14	  1 push, 2 resist, 3 displaced. Labels of a file are from the point of view of its subject.
-15	- Winner of a trial (`trial_outcomes`), from the Methods, "Reward competition behavioral
-16	  analysis": "If the port was occupied during reward delivery, winning was assigned based on who
-17	  was at the reward port for seconds 1.5-3 post tone onset. If there was complete switch of who
-18	  was at the reward port during the period of reward delivery the trial was considered
-19	  complicated and not assigned as a win nor lose. If the port was unoccupied during the reward
-20	  delivery winning and losing was assigned based on latency to enter port post-delivery of
-[... 353 more lines not kept]
+11	Claims: `claims/padilla-coreano-2022.yaml`, written from the PMC author manuscript (PMC9576144) with
+12	the Nature supplementary information (Methods 1 to 17). The claims file decides what is tested; method
+13	details it lacks are taken from the paper and cited in `padilla.py` and below.
+14	
+15	| Claim | Status here |
+16	|---|---|
+17	| fig1b-dominants-more-rewards, fig1c-port-pushing-displacement, ed1d-pushing-success, ed1g-distance-by-outcome-not-rank | blocked: the unimplanted cohort is not in the dataset |
+18	| fig1e-alphatracker-precision | blocked: the annotated evaluation frames are not in the dataset |
+19	| fig1i-hmmglm-decodes-behaviour, ed5j-six-states, ed5k-hmmglm-generalizes-across-rank | blocked: the raw voltage is on the neural clock (clock check below); the input counts are given below |
+20	| ed5b-rank1-wins-most, ed5d-subordinates-slower-latency, ed5e-port-occupancy-not-different, ed5f-dominants-displace-more, ed5g-time-displaced-not-different | tested |
+[... 622 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/3970d73b-38df-4b26-873b-171292f82554/tool-results/b7zk8sldd.txt",
+ "offset": 642
+}
+```
+
+```
+642	==================== 29 markdown
+643	### ed5d-subordinates-slower-latency
+644	
+645	> In win trials, relative subordinates had longer latencies to pick up the reward than relative dominants. (ED Fig. 5d)
+646	
+647	Latency from tone onset to the subject's first port entry (main), or to its first self-in-port label (variant); latency from delivery differs by a constant. Shown for all labelled files and for the files whose labels cover every tone, and for both delivery times.
+648	==================== 30 code
+649	def latencies(okey, src):
+650	    rows = []
+651	    for d in S:
+652	        if d["labels"] is None or (src == "port" and d["pe_start"] is None):
+653	            continue
+654	        rel = "dom" if d["desc_rank"] < d["desc_comp_rank"] else "sub"
+655	        tl = P.label_time(d)
+656	        for i, o in enumerate(d[okey]):
+657	            if o != 1:
+658	                continue
+659	            c = d["cs"][d["label_cs_idx"][i]]
+660	            if src == "port":
+661	                cover = (d["pe_start"] <= c) & (d["pe_stop"] >= c)
+[... 235 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "padilla.py"
+}
+```
+
+```
+1	"""Loading and measures for Padilla-Coreano et al. (2022), Nature 603, 667-671, on DANDI:001749.
+2	
+3	Data are streamed from the DANDI archive at version VERSION with remfile and h5py; nothing is
+4	written to disk.
+5	
+6	Where each parameter comes from:
+7	- Trial winner: Methods 5, "Reward competition behavioral analysis": "If the port was occupied
+8	  during reward delivery, winning was assigned based on who was at the reward port for seconds
+9	  1.5-3 post tone onset. If there was complete switch ... not assigned as a win nor lose. If the
+10	  port was unoccupied during the reward delivery winning and losing was assigned based on latency
+11	  to enter port post-delivery of reward." Here read from the hand-scored labels (4, 5 = self in
+12	  port; 6, 7 = other in port). Delivery is taken at 2 s, as Methods 5 say ("delivered 2 seconds
+13	  after tone onset"); the files put it 0.49 s after tone onset, which is shown as a variant.
+14	- Label columns and tones: where a file has fewer label columns than tones, the files do not say
+15	  which tones were scored; label_trial_map chooses by agreement with the port entries (an
+16	  assumption, shown with its alternatives in the notebook).
+17	- Reward latency (ED Fig. 5d): from tone onset to the subject's first port entry interval (0 when
+18	  an interval covers the onset); Methods 5 measure latency "from tone onset". A variant reads it
+19	  from the labels.
+20	- offset_scan (clock check only): 0.1 s bins, 2 s before and after each shifted tone, 3 standard
+[... 262 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -207,50 +209,37 @@ Notebook read. Now reading the helper module.
 cd  python3 -c "
 import json
 nb=json.load(open('reproduce_padilla_coreano_2022.ipynb'))
-print(len(nb['cells']))
-for i,c in enumerate(nb['cells']):
-  print(i,c['cell_type'],c.get('execution_count'))
+for i in (3,7,9):
+    for o in nb['cells'][i].get('outputs',[]):
+        t=''.join(o.get('text',''))
+        print(t[5500:])
 "
 ```
 
 ```
-37
-0 markdown None
-1 code 1
-2 markdown None
-3 code 2
-4 markdown None
-5 code 3
-6 markdown None
-7 code 4
-8 markdown None
-9 code 5
-10 markdown None
-11 code 6
-12 markdown None
-13 code 7
-14 code 8
-15 markdown None
-16 markdown None
-17 code 9
-18 markdown None
-[... 18 more lines not kept]
+1175.0   True                True
+29   20191029-chrimson2-3-1v3  chrimson  chrimson2-3  chrimson2-1     3          2     45  unsorted     30          30             30.0                 261.0   True                True
+30   20191029-chrimson2-3-2v3  chrimson  chrimson2-3  chrimson2-2     3          1     44  unsorted     30          30             30.0                 195.0   True                True
+31        20200121-BLA1-1-1v3       BLA       BLA1-1       BLA1-3     3          4    116  unsorted     37          37             37.0                  59.0   True                True
+32        20200121-BLA1-2-2v4       BLA       BLA1-2       BLA1-4     1          2    178  unsorted     37          37             30.0                 273.0   True               False
+33        20200121-BLA1-3-1v3       BLA       BLA1-3       BLA1-1     4          3    134  unsorted     37          37             37.0                 512.0   True                True
+34        20200121-BLA2-1-1v2       BLA       BLA2-1       BLA2-2     2          4    126  unsorted     30          30             30.0                 139.0   True                True
+35        20200121-BLA2-2-1v2       BLA       BLA2-2       BLA2-1     4          2    169  unsorted     30          30             30.0                 148.0   True                True
+36        20200121-BLA2-3-3v4       BLA       BLA2-3       BLA2-4     1          3    152  unsorted     30          30             25.0                 331.0   True                True
+37        20200121-BLA2-4-3v4       BLA       BLA2-4       BLA2-3     3          1     56  unsorted     30          30             25.0                 183.0   True                True
+38        20200122-BLA1-1-1v2       BLA       BLA1-1       BLA1-2     3          1    117  unsorted     30          30             29.0                  40.0   True                True
+39        20200122-BLA1-2-1v2       BLA       BLA1-2       BLA1-1     1          3    177  unsorted     30          
+[... 52 more lines not kept]
 ```
-
-**Agent**
-
-I've read the notebook (37 cells, 6 claims tested) and the helper module. Next I'm checking the archive's file list and metadata, to judge the blocked claims.
 
 **Agent calls Bash**
 
 ```bash
 cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/001749/versions/0.260311.1727/" > ver.json; python3 -c "
-import json;d=json.load(open('ver.json'));print(d.get('description'));print(d.get('assetsSummary'))"; curl -s "https://api.dandiarchive.org/api/dandisets/001749/versions/0.260311.1727/assets/?page_size=200" > assets.json; python3 -c "
-import json,collections;d=json.load(open('assets.json'));print(d['count']);
-ext=collections.Counter(a['path'].rsplit('.',1)[-1] for a in d['results']);print(ext)
-for a in d['results']:
-  if not a['path'].endswith('.nwb'): print(a['path'],a['size'])
-"
+import json;j=json.load(open('ver.json'))
+print(j.get('description'));print(j.get('assetsSummary'));print([k for k in j])
+"; curl -s "https://api.dandiarchive.org/api/dandisets/001749/versions/0.260311.1727/assets/?page_size=200" > assets.json; python3 -c "
+import json;j=json.load(open('assets.json'));print(j['count']);[print(a['path'],a['size']) for a in j['results']]"
 ```
 
 Result: the fetched text is not kept.
@@ -258,64 +247,55 @@ Result: the fetched text is not kept.
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; python3 -c "
-import json;d=json.load(open('assets.json'))
-ids=[(a['asset_id'],a['path']) for a in d['results'] if a['path'].endswith('.nwb')]
-json.dump(ids,open('ids.json','w'))"
-for id in $(python3 -c "import json;print(' '.join(i for i,p in json.load(open('ids.json'))))"); do curl -s "https://api.dandiarchive.org/api/assets/$id/" > a_$id.json; done
-python3 -c "
-import json,glob
-for f in sorted(glob.glob('a_*.json'))[:1]:
-  print(json.dumps(json.load(open(f)),indent=1)[:4000])
-"
+cd paper; grep -n -i -E "synchron|TTL|LED |sampl|30 kHz|20 kHz|kHz|ECU|video_gap|weigh" 10.1038-s41586-022-04507-5.txt | head -40
 ```
 
-Result: the fetched text is not kept.
+```
+<persisted-output>
+Output too large (61.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/3970d73b-38df-4b26-873b-171292f82554/tool-results/b9hvowza5.txt
+
+Preview (first 2KB):
+7:pmc Nature Nature 319 nihpa 0410462 Nature 0028-0836 1476-4687 pmc-is-collection-domain yes pmc-collection-title NIHPA Author Manuscripts PMC9576144 PMC9576144.1 9576144 9576144 NIHMS1838406 35296862 10.1038/s41586-022-04507-5 NIHMS1838406 NIHPA1838406 1 Article Cortical ensembles orchestrate social competition via hypothalamic outputs Padilla-Coreano Nancy 1 ŧ Batra Kanha 1 2 ŧ Patarino Makenzie 1 Chen Zexin 3 Rock Rachel R. 4 Zhang Ruihan 4 Hausmann Sebastien B. 1 5 Weddington Javier C. 4 Patel Reesha 1 Zhang Yu Eva 6 Fang Hao-Shu 3 Mishra Srishti 1 LeDuke Deryn O. 1 Revanna Jasmin 1 Li Hao 1 Borio Matilde 1 Pamintuan Rachelle 1 Bal Aneesh 1 Keyes Laurel R. 1 Libster Avraham 1 Wichmann Romy 1 Mills Fergil 1 Taschbach Felix H. 1 7 Matthews Gillian A. 1 Curley James P. 8 Fiete Ila R. 9 Lu Cewu 3 10 * Tye Kay M. 1 * 1 Salk Institute for Biological Studies, La Jolla, CA 92037, USA 2 University of California San Diego, Department of Electrical and Computer Engineering, La Jolla, CA 92037, USA 3 Shanghai Jiao Tong University, School of Electronics, Information and Electrical Engineering, Department of Computer Science, Shanghai, China 4 The Picower Institute for Learning and Memory, Department of Brain and Cognitive Sciences, Massachusetts Institute of Technology, Cambridge, MA 02139, USA 5 Swiss Federal Institute of Technology (EPFL), Lausanne, Switzerland 6 Neurobiology Section, Center for Neural Circuits and Behavior, and Department of Neurosciences, University of California San Diego, La Jolla, CA, USA. 7 Neurobiology Section, Division of Biological Sciences, University of California San Diego, La Jolla, CA, USA. 8 University of Texas at Austin, Department of Psychology, Austin, TX, USA 9 McGovern Institute for Brain Research, Department of Brain and Cogn
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; grep -o -i -E ".{200}(synchroniz|TTL|time ?stamp|ECU|MCU|main control unit|30 kHz|20 kHz|sampled at|body weight).{200}" 10.1038-s41586-022-04507-5.txt | head -20
+```
+
+```
+les updated on different timescales might be parsed and represented separately. Indeed, social rank and competitive success representations occupied orthogonal activity spaces ( Fig. 2a ), which we speculate is an adaptive strategy that the PFC can use to parse related variables updated on different timescales. Importantly, the way that mPFC ensembles encode behavior is dynamic, which suggests a mode
+carry social rank information which could potentially modulate the many different neuropeptide and hormone expressing subpopulations in the hypothalamus to achieve behavioral modulation. Indeed, we speculate that the mPFC serves as a rank identification node that works in concert with the ACC to function as a “detector” to extract signals from social agents and that downstream projections to the hypo
+. Data are plotted as a function of social rank as measured by wins in the tube test. b , Example frames from reward competition assay showing intertrial interval time and during the tone period. c , Body weight difference between competitors does not correlate with rewards won (n=12 dyads from 8 mice, Pearson’s correlation, p=0.83). d , Relative dominant mice have higher pushing success during the tone (n=1
+ose =24, sub win =24, sub lose =68 from 12 dyads; Wilcoxon rank-sum, baseline win p=0.79, baseline lose p=0.59, tone win p=0.028, tone lose p=0.86). Gray zone indicates contact with port. i , Percent body weight during food restriction did not differ across relative dominant and subordinate mice competing in reward competition (n=12 dyads, paired t-test, p=0.23). Extended Data Figure 2: AlphaTracker tracking
+number of rewards obtained by relative dominants ( dom ) and subordinates ( sub ) during the reward competitions between animals wearing loggers (n=22 mice per group; paired t-test, p=0.86). Right, % body weight difference between competitors significantly correlates with rewards won (sub n=19 dom n=20, Pearson’s correlation, *p=0.01). For correlation only mice with
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; grep -o -i -E ".{300}(MiniLogger|logger|Trodes|spikegadgets).{400}" 10.1038-s41586-022-04507-5.txt | head -8; grep -o -i -E ".{300}(Reward competition behavioral analysis|latency).{300}" 10.1038-s41586-022-04507-5.txt | head -6
+```
+
+```
+gure 4: Histological validation of electrode placements. a , Representative images showing electrode track and lesions of mPFC electrode wires. b , Location of center for electrode lesions for all mice color coded by absolute rank across animals. Extended Data Figure 5: Behavior in competition with logger and HMM-GLM model controls. a , Left, diagram of wireless electrophysiology recording device used for mPFC recordings. Image modified from SpikeGadgets’ MiniLogger product illustration. Middle, latency to collect reward over four days of training (n=16 mice). Right, latency to collect reward while performing reward task alone was not affected by wearing the logger (n=12 mice; paired t-test, p=0.8
+ute rank is highest for rank 1 mice in dataset used for mPFC recordings (number of competitions per rank 1 n=12; rank 2 n=12; rank 3 n=15; rank 4 n=14). c , Left, number of rewards obtained by relative dominants ( dom ) and subordinates ( sub ) during the reward competitions between animals wearing loggers (n=22 mice per group; paired t-test, p=0.86). Right, % body weight difference between competitors significantly correlates with rewards won (sub n=19 dom n=20, Pearson’s correlation, *p=0.01). For correlation only mice with same day weight measurements were used. d , Subordinates had longer latencies to pick up the reward during win trials (center line, median; box limits, upper and lower quarti
+d by body parts (left) or total (right; average precision across body parts; n=3 sub-sampled replicates). f , Left, social competition behavioral labels used for decoder models. g , Wireless device to record neural activity from mPFC (n=965 trials from 32 sessions from 13 mice). Image modified from SpikeGadgets. h , Architecture of the HMM-GLM to model the relationship between neural activity and behavioral states. i, Top, example trial with real behavioral labels and prediction for HMM-GLM 6-state model (colors from Fig. 1f ). Bottom, performance across models based on area unde
+[... 6 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
 cd $TMPDIR; python3 -c "
-import json,glob
-ws=set();keys=set()
-for f in glob.glob('a_*.json'):
-  d=json.load(open(f))
-  for w in d.get('wasAttributedTo',[]):
-    keys|=set(w.keys()); ws.add(str(w.get('weight')))
-  for g in d.get('wasGeneratedBy',[]):
-    if g.get('name')=='Acquisition session': pass
-print(keys); print(ws)
-"
-```
-
-```
-{'species', 'age', 'strain', 'genotype', 'identifier', 'sex', 'schemaKey'}
-{'None'}
-Shell cwd was reset to
-```
-
-**Agent**
-
-Asset metadata has no body weights, and the archive has 52 mp4 behaviour videos that the notebook never mentions. Next I'm testing the helper functions on synthetic inputs.
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import numpy as np, competition as c
-L=lambda: np.full(280,9)
-def mk(segs):
-    r=L()
-    for t0,t1,v in segs:
-        r[int((t0+2)*20):int((t1+2)*20)]=v
-    return r
-rows=[mk([(1,4,4)]), mk([(1,4,6)]), mk([(1,2,4),(2,4,6)]), mk([(3,5,4),(4,6,6)]), mk([(5,6,6),(6,8,4)]), mk([]), mk([(2,3,1),(3,5,4)]), mk([(0,2.5,4),(2.5,3,6)])]
-print(c.trial_outcomes(np.array(rows)))
-print(c.trial_outcomes(np.array(rows),switch_rule='any'))
-print(c.latency_to_port(np.array(rows)))
-P=np.array([mk([(3,4,1),(6,7,1)])]); T=np.array([mk([(3,4,3),(6,7,2)])])
-print(c.push_success(P,T), c.competitor_push_success(T))
-print(c.runs(np.array([1,1,0,1,0,0,1],bool)))
+import json,requests
+j=json.load(open('assets.json'))
+a=[x for x in j['results'] if x['path'].endswith('.nwb') and 'BLA1-3-1v3' in x['path']][0]
+m=requests.get(f\"https://api.dandiarchive.org/api/dandisets/001749/versions/0.260311.1727/assets/{a['asset_id']}/\").json()
+print(json.dumps({k:m[k] for k in m if k in ('wasAttributedTo','wasGeneratedBy','variableMeasured','approach','measurementTechnique')},indent=0)[:3000])
 "
 ```
 
@@ -323,151 +303,144 @@ print(c.runs(np.array([1,1,0,1,0,0,1],bool)))
 Exit code 1
 Traceback (most recent call last):
   File "<string>", line 2, in <module>
-    import numpy as np, competition as c
+    import json,requests
+ModuleNotFoundError: No module named 'requests'
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; id=$(python3 -c "
+import json
+j=json.load(open('assets.json'))
+print([x for x in j['results'] if x['path'].endswith('.nwb') and 'BLA1-3-1v3' in x['path']][0]['asset_id'])"); curl -s "https://api.dandiarchive.org/api/dandisets/001749/versions/0.260311.1727/assets/$id/" | python3 -c "
+import json,sys;m=json.load(sys.stdin)
+for k in ('wasAttributedTo','wasGeneratedBy','variableMeasured'): print(k, json.dumps(m.get(k))[:1500])"
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -c "
+import numpy as np, sys, types
+for m in ('remfile','requests','h5py'):
+    sys.modules.setdefault(m, types.ModuleType(m))
+import padilla as P
+t=-2+np.arange(280)/20
+L=np.full((5,280),9)
+L[0,(t>=1.5)&(t<3)]=4            # self in port -> win
+L[1,(t>=1.5)&(t<3)]=6            # other -> lose
+L[2,(t>=1.5)&(t<2)]=4; L[2,(t>=2)&(t<3)]=7  # switch -> excluded
+L[3,(t>=0.5)&(t<1.0)]=6; L[3,(t>=4)]=5  # empty window; other enters at 0.5 (before 2s delivery) then self after -> with delivery 2: win ; with 0.49: lose
+print(P.trial_outcome(L,-2,20,2.0), P.trial_outcome(L,-2,20,0.49))
+"
+```
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+    import numpy as np, sys, types
 ModuleNotFoundError: No module named 'numpy'
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls ~/.venv* /opt 2>/dev/null | head; which -a python python3; pip list 2>/dev/null | grep -i -E "numpy|scipy|pandas" ; uv --version 2>/dev/null
+cd  (pip install --quiet --target $TMPDIR/py numpy scipy 2>&1 | tail -2); PYTHONPATH=$TMPDIR/py python3 -c "
+import numpy as np, sys, types
+for m in ('remfile','requests','h5py'):
+    sys.modules.setdefault(m, types.ModuleType(m))
+import padilla as P
+t=-2+np.arange(280)/20
+L=np.full((5,280),9)
+L[0,(t>=1.5)&(t<3)]=4
+L[1,(t>=1.5)&(t<3)]=6
+L[2,(t>=1.5)&(t<2)]=4; L[2,(t>=2)&(t<3)]=7
+L[3,(t>=0.5)&(t<1.0)]=6; L[3,(t>=4)]=5
+print(P.trial_outcome(L,-2,20,2.0), P.trial_outcome(L,-2,20,0.49))
+# offset scan: synthetic units responding to tones at offset -10
+rng=np.random.default_rng(0); cs=np.arange(30)*90+100.
+sp=[]
+for u in range(20):
+    s=np.sort(rng.uniform(0,3000,3000))
+    if u<10: s=np.sort(np.r_[s, np.concatenate([c-10+rng.uniform(0,2,20) for c in cs])])
+    sp.append(s)
+v=P.offset_scan(sp,cs,P.SCAN_OFFSETS); print(P.SCAN_OFFSETS[np.argmax(v)], v.max(), v[np.searchsorted(P.SCAN_OFFSETS,0)])
+"
 ```
 
 ```
-/opt:
-actionarchivecache
-az
-containerd
-google
-hca
-hostedtoolcache
-microsoft
-pipelinesagent-cache
-pipx
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/python
-/opt/hostedtoolcache/Python/3.13.17/x64/python
-/usr/bin/python
-/bin/python
-/opt/hostedtoolcache/Python/3.13.17/x64/bin/python3
-/usr/bin/python3
-/bin/python3
-uv 0.13.7 (x86_64-unknown-linux-gnu)
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[ 1  0 -1  1 -1] [ 1  0 -1  0 -1]
+-100.4 0.55 0.0
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/t.py <<'EOF'
-import sys, types
-for m in ("h5py","remfile"): sys.modules[m]=types.ModuleType(m)
-d=types.ModuleType("dandi"); da=types.ModuleType("dandi.dandiapi"); da.DandiAPIClient=None
-sys.modules["dandi"]=d; sys.modules["dandi.dandiapi"]=da
-sys.path.insert(0,".")
-import numpy as np, competition as c
-def mk(segs):
-    r=np.full(280,9)
-    for t0,t1,v in segs:
-        r[int(round((t0+2)*20)):int(round((t1+2)*20))]=v
-    return r
-rows=[mk([(1,4,4)]), mk([(1,4,6)]), mk([(1,2,4),(2,4,6)]), mk([(3,5,4),(4,6,6)]), mk([(5,6,6),(6,8,4)]), mk([]), mk([(2,3,1),(3,5,4)]), mk([(0,2.5,4),(2.5,3,6)]), mk([(0,2.2,6),(2.2,3.5,4)])]
-A=np.array(rows)
-print(c.trial_outcomes(A)); print(c.trial_outcomes(A,switch_rule='any')); print(c.trial_outcomes(A,delivery_s=0.49))
-print(c.latency_to_port(A))
-P=np.array([mk([(3,4,1),(6,7,1)])]); T=np.array([mk([(3,4,3),(6,7,2)])])
-print(c.push_success(P,T), c.competitor_push_success(T))
-print(c.runs(np.array([1,1,0,1,0,0,1],bool)))
-EOF
-uv run --quiet --with numpy --with scipy --with pandas python $TMPDIR/t.py
+cd  grep -c "^- id:" padilla-coreano-2022.yaml; grep "^- id:" padilla-coreano-2022.yaml | tr '\n' ' '
 ```
 
 ```
-['win' 'lose' 'excluded' 'win' 'lose' 'excluded' 'win' 'excluded'
- 'excluded']
-['win' 'lose' 'excluded' 'win' 'lose' 'excluded' 'win' 'excluded'
- 'excluded']
-['win' 'lose' 'win' 'win' 'lose' 'excluded' 'win' 'excluded' 'excluded']
-[1.  nan 1.  3.  6.  nan 3.  0.  2.2]
-(2, 1) (2, 1)
-[(np.int64(0), np.int64(2)), (np.int64(3), np.int64(4)), (np.int64(6), np.int64(7))]
+46
+- id: fig1b-dominants-more-rewards - id: fig1c-port-pushing-displacement - id: ed1d-pushing-success - id: ed1g-distance-by-outcome-not-rank - id: fig1e-alphatracker-precision - id: fig1i-hmmglm-decodes-behaviour - id: ed5j-six-states - id: ed5k-hmmglm-generalizes-across-rank - id: ed5b-rank1-wins-most - id: ed5c-rewards-not-different - id: ed5d-subordinates-slower-latency - id: ed5e-port-occupancy-not-different - id: ed5f-dominants-displace-more - id: ed5g-time-displaced-not-different - id: fig2a-win-lose-segregated-before-cue - id: ed6d-alignment-lower-dominants - id: fig2b-subordinates-longer-trajectories - id: fig2b-subordinates-larger-variance - id: ed6c-rate-of-change-dominants-win - id: ed6b-intermediates-relative-rank - id: ed6ef-port-entry-trajectories - id: ed7b-distance-by-trial-type-not-rank - id: ed7c-distance-correlation-not-rank - id: ed7de-trajectories-close-far - id: ed7f-trajectories-without-place-cells - id: ed7hij-random-halves-no-group-effect - id: fig2c-svm-decodes-rank-and-outcome - id: fig2c-predicts-before-trial - id: ed8bc-outcome-generalizes-dom-to-sub - id: ed8d-outcome-winner-loser - id: ed8e-relative-rank-intermediates - id: ed8fgh-absolute-rank - id: ed8ij-alone-vs-competition - id: fig2e-alone-vs-competition-trajectories - id: fig3a-functional-clusters - id: fig3b-win-trials-larger-sub-excitation - id: fig3c-tone-port-entries - id: fig3d-iti-port-entries - id: ed9b-alone-no-rank-difference - id: ed9cd-self-entry-cells-competition - id: fig4a-ex-vivo-latency - id: fig4b-phototagged-counts - id: fig4b-lh-stronger-reward-excitation - id: ed10c-lh-responsive-proportions - id: fig4d-lh-stimulation-dominance - id: ed10ek-no-other-behaviour-effects
 ```
 
 **Agent**
 
-Helpers behave as documented on synthetic inputs, and the ed5b result holds even in the worst case for the 17 files with no result. Now I'm counting the claims in the claims file.
+**Verifier report: Padilla-Coreano et al. 2022 on DANDI:001749, round 1**
 
-**Agent calls Bash**
-
-```bash
-cd  grep -c "^- id:" 10.1038-s41586-022-04507-5.yaml; grep "^- id:" 10.1038-s41586-022-04507-5.yaml | tr '\n' ' '; grep -n -i -E "alone|weight|video_gap|LED" paper/10.1038-s41586-022-04507-5.txt | head -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-**Verifier report, round 1: Padilla-Coreano et al. 2022 on DANDI:001749 (0.260311.1727)**
-
-The claims file has 46 claims. The notebook tests 6 and blocks 40. Its cell 0 table accounts for only 45, because it says the single-unit group has 21 claims when the claims file has 22.
+The claims file has 46 claims. The notebook tests 5 of them, shows one part of a sixth (ed5c), and blocks the other 40.
 
 ### A. Outcomes
 
-| Claim | My outcome | Reason |
+| Claim | Outcome | Reason |
 |---|---|---|
-| ed5b-rank1-wins-most | reproduced | Cell 26: rank 1 won the highest share (90.9%), the same under both tie readings and all variants. Competitions per rank are 12/11/15/15 against 12/12/15/14 expected, all within tolerance. 17 of 53 files have no result, but even in the worst case rank 1 (10 of 12, 83.3%) still beats rank 4 (12 of 15, 80%). |
-| ed5c-rewards-not-different | partially_reproduced | Cell 28: the rewards part is a claim of absence and holds (paired t p = 0.505 over files, 0.498 over sessions; ≥ 0.05 under every variant). The body-weight correlation was not tested: the asset metadata has no weights, which I checked through the API. |
-| ed5d-subordinates-slower-latency | reproduced (fragile) | Cell 30: latency from port entries, sub slower, rank-sum p = 0.0196 (0.0204 for the next-entry variant), KS p = 0.0036. Latency from the hand-scored labels gives rank-sum p = 0.206, and the per-mouse test gives p = 0.055. See problem 3. |
-| ed5e-port-occupancy-not-different | reproduced | Cell 32: paired t p = 0.327 over files, 0.284 over sessions, both ≥ 0.05. |
-| ed5f-dominants-displace-more | reproduced | Cell 34: dom higher. Whole competition p = 0.0051, tone p = 0.0013, n = 13 sessions (the paper has 32 and 31). |
-| ed5g-time-displaced-not-different | reproduced | Cell 36: paired t p = 0.359 (tone only, p = 0.512), ≥ 0.05. |
-| fig1b, fig1c, ed1d, ed1g | blocked: data_missing | All 53 NWB files are implanted mice (cohorts ephys, chrimson, BLA). The unimplanted cohort is not in the archive. |
-| fig1e-alphatracker-precision | blocked: data_missing | No annotated evaluation frames. The archive holds only 53 NWB files and 52 mp4 videos. |
-| fig1i, ed5j, ed5k (HMM-GLM) | blocked: other (not attempted, testable in part) | The notebook's reason, "not runnable", is not one of the allowed reasons and no cell explains it. The input is present: the raw 32-channel signal in every file, from which the Methods 17 multi-unit rates are derived (sorted units are not needed). The labels match the paper's 965 trials (cell 19: 487 dom and 478 sub trials, against the expected 482 and 478). The behaviour-to-neural offset is estimable in 23 of the 34 labelled files (cells 13, 19). See problem 1. |
-| ed7b-distance-by-trial-type-not-rank | blocked: metadata_insufficient (accept) | Cell 21: there is no port location, the poses do not say which mouse is the subject, and poses are entirely missing in 22 of 43 files. A partial route exists but was not tried (problem 7). |
-| fig2a, ed6d, fig2b-subordinates-longer-trajectories, fig2b-subordinates-larger-variance, ed6c, ed6b, ed6ef, ed7c, ed7de, ed7f, ed7hij, fig2c-svm-decodes-rank-and-outcome, fig2c-predicts-before-trial, ed8bc, ed8d, ed8e, ed8fgh, fig3a, fig3b, fig3c, fig3d, ed9cd (22 claims) | blocked: metadata_insufficient (accept) | Cells 17 and 18: the files hold 5,879 clusters, all labelled "unsorted", against the paper's 998 curated cells. No rate rule comes near 998. On top of that, spike times are wrongly scaled (×1.5, cell 12) and offset from behaviour by an unknown amount in each session (cell 13). The alone part of ed8fgh is also data_missing. |
-| ed8ij, fig2e, ed9b | blocked: data_missing (accept) | No alone trials: tone tables start at 60 s with the competition schedule (cell 7), and spike-to-entry offsets are only seconds (cell 13). These claims would also be blocked by the unit-curation problem. |
-| fig4a, fig4b-phototagged-counts, fig4b-lh-stronger-reward-excitation, ed10c, fig4d, ed10ek | blocked: data_missing (accept) | No ex vivo data, no light pulses and no ChR2 or eYFP cohort. The API's measured-variable list has no optogenetic series. The notebook never shows a file's contents to back this up (problem 5). |
+| fig1b-dominants-more-rewards | blocked (data_missing) | The unimplanted cohort is not in the archive. All 53 NWB files are implanted mice (ephys, BLA or chrimson) with an ElectricalSeries. |
+| fig1c-port-pushing-displacement | blocked (data_missing) | Same reason as fig1b. |
+| ed1d-pushing-success | blocked (data_missing) | Same reason as fig1b. |
+| ed1g-distance-by-outcome-not-rank | blocked (data_missing) | Same reason as fig1b. |
+| fig1e-alphatracker-precision | blocked (data_missing) | The archive holds only 53 NWB files and 52 mp4 videos; there are no annotated evaluation frames. |
+| fig1i-hmmglm-decodes-behaviour | blocked (metadata_insufficient) | The raw voltage and the labels are on different clocks (cells 7–11). The inputs are within tolerance: 965 trials (expected 965), 34 labelled files (expected 32 sessions), 14 mice (expected 13) (cell 38). |
+| ed5j-six-states | blocked (metadata_insufficient) | Depends on fig1i. |
+| ed5k-hmmglm-generalizes-across-rank | blocked (metadata_insufficient) | Depends on fig1i. Trial counts are 487 dom / 478 sub, against the paper's 482 / 478. |
+| ed5b-rank1-wins-most | partially_reproduced | Rank 1 has the highest win rate under both tie readings: 83.3% (a), 90.9% (b), next highest 62.5% (cell 26). But competitions per rank are 12/9/11/8 against the expected 12/12/15/14, so ranks 2–4 are outside the 10% tolerance. |
+| ed5c-rewards-not-different | partially_reproduced | The rewards part reproduces: paired t p = 0.88, n = 20 competitions (paper 22) (cell 28). The weight correlation is blocked (data_missing): no file and no asset metadata on the API holds a body weight. |
+| ed5d-subordinates-slower-latency | not_reproduced | Subordinates are slower in median, but the rank-sum gives p = 0.062–0.30 under all 8 variants, never below 0.05 (cell 30). |
+| ed5e-port-occupancy-not-different | reproduced | Paired t p = 0.63, a difference of 2.7 points, n = 20 (paper 31) (cell 32). |
+| ed5f-dominants-displace-more | reproduced | Dominants are higher in both windows under both measures, p = 0.0013–0.0051, n = 13 (paper 32/31) (cell 34). |
+| ed5g-time-displaced-not-different | reproduced | Paired t p = 0.36, n = 14 (cell 36). |
+| fig2a, ed6d, fig2b (both claims), ed6c, ed6b, ed6ef, ed7hij, fig2c (both claims), ed8bc, ed8d, ed8e, fig3a, fig3b, fig3c, fig3d, ed9cd (18 claims) | blocked (metadata_insufficient) | Three findings support the clock problem:<br>• Spike times end at 1/1.5 of the raw recording length, and tones fall after the last spike in all 53 files (cell 7).<br>• With the stored tone times there is no tone response in the spikes or in raw multi-unit activity (0/32, 5/32 and 0/32 channels). At file-specific offsets the response appears (19/32 channels at −27.6 s) (cells 9, 11).<br>• The API asset metadata for BLA1-3-1v3 gives a session end 3965 s after start. That equals the raw duration at 20 kHz (3963.7 s), which supports "spikes ×1.5" and a remaining offset that varies by file.<br>See B1 and B2 for caveats. |
+| ed7b-distance-by-trial-type-not-rank | blocked (metadata_insufficient) | No port location is stored, and the pose track is not tied to the subject. Part of it could be tested under stated assumptions (B6). |
+| ed7c, ed7de, ed7f | blocked (metadata_insufficient) | These need the neural clock. |
+| ed8fgh-absolute-rank | blocked | The alone part is data_missing. The competition parts are metadata_insufficient (the clock), not "no alone sessions" as the notebook says. |
+| ed8ij, fig2e, ed9b | blocked (data_missing) | No file is described as an alone session. Any alone tones inside the sessions would still need the neural clock (B7). |
+| fig4a, fig4b-phototagged-counts, fig4b-lh-stronger-reward-excitation, ed10c, fig4d, ed10ek | blocked (data_missing) | The archive has no laser or optogenetic series, no ex vivo data and no optogenetic behaviour sessions. Phototagging pulse times are absent; see C for the post-session raw signal. |
 
 ### B. Problems
 
-1. **[affects a conclusion] HMM-GLM block not supported (cell 0; no cell attempts it).**
-   - Methods 17 use multi-unit rates thresholded at 4 SD on the raw signal, which is in every file.
-   - The 34 labelled files hold exactly 965 trials.
-   - The helper's `clock_checks` already estimates the offsets that would align the raw signal with the behaviour clock.
-   - At least the 23 labelled files with a clear offset peak could have been run (reading the trial windows is about 0.5 GB per file).
-   - So fig1i, ed5j and ed5k could have been tested at least in part.
-2. **[affects a conclusion] The 52 behaviour videos are never used or mentioned (cell 0 says "53 NWB files").** The dandiset description says the LED in the video is on during the tone so that neural and behavioural data can be aligned. That is a direct substitute for the missing `video_gap` variable in every BLA and chrimson file, which bears on problem 1 and on cell 16's "cannot be estimated".
-3. **[affects a conclusion] ed5d depends on aligning port entries with label trials (cell 30, `entry_latency`).**
-   - Label trial *j* is taken as tone *j*, and port entries are read on the tone clock.
-   - Files whose entries barely agree with their labels (cell 9) are kept: chrimson1-1-1v2 r = −0.03, BLA2-1-1v4 −0.02, BLA2-4-3v4 0.01, BLA1-3-3v4 0.12, BLA2-3-3v4 0.18.
-   - The last two are the 25-trial session whose two views agree on only 76% of bins.
-   - The label-based latency, which needs no such alignment, does not meet the criterion (p = 0.206).
-   - Trial counts are 211 dom and 189 sub, against the paper's 326 and 358, with the imbalance reversed.
-   - At p = 0.02 the outcome could flip if these files were excluded.
-4. **[does not affect a conclusion] ed5c weights.** "Body weights are not in the dandiset" is stated without any output. I confirmed that the API asset metadata has no weight, but the files' own subject records were not shown.
-5. **[does not affect a conclusion] "No alone session, light pulse or stimulation" (cell 0) is asserted without output.** No cell prints the groups inside any file (intervals, stimulus, acquisition, processing).
-6. **[does not affect a conclusion] Reading (a) for ed5c and ed5e (cells 28, 32) double-counts sessions.** It treats both files of the 14 two-file sessions as separate pairs, though they are mirrored views of one session, so n = 34 is not independent. For claims of absence this extra n works against the claim, so it is conservative.
-7. **[does not affect a conclusion] ed7b: a partial route was not tried.** The port location could be estimated from poses during the subject's port entries in the 21 chrimson files with poses, and the subject identified by the dye pattern in the videos. Without the hand-marked port location the block is defensible.
-8. **[does not affect a conclusion] Two variants test nothing new.**
-   - ed5f's "competitor's view" (cell 34) reads the same bins as the pusher's view and gives identical numbers.
-   - The two switch rules in `trial_outcomes` (cell 24) give identical counts, because labels change only on whole seconds.
-   - The main results do not rest on either variant.
-9. **[does not affect a conclusion] ed5f "whole competition" is only the labelled −2 to +12 s of each trial, not the whole session**, and n = 13 against the paper's 32. Both tests are still p < 0.01.
-10. **[does not affect a conclusion] Delivery time.** The files give 0.49 s after tone onset, the Methods 2 s. The notebook takes 2 s as the main reading and runs 0.49 s as a variant; results do not change.
-11. **[does not affect a conclusion] Claim count.** Cell 0 lists 45 of the 46 claims (21 single-unit claims instead of 22; ed8fgh is the likely omission).
+1. **[affects a conclusion]** Cells 0 and 6–11, the clock block on about 25 claims. The dandiset description says there is an offset between the start of the neural recording and the videos. It says this offset is stored in a `video_gap` variable, and that the LED in the videos marks every tone "to verify the correct alignment between neural and behavioral data". The notebook never cites this statement, never reads `video_gap` beyond the "Video starts X s" string, and never tries the LED route. The 52 videos are 0.03–1 GB each, roughly 25 GB in total. So "the files do not give the mapping" is not established. The block may still stand: the observed offsets of about −2 to −52 s are larger than the stated video offsets of 0–6 s. But the blocks may be too_large or a matter of unattempted alignment, rather than metadata_insufficient.
+2. **[does not affect a conclusion]** Cell 16. The archive holds 5879 units, all labelled "unsorted", against the paper's 998 curated cells. This alone rules out the paper's cell counts (fig2b 507/490, fig3a 913, ed9cd counts) even if the clocks were aligned. The notebook prints the numbers but does not give them as a block reason.
+3. **[does not affect a conclusion]** Cell 26, ed5b. The expected per-rank counts are printed but not compared with the tolerance; ranks 2–4 are outside it. Four chrimson files with port entries but no labels are left out, including the complete pair chrimson2-20191025-2v4. Adding them cannot overturn rank 1 being highest.
+4. **[does not affect a conclusion]** Cell 30, ed5d. In the port-entry variant, 69 winning trials with no port entry within 10 s are dropped (15% under "all files"), and their split by rank is not shown. The claims file says latency from tone onset and from delivery "differ by a constant". That is wrong when latencies are clipped at 0 for a mouse already in the port, and the from-delivery reading was not run. The labels variant has no dropped trials and gives p = 0.21, so the outcome stands.
+5. **[does not affect a conclusion]** Label mapping and perspective (cells 5, 13). In BLA1-20200122-3v4, the subject's self-in-port labels agree with its own port entries only at chance level (0.51–0.61), and the pair mirror is 0.71. BLA2-20200121-3v4 shows 0.61–0.75 and 0.77. Labels scored from the wrong mouse's side were not checked, for example against the partner's port entries. These competitions feed ed5b, e, f and g, all of which are robust to them.
+6. **[does not affect a conclusion]** ed7b. The port location could be estimated from pose during port-entry intervals, and the subject's track identified from the labels or the dye pattern. Pose timestamps start at 0.033 s regardless of the stated 0–6 s video offset, so the pose is on the video clock and needs that shift. A test along these lines would rest on assumptions the author would have to state; blocking is defensible.
+7. **[does not affect a conclusion]** Sessions with 31–37 tones, against the paper's 20 or 30 trials, may contain alone trials. This was not examined.
+8. **[does not affect a conclusion]** `offset_scan` (padilla.py) uses a fixed ×1.5 factor and a ±120 s window. In the ephys files the last tone is later than the end of the raw recording at 20 kHz (e.g. 1870 s against 1487 s), so their offset may lie outside the scan. The scan is descriptive only. I checked it on synthetic spikes and it recovers an injected offset, with aliasing at multiples of the inter-trial interval when ITIs are regular. `trial_outcome` behaves as Methods 5 describe on synthetic labels (win, lose, switch, port-empty fallback).
+9. **[does not affect a conclusion]** Cells 20 and 21. In BLA1-3-2v3 the description's mouse numbers contradict the file name, and the notebook resolves this consistently with the other files. Every delivery falls exactly 0.49 s after tone onset (the paper says 2 s); both readings give identical outcomes.
 
-The helper functions behave as documented on synthetic label arrays: `trial_outcomes` (main and both variants), `latency_to_port`, `push_success`, `competitor_push_success` and `runs`. Every tested number comes from the loaded data. I found no place where the claims file misreads the paper in a way that affects the tested claims.
+### C. Not checked, and outputs that would have settled it
 
-### C. What I could not check, and the output that would settle it
-
-- **Body weights (ed5c):** a print of each file's subject record (`general/subject`), including any weight field.
-- **Alone, phototagging and opto data, and `video_gap` (problem 5):** the group tree under intervals, stimulus, acquisition and processing for one file per cohort.
-- **Unit curation:** the full column list of the units table, to show no column other than `quality` holds a curation label.
-- **ed5d robustness:**
-  - the label-based latency restricted to the same trials as the entry-based one;
-  - the entry-based test with files below r = 0.3 (cell 9) excluded;
-  - for files with fewer label trials than tones, a scan of trial offsets in the label-to-entry correlation.
-- **HMM-GLM feasibility:** an LED-based alignment check from the video, or multi-unit rates aligned with the estimated offsets for the 23 files, even if only for a GLM-against-chance check.
+- **What the NWB files hold besides the spikes, tones and labels.** A full listing of one file per cohort would settle whether a sync, TTL or DIO channel exists. It should include the HDF5 tree, the ElectricalSeries `starting_time` value, the `video_gap` field, and the contents of `Position`/`SpatialSeries` (the latter could hold a port location for ed7b).
+- **The LED route to tone times.** LED-on times detected in one or two videos, compared with the `cs_onsets` times plus `video_gap`, would show whether the documented mapping resolves the clock problem.
+- **The dropped latency trials (ed5d).** The 69 dropped trials split by dom and sub.
+- **The label perspective.** Agreement of each file's self-in-port labels with the partner's port entries.
+- **Alone trials and phototagging.** Whether the extra tones (beyond 30) are alone trials. Whether the raw voltage after the last tone (about 300–400 s in BLA and chrimson files) contains a light-artifact epoch that could locate the phototagging pulses.
 
 ## End of run
 
-15 turns, 4 minutes, $1.55 at API prices, result: success.
+17 turns, 5 minutes, $1.79 at API prices, result: success.

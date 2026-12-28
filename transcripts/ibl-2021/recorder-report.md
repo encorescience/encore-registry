@@ -1,96 +1,16 @@
-I've written `docs/pilot-notes/000045-ibl-2021-01.md` and changed no other file. Nothing is committed. `git status` also lists dotfiles and a `scripts` entry at the repository root as untracked. I didn't create them, and the author's reports say the same of theirs, so I left them alone.
+I wrote both files and committed nothing. The notes are in `docs/pilot-notes/ibl-2021-02.md` and the summary is in `summaries/ibl-2021-02.md` (118 words). Two things you should know:
 
-For the heading I used "International Brain Laboratory et al. 2021". The paper's first author is the consortium, as the claims file names it. `tools/readme_row.py` prints the shorter "Ibl et al. 2021", so change the heading if you'd rather match that. The counts below don't include the `lab-link` claim, because `readme_row.py` doesn't count it.
+- **Overrun:** the reconciliation's full runs of `ibl_2021.ipynb` took 66 minutes, over the 60-minute limit, so the run marked the notebook failed. The notes say so.
+- **Other files:** `git status` lists some untracked files (dotfiles, `.idea`, `.vscode`, `scripts`) that I did not create, so I left them alone.
 
-# 000045, International Brain Laboratory et al. 2021
+# ibl-2021, International Brain Laboratory et al. 2021 (second attempt)
 
-Nineteen claims reproduced, thirteen partially, five not reproduced and one
-blocked, all on the dandiset, with the link claim `lab-link`, which the
-author added, also reproduced. It pins version 0.211209.1413; the paper cites
-no version, and the two published versions, made a minute apart, hold the
-same files. The paper, "Standardized and reproducible measurement of
-decision-making in mice" in eLife, trains mice in seven laboratories on a
-basic and a full visual decision task and reports that learning rates differ
-across laboratories but that performance, psychometric parameters and the use
-of block priors at proficiency do not, so that a classifier cannot tell the
-laboratories apart. The cohort counts, days and trials to proficiency, the
-Figure 2 psychometric ranges, the lab tests and classifiers of Figures 3 and
-4, the GLM weights and accuracy of Figure 5, win-stay/lose-switch, updating
-by contrast and the session end criteria were tested. Only
-`early-sessions-predict-slow-learners` is blocked, as
-`methods_underspecified`: the paper gives no code or method for its Random
-Forest, and the criterion's readings disagree, 3 of 20 accuracy values within
-0.53 +- 0.053 and the others from 0.143 to 0.667. The author put seven
-questions to a reader; the answers, mostly from the paper's code and the
-IBL-pipeline code it imports, changed how basic proficiency (P1) is computed
-(each session and the two before it, all trials counted, 1a or 1b at any
-date) and let the classifiers run with 5 mice per lab, the lowest lab count,
-against the code's 8, which moved `fig2h-proportion-learned-40-days`,
-`fig3cde-no-lab-difference-medians`, `fig3f-classifier-chance-basic`,
-`fig3f-positive-control` and `fig4j-classifier-chance-full` from blocked to
-reproduced and `fig3c-easy-errors-basic` from reproduced to partially
-reproduced. Round 1 gave its own outcome for each claim without the
-conclusions and summary and agreed with 33 of 39; the author took its
-outcomes for `fig2g-days-differ-across-labs`, `fig3s2a-trial-duration` and
-`fig3s4-looser-criterion` (from not reproduced to partially reproduced) and
-for `fig5s2-glm-accuracy` (from blocked to reproduced, dropping the
-notebook's own rule that readings of an open detail must agree), moved
-`fig3s3-other-classifiers` from blocked as `not_runnable` to reproduced, where
-round 1 gave partially reproduced, by running the Random Forest in 4
-processes on the first 50 of the criterion's 2000 subsamples (2.5th
-percentile 0.035, bootstrap 95% interval 0.029 to 0.057, against a shuffled
-mean of 0.100), and kept `fig5dg-history-weights-higher-full` as reproduced
-where round 1 gave partially reproduced. Round 2 agreed with all 39, so there
-was no third round; it found statements the outputs did not support, among
-them a run of 100 Random Forest subsamples that no output printed, wheel
-timestamps called not monotonic and a loading time of about six minutes
-against 3.4 printed, and these were corrected. Some outcomes rest on weak
-ground: `fig3s2a-trial-duration` has a median of 420.45 ms, just outside 468
-+- 46.8; `fig4i-bias-shifts-with-block` is partial because the paper's p <
-1e-16 cannot be reached by a Wilcoxon test with 60 mice (smallest p
-1.6e-11); and `fig5dg-history-weights-higher-full` holds on the code's
-sessions while its unrewarded difference is not significant on the sessions
-of reading (b) (p = 0.10 to 0.39). Streaming the 6,615 files with h5py in
-threads took 108 minutes, and processes brought it to about 5 minutes; the
-entry ran in 18.3 minutes at first and 1607 s in the last run, beyond the
-protocol's aim of ten.
+Twenty-one claims reproduced on the dataset, nine partially, seven not reproduced and one blocked, `early-sessions-predict-slow-learners`, as `methods_underspecified`; the link claim `lab-link`, which the first attempt's author added, is counted apart and reproduced. One outcome, `fig3de-threshold-bias-basic`, rests on an assumption, that only the complete-history mice are used: with all 92 mice its threshold s.d. is 4.28, outside tolerance. The attempt was made blind to ibl-2021-01; its author saw only the claims file, which names that attempt and its answers but none of its results. The first verification round agreed with 33 of the 39 outcomes; the author took its outcomes for `fig2g-days-differ-across-labs`, `fig2bc-threshold-bias-iqr` and `fig3s2a-trial-duration` (not reproduced) and `early-sessions-predict-slow-learners` (blocked), ran `fig3s3-other-classifiers`, which round 1 found testable in part, on fewer subsamples and moved it from blocked as too large to reproduced, and kept `fig3s1bc-choice-consistency-full` as partially reproduced where round 1 gave not reproduced. Round 2 agreed with every outcome but `fig2s2-variability-decreases`, which the author had moved to partially reproduced after taking the code's day count and filter and which round 2 gave as reproduced on the criterion's days 14 and 39; the author proposed that change, and a third round, reviewing that claim alone, agreed. The match is fragile, with 12 mice left at day 39 and the day-14 s.d. 0.11 above its bound. It pins version 0.211209.1413. The paper, The International Brain Laboratory, "Standardized and reproducible measurement of decision-making in mice" (eLife 10:e63711), trains mice in seven laboratories on a basic and a full visual decision task and reports that the laboratories differ in how fast mice learn but not in performance, psychometric parameters or use of block priors at proficiency, so that classifiers cannot tell them apart. Every claim was tested but the Random Forest prediction of slow learners, whose code is not in the paper's repository and whose readings disagree (bottom-quartile recall 0.524 under one, 0.190 to 0.429 under the others). The training claims rest on the 136 mice whose history starts at the first training stage, 82 of them reaching basic proficiency: the proportion proficient by day 40 (0.758) and the mean training times match, but the lab difference in days to proficiency gives p = 0.05013 against p < 0.001, and the Figure 2 threshold and bias ranges fail. The lab comparisons at proficiency, the Naive Bayes classifiers (accuracy 0.144 against a null mean of 0.106 in the basic task), the time-zone positive control, the block effects of Figure 4 and the GLM weights and accuracy of Figure 5 reproduce, the lapse and bias-shift p values only as far as 61 mice allow; the first full-task sessions differ across labs in three of seven tests, and the visual GLM weights in 6 of 19. A blind reconciliation with ibl-2021-01 found all ten of its findings on the files still present (its finding on the paper's text not checked) and traced the six outcomes that differ to choices of data, reading or label, not to a rule; it also found that the `fig5cf-glm-weights` test of rising visual weights leaves out the 50% weight, so the outcome rests on reading (b). The author's session ran from 00:43 to 03:56 UTC, and the notebook took 1736 s at first and 2534 s at the end; in both of the reconciliation's full runs it finished without errors but took 66 minutes, over the 60-minute limit, so the run marked it failed, while the new `earlier_findings.ipynb` passed in 319 s and 335 s.
 
-The dandiset holds only part of the paper's data: 178 mice and 6,615
-sessions from 2019-06-11 to 2020-03-23, while the paper's mice began training
-in January 2019 (206 mice, 10,903 sessions), so 41 mice of the project begin
-mid-training in the dandiset, only 136 have their whole training in it, and
-83 reach basic and 60 full task proficiency against 140 and 98. The training
-status of each session, on which every analysis of the paper selects
-sessions, is not in the files and had to be recomputed from the trials, which
-leaves open details of the criteria, and the metadata do not say which of the
-178 mice are the paper's; one mouse (SWC_029) belongs to another project by
-its subject record. probabilityLeft is described as the probability of a left
-stimulus for the current block, but in every basic-task session it varies
-from trial to trial between 0 and 1 (24% of basic-task trials are not 0.5),
-with the stimulus side following it. session_start_time is stated in UTC
-(+00:00) but holds local clock times, as all seven labs, from London to
-Berkeley, have median start hours between 11.0 and 14.4 h, so the start times
-cannot confirm the time zones `fig3f-positive-control` takes from the code.
-Other findings: in 807 files the wheel position data and its timestamps
-differ in length (for example 181,623 samples against 340,799 timestamps), 16
-files have no wheel series, and in one session checked (ibl_witten_07) the
-wheel moves the opposite way to the choice on every trial; 257,021 trials
-(6%) have no stimulus onset time, 185 sessions have none, and 1,541 trials in
-220 sessions have a response time before the stimulus onset (down to -5,638
-s), though no proficiency window fails for the missing onsets alone; one
-recording is deposited twice, under two mice (CSHL_013 and CSHL_015,
-2019-07-15); one session (ZM_1367, 2019-06-11) uses contrasts of 4% and 8%,
-which the paper does not describe; and the Methods give the 1a/1b
-performance criterion on easy trials and the lapse criterion as a maximum of
-0.2 for the sum of the lapses, while Appendix 1, table 1d gives performance on
-100% contrast and a bound on each lapse rate, which with performance on 100%
-contrast only gives 84 mice at P1 against 83.
+One session is deposited under two mice (critical): the CSHL_015 and CSHL_013 sessions of 2019-07-15 have the same rig start time to the microsecond and identical trial tables (562 trials) apart from missing feedback times, and the neighbouring sessions show it is CSHL_015's. Sessions before 2019-06-11 are not in the dataset (major): 40 of its 178 mice start mid-training, and it holds 6615 sessions against the 10,903 of the paper's session-end analysis and 178 mice against the 206 that started training. The files carry no training status (major), so proficiency was recomputed from the trials, giving 113 and 79 proficient mice of the paper's 176 where the paper counts 140 and 98. In 807 files the wheel position data and its timestamps differ in length, 16 files have no wheel series, and in the first five sessions of ibl_witten_07 the wheel moves the opposite way to the recorded choice on every trial but at most one (major). stimOn_times is missing on 243636 of the 4162616 trials of the paper's mice (5.9%), from 0.4% in Lab 7 to 14.7% in Lab 2, and 1554 trials in 229 sessions have a response before the stimulus onset. session_start_time holds each rig's local clock labelled +00:00; probabilityLeft varies from 0 to 1 in all 3502 basic-task sessions, which have no blocks; nine sessions have trial stop times of 4.1e11 to 1.3e13 s and six have no end_time; in 16 sessions the rig's end-status trial lies beyond the last trial; ZM_1367's session of 2019-06-11 uses contrasts of 4% and 8%; and the metadata do not say which of the 178 mice are the paper's, with SWC_029 and SWC_030 outside its project by their subject records. One question is put to the paper's authors: the features, labels, accuracy measure and cross-validation of the slow-learner decoder.
 
-The author's points on the protocol: it does not say what to do when the
-claims file's own readings disagree on a claim of absence; it has no rule for
-partial outcomes when only some expected values match; `other` was used for
-too few units under the claim's own rule; the clock check had no streams to
-check, as the claims use only the trial table, so the wheel was checked
-against it; a criterion that cannot be met, p < 1e-16 with 60 mice, was
-applied as written; the schema forbids `inferred` on a link claim, so the
-note went into its criterion; and the aim of under ten minutes was not met.
+The author's points on the protocol: the claims file of a blind repeat carries the earlier author's link claim and answers; a `too_large` estimate must come from the notebook though the computation is not to be run, so a few subsamples were timed and extrapolated; five seeds multiply the cost of heavy random analyses, with no rule for checking seed sensitivity on a reduced run; "count each recording once" does not say which copy to keep when the subject is unknown; `measured` is defined only for readings that match; `assumed` covers method choices, not a selection forced by missing data; many criteria define only reproduced, so the protocol's general definitions decided between partial and not reproduced; and the entry's README is part of the run hash, so editing it after a run forces another run of about 30 minutes.
+
+---
+
+The paper's central result holds up in this data: proficient mice show no lab differences in performance, psychometric threshold and bias, or the bias shift with block priors, and classifiers cannot tell the laboratories apart. The learning results hold in part: the proportion of mice that learn and mean training times match, but the lab difference in days to proficiency did not reproduce, most likely because the dataset lacks the earliest training sessions, leaving 82 mice with a full training history against the paper's 140. The choice-history model reproduces, though in a supplementary test its visual weights differ across labs. Whether early sessions predict slow learners could not be tested, as the paper does not describe its decoder.
