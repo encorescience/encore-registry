@@ -1,0 +1,874 @@
+schema_version: 3
+id: bressan-2026-01
+datasets:
+- archive: dandi
+  id: "001790"
+  version: 0.260921.2038
+  doi: 10.48324/dandi.001790/0.260921.2038
+  relation: primary
+paper: doi:10.1177/0271678x261492627
+date: 2026-12-10
+entry: bressan-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48524135739
+inputs: []
+outcomes:
+- claim: fig1e-peak-frequency
+  outcome: partially_reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig1e-peak-frequency
+  notes: Below 1 Hz, under both of the amended criterion's readings ((a) all CWT frequencies below 1
+    Hz, (b) 0.1 to 1 Hz, which give the same peaks), every group and period peaks in 0.2 to 0.4 Hz (8
+    of 8) - at 0.26 to 0.32 Hz with Stim as the whole hour and 0.26 to 0.40 Hz with Stim as thirds,
+    under both normalizations - but only 2 or 3 of 8 lie within 0.25 +/- 0.025 Hz; most fall on the
+    grid frequency 0.280 Hz, just above 0.275 Hz. The per-dataset median peaks between 0.1 and 1 Hz
+    are 0.24 to 0.31 Hz. What the answer changed - the first run of this attempt applied the criterion
+    as it then stood, with no upper bound (all frequencies, and above 0.1 Hz), and found the Control
+    Baseline group-mean spectrum peaking at 2.57 Hz, in the respiratory range (in 24 of 32 Control
+    Baseline datasets the maximum above 0.1 Hz is above 1 Hz), so 7 of 8 in the band and not
+    reproduced. A question to a reader asked whether the search should be bounded above
+    (questions/bressan-2026.yaml); the reader amended the criterion to seek the peak below 1 Hz, and
+    the claim was re-run as amended, which moves the outcome from not reproduced to partially
+    reproduced. The unbounded readings are still shown in the notebook. At the grid frequencies
+    0.21 to 0.32 Hz (printed), the five group-mean spectra that peak at 0.280 Hz are within 1% of
+    their maximum at 0.261 Hz, so a grid with another offset could move them into the tolerance; the
+    Control Stim spectrum is higher at 0.28 to 0.32 Hz (0.0291 to 0.0293, Stim as the hour) than at
+    0.261 Hz (0.0286), so it could not, and the outcome does not rest on the grid.
+  deviations:
+  - The CWT is a Python implementation of MATLAB's analytic Morlet ('amor') with L1 normalization and
+    10 voices per octave (Methods, Data processing). The frequency grid (0.014 to 4.18 Hz, 83
+    frequencies, the grid for a 200 s segment used for every period) and the symmetric extension by
+    half the signal length follow MATLAB's documented defaults approximately, standard choices.
+  - Stim spectra are computed over the whole deposited hour (adopted, see fig3c-genus-stim-vs-baseline)
+    and, as a reading, as the mean of three 200 s segments; near-zero dark frames at the start of Stim
+    are interpolated over first, a standard choice the paper does not mention.
+- claim: fig2d-control-stim-005hz-peak
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig2d-control-stim-005hz-peak
+  measured: 0.0653
+  notes: With Stim as the whole hour (adopted), the Control Stim group-mean spectrum has its only
+    local maximum below 0.2 Hz at 0.065 Hz, outside 0.05 +/- 0.005 Hz, under both normalizations.
+    With Stim as the mean of three 200 s segments it has a local maximum at 0.0495 Hz, GENUS has none
+    in the window, and the GENUS magnitude there is lower (0.017 against 0.029), which reproduces the
+    claim. Under every reading the GENUS Stim magnitude in 0.045 to 0.055 Hz is below Control's (0.0185
+    against 0.0278 with the hour), and Control Stim is above Control's other periods there (0.0278
+    against 0.015 to 0.018), so a very-low-frequency increase in Control Stim is present; only its
+    location depends on the reading. The Control Stim magnitude near 0.05 Hz comes from the 19
+    Control sessions whose Stim is interpolated from 2 Hz (finding 1); their mean spectrum has a
+    local maximum at 0.053 Hz (0.033 in the window), and the 13 recorded at 10 Hz have none near
+    0.05 Hz (0.020 in the window). Split by cohort, the peak comes from the six Control-only mice
+    sub-013 to sub-018, whose 12 Stim series are all interpolated - their mean spectrum has a local
+    maximum at 0.0495 Hz with Stim as the hour or as thirds, under both normalizations (0.039 to 0.040
+    in the window), and the other 20 Control Stim series have none in the window under any reading
+    (0.021 to 0.022), so without that cohort's Stim the claim is not reproduced under either Stim
+    reading. The outcome rests on the Stim reading, a question for the paper's authors (findings).
+  deviations:
+  - The paper does not say which part of the Stim hour its spectra use. The whole deposited hour is
+    adopted as an assumption (reasons under fig3c-genus-stim-vs-baseline); the three-segment reading
+    gives the opposite outcome and is shown.
+- claim: figs5-fft-peak
+  outcome: not_reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:figs5-fft-peak
+  notes: Under the frequency readings of fig1e-peak-frequency as amended, below 1 Hz the group-mean
+    FFT magnitude and Welch spectra peak at 0.005 to 0.04 Hz in every group and period, and from 0.1
+    to 1 Hz at 0.100 to 0.235 Hz, mostly at or near 0.1 Hz, the lower edge of the range. Under no
+    reading (FFT or Welch, Stim as hour or thirds, either frequency range) is any of the eight peaks
+    within 0.025 Hz of the CWT peak of the same reading, and at most 2 of 8 lie within 0.25 +/- 0.025
+    Hz. What the answer changed - the criterion takes its frequency readings from
+    fig1e-peak-frequency, so the answer there bounded this search below 1 Hz too, and the CWT peak it
+    is compared with is now the one below 1 Hz (0.26 to 0.32 Hz in place of 2.57 Hz for Control
+    Baseline). The claim was re-run; the counts are the same as under the earlier unbounded readings
+    and the outcome is unchanged. Since the maxima can sit on the edge of the range, the largest local
+    maximum strictly inside each range is also taken; it gives the same counts (0 of 8 within 0.025
+    Hz of the CWT peak, at most 2 of 8 within 0.25 +/- 0.025 Hz). The criterion's FFT settings are
+    readings of the claims file, since Supplementary Figure S5 was not available.
+  deviations:
+  - FFT magnitude of each mean-normalized segment (Stim as the whole hour, or the three 200 s
+    segments averaged) and a Welch estimate with MATLAB pwelch defaults (8 Hamming windows, 50%
+    overlap), both interpolated onto a 0.005 Hz grid for averaging, as the criterion's readings.
+- claim: fig2b-bfi-no-change
+  outcome: reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig2b-bfi-no-change
+  notes: Model 1 fitted to 148 rows from 50 sessions of 18 mice. No treatment and timepoint EMM differs
+    from zero (unadjusted p 0.09 to 0.98 with Stim as the hour; 0.09 to 0.99 with thirds) and no GENUS
+    against Control contrast differs (p 0.18 to 0.77 and 0.18 to 0.89). EMMs range from -0.017 to
+    +0.021. Of the 50 datasets, 1 has a smoothed BFI (20 s moving average) within +/-10% of the
+    Baseline mean throughout Stim, 0 Min and 30 Min, and 34 are within it for at least 90% of the time
+    (median fraction of time 0.94 Control, 0.95 GENUS); "most datasets" holds only in the second sense,
+    whose 90% threshold is this attempt's, not the paper's. The criterion decides on the tests, and
+    this part of the statement is only reported.
+  deviations:
+  - The LME tests are a Python implementation of REML for a random-intercept model with lmerTest's
+    Satterthwaite degrees of freedom and emmeans' Tukey adjustment (EMMs average the sexes with equal
+    weights); R was not run.
+  - One GENUS session (sub-008, 2025-09-06) has no Stim or 0 Min series in the dandiset and enters
+    only at 30min.
+- claim: fig2b-bfi-trends
+  outcome: reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig2b-bfi-trends
+  notes: With Stim as the hour, the median percent change of mean BFI is -0.35% (Control) and -1.57%
+    (GENUS) at Stim, and +1.42% and +2.68% at 0min; pooled, -0.47% and +1.94%. With Stim as thirds,
+    -0.92% and -2.75% at Stim. Means have the same signs. Both readings of the criterion hold under
+    both Stim readings.
+- claim: fig3b-sex-bfi
+  outcome: partially_reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3b-sex-bfi
+  measured: -0.0455
+  notes: The Model 1 male coefficient is -0.04547 (95% CI -0.078 to -0.013, Satterthwaite df 15.0,
+    p = 0.0092) with Stim as the hour and -0.04712 (p = 0.0083) with thirds, about -4.4% to -4.6%.
+    Both are negative and significant but just outside -0.04 +/- 0.005. Raw dBFI means 0.023 in
+    females and -0.026 in males (9 mice each).
+  deviations:
+  - As fig2b-bfi-no-change (Python LME implementation).
+- claim: fig3c-genus-stim-vs-baseline
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3c-genus-stim-vs-baseline
+  measured:
+  - 0.118
+  - 12.5
+  notes: Under the adopted reading (Stim as the hour, normalization a, age in days in place of days
+    after craniotomy, Stim series as deposited) the GENUS Stim EMM is 0.118 (95% CI -0.00001 to
+    0.235), a 12.5% increase, with p = 0.0500 (0.05003), not below 0.05, so the criterion's test
+    fails and the outcome is not reproduced; the EMM is positive and about half the paper's 0.26.
+    Over the sixteen readings of the table (Stim as the hour or thirds, normalization a or b, age in
+    days, no covariate, session count, or 7 times the weeks) it is 0.075 to 0.122, outside the
+    paper's CI under all, and p < 0.05 only with Stim as the hour, normalization a, and no covariate
+    or 7 times the weeks (p = 0.048 in both), which would give partially reproduced; with Bonferroni
+    over six EMMs p is 0.29 or more. With the 26 Stim series interpolated from 2 Hz handled otherwise
+    (normalization a) the EMM is 0.153 (p = 0.025) with an indicator of an interpolated Stim series
+    (EMMs at 10 Hz), 0.111 (p = 0.058) without those series, and 0.156 (p = 0.010) with every Stim
+    series reduced to 2 Hz and interpolated back; the first and last lie within the paper's CI and
+    would reproduce the claim (normalization b gives 0.137, p = 0.059; 0.083, p = 0.19; 0.146, p = 0.024). The 26 split by cohort - sub-001 to sub-004 hold the paper's 7 GENUS
+    and 7 Control, and the other 12 are every Stim series of the Control-only mice sub-013 to sub-018.
+    Keeping the 7 + 7 and handling only that cohort's Stim apart, the EMM is 0.167 (p = 0.0019) with
+    their Stim rows left out, 0.170 (p = 0.0045) with an indicator and 0.103 (p = 0.029) with the six
+    mice left out; with their Stim rows left out it is 0.130 to 0.183 with p of 0.038 or less under all
+    sixteen readings, which would reproduce the claim in most of them. This variant is not adopted
+    (see the deviation below), so no change of outcome is proposed. By mouse, 9 of 11 mice have a positive mean GENUS Stim dVOP. The outcome rests on the
+    adopted reading and sits at the threshold. What the revision changed - the first run used 7
+    times the age in whole weeks as the covariate and found p = 0.048 (partially reproduced); with
+    the age in days from the session dates, as the verifier asked, p is 0.0500.
+  deviations:
+  - Days after craniotomy, the covariate of Model 2 (Methods, Linear mixed-effects modeling), are not
+    in the dandiset. Assumed - the mouse's age in days is used in their place, from the age in whole
+    weeks and the exact session dates (vop.age_in_days; the dates fix the differences within a
+    mouse, and the age at the first session is the middle of the interval that all its sessions'
+    whole weeks allow, 0 to 6 days wide). Days after craniotomy are the age less a constant for each
+    mouse, so within a mouse they change day for day with it; between mice they differ by the age at
+    craniotomy (14 to 30 weeks, Methods), which is not known. The Methods say the age variables were
+    collinear and that the model kept the most significant. Variants with no covariate, the number
+    of earlier sessions, and 7 times the weeks are shown.
+  - Assumed - Stim is measured over the whole deposited hour. The paper does not say which 200 s of
+    Stim it analysed. The dandiset deposits the whole hour for Stim and only the analysed 200 s for
+    the other periods, the Methods' "200 seconds of resting state data" is said of each 10-minute
+    recording, Figure 2C and 2E show the CWT and VOP over the whole hour, the Figure 2D legend
+    averages "the CWT over each recording time period", and the Results (paragraph 4) describe the
+    three 200 s segments of Supplementary Figure S6 as a separate check. The three-segment reading (c)
+    of the claims file is shown; reading (b), least whisking, cannot be run without whisker video.
+  - Normalization (a), each series divided by its own mean (Methods, Data processing), the claims
+    file's main reading; (b), by the Baseline mean (Results, paragraph 4), is shown.
+  - Tests of an EMM against zero are taken unadjusted (reading i, the emmeans default); Bonferroni
+    (reading ii) is shown.
+  - Assumed - the Stim series of 26 sessions (7 GENUS, 19 Control) are interpolated from 2 Hz in the
+    deposit, against 7 and 7 in the paper (Methods, LSCI), and are used as deposited, since the
+    Methods say these series "were interpolated to 10Hz before subsequent analysis". Three other
+    ways are shown (an indicator, leaving them out, every Stim series at 2 Hz). The 26 are the 7 + 7
+    of sub-001 to sub-004 and all 12 Stim series of sub-013 to sub-018 (January 2026, all Control).
+    Keeping the 7 + 7 and handling only that cohort's Stim apart is also shown, and not adopted -
+    the paper's own Control results agree with that cohort's series as deposited. The 0.05 Hz Control
+    Stim peak of Figure 2D is found only in their spectrum (0.0495 Hz), the Control fall during Stim
+    of Figure 2E is -26% in them and -2% in the other 20 Control series, and the paper's GENUS minus
+    Control difference at Stim (0.32) is near the contrast with them (0.289) and far from the one
+    without them (0.128). The paper most likely analysed them as deposited, and the Methods' count of
+    7 Control datasets at 2 Hz may be short. Dark frames at the start of Stim are interpolated over,
+    a standard choice.
+  - Python implementation of the CWT and of the LME tests (see fig1e-peak-frequency and
+    fig2b-bfi-no-change); one GENUS session lacks Stim and 0 Min.
+- claim: fig3c-genus-vs-control-stim
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3c-genus-vs-control-stim
+  measured:
+  - 0.289
+  - 33.5
+  notes: GENUS minus Control at Stim is 0.289 (95% CI 0.162 to 0.416, p = 1.5e-05; Tukey over six
+    cells p = 0.0002) under the adopted reading, 33.5% higher VOP, within 0.32 +/- 0.13 and 38 +/- 19%.
+    Over all sixteen readings it is 0.27 to 0.29 with p below 0.0003 unadjusted and at most 0.0034
+    with Tukey over six cells. The Control Stim EMM is itself negative (-0.171, p = 0.0006), which
+    carries part of the difference, and that fall comes mostly from the 19 Control sessions whose
+    Stim is interpolated from 2 Hz (see fig2e-control-stim-vop-trend). Without the interpolated Stim
+    series the contrast is 0.153 (p = 0.0097), below the tolerance, which would give partially
+    reproduced; with an indicator it is 0.278 and with every Stim series at 2 Hz 0.300, both within
+    tolerance. Keeping the paper's 7 + 7 interpolated series and handling only the Stim of sub-013 to
+    sub-018 apart, the contrast is 0.128 (their Stim rows left out, p = 0.0097), 0.128 (indicator,
+    p = 0.022) and 0.133 (mice left out, p = 0.0091), and 0.105 to 0.142 under all sixteen readings
+    with their Stim rows left out, below the tolerance, which would give partially reproduced. That
+    variant is not adopted (see fig3c-genus-stim-vs-baseline), so no change of outcome is proposed.
+    The outcome rests on using the Stim series as deposited.
+  deviations:
+  - As fig3c-genus-stim-vs-baseline (age in days in place of days after craniotomy, Stim as the
+    hour, normalization a, Python implementation, interpolated Stim series as deposited).
+- claim: fig3c-drop-stim-to-0min
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3c-drop-stim-to-0min
+  measured:
+  - -0.0619
+  - 6.0
+  notes: GENUS 0min minus GENUS Stim is -0.062 (unadjusted p = 0.39; Tukey within GENUS p = 0.66; over
+    six cells 0.95) under the adopted reading, a 6.0% fall, against the paper's -0.16 with p = 0.04.
+    Over all sixteen readings it is -0.009 to -0.062 with unadjusted p above 0.38, and under the three
+    ways of handling the interpolated Stim series -0.103 to +0.058 with p of 0.156 or more; with only
+    the Stim of sub-013 to sub-018 handled apart, -0.062 (normalization a) and -0.031 (b) with p of
+    0.22 or more. The GENUS
+    0min EMM does not differ from zero (0.056, p = 0.35), as the claim also says, but the drop is not
+    significant under any reading.
+  deviations:
+  - As fig3c-genus-stim-vs-baseline.
+- claim: fig3c-genus-30min-vs-baseline
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3c-genus-30min-vs-baseline
+  measured:
+  - 0.171
+  - 18.7
+  notes: The GENUS 30min EMM is 0.171 (95% CI 0.056 to 0.286, p = 0.0039; Bonferroni 0.024) under the
+    adopted reading, an 18.7% increase, within the paper's CI (0.11 to 0.35). Over all sixteen
+    readings it is 0.158 to 0.175 with unadjusted p 0.0037 to 0.017; with Bonferroni over six EMMs p
+    is below 0.05 under nine readings and 0.052 to 0.104 under the other seven (normalization b with
+    thirds, and the session-count covariate). Under the three ways of handling the interpolated Stim
+    series it is 0.169 to 0.234 with p of 0.0075 or less, and with only the Stim of sub-013 to sub-018
+    handled apart 0.154 to 0.226 with p of 0.0035 or less. The percent (18.7%) lies within 26 +/- 16%.
+  deviations:
+  - As fig3c-genus-stim-vs-baseline.
+- claim: fig3c-genus-vs-control-30min
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3c-genus-vs-control-30min
+  measured:
+  - 0.209
+  - 23.2
+  notes: GENUS minus Control at 30min is 0.209 (95% CI 0.084 to 0.333, p = 0.0012; Tukey over six
+    cells p = 0.015) under the adopted reading, 23.2% higher VOP, within the paper's CI (0.17 to 0.40)
+    and 33 +/- 16%. Over all sixteen readings it is 0.19 to 0.21 with p below 0.006 unadjusted (Tukey
+    within a timepoint, a family of two); with Tukey over six cells p is below 0.05 under thirteen
+    readings and 0.050 to 0.060 under three with the session count as covariate. Under the three
+    ways of handling the interpolated Stim series it is 0.206 to 0.277 with p of 0.0023 or less, and
+    with only the Stim of sub-013 to sub-018 handled apart 0.267 to 0.289 with p below 3e-6. In 11
+    of 11 mice with both treatments the mean GENUS 30min dVOP is above the mean Control 30min dVOP.
+  deviations:
+  - As fig3c-genus-stim-vs-baseline.
+- claim: fig2e-control-stim-vop-trend
+  outcome: reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig2e-control-stim-vop-trend
+  notes: Over the 32 Control datasets the group-mean VOP time series relative to the Baseline mean,
+    averaged over the first 50 min of Stim (the shortest Control Stim series), is -11.1% (normalization
+    a) and -12.0% (b), below zero 96% and 97% of the time. Per dataset the mean change is -11.2%,
+    median -11.7%, with 22 of 32 below zero. The Control Stim EMM of Model 2 is -0.171 (p = 0.0006).
+    The fall is larger in the 19 Control sessions whose Stim is interpolated from 2 Hz (group mean
+    -15.0%, per-dataset median -13.0%) than in the 13 recorded at 10 Hz (-5.5%, median -2.1%, 9 of 13
+    below zero), but below zero in both, so the outcome holds on either subset. Interpolation itself
+    does not lower VOP - reducing the 23 Stim series recorded at 10 Hz to 2 Hz and interpolating them
+    back raises their VOP by 7.2% on average (range -1.1% to +21.1%). Most of the interpolated
+    Control sessions are the six mice sub-013 to sub-018, and one of them (sub-014) has Stim VOP about
+    70% below Baseline in both sessions. Without the interpolated Stim series the Control Stim EMM is
+    -0.042 (p = 0.43); with an indicator -0.125 (p = 0.048); with every Stim series at 2 Hz -0.144
+    (p = 0.003). By cohort, the fall comes from the six Control-only mice sub-013 to sub-018 - their 12
+    Stim series average -26.4% (normalization a), the other 20 Control series -2.3%, with 12 of 20
+    datasets below zero (-3.6% and 11 of 20 under b). Without that cohort's Stim the group mean is
+    still below zero, so the outcome holds, but the fall is small and the Control Stim EMM is +0.039
+    (p = 0.43).
+  deviations:
+  - The group mean is averaged over the first 50 min of Stim, the length of the shortest Control
+    Stim series (the series differ in length); per-dataset means over the whole series are also given.
+- claim: fig3d-craniotomy-age-vop
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Days after craniotomy, and the craniotomy date they would be computed from, are in no file
+    (the subject group holds age, sex, species, subject id and a lab label; cell
+    finding-no-craniotomy), and the paper gives no table of them. Two partial looks that test no
+    criterion - since days after craniotomy move with the session dates within a mouse, Model 2 with
+    the days centred within each mouse gives the within-mouse slope, -0.00142 per day (95% CI -0.00386
+    to +0.00101, p = 0.25; normalization b -0.00093, p = 0.48), which needs no craniotomy date; the
+    claim's coefficient also rests on differences between mice, which need it. The age-in-days
+    coefficient that stands in for it in the adopted Model 2 is -0.00102 per day (p = 0.054).
+- claim: fig3d-sex-vop-ns
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig3d-sex-vop-ns
+  measured: -12.5
+  notes: Under the adopted reading the Model 2 male coefficient is -0.134 (-12.5%), p = 0.064, not
+    significant, so the claim of absence holds; -12.5% is outside the expected -15 +/- 1.5%. Under
+    normalization (a) the other readings give p 0.064 to 0.093, except Stim as thirds with age in days
+    or 7 times the weeks (p = 0.0499 and 0.0495). Under normalization (b) the coefficient is -0.17 to
+    -0.19 with p 0.021 to 0.036 under every reading, which would not reproduce. Without the
+    interpolated Stim series, or with every Stim series at 2 Hz, p is 0.039 (normalization a), which
+    would not reproduce either; with an indicator it is 0.086. With only the Stim of sub-013 to sub-018
+    handled apart (normalization a), p is 0.078 (their Stim rows left out), 0.050 (0.0503, indicator)
+    and 0.31 (mice left out), and 0.030 to 0.13 under the sixteen readings with their Stim rows left
+    out. The outcome rests on the adopted reading.
+  deviations:
+  - As fig3c-genus-stim-vs-baseline.
+- claim: figs6-vop-stable-during-stim
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:figs6-vop-stable-during-stim
+  notes: Model 2 refitted with Stim split into the first, middle and last 20 min. No pairwise contrast
+    among the thirds has Tukey p below 0.05 in either group under any reading (segment centre, first
+    200 s or whole third; normalization a or b; age or no covariate); the smallest Tukey p is 0.455 and
+    the smallest unadjusted p 0.232. Estimates range from -0.054 to +0.070.
+  deviations:
+  - The test of Supplementary Figure S6 is not known; the claims file's reading (Model 2 with three
+    Stim levels, Tukey within treatment) is used.
+  - Assumed - the 200 s of each third is its centre, a standard choice, since the paper's "minimal
+    motion" choice needs whisker video; the first 200 s and the whole third are shown and agree.
+  - As fig3c-genus-stim-vs-baseline for the covariate (age in days); the 26 interpolated Stim series
+    are included as deposited.
+- claim: figs7-whisking-not-different
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No whisker video, motion energy or whisking measure is in any file (acquisition, stimulus and
+    analysis groups are empty; processing holds only the BFI series and maps; cell
+    finding-missing-recordings). The paper names no other archive for the video.
+- claim: fig4a-bfi-posterior-decrease
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Each file holds 73 x 73 maps of BFI and of "Vascular Oscillation Amplitude" per period,
+    described as registered, but with no window mask (no NaN or zero pixel in any of the 50), no
+    pixel size, no bregma or lambda position, no transform and no widefield image, so they cannot be
+    placed on the Allen atlas parcels VISpm and RSPagl (cell finding-maps-unregistered). Redoing the
+    registration from landmarks is not possible without the widefield images. A partial look that
+    tests no criterion, the percent change of the maps averaged over the whole window per session -
+    BFI changes by +0.8% to +3.6% on average in either group at Stim, 0min and 30min; the posterior
+    decrease the claim is about cannot be located.
+- claim: fig4d-vop-during-stim-both-groups
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig4a-bfi-posterior-decrease; the VOA maps cannot be parcellated without a registration.
+    Averaged over the whole window, the VOA change at Stim is +1.7% in Control (18 of 32 sessions
+    above zero) and +3.1% in GENUS (9 of 17), which does not follow the ROI series (Control Stim EMM
+    -0.171, GENUS +0.118), so the Stim maps may cover a different part of the hour.
+- claim: fig4d-vop-30min-all-regions
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig4a-bfi-posterior-decrease. A partial look that tests no criterion, since the criterion
+    is per parcel - averaged over the whole window, the VOA change at 30 min is +7.7% in GENUS (median
+    +6.4%, 15 of 18 sessions above zero) and +2.5% in Control (median -0.3%, 16 of 32 above zero), in
+    the direction of the claim.
+- claim: fig5b-24h-vop
+  outcome: partially_reproduced
+  notebook: reproduce_bressan_2026.ipynb
+  output: claim:fig5b-24h-vop
+  measured: 19.1
+  notes: Model 3 on 11 GENUS and 24 Control sessions with a 24h series (14 mice). Normalization (a)
+    gives GENUS EMM 0.175 (p = 0.051), GENUS minus Control 0.221 (p = 0.026), and the 21% readings
+    19.1% (a, matches), 24.8% (b) and 25.1% (c). Normalization (b) gives GENUS EMM 0.220 (p = 0.021),
+    contrast 0.235 (p = 0.023) and readings 24.6%, 26.5% and 31.0%, none matching. So under (a) the
+    value matches but the GENUS test narrowly misses, and under (b) both tests hold but no value
+    matches; the effect is present under both. The statement's "lower than at 30 min" does not hold,
+    as the GENUS 24h EMM (0.175, or 0.220) is not below the Model 2 GENUS 30min EMM (0.171). The
+    dandiset has 24 Control sessions at 24 h, as the Methods say, where the Results give 23.
+  deviations:
+  - Python implementation of the LME test (see fig2b-bfi-no-change).
+- claim: fig5c-variability-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording at 48, 72, 96 or 120 h after stimulation is in the dandiset (only Baseline, Stim,
+    0 Min, 30 Min and 24h series). The six mice of the experiment appear to be sub-013 to sub-018
+    (2 male and 4 female, as the paper's six; all Control), each with two Control sessions three days
+    apart and 24h series, but the 48 h value the claim rests on cannot be formed.
+- claim: figs11-isoflurane
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No isoflurane recording is in the dandiset; every file is a GENUS or Control session with the
+    same periods (cell finding-missing-recordings).
+findings:
+- kind: other
+  about: data
+  severity: major
+  statement: The Stim series of 26 sessions (7 GENUS, 19 Control) are linear interpolations from 2 Hz
+    to 10 Hz (three in five second differences are exactly zero, the other two in adjacent pairs, as
+    when the 2 Hz samples fall between the 10 Hz grid points), where the paper says 7 GENUS and 7
+    Control Stim recordings were made at 2 Hz. Nothing in the files marks which series are
+    interpolated or gives their acquisition rate; all are stated at 0.1 s steps. The interpolated
+    Control sessions include all twelve sessions of sub-013 to sub-018; the other 14 interpolated
+    series, in sub-001 to sub-004, are 7 GENUS and 7 Control, the paper's count. As a group the Stim
+    VOP of sub-013 to sub-018 falls more than that of the other Control sessions (-26% against -2%),
+    though not in every mouse (sub-018's mean Stim dVOP is +0.031). The processing matters for VOP - the series recorded at 10 Hz,
+    reduced to 2 Hz and interpolated back, gain 7% in VOP on average (up to 21%).
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-interpolated-stim
+- kind: data_missing
+  severity: major
+  statement: Days after craniotomy, the covariate of the paper's Model 2 and the subject of one of its
+    findings, are not in the dandiset, nor is a craniotomy or surgery date; the subject group holds
+    only age (in whole weeks), sex, species, subject id and a lab label.
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-no-craniotomy
+- kind: metadata_insufficient
+  severity: major
+  statement: The processing module Maps holds 73 x 73 BFI and "Vascular Oscillation Amplitude" maps per
+    period, described as registered, but no window mask, pixel size, landmark (bregma, lambda),
+    transform, atlas or widefield image, so the parcellation of Figure 4 cannot be repeated. The maps
+    also name the paper's VOP "VOA".
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-maps-unregistered
+- kind: data_missing
+  severity: major
+  statement: Recordings the paper describes are not in the dandiset - the infrared whisker video of
+    every LSCI recording (Methods, LSCI), the 1 h isoflurane recording (Results, paragraph 12), and
+    the 48 to 120 h recordings of six mice (Methods, Experimental design). The raw speckle images are
+    not there either; only ROI BFI series and maps are.
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-missing-recordings
+- kind: data_missing
+  severity: minor
+  statement: One GENUS session (sub-008, 2025-09-06) has no Stim or 0 Min series and no maps for them,
+    though the paper counts 18 GENUS datasets with every period.
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-missing-periods
+- kind: other
+  about: data
+  severity: minor
+  statement: 22 of 49 Stim series hold runs of 4 to 13 samples below half their median that fall to
+    near zero (dark frames, minima of 0.001 to 0.2 a.u. against medians of 48 to 77); in 21 they lie
+    within the first 2 to 10 s (in one of these also up to 36 s), and in one (sub-009, 2025-09-18) only
+    at 92 s. They are not marked, and unless removed they dominate the wavelet magnitude.
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-dark-frames
+- kind: other
+  about: data
+  severity: minor
+  statement: Nine Stim series are shorter than the hour of the Methods (50.0 to 59.8 min), with no
+    note of why.
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-short-stim
+- kind: metadata_error
+  severity: minor
+  statement: The timestamps of the maps (0, 10, 70, 100, 1500) are labelled seconds but are minutes
+    from the start of Baseline (Stim begins at 10 min and lasts an hour; 24 h is 1500 min). The BFI
+    series each start at their own t = 0, so these are the only record of when each period was taken,
+    and where the 200 s segment lies within its 10 min recording is not recorded.
+  notebook: reproduce_bressan_2026.ipynb
+  output: finding-map-time-unit
+- kind: paper_inconsistency
+  statement: The Methods give 24 Control datasets at 24 h and the Results and Figure 5B give 23 (the
+    dandiset has 24); the Methods list the longitudinal timepoints as 48, 72, 96 and 120 h and the
+    Results as 24, 72, 96 and 120 h; the 95% CI printed for the 0.32 GENUS against Control difference
+    at Stim, [0.14, 0.38], repeats that of the previous sentence and does not contain 0.32.
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. (1) Which part of the Stim hour gives the Stim BFI,
+    VOP and spectra - the whole hour, one 200 s segment (which), or the three 200 s segments of
+    Supplementary Figure S6? This attempt adopted the whole hour; the 0.05 Hz Control Stim peak is
+    found with the three segments and not with the hour. (2) Was each series normalized by its own
+    mean (Methods) or by the Baseline mean (Results)? The male coefficient of Model 2 is
+    significant under the second. (3) Were the tests of an EMM against zero adjusted for multiple
+    comparisons? (4) How were the near-zero frames at the start of the Stim recordings handled? (5)
+    How were the FFT spectra of Supplementary Figure S5 formed, and over which frequencies was their
+    peak sought? (6) Can the days after craniotomy of each session,
+    the widefield images or map registrations, and the whisker video be added to the dandiset? (7)
+    Which Stim recordings were made at 2 Hz? The Methods say 7 GENUS and 7 Control, and the dandiset
+    holds 26 interpolated Stim series (7 and 19) - the 7 + 7 of sub-001 to sub-004 and all 12 Stim
+    series of sub-013 to sub-018. Were the Stim hours of sub-013 to sub-018 recorded at 2 Hz, and
+    analysed as deposited? The GENUS Stim EMM, the GENUS against Control difference at Stim and the
+    male coefficient of Model 2 change with how they are handled.
+verifications:
+- date: 2026-12-10
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module vop.py and the claims file, with the paper's full text. The verifier checked the dandiset's
+    asset list and metadata for the blocked claims, and tested RandomInterceptLMM against statsmodels,
+    the Satterthwaite df on balanced designs, tukey_p, the CWT and the interpolation detector on
+    synthetic inputs. Its report is transcripts/bressan-2026/verifier-1-report.md.
+  results:
+  - claim: fig1e-peak-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: All 8 group by period peaks below 1 Hz fall in 0.2 to 0.4 Hz. Under every reading only 2 or
+      3 of 8 fall within 0.25 +/- 0.025; Control Stim peaks at 0.322 Hz (whole hour) or 0.396 Hz
+      (thirds). It had no MATLAB to compare the cwt frequency grid; the 0.280 Hz grid point sits just
+      outside the tolerance, so a different grid offset could move individual peaks, and printing the
+      group-mean spectra at 0.24 to 0.30 Hz would let a reader judge this. The Control Stim peaks are
+      far outside the tolerance whatever the grid, so the outcome does not depend on it.
+    response: No change of outcome. The group-mean spectra at the grid frequencies 0.21 to 0.32 Hz are
+      now printed under both Stim readings. The five spectra that peak at 0.280 Hz are within 1% of
+      their maximum at 0.261 Hz, while the Control Stim spectrum is higher at 0.28 to 0.32 Hz than at
+      0.261 Hz, which the notes now say.
+  - claim: fig2d-control-stim-005hz-peak
+    agrees: false
+    outcome: reproduced
+    reason: Reproduced, depending on the reading. With Stim taken as thirds, Control Stim has a local
+      maximum at 0.0495 Hz and GENUS has none there and lower magnitude (0.0287 against 0.0166). With
+      Stim taken as the whole hour, the Control maximum is at 0.0653 Hz, outside the tolerance. Taking
+      the whole Stim hour is the author's own choice; the paper does not say which 200 s of Stim it
+      used, and fig2d is reproduced only with thirds.
+    response: Outcome kept as not_reproduced on the adopted reading, and the disagreement is recorded.
+      The protocol (author, step 1.6) has the author adopt the reading the paper best supports when
+      readings give different outcomes, and the same Stim reading must hold for every claim that uses
+      Stim. The whole hour is kept for the reasons now given in the notebook and the record (the
+      dandiset deposits the whole hour for Stim and only the analysed 200 s elsewhere, the Methods'
+      200 s is said of each 10-minute recording, the Figure 2D legend averages the CWT "over each
+      recording time period", and the Results describe the thirds as a separate check). The thirds
+      result is shown and stated in the notes, and the Stim reading is a question for the paper's
+      authors. Added - the Control Stim spectrum split by interpolation, which shows that the
+      magnitude near 0.05 Hz comes from the 19 interpolated Control series (local maximum at 0.053
+      Hz), with none near 0.05 Hz in the 13 recorded at 10 Hz.
+  - claim: figs5-fft-peak
+    agrees: true
+    outcome: not_reproduced
+    reason: No FFT or Welch reading puts the peak within 0.025 Hz of the CWT peak (0 of 8 in every
+      case); peaks sit at 0.10 to 0.23 Hz or at the edge of the search range. The FFT peak is the
+      argmax of the spectrum and lands on the edge of the search range (0.100 or 0.005 Hz), so it is
+      not a local maximum; the outcome stands either way.
+    response: No change of outcome. Added the largest local maximum strictly inside each range, which
+      gives the same counts (0 of 8 within 0.025 Hz of the CWT peak, at most 2 of 8 within 0.25 +/-
+      0.025 Hz).
+  - claim: fig2b-bfi-no-change
+    agrees: true
+    outcome: reproduced
+    reason: Model 1 - every EMM has p of 0.09 or more and every GENUS minus Control contrast p of 0.18
+      or more, under both Stim readings. The within +/-10% fraction is only reported (1 of 50
+      throughout; 34 of 50 for 90% of the time or more), and the 90% variant is the notebook's own
+      threshold; the criterion decides on the tests.
+    response: No change of outcome. The conclusion and the notes now say that the 90% threshold is
+      this attempt's, not the paper's, and that this part of the statement is only reported.
+  - claim: fig2b-bfi-trends
+    agrees: true
+    outcome: reproduced
+    reason: Group medians for Stim are -0.35% (Control) and -1.57% (GENUS); for 0min +1.42% and +2.68%.
+      Pooled medians agree, as do the thirds readings.
+    response: No change.
+  - claim: fig3b-sex-bfi
+    agrees: true
+    outcome: partially_reproduced
+    reason: Male coefficient -0.045 [-0.078, -0.013], p = 0.009, just outside -0.04 +/- 0.005; the
+      thirds reading gives -0.047. It asked for the coefficient printed to more than 3 decimals, to
+      confirm it is outside the tolerance.
+    response: No change of outcome. The coefficient is now printed to five decimals, -0.04547 (hour)
+      and -0.04712 (thirds), both beyond -0.045.
+  - claim: fig3c-genus-stim-vs-baseline
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially reproduced, fragile. EMM 0.118 [0.001, 0.236], about half of 0.26 and outside the
+      paper's CI. p = 0.048 only under the adopted reading (whole hour, normalization a, age covariate)
+      and the same reading without a covariate; p 0.09 to 0.28 under every other reading, and 0.29
+      with Bonferroni. The age covariate, 7 times the age in weeks, is coarse while the exact session
+      dates are in the files, and the borderline p rests on it. The 26 Stim series interpolated from
+      2 Hz (19 Control, 7 GENUS) against the paper's 7 and 7 had no sensitivity analysis.
+    response: Outcome changed to not_reproduced. As the verifier asked, the covariate is now the age
+      in days from the whole weeks and the exact session dates (vop.age_in_days); under the otherwise
+      adopted reading the EMM is 0.118 with p = 0.0500 (0.05003), not below 0.05, so the criterion's
+      test fails. The sixteen readings (7 times the weeks kept as a variant, where p = 0.048) and three
+      ways of handling the interpolated Stim series (an indicator, leaving them out, every Stim series
+      at 2 Hz; EMM 0.111 to 0.156, p 0.058 to 0.010) are printed, and the notes say the outcome sits
+      at the threshold and would be reproduced under two of the interpolation variants. The verifier
+      also noted (its point 8) that the cell holding this and the other Model 2 conclusions was kept
+      in the handover; the conclusions are now each in a cell of their own beginning "**Result:", so
+      that the handover removes them. Its point 4 (the interpolation detector's docstring) is
+      answered under fig2e-control-stim-vop-trend.
+  - claim: fig3c-genus-vs-control-stim
+    agrees: true
+    outcome: reproduced
+    reason: Contrast 0.27 to 0.29 under all 12 readings, within 0.32 +/- 0.13. Unadjusted p of 1.1e-4
+      or less; Tukey over six cells 0.0034 or less. The Control Stim EMM of -0.17 against the paper's
+      implied -0.06 or so may come from the interpolated Stim series.
+    response: No change of outcome. Over the sixteen readings now fitted it is 0.27 to 0.29. The
+      interpolation variants are added - without the interpolated Stim series the contrast is 0.153
+      (p = 0.0097), below the tolerance, since the Control Stim fall then nearly vanishes (-0.042,
+      p = 0.43); with an indicator 0.278, with every Stim series at 2 Hz 0.300. The notes say the
+      outcome rests on using the Stim series as deposited.
+  - claim: fig3c-drop-stim-to-0min
+    agrees: true
+    outcome: not_reproduced
+    reason: GENUS 0min minus Stim is -0.009 to -0.062 with p of 0.386 or more under every reading and
+      adjustment.
+    response: No change. Under the interpolation variants, added, it is -0.103 to +0.058 with p of
+      0.156 or more.
+  - claim: fig3c-genus-30min-vs-baseline
+    agrees: true
+    outcome: reproduced
+    reason: EMM 0.158 to 0.175, inside [0.11, 0.35], unadjusted p 0.004 to 0.017 under every reading.
+    response: No change of outcome. Numbers updated for the age in days (0.171, p = 0.0039) and the
+      interpolation variants (0.169 to 0.234, p of 0.0075 or less).
+  - claim: fig3c-genus-vs-control-30min
+    agrees: true
+    outcome: reproduced
+    reason: Contrast 0.19 to 0.21, inside [0.17, 0.40]. p of 0.0055 or less with Tukey within a
+      timepoint, where the family is two and Tukey equals unadjusted.
+    response: No change of outcome. Numbers updated for the age in days (0.209, p = 0.0012) and the
+      interpolation variants (0.206 to 0.277).
+  - claim: fig2e-control-stim-vop-trend
+    agrees: true
+    outcome: reproduced
+    reason: The Control group-mean LFO series over Stim averages -11.1% (normalization a) and -12.0%
+      (normalization b). Control Stim dVOP averages -0.233 in the interpolated series and -0.056 in
+      the rest; on a synthetic test, linear interpolation from 2 Hz to 10 Hz alone lowers VOP by about
+      6%, biasing Stim dVOP down for these series. The sign-based outcomes probably survive, since
+      the non-interpolated Control mean is still negative. Separately, the interpolation detector's
+      docstring says interpolation by 5 gives 0.6 zero second differences, where a synthetic series
+      gives 0.8.
+    response: No change of outcome. Added the split by interpolation (group mean -5.5% in the 13
+      Control series recorded at 10 Hz, -15.0% in the 19 interpolated) and a test of the
+      interpolation on the data - the 23 Stim series recorded at 10 Hz, reduced to 2 Hz and
+      interpolated back, gain 7.2% in VOP on average (range -1.1% to +21.1%), so on these series
+      interpolation raises VOP and does not explain the larger Control fall. On the detector - the
+      deposited series give 0.6, not 0.8, because their 2 Hz samples fall between the 10 Hz grid
+      points, so each knot bends two adjacent second differences; the notebook now prints the pattern
+      (pairs of non-zero second differences) and the docstring explains both cases. The finding's
+      statement says so.
+  - claim: fig3d-craniotomy-age-vop
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data missing. The archive holds no craniotomy date (asset metadata has only age in
+      weeks, sex and session dates). A within-mouse slope of dVOP on days between sessions, from the
+      session dates, needs no craniotomy date and could have been shown; it does not meet the
+      criterion, so blocked stands.
+    response: Kept blocked. The within-mouse slope is added (Model 2 with the days centred within each
+      mouse), -0.00142 per day with p = 0.25, and the age-in-days coefficient of the adopted Model 2,
+      -0.00102 with p = 0.054, both in the notes as context.
+  - claim: fig3d-sex-vop-ns
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. Main reading p = 0.064 (coefficient -0.134, i.e. -12.5%, not the
+      paper's -15 +/- 1.5%). Under normalization b, p is 0.021 to 0.036 in every case, and thirds with
+      age gives 0.0495. The borderline p rests on the age substitute.
+    response: No change of outcome. With the age in days p is 0.064 (thirds with age in days 0.0499).
+      The interpolation variants are added and the notes give them - without the interpolated Stim
+      series, or with every Stim series at 2 Hz, p is 0.039, which would not reproduce.
+  - claim: figs6-vop-stable-during-stim
+    agrees: true
+    outcome: reproduced
+    reason: No contrast among the Stim thirds reaches p < 0.05 under any reading; smallest unadjusted
+      p = 0.232, smallest Tukey p = 0.455.
+    response: No change; the covariate is now the age in days, and the numbers are unchanged to three
+      decimals.
+  - claim: figs7-whisking-not-different
+    agrees: true
+    outcome: blocked
+    reason: Confirmed on the archive - 50 NWB files of about 1.2 MB each, with no video or whisking
+      series.
+    response: No change.
+  - claim: fig4a-bfi-posterior-decrease
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata insufficient. The 73 by 73 maps have no atlas transform, landmarks,
+      pixel size or window mask, so they cannot be split into parcels.
+    response: No change of outcome. A whole-window percent change of the maps per session, by group
+      and period, is added as a partial look and given in the notes.
+  - claim: fig4d-vop-during-stim-both-groups
+    agrees: true
+    outcome: blocked
+    reason: Same as fig4a.
+    response: No change of outcome; the whole-window VOA change at Stim is in the notes.
+  - claim: fig4d-vop-30min-all-regions
+    agrees: true
+    outcome: blocked
+    reason: Same as fig4a. A whole-window per-session percent change in the VOA maps at 30 min needs no
+      atlas and could have been run; it does not meet the criterion, so blocked stands.
+    response: Kept blocked. The whole-window VOA change at 30 min is added (+7.7% in GENUS, 15 of 18
+      sessions above zero; +2.5% in Control, median -0.3%) and given in the notes.
+  - claim: fig5b-24h-vop
+    agrees: true
+    outcome: partially_reproduced
+    reason: Partially reproduced, under the variant normalization only. Normalization a - GENUS EMM
+      p = 0.051 (fails), contrast p = 0.026, reading (a) gives 19.1%, which matches. Normalization b -
+      both tests pass (p = 0.021 and 0.023) but no reading gives 21 +/- 2.1% (24.6, 26.5, 31.0). The
+      24 h EMM is not below the 30 min EMM.
+    response: No change; the Model 2 GENUS 30min EMM it is compared with is now 0.171.
+  - claim: fig5c-variability-control
+    agrees: true
+    outcome: blocked
+    reason: Confirmed on the archive - no 48 to 120 h recordings among the 50 assets.
+    response: No change.
+  - claim: figs11-isoflurane
+    agrees: true
+    outcome: blocked
+    reason: Confirmed on the archive - no isoflurane recording.
+    response: No change.
+- date: 2026-12-10
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, the helper module vop.py, the claims file
+    and the attempt record, with the paper's full text. Its report is
+    transcripts/bressan-2026/verifier-2-report.md.
+  results:
+  - claim: fig1e-peak-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 22). Separately, the Summary and the README say "all peaks 0.26 to 0.32 Hz",
+      which holds only with Stim as the hour; with thirds the Control Stim peak is 0.396 Hz (cell 22).
+      The record's notes state both.
+    response: No change of outcome. The Summary and the README now give 0.26 to 0.32 Hz with Stim as
+      the hour and 0.26 to 0.40 Hz with thirds. Also corrected from the report's section 2 - finding 6
+      and the Summary now count 22 of 49 Stim series with dark frames, 21 of them within the first
+      10 s, and one (sub-009, 2025-09-18) only at 92 s.
+  - claim: fig2d-control-stim-005hz-peak
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees now, on the adopted reading (cell 26). Taking Stim as the whole hour is stated with
+      reasons - the Methods apply the 200 s to "each 10-minute recording", and the Fig 2D legend
+      averages "over each recording time period". The thirds reading reproduces the claim and is
+      reported. The 0.05 Hz peak comes only from the interpolated series (cell 26), and no variant
+      follows the split of those series by cohort.
+    response: No change of outcome. The Control Stim spectra are now also split by cohort - the 12
+      Stim series of sub-013 to sub-018 have a local maximum at 0.0495 Hz under every reading, the other
+      20 Control series none in the window under any reading, so without that cohort's Stim the claim
+      is not reproduced with thirds either. The notes say so.
+  - claim: figs5-fft-peak
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees (cell 29).
+    response: No change.
+  - claim: fig2b-bfi-no-change
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 32).
+    response: No change.
+  - claim: fig2b-bfi-trends
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 35).
+    response: No change.
+  - claim: fig3b-sex-bfi
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees - -0.04547, outside -0.04 +/- 0.005 (cell 38). The Summary gives -0.046, where cell
+      38 prints -0.04547, which rounds to -0.045; the README and the record give -0.0455.
+    response: No change of outcome. The Summary now gives -0.0455.
+  - claim: fig3c-genus-stim-vs-baseline
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees - p = 0.05003 under the adopted reading (cells 41, 43). Age in days is the closest
+      substitute the files allow. The outcome sits on the threshold, and the record says so; it is
+      honestly reported, but it is fragile. The interpolated Stim series split cleanly by cohort
+      (sub-001 to 004 hold exactly the paper's 7 + 7; the other 12, all Control, are every session of
+      sub-013 to 018), and the variant closest to the paper, keeping the 7 + 7 and leaving out or
+      flagging only sub-013 to 018's Stim, was not run.
+    response: No change of outcome, and none proposed. The variant is now run (cells 43 and 44) - with
+      only the Stim rows of sub-013 to sub-018 left out the EMM is 0.167 (p = 0.0019), with an indicator
+      0.170 (p = 0.0045), with the six mice left out 0.103 (p = 0.029), and 0.130 to 0.183 (p of 0.038
+      or less) under all sixteen readings with their Stim left out, so this variant would reproduce the
+      claim. It is not adopted, because the paper's own Control results agree with that cohort's Stim
+      series as deposited - the 0.05 Hz Control peak of Figure 2D is found only in their spectrum, the
+      Control fall during Stim of Figure 2E is -26% in them and -2% in the other 20 Control series, and
+      the paper's GENUS minus Control difference at Stim (0.32) is near the contrast with them (0.289)
+      and far from the one without them (0.128). The reasons are in the notebook (above the Model 2
+      table) and the deviation, and the question to the paper's authors (finding 10, item 7) now asks
+      about these six mice.
+  - claim: fig3c-genus-vs-control-stim
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cells 41, 43); the assumption is stated. It rests on the interpolated Stim series as
+      deposited - without them the contrast is 0.153, below tolerance. That cohort (sub-013 to 018)
+      carries most of the Control Stim fall, including sub-014 at about -70% (cell 42), and the variant
+      keeping the paper's 7 + 7 was not run. Cell 48 gives 0.290 where cell 41 prints 0.289.
+    response: No change of outcome, and none proposed. The variant is run - with only the Stim of
+      sub-013 to sub-018 handled apart the contrast is 0.128 to 0.133 (p 0.022 or less), and 0.105 to
+      0.142 under the sixteen readings, below the tolerance, which would give partially reproduced. It
+      is not adopted, for the reasons given under fig3c-genus-stim-vs-baseline; the notes say the
+      outcome rests on it. The conclusion now gives 0.289. Finding 1 now says that the Stim VOP of
+      sub-013 to sub-018 falls more as a group, not in every mouse (sub-018 +0.031), and that the other
+      14 interpolated series are the paper's 7 + 7.
+  - claim: fig3c-drop-stim-to-0min
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees. The outcome holds under every reading, so the assumed flag is harmless.
+    response: No change. Under the cohort variant it is -0.062 (a) and -0.031 (b), p of 0.22 or more.
+  - claim: fig3c-genus-30min-vs-baseline
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Holds under every reading.
+    response: No change. Under the cohort variant it is 0.154 to 0.226, p of 0.0035 or less.
+  - claim: fig3c-genus-vs-control-30min
+    agrees: true
+    outcome: reproduced
+    reason: Agrees. Holds under every reading.
+    response: No change. Under the cohort variant it is 0.267 to 0.289, p below 3e-6.
+  - claim: fig2e-control-stim-vop-trend
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 58) - below zero in both the interpolated and the 10 Hz subsets. The
+      interpolated sub-013 to 018 cohort carries most of the Control Stim fall, and no variant
+      followed that split. Its round-1 synthetic estimate that interpolation lowers VOP by about 6% is
+      contradicted by the data (cell 43 shows interpolation raises VOP by 7.2% on the series recorded
+      at 10 Hz), and it withdraws it.
+    response: No change of outcome. The Control series are now also split by cohort - -26.4% in the 12
+      of sub-013 to sub-018 and -2.3% in the other 20 (-3.6% under normalization b), so the group mean
+      stays below zero without that cohort, though the fall is small; the notes say so.
+  - claim: fig3d-craniotomy-age-vop
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cells 10, 67).
+    response: No change.
+  - claim: fig3d-sex-vop-ns
+    agrees: true
+    outcome: reproduced
+    reason: Agrees - p = 0.064 (cell 41). Stated. It flips under normalization (b) and under the
+      interpolation variants (p = 0.039), and the record says so.
+    response: No change of outcome. Under the cohort variant p is 0.078 (Stim rows left out), 0.050
+      (indicator) and 0.31 (mice left out), added to the notes.
+  - claim: figs6-vop-stable-during-stim
+    agrees: true
+    outcome: reproduced
+    reason: Agrees (cell 61); the assumption is stated and reasonable.
+    response: No change.
+  - claim: figs7-whisking-not-different
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 13).
+    response: No change.
+  - claim: fig4a-bfi-posterior-decrease
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 11).
+    response: No change.
+  - claim: fig4d-vop-during-stim-both-groups
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 11).
+    response: No change.
+  - claim: fig4d-vop-30min-all-regions
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 11).
+    response: No change.
+  - claim: fig5b-24h-vop
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees (cell 64).
+    response: No change.
+  - claim: fig5c-variability-control
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 13).
+    response: No change.
+  - claim: figs11-isoflurane
+    agrees: true
+    outcome: blocked
+    reason: Agrees (cell 13).
+    response: No change.

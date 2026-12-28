@@ -1,0 +1,892 @@
+# Claims for Gonzalez, Voroslakos et al. (2026), "Subspace communication in the
+# hippocampal-retrosplenial axis", Nature, doi:10.1038/s41586-026-10481-z, on dandiset 001695.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the accepted author manuscript in PubMed Central (PMC13317024, JATS flattened to
+# text): main text, Methods, the legends of Figures 1 to 5 and of Extended Data Figures 1 to
+# 20, and the statement of data and code availability. In this text the main figure legends
+# sit under "Supplementary Material". No PDF was supplied, so no figure image was read; the
+# values plotted in the figures (p-values printed on panels, medians, dimensionality) are not
+# available to this reader, and only the numbers the text prints are recorded. Supplementary
+# Table 1 (maze shapes, rooms and runs per mouse) is not in the text; no claim rests on it.
+#
+# Code read: https://github.com/joaqgonzar/pCCA-Hippocampus, commit ff57929 (2026-05-11),
+# linked under Code availability, and the package it installs, partial_CCA 0.1.0 (PyPI). The
+# repository holds four notebooks: two that load this dandiset (local and streamed), one that
+# runs pCCA on the Poisson simulation, and pCCA_example_CA1-CA3-RSC.ipynb, which runs pCCA on
+# one novel-maze session (sub-M02), computes the angles between the CA1-CA3 and CA1-RSC
+# subspaces and the correlation of CA1 weight magnitudes, and projects the maze subspaces onto
+# the first post-maze NREM episode. The code for the other analyses (Gini, rotations within
+# subspaces, RNN, UMAP, structure index, peer prediction, replay, cross-correlograms, odor and
+# Allen analyses) is not in the repository. What the code fixes is cited below as "code".
+#
+# Dataset: "High-density extracellular recordings (Neuropixels/SiNAPS) of Hippocampal-Cortical
+# dynamics during spatial behavior": Neuropixels 2.0 sessions (CA3, CA1, RSC) with pre-rest,
+# novel maze or two-maze navigation and post-rest; a subset with head-fixed odor stimulation;
+# head-fixed SiNAPS sessions (DG, CA3, CA2, CA1). Sorted units, LFP from ripple-detection
+# channels, position, speed, sleep states and ripple times. The Allen Institute data of
+# Figure 3d and Extended Data Figure 13 are not in it.
+#
+# Data the paper used.
+# - SiNAPS: 1024-channel probe, head-fixed on a treadmill, spontaneous activity, 3 sessions
+#   from 2 mice, about 2 h each; DG, CA3, CA2, CA1. Pyramidal cells used: 191 CA1, 42 CA2,
+#   41 CA3, 56 DG.
+# - Neuropixels 2.0, freely moving, 4 mice, 12 novel-maze sessions (3 per mouse): home-cage
+#   pre-sleep (about 2 h), novel linear maze with water at both ends (30 to 60 min), home-cage
+#   post-sleep. Pyramidal cells used: 1171 CA1, 676 CA3, 708 RSC (layers 5/6).
+# - Neuropixels 2.0 two-maze sessions: 3 mice, 3 sessions; pre-sleep, maze 1 (30 trials, X and
+#   O cue enclosure), under 5 min in the home cage, maze 2 in a changed context, post-sleep.
+#   Pyramidal cells used: 272 CA1, 74 CA3, 119 RSC.
+# - Neuropixels 2.0 head-fixed odor sessions (monomolecular odorants, exhalation-triggered,
+#   aligned to the first inhalation), in animals also run in the maze (Extended Data Fig. 10a).
+#   Number of sessions not given.
+# - Allen Brain Observatory Neuropixels Visual Coding, functional connectivity sessions
+#   (natural movie, 60 repeats); CA1, CA3, V1. Public, outside this dataset.
+# - Measured: spike times of sorted units with cell class (pyramidal, narrow and wide
+#   interneuron; RSC pyramidal and narrow), soma position along the shank, position (25 Hz) and
+#   speed, sleep states (WAKE, NREM, REM), ripple times, CA1 LFP.
+# - The Poisson network simulation (Extended Data Fig. 4) validates the method; it uses no
+#   recorded data and has no claim here.
+#
+# Method fixed here for every claim unless the claim says otherwise.
+# - Cells (Methods, Preprocessing; code): putative pyramidal cells only. In RSC the code keeps
+#   every unit that is not a narrow interneuron.
+# - Spike trains (code; Results, Identifying input and output hippocampal subspaces, para 2):
+#   counts in 0.8 ms bins (1250 Hz), convolved with a Gaussian window of 200 ms (250 samples)
+#   with 2.5 ms standard deviation, scaled to rate, cells with zero variance dropped, z-scored
+#   per cell. The Methods (Preprocessing single unit spiking) give a 10 ms standard deviation
+#   instead; the Results and the code agree on 2.5 ms, so 2.5 ms is the main reading and 10 ms
+#   a variant. The paper states its major results hold at 0.8, 8 and 40 ms bins (Extended Data
+#   Fig. 20).
+# - Maze epoch (code): the span of the position timestamps of the maze, time bins with speed
+#   above 2.5 cm/s only (speed repeated from 25 Hz to 1250 Hz). The Methods do not say which
+#   maze bins enter pCCA; the code settles it.
+# - pCCA (Methods, Partial canonical correlation analysis; partial_CCA 0.1.0): X and Y are
+#   regressed on Z by least squares (pseudo-inverse), covariances of the residuals with a ridge
+#   of 1e-3 on the diagonal, eigenvectors of Sxx^-1 Sxy Syy^-1 Syx give the X weights (unit
+#   norm), Y weights from Syy^-1 Syx Wx (unit norm), dimensions ordered by canonical
+#   correlation. In the Neuropixels data the conditioning set Z is the third region (code:
+#   CA1-CA3 conditioned on RSC, CA1-RSC on CA3; CA3-RSC conditioned on CA1 by the same rule).
+#   For SiNAPS, with four regions, the paper says only that other recorded populations are
+#   removed; readings (a) Z is all other recorded regions together, (b) Z is one other region.
+#   Reading (a) follows "the influence of other recorded populations" and is the main one.
+# - Significant dimensions (Methods, Surrogate analysis; partial_CCA surrogate_test): 100
+#   surrogates, each circularly shifting the first population (X, CA1 when CA1 is in the
+#   pair) by a random number of bins, refitting pCCA and keeping its first canonical
+#   correlation; a dimension is significant when fewer than 5% of surrogate values exceed its
+#   correlation.
+# - Best subspace (Figure 3a legend; Results, Sleep replay, para 1): the first pCCA dimension.
+# - Weight magnitude of a cell (Figure 1e legend): its largest absolute weight over the
+#   significant dimensions. The code takes the absolute value of the largest signed weight
+#   (np.abs(np.max(w, axis=1))); that is a variant.
+# - Members and non-members (Results, Subspace membership, para 1; Figure 3a legend): cells
+#   with absolute weight above the 75th percentile and below the 25th percentile of their
+#   region's weights in that subspace, first dimension unless the claim says all significant
+#   dimensions. Percentiles are taken per session and region (the paper computes subspaces per
+#   session); pooling across sessions before the cut is a variant.
+# - Principal angles (Methods, Rotation between subspaces; code): weight columns of the
+#   significant dimensions normalised, orthonormalised by QR, scipy.linalg.subspace_angles;
+#   the largest angle unless the claim says the smallest.
+# - Sleep (Results, Sleep replay; code): pre- and post-maze NREM are the NREM intervals of the
+#   sleep state table before the maze start and after the maze end; ripples are the ripple
+#   intervals within them. Projections W'X use activity z-scored within the sleep epoch, as in
+#   the code, and the subspace correlation is the Pearson correlation of the two projections.
+#   The code's demonstration uses only the first post-maze NREM episode; all NREM bins of the
+#   epoch concatenated is the main reading, as the Results speak of NREM sleep as a whole.
+# - Statistics (Methods, Statistics): Wilcoxon signed-rank for paired data, rank-sum for
+#   unpaired, Kolmogorov-Smirnov for distributions, Page's L for trends, P < 0.05. Where a
+#   legend gives no test, the claim uses the one the Statistics section assigns to the design.
+#
+# Inconsistencies in the text, recorded where a claim uses them: the burst ISI is 6 ms in the
+# Results and 9 ms in the Methods; the RNN is trained 500 epochs (Methods) or 200 steps (Figure
+# 1i legend); Figure 1g pools 13 sessions from 6 mice though 3 SiNAPS and 12 novel-maze
+# sessions are described; the one-sample t-test for CA1-CA3 during pre-maze ripples (P = 0.001)
+# is significant though the sentence before it calls the pre-maze values not different from
+# zero except CA1-RSC during ripples; Figure 3a and 5b legends cite Extended Data Figs. 7 and 12
+# for analyses that are in Extended Data Figs. 11 and 17.
+schema_version: 2
+paper: doi:10.1038/s41586-026-10481-z
+claims:
+- id: methods-cell-counts
+  statement: The subspace analyses used 1171 CA1, 676 CA3 and 708 RSC pyramidal cells in the
+    12 novel-maze Neuropixels 2.0 sessions (97.6, 56.3 and 59 per session); 272 CA1, 74 CA3
+    and 119 RSC in the 3 two-maze sessions; and 191 CA1, 42 CA2, 41 CA3 and 56 DG in the 3
+    SiNAPS sessions.
+  source: Methods, Preprocessing single unit spiking, paragraph 2
+  quote: For Neuropixels 2.0 recordings on novel maze sessions we employed a total of 1171 CA1
+    pyramidal cells (97.6 ± 12.3 cells per session), 676 CA3 pyramidal cells (56.3 ± 12.7 cells
+    per session), and 708 RSC pyramidal cells (59 ± 8.4 cells per session).
+  expected:
+  - quantity: CA1 pyramidal cells, novel maze, all sessions
+    value: 1171
+    tolerance: 117
+  - quantity: CA3 pyramidal cells, novel maze, all sessions
+    value: 676
+    tolerance: 68
+  - quantity: RSC pyramidal cells, novel maze, all sessions
+    value: 708
+    tolerance: 71
+  - quantity: CA1 pyramidal cells, two-maze sessions
+    value: 272
+    tolerance: 27
+  - quantity: CA3 pyramidal cells, two-maze sessions
+    value: 74
+    tolerance: 7.4
+  - quantity: RSC pyramidal cells, two-maze sessions
+    value: 119
+    tolerance: 12
+  - quantity: CA1 pyramidal cells, SiNAPS
+    value: 191
+    tolerance: 19
+  - quantity: CA2 pyramidal cells, SiNAPS
+    value: 42
+    tolerance: 4.2
+  - quantity: CA3 pyramidal cells, SiNAPS
+    value: 41
+    tolerance: 4.1
+  - quantity: DG pyramidal cells, SiNAPS
+    value: 56
+    tolerance: 5.6
+  criterion: Counts of units labelled pyramidal in each region and session group. RSC is
+    counted two ways, (a) units labelled pyramidal, (b) units not labelled narrow interneuron
+    (code). Cells dropped for zero variance in the maze epoch are reported but not removed.
+    Reproduced when every count is within tolerance under one reading; partially reproduced
+    when the novel-maze counts are and others are not.
+- id: fig1e-weight-overlap
+  statement: Cells with large weights in one communication subspace tend to have large weights
+    in the others; the weight magnitudes of the same cells in different subspaces (for example
+    CA1 in CA1-CA3 and CA1-RSC) are positively correlated for every pair tested.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 3; Figure 1e
+  quote: Neurons with large weight magnitudes in one subspace tended to have large weights in
+    others as well, yielding positive correlations in subspace contributions across all tested
+    pairs
+  statistics:
+  - test: Pearson correlation
+    p: 1.0e-20
+    p_relation: "<"
+    n: cells pooled; all pairs of subspaces shown in Figure 1e
+  criterion: For each region with two or more partners (CA1 with DG, CA3, CA2 in SiNAPS and with
+    CA3, RSC in Neuropixels; CA3 and RSC in Neuropixels), each cell's weight magnitude in each
+    subspace over its significant dimensions (Figure 1e legend), and the Pearson correlation
+    of the magnitudes of the same cells between every pair of subspaces. The legend does not
+    say whether cells are pooled across sessions or tested per session; readings (a) cells
+    pooled across sessions of a recording type, (b) per session. Reproduced when every pair
+    gives r > 0 with p < 0.05 under reading (a), or in most sessions under reading (b). The
+    paper's bound of P < 1e-20 is reported against, not required.
+- id: fig1f-gini-decrease
+  statement: The inequality (sparsity) of subspace weight magnitudes, measured by the Gini
+    coefficient, decreases monotonically from CA3 to CA1 to RSC.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 3; Figure 1f
+  quote: This analysis revealed a significant, monotonic decrease in sparsity from CA3 to CA1 and
+    from CA1 to RSC
+  statistics:
+  - test: Page's L test
+    p: 0.05
+    p_relation: "<"
+    n: Neuropixels 2.0 sessions, number not given
+  criterion: Novel-maze Neuropixels sessions (the Results say only "Neuropixels 2.0
+    recordings"; adding the 3 two-maze sessions, maze 1, is a variant). Gini coefficient of a region's weight magnitudes,
+    G = sum((2i - N - 1) x_i) / (N^2 m) over ranked magnitudes, multiplied by N/(N - 1)
+    (Methods, Subspace weight magnitude inequality). The paper does not say which subspace's
+    weights are used for each region; readings (a) CA3 weights from CA1-CA3, CA1 weights from
+    both CA1-CA3 and CA1-RSC (averaged per session), RSC weights from CA1-RSC; (b) as (a) with
+    CA1 from CA1-CA3 only; (c) as (a) with CA1 from CA1-RSC only; and for each, magnitudes over
+    all significant dimensions or the first dimension. Page's L test for the order CA3 > CA1 >
+    RSC across sessions. Reproduced when p < 0.05 under a reading and the session medians fall
+    in that order.
+- id: fig1g-rotation-within-vs-across
+  statement: The largest principal angle between two CA1 subspaces with different partners
+    (DG, CA3, CA2, RSC) is larger than the angle within one subspace computed on different
+    parts of the recording, and the across-subspace angles approach orthogonality.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 5; Figure 1g
+  quote: These within-subspace angles were consistently smaller than those measured between CA1
+    subspaces associated with different partners (DG, CA3, CA2, RSC), which approached
+    orthogonality
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: 13 sessions from 6 mice, SiNAPS and Neuropixels combined
+  criterion: Per session, the across angle is the largest principal angle between the CA1
+    weights of two subspaces with different partners, over their significant dimensions,
+    averaged over the pairs of subspaces; the within angle is averaged over the session's
+    subspaces (Figure 1g legend). The within angle follows the Methods (Rotation between
+    subspaces); pCCA on a window of half the session from 100 starting points, the largest angle
+    each time, the median of their sines, then the arcsine. What the half-window subspace is
+    compared with is open; readings (a) the subspace of the complementary half, (b) the
+    subspace of the whole session, (c) the first against the second half only (Results). The
+    legend's 13 sessions do not match the 15 described; all SiNAPS and novel-maze sessions with
+    at least one significant dimension in two CA1 subspaces are used, and the count is
+    reported. Reproduced when within < across in a signed-rank test with p < 0.05 under a
+    reading. The median across angle is reported for "approached orthogonality", which the
+    paper gives no number for.
+- id: ed5a-min-angle
+  statement: The within- against across-subspace difference holds also with the smallest
+    principal angle.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 5; Extended Data
+    Figure 5a
+  quote: Similar results were obtained using the minimum principal angle
+  depends_on:
+  - fig1g-rotation-within-vs-across
+  criterion: As fig1g-rotation-within-vs-across with the smallest angle in place of the largest,
+    on the novel-maze Neuropixels sessions (Extended Data Fig. 5a legend). Reproduced when
+    within < across with signed-rank p < 0.05 under the reading used there.
+- id: ed5b-ca3-rsc-rotation
+  statement: CA3 and RSC subspaces with different partners are also more rotated relative to
+    each other than the same subspace computed on different parts of the recording.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 5; Extended Data
+    Figure 5b
+  quote: the same within- versus across-subspace distinction was observed for CA3 and RSC
+  depends_on:
+  - fig1g-rotation-within-vs-across
+  criterion: As fig1g-rotation-within-vs-across, novel-maze Neuropixels sessions, for the CA3
+    weights of CA3-CA1 against CA3-RSC and the RSC weights of RSC-CA1 against RSC-CA3.
+    Reproduced when, in each region, within < across with signed-rank p < 0.05.
+- id: ed5c-hippocampus-rotates-more
+  statement: With the number of neurons matched across regions, the angle between a region's
+    two subspaces is larger in the hippocampus, CA1 in particular, than in RSC.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 5; Extended Data
+    Figure 5c
+  quote: Comparing rotations across regions, while matching the number of neurons in each region,
+    revealed a greater capacity of hippocampal regions, particularly CA1, to reconfigure
+    overlapping neuron pools compared to RSC
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: 10 sessions in 4 mice for CA3 against CA1 or RSC; 12 sessions in 4 mice for CA1 against
+      RSC
+  criterion: Novel-maze Neuropixels sessions. Per session, each region subsampled to the smallest
+    region's count, 100 times; the largest angle between the region's two subspaces (CA1 in
+    CA1-CA3 and CA1-RSC; CA3 in CA3-CA1 and CA3-RSC; RSC in RSC-CA1 and RSC-CA3), averaged over
+    subsamples (Extended Data Fig. 5c legend; the Methods say median of sines then arcsine,
+    a variant). Signed-rank tests CA1 against RSC, CA3 against RSC and CA3 against CA1 (the
+    legend lists all three). Reproduced when CA1 > RSC with p < 0.05; the CA3 comparisons are
+    reported. The legend's 10 sessions for CA3 comparisons
+    are taken to be those with significant dimensions in both CA3 subspaces; the count is
+    reported.
+- id: ed6-cca-same-rotation
+  statement: Standard CCA without conditioning on a third area gives comparable results, so
+    subspace rotations are not produced by the conditioning; pCCA correlations are smaller than
+    CCA correlations.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 5; Methods,
+    Partial canonical correlation analysis, last paragraph; Extended Data Figure 6
+  quote: Comparable results were obtained using standard CCA without conditioning on a third area
+  depends_on:
+  - fig1g-rotation-within-vs-across
+  criterion: Novel-maze Neuropixels sessions, pCCA and CCA (same code with Z left out). (1) The
+    largest angle between CA1-CA3 and CA1-RSC from CCA (Extended Data Fig. 6d, which plots it
+    beside the pCCA angle and shows no within angle). What "comparable" is judged against is
+    open; readings (a) the CCA across angle exceeds the within angle of
+    fig1g-rotation-within-vs-across (signed-rank p < 0.05), (b) the CCA and pCCA across angles
+    per session, with their difference reported; (1) holds under (a), and (b) is reported; (2) cell weight magnitudes from pCCA and CCA are
+    positively correlated (Pearson p < 0.05); (3) the first canonical correlation is smaller
+    for pCCA than for CCA (signed-rank p < 0.05, Methods). Reproduced when all three hold.
+- id: ed7-feedforward-lags
+  statement: Time-lagged pCCA shows a feedforward order along CA3 to CA1 to RSC during maze
+    behaviour; CA3 leads CA1, CA1 leads RSC and CA3 leads RSC.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 5; Extended Data
+    Figure 7a,b
+  quote: pCCA time-lagged analysis confirmed that subspaces exhibited a feedforward organization
+    along the CA3 → CA1 → RSC axis during maze behavior
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: significant subspace dimensions pooled across animals and sessions
+  criterion: Novel-maze Neuropixels sessions. One population shifted against the other and pCCA
+    refitted at each lag (Methods, Partial canonical correlation analysis, paragraph 4). The lag
+    range and step are not given; the -40 to 40 ms window of Extended Data Fig. 3f is used, in
+    0.8 ms steps, with a variant in 8 ms steps. The asymmetry measure is open; readings (a) the
+    correlation at each positive lag minus that at the mirrored negative lag, averaged over the
+    window, per significant dimension; (b) the sign of the lag of peak correlation per
+    dimension. Signed-rank test of the asymmetries against zero for each pair. Reproduced when
+    all three pairs lead in the stated direction with p < 0.05 under a reading.
+- id: fig1i-rnn-rotation
+  statement: An RNN trained to predict RSC subspace activity from CA3 subspace activity rotates
+    its input and output subspaces as it learns (loss falls as rotation grows), and an RNN whose
+    input and output weights are held fixed learns worse.
+  source: Results, Identifying input and output hippocampal subspaces, paragraph 6; Figure 1h,i
+  quote: Disabling this rotation, while leaving recurrent weight dynamics unchanged, significantly
+    impaired learning performance
+  statistics:
+  - about: learnable against fixed input and output weights, test loss
+    test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: one RNN per novel-maze session
+  criterion: Per novel-maze session (Methods, RNN model), a Keras SimpleRNN (32 tanh units) with
+    linear readout, weights drawn from U(-1, 1), Adam on mean squared error, learning rate
+    reduced on plateau from 0.01 to 0.00001, 75% train and 25% test. Open details. Inputs and
+    targets; readings (a) the CA3 and RSC projections of the CA3-RSC subspace (pCCA conditioned
+    on CA1), significant dimensions; (b) the CA3 projection of CA1-CA3 and the RSC projection of
+    CA1-RSC. Training length; 500 epochs (Methods) or 200 steps (Figure 1i legend). Sequence
+    length and the "partially aligned" initialisation are not given; contiguous windows of 100
+    bins and plain U(-1, 1) initialisation are used as standard choices. The rotation measure
+    is not defined in the paper or the code; the largest principal angle between the column
+    spaces of the input kernel transposed and the output kernel in the hidden space is used and
+    recorded as an assumption. The legend's correlation of loss and rotation names no
+    coefficient; Pearson over training epochs is a standard choice. Reproduced when (1) test
+    loss is lower for learnable than fixed input and output weights in a signed-rank test with
+    p < 0.05 and (2) loss and rotation are negatively correlated over training (p < 0.05, in
+    most sessions).
+- id: fig2c-weights-across-mazes
+  statement: In the two-maze sessions, single-cell subspace weight magnitudes in CA1, CA3 and RSC
+    are correlated between subspaces computed separately in maze 1 and maze 2 (Pearson R =
+    0.46).
+  source: Results, Subspace rotations support context-dependent communication, paragraph 2;
+    Figure 2c legend
+  quote: Single neuron maximum subspace weight magnitudes in CA1, CA3, and RSC were correlated
+    between the two mazes (Pearson correlation R=0.46)
+  expected:
+  - quantity: Pearson R of cell weight magnitudes, maze 1 against maze 2
+    value: 0.46
+    tolerance: 0.046
+  criterion: Two-maze sessions; pCCA fitted separately in maze 1 and maze 2 (speed above 2.5
+    cm/s), magnitudes over significant dimensions. The legend's "maximum" weight magnitude
+    allows readings (a) one value per cell and subspace (CA1 twice), pooled; (b) one value per
+    cell, the largest over all subspaces the cell belongs to. Pearson R over cells pooled across
+    regions and sessions. Reproduced when R is within tolerance and p < 0.05 under a reading;
+    partially reproduced when R is positive and significant but outside tolerance.
+- id: fig2d-cross-maze-generalization
+  statement: Subspace correlations projected from one maze to the other drop below the
+    cross-validated within-maze correlations, to the level of multiunit activity correlations.
+  source: Results, Subspace rotations support context-dependent communication, paragraph 2;
+    Figure 2d
+  quote: When we projected the subspace computed in one maze onto the other, correlations
+    significantly decreased compared to within-maze correlations and were indistinguishable from
+    those observed in multiunit activity
+  statistics:
+  - about: different mazes against same maze, rho max minus MUA correlation
+    test: Wilcoxon rank-sum
+    p: 0.05
+    p_relation: "<"
+    n: 6 projections (2 per session, 3 sessions from 3 mice) against 12 sessions from 4 mice
+  criterion: Measure (Figure 2d legend; Methods, Projection of maze subspaces); the Pearson
+    correlation of the first-dimension projections in the target data minus the correlation of
+    the two regions' multiunit sums (pyramidal cells summed with equal weights). Different
+    mazes; subspaces from maze 1 projected to maze 2 and back, two values per two-maze session.
+    Same maze; novel-maze sessions, pCCA on half the trials projected onto the other half and
+    back, averaged per session; a trial is one run from one water well to the other, and the
+    halves are (a) first and second half of trials, (b) alternate trials, (a) being the
+    legend's. The legend does not name the pairs; its n = 6 means one value per pair and
+    projection, not pairs pooled. Pairs CA1-CA3, CA1-RSC and CA3-RSC (the three of Extended Data
+    Fig. 20a), each tested. (1) Decrease; rank-sum, different < same, p < 0.05. (2)
+    Indistinguishable from MUA, a claim of absence whose test the paper does not name; a
+    signed-rank test of the six differences against zero (Methods, paired data), with p >= 0.05
+    meaning not distinguishable. Reproduced when (1) and (2) hold for every pair; partially
+    reproduced when they hold for some; the effect sizes are reported.
+- id: ed8de-rates-and-information-stable
+  statement: Firing rates and the mutual information carried by each subspace stay the same
+    across the two mazes despite place-field remapping.
+  source: Results, Subspace rotations support context-dependent communication, paragraph 2;
+    Extended Data Figure 8d,e
+  quote: firing rates and the total amount of information transferred through each maze
+    communication subspace remained constant across both environments
+  criterion: A claim of absence. Two-maze sessions. (1) Firing rates; Pearson correlation of log
+    rates of the same cells in the two mazes (Extended Data Fig. 8d), and a signed-rank test of
+    maze 1 against maze 2 rates. (2) Mutual information MI = -1/2 sum log(1 - rho_i^2) over the
+    canonical correlations (Methods, Mutual information); the legend does not say over which
+    dimensions, readings (a) significant dimensions, (b) all; signed-rank test maze 1 against
+    maze 2 per subspace pair (three sessions, so the test cannot reach 0.05 and only the
+    differences are reported). Reproduced when rates do not differ (signed-rank p >= 0.05) and
+    are correlated (r > 0, p < 0.05), and the MI differences are small relative to MI (under
+    10% median absolute change, a threshold the paper does not give, recorded as an
+    assumption).
+- id: ed9-weights-not-spatial
+  statement: Subspace weights are not determined by place field location; only a minority of
+    subspace dimensions carry spatial information above weight-shuffle chance.
+  source: Results, Subspace rotations support context-dependent communication, paragraph 3;
+    Extended Data Figure 9
+  quote: decoding the animal’s position from projected subspace activity revealed that only a
+    minority of subspace dimensions carried spatial information above chance levels
+  criterion: Significant dimensions of CA1-CA3, CA1-RSC and CA3-RSC. Which sessions is open
+    (the legend's title names the two-maze experiments, the Methods do not say); readings (a)
+    novel-maze sessions, (b) two-maze sessions, each maze apart. (1) Projected activity (Methods, Spatial information of pCCA projected activity); the R^2 of
+    the linear correlation of each dimension's projection with position, against 100
+    projections with shuffled weights; a dimension is spatial when its R^2 exceeds 95% of the
+    surrogates. Projections at 40 ms bins with speed above 2.5 cm/s (as for UMAP); the binning
+    is not given. (2) Weights (Methods, Spatial information of pCCA weights); place field peak
+    from 50-bin rate maps (40 ms bins, speed above 2.5 cm/s, 12.5 cm Gaussian smoothing),
+    mean weight magnitude in 5 track bins, entropy of the normalised histogram against 100
+    circular shifts of the tuning curves, spatial when below the 5th percentile. Reproduced when
+    fewer than half of the significant dimensions are spatial by (1), and by (2).
+- id: ed10-odor-vs-maze
+  statement: Subspace dimensionality and first-dimension correlation are comparable between maze
+    navigation and head-fixed odor presentation.
+  source: Results, Subspace rotations support context-dependent communication, paragraph 3;
+    Extended Data Figure 10b
+  quote: subspace dimensionality and correlation were comparable between animals navigating a
+    novel maze and animals passively exposed to odorants during head-fixed awake recordings
+  criterion: A claim of absence. Neuropixels odor sessions (whole odor block, all bins, as no
+    speed rule is given for head-fixed data) against novel-maze sessions; number of significant
+    dimensions and first canonical correlation per subspace pair. The legend names no test;
+    readings (a) rank-sum, odor sessions against maze sessions (unpaired); (b) signed-rank when
+    the same animal has both (Extended Data Fig. 10a, "in the same animal"), session values
+    averaged per animal. Reproduced when neither measure differs (p >= 0.05) under the test the
+    data allow; effect sizes reported.
+- id: ed10d-odor-specificity
+  statement: CA1 and CA3 neurons show higher odor specificity than RSC neurons.
+  source: Extended Data Figure 10d legend
+  quote: CA1 and CA3 showed higher odor-specificity in the spiking profiles, compared to RSC
+    neurons
+  statistics:
+  - test: rank-sum
+    p: 0.05
+    p_relation: "<"
+  criterion: The odor specificity index and the response window are not defined in the paper or
+    the code. Readings (a) a lifetime sparseness of a cell's mean responses to the odors,
+    relative to clean air, in the first second after the first inhalation; (b) the largest
+    normalised response divided by the sum of absolute normalised responses. Rank-sum CA1
+    against RSC and CA3 against RSC. Reproduced when both hold under a reading; the author may
+    block it as methods underspecified.
+- id: fig3b-members-fire-more
+  statement: During pre-maze NREM sleep, subspace members fire at higher rates than non-members
+    in every region.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 2; Figure 3b
+  quote: Member neurons fired at significantly higher rates than non-members across all areas
+  criterion: Novel-maze sessions, members and non-members from the maze first dimension (RSC
+    from CA1-RSC, CA3 from CA1-CA3, CA1 from (a) CA1-CA3 and (b) CA1-RSC; the paper does not say,
+    Figure 3a shows CA1-CA3). Firing rate over all pre-maze NREM time. Rank-sum members against
+    non-members, cells pooled across sessions per region (Methods, Statistics, unpaired).
+    Reproduced when members fire more with p < 0.05 in CA1, CA3 and RSC under a reading.
+- id: fig3b-members-burst-more
+  statement: In the hippocampus but not in RSC, subspace members burst more than non-members
+    during pre-maze NREM sleep.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 2; Figure 3b
+  quote: In the hippocampus, but not in RSC, subspace members exhibited more bursts, defined as
+    events with interspike intervals <6 ms
+  depends_on:
+  - fig3b-members-fire-more
+  criterion: Members and non-members as in fig3b-members-fire-more. The burst ISI is 6 ms in the
+    Results and 9 ms in the Methods (Cell Type Classification); both are run. The burst index is
+    not defined; readings (a) the fraction of spikes in bursts, (b) bursts per second. Rank-sum
+    members against non-members, cells pooled per region. Reproduced when members burst more
+    with p < 0.05 in CA1 and CA3 and the RSC test gives p >= 0.05 (the absence part, judged on
+    the rank-sum) under a reading.
+- id: fig3c-members-deep
+  statement: Subspace membership is more likely for pyramidal cells in the deeper sublayer, in
+    CA3, CA1 and RSC.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 4; Figure 3c
+  quote: Membership probability was higher for neurons located in deeper sublayers in all three
+    regions
+  criterion: Novel-maze sessions, members and non-members as in fig3b-members-fire-more. Soma
+    position along the shank relative to the region's midplane, the mean position of all
+    pyramidal cells of that region on that shank (Figure 3c legend). Which direction along the
+    shank is deep is not stated; readings (a) anatomical; CA1 deep is toward stratum oriens
+    (dorsal, away from the tip), RSC deep is toward the white matter (ventral, toward the tip),
+    CA3 deep is toward stratum oriens as identified from its position relative to the CA1 layer;
+    (b) the sign of Extended Data Fig. 20b, where member depth is negative. Rank-sum of member
+    against non-member positions per region. Reproduced when members lie deeper with p < 0.05
+    in all three regions under a reading.
+- id: fig3d-deep-spatial-superficial-odor
+  statement: In CA1-CA3 subspaces, spatial navigation recruits deep CA1 cells preferentially,
+    while odor processing favours superficial CA1 cells.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 5; Figure 3d
+  quote: spatial and visual contexts preferentially recruited deep CA1 neurons into communication
+    subspaces, whereas odor processing favored superficial CA1 subspace membership
+  statistics:
+  - test: Wilcoxon rank-sum
+    p: 0.05
+    p_relation: "<"
+  depends_on:
+  - fig3c-members-deep
+  criterion: CA1 weights of the CA1-CA3 subspace, magnitudes over all significant dimensions
+    (Figure 3d legend, spatial and odor), novel-maze and odor sessions. CA1 cells deep or
+    superficial by their side of the CA1 midplane, with the direction fixed as in
+    fig3c-members-deep. Rank-sum of deep against superficial weight magnitudes, cells pooled per
+    condition. Reproduced when deep > superficial (p < 0.05) for navigation and superficial >
+    deep (p < 0.05) for odor.
+- id: fig3d-visual-deep
+  statement: In the Allen Institute visual coding data, CA1-CA3 subspaces recruit deep CA1 cells
+    preferentially.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 5; Figure 3d; Extended Data Figure 13
+  quote: spatial and visual contexts preferentially recruited deep CA1 neurons into communication
+    subspaces
+  data: elsewhere
+  where: Allen Brain Observatory Neuropixels Visual Coding, functional connectivity sessions
+    (allensdk, visual_coding_neuropixels)
+  criterion: Allen functional connectivity sessions with CA1 and CA3 units, natural movie
+    epochs. First dimension (Figure 3d legend, visual). The conditioning set is not stated;
+    readings (a) V1, (b) none (CCA). Deep and superficial CA1 cells split at the midpoint of the
+    pyramidal layer from the ripple-triggered CSD. Rank-sum of deep against superficial weight
+    magnitudes. Reproduced when deep > superficial with p < 0.05. The Extended Data Fig. 13
+    title says deep CA1 cells favour hippocampal but not visual subspaces; the same test on
+    CA1-V1 weights is reported.
+- id: ed13-allen-ca1-v1
+  statement: In the Allen data, CA1 weights in CA1-V1 and CA1-CA3 subspaces are correlated (R =
+    0.215), and the two subspaces are rotated relative to each other.
+  source: Extended Data Figure 13c,d legend
+  quote: Significant correlation between CA1 subspace weights for CA1–V1 and CA1–CA3 pairs (R =
+    0.215)
+  data: elsewhere
+  where: Allen Brain Observatory Neuropixels Visual Coding, functional connectivity sessions
+    (allensdk, visual_coding_neuropixels)
+  expected:
+  - quantity: Pearson R of CA1 weight magnitudes, CA1-V1 against CA1-CA3
+    value: 0.215
+    tolerance: 0.0215
+  statistics:
+  - about: subspace rotation, CA1-CA3 against CA1-V1
+    test: paired test
+    p: 0.0001
+    p_relation: "<"
+  criterion: Allen sessions as in fig3d-visual-deep, pCCA CA1-CA3 conditioned on V1 and CA1-V1
+    conditioned on CA3. (1) Pearson R of CA1 weight magnitudes over cells pooled, within
+    tolerance with p < 0.05. (2) The legend's rotation test is a paired test against an
+    unstated reference; read as across against within angles, signed-rank p < 0.0001.
+    Reproduced when both hold.
+- id: ed11a-first-dimension-variance
+  statement: The first subspace dimension explains more of the local variance than the other
+    dimensions.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 1; Extended Data Figure 11a
+  quote: generally explained more of the local variance compared to the other dimensions
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+  criterion: Novel-maze sessions. Variance of each projection W'X of the local z-scored activity
+    (Methods, Variance explained by pCCA weights), per subspace and region; per session the
+    first dimension's variance minus the mean over the remaining dimensions, read as (a) the
+    other significant dimensions, (b) all other dimensions (the legend says "the remaining
+    subspaces"). Signed-rank
+    against zero. Reproduced when positive with p < 0.05 for CA1 in CA1-CA3 and CA1-RSC.
+- id: fig4c-members-preserve-manifold
+  statement: UMAP embeddings of CA1 subspace members keep the spatial and temporal structure of
+    the full CA1 manifold, while non-members do not; members align better with the full manifold
+    and have higher spatial and temporal structure indices.
+  source: Results, CA1 subspace members support task-encoding manifolds, paragraph 1; Figure
+    4b,c
+  quote: subspace members preserved the spatial and temporal structure present in the full CA1
+    manifold, while non-members did not display spatially or temporally organized structure
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: novel-maze sessions
+  criterion: Novel-maze sessions, CA1 members and non-members of the first dimension of CA1-CA3
+    and of CA1-RSC (Figure 4b, c). Spike counts in 40 ms bins with speed above 2.5 cm/s,
+    smoothed with a 500 ms wide Gaussian (the standard deviation is not given; 500 ms is read as
+    the window and its sixth as the standard deviation, a variant takes 500 ms as the standard
+    deviation), z-scored; UMAP to 3 dimensions. The hyperparameters are "those employed
+    previously" (reference 104, not in the text); umap defaults with n_neighbors 15 and
+    min_dist 0.1 are a standard choice and recorded as an assumption. Alignment; scipy
+    procrustes of each subset embedding to the full embedding (Methods); the score is not
+    defined, 1 minus disparity is a standard choice. Structure index (reference 105) for
+    position and for trial number, with 10 bins and k = 15 neighbours, standard choices.
+    Signed-rank members against non-members over sessions. Reproduced when members are higher
+    on all three measures with p < 0.05 for at least one of the two subspaces and higher in
+    alignment for both (Extended Data Fig. 20c reports alignment for CA1-CA3 and CA1-RSC).
+- id: ed14c-subsampled-members
+  statement: Spike trains of members subsampled to match firing rates still align better and
+    carry more spatiotemporal structure than those of non-members.
+  source: Results, CA1 subspace members support task-encoding manifolds, paragraph 2; Extended
+    Data Figure 14c,d
+  quote: subsampled spike trains of members still showed better alignment and higher
+    spatiotemporal structure than those of non-members
+  depends_on:
+  - fig4c-members-preserve-manifold
+  criterion: As fig4c-members-preserve-manifold, with every cell's spikes randomly subsampled to
+    the spike count of a firing-rate quantile of the population (cells below it kept whole;
+    Extended Data Fig. 12a legend). The quantiles are not given; the quartiles are a standard
+    choice. Reproduced when members exceed non-members in alignment and in the spatial and
+    temporal structure indices (the statement's "spatiotemporal structure"; signed-rank p <
+    0.05) at each quantile tested.
+- id: ed16-place-field-stability
+  statement: Members and non-members have similar normalised place fields along the track, but
+    members have more stable place fields within a session.
+  source: Results, CA1 subspace members support task-encoding manifolds, paragraph 2; Extended
+    Data Figure 16
+  quote: the normalized place fields of members and non-members were similar along the track (
+    Extended Data Fig. 16a , b , c ), but differed in their stability; subspace members showed
+    significantly more stable place fields within a session compared to non-members
+  statistics:
+  - about: stability, members against non-members
+    test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+  criterion: Novel-maze sessions, members and non-members over all significant dimensions
+    (Extended Data Fig. 16 legend), regions CA1 (both subspaces), CA3 and RSC. Rate maps in 2.5
+    cm bins, 40 ms bins with speed above 5 cm/s, left and right runs apart, 12.5 cm Gaussian
+    smoothing (Methods, Place tuning curves). (1) Similarity, a claim of absence on the paper's
+    test; rank-sum of the normalised tuning-curve entropy, members against non-members, cells
+    pooled, p >= 0.05. (2) Stability; per cell the mean Pearson R of single-trial rate vectors
+    over all pairs of trials, averaged per session for members and non-members, signed-rank,
+    members higher with p < 0.05. Reproduced when (1) and (2) hold in CA1.
+- id: fig4e-peer-prediction
+  statement: Upstream subspace members predict the activity of downstream member neurons better
+    than upstream non-members and better than position, and within CA1 members predict each
+    other better than non-members predict each other.
+  source: Results, CA1 subspace members support task-encoding manifolds, paragraph 3; Figure 4e
+  quote: Subspace members of the upstream area predicted spike times of the downstream member
+    neurons better than non-members and importantly better than space alone
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.01
+    p_relation: "<"
+    n: sessions; each comparison marked P < 0.01 or P < 0.001
+  criterion: Novel-maze sessions, first dimension, CA3 to CA1 (CA1-CA3) and CA1 to RSC (CA1-RSC).
+    Spike counts in 40 ms bins with speed above 2.5 cm/s, 500 ms Gaussian smoothing (as in
+    fig4c); ordinary least squares, 80% random train and 20% test (Methods, Peer prediction).
+    For each downstream member, R^2 on the test set from (a) upstream members, (b) upstream
+    non-members, (c) position; within CA1, a CA1 member from the other members against from
+    non-members. Whether the random split is by bin or by block is not given; by bin is the
+    Methods' reading, contiguous blocks a variant. How position enters the regression is not
+    given; readings (a) linearised position as one regressor, (b) one indicator per spatial bin
+    (2.5 cm, as in the place tuning curves). R^2 averaged over cells per session,
+    signed-rank over sessions. Reproduced when members > non-members and members > position
+    with p < 0.05 in both directions and within CA1.
+- id: fig5b-post-sleep-reactivation
+  statement: Maze subspaces projected onto sleep show higher correlation in post-maze than in
+    pre-maze NREM sleep; during ripples the increase is pronounced for CA1-CA3 but not for
+    CA1-RSC.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 1; Figure 5b
+  quote: Subspace projections from the best maze subspace (the pCCA component accounting for the
+    strongest interregional correlation) exhibited a significant increase in correlation during
+    post-maze NREM sleep compared to pre-maze NREM sleep
+  criterion: Novel-maze sessions, first dimension of CA1-CA3 and CA1-RSC from the maze, projected
+    onto pre- and post-maze NREM and onto ripple intervals within them (method fixed in the
+    opening comment). The test is not named; paired, so signed-rank over sessions (Methods,
+    Statistics). Reproduced when post > pre in NREM with p < 0.05 for both pairs, post > pre
+    during ripples with p < 0.05 for CA1-CA3, and the CA1-RSC ripple test gives p >= 0.05.
+    Partially reproduced when the NREM increase holds and the ripple pattern does not.
+- id: fig5b-pre-sleep-near-zero
+  statement: Pre-maze correlations of the projected maze subspaces are low; the paper calls them
+    not different from zero except CA1-RSC during ripples, and prints one-sample t-tests against
+    zero of S(9) = 0.58, P = 0.57 (CA1-CA3 NREM), S(11) = 1.95, P = 0.07 (CA1-RSC NREM), S(9) =
+    -4.56, P = 0.001 (CA1-CA3 ripples) and S(11) = 2.54, P = 0.02 (CA1-RSC ripples), so the
+    CA1-CA3 ripple value is also significant, below zero.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 1
+  quote: The low correlations observed during pre-maze sleep were not statistically different from
+    zero, except for CA1-RSC during ripples
+  statistics:
+  - about: CA1-CA3, pre-maze NREM
+    test: one-sample t-test against zero
+    statistic: S(9) = 0.58
+    p: 0.57
+    n: 10 sessions
+  - about: CA1-RSC, pre-maze NREM
+    test: one-sample t-test against zero
+    statistic: S(11) = 1.95
+    p: 0.07
+    n: 12 sessions
+  - about: CA1-CA3, pre-maze ripples
+    test: one-sample t-test against zero
+    statistic: S(9) = −4.56
+    p: 0.001
+    n: 10 sessions
+  - about: CA1-RSC, pre-maze ripples
+    test: one-sample t-test against zero
+    statistic: S(11) = 2.54
+    p: 0.02
+    n: 12 sessions
+  expected:
+  - quantity: t, CA1-CA3 pre-maze NREM
+    value: 0.58
+    tolerance: 0.058
+  - quantity: t, CA1-RSC pre-maze NREM
+    value: 1.95
+    tolerance: 0.195
+  - quantity: t, CA1-CA3 pre-maze ripples
+    value: -4.56
+    tolerance: 0.456
+  - quantity: t, CA1-RSC pre-maze ripples
+    value: 2.54
+    tolerance: 0.254
+  depends_on:
+  - fig5b-post-sleep-reactivation
+  criterion: As fig5b-post-sleep-reactivation, one-sample t-test of the pre-maze session values
+    against zero. The degrees of freedom imply 10 sessions for CA1-CA3 and 12 for CA1-RSC; the
+    rule that drops two sessions for CA1-CA3 is not stated, readings (a) sessions with at least
+    one significant CA1-CA3 dimension, (b) all 12, with the count reported. The sentence calls
+    the CA1-CA3 ripple value not different from zero though its printed P is 0.001; the claim
+    follows the printed statistics. Reproduced when the four t values are within tolerance
+    under a reading; partially reproduced when their signs and the significance pattern (p <
+    0.05 only for the two ripple tests) match.
+- id: ed17c-weights-stable-ca1-rsc
+  statement: Subspaces fitted on pre- and post-maze sleep have first-dimension weights more
+    correlated between pre and post for CA1-RSC than for CA1-CA3.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 2; Extended Data Figure
+    17b,c
+  quote: Subspace weights (for the first maze subspace dimension) were significantly more
+    correlated between pre and post for the CA1-RSC subspace compared to the CA1-CA3 subspace
+  criterion: Novel-maze sessions, pCCA fitted on pre-maze NREM and on post-maze NREM. Per
+    session, the Pearson correlation of absolute first-dimension weights pre against post,
+    CA1 weights, with a variant including the partner region's weights. The test is not named;
+    paired by session, signed-rank (Methods, Statistics), CA1-RSC greater than CA1-CA3 with p <
+    0.05, sessions with both pairs fitted.
+- id: ed17d-ca1-ca3-aligns-after-maze
+  statement: Sleep subspaces of CA1-CA3, but not of CA1-RSC, are more aligned with the maze
+    subspace in post-maze than in pre-maze sleep.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 2; Extended Data Figure
+    17d
+  quote: We found that CA1-CA3 subspaces, but not CA1-RSC, were significantly more aligned with
+    the maze subspace during post experience sleep compared to pre-experience sleep
+  depends_on:
+  - ed17c-weights-stable-ca1-rsc
+  criterion: Smallest principal angle between the maze subspace and the pre-maze or post-maze
+    NREM subspace over all significant dimensions (Extended Data Fig. 17d legend), CA1 weights,
+    with a variant over the partner region's weights. Signed-rank pre against post per pair.
+    Reproduced when the CA1-CA3 post angle is smaller with p < 0.05 and the CA1-RSC test gives
+    p >= 0.05.
+- id: fig5d-replay-and-subspace-correlation
+  statement: Replay events are more likely when the CA1-CA3 subspace correlation of the sleep
+    event is high, while events with high CA1-RSC subspace correlation have lower replay fidelity
+    than those with low correlation.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 3; Figure 5c,d
+  quote: Replay events were significantly more likely to occur when the corresponding sleep
+    epochs exhibited high CA1–CA3 subspace correlation
+  statistics:
+  - about: replay score distributions, high against low subspace correlation events
+    test: Kolmogorov-Smirnov
+    p: 0.05
+    p_relation: "<"
+  - about: session mean sequence scores, high against low
+    test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: sessions with median decoding error under 20 cm
+  criterion: Novel-maze sessions (Methods, Place tuning curves and trajectory replay analysis).
+    Bayesian decoder from maze runs, 2.5 cm bins, 40 ms bins with speed above 5 cm/s, left and
+    right decoders, 12.5 cm smoothing, cells of all regions and types with SMI > 0.05, sessions
+    with median error under 20 cm; Poisson likelihood with a flat prior (standard, not stated).
+    Candidate events in post-maze NREM where population rate exceeds mean + 2 SD (rate in 10 ms
+    bins, standard choice), 50 to 500 ms, 10 ms bins; weighted correlation, z-scored against
+    100 circular shifts of each cell's tuning curve, averaged over the two decoders. Event
+    subspace correlation; Pearson of the first-dimension projections within the event.
+    Open details. (a) Events; all candidates, or those overlapping a ripple (the legend says
+    SPW-R events). (b) High and low; split at the session median of event correlation, or the
+    top and bottom quartiles. Reproduced when, under one reading, CA1-CA3 high events have
+    higher scores and CA1-RSC high events have lower scores, each with KS p < 0.05 and
+    signed-rank p < 0.05 (Figure 5d gives both tests for both pairs); partially reproduced when
+    one of the two tests holds for a pair.
+- id: fig5e-population-ccg
+  statement: Over whole sleep sessions, CA3-CA1 population cross-correlations rise after the maze
+    (0 to 30 ms) while CA1-RSC correlations fall (0 to 50 ms).
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 4; Figure 5e
+  quote: While overall CA3-CA1 correlations increased during the post-experience period (0–30
+    ms), CA1-RSC correlations instead decreased compared to the pre-maze period (0–50 ms
+  criterion: Novel-maze sessions, pyramidal pairs CA3 to CA1 and CA1 to RSC. Cross-correlograms
+    at 1 ms, normalised as (CCG - slow)/n with the slow part from a partially hollow Gaussian
+    (10 ms SD, hollow fraction 0.6) and n the source spike count (Methods, Cross-correlation
+    analysis); CCG extent of plus and minus 100 ms (standard choice). Epochs; readings (a) the
+    entire pre- and post-sleep sessions (Results), (b) their NREM only. Integrated over 0 to 30
+    ms and 0 to 50 ms. Figure 5e pools all pairs across sessions and names no test; units of
+    the test (i) pairs pooled, signed-rank post against pre over pairs, (ii) averaged per
+    session, signed-rank over sessions (as in Figure 5f). Reproduced when CA3 to CA1 rises and
+    CA1 to RSC falls, each with p < 0.05, under a reading.
+- id: fig5f-member-ccg
+  statement: CA3-CA1 spike correlations rise after the maze only among subspace members; in
+    CA1-RSC, member pairs do not change while CA1 non-member to RSC member correlations fall.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 4; Figure 5f
+  quote: Spike correlations between CA3 and CA1 pyramidal neurons were selectively enhanced after
+    the maze experience, but only among subspace members
+  statistics:
+  - test: Wilcoxon signed-rank
+    p: 0.05
+    p_relation: "<"
+    n: sessions
+  depends_on:
+  - fig5e-population-ccg
+  criterion: As fig5e-population-ccg, pairs grouped by the source cell (member or non-member,
+    first dimension of the maze CA1-CA3 or CA1-RSC subspace) with the target a member. Reproduced
+    when (1) CA3 member to CA1 member rises (p < 0.05) and CA3 non-member to CA1 member does not
+    (p >= 0.05), (2) CA1 member to RSC member does not change (p >= 0.05) and CA1 non-member to
+    RSC member falls (p < 0.05), under the reading used in fig5e.
+- id: ed17g-rsc-rates-stable
+  statement: RSC firing rates do not change between pre- and post-maze sleep.
+  source: Results, Sleep replay of learning-induced subspaces, paragraph 4; Extended Data Figure
+    17g
+  quote: RSC firing rates remained stable across pre- and post-experience sleep epochs
+  criterion: A claim of absence on the paper's test. Mean firing rate of RSC pyramidal cells per
+    session, pre against post sleep (entire epochs, NREM as a variant), Wilcoxon signed-rank
+    (Extended Data Fig. 17g legend). Reproduced when p >= 0.05; the change is reported.
+- id: ed15-sorting-quality
+  statement: Subspace members are not worse isolated than non-members, so the member findings are
+    not an effect of sorting quality.
+  source: Results, CA1 subspace members support task-encoding manifolds, paragraph 1; Extended
+    Data Figure 15
+  quote: Across regions, subspace membership is not associated with systematic degradation of
+    unit isolation quality
+  criterion: Members and non-members of CA1-CA3 and CA1-RSC, per region. Refractory violation
+    rate (Hill's method, 1.5 ms) and presence ratio (500 s bins) (Methods, Sorting quality
+    metrics); rank-sum. A claim of absence; reproduced when members are not significantly
+    worse (higher violations or lower presence ratio, p < 0.05) in any region; amplitude and
+    noise are reported, as the legend allows differences there.
+- id: ed3b-weights-across-bins
+  statement: Subspace weights computed at different time bins are correlated, so membership does
+    not depend on the bin size.
+  source: Extended Data Figure 3b legend
+  quote: Note cell memberships are consistent irrespective of the time bin used
+  criterion: Novel-maze sessions, first dimension of CA1-CA3 and CA1-RSC computed at 0.8, 8 and
+    40 ms bins (Methods, last paragraph of Partial canonical correlation analysis). The
+    smoothing at 8 and 40 ms is not given; readings (a) the 2.5 ms SD kernel of the opening
+    comment (negligible at those bins), (b) the 10 ms SD of the Methods. Pearson correlation of absolute weights between bin sizes, per
+    session. Reproduced when every comparison is positive with p < 0.05 in most sessions.
+- id: ed12-subsampled-weights
+  statement: Subsampling each cell's spikes to a population firing-rate quantile leaves the
+    cells' subspace weight magnitudes similar, so membership is not a consequence of firing rate.
+  source: Results, Subspace membership correlates with firing patterns and anatomical location,
+    paragraph 3; Extended Data Figure 12
+  quote: subsampling spikes related to different quantiles yielded similar subspace weight
+    magnitudes
+  criterion: Novel-maze sessions. Each cell's spikes randomly subsampled to the spike count at
+    the i-th quantile of the population, cells below it kept whole (Extended Data Fig. 12a
+    legend); the quantiles are not given, the quartiles are a standard choice. pCCA refitted;
+    each cell's maximum absolute weight over all significant dimensions (legend, all subspaces)
+    before and after, Pearson correlation over cells (Extended Data Fig. 12b). Whether cells are
+    pooled or tested per session is not given; readings (a) pooled per region and subspace, (b)
+    per session. Reproduced when every correlation is positive with p < 0.05 under (a), or in
+    most sessions under (b).
+- id: ed8c-two-maze-remapping
+  statement: Place fields remap between the two mazes; population vector correlations between
+    maze 1 and maze 2 tuning curves are compared with surrogates made by circularly shifting the
+    maze 2 tuning curves.
+  source: Results, Subspace rotations support context-dependent communication, paragraph 2;
+    Extended Data Figure 8b,c
+  quote: Despite the expected remapping between mazes
+  criterion: Two-maze sessions, all analysed cells pooled. Tuning curves per maze; the bins are
+    not given for this panel, readings (a) 50 bins, speed above 2.5 cm/s, both directions
+    (Methods, Spatial information of pCCA weights), (b) 2.5 cm bins, speed above 5 cm/s, left
+    and right runs apart (Methods, Place tuning curves). Population vector correlation per
+    position bin between mazes, against 100 circular shifts of each cell's maze 2 tuning curve,
+    rank-sum real against surrogate (legend). The text gives no direction or size; the claim is
+    judged as remapping when the real correlations are low (median under 0.5, a threshold the
+    paper does not give, recorded as an assumption), and the rank-sum result is reported either
+    way.
+checks:
+- date: '2026-12-08'
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1f-gini-decrease, n said 12 novel-maze sessions; the Results say only Neuropixels 2.0 recordings, so the n now says the number is not given and the criterion adds the two-maze sessions as a variant.
+  - ed5c-hippocampus-rotates-more, the legend lists CA3 against CA1 among its tests; added it to the comparisons reported.
+  - ed6-cca-same-rotation, part (1) compared the CCA across angle with a within angle that Extended Data Fig. 6d does not show; it is now named as one reading of "comparable", with the CCA against pCCA angle reported as the other.
+  - fig1i-rnn-rotation, the rotation measure and the Pearson coefficient were presented as the paper's; neither is defined in the paper or the code, so they are now named as an assumption and a standard choice.
+  - fig2c-weights-across-mazes, removed the statistics entry with p < 0.05; the paper prints R = 0.46 and no p-value or test result for this panel.
+  - fig2d-cross-maze-generalization, the criterion required only CA1-CA3 and CA1-RSC with no basis in the paper; the legend names no pairs, so all three pairs of Extended Data Fig. 20a are required, with partial reproduction when some hold.
+  - ed9-weights-not-spatial, fixed the sessions as novel-maze though the legend title names the two-maze experiments; the session set is now named as open with both readings.
+  - ed11a-first-dimension-variance, the legend compares the first dimension with "the remaining subspaces"; added the reading with all other dimensions beside the significant ones.
+  - fig4c-members-preserve-manifold, named 1 minus Procrustes disparity as a standard choice (the Methods do not define the score), and required alignment to hold for both subspaces, as Extended Data Fig. 20c reports it for CA1-CA3 and CA1-RSC.
+  - ed14c-subsampled-members, the statement says spatiotemporal structure but the criterion left out the temporal structure index; added it. Named the quartiles as a standard choice.
+  - fig4e-peer-prediction, how position enters the regression is not given; named it as open with two readings.
+  - fig5b-pre-sleep-near-zero, the statement printed the statistics as t(9) and t(11) where the paper prints S(9) and S(11), and asserted all but one value were not different from zero while listing P = 0.001 for CA1-CA3 ripples; the statement now gives the paper's notation and states the inconsistency.
+  - fig5d-replay-and-subspace-correlation, the criterion accepted either test for CA1-RSC but both for CA1-CA3, with no basis in the paper; Figure 5d gives both tests for both pairs, so both are required, with partial reproduction when one holds.
+  - fig5e-population-ccg, Figure 5e pools pairs across sessions and names no test; added pairs pooled as a reading beside per-session averages.
+  - ed3b-weights-across-bins, the smoothing at 8 and 40 ms bins is not given; named it as open.
+  - fig3d-visual-deep, the Extended Data Fig. 13 title says deep CA1 cells favour hippocampal but not visual subspaces; the CA1-V1 test is now reported.
+  - Added ed12-subsampled-weights, a Results finding (Extended Data Fig. 12) with no claim.
+  - Added ed8c-two-maze-remapping, the remapping between mazes stated in the Results (Extended Data Fig. 8b,c) with no claim.
+  - Checked the header's code citations against pCCA-Hippocampus ff57929 and partial_CCA 0.1.0; kernel (250 samples, SD 2.5 ms), 0.8 ms bins, speed above 2.5 cm/s, conditioning, RSC cell rule, ridge 1e-3, 100 surrogates shifting X, QR then subspace_angles and np.abs(np.max(w)) all match.
+  - Open, several claims record p < 0.05 where the paper says only "significant" (P < 0.05 being its stated threshold); kept as the bound the paper implies.
+  - Open, ed8de-rates-and-information-stable and ed8c-two-maze-remapping rest on thresholds the paper does not give (10% MI change, median PV correlation 0.5), recorded as assumptions; the paper gives no test for either.
+  - Open, ed10d-odor-specificity has no definition of its index in the paper or code and may be blocked as methods underspecified.
+  - Open, the 13 sessions from 6 mice of Figure 1g do not match the 15 sessions described; the rule is not stated.

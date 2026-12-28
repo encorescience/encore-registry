@@ -1,24 +1,28 @@
 # Claims for Peron, Freeman, Iyer, Guo & Svoboda (2015), "A Cellular Resolution Map of Barrel Cortex
 # Activity during Tactile Behavior", Neuron 86:783-799, doi:10.1016/j.neuron.2015.03.027, tested on
-# CRCNS ssc-1 (calcium imaging in vibrissal S1 of mice performing a pole localization task,
-# doi:10.6080/K0TB14TN).
-# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-11-09,
-# protocol pilot-14 as stated in docs/protocol.md (Reader).
+# two datasets: CRCNS ssc-1 (folder crcns-ssc-1, doi:10.6080/K0TB14TN, the deposit the paper names)
+# and CRCNS ssc-2 (folder crcns-ssc-2, its extension).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (Reader). It updates the file first written 2026-11-09
+# under protocol pilot-14, keeping ids where the finding is the same.
 #
 # Text read. The version of record with its Supplemental Information, as supplied under paper/
 # (10.1016-j.neuron.2015.03.027.txt, PyMuPDF text of the journal PDF followed by the supplement):
 # Summary, Results, Discussion, Experimental Procedures, figure legends, and the supplement (legends
-# of Figures S1 to S7, Table S1, Supplemental Experimental Procedures). The PDF pages could not be
-# rendered in this run (no renderer was available), so the numbers printed only inside the panels of
-# Figures 3, 6 and 8 (the per-population percentages of Figure 3, the Pearson r and p of Figure 8E,
-# 8I and 8K) were not read and no expected value rests on them. The figures were read from their
-# legends and the Results sentences that cite them.
+# of Figures S1 to S7, Table S1, Supplemental Experimental Procedures). No PDF renderer was available
+# in this run either, so figure panels were not viewed. The numbers printed inside Figure 3 survive
+# in the extracted text; their order within each population (touch, mixed, whisking) is fixed by the
+# L2/3 excitatory values, which match the Results only in that order (principal 12, 5, 12;
+# surround 6, 2, 13). The Pearson r and p printed in Figures 8E, 8I and 8K are not in the text and
+# were not read; no expected value rests on them. The data descriptors of both datasets
+# (paper/ssc-1.data-description.txt, version 0.8; paper/ssc-2.data-description.txt, version 0.51)
+# were read for what the datasets are meant to hold, and no claim comes from them.
 #
 # Code. The paper links no analysis code. It names ScanImage (scanimage.org) for acquisition, the
 # Janelia Whisker Tracker (Clack et al., 2012), BControl for the task, and "a custom, automated MATLAB
-# package" for whisker identity, none of which settles an analysis choice. Every method below is from
-# the Experimental Procedures, the Results, the figure legends or the Supplemental Experimental
-# Procedures.
+# package" for whisker identity, none of which settles an analysis choice. No repository or commit
+# was read. Every method below is from the Experimental Procedures, the Results, the figure legends
+# or the Supplemental Experimental Procedures.
 #
 # Data the paper describes (Table S1, Experimental Procedures).
 # (1) Volume imaging, 8 mice (an171923, an194181, an194672, an197522, an198503, an229716, an229717,
@@ -27,9 +31,9 @@
 #     marker (an171923). Spared whiskers C2, D2, C2, D2, C3, C2, D3, D2 in that order (Table S1). Each
 #     mouse has two volumes of eight subvolumes; a subvolume is three planes 15 um apart (600 x 600 um,
 #     512 x 512 pixels) imaged at 7 Hz, each subvolume over 4.0 sessions on average (range 1 to 8),
-#     data pooled across sessions. L1 to L3 over 360 um of depth. Core counts are 82,732 L2/3
-#     excitatory neurons, 777 L1 neurons, 3,806 L2/3 GABAergic neurons and 2,469 L5 apical dendrites
-#     imaged in deep L3 (Figure 3 prints n=2496 for L5).
+#     32 +/- 7 trials per visit, data pooled across sessions. L1 to L3 over 360 um of depth. Core
+#     counts are 82,732 L2/3 excitatory neurons, 777 L1 neurons, 3,806 L2/3 GABAergic neurons and
+#     2,469 L5 apical dendrites imaged in deep L3 (Figure 3 prints n=2496 for L5).
 # (2) Imaging during learning, 4 of these mice (an194181, an194672, an197522, an198503): one subvolume
 #     of three planes 120 um apart tracked from the start of training, 7, 10, 13 and 17 sessions; 1,612,
 #     1,913, 1,552 and 1,301 neurons imaged during learning (Table S1).
@@ -43,12 +47,19 @@
 # a response epoch; correct response right for proximal pole positions, left for the distal position;
 # trial types hit and error, left and right, and no response. Whisker video at 500 Hz gives whisker
 # angle (theta, positive for protraction) and curvature change (delta kappa, negative for touches
-# during protraction, zero outside touch), and touch times verified by hand. The data set's
-# description (CRCNS ssc-1 data description, version 0.8) speaks of the eight volume-imaging mice,
-# with per-session and per-volume MATLAB structures holding ROI masks, raw fluorescence, dF/F,
-# extracted calcium events, whisker angle, curvature, touch times, trial types, timing and outcomes,
-# and raw images and whisker videos. Whether it holds the learning, L4 axon, anesthetized and L5-soma
-# data, the high-resolution stacks and the column outlines is for the author to find.
+# during protraction, zero outside touch), and touch times verified by hand.
+#
+# Datasets. The paper says "The imaging data (Table S1) are publicly available at
+# http://dx.doi.org/10.6080/K0TB14TN" (ssc-1). Both descriptors name only the eight volume-imaging
+# mice. ssc-1 (version 0.8) holds per-session and per-volume MATLAB structures with ROI masks, raw
+# fluorescence, dF/F, extracted calcium events, whisker angle, curvature, touch times, trial types,
+# timing and outcomes, raw images and whisker videos. ssc-2 (version 0.51) calls itself an extension
+# of ssc-1 with 137 sessions of the same eight mice, per-session MATLAB and NWB files and raw data for
+# the last session of each mouse. Claims on the eight mice (volume imaging, learning, behavior) list
+# both datasets. Claims on the L4 axon, anesthetized and L5 soma-dendrite mice list crcns-ssc-1 only,
+# as the archive the paper names for all of Table S1; neither descriptor mentions those mice. Whether
+# either holds the learning sessions, the high-resolution stacks, the column outlines and laminar
+# labels, the training-day videography and the other cohorts is for the author to find.
 #
 # Shared method, from the Experimental Procedures, used by the criteria below unless a claim says
 # otherwise.
@@ -101,7 +112,9 @@
 #    for the behavioral numbers, learning numbers and dendrite numbers); a reading as SEM is shown as
 #    a variant. Pooled fractions over all mice (Figure 3, which prints pooled n) are a second reading.
 #
-# Discrepancies in the paper. L5 apical dendrites are 2,469 in the Results and n=2496 in Figure 3.
+# Discrepancies in the paper. The Results cite Figure S4 for the RMS stability of directional tuning;
+# the analysis is in Figure S7 (its legend and the Experimental Procedures).
+# L5 apical dendrites are 2,469 in the Results and n=2496 in Figure 3.
 # The Experimental Procedures say "Four ... imaging planes were acquired at
 # 7 Hz", the Results three planes per subvolume; the fourth is the fly-back frame, discarded.
 # The Summary gives "300 layer (L) 2/3 pyramidal neurons (17%)" per column for each of touch and
@@ -118,6 +131,9 @@ claims:
   source: Table S1
   inferred: Numbers from Table S1; no sentence states them. The table text was read from the
     extracted supplement.
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: total ROI count over the eight volume-imaging mice
     value: 108374
@@ -136,6 +152,9 @@ claims:
   source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraphs 6 and 9; Figure 3
   quote: Our core data set comprised 82,732 excitatory L2/3 neurons, 777 L1 neurons, and 3,806 L2/3
     GABAergic neurons (n = 8 mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: L2/3 excitatory neurons
     value: 82732
@@ -158,6 +177,9 @@ claims:
     expected, so sampling of GABAergic neurons is incomplete.
   source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 6
   quote: We found 3,806 GABAergic neurons among 86,538 neurons in L2/3 (4.3%)
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: GABAergic fraction of L2/3 neurons
     value: 4.3
@@ -172,6 +194,9 @@ claims:
   source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 6; Figure 2E
   quote: In L2/3, 76% ± 6% of red nuclei had corresponding ROIs ... Our count for L2/3 pyramidal
     neurons per barrel column (1,796 ± 299; n = 5 volumes
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: fraction of L2/3 red nuclei with ROIs
     value: 76
@@ -193,6 +218,9 @@ claims:
   source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2; Figure 1E
   quote: Mice reached criterion level performance (d-prime > 1.5, or approximately 70% trials correct;
     Figure 1E) after 11 ± 4 days (mean ± SD; n = 8 mice) of training
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: training days to criterion
     value: 11
@@ -208,6 +236,9 @@ claims:
   statement: Mice performed 245 ± 71 trials per session during imaging.
   source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2
   quote: Mice performed 245 ± 71 trials per session during imaging
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: trials per imaging session
     value: 245
@@ -215,11 +246,89 @@ claims:
     unit: trials
   criterion: The number of behavioral trials per volume-imaging session. Readings are the mean over all
     sessions pooled, and the mean of per-mouse means. Reproduced when one reading is within tolerance.
+- id: results-imaging-sampling
+  statement: Each subvolume was imaged for 32 ± 7 trials per visit and during 4.0 ± 1.2 behavioral
+    sessions, and the encoding model drew on 128 ± 30 behavioral trials per neuron.
+  source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 4; Results, Encoding
+    Model of Neural Coding, paragraph 2
+  quote: Each subvolume was imaged at 7 Hz for 32 ± 7 trials, followed by another subvolume, and so on
+    ... Each subvolume was imaged during 4.0 ± 1.2 behavioral sessions ... (128 ± 30 behavioral trials
+    per neuron
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
+  expected:
+  - quantity: trials per subvolume visit
+    value: 32
+    tolerance: 7
+    unit: trials
+  - quantity: behavioral sessions per subvolume
+    value: 4.0
+    tolerance: 1.2
+    unit: sessions
+  - quantity: behavioral trials per neuron in the encoding model
+    value: 128
+    tolerance: 30
+    unit: trials
+  criterion: Volume-imaging data of the 8 mice. Trials per visit are the consecutive trials of one
+    session in which one subvolume was imaged; sessions per subvolume count the sessions in which the
+    subvolume was imaged (Two Photon Imaging gives 4.0, range 1 to 8). Trials per neuron are the trials
+    with valid imaging and whisker video in which the neuron was imaged, pooled across sessions
+    (Model-Based Encoding Analysis, "pooled across all sessions for which a given ROI was imaged").
+    Whether the means are over visits, subvolumes and neurons pooled, or over per-mouse means, is not
+    said; readings are both. Reproduced when the three means are within tolerance under one reading;
+    partially reproduced when two are.
+- id: discussion-neurons-per-subvolume
+  statement: About 1,200 neurons were sampled at 7 Hz at a time.
+  source: Discussion, paragraph 3
+  quote: We sampled about 1,200 neurons at 7 Hz
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
+  expected:
+    quantity: neurons per subvolume
+    value: 1200
+    tolerance: 120
+    unit: neurons
+  criterion: The number of somatic and dendritic ROIs in one subvolume of the volume-imaging data,
+    averaged over subvolumes. The sentence does not say what is counted; readings are all ROIs of a
+    subvolume, somatic ROIs only, and the ROIs with data in a single session. Table S1 gives 108,374
+    ROIs over 8 mice x 16 subvolumes, about 850 per subvolume, below 1,200, so the reading may not
+    match any count of the data; the result under each reading is reported.
+- id: table-s1-learning-mice
+  statement: Four mice were imaged from the onset of training to expert performance for 7, 10, 13 and
+    17 sessions, with 1,612, 1,913, 1,552 and 1,301 neurons imaged during learning (an194181,
+    an194672, an197522, an198503).
+  source: Results, Imaging during Learning, paragraph 1; Table S1
+  quote: In four mice (Table S1), we imaged a subset of L2/3 excitatory neurons spanning the principal
+    column and portions of adjacent columns from the onset of training until expert performance was
+    achieved (7, 10, 13, and 17 sessions
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
+  expected:
+  - quantity: neurons imaged during learning, total over the four mice
+    value: 6378
+    tolerance: 638
+    unit: neurons
+  - quantity: learning sessions, total over the four mice
+    value: 47
+    tolerance: 4.7
+    unit: sessions
+  criterion: Per learning mouse, the number of sessions of the single tracked subvolume (planes 120 um
+    apart) before volume imaging, and the number of ROIs in it. The table does not pair session counts
+    with mice; the four counts are compared as a set. Reproduced when the four session counts match as
+    a set and each mouse's neuron count is within 10% of its Table S1 value; partially reproduced when
+    three mice match.
 - id: results-whisking-amplitude
   statement: The task elicited larger amplitude whisker movements than similar two-position tasks,
     55.5 ± 13.3 degrees (mean ± SD, n = 8 mice) against about 20 degrees.
   source: Results, Imaging Large Neuronal Populations in Behaving Mice, paragraph 2
-  quote: our task elicited larger amplitude whisker movements (approximately 20
+  quote: our task elicited larger amplitude whisker movements (approximately 20 ... versus 55.5 ... 13.3
+    ... mean ± SD; n = 8 mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: whisker movement amplitude
     value: 55.5
@@ -229,8 +338,8 @@ claims:
     whisker angle (maximum minus minimum) over the trial, (b) the same over the sample epoch, (c) the
     peak Hilbert amplitude of whisking per trial (the amplitude the Supplemental Experimental
     Procedures use for bout onset); each averaged per mouse, then over 8 mice. Reproduced when the mean
-    over mice is within tolerance under one reading. The degree values printed in the text are
-    garbled in the extraction; the quote stops before them.
+    over mice is within tolerance under one reading. The degree signs are garbled in the
+    extraction; the quote is cut around them.
 - id: fig1g-early-stereotypy
   statement: Whisker movements became stereotyped early in training, while performance rose more
     gradually.
@@ -238,6 +347,9 @@ claims:
   quote: Whisker movements became stereotyped early during training (Figure 1G; Supplemental
     Experimental Procedures) (Huber et al., 2012), whereas behavioral performance increased more
     gradually (Figure 1E)
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: Stereotypy per day as in the Supplemental Experimental Procedures, the R2 of each trial's
     whisker angle vector with the mean vector of its trial type (left or right, correct or error),
     averaged with weights by trials per type; for the three mice with the longest training
@@ -251,6 +363,9 @@ claims:
   source: Supplemental Experimental Procedures, Behavioral training, paragraph 2
   quote: After trimming all whiskers, performance fell to chance level ... 0.11, mean ± S.D., n=4 mice),
     confirming that mice used tactile cues to solve the task
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: d-prime after trimming all whiskers
     value: -0.03
@@ -276,6 +391,8 @@ claims:
     test: Wilcoxon signed rank test
     p: 0.063
     n: 42 pairs
+  datasets:
+  - crcns-ssc-1
   expected:
   - quantity: soma-dendrite correlation
     value: 0.63
@@ -296,6 +413,9 @@ claims:
   source: Results, Task-Related Activity, paragraph 1; Figure 3A
   quote: The lowest proportion of active neurons was seen in L2/3 excitatory neurons (67% ± 5.4%; n = 8
     mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: active fraction, L2/3 excitatory
     value: 67
@@ -311,6 +431,9 @@ claims:
   quote: Overall, 40% of neurons showed task-related activity (Figure 3B). The proportion of task-related
     neurons was lowest in L2/3 (39% ± 2.9%), intermediate for L5 excitatory neurons (43% ± 4.1%), and
     high for GABAergic neurons, both in L1 and L2/3 (57% ± 12% and 63% ± 7%, respectively
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: task-related fraction, all neurons
     value: 40
@@ -346,20 +469,29 @@ claims:
     bias toward the sample epoch during which the animal interacted with the stimulus. In the principal
     barrel column, activity in the sample epoch was substantially elevated relative to surround
     columns for all excitatory neuron classes examined
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: For task-related ROIs (M3), the peak time of the trial-averaged activity (Figure 4C, 4D),
     principal-column ROIs for the L2/3 bias as in Figure 4C ("Only ROIs from the principal column were
     employed, unless noted");
-    the fraction of peaks per unit time in the sample epoch against the rest of the trial up to 2 s
-    after the reward cue. Reproduced when, for L2/3 excitatory neurons, the density of peaks in the
-    sample epoch is the highest of the epochs (pre-trial, sample, delay, response), and, for L2/3 and
-    L5 excitatory classes, the fraction of task-related ROIs peaking in the sample epoch is higher in
-    the principal column than in surround columns (M6). The epochs come from each trial's timing.
+    the fraction of peaks per unit time in the sample epoch against the rest of the trial. The end of
+    the trial window is not given; readings are the end of the response epoch as the data set marks
+    it, and 2 s after the reward cue. Reproduced when, for L2/3 excitatory neurons, the density of
+    peaks in the sample epoch is the highest of the epochs (pre-trial, sample, delay, response), and,
+    for each excitatory class examined (L2/3 and L5, and L4 axons, which Figure 4C includes with n = 3
+    mice, where the data set holds them), the fraction of task-related ROIs peaking in the sample
+    epoch is higher in the principal column than in surround columns (M6). The epochs come from each
+    trial's timing.
 - id: fig4d-gaba-reward-cue
   statement: GABAergic neurons in L1 and L2/3 show, besides a sample-epoch peak, activity around the
     reward cue, most prominent in surround columns.
   source: Results, Task-Related Activity, paragraph 3; Figure 4D
   quote: In addition to a response peak during the sample epoch, GABAergic neurons in L1 and L2/3 were
     active around the reward cue, which was especially prominent in surround columns
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: As fig4d-sample-epoch-principal. "Around the reward cue" is not bounded; readings are 0.5 s
     and 1 s either side of the cue. Reproduced when, under one reading, the fraction of task-related
     GABAergic ROIs (L1 and L2/3 together and each) peaking around the cue exceeds that of L2/3
@@ -374,6 +506,9 @@ claims:
   quote: Among L2/3 excitatory neurons in the principal column, 9.7% ± 8.5% discriminated trial type
     above chance level (n = 8 mice; Figure 3C). L5 excitatory (17.3% ± 7.1%) and L2/3 GABAergic neurons
     (20.7% ± 11.5%) performed better. A majority of neuropil ROIs were discriminative (56.1% ± 31.4%
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: discriminative fraction, L2/3 excitatory, principal column
     value: 9.7
@@ -409,6 +544,9 @@ claims:
   - test: Wilcoxon signed rank test
     p: 0.938
     n: 8 mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: whisking fraction, L2/3 excitatory, principal column
     value: 17.0
@@ -432,6 +570,9 @@ claims:
   statistics:
   - p: 0.008
     n: 8 mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: whisking fraction, L2/3 excitatory, surround columns
     value: 15.0
@@ -456,6 +597,9 @@ claims:
     neurons, whisker movements were represented by a larger proportion of neurons compared to touch.
     The neuropil was dominated by touch, but it also showed detectable encoding of whisker movements in
     the majority of ROIs
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: fraction of L2/3 excitatory neurons encoding touch or whisking
     value: 25
@@ -465,7 +609,11 @@ claims:
     the value, because the paper gives an approximate fraction and the Figure 3D text (L2/3
     excitatory, 21% of 69,424 surround and 29% of 13,308 principal-column neurons in any class)
     pools to 22%, outside a 10% band. Whether the neuropil statement is about the principal column or
-    all columns is not said (Figure 3D shows both); readings are both. Reproduced when,
+    all columns is not said (Figure 3D shows both); readings are both. The Figure 3D text gives, for
+    L2/3 neuropil, touch 81% and whisking 64% in the principal column (n = 14,165; 23% touch, 58%
+    mixed, 6% whisking) and touch 49% and whisking 55% in surround columns (n = 74,329; 16%, 33%,
+    22%), so the principal column is the reading the figure supports; all columns pooled is the
+    second reading and is shown. Reproduced when,
     under one reading of M5 and M7, the L2/3 excitatory fraction encoding either is within tolerance and
     lower than that of L1, L2/3 GABAergic and L5 neurons; whisking exceeds touch in L2/3 GABAergic and
     L5 neurons; and in neuropil ROIs touch exceeds whisking and more than half encode whisking.
@@ -476,6 +624,9 @@ claims:
   source: Discussion, paragraph 3
   quote: In the principal column, 12% of L2/3 neurons reported touch, 12% reported whisker movements, and
     5% reported both
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: touch-only fraction, principal column L2/3
     value: 12
@@ -512,6 +663,9 @@ claims:
     test: Wilcoxon rank-sum test
     p: 0.573
     n: 4 mice, 2 days per mouse
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: touch fraction, days 1 and 2
     value: 0.15
@@ -541,6 +695,9 @@ claims:
   - about: middle two against final two days
     p: 0.798
     n: 4 mice, 2 days per mouse
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: whisking fraction, days 1 and 2
     value: 0.13
@@ -572,6 +729,9 @@ claims:
   - about: early against late
     p: 0.937
     n: 3 mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: inside-to-outside touch ratio, days 0 and 1
     value: 1.29
@@ -606,6 +766,9 @@ claims:
   - about: middle two against final two days
     p: 0.505
     n: 4 mice
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: neurometric performance, first two days
     value: 75
@@ -637,6 +800,9 @@ claims:
   source: Results, Imaging during Learning, paragraph 4; Figure 6D
   quote: In contrast, psychometric performance improved gradually from chance level to criterion levels
     over the course of training (first two days
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: percent correct, first two days
     value: 52
@@ -660,6 +826,9 @@ claims:
     6E) ... population Rfit vectors from early training days were poor predictors of Rfit vectors on
     subsequent days (quantified using Pearson's R), whereas the Rfit vectors in later training were
     better predictors of Rfit vectors of subsequent days
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: Per session M5 fits, touch (and whisking) Rfit vector over neurons imaged on both days;
     Pearson r between days for all day pairs (Figure 6G). Which neurons enter the vector is not given;
     readings are all neurons imaged on both days, and neurons that pass the 99th percentile on either
@@ -673,6 +842,9 @@ claims:
   source: Results, Imaging during Learning, paragraphs 6 and 7; Figure 6H
   quote: Relative to the first day of imaging, 77 % ± 26% (n = 4 mice) of subsequent days were different,
     whereas 5 days prior to the final training day, only 17% ± 33 % of subsequent days were different
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: touch, fraction of subsequent days different from day 1
     value: 77
@@ -715,6 +887,9 @@ claims:
     n: 8 mice
   - about: L1, principal against surround touch fraction
     p: 0.031
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
     quantity: ratio of surround to principal touch fraction, L2/3 excitatory
     value: 0.5
@@ -739,6 +914,9 @@ claims:
     p: 0.383
   - about: L2/3 GABAergic
     p: 0.578
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: A claim of absence, judged on the paper's test, the Wilcoxon signed rank test over mice of
     principal against surround touch fractions (as for L2/3 in the same paragraph), at p < 0.05.
     Reproduced when neither test finds a difference; not reproduced when either does. The differences
@@ -751,6 +929,9 @@ claims:
   quote: Representation of whisking was uniform across neurons inside and outside the principal column.
     Thus, touch neurons were primarily confined to the principal column, whereas whisking neurons were
     distributed uniformly
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: A claim of absence. The paper gives no test for whisking; the test of the same paragraph is
     applied, a Wilcoxon signed rank test over 8 mice of principal against surround whisking fractions of
     L2/3 excitatory neurons (M5), at p < 0.05. Reproduced when it finds no difference; the means (17.0%
@@ -761,6 +942,9 @@ claims:
   source: Results, Spatial Organization of Sensory Coding, paragraphs 1 and 3; Figures 7A, 7B and S6
   quote: We found no difference when comparing the distribution of pairwise distances among neurons of a
     category (touch, whisking, and mixed) to the pairwise distance distribution among all neurons
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: Per mouse and category (touch, whisking, mixed), within and outside the principal column,
     the distribution of pairwise 3D distances among L2/3 excitatory neurons of the category against
     1,000 random draws of the same number of neurons (Figure S6 legend; "from the entire population",
@@ -775,6 +959,9 @@ claims:
   source: Results, Spatial Organization of Sensory Coding, paragraph 2; Figures 4C, 4D and S3
   quote: The neuropil signal was temporally more concentrated in the sample epoch and spatially more
     concentrated in the principal column
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: For task-related neuropil ROIs and L2/3 excitatory somata (M3), the fraction of activity
     peaks in the sample epoch, and the ratio of the principal-column to the surround touch fraction (M5).
     The measure of spatial concentration is not given; this ratio is the reading, after Figures 3D and
@@ -786,6 +973,9 @@ claims:
   source: Results, Spatial Organization of Sensory Coding, paragraph 2; Figure S5
   quote: the correlation between L4 axon and L2/3 neuropil touch maps was highest of the three possible
     pairings (L4-neuropil Pearson's R
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: L4 axon against L2/3 neuropil touch map r
     value: 0.60
@@ -812,6 +1002,9 @@ claims:
   quote: The majority of L2/3 touch neurons were directionally tuned (Figures 8A and 8B), with an
     approximately equal number of neurons preferring protraction and retraction. Directional tuning was
     typically strong ... Relatively few neurons showed an intermediate level of tuning
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: DI from the curvature nonlinearity f2 of M5, (amplitude at the maximal protraction delta kappa
     minus amplitude at the maximal retraction delta kappa) over their sum, positive for protraction,
     protraction being negative delta kappa (Experimental Procedures, paragraph after the encoding
@@ -829,16 +1022,19 @@ claims:
   quote: The difference between touch receptive fields among days (grand mean of RMS difference ...
     0.273; n = 118 neurons) was below the 5th percentile of the shuffled distribution (0.425; shuffling
     by neuron identity) for 97.8% of the neurons examined
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   expected:
   - quantity: grand mean RMS difference
     value: 0.273
     tolerance: 0.0273
-  - quantity: 5th percentile of shuffled RMS
+  - quantity: shuffled RMS value printed beside the shuffled distribution
     value: 0.425
     tolerance: 0.0425
   - quantity: neurons below the shuffled 5th percentile
     value: 97.8
-    tolerance: 2.2
+    tolerance: 9.8
     unit: percent
   - quantity: neurons examined
     value: 118
@@ -849,7 +1045,8 @@ claims:
     identity pairs a neuron's curve on one day with another neuron's on another; readings are a null
     over random neuron pairs on the same day pairs, and over random neuron pairs on any days. The
     nonlinearities must be compared on a common delta kappa grid; the tent knots are used. The
-    percentage tolerance is bounded at 100%. Reproduced when, under one reading, all four values are
+    sentence does not say whether 0.425 is the 5th percentile of the shuffled distribution or its
+    grand mean; readings are both. Reproduced when, under one reading, all four values are
     within tolerance; partially reproduced when the share below the null is above 90% only.
 - id: fig8de-direction-topography
   statement: Protraction-preferring touch neurons were more abundant in and near the column of the whisker
@@ -859,6 +1056,9 @@ claims:
   quote: neurons sensitive to protraction touch were more abundant in and near the barrel column of the
     whisker anterior to the spared one, with retractionsensitive neurons more abundant in and near the
     column of the whisker posterior to the spared one
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: Touch neurons at the 99th percentile (Experimental Procedures), DI as fig8b-direction-tuned,
     averaged in 45 um bins along the row axis, positive toward anterior whiskers (Figure 8E legend);
     Pearson r of bin means against position, pooled over 7 mice (Figure 8D legend). The r and p are
@@ -877,9 +1077,15 @@ claims:
   statistics:
   - test: Wilcoxon rank-sum test
     p: 0.333
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: A claim of absence, judged on the paper's test, a Wilcoxon rank-sum test of |DI| of touch
     neurons inside against outside the principal column (neurons pooled over mice, as a rank-sum on
-    neurons), at p < 0.05. Reproduced when it finds no difference; the medians are reported.
+    neurons), at p < 0.05. Which touch neurons enter is not said; the test is run on touch neurons at
+    the 95th percentile, the Methods' default ("employed throughout, unless otherwise noted"), and
+    the 99th percentile used for the direction maps is shown as a variant. Reproduced when it finds
+    no difference; the medians are reported.
   depends_on:
   - fig8de-direction-topography
 - id: fig8e-l4-neuropil-direction-map
@@ -888,6 +1094,9 @@ claims:
   source: Results, Directional Tuning in vS1, paragraph 4; Figure 8E
   quote: we observed a directional map, similar to that observed in L2/3 excitatory neurons, in the
     activity of both L4 axons and the L2/3 neuropil
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: As fig8de-direction-topography, for L4 axon ROIs and L2/3 neuropil ROIs. Reproduced when both
     give r > 0 with p < 0.05; partially reproduced when one does. Blocked for L4 when the data set lacks
     the L4 axon mice.
@@ -900,6 +1109,8 @@ claims:
   source: Results, Directional Tuning in vS1, paragraph 6; Figures 8G and 8H
   quote: Surprisingly, only 8% of neurons showing touch responses under anesthesia showed touch responses
     during behavior, with 6.5% expected by chance
+  datasets:
+  - crcns-ssc-1
   expected:
   - quantity: fraction of passive-responsive neurons also touch-responsive in behavior
     value: 8
@@ -920,6 +1131,8 @@ claims:
   statement: Under anesthesia, neurons showed no detectable topography of directional tuning.
   source: Results, Directional Tuning in vS1, paragraph 6; Figure 8I
   quote: we did not detect topography in directional tuning for neurons in anesthetized mice
+  datasets:
+  - crcns-ssc-1
   criterion: A claim of absence. DI under anesthesia, (R - F) / (R + F) of peak dF/F to rearward and forward
     deflection for responsive ROIs (as fig8h-passive-active-overlap), averaged in 45 um bins along the row
     as in Figure 8E; the paper's test is the Pearson correlation of the linear fit (Figure 8I as 8E).
@@ -934,6 +1147,8 @@ claims:
   quote: The neuropil signal was still direction selective under anesthesia (Figure 8J). Moreover, the
     topography of neuropil directionality under anesthesia was consistent with that observed in
     anesthetized rats (Kremer et al., 2011
+  datasets:
+  - crcns-ssc-1
   criterion: As fig8i-no-anesthetized-topography for neuropil ROIs, with the paper's DI (R - F) / (R +
     F), so forward preference toward anterior columns is r < 0 along the row axis of Figure 8E.
     Reproduced when the binned DI against row position has p < 0.05 with r < 0, and the fraction of
@@ -942,11 +1157,15 @@ claims:
   depends_on:
   - fig8h-passive-active-overlap
 - id: figs3d-neuropil-correction
-  statement: Without peri-somatic neuropil correction more neurons are classed as touch; the corrected
-    fraction is consistent with electrophysiology.
+  statement: Figure S3D compares the touch fraction without and with peri-somatic neuropil correction;
+    the corrected fraction is consistent with electrophysiology. The text does not say which is
+    larger; the criterion reads the uncorrected fraction as larger.
   source: Figure S3D
   quote: Touch fraction among neurons without peri-somatic neuropil correction (above) and with correction
     (below). The bottom plot is consistent with electrophysiological results
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: The direction (more touch neurons without correction) is not stated in the text; it is
     read from the purpose of the correction and the touch-dominated neuropil (Encoding Model, paragraph
     3), the Figure S3D panels not having been read. Neuropil correction F_ROI - 1.0 x F_neuropil (annulus 3 to 13 um from the ROI edge, excluding
@@ -963,6 +1182,9 @@ claims:
   source: Discussion, paragraph 5
   quote: Applying a correlation-based approach to our data set classifies a larger proportion of neurons as
     touch
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
   criterion: The correlation-based approach is not specified. Readings are the Pearson r of each neuron's
     dF/F with the curvature change (absolute, downsampled to 7 Hz) above the 95th percentile of the same
     r on the event-shuffled traces of M5, and the r with a binary touch trace convolved with the
@@ -1015,3 +1237,16 @@ checks:
   - Open, the PDF could not be rendered in this check either; the Figure 3 numbers used above come from the extracted figure text, matched to panels by their n values, and the order of the touch, mixed and whisking percentages in it was not confirmed; Figures 8E, 8I and 8K values remain unread.
   - Open, fig1g-early-stereotypy (90% of final level), fig7ab-salt-and-pepper (10 um bins, 5% of bins, runs below 50 um), fig8b-direction-tuned and fig8jk-neuropil-anesthetized use decision rules the paper does not give; they are the file's, for qualitative statements.
   - Open, the encoding-model penalty scale, tent knots and kernel lags (M5) are not given and can change every class fraction; the readings named in M5 must all be run.
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - figs7-direction-stable, the tolerance on 97.8% was 2.2, justified as a bound at 100%; the bound limits only the upper side, so the protocol's 10% (9.8) is restored.
+  - figs7-direction-stable, the sentence prints 0.425 after "the shuffled distribution" without saying whether it is that distribution's 5th percentile or its mean; the quantity is renamed and both readings are named.
+  - fig4d-sample-epoch-principal, the end of the trial window (2 s after the reward cue) was the file's, not the paper's; it is now one of two named readings. Figure 4C includes L4 axons (n = 3 mice) among the excitatory classes, so they are added where the data set holds them.
+  - figs3d-neuropil-correction, the statement said more neurons are touch without correction; the legend states no direction, so the statement now says so and leaves the direction to the criterion's reading.
+  - results-di-magnitude-similar, which touch neurons enter the rank-sum test is not said; the Methods' default 95th percentile is the test, and the 99th percentile of the direction maps is a variant.
+  - Open, the PDF was not rendered in this check; the order touch, mixed, whisking of the Figure 3D printed numbers is confirmed by the Results values (principal 12 + 5 = 17 each, surround 6 + 2 = 8 touch and 13 + 2 = 15 whisking), but the Figure 8E, 8I and 8K r and p remain unread.
+  - Open, decision rules for qualitative statements remain the file's (fig1g-early-stereotypy, fig7ab-salt-and-pepper, fig8b-direction-tuned, fig8jk-neuropil-anesthetized, fig4d-gaba-reward-cue windows, results-whisking-amplitude measures, discussion-correlation-more-touch readings); the paper gives none.
+  - Open, the encoding-model penalty scale, tent knots, kernel lags and fitted frames (M5) are not given and can change every class fraction; the readings named in M5 must all be run.

@@ -1,0 +1,1144 @@
+schema_version: 3
+id: barzo-2025-02
+datasets:
+- archive: dandi
+  id: "001281"
+  version: 0.251110.1752
+  doi: 10.48324/dandi.001281/0.251110.1752
+  relation: primary
+paper: doi:10.7554/elife.100390
+date: 2026-12-14
+entry: barzo-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49204451135
+inputs:
+- what: Supplementary file 1 of the paper (age, sex, brain region, hemisphere and surgical procedure
+    of the 109 patients), used for fig1s1-patient-metadata to compare the dandiset's patients with
+    the paper's list. Part of the paper, read from the publisher at run time.
+  source: https://cdn.elifesciences.org/articles/100390/elife-100390-supp1-v1.xlsx (doi:10.7554/elife.100390)
+outcomes:
+- claim: fig1b-cohort
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig1b-cohort
+  notes: The dandiset holds 457 cells (within 498 +- 49.8) from 98 patients (outside 109 +- 10.9 by
+    0.1). Patients per group are outside tolerance for early childhood (5 against 7), middle
+    adulthood (18 against 22) and late adulthood (29 against 33); cells per group for early
+    childhood, late childhood, adolescence and middle adulthood. The cells per group equal Table 1
+    exactly (72, 28, 45, 54, 89, 56, 113), so the dandiset holds the 457 analysed recordings and
+    not the 498 cells of Figure 1B, as the criterion anticipates. The counts fall short because
+    cells and patients were not deposited, so the cohort the claim counts is not in the dataset;
+    recorded as not_reproduced before the first verification round.
+- claim: fig1s1-patient-metadata
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig1s1-patient-metadata
+  notes: Of the 98 patients, 57 are female (outside 64 +- 6.4) and 41 male (within 45 +- 4.5).
+    Regions with mixed regions left out are frontal 37, temporal 31, parietal 15, occipital 11;
+    counting a mixed region under its first lobe gives 39, 32, 16, 11, and under every lobe it
+    names 39, 34, 16, 13. Parietal is outside the tolerance of the Methods (22, reading a) and of
+    Figure 1-figure supplement 1D (19, reading b) in every count. Shunt outnumbers tumor removal in
+    infant (4 against 2) and early childhood (3 against 2); tumor removal outnumbers shunt in young
+    (13 against 6) and late adulthood (16 against 11) but not in middle adulthood (8 against 9).
+    All 98 patients match a row of Supplementary file 1 (109 rows; 64 female, 45 male) by age, sex,
+    hemisphere and procedure, so the counts differ because 11 of the paper's patients are not in
+    the dandiset, and the claim, which counts all 109, cannot be tested on it. Recorded as
+    not_reproduced before the first verification round.
+  deviations:
+  - The dandiset holds 98 of the 109 patients; the criterion's counts are of all 109.
+- claim: fig1e-soma-depth
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds a soma depth or distance from the L1 border; the files hold only the
+    step-protocol sweeps and subject metadata (cell finding-no-morphology).
+- claim: table1-sample-sizes
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:table1-sample-sizes
+  notes: 457 cells (457 +- 45.7) from 98 patients (99 +- 9.9), and the seven Table 1 group sizes are
+    matched exactly (72, 28, 45, 54, 89, 56, 113). The series resistance is not in the files, so
+    the 331 cells, the mean series resistance of 24.93 MOhm and the Table 2 group sizes are
+    untestable, as the criterion provides (O10); no measured list is given for this reason. As a
+    variant, the voltage jump 0.1 to 0.3 ms after the -100 pA onset (an estimate of the
+    uncompensated series resistance, made here) has a mean of 26.85 MOhm and is at most 30 MOhm in
+    308 cells (38, 21, 27, 48, 55, 38, 81 per group against Table 2's 51, 21, 25, 45, 63, 43, 83).
+- claim: fig2-subthreshold-kruskal
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig2-subthreshold-kruskal
+  notes: Kruskal-Wallis across the seven groups on the 457 cells gives p < 0.05 for every reading of
+    every feature. Resting Vm p = 1.0e-07 (O1 b, mean pre-step baseline) to 3.6e-05 (paper 3.5e-08);
+    input resistance 7.5e-17 to 3.8e-16 (1.3e-16); tau 8.9e-16 to 1.2e-12 (1.3e-15); sag ratio
+    6.6e-10 to 7.8e-05 (5.2e-04). With one mean per patient (98 patients), none of the four is
+    significant (p = 0.063, 0.097, 0.096, 0.13); the paper treats cells as independent (M1), as
+    done here for the outcome.
+  deviations:
+  - The dandiset holds no resting potential measured at break-in, so resting Vm is the pre-step
+    baseline corrected for the holding current in the stimulus (O1 b). Both the mean over sweeps and
+    the first sweep are shown.
+- claim: fig2a-resting-vm-infant
+  outcome: partially_reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig2a-resting-vm-infant
+  measured: [-60.79, -65.44, -65.17, -67.67, -68.57, -65.19, -67.42]
+  notes: The infant mean is the least negative under all three readings, and all seven means are
+    within tolerance of Table 1 (mean pre-step baseline, given as measured). Infant differs from 5 of
+    the 6 other groups by unadjusted Dunn tests (early childhood p = 0.077) and from 3 with
+    Bonferroni; under the first-sweep reading from 4 and 3, and without the holding correction from 3
+    and 3.
+- claim: resting-vm-shift-before-40
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:resting-vm-shift-before-40
+  measured: [-60.79, -68.57]
+  notes: Mean pre-step baseline of the five groups under 40 years is -60.79, -65.44, -65.17, -67.67
+    and -68.57 mV; infant is the least negative and young adulthood the most negative, both within
+    tolerance. The same holds under the first-sweep and uncorrected readings.
+- claim: fig2b-input-resistance
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig2b-input-resistance
+  measured: [348.5, 103.98, 115.58, 90.88, 106.2, 128.66, 114.97]
+  notes: Under O2 (a), O2 (b) and the -100 pA step reading the infant mean is the highest and the
+    drop from infant to early childhood the largest between adjacent groups. Infant against early
+    childhood gives Dunn p = 2.5e-07 to 1.2e-06 (Bonferroni up to 2.4e-05), and infant against all
+    older cells pooled p < 1e-17 (paper 1.88e-6 for an unnamed pair). The means (O2 a, given as
+    measured) are above Table 1 in every group (106.2 against 70.45 MOhm in young adulthood). With
+    the voltage jump at the step onset subtracted, all seven means are within tolerance (254.5
+    against 257.25 MOhm in infants, 63.1 to 87.8 against 64.79 to 90.14 in the others), which
+    suggests that the paper's values exclude the series resistance; the per-cell SDs then also
+    match Table 1 (33.6 to 186.7 against 34.29 to 188.06 MOhm). O2 (b) is fitted to each sweep's
+    deflection from its own baseline since the first verification round.
+  deviations:
+  - The Results say input resistance, tau and sag were measured on the -100 pA step ("Input
+    resistance, tau and sag ratio were measured on voltage deflections elicited by injecting
+    negative (-100 pA) current steps into the cells", Results, Age-dependent differences in
+    intrinsic subthreshold membrane properties, paragraph 2), while Table 4 says all
+    hyperpolarizing steps; the -100 pA reading is shown with O2 (a) and (b), and all agree.
+- claim: fig2c-tau
+  outcome: partially_reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig2c-tau
+  measured: [22.99, 6.17, 6.59, 6.08, 6.17, 7.04, 6.78]
+  notes: Under every reading the infant mean is the highest and infant differs from all six groups
+    (Dunn, unadjusted and Bonferroni). The Table 1 means are not all matched under any reading. O3
+    (a) (given as measured) gives 1 of 7 within tolerance and O3 (b) 0 of 7. With the onset jump
+    taken out of the deflection, on all hyperpolarizing steps (tau_c), 5 of 7 are within tolerance
+    (young adulthood 9.75 against 8.76 ms and middle adulthood 9.43 against 8.53 ms are not), and
+    the fit on the -100 pA step (Results, paragraph 2) also gives 5 of 7. The criterion requires
+    the means within tolerance for "conserved", so the claim holds for the infant difference only.
+    Since the first verification round the 63% crossing is found on a centred running mean, which
+    shortens O3 (a) by about 0.5 ms. The measured values are O3 (a), the first reading the
+    criterion lists; pathology-control-passive adopts tau_c, under which this outcome is the same.
+  deviations:
+  - The paper's tau method ("measured between 0-63%", Table 4) does not say whether the
+    instantaneous series-resistance drop is part of the deflection; the readings with and without it
+    are shown.
+- claim: fig2d-sag-ratio
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig2d-sag-ratio
+  measured: [0.0733, 0.0594, 0.0682, 0.0736, 0.0685, 0.0747, 0.0978]
+  notes: Under O4 (a) (given as measured) and O4 (b), and under both with the onset jump taken out
+    of the deflection, late adulthood has the highest mean (0.098, 0.121, 0.129 and 0.172; Table 1
+    0.12) and differs from infant (Dunn p = 9.4e-05, Bonferroni 0.002; with the jump taken out p =
+    3.5e-06, Bonferroni 7.3e-05); the claim holds with "early stages" read as infant, under both
+    adjustments. With early stages read as infant and early childhood, or the three groups under 13
+    years, it holds without adjustment only (early childhood Bonferroni p = 0.063, and 0.077 with
+    the jump taken out). Under O4 (c) late adulthood is not the highest mean. O4 (a) with the jump
+    taken out matches the Table 1 means best (5 of 7 within tolerance, against 4 of 7 for O4 b and
+    1 of 7 for O4 a). The measured values are O4 (a), the first reading the criterion lists;
+    sag-increase-with-age adopts O4 (a) with the jump taken out, under which this outcome is the
+    same.
+- claim: sag-increase-with-age
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:sag-increase-with-age
+  measured: [0.0867, 0.0806, 0.0919, 0.1001, 0.0967, 0.0996, 0.129]
+  notes: Under O4 (a) with the series-resistance jump taken out of the peak deflection (adopted,
+    given as measured) late adulthood has the highest mean (0.129) and the six means from early
+    childhood to late adulthood rise with one inversion (adolescence 0.100, young adulthood 0.097),
+    which the criterion allows. O4 (a) and O4 (b) with the jump taken out give the same. O4 (b)
+    as stored has two inversions (late childhood 0.0848, adolescence 0.0841, young adulthood
+    0.0806), and under O4 (c) late adulthood is not the highest. The outcome rests on the reading;
+    it was partially_reproduced under O4 (b) before the first verification round.
+  deviations:
+  - Assumption. The paper's sag ratio ("the ratio of the maximal deflection and the steady-state
+    membrane potential", Table 4) gives values near 1 if taken literally; the claims file names
+    three readings (O4), which disagree here. The deposited traces are not bridge balanced, and the
+    paper's input resistance is matched only with the onset jump subtracted (finding 1), so the
+    deflection is taken without the jump. O4 (a) read this way is adopted because its group means
+    match Table 1 best (5 of 7 within tolerance).
+- claim: aging-rin-tau-increase
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:aging-rin-tau-increase
+  notes: Under every reading input resistance is higher in middle and late adulthood than in young
+    adulthood (O2 a 128.7 and 115.0 against 106.2 MOhm; with the onset jump subtracted 87.8 and 79.7
+    against 70.0) and tau is higher in late than in young adulthood (O3 a 6.78 against 6.17 ms, O3 b
+    13.64 against 10.76 ms; the smallest difference is tau_c, 9.88 against 9.75 ms).
+- claim: figs2-2-infant-first-year
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:figs2-2-infant-first-year
+  notes: First half of the year 4 patients and 48 cells, second half 2 patients and 24 cells.
+    Resting Vm -56.3 against -69.7 mV (t-test p = 1.4e-09), input resistance 469 against 107 MOhm (p
+    = 1.8e-11), tau 31.0 against 7.0 ms (p = 3.9e-12); all readings p < 2e-07. Sag ratio does not
+    differ under O4 (a) and (b) (Mann-Whitney p = 0.086), and does under O4 (c) (p = 0.0013) and
+    with the onset jump taken out (p = 0.024).
+    Rheobase, half-width, up-stroke and amplitude differ (p < 5e-05); latency (p = 0.91) and
+    adaptation (p = 0.43 and 0.40) do not; F-I slope differs under O7 (b) only (p = 4.3e-05). With two
+    or four patients per half, these are largely differences between patients.
+- claim: fig3-suprathreshold-kruskal
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig3-suprathreshold-kruskal
+  notes: On all 457 cells (O10; every cell fires), rheobase p = 1.9e-15 (paper 8.7e-12), half-width
+    1.8e-32 to 2.2e-31 (9.6e-25), up-stroke 1.3e-10 (1.6e-12), amplitude 8.7e-17 to 1.3e-16
+    (2.2e-11). On the 308 cells with an onset jump of at most 30 MOhm all four give p <= 5.3e-07.
+    With one mean per patient, up-stroke does not differ (p = 0.39) and the other three do.
+  deviations:
+  - The 331-cell set (series resistance up to 30 MOhm) cannot be formed, as the files hold no series
+    resistance; the claim runs on all 457 cells (O10), with an estimate from the onset jump as a
+    variant.
+- claim: fig3a-rheobase
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig3a-rheobase
+  measured: [98.61, 206.43, 222.89, 286.67, 243.15, 199.29, 196.81, 2.91, 1.46]
+  notes: Adolescence has the highest mean and infant the lowest under both thresholds; infant
+    against adolescence Dunn p = 1.1e-15 (Bonferroni 2.2e-14; paper 4.15e-13), adolescence against
+    late adulthood p = 5.4e-04 (Bonferroni 0.011; paper 5.23e-04). Six of seven means and both ratios
+    are within tolerance (late childhood 222.9 against 252.8). The 308-cell variant gives the same
+    order and both tests at p < 0.001. Fast events that stay below 0 mV (dV/dt over 20 mV/ms, a rise
+    of at least 10 mV), which counting APs at 0 mV misses, occur in 37 cells (29 events in 6 infant
+    cells); counting them changes the rheobase of 24 cells, and adolescence stays highest and infant
+    lowest (ratios 3.03 and 1.47).
+  deviations:
+  - All 457 cells in place of the 331 (O10).
+- claim: fig3b-ap-half-width
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig3b-ap-half-width
+  measured: [1.682, 0.849, 0.938, 0.842, 0.757, 0.667, 0.705]
+  notes: The infant mean is the highest under every reading; all six pairs of early or late
+    childhood against an adulthood group differ (Dunn p = 2.4e-08 to 0.006; 5 of 6 with Bonferroni),
+    and all nine with infant counted as childhood. All seven means are within tolerance under O6 (a);
+    under O6 (b) two or three are not.
+  deviations:
+  - All 457 cells in place of the 331 (O10).
+- claim: fig3c-ap-upstroke
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig3c-ap-upstroke
+  measured: [297.21, 504.97, 456.05, 444.37, 449.89, 449.48, 408.64]
+  notes: The infant mean is the lowest and infant differs from all six groups (Dunn p <= 1e-05,
+    Bonferroni <= 2.8e-04). Five of seven means are within tolerance; infant (297.2 against 247.43)
+    and early childhood (505.0 against 413.68) are not. Up-stroke depends on the sampling rate, which
+    ranges from 12.5 to 200 kHz between files (means by rate 257.6 to 562.4 mV/ms). In the 308-cell
+    variant infant differs from all six unadjusted and five with Bonferroni.
+  deviations:
+  - All 457 cells in place of the 331 (O10).
+- claim: fig3d-ap-amplitude
+  outcome: reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig3d-ap-amplitude
+  measured: [70.42, 88.7, 86.99, 85.17, 88.52, 84.66, 83.38]
+  notes: Part 1. Infant has the lowest mean and differs from all six groups (Dunn, unadjusted and
+    Bonferroni); all seven means are within tolerance. Part 2. Late adulthood is lower than young
+    adulthood (83.4 against 88.5 mV, Dunn p = 4.9e-04, Bonferroni 0.010), reading (a); middle against
+    late gives p = 0.37 and young against middle p = 0.042 (Bonferroni 0.88).
+  deviations:
+  - All 457 cells in place of the 331 (O10).
+- claim: fig3f-umap-infant-separate
+  outcome: partially_reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig3f-umap-infant-separate
+  notes: In the UMAP of the eight features (main readings, 457 cells), 38 of the 72 infant cells
+    form a group whose 15 nearest neighbours are at least 80% infant, under reading (a) and all five
+    seeds; all 38 are from patients under 0.5 years (38 of the 48 such cells), from 3 of the 4
+    patients under 0.5 years. Under reading (b) 26 to 28. The other infant cells lie among the older
+    groups. The infant share of an infant cell's 15 neighbours is 0.575 to 0.609 under (a) and 0.506
+    to 0.510 under (b), against 0.158 of all cells.
+    The infant group separates in part, by its youngest patients. The outcome is the same under all
+    five seeds.
+  deviations:
+  - All 457 cells in place of the 331 (O10). The 32-feature UMAP was not run, as the paper's 32
+    features are not all defined well enough to compute.
+- claim: fig4b-fi-slope-no-difference
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig4b-fi-slope-no-difference
+  measured: [0.1636, 0.1518, 0.1397, 0.1413, 0.1516, 0.2037, 0.1754]
+  notes: On all 457 cells (O10), the set that decides, Kruskal-Wallis gives p = 0.012 under O7 (a)
+    and p = 2.1e-06 under O7 (b) (paper 0.055), so both readings find a difference. Under O7 (a) 4
+    of 7 means are within tolerance (given as measured). Variants, none of them the paper's set; on
+    the 308 cells with an onset jump of at most 30 MOhm, O7 (a) gives p = 0.078 with all seven
+    means within tolerance, and O7 (b) p = 0.004; on the 331 cells with the smallest onset jump p =
+    0.072 and 0.0034; on the 357 cells recorded with the protocol of the Methods p = 0.0019 and
+    0.0047. Under O7 (a) the outcome depends on which cells are left out, which the files cannot
+    settle.
+  deviations:
+  - All 457 cells in place of the 331 (O10). The outcome under O7 (a) reverses on the two variants
+    that leave out the cells with the largest onset jump.
+  - Assumption. All 457 cells decide the outcome. O10 has the all-cells result reported as a
+    variant and names no set that decides; the 331-cell set cannot be formed, and none of the
+    three variant sets is the paper's. Under O7 (a) the 308-cell and 331-cell variants give p >=
+    0.05.
+- claim: fig4c-first-ap-latency
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig4c-first-ap-latency
+  measured: [161.24, 123.88, 170.26, 132.68, 122.22, 136.18, 99.26]
+  notes: On all 457 cells (O10), the set that decides, Kruskal-Wallis p = 6.7e-07 (paper
+    7.67e-4), and infant against late adulthood gives the smallest p of the infant pairs (Dunn p <
+    1e-06), but the infant mean (161.2 ms, Table 2 161.26) is not the highest; late childhood is
+    170.3 ms (Table 2 115.29). Infant differs from 5 of 6 groups unadjusted and 3 with Bonferroni.
+    Six of seven means are within tolerance. Two of the three conditions hold, and the third fails
+    on one group, so the claim holds in part. The late childhood mean comes from two patients
+    recorded with 10 pA increments, 220512 (14 cells, mean 267.1 ms) and 220505 (8 cells, 179.4 ms),
+    whose onset jumps are large (mean 37.9 and 41.7 MOhm); the other five late childhood patients
+    have means of 60.9 to 116.6 ms. On each variant set (onset jump at most 30 MOhm, 308 cells; the
+    331 smallest onset jumps; the 357 cells recorded with the protocol of the Methods) the infant
+    mean is the highest and all three conditions hold. Counting fast events below 0 mV as APs
+    leaves late childhood highest (170.7 against 169.3 ms).
+  deviations:
+  - All 457 cells in place of the 331 (O10). The AP time is its threshold (dV/dt crossing), a
+    standard choice. The outcome would be reproduced on each of the three variant sets.
+  - Assumption. All 457 cells decide the outcome. O10 has the all-cells result reported as a
+    variant and names no set that decides; the 331-cell set cannot be formed, and none of the
+    three variant sets is the paper's. On each variant set all three conditions hold.
+- claim: fig4d-adaptation
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:fig4d-adaptation
+  measured: [0.0875, 0.0744, 0.0704, 0.1012, 0.1132, 0.1016, 0.1254]
+  notes: On all 457 cells (O10), the set that decides, under O8 (a) Kruskal-Wallis p = 0.011
+    (paper 0.032), the three groups under 13 years all have lower means than the four older groups
+    (reading b), and 5 of 12 younger-older Dunn pairs are significant with the older higher (1 with
+    Bonferroni; reading a). The lowest mean is late childhood (0.070), not early childhood (0.074),
+    so the criterion's second condition fails while the younger against older difference holds.
+    Under O8 (b) p = 0.14, with the three younger means still below the four older. On the 308
+    cells with an onset jump of at most 30 MOhm and the 331 with the smallest onset jump, O8 (a)
+    gives p = 0.0016 and 0.00056 with early childhood lowest (the criterion met); on the 357 cells
+    recorded with the protocol of the Methods p = 0.003 with late childhood lowest.
+  deviations:
+  - All 457 cells in place of the 331 (O10). The adaptation index is the one the claims file names
+    (O8), not a formula from the paper, which gives none.
+  - Assumption. O8 (a), the index averaged over all sweeps with at least three APs, is adopted, as
+    Table 4 states averaging for the ISI features and the claims file gives it first; under O8 (b)
+    the groups do not differ and the claim would be not reproduced.
+  - Assumption. All 457 cells decide the outcome. O10 has the all-cells result reported as a
+    variant and names no set that decides. On the 308-cell and 331-cell variants the criterion is
+    met.
+- claim: depth-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1e-soma-depth; no file holds a soma depth.
+- claim: pathology-control-passive
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:pathology-control-passive
+  notes: Under the adopted tau reading (tau_c, the 63% crossing on all hyperpolarizing steps with
+    the onset jump taken out), part 1 fails and part 2 holds. Part 1. From infancy to middle
+    adulthood, besides the allowed young adulthood tau (p = 0.010), adolescence tau is significant
+    (p = 0.029; 8 shunt against 33 tumor cells); no resting Vm, input resistance or sag ratio test
+    under any reading is significant (O2 b, which gave late childhood p = 0.032 with 2 shunt cells
+    before the first verification round, is now fitted to each sweep's deflection and gives no
+    significant test). Part 2. Tau is lower in shunt patients in young adulthood (7.46 against
+    10.54 ms, p = 0.010) and late adulthood (8.31 against 10.32 ms, p = 0.00039). Other readings;
+    under the fitted tau (tau_b, tau_b100) both parts hold; under O3 (a) and tau_a100 part 1 holds
+    and part 2 fails in young adulthood (p = 0.19 and 0.10); under tau_c100 part 1 fails
+    (adolescence p = 0.049) and part 2 holds.
+  deviations:
+  - Assumption. Tau is the time to 63% of the steady-state deflection, averaged over all
+    hyperpolarizing steps, with the series-resistance jump at the onset taken out of the deflection
+    (tau_c). This follows Table 4 ("measured between 0-63%", from all hyperpolarizing steps) and
+    the correction under which the Table 1 input resistance is matched (finding 1), and its group
+    means match Table 1 as well as any reading (5 of 7 within tolerance, as the fit on the -100 pA
+    step). Before the first verification round O3 (a), without the correction, was adopted, with
+    the same outcome.
+  - Cells of patients with procedure "other" (46 cells, 8 patients) are left out, as the criterion
+    says.
+- claim: pathology-control-active
+  outcome: not_reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:pathology-control-active
+  notes: Part 1 (a). Beyond the eight named exceptions, 5 of 41 within-group comparisons give p <
+    0.05 (early childhood up-stroke and adaptation, late childhood amplitude and latency, late
+    adulthood up-stroke), where at most 3 are allowed; reading (b), 2 of 7 pooled comparisons are
+    significant (half-width p = 9.0e-05, rheobase p = 0.013). Part 2. Of the eight named exceptions 4
+    are significant under the main readings (infant latency p = 0.016, young adulthood half-width p =
+    0.030, late adulthood F-I slope p = 0.0045 and latency p = 0.0005) and 5 under any reading (late
+    adulthood adaptation under O8 b, p = 0.039); the criterion needs six. Infant F-I slope p = 0.060,
+    infant adaptation 0.27, early childhood rheobase 0.12.
+  deviations:
+  - All 457 cells in place of the 331 (O10).
+- claim: pathology-control-morphology
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds no reconstructions (cell finding-no-morphology).
+- claim: sex-control-passive
+  outcome: not_reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:sex-control-passive
+  notes: Adolescent females have a less negative resting Vm than males (-66.75 against -68.36 mV,
+    reading a for the direction) but not significantly (t-test p = 0.33; 0.46 for the first sweep).
+    Late childhood females have a lower input resistance (90.9 against 121.7 MOhm) but not
+    significantly (Mann-Whitney p = 0.063 under O2 a, 0.091 and 0.081 under the other readings; 9
+    female and 36 male cells). Among the other comparisons, middle adulthood resting Vm (p = 0.0067)
+    and late childhood tau (p = 0.014) are significant.
+- claim: sex-control-active
+  outcome: partially_reproduced
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:sex-control-active
+  notes: Of the ten judged comparisons, 5 give p < 0.05 in the stated direction under the main
+    readings (early childhood amplitude p = 0.0099, infant latency p = 0.016, young adulthood latency
+    p = 0.044, middle adulthood latency p = 0.0014, adolescence adaptation p = 0.018), and 6 under any
+    reading (early childhood half-width on the rheobase step, p = 0.037). Not significant are
+    adolescence half-width, late adulthood amplitude, infant adaptation and middle adulthood
+    adaptation (lower in males under O8 a, p = 0.089; higher in males under O8 b, p = 0.049). Of the
+    two not judged, young adulthood up-stroke is higher in females (p = 0.0046) and infant F-I slope
+    does not differ (p = 0.060).
+  deviations:
+  - All 457 cells in place of the 331 (O10).
+- claim: sex-control-morphology
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds no reconstructions (cell finding-no-morphology).
+- claim: fig5-morphology-no-change
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 63 reconstructions are not in the dandiset; its 457 assets are all icephys files with
+    nothing in processing or analysis (cell finding-no-morphology).
+- claim: fig5h-apical-terminal-length
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The reconstructions are not in the dandiset (cell finding-no-morphology).
+- claim: fig6b-spine-density
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spine labels of the six cells are not in the dandiset (cell finding-no-morphology).
+- claim: supp2-spine-counts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The spine labels are not in the dandiset (cell finding-no-morphology).
+- claim: fig6-spine-types-older
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6b-spine-density; the spine labels are not in the dandiset.
+- claim: fig6-spine-types-infant
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6b-spine-density; the spine labels are not in the dandiset.
+- claim: figs6-1-spine-density-per-cell
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig6b-spine-density; the spine labels are not in the dandiset.
+- claim: burst-firing-fraction
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_barzo_2025.ipynb
+  output: claim:burst-firing-fraction
+  measured: 13.1
+  notes: With a burst read as a first interspike interval under 10 ms, 13.1% of the 457 cells burst
+    on some step (reading a, given as measured) and 7.7% on the first step with at least three APs
+    (reading b), both within 10 +- 5 percentage points. The fraction depends on the limit, 4.4 to
+    30.4% for limits of 5 to 20 ms under reading (a). On the 308-cell variant, 11.0% and 6.5%.
+  deviations:
+  - Assumption. The paper defines no burst and no denominator; the readings of the criterion are
+    used, with all 457 cells as the denominator (the 331 cannot be formed).
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dandiset holds no series resistance, and the traces are not bridge balanced
+    (bridge_balance is NaN and the voltage jumps by a median of 25.2 MOhm times the current at the
+    step onset). The paper's action potential and firing analyses use only the 331 cells with series
+    resistance up to 30 MOhm, a set that cannot be formed from the files. Input resistance computed
+    from the files exceeds Table 1 by about the paper's mean series resistance (106 against 70 MOhm in
+    young adulthood) and matches it within 3% once the onset jump is subtracted, with per-cell SDs
+    that then match Table 1 too, so the files also do not say how the published values were
+    corrected. No other field (bias current, capacitance compensation, the slice, experiment and
+    electrode descriptions) holds a series resistance; they are empty or the same in every file.
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-no-series-resistance
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The morphological reconstructions (63 cells), the spine labels (6 cells) and the soma
+    distances from the L1 border, on which Figures 1E, 5, 6 and their supplements rest, are not in
+    the dandiset, though the Data availability statement points to it for the source data. Every
+    asset is an icephys NWB file with nothing in processing or analysis.
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-no-morphology
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The Vm CurrentClampSeries of all 457 files have conversion 1e-12 while their values are
+    already in volts (resting values near -0.07). Applying the conversion, as an NWB reader should,
+    gives potentials of about 1e-13 V.
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-vm-conversion
+- kind: format_error
+  about: data
+  severity: minor
+  statement: In sub-140207/sub-140207_ses-1402072mg-3-2-2_icephys.nwb every other sweep (22 of 44)
+    holds a flat trace near 0.7 mV paired with the same stimulus as the sweep before it, an empty
+    channel stored as sweeps. A reader taking the sweeps as given gets duplicate steps with no
+    response.
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-flat-sweeps
+- kind: other
+  about: data
+  severity: minor
+  statement: The 457 cells come from 98 patients, where the paper gives 99 for the same 457 cells
+    (Results and Table 1); the cell counts per age group equal Table 1 exactly. All 98 patients match
+    a row of Supplementary file 1.
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-patient-count
+- kind: other
+  about: data
+  severity: minor
+  statement: The step protocol differs from the one the Methods give (800 ms steps in 20 pA
+    increments from -100 pA) in some files. Five files have 1000 ms steps, 61 use 10 pA increments,
+    and one starts at -300 pA; 37 files carry a holding current in the stimulus baseline, which no
+    metadata field states. The 10 pA increments come from 7 patients and are in 38 of the 72 infant
+    cells and 17 of the 45 late childhood cells; two late childhood patients recorded this way give
+    the longest first AP latencies of their group.
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-protocol-variants
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The subject description of five files misspells the hemisphere ("rigth parietal" in one
+    file of sub-140429, "rihtg occipital" in four files of sub-151015).
+  notebook: reproduce_barzo_2025.ipynb
+  output: finding-region-spelling
+- kind: methods_unavailable
+  about: paper
+  statement: How was the membrane time constant measured? Table 4 says "measured between 0-63%" of
+    the mean hyperpolarizing response, and the Results say it was measured on the -100 pA step. The
+    time to 63% of the steady-state deflection gives group means 6.1 to 7.0 ms after infancy, 9.1 to
+    10.3 ms with the series-resistance drop at the onset removed, and a fitted exponential 10.8 to
+    15.0 ms, against 8.5 to 10.4 ms in Table 1. The choice decides whether tau differs between shunt
+    and tumor patients in adolescence and young adulthood (pathology-control-passive). Was tau the time to 63% or a fit, on which
+    steps, and after bridge balance?
+- kind: methods_unavailable
+  about: paper
+  statement: Which formula gives the sag ratio of Table 1? "The ratio of the maximal deflection and
+    the steady-state membrane potential" gives values near 1 if taken literally; (peak - steady
+    state) / peak deflection with the series-resistance drop at the onset removed matches the Table 1
+    means best here (5 of 7), (peak - steady state) / steady-state deflection next (4 of 7). The
+    readings disagree on whether the sag rises consistently with age (sag-increase-with-age).
+- kind: methods_unavailable
+  about: paper
+  statement: Were input resistance and tau corrected for the series resistance (bridge balance in
+    the amplifier or in Fitmaster)? The deposited traces are not bridge balanced, and input
+    resistance from them matches Table 1 only after the voltage jump at the step onset is subtracted.
+- kind: methods_unavailable
+  about: paper
+  statement: How is a burst defined in "only ~10% of pyramidal cells showed burst firing at the
+    beginning of stimulation" (Discussion), and over which cells? With a first interspike interval
+    under 10 ms the fraction is 7.7 to 13.1% depending on the step, and 4.4 to 30.4% for limits of 5
+    to 20 ms.
+verifications:
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper's full text. The verifier checked the DANDI API for the blocked claims
+    and tested cell_features on a synthetic trace. It had no attempt record. Its report is
+    transcripts/barzo-2025/verifier-1-report.md.
+  results:
+  - claim: fig1b-cohort
+    agrees: false
+    outcome: blocked
+    reason: The archive holds 457 recordings from 98 patients, exactly the Table 1 per-group cell set, not the
+      498-cell, 109-patient cohort. Patients come out at 98 against 109 +- 10.9, and 5 group counts fall outside
+      tolerance. Applied strictly the criterion gives not_reproduced, but the shortfall is cells that were never
+      deposited, not a contradiction.
+    response: Changed to blocked (data_missing), for the verifier's reason; the counts are still shown in the
+      claim's cell and notes.
+  - claim: fig1s1-patient-metadata
+    agrees: false
+    outcome: blocked
+    reason: The 98 deposited patients each match a Supplementary file 1 row (98/98). Supplementary file 1 itself
+      has 64 F / 45 M. The missing 11 patients make the dandiset counts fail (F 57, parietal 15 to 16, and
+      middle adulthood has 9 shunt against 8 tumor). Problem 5, the Figure 1-figure supplement 1D region counts
+      (reading b) are never compared; parietal (15 to 16 against 19) fails under that reading too.
+    response: Changed to blocked (data_missing). The cell now compares the counts with reading (b) (parietal
+      19, occipital 13); parietal fails under it in every count.
+  - claim: fig1e-soma-depth
+    agrees: true
+    outcome: blocked
+    reason: Confirmed on the API, 457 NWB files, variableMeasured lists only CurrentClampSeries and
+      CurrentClampStimulusSeries, no relatedResource, and no sibling dandiset turns up in a search. It could not
+      check whether general/slices, experiment_description, the electrode description or bias_current carry a
+      soma depth, a break-in Vm or Rs.
+    response: Cell finding-no-morphology now prints these fields for all 457 files; each holds the same text
+      in every file (slice thickness and chamber, the protocol, the pipette) or NaN, with no depth, break-in
+      potential or series resistance.
+  - claim: table1-sample-sizes
+    agrees: true
+    outcome: reproduced
+    reason: 457 cells, 98 patients (99 +- 9.9), and all 7 Table 1 group counts exact. The 331 set, the mean Rs
+      and the Table 2 counts are untestable (O10), as the criterion allows. It asked how reliable rs_est is.
+    response: Cell finding-no-series-resistance now shows rs_est by sampling rate (means 22.4 to 28.3 MOhm
+      across rates), its mean and SD against the paper's Rs (26.85 +- 10.20 against 24.93 +- 11.18; the 331
+      smallest 21.92 +- 5.44 against 19.42 +- 6.2), and rin_c - rs_est per cell, whose group SDs match Table
+      1 (33.6 to 186.7 against 34.29 to 188.06 MOhm).
+  - claim: fig2-subthreshold-kruskal
+    agrees: true
+    outcome: reproduced
+    reason: Kruskal-Wallis p <= 3.6e-5 for every reading of all four features. Problem 6, on patient means the
+      four tests give p 0.06 to 0.13, so the significance depends on treating cells as independent; M1 fixes
+      cells as the unit, so the outcomes stand.
+    response: No change of outcome; the patient-mean tests were already shown and are in the notes.
+  - claim: fig2a-resting-vm-infant
+    agrees: true
+    outcome: partially_reproduced
+    reason: The infant mean is the least negative under every reading. Infant differs from at most 5 of 6
+      groups (vrest_mean, unadjusted); early childhood p=0.077.
+    response: No change.
+  - claim: resting-vm-shift-before-40
+    agrees: true
+    outcome: reproduced
+    reason: Infant is the least negative and young adulthood the most negative of the five groups, both within
+      tolerance, under all readings.
+    response: No change.
+  - claim: fig2b-input-resistance
+    agrees: true
+    outcome: reproduced
+    reason: Under all readings infant has the highest mean, the infant to early childhood drop is the largest,
+      and Dunn p <= 6e-5. Problem 3, rin_b fits absolute steady-state voltage against current, so baseline
+      drift between sweeps enters the slope; the minimum is -35.9 MOhm and nothing screens it out.
+    response: rin_b is now fitted to each sweep's deflection from its own baseline (minimum 18.1 MOhm). The
+      outcome is unchanged; Dunn p is now 2.5e-07 to 1.2e-06.
+  - claim: fig2c-tau
+    agrees: true
+    outcome: partially_reproduced
+    reason: Infant is highest and differs from 6/6 groups under every reading. The criterion also requires the
+      means to be within Table 1 tolerance, and no reading manages that (best 5/7). Problem 2, the traces are not
+      bridge-balanced, so O3(a) and O4 include the electrode drop; in a synthetic test with Rm 100 MOhm, Rs 25
+      MOhm and a true tau of 10 ms, tau_a returned 7.7 ms and tau_c 9.8 ms. Problem 4, the 63% crossing for
+      tau_a is found on a trailing 1 ms running mean, which adds about 0.5 ms.
+    response: The crossing is now found on a centred running mean. Outcome unchanged; with the onset jump taken
+      out on all hyperpolarizing steps (tau_c) 5 of 7 means are within tolerance, as for the fit on the -100 pA
+      step, and no reading gives 7 of 7.
+  - claim: fig2d-sag-ratio
+    agrees: true
+    outcome: reproduced
+    reason: Under sag_a or sag_b with reading (a), infant, late adulthood is highest; Dunn p=9.4e-5 unadjusted,
+      0.002 Bonferroni. Problem 2, no Rs-corrected sag was computed.
+    response: Sag ratios (a) and (b) with the onset jump taken out of the deflection were added (sag_ac,
+      sag_bc); under both late adulthood is highest and differs from infant (p = 3.5e-06). Outcome unchanged.
+  - claim: sag-increase-with-age
+    agrees: false
+    outcome: reproduced
+    reason: Passes under sag_a with exactly the one allowed inversion. Fails under sag_b (2 inversions) and sag_c
+      (late adulthood not highest). Rests on O4 (a). Problem 2, the missing bridge balance explains the low
+      sag_a values and makes the claim fragile, since it passes by exactly one allowed inversion; no Rs-corrected
+      sag was computed.
+    response: Changed to reproduced, resting on a revised assumption. With the onset jump taken out of the
+      deflection, O4 (a) matches Table 1 best (5 of 7 means within tolerance, against 4 of 7 for O4 b, which was
+      adopted before), and under it, and under O4 (b) corrected the same way, the means rise with one inversion
+      and peak in late adulthood.
+  - claim: aging-rin-tau-increase
+    agrees: true
+    outcome: reproduced
+    reason: Middle and late adulthood Rin exceed young adulthood, and late adulthood tau exceeds young adulthood,
+      under all readings.
+    response: No change; the tau values moved with the centred crossing and hold under every reading (smallest
+      difference tau_c, 9.88 against 9.75 ms).
+  - claim: figs2-2-infant-first-year
+    agrees: true
+    outcome: reproduced
+    reason: Resting Vm, Rin and tau all p < 2e-7 between the first and second half-year. The split is only 4
+      against 2 patients.
+    response: No change.
+  - claim: fig3-suprathreshold-kruskal
+    agrees: true
+    outcome: reproduced
+    reason: All four features p < 1e-6, on the O10 set and on the rs_est <= 30 variant. Problem 6, on patient
+      means up-stroke gives 0.39.
+    response: No change.
+  - claim: fig3a-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: Adolescence is highest and infant lowest. Dunn p 1e-15 and 5.4e-4 (Bonferroni 0.011). Ratios 2.91
+      and 1.46, both within tolerance. It could not check whether counting spikes at 0 mV misses small immature
+      APs (infant AP amplitudes go down to 22 mV), which would push rheobase and latency up.
+    response: Fast events that stay below 0 mV are now counted per cell and group; they occur in 37 cells (6
+      infant cells, 29 events), and counting them as APs keeps adolescence highest and infant lowest (ratios
+      3.03 and 1.47). Outcome unchanged.
+  - claim: fig3b-ap-half-width
+    agrees: true
+    outcome: reproduced
+    reason: Infant is highest; 6/6 childhood against adulthood pairs significant under reading (a).
+    response: No change.
+  - claim: fig3c-ap-upstroke
+    agrees: true
+    outcome: reproduced
+    reason: Infant is lowest and differs from 6/6 groups under both O9 readings. The infant mean (297) is outside
+      tolerance, which the criterion does not judge.
+    response: No change.
+  - claim: fig3d-ap-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: Part 1, infant lowest, 6/6 pairs. Part 2(a), young against late adulthood p=4.9e-4, older group
+      lower.
+    response: No change.
+  - claim: fig3f-umap-infant-separate
+    agrees: true
+    outcome: partially_reproduced
+    reason: In reading (a), 38 of 72 infant cells form a separate island in every seed, and all 38 come from
+      patients under 0.5 y. The other 34 infant cells sit among the older groups. Problem 7, the UMAP runs on
+      457 cells, not 331, and the separated cluster comes entirely from the patients under 0.5 y.
+    response: No change of outcome. The cell now prints the number of patients of the separated cells (3 of the
+      4 patients under 0.5 years), and the notes say the UMAP runs on 457 cells.
+  - claim: fig4b-fi-slope-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: On the O10 set p=0.012 under O7a and 2e-6 under O7b. On the rs_est <= 30 variant, O7a gives p=0.078
+      with all 7 means in tolerance; the outcome rests on the cell set. Problem 1, the outcomes of fig4b, fig4c
+      and fig4d reverse between the O10 set and the rs_est <= 30 variant, and the notebook never says which set
+      decides; the variant is not the paper's set either.
+    response: The notebook now says that all cells (O10) decide, an assumption of this attempt, and shows three
+      variants (onset jump at most 30 MOhm, the 331 smallest onset jumps, the Methods protocol only); under O7
+      (a) two of them give p >= 0.05. The deviation says the outcome reverses there. Outcome unchanged.
+  - claim: fig4c-first-ap-latency
+    agrees: false
+    outcome: not_reproduced
+    reason: On the O10 set late childhood (170 ms) is above infant (161 ms), so "infant highest" fails.
+      Kruskal-Wallis and infant against late adulthood both hold. On the variant all three conditions hold;
+      the outcome rests on the cell set. It asked what drives the 170 ms late childhood latency.
+    response: Kept partially_reproduced, and the disagreement is recorded. Two of the three conditions hold on
+      the deciding set, infant differs from 5 of 6 groups, and the condition that fails does so on one group,
+      whose mean the notebook now traces to two patients recorded with 10 pA increments and large onset jumps
+      (220512, 14 cells, mean 267.1 ms; 220505, 8 cells, 179.4 ms); on each of the three variant sets all three
+      conditions hold. The claim holds in part, which is what partially_reproduced records.
+  - claim: fig4d-adaptation
+    agrees: false
+    outcome: not_reproduced
+    reason: O10 set, under O8a p=0.011 but late childhood has the lowest mean; under O8b p=0.14. The variant with
+      O8a meets the criterion (p=0.0016, early childhood lowest); the outcome rests on the cell set.
+    response: Kept partially_reproduced, and the disagreement is recorded. Under O8 (a), now marked as an
+      assumption, the groups differ (p = 0.011) and the three younger groups are all below the four older ones,
+      the first part of the statement; the lowest group is late childhood (0.070) where the claim names early
+      childhood (0.074). On the two variants that leave out the largest onset jumps the criterion is met.
+  - claim: depth-control
+    agrees: true
+    outcome: blocked
+    reason: No soma depth in the archive.
+    response: No change.
+  - claim: pathology-control-passive
+    agrees: false
+    outcome: reproduced
+    reason: With tau_b, no infancy to middle adulthood test is significant apart from the allowed young adulthood
+      tau, and shunt tau is lower in young (p=0.007) and late (p=0.0009) adulthood. Under tau_a only part 1 holds
+      (young adulthood p=0.197). Rests on O3 (b). Problem 8, late childhood has only 2 shunt cells, yet the
+      rin_b test there gives p=0.032; under O2(b), part 1 would fail on that test alone.
+    response: Kept partially_reproduced on a revised assumption, and the disagreement is recorded. Following
+      problem 2, tau without the onset jump is adopted in place of O3 (a), on all hyperpolarizing steps as Table
+      4 says (tau_c); it matches Table 1 as well as any reading (5 of 7). Under it part 2 holds and part 1 fails
+      (adolescence p = 0.029). The fitted readings would make the claim reproduced; the fit is not the "0-63%"
+      method Table 4 names. rin_b, now fitted to each sweep's deflection, gives no significant test (problem 8).
+  - claim: pathology-control-active
+    agrees: true
+    outcome: not_reproduced
+    reason: Part 1, 5 of 41 extra within-group tests significant, against at most 3 allowed. Part 2, 4/8 named
+      exceptions hold (5/8 under any reading), against at least 6 required.
+    response: No change.
+  - claim: pathology-control-morphology
+    agrees: true
+    outcome: blocked
+    reason: No reconstructions in the archive.
+    response: No change.
+  - claim: sex-control-passive
+    agrees: true
+    outcome: not_reproduced
+    reason: Adolescence resting Vm t-test p=0.33; late childhood Rin p=0.063.
+    response: No change; the rin_b p-value moved to 0.091 with the deflection fit.
+  - claim: sex-control-active
+    agrees: true
+    outcome: partially_reproduced
+    reason: 5/10 hold on the main readings, 6/10 under any reading; the partial band is 4 to 7.
+    response: No change.
+  - claim: sex-control-morphology
+    agrees: true
+    outcome: blocked
+    reason: No reconstructions.
+    response: No change.
+  - claim: fig5-morphology-no-change
+    agrees: true
+    outcome: blocked
+    reason: No reconstructions.
+    response: No change.
+  - claim: fig5h-apical-terminal-length
+    agrees: true
+    outcome: blocked
+    reason: No reconstructions.
+    response: No change.
+  - claim: fig6b-spine-density
+    agrees: true
+    outcome: blocked
+    reason: No spine labels.
+    response: No change.
+  - claim: supp2-spine-counts
+    agrees: true
+    outcome: blocked
+    reason: No spine labels.
+    response: No change.
+  - claim: fig6-spine-types-older
+    agrees: true
+    outcome: blocked
+    reason: No spine labels.
+    response: No change.
+  - claim: fig6-spine-types-infant
+    agrees: true
+    outcome: blocked
+    reason: No spine labels.
+    response: No change.
+  - claim: figs6-1-spine-density-per-cell
+    agrees: true
+    outcome: blocked
+    reason: No spine labels.
+    response: No change.
+  - claim: burst-firing-fraction
+    agrees: true
+    outcome: reproduced
+    reason: First ISI under 10 ms, 13.1% under reading (a) and 7.7% under reading (b), both within 10 +- 5. The
+      burst definition is the claims file's, not the paper's. Rests on an assumption.
+    response: No change.
+- date: '2026-12-14'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full second executed notebook, the helper module, the claims file and the attempt record, with the
+    paper's full text. Its report is transcripts/barzo-2025/verifier-2-report.md. It agreed with every outcome and
+    rated no finding critical, as the record rates none. Beyond the claims, it found that the Summary understated
+    the protocol variants ("a few files use 10 pA increments or 1000 ms steps", where cell 16 shows 61 of 457 files
+    with 10 pA steps, 38 of the 72 infant cells, and 37 with a holding current); the Summary now gives these counts.
+  results:
+  - claim: fig1b-cohort
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23. The fig1b-cohort criterion itself expects
+      a dandiset that holds only the analysed recordings.
+    response: No change.
+  - claim: fig1s1-patient-metadata
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig1e-soma-depth
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: table1-sample-sizes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. The round-1 response quotes the per-cell SDs as 36.6 to 186.7 against
+      37.5 to 188.06 MOhm; cell 12 gives 33.6 to 186.7 against 34.29 to 188.06.
+    response: Corrected the range in the round-1 response. Outcome unchanged.
+  - claim: fig2-subthreshold-kruskal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig2a-resting-vm-infant
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: resting-vm-shift-before-40
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig2b-input-resistance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. The notes give the per-cell SDs as 36.6 to 186.7 against 37.5 to
+      188.06 MOhm; cell 12 gives a late childhood SD of 33.6 (Table 1 34.29), so the ranges are 33.6 to 186.7 against
+      34.29 to 188.06. The SDs still match; only the quoted range is wrong.
+    response: Corrected the range in the notes and in the round-1 response to table1-sample-sizes to 33.6 to 186.7
+      against 34.29 to 188.06 MOhm. Outcome unchanged.
+  - claim: fig2c-tau
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes. Adopted readings differ between claims without changing any outcome;
+      fig2c reports tau_a while pathology-control-passive adopts tau_c.
+    response: The notes now say that the measured values are O3 (a), the first reading the criterion lists (protocol
+      step 5, measured), that pathology-control-passive adopts tau_c, and that the outcome is the same under tau_c.
+      Outcome unchanged.
+  - claim: fig2d-sag-ratio
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. Adopted readings differ between claims without changing any outcome;
+      fig2d reports sag_a as measured while sag-increase adopts sag_ac.
+    response: The notes now say that the measured values are O4 (a), the first reading the criterion lists, that
+      sag-increase-with-age adopts O4 (a) with the onset jump taken out, and that the outcome is the same under
+      it. Outcome unchanged.
+  - claim: sag-increase-with-age
+    agrees: true
+    outcome: reproduced
+    reason: The assumption is stated and reasonable. The claim also passes under O4 (a) as stored and under sag_bc,
+      and fails under sag_b and sag_c (cell 48).
+    response: No change.
+  - claim: aging-rin-tau-increase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: figs2-2-infant-first-year
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3-suprathreshold-kruskal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3a-rheobase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes. The Summary's "resting potential, half-width, amplitude, rheobase
+      and latency means agree closely with Tables 1 and 2" is not supported; late childhood rheobase 222.9 against
+      252.8 pA is outside tolerance (cell 60), and late childhood latency is 170.3 against 115.29 ms (cell 78).
+    response: The Summary now says resting potential, half-width and amplitude means are within 10% in all seven
+      groups and rheobase and latency in six of seven, naming the two late childhood values. Outcome unchanged.
+  - claim: fig3b-ap-half-width
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3c-ap-upstroke
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3d-ap-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig3f-umap-infant-separate
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: fig4b-fi-slope-no-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Not marked assumed, yet the outcome depends on letting all 457 cells decide. That choice is the author''s:
+      O10 says the all-cells result is reported "as a variant". On the variants, fig4b under O7 (a) reverses to
+      p >= 0.05 on two of three sets (cell 75). The note states the reversal; the assumed flag should be set too.
+      The fig4b response "all cells (O10) decide, as the claims file provides" is not supported, as O10 calls the
+      all-cells result a variant.'
+    response: 'Set assumed: true and added a deviation stating the assumption that all 457 cells decide, which O10
+      does not provide. The notebook says so above the claim sections and in the conclusion; the round-1 response
+      now calls it an assumption of this attempt. Outcome unchanged.'
+  - claim: fig4c-first-ap-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 I said not reproduced. I now accept partial. The criterion has no partial band, and two of
+      its three conditions hold on the deciding set (cell 78). The condition that fails, "infant highest", fails
+      on one group, whose mean comes from two patients recorded with 10 pA steps and large onset jumps. All three
+      conditions hold on each of the three variant sets. The outcome depends on letting all 457 cells decide, which
+      is the author's choice (O10 reports it as a variant); the assumed flag should be set.
+    response: 'Set assumed: true and added a deviation stating the assumption that all 457 cells decide. The notebook
+      marks the conclusion as resting on it and the README and summary tables say so. Outcome unchanged.'
+  - claim: fig4d-adaptation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Stated and reasonable (assumed on O8 a). Under O8 (b), p = 0.14 (cell 81).
+    response: Added the cell-set assumption to the deviations, as for fig4b and fig4c. Outcome unchanged.
+  - claim: depth-control
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: pathology-control-passive
+    agrees: true
+    outcome: partially_reproduced
+    reason: In round 1 I said reproduced under O3 (b). I now accept partial. Table 4's "0-63%" points to a crossing
+      reading, and all four crossing readings (tau_a, tau_a100, tau_c, tau_c100) give partial; only the fitted readings
+      give reproduced (cell 84). The assumption is stated. tau_c is a correction made in this attempt, not a claims-file
+      reading, and the record says so. Cell 85 says tau_c "matches the Table 1 means best (5 of 7)", but tau_b100
+      also gives 5 of 7 (cell 42), so it is a tie.
+    response: Cell 85 now says tau_c ties with the fit on the -100 pA step (tau_b100) for the closest match (5 of
+      7 each), and the README says the same of tau. The record's deviation already said "as well as any reading".
+      Outcome unchanged.
+  - claim: pathology-control-active
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: pathology-control-morphology
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: sex-control-passive
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: sex-control-active
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 37 stated outcomes.
+    response: No change.
+  - claim: sex-control-morphology
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig5-morphology-no-change
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig5h-apical-terminal-length
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig6b-spine-density
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: supp2-spine-counts
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig6-spine-types-older
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: fig6-spine-types-infant
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: figs6-1-spine-density-per-cell
+    agrees: true
+    outcome: blocked
+    reason: All blocked outcomes are justified by cells 15, 20 and 23.
+    response: No change.
+  - claim: burst-firing-fraction
+    agrees: true
+    outcome: reproduced
+    reason: Stated and reasonable. Both readings fall within 10 +- 5 % (cell 96).
+    response: No change.
+  findings: []
+reconciliation:
+  earlier: barzo-2025-01
+  date: '2026-12-14'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same missing series resistance (bridge_balance NaN, the 331-cell set
+      cannot be formed) and finding 2 the missing soma distances, 63 reconstructions and spine labels.
+      The missing break-in potential is in the deviations of fig2-subthreshold-kruskal, and the holding
+      current found in 37 stimulus baselines is in finding 6.
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same conversion of 1e-12 on the Vm CurrentClampSeries of all 457 files,
+      whose values are already in volts.
+  - finding: 3
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same misspellings, "rigth parietal" (sub-140429) and "rihtg occipital"
+      (sub-151015), in five files.
+  - finding: 4
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same protocol variants, 61 files with 10 pA increments from 7 patients
+      (38 infant cells), one starting at -300 pA and five with 1000 ms steps.
+  - finding: 5
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same 98 patients for the 457 cells, against 99 in the Results and
+      Table 1.
+  - finding: 6
+    status: still_present
+    now: 9
+    note: Findings 9, 8, 10 and 11 ask the earlier questions 1 (sag formula), 2 (tau), 3 (input
+      resistance and series resistance correction) and 6 (burst definition) again. The questions on
+      AP threshold, F-I slope steps, adaptation formula, Dunn adjustment and the cells of the F-I
+      slope test are not asked again, and the paper, which has not changed, still does not answer them.
+  outcomes:
+  - claim: fig1b-cohort
+    earlier: partially_reproduced
+    cause: label
+    note: Both attempts count the same 98 patients and 457 cells with the same per-group values. The
+      earlier attempt applied the tolerances and called 8 of 16 values within tolerance a partial
+      result; this attempt recorded the claim as blocked (data_missing) because the 41 cells and 11
+      patients the claim counts were not deposited, as its first verifier proposed.
+    supports: blocked
+    confidence: medium
+  - claim: fig1s1-patient-metadata
+    earlier: partially_reproduced
+    cause: label
+    note: The counts are the same (57 female, 41 male; frontal 39, temporal 34, parietal 16, occipital
+      13 with mixed regions counted under each lobe; middle adulthood 8 tumor against 9 shunt). The
+      earlier attempt judged them against the 109-patient numbers; this attempt matched all 98
+      patients to rows of Supplementary file 1 and recorded the claim as blocked (data_missing),
+      since the shortfall comes from the 11 patients not deposited.
+    supports: blocked
+    confidence: medium
+  - claim: sag-increase-with-age
+    earlier: partially_reproduced
+    cause: reading
+    note: Both attempts compute the same O4 (b) means with two inversions (0.0848, 0.0841, 0.0806) and
+      the same O4 (a) means with one. The earlier attempt adopted O4 (b), which fails the criterion;
+      this attempt adopted O4 (a) with the series-resistance jump at the step onset taken out of the
+      peak deflection (means 0.0806 to 0.129, one inversion), which meets it.
+    choice: Which sag ratio formula the paper used and whether the deflection excludes the uncompensated
+      series-resistance jump; the earlier attempt chose (peak - steady state) / steady-state
+      deflection on the raw trace, this attempt (peak - steady state) / peak deflection with the
+      onset jump removed.
+    confidence: high
+  - claim: fig3f-umap-infant-separate
+    earlier: reproduced
+    cause: label
+    note: Both find that 38 of the 72 infant cells, all from patients under 0.5 years, form a group
+      apart under reading (a) at every seed, with the other infant cells among the older groups
+      (infant share of neighbours 0.567 to 0.582 earlier, 0.575 to 0.609 here). The earlier attempt
+      took this as infant cells occupying a separate region; this attempt took the separation of
+      about half the group as a partial result.
+    confidence: high
+  - claim: fig4c-first-ap-latency
+    earlier: not_reproduced
+    cause: label
+    note: The group means are identical (infant 161.24 ms, late childhood 170.26 ms), as are the
+      Kruskal-Wallis p of 6.7e-7 and the smallest infant p against late adulthood. The criterion
+      fails on the infant mean not being the highest; the earlier attempt recorded not_reproduced and
+      this attempt partially_reproduced, since two of the three conditions hold.
+    confidence: high

@@ -1,0 +1,32 @@
+**A. Outcomes** (the claims file lists 18 claims; 5 were tested on the dandiset, 13 are blocked)
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| floeder-subjects-sessions | reproduced | Cell 18: 18 mice have photometry and events, each has 16 to 24 sessions, and both classes occur in every mouse. The class medians match neither of the paper's sets under one definition. Cue to next cue is 16.5 s short and 54.1 s long; reward to next cue is 7.5 s and 45.2 s. The Results' "~8 / ~55" and the Methods' "~15 / ~45" each mix the two definitions. |
+| fig4a-lick-short-above-long | reproduced | Cell 20: short 2.39 vs long 1.60 licks/s, short higher in 16 of 18 mice, t(17) = 4.15, p = 0.00067 (reading a) and 0.00068 (reading b). |
+| fig4b-long-iti-dip-below-baseline | partially_reproduced | Cell 22: the long-ITI tonic measure is below zero in all 8 readings, 18 of 18 mice each time, t from −11.4 to −13.2, p < 1e-8. Cell 23: the short-ITI last bin is below zero in all 4 readings (mean −0.0056 to −0.0067, at most 1 of 18 mice above zero), so the short-ITI part fails. |
+| fig4d-dip-deepens-with-training | partially_reproduced | Cell 25: the slope is negative in 16 of 16 fits, with p < 0.05 in 8 of them (best p = 0.0076). No fit reaches p < 0.001. Pooled r is −0.11 to −0.15 everywhere. Within-subject r lands in tolerance (−0.283) only in fits where the slope's p = 0.64. |
+| fig4c-lick-rate-rises-with-training | reproduced | Cell 28, long sessions with session number among all sessions: slope +0.103, p = 1.2e-5, pooled r = 0.648, within 0.65 ± 0.065. With session number among long sessions only: r = 0.646. Using all sessions gives r = 0.536, out of tolerance, but one reading is enough. |
+| krausz-included-observations, fig2a, fig2b, fig2c, fig2d, fig2e, fig2f, fig2gh, fig3, fig3cd, fig5bc, fig5d (12 claims) | blocked (other: data hosted elsewhere and not downloadable from a script) | The claims file marks these `data: elsewhere` on Mendeley. I confirmed the DANDI API lists only 27 mouse subjects (FP, VR-FP, dLight-ramp2) and no rat or hex-level data. I also re-checked Mendeley: the file list answers 200, but a HEAD request on `hexLevelDf.csv.zip` returns 403 with a Cloudflare challenge, as in cell 30. No part can be tested from 001552. |
+| figs2-no-velocity-coupling-without-goal | blocked (methods_underspecified) | The supplement that holds the method was not available, and the data are Brown et al. (2026), which are not in 001552 (subject list confirmed). No part can be tested. |
+
+The paper states no chance levels for any selection, so there was nothing to compare.
+
+**B. Problems**
+
+1. [does not affect a conclusion, but weakens fig4b] `dff` and the claims file's reading "baseline = ΔF/F of zero". Both formulas reference ΔF/F to the whole-session fit or mean, so a session's ΔF/F averages to about 0. If cue and reward responses are positive, the late ITI lands below zero almost by construction. Cell 23 supports this: the short-ITI late trace (−0.005 to −0.010) is more negative than the long-ITI measure (−0.0045). So the long-ITI "dip" passes the criterion but is weak evidence of a dip below a meaningful baseline. This is a weakness of the claims file's reading, not a coding error.
+2. [does not affect a conclusion] Claims file, floeder-subjects-sessions. The statement says sessions alternate "across days", but cell 16 shows blocks: 8 long, 8 short, then 8 long in the ramp2 mice. The criterion only asks that both classes occur, so the outcome stands, but the claims file did not test the alternation it states.
+3. [could affect fig4d] Cell 26: the training trend comes entirely from the dLight-ramp2 group. FP alone gives p = 0.88. The ramp2 mice alone give slope p = 0.0005 with pooled r = −0.315, which is within tolerance and would meet the full criterion. The paper says n = 18, so a ramp2-only analysis is not a reading the claims file allows. It suggests, though, that the paper's selection or session numbering may differ from all the readings run here.
+4. [does not affect a conclusion] Cell 5 and `dff`: a few sessions end with about 23 s of light-off values near 0. These stay in the session-wide regression (reading a) and in the session means (reading b), where they can have high leverage on the fit. They lie outside every analysis window, but they still change ΔF/F inside the windows. The notebook neither counts these sessions nor tests their effect. With 18/18 mice below zero, fig4b would not change; fig4d's marginal p-values might.
+5. [does not affect a conclusion] Cell 8: 60 of 358 sessions do not peak at shift 0 or +9 s on the aligned clock, and they are not examined. Alignment otherwise looks sound: every cue is matched, the residual is about 2.6 ms, and the ttl2 pulses last 8.00 s.
+6. [does not affect a conclusion] Cell 13: two different ramp2-F4 recordings share one start time, and both are kept without a check that their day labels are right. This could shift session numbering by one in that mouse.
+7. [does not affect a conclusion] `lme_trend`: the FP-only fit under reading aba did not converge (cell 26). It is a side analysis. All fits behind the claim outcomes converged.
+
+I tested the helper functions on synthetic inputs: `trial_table`, `lick_rates` (window [5, 8) s), `reward_locked_bins`, `tonic_measure` (both ITI readings give the hand-computed values −0.0100 and −0.00845), `last_bin`, `dff` and `align` (exact recovery, including with one TTL edge missing and the rate 0.2% off). All behaved correctly. Every number traces back to the loaded data, and no training/test leakage applies.
+
+**C. What I could not check**
+
+- **Effect of the light-off samples:** I could not quantify it. A count of the affected sessions, and the tonic measure recomputed with those samples excluded from the fit, would have settled it.
+- **Size of the fig4b dip:** I could not judge it against anything but the session-referenced zero. A long-ITI reward-locked mean trace like the short-ITI one in cell 23, plus the per-session mean ΔF/F inside versus outside the cue and reward windows, would have shown how much of the dip comes from normalisation.
+- **Why fig4d's p and r miss:** the notebook does not show it. A trial-level mixed model, the ramp2-only fit under all readings, and session numbering by recording date would have tested whether another plausible selection gives the paper's r = −0.29 at p < 0.001.
+- **The 60 sessions not peaking at 0 or +9 s:** a list of them with their cue-response curves would have let me confirm their alignment.

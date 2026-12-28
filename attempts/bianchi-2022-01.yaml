@@ -1,0 +1,599 @@
+schema_version: 3
+id: bianchi-2022-01
+datasets:
+- archive: ebrains
+  id: VAV5-BXU
+  version: v1
+  doi: 10.25493/VAV5-BXU
+  relation: primary
+paper: doi:10.1016/j.bpj.2022.01.002
+date: 2026-12-17
+entry: bianchi-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50099567496
+inputs:
+- what: The NEURON model of laboratory 1 cell 203030003_R (mechanisms, cell.hoc, fig5_Lab1_main.hoc.hoc, ttt.ses,
+    morphology fx_CA1_8.CNG.swc) and its seven experimental traces at 0.05 to 0.35 nA (20303003_R_HM_<nA>.txt), from
+    ModelDB 266900 version 18, read from ModelDB's GitHub mirror. The claims file names ModelDB 266900 as the paper's
+    model deposit; its files at this commit are identical to ModelDB's version 18 download except desktop.ini.
+  source: https://github.com/ModelDBRepository/266900 at commit 259055e0059ebe9d2a51c3f7d63edbcac3b35bf1
+outcomes:
+- claim: lab2-recordings
+  outcome: reproduced
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:lab2-recordings
+  measured:
+  - 7
+  - 350
+  - 159.2
+  - -68.0
+  notes: 7 cells, 35 files of 10 sweeps, 350 traces, 0 to 450 pA in 50 pA steps, 500 ms. Under reading (a) of n = 35
+    (the 35 sweep series) the input resistance from the 50 pA step is 159.2 +/- 28.6 MOhm (17.6 above 141.6, within
+    25.95) and the uncorrected resting potential -68.00 +/- 4.28 mV (0.60 from -67.4). The 7 cell means give the same
+    means. The slope reading of input resistance gives 191.4 MOhm, outside tolerance; the corrected resting potential,
+    -78.00 mV, is far from -67.4, so the Methods' value is uncorrected, as the data descriptor says. The series' resting
+    values span -75.5 to -60.2 mV, 1.5 mV below the stated -74 mV and 1.8 mV above the stated -62 mV; the cell means
+    span -75.2 to -60.8 mV, 1.2 mV beyond at each end.
+    Animal 170518 cells average 143.4 MOhm and -68.7 mV, animal 170529 cells 180.2 MOhm and -67.1 mV. The spike count
+    grows with the sweep index in 34 of 35 files; in 170529_3e.ABF it falls from 21 to 20 at the last sweep.
+  deviations:
+  - No current is recorded in the files; sweep k is taken as k times 50 pA from the Methods ("0-450 pA (50-pA
+    increments ...)", Materials and methods, Laboratory 2). The response grows with the sweep index in every file.
+  - Whether the 35 of "n = 35" are the 7 cells' 35 sweep series or 35 cells is not stated; both readings are shown
+    and give the same means.
+- claim: fig1-dbl-increases-with-current
+  outcome: reproduced
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:fig1-dbl-increases-with-current
+  notes: Under every combination of the readings (minima a and b, repeats averaged or per trace, highest against
+    lowest current or Spearman) all 7 cells show a rising DBL. The smallest rise from the lowest to the highest current
+    with a DBL is 9.9 mV (cell 170518_2); Spearman correlations are 1.0 with repeats averaged and at least 0.926 per
+    trace. The cells' highest DBL spans -44.8 to -22.4 mV (corrected), always at 450 pA. Both animals' cells agree. With
+    eFEL's default spike detection the DBL rises in all 7 cells (9.9 to 23.1 mV). Laboratory 2 only; the paper's
+    statement covers 39 cells.
+  deviations:
+  - Spikes are the peaks within the step with a prominence of at least 20 mV (eFEL's min_spike_height default). The
+    claims file's standard choice, eFEL's -20 mV crossing, fails in cell 170529_2, whose DBL rises above -20 mV (up to
+    130 detected peaks in a trace of 24 spikes); it is shown as a variant and gives the same outcome.
+  - The 32 laboratory 1 cells are not public; only the 7 laboratory 2 cells are tested.
+- claim: fig2a-dbl-up-to-60mv
+  outcome: reproduced
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:fig2a-dbl-up-to-60mv
+  measured: 57.14
+  notes: The largest DBL depolarization from the resting potential, repeats averaged, is 57.14 mV (cell 170529_2 at
+    450 pA, minima reading a; 57.25 mV under reading b), within 6 mV of 60. The largest single trace gives 64.57 mV, and
+    eFEL's default spike detection gives 56.08 mV. At 450 pA the cells' DBL spans 22.4 mV, above the 20 mV chosen for
+    "wide". All 7 cells exceed the Discussion's 30 mV (31.8 to 57.1 mV). The events of cell 170529_2 at 400 and 450 pA,
+    where its DBL nears -22 mV, are full APs, peaking at 17.2 to 26.7 mV and rising 36.9 to 56.7 mV above the trough
+    before them. One AP of 170518_3a at 400 pA has a split peak and is counted twice, raising that trace's DBL by 2.9
+    mV; it is the only spike less than 20 mV above its trough, and not in the cell that gives the maximum. The paper's
+    figure pools both laboratories.
+  deviations:
+  - Laboratory 2 only; the paper's maximum may come from a laboratory 1 cell.
+- claim: fig1-ap-amplitude-unchanged
+  outcome: reproduced
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:fig1-ap-amplitude-unchanged
+  notes: Mann-Whitney, two-sided, traces. (a) eFEL peak_voltage of the first AP, medians 22.01 mV at 150 pA (29
+    traces) and 24.48 mV at 400 pA (35), p = 0.080; (b) eFEL AP_amplitude, 66.87 and 66.58 mV (29 and 32), p = 0.629.
+    Cell means p = 0.534 and 1.000. The median DBL of the same traces rises from -51.3 to -38.5 mV. Six traces at 150 pA
+    have no AP and three at 400 pA no eFEL AP_amplitude, all three of cell 170529_2 (repeats c, d and e); the amplitude
+    from the onset found here keeps all 35 traces at 400 pA and gives p = 0.882. The peak voltage leans upward (+2.47
+    mV; p = 0.051 within the animal 170529). Tests on traces treat the five repeats of a cell as independent, as the
+    criterion asks; the tests on cell means agree.
+  deviations:
+  - Laboratory 2 only; the paper does not say whether its test pooled both laboratories.
+- claim: fig2a-labs-differ
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the 32 laboratory 1 cells. The dataset holds the laboratory 2 experiments only, as its description says,
+    and the paper deposits laboratory 1 recordings nowhere except seven traces of cell 203030003_R in ModelDB 266900.
+    No EBRAINS dataset of laboratory 1 is listed for the paper (papers/datasets/bianchi-2022.yaml).
+- claim: fig2b-threshold-increases-with-current
+  outcome: reproduced
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:fig2b-threshold-increases-with-current
+  notes: Under both derivative thresholds (10 and 20 mV/ms) and both repeat readings all 7 cells have a higher mean
+    spike threshold at 450 pA than at their lowest current with spikes, by 9.6 to 24.9 mV (10 mV/ms, repeats averaged).
+    The per-cell Spearman correlation between DBL and threshold over currents is 1.0 in every cell. eFEL's
+    AP_begin_voltage used directly, on the 219 of 244 traces where its detection finds the same spikes, gives a rise in
+    all 7 cells (9.2 to 19.5 mV), and eFEL with a 20 mV/ms derivative threshold, on 217 traces, also gives a rise in
+    all 7 (9.0 to 20.8 mV). AP onsets were not found for 1 (10 mV/ms) and 9 (20 mV/ms) of the APs.
+  deviations:
+  - The threshold is computed with eFEL's AP_begin_voltage rule (first crossing of the derivative threshold over 3
+    samples after the previous trough), on the spikes found by prominence, because eFEL's own detection fails in cell
+    170529_2. The first AP's onset matches eFEL's within 2.34 mV in all 244 traces with spikes at 10 mV/ms; at 20
+    mV/ms, against eFEL with DerivativeThreshold 20, the median difference is 0 and the largest 3.97 mV (lower here
+    in the 49 traces that differ by more than 1 mV). eFEL version 5.7.34. The paper used the
+    EBRAINS eFEL-based tool (Figure 2B legend), whose settings it does not give.
+  - Laboratory 2 only.
+- claim: fig3a-threshold-shift-10mv
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the 0.4 nA trace of laboratory 1 cell 203030003_R. ModelDB 266900 holds this cell's traces at 0.05 to
+    0.35 nA only, and the dataset holds laboratory 2 only.
+- claim: fig3bc-conventional-model-depolarization-block
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The reduced Na, KDR and KA model of Figure 3 is not in ModelDB 266900, the paper's only model deposit, and the
+    paper gives no conductances for it ("adjusted to qualitatively reproduce the first AP"). Building one would be a
+    model of this attempt's own, not the paper's. The deposit's file list and a search of its code, printed in
+    model_bianchi_2022.ipynb, show no model but that of cell 203030003_R, and no synaptic or persistent Na+ mechanism.
+- claim: fig4a-shift-11mv-initial-dbl
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The conventional and +11 mV shifted models of Figure 4A are not in ModelDB 266900. The deposited model has the
+    dynamic shift built into every mechanism; switching it off would give one reading of a conventional model, not the
+    one the paper ran, whose parameters it does not give.
+- claim: fig4b-nap-increases-excitability
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The persistent Na+ model is described in Document S1, section 2, but is not in ModelDB 266900, and the paper
+    gives no conductance or distribution for it.
+- claim: fig5-dynamic-model-fits-two-cells
+  outcome: partially_reproduced
+  assumed: true
+  notebook: model_bianchi_2022.ipynb
+  output: claim:fig5-dynamic-model-fits-two-cells
+  notes: For cell 203030003_R the deposited model's DBL is within 2.45 mV of the experiment at all 6 currents with a
+    DBL (2.56 mV under the qt = 1 reading), but it fires 2 more spikes than the experiment at 0.3 and 0.35 nA (25
+    against 23, 27 against 25), so spike counts are within one spike at 5 of 7 currents. The criterion holds for the
+    DBL and not for the counts. Filtering changes no count. The model's Table 1 parameters match the paper's. Cell
+    170518_4e has no deposited model and is not tested. The model as deposited gives NaN (see the finding on can2.mod);
+    which value of qt the authors' runs used is a question for them.
+  deviations:
+  - can2.mod's unassigned qt is set as q10^((celsius-25)/10), as in the model's other Ca2+ channels, and to 1 as a
+    second reading; both give the same counts and DBL within 0.11 mV. This is an assumption, as the deposited model
+    cannot be run as it is.
+  - Model traces are resampled at 10 kHz and filtered at 2 kHz as the Figure 5 legend says, with a 4-pole Bessel filter
+    (a standard choice); the unfiltered traces give the same result.
+  - The step lasts 400 ms, as ttt.ses sets it and the laboratory 1 Methods state; the main hoc file sets 500 ms and loads
+    ttt.ses last, which sets 400 ms (model notebook, the ModelDB file list cell prints both lines).
+- claim: fig6-dbl-deviation-few-mv
+  outcome: reproduced
+  assumed: true
+  notebook: model_bianchi_2022.ipynb
+  output: claim:fig6-dbl-deviation-few-mv
+  notes: Model minus experiment DBL is -0.71 to +2.45 mV at the 6 currents with a DBL (reading q10, minima a), within
+    5 mV and within the 3 mV variant everywhere; reading qt = 1 and minima reading b give the same (largest 2.56 mV).
+    Average spike frequency over the 7 currents, model 43.2 Hz and experiment 41.1 Hz. Only cell 203030003_R is tested;
+    the conventional model and the model of 170518_4e are not deposited.
+  deviations:
+  - The can2.mod qt assumption of fig5-dynamic-model-fits-two-cells.
+- claim: fig6-cells-differ-dbl-range
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:fig6-cells-differ-dbl-range
+  notes: The cell with the higher mean frequency, 203030003_R (ModelDB traces), has the larger DBL range under every
+    reading and variant, but the ranges differ by more than 5 mV only when each cell's range is taken over its own
+    currents with a DBL. Over the currents where both cells have a DBL (150 to 350 pA, the reading adopted), the range
+    is 11.3 mV for 203030003_R and 9.4 mV for 170518_4e (the file 170518_4e.ABF), 2.0 mV apart (1.7 to 2.9 mV over
+    the minima readings, the cell mean of 170518_4 and a 400 ms window), with mean frequencies of 52.5 and 29.6 Hz.
+    Over each cell's own currents with a DBL (100 to 350 pA for 203030003_R, 150 to 350 pA for 170518_4e) the ranges
+    are 15.1 and 9.4 mV, 5.7 mV apart (5.6 to 6.8 over the variants), and the criterion holds; that gap comes from
+    203030003_R's DBL at 100 pA, where 170518_4e does not fire. Measuring 170518_4e over the first 400 ms of its step,
+    as long as laboratory 1's step, changes its range by at most 0.5 mV. The dataset's DBL of 170518_4e and the
+    ModelDB traces cannot be matched against published per-cell values, as the paper gives none in numbers.
+  deviations:
+  - The paper's "cell 170518_4e" is read as the file 170518_4e.ABF, one repeat of cell 170518_4; the cell's mean over
+    its five repeats is shown as a variant.
+  - Assumption. The criterion takes the DBL range "over the currents both cells share", and two readings give
+    different outcomes. (i) each cell's range over the shared currents at which it has a DBL; (ii) both ranges over
+    the currents at which both cells have a DBL. Reading (ii) is adopted, as it compares the cells at the same
+    currents, which is what restricting the range to shared currents is for. The paper does not say over which
+    currents it compares the ranges (findings); both readings are shown.
+  - The laboratory 2 step lasts 500 ms and the laboratory 1 step 400 ms (Methods; Figure 2 legend). The DBL and
+    frequency of 170518_4e are taken over its whole step, and over its first 400 ms as a variant.
+- claim: fig7-predicted-shifts
+  outcome: reproduced
+  assumed: true
+  notebook: model_bianchi_2022.ipynb
+  output: claim:fig7-predicted-shifts
+  measured:
+  - 9.0
+  - 16.2
+  - 29.29
+  - 50.51
+  - 8.43
+  notes: With the shifts at the step's end (the second reading the criterion lists; measured gives these), over the 7
+    currents the Na+ reversal shift is 9.00 to 16.20 mV (inside 4.5 to 22), the K+ shift 29.29 to 50.51 mV (inside 27
+    to 55), and the largest kinetic shifts are 8.43 (Na+), 7.15 (K+) and 6.90 mV (Ca2+), all at most 11 mV with Na+
+    the largest at every current. With the maximum over the step the ranges hold (Na+ 9.00 to 17.23, K+ 29.29 to 53.39
+    mV) but the Ca2+ kinetic shift peaks at 9.34 mV, above Na+'s 8.96, so Na+ is the largest at 2 of 7 currents only.
+    The criterion accepts either reading. Na+ does not reach the pooled 5 to 20 mV bounds, which the criterion does not
+    require of one cell. The qt = 1 reading agrees within 0.1 mV.
+  deviations:
+  - The can2.mod qt assumption of fig5-dynamic-model-fits-two-cells.
+- claim: fig8-ion-concentration-change
+  outcome: not_reproduced
+  assumed: true
+  notebook: model_bianchi_2022.ipynb
+  output: claim:fig8-ion-concentration-change
+  measured:
+  - 4.6
+  - 6.68
+  - 1.85
+  - 10.5
+  notes: At 0.35 nA the model's shifts (Na+ -17.2 mV, K+ +53.4 mV, maximum over the step) imply, from the laboratory 1
+    solutions with the sum of internal and external concentration fixed, a Na+ change of 4.6 mM and a K+ change of
+    14.2 mM, not about 20 mM; internal Na+ rises 1.85-fold (within 2 +/- 0.2) and external Na+ falls 3.2% (under 15%),
+    but internal K+ falls 10.5% (not 15 +/- 1.5%) and external K+ rises 6.68-fold (not 10 +/- 1). From NEURON's
+    default concentrations the changes are 8.0 and 12.0 mM, internal K+ falls 22.1% and external K+ rises 5.82-fold.
+    Concentrations matched to the model's own ena = 71 and ek = -104 mV give 4.4 and 15.1 mM, internal K+ -11.2%,
+    external K+ x6.63 (laboratory 1 internal, external set by Nernst), or 8.1 and 14.1 mM, -11.2%, x6.63 (laboratory 1
+    external, internal set by Nernst). Step-end shifts and the qt = 1 reading give the same outcome under every
+    reading. A 65 mV K+ shift, the top of the range the paper gives for cell 170518_4e, gives from the laboratory 1
+    solutions 21.8 mM, a 16.1% fall of internal K+ and a 9.70-fold rise of external K+, close to the paper's values,
+    which may come from that cell; whether they do is asked of a reader (questions/bianchi-2022.yaml). The initial
+    concentrations are asked of the paper's authors (findings).
+  deviations:
+  - The initial concentrations are not given by the paper or the model files (which set only ena = 71 and ek = -104
+    mV). Four readings are run, each an assumption; (1) the laboratory 1 solutions of the Methods (Na+ 5.4 mM inside,
+    146.25 outside; K+ 135 inside, leaving out the unstated KOH, 2.5 outside), (2) NEURON's defaults, (3) and (4) one
+    side from the laboratory 1 solutions and the other set so that the Nernst potentials at 35 C are the model's ena
+    and ek. All give the same outcome.
+  - Only cell 203030003_R can be run.
+  - The can2.mod qt assumption of fig5-dynamic-model-fits-two-cells.
+- claim: fig9-synaptic-theta-lost-without-dbl
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The paper gives the synapse counts, peak conductances and locations (Methods, Modeling), a 4 Hz Poisson
+    background and bursts of 10 activations at 100 Hz at 4 Hz (Results, Response to synaptic inputs), but ModelDB
+    266900 holds no synaptic mechanisms or synaptic simulation, the AMPA and NMDA kinetics are not given, and the
+    model without DBL is the model with B_j = 0 whose ionic peak conductances were "adjusted ... to obtain the same
+    average number of APs", with values the paper does not give. Any choice for these would be this attempt's own.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_bianchi_2022.ipynb
+  output: finding-lab1-missing
+  statement: The dataset holds the 7 laboratory 2 cells (350 traces), as its description says. The 32 laboratory 1
+    cells (226 traces) that the paper pools with them in Figures 1 and 2 are not in it, nor in any other public deposit
+    of the paper except seven traces of one cell in ModelDB 266900. The comparison between laboratories and the 10 mV
+    threshold shift of cell 203030003_R cannot be tested.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_bianchi_2022.ipynb
+  output: finding-no-current-record
+  statement: The ABF files hold one channel, the membrane potential, with no injected current, command waveform or
+    protocol. The current of each sweep has to be taken from the Methods (sweep k is k times 50 pA); the responses are
+    consistent with that order, but the files do not state it.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_bianchi_2022.ipynb
+  output: finding-descriptor-solution
+  statement: The data descriptor gives the slicing solution as 6 mM MgCl2 and 1 mM CaCl2 at 303 to 306 mOsm/L, where
+    the paper's Methods give 1 mM MgCl2 and 2 mM CaCl2 at 301 to 304 mOsm/L for the same solution.
+- kind: other
+  about: data
+  severity: minor
+  notebook: reproduce_bianchi_2022.ipynb
+  output: claim:lab2-recordings
+  statement: The resting potentials in the files range from -75.5 to -60.2 mV over the 35 sweep series (cells -75.2 to
+    -60.8 mV), uncorrected, where the Methods and the data descriptor give a range of -74 to -62 mV.
+- kind: other
+  about: paper
+  statement: The paper names its modeled laboratory 2 cell "170518_4e", which in the dataset is the file of the fifth
+    repeat of the protocol on cell 170518_4, and its laboratory 1 cell "203030003_R", whose traces in ModelDB are named
+    20303003_R. Which repeat, or which mean, Figures 2, 5 and 6 use for 170518_4e is not stated.
+- kind: methods_unavailable
+  about: paper
+  notebook: model_bianchi_2022.ipynb
+  output: finding-can2-qt-unassigned
+  statement: In the deposited model (ModelDB 266900), can2.mod divides by a local variable qt that it never assigns, so
+    the N-type Ca2+ channel's time constants are undefined; in NEURON 9 the model as deposited gives NaN from 0.05 ms.
+    Question for the authors, which value did the runs of Figures 5 to 7 use? This attempt sets it as the model's other
+    Ca2+ channels do, q10^((celsius-25)/10), and also to 1; the two agree within 0.11 mV.
+- kind: methods_unavailable
+  about: paper
+  statement: Figure 8 converts the reversal potential shifts to concentrations "from ... the total initial
+    concentrations of each ion", but neither the paper nor the model files give them, nor how the change is split
+    between the two sides. Question for the authors, which initial internal and external Na+ and K+ concentrations
+    were used? With the laboratory 1 solutions or NEURON's defaults, the model of 203030003_R implies 4.2 to 8.0 mM for
+    Na+ and 10.9 to 14.2 mM for K+, at the step's end or the maximum over the step.
+- kind: methods_unavailable
+  about: paper
+  statement: The spike threshold of Figure 2B comes from the EBRAINS eFEL-based tool without its settings (derivative
+    threshold, spike detection), and the DBL's spike detection is not given. eFEL's default -20 mV detection fails in
+    laboratory 2 cell 170529_2, whose DBL rises above -20 mV. Question for the authors, which settings were used? The
+    outcomes here do not depend on them.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper relates the different DBL ranges of cells 203030003_R and 170518_4e to their firing
+    frequencies (Figure 6) without saying over which currents the ranges are compared. Over the currents at which both
+    cells have a DBL (150 to 350 pA) the ranges differ by 2.0 mV; over each cell's own currents, with 203030003_R's
+    DBL at 100 pA, by 5.7 mV. Question for the authors, which currents does the comparison use?
+verifications:
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks of the first run with the conclusion cells and the summaries removed, the
+    helper modules and the claims file, with the paper; the verifier queried the EBRAINS data proxy and re-ran the
+    fig8 concentrations itself. Report in transcripts/bianchi-2022/verifier-1-report.md. Cell numbers in the reasons
+    refer to the handover notebooks. Points without a claim of their own, with the response. B3 (tests on traces treat
+    5 repeats per cell from 2 animals as independent; the criterion asks for them and the cell-level variants agree),
+    stated in the notes of fig1-ap-amplitude-unchanged; no change to the method. B4 (the 20 mV/ms onsets were not
+    checked against eFEL at that setting), the notebook now compares the first AP's onset with eFEL's at
+    DerivativeThreshold 20 (median difference 0, largest 3.97 mV) and adds an eFEL variant at 20 mV/ms to
+    fig2b-threshold-increases-with-current, which gives the same outcome. B5 (prominence detection is the author's
+    choice, justified, with eFEL-default variants), no change. B6 (step_window lands 0.4 ms early on an ideal synthetic
+    step, exact on the data), stated in its docstring. B7 (1 of 35 files has a spike count that falls with the sweep
+    index, unnamed), the notebook names it, 170529_3e.ABF, falling from 21 to 20 at the last sweep. B8 (the dbl.py
+    docstring gives -67.6 mV, the notebook -68.0), corrected. B11 (the claims file's opening comment says the deposited
+    model uses a 500 ms step; ttt.ses sets 400 ms), asked of a reader in questions/bianchi-2022.yaml. C (what the
+    verifier could not check), the notebooks now print the eFEL version (5.7.34), the three traces without
+    AP_amplitude, the file with a falling spike count, a trace of 170529_2 at 450 pA with the peak-minus-trough
+    distribution of its spikes at 400 and 450 pA, the ModelDB file list with a search of its code, and the fig6 ranges
+    over the currents where both cells have a DBL. The lab-1 spike counts against the paper's Figures 5 and 6, and
+    which cell Figure 6 shows with the larger range, need the figures, which this run could not render; not done.
+  results:
+  - claim: lab2-recordings
+    agrees: true
+    outcome: reproduced
+    reason: Cells 7 and traces 350 match exactly (cell 4, 12). Input resistance under reading (a) is 159.2 MOhm, inside
+      141.6 ± 25.95; reading (b) gives 191.4, outside. Resting potential uncorrected is -68.0 mV, inside -67.4 ± 3.9. The
+      observed range (-75.5 to -60.2 per series, -75.2 to -60.8 per cell) is a little wider than the stated -74 to -62,
+      but the outcome rule does not use the range.
+    response: No change to the outcome. The notebook now names the file whose spike count falls with the sweep index
+      (B7).
+  - claim: fig1-dbl-increases-with-current
+    agrees: true
+    outcome: reproduced
+    reason: 7 of 7 cells rise under every minima × repeat × "increased" reading. Smallest rise is 9.9 mV and smallest
+      rho is 0.926 (cell 14). Every cell's maximum is at 450 pA, with values from -44.8 to -22.4 mV.
+    response: No change needed.
+  - claim: fig2a-dbl-up-to-60mv
+    agrees: true
+    outcome: reproduced
+    reason: Largest depolarization is 57.1 mV (cell means) or 64.6 mV (single trace), both inside 60 ± 6. The cell
+      spread at 450 pA is 22.4 mV, above the 20 mV bar (cell 16). Lab 2 only. The verifier could not check whether the
+      170529_2 events at 400 to 450 pA, where DBL is about -22 mV, are full APs; a plotted trace and the per-trace
+      peak-minus-trough distribution would settle it.
+    response: Outcome kept. Added a cell with a trace of 170529_2 at 450 pA and the peak, trough and peak minus trough
+      of every spike of 170529_2 and of the other cells at 400 and 450 pA. The 170529_2 events peak at 17.2 to 26.7 mV
+      and rise 36.9 to 56.7 mV above the trough before them, so they are full APs. The cell also found one split AP in
+      170518_3a at 400 pA, counted twice, which raises that trace's DBL by 2.9 mV and does not bear on the maximum.
+  - claim: fig1-ap-amplitude-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: No difference at p < 0.05 under both readings, peak_voltage p = 0.080, AP_amplitude p = 0.629. Cell-mean
+      variants agree (cell 18). Lab 2 subset only. 3 traces at 400 pA have no eFEL AP_amplitude and were silently
+      dropped from reading (b), so n = 32 against 35; the drop is probably not random, likely cell 170529_2. The
+      own-onset variant with n = 35 gives p = 0.882, so the outcome stands.
+    response: Outcome kept. The notebook prints the three traces, all of cell 170529_2 (repeats c, d and e at 400 pA),
+      and the conclusion and notes say so, with the own-onset p = 0.882 on all 35.
+  - claim: fig2a-labs-differ
+    agrees: true
+    outcome: blocked
+    reason: The verifier queried the data proxy, 35 lab-2 ABF files and 2 PDFs, no lab-1 data. The one lab-1 cell in
+      ModelDB gives n = 1 against 7, and a Mann-Whitney test cannot reach p < 0.001 with that.
+    response: No change needed.
+  - claim: fig2b-threshold-increases-with-current
+    agrees: true
+    outcome: reproduced
+    reason: 7 of 7 cells have a higher threshold at their top current, under both 10 and 20 mV/ms and both repeat
+      readings. Rises are 9.4 to 25.6 mV. Spearman rho with DBL is 1.0 in every cell. The eFEL-default variant also
+      gives 7 of 7 (cell 20). The 20 mV/ms reading was not checked against eFEL with that setting; the rises are large
+      enough that this cannot change the outcome.
+    response: Outcome kept. Added the comparison with eFEL at DerivativeThreshold 20 (first AP's onset, median
+      difference 0, largest 3.97 mV) and an eFEL variant at 20 mV/ms, which gives a rise in all 7 cells (9.0 to 20.8
+      mV, 217 traces).
+  - claim: fig3a-threshold-shift-10mv
+    agrees: true
+    outcome: blocked
+    reason: The 0.4 nA trace of cell 203030003_R is in neither archive (ModelDB has 0.05 to 0.35 nA). A 0.1 vs 0.35 nA
+      proxy would test a different quantity.
+    response: No change needed.
+  - claim: fig3bc-conventional-model-depolarization-block
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The model is not deposited, according to the claims file and notebook. The verifier
+      could not list the ModelDB mirror itself (GitHub API call failed).
+    response: Kept blocked_by methods_underspecified. The claim is data elsewhere, which the protocol does not block
+      with data_missing (Author, step 1.4), and the paper describes the model without the parameters needed to build
+      it. Added to the model notebook the ModelDB file list at the pinned commit and a search of its code, which show
+      no other model, no synaptic mechanism and no persistent Na+ mechanism.
+  - claim: fig4a-shift-11mv-initial-dbl
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing; same reason (the model is not deposited).
+    response: As for fig3bc-conventional-model-depolarization-block.
+  - claim: fig4b-nap-increases-excitability
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing; same reason (the model is not deposited).
+    response: As for fig3bc-conventional-model-depolarization-block.
+  - claim: fig9-synaptic-theta-lost-without-dbl
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing; same reason (the model is not deposited).
+    response: As for fig3bc-conventional-model-depolarization-block.
+  - claim: fig5-dynamic-model-fits-two-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: DBL is within 5 mV at all 6 currents (largest gap 2.56 mV). Spike counts miss the "within one" rule at
+      0.30 and 0.35 nA (+2 each) under every reading (model nb cell 10). Cell 170518_4e cannot be run.
+    response: No change needed.
+  - claim: fig6-dbl-deviation-few-mv
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced for cell 203030003_R only. Largest DBL gap is 2.56 mV, within both the 5 mV and 3 mV bars. Mean
+      frequency is 43.2 Hz in the model against 41.1 Hz in the recordings (model nb cell 12). The conventional model
+      and the other cell are untestable.
+    response: No change needed.
+  - claim: fig6-cells-differ-dbl-range
+    agrees: false
+    outcome: partially_reproduced
+    reason: The pairing holds, 203030003_R has both the higher frequency (41.1 vs 21.1 Hz) and the larger range. The
+      > 5 mV range gap (5.7 / 5.6 mV) holds only because 203030003_R's range includes 100 pA, where 170518_4e has no
+      DBL. Over the currents where both cells have a DBL (150 to 350 pA), the cell 22 table gives 11.3 vs 9.4 mV, a
+      gap of 1.9 mV, which fails; 1.7 mV under reading (b), and about 2.8 mV with the 170518_4 mean. Only one reading
+      was run. Separately, the lab-1 window is 400 ms and the lab-2 window 500 ms, and this difference was not
+      discussed.
+    response: Outcome changed to partially_reproduced, marked as assumed. The notebook now runs both readings of the
+      currents, each with both minima readings, the file and the cell mean of 170518_4, and the whole step or its first
+      400 ms for laboratory 2. Over the currents where both cells have a DBL the gap is 1.7 to 2.9 mV in all 8
+      variants; over each cell's own currents it is 5.6 to 6.8 mV; the pairing holds in all 16. The like-for-like
+      reading is adopted as an assumption, and the question of which currents the paper compares is added as a
+      finding for the authors. The 400 ms window changes the range of 170518_4e by at most 0.5 mV.
+  - claim: fig7-predicted-shifts
+    agrees: true
+    outcome: reproduced
+    reason: Using shifts at the step end, E_Na 9.0 to 16.2 mV, E_K 29.3 to 50.5 mV, kinetic shifts at most 8.4 mV with
+      Na largest. The criterion accepts either timing. Using the maximum over the step, Ca's 9.34 mV exceeds Na's 8.96
+      mV, so the "Na largest" part fails under that timing (model nb cell 14); Ca's peak comes from a transient (9.2 mV
+      at its maximum against 5.7 at the step end at 0.15 nA).
+    response: No change needed; the notes already give the result under both timings.
+  - claim: fig8-ion-concentration-change
+    agrees: true
+    outcome: not_reproduced
+    reason: At 0.35 nA the Na+ change is 4.2 to 8.0 mM and the K+ change 10.9 to 14.2 mM (expected 20 ± 2). External
+      K+ rises 5.3 to 6.7-fold (expected 10 ± 1). Internal K+ falls 9 to 22% (expected 15 ± 1.5), under both
+      concentration readings (model nb cell 16). Neither reading matches the model's E_Na = 71 / E_K = -104 mV; the
+      verifier's re-run with concentrations matched to them gives Na +7.2 to 8.1 mM, K -12.6 to 14.1 mM, external K+
+      ×6.0 to 6.6, the same outcome. The claims file's expected values are pooled over two cells and match a roughly
+      65 mV K+ shift, which belongs to cell 170518_4e; testing them against 203030003_R alone cannot succeed by
+      construction.
+    response: Outcome kept. Added two readings matched to the model's ena and ek (one side from the laboratory 1
+      solutions, the other set by the Nernst equation), which give 4.0 to 8.1 mM for Na+, 12.5 to 15.1 mM for K+,
+      internal K+ -10.0 to -11.2% and external K+ x6.0 to 6.6, the same outcome. Whether the expected values belong to
+      cell 170518_4e is asked of a reader in questions/bianchi-2022.yaml; the claim is tested as the file has it.
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks of the round-1 revision, with conclusions and summaries, the helper
+    modules, the README, the attempt record and the claims file, with the paper. Report in
+    transcripts/bianchi-2022/verifier-2-report.md. No finding in the record is rated critical, so none was up for
+    review; the verifier said it would not rate any finding critical, that finding 1 is rightly major and findings 2
+    to 4 rightly minor, and that cell 4 of the reproduction notebook found no duplicate files. Points without a claim
+    of their own, with the response. The verifier found four imprecise sentences. (1) Reproduce cell 13 and the
+    lab2-recordings notes say the resting range is about 1.5 mV wider than -74 to -62 mV at each end, where the high
+    end is 1.8 mV wider and the per-cell figures are 1.2 and 1.2; both now give 1.5 and 1.8 mV per series and 1.2 mV
+    per cell. (2) The model Summary says the two qt readings agree within 0.1 mV, where the DBL deviations differ by
+    up to 0.11 mV; it now says 0.11 mV. (3) No output showed the main hoc file's 500 ms step; the ModelDB file list
+    cell of the model notebook now prints line 25 of fig5_Lab1_main.hoc.hoc (stim2.dur=500), its line 632, which
+    loads ttt.ses last, and line 59 of ttt.ses (stim2.dur = 400), and the fig5 deviation points to it. (4) Finding 7
+    gave the step-maximum values only; it now gives 4.2 to 8.0 mM for Na+ and 10.9 to 14.2 mM for K+, at the step's
+    end or the maximum. The entry was re-run; every number the conclusions cite is unchanged. The open points the
+    verifier lists (the fig8 expected values and cell 170518_4e, the currents of the fig6 range comparison, the claims
+    file's 500 ms comment, the comparison with Figures 5 and 6) are already asked of a reader in
+    questions/bianchi-2022.yaml or of the authors as findings 6 to 9; this run could not render the figures.
+  results:
+  - claim: lab2-recordings
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no assumption. Cell 13 and the notes say the resting range is about 1.5 mV wider than the
+      stated -74 to -62 mV at each end; cell 12 prints -75.5 to -60.2, so the low end is 1.5 mV wider and the high end
+      1.8 mV, and per cell the figures are 1.2 and 1.2.
+    response: Corrected in cell 13 and in the notes.
+  - claim: fig1-dbl-increases-with-current
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no assumption.
+    response: No change needed.
+  - claim: fig2a-dbl-up-to-60mv
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no assumption. The 170529_2 events are full APs (peak minus trough at least 36.9 mV, a trace
+      plotted in cell 19); this also found a split AP in 170518_3a, which does not bear on the maximum.
+    response: No change needed.
+  - claim: fig1-ap-amplitude-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no assumption. The 3 traces are named (170529_2 c/d/e at 400 pA; cell 22).
+    response: No change needed.
+  - claim: fig2a-labs-differ
+    agrees: true
+    outcome: blocked
+    reason: Agreed, blocked by data_missing, with no assumption.
+    response: No change needed.
+  - claim: fig2b-threshold-increases-with-current
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no assumption. Compared with eFEL at DerivativeThreshold 20 (median 0, max 3.97 mV), plus an
+      eFEL variant giving 7 of 7 cells (cells 10, 25).
+    response: No change needed.
+  - claim: fig3a-threshold-shift-10mv
+    agrees: true
+    outcome: blocked
+    reason: Agreed, blocked by data_missing, with no assumption.
+    response: No change needed.
+  - claim: fig3bc-conventional-model-depolarization-block
+    agrees: true
+    outcome: blocked
+    reason: In round 1 the verifier wrote data_missing. The author's reason holds, the claims are data elsewhere and
+      the paper gives no parameters for these models; model notebook cell 4 now shows ModelDB has no other model, no
+      synapse and no persistent Na+ mechanism. The README and both notebooks' summaries say models not deposited while
+      the record says methods_underspecified; the wording differs, the substance does not.
+    response: No change needed.
+  - claim: fig4a-shift-11mv-initial-dbl
+    agrees: true
+    outcome: blocked
+    reason: As for fig3bc-conventional-model-depolarization-block.
+    response: No change needed.
+  - claim: fig4b-nap-increases-excitability
+    agrees: true
+    outcome: blocked
+    reason: As for fig3bc-conventional-model-depolarization-block.
+    response: No change needed.
+  - claim: fig9-synaptic-theta-lost-without-dbl
+    agrees: true
+    outcome: blocked
+    reason: As for fig3bc-conventional-model-depolarization-block.
+    response: No change needed.
+  - claim: fig5-dynamic-model-fits-two-cells
+    agrees: true
+    outcome: partially_reproduced
+    reason: The qt value in can2.mod is stated, and it is reasonable, since the other Ca2+ channels use the same line
+      and qt = 1 gives the same result (model cells 7, 12). The deviation says the main hoc file sets 500 ms and is
+      overridden by ttt.ses, but no output shows the main file's 500 ms; cell 6 shows only the 400 ms step as run, and
+      the model.py docstring states it. Model cell 23 (Summary) says the two qt readings give the same results within
+      0.1 mV, where cells 12 and 15 show up to 0.11 mV (2.45 against 2.56); the fig5 notes correctly say 0.11.
+    response: The ModelDB file list cell now prints the two stim2.dur lines and the line that loads ttt.ses, and the
+      deviation points to it. The Summary now says 0.11 mV.
+  - claim: fig6-dbl-deviation-few-mv
+    agrees: true
+    outcome: reproduced
+    reason: Same qt assumption, stated and reasonable.
+    response: No change needed.
+  - claim: fig6-cells-differ-dbl-range
+    agrees: true
+    outcome: partially_reproduced
+    reason: The reading of the currents (ii) is stated. It is reasonable because it compares the two cells at the same
+      currents. Both readings are shown in cell 28, 0 of 8 variants pass under (ii) and 8 of 8 under (i). The outcome
+      depends on an assumed reading; it is now stated and asked of the authors, but it is still open. The comparison
+      with the paper's Figs 5 and 6, and which cell the paper shows with the larger range, were not done and bear on
+      this claim.
+    response: No change. The question stays with the authors (finding 9); the figures could not be rendered in this
+      run.
+  - claim: fig7-predicted-shifts
+    agrees: true
+    outcome: reproduced
+    reason: Same qt assumption. The step-end timing is allowed by the criterion, and the step-maximum result is
+      reported.
+    response: No change needed.
+  - claim: fig8-ion-concentration-change
+    agrees: true
+    outcome: not_reproduced
+    reason: The initial concentrations are stated, and all four readings fail on K+ (model cell 21). The expected
+      values (20 mM, x10, -15%) fit a roughly 65 mV K+ shift, which is cell 170518_4e's range; the notebook's reference
+      line gives 21.8 mM, -16.1%, x9.70. Cell 203030003_R's shift is 29 to 53 mV, so testing it against these values
+      cannot pass, and the not_reproduced outcome says little about the paper. The question is sent to a reader, not
+      resolved. Finding 7 gives the step-maximum values only; the step-end values go down to 4.2 and 10.9 mM (cell 21),
+      which does not change the outcome.
+    response: Outcome kept, as round 2 cannot change it and the claim is tested as the claims file has it; the
+      question is in questions/bianchi-2022.yaml. Finding 7 now gives the step-end and step-maximum values.

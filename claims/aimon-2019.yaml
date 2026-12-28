@@ -1,0 +1,597 @@
+# Claims for Aimon, Katsuki, Jia, Grosenick, Broxton, Deisseroth, Sejnowski & Greenspan (2019),
+# PLoS Biology 17(2):e2006732, "Fast near-whole-brain imaging in adult Drosophila during responses
+# to stimuli and behavior", doi:10.1371/journal.pbio.2006732, on CRCNS data set fly-1
+# (doi:10.6080/K01J97ZN).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record (PMC6395010, open access), as JATS XML flattened to text under
+# paper/: main text, Methods, the legends of Figures 1 to 8, of S1 to S29 Figs and of S1 to S7
+# Movies. The supplementary figures and movies were not supplied; their legends were read. S1 Data
+# (paper/10.1371-journal.pbio.2006732.supp-pbio.2006732.s037.xlsx, the numbers behind S2, S7, S8,
+# S14B and S14C, S22 and S23 Figs, per fly) was supplied and read at the check. No PDF was
+# supplied. The reference list is empty in the extracted text, so reference 26 (the two-photon data
+# of Mann and colleagues) cannot be identified from it. The paper reports no statistical test; its
+# numbers are means with SD or SEM, counts and medians, so no claim carries `statistics`.
+# The data set's description (paper/fly-1.data-description.txt) was read only to know what it holds.
+#
+# Data the paper used, as it reports them: head-fixed adult flies on an air-supported ball, imaged
+# with a light field microscope (20x NA 1.0 or 40x NA 0.8), reconstructed as volumes of 40 layers
+# 6 um apart at 3 or 6 um lateral sampling, up to 100 Hz for GCaMP6 and 200 Hz for ArcLight.
+# Behavior filmed at 100 Hz; walking, grooming and resting hand annotated; ball optic flow gives
+# turning left and right. Groups: pan-neuronal GCaMP6 (nsyb-Gal4, or Cha-Gal4 with GMR57C10-Gal4)
+# with puffs of odor (ethanol or apple cider vinegar) and flashes of UV (365 nm) light, N = 5 to 7;
+# pan-neuronal GCaMP6f during spontaneous behavior, N = 6 (5 for walk maps, 4 for groom maps); one
+# norpA fly; one Cha-Gal4 fly; TH-Gal4 flies (dopamine); TH-Gal4 with DDC-Gal4 flies; pan-neuronal
+# ArcLight (nsyb-Gal4, or Cha-Gal4 with GMR57C10-Gal4) with odor and light, N = 6 or 7; TH and DDC
+# ArcLight flies; pan-neuronal GFP controls; one fly with 470 nm flashes. The data set's folders
+# (AOL, GOL, GSB, TDGSB) hold reconstructed and preprocessed volumes, stimulus time series
+# (FlashOdor.mat), behavior time series convolved with a GCaMP6 kernel, template alignments and
+# PCA/ICA components; whether the norpA, Cha-Gal4 behavior, GFP and bead recordings are among them
+# is for the author to find.
+#
+# Code read: https://github.com/sophie63/FlyLFM, commit bd25fcf49cab49a668227d2619ca4c85d23e4301
+# (2023-04-26), linked from the Methods and Code availability. It holds MATLAB preprocessing
+# (MatlabFiles/Preprocess), the PCA/ICA (MatlabFiles/MatlabICA, A_ICAalaMelodic*.m), condition
+# maps (MatlabFiles/CompareConditions/AverageDifferencesMaps.m, AverageWalk.m), behavior scripts
+# (MatlabFiles/Behavior) and Jupyter notebooks that sort and plot components
+# (Notebooks/Utils/100106_for_turning_components.ipynb, 972Large_FlyLFMpaperOdorLight.ipynb and
+# others). The repository was also used for a later paper (eLife 2023), so not every file is this
+# paper's. Choices the code settles where the Methods are silent, used below:
+# - Condition maps (AverageDifferencesMaps.m): a time point is walk when the walk column of the
+#   behavior file exceeds a threshold (200 in the script), groom when the groom column exceeds 200
+#   and walk does not, rest otherwise; maps are per-voxel means per condition, subtracted. Turning
+#   left and right weights are the positive and negative parts of left minus right ball turning.
+# - Turning components (100106_for_turning_components.ipynb): each component time series is
+#   regressed (ordinary least squares) on the z-scored left and right turning regressors; the
+#   components whose coefficient exceeds 0.85 of the largest are taken; univariate R2 is printed.
+# - Lag between components: np.correlate(a, b, 'full'), the lag of its maximum times the sample
+#   interval (0.01 s in that notebook).
+# - Activity-related components (972Large_FlyLFMpaperOdorLight.ipynb): a component is kept when it
+#   has a main region, falls in fewer than five regions, has fewer than 200 connected objects in its
+#   z-mean map thresholded at 0.2 of its maximum, and was not rejected by hand (GoodICAnat).
+# The code does not hold the computation of the global Delta F/F correlation with walking, of the
+# photobleaching percentages, of the S25 Fig spectra or of the S14 Fig onset correlations; those
+# details are named as open in the criteria.
+schema_version: 2
+paper: doi:10.1371/journal.pbio.2006732
+claims:
+- id: s2-psf-resolution
+  statement: The point spread function, measured with 2 um beads, widens with distance from the
+    focal plane, from 3.5 to 12 um laterally and 6 to 35 um axially with the 20x NA 1.0 objective,
+    and from 2 to 7 um laterally and 4 to 22 um axially with the 40x NA 0.8 objective.
+  source: Results, Imaging the near-whole brain of behaving adult Drosophila, paragraph 3; S2 Fig
+  quote: found that it widens with distance from the focal plane, varying from 3.5 to 12 μm laterally
+    and from 6 to 35 μm axially for 20x 1.0 NA objective and varying from 2 to 7 μm laterally and
+    from 4 to 22 μm axially for 40x 0.8 NA objective
+  data: elsewhere
+  where: The bead widths are in the paper's S1 Data (sheet Figure S2; under paper/ as the .s037.xlsx
+    supplement); the paper deposits no bead recordings in CRCNS fly-1.
+  expected:
+  - quantity: smallest lateral FWHM, 20x objective
+    value: 3.5
+    tolerance: 0.35
+    unit: um
+  - quantity: largest lateral FWHM, 20x objective
+    value: 12
+    tolerance: 1.2
+    unit: um
+  - quantity: smallest axial FWHM, 20x objective
+    value: 6
+    tolerance: 0.6
+    unit: um
+  - quantity: largest axial FWHM, 20x objective
+    value: 35
+    tolerance: 3.5
+    unit: um
+  - quantity: smallest lateral FWHM, 40x objective
+    value: 2
+    tolerance: 0.2
+    unit: um
+  - quantity: largest lateral FWHM, 40x objective
+    value: 7
+    tolerance: 0.7
+    unit: um
+  - quantity: smallest axial FWHM, 40x objective
+    value: 4
+    tolerance: 0.4
+    unit: um
+  - quantity: largest axial FWHM, 40x objective
+    value: 22
+    tolerance: 2.2
+    unit: um
+  criterion: Full width at half maximum of reconstructed beads, laterally and axially, against
+    distance from the focal plane (Methods, Imaging setup, paragraph 2; MatlabFiles/Calibration).
+    Reproduced when the smallest and largest widths for each objective and axis fall within the
+    reported ranges widened by 10% of each bound, and the width grows with distance. The expected
+    entries list the bounds of these ranges; as ranges, a measured width is judged against the
+    widened range (for 20x axial, 5.4 to 38.5 um), not against each bound alone. S1 Data (sheet
+    Figure S2) gives 3.4 to 11.5 um lateral and 6.7 to 31.1 um axial for 20x, 2.1 to 7.0 um
+    lateral and 4.1 to 20.9 um axial for 40x, inside these widened ranges.
+- id: methods-photobleaching
+  statement: Photobleaching decreased the fluorescence after 30 s by 13% (SD 9%, N = 12) for GCaMP6
+    and by 20% (SD 13%, N = 6) for ArcLight.
+  source: Methods, Imaging setup, paragraph 1
+  quote: Photobleaching led to a decrease in intensity after 30 seconds of 13% ( N = 12, SD = 9%)
+    for GCaMP6 and 20% ( N = 6, SD = 13%) for ArcLight
+  expected:
+  - quantity: mean decrease of intensity after 30 s, GCaMP6
+    value: 13
+    tolerance: 9
+    unit: percent
+  - quantity: mean decrease of intensity after 30 s, ArcLight
+    value: 20
+    tolerance: 13
+    unit: percent
+  criterion: Tolerances are the paper's SDs. Per fly, the mean fluorescence over the reconstructed
+    volume (before the detrending of the Methods, Analysis, paragraph 2), and the decrease as
+    1 minus the intensity 30 s later over the intensity at the start, averaged over flies. The
+    paper does not say where the 30 s start or how the intensity is taken at each end. Readings
+    (a) from the first frame; (b) from 5 s, after the discarded first seconds (Methods, Analysis,
+    paragraph 2); each with the intensity as one frame or as a 1 s mean. Which flies form N = 12
+    and N = 6 is not said; the readings are all GCaMP6 recordings in the data set and the 20x
+    ones only, and all ArcLight recordings. Reproduced when both means fall within tolerance under
+    one reading.
+- id: fig2c-stimulus-regions
+  statement: Puffs of odor and flashes of UV light evoke strong increases in specific brain parts;
+    light most strongly in the optic lobes, optic glomeruli and posterior slope, odor in the
+    antennal lobe and most dorsal neuropils (lateral horn, superior neuropils, mushroom body).
+  source: Results, Global activity during response to stimuli and behavior, paragraph 1; Figure 2C;
+    S5C, S6, S7 and S9 Figs
+  quote: the strongest responses to light involved the optic lobes, optical glomeruli, and
+    posterior slope, and the responses to odor involved the antennal lobe and most of the dorsal
+    neuropils including the lateral horn, superior neuropils, and the mushroom body
+  criterion: As the Methods (Analysis, paragraph 6) and S7 Fig legend define it, per fly and
+    stimulus the voxel mean of the preprocessed data in the 1 s after each stimulus onset minus the
+    1 s before, averaged in the large regions of the template (AL, CX, GNG, INP, LH, LX, MB, OL,
+    PENP, SNP, VMNP, VLNP; S7 Fig) using the data set's template alignment, then the median over
+    pan-neuronal GCaMP6 flies (N = 5 in S7 Fig). Reproduced when OL has the largest median increase
+    for light, and for odor the largest median increase is in AL, LH, SNP or MB with all four above
+    OL. The small-region version (S9 Fig C; optic glomeruli and posterior slope for light) is
+    reported as well. Whether the difference uses Delta F/F or the preprocessed values is not said;
+    both are shown. The paper's per-fly region values and medians are in S1 Data (sheet Figure S7).
+- id: s9-calcium-voltage-similar
+  statement: The global map of the response to stimuli is similar for calcium (GCaMP6) and voltage
+    (ArcLight) activity.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 1; S5C and
+    S9 Figs
+  quote: The global map of the response to stimuli was similar for calcium (GCaMP6) and voltage
+    (ArcLight) activity
+  depends_on:
+  - fig2c-stimulus-regions
+  criterion: The paper shows the maps side by side and gives no measure of similarity, so the
+    measure is open. With the region responses of fig2c-stimulus-regions computed for the ArcLight
+    flies as well (sign flipped once, as the preprocessing does, Methods, Analysis, paragraph 2; not
+    again if the data are already preprocessed; N = 6 in S9 Fig C), the readings
+    are (a) the Spearman correlation across large regions of the GCaMP6 and ArcLight median
+    responses, positive at p < 0.05 for each stimulus; (b) the same region holding the largest
+    median response in both probes for each stimulus. Reproduced when both stimuli satisfy one
+    reading.
+- id: fig2a-walk-global-increase
+  statement: During spontaneous behavior the brain is more active on a global scale when the fly
+    walks than when it rests or grooms.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2; Figure 2A;
+    S5A and S8 Figs
+  quote: Most strikingly, the brain was more active on a global scale when the fly walked than when
+    it rested or groomed
+  criterion: Per pan-neuronal GCaMP6 behaving fly, the walk minus rest and groom minus rest maps
+    of AverageDifferencesMaps.m (walk, groom and rest time points from the hand-annotated behavior
+    columns, as in that script), averaged in the twelve large regions (S8 Fig, N = 5 for walk and
+    N = 4 for groom). Reproduced when the median over flies of walk minus rest is positive in at
+    least 10 of the 12 large regions and exceeds the median groom minus rest in at least 10 of
+    them. The paper does not fix the count meant by "global scale"; the stricter reading, all 12
+    regions, is shown too, and the walk threshold of the script is a value chosen per file
+    ("plot and choose a threshold"), so any value separating the annotated levels is used.
+- id: walk-global-r2
+  statement: Global activity (average Delta F/F) is correlated with walking, R2 = 0.37 +/- 0.19
+    (mean +/- SD, N = 6 pan-neuronal flies).
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2
+  quote: global activity (average ΔF/F) was correlated with walking (R 2 = 0.37 +/− 0.19, average +/−
+    STD, N = 6)
+  expected:
+  - quantity: mean R2 of global Delta F/F with walking, pan-neuronal GCaMP6
+    value: 0.37
+    tolerance: 0.19
+  criterion: Tolerance is the paper's SD. Per fly, the mean Delta F/F over brain voxels at each
+    time point, and R2 of an ordinary least-squares fit to the walking time series (the R2 the
+    code computes elsewhere with fitlm and LinearRegression.score). The walking regressor is not
+    fixed by the paper or code. Readings (a) the hand-annotated walk column of the behavior file,
+    already convolved with the GCaMP6 kernel; (b) the ball forward speed column; (c) the sum of
+    the three ball columns, as the notebooks build Walk. Flies are the six pan-neuronal GCaMP6
+    behaving flies; if the data set holds more, all subsets of six are not tried, all of them are
+    used and the count reported. Reproduced when the mean falls within tolerance under one reading.
+- id: norpa-walk-increase
+  statement: A visually impaired norpA mutant fly also shows a global increase of activity during
+    walking compared with rest, so the increase is linked to walking and not to optic flow.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2; S5A Fig;
+    S4 Movie
+  quote: we repeated the experiment with a visually impaired norpA mutant fly and again found a
+    global increase during walking in comparison with rest
+  depends_on:
+  - fig2a-walk-global-increase
+  criterion: The walk minus rest measure of fig2a-walk-global-increase, on the norpA fly.
+    Reproduced when it is positive in at least 10 of the 12 large regions.
+- id: groom-local-activation
+  statement: During grooming activation is only local, in the region of the saddle, wedge and
+    antennal mechanosensory and motor center, in four of five flies.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2; Figure 2A
+    (arrows); S8 and S9 Figs
+  quote: In contrast, we found only local activation in the region of the saddle, wedge, and
+    antennal mechanosensory and motor center (in four out of five flies) during grooming
+  expected:
+  - quantity: flies with local grooming activation in SAD, WED or AMMC
+    value: 4
+    tolerance: 0
+    unit: flies of 5
+  criterion: Per fly with grooming, the groom minus rest map of AverageDifferencesMaps.m averaged
+    in the small regions of the template (S9 Fig A). A fly counts when SAD, WED or AMMC is among
+    the three small regions with the largest groom minus rest increase and that increase exceeds
+    the median over small regions by more than it does in the walk minus rest map. The paper
+    names no measure of "local", so this is fixed here; the reading with the single largest
+    region in SAD, WED or AMMC is shown too. S8 Fig has N = 4 groom flies and the text five; the
+    count is reported over the flies with grooming in the data set, and the claim holds when all
+    but at most one show it.
+- id: cha-walk-r2
+  statement: With GCaMP6f in cholinergic neurons (Cha-Gal4) global activity also increases with
+    walking, R2 = 0.49 for the correlation of average Delta F/F with walk.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2; S5A Fig;
+    S5 Movie
+  quote: We also found a global increase when GCaMP6f was expressed in cholinergic neurons ... (R 2 =
+    0.49 for the correlation of average ΔF/F with walk)
+  depends_on:
+  - walk-global-r2
+  expected:
+  - quantity: R2 of global Delta F/F with walking, Cha-Gal4 fly
+    value: 0.49
+    tolerance: 0.049
+  criterion: As walk-global-r2, on the Cha-Gal4 behaving fly, under the same readings.
+- id: th-walk-locked
+  statement: In dopamine neurons (TH-Gal4) activity shows a strong large-scale increase tightly
+    locked with walking, with little activity during rest or grooming apart from the mushroom body
+    area; most dopaminergic components are strongly correlated with walking.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2; Figure 2A;
+    Figure 6A; S5A and S19 Figs
+  quote: When GCaMP6f was expressed in dopamine neurons only ... we observed a strong large-scale
+    increase of activity tightly locked with walking. We also found surprisingly little activity
+    during resting or grooming, apart from the mushroom body area
+  depends_on:
+  - walk-global-r2
+  - fig2a-walk-global-increase
+  criterion: On the TH-Gal4 behaving flies, (1) the walk minus rest measure of
+    fig2a-walk-global-increase positive in at least 10 of 12 large regions; (2) R2 of global
+    Delta F/F with walking (walk-global-r2, same readings) above the pan-neuronal mean; (3) for the
+    data set's activity-related components, correlation coefficient (square root of R2, S14 Fig C
+    legend) with the walking regressor above 0.1 for more than half of them (Figure 6A legend,
+    "most components are strongly correlated"; the 0.1 is the correlation threshold the paper uses
+    in S14 Fig B, taken here as a standard choice). The paper
+    gives no number, so (2) and (3) are fixed here. Reproduced when (1) and (3) hold; (2) is
+    reported. The mushroom body exception is reported as the MB groom minus rest and rest-period
+    mean against the other regions.
+- id: thddc-background-activity
+  statement: With GCaMP6f in both dopamine and serotonin neurons (TH-Gal4 and DDC-Gal4) the
+    increase with walking is also seen, with more background activity unrelated to behavior.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 2; S5A Fig;
+    S7 Movie
+  quote: This increase was observed in flies expressing GCaMP6f in both dopamine and serotonin
+    neurons ( TH-Gal4 and DDC-Gal4 ), but in that case, we also observed more background activity
+    unrelated to behavior
+  depends_on:
+  - th-walk-locked
+  criterion: On the TH and DDC GCaMP6 flies, walk minus rest positive in at least 10 of 12 large
+    regions, and R2 of global Delta F/F with walking (walk-global-r2 readings) lower than in the
+    TH-Gal4 flies, the unexplained variance standing for background activity unrelated to
+    behavior. The paper gives no measure; this one is fixed here.
+- id: fig2b-turning-antisymmetric
+  statement: Comparing turning left with turning right gives antisymmetric patterns in the ventral
+    areas (posterior slope, gnathal ganglia) and the lateral superior protocerebrum in all flies,
+    with strong variability between flies.
+  source: Results, Global activity during response to stimuli and behavior, paragraph 3; Figure 2B;
+    S5B Fig
+  quote: Although there was a strong variability from fly to fly that will need to be characterized
+    in future studies, we observed antisymmetric patterns in the ventral areas and in the lateral
+    superior protocerebrum (as indicated by the arrows) in all flies
+  criterion: Per behaving pan-neuronal fly (N = 6 in S9 Fig B), the turning left minus turning
+    right map of AverageDifferencesMaps.m, averaged in the small regions of each hemisphere. The
+    pattern counts as antisymmetric in a region pair when the left-hemisphere and
+    right-hemisphere values have opposite signs. The paper names no measure, so this one is fixed
+    here. Reproduced when in every fly at least one of PS, GNG (if imaged) and SLP has opposite
+    signs in the two hemispheres. The code takes left minus right as columns 1 and 2 of the
+    behavior file, while the data description puts forward speed in column 1, right in 2 and left
+    in 3; the data description's columns are used, and the code's as a variant.
+- id: fig4-components-match-anatomy
+  statement: Most PCA/ICA functional maps match anatomical structures, with subneuropil regions
+    recognizable (protocerebral bridge glomeruli, ellipsoid body rings, fan-shaped body layers),
+    and some maps match neuron types (alpha/beta, alpha'/beta' and gamma Kenyon cells, antennal
+    lobe projection neurons, transmedullar neurons).
+  source: Results, Source-extraction algorithm reveals functional maps at the subneuropil level,
+    paragraphs 2 and 3; Figure 4
+  quote: Even though PCA and ICA are mathematical algorithms that make minimal assumptions about the
+    brain, most functional maps matched well with anatomical structures
+  criterion: On the components the data set holds for the pan-neuronal GCaMP6 flies (or extracted
+    as in the Methods, Analysis, paragraph 9, with ICAalaMelodic), maps thresholded at z = 3 and
+    sorted by main region with the template alignment (Methods). Reproduced when, in the fly of
+    Figure 4, components are found whose thresholded maps lie within single protocerebral bridge
+    glomeruli, ellipsoid body rings and fan-shaped body layers, and others span alpha and beta
+    lobes, alpha' and beta' lobes, the gamma lobe, and one AL glomerulus with calyx and LH. The
+    judgement is visual, as in the paper; "most" is checked as more than half of activity-related
+    components having their main region holding the largest share of their thresholded map.
+- id: s14-stimulus-components
+  statement: Components responding to the onset or offset of light are mostly in the optic lobe,
+    and components responding to puffs of odor are mostly in the antennal lobe, lateral horn and
+    mushroom body.
+  source: Results, Extracted sources' time series retrieve known physiology, paragraph 1; S14,
+    S15 and S16 Figs
+  quote: Most of the components responding to the onset and/or offset of light were in the optic
+    lobe [ 20 ] ( S14 and S15 Figs). In contrast, components responding to puffs of odors were
+    mostly in the antennal lobe, the lateral horn, and the mushroom body
+  criterion: As S14 Fig B legend gives it, per pan-neuronal GCaMP6 fly with stimuli (N = 5),
+    components correlated with the onset of UV light or of odor with correlation coefficient
+    above 0.1, counted per large region by main region and normalized by the region with the most,
+    then the median over flies. The onset regressor is the stimulus onset convolved with a GCaMP6
+    kernel (S14 Fig C legend). Whether onsets are single samples or the stimulus on-periods is not
+    said; both are shown. Reproduced when OL has the largest median for light and AL, LH and MB
+    are among the three largest for odor; partially reproduced when OL holds for light and two of
+    AL, LH and MB for odor. The paper's per-fly counts are in S1 Data (sheet FigureS14B).
+- id: s14c-pn-components
+  statement: Components likely from antennal lobe projection neurons (spanning an AL glomerulus,
+    the calyx and the lateral horn) are spontaneously active without odor, and some become more
+    active when odor is presented.
+  source: Results, Extracted sources' time series retrieve known physiology, paragraph 1; S14C and
+    S16A Figs
+  quote: Components likely representing the activity of antennal projection neurons were
+    spontaneously active in the absence of odor, but some of them became more active when the odor
+    was presented
+  depends_on:
+  - s14-stimulus-components
+  criterion: Components whose thresholded maps lie in all three of AL, MB calyx and LH (S14 Fig C
+    legend), correlated with odor onset convolved with the GCaMP6 kernel. Reproduced when such
+    components exist, at least one has correlation above 0.1 (the threshold of S14 Fig B), and
+    their variance outside odor periods is at least half their variance overall (fixed here as
+    the measure of spontaneous activity, which the paper does not define). The paper's per-fly
+    correlation values for these components are in S1 Data (sheet Figure S14C).
+- id: s17-walking-components
+  statement: Components in the lateral protocerebrum, posterior slope, AMMC, saddle and
+    protocerebral bridge are strongly active when the fly walks.
+  source: Results, Extracted sources' time series retrieve known physiology, paragraph 2; S17 Fig
+  quote: regions in the lateral protocerebrum, the posterior slope, the antennal mechanosensory and
+    motor center (AMMC), the saddle, and the protocerebral bridge were strongly active when the fly
+    walked
+  criterion: In the behaving pan-neuronal GCaMP6 flies, univariate least-squares R2 of each
+    activity-related component on the walking regressor (as the notebooks fit behavior, with
+    sklearn LinearRegression); the components with the largest R2 (top 10%, a standard choice the
+    paper leaves open) sorted by main small region. Reproduced when components in at least four
+    of the five named areas (VLP or SLP for lateral protocerebrum, PS, AMMC, SAD, PB) are among
+    them.
+- id: fig5-turning-components-r
+  statement: Some walking-related components are strongly correlated with turning left or right,
+    with Pearson R = 0.63 +/- 0.16 (N = 12 cyan or yellow components) and 0.59 +/- 0.20 (N = 8
+    blue or red, inverted V-shaped components).
+  source: Results, Extracted sources' time series retrieve known physiology, paragraph 2; Figure 5
+  quote: Some of these walking-related components were strongly correlated with turning left or
+    right (see Fig 5 ; Pearson's R = 0.63 ± 0.16, mean ± SD, N = 12 cyan or yellow components, and
+    Pearson's R = 0.59 ± 0.20, mean ± SD, N = 8 blue or red components)
+  expected:
+  - quantity: mean Pearson R with turning, cyan or yellow (claw-like) components
+    value: 0.63
+    tolerance: 0.16
+  - quantity: mean Pearson R with turning, blue or red (inverted V) components
+    value: 0.59
+    tolerance: 0.2
+  criterion: Tolerances are the paper's SDs. Turning regressors are the ball optic flow left and
+    right convolved with a GCaMP6 kernel (Methods, Analysis, paragraph 11). As in
+    100106_for_turning_components.ipynb, each component is regressed on the z-scored left and
+    right regressors and those with a coefficient above 0.85 of the largest for a side are taken;
+    R is the Pearson correlation with the regressor of its side. Which taken components are cyan
+    or yellow (fine claw-like dorsal neurites) and blue or red (inverted V) is judged from their
+    maps, as in the Figure 5 legend. Pan-neuronal GCaMP6 behaving flies. Readings for how many
+    components per fly and side, (a) the 0.85 rule; (b) the top one of each shape per side per
+    fly (Figure 5 shows "components among the six most correlated"). Reproduced when both means
+    fall within tolerance under one reading.
+- id: fig5-v-precedes-lag
+  statement: The V-shaped components always precede the other component correlated with turning
+    toward the same direction, with a cross-correlation peak at 68 ms for GCaMP6f (SEM 11 ms,
+    N = 6 pairs).
+  source: Results, Extracted sources' time series retrieve known physiology, paragraph 2; S18 Fig B
+  quote: the V-shaped components always preceded the other component correlated with turning toward
+    the same direction ... the peak of the cross-correlation function was at 68 ms for GCaMP6F (SEM =
+    11 ms, N = 6 pairs of components)
+  depends_on:
+  - fig5-turning-components-r
+  expected:
+  - quantity: mean lag of cross-correlation peak, V-shaped before claw-like component
+    value: 68
+    tolerance: 11
+    unit: ms
+  criterion: Tolerance is the paper's SEM. For each pair (a V-shaped and a claw-like component of
+    the same side in one fly, from fig5-turning-components-r), the cross-correlation
+    np.correlate(a, b, 'full') of the two component time series and the lag of its maximum times
+    the sample interval of the recording, as in 100106_for_turning_components.ipynb. Reproduced
+    when the mean lag is within tolerance and every pair has the V-shaped component leading.
+- id: s18-cha-turning-lag
+  statement: Similar turning components are found with a Cha-Gal4 driver, with an average
+    cross-correlation peak time of 80 ms, suggesting the neurons are cholinergic.
+  source: Results, Extracted sources' time series retrieve known physiology, paragraph 2; S18 Fig
+  quote: we found similar components when using a Cha-Gal4 driver instead of a pan-neuronal driver
+    (average cross-correlation peak time was 80 ms), which suggests that those neurons are
+    cholinergic
+  depends_on:
+  - fig5-v-precedes-lag
+  expected:
+  - quantity: mean lag of cross-correlation peak, Cha-Gal4 fly
+    value: 80
+    tolerance: 8
+    unit: ms
+  criterion: As fig5-turning-components-r and fig5-v-precedes-lag on the Cha-Gal4 behaving fly.
+    Reproduced when inverted V and claw-like components correlated with each turning side are
+    found and the mean lag is within tolerance.
+- id: fig6b-ppl1-match
+  statement: Some dopaminergic (TH-Gal4) component maps have unequivocal anatomical counterparts;
+    the first three match processes of PPL1 neurons innervating mushroom body vertical lobe
+    compartments.
+  source: Results, Restricted drivers' functional maps match single neuron's anatomy, paragraph 1;
+    Figure 6B
+  quote: the first three maps matched well with the anatomy of processes from dopaminergic PPL1
+    neurons innervating mushroom body vertical lobe compartments
+  criterion: On the TH-Gal4 fly of Figure 6 (S6 Movie data), components whose thresholded maps lie
+    in single compartments of the MB vertical lobe (alpha or alpha' lobe) are found, judged
+    visually against the template alignment as in the paper. Reproduced when at least three such
+    components exist.
+- id: s22-component-counts
+  statement: An average of 174 (SD 68, N = 12) activity-related components is extracted from GCaMP6
+    recordings and 54 (SD 14, N = 6) from ArcLight recordings, typically fewer per brain region for
+    ArcLight.
+  source: Results, Components from pan-neuronal voltage recordings, paragraph 1; S22 Fig
+  quote: we extracted an average 174 (STD = 68, N = 12) activity-related components (i.e., not
+    noise or movement artifacts as detailed in the Methods section) from GCaMP6 recordings and 54
+    (STD = 14, N = 6) from ArcLight recordings
+  expected:
+  - quantity: mean activity-related components per GCaMP6 recording
+    value: 174
+    tolerance: 68
+  - quantity: mean activity-related components per ArcLight recording
+    value: 54
+    tolerance: 14
+  criterion: Tolerances are the paper's SDs. Counted on the components the data set holds, or
+    extracted as in the Methods (Analysis, paragraph 9; twice the components at the 45 degree
+    shoulder of the log singular value spectrum, FastICA), keeping those with fewer than five
+    regions and fewer than 200 objects as in 972Large_FlyLFMpaperOdorLight.ipynb. The hand
+    rejection cannot be repeated; readings (a) the data set's components as deposited, if they
+    are the kept ones; (b) the automatic filter alone. Which recordings form N = 12 is not said
+    (GOL and GSB folders hold more pan-neuronal GCaMP6 flies); readings are all pan-neuronal
+    GCaMP6 flies and those with stimuli only. S22 Fig and S1 Data (sheet Figure S22) give per-region
+    counts for five GCaMP6 flies with stimuli (totals 58 to 180, mean 131) and the six ArcLight
+    flies (totals 28 to 77, mean 52.5), so the five stimulus flies alone may fall below 174; that
+    reading is shown, not required. Reproduced when both means fall within tolerance under one
+    reading and the ArcLight mean is lower.
+- id: s23-arclight-components-similar
+  statement: ArcLight components resemble those of GCaMP6; optic lobe components respond to light
+    onset or offset with habituation, posterior slope components peak at light onsets, and
+    antennal lobe, lateral horn and mushroom body components respond to odor.
+  source: Results, Components from pan-neuronal voltage recordings, paragraph 1; Figure 7; S23 Fig
+  quote: in the optic lobe, some components responded to the onset and/or offset of light, with
+    various degrees of habituation. In the posterior slope, we found peaks at the onsets of light
+    ... Finally, we found components in the antennal lobe, lateral horn, and mushroom body
+    responding to odor
+  depends_on:
+  - s14-stimulus-components
+  criterion: The measure of s14-stimulus-components on the pan-neuronal ArcLight flies (N = 6,
+    S23 Fig), with the sign flipped once as in the preprocessing (Methods, Analysis, paragraph 2).
+    Reproduced when OL has the largest median for light, a PS component correlated with light
+    onset exists in at least one fly, and at least one of AL, LH and MB has a median over flies
+    above zero for odor. The paper's per-fly counts are in S1 Data (sheet Figure S23).
+- id: fig8-nodulus-pb-switches
+  statement: ArcLight recordings show slow spontaneous switches between up and down activity
+    states in components in one nodulus and the contralateral protocerebral bridge, in all flies
+    examined, not seen in GFP controls.
+  source: Results, Components from pan-neuronal voltage recordings, paragraph 2; Figure 8 and its
+    legend; S24 Fig
+  quote: One clear difference between voltage and calcium was the presence in the ArcLight data of
+    slow, spontaneous switches between the up and down levels of activity for components in a
+    nodulus and contralateral part of the protocerebral bridge
+  criterion: Per pan-neuronal ArcLight fly (four in Figure 8), components whose thresholded maps
+    cover one nodulus and the contralateral PB. A switch is judged as in S24 Fig, by the left
+    minus right difference of the two sides' time series showing asynchronous steps; the paper
+    gives no step detector, so a step is taken as a change of the 5 s running median larger than
+    2 SD of the time series (fixed here). Reproduced when every ArcLight fly with an imaged
+    central complex has such a component pair with at least one step, and the same masks applied
+    to GFP controls, if the data set holds them, show none.
+- id: s25-spontaneous-spectra
+  statement: In a GMR57C10-Gal4 and Cha-Gal4 ArcLight fly, antennal lobe and lateral horn components
+    show slow oscillations (peak of the averaged power spectrum 1.6 Hz; 80% of cumulative power by
+    3.6 Hz), while protocerebral bridge and ellipsoid body components have faster ongoing activity
+    (80% only by 8.6 Hz).
+  source: Results, Components from pan-neuronal voltage recordings, paragraph 2; S25 Fig legend
+  quote: Note the slow oscillations in the antennal lobe and lateral horn (peak frequency of the
+    average power spectrum smoothed over 50 points is 1.6 Hz). The cumulative power spectrum
+    reaches 80% at 3.6 Hz for those components but only at 8.6 Hz for components with faster
+    ongoing activity
+  expected:
+  - quantity: peak frequency, AL and LH components
+    value: 1.6
+    tolerance: 0.16
+    unit: Hz
+  - quantity: frequency at 80% cumulative power, AL and LH components
+    value: 3.6
+    tolerance: 0.36
+    unit: Hz
+  - quantity: frequency at 80% cumulative power, PB and EB components
+    value: 8.6
+    tolerance: 0.86
+    unit: Hz
+  criterion: On the GMR57C10-Gal4 and Cha-Gal4 ArcLight fly, components with main region AL or LH,
+    and those in PB or EB, chosen by map. Power spectrum of each component time series, averaged
+    over the components of a group and smoothed over 50 points (S25 Fig legend). The estimator is
+    not given; readings (a) squared FFT magnitude; (b) the multitaper spectrum the code uses
+    elsewhere (mtspectrumc, plotSpectrum.m), with or without differencing the series first as
+    there. Which fly of the several of that genotype is meant is open; each is tried. Reproduced
+    when all three values fall within tolerance under one reading.
+- id: s28-fast-activity
+  statement: After subtracting the data smoothed over 100 ms (keeping activity above 10 Hz), all
+    GCaMP6f data sets (N = 7) keep some activity-related components, and four of seven ArcLight
+    flies have at least one.
+  source: Results, Comparison of light field imaging to other techniques, paragraph 2; S28 Fig
+  quote: All GCaMP6f data sets ( N = 7) maintained some activity-related components (e.g., S28 Fig )
+    that could be different in different flies. When we did the same analysis with ArcLight data,
+    four out of seven flies had at least one activity-related component
+  expected:
+  - quantity: GCaMP6f data sets with fast activity-related components
+    value: 7
+    tolerance: 0
+    unit: of 7
+  - quantity: ArcLight flies with at least one fast activity-related component
+    value: 4
+    tolerance: 1
+    unit: of 7
+  criterion: Preprocessed data minus a 100 ms box average (Results, same paragraph), then the
+    PCA/ICA of the Methods (Analysis, paragraph 9) and the automatic artifact filter of
+    s22-component-counts; activity-related is otherwise a hand judgement (Methods), so components
+    passing the automatic filter whose map lies in neuropil are counted. Reproduced when all
+    GCaMP6f sets and between three and five ArcLight flies (count tolerance of one, as the hand
+    step cannot be repeated) have at least one.
+- id: s27-two-photon-comparison
+  statement: The PCA/ICA pipeline applied to two-photon data of Mann and colleagues (1 Hz) gives
+    23 activity-related components, eight interpretable as cell bodies, the others with spatial
+    distributions like the light field components.
+  source: Results, Comparison of light field imaging to other techniques, paragraph 1; S27 Fig
+  quote: Out of a total of 23 activity-related components (compared to an average of 174 for our
+    light field recordings, as described above), eight could be interpreted as cell bodies
+  data: elsewhere
+  where: Two-photon data of reference 26 (Mann and colleagues); the extracted text gives no
+    archive or identifier, and the reference list is missing from it.
+  expected:
+  - quantity: activity-related components, two-photon data
+    value: 23
+    tolerance: 2.3
+  - quantity: components interpreted as cell bodies
+    value: 8
+    tolerance: 0.8
+- id: s26-thddc-arclight-spikes
+  statement: Single-trial ArcLight time series have enough signal to noise to detect graded
+    potentials and spike-like signals, particularly clear with a TH-Gal4 and DDC-Gal4 driver.
+  source: Results, Components from pan-neuronal voltage recordings, paragraph 3; Figure 7; S26 Fig
+  quote: Spike-like signals were particularly clear in a more restricted driver for dopamine and
+    serotonin neurons (i.e., TH-Gal4 and Dopa-decarboxylase or DDC-Gal4 ), as shown in S26 Fig
+  criterion: The paper shows example traces only. On the TH and DDC ArcLight flies, reproduced
+    when components show transients rising within 0.1 s (the ArcLight rise time the Discussion,
+    Temporal resolution, reports) to more than 3 SD of their baseline, at least ten times per
+    recording. The thresholds are fixed here as the paper gives none.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. It said S1 Data was not supplied; the xlsx is under paper/ and was read, so the header now says so and the claims point to its sheets.
+  - s2-psf-resolution. The where field now points to the S1 Data file under paper/. The criterion now says that the expected bounds are judged as a range widened by 10% of each bound (protocol, expected), since the per-bound tolerances alone would fail the paper's own S1 Data (20x axial 6.7 to 31.1 um against 6 and 35 um). The S1 Data ranges are given.
+  - fig2c-stimulus-regions. Added a pointer to the per-fly values in S1 Data (sheet Figure S7). They fit the criterion (light OL median 0.090, the largest; odor LH, MB, AL and SNP 0.13 to 0.19, all above OL 0.004).
+  - s9-calcium-voltage-similar and s23-arclight-components-similar. The ArcLight sign flip is now applied once, as the preprocessing does (Methods, Analysis, paragraph 2), so preprocessed data are not flipped twice.
+  - s23-arclight-components-similar. "In the median fly" was unclear; it now reads as a median over flies above zero, as S23 Fig plots medians. Added a pointer to S1 Data (sheet Figure S23).
+  - th-walk-locked. Part (3) used R2 > 0.1 and said the 0.1 was the S14 Fig B threshold, but S14 Fig B thresholds the correlation coefficient (the square root of R2, S14 Fig C legend). It now uses the correlation coefficient.
+  - s22-component-counts. The statement said "fewer per brain region"; the paper says "typically smaller" and S1 Data shows ArcLight above GCaMP6 in MB (median 19 against 16), so "typically" was added. The criterion now gives the S22 Fig totals for the five GCaMP6 flies with stimuli (mean 131) and the six ArcLight flies (mean 52.5).
+  - s14-stimulus-components and s14c-pn-components. Added pointers to S1 Data (sheets FigureS14B and Figure S14C); the S14B medians (MB, LH, AL the top three for odor, OL for light) fit the criterion.
+  - s28-fast-activity. The ArcLight count had tolerance 0 while the criterion accepted three to five flies with its reason (hand rejection cannot be repeated). The expected tolerance is now 1, matching the criterion.
+  - Code checked at the cited commit (sophie63/FlyLFM bd25fcf). AverageDifferencesMaps.m (walk column 4 over 200, groom column 5, left minus right from columns 1 and 2), the 0.85 rule on z-scored joint regression, np.correlate lag and the region and object filters of 972Large_FlyLFMpaperOdorLight.ipynb match the header.
+  - Open. Several criteria fix measures the paper never defines (local grooming activation, antisymmetry, step detection, spike-like transients, the spontaneous-activity variance ratio, the top 10% of walking components, the Spearman similarity test). Each is labelled in its criterion as fixed here. They are not the paper's, and outcomes on them rest on that choice.
+  - Open. Which flies form N = 12 (GCaMP6 photobleaching and component counts), N = 6 (walk R2) and the five grooming flies is not said. The criteria list readings.
+  - Open. Reference 26 (two-photon data of Mann and colleagues, s27) cannot be identified because the extracted text lacks the reference list.
+  - Open. Minor findings have no claim, such as the S29 Fig blue-light control (optic lobe and protocerebral bridge responses to 470 nm flashes). They are not main findings.

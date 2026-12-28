@@ -1,0 +1,995 @@
+# Claims for Arbabi, Jiang, Howard, Inoue, Gonzalez, Felsky & Tripathy (2023), "Investigating
+# microglia-neuron crosstalk by characterizing microglial contamination in human and mouse
+# patch-seq datasets", iScience 26: 107329, doi:10.1016/j.isci.2023.107329, tested on DANDI:000020
+# (mouse visual cortex Patch-seq, Gouwens et al. 2020) and DANDI:000209 (human MTG Patch-seq,
+# Berg et al. 2021).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (version pilot-20, Reader).
+#
+# Text read. The version of record, open access JATS from Europe PMC (PMC10374462), in
+# paper/10.1016-j.isci.2023.107329.txt: Summary, Results, figure legends 1 to 4, Table 1, Discussion,
+# STAR Methods. No PDF was supplied. Missing: the supplement. Document S1 (Figures S1 to S7 and
+# Tables S3 and S4) and Tables S1 and S2 appear only as titles. Every claim below rests on numbers
+# the main text states; the full tables of mixed-model results (Table S3, Berg and Gouwens; Table S4,
+# Scala) and the supplementary panels were not read, so features of Figure 4G that the text does not
+# name have no claim.
+#
+# Code read. github.com/keon-arbabi/patch-seq-microglia at commit bb5c0e2 (2023-04-11). It holds R
+# Markdown for the contamination scores (1-calculate-qc-metrics*.Rmd), the associations and variance
+# partitioning (2-variable-analysis*.Rmd), differential expression and enrichment
+# (3-differential-expression-analysis.Rmd), the electrophysiology mixed models
+# (4a-ephys-analysis*.Rmd), and a notebook that extracts IPFX features from four example NWB files
+# (4b-ephys-analysis.ipynb). It also holds the paper's per-cell outputs (output/human_qcMetrics.csv,
+# output/mouse_qcMetrics.csv, output/scala_qcMetrics.csv: microglial contamination scores per
+# transcriptomic sample), the Allen metadata sheets it used (data/patchseq/20200625_patchseq_metadata_
+# human.csv, 20200711_patchseq_metadata_mouse.csv), donor histology scores
+# (data/patchseq/pathology_scoring.csv), its model outputs (output/aibs_ephys_assocs.csv,
+# output/supplementary_tables/) and a bioRxiv draft. The per-cell IPFX feature tables for all cells
+# (ephys_features_berg_w_QC.csv, ephys_features_gouwens_w_QC.csv) are read by the code from a lab
+# server path; copies with the same names are committed under data/processed_ephys/. The script that
+# made them is not in the repository. None of the data files were opened here.
+#
+# The datasets, from their archive descriptions. DANDI:000020, "Patch-seq recordings from mouse
+# visual cortex", whole-cell Patch-seq recordings from the Allen Institute released June 2020, mostly
+# GABAergic interneurons with a few layer 2/3 glutamatergic neurons. DANDI:000209,
+# "20211223_AIBS_Patchseq_human", the Allen human Patch-seq upload of December 2021. The paper names
+# these two as the sources of its raw human and mouse traces (STAR Methods, Electrophysiology
+# analyses). They hold the electrophysiology only. The transcriptomes, the contamination scores, the
+# t-type labels and the donor histology are outside them, so claims on electrophysiology are
+# data: with_inputs and claims on transcriptomes alone are data: elsewhere. The Scala et al. mouse
+# motor cortex data are in neither dataset (data: elsewhere).
+#
+# Data the paper used, as it reports them (STAR Methods; Table 1).
+# - Berg (human). 278 supragranular glutamatergic neurons of middle temporal gyrus from 48
+#   neurosurgical donors (37.1 plus or minus 14.3 years, 18 female), recorded at 32 to 34 C with
+#   synaptic blockers; SMART-Seq v4; t-types mapped to the Hodge MTG taxonomy (LTK, GLP2R, FREM3,
+#   CARM1P1, COL22A1 in the code). IBA1 and GFAP immunohistochemistry scores per donor, binned low
+#   (1 or less) and high (above 1). Allen counts and metadata accessed 05/10/2021.
+# - Gouwens (mouse). 4,270 GABAergic interneurons of primary visual cortex from 985 mice (445
+#   female, P54.2 plus or minus 6.4), recorded at 34 C with blockers; release v2 of 07/01/2020.
+# - Scala (mouse). 1,329 glutamatergic and GABAergic motor cortex neurons from 266 mice, room
+#   temperature, no blockers; features from the original authors (github.com/berenslab/mini-atlas).
+# - Reference data. Hodge et al. human MTG snRNA-seq and Yao et al. mouse cortex scRNA-seq (Allen
+#   Cell Types Database, SMART-seq, accessed 09/25/2021).
+# - Measured variables. Per cell, a microglial contamination score between 0 and 1; IPFX features
+#   from long-square current steps (input resistance, rheobase, resting potential as v_baseline,
+#   sag, AP threshold and trough of the rheobase spike, AP width, f-I slope, adaptation); seal
+#   resistance (qc_seal_gohm) and recording time from the files' QC features; soma depth from pia;
+#   donor, sex, age, medical condition.
+#
+# Method details used throughout.
+# - Contamination score. Methods, Microglial contamination score: (summed log2 CPM of 50 microglia
+#   markers in the cell minus the median in dissociated cells of its type) over (the median in
+#   reference microglia minus that in its type), floored at 0. The code (1-calculate-qc-metrics.Rmd)
+#   uses patchseqtools calculatePatchSeqQCMetrics2 with the Lee et al. markers ("Macrophage" for
+#   mouse) and then rescales the scores of each dataset to 0 to 1 (range01), a step the Methods do
+#   not state. Claims use the paper's per-cell scores from the code repository at bb5c0e2 (the
+#   paper's own values); recomputing them from the Allen counts with the repository's code is a
+#   variant.
+# - Electrophysiology features. IPFX, failed sweeps dropped (Methods). The settings for the full
+#   feature tables are not given; the Methods say "similar to as described previously" (ref. 39).
+#   Open, with two readings: (F-a) the settings of 4b-ephys-analysis.ipynb (passed current-clamp
+#   long squares; SpikeFeatureExtractor filter = 1; SpikeTrainFeatureExtractor baseline_interval =
+#   0.05; LongSquareAnalysis subthresh_min_amp = -100); (F-b) IPFX defaults. The IPFX version is not
+#   pinned; the newest is a standard choice. Features come from the rheobase spike (threshold,
+#   trough as rheo_trough_v, width) and the hero sweep (adaptation), as in the Methods and
+#   4a-ephys-analysis.Rmd.
+# - Mixed models of electrophysiology (Methods; 4a-ephys-analysis.Rmd). scale(feature) ~ 1 +
+#   score + (1 | t-type) + (1 | donor), plus scale(depth_from_pia_um) for Berg and Scala; input
+#   resistance, rheobase and AP width log10-transformed first; score not standardised; lme4 with
+#   REML = FALSE; p from lmerTest (Satterthwaite t test of the score's beta, which for one degree of
+#   freedom equals the "ANOVA" of the Figure 4G legend). Gouwens t-types are the subclass with the
+#   first marker gene (Sst Hspe Sema3c becomes Sst Hspe), t-types with fewer than 20 cells dropped,
+#   and only cells with a recording date kept (code).
+# - Break-in time. Per donor, hours since the first recorded cell, from the recording date in the
+#   files' QC features (Methods; code uses qc_recording_date). In the NWB files the session start
+#   time is the standard choice for it.
+# - Variance partitioning (Methods, Quantification). Marginal R2 (Nakagawa, MuMIn) of the full model
+#   minus that of a reduced model; donor variance is conditional minus marginal R2 of the full model.
+#   Open, with two readings: (R-a) the Methods, the term "replaced by a random intercept"; (R-b) the
+#   code (2-variable-analysis.Rmd), the term replaced by 1, that is dropped. R-a is the main reading.
+# - Tolerances. Betas with SE get the half width of the 95% CI that Figure 4G draws (1.96 SE,
+#   rounded up to two decimals). Means of scores are printed with their SD, the spread of cells,
+#   which is about as wide as the mean and cannot test it; 10% of the value is used instead. Other
+#   numbers 10%. p-values and FDRs are recorded under statistics and judged by their threshold.
+#
+# Inconsistencies in the text, named in the claims they touch: the Gouwens variance model has seal
+# resistance in the Methods formula and the code, but the Results name access resistance; the DE test
+# is DESeq2 in Methods, Differential gene expression analysis, and Wilcoxon in Quantification and
+# statistical analysis (the code uses DESeq2); the Figure 3C legend puts the dotted line at FDR 0.05,
+# the code at 0.01.
+schema_version: 2
+paper: doi:10.1016/j.isci.2023.107329
+claims:
+- id: fig1-microglial-markers-in-neurons
+  statement: Many human and mouse Patch-seq neuronal transcriptomes express high levels of several
+    microglia-specific markers (such as C3 and C1QB, and Tyrobp in mouse), while astrocyte markers are
+    generally rare.
+  source: Results, Microglial contamination is widely present, paragraph 1; Figure 1C and 1F
+  quote: However, many Patch-seq neuronal transcriptomes also express high levels of multiple
+    microglia-specific markers that are not expected to be expressed in neurons.
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Patch-seq transcriptomes of Berg et al. (human, accessed
+    05/10/2021) and Gouwens et al. (mouse, release v2 of 07/01/2020), with the paper's per-cell scores
+    in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  criterion: For the Berg and Gouwens samples, log2(CPM + 1) of the first 20 microglia and astrocyte
+    markers of the Lee et al. lists, after removing LOC, LINC, KIAA, SLC, MT-, RP and BC genes, as in
+    1-calculate-qc-metrics.Rmd. Reproduced when, in both datasets, the fraction of cells expressing
+    (CPM above 0) at least five microglial markers exceeds the fraction expressing at least five
+    astrocyte markers. The paper gives no count; the threshold of five markers is a standard choice
+    and the outcome rests on it, so the fractions at one to ten markers are shown.
+- id: fig1-umap-clustering-by-contamination
+  statement: Unbiased clustering of human and mouse Patch-seq neuronal transcriptomes groups cells in
+    part by their microglial contamination.
+  source: Results, Microglial contamination is widely present, paragraph 3; Figures 1D and 1G
+  quote: we found that human and mouse Patch-seq neuronal samples exhibited strong visual evidence of
+    transcriptomic clustering, in part, according to their levels of microglial contamination
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Berg et al. and Gouwens et al. Patch-seq transcriptomes
+  criterion: Seurat v3 standard workflow on all cells, mitochondrial genes and genes of uncertain
+    function removed, non-neuronal genes kept, 2000 variable features for human and 5000 for mouse,
+    default scaling, PCA, clustering and UMAP (Methods, Visualizing patch-seq gene expression). The
+    code (3-differential-expression-analysis.Rmd) settles the details the Methods leave out, and is
+    followed. It removes genes matching ^LOC, ^MT-, ^RP[0-9], ^BC[0-9] and -PS from the counts,
+    normalizes with LogNormalize at scale factor 1e6, scales all genes, and uses PCs 1 to 20 for
+    FindNeighbors and RunUMAP, with FindClusters at default resolution for human and 0.5 for mouse.
+    The paper judges this by eye. Reproduced when the contamination scores differ between clusters,
+    by a Kruskal-Wallis test at p < 0.05, in each dataset; the test is a standard choice and the
+    outcome rests on it.
+- id: fig1eh-mean-contamination-scores
+  statement: Human Patch-seq neurons are on average more contaminated by microglia than mouse neurons
+    (mean score 0.34 against 0.19 in Gouwens and 0.15 and 0.14 in Scala glutamatergic and GABAergic
+    cells).
+  source: Results, Microglial contamination is widely present, paragraph 3; Figures 1E, 1H and S1D
+  quote: 'On average, we found that human Patch-seq neuronal transcriptomes appeared considerably more
+    contaminated by microglia than in the mouse datasets ( Figures 1 E, 1H, and S1 D; human: 0.34 ±
+    0.25, mouse, Gouwens: 0.19 ± 0.22; mouse, Scala, glutamatergic: 0.15 ± 0.14; Scala, GABAergic:
+    0.14 ± 0.14, mean ± SD, normalized microglial contamination scores)'
+  data: elsewhere
+  where: the paper's per-cell scores, github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+    (output/human_qcMetrics.csv, output/mouse_qcMetrics.csv, output/scala_qcMetrics.csv)
+  expected:
+  - quantity: mean score, Berg human
+    value: 0.34
+    tolerance: 0.034
+  - quantity: mean score, Gouwens mouse
+    value: 0.19
+    tolerance: 0.019
+  - quantity: mean score, Scala glutamatergic
+    value: 0.15
+    tolerance: 0.015
+  - quantity: mean score, Scala GABAergic
+    value: 0.14
+    tolerance: 0.014
+  - quantity: SD of score, Berg human
+    value: 0.25
+    tolerance: 0.025
+  - quantity: SD of score, Gouwens mouse
+    value: 0.22
+    tolerance: 0.022
+  - quantity: SD of score, Scala glutamatergic
+    value: 0.14
+    tolerance: 0.014
+  - quantity: SD of score, Scala GABAergic
+    value: 0.14
+    tolerance: 0.014
+  criterion: Mean and SD of the scores over the cells of Table 1 (278 Berg, 4,270 Gouwens, 1,329
+    Scala). Reproduced when all values are within tolerance and the human mean is the highest.
+- id: fig2a-donor-differences-human
+  statement: In human superficial pyramidal neurons, microglial contamination differs between
+    neurosurgical donors (Kruskal-Wallis p = 4.3e-6).
+  source: Results, Inter-donor differences, paragraph 1; Figure 2A
+  quote: we found samples collected from different neurosurgical donors varied considerably in the
+    levels of microglial contamination ( Figure 2 A, Kruskal-Wallis ANOVA p = 4.3 ∗ 10 −6 )
+  statistics:
+  - test: Kruskal-Wallis ANOVA
+    p: 4.3e-6
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Berg et al. metadata (donor_id), with the paper's scores
+    in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  criterion: Kruskal-Wallis test of score across donors. The Methods do not say which donors; the
+    code (2-variable-analysis.Rmd, h5) keeps donors with more than two cells, which is followed; all
+    donors is shown as a variant. In this script the Berg cells are those whose donor is in
+    pathology_scoring.csv (an inner merge), as for the other human claims on donor and tissue. Reproduced when p < 0.05; p is reported against 4.3e-6.
+- id: fig2b-histology-iba1-gfap
+  statement: Donors with high GFAP or IBA1 protein staining tend to have neurons with higher microglial
+    contamination (Wilcoxon p = 0.067 and 0.10).
+  source: Results, Inter-donor differences, paragraph 1; Figure 2B
+  quote: 'IBA1 and GFAP protein expression (markers of microglia and astrocytes, respectively) was
+    associated with increased microglial contamination (GFAP: Figure 2 B left, Wilcoxon p = 0.067;
+    IBA1: Figure 2 B right, Wilcoxon p = 0.10)'
+  statistics:
+  - about: GFAP high against low
+    test: Wilcoxon
+    p: 0.067
+  - about: IBA1 high against low
+    test: Wilcoxon
+    p: 0.10
+  data: elsewhere
+  where: donor histology scores in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+    (data/patchseq/pathology_scoring.csv, Iba1.Cortex and GFAP.Cortex) with the paper's scores
+  criterion: Cells grouped by their donor's cortex score, low (1 or less) and high (above 1)
+    (Methods; code), two-sided Wilcoxon rank-sum test of scores. Reproduced when the high group has
+    the higher median for both markers; the p-values are reported against 0.067 and 0.10, which the
+    paper calls marginal.
+- id: fig2c-break-in-time
+  statement: Human neurons recorded later after the first cell of their donor show less microglial
+    contamination (R = -0.33, p = 2.3e-7).
+  source: Results, Inter-donor differences, paragraph 1; Figure 2C
+  quote: We found a strong negative association between a neuron’s relative time of recording and
+    microglial contamination, with later recorded cells showing less microglial contamination than
+    earlier recorded cells ( Figure 2 C; R = −0.33, p = 2.3 x 10 −7
+  statistics:
+  - test: correlation, not named (Pearson in the code)
+    statistic: R = -0.33
+    p: 2.3e-7
+  data: with_inputs
+  depends_on:
+  - link-berg-dandi
+  datasets:
+  - "000209"
+  expected:
+    quantity: Pearson R, score against break-in time
+    value: -0.33
+    tolerance: 0.033
+  criterion: Break-in time per cell is hours since the donor's first recorded cell, from each file's
+    recording time (Methods; the NWB session start time is the standard choice). Pearson correlation
+    with score over cells of donors with more than two cells (code, h7; the text gives R without
+    naming the test, the code's stat_cor uses Pearson). Reproduced when R is within
+    tolerance and p < 0.05; partially when R is negative with p < 0.05 but outside tolerance.
+- id: figs2b-seal-resistance
+  statement: Human cells with higher seal resistance tend to show lower microglial contamination
+    (R = -0.15, p = 0.014).
+  source: Results, Inter-donor differences, paragraph 1; Figure S2B
+  quote: we found a trend for cells with higher electrophysiological seal resistances (i.e., a measure
+    of improved recording quality) to show lower amounts of microglial contamination (R = −0.15, p =
+    0.014, Figure S2 B)
+  statistics:
+  - test: correlation, not named (Pearson in the code)
+    statistic: R = -0.15
+    p: 0.014
+  data: with_inputs
+  depends_on:
+  - link-berg-dandi
+  datasets:
+  - "000209"
+  expected:
+    quantity: Pearson R, score against seal resistance
+    value: -0.15
+    tolerance: 0.015
+  criterion: Seal resistance in gigaohms from IPFX QC features (qc_seal_gohm, from the seal test sweep
+    with ipfx.qc_features.measure_seal, as 4b-ephys-analysis.ipynb shows), Pearson correlation with
+    score over all Berg cells with both (code, h9, stat_cor with Pearson; the text does not name the
+    test). Reproduced when R is within tolerance and p <
+    0.05; partially when R is negative with p < 0.05.
+- id: fig2d-gouwens-subclass
+  statement: In mouse GABAergic interneurons, contamination differs between subclasses, lower in Vip
+    and Lamp5 and higher in Sst, Sncg and Serpinf1 (Kruskal-Wallis p = 9.3e-9).
+  source: Results, Inter-donor differences, paragraph 2; Figure 2D
+  quote: We observed lower levels of microglial contamination among Vip and Lamp5 subclasses and
+    comparatively higher levels in Sst, Sncg, and Serpinf subclasses ( Figure 2 D, Kruskal-Wallis
+    ANOVA p = 9.3 ∗ 10 −9 )
+  statistics:
+  - test: Kruskal-Wallis ANOVA
+    p: 9.3e-9
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Gouwens et al. metadata (T-type Label), with the paper's
+    scores in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  criterion: Subclass is the first word of the t-type; t-types (subclass with first marker) with fewer
+    than 20 cells and cells without a recording date dropped, as in 2-variable-analysis.Rmd.
+    Kruskal-Wallis test of score across subclasses. Reproduced when p < 0.05 and the medians of Vip
+    and Lamp5 are both below those of Sst, Sncg and Serpinf1; partially when p < 0.05 and four of the
+    six pairs are so ordered. Pvalb is not placed by the text.
+- id: fig2e-gouwens-ttype
+  statement: Among finer mouse t-types, contamination differs between clusters of the same subclass
+    (Kruskal-Wallis p = 1.9e-8).
+  source: Results, Inter-donor differences, paragraph 2; Figure 2E
+  quote: Even among more fine-grained neuronal subtypes (i.e., cluster t-type), we observed
+    considerably different levels of microglial contamination among clusters from the same parent
+    subclass ( Figure 2 E, Kruskal-Wallis ANOVA p = 1.9 ∗ 10 −8 )
+  statistics:
+  - test: Kruskal-Wallis ANOVA
+    p: 1.9e-8
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Gouwens et al. metadata, with the paper's scores in
+    github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  criterion: Cells and t-types as in fig2d-gouwens-subclass, t-types aggregated to subclass with first
+    marker (Methods, Associations). Kruskal-Wallis test across t-types. Reproduced when p < 0.05.
+    Whether the paper's test spans all t-types or is run within subclasses is not stated (open); the
+    code runs one test across all t-types, which is followed.
+- id: figs3-gouwens-layer
+  statement: In mouse GABAergic interneurons, contamination differs between cortical layers.
+  source: Results, Inter-donor differences, paragraph 2; Figure S3
+  quote: We further observed differences in microglial contamination stratified by the neocortical
+    layer ( Figure S3 ), although some of these differences are explained by the cell type
+    associations described above.
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Gouwens et al. metadata (structure), with the paper's
+    scores in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  criterion: Layer from the metadata structure field; Kruskal-Wallis test of score across layers, as
+    in 2-variable-analysis.Rmd (m8). Reproduced when p < 0.05. The supplement with Figure S3 was not
+    read, so no value is expected.
+- id: figs5c-scala-ttype
+  statement: In the Scala mouse motor cortex data, t-type identity is associated with contamination
+    among glutamatergic neurons (Kruskal-Wallis p = 1.8e-12), less clearly among GABAergic neurons (p
+    = 0.097).
+  source: Results, Inter-donor differences, paragraph 3; Figure S5C
+  quote: 'we observed that transcriptomic cell type identity was also associated microglial
+    contamination ( Figure S5 C, GABAergic: Kruskal-Wallis ANOVA p = 0.097, glutamatergic:
+    Kruskal-Wallis ANOVA p = 1.8 ∗ 10 −12 )'
+  statistics:
+  - about: GABAergic t-types
+    test: Kruskal-Wallis ANOVA
+    p: 0.097
+  - about: glutamatergic t-types
+    test: Kruskal-Wallis ANOVA
+    p: 1.8e-12
+  data: elsewhere
+  where: Scala et al. 2021 data, github.com/berenslab/mini-atlas, with the paper's scores in
+    github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  criterion: T-types are the subclass with the first marker of the ALM/VISp label, those with fewer
+    than 10 cells dropped (Methods; 2-variable-analysis-scala.Rmd). Kruskal-Wallis test per class
+    across t-types (the test is commented out in the code; the grouping of Figure S5C, its plot, is
+    followed). Reproduced when the glutamatergic p < 0.05; the GABAergic p is
+    reported against 0.097, which the paper does not call significant.
+- id: figs5d-gouwens-scala-matched-types
+  statement: Contamination of matched GABAergic t-types correlates modestly between the Gouwens and
+    Scala datasets (Pearson R = 0.38, p = 0.055), and Pvalb Vipr2 (chandelier) cells are the most
+    contaminated in both.
+  source: Results, Inter-donor differences, paragraph 3; Figure S5D
+  quote: Moreover, we observed a modest correlation between levels of microglial contamination among
+    matched GABAergic cell types in both the Gouwens and Scala datasets ( Figure S5 D, Pearson’s R =
+    0.38, p = 0.055). Intriguingly, both datasets showed the highest levels of microglial
+    contamination among Pvalb Vipr2 cells
+  statistics:
+  - test: Pearson correlation
+    statistic: R = 0.38
+    p: 0.055
+  data: elsewhere
+  where: Gouwens et al. (Allen Institute Cell Types Database) and Scala et al. (github.com/berenslab/
+    mini-atlas), with the paper's scores in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  expected:
+    quantity: Pearson R across matched GABAergic t-types
+    value: 0.38
+    tolerance: 0.038
+  criterion: Per t-type (subclass with first marker) present in both datasets after each one's size
+    filter, the median score per dataset, Pearson correlation across t-types. The Methods do not
+    give the summary; the code (2-variable-analysis-scala.Rmd, joined_type_medians) uses the median,
+    which is followed, and the mean is shown as a variant. Reproduced when R is within tolerance and
+    Pvalb Vipr2 has the highest median score in both datasets.
+- id: figs5a-scala-depth
+  statement: In the Scala data, neurons deeper from the pia show less contamination (GABAergic R =
+    -0.15, p = 0.00012; glutamatergic R = -0.27, p = 5.4e-8).
+  source: Results, Inter-donor differences, paragraph 3; Figure S5A
+  quote: 'we found that neurons recorded deeper from the pial surface displayed less microglia
+    contamination ( Figure S5 A, GABAergic: Pearson’s R = −0.15, p = 0.00012; glutamatergic: Pearson’s
+    R = −0.27, p = 5.4 ∗ 10 −8 )'
+  statistics:
+  - about: GABAergic
+    test: Pearson correlation
+    statistic: R = -0.15
+    p: 0.00012
+  - about: glutamatergic
+    test: Pearson correlation
+    statistic: R = -0.27
+    p: 5.4e-8
+  data: elsewhere
+  where: Scala et al. 2021 data, github.com/berenslab/mini-atlas, with the paper's scores in
+    github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  expected:
+  - quantity: Pearson R, GABAergic
+    value: -0.15
+    tolerance: 0.015
+  - quantity: Pearson R, glutamatergic
+    value: -0.27
+    tolerance: 0.027
+  criterion: Pearson correlation of score with soma depth from pia, per class. Reproduced when both R
+    are within tolerance with p < 0.05; partially when both are negative with p < 0.05.
+- id: fig2f-human-variance-partition
+  statement: In human neurons, donor identity explains the most variance in contamination (R2 20.3%),
+    then break-in time (9.25%), t-type (2.40%), seal resistance (2.16%) and medical condition (1.66%);
+    age, sex and soma depth each explain under 1%, and the model as a whole 35.6%.
+  source: Results, Inter-donor differences, paragraphs 4 and 5; Figure 2F top
+  quote: Among the human pyramidal neuron samples ( Figure 2 F, top), donor identity explained the
+    most neuron-to-neuron variability in microglial contamination (R 2 = 20.3%), followed next by
+    break-in time (R 2 = 9.25%), transcriptomic cellular identity (R 2 = 2.40%), neuron seal
+    resistance (R 2 = 2.16), and donor medical condition (R 2 = 1.66).
+  data: with_inputs
+  depends_on:
+  - link-berg-dandi
+  datasets:
+  - "000209"
+  expected:
+  - quantity: R2 donor
+    value: 20.3
+    tolerance: 2.03
+    unit: "%"
+  - quantity: R2 break-in time
+    value: 9.25
+    tolerance: 0.93
+    unit: "%"
+  - quantity: R2 t-type
+    value: 2.40
+    tolerance: 0.24
+    unit: "%"
+  - quantity: R2 seal resistance
+    value: 2.16
+    tolerance: 0.22
+    unit: "%"
+  - quantity: R2 medical condition
+    value: 1.66
+    tolerance: 0.17
+    unit: "%"
+  - quantity: total R2, human
+    value: 35.6
+    tolerance: 3.56
+    unit: "%"
+  criterion: Model of the Methods, score ~ sex + medical condition + scale(age) + scale(break-in
+    time) + scale(seal resistance) + scale(soma depth) + t-type + IBA1 bin + GFAP bin + (1 | donor),
+    lme4 REML = FALSE, on cells with every variable (code), t-types with fewer than 20 cells
+    excluded (Methods, Associations; the human code applies no such filter, shown as a variant).
+    Partition by readings R-a and R-b (header). The total is the conditional R2 of the full model
+    (the Results' "in total" alongside the per-factor values; the marginal plus donor share is the
+    same number). Reproduced when, under one reading, every value is within tolerance and age, sex
+    and depth are each under 1%; partially when donor is the largest and break-in time second. The
+    text gives no value for IBA1 and GFAP; theirs are reported.
+- id: fig2f-gouwens-variance-partition
+  statement: In mouse Gouwens neurons, animal identity explains the most variance (R2 2.98%), then
+    t-type (2.05%), with sex, age, break-in time and recording resistance each under 1%; the model
+    explains 5.27% in total.
+  source: Results, Inter-donor differences, paragraph 5; Figure 2F bottom
+  quote: Among mouse samples in the Gouwens dataset ( Figure 2 F, bottom), we found that the most
+    important factor associated with microglial contamination was donor/animal identity (R 2 = 2.98%)
+    followed by cell type identity (R 2 = 2.05)
+  data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
+  datasets:
+  - "000020"
+  expected:
+  - quantity: R2 animal
+    value: 2.98
+    tolerance: 0.30
+    unit: "%"
+  - quantity: R2 t-type
+    value: 2.05
+    tolerance: 0.21
+    unit: "%"
+  - quantity: total R2, Gouwens
+    value: 5.27
+    tolerance: 0.53
+    unit: "%"
+  criterion: Model of the Methods, score ~ sex + scale(age) + scale(break-in time) + scale(seal
+    resistance) + t-type + (1 | animal), REML = FALSE, t-types (subclass with first marker) with
+    fewer than 20 cells excluded (Methods; code), cells with every variable, Serpinf1 removed
+    (code). The Results name access resistance where the Methods and code have seal resistance; seal
+    resistance is followed and access resistance shown as a variant. Partition by readings R-a and R-b
+    (header); total as in fig2f-human-variance-partition. Reproduced when, under one reading, the
+    three values are within tolerance and the other factors are each under 1%.
+- id: figs5e-scala-variance-partition
+  statement: In the Scala data, animal identity explains the most variance, more in glutamatergic
+    (15.1%) than GABAergic (4.99%) neurons, then t-type (4.45% and 3.55%), with age, sex and depth
+    each under 2%.
+  source: Results, Inter-donor differences, paragraph 5; Figure S5E
+  quote: with animal identity explaining the most variance, particularly in glutamatergic cells
+    (GABAergic R 2 = 4.99%; glutamatergic R 2 = 15.1%), followed next by cell type identity
+    (GABAergic R 2 = 3.55%; glutamatergic R 2 = 4.45%)
+  data: elsewhere
+  where: Scala et al. 2021 data, github.com/berenslab/mini-atlas, with the paper's scores in
+    github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  expected:
+  - quantity: R2 animal, GABAergic
+    value: 4.99
+    tolerance: 0.50
+    unit: "%"
+  - quantity: R2 animal, glutamatergic
+    value: 15.1
+    tolerance: 1.51
+    unit: "%"
+  - quantity: R2 t-type, GABAergic
+    value: 3.55
+    tolerance: 0.36
+    unit: "%"
+  - quantity: R2 t-type, glutamatergic
+    value: 4.45
+    tolerance: 0.45
+    unit: "%"
+  criterion: Model score ~ sex + scale(age) + scale(soma depth) + t-type + (1 | animal) per class,
+    t-types under 10 cells dropped (Methods), partition by readings R-a and R-b. Reproduced when, under
+    one reading, all four are within tolerance and the other factors are each under 2%.
+- id: fig3a-patchseq-contamination-signature
+  statement: Comparing the most with the least contaminated neurons gives 567 genes increased in human
+    and 422 in mouse (log2 fold change above 2.5, p below 0.01), including TNF, IL1B, IL6 and CCL2.
+  source: Results, The microglial transcriptomic signature, paragraph 2; Figures 3A, 3B and S6
+  quote: Numerous genes had significantly increased transcript amounts in Patch-seq neurons with high
+    contamination (log2 fold-change >2.5; p value <0.01), with 567 genes in human samples ( Figure 3 A
+    and Table S1 ) and 422 genes in mouse samples ( Figure S6 and Table S2 ).
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Berg et al. and Gouwens et al. Patch-seq counts, with the
+    paper's scores in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  expected:
+  - quantity: genes up in high against low contamination, human
+    value: 567
+    tolerance: 57
+  - quantity: genes up in high against low contamination, mouse
+    value: 422
+    tolerance: 42
+  criterion: High and low groups are the top and bottom quartiles of score in human and deciles in
+    mouse; Seurat v3 FindMarkers with test.use = DESeq2, genes with avg_log2FC above 2.5 and unadjusted
+    p below 0.01 (Methods; 3-differential-expression-analysis.Rmd). The Quantification section names
+    a Wilcoxon test; DESeq2 is followed and Wilcoxon shown as a variant. Reproduced when both counts
+    are within tolerance and TNF, IL1B, IL6 and CCL2 are among the human genes.
+- id: fig3a-general-and-distinct-signatures
+  statement: Microglia against neurons in the dissociated references gives 797 human and 1,276 mouse
+    genes; of the Patch-seq signature, 292 human and 46 mouse genes are not in these general
+    signatures.
+  source: Results, The microglial transcriptomic signature, paragraph 3; Figures 3A and S6A
+  quote: We identified 797 such genes in human and 1,276 genes overexpressed in mouse microglia.
+  data: elsewhere
+  where: Allen Institute Cell Types Database, Hodge et al. human MTG and Yao et al. mouse SMART-seq
+    (accessed 09/25/2021), and the Patch-seq counts
+  depends_on:
+  - fig3a-patchseq-contamination-signature
+  expected:
+  - quantity: general microglia genes, human
+    value: 797
+    tolerance: 80
+  - quantity: general microglia genes, mouse
+    value: 1276
+    tolerance: 128
+  - quantity: Patch-seq distinct genes, human
+    value: 292
+    tolerance: 29
+  - quantity: Patch-seq distinct genes, mouse
+    value: 46
+    tolerance: 5
+  criterion: References as in the Methods, Hodge Microglia (246 nuclei) against Exc L2-3, L2-4 and
+    L3-4 in MTG (3609), Yao Micro-PVM (178 cells) against GABAergic in VIS and VISp (6846), DESeq2 via
+    FindMarkers with the same thresholds; distinct genes are Patch-seq signature genes not in the
+    general signature. Reproduced when all four counts are within tolerance.
+- id: fig3c-human-enrichment
+  statement: The human Patch-seq contamination signature is more enriched than the general microglia
+    signature for LPS-related and neurodegeneration-related gene sets, and is highly enriched for
+    Olah cluster 5, late response genes and disease-associated microglia.
+  source: Results, The microglial transcriptomic signature, paragraph 4; Figure 3C
+  quote: Specifically, the transcriptomic signature of Patch-seq microglial contamination was
+    considerably more enriched for LPS-related (FDR = 1.0 ∗ 10 −17 ) and neurodegeneration-related (FDR
+    = 1.2 ∗ 10 −16 ) gene signatures defined in Friedman et al. 35 compared to the general microglia
+    transcriptional signature ( Figure 3 C).
+  statistics:
+  - about: LPS module, Friedman et al.
+    test: hypergeometric (hypeR)
+    p: 1.0e-17
+    corrected: FDR
+  - about: neurodegeneration module, Friedman et al.
+    test: hypergeometric (hypeR)
+    p: 1.2e-16
+    corrected: FDR
+  - about: Olah et al. cluster 5
+    test: hypergeometric (hypeR)
+    p: 8.7e-45
+    corrected: FDR
+  - about: late response genes
+    test: hypergeometric (hypeR)
+    p: 1.2e-60
+    corrected: FDR
+  - about: disease-associated microglia
+    test: hypergeometric (hypeR)
+    p: 4.9e-46
+    corrected: FDR
+  data: elsewhere
+  where: the Patch-seq and reference signatures above, and gene sets from the supplements of Friedman
+    et al. 2018, Keren-Shaul et al. 2017, Mathys et al. 2017 and Olah et al. 2020
+  depends_on:
+  - fig3a-patchseq-contamination-signature
+  - fig3a-general-and-distinct-signatures
+  criterion: Hypergeometric test in hypeR of each signature against each gene set, FDR as reported
+    (Methods); gene sets converted between species with biomaRt getLDS, Olah cluster genes filtered to
+    those down in more than six other clusters. The code (3-differential-expression-analysis.Rmd)
+    also keeps only Olah genes present in the human Patch-seq DE table, and calls hypeR without a
+    background argument for the Friedman, Olah and DAM gene sets, so the hypeR default background is
+    followed; the genes measured in the Patch-seq data are shown as a variant. Reproduced when all
+    five Patch-seq FDRs are below 0.05 and the Patch-seq FDR is lower than the general signature's
+    for the LPS and neurodegeneration modules.
+- id: figs6c-mouse-enrichment-similar
+  statement: In mouse, enrichments of the Patch-seq and general microglia signatures differ little.
+  source: Results, The microglial transcriptomic signature, paragraph 4; Figure S6C
+  quote: In mouse, we observed few major differences in enrichments between the Patch-seq microglial
+    signature and the general microglial signature ( Figure S6 C)
+  data: elsewhere
+  where: as fig3c-human-enrichment, for the Gouwens and Yao data
+  depends_on:
+  - fig3a-patchseq-contamination-signature
+  - fig3a-general-and-distinct-signatures
+  criterion: Enrichment as in fig3c-human-enrichment. The paper gives no measure of "few major
+    differences" and Figure S6C was not read. Reproduced when, for most gene sets (over half), the
+    two mouse signatures fall on the same side of FDR 0.05; this rule is a standard choice and the
+    outcome rests on it.
+- id: fig4c-human-example-cells
+  statement: Two FREM3 pyramidal cells from one donor at similar depths (355 and 331 um), one with
+    score 0.06 and one with 1.00, differ; the more contaminated cell has lower input resistance (96
+    against 167 MOhm), larger rheobase (110 against 70 pA), a more depolarized resting potential
+    (-67.8 against -70.6 mV) and AP trough (-42.8 against -45.9 mV).
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 2; Figure 4C
+  quote: For example, the more contaminated cell had a lower input resistance (96 vs. 167 MOhms),
+    greater rheobase (110 vs. 70 pA), a more depolarized resting membrane potential (−67.8 vs. −70.6
+    mV), and more depolarized minimum voltage following an action potential (i.e., AP trough voltage,
+    −42.8 vs. -45.9 mV) than the less contaminated cell, among other differences.
+  data: with_inputs
+  depends_on:
+  - link-berg-dandi
+  datasets:
+  - "000209"
+  expected:
+  - quantity: input resistance, high-score cell
+    value: 96
+    tolerance: 9.6
+    unit: MOhm
+  - quantity: input resistance, low-score cell
+    value: 167
+    tolerance: 16.7
+    unit: MOhm
+  - quantity: rheobase, high-score cell
+    value: 110
+    tolerance: 11
+    unit: pA
+  - quantity: rheobase, low-score cell
+    value: 70
+    tolerance: 7
+    unit: pA
+  - quantity: resting potential, high-score cell
+    value: -67.8
+    tolerance: 6.78
+    unit: mV
+  - quantity: resting potential, low-score cell
+    value: -70.6
+    tolerance: 7.06
+    unit: mV
+  - quantity: AP trough, high-score cell
+    value: -42.8
+    tolerance: 4.28
+    unit: mV
+  - quantity: AP trough, low-score cell
+    value: -45.9
+    tolerance: 4.59
+    unit: mV
+  criterion: The cells are ephys sessions 732091715 (high) and 732048771 (low) of donor H18.03.314,
+    files sub-731978186_ses-732091715 and sub-731978186_ses-732048771 (4a-ephys-analysis.Rmd comments
+    and 4b-ephys-analysis.ipynb). Features by IPFX under readings F-a and F-b (header). Reproduced
+    when, under one reading, every value is within tolerance and each difference has the paper's
+    sign; 10% of a voltage is wider than the gaps between the cells, so the signs carry the claim for
+    the two voltages.
+- id: fig4ab-human-frem3-correlations
+  statement: Across human FREM3 pyramidal cells, higher contamination goes with lower input resistance
+    (Pearson R = -0.22, p = 0.011) and a more depolarized AP trough (R = 0.17, p = 0.047).
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 2; Figures 4A and 4B
+  quote: Across human FREM3 pyramidal cells, we also saw that higher microglial contamination scores
+    were associated with lower input resistances ( Figure 4 A, Pearson’s R = −0.22, p = 0.011) and
+    more depolarized action potential through voltages ( Figure 4 B, left, Pearson’s R = 0.17, p =
+    0.047).
+  statistics:
+  - about: input resistance
+    test: Pearson correlation
+    statistic: R = -0.22
+    p: 0.011
+  - about: AP trough
+    test: Pearson correlation
+    statistic: R = 0.17
+    p: 0.047
+  data: with_inputs
+  depends_on:
+  - link-berg-dandi
+  datasets:
+  - "000209"
+  expected:
+  - quantity: Pearson R, score against input resistance
+    value: -0.22
+    tolerance: 0.022
+  - quantity: Pearson R, score against AP trough
+    value: 0.17
+    tolerance: 0.017
+  criterion: Berg cells of t-type FREM3 with a score, IPFX features under F-a and F-b. The code plots
+    input resistance on a log10 axis, so its Pearson R is on log10 input resistance; raw input
+    resistance is the other reading the text allows. AP trough is rheo_trough_v. Reproduced when,
+    under one reading, both R are within tolerance with p < 0.05; partially when both have the
+    paper's sign with p < 0.05.
+- id: fig4a-human-variance-explained
+  statement: Contamination explains 5.2% of the variance in input resistance among human FREM3
+    cells, similar to the 5.1% explained by depth from the pia.
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 2
+  quote: To provide context for these associations, microglial contamination explained 5.2% of the
+    cell-to-cell variation in input resistance values among human FREM3 pyramidal cells. However,
+    this value is similar to the variance in input resistance explained by the depth of the recorded
+    neuron from the pial surface, 5.1%
+  data: with_inputs
+  datasets:
+  - "000209"
+  depends_on:
+  - link-berg-dandi
+  - fig4ab-human-frem3-correlations
+  expected:
+  - quantity: variance in input resistance explained by score
+    value: 5.2
+    tolerance: 0.52
+    unit: "%"
+  - quantity: variance in input resistance explained by depth from pia
+    value: 5.1
+    tolerance: 0.51
+    unit: "%"
+  criterion: Neither the paper nor the code says how these were computed (open). Readings, squared
+    Pearson R of input resistance with score and with depth_from_pia_um over FREM3 cells, on (a) log10
+    or (b) raw input resistance. Reproduced when, under one reading, both are within tolerance.
+- id: fig4def-mouse-pvalb-sema3e
+  statement: Among mouse Pvalb Sema3e cells, higher contamination goes with lower input resistance
+    (Pearson R = -0.19, p = 0.023) and a more depolarized resting potential (R = 0.19, p = 0.022), and
+    more failure to sustain high-frequency firing during depolarizing steps, shown by an example cell
+    with score 0.64 against one with score 0.005 from the same animal.
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 3; Figures 4D, 4E and 4F
+  quote: Among these examples and other cells from the same t-type, we observed that cells with higher
+    microglia contamination displayed decreased input resistances ( Figure 4 D, Pearson’s R = −0.19,
+    p = 0.023) and more depolarized resting membrane potentials ( Figure 4 E, Pearson’s R = 0.19, p =
+    0.022), and greater failure in sustaining high frequency firing during sustained depolarizing
+    current injection ( Figure 4 F)
+  statistics:
+  - about: input resistance
+    test: Pearson correlation
+    statistic: R = -0.19
+    p: 0.023
+  - about: resting potential
+    test: Pearson correlation
+    statistic: R = 0.19
+    p: 0.022
+  data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
+  datasets:
+  - "000020"
+  expected:
+  - quantity: Pearson R, score against input resistance
+    value: -0.19
+    tolerance: 0.019
+  - quantity: Pearson R, score against resting potential
+    value: 0.19
+    tolerance: 0.019
+  criterion: Gouwens cells of t-type Pvalb Sema3e (after the code's aggregation), IPFX features under
+    F-a and F-b. The code (4a-ephys-analysis.Rmd) keeps cells with input resistance between 50 and 300
+    MOhm for 4D, on a log10 axis (readings log10 and raw, as in fig4ab-human-frem3-correlations), and
+    cells with v_baseline below -50 mV for 4E; these filters are followed and the unfiltered results
+    shown. The examples are sessions 892441714 (low) and 892424119 (high) of animal 885375443
+    (4b-ephys-analysis.ipynb), compared at the 230 and 250 pA steps the notebook plots. The paper
+    gives no measure of failure to sustain firing; the time of the last spike in the step and the
+    spike rate are standard choices and that part of the outcome rests on them. Reproduced when,
+    under one reading, both R are within tolerance with p < 0.05 and the high-score cell's last spike
+    comes earlier in the step, or its rate is lower, than the low-score cell's at both steps;
+    partially when the correlations hold in sign with p < 0.05.
+- id: fig4g-human-mixed-models
+  statement: In human pyramidal neurons, controlling for t-type, donor and depth, higher contamination
+    is associated with lower input resistance (beta = -0.68, SE 0.19, p = 4.5e-4) and higher AP
+    threshold (beta = 0.59, SE 0.26, p = 0.024) and AP trough (beta = 0.65, SE 0.24, p = 0.0093).
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 4; Figure 4G
+  quote: Most strikingly, we found that increased microglial contamination was associated with
+    significantly decreased input resistances (Beta = −0.68, SE = ±0.19, p = 4.5 ∗ 10 −4 ). In
+    addition, a number of suprathreshold features, including action potential threshold and trough
+    voltages, were also significantly associated with microglial contamination (Beta = 0.59, SE =
+    ±0.26, p = 0.024; Beta = 0.65, SE = ±0.24, p = 0.0093).
+  statistics:
+  - about: input resistance (log10)
+    test: linear mixed model, lmerTest
+    statistic: Beta = -0.68, SE = 0.19
+    p: 4.5e-4
+  - about: AP threshold
+    test: linear mixed model, lmerTest
+    statistic: Beta = 0.59, SE = 0.26
+    p: 0.024
+  - about: AP trough
+    test: linear mixed model, lmerTest
+    statistic: Beta = 0.65, SE = 0.24
+    p: 0.0093
+  data: with_inputs
+  depends_on:
+  - link-berg-dandi
+  datasets:
+  - "000209"
+  expected:
+  - quantity: beta, input resistance
+    value: -0.68
+    tolerance: 0.38
+  - quantity: beta, AP threshold
+    value: 0.59
+    tolerance: 0.51
+  - quantity: beta, AP trough
+    value: 0.65
+    tolerance: 0.48
+  criterion: Model scale(feature) ~ 1 + score + (1 | t-type) + (1 | donor) + scale(depth_from_pia_um)
+    on Berg cells, as the header states, features under F-a and F-b. Reproduced when, under one
+    reading, each beta is within tolerance with p < 0.05; partially when each has the paper's sign
+    with p < 0.05 for input resistance and at least one other.
+- id: fig4g-gouwens-mixed-models
+  statement: In mouse Gouwens interneurons, higher contamination is associated with lower input
+    resistance (beta = -0.31, SE 0.04, p = 1.2e-11), higher AP threshold (0.21, SE 0.06, p = 0.0013)
+    and trough (0.29, SE 0.06, p = 1.12e-6), and a more depolarized resting potential (0.24, SE 0.07,
+    p = 3.5e-4).
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 4; Figure 4G
+  quote: Among GABAergic mouse neurons from the Gouwens dataset ( Figures 4 G and Table S3 ), we also
+    observed decreased input resistances (Beta = −0.31, SE = ±0.04, p = 1.2 ∗ 10 −11 ) and increased
+    action potential threshold and trough voltages (Beta = 0.21, SE = ±0.06, p = 0.0013; Beta = 0.29,
+    SE = ±0.06, p = 1.12 ∗ 10 −6 ).
+  statistics:
+  - about: input resistance (log10)
+    test: linear mixed model, lmerTest
+    statistic: Beta = -0.31, SE = 0.04
+    p: 1.2e-11
+  - about: AP threshold
+    test: linear mixed model, lmerTest
+    statistic: Beta = 0.21, SE = 0.06
+    p: 0.0013
+  - about: AP trough
+    test: linear mixed model, lmerTest
+    statistic: Beta = 0.29, SE = 0.06
+    p: 1.12e-6
+  - about: resting potential
+    test: linear mixed model, lmerTest
+    statistic: Beta = 0.24, SE = 0.07
+    p: 3.5e-4
+  data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
+  datasets:
+  - "000020"
+  expected:
+  - quantity: beta, input resistance
+    value: -0.31
+    tolerance: 0.08
+  - quantity: beta, AP threshold
+    value: 0.21
+    tolerance: 0.12
+  - quantity: beta, AP trough
+    value: 0.29
+    tolerance: 0.12
+  - quantity: beta, resting potential
+    value: 0.24
+    tolerance: 0.14
+  criterion: Model scale(feature) ~ 1 + score + (1 | t-type) + (1 | animal) on Gouwens GABAergic cells
+    selected as the header states, features under F-a and F-b. Reproduced when, under one reading,
+    each beta is within tolerance with p < 0.05; partially when each has the paper's sign with p <
+    0.05 for at least three of the four.
+- id: fig4g-gouwens-fi-slope-trend
+  statement: In mouse Gouwens interneurons, higher contamination shows a trend toward lower f-I slope
+    (beta = -0.10, SE 0.05, p = 0.059).
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 4; Figure 4G
+  quote: We further saw increased microglial contamination associated with more depolarized resting
+    membrane potentials (Beta = 0.24, SE = ±0.07, p = 3.5 ∗ 10 −4 ) and a trend toward decreased
+    frequency-current (FI) curve slopes (Beta = −0.10, SE = ±0.05, p = 0.059).
+  statistics:
+  - test: linear mixed model, lmerTest
+    statistic: Beta = -0.10, SE = 0.05
+    p: 0.059
+  data: with_inputs
+  depends_on:
+  - link-gouwens-dandi
+  datasets:
+  - "000020"
+  expected:
+    quantity: beta, f-I slope
+    value: -0.10
+    tolerance: 0.10
+  criterion: As fig4g-gouwens-mixed-models for fi_fit_slope. Reproduced when, under one reading, the
+    beta is negative and within tolerance; p is reported against 0.059, as the paper calls it a trend.
+- id: figs7-scala-mixed-models
+  statement: In the Scala data, higher contamination is associated with lower input resistance in
+    glutamatergic (beta = -0.61, SE 0.29, p = 0.033) and GABAergic neurons (beta = -0.41, SE 0.20, p =
+    0.049), and with higher sag ratio in glutamatergic neurons (beta = 1.0, SE 0.31, p = 0.0015).
+  source: Results, Microglial contamination is associated with alterations in intrinsic
+    electrophysiology, paragraph 4; Figure S7
+  quote: 'including decreased input resistances (glutamatergic: Beta = −0.61, SE = ±0.29, p = 0.033,
+    GABAergic: Beta = −0.41, SE = ±0.20, p = 0.049) and increased sag ratios among glutamatergic cells
+    (Beta = 1.0, SE = ±0.31, p = 0.0015)'
+  statistics:
+  - about: input resistance, glutamatergic
+    test: linear mixed model, lmerTest
+    statistic: Beta = -0.61, SE = 0.29
+    p: 0.033
+  - about: input resistance, GABAergic
+    test: linear mixed model, lmerTest
+    statistic: Beta = -0.41, SE = 0.20
+    p: 0.049
+  - about: sag ratio, glutamatergic
+    test: linear mixed model, lmerTest
+    statistic: Beta = 1.0, SE = 0.31
+    p: 0.0015
+  data: elsewhere
+  where: Scala et al. 2021 electrophysiology features, github.com/berenslab/mini-atlas, with the
+    paper's scores in github.com/keon-arbabi/patch-seq-microglia at bb5c0e2
+  expected:
+  - quantity: beta, input resistance, glutamatergic
+    value: -0.61
+    tolerance: 0.57
+  - quantity: beta, input resistance, GABAergic
+    value: -0.41
+    tolerance: 0.40
+  - quantity: beta, sag ratio, glutamatergic
+    value: 1.0
+    tolerance: 0.61
+  criterion: Model scale(feature) ~ 1 + score + scale(depth) + (1 | t-type) + (1 | animal) per class,
+    on the original authors' features (Methods). How they were "standardized ... to be broadly
+    consistent" is in 4a-ephys-analysis-scala.Rmd, which is followed. Reproduced when each beta is
+    within tolerance with p < 0.05.
+- id: link-berg-dandi
+  kind: link
+  statement: The paper's 278 scored human Berg et al. cells are recordings in the dandiset the paper
+    names for its human traces, matched by ephys session, with the same donors and the paper's own
+    per-cell electrophysiology features.
+  source: STAR Methods, Electrophysiology analyses, paragraph 1; data/patchseq/20200625_patchseq_metadata_human.csv
+    and data/processed_ephys/ephys_features_berg_w_QC.csv in github.com/keon-arbabi/patch-seq-microglia
+    at bb5c0e2
+  data: with_inputs
+  datasets:
+  - "000209"
+  criterion: Added by the author (link claim). Cells are matched by ephys_session_id of the paper's
+    metadata sheet against the session in the file names. Reproduced when at least 95% of the 278
+    cells match files of DANDI:000209, each DANDI subject holds one donor, and the IPFX features
+    computed under reading F-a equal the paper's per-cell table (within 0.1%) for at least 90% of
+    the matched cells. When the cells are not in DANDI:000209, the archive is searched for the Allen
+    human Patch-seq release that holds them; the link is then partially reproduced if they match
+    there by the same rules, as the paper's data are public but not in the dandiset it names, and
+    not reproduced if they are found nowhere.
+- id: link-gouwens-dandi
+  kind: link
+  statement: The paper's scored Gouwens et al. mouse cells are recordings in DANDI:000020, matched by
+    ephys session, with one animal per DANDI subject and the paper's own per-cell features.
+  source: STAR Methods, Electrophysiology analyses, paragraph 1; data/patchseq/20200711_patchseq_metadata_mouse.csv
+    and data/processed_ephys/ephys_features_gouwens_w_QC.csv in github.com/keon-arbabi/patch-seq-microglia
+    at bb5c0e2
+  data: with_inputs
+  datasets:
+  - "000020"
+  criterion: Added by the author (link claim). Cells are matched by ephys_session_id against the
+    session in the file names. Reproduced when at least 95% of the scored cells match a file, each
+    DANDI subject holds one animal, and the IPFX features computed under reading F-a equal the
+    paper's per-cell table (within 0.1%) for at least 90% of the cells analysed here; partially
+    reproduced when the match holds but the features agree for fewer.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header. The per-cell IPFX tables are committed under data/processed_ephys/ in the code repository
+    at bb5c0e2; the header said they were not in the repository.
+  - fig1-umap-clustering-by-contamination. The gene filter and Seurat settings are in
+    3-differential-expression-analysis.Rmd (^LOC, ^MT-, ^RP, ^BC, -PS removed; LogNormalize at 1e6;
+    PCs 1 to 20; mouse resolution 0.5); the criterion called the filter open and took it from the
+    plotting code.
+  - fig1eh-mean-contamination-scores. Added the Scala SDs (0.14 and 0.14), which the paper prints
+    alongside the Berg and Gouwens SDs that were already expected.
+  - fig2a-donor-differences-human. Removed the n under statistics, which came from the code and not
+    the paper; noted in the criterion that the code keeps only donors in pathology_scoring.csv.
+  - fig2c-break-in-time and figs2b-seal-resistance. The text reports R without naming the test;
+    removed "Pearson" from the statements and recorded the test as not named, Pearson in the code.
+  - fig2f-human-variance-partition. The text puts only age, sex and soma depth under 1%; dropped
+    IBA1 and GFAP from that condition. Added the Methods filter of t-types under 20 cells, which the
+    human code does not apply, with the code as a variant.
+  - fig2f-gouwens-variance-partition. Added the Methods filter of t-types under 20 cells.
+  - figs5c-scala-ttype. Stated how Scala t-types are aggregated (code) and that the test is
+    commented out in the code.
+  - figs5d-gouwens-scala-matched-types. The code uses the median per t-type; the criterion called the
+    summary open. Median followed, mean as a variant.
+  - fig3c-human-enrichment. The code calls hypeR without a background for these gene sets, so the
+    default is followed; the criterion called it open. Added the code's restriction of Olah genes to
+    those in the Patch-seq DE table.
+  - fig4def-mouse-pvalb-sema3e. The text says cells with higher contamination show greater failure to
+    sustain firing, not that one cell fails and the other does not; statement reworded. The firing
+    measure in the criterion is not from the paper and is now marked as a standard choice.
+  - Open. Figure S4B and S4C (total microglial marker expression shows similar subclass and t-type
+    differences) and Figure S2A have no claim; they are robustness checks in the supplement, which was
+    not supplied.
+  - Open. The Methods name DESeq2 and Wilcoxon for the DE test (fig3a-patchseq-contamination-signature)
+    and the Figure 2F legend says access resistance where the Results and Methods say seal resistance;
+    both remain as variants.

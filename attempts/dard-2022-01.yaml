@@ -1,0 +1,487 @@
+schema_version: 3
+id: dard-2022-01
+datasets:
+- archive: dandi
+  id: "000219"
+  version: 0.260826.1155
+  doi: 10.48324/dandi.000219/0.260826.1155
+  relation: primary
+paper: doi:10.7554/elife.78116
+date: 2026-12-08
+entry: dard-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48188537462
+inputs:
+- what: The session tables of Supplementary files 1 and 2 (age, SubjectID, SessionID, N_Cells and
+    inclusion per figure panel), copied into dard.py; they select the sessions of each claim and
+    give the counts of the link claim.
+  source: doi:10.7554/eLife.78116.supp1 and doi:10.7554/eLife.78116.supp2
+- what: The paper's model and Figure 5 analysis code (rate_model.py and rate_model.toml, run in the
+    notebook for the rate-model half of the two model claims; lif_model.toml for the size of the LIF
+    run; correlations_exp.py and helpers/nwb_utils.py, followed for the cross-correlogram, the
+    movement durations, the movement labels and the cell types).
+  source: https://gitlab.com/rouault-team-public/somatic-inhibition at commit
+    98b243e4bd38be6bc9addbe86bc750942cb89e21 (swh:1:rev:98b243e4bd38be6bc9addbe86bc750942cb89e21)
+outcomes:
+- claim: session-table-link
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:session-table-link
+  measured:
+  - 62
+  - 35
+  - 33412
+  notes: All 62 sessions of Supplementary file 1 are in the dandiset, matched by SubjectID and
+    SessionID, from 35 pups aged P5 to P12. All 62 cell counts equal the table's, 33,412 in all. The
+    two readings of N_Cells give the same counts, as the files carry no noise class. The panel
+    columns select 59 sessions (32 pups) for 1B and 1C, 53 (29) for 2A to 2C, 52 (28) for 2D, 33 (17)
+    for 3A, 9 (7) for 3B, 3 for 4D and 43 (24) for 5C.
+- claim: fig1b-sce-fraction-decreases
+  outcome: partially_reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig1b-sce-fraction-decreases
+  measured:
+  - 48.8
+  - 49.2
+  - 29.1
+  - 0.737
+  notes: With the criterion's rule (peaks above the 99th percentile of 300 surrogates) the pup
+    medians are 48.8% at P5, 49.2% at P6 and 29.1% at P12, each just below its tolerance (lower
+    bounds 49.5, 49.5 and 29.7); the linear fit over 32 pups has slope -3.19 %/day, r2 = 0.737 and
+    p = 3.4e-10. With the CICADA code's rule (scipy find_peaks with height equal to the threshold,
+    which keeps peaks at the threshold) all four values are within tolerance (51.1, 53.2, 32.6,
+    r2 = 0.771). 100 surrogates give the same medians as 300. Over the five seeds the medians are
+    unchanged and r2 is 0.732 to 0.737 (code rule 0.766 to 0.771, P6 52.4 to 53.2). 1,303 of 33,308
+    cells have no transient and are left out.
+  deviations:
+  - The criterion's "above threshold" is applied as written; the code's inclusive comparison is
+    shown as a variant (Materials and methods, SCE detection, "exceeded the chance level"; the
+    claims file cites cicada_sce_description_analysis.py line 635 for find_peaks).
+  - Frames across the four acquisition pauses are treated as consecutive, as the raster stores
+    them; the Methods do not say otherwise (standard choice).
+- claim: fig1c-transient-frequency-minimum-p10
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig1c-transient-frequency-minimum-p10
+  measured: 0.295
+  notes: With the recording span as duration (reading a) the fourth-order fit over 32 pups has
+    r2 = 0.295 and local minima at P10.29 and P6.01; with invalid times removed (reading b, the code)
+    r2 = 0.302 and a minimum at P10.24. Pup values range 0.35 to 2.33 transients/min; the median per
+    age is lowest at P10 (0.65).
+- claim: fig1s1a-cell-count-no-age-effect
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig1s1a-cell-count-no-age-effect
+  measured: 11.45
+  notes: Kruskal-Wallis over the 59 sessions marked 1S 1A in eight age groups gives H = 11.45 and
+    p = 0.120, the paper's values. Median cells per session range from 352 (P5) to 797 (P9).
+- claim: fig1s1e-activity-stable
+  outcome: partially_reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig1s1e-activity-stable
+  measured: 0.066
+  notes: Over 59 sessions of 32 mice, the median per-mouse change, last minus first quarter, is
+    0.066 transients/min (reading a), below the tolerance (0.072 to 0.088); reading b gives -0.066
+    and reading c (absolute change) 0.697. As the median is within 0.08 of zero, the criterion counts
+    it as partial. Per-mouse changes range -0.55 to 0.93, and a Wilcoxon test against zero gives
+    p = 0.028.
+  deviations:
+  - The 31 mice of the paper cannot be identified; the criterion's 32 mice of columns 1B and 1C are
+    used.
+  - Quarters are quarters of the frames, and each quarter's rate uses its own time span; the paper
+    does not say how quarters are cut (standard choice).
+- claim: fig1s1b-active-sleep-74
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig1s1b-active-sleep-74
+  measured: 75.9
+  notes: Only the two sessions of the P5 pup marked 1S 1B in Supplementary file 2 hold a hypnogram
+    (epochs 'rem sleep', 'wake' and 'wake-sleep-transition'). Active sleep is 78.4% and 73.4% of the
+    scored time, 75.9% on average, within 74 +- 6. The scored time (1,966 and 1,905 s) is longer than
+    the imaging span (1,564 and 1,561 s), so the fraction over the span (94.1%) is not meaningful.
+    The legend's four sessions of two pups cannot be tested; the other pup is not in the dandiset
+    with a hypnogram.
+  deviations:
+  - Fraction taken over the time the hypnogram scores, as the hypnogram extends beyond the imaging.
+- claim: fig1s1c-esw-not-changed-by-window
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The bilateral silicon probe recordings are not in the dandiset, whose 62 files hold
+    two-photon imaging, camera and frame-trigger series only (cell finding-no-electrophysiology). No
+    other dandiset of the lab was found on DANDI (search for Cossart), and the paper names no other
+    archive for them.
+- claim: fig1s1c-theta-peak-p11
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the silicon probe LFP, not in the dandiset nor found elsewhere (see
+    fig1s1c-esw-not-changed-by-window).
+- claim: fig1s1c-esw-bilateral-synchrony
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the silicon probe LFP, not in the dandiset nor found elsewhere (see
+    fig1s1c-esw-not-changed-by-window).
+- claim: fig1s1f-limb-movements-both-sides
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Six sessions, the six marked 1S 1E, label movements by limb and side (for example
+    twitch_forelimb_left, mvt_hindlimb_right), but no file records which hemisphere was imaged (the
+    imaging plane location gives only the layer), and the paper does not say. Left and right cannot
+    be mapped to ipsilateral and contralateral (cell finding-no-hemisphere).
+- claim: fig2a-pmth-switch-at-p9
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2a-pmth-switch-at-p9
+  notes: Each of P5 to P8 rises above the 95th surrogate percentile within 0 to 2 s (means over the
+    window 3.19, 2.18, 1.26 and 2.10% against 1.77, 1.59, 1.23 and 1.64%). Under the criterion's
+    wording read as "any bin", P10, P11 and P12 are all below the 5th percentile, so the claim
+    would be reproduced; but every group from P5 to P12 is then both above and below, and before
+    onset the group median lies below the 5th percentile in 15 to 100% of the bins (all of them at
+    P5 to P7), because the surrogates break the synchrony that keeps the real median low. With the
+    mean over 0 to 2 s, the assumed reading, P11 (1.205 against 1.411) and P12 (1.855 against 1.860,
+    a margin of 0.005) fall below the 5th percentile and P10 (1.425 against 1.235) does not, so the
+    criterion's partial case (P5-8 and P12) applies. P10 and P11 are single sessions. Percentile
+    readings (a) and (b) give the same flags, and all five seeds give the same flags under every
+    reading. P9 rises above the 95th percentile. Movements per group 52 (P11) to 2,032 (P7); 140
+    were dropped as their window left the recording.
+  deviations:
+  - Assumption. The criterion does not say whether one bin beyond the bound is enough; the mean over
+    0 to 2 s is adopted, as the any-bin reading finds every group both above and below chance. Both
+    are shown.
+  - Overlapping epochs of different movement labels are merged into one movement (assumption; the
+    Methods say only that all kinds are combined).
+  - The movement labels are all BehavioralEpochs series except wake, rem sleep,
+    wake-sleep-transition and twitches_blumberg, as the paper's code does (somatic-inhibition,
+    helpers/nwb_utils.py, load_all_periods).
+- claim: fig2s1a-dff-pmth-switch
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2s1a-dff-pmth-switch
+  notes: Under the any-bin reading every age group except P8 is both above and below the surrogate
+    median within 0 to 2 s, so the claim would be reproduced while not separating an increase from a
+    decrease. With the mean over 0 to 2 s (the assumed reading), P5 to P8 are above the surrogate
+    median (0.0887 to 0.3368 against 0.0504 to 0.2556), but of P10 to P12 only P11 is below it
+    (0.0155 against 0.0251); P10 (0.0236 against 0.0190), P12 (0.0471 against 0.0307) and P10-12
+    pooled (0.0271 against 0.0251) are above. The five seeds give surrogate medians of 0.1094 to
+    0.1100 (P5-8) and 0.0251 to 0.0252 (P10-12) and the same flags. DF/F rises after movement at
+    P10-12 by this measure, though less than at P5-8.
+  deviations:
+  - Assumption. Mean over 0 to 2 s against the surrogate median, as for fig2a; the any-bin result is
+    shown.
+  - DF/F is (F - median F) / median F of raw_traces, the claims' reading (b); the files hold no DF/F
+    series, so reading (a) cannot be run.
+  - 20 surrogates per session in place of the Methods' 500, to fit the time limit; only the
+    surrogate median is used, and it varies by 0.0006 over the five seeds.
+- claim: fig2s1b-twitches-complex-no-difference
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2s1b-twitches-complex-no-difference
+  notes: With the criterion's assumed test (per age group two-sided Mann-Whitney of post-movement
+    activity, Bonferroni over eight groups), twitches and complex movements differ at corrected
+    p < 0.05 at P5 and P9 under reading (a) of the post-movement activity and at P5, P7, P8 and P9
+    under reading (b). In each the twitch median is lower (reading b, P5 67.0 against 76.9%, P9 45.4
+    against 57.8%). Groups P10 to P12 have 18 to 214 movements of each type and do not differ. The
+    claim's statement says the movement types do not differ in their impact; the test finds a
+    difference of degree, not of direction (under reading b both types are above 50% at P5 to P8
+    and below 50% at P10 to P12). The PMTH variant of the criterion was not run.
+  deviations:
+  - The files' labels are mapped to the Methods' classes by name (twitch labels; complex labels
+    including long_movement), an assumption the files do not document.
+  - The criterion's variant (twitch-only and complex-only PMTHs) was not run, for time.
+- claim: fig2s1c-rem-and-wake-movements
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2s1c-rem-and-wake-movements
+  notes: In the two sessions of the P5 pup, 150 and 214 movements start in REM sleep and 27 and 63
+    in wake. Both are followed by a rise above the 95th surrogate percentile of active cells (means
+    over 0 to 2 s 3.41 and 2.01% against 1.94 and 1.95%, by either bin reading) and of the summed
+    DF/F above the surrogate median (1.4811 and 0.7781 against 0.7086 and 0.7093). The wake peak
+    (3.30%) is below the REM peak (5.90%).
+  deviations:
+  - A movement's state is the hypnogram epoch that holds its onset (standard choice).
+  - DF/F reading (b) only, 20 surrogates (as fig2s1a).
+- claim: fig2b-post-movement-activity
+  outcome: partially_reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2b-post-movement-activity
+  measured:
+  - 71.4
+  - 63.3
+  - 60.8
+  - 54.1
+  - 34.3
+  - 35.2
+  - 37.2
+  - -17.0
+  - 5.0
+  - 118.1
+  notes: Measured values are reading (b), transient onsets after over before plus after, as the
+    CICADA code computes it. Its medians at P5 to P8 and at P11 and P12 are within tolerance; P10
+    (34.3%) is just below its range (35.1 to 42.9); all P5-8 are above 50% and all P10-12 below;
+    the ANOVA gives F = 118.1, p = 7.1e-165. The P9 to P10 drop (-17.0 points, tolerance -12.15 to
+    -14.85) and the mean decrease from P5 to P9 (5.00, tolerance 2.4 to 3.8) are outside. Reading
+    (a), distinct cells, gives 82.5% at P5 down to 50.0% at P12, none within tolerance, and F = 109.8.
+    Under reading (b) the Bonferroni tests leave P6-P7, P8-P9 and the three P10-12 pairs not
+    significant; the paper leaves P8-P9 and the three P10-12 pairs. Movements with a value per age
+    1,432, 807, 2,050, 1,119, 1,304, 86, 52 and 489 (paper 1,519, 766, 2,067, 1,105, 1,272, 83, 57,
+    493); 58 of 7,397 had no value. P12 has 5 mice under column 2B, where the legend says three.
+  deviations:
+  - Bonferroni pairwise tests are two-sample t-tests multiplied by 28 (standard choice for
+    GraphPad's Bonferroni post hoc test on a one-way ANOVA; the paper names no more).
+- claim: fig2c-inhibiting-movements-sigmoid
+  outcome: partially_reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2c-inhibiting-movements-sigmoid
+  measured:
+  - 14.8
+  - 18.5
+  - 13.9
+  - 17.7
+  - 66.3
+  - 61.5
+  - 55.8
+  - 9.02
+  - 0.775
+  notes: Measured values are reading (b) of the post-movement activity with the free sigmoid. Over
+    29 mice V50 = 9.020 and r2 = 0.775, both within tolerance, and all P5-8 medians (13.9 to 18.5%)
+    are below all P10-12 medians (55.8 to 66.3%), but only P11 of the seven medians is within
+    tolerance, so the claim is partial. With bottom 0 and top 100, V50 = 11.104 and r2 = 0.671.
+    Reading (a) gives medians of 5.1 to 25.0%, V50 = 8.997 and r2 = 0.458.
+- claim: fig2d-immobility-cells-sigmoid
+  outcome: partially_reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig2d-immobility-cells-sigmoid
+  measured:
+  - 8.591
+  - 0.319
+  notes: With the criterion's rule (count above the 99th percentile of 100 shifts) the free sigmoid
+    over 28 mice gives V50 = 8.591, within 8.12 to 9.92, and r2 = 0.319, outside 0.495 to 0.605 (all
+    cells); pyramidal cells give 8.590 and 0.310. The code's at-or-above rule gives V50 = 9.028 and
+    r2 = 0.641 (all) and 9.027 and 0.655 (pyramidal), r2 above the tolerance; the sigmoid with bottom
+    0 and top 100 gives V50 of 12.4 to 18.4. Median fractions rise from 0.1 to 1.8% at P5-8 to 4.6 to
+    18.5% at P10-12. Over the five seeds V50 is 8.331 to 8.674 and r2 0.287 to 0.352, the same
+    outcome.
+- claim: fig3a-p5-8-both-types-activated
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig3a-p5-8-both-types-activated
+  measured:
+  - 0.52
+  - 2.05
+  - 2.22
+  - 7.89
+  notes: Over 33 sessions of 17 mice (5,349 movements; 15,353 pyramidal cells and 1,912
+    interneurons) both types exceed the 95th surrogate percentile within 0 to 2 s by either bin
+    reading (means 1.37 and 5.79% against 1.11 and 3.61%). Under baseline reading (a), the pre-onset
+    median, the four values are within tolerance; reading (b), the surrogate median, gives baselines
+    of 1.08 and 3.57%. All five seeds give the same flags.
+- claim: fig3b-p10-12-pyramidal-inhibited-interneurons-activated
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig3b-p10-12-pyramidal-inhibited-interneurons-activated
+  measured:
+  - 1.33
+  - 0.43
+  - 4.0
+  - 10.0
+  notes: Over 9 sessions of 7 mice (623 movements; 3,943 pyramidal cells and 479 interneurons) the
+    pyramidal median falls below the 5th surrogate percentile within 0 to 2 s by either bin reading
+    (mean 1.05% against 1.30%) and the interneuron median exceeds the 95th (mean 6.93% against
+    5.06%). Baselines (reading a) and extremes are within tolerance. All five seeds give the same
+    flags.
+- claim: fig3s1e-labeled-and-inferred-interneurons
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig3s1e-labeled-and-inferred-interneurons
+  notes: Over the 24 sessions of 15 mice marked 3S 1E, the DF/F of the 149 labelled interneurons
+    (mean over 0 to 2 s 0.1396 against a surrogate median of 0.0580) and of the 1,528 inferred
+    interneurons (0.1994 against 0.1238) is above the surrogate median, by either bin reading and
+    under all five seeds (surrogate medians 0.0559 to 0.0584 and 0.1238 to 0.1244).
+  deviations:
+  - DF/F reading (b) only, 20 surrogates (as fig2s1a).
+- claim: fig3s3-no-switch-in-extrahippocampal-inputs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The rabies tracing images are not in the dandiset, which holds imaging sessions only, and
+    the paper names no archive for them.
+- claim: fig4b-syt2-rise-after-p9
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The Syt2 immunohistochemistry images are not in the dandiset, and the paper names no
+    archive for them.
+- claim: fig4s1-no-axonal-signal-before-p9
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dandiset holds three axon-GCaMP6s sessions, at P9 (two) and P10 (one); the images of
+    younger pups that the claim compares with are not in it.
+- claim: fig4d-gabaergic-axons-active-after-movement
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig4d-gabaergic-axons-active-after-movement
+  notes: Over the three axon sessions marked 4D (34 to 36 ROIs; 327, 152 and 58 movements) the DF/F
+    mean over 0 to 2 s is 0.3260 against a surrogate median of 0.1132 (pre-onset 0.0525), above by
+    either bin reading and under all five seeds (surrogate medians 0.1115 to 0.1132).
+  deviations:
+  - The ROIs of the axon sessions are taken to be the pyAMNESIA branches; the files do not describe
+    them.
+  - DF/F reading (b), 100 surrogates per session.
+- claim: fig5c-crosscorrelogram-asymmetry
+  outcome: partially_reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig5c-crosscorrelogram-asymmetry
+  notes: In the 43 sessions marked 5C, P9-12 (15 sessions) shows the drop at positive lags (E after
+    I) under both readings, A = -0.148, -0.323 and -0.240 for T = 1, 2 and 5 s and a minimum of
+    -0.239 within 5 s. P5-8 (28 sessions) does not meet the criterion's bounds for symmetric and
+    centred, which are the claims file's own; its peak is at +0.167 s, beyond one frame interval
+    (0.118 s), its A is positive (0.158, 0.137, 0.056), above half the P9-12 value for T = 1 s, and
+    its minimum over positive lags is -0.014. The criterion defines no partial case; the drop at
+    P9-12 holds and the P5-8 shape does not meet the bounds, so the claim holds in part. All
+    sessions with movements (the code's file loop) give the same pattern.
+  deviations:
+  - The lag axis follows the code (n = 2w points spread from -w to w frames); positive lag is E
+    after I, checked on a synthetic delay.
+- claim: fig5s1a-movement-durations-lognormal
+  outcome: reproduced
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig5s1a-movement-durations-lognormal
+  measured:
+  - -0.372
+  - 0.636
+  - -0.047
+  - 0.857
+  notes: With all sessions with movement annotation (reading a, what the paper's code loops over;
+    5,267 and 1,904 movements) the fit gives mu = -0.372 and sigma = 0.636 at P5-8 and -0.047 and
+    0.857 at P9-12, all within tolerance. With the 5C sessions (reading b) P5-8 gives -0.330 and
+    0.651 and P9-12 0.244 and 1.105, outside. The fitted parameters describe the histogram within 15
+    s; the log-durations of all movements have mean -0.020 and SD 1.025 at P5-8.
+- claim: fig5b-model-strong-inhibition-undershoot
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig5b-model-strong-inhibition-undershoot
+  notes: The criterion needs both models. The LIF model is a C++ extension whose configured runs
+    (lif_model.toml) include 5e7 time steps of 1,280 neurons per inhibition strength; it was not
+    compiled or run within this run's limits. The rate model was run from the archived code with
+    rate_model.toml. Under all five seeds the strong-J_EI excitatory PMTH peaks lower than the weak
+    one (2.338 to 2.356 against 3.773 to 3.912) and falls below its pre-input baseline after the
+    response (minimum 0.892 to 0.916 against 1.492 to 1.493), while the weak-J_EI one does not
+    (0.724 to 0.749 against 0.715 to 0.718). The rate-model half of the claim holds.
+- claim: fig5c-model-correlogram-undershoot
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_dard_2022.ipynb
+  output: claim:fig5c-model-correlogram-undershoot
+  notes: Needs the LIF model as well (see fig5b-model-strong-inhibition-undershoot). In the rate
+    model, under all five seeds, the strong-J_EI E-I correlogram goes below zero at positive lags
+    within 5 s (minimum -0.014 to -0.032) and the weak-J_EI one does not (0.065 to 0.104). The
+    rate-model half of the claim holds.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-movement-labels
+  statement: The movement annotations are stored under 36 epoch series names that differ between
+    files (long_movement, Xcomplexe_movements, Cmplx_movements, complex_mvt, Startle, Xrun_walk,
+    twitch_forelimb_left and others), most with an empty description. Nothing maps them onto the
+    paper's three classes (twitches, complex and unclassified movements), and startles, run/walk and
+    single-limb movements are not among them. Analyses that separate movement types have to guess
+    the mapping; this attempt used the names and the paper's code's list of non-movement series.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-no-hemisphere
+  statement: No file records which hemisphere was imaged; the imaging plane location gives only the
+    layer and the plane description is a placeholder ("a very interesting part of the brain"). The
+    six sessions with left and right limb labels cannot be analysed as ipsilateral and
+    contralateral, which blocks Figure 1-figure supplement 1F.
+- kind: data_missing
+  about: data
+  severity: major
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-no-electrophysiology
+  statement: The dandiset holds only the imaging sessions. The paper's silicon probe recordings
+    (Figure 1-figure supplement 1C), Syt2 histology (Figure 4B), rabies tracing (Figure 3-figure
+    supplement 3) and axon imaging before P9 (Figure 4-figure supplement 1) are not in it, and no
+    other archive is named. Of the four EMG sessions of Figure 1-figure supplement 1B, two hold a
+    hypnogram. Seven of the paper's claims cannot be tested.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-no-dff
+  statement: The files hold no DF/F series, though the PMTHs of the paper are built from DF/F
+    traces; only raw traces (with and without overlap) are stored, with no note of how DF/F was
+    computed. The three axon sessions hold 34 to 36 ROIs with no raster and no description of
+    what the ROIs are.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-no-noise-class
+  statement: The cell types are pyramidal, interneuron and red_ins; the noise class the Methods
+    describe is absent, and the cell counts equal Supplementary file 1. Whether noise cells were
+    removed before deposit, or are among the files' cells, is not stated.
+- kind: format_error
+  about: data
+  severity: minor
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-timestamps-longer-than-raster
+  statement: In sub-190921-190927-1 ses-190927-a000 the DeepCINAC raster has 11,873 frames but its
+    timestamps, like ci_frames, have 12,500. The paper's own code warns of this case and keeps the
+    first timestamps, as this attempt does.
+- kind: format_error
+  about: data
+  severity: minor
+  notebook: reproduce_dard_2022.ipynb
+  output: finding-epoch-stop-before-start
+  statement: Two movement epochs stop before they start (complex_mvt in 190927_a000, 636.04 to
+    630.75 s; Cmplx_movements in 190930_a001, 383.45 to 381.29 s).
+- kind: code_mismatch
+  about: paper
+  statement: The Methods and the CICADA code differ in ways that change results. SCE peaks must
+    exceed the threshold in the Methods, while the code's find_peaks keeps peaks equal to it; with the
+    code's rule the Figure 1B values match the paper (P5 51.1, P6 53.2, P12 32.6%, r2 0.771) and
+    with the Methods' rule they fall just short. The immobility test is "above" the 99th percentile
+    in the Methods and at or above in the code (r2 0.641 against 0.319). Post-movement activity is
+    the number of cells activated in the Methods and the number of transient onsets in the code;
+    the code's measure matches the Figure 2B medians, the Methods' does not.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. How was significance read from the PMTHs (Figures 2A, 3A, 3B
+    and Figure 2-figure supplement 1A) - one bin beyond the surrogate percentile within the
+    post-movement window, or a sustained or mean excursion - and how were the surrogate percentiles
+    formed for an age group? The surrogate bands lie above the real pre-onset level, so a single bin
+    below the 5th percentile occurs at every age; with the mean over 0 to 2 s, P10 and the DF/F of
+    P10 and P12 do not fall below chance.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. Which test supports "the two movement types did not
+    significantly differ" (Figure 2-figure supplement 1B), and how were the files' movement labels
+    (startles, run/walk, single-limb movements) assigned to twitches, complex and unclassified
+    movements, and overlapping epochs counted, when all movements were combined?
+- kind: paper_inconsistency
+  about: paper
+  statement: The legends and the supplementary tables disagree on counts. Figure 2B gives three P12
+    mice where column 2B of Supplementary file 1 marks 7 sessions of 5 mice; Figure 1-figure
+    supplement 1B describes four sessions of two pups where Supplementary file 2 marks two sessions
+    of one pup; and Figure 1-figure supplement 1E gives N = 31 mice, which no column of the tables
+    matches.
+- kind: selection_undocumented
+  about: paper
+  statement: The Figure 5 analysis code takes every dandiset session with a raster and movement
+    epochs, not the sessions marked 5C in Supplementary file 1. The
+    movement-duration fit of Figure 5-figure supplement 1A matches the paper with every session
+    (mu -0.047, sigma 0.857 at P9-12) and not with the 5C sessions (0.244, 1.105).
