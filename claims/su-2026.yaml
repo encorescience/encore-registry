@@ -29,6 +29,9 @@
 #   LCNE_transcriptomics at 8a7168d and LCNE_transcriptomics_preprocess at f954cab
 #   LC_H2B_points_to_mesh at d549592, the LC mesh
 #   LC-ephys-tonguemovements at f6dd736, reaction times
+# The Methods (Data analysis) name LC-beh-physiology-analysis, which redirects to
+# aind-beh-ephys-analysis at the same commit. They also name the pupillometry folder of
+# JeremiahYCohenLab/sueAnalysis and aind-fip-dff (photometry preprocessing), which were not read.
 #
 # Data the paper used, dandiset 001893. Whole-cell current-clamp recordings in acute coronal or
 # sagittal slices of LC from Dbh-Cre;Ai65 mice (50 to 74 days old, both sexes) whose LC-NE
@@ -68,7 +71,13 @@
 #     cortex-projecting units, slow drift at most 0.3, 100 to 2000 trials, optotagging criteria as
 #     in the Methods) with the session criteria of metrics/beh_only.json. These give 241 units, 19
 #     mice, 106 sessions, of which 115 units from 15 mice have CCF locations. The session criteria
-#     alone keep 259 sessions, 32 mice, of 345 sessions.
+#     alone keep 259 sessions, 32 mice, of 345 sessions. session_combine/DANDI_metrics holds the same
+#     bounds under other column names. The Methods are not silent on units. They also ask for a
+#     presence ratio above 0.8 and an amplitude cut-off below 0.1 (Neuropixels), and an L-ratio below
+#     0.05 and an ISI violation ratio below 0.1% (tetrodes). The code does not apply these by name (it
+#     reads a stored flag, default_qc, whose rule it does not state). Open method, with readings (a)
+#     the code's criteria, which give the paper's 241 units and 19 mice (main, since the paper's
+#     counts fix it); (b) the same with the Methods' further bounds, where the files hold them.
 #   Windows. They start 0.01 s after or end 0.01 s before the aligning event.
 #   Regressions. Ordinary least squares, with the mean spike amplitude around each trial as the
 #     drift regressor (Methods and code).
@@ -108,13 +117,15 @@
 #
 # Not given a claim. The 0.87 success rate and -0.24 log likelihood of Fig. 6b, which belong to
 # one example session; the reaction-time regressions (ED Fig. 12g to n), for which the paper
-# states no finding.
+# states no finding; and secondary results, the dorsal-ventral extent and bipolarity of dendrites
+# (ED Fig. 4), the share of licks in the task against the deviation of lick preference (ED Fig. 9i,
+# Spearman r = -0.17) and the pupil regressions on task events (ED Fig. 13f).
 #
 # Inconsistencies in the paper. (1) Fig. 3e prints bootstrapped P = 10^-4 and ED Fig. 15c p =
 # 3.25 x 10^-7 for the same chi-squared of 29.9; the code gives a bootstrap and
 # a chi-squared p, close to these two. (2) ED Fig. 15c prints 2.91 x 10^-2 beside a
-# chi-squared(2) of 2.46, which has a p of about 0.29; a misprint is likely. (3) Fig. 5b's legend counts 208 neurons; the code has a
-# respond-versus-ignore coefficient for 216. (4) ED Fig. 13 calls tau's distribution one "across
+# chi-squared(2) of 2.46, which has a p of about 0.29; a misprint is likely. (3) Fig. 5b's legend
+# counts 208 neurons; the code has a respond-versus-ignore coefficient for 216. (4) ED Fig. 13 calls tau's distribution one "across
 # all sessions"; the code's mean of 3.37 is over 106 unit entries. (5) The Methods' inter-trial
 # interval cannot be a full cue-to-cue time, since its minimum of 1.1 s is shorter than a trial.
 # (6) ED Fig. 9h and 9i, both over sessions, have r and p values that imply about
@@ -167,8 +178,6 @@ claims:
     above 1 GOhm before break-in, initial access resistance below 20 MOhm and below 15% of input
     resistance; Methods, Patch-seq recordings) are reported where the files hold those values.
 - id: patchseq-ne-identity
-  datasets:
-  - "001893"
   statement: The RNA sequenced from each recorded cell's nucleus confirmed that every recorded
     cell was a noradrenergic neuron.
   source: Results, LC-NE activity during action-outcome learning, paragraph 5; Methods, cDNA and
@@ -622,7 +631,8 @@ claims:
     task sessions, the number in Fig. 5a; (c) the 106 sessions of the recorded neurons; each with
     and without the interruption cut, and with ignored go cues counted or not. Reproduced when the
     mean is within tolerance and the range lies within 94 to 800 widened by 10% of each bound,
-    under one reading.
+    under one reading. The tolerances on the fewest and the most trials are that widening, so a
+    narrower range does not fail the claim.
 - id: iti-mean
   datasets:
   - "001950"
@@ -634,12 +644,15 @@ claims:
     value: 4.83
     tolerance: 0.483
     unit: s
-  criterion: The time from the end of a trial to the next cue onset, since a full cue-to-cue time
-    cannot be as short as the reported 1.1 s with a trial of about 3 s (Methods, Behavioural
-    task), over all task sessions. Readings of the number, whether no-go cues count as cue onsets
-    or as part of the interval (the Methods treat them as part of it), and whether the sessions are
-    all of them or those that pass the behaviour criteria. Reproduced when the mean is within
-    tolerance and the range lies within 1.1 to 20 s widened by 10% of each bound, under one reading.
+  criterion: The Methods call inter-trial intervals "the times between consecutive cue onsets", but
+    draw them after the trial's 3.0 or 3.1 s (Methods, Behavioural task), and a cue-to-cue time
+    cannot be as short as the reported 1.1 s. The interval is therefore the time from the end of a
+    trial to the next cue onset (an assumption), over all task sessions. Trial end is 3.0 or 3.1 s
+    after the cue, or as the dataset marks it. The mean cue-to-cue time is reported. Readings of the
+    number, whether no-go cues count as cue onsets or as part of the interval (the Methods treat
+    them as part of it), and whether the sessions are all of them or those that pass the behaviour
+    criteria. Reproduced when the mean is within tolerance and the range lies within 1.1 to 20 s
+    widened by 10% of each bound, under one reading.
 - id: fig4c-choice-history
   datasets:
   - "001950"
@@ -696,7 +709,9 @@ claims:
   criterion: Methods, Analyses and models of behaviour, switch model. Switch regressed over 10 lags
     on no-reward history (1 for an unrewarded choice on the side of the last choice, -1 for an
     unrewarded choice on the other side, 0 for a rewarded one) and on choice history relative to
-    the last choice, lagged one more; 259 sessions, 32 mice. Per mouse in the Methods (main),
+    the last choice, lagged one more; 259 sessions, 32 mice. The Methods print -1 of the choice
+    regressor for "an unrewarded choice" on the other side; the code uses any choice on that side,
+    which is followed. Per mouse in the Methods (main),
     pooled in the code (F_behavior_w_FP.ipynb, variant). The paper gives no test; error bars are
     smaller than the points. Reproduced when the lag-1 no-reward coefficient is positive, so that
     an unrewarded last choice raises the probability of switching, with a 95% CI that excludes
@@ -906,8 +921,10 @@ claims:
     axes come from outside the dataset, by LDA on retrograde labels and CCA on MERFISH genes. The
     code prints them (F_spatial-axis-comparison.ipynb, order ML, AP, DV) as [0.024, 0.332, 0.943]
     for the projection axis and [-0.248, 0.499, 0.830] for the expression axis, and subtracts a
-    constant from the coordinates, which does not change r. Reproduced when both r are positive
-    with p < 0.05 and within tolerance.
+    constant from the coordinates, which does not change r. The two r are given to the axes in the
+    order the legend names them; the code draws the expression panel first. As both are 0.36, this
+    does not affect the outcome. Reproduced when both r are positive with p < 0.05 and within
+    tolerance.
   depends_on:
   - fig5b-baseline-predicts-ignore
   - projection-and-expression-axes
@@ -968,8 +985,10 @@ claims:
     value: 0.35
     tolerance: 0.035
   criterion: As fig5d-ignore-on-anatomy-axes, with the same two outside axes, on the t-statistics of
-    fig5g-switch-dorsal under each of its readings. Reproduced when both r are positive with p <
-    0.05 and within tolerance.
+    fig5g-switch-dorsal under each of its readings. Readings of the numbers, (a) 0.37 is the
+    projection axis and 0.35 the expression axis, the order in which the legend names them; (b) the
+    reverse, the order in which the code draws the panels. Reproduced when both r are positive with
+    p < 0.05 and within tolerance under one reading.
   depends_on:
   - fig5g-switch-dorsal
   - projection-and-expression-axes
@@ -986,18 +1005,20 @@ claims:
   statistics:
   - test: Fisher's exact test
     p: 7.8e-5
-  criterion: Photometry sessions in PL whose go-cue increase exceeds 0.5 z-scored dF/F (Methods;
-    photometry_combine.py). Per session, OLS of dF/F in the 0.75 s after the go cue on switch
-    against stay with the isosbestic signal (Methods, Linear regression models of axonal GCaMP);
-    the code (photometry_generation.py) uses outcome and no isosbestic signal, the variant, and
-    defines a switch against the preceding responded trial. Neurons as in fig5g-switch-dorsal.
-    Fisher's exact test on counts of positive and non-positive switch t-statistics. Open method,
-    the groups the paper's P compares, with readings (a) photometry sessions against all 241
-    neurons (F_ephys_behavior_action&outcome.ipynb cell 61); (b) neurons identified as projecting
-    to cortex against the other neurons (cell 57); (c) sessions and cortex-projecting neurons
-    pooled against the others. Reproduced when the positive share is above one half for the
-    sessions and for the cortex-projecting neurons and p < 0.05 with the larger share in the
-    cortical group. The Methods' two-proportion z-test and label permutation are variants.
+  criterion: Photometry sessions in PL whose go-cue increase exceeds 0.5 z-scored dF/F (Methods).
+    The Methods do not define the increase; in the code (photometry_combine.py) it is the mean from
+    0.1 to 1 s after the go cue minus the mean from 1 to 0.1 s before it. Per session, OLS of dF/F
+    in the 0.75 s after the go cue on switch against stay with the isosbestic signal (Methods,
+    Linear regression models of axonal GCaMP); the code (photometry_generation.py) uses outcome and
+    no isosbestic signal, the variant, and defines a switch against the preceding responded trial.
+    Neurons as in fig5g-switch-dorsal. Fisher's exact test on counts of positive and non-positive
+    switch t-statistics. Open method, the groups the paper's P compares, with readings (a)
+    photometry sessions against all 241 neurons (F_ephys_behavior_action&outcome.ipynb cell 61); (b)
+    neurons identified as projecting to cortex against the other neurons (cell 57); (c) sessions and
+    cortex-projecting neurons pooled against the others. Reproduced when the positive share is above
+    one half for the sessions and for the cortex-projecting neurons and p < 0.05 with the larger
+    share in the cortical group. The Methods' two-proportion z-test and label permutation are
+    variants.
   depends_on:
   - fig5g-switch-dorsal
 - id: figs17i-baseline-axons-vs-spiking
@@ -1049,13 +1070,18 @@ claims:
     unit: percent
   criterion: Per neuron, regression of spike counts on outcome, choice side, their interaction and
     chosen value Q, with the drift regressor, in a reward and in a no-reward window, keeping the
-    window with the larger absolute t of outcome (Methods, Linear regression models of spike
-    rates). In the code (beh_combined_outcome_generation.py) counts are z-scored and the windows are
-    1.5 s wide, centred at outcome time plus the lags in auc_windows.json (Neuropixels 0.736 and
-    1.782 s, tetrodes 1.274 and 0.996 s). Q as in fig6c-choice-change-rpe. The 76.8% is not computed
-    in the code. Readings of the number, over the 241 neurons (a) outcome coefficient p < 0.05 in
-    the kept window; (b) the same in either window; (c) whole-model F-test p < 0.05. Reproduced
-    when the fraction is within tolerance under one reading.
+    window with the larger absolute t of outcome (Methods, Linear regression models of spike rates).
+    Windows, main reading (Methods), the auROC of reward against no reward is computed in a sliding
+    1 s window from the response to 2 s after it; each neuron's peak is where the auROC is furthest
+    from 0.5; the modes of the peak times of neurons with auROC above and below 0.5 place the two
+    windows. The Methods do not give the regression window's width; readings are 1 s, the auROC
+    window, and 1.5 s, the code's. Variant, the code (outcome_window_generation_parallel.py,
+    beh_combined_outcome_generation.py), with z-scored counts in windows 1.5 s wide, centred at
+    outcome time plus the lags in auc_windows.json (Neuropixels 0.736 and 1.782 s, tetrodes 1.274
+    and 0.996 s). Q as in fig6c-choice-change-rpe. The 76.8% is not computed in the code. Readings
+    of the number, over the 241 neurons (a) outcome coefficient p < 0.05 in the kept window; (b) the
+    same in either window; (c) whole-model F-test p < 0.05. Reproduced when the fraction is within
+    tolerance under one reading.
 - id: fig6a-outcome-space
   datasets:
   - "001950"
@@ -1158,13 +1184,14 @@ claims:
     (Fig. 6g ).
   criterion: The paper gives no test. As in the code (F_ephys_behavior_action&outcome.ipynb cells 68
     to 74), neurons are split by the sign of the outcome t-statistic (the Methods define the
-    response sign by auROC above or below 0.5, the main reading), trials into six RPE bins, three
-    of equal width on each side of zero, and rates in the 1.5 s outcome window are z-scored across
-    bins and averaged over neurons. Reproduced when, in the reward-excited group, the mean rate
-    rises with RPE over the six bins (Spearman rho above zero, p < 0.05), and in the
-    no-reward-excited group the mean over the negative bins exceeds that over the positive bins
-    (paired t-test across neurons, p < 0.05). Both rules are standard choices. The slope of the
-    second group within unrewarded trials is reported.
+    response sign by auROC above or below 0.5, the main reading), trials into six RPE bins, three of
+    equal width on each side of zero, and rates in the outcome window of
+    fig6-outcome-responsive-fraction (1.5 s in the code) are z-scored across bins and averaged over
+    neurons. The code also keeps only units that pass basic_ephys_all.json, a variant. Reproduced
+    when, in the reward-excited group, the mean rate rises with RPE over the six bins (Spearman rho
+    above zero, p < 0.05), and in the no-reward-excited group the mean over the negative bins
+    exceeds that over the positive bins (paired t-test across neurons, p < 0.05). Both rules are
+    standard choices. The slope of the second group within unrewarded trials is reported.
   depends_on:
   - fig6-outcome-responsive-fraction
 - id: fig6h-opposing-behavior
@@ -1176,13 +1203,13 @@ claims:
   quote: Neurons that correlated with RPE or lack of reward had opposing correlations with choice
     behaviour on subsequent trials (Fig. 6h ).
   criterion: The paper gives no test. As in the code (F_ephys_behavior_action&outcome.ipynb cells 76
-    to 82), the groups are neurons with outcome p < 0.05 and a positive or a negative
-    t-statistic, trials are put in eight quantile bins of the rate in the 1.5 s outcome window, and
-    the change of choice likelihood (fig6c-choice-change-rpe) is averaged per bin and over neurons.
-    Reproduced when the group curves have opposite slopes, positive for the reward-excited group as
-    the legend says ("Higher activity of neurons excited by reward correlated with larger change in
-    choice likelihood"), and the per-neuron slopes differ between groups (Welch t-test p < 0.05,
-    standard choice).
+    to 82), the groups are neurons with outcome p < 0.05 and a positive or a negative t-statistic,
+    trials are put in eight quantile bins of the rate in the outcome window of
+    fig6-outcome-responsive-fraction (1.5 s in the code), and the change of choice likelihood
+    (fig6c-choice-change-rpe) is averaged per bin and over neurons. Reproduced when the group curves
+    have opposite slopes, positive for the reward-excited group as the legend says ("Higher activity
+    of neurons excited by reward correlated with larger change in choice likelihood"), and the
+    per-neuron slopes differ between groups (Welch t-test p < 0.05, standard choice).
   depends_on:
   - fig6-outcome-responsive-fraction
   - fig6c-choice-change-rpe
@@ -1266,11 +1293,12 @@ claims:
     p: 2.0e-4
   criterion: Waveforms as in Methods, Spike waveform extraction, for optotagged units with ISI
     violation ratio below 0.5, peak below -50 uV and Neuropixels 2.0 probes (waveform_all.json,
-    F_waveform_space.ipynb; tetrode units only in ED Fig. 11g to i). If the dataset holds only mean
-    waveforms, these are used and the difference is a deviation. Spatial tests as in
-    fig5c-ignore-ventral with k = 30. Reproduced when slope symmetry and PC1 both have a linear p
-    < 0.05 with more symmetric waveforms dorsally, and peak-to-trough time rises dorsally (sign of
-    the fitted dorsal-ventral slope; the paper prints no test for it). The kNN and post-trough slope
+    F_waveform_space.ipynb). The Methods also admit tetrode units, which have no probe
+    reconstruction and so no CCF position; they appear only in ED Fig. 11g to i. If the dataset
+    holds only mean waveforms, these are used and the difference is a deviation. Spatial tests as in
+    fig5c-ignore-ventral with k = 30. Reproduced when slope symmetry and PC1 both have a linear p <
+    0.05 with more symmetric waveforms dorsally, and peak-to-trough time rises dorsally (sign of the
+    fitted dorsal-ventral slope; the paper prints no test for it). The kNN and post-trough slope
     results are reported.
 - id: ed15c-waveform-axis-vs-gene-and-projection
   datasets:
@@ -1299,7 +1327,9 @@ claims:
     projection axes and their bootstrap samples come from outside the dataset. The legend does not
     name the pairs; the code's order is waveform against expression, waveform against projection,
     expression against projection. Reproduced when the waveform axis has its largest component
-    dorsal-ventral and its comparison with the expression axis gives p < 0.05. The comparison with
+    dorsal-ventral and its comparison with the expression axis gives p < 0.05. The p is the
+    bootstrap p of the Methods (main); the printed 2.32 x 10^-2 equals the chi-squared p of 7.52
+    with 2 degrees of freedom, which is the variant. The comparison with
     the projection axis is reported and not judged, because its printed statistic and p disagree
     (about 0.29 for chi-squared(2) = 2.46).
   depends_on:
@@ -1323,7 +1353,8 @@ claims:
     tolerance: 0.049
   criterion: Lick bouts separated by more than 0.5 s (Methods, Lick bout detection). The rest is
     the code's (F_spont_choice_lick_neuron.ipynb), as the Methods are silent. In-trial bouts start
-    0 to 1.5 s after a go cue; rates in 0.2 s bins stepped by 0.05 s; the peak is taken from -1 to
+    0 to 1.5 s after a go cue; rates in 0.2 s bins stepped by 0.05 s, smoothed with a kernel of 0.01
+    s rise and 0.08 s decay; the peak is taken from -1 to
     0.5 s around bout start; Pearson across neurons. Reproduced when r is positive with p < 0.001
     and within tolerance; partially reproduced when positive with p < 0.05.
 - id: figs15t-crosscorrelogram-outcome-axis
@@ -1349,9 +1380,11 @@ claims:
   - about: reward-versus-no-reward axis
     test: kNN cross-validation, bootstrapped
     p: 0.0005
-  criterion: Methods, Spike count cross-correlations, with details from the code
-    (F_cross_correlation.ipynb). Pairs of units recorded together for at least 1,000 s (426 pairs),
-    tetrode sessions left out of the spatial test; the long-timescale correlogram without trial
+  criterion: Spikes counted in non-overlapping 50 ms windows, cross-correlated between the two
+    neurons, then PCA (Methods, Spike count cross-correlations). The rest is the code's
+    (cross_auto_corr.py, F_cross_correlation.ipynb). Optotagged units that pass
+    metrics/basic_ephys.json with at least 1,000 s of recording, 426 pairs; tetrode sessions left
+    out of the spatial test; the long-timescale correlogram (50 ms bins, 2 s window) without trial
     periods, each lag z-scored, mirrored copies appended, then PCA. A pair is placed at the mean CCF
     position of its two neurons, projected on the linear-trend axis of each feature. Then kNN
     regression of PC1 on that projection (k = 30, 5 folds, 2,000 permutations). Reproduced when the
@@ -1382,3 +1415,30 @@ claims:
     neuron activity). The paper gives no population test. Reproduced when the mean tau is within
     tolerance and more neurons have a significant positive than a significant negative correlation
     (binomial test p < 0.05, standard choice).
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Whole file, read against the full text of the paper. The code was checked for the 001950 claims and the Patch-seq claims, in the parts the criteria cite, at the commits the header names; for the elsewhere claims only the morphology and retrograde notebooks were opened, in part, and the transcriptomics, BARseq, LC mesh and Q-learning code was not read. The six values the checker does not find (ed9h 1.54e-10; figs17i 0.00042, 0.067 and 0.088; ed15c 0.0232 and 0.0291) are in the legends of ED Fig. 9h, 14i and 15c as LaTeX powers of ten, and are right.
+  - Header, units. It called the Methods silent where they give further unit criteria (presence ratio, amplitude cut-off, L-ratio, tetrode ISI bound) that the code does not apply by name. These are now named as an open method, with the code's 241 units as the main reading because the paper reports 241.
+  - Header, code. Added the repositories the Methods name that were missing; LC-beh-physiology-analysis is the same repository and commit as aind-beh-ephys-analysis, and sueAnalysis and aind-fip-dff were not read.
+  - Header, not given a claim. Added ED Fig. 4, ED Fig. 9i and ED Fig. 13f, secondary results that were left out without being named.
+  - patchseq-ne-identity, removed `datasets`. The transcriptomes are in neither dandiset, and the protocol gives an elsewhere claim no dataset.
+  - figs12-trials-per-session, said that the tolerances on the fewest and most trials are the widening of the range, since the expected values and the criterion could be read to disagree.
+  - iti-mean, the criterion did not say that the Methods define the interval as cue to cue. It now does, marks the trial-end reading as an assumption and gives the trial duration (3.0 or 3.1 s, Methods).
+  - fig5e-switch-history, noted that the Methods print the -1 level of the choice regressor for unrewarded choices only, while the code uses any choice on the other side.
+  - fig5d-ignore-on-anatomy-axes and fig5h-switch-on-anatomy-axes, which r belongs to which axis was taken from the legend's order without saying so, and the code draws the panels in the other order. Noted for Fig. 5d; both orders are now readings for Fig. 5h.
+  - fig5k-cortical-input-switch, the go-cue increase behind the 0.5 threshold was not defined; the code's definition is added and named as the code's. figs17i and fig6i use the same threshold.
+  - fig6-outcome-responsive-fraction, the criterion gave only the code's outcome windows (1.5 s, fixed lags from the outcome). The Methods place the windows by the modes of peak auROC times in a sliding 1 s window from the response, so that is now the main reading, the code's the variant, and the regression window's width is named as open (1 s or 1.5 s).
+  - fig6g-rpe-vs-no-reward-populations and fig6h-opposing-behavior, the outcome window now follows fig6-outcome-responsive-fraction. The code's extra unit filter for Fig. 6g is added as a variant.
+  - figs14-waveform-space, said that the Methods admit tetrode units and why the spatial test cannot use them.
+  - ed15c-waveform-axis-vs-gene-and-projection, the criterion did not say which p is judged. It is the Methods' bootstrap p; the printed 2.32e-2 equals the chi-squared p of 7.52, now the variant.
+  - figs15q-spontaneous-vs-task-licks, added the kernel smoothing the code applies before taking the peak.
+  - figs15t-crosscorrelogram-outcome-axis, added the 50 ms windows, which the Methods give and the criterion left out, and the code's 2 s window and unit criteria.
+  - Open, paragraph numbers in `source` could not be checked, since the stored text has no paragraph breaks. The order of the text agrees with them.
+  - Open, Supplementary Tables 1 to 3 and the Source Data files are not in the text and were not read.
+  - Open, ed15c rests on the code for which pair of axes gives 7.52; the legend does not name the pairs. The second p in that legend (2.91e-2 for a chi-squared of 2.46) is probably a misprint of 0.29.
+  - Open, the groups behind the Fisher tests of Fig. 5k and of the outcome period (P = 5.7e-3), and the test behind P = 3.0e-4 of Fig. 6a, are not stated in the paper or its code; the criteria list the readings.
+  - Open, the reward and no-reward windows of Fig. 6 have no printed values in the paper, so a run that derives them by the Methods may not land on the code's lags; both are to be shown.
