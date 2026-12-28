@@ -1,41 +1,59 @@
-I wrote `claims/000253/10.1038-s41586-020-03171-x.yaml`, and `tools/claims_check.py` passes it with 0 problems. But dandiset 000253 is probably not the paper's data. By its archive title and description it is the OpenScope Global/Local Oddball project (14 subjects, Neuropixels with optogenetics), recorded on the same pipeline, and it cites this paper only as "IsSupplementTo". The paper puts its 58 passive-viewing experiments in DANDI 000021 and 000022, and the Fig. 4 behaviour metrics in its GitHub repo. So 34 of the 35 claims are recorded as data `elsewhere`. Whether 000253 holds similar recordings (the same receptive-field mapping and flash stimuli, the same areas) is for the author to find.
+`claims/siegle-2021.yaml` is now up to the current protocol, and the quote checker reports 0 problems. I left out the old `checks` entry because it covered the previous text, so the file still needs its second-reader check.
 
-**Text read**
-- **Paper:** the NIH author manuscript in PubMed Central (PMC10399640), not the version of record. It has the main text, Methods, the Fig. 1–4 legends, the Extended Data Fig. 1–10 legends, and the data and code statements.
-- **Missing:** there is no PDF, so no figure was seen. The Supplementary Information is not in the text, but the results rest on the main text, Methods and Extended Data, which are all there.
-- **Code:** `AllenInstitute/neuropixels_platform_paper` at commit 4f8bcc2, plus the CCG helper `jiaxx/ccg_jitter` at 6559a4d, which the Figure 2 notebook calls. The code fixes the anatomical hierarchy scores, the unit selection, the log10 modulation index and the timescale filters; the text does not.
+## Text and code read
+- **Text:** the NIH author manuscript (PMC10399640), with the main text, Methods and all figure and Extended Data legends. I did not read the version of record.
+- **Missing:** there was no PDF or Supplementary Information. The paper cites no supplementary figure or table, so no claim rests on one.
+- **Code:** the paper's figure repository (commit `4f8bcc2`), `ccg_jitter` (commit `6559a4d`) and AllenSDK v1.8.0. The repository includes images of some panels and printed notebook outputs, which I saw before writing criteria. The file's opening comment says so, and none of those numbers is an expected value.
 
-**Claims:** 35, all with quotes and all with criteria; 20 have expected values. 18 claims carry 27 statistics: Pearson correlations, Wilcoxon rank-sum tests (Fisher-combined across mice, or Benjamini–Hochberg corrected) and one bootstrap signed-rank test.
+## Counts
 
-**Details left open, with the readings named**
-- **Sharp-peak CCGs:**
-  - Bin width: 1 ms, from the example in the code; the text gives no other reading.
-  - CCG window: the 2 s presentation, or 3 s including the grey screen.
-  - Unit quality filter: none, or the Extended Data Fig. 1j filters.
-  - How the spontaneous period is cut into trials: 2 s or 3 s segments.
-- **Directionality score across 25 mice:** pooled offsets, or the mean of each mouse's score. The total hierarchy score also has the area's own entry included or left out.
-- **Distance control:** signed or absolute hierarchy-score difference.
-- **Flash latency:** all flashes, dark only, or light only.
-- **Modulation index:** mean of log10 MI (as the code does) or of raw MI.
-- **Layer comparison:** difference of means or of medians; log10 or raw MI; the code's split (layer < 5, which may include layer 1) or layers 2/3 and 4 only.
-- **Other counts and fractions:**
-  - The 1.4% of hippocampal units with receptive fields: pooled over units, or the mean across mice.
-  - Probe counts: whether 332 counts the probes of the 58 released sessions (the main reading) or of all 61 that passed quality control (a variant).
-  - Baseline firing rate for the spontaneous-latency control: the rate in the grey interval, or the overall rate.
-  - Gaze spread: radial, or the larger axis.
-  - Hit rate and d′: averaged over sessions or over mice.
-- **Decoders above chance:** mean minus s.e.m. above 0.5, or a one-sample t-test. Change modulation larger when active than passive: in every area, or in the mean over areas.
-- **Exampled not identified:** the example mouse of Fig. 2d is not named, so every one of the 25 mice is a reading.
+| | Claims |
+|---|---|
+| Total | 41 (40 findings, 1 link) |
+| With a quote | 40 |
+| With statistics | 14 (23 p-values) |
+| With expected values | 23 |
+| With a criterion | 41 |
 
-Where the Methods and the code disagree, the Methods give the main result and the code's choice is shown as a variant:
-- the response decay window (0–250 ms against 40–290 ms);
-- the window for the intrinsic timescale;
-- the latency cutoff (250 against 500 ms);
-- the jitter correction (expected value against one random resample).
+## Datasets
+- **000021 and 000022:** the claims on all 58 experiments rest on both. The cross-correlogram (CCG) claims rest on 000022 alone.
+- **000253:** no claim rests on it. Its archive description is of a later OpenScope oddball experiment, and the paper never names it. Its listing as a primary dataset for this paper should be reviewed.
+- **No dataset given:** the anatomy and behaviour claims are `elsewhere`, except `fig4b-behaviour-performance`. The paper names no deposit for those raw behaviour sessions.
 
-**Missing for some claims**
-- The change-modulation response window is not given, so that index cannot be recomputed from spikes; the claims use the paper's precomputed table.
-- The behaviour sessions (hit rates, d′) have no deposit named in the paper.
-- No p-values for the area pairs (Extended Data Fig. 9) or the distance-correlation values could be read, because the figures were not seen.
+## What changed
+- **Data fields:** claims on the 58 experiments moved from `elsewhere` to `dataset`, or to `with_inputs` where the test needs hierarchy scores or layer labels.
+- **New claims:** `survey-total-units`, `methods-area-targeting`, `ed7a-offset-spread`, `ed7d-median-offset-vs-hierarchy` and `ed10b-layerwise-hierarchy`.
+- **Details now settled by the paper or its code:**
+  - The 15,713 units are counted after the latency cut.
+  - All flashes, dark and light, enter the latency.
+  - The baseline rate is the overall firing rate.
+  - CCGs use the 2 s presentation in 1 ms bins, and the 25 mice are listed by ID.
+  - The notebook's zero-lag convention matches the Methods.
+  - The 332 probes come from the 58 experiments.
+- **Corrections:** the 5.7 probes per mouse is restored, since the Methods do state it. The link claim no longer credits the wrong script for a table.
+- **Dependencies:** `depends_on` now names the claim that selects the units or pairs.
 
-Nothing has been committed.
+## Details left open
+
+| Claim | Open detail | Readings named |
+|---|---|---|
+| `fig2-sharp-peak-pairs` and its dependents | Unit filter for CCGs | Significant receptive field; all non-noise units; Extended Data Fig. 1j filters |
+| `fig2d` | Which example mouse | Each of the 25 |
+| `ed7a` | Central offset | Mean (Methods); median (legend) |
+| `ed7e` | Number of area pairs | 21 decide; 15 shown |
+| `ed7fg` | Trial length and units in the grey period | 2 s segments, 1 s shown; units above 2 Hz in that period, grating-selected units shown |
+| `ed9bc` | Part of the 1 s grey interval searched | 30 to 250 ms; 30 ms to the end |
+| `fig1g` | How the 1.4% is averaged | Pooled units; mean across mice |
+| `methods-area-targeting` | Denominator | 58 experiments; probes inserted per area |
+| `ed10ce` | How areas are combined | Mean over areas; pooled offsets |
+| `fig4b` | How the mean is taken | Over sessions; over mice |
+| `fig4f` | Active above passive | In every area; in the mean over areas |
+| `ed9p` | Test for "better than chance" | Mean minus s.e.m. above 0.5; one-sided t-test |
+| `methods-gaze-stability` | Distance measure | Radial; larger of the two axes |
+
+For `ed10b-layerwise-hierarchy`, the paper gives no rule for "similar". I read it as the same sign of correlation in each layer.
+
+## Missing from the paper
+- **Values given only in figures:** the Extended Data Fig. 7d and 7e coefficients and the pairwise p-values of Extended Data Fig. 9.
+- **Not in the repository:** the per-mouse unit tables behind the CCG analysis.
+- **Mismatch between paper and code:** the paper gives a peak offset SD of 3.7 ± 0.2 ms, but its notebook prints 4.23 ± 0.14. The expected value follows the paper.

@@ -1,0 +1,903 @@
+schema_version: 3
+id: dimitriadis-2018-01
+datasets:
+- archive: crcns
+  id: hdr-1
+  version: unversioned
+  doi: 10.6080/K02V2D9Z
+  relation: primary
+- archive: ebrains
+  id: 1YN8-1J4
+  version: v1
+  doi: 10.25493/1YN8-1J4
+  relation: primary
+paper: doi:10.1101/275818
+date: '2026-12-22'
+entry: dimitriadis-2018
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51092769444
+inputs:
+- what: The six chronic sessions, "Functional limits of CMOS electrophysiology probes. Are we there yet?", version
+    1, by the paper's authors. The curated sorting, reduced-density sorts, poke times, unit positions and t-SNE
+    embeddings. The claims file has these claims as data of the paper with no deposit named.
+  source: doi:10.25493/1YN8-1J4
+- what: Acute CMOS recordings 18_18_41, 18_40_36, 18_26_30 and 17_58_26 (.nsk, last modified 2018-01-30), the Bonsai
+    workflows beside them, and "Information about the dataset.docx", which gives the gain. The folder has no version;
+    the file ids are in cmos.py.
+  source: Google Drive folder 1wsrT5e6lV4uCLWPWtazVD20dvoavmb05, linked from http://www.kampff-lab.org/cmos-scanning/
+    (Internet Archive copy of 2020-02-01)
+- what: Passive 128-channel recording amplifier2015-08-28T20_15_45, from 2015_08_28_Pair_2_2.
+  source: CRCNS spe-2, https://crcns.org/data-sets/methods/spe-2
+- what: The authors' analysis code. Electrode lists, noise window, cluster test, poke selection, region boundaries,
+    DBSCAN scaling and cut-offs.
+  source: https://github.com/georgedimitriadis/themeaningofbrain at commit f138cf5
+- what: Packet format of the .nsk files.
+  source: https://github.com/kampff-lab/bonsai.neuroseeker at commit 83dd99d
+- what: Design of the FIR filters in the Bonsai workflow (FrequencyFilter.cs).
+  source: https://github.com/bonsai-rx/bonsai tag 2.3, commit 70e9b72
+- what: Kilosort 4.1.7, used in place of the paper's Kilosort.
+  source: https://github.com/MouseLand/Kilosort release 4.1.7
+outcomes:
+- claim: fig7a-survey-18-recordings
+  outcome: reproduced
+  notebook: ultradense_survey.ipynb
+  output: claim:fig7a-survey-18-recordings
+  measured:
+  - 18
+  - 4
+  - 5
+  notes: 18 distinct recordings, 4 pairs of AP and ML, 5 regions, cortex in both orientations (4 Co, 3 CoP). 256
+    channels at 20 kHz. Lengths are 17.3 to 31.6 minutes, where the paper says 30. The region labels rest on stereotaxic
+    coordinates and cannot be checked from voltages.
+- claim: fig7a-13-fold-density
+  outcome: reproduced
+  notebook: ultradense_survey.ipynb
+  output: claim:fig7a-13-fold-density
+  measured:
+  - 255
+  - 12.75
+  notes: 17 rows of 15 electrodes without the reference (channel 31). 255/20 is 12.75. The stated sizes give an
+    extent of 89 by 101 um, where the legend says 100 by 102.
+- claim: fig7b-adjacent-electrodes
+  outcome: reproduced
+  notebook: ultradense_survey.ipynb
+  output: claim:fig7b-adjacent-electrodes
+  notes: In the final run and with the first seed, all good units of the Co and St recordings have a footprint of
+    three or more electrodes by rule (a), 9 in Co4, 6 in Co3 and 2 in Co2, 15 in St2, 4 in St1 and 2 in St3; in
+    the CR recordings 111 of 116 do. Averages at random times have none. Of the stricter units (at most 1% of intervals
+    under 2 ms, near copies counted once) 5 of 5 in Co, 97 of 102 in CR and 16 of 16 in St have three or more electrodes,
+    so the outcome holds for them too. Over the five clustering seeds the good units with three or more electrodes
+    number 7 to 11 (Co4), 16 to 19 (CR1) and 12 to 15 (St2). The counts differ between machines. The executed copy
+    reviewed in round 2, from another machine, had 11, 5 and 3 in Co4, Co3 and Co2, 16 in St2, stricter units 8
+    of 8, 94 of 99 and 17 of 17, and 9 to 12 (Co4) and 12 to 16 (St2) over the seeds. The outcome is the same in
+    both. Co1 has no good unit. Rule (b) is passed by nearly all units but also by 87 to 100% of random-time averages.
+    The good label is loose in the cortex, where most good units have more than 1% of their intervals under 2 ms,
+    up to 72%. Open in the paper are the sorter's version and settings for these files, the curation, the recordings
+    and units drawn, and the spikes averaged (Figure 7 legend; Results, Chronic recordings, paragraph 3).
+  deviations:
+  - ASSUMPTION. Kilosort4 (4.1.7), with no drift correction, a single-channel threshold of 4 and a dmin of 12 um,
+    stands in for Kilosort 1 with curation by hand, whose settings the paper does not give; its "good" label stands
+    in for the curated single units. It is by the same authors as the paper's sorter, which needs MATLAB and a GPU.
+    The two sorters were not compared on these files.
+  - 180 s from the middle of each of the ten recordings from Co, CR and St.
+  - Neighbours in the grid share a side. The four other clustering seeds were run on Co4, CR1 and St2 only.
+  - Kilosort4's diagnostic figures are switched off, and the instruction set of the linear algebra is held at AVX2.
+    This does not remove the differences between machines. Two sorts of Co2 on one machine, made outside the notebook,
+    gave identical arrays, but the number of good units differs by up to two in some recordings between the final
+    run and the one reviewed in round 2, made with the same sorting code on another machine.
+  assumed: true
+- claim: fig7b-example-peaks
+  outcome: partially_reproduced
+  notebook: ultradense_survey.ipynb
+  output: claim:fig7b-example-peaks
+  notes: In the final run the main reading (filtered, peak to peak) matches two panels of four in one mirror image,
+    Cerebellum by units of CR3 and Striatum by units of St2 at 73.5 and 73.2 uV; with the first seed no good unit
+    from cortex is within 10% of 115 uV. All five clustering seeds match two. The unfiltered peak to peak matches
+    three panels (Cortex 2 at 106.7 uV as well), and each reading of the trough depth two. With the stricter units
+    only, the same number of panels is matched in every reading. The number of panels depends on the machine. In
+    the executed copy reviewed in round 2, from another machine, the main reading matched three panels under all
+    five seeds, with Cortex 1 at 125.7 uV as well. Both counts are within the criterion's one to three panels. The
+    evidence is weak. With the panels moved to random places, two or more are matched in 33 to 36% of draws in the
+    main reading and one or more in over 99%; three or more in the best of the four readings in 8 to 11%. In the
+    copy reviewed in round 2 three or more came out in 12 to 14% of draws in the main reading and 25 to 27% in the
+    best of the four. CR3 alone has many units near 155 uV. A failure to find a unit can come from the sorting.
+    No measured value is given, as not every panel has a matching unit.
+  deviations:
+  - ASSUMPTION. Kilosort4 and its "good" label stand in for the paper's sorting and curation, as in fig7b-adjacent-electrodes.
+  - 180 s of each of the ten recordings; the paper does not name the recordings or units shown.
+  assumed: true
+- claim: suppfig5-impedance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The per-electrode impedance is in no deposit. The authors' script reads it from a private drive path. The
+    notebooks list hdr-1, spe-2, the Google Drive folder and EBRAINS 1YN8-1J4, the last down to each session's Data
+    and Analysis folders and printed in part. figshare and DataCite were searched while preparing and gave nothing,
+    and a Zenodo search failed; these searches are not in the notebooks.
+- claim: ultradense-noise-saline
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The recording in saline (amplifier2017-02-07T18_12_22) is in no deposit. The notebooks list hdr-1, spe-2,
+    the Google Drive folder and EBRAINS 1YN8-1J4, the last down to each session's Data and Analysis folders and
+    printed in part. figshare and DataCite were searched while preparing and gave nothing, and a Zenodo search failed;
+    these searches are not in the notebooks.
+- claim: noise-active-groups
+  outcome: reproduced
+  notebook: acute_cmos.ipynb
+  output: claim:noise-active-groups
+  measured:
+  - 10.15
+  - 12.01
+  notes: 10.15 +/- 0.08 uV with 2 groups and 12.01 +/- 0.10 with 12 (mean and s.e.m. over 212 electrodes). The match
+    is to the paper's scale, the workflow's factor of 1171.87. At a gain of 1000, which the deposit states and the
+    files cannot confirm, the values are 8.66 and 10.25 uV, outside the tolerance. The files online are raw, so
+    the processing was applied once, by repeating the Bonsai workflow deposited beside them. RMS over the same 5
+    s is 10.69 and 12.31. A Butterworth filter gives 11.00 and 12.91; no group median 14.32 and 37.62.
+  deviations:
+  - The filter is the deposited workflow's (FIR, 500 to 3500 Hz) with its scale of 1171.87, details the Methods
+    do not give.
+- claim: noise-reference-type
+  outcome: reproduced
+  notebook: acute_cmos.ipynb
+  output: claim:noise-reference-type
+  measured:
+  - 11.65
+  - 12.54
+  notes: 11.65 +/- 0.05 uV (external) and 12.54 +/- 0.06 (internal) over 1012 electrodes, a difference of 0.89.
+    The match is to the paper's scale, the workflow's factor of 1171.87. At a gain of 1000, which the deposit states
+    and the files cannot confirm, the values are 9.94 and 10.70 uV, outside the tolerance. RMS is 11.89 and 12.84.
+    The paper names no test for "no significant variability", and none is given.
+  deviations:
+  - Processing as in noise-active-groups.
+- claim: noise-saline-cmos-vs-passive
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Neither recording in saline is in a deposit. The Google Drive folder has 13 recordings, all in the brain.
+    The notebooks list hdr-1, spe-2, the Google Drive folder and EBRAINS 1YN8-1J4, the last down to each session's
+    Data and Analysis folders and printed in part. figshare and DataCite were searched while preparing and gave
+    nothing, and a Zenodo search failed; these searches are not in the notebooks.
+- claim: noise-in-vivo-similar
+  outcome: reproduced
+  notebook: acute_cmos.ipynb
+  output: claim:noise-in-vivo-similar
+  measured:
+  - 11.65
+  - 10.4
+  notes: CMOS 11.65 uV and passive probe 10.40 uV, a difference of 1.24, below the paper's 6.7 in saline. The match
+    is to the paper's scale, the workflow's factor of 1171.87. At a gain of 1000, which the deposit states and the
+    files cannot confirm, the CMOS value is 9.94 uV, outside the tolerance, and the difference is -0.46. The passive
+    probe at 500 to 3500 Hz has 9.63. RMS is 11.89 and 11.43. The saline part of the statement was not tested, as
+    those recordings are not deposited.
+  deviations:
+  - Processing of the CMOS file as in noise-active-groups.
+- claim: fig1-spikes-three-regions
+  outcome: reproduced
+  notebook: acute_cmos.ipynb
+  output: claim:fig1-spikes-three-regions
+  notes: In 5 s of 18_26_30, electrodes with events beyond 5, 7 and 10 sigma are 112, 60 and 24 of 201 in cortex,
+    147, 71 and 28 of 343 in hippocampus, and 350, 241 and 113 of 371 in thalamus. Sources with 5 or more events
+    beyond 7 sigma, 8 or more rows apart, are 3, 3 and 9, with different waveforms, each on 13 to 28 electrodes.
+  deviations:
+  - Regions are channel ranges read from the group labels of Figure 1A. The rule for separate sources is ours, as
+    the paper has none.
+- claim: probe-recovery-four-of-five
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No log of implantations and removals is deposited. The notebooks list hdr-1, spe-2, the Google Drive folder
+    and EBRAINS 1YN8-1J4, the last down to each session's Data and Analysis folders and printed in part. figshare
+    and DataCite were searched while preparing and gave nothing, and a Zenodo search failed; these searches are
+    not in the notebooks.
+- claim: table1-units-per-session
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:table1-units-per-session
+  measured:
+  - 1155
+  - 840
+  - 868
+  - 1172
+  - 1147
+  - 1389
+  notes: Totals are within 3.8% of Table 1, exact in Animals 2 and 3. Four sessions exceed 1000. Single units (marks
+    1 to 3) are 884, 759, 548, 643, 711 and 513, exact in Animals 2 and 3, and the majority except in Animal 3.
+    The spikes of the kept units equal Table 1's in five of six sessions.
+  deviations:
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+  - For Animal 1 day 7 the sorting in Analysis/Kilosort is read, as the denoised one that the data set's document
+    names has only 102 labelled units.
+- claim: units-seven-regions
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:units-seven-regions
+  measured: 7
+  notes: Animal 2 has 1172 units on day 3 and 1147 on day 10, with units in all seven regions. The zona incerta
+    holds only 3 and 1 of them with the code's boundary (720 um), and 73 on day 10 with the 1100 um of the data
+    set's document. The day 10 counts are cortex 44, CA1 8, CA3 259, LDVL 299, Po 84, VPM 469 and zona incerta 1;
+    they add up to 1164, as they include the 17 units with mark 7, which the total of 1147 leaves out. The outcome
+    is marginal in that region.
+  deviations:
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+  - Unit positions are the deposited ones. They are missing for Animal 1 day 3.
+- claim: chronic-stability-10-days
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:chronic-stability-10-days
+  measured:
+  - 0.752
+  - 0.979
+  notes: 868/1155 and 1147/1172. The comparison with other silicon probes has no data in the paper and was not tested.
+  deviations:
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+- claim: probe-reuse-same-quality
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:probe-reuse-same-quality
+  notes: Under neither reading are the later animals consistently lower. Total units, later over first animal, 1.01
+    (day 3), 1.65 (day 7) and 1.32 (day 10); single units 0.73, 0.68 and 1.30.
+  deviations:
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+- claim: spike-rate-per-session
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:spike-rate-per-session
+  measured:
+  - 3.26
+  - 8.37
+  notes: 3.26 to 8.37 million per hour for the spikes of kept units, over the length of Sync.bin. Every session
+    is inside 2.97 to 8.8. All spikes found, noise templates included, give 8.9 to 11.5.
+  deviations:
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+- claim: spike-spread-40-electrodes
+  outcome: not_reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:spike-spread-40-electrodes
+  notes: With the code's threshold (0.1 SD) 97 to 99% of spikes are on 40 or more adjacent electrodes, but the median
+    group has 102 to 115 electrodes and 8 to 13% of spikes are on 9 to 55. With each electrode's own noise as threshold
+    on the average waveforms of all three animals, 94 to 97% are on 9 to 55 and 1 to 2% on 40 or more. None of 24
+    combinations of reading and session (thresholds from 0.1 to 1 SD, once and twice the noise, and the paper's
+    12 uV) gives both, also when electrodes are joined over 25 or 33 um. The noise is 15 to 16 counts, or 18 to
+    19 uV at a gain of 1000. The average waveform peaks within 50 um of the template in 74, 89 and 93% of the units
+    of Animals 1, 2 and 3, so the noise reading is less secure in Animal 1; on those units alone 97 to 99% of spikes
+    are on 9 to 55 and 1 to 2% on 40 or more. The paper gives no rule and points to Raducanu et al. 2017.
+  deviations:
+  - Kilosort templates of three sessions, weighted by spikes, and for the noise reading the deposited average raw
+    waveforms of the same sessions, in place of single spikes.
+  - Electrodes up to 50 um apart count as adjacent, a choice of this attempt; 25 and 33 um are shown and give the
+    same outcome.
+  - The noise of each electrode is the Methods' sigma over 5 s of the session's raw AP file, from seven tenths of
+    the file as in the code for the acute recordings, band-passed 500 to 3500 Hz.
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+- claim: fig4-poke-clusters
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:fig4-poke-clusters
+  notes: One-sided as in the Methods, each animal has a cluster below 0.05 for increases and for decreases under
+    all five seeds; the largest of the smallest p values are 0.023, 0.006 and 0.044 (Animals 1, 2 and 3). Two-sided,
+    the first seed gives significant clusters in all three animals, but seed +1000 gives none in Animal 3 (p = 0.067),
+    so that reading is met by two animals there. The sum of t and the code's own version agree with the first seed.
+    How the paper's 83 pokes of Animal 1 were chosen is not in the deposit or the code.
+  deviations:
+  - 88 pokes in Animal 1 (90 deposited, the last dropped as in the code, one more after the end of the sorted spikes),
+    where the paper has 83. 96 in Animal 2 (first dropped, as in the code). In Animal 3 100 drawn at random from
+    205 (206 deposited, the first dropped), as in the code.
+  - The variant with the code's windows of 0.5 s steps by 0.2 s, not by 1/6 s.
+  - Windows are counted in samples, not in video frames.
+  - The authors' curated Kilosort result in EBRAINS 1YN8-1J4 is counted. The raw data (over 130 GB per session)
+    were not sorted and curated again.
+  seed_sensitive: true
+- claim: fig4-poke-time-and-regions
+  outcome: partially_reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:fig4-poke-time-and-regions
+  notes: Timing holds in most cases, with 0.86 to 0.99 of the significant points between -1 and 6 s in the two-sided
+    test with the first seed (0.44 by chance). The exception is the one-sided decrease reading in Animal 3, with
+    0.44 for the first seed and 0.00 for the second, above one half in 3 of 5 seeds. The regions do not. Animal
+    1 has significant points in one or two of seven under every reading and seed, Animal 2 in three to five of seven
+    and Animal 3 in none to four of six (two-sided). The code's own version of the test covers one of seven regions
+    in Animal 1, five of seven in Animal 2 and four of six in Animal 3, with 0.87 to 0.96 of the points in the window.
+  deviations:
+  - As fig4-poke-clusters.
+- claim: fig4-order-across-animals
+  outcome: not_reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:fig4-order-across-animals
+  notes: Time of the largest change of a region's mean rate gives three different orders of the six shared regions
+    (Kendall tau -0.60, 0.33 and -0.73). By the first significant point only LPMR/LDVL is significant in all three
+    animals. The paper judges the order by eye.
+  deviations:
+  - As fig4-poke-clusters. The two measures of a region's time are the criterion's.
+- claim: fig5-density-16-fold-loss
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:fig5-density-16-fold-loss
+  notes: All units and single units, (a) summed over animals 6.88 and 19.05, (b) mean of factors 7.10 and 20.40,
+    (c) by animal 5.79, 5.60 and 9.92, and 17.68, 16.53 and 27.00. Under (c) Animals 1 and 2 stay below 6 for all
+    units, as in the paper's table. The electrodes kept are 90 of the shaft's 1440 (74 in Animal 3).
+  deviations:
+  - The authors' own sorts at reduced density are counted, with the electrodes listed in their channel_map.npy,
+    in place of new sorts.
+- claim: table2-density-losses
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:table2-density-losses
+  measured:
+  - 0.695
+  - 0.637
+  - 0.625
+  - 0.454
+  - 0.52
+  - 0.466
+  - 0.173
+  - 0.179
+  - 0.101
+  - 0.0566
+  - 0.0605
+  - 0.037
+  notes: All twelve shares are within 10% (largest difference 7.4%). Sparse long keeps 360 of 1440 electrodes in
+    Animals 1 and 2, a factor of 4 (296 in Animal 3, whose recorded range is shorter), so the factor of 8 in the
+    legend of Figure 5 was not run.
+  deviations:
+  - The authors' own sorts at reduced density are counted, as in fig5-density-16-fold-loss.
+- claim: fig6b-self-similar-regions
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:fig6b-self-similar-regions
+  notes: A weak reproduction. Share of windows in DBSCAN clusters at epsilon 0.025, full probe against Sparse 4
+    shanks, 0.908 and 0.761, 0.866 and 0.723, 0.983 and 0.977. The order holds at 0.015, 0.02 and 0.03 too, which
+    is what the criterion asks. At 0.025 the share is near its ceiling and most of it is one large cluster (0.56
+    to 0.96 of all windows). In Animal 3 the difference is 0.6 points and the reduced probe's map still has clusters,
+    so "lost" is not shown there. The paper judges by eye.
+  deviations:
+  - ASSUMPTION. The DBSCAN rule that the Methods give for the video embedding is applied to the firing-rate embedding,
+    as the only clustering rule the paper states.
+  - The authors' deposited t-SNE embeddings are used. The t-SNE was not run again.
+  assumed: true
+- claim: fig6c-six-of-72-clusters
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:fig6c-six-of-72-clusters
+  measured:
+  - 73
+  - 6
+  notes: 73 behavioural clusters. Below the code's cut-off of 0.54, 6 are localised with the full probe and 0 at
+    Sparse 4 shanks. The count is fragile, as the sixth cluster has a ratio of 0.5398. The five seeds give 6, 5,
+    5, 6 and 5, and 5 is outside the tolerance. With all points as the reference, without a random draw, the count
+    is 6. Below 0.5 it is 4 or 5, so that reading does not reproduce the count.
+  deviations:
+  - The authors' deposited t-SNE embeddings are used. The t-SNE was not run again.
+  - The cut-off of 0.54 is from the authors' code; the paper gives none.
+  seed_sensitive: true
+- claim: suppfig4-cluster-spread
+  outcome: reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:suppfig4-cluster-spread
+  notes: Mean, full probe and Sparse 4 shanks, at epsilon 0.025, 0.71 and 0.76, 0.81 and 0.87, 0.56 and 0.76; median
+    0.68 and 0.76, 0.82 and 0.88, 0.55 and 0.74. With the code's epsilons the medians are 0.69 and 0.75, 0.82 and
+    0.88, 0.52 and 0.73, as in the figure. The same under all five seeds. The 95% intervals of the means overlap
+    in Animals 1 and 2.
+  deviations:
+  - The authors' deposited t-SNE embeddings are used. The t-SNE was not run again.
+- claim: pca-variance-explained
+  outcome: partially_reproduced
+  notebook: reproduce_dimitriadis_2018.ipynb
+  output: claim:pca-variance-explained
+  measured:
+  - 23.06
+  - 49.31
+  notes: The main result is that of the Methods. Average rates give 23.1% and 49.3% in Animal 2, both outside the
+    tolerance, so on the two values alone the claim is not reproduced. The part that holds is the direction, as
+    the full probe has the lower value in all three animals. Only the variant of the code for Animal 2, fired or
+    not per window, gives 12.8% and 33.5%, the paper's values. The other animals have 24 and 46% and 17 and 59%
+    by that variant.
+  deviations:
+  - Windows of 100 ms are counted in samples, not in video frames.
+  - The authors' own sorts at full and reduced density are used.
+findings:
+- kind: metadata_insufficient
+  statement: The data set does not say which electrodes are non-functional, although the paper says 16 of 255 are.
+    The authors' code lists channels 7, 8, 19, 28, 30, 32, 34, 94, 131, 137, 148, 149, 151, 162, 171 and 232. They
+    are the quietest channels of nearly every recording (4 to 5 uV against 8 to 15), so a user would take them for
+    good ones.
+  severity: major
+  output: finding-non-functional-electrodes
+  about: data
+  datasets:
+  - crcns-hdr-1
+  notebook: ultradense_survey.ipynb
+- kind: metadata_error
+  statement: The recordings last 17.3 to 31.6 minutes, where the paper's table says 30 minutes each; Co1, H1, Co2
+    and H2 are shorter than 27. The file names of CoP1, CoP2, CoP3 and St2 end in _int16, which DataSummary.xlsx
+    does not have.
+  severity: minor
+  output: finding-durations
+  about: data
+  datasets:
+  - crcns-hdr-1
+  notebook: ultradense_survey.ipynb
+- kind: data_missing
+  statement: The recording of the ultra-dense probe in saline and the impedance of its electrodes, behind Supplementary
+    Figure 5, are not in the data set.
+  severity: minor
+  about: data
+  datasets:
+  - crcns-hdr-1
+  notebook: ultradense_survey.ipynb
+  output: finding-no-saline-or-impedance
+- kind: metadata_error
+  statement: '"Data sets used.docx" says to use the denoised sorting for Animal 1 day 7, but only 102 of its 2240
+    templates are labelled as units. The sorting in Analysis/Kilosort has 840 and is the one that matches the paper''s
+    Table 1.'
+  severity: major
+  output: finding-animal1-labels
+  about: data
+  datasets:
+  - ebrains-1yn8-1j4
+  notebook: reproduce_dimitriadis_2018.ipynb
+- kind: other
+  statement: Animal 1's labels give a few more units than Table 1, 1155, 840 and 868 against 1113, 831 and 848,
+    although the spikes of these units equal the table's on days 3 and 7. Animals 2 and 3 match exactly.
+  severity: minor
+  output: finding-animal1-labels
+  about: data
+  datasets:
+  - ebrains-1yn8-1j4
+  notebook: reproduce_dimitriadis_2018.ipynb
+- kind: format_error
+  statement: Files above about 1 GB, such as avg_spike_template.npy of Animal 2 day 10 and Video.avi, are served
+    by the data proxy as a JSON list of pieces under the file's own name. The pieces are under .file-segments and
+    must be joined by the user.
+  severity: major
+  output: finding-manifest-files
+  about: data
+  datasets:
+  - ebrains-1yn8-1j4
+  notebook: reproduce_dimitriadis_2018.ipynb
+- kind: code_mismatch
+  about: paper
+  notebook: acute_cmos.ipynb
+  output: finding-cmos-scale
+  statement: The Bonsai workflow deposited with the acute CMOS files multiplies values already in volts (10-bit
+    value x 1.2/1023) by 1171.87, where the gain of 1000 that the deposit's own document states calls for 1000 to
+    get microvolts. The paper's CMOS noise values (10.2, 12.0, 11.7 and 12.5 uV) are matched only with that factor,
+    and look about 17% too high. Was the gain different from 1000?
+- kind: code_mismatch
+  about: paper
+  statement: The Methods describe the PCA on average rates per 100 ms, but the 13% and 33% of variance given for
+    Animal 2 come out only when each neuron is reduced to fired or not in the window, as the code does. With average
+    rates they are 23% and 49%. Which matrix was used for the published embeddings of each animal?
+- kind: paper_inconsistency
+  about: paper
+  statement: Sparse long is a reduction of density by 4 in the Results and by 8 in the legend of Figure 5. The deposited
+    channel maps have 360 of 1440 electrodes in Animals 1 and 2, a factor of 4, and 296 in Animal 3, whose recorded
+    range is shorter.
+- kind: methods_unavailable
+  about: paper
+  statement: Figure 7B does not say which recordings and units are drawn, how the ultra-dense files were sorted
+    and curated (sorter version and settings), or which spikes were averaged. Which recordings and units are the
+    four examples, and with what settings were they sorted?
+- kind: methods_unavailable
+  about: paper
+  statement: The rule for counting an electrode as showing a spike, behind "between 10 and 50 with most of the spikes
+    showing on at least 40 electrodes", is not given. No threshold tried here gives both parts. What was the rule?
+- kind: methods_unavailable
+  about: paper
+  statement: The clustering of the firing-rate embeddings into self-similar regions (Figure 6B) and the choice of
+    the 6 localised clusters (Figure 6C) are judged by eye. The epsilon and minimum samples of DBSCAN are given
+    for the video only. Was the same rule meant for the firing rates, and was 0.54 the cut-off used for the 6 clusters?
+- kind: methods_unavailable
+  about: paper
+  statement: The order of succession of regions around pokes (Figure 4) has no measure or test, and the direction
+    of the one-sided t-test is not stated. What was compared to conclude that the order holds over animals?
+- kind: selection_undocumented
+  about: paper
+  statement: The paper averages 83, 96 and 100 pokes. The deposit has 90, 97 and 206, and the code drops one and,
+    for Animal 3, draws 100 at random without a seed. How were the 83 of Animal 1 and the 100 of Animal 3 chosen?
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper modules
+    chronic.py, cmos.py and ultradense.py and the claims file, with the paper's text. The verifier tested the helpers
+    on synthetic data. It had no PDF renderer, so it did not check the figure panels. Its report is transcripts/dimitriadis-2018/verifier-1-report.md.
+  results:
+  - claim: fig7a-survey-18-recordings
+    agrees: true
+    outcome: reproduced
+    reason: 18 distinct files, 4 AP/ML pairs, 5 regions and both orientations. File names and coordinates match
+      Supplementary Table 2, apart from an `_int16` suffix on four. Lengths run from 17.3 to 31.6 min against "30
+      minutes", which does not decide the outcome. (Problem 12) "channels 256; rate 20 kHz" is typed text, not read
+      from the files.
+    response: The cell now prints the lines of the data set's description that give the channels and the rate, and
+      checks that every file is a whole number of samples of 256 channels. The rate is not in the files, and the
+      cell says so. Outcome unchanged.
+  - claim: fig7a-13-fold-density
+    agrees: true
+    outcome: reproduced
+    reason: The map holds 255 electrodes in 17 x 15, and the ratio is 12.75. (Problem 12) The cell gives an extent
+      of 89 x 101 um and does not comment on the paper's 100 x 102 um.
+    response: The cell prints the paper's extent beside it and the conclusion comments on the difference. Outcome
+      unchanged.
+  - claim: fig7b-adjacent-electrodes
+    agrees: true
+    outcome: reproduced
+    reason: Under reading (a), every "good" unit in Co2, Co3, Co4, CR1 and St2 covers at least 3 electrodes; averages
+      at random times never do. Reading (b) cannot discriminate, because 93-100% of random-time averages pass it.
+      (Problem 5) Only 5 of the 10 Co, CR and St recordings were sorted, for 180 s each. (Problem 11) Co4 units
+      10 and 19, drawn as two neurons, have almost identical images and few spikes, so they may be one split unit;
+      other Co units still meet the criterion. (C) Spike counts, refractory violations and peak position for every
+      good unit would allow a check of the sorting quality, and a comparison on one recording with the authors'
+      settings would help on Kilosort4 as a stand-in.
+    response: All ten recordings are sorted now. A table gives spikes, short intervals, contamination, amplitude,
+      peak position and footprint of every good unit, and lists pairs with near-identical waveforms. It showed that
+      many good units in cortex have too many short intervals for one neuron, so the claim is repeated on a stricter
+      set, where it also holds, and the figure draws only units of that set, from two Co recordings. Kilosort 1
+      was not compared, as it needs MATLAB and a GPU; the assumption stays. Outcome unchanged.
+  - claim: fig7b-example-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'At most 2 of 4 panels match under one reading and mirror image, and Cerebellum never matches. This
+      is weak evidence: randomly moved panels give at least 1 match in about 82% of draws and at least 2 in about
+      19%. (Problem 5) CR2, CR3, Co1, St1 and St3 were not searched, so a missing panel match, especially Cerebellum,
+      is not evidence against the paper.'
+    response: The five other recordings are sorted and searched. Cerebellum now has matching units in CR3, but in
+      that revision's run no more panels matched in the main reading than before (three did in the later run, on
+      another machine, that round 2 reviewed), and the chance of a match by random places is higher with more units;
+      it is now given for every reading. The conclusion and notes call the evidence weak. Outcome unchanged.
+  - claim: suppfig5-impedance
+    agrees: true
+    outcome: blocked
+    reason: The hdr-1 listing holds only the 18 recordings, documents and checksums. The authors' script reads the
+      impedances from a private drive path. (Problem 13) The blocked claims rest on a table entry; no archive listing
+      is printed.
+    response: The listing of hdr-1 is printed in the survey notebook, and those of spe-2, the Google Drive folder
+      and EBRAINS in the chronic one. Outcome unchanged.
+  - claim: ultradense-noise-saline
+    agrees: true
+    outcome: blocked
+    reason: No saline file is in hdr-1, spe-2, the Google Drive folder or EBRAINS. (Problem 13) No archive listing
+      is printed.
+    response: As for suppfig5-impedance.
+  - claim: noise-active-groups
+    agrees: true
+    outcome: reproduced
+    reason: 10.15 and 12.01 uV against 10.2 and 12.0, in the right order. This holds only in the authors' scale.
+      (Problem 1) At a gain of 1000 all the CMOS values are outside tolerance; the conclusions must say the match
+      is to the paper's scale, and that the gain of 1000 is itself unverified for these files. (Problem 10) The
+      RMS variant that convention M1 asks for is missing. (C) No output shows that the `.nsk` channel order is confirmed
+      by the LFP channel list; printing the electrode lists beside those in Noise1344chs.py would settle the rest.
+    response: The conclusion, notes and summary say the match is to the paper's scale and give the values at a gain
+      of 1000. The deposit's document states the gain of 1000, which is now printed; the files cannot confirm it.
+      RMS is added. A new cell shows that the listed LFP channels are the ones with low-frequency signal, and that
+      the electrode selections equal those worked out from the authors' script. Outcome unchanged. The revised cells
+      did not finish in that revision's clean run, as Google Drive's quota was used up; the notebook ran in full
+      before round 2.
+  - claim: noise-reference-type
+    agrees: true
+    outcome: reproduced
+    reason: 11.65 and 12.54 uV against 11.7 and 12.5. Same scale caveat. (Problem 10) The RMS variant is missing.
+    response: As for noise-active-groups. The revised cells did not finish in that revision's clean run, as Google
+      Drive's quota was used up; the notebook ran in full before round 2.
+  - claim: noise-saline-cmos-vs-passive
+    agrees: true
+    outcome: blocked
+    reason: The Drive folder lists 13 in-brain recordings and documents, and no saline file. (Problem 13) No archive
+      listing is printed.
+    response: As for suppfig5-impedance.
+  - claim: noise-in-vivo-similar
+    agrees: true
+    outcome: reproduced
+    reason: 11.65 and 10.40 uV, a difference of 1.24, below 6.7. Same scale caveat for the CMOS value.
+    response: The conclusion and notes give the scale caveat, the difference at a gain of 1000 and the RMS of both
+      probes. Outcome unchanged. The revised cells did not finish in that revision's clean run, as Google Drive's
+      quota was used up; the notebook ran in full before round 2.
+  - claim: fig1-spikes-three-regions
+    agrees: true
+    outcome: reproduced
+    reason: There are 3, 3 and 9 separate sources in cortex, hippocampus and thalamus. Each has a spike-like mean
+      waveform on 13-28 electrodes, with differing shapes. (C) Printing the Figure 1 group limits would settle the
+      region limits.
+    response: The channel ranges of the regions are printed. Outcome unchanged. The revised cells did not finish
+      in that revision's clean run, as Google Drive's quota was used up; the notebook ran in full before round 2.
+  - claim: probe-recovery-four-of-five
+    agrees: true
+    outcome: blocked
+    reason: No implantation or removal log appears in the EBRAINS listing. (Problem 13) No archive listing is printed.
+    response: The EBRAINS listing is printed in the chronic notebook. Outcome unchanged.
+  - claim: table1-units-per-session
+    agrees: true
+    outcome: reproduced
+    reason: All six totals are within 4%. This checks the authors' deposited manual labels, not a new sort.
+    response: No change; the conclusion and the deviations say so.
+  - claim: units-seven-regions
+    agrees: true
+    outcome: reproduced
+    reason: 'Animal 2 has 1172 and 1147 units with all seven regions occupied. It is marginal: zona incerta holds
+      3 units and 1 unit. The verifier checked that these carry valid labels.'
+    response: The notes and the summary say it is marginal there. Outcome unchanged.
+  - claim: chronic-stability-10-days
+    agrees: true
+    outcome: reproduced
+    reason: Ratios are 0.752 and 0.979 against 0.76 and 0.98. The comparison with other probes cannot be tested.
+    response: No change.
+  - claim: probe-reuse-same-quality
+    agrees: true
+    outcome: reproduced
+    reason: Total ratios are 1.01, 1.65 and 1.32. Single-unit ratios are 0.73, 0.68 and 1.30, so not consistently
+      lower.
+    response: No change.
+  - claim: spike-rate-per-session
+    agrees: true
+    outcome: reproduced
+    reason: 3.26 to 8.37 million per hour, inside 2.97 to 8.8.
+    response: No change.
+  - claim: spike-spread-40-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: With the code's 0.1 SD rule, 97-99% of spikes are on 40 or more electrodes, but medians are 102-115
+      and only 8-13% of spikes fall within 9-55. Against noise (Animal 3 only), at most 18% are on 40 or more. No
+      reading satisfies both parts. (Problem 7) The noise reading was run for Animal 3 only, without a stated reason;
+      the 12 uV threshold comes from a different, acute rat and is in the inflated scale, about 17% too strict;
+      the 5-95% range used is looser than the criterion, and still nothing passes. (Problem 8) The 50 um joining
+      distance is the author's choice and appears only in the docstring.
+    response: The noise reading now covers all three animals. For Animal 1 the full file is avg_spike_template_original.npy,
+      with all 2240 templates. The threshold is each electrode's own noise in the same session's raw file, in the
+      same counts, so no scale is assumed; the paper's 12 uV in its own scale is a variant. The criterion's strict
+      range is tested beside the looser one. The notebook states the joining distance as a choice and shows 25 and
+      33 um. Outcome unchanged.
+  - claim: fig4-poke-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Both one-sided readings give a significant cluster in all three animals in all five seeds (worst p =
+      0.044). The two-sided reading fails in Animal 3 for one seed (p = 0.067). (Problem 9) 88 pokes are used for
+      Animal 1 against the paper's 83; the difference is printed but not explained.
+    response: The cell and conclusion now say how 90 deposited pokes become 88, and that nothing in the deposit
+      or the code says which 83 the paper used; the finding on the poke selection asks this. Outcome unchanged.
+  - claim: fig4-poke-time-and-regions
+    agrees: true
+    outcome: partially_reproduced
+    reason: The time window holds in nearly every run. Most regions are never covered in Animal 1 (1-2 of 7), and
+      in Animal 3 only in one two-sided seed. (Problem 6) Regions and time share are computed for the "code" and
+      "sum of t" variants but never printed; the code variant finds more clusters in Animals 2 and 3, so region
+      coverage could be wider there.
+    response: They are printed now. The code's version covers 5 of 7 regions in Animal 2 and 4 of 6 in Animal 3,
+      but 1 of 7 in Animal 1, so the outcome is the same under it. Outcome unchanged.
+  - claim: fig4-order-across-animals
+    agrees: true
+    outcome: not_reproduced
+    reason: Orders by largest change differ in all animals (Kendall tau -0.60, 0.33, -0.73). By first significant
+      point, pairs of animals share only 1-2 regions.
+    response: No change.
+  - claim: fig5-density-16-fold-loss
+    agrees: true
+    outcome: reproduced
+    reason: Sums give 6.88 and 19.05; mean factors give 7.10 and 20.40. Reading (c) fails in Animals 1 and 2 (5.79,
+      5.60), as the claims file predicts from Table 2.
+    response: No change.
+  - claim: table2-density-losses
+    agrees: true
+    outcome: reproduced
+    reason: 12 of 12 shares are within 10%.
+    response: No change.
+  - claim: fig6b-self-similar-regions
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, weakly. At epsilon 0.025, full against sparse is 0.908/0.761, 0.866/0.723 and 0.983/0.977.
+      Animal 3 differs by only 0.6 points, and its sparse map still shows structure; "lost" is not supported there.
+      (Problem 4) The DBSCAN share is close to saturation at 0.025 and mostly reflects one large cluster. It does
+      not measure the "structure" the paper judged by eye. (C) A t-SNE re-run for one animal would test the deposited
+      embeddings.
+    response: The share of the largest cluster is printed, and the conclusion, notes and summary call the reproduction
+      weak and say "lost" is not shown in Animal 3. The t-SNE was not run again; no run of it was timed here, and
+      the deviation stays. Outcome unchanged.
+  - claim: fig6c-six-of-72-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. There are 73 clusters. Below 0.54, 6 are localised in the claim's own seed and
+      with all points as reference, and all exceed 0.54 at Sparse 4 shanks. Three of five seeds give 5, outside
+      tolerance, and cut-off 0.5 fails. (Problem 3) The "6 clusters" result turns on one ratio printed as 0.540
+      at a 0.54 cut-off, and on the random reference draw.
+    response: The deciding ratio is printed in full (0.5398), and the conclusion, notes and summary call the result
+      fragile. Outcome unchanged, still marked as sensitive to the seed.
+  - claim: suppfig4-cluster-spread
+    agrees: true
+    outcome: reproduced
+    reason: Mean and median are lower for the full probe in all three animals at both epsilons.
+    response: No change.
+  - claim: pca-variance-explained
+    agrees: true
+    outcome: partially_reproduced
+    reason: The main (mean-rate) analysis gives 23.1% and 49.3%, outside tolerance for 13% and 33%. The direction
+      holds in all animals. Only the code's fired-or-not variant matches (12.8% and 33.5%). Read on the two values
+      alone, the criterion gives not_reproduced. (Problem 2) The PCA match exists only for the variant. It must
+      not be presented as the main result.
+    response: The conclusion, notes and summary put the Methods' result first, say that only the direction holds
+      and that the match is a variant's, and that the two values alone would give not_reproduced. Outcome unchanged.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The three executed notebooks in full (stamped 2026-12-25), with conclusions and summaries,
+    the claims file and this record. The verifier agreed with all 27 outcomes and worked from the printed outputs,
+    not the figure images. In its reasons S is ultradense_survey, A acute_cmos and R reproduce_dimitriadis_2018,
+    followed by the cell index. It found no misreading of the paper in the claims file that changes an outcome.
+    No finding is rated critical, and it would raise none; it called the major ratings of findings 1 and 4 right.
+    Smaller points answered in the notebooks are how far the EBRAINS listing goes (R2) and the share of variance
+    of the LFP channels (A5). It left open that Kilosort 1 was not compared with Kilosort4, that the t-SNE was not
+    run again and that the authors' manual labels are taken as deposited. Its report is transcripts/dimitriadis-2018/verifier-2-report.md.
+  results:
+  - claim: fig7a-survey-18-recordings
+    agrees: true
+    outcome: reproduced
+    reason: 'S11: 18, 4, 5, both orientations.'
+    response: No change.
+  - claim: fig7a-13-fold-density
+    agrees: true
+    outcome: reproduced
+    reason: 'S14: 255 electrodes, 12.75.'
+    response: No change.
+  - claim: fig7b-adjacent-electrodes
+    agrees: true
+    outcome: reproduced
+    reason: 'S21: rule (a) is met in all three regions, also by the stricter units; random times give 0. Kilosort4
+      and its "good" label stand in for Kilosort 1 with manual curation; it is reasonable for this claim, helped
+      by the stricter unit set. The conclusion in S22 is supported, but numbers in the notes are not (11, 5, 3 and
+      16 good units in Co4, Co3, Co2 and St2; stricter units 8 of 8, 94 of 99 and 17 of 17; 9 to 12 and 12 to 16
+      over seeds; 71.34% short intervals). The mismatches suggest that holding the instruction set at AVX2 did not
+      remove the run-to-run differences.'
+    response: The notes had the numbers of the round 1 revision's run, on another machine than the copy reviewed.
+      The final run gives those numbers again, and the notes now give both sets. The cell prints the counts per
+      region. The deviation and the helper say that AVX2 does not remove the differences between machines. Outcome
+      unchanged.
+  - claim: fig7b-example-peaks
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'S24: at most 3 of 4 panels, still inside "one to three panels", but the text is wrong. S25 describes
+      an earlier run and contradicts the printed output: the main reading matches three panels, not two; two cortical
+      units are within 10% of 115 uV; the unfiltered reading adds nothing to the count; and two or more are matched
+      in 65.6 to 68.2% of draws, not a third. The stand-in for the paper''s sorting is a weak basis here, and the
+      text says so. The evidence is still weak and the outcome is unchanged. The panel count depends on the sorting
+      run, and the text should say so.'
+    response: The conclusion, the summary and the notes are rewritten to the final run, which matches two panels
+      in the main reading, as the round 1 revision's run did. They say that the count differs between machines and
+      that the copy reviewed here had three. The cell now names the panels matched under each clustering seed and
+      lists the cortical units near 115 uV. The round 1 response is corrected. Outcome unchanged.
+  - claim: suppfig5-impedance
+    agrees: true
+    outcome: blocked
+    reason: S8, R3. "Also looked for in figshare and DataCite (a Zenodo search failed)" has no printed output behind
+      it.
+    response: The notes say that these searches are not in the notebooks, and how far down EBRAINS is listed.
+  - claim: ultradense-noise-saline
+    agrees: true
+    outcome: blocked
+    reason: S8, R3. The figshare and DataCite search has no printed output behind it.
+    response: As for suppfig5-impedance.
+  - claim: noise-active-groups
+    agrees: true
+    outcome: reproduced
+    reason: 'A7: 10.15 and 12.01, paper''s scale only. The notes say acute_cmos.ipynb has no executed copy yet,
+      but the copy given is executed in full and its values equal those in the notes.'
+    response: The text on the missing copy is removed; the notebook ran in full again in this revision, with the
+      same values.
+  - claim: noise-reference-type
+    agrees: true
+    outcome: reproduced
+    reason: 'A10: 11.65 and 12.54, paper''s scale only. The notes on the missing executed copy are out of date.'
+    response: As for noise-active-groups.
+  - claim: noise-saline-cmos-vs-passive
+    agrees: true
+    outcome: blocked
+    reason: R3. The figshare and DataCite search has no printed output behind it.
+    response: As for suppfig5-impedance.
+  - claim: noise-in-vivo-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'A13: 11.65 and 10.40, paper''s scale only. The notes on the missing executed copy are out of date.'
+    response: As for noise-active-groups.
+  - claim: fig1-spikes-three-regions
+    agrees: true
+    outcome: reproduced
+    reason: 'A18: 3, 3 and 9 sources. The group limits of Figure 1 are printed (A4), but read from the figure by
+      eye. The notes on the missing executed copy are out of date.'
+    response: As for noise-active-groups. The deviation says that the limits are read from the labels of Figure
+      1A.
+  - claim: probe-recovery-four-of-five
+    agrees: true
+    outcome: blocked
+    reason: R3. The figshare and DataCite search has no printed output behind it.
+    response: As for suppfig5-impedance.
+  - claim: table1-units-per-session
+    agrees: true
+    outcome: reproduced
+    reason: 'R8: all within 3.8%.'
+    response: No change.
+  - claim: units-seven-regions
+    agrees: true
+    outcome: reproduced
+    reason: 'Marginal. R14: zona incerta has 3 and 1 units. The day 10 counts sum to 1164, not the 1147 stated beside
+      them, as R14 includes the 17 units with mark 7 ("unspecified").'
+    response: The conclusion and the notes explain the difference.
+  - claim: chronic-stability-10-days
+    agrees: true
+    outcome: reproduced
+    reason: R17.
+    response: No change.
+  - claim: probe-reuse-same-quality
+    agrees: true
+    outcome: reproduced
+    reason: R20.
+    response: No change.
+  - claim: spike-rate-per-session
+    agrees: true
+    outcome: reproduced
+    reason: R23.
+    response: No change.
+  - claim: spike-spread-40-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R26: 0 of 72 rows meet even the looser rule. One limit is not discussed: in Animal 1 only 74% of units
+      have their average-waveform peak within 50 um of the template peak, against 89% and 93% in the others. The
+      noise reading is less secure there, but all three animals give the same result.'
+    response: The limit is stated in the conclusion and the notes. A new output repeats the noise reading on the
+      units whose peaks agree, with the same result.
+  - claim: fig4-poke-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'R29: both one-sided readings hold in all seeds. Animal 3''s 100 pokes are drawn "from 205" in the record
+      and from 206 in R30 and R57; the code drops one first, so 205 is right.'
+    response: The notebook now says 205, of 206 deposited.
+  - claim: fig4-poke-time-and-regions
+    agrees: true
+    outcome: partially_reproduced
+    reason: R32. "Timing holds" in the record leaves out the one-sided decrease reading in Animal 3, where the share
+      is 0.44 with the first seed and 0.00 with the second, so it holds in 3 of 5 seeds.
+    response: The conclusion and the notes give this exception.
+  - claim: fig4-order-across-animals
+    agrees: true
+    outcome: not_reproduced
+    reason: R35.
+    response: No change.
+  - claim: fig5-density-16-fold-loss
+    agrees: true
+    outcome: reproduced
+    reason: R38.
+    response: No change.
+  - claim: table2-density-losses
+    agrees: true
+    outcome: reproduced
+    reason: 'R41: 12 of 12. 360 of 1440 electrodes holds for Animals 1 and 2; Animal 3 keeps 296 (R38).'
+    response: The conclusion, the notes and the finding on Sparse long now say so.
+  - claim: pca-variance-explained
+    agrees: true
+    outcome: partially_reproduced
+    reason: R44; on the two values alone it would be not reproduced, as the text says.
+    response: No change.
+  - claim: fig6b-self-similar-regions
+    agrees: true
+    outcome: reproduced
+    reason: Weakly. R49. The video's DBSCAN rule is applied to the firing-rate embedding; this is stated, is reasonable,
+      and is what the claims file prescribes.
+    response: No change.
+  - claim: fig6c-six-of-72-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'Fragile. R55: seeds give 6, 5, 5, 6, 5.'
+    response: No change.
+  - claim: suppfig4-cluster-spread
+    agrees: true
+    outcome: reproduced
+    reason: R52.
+    response: No change.

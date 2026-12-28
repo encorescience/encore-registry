@@ -112,6 +112,40 @@
 schema_version: 2
 paper: doi:10.3758/s13415-024-01208-6
 claims:
+- id: event-code-link
+  kind: link
+  data: with_labels
+  statement: >-
+    The dandiset's event codes can be read with the paper's code (getmarkers_DD2.m). 12 and 14 are the
+    lights of the small and the large reward port, 102 and 104 entries into those ports, and 3 the start of a
+    reward.
+  source: Methods, the task; getmarkers_DD2.m at commit 23d24b8d4815e89127f8871bc466223c48b9b0f6
+  criterion: >-
+    A check of the registry, written by the author of attempt koloski-2024-01. The paper prints no codes.
+    Codes are matched by their integer value. Under the code's names, a small choice is rewarded 0.5 s after the
+    response and a large choice after the session's delay, one of 0.5, 1, 2, 5, 10 and 20 s (Methods). A session
+    agrees when at least 90% of its rewarded free choices of each size fall within 0.1 s of these times. The
+    session's delay is read from the same trials (the median, to the nearest of the six), so for large choices
+    the check is that one delay holds through the session and is one the paper used. Reproduced when at least 90% of the
+    usable sessions agree, partially reproduced from 50%, not reproduced below. The thresholds were
+    written after the author had seen that the codes behave this way.
+- id: channel-site-link
+  kind: link
+  data: with_labels
+  statement: >-
+    The LFP columns of the dandiset can be given the paper's 12 electrode names by the channel numbers in its
+    code (evec in DDrewL_ExcelExtraction_v2.m).
+  source: Table 1; DDrewL_ExcelExtraction_v2.m at commit 23d24b8d4815e89127f8871bc466223c48b9b0f6
+  criterion: >-
+    A check of the registry, written by the author of attempt koloski-2024-01. The paper prints no channel numbers.
+    Columns are matched by position, column n being channel n. Each file must hold the 12 channels. The files
+    are then searched for anything that describes a column (label, location, impedance). Where they have none, the
+    link is tested on the signals. Among the eight frontal sites, the code numbers M2, A32D, A32V and vOFC 25 to 28 and
+    LFC, ALM, lOFC and Ains 29 to 32, so columns within a group should correlate more than columns across
+    the groups. Reproduced when a description in the files agrees with the 12 names. Partially reproduced
+    when there is none and the median correlation within the groups is above that between them, with the same order in at least three
+    quarters of the sessions; this supports the grouping of neighboring channels and cannot confirm a single name.
+    Not reproduced otherwise. Written after the author had seen the correlations.
 - id: fig1b-delay-effect
   statement: >-
     The proportion of large-reward choices depends on the delay of the large reward, falling as
@@ -136,6 +170,9 @@ claims:
     squares is not stated; type III, the SPSS default, is used. Reproduced when the main effect of
     delay has p < 0.05 and the mean percent at 20 s is below that at 0.5 s; partially reproduced
     when only one of the two holds. The readings (a) and (b) of N1 are both run.
+  depends_on:
+  - event-code-link
+  data: with_labels
 - id: fig1b-choice-percentages
   statement: >-
     With equal delays (0.5 s) rats choose the large reward on 86.53% of trials; when it follows a
@@ -160,6 +197,9 @@ claims:
     subject's sessions averaged first. Reproduced when both values are within tolerance under one
     reading, and the 0.5 s mean is above 50% and the 20 s mean below 50%, the preference the sentence
     states.
+  depends_on:
+  - event-code-link
+  data: with_labels
 - id: fig1b-subject-effect
   statement: Rats differ from one another in their proportion of large-reward choices.
   source: Results, Large Reward Preference Decreased at Longer Temporal Delays, paragraph 2; Figure 1B, bottom
@@ -175,6 +215,9 @@ claims:
   criterion: >-
     The ANOVA of fig1b-delay-effect. Reproduced when the main effect of subject has p < 0.05
     (Methods, Statistical Tests).
+  depends_on:
+  - event-code-link
+  data: with_labels
 - id: fig1b-no-delay-subject-interaction
   statement: >-
     The effect of delay on large-reward choices does not differ between subjects (no delay by
@@ -192,6 +235,9 @@ claims:
     A claim of absence, judged on the paper's test, the ANOVA of fig1b-delay-effect. Reproduced when
     the interaction has p of 0.05 or more, not reproduced when p < 0.05. Its F and effect size are
     given either way.
+  depends_on:
+  - event-code-link
+  data: with_labels
 - id: fig2a-exemplar-beta-reward
   statement: >-
     In one exemplar session with equal delays, lOFC beta (15 to 30 Hz) activity rises after both
@@ -206,6 +252,10 @@ claims:
     N5) of large and small choices is made and its beta mean over 0 to 1000 ms taken (N6).
     Reproduced when at least one session shows beta above baseline (above 0) for both choices and
     higher for the large; the number of sessions that do is reported.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2b-trial-type-effect
   statement: >-
     With equal delays (0.5 s), normalized lOFC power in the first second of reward is higher overall
@@ -225,6 +275,10 @@ claims:
     this main effect; it is read from the next sentence, which gives beta, higher for the large
     reward, as its largest contributor. Run under both gamma band readings of N6 and
     both random-effect readings of N7.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2b-frequency-effect
   statement: >-
     With equal delays, normalized lOFC power during reward differs between frequency bands, and the
@@ -244,6 +298,10 @@ claims:
     Model 1 of N7, as in fig2b-trial-type-effect. Reproduced when the main effect of band has p <
     0.05 and the interaction has p of 0.05 or more; partially reproduced when one of the two holds.
     Run under both gamma band readings of N6 and both random-effect readings of N7.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2b-beta-large-greater
   statement: >-
     With equal delays, beta is the only frequency band whose lOFC power differs between large and
@@ -274,6 +332,10 @@ claims:
     near 0.006, so the p-value fits the difference and its error (read as an SE) and an uncorrected
     single comparison, reading (a). The size depends on the normalization of N5, whose variants are
     shown.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2b-gamma-generic-increase
   statement: >-
     The gamma bands increase for reward of either size, without the selective increase for large
@@ -290,7 +352,10 @@ claims:
     fig2b-beta-large-greater); partially reproduced when this holds for one gamma band. Both gamma
     readings of N6 are run.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig2b-beta-large-greater
+  data: with_labels
 - id: fig2c-delay-by-trial-type
   statement: >-
     Across the 12 electrodes, beta power at reward depends on the delay, and the difference between
@@ -315,6 +380,10 @@ claims:
     effect of delay and the delay x trial type interaction both have p < 0.05; partially reproduced
     when only the interaction does. The legend of Figure 2C gives the same interaction p (< 0.001)
     for lOFC; the interaction in lOFC alone is reported as well.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2c-lofc-large-decays
   statement: >-
     In lOFC, beta power at the large reward falls as its delay increases.
@@ -329,6 +398,10 @@ claims:
     long delays (5, 10, 20 s) is below that of the two short ones (0.5, 1 s), the paper's own
     grouping of delays; partially reproduced when one of the two holds. The correlation is a
     summary fixed here, not a test the paper used; no p-value is judged.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2c-lofc-small-stable
   statement: >-
     In lOFC, beta power at the small reward does not change substantially with the delay of the
@@ -346,7 +419,10 @@ claims:
     of one half is not in the paper, and an outcome that turns on
     it rests on an assumption.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig2c-lofc-large-decays
+  data: with_labels
 - id: fig2c-lofc-crossover
   statement: >-
     In lOFC, beta power is greater for the large reward at short delays (0.5 and 1 s), does not
@@ -391,6 +467,10 @@ claims:
     significance (p < 0.05) and direction. Partially reproduced when the difference is positive at
     0.5 and 1 s and negative at 5, 10 and 20 s, with at least one short and one long delay
     significant. Not reproduced otherwise.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2d-no-electrode-difference
   statement: >-
     Beta power at reward does not differ between the 12 electrodes, and the dependence on delay and
@@ -410,6 +490,10 @@ claims:
     A claim of absence, judged on model 2 (N7). Reproduced when the main effect of electrode and the
     three-way interaction both have p of 0.05 or more; partially reproduced when one of them does.
     Both F values are given either way.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig2d-all-electrodes-crossover
   statement: >-
     At all 12 electrodes, beta power is greater for the large reward at short delays and greater for
@@ -425,6 +509,10 @@ claims:
     of its mean over the short and over the long delays. Reproduced when, under one reading, all 12
     electrodes are positive at short and negative at long delays; partially reproduced when at least
     9 are.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig3a-wpli-positive-short-delay
   statement: >-
     During the first second of large rewards, beta wPLI is significantly positive between multiple
@@ -444,6 +532,10 @@ claims:
     prefrontal (A32D, A32V), orbitofrontal (vOFC, lOFC) and ventral striatal (VMS, NAcS, NAcC) sites
     each in at least one such pair, and the mean wPLI over the 66 pairs is higher at 0.5 s than at 20
     s. Partially reproduced when one of the two holds.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: fig3b-wpli-choice-positive
   statement: >-
     Across sessions, stronger beta wPLI during large rewards goes with a higher percentage of
@@ -467,6 +559,10 @@ claims:
     significantly positive, lOFC, a prefrontal site (A32D or A32V) and a ventral striatal site (VMS,
     NAcS or NAcC) each belong to at least one, and no pair is significantly negative. Partially
     reproduced when significant pairs exist and all are positive but a named region has none.
+  depends_on:
+  - event-code-link
+  - channel-site-link
+  data: with_labels
 - id: table2-significant-pairs
   statement: >-
     Of the 66 pairs of the 12 electrodes, 25 have a significant relationship between beta wPLI and
@@ -491,7 +587,10 @@ claims:
     nonsignificant ones; the 25 printed slopes are shown beside those computed with choice as the
     dependent variable, the code's direction.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig3b-wpli-choice-positive
+  data: with_labels
 - id: fig3b-network-hubs
   statement: >-
     Nucleus accumbens, lOFC and amygdala are the hubs of the network, with the most significant
@@ -509,7 +608,10 @@ claims:
     the most pairs is one of the four but the rest does not hold. If no pair is significant, not
     reproduced.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig3b-wpli-choice-positive
+  data: with_labels
 - id: exponential-model-best
   statement: >-
     Among linear, hyperbolic and exponential discounting models fit to the choices, the exponential
@@ -536,6 +638,9 @@ claims:
     within tolerance under one reading; partially reproduced when the exponential is lowest but the
     order of the others or the values do not match; not reproduced when the exponential is not
     lowest.
+  depends_on:
+  - event-code-link
+  data: with_labels
 - id: fig4a-parameter-recovery
   statement: >-
     Parameters of the exponential model are recoverable from simulated choices (R2 = 0.994 for the
@@ -566,7 +671,9 @@ claims:
     all four values are within tolerance under one reading; partially reproduced when both
     correlations are positive with the discount rate recovered better than the inverse temperature.
   depends_on:
+  - event-code-link
   - exponential-model-best
+  data: with_labels
 - id: fig4b-posterior-predictive
   statement: >-
     Choices simulated from the fitted exponential model do not differ from the rats' own in the
@@ -592,7 +699,9 @@ claims:
     effect of group has p of 0.05 or more, not reproduced when p < 0.05. The mean difference is given
     either way.
   depends_on:
+  - event-code-link
   - exponential-model-best
+  data: with_labels
 - id: fig4c-subjective-value-crossover
   statement: >-
     The modeled subjective value of the large reward falls with its delay, above that of the small
@@ -610,7 +719,9 @@ claims:
     the sentence leaves out, is reported. Partially reproduced when the mean crosses 10 between other
     delays of the task.
   depends_on:
+  - event-code-link
   - exponential-model-best
+  data: with_labels
 - id: fig4d-discount-rate-simulation
   statement: >-
     In simulations with the inverse temperature fixed at 0.1, a larger discount rate makes the
@@ -643,8 +754,11 @@ claims:
     only the large-reward part holds. The small reward's subjective value is constant by construction.
     "Similar rate" has no measure in the paper; the two curves scaled to their 0.5 s value are shown.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig2c-lofc-small-stable
   - exponential-model-best
+  data: with_labels
 - id: fig5b-lofc-beta-subjective-value
   statement: >-
     lOFC beta power at the large reward increases with the reward's subjective value (slope 0.11 +/-
@@ -676,7 +790,10 @@ claims:
     it is positive and significant but outside tolerance. The slope is in the units of N5, whose
     variants are shown.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - exponential-model-best
+  data: with_labels
 - id: fig5b-every-subject-positive
   statement: >-
     Every rat has a positive relationship between model-fitted lOFC beta power and the subjective value
@@ -694,7 +811,10 @@ claims:
     least-squares slope of each rat's own observations is shown, as reading (a) cannot test the rats
     separately.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig5b-lofc-beta-subjective-value
+  data: with_labels
 - id: fig5c-all-electrodes-but-alm
   statement: >-
     The relationship between large-reward beta power and subjective value is significant at every one
@@ -719,7 +839,10 @@ claims:
     of 0.05 or more; partially reproduced when at least 9 of the 11 are significant. The direction at
     each electrode, which the text does not state, is reported.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - exponential-model-best
+  data: with_labels
 - id: subjective-value-model-beats-delay
   statement: >-
     Large-reward subjective value, delay length, and both together all predict lOFC beta power, and the
@@ -757,7 +880,10 @@ claims:
     three values are within tolerance under one reading; partially reproduced when model 1 has the
     lowest AIC and BIC but the rest does not hold.
   depends_on:
+  - event-code-link
+  - channel-site-link
   - fig5b-lofc-beta-subjective-value
+  data: with_labels
 - id: fig6a-stimulation-increases-large-choice
   statement: >-
     Beta-frequency (20 Hz) stimulation during large-reward outcome raises the percent of large-reward

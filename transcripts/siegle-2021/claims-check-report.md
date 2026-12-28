@@ -1,32 +1,24 @@
-I made 11 corrections to `claims/000253/10.1038-s41586-020-03171-x.yaml`, left four problems open, and marked the file ready. Nothing is committed.
+**The claims file is ready for an attempt (`ready: true`).** Only `claims/siegle-2021.yaml` changed, and nothing was committed or pushed.
 
-**Checker:** `claims/000253/10.1038-s41586-020-03171-x.yaml: 35 claims, 35 quotes, 23 statistical values, 0 problems`. It reported 27 statistical values before my edits; the drop is the four entries I removed.
+Checker's result line, after the edits:
+`claims/siegle-2021.yaml: 41 claims, 40 quotes, 23 statistical values, 0 problems`
 
-I checked each claim against the full text. I also cloned the paper's code at the commit the file cites (`neuropixels_platform_paper` @ 4f8bcc2) to check every criterion that leans on it.
+I checked each claim against the main text, Methods and legends. I checked the code citations against the paper's repository at the cited commit, reading scripts, notebooks and rendered panels. For the data tables I read only headers and row counts. The main findings all have claims. Nothing comes from outside the paper except `link-unit-tables`, which is a registry check.
 
-**Changes, by claim**
-- **methods-probes-ccf:** removed "about 5.7 probes per mouse" from the statement and expected values. The paper never gives that number; the writer worked it out as 332/58. Which sessions the 332 probes come from is now named as open.
-- **fig2f-directionality-vs-anatomy:**
-  - The hierarchy difference had the wrong sign. It was source minus target, which would give r of about -0.74. The notebooks build it as target minus source, which gives the reported +0.74.
-  - The code pools the offsets of all 25 mice, as the Fig. 2e legend says, so pooling is now the rule and the mean across mice is a variant. The notebook's convention for which offsets count as positive is now named.
-- **ed8-total-hierarchy-score:** the code settles both details that were open: the mean includes the diagonal and the directionality scores are pooled (it prints 0.8906). The lower bound is now the one-to-all value 0.15, which is the comparison the Methods make, instead of 0.38.
-- **ed9a, ed9d, ed9e, ed9h (pairwise tests):** removed the statistics entries. They recorded only the 0.05 significance level, which is a threshold, not a result, and the text never prints it. The per-pair p-values are only in figure matrices. The criterion now says alpha 0.05 comes from `Figure3.py`.
-- **fig3f, fig3i, fig3l:** added a missing unit cut. `Figure3.py` keeps the "time to first spike < 100 ms" filter when it moves on from latency, so it applies to all four metrics.
-- **fig3i:** the code takes log10 of each unit's index before averaging, so that is now the rule and the plain mean is a variant.
-- **fig3-unit-counts:** the code prints neither count, so whether 15,713 is counted before or after the latency cut is now two readings.
-- **ed10b-layers:**
-  - The code's test pools all cortical units, not just the six areas (its area line is commented out). I followed the code and made the six-area pool a variant.
-  - Mean difference and log10 modulation index are settled by the code and are no longer readings.
-  - The superficial group follows the legend (layers 2/3 and 4). The code's "layer < 5", which can include layer 1, is a variant.
-- **ed10ce-superficial-lead-deep:** removed a "positive in at least four of six areas" rule that the paper does not give. The claim is now judged on the Ext. Data Fig. 10e score, with two ways of combining areas named.
-- **ed9p-decoders-above-chance:** extended the quote to include the legend sentence saying accuracy does not correlate with hierarchy.
+**Changes by claim**
+- **`fig2-sharp-peak-pairs`**:
+  - The file said the code subtracts one random jitter resample. That is wrong: the function it calls computes the analytical expected value the Methods describe. I removed the false variant, stated the formula, and named that repository in the header.
+  - The criterion now says the notebook cited for the 2 s window and 1 ms bins runs on simulated spikes.
+- **`ed7c-v1-leads-am-follows`**: V1 to AM was counted twice. There are nine distinct pairs, and the claim is partially reproduced when at least seven hold.
+- **`fig3-unit-counts`**: the criterion now fixes the latency and timescale windows, with the Methods first and the code as variant. It also says which limits are in the code alone.
+- **`methods-sessions-passing-qc`**: the genotype counts are now in the statement, and their place in the Methods is in the source.
+- **`ed9p-decoders-above-chance`**: the statement now says "significantly" better than chance, as the paper does.
+- **`ed8-total-hierarchy-score`, `ed9bc-spontaneous-latency`**: the source now includes the Results paragraph that states each finding.
 
-**Still open (recorded in `checks`)**
-- **ed7e:** the legend does not say whether 21 or 15 area pairs are used, and it names no test for this absence claim.
-- **ed9p:** "better than chance across trials" names no test.
-- **fig2 CCG claims:** the unit quality filter and the CCG window are still listed as readings. The code reads files that are not in the repository.
-- **fig3c:** which flashes (dark, light or both) feed the latency is not given anywhere.
-
-Every main finding has a claim, and none comes from a source other than this paper.
-
-**Ready:** yes. The `checks` entry is dated 2026-10-23 with `ready: true`.
+**What remains open** (all recorded under `checks`)
+- **CCG units:** neither the paper nor the code gives the unit quality filter, so the three readings stand.
+- **`fig2d`:** the example mouse is not identified. Any of the 25 mice may match, which makes the test lenient.
+- **`ed7fg`, `ed9bc`:** the trial cutting and unit choice for spontaneous activity, and the part of the 1 s interval searched, are named assumptions.
+- **`ed7a`:** the paper prints an SD of 3.7 ms and its notebook 4.23 ms. The paper's value is kept.
+- **7,837 units:** this count comes from the code's 40 to 290 ms window, so it may differ under the Methods' window.
+- **Sources not seen:** there was no PDF or Supplementary Information, and the text has no paragraph breaks. I could check paragraph numbers only for order.
