@@ -20,7 +20,9 @@ Where each parameter comes from:
 - Shuffle thresholds whose distribution is known in closed form (the participation tests of
   Modol_script.m, which draw random frames or random cells without replacement) use the exact
   hypergeometric quantile in place of 5,000 random draws; this is a standard choice that
-  only removes Monte Carlo noise.
+  only removes Monte Carlo noise. The code's quantile is that of its sorted 5,000 draws,
+  floor(5000 (1 - 0.05/NCl)) / 5000.
+- The clustering is in clusters.py and the tests T1 and T2 in lmm.py.
 - Random seeds are fixed (a standard choice); each dataset's generator is seeded from its
   asset path.
 """
@@ -30,12 +32,15 @@ import json
 import os
 
 import h5py
+import numba as nb
 import numpy as np
 import pandas as pd
 import remfile
 import requests
 from scipy.signal import find_peaks
 from scipy.stats import hypergeom
+
+import clusters
 
 DANDISET_ID = "001349"
 DANDISET_VERSION = "0.250604.1510"
@@ -47,6 +52,9 @@ DEV_TABLE = f"{RAW}/Analysis_Develop_WT/data/Kmean_CovM_SummaryDevAll_CorrDistan
 DREADD_TABLE = f"{RAW}/Analysis_WT_Dlx_GsDREADD/data/Kmean_CovM_SummaryDlxGsDREADD_CorrDistanceArea.xlsx"
 MI_DEV_TABLE = f"{RAW}/Analysis_Develop_WT/data/Kmean_CovM_MI_Corr.xlsx"
 MI_DREADD_TABLE = f"{RAW}/Analysis_WT_Dlx_GsDREADD/data/Kmean_CovM_SummaryDlxGsDREADD_MICorr.xlsx"
+METHOD_TABLES = {k: f"{RAW}/Analysis_Develop_WT/data/{v}_SummaryDevAll_CorrDistanceArea.xlsx" for k, v in {
+    "kmeans_cov": "Kmean_CovM", "kmeans_cosine": "Kmean_Cosine", "kmeans_jaccard": "Kmean_Jaccard",
+    "louvain_uniform": "CommDetectUni_CovM", "louvain_asymmetric": "CommDetectAsy_CovM", "dbscan": "DBSCAN_CovM"}.items()}
 HISTO_TABLE = f"{RAW}/Analysis_VGAT-Syt2/data/P15_VGAT_SYT2_20230318.xlsx"
 FRAME_S = 0.0656  # Step4 and Modol_script.m, 65.6 ms per frame (Methods)
 CNO_LABELS = {"CNOInjection: Neg; P15CNO: Neg": "none",
@@ -193,19 +201,18 @@ def window_frames(start_s, end_s):
 
 # ---------------------------------------------------------------- loading
 
-def load_dataset(path, asset_id, start_s, end_s, full_events=False):
-    """Read the window of the events and Z-score series and the ROI centres of one file."""
+def load_dataset(path, asset_id, start_s, end_s):
+    """Read the events and Z-score series and the ROI centres of one file, and cut the window."""
     sl = window_frames(start_s, end_s)
     for attempt in range(4):
         try:
             with h5py.File(remfile.File(s3_url(asset_id)), "r") as f:
                 fl = f["processing/ophys/Fluorescence"]
-                ev_all = fl["ca_events_chn0/data"][:]
-                z = fl["z_score_chn0/data"][sl, :].T.astype(float)
+                ev = fl["ca_events_chn0/data"][:].T != 0
+                z = fl["z_score_chn0/data"][:].T.astype(float)
                 ps = f["processing/ophys/ImageSegmentation/PlaneSegmentation_1"]
                 pm = ps["pixel_mask"][:]
                 idx = ps["pixel_mask_index"][:]
-                zfull = fl["z_score_chn0/data"][:].T if full_events else None
             break
         except Exception as e:
             err = e
@@ -215,14 +222,8 @@ def load_dataset(path, asset_id, start_s, end_s, full_events=False):
     # Calcuate_Subnetwork_Distances.m uses Suite2p's stat.med, the median pixel, rounded
     centres = np.array([[np.round(np.median(pm["x"][s:e])), np.round(np.median(pm["y"][s:e]))]
                         for s, e in zip(starts, idx.astype(int))])
-    ev = ev_all.T
-    out = {"events": ev[:, sl] != 0, "any_event_recording": (ev != 0).any(1), "z": z,
-           "events_full_binary": ev != 0,
-           "xy": centres, "n_frames_total": ev.shape[1], "seconds": end_s - start_s}
-    if full_events:
-        out["events_full"] = ev != 0
-        out["z_full"] = zfull
-    return out
+    return {"events": ev[:, sl], "z": z[:, sl], "events_full": ev, "z_full": z, "window": sl,
+            "xy": centres, "seconds": end_s - start_s}
 
 
 # ---------------------------------------------------------------- Step2 event detection
@@ -304,29 +305,36 @@ def pearson_mean(Z):
     return float(np.nanmean(C[iu]))
 
 
+@nb.njit(cache=True)
+def _mi_pairs(q, marg, L):
+    n, T = q.shape
+    H = np.zeros((L, L))
+    total, pairs = 0.0, 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            for t in range(T):
+                H[q[i, t], q[j, t]] += 1
+            v = 0.0
+            for t in range(T):
+                a, b = q[i, t], q[j, t]
+                if H[a, b] > 0:
+                    p, pp = H[a, b] / T, marg[i, a] * marg[j, b]
+                    if p > 1e-12 and pp > 1e-12:
+                        v += p * np.log2(p / pp)
+                    H[a, b] = 0
+            total += v
+            pairs += 1
+    return total / pairs if pairs else np.nan
+
+
 def mi_mean(Z, L=256):
     """Mean over pairs of calculate_mi_matrix_trace.m: marginals from histcounts with L bins,
-    joint histogram from values scaled and rounded to 0..L-1, MI in bits."""
-    n, T = Z.shape
+    joint histogram from values scaled and rounded to 0..L-1, MI in bits. The claims file gives
+    256 bins, the function's default; other L are run as variants."""
     mins, maxs = Z.min(1, keepdims=True), Z.max(1, keepdims=True)
     q = np.round((Z - mins) * (L - 1) / (maxs - mins + np.finfo(float).eps)).astype(np.int64)
-    marg = np.zeros((n, L))
-    for i in range(n):
-        h, _ = np.histogram(Z[i], bins=L)
-        marg[i] = h / T
-    vals = []
-    for i in range(n):
-        codes = q[i][None, :] * L + q[i + 1:]
-        for j_off, c in enumerate(codes):
-            j = i + 1 + j_off
-            u, cnt = np.unique(c, return_counts=True)
-            pab = cnt / T
-            pa = marg[i][u // L]
-            pb = marg[j][u % L]
-            papb = pa * pb
-            ok = (papb > 1e-12) & (pab > 1e-12)
-            vals.append(np.sum(pab[ok] * np.log2(pab[ok] / papb[ok])))
-    return float(np.mean(vals)) if vals else np.nan
+    marg = np.array([np.histogram(z, bins=L)[0] / Z.shape[1] for z in Z])
+    return float(_mi_pairs(q, marg, L))
 
 
 def tetrachoric(E):
@@ -346,74 +354,7 @@ def tetrachoric(E):
     return r
 
 
-# ---------------------------------------------------------------- k-means event clusters
-
-def covariance_matrix(E):
-    """CovarM.m: normalized covariance (lag 0, divided by N) between frames over cells; NaN to 0."""
-    X = E.astype(float)
-    Xc = X - X.mean(0, keepdims=True)
-    sd = X.std(0, ddof=1)
-    n = X.shape[0]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        M = (Xc.T @ Xc) / np.outer(sd, sd) / n
-    M[~np.isfinite(M)] = 0.0
-    return M
-
-
-def silhouette(M, idx, k):
-    """silh.m with dissimilarity 1 - M."""
-    n = len(idx)
-    onehot = np.zeros((n, k))
-    onehot[np.arange(n), idx] = 1
-    sums = M @ onehot
-    counts = onehot.sum(0)
-    own = idx
-    sums[np.arange(n), own] -= np.diag(M)
-    cnt = np.broadcast_to(counts, (n, k)).copy()
-    cnt[np.arange(n), own] -= 1
-    with np.errstate(divide="ignore", invalid="ignore"):
-        a = 1 - sums / cnt
-    aa = a[np.arange(n), own]
-    other = a.copy()
-    other[np.arange(n), own] = np.inf
-    b = other.min(1)
-    s = (b - aa) / np.maximum(b, aa)
-    return s
-
-
-def kmeans_opt(M, n_runs, rng, kmin=2, kmax=19):
-    """kmeansopt.m: k-means on the rows of M for 2 to 19 clusters, n_runs runs each (one k-means++
-    start per run, as MATLAB's kmeans); keep the run with the best mean silhouette. Returns frame
-    labels (clusters sorted by median silhouette, descending) and those medians."""
-    from sklearn.cluster import KMeans
-    # M is symmetric of low rank (at most the number of cells), so the Euclidean distances between
-    # its rows equal those between the rows of Q * lambda from its eigendecomposition: k-means on
-    # these coordinates is the same problem, solved in fewer dimensions.
-    lam, Q = np.linalg.eigh(M)
-    keep = np.abs(lam) > 1e-9 * np.abs(lam).max()
-    Y = Q[:, keep] * lam[keep]
-    best = (-np.inf, None, None)
-    for k in range(kmin, kmax + 1):
-        if k >= len(M):
-            break
-        for r in range(n_runs):
-            km = KMeans(n_clusters=k, n_init=1, init="k-means++", max_iter=100,
-                        random_state=int(rng.integers(2**31 - 1)), algorithm="lloyd").fit(Y)
-            lab = km.labels_
-            if len(np.unique(lab)) < k:
-                continue
-            s = silhouette(M, lab, k)
-            ms = np.nanmean(s)
-            if ms > best[0]:
-                best = (ms, lab.copy(), k)
-    _, lab, k = best
-    s = silhouette(M, lab, k)
-    med = np.array([np.median(s[lab == i]) for i in range(k)])
-    order = np.argsort(-med, kind="stable")
-    relabel = np.empty(k, int)
-    relabel[order] = np.arange(k)
-    return relabel[lab], med[order]
-
+# ---------------------------------------------------------------- subnetworks
 
 def assemblies(E, labels, participation):
     """Modol_script.m after the clustering. `participation` is "methods" (95th percentile of
@@ -427,14 +368,12 @@ def assemblies(E, labels, participation):
     size = onehot.sum(0)
     CellP = X @ onehot
     CellR = CellP / size
-    q_cell = 0.95 if participation == "methods" else 1 - 0.05 / k
+    q_cell = 0.95 if participation == "methods" else np.floor(5000 * (1 - 0.05 / k)) / 5000
     nrnd = X.sum(1)
-    CellCl = np.zeros((k, n), bool)
-    for j in range(n):
-        if nrnd[j] == 0:
-            continue
-        th = hypergeom.ppf(q_cell, T, size, nrnd[j])
-        CellCl[:, j] = CellP[j] > th
+    us, si = np.unique(size, return_inverse=True)
+    un, ni = np.unique(nrnd, return_inverse=True)
+    th = hypergeom.ppf(q_cell, T, us[:, None], un[None])[si][:, ni]
+    CellCl = (CellP.T > th) & (nrnd > 0)
     nin = CellCl.sum(0)
     A0, A1, A2 = nin == 0, nin == 1, nin >= 2
     for j in np.where(A2)[0]:
@@ -452,7 +391,7 @@ def assemblies(E, labels, participation):
     NCl = len(C0)
     if NCl:
         # the frame test is the code's under both readings: the Methods describe only the cell test
-        q_frame = 1 - 0.05 / NCl
+        q_frame = np.round(5000 * (1 - 0.05 / NCl)) / 5000
         nact = X.sum(0)
         recruited = np.zeros(T, int)
         for C in C0:
@@ -512,230 +451,116 @@ def seed_for(path):
     return int(hashlib.sha256(path.encode()).hexdigest()[:8], 16)
 
 
+SEEDS = (0, 1, 2)  # k-means seeds: the first is the main result, the others test its Monte Carlo error
+MI_BINS = (8, 12, 16, 20, 32, 64)  # variants of the claims file's 256
+
+
+def describe(E, xy, labels, prefix):
+    """Subnetworks and their measures under both participation tests (O4)."""
+    out = {}
+    for part in ("methods", "code"):
+        a = assemblies(E, labels, part)
+        a.update(subnetwork_measures(E, xy, a.pop("C0")))
+        out.update({f"{prefix}_{part}_{k}": v for k, v in a.items()})
+    return out
+
+
 def analyse(job):
-    """All measures of one dataset. `job` holds path, asset_id, start, end, n_runs (list)."""
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    """The measures of one dataset. `job` holds path, asset_id, start, end."""
     d = load_dataset(job["path"], job["asset_id"], job["start"], job["end"])
-    E, Z, sec = d["events"], d["z"], d["seconds"]
-    rng = np.random.default_rng(seed_for(job["path"]))
-    res = {"path": job["path"], "start": job["start"], "end": job["end"], "n_rois": E.shape[0], "n_window_frames": E.shape[1],
-           "n_active": int(E.any(1).sum())}
+    E, Z, sec, sl = d["events"], d["z"], d["seconds"], d["window"]
+    base = seed_for(job["path"])
+    rng = np.random.default_rng(base)
+    res = {"path": job["path"], "start": job["start"], "end": job["end"], "n_rois": E.shape[0],
+           "n_window_frames": E.shape[1], "n_active": int(E.any(1).sum())}
     res.update(event_frequency(E, sec))
-    # clock check: the same measure in windows shifted by 30 s
-    full = d["events_full_binary"]
-    sl = window_frames(job["start"], job["end"])
-    for shift in (-30, 30):
-        a, b = sl.start + int(round(shift / FRAME_S)), sl.stop + int(round(shift / FRAME_S))
-        if a >= 0 and b <= full.shape[1]:
-            res[f"event_freq_shift{shift:+d}"] = event_frequency(full[:, a:b], sec)["event_freq_active"]
-        else:
-            res[f"event_freq_shift{shift:+d}"] = np.nan
-    res["sync_methods"] = synchrony_methods(E, sec, rng)
-    res["sync_step7"] = synchrony_step7(E, d["any_event_recording"], sec, rng)
     res["pearson"] = pearson_mean(Z)
-    res["mi"] = mi_mean(Z) if job.get("mi", True) else np.nan
-    M = covariance_matrix(E)
-    for runs in job["n_runs"]:
-        labels, med = kmeans_opt(M, runs, rng)
-        res[f"r{runs}_silhouette"] = float(np.mean(med))
-        for part in ("methods", "code"):
-            a = assemblies(E, labels, part)
-            sm = subnetwork_measures(E, d["xy"], a.pop("C0"))
-            for key, v in {**a, **sm}.items():
-                res[f"r{runs}_{part}_{key}"] = v
+    # clock check: the same measures in windows shifted by 30 s
+    for shift in (-30, 30):
+        k = int(round(shift / FRAME_S))
+        a, b = sl.start + k, sl.stop + k
+        inside = a >= 0 and b <= d["z_full"].shape[1]
+        res[f"event_freq_shift{shift:+d}"] = (
+            event_frequency(d["events_full"][:, a:b], sec)["event_freq_active"] if inside else np.nan)
+        res[f"pearson_shift{shift:+d}"] = pearson_mean(d["z_full"][:, a:b]) if inside else np.nan
+    # the paper's event detection (Step2) run on the file's own Z score
+    s2 = step2_events(d["z_full"])
+    res.update({k + "_step2": v for k, v in event_frequency(s2[:, sl], sec).items()})
+    res["step2_events"], res["file_events"] = int(s2.sum()), int(d["events_full"].sum())
+    res["step2_shared"] = int((s2 & d["events_full"]).sum())
+    res["step2_rois_identical"] = float((s2 == d["events_full"]).all(1).mean())
+    res["sync_methods"] = synchrony_methods(E, sec, rng)
+    res["sync_step7"] = synchrony_step7(E, d["events_full"].any(1), sec, rng)
+    res["mi"] = mi_mean(Z)
+    for L in MI_BINS:
+        res[f"mi_{L}"] = mi_mean(Z, L)
+    res["mi_whole_256"], res["mi_whole_16"] = mi_mean(d["z_full"]), mi_mean(d["z_full"], 16)
+    M = clusters.covariance_matrix(E)
+    for s in SEEDS:
+        for runs in (100, 10):
+            labels, med, nan_runs = clusters.kmeans_opt(M, runs, (base + 7919 * s + runs) % 2**31)
+            tag = f"r{runs}" if s == 0 else f"r{runs}s{s}"
+            res[f"{tag}_silhouette"] = float(np.nanmean(med))
+            res[f"{tag}_singleton_runs"] = nan_runs
+            res.update(describe(E, d["xy"], labels, tag))
+    # reference: every cell's events placed at random frames of the window, its count kept
+    R = np.array([rng.permutation(e) for e in E])
+    labels, med, _ = clusters.kmeans_opt(clusters.covariance_matrix(R), 10, base % 2**31)
+    res["null_silhouette"] = float(np.nanmean(med))
+    res.update(describe(R, d["xy"], labels, "null"))
     return res
 
 
-# ---------------------------------------------------------------- the paper's tests T1 and T2
+def analyse_methods(job):
+    """The six clustering methods of Figures S7 and S8 on one dataset. The remaining steps are those
+    of k-means (Methods: "the remaining analysis steps were performed in the same manner")."""
+    d = load_dataset(job["path"], job["asset_id"], job["start"], job["end"])
+    E, xy = d["events"], d["xy"]
+    base = seed_for(job["path"])
+    M = clusters.covariance_matrix(E)
+    res = {"path": job["path"], "start": job["start"], "end": job["end"]}
 
-FACTORS_T1 = ("age", "sex", "layer")
-FACTORS_T2 = ("cno", "sex", "layer")
+    def add(name, S, labels):
+        med = clusters.cluster_medians(S, labels)
+        res[f"{name}_silhouette"] = float(np.nanmean(med)) if np.isfinite(med).any() else np.nan
+        res[f"{name}_event_clusters"] = int(np.isfinite(med).sum())
+        res.update(describe(E, xy, labels, name))
 
-
-def _formulas(f):
-    """The eight nested models of Develop_Function_20230219.R (model_select), for factors
-    (a, s, l) = (age or cno, sex, layer)."""
-    a, s, l = f"C({f[0]})", f"C({f[1]})", f"C({f[2]})"
-    main = f"{a} + {s} + {l}"
-    return [main,
-            f"{main} + {l}:{s}",
-            f"{main} + {a}:{s}",
-            f"{main} + {a}:{l}",
-            f"{main} + {l}:{s} + {a}:{s}",
-            f"{main} + {l}:{s} + {a}:{l}",
-            f"{main} + {a}:{s} + {a}:{l}",
-            f"{a} * {s} * {l}"]
-
-
-def _fit_mixed(formula, df, structure, reml):
-    import statsmodels.formula.api as smf
-    import warnings
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        if structure == "subject+location":
-            m = smf.mixedlm(formula, df, groups="subject", re_formula="1",
-                            vc_formula={"loc": "0 + C(location)"})
-        elif structure == "subject":
-            m = smf.mixedlm(formula, df, groups="subject", re_formula="1")
-        else:
-            return smf.ols(formula, df).fit()
-        return m.fit(reml=reml, method=["lbfgs", "powell"])
-
-
-def _singular(fit, structure, tol=1e-4):
-    if structure == "ols":
-        return False
-    var_subject = float(np.asarray(fit.cov_re)[0, 0])
-    small = var_subject < tol * fit.scale
-    if structure == "subject+location":
-        small = small or float(fit.vcomp[0]) < tol * fit.scale
-    return small
+    for name, S, runs in (("kmeans_cov", M, 100), ("kmeans_cov10", M, 10),
+                          ("kmeans_cosine", clusters.cosine_matrix(E), 100),
+                          ("kmeans_jaccard", clusters.jaccard_matrix(E), 100)):
+        add(name, S, clusters.kmeans_opt(S, runs, (base + runs) % 2**31)[0])
+    for name, model, reps in (("louvain_uniform", "uniform", job.get("uniform_reps", 500)),
+                              ("louvain_asymmetric", "asymmetric", 100)):
+        add(name, M, clusters.louvain_events(M, model, reps, np.random.default_rng([base, reps])))
+    labels, res["dbscan_epsilon"] = clusters.dbscan_events(M)
+    res["dbscan_noise"] = float((labels < 0).mean())
+    k = labels.max() + 1
+    if k == 0:      # DBSCAN.m stops when no cluster is found
+        res.update({"dbscan_silhouette": np.nan, "dbscan_event_clusters": 0})
+        for part in ("methods", "code"):
+            res.update({f"dbscan_{part}_n_subnetworks": 0, f"dbscan_{part}_pct_frames_none": 100.0})
+    else:           # DBSCAN.m gives the noise frames a cluster of their own, left out of the silhouette
+        full = np.where(labels < 0, k, labels)
+        res.update(describe(E, xy, full, "dbscan"))
+        med = clusters.cluster_medians(M, full)[:k]
+        res["dbscan_silhouette"], res["dbscan_event_clusters"] = float(np.nanmean(med)), int(np.isfinite(med).sum())
+    return res
 
 
-def select_model(df, y, factors):
-    """Model selection of model_select(): random structure from the main-effects model (dropping
-    subject:location, then subject, when singular), lowest AIC of the eight models (ML), then
-    comparisons of the selected model with the simplest and the full model. The paper uses
-    Kenward-Roger F tests (lmer) or F tests (lm); likelihood-ratio tests are used here for the
-    mixed models (a stated deviation)."""
-    from scipy.stats import chi2
-    d = df.dropna(subset=[y]).copy()
-    forms = [f"{y} ~ {r}" for r in _formulas(factors)]
-    structure = "subject+location"
-    def singular(structure):
-        try:
-            return _singular(_fit_mixed(forms[0], d, structure, True), structure)
-        except np.linalg.LinAlgError:
-            return True
-    if singular(structure):
-        structure = "subject"
-        if singular(structure):
-            structure = "ols"
-    order = ["subject+location", "subject", "ols"]
-    while True:
-        try:
-            fits = [_fit_mixed(f, d, structure, False) for f in forms]
-            break
-        except np.linalg.LinAlgError:
-            # a model that cannot be fitted with this random structure: simplify it, as for a
-            # singular fit
-            structure = order[order.index(structure) + 1]
-    aic = [f.aic if structure == "ols" else (-2 * f.llf + 2 * (len(f.fe_params) + len(f.cov_re) + len(np.atleast_1d(f.vcomp)) + 1)) for f in fits]
-    sel = int(np.nanargmin(aic))
-
-    def lr_p(big, small):
-        if structure == "ols":
-            from statsmodels.stats.anova import anova_lm
-            return float(anova_lm(fits[small], fits[big])["Pr(>F)"].iloc[1])
-        stat = 2 * (fits[big].llf - fits[small].llf)
-        dfree = len(fits[big].fe_params) - len(fits[small].fe_params)
-        return float(chi2.sf(stat, dfree)) if dfree > 0 else 1.0
-
-    if sel == 0:
-        chosen = 7 if lr_p(7, 0) < 0.05 else 0
-    elif sel == 7:
-        chosen = 7 if lr_p(7, 0) < 0.05 else 0
-    else:
-        p1, p2 = lr_p(7, sel), lr_p(sel, 0)
-        if p1 > 0.05 and p2 < 0.05:
-            chosen = sel
-        elif p1 < 0.05 and p2 < 0.05:
-            chosen = 7
-        elif p1 > 0.05 and p2 > 0.05:
-            chosen = 0
-        else:
-            chosen = 7 if lr_p(7, 0) < 0.05 else 0
-    return {"data": d, "formula": forms[chosen], "structure": structure, "model": chosen,
-            "aic_best": sel}
-
-
-def _design(formula, d, grid):
-    import patsy
-    rhs = formula.split("~", 1)[1]
-    X = patsy.dmatrix(rhs, d, return_type="dataframe")
-    G = patsy.build_design_matrices([X.design_info], grid, return_type="dataframe")[0]
-    return X.values, G.values
-
-
-def case_bootstrap(sel, factors, levels, B=10000, seed=0):
-    """Case bootstrap over subjects (lmeresampler resample = c(TRUE, FALSE, ...)), refitting the
-    fixed effects of the selected model by generalized least squares with the variance components
-    of the original fit held fixed (the paper refits lmer each time; a stated deviation). Returns
-    cell predictions (grid rows) for the full data and for each replicate."""
-    import itertools
-    d = sel["data"]
-    y = sel["formula"].split("~")[0].strip()
-    grid = pd.DataFrame(list(itertools.product(*[levels[f] for f in factors])), columns=list(factors))
-    X, G = _design(sel["formula"], d, grid)
-    yv = d[y].values
-    subj = d["subject"].values
-    subjects = np.unique(subj)
-    if sel["structure"] == "ols":
-        var_e, var_s, var_l = 1.0, 0.0, 0.0
-    else:
-        try:
-            fit = _fit_mixed(sel["formula"], d, sel["structure"], True)
-        except np.linalg.LinAlgError:
-            fit = _fit_mixed(sel["formula"], d, sel["structure"], False)
-        var_e = fit.scale
-        var_s = float(np.asarray(fit.cov_re)[0, 0])
-        var_l = float(np.atleast_1d(fit.vcomp)[0]) if sel["structure"] == "subject+location" else 0.0
-    p = X.shape[1]
-    XtX = np.zeros((len(subjects), p, p))
-    Xty = np.zeros((len(subjects), p))
-    for i, s in enumerate(subjects):
-        ix = subj == s
-        loc = d["location"].values[ix]
-        V = var_e * np.eye(ix.sum()) + var_s + var_l * (loc[:, None] == loc[None, :])
-        Vi = np.linalg.inv(V)
-        XtX[i] = X[ix].T @ Vi @ X[ix]
-        Xty[i] = X[ix].T @ Vi @ yv[ix]
-    beta = np.linalg.solve(XtX.sum(0), Xty.sum(0))
-    rng = np.random.default_rng(seed)
-    S = len(subjects)
-    counts = np.stack([np.bincount(rng.integers(0, S, S), minlength=S) for _ in range(B)])
-    A = np.einsum("bs,spq->bpq", counts, XtX)
-    c = counts @ Xty
-    ok = np.linalg.cond(A) < 1e10
-    betas = np.full((B, p), np.nan)
-    betas[ok] = np.linalg.solve(A[ok], c[ok][..., None])[..., 0]
-    return grid, G @ beta, betas @ G.T, int((~ok).sum())
-
-
-def contrast(grid, est, boot, a, b):
-    """Estimate, 95% percentile interval and p = 2 (1 - pd) of cell a minus cell b (dicts of
-    factor levels)."""
-    def row(cond):
-        m = np.ones(len(grid), bool)
-        for k, v in cond.items():
-            m &= grid[k].values == v
-        assert m.sum() == 1
-        return np.where(m)[0][0]
-    i, j = row(a), row(b)
-    e = est[i] - est[j]
-    bt = boot[:, i] - boot[:, j]
-    bt = bt[np.isfinite(bt)]
-    pd_ = max(np.mean(bt > 0), np.mean(bt < 0))
-    return {"estimate": float(e), "lo": float(np.percentile(bt, 2.5)), "hi": float(np.percentile(bt, 97.5)),
-            "p": float(2 * (1 - pd_))}
-
-
-def run_test(df, y, factors, levels, B=10000, seed=0):
-    sel = select_model(df, y, factors)
-    grid, est, boot, dropped = case_bootstrap(sel, factors, levels, B=B, seed=seed)
-    return {"sel": sel, "grid": grid, "est": est, "boot": boot, "dropped": dropped, "n": len(sel["data"]),
-            "n_subjects": sel["data"]["subject"].nunique()}
-
-
-def run_all(jobs, workers=4):
-    """analyse() over jobs in parallel processes, one linear-algebra thread each."""
+def map_jobs(function, jobs, workers=4):
+    """function over jobs in parallel processes, one linear-algebra thread each."""
     from concurrent.futures import ProcessPoolExecutor
     import multiprocessing as mp
-    for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
-        os.environ[k] = "1"
-    ctx = mp.get_context("spawn")
-    with ProcessPoolExecutor(workers, mp_context=ctx) as ex:
-        return list(ex.map(analyse, jobs, chunksize=1))
+    names = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS")
+    before = {k: os.environ.get(k) for k in names}
+    os.environ.update({k: "1" for k in names})
+    try:
+        with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
+            return list(ex.map(function, jobs, chunksize=1))
+    finally:
+        for k, v in before.items():
+            os.environ.pop(k) if v is None else os.environ.__setitem__(k, v)
 
 
 # ---------------------------------------------------------------- Figure S9 histology
@@ -765,25 +590,23 @@ def histology_tables():
 
 def histology_test(df, y, B=10000, seed=0):
     """The Figure S9 model of VGAT_Syt2_Function_20230319.R (model_select): y ~ layer * sex with
-    random intercepts for animal and animal by image, dropped when singular, then a case bootstrap
-    over animals, as case_bootstrap above."""
-    d = df.dropna(subset=[y]).copy()
-    formula = f"{y} ~ C(layer) * C(sex)"
-    structure = "subject+location"
-    def singular(st):
-        try:
-            return _singular(_fit_mixed(formula, d, st, True), st)
-        except np.linalg.LinAlgError:
-            return True
-    if singular(structure):
-        structure = "subject"
-        if singular(structure):
-            structure = "ols"
-    sel = {"data": d, "formula": formula, "structure": structure}
+    random intercepts for animal and animal by image, dropped when singular, then the bootstrap of
+    lmm.py (animals for a mixed model, rows for a linear one)."""
+    import lmm
+    d = df.dropna(subset=[y]).reset_index(drop=True)
     levels = {"layer": sorted(d.layer.unique()), "sex": ["F", "M"]}
-    grid, est, boot, dropped = case_bootstrap(sel, ("layer", "sex"), levels, B=B, seed=seed)
-    return {"grid": grid, "est": est, "boot": boot, "dropped": dropped, "structure": structure,
-            "n": len(d), "n_subjects": d.subject.nunique()}
+    grid = pd.DataFrame([(l, s) for l in levels["layer"] for s in levels["sex"]], columns=["layer", "sex"])
+
+    def X(t):
+        l, s = (t.layer.values == levels["layer"][1]).astype(float), (t.sex.values == "M").astype(float)
+        return np.column_stack([np.ones(len(t)), l, s, l * s])
+
+    v = d[y].astype(float).values
+    nre, trail = lmm.structure_of(X(d), v, d.subject.values, d.location.values)
+    sel = {"data": d, "y": y, "X": X(d), "nre": nre}
+    est, boot = lmm.bootstrap(sel, X(grid), B, seed)
+    return {"grid": grid, "est": est, "boot": boot, "dropped": int(np.isnan(boot[:, 0]).sum()),
+            "structure": lmm.NAMES[nre], "n": len(d), "n_subjects": d.subject.nunique()}
 
 
 def averaged_contrast(r, factor, a, b):
