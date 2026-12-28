@@ -15,7 +15,7 @@ temporopolar cortex (vBA38, dBA38), from three autopsy cases.
 | `fig6-dba38-highest-density` | Partially reproduced | dBA38 highest; p = 0.042, 0.070 and 0.047 |
 | `ba24-ba21-vba38-similar-density` | Reproduced | adjusted p = 0.91 for each pair |
 | `as-ss-proportion` | Partially reproduced | p = 0.34; SS in BA24 6.06% (6.79) |
-| `suppfig2-random-distribution` | Reproduced (assumption, seed-sensitive) | 19 of 27 stacks fit (21); 18 to 21 over seeds, 7 to 24 over other choices |
+| `suppfig2-random-distribution` | Reproduced (assumption, seed-sensitive) | 19 of 27 stacks fit (21) with all synapses, 17 with those of the frame; 14 to 19 over seeds, 8 to 27 over all choices |
 | `table1-nearest-neighbour-distance` | Reproduced | 785.8, 763.2 and 686.4 nm (785, 763 and 686) |
 | `suppfig3-as-larger-than-ss` | Partially reproduced | AS larger; BA24 mean 107,595 nm2 (111,133) |
 | `sas-lognormal` | Partially reproduced (assumption) | parameters in range; log-normal best in 3 of 6 sets |
@@ -66,6 +66,7 @@ Checks that passed:
 The attempt record, with the reasons, the differences from the paper's method and the problems found in the
 dataset, is [`attempts/cano-astorga-2023-01.yaml`](../../attempts/cano-astorga-2023-01.yaml).
 
-- `reproduce_cano_astorga_2023.ipynb`: the analysis. It takes about seven minutes.
+- `reproduce_cano_astorga_2023.ipynb`: the analysis. It takes about 20 minutes, most of it the envelopes of the
+  spatial functions.
 - `synapses.py`: streams the spreadsheets and EspINA archives into tables, and holds the tests and spatial
   functions. Other notebooks on this dataset can import it.

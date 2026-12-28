@@ -34,6 +34,7 @@ import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import fsspec
+import numba
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -389,8 +390,8 @@ def f_grid(lo, hi, n=20000):
 
 
 def gfk(p, lo, hi, grid, grid_edge, R):
-    """G and F (Kaplan-Meier) and K (translation correction, the first default of Spatstat's
-    K3est) of the points p in the box, at the distances R."""
+    """A variant: G and F (Kaplan-Meier) from exact distances, F on the grid of `f_grid`, and K with the
+    translation correction, of the points p in the box, at the distances R."""
     tree = cKDTree(p)
     g = _kaplan_meier(tree.query(p, k=2)[0][:, 1], np.maximum(np.minimum(p - lo, hi - p).min(1), 0), R)
     f = _kaplan_meier(tree.query(grid)[0], grid_edge, R)
@@ -403,20 +404,129 @@ def gfk(p, lo, hi, grid, grid_edge, R):
     return g, f, kk
 
 
-def csr_envelope(p, lo, hi, rng, nsim=99, distances=distances):
+# The functions as Spatstat computes them inside `envelope`, whose defaults are G3est and F3est with the
+# Kaplan-Meier estimate and K3est with the isotropic correction ("best"). The behaviour was read in the
+# source of spatstat.explore 3.8-2 and is written here anew. The curves equal those of R (checked
+# outside the notebook, as R is not in the locked environment).
+N_VOXEL = 4194304  # Spatstat's default number of voxels for F3est, `nvoxel`
+
+
+@numba.njit
+def _sweep(v, sign):
+    """One sweep of the distance transform over a volume with a margin of one voxel."""
+    mz, my, mx = v.shape
+    row = np.empty(mx, v.dtype)
+    for k in range(1, mz - 1):
+        z = k if sign == 1 else mz - 1 - k
+        for j in range(1, my - 1):
+            y = j if sign == 1 else my - 1 - j
+            o, r, p, q, s = v[z, y], v[z, y - sign], v[z - sign, y], v[z - sign, y - 1], v[z - sign, y + 1]
+            for x in range(1, mx - 1):  # neighbours in the rows already swept
+                edge = min(r[x - 1], r[x + 1], p[x - 1], p[x + 1], q[x], s[x])
+                corner = min(q[x - 1], q[x + 1], s[x - 1], s[x + 1])
+                row[x] = min(o[x], min(r[x], p[x]) + 41, edge + 58, corner + 71)
+            last = v[z, y, 0 if sign == 1 else mx - 1]
+            for i in range(1, mx - 1):  # the neighbour in the same row
+                x = i if sign == 1 else mx - 1 - i
+                last = min(row[x], last + 41)
+                o[x] = last
+
+
+@numba.njit
+def _voxel_f(ijk, m, vside, r_step, n_r):
+    """Histograms for the F function on voxels: distance of each voxel to the nearest point's voxel, by
+    two sweeps with steps 41, 58 and 71 (over 41) for face, edge and corner neighbours, censored at the
+    voxel's distance to the border. As in Spatstat, the border distance along x is taken with the
+    number of voxels in y."""
+    mx, my, mz = m
+    v = np.full((mz + 2, my + 2, mx + 2), 2**29, np.int32)
+    for i, j, k in ijk:
+        if 0 <= i < mx and 0 <= j < my and 0 <= k < mz:
+            v[k + 1, j + 1, i + 1] = 0
+    _sweep(v, 1)
+    _sweep(v, -1)
+    seen, event = np.zeros(n_r + 1, np.int64), np.zeros(n_r + 1, np.int64)
+    bin_of = np.array([min(int(np.ceil(vside / 41 * q / r_step)), n_r) for q in range(71 * (mx + my + mz))])
+    # largest distance not beyond the border at b voxels, compared as floating-point numbers
+    reach = np.array([41 * b - (vside / 41 * (41 * b) > vside * b) for b in range(max(m) + 1)])
+    for z in range(mz):
+        for y in range(my):
+            yz = min(y + 1, my - y, z + 1, mz - z)
+            for x in range(mx):
+                b, q = min(x + 1, my - x, yz), v[z + 1, y + 1, x + 1]
+                k = bin_of[q]
+                if b >= 0 and q <= reach[b]:
+                    seen[k] += 1
+                    event[k] += 1
+                elif b >= 0:
+                    seen[min(k, int(vside * b / r_step))] += 1
+    return seen, event
+
+
+def _corner(a, b, c):
+    """Share of a unit sphere's surface (times 4) beyond the three planes at distances a, b, c."""
+    ok = a * a + b * b + c * c < 1
+    a, b, c = (np.where(ok, t, 0) for t in (a, b, c))
+    x, y, z = np.sqrt(1 - b * b - c * c), np.sqrt(1 - a * a - c * c), np.sqrt(1 - a * a - b * b)
+    s = (np.arctan2(y, a * c) + np.arctan2(x, b * c) + np.arctan2(z, a * b)
+         - a * (np.arctan2(y, c) - np.arctan2(b, z)) - b * (np.arctan2(x, c) - np.arctan2(a, z))
+         - c * (np.arctan2(y, a) - np.arctan2(b, x)))
+    return np.where(ok, s / np.pi - 1, 0)
+
+
+def sphere_share(p, r, lo, hi):
+    """Share of the surface of the sphere of radius r at p that lies in the box."""
+    with np.errstate(divide="ignore"):  # two synapses at one place have r = 0, and share 1
+        near = [((p[:, i] - lo[i]) / r, (hi[i] - p[:, i]) / r) for i in range(3)]
+    zero = np.zeros(len(p))
+    out = np.ones(len(p))
+    for i in range(3):
+        out -= sum(np.maximum(1 - t, 0) / 2 for t in near[i])
+        for j in range(i + 1, 3):
+            out += sum(_corner(t, u, zero) / 2 for t in near[i] for u in near[j])
+    return out - sum(_corner(t, u, w) / 4 for t in near[0] for u in near[1] for w in near[2])
+
+
+def gfk_spatstat(p, lo, hi, R):
+    """G, F and K of the points p in the box as Spatstat's `envelope` computes them by default."""
+    tree, side, n = cKDTree(p), hi - lo, len(p)
+    km = lambda seen, event: 1 - np.cumprod(1 - np.where(
+        (risk := seen[::-1].cumsum()[::-1][:-1]) > 0, event[:-1] / np.maximum(risk, 1), 0))
+    d, c, last = tree.query(p, k=2)[0][:, 1], np.minimum(p - lo, hi - p).min(1), len(R)
+    k = np.where(d <= c, np.ceil(d / R[1]), np.minimum(np.ceil(d / R[1]), np.floor(c / R[1])))
+    k = np.minimum(k, last).astype(int)
+    g = km(np.bincount(k, minlength=last + 1), np.bincount(k[d <= c], minlength=last + 1))
+    vside = side.min() / np.ceil(side.min() / (np.prod(side) / N_VOXEL) ** (1 / 3))
+    m = tuple(int(q) for q in np.ceil(side / vside) + 1)
+    f = km(*_voxel_f(np.ceil((p - lo) / vside).astype(np.int64) - 1, m, vside, R[1], last))
+    ij = tree.query_pairs(R_MAX, output_type="ndarray")
+    a, b = p[ij[:, 0]], p[ij[:, 1]]
+    d = np.sqrt(((a - b) ** 2).sum(1))
+    w = 1 / sphere_share(a, d, lo, hi) + 1 / sphere_share(b, d, lo, hi)
+    k = np.minimum(np.ceil(d / R[1]).astype(int), last)
+    return g, f, np.cumsum(np.bincount(k, w, minlength=last + 1)[:last]) * np.prod(side) / n**2
+
+
+def csr_envelope(p, lo, hi, rng, nsim=99, distances=distances, spatstat=True):
     """Compares a point pattern in a box with a homogeneous Poisson process of its intensity: the
     pointwise envelope of 99 simulations (criterion). Returns, for G, F and K, where the pattern
     leaves the envelope on the side of a regular pattern (G and K below, F above) and on the side
-    of a clustered one, with the curves themselves."""
-    grid, edge = f_grid(lo, hi)
+    of a clustered one, with the curves themselves. `spatstat` takes the functions as the package
+    computes them by default, which the criterion asks for; without it, F is computed from exact distances and
+    K with the translation correction (`gfk`, a variant)."""
     r = distances(lo, hi)
-    obs = gfk(p, lo, hi, grid, edge, r)
+    if spatstat:
+        curves = lambda q: gfk_spatstat(q, lo, hi, r)
+    else:
+        grid, edge = f_grid(lo, hi)
+        curves = lambda q: gfk(q, lo, hi, grid, edge, r)
+    obs = curves(p)
     lam = len(p)
     sims = []
     while len(sims) < nsim:
         n = rng.poisson(lam)
         if n > 2:
-            sims.append(gfk(rng.uniform(lo, hi, (n, 3)), lo, hi, grid, edge, r))
+            sims.append(curves(rng.uniform(lo, hi, (n, 3))))
     out = {}
     for i, fun in enumerate("GFK"):
         s = np.array([q[i] for q in sims])
@@ -445,14 +555,14 @@ def csr_run(args):
     """The three functions for every pattern of a list, with one generator started at `s`.
     `patterns` holds (labels, points, low corner, high corner); `null` replaces each pattern by a
     Poisson one of the same intensity and box, to show how often a random pattern is flagged; `grid`
-    is the function that gives the distances."""
-    patterns, s, null, grid = args
+    is the function that gives the distances; `spatstat` as in `csr_envelope`."""
+    patterns, s, null, grid, spatstat = args
     rng = np.random.default_rng(s)
     rows = []
     for lab, p, lo, hi in patterns:
         if null:
             p = rng.uniform(lo, hi, (max(rng.poisson(len(p)), 3), 3))
-        e = csr_envelope(p, lo, hi, rng, distances=grid)
+        e = csr_envelope(p, lo, hi, rng, distances=grid, spatstat=spatstat)
         rows.append(dict(lab, n=len(p), seed=s, step_nm=e["G"]["r"][1],
                          **{f: longest_run(e[f]["regular"]) for f in "GFK"},
                          clustered=max(longest_run(e[f]["clustered"]) for f in "GFK"), curves=e))
