@@ -37,9 +37,11 @@ choices named in the criterion of table2-age-main-effect.
 Recurrence plots (criterion of fig4-lam-higher-older): fixed amount of neighbours, density 0.07, delay
 at the first local minimum of the mutual information (10 bins), dimension where false nearest
 neighbours first reach 0 (up to 10; criterion 15), lines of 2 points or more, Theiler window 1
-(the main diagonal is left out). ASSUMPTIONS: delays up to 30 are searched, and the delay of the
-smallest value is used when there is no local minimum; vertical lines run along j at fixed i; the
-number of neighbours is round(0.07 N) and counts the point itself; ties go to the lower index.
+(the main diagonal is left out). Reference 14 states a Theiler window equal to the delay and the "FAN
+norm", and calls the Euclidean norm "probably" the most common, without saying which distance ranks
+the neighbours; that window and the maximum norm are run as variants. ASSUMPTIONS: delays up to 30 are searched, and the delay of the
+smallest value is used when there is no local minimum; vertical lines run along j at fixed i (the criterion; the other
+axis is a variant); the number of neighbours is round(0.07 N) and counts the point itself; ties go to the lower index.
 
 Surrogates (Supplement; criterion of fig5-fewer-nonlinear-older). What the paper leaves open is taken
 from Keylock (2010), Nonlin. Processes Geophys. 17, 615-632, doi:10.5194/npg-17-615-2010, its
@@ -48,12 +50,15 @@ reference for GWR, section 3.1:
   largest first, the smallest number that reaches it;
 - a full decomposition, floor(log2 N) levels, the approximation coefficients kept;
 - pinned values are put back at each rank-order step of the IAAFT;
-- "a Daubechies least-asymmetric wavelet with 16 vanishing moments", from the WMTSA toolbox. That
-  toolbox names its filters by length and has none of 32 taps, so the 16-tap filter (sym8) is
-  used, an ASSUMPTION, and the 32-tap one (sym16) is a variant.
+- "a Daubechies (1993) least-asymmetric wavelet with 16 vanishing moments", centre frequency 0.6774.
+  That is the filter of 32 taps (sym16): PyWavelets gives it 16 vanishing moments and a centre
+  frequency of 0.6774, and 8 and 0.6667 to the one of 16 taps (sym8), which is a variant. That the
+  paper used Keylock's wavelet is an ASSUMPTION.
 - IAAFT stops when an iteration changes no value ("does not suffer further modifications",
   Supplement), or after 1000; for the 3 Hz series, which are three times as long, after 100, where
-  the remaining changes are small (the notebook shows the spectrum error). Circular boundaries, the standard MODWT.
+  the remaining changes are small (surrogate_variants.ipynb shows the spectrum error). Circular
+  boundaries, the standard MODWT.
+- The 3 Hz series and PWIAAFT, which decide no outcome, run IAAFT in single precision to save time.
 """
 from __future__ import annotations
 
@@ -129,9 +134,7 @@ def subjects(sums):
 def compile_kernels():
     """Compile the numba functions once, so that the worker processes inherit them."""
     x = np.sin(np.arange(60.0) ** 1.5)
-    embed(x), det_lam(x, 2, 1), det_lam(x, 2, 1, True), det_lam(x, 2, 1, False, 2)
-    det_lam_rows(x[None], 2, 1), det_lam_rows(x[None], 2, 1, True), det_lam_rows(x[None], 2, 1, False, 2)
-    det_lam_own(x[None])
+    embed(x), det_lam(x, 2, 1)
 
 
 def pmap(f, items, chunksize=4):
@@ -278,6 +281,19 @@ def load_all(sums, ids):
     return {o["ID"]: o for o in pmap(_record, small)}
 
 
+DUPLICATES = ["0093", "0467"]                 # the shorter record of each pair; the longer one contains it
+IRREGULAR = ["0505", "0686"]                  # kept by the rule, with a sustained irregular rhythm (see the notebook)
+
+
+def select(info, records, rule="main"):
+    """Subjects with a stated age and sex and a segment under the rule, each recording once, and their
+    RR series as {ID: (rr, t)}."""
+    d = info[info.group.notna() & info.sex.notna() & ~info.index.isin(DUPLICATES)]
+    segs = {i: records[i]["segments"].get(rule) for i in d.index}
+    d = d[[segs[i] is not None for i in d.index]].copy()
+    return d, {i: (segs[i]["rr"], segs[i]["t"]) for i in d.index}
+
+
 # ---------------------------------------------------------------- linear indices
 
 def resample3(rr, t):
@@ -364,33 +380,38 @@ def fnn_dim(x, tau, rtol=15.0, maxdim=10):
 
 
 @nb.njit
-def recurrence(x, m, tau, maxnorm=False, theiler=1, density=.07):
-    """Recurrence matrix with a fixed amount of neighbours; row i holds the neighbours j of i."""
-    N = len(x) - (m - 1) * tau
-    k = max(int(np.floor(density * N + .5)), 1)
-    R = np.zeros((N, N), np.uint8)
-    D = np.zeros((N, N))
+def _distances(x, m, tau, maxnorm, D):
+    """Distances between all embedded points (squared for the Euclidean norm), written into D."""
+    N = len(D)
+    D[:] = 0
     for a in range(m):
         s = a * tau
         for i in range(N):
-            for j in range(N):
-                d = abs(x[i + s] - x[j + s])
-                if maxnorm:
-                    if d > D[i, j]:
-                        D[i, j] = d
-                else:
+            xi = x[i + s]
+            if maxnorm:
+                for j in range(N):
+                    D[i, j] = max(D[i, j], abs(xi - x[j + s]))
+            else:
+                for j in range(N):
+                    d = xi - x[j + s]
                     D[i, j] += d * d
+
+
+@nb.njit
+def _nearest(D, V, k, theiler):
+    """The k nearest neighbours j of each i; V holds the k-th smallest distance of each row."""
+    N = len(D)
+    R = np.zeros((N, N), np.uint8)
     for i in range(N):
-        v = np.partition(D[i], k - 1)[k - 1]
         c = 0
         for j in range(N):
-            if D[i, j] < v:
-                R[i, j] = 1
-                c += 1
+            r = D[i, j] < V[i]
+            R[i, j] = r
+            c += r
         for j in range(N):
             if c >= k:
                 break
-            if D[i, j] == v:
+            if D[i, j] == V[i]:
                 R[i, j] = 1
                 c += 1
     for i in range(N):
@@ -400,38 +421,45 @@ def recurrence(x, m, tau, maxnorm=False, theiler=1, density=.07):
 
 
 @nb.njit
-def det_lam(x, m, tau, maxnorm=False, theiler=1):
-    """DET and LAM, shares of recurrence points in diagonal and in vertical lines of 2 or more."""
-    R = recurrence(x, m, tau, maxnorm, theiler)
+def _shares(R):
+    """Shares of recurrence points in lines of 2 or more: diagonal, along j at fixed i, along i at fixed j."""
     N = len(R)
-    tot = dia = ver = 0
+    tot = dia = ver = other = 0
     for i in range(N):
         for j in range(N):
             if R[i, j]:
                 tot += 1
-                if (j > 0 and R[i, j - 1]) or (j < N - 1 and R[i, j + 1]):
-                    ver += 1
-                if (i > 0 and j > 0 and R[i - 1, j - 1]) or (i < N - 1 and j < N - 1 and R[i + 1, j + 1]):
-                    dia += 1
-    return dia / tot, ver / tot
+                ver += (j > 0 and R[i, j - 1] > 0) or (j < N - 1 and R[i, j + 1] > 0)
+                other += (i > 0 and R[i - 1, j] > 0) or (i < N - 1 and R[i + 1, j] > 0)
+                dia += (i > 0 and j > 0 and R[i - 1, j - 1] > 0) or (i < N - 1 and j < N - 1 and R[i + 1, j + 1] > 0)
+    return dia / tot, ver / tot, other / tot
 
 
-@nb.njit
+def recurrence(x, m, tau, maxnorm=False, theiler=1, density=.07):
+    """Recurrence matrix with a fixed amount of neighbours; row i holds the neighbours j of i."""
+    N = len(x) - (m - 1) * tau
+    k = max(int(np.floor(density * N + .5)), 1)
+    D = np.empty((N, N))
+    _distances(x, m, tau, maxnorm, D)
+    return _nearest(D, np.partition(D, k - 1, axis=1)[:, k - 1].copy(), k, theiler)
+
+
+def det_lam(x, m, tau, maxnorm=False, theiler=1):
+    """DET, LAM (lines along j at fixed i) and LAM along the other axis."""
+    return _shares(recurrence(x, m, tau, maxnorm, theiler))
+
+
 def det_lam_rows(X, m, tau, maxnorm=False, theiler=1):
-    out = np.empty((len(X), 2))
-    for i in range(len(X)):
-        out[i] = det_lam(X[i], m, tau, maxnorm, theiler)
-    return out
+    return np.array([det_lam(x, m, tau, maxnorm, theiler) for x in X])
 
 
-@nb.njit
 def det_lam_own(X, rtol=15.0):
     """As det_lam_rows, with the delay and dimension estimated for each row."""
-    out = np.empty((len(X), 2))
-    for i in range(len(X)):
-        tau = mi_delay(X[i])[0]
-        out[i] = det_lam(X[i], fnn_dim(X[i], tau, rtol)[0], tau)
-    return out
+    out = []
+    for x in X:
+        tau = mi_delay(x)[0]
+        out.append(det_lam(x, fnn_dim(x, tau, rtol)[0], tau))
+    return np.array(out)
 
 
 # ---------------------------------------------------------------- surrogates
@@ -453,29 +481,38 @@ def modwt_filters(N, wave):
     return _filters[N, wave]
 
 
-def iaaft(start, amplitude, values, pinned, maxit=1000):
-    """IAAFT on every row, each until an iteration changes nothing. Returns series and iterations."""
-    out, its, active, y = start.copy(), np.zeros(len(start), int), np.arange(len(start)), start
+def iaaft(start, amplitude, values, pinned, maxit=1000, single=False):
+    """IAAFT on every row, each until an iteration changes nothing. Returns series and iterations.
+    single: transforms and ranks in single precision, a third faster; the values returned are the
+    original ones all the same."""
+    out, its, active = np.empty(start.shape), np.zeros(len(start), int), np.arange(len(start))
     order = np.sort(np.where(pinned, -np.inf, values), 1)
+    order_, values_, amplitude_, y = (a.astype("f4" if single else "f8") for a in (order, values, amplitude, start))
     for it in range(maxit):
         F = rfft(y, axis=1)
         a = np.abs(F)
         a[a == 0] = 1
-        z = irfft(F / a * amplitude[active], start.shape[1], axis=1)
+        z = irfft(F * (amplitude_[active] / a), start.shape[1], axis=1)
         p = pinned[active]
         z[p] = -np.inf
+        rank = np.argsort(z, 1)
         new = np.empty_like(z)
-        np.put_along_axis(new, np.argsort(z, 1), order[active], 1)
-        new[p] = values[active][p]
-        done = (new == y).all(1)
-        out[active], its[active] = new, it + 1
-        if done.all():
-            break
+        np.put_along_axis(new, rank, order_[active], 1)
+        new[p] = values_[active][p]
+        its[active] = it + 1
+        done = (new == y).all(1) if it < maxit - 1 else np.ones(len(y), bool)
+        if done.any():
+            row = active[done]
+            last = np.empty((len(row), start.shape[1]))
+            np.put_along_axis(last, rank[done], order[row], 1)
+            out[row] = np.where(pinned[row], values[row], last)
         active, y = active[~done], new[~done]
+        if not len(active):
+            break
     return out, its
 
 
-def gwr(x, rng, n=99, rho=.01, wave="sym8", interpolate=True, maxit=1000):
+def gwr(x, rng, n=99, rho=.01, wave="sym16", interpolate=True, maxit=1000, single=False):
     """n surrogates of x by gradual wavelet reconstruction (rows), with the number of pinned
     coefficients. interpolate=False leaves out the polynomial, the earlier PWIAAFT."""
     N = len(x)
@@ -499,9 +536,9 @@ def gwr(x, rng, n=99, rho=.01, wave="sym8", interpolate=True, maxit=1000):
             else:
                 Y[:, j, P[j]] = W[j, P[j]]
     rows = lambda A: np.broadcast_to(A, (n,) + A.shape).reshape(n * J, -1)
-    Z, _ = iaaft(Y.reshape(n * J, N), rows(np.abs(rfft(W, axis=1))), rows(W), rows(P), maxit)
+    Z, _ = iaaft(Y.reshape(n * J, N), rows(np.abs(rfft(W, axis=1))), rows(W), rows(P), maxit, single)
     s = ifft((np.conj(H) * fft(Z.reshape(n, J, N), axis=2)).sum(1) + np.conj(G) * fft(V), axis=1).real
-    S, its = iaaft(s, np.broadcast_to(np.abs(rfft(x)), (n, N // 2 + 1)), np.broadcast_to(x, (n, N)), np.zeros((n, N), bool), maxit)
+    S, its = iaaft(s, np.broadcast_to(np.abs(rfft(x)), (n, N // 2 + 1)), np.broadcast_to(x, (n, N)), np.zeros((n, N), bool), maxit, single)
     return S, pins
 
 
@@ -509,6 +546,9 @@ def embed(x, rtol=15.0):
     tau, found = mi_delay(x)
     m, false = fnn_dim(x, tau, rtol)
     return m, tau, found, false
+
+
+AXIS = "LAM along the other axis"
 
 
 def _rqa_job(job):
@@ -520,6 +560,7 @@ def _rqa_job(job):
     m3, tau3, found3, false3 = embed(y)
     res = {"main": det_lam(rr, m, tau), "maximum norm": det_lam(rr, m, tau, True), "false-neighbour criterion 10": det_lam(rr, m10, tau),
            "3 Hz series": det_lam(y, m3, tau3), "Theiler window = delay": det_lam(rr, m, tau, False, tau)}
+    res[AXIS] = res["main"][0], res["main"][2]
     return (dict(m=m, tau=tau, tau_found=found, fnn=false, m10=m10, m3=m3, tau3=tau3, tau3_found=found3, fnn3=false3)
             | {(k, s): v[i] for k, v in res.items() for i, s in enumerate(("DET", "LAM"))})
 
@@ -538,12 +579,18 @@ def _surrogate_job(job):
     rng = np.random.default_rng(seed)
     x = resample3(rr, t) if kind == "3 Hz series" else rr
     m, tau, *_ = embed(x)
-    S, pins = gwr(x, rng, wave="sym16" if kind == "wavelet of 32 taps" else "sym8", interpolate=kind != "PWIAAFT",
-                  maxit=100 if kind == "3 Hz series" else 1000)
-    o = np.array(det_lam(x, m, tau))
-    res = {kind: (o, det_lam_rows(S, m, tau))}
+    if kind == "IAAFT":                               # no wavelet step: a control only
+        n, N, pins = 99, len(x), 0
+        S, _ = iaaft(rng.permuted(np.tile(x, (n, 1)), axis=1), np.broadcast_to(np.abs(rfft(x)), (n, N // 2 + 1)),
+                     np.broadcast_to(x, (n, N)), np.zeros((n, N), bool))
+    else:
+        S, pins = gwr(x, rng, wave="sym8" if kind == "wavelet of 16 taps" else "sym16", interpolate=kind != "PWIAAFT",
+                      maxit=100 if kind == "3 Hz series" else 1000, single=kind in ("3 Hz series", "PWIAAFT"))
+    o, q = np.array(det_lam(x, m, tau)), det_lam_rows(S, m, tau)
+    res = {kind: (o, q)}
     if full:                                          # other readings on the same surrogates
         m10, *_ = embed(x, 10.0)
+        res[AXIS] = o[[0, 2]], q[:, [0, 2]]
         res["maximum norm"] = np.array(det_lam(x, m, tau, True)), det_lam_rows(S, m, tau, True)
         res["false-neighbour criterion 10"] = np.array(det_lam(x, m10, tau)), det_lam_rows(S, m10, tau)
         res["embedding of each surrogate"] = o, det_lam_own(S)

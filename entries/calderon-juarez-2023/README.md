@@ -19,8 +19,8 @@ resting ECG of 1121 healthy volunteers.
 | LAM is higher at 40-69 years | Partially reproduced |
 | LAM is higher in men, except at 50-59 years | Reproduced |
 | More nonlinear series in women | Reproduced |
-| Fewer nonlinear series after 30 years | Partially reproduced |
-| Lower BMI in subjects with nonlinear series | Reproduced |
+| Fewer nonlinear series after 30 years | Not reproduced |
+| Lower BMI in subjects with nonlinear series | Partially reproduced |
 | Lower HR in subjects with nonlinear series | Reproduced |
 | With DET, nonlinearity is less likely with age | Reproduced |
 | With DET, less likely with higher BMI and HR | Partially reproduced |
@@ -33,17 +33,23 @@ differences from the paper's method.
 
 All outcomes but the two on Table 1 and the blocked one rest on assumptions, because the paper does not give
 the rule for clean segments, the direction of the surrogate test or several settings of the recurrence plots.
-The notebook shows the result under each alternative. The authors' earlier study
+The notebooks show the result under each alternative. The authors' earlier study
 (doi:10.3389/fphys.2022.807250) and Keylock (2010, doi:10.5194/npg-17-615-2010) supplied most of the choices.
+
+Four outcomes change with the random draw of the surrogates: fewer nonlinear series after 30 years, lower BMI, and
+the two on nonlinearity and age in the regression. The outcome given is the one under the claim's own seed.
 
 Checks made on the data: SHA-256 of every file, signal lengths and sampling rates against the headers and the
 subject table, recordings deposited twice, and R waves against the second ECG channel and the blood pressure
-pulse. Two recordings are each deposited as two subjects of opposite sex (0093 with 0157, 0467 with 0704), and
+pulse. Two subjects of 70+ years that the segment rule keeps, 0505 and 0686, have an irregular rhythm, and every claim
+is also computed without them. Two recordings are each deposited as two subjects of opposite sex (0093 with 0157, 0467 with 0704), and
 record 0400 has no signal.
 
 The attempt record is [`attempts/calderon-juarez-2023-01.yaml`](../../attempts/calderon-juarez-2023-01.yaml).
 
 - `reproduce_calderon_juarez_2023.ipynb`: the analysis. It takes about 50 minutes on 4 CPUs, most of it making
   surrogates.
+- `surrogate_variants.ipynb`: the surrogate tests on the 3 Hz series and with PWIAAFT, which decide no outcome. It takes
+  about 32 minutes.
 - `hrv_aging.py`: loading, R waves, segments, linear indices, recurrence plots, GWR surrogates and statistics.
   Other notebooks on this dataset can import it.

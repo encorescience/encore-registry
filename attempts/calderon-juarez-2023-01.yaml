@@ -3,7 +3,7 @@ id: calderon-juarez-2023-01
 datasets:
 - {archive: physionet, id: autonomic-aging-cardiovascular, version: 1.0.0, doi: 10.13026/2hsy-t491, relation: primary}
 paper: doi:10.1038/s41598-023-40385-1
-date: "2026-12-28"
+date: '2026-12-28'
 entry: calderon-juarez-2023
 provenance:
   kind: agent
@@ -45,12 +45,15 @@ outcomes:
   assumed: true
   notes: 0 of 10 comparisons significant, smallest adjusted p 0.24 (men of 40-49 years). Differences from
     18-29 years between -4.9 and +3.8 beats/min. Same under both Bonferroni readings and every segment
-    rule tried.
+    rule tried. Same without the irregular rhythms.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The paper does not say over which family the Bonferroni adjustment runs.
-      Reading (a), the one SPSS applies, decides, as an assumption where the two readings differ.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The paper does not say over which family the Bonferroni
+      adjustment runs. Reading (a), the one SPSS applies, decides, as an assumption where the two readings
+      differ.']
 - claim: fig3-sdnn-rmssd-lower
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
@@ -58,12 +61,16 @@ outcomes:
   assumed: true
   notes: 15 of 20 comparisons lower with adjusted p < 0.05, under both Bonferroni readings. Not significant
     are women of 30-39 years (SDNN -6.2 and RMSSD -6.6 ms), men of 70+ years (n = 7) and RMSSD in women
-    of 70+ years (adjusted p 0.075). A stricter rule for premature beats gives 17 of 20.
+    of 70+ years (adjusted p 0.075). A stricter rule for premature beats gives 17 of 20. Without the two
+    irregular rhythms, 0505 and 0686, it is also 17 of 20.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The paper does not say over which family the Bonferroni adjustment runs.
-      Reading (a), the one SPSS applies, decides, as an assumption where the two readings differ.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The paper does not say over which family the Bonferroni
+      adjustment runs. Reading (a), the one SPSS applies, decides, as an assumption where the two readings
+      differ.']
 - claim: fig3-few-sex-differences
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
@@ -76,8 +83,11 @@ outcomes:
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The paper does not say over which family the Bonferroni adjustment runs.
-      Reading (a), the one SPSS applies, decides, as an assumption where the two readings differ.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The paper does not say over which family the Bonferroni
+      adjustment runs. Reading (a), the one SPSS applies, decides, as an assumption where the two readings
+      differ.']
 - claim: table2-age-main-effect
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
@@ -85,36 +95,44 @@ outcomes:
   assumed: true
   notes: 5 of 6 significant. HR has p = 0.063 (paper 0.021); SDNN, RMSSD, LF/HF, DET and LAM have p <
     0.001. With type II sums of squares HR has p = 0.018 and all six are significant. Same under every
-    reading of DET and LAM.
+    reading of DET and LAM, and under every selection of subjects tried, with p for HR from 0.053 to 0.10
+    (0.088 without the irregular rhythms 0505 and 0686).
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'The paper does not state the type of sums of squares. Type III decides, as the criterion says; type
-      II is shown.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'The paper does not state the type of sums of squares. Type III decides,
+      as the criterion says; type II is shown.']
 - claim: table2-sex-main-effect
   outcome: reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:table2-sex-main-effect
   assumed: true
-  notes: LF/HF (p < 0.001), DET (p = 0.018) and LAM (p < 0.001) significant; HR (p = 0.61), SDNN (p =
+  notes: LF/HF (p < 0.001), DET (p = 0.017) and LAM (p < 0.001) significant; HR (p = 0.61), SDNN (p =
     0.52) and RMSSD (p = 0.82) not. Partial eta squared at most 0.025. Same under every reading the criteria
     name. With type II sums of squares HR and SDNN are significant too, and with a Theiler window equal
     to the delay, as in reference 14, DET is not (p = 0.08); either would make it partially reproduced.
+    The criterion sets the Theiler window to 1; a reader is asked about it (questions/calderon-juarez-2023.yaml).
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'The paper does not state the type of sums of squares. Type III decides, as the criterion says; type
-      II is shown.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'The paper does not state the type of sums of squares. Type III decides,
+      as the criterion says; type II is shown.']
 - claim: table2-no-interaction
   outcome: not_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
@@ -124,16 +142,22 @@ outcomes:
     HR (0.47), SDNN (0.17) and RMSSD (0.11). Partial eta squared 0.004 to 0.014. Not reproduced under
     every reading. Without the 70+ years group (7 men, 26 women; paper 5 and 17) DET (0.09) and LAM (0.26)
     are not significant and LF/HF is (0.017), so the result for DET and LAM rests on that group and on
-    which of its recordings are kept.
+    which of its recordings are kept. Without only the two irregular rhythms of that group, 0505 and 0686,
+    LF/HF (0.015) and LAM (0.033) stay significant and DET (0.083) does not. Not reproduced under every
+    selection of subjects tried.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'The paper does not state the type of sums of squares. Type III decides, as the criterion says.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'The paper does not state the type of sums of squares. Type III decides,
+      as the criterion says.']
 - claim: fig4-det-few-differences
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
@@ -144,35 +168,43 @@ outcomes:
     norm), 9 (false-neighbour criterion 10, not reproduced), 7 (3 Hz series) and 5 to 7 under Bonferroni
     (b). With a Theiler window equal to the delay, as in reference 14, 3 are significant, which would
     be reproduced. For the paper's authors, which false-neighbour criterion and Theiler window were used?
+    A reader is asked whether the claims file should take that window (questions/calderon-juarez-2023.yaml).
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The paper does not say over which family the Bonferroni adjustment runs.
-      Reading (a), the one SPSS applies, decides, as an assumption where the two readings differ.', 'The
-      recurrence plots are computed by code written here with the settings of the criterion. Main reading,
-      as an assumption where readings differ, is the beat series (the Methods describe the 3 Hz resampling
-      under "HRV linear indices" only), the Euclidean norm (named in reference 14, "Recurrence Quantitative
-      Analysis") and a false-neighbour criterion of 15. Delays up to 30 are searched for the first minimum
-      of the mutual information; every beat series had one.', 'The Theiler window is 1, as the criterion
-      sets it from the toolbox''s defaults. The authors'' earlier study states a window equal to the delay,
-      shown as a variant.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The paper does not say over which family the Bonferroni
+      adjustment runs. Reading (a), the one SPSS applies, decides, as an assumption where the two readings
+      differ.', 'The recurrence plots are computed by code written here with the settings of the criterion.
+      Main reading, as an assumption where readings differ, is the beat series (the Methods describe the
+      3 Hz resampling under "HRV linear indices" only), the Euclidean norm (the first the criterion names;
+      reference 14 calls it "probably" the most common, reports the "FAN norm" and does not say which
+      distance ranks the neighbours) and a false-neighbour criterion of 15. Delays up to 30 are searched
+      for the first minimum of the mutual information; every beat series had one.', 'The Theiler window
+      is 1, as the criterion sets it from the toolbox''s defaults. The authors'' earlier study states
+      a window equal to the delay, shown as a variant.']
 - claim: fig4-lam-higher-older
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig4-lam-higher-older
   assumed: true
   notes: LAM higher in all 6 comparisons, significantly in 5 (differences 0.106 to 0.184); men of 50-59
-    years are the exception. 4 or 5 of 6 under every reading.
+    years are the exception. 4 or 5 of 6 under every reading. The same 5 with LAM along the other axis
+    of the plot.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The paper does not say over which family the Bonferroni adjustment runs.
-      Reading (a), the one SPSS applies, decides, as an assumption where the two readings differ.', 'The
-      recurrence plots are computed by code written here with the settings of the criterion. Main reading,
-      as an assumption where readings differ, is the beat series (the Methods describe the 3 Hz resampling
-      under "HRV linear indices" only), the Euclidean norm (named in reference 14, "Recurrence Quantitative
-      Analysis") and a false-neighbour criterion of 15. Delays up to 30 are searched for the first minimum
-      of the mutual information; every beat series had one.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The paper does not say over which family the Bonferroni
+      adjustment runs. Reading (a), the one SPSS applies, decides, as an assumption where the two readings
+      differ.', 'The recurrence plots are computed by code written here with the settings of the criterion.
+      Main reading, as an assumption where readings differ, is the beat series (the Methods describe the
+      3 Hz resampling under "HRV linear indices" only), the Euclidean norm (the first the criterion names;
+      reference 14 calls it "probably" the most common, reports the "FAN norm" and does not say which
+      distance ranks the neighbours) and a false-neighbour criterion of 15. Delays up to 30 are searched
+      for the first minimum of the mutual information; every beat series had one.']
 - claim: fig4-lam-higher-males
   outcome: reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
@@ -181,262 +213,325 @@ outcomes:
   notes: Men higher with p < 0.05 at 18-29 (0.121), 30-39 (0.167), 40-49 (0.153) and 60-69 years (0.140,
     p = 0.020), no significant difference at 50-59 years. Partially reproduced under Bonferroni (b), where
     60-69 years has p = 0.12, and for the 3 Hz series. For the paper's authors, which series enters the
-    recurrence plot, and over which comparisons does the adjustment run?
+    recurrence plot, and over which comparisons does the adjustment run? LAM along the other axis of the
+    plot gives the same outcome.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The paper does not say over which family the Bonferroni adjustment runs.
-      Reading (a), the one SPSS applies, decides, as an assumption where the two readings differ.', 'The
-      recurrence plots are computed by code written here with the settings of the criterion. Main reading,
-      as an assumption where readings differ, is the beat series (the Methods describe the 3 Hz resampling
-      under "HRV linear indices" only), the Euclidean norm (named in reference 14, "Recurrence Quantitative
-      Analysis") and a false-neighbour criterion of 15. Delays up to 30 are searched for the first minimum
-      of the mutual information; every beat series had one.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The paper does not say over which family the Bonferroni
+      adjustment runs. Reading (a), the one SPSS applies, decides, as an assumption where the two readings
+      differ.', 'The recurrence plots are computed by code written here with the settings of the criterion.
+      Main reading, as an assumption where readings differ, is the beat series (the Methods describe the
+      3 Hz resampling under "HRV linear indices" only), the Euclidean norm (the first the criterion names;
+      reference 14 calls it "probably" the most common, reports the "FAN norm" and does not say which
+      distance ranks the neighbours) and a false-neighbour criterion of 15. Delays up to 30 are searched
+      for the first minimum of the mutual information; every beat series had one.']
 - claim: fig5-more-nonlinear-females
   outcome: reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig5-more-nonlinear-females
   assumed: true
-  notes: DET 67.6% against 47.0% (p = 3.3e-11), LAM 46.1% against 35.9% (p = 0.0011). Over the five seeds
-    DET 66.3 to 67.6% against 46.3 to 47.0%, LAM 45.8 to 47.6% against 34.4 to 35.9%, largest p 0.0012.
-    Under either one-sided test, and for the 3 Hz series, it holds for one statistic only.
+  notes: DET 66.7% against 47.3% (p = 4.3e-10), LAM 47.9% against 35.1% (p = 4.7e-05). Over the five seeds
+    DET 65.3 to 66.7% against 46.0 to 48.0%, LAM 46.2 to 47.9% against 34.4 to 35.6%, largest p 4.2e-04.
+    Reproduced also with the 16-tap wavelet, for the 3 Hz series, with PWIAAFT and under every selection
+    of subjects tried. Under either one-sided test it holds for one statistic only.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.']
 - claim: fig5-fewer-nonlinear-older
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig5-fewer-nonlinear-older
   assumed: true
-  notes: Lower in all ten comparisons, p < 0.05 in six and p < 0.001 in four. DET 67.7% at 18-29 years
-    against 50.7, 39.4, 44.4, 30.8 and 54.5% (p = 1.3e-04, 7.7e-08, 2.0e-04, 2.3e-06, 0.12); LAM 45.5%
-    against 39.3, 40.4, 28.6, 25.6 and 36.4% (p = 0.18, 0.36, 0.010, 0.015, 0.31). Partially reproduced
-    under all five seeds. Not reproduced under a one-sided test, for the 3 Hz series or with a 32-tap
-    wavelet. For the paper's authors, is the test one-sided or two-sided, and which series, wavelet, levels
-    and convergence rule were used?
+  notes: Lower in all ten comparisons, p < 0.05 in five, where six are needed for a partial reproduction,
+    and p < 0.001 in four. DET 66.8% at 18-29 years against 51.4, 43.6, 36.5, 33.3 and 54.5% (p = 5.4e-04,
+    1.1e-05, 1.6e-06, 2.0e-05, 0.15); LAM 45.6% against 40.0, 43.6, 28.6, 35.9 and 36.4% (p = 0.22, 0.715,
+    0.0092, 0.24, 0.30). Under the seed plus 0, 1000, 2000, 3000 and 4000 the count is 5, 6, 7, 5 and
+    6, so the claim is partially reproduced under three of the five. With the 16-tap wavelet it is 6 under
+    both seeds run (partially reproduced). Partially reproduced too with the maximum norm (7), an embedding
+    of its own for each surrogate (6) or LAM along the other axis (6). It stays at 5 under every variant
+    of the segment rule, without the irregular rhythms and without the duplicated recordings. Not reproduced
+    under a one-sided test or for the 3 Hz series. For the paper's authors, is the test one-sided or two-sided,
+    and which series, wavelet, levels and convergence rule were used?
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.']
+  seed_sensitive: true
 - claim: fig6-lower-bmi-nonlinear
-  outcome: reproduced
+  outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig6-lower-bmi-nonlinear
   assumed: true
-  notes: DET 23.16 against 24.33 kg/m2 (p = 2.3e-05), LAM 23.25 against 23.90 (p = 0.018). Over the five
-    seeds the largest p is 2.3e-05 for DET and 0.018 for LAM. One statistic only under a one-sided test,
-    with an embedding of its own for each surrogate or with a 32-tap wavelet; neither for the 3 Hz series.
+  notes: DET 23.10 against 24.39 kg/m2 (p = 2.7e-06), LAM 23.35 against 23.84 (p = 0.073). For LAM p is
+    0.073, 0.079, 0.0014, 0.030 and 0.075 under the seed plus 0, 1000, 2000, 3000 and 4000, so the claim
+    is reproduced under two of the five; DET has p at most 1.3e-05. Reproduced with the 16-tap wavelet,
+    the maximum norm, a Theiler window equal to the delay or PWIAAFT. Neither statistic shows it for the
+    3 Hz series.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.']
+  seed_sensitive: true
 - claim: fig6-lower-hr-nonlinear
   outcome: reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig6-lower-hr-nonlinear
   assumed: true
-  notes: DET 66.6 against 69.9 beats/min (p = 1.6e-07), LAM 66.7 against 68.7 (p = 0.0015). Over the five
-    seeds the largest p is 1.6e-07 for DET and 0.0015 for LAM. One statistic only under a one-sided test;
-    neither for the 3 Hz series.
+  notes: DET 66.35 against 70.13 beats/min (p = 1.4e-09), LAM 66.42 against 69.00 (p = 3.5e-05). Over
+    the five seeds the largest p is 1.6e-09 for DET and 0.0012 for LAM. One statistic only under a one-sided
+    test, with the maximum norm, with an embedding of its own for each surrogate, or for the 3 Hz series.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.']
 - claim: fig7-det-age
   outcome: reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig7-det-age
   assumed: true
   seed_sensitive: true
-  notes: Odds ratios against 18-29 years 0.56, 0.37, 0.47, 0.18 and 0.44 (p = 0.0034, 5.2e-05, 0.0093,
-    5.0e-06, 0.032). The 70+ years group has p = 0.032, 0.035, 0.014, 0.056 and 0.027 under the seed plus
-    0, 1000, 2000, 3000 and 4000, so the claim is partially reproduced under one of the five. Reading
-    (b), age alone, is partially reproduced (70+ years p = 0.12). The maximum norm gives partially reproduced
-    and the 3 Hz series not reproduced.
+  notes: Odds ratios against 18-29 years 0.601, 0.485, 0.352, 0.215 and 0.468 (p = 0.011, 0.0027, 4.8e-04,
+    3.1e-05, 0.046). The 70+ years group has p = 0.046, 0.026, 0.0079, 0.053 and 0.0052 under the seed
+    plus 0, 1000, 2000, 3000 and 4000, so the claim is partially reproduced under one of the five. It
+    is also partially reproduced without the irregular rhythms 0505 and 0686 (70+ years p = 0.059), under
+    two of three variants of the segment rule, with the maximum norm, with a false-neighbour criterion
+    of 10, with an embedding of its own for each surrogate and in reading (b), age alone (70+ years p
+    = 0.15). Not reproduced for the 3 Hz series.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years
-      as reference, decides, as an assumption the criterion calls best supported.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years as reference,
+      decides, as an assumption the criterion calls best supported.']
 - claim: fig7-det-bmi-hr
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig7-det-bmi-hr
   assumed: true
-  notes: HR 0.960 per beat/min (0.947 to 0.973, p = 5.0e-09), BMI 0.996 per kg/m2 (0.964 to 1.029, p =
-    0.80). BMI has p = 0.19 to 0.80 over the five seeds. In reading (b), each variable alone, both are
-    below 1 (BMI 0.941, p = 4.2e-05), which would be reproduced. For the paper's authors, are the odds
+  notes: HR 0.955 per beat/min (0.942 to 0.969, p = 7.1e-11), BMI 0.988 per kg/m2 (0.955 to 1.02, p =
+    0.47). BMI has p = 0.13 to 0.58 over the five seeds. In reading (b), each variable alone, both are
+    below 1 (BMI 0.934, p = 6.6e-06), which would be reproduced. For the paper's authors, are the odds
     ratios of Figure 7 from one regression with all four variables, or from one for each?
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years
-      as reference, decides, as an assumption the criterion calls best supported.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years as reference,
+      decides, as an assumption the criterion calls best supported.']
 - claim: fig7-female-sex
   outcome: reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig7-female-sex
   assumed: true
-  notes: DET 2.43 (1.84 to 3.20, p = 3.1e-10), LAM 1.55 (1.19 to 2.02, p = 0.0013). Same in reading (b).
-    Over the five seeds the largest p is 0.0020. One statistic only under a one-sided test.
+  notes: DET 2.32 (1.76 to 3.06, p = 2.6e-09), LAM 1.80 (1.37 to 2.35, p = 1.9e-05). Same in reading (b).
+    Over the five seeds the largest p is 4.5e-04. One statistic only under a one-sided test.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years
-      as reference, decides, as an assumption the criterion calls best supported.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years as reference,
+      decides, as an assumption the criterion calls best supported.']
 - claim: fig7-lam-age
   outcome: partially_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig7-lam-age
   assumed: true
-  notes: Odds ratios 0.85, 0.95, 0.56, 0.40 and 0.62 (p = 0.40, 0.84, 0.056, 0.018, 0.21). One of the
-    four judged groups (60-69 years) is significantly below 1 and none above; 40-49 years is not significant.
-    Partially reproduced under all five seeds. Not reproduced for the 3 Hz series.
+  notes: Odds ratios 0.874, 1.09, 0.544, 0.619 and 0.569 (p = 0.49, 0.71, 0.048, 0.18, 0.14). One of the
+    four judged groups (50-59 years) is significantly below 1 and none above; 40-49 years is not significant.
+    Partially reproduced under four of the five seeds and not reproduced under the seed plus 4000, where
+    50-59 years has p = 0.052. Not reproduced for the 3 Hz series, with PWIAAFT or with the stricter segment
+    rule.
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years
-      as reference, decides, as an assumption the criterion calls best supported.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years as reference,
+      decides, as an assumption the criterion calls best supported.']
+  seed_sensitive: true
 - claim: fig7-lam-bmi-hr
   outcome: not_reproduced
   notebook: reproduce_calderon_juarez_2023.ipynb
   output: claim:fig7-lam-bmi-hr
   assumed: true
-  notes: BMI 0.992 per kg/m2 (0.960 to 1.024, p = 0.61), HR 0.977 per beat/min (0.965 to 0.990, p = 4.0e-04).
+  notes: BMI 1.00 per kg/m2 (0.969 to 1.03, p = 0.97), HR 0.970 per beat/min (0.957 to 0.983, p = 4.1e-06).
     HR is significant under all five seeds (p at most 4.0e-04). In reading (2) of the sentence, a regression
-    within the 40-49 years group (n = 94), neither is (p = 0.23 and 0.37). For the paper's authors, does
-    the sentence on the 40-49 years group, BMI and HR name three terms of the LAM model, or a regression
-    within that group?
+    within the 40-49 years group (n = 94), neither is (p = 0.27 and 0.17). Reproduced under the test for
+    values above the surrogates and for the 3 Hz series. For the paper's authors, does the sentence on
+    the 40-49 years group, BMI and HR name three terms of the LAM model, or a regression within that group?
   deviations: ['Assumption (Methods, Study design and ECG processing, give no rule). R waves and clean
       5-min segments are found by an algorithm in place of Kubios HRV premium and two observers. The rule
       was fixed on the counts of excluded and corrected recordings only. It keeps 1053 subjects where
-      the paper kept 1026.', 'The recurrence plots are computed by code written here with the settings
-      of the criterion. Main reading, as an assumption where readings differ, is the beat series (the
-      Methods describe the 3 Hz resampling under "HRV linear indices" only), the Euclidean norm (named
-      in reference 14, "Recurrence Quantitative Analysis") and a false-neighbour criterion of 15. Delays
-      up to 30 are searched for the first minimum of the mutual information; every beat series had one.',
-    'Assumption. The test is two-sided and surrogates are embedded with the delay and dimension of the
-      original, as in the authors'' earlier study (reference 14, "Surrogate Testing", 99 surrogates "to
-      achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis", "the same set of values
-      were used for RQA of surrogate data").', 'Assumption. The Supplement leaves the meaning of rho,
-      the wavelet and the number of levels open. They follow Keylock (2010), section 3.1 (reference 24),
-      where rho is the pinned fraction of the wavelet energy, the decomposition is full, and the wavelet
-      is a least-asymmetric Daubechies one. It is read as the 16-tap filter; the 32-tap one is a variant.
-      IAAFT runs until nothing changes (100 iterations at most for the 3 Hz series).', 'The claim uses
-      the classification of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed
-      and not from its own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years
-      as reference, decides, as an assumption the criterion calls best supported.']
+      the paper kept 1026. The rule has no test for a rhythm that is irregular throughout. It keeps 0505
+      and 0686 (70+ years), whose ECG shows such a rhythm and which the paper would probably have excluded;
+      the notebook gives every claim without them.', 'The recurrence plots are computed by code written
+      here with the settings of the criterion. Main reading, as an assumption where readings differ, is
+      the beat series (the Methods describe the 3 Hz resampling under "HRV linear indices" only), the
+      Euclidean norm (the first the criterion names; reference 14 calls it "probably" the most common,
+      reports the "FAN norm" and does not say which distance ranks the neighbours) and a false-neighbour
+      criterion of 15. Delays up to 30 are searched for the first minimum of the mutual information; every
+      beat series had one.', 'Assumption. The test is two-sided and surrogates are embedded with the delay
+      and dimension of the original, as in the authors'' earlier study (reference 14, "Surrogate Testing",
+      99 surrogates "to achieve a two-sided α error of 0.01", and "Recurrence Quantitative Analysis",
+      "the same set of values were used for RQA of surrogate data").', 'Assumption. The Supplement leaves
+      the meaning of rho, the wavelet and the number of levels open. They follow Keylock (2010), section
+      3.1 (reference 24), where rho is the pinned fraction of the wavelet energy, the decomposition is
+      full, and the wavelet is a "least-asymmetric wavelet with 16 vanishing moments" with a centre frequency
+      of 0.6774, which is the filter of 32 taps. The filter of 16 taps, used before verification, is a
+      variant. IAAFT runs until nothing changes. The 3 Hz series (at most 100 iterations) and PWIAAFT,
+      variants in surrogate_variants.ipynb, use single precision.', 'The claim uses the classification
+      of fig5-fewer-nonlinear-older, so its random draws come from that claim''s seed and not from its
+      own.', 'Reading (a), one regression with age group, sex, BMI and HR and 18-29 years as reference,
+      decides, as an assumption the criterion calls best supported.']
 findings:
 - {kind: metadata_error, statement: 'Two recordings are each deposited as two subjects of opposite sex.
     All 15.1 min of record 0093 (female) lie within record 0157 (male), and all 15.0 min of 0467 (male)
@@ -464,21 +559,23 @@ findings:
 - {kind: methods_unavailable, statement: 'For the paper''s authors. Which recordings were excluded, which
     segment of each was analysed, and which 15 recordings were corrected? The Methods name Kubios HRV
     premium and visual inspection and give no settings. All claims on Figures 3 to 7 and Table 2 rest
-    on an assumed rule.', about: paper}
+    on an assumed rule. Were 0505 and 0686 excluded, two subjects of 70+ years whose rhythm is irregular
+    throughout?', about: paper}
 - {kind: methods_unavailable, statement: 'For the paper''s authors. Is the surrogate test one-sided or
     two-sided? The Methods give 99 surrogates, a level of 0.01 and p < 0.05 without a direction. Two-sided
     is assumed from the authors'' earlier study (doi:10.3389/fphys.2022.807250). Under a one-sided test
-    fig5-fewer-nonlinear-older is not reproduced.', about: paper}
+    the differences by sex and in HR hold for one statistic only.', about: paper}
 - {kind: methods_unavailable, statement: 'For the paper''s authors. Which series enters the recurrence
     plots and the surrogates, the beat-to-beat RR series (assumed) or the 3 Hz series? With the 3 Hz series
-    the fall of nonlinearity with age and the differences in BMI and HR are not found.', about: paper}
+    the fall of nonlinearity with age and the difference in BMI are not found.', about: paper}
 - {kind: methods_unavailable, statement: 'For the paper''s authors. Which norm, Theiler window, false-neighbour
     criterion and longest delay were used for the recurrence plots? The number of significant DET differences
     goes from 3 to 9 of 16 with these settings. The authors'' earlier study states a Theiler window equal
     to the delay.', about: paper}
 - {kind: methods_unavailable, statement: 'For the paper''s authors. Which wavelet, number of levels and
     convergence rule were used for the surrogates, and is rho the pinned fraction of the wavelet energy,
-    as in Keylock (2010)? The Supplement gives the steps and none of these.', about: paper}
+    as in Keylock (2010)? Keylock''s wavelet of 16 vanishing moments is assumed. The Supplement gives
+    the steps and none of these.', about: paper}
 - {kind: methods_unavailable, statement: 'For the paper''s authors. Over which comparisons does the Bonferroni
     adjustment run, and which sums of squares does the ANOVA use? The first decides fig3-few-sex-differences
     and fig4-lam-higher-males, the second whether age has a significant effect on HR.', about: paper}
@@ -493,10 +590,143 @@ findings:
     years) than at 18-29 years, and the Discussion (paragraph 5) a progressive reduction of DET and LAM
     values. LAM rises with age here.', about: paper}
 - {kind: paper_inconsistency, statement: 'The Methods say the surrogates were made by GWR. The Figure
-    2 legend names PWIAAFT, and the link under Code availability is to PWIAAFT. Both algorithms give the
-    same outcomes here.', about: paper}
-- {kind: other, statement: 'In this implementation the surrogate test with DET calls 60.5% of 200 simulated
+    2 legend names PWIAAFT, and the link under Code availability is to PWIAAFT. Here the two give the
+    same outcomes but for fig6-lower-bmi-nonlinear and fig7-lam-age, which also change with the random
+    draw.', about: paper}
+- {kind: other, statement: 'In this implementation the surrogate test with DET calls 58.0% of 200 simulated
     linear series with a peaked spectrum nonlinear (the AR2ns process of the authors'' earlier study,
-    300 points), and 6.0% of series with a broad spectrum; with LAM, 4.0% and 3.5%. The earlier study
-    reports that these surrogates accept both processes, from one series of each. A series with a strong
-    narrow rhythm may be called nonlinear by DET without being so.', about: paper}
+    300 points), and 6.0% of series with a broad spectrum; with LAM, 6.5% and 3.0%. Plain IAAFT surrogates
+    give 59.5% and 6.0% on the peaked one, so the wavelet step is not the cause. The earlier study reports
+    that its surrogates accept both processes, from one series of each. A series with a strong narrow
+    rhythm may be called nonlinear by DET without being so.', about: paper}
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper''s full text. The verifier read Keylock (2010) and reference
+    14, tested the segment rule, the surrogates, the recurrence counts and LF/HF on synthetic data, and
+    compared the two wavelets in PyWavelets. It had no attempt record. Points that bear on no single claim:
+    the 3 Hz surrogates stop at 100 iterations (kept, disclosed in surrogate_variants.ipynb with the spectrum
+    error), and the notebook overstated reference 14 on the norm (reworded in the notebook, the helper
+    and the record). Agreement with the CRP Toolbox and Keylock''s code could not be checked, as neither
+    is available here. Its report is transcripts/calderon-juarez-2023/verifier-1-report.md.'
+  results:
+  - {claim: table1-sex-by-age, agrees: true, outcome: reproduced, reason: 'chi2 = 41.2, p = 8.5e-08. All
+      six female shares are within tolerance (cell 18).', response: No change.}
+  - {claim: table1-bmi, agrees: true, outcome: reproduced, reason: '12 of 12 means are within 10%, and
+      18-29 is lowest in both sexes (cell 20).', response: No change.}
+  - {claim: fig2-surrogate-similarity, agrees: true, outcome: blocked, reason: 'The paper names no subject
+      and gives no measure of similarity. The criterion requires this outcome. The archive cannot resolve
+      fig2, because what is missing is the subject''s identity and a similarity measure, and both would
+      have to come from the paper.', response: No change. The illustration now uses the 32-tap wavelet.}
+  - {claim: fig3-hr-no-age-difference, agrees: true, outcome: reproduced, reason: 0 of 10 comparisons
+      are significant. The smallest adjusted p is 0.24 (cell 28)., response: 'Outcome unchanged. Problem
+      6. 0505 and 0686 are now shown with their ECG and RR series; both have an irregular rhythm the paper
+      would probably have excluded. The rule is kept as fixed before the claims were tested, and every
+      claim is also computed without the two. Still 0 of 10.'}
+  - {claim: fig3-sdnn-rmssd-lower, agrees: true, outcome: partially_reproduced, reason: '15 of 20 are
+      lower with adjusted p < 0.05. The misses are women 30-39 (both indices), women 70+ (RMSSD) and men
+      70+ (both) (cell 30).', response: 'Outcome unchanged. Problem 6. 0505 and 0686 are now shown with
+      their ECG and RR series; both have an irregular rhythm the paper would probably have excluded. The
+      rule is kept as fixed before the claims were tested, and every claim is also computed without the
+      two. Without them 17 of 20 are lower.'}
+  - {claim: fig3-few-sex-differences, agrees: true, outcome: partially_reproduced, reason: '8 of 24 differ
+      under the deciding Bonferroni reading (a); the limit is 6. Reading (b) gives 5 of 24, which would
+      be reproduced (cell 32).', response: Outcome unchanged. Still 8 of 24 without the irregular rhythms.}
+  - {claim: table2-age-main-effect, agrees: true, outcome: partially_reproduced, reason: '5 of 6 are significant.
+      HR has p = 0.063 with type III sums of squares, against 0.021 in the paper; type II gives 0.018
+      (cell 34). (Problem 6) The HR age effect (p = 0.063) could also depend on these inclusions.', response: 'Outcome
+      unchanged. Problem 6. 0505 and 0686 are now shown with their ECG and RR series; both have an irregular
+      rhythm the paper would probably have excluded. The rule is kept as fixed before the claims were
+      tested, and every claim is also computed without the two. A new table gives p for HR under each
+      selection, from 0.053 to 0.10; it is 0.088 without the two.'}
+  - {claim: table2-sex-main-effect, agrees: true, outcome: reproduced, reason: '6 of 6 fall on the paper''s
+      side; DET has p = 0.017 (cell 36). It is partial (5 of 6) with a Theiler window equal to the delay.
+      (Problem 2) The paper cites reference 14 for its recurrence-plot approach, and reference 14 states
+      "Theiler window = τ". That is stronger evidence than a toolbox default. The claims file sets the
+      window to 1 and does not list this as an open reading, which is a gap in the claims file.', response: 'Outcome
+      unchanged. The criterion fixes the window at 1 and binds the attempt, so 1 still decides. The point
+      is put to a reader in questions/calderon-juarez-2023.yaml, and the notebook now says what the other
+      window would change and why it has support. The text gave p = 0.018 for DET and now gives 0.017.'}
+  - {claim: table2-no-interaction, agrees: true, outcome: not_reproduced, reason: 'LF/HF p = 0.010, DET
+      p = 0.038 and LAM p = 0.009 (cell 38). At least two of six are significant in every row of cell
+      25. (Problem 6) Without the 70+ group, the DET and LAM interactions lose significance (p = 0.092
+      and 0.26). LF/HF stays at p = 0.017, so table2-no-interaction remains not reproduced.', response: 'Outcome
+      unchanged. Problem 6. 0505 and 0686 are now shown with their ECG and RR series; both have an irregular
+      rhythm the paper would probably have excluded. The rule is kept as fixed before the claims were
+      tested, and every claim is also computed without the two. Without the two, LF/HF (0.015) and LAM
+      (0.033) stay significant and DET (0.083) does not. The interactions are now printed for every selection.'}
+  - {claim: fig4-det-few-differences, agrees: true, outcome: partially_reproduced, reason: '8 of 16 differ,
+      the upper limit for partial. The outcome is unstable, 9 of 16 with false-neighbour criterion 10,
+      and 3 of 16 with a Theiler window equal to the delay (B2).', response: Outcome unchanged. The Theiler
+      window is put to a reader in questions/calderon-juarez-2023.yaml; the criterion's value of 1 decides
+      until then. The conclusion states both counts.}
+  - {claim: fig4-lam-higher-older, agrees: true, outcome: partially_reproduced, reason: '5 of 6 are higher.
+      Men 50-59 have adjusted p = 0.087 (cell 42). (Problem 7) Only one orientation of vertical lines
+      was run for LAM. With a fixed number of neighbours the plot is asymmetric, and on one synthetic
+      series LAM was 0.785 one way and 0.829 the other.', response: Outcome unchanged. LAM along the other
+      axis is now a row in the table of readings; it gives the same 5 of 6.}
+  - {claim: fig4-lam-higher-males, agrees: true, outcome: reproduced, reason: '4 of 4 are higher, and
+      50-59 does not differ (p = 0.29) (cell 44). Bonferroni (b) and the 3 Hz series give partial.', response: Outcome
+      unchanged. LAM along the other axis gives the same outcome.}
+  - {claim: fig5-more-nonlinear-females, agrees: true, outcome: reproduced, reason: 'Main run, DET 67.6
+      vs 47.0%, LAM 46.1 vs 35.9%, p ≤ 0.0012 on all five seeds (cell 54). The 32-tap run agrees.', response: 'Outcome
+      unchanged. The filter of 32 taps is now the main run, over five seeds, and the segment variants,
+      the duplicates left out and the irregular rhythms left out are run for this claim. It is reproduced
+      in all of them. Problem 5. Plain IAAFT was added to the control and gives nearly the same false-positive
+      rate, and the text now says a difference by DET may reflect narrow-band rhythms.'}
+  - {claim: fig5-fewer-nonlinear-older, agrees: false, outcome: not_reproduced, reason: 'The 32-tap run
+      gives N (cell 50). The main run gives partial, with exactly the minimum 6 of 10 comparisons at p
+      < 0.05 on every seed. "Reproduced" is ruled out in every run. (Problem 1) Wrong wavelet in the main
+      surrogate run. Keylock (2010) states "16 vanishing moments" and a centre frequency of 0.6774, and
+      sym16 (32 taps) gives 0.6774 and sym8 (16 taps) 0.6667. The sym16 run should be the main one. (Problem
+      3) The claim sits exactly on its threshold, and the segment-rule variants and the "both duplicates
+      left out" variant were not run for Figures 5-7. (Problem 4) One-sided tests give N in every setting.',
+    response: 'Changed from partially_reproduced to not_reproduced. Keylock''s text confirms the point.
+      The filter of 32 taps is now the main run, over five seeds, and the segment variants, the duplicates
+      left out and the irregular rhythms left out are run for this claim. Under the claim''s own seed
+      5 of 10 comparisons have p < 0.05, and over the five seeds 5, 6, 7, 5 and 6, so the outcome is marked
+      seed_sensitive. The count is 5 under every selection of subjects. The 16-tap wavelet is run with
+      two seeds; the two wavelets give a different class to about as many series as two seeds of one wavelet
+      do, so the difference seen in round 1 is the size of random variation.'}
+  - {claim: fig6-lower-bmi-nonlinear, agrees: false, outcome: partially_reproduced, reason: 'The 32-tap
+      run gives P (cell 50). The main run gives reproduced on all five seeds, with LAM p from 0.0017 to
+      0.018 (cell 59). (Problem 1) The sym16 run changes this claim from R to P. It has one seed and no
+      printed proportions or p-values, so I cannot tell a wavelet effect from surrogate noise.', response: 'Changed
+      from reproduced to partially_reproduced. The filter of 32 taps is now the main run, over five seeds,
+      and the segment variants, the duplicates left out and the irregular rhythms left out are run for
+      this claim. LAM has p = 0.073 under the claim''s own seed and 0.0014 to 0.079 over the five, with
+      two of them below 0.05, so the outcome is marked seed_sensitive.'}
+  - {claim: fig6-lower-hr-nonlinear, agrees: true, outcome: reproduced, reason: 'HR is lower for DET and
+      LAM, p ≤ 0.0016 on all seeds (cell 61). The 32-tap run agrees.', response: 'Outcome unchanged. The
+      filter of 32 taps is now the main run, over five seeds, and the segment variants, the duplicates
+      left out and the irregular rhythms left out are run for this claim. The largest p over the five
+      seeds is 0.0012.'}
+  - {claim: fig7-det-age, agrees: true, outcome: reproduced, reason: 'All five odds ratios are below 1;
+      70+ has p = 0.032 (cell 65). Fragile. It is partial on one of five seeds, with the maximum norm,
+      with a Theiler window equal to the delay, and under regression reading (b).', response: 'Outcome
+      unchanged. The filter of 32 taps is now the main run, over five seeds, and the segment variants,
+      the duplicates left out and the irregular rhythms left out are run for this claim. 70+ now has p
+      = 0.046. The conclusion calls the outcome fragile and lists what makes it partially reproduced,
+      now including the irregular rhythms left out (p = 0.059) and two segment variants. With a Theiler
+      window equal to the delay it is now reproduced.'}
+  - {claim: fig7-det-bmi-hr, agrees: true, outcome: partially_reproduced, reason: 'HR has OR 0.96, p =
+      5e-9. BMI has OR 0.996, p = 0.80 (cell 67). Reading (b) gives reproduced.', response: 'Outcome unchanged.
+      The filter of 32 taps is now the main run, over five seeds, and the segment variants, the duplicates
+      left out and the irregular rhythms left out are run for this claim. BMI has p = 0.47.'}
+  - {claim: fig7-female-sex, agrees: true, outcome: reproduced, reason: 'OR is 2.43 for DET and 1.55 for
+      LAM, both p ≤ 0.0013 (cell 69).', response: 'Outcome unchanged. The filter of 32 taps is now the
+      main run, over five seeds, and the segment variants, the duplicates left out and the irregular rhythms
+      left out are run for this claim. OR is now 2.32 and 1.80.'}
+  - {claim: fig7-lam-age, agrees: true, outcome: partially_reproduced, reason: 'Only 60-69 is significantly
+      below 1 (OR 0.40, p = 0.018), and 40-49 is not significant (cell 71).', response: 'Outcome unchanged.
+      The filter of 32 taps is now the main run, over five seeds, and the segment variants, the duplicates
+      left out and the irregular rhythms left out are run for this claim. The one significant group is
+      now 50-59 (OR 0.544, p = 0.048), and under one of the five seeds there is none, so the outcome is
+      marked seed_sensitive.'}
+  - {claim: fig7-lam-bmi-hr, agrees: true, outcome: not_reproduced, reason: 'HR is significant for LAM,
+      OR 0.977, p = 0.0004, and p < 0.001 on all seeds (cells 63 and 73). (Problem 4) The "above" direction
+      gives R with the beat series.', response: 'Outcome unchanged. The filter of 32 taps is now the main
+      run, over five seeds, and the segment variants, the duplicates left out and the irregular rhythms
+      left out are run for this claim. HR has p = 4.1e-06 and at most 4.0e-04 over the seeds.'}
