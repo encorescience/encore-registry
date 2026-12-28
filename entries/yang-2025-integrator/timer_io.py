@@ -173,8 +173,9 @@ def _read(asset, spikes):
     u["first"], u["last"] = first, last
     u["n_trials"] = last - first + 1
     u["rate"] = u.n_spikes / (14.0 * u.n_trials.clip(lower=1))
-    # fraction of intervals under 2 ms within a trial, and a signature of each spike train, for the checks
-    isi, sig, viol = np.full(len(u), np.nan), [], np.zeros((len(u), 3))
+    # fraction of intervals under 2 ms within a trial; a signature of each spike train (its first 200 spikes) and one of all
+    # its spikes, for the checks
+    isi, sig, full, viol = np.full(len(u), np.nan), [], [], np.zeros((len(u), 3))
     for i, (a, b) in enumerate(zip(idx[:-1], idx[1:])):
         x = np.sort(tr[a:b] * 100.0 + st[a:b])
         if b - a > 1:
@@ -182,7 +183,8 @@ def _read(asset, spikes):
             isi[i] = np.mean(d[d < 50] < 0.002)
             viol[i] = [(d < q).sum() for q in (.0015, .002, .0025)]
         sig.append(hash(np.round(x[:200], 4).tobytes()) if b - a >= 200 else i)
-    u["isi_2ms"], u["signature"] = isi, sig
+        full.append(hash(np.round(x, 4).tobytes()) if b > a else i)
+    u["isi_2ms"], u["signature"], u["full_train"] = isi, sig, full
     for j, (k, q) in enumerate((("1.5", .0015), ("2", .002), ("2.5", .0025))):
         u["fp_" + k] = false_positive_rate(viol[:, j], u.n_spikes.values, 14.0 * u.n_trials.clip(lower=1).values, q)
     s.lick_signature = hash(np.nan_to_num(s.trials.FirstLick.values[:200], nan=-1).round(4).tobytes())

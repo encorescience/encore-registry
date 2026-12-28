@@ -51,7 +51,7 @@ def prepare(s, trials=None, smooth=1, code=2):
     X = causal(s.binned(-1000, 3500, 50)[u] / BW, smooth)
     ctrl = ok & (t.stim.values == 0) & (lick <= MAX_LICK)
     return dict(name=s.name, mouse=s.mouse, day=s.day, area=s.area, X=X, lick=lick, ctrl=np.where(ctrl)[0],
-                stim=np.where(ok & (t.stim.values == code) & ~(lick < 0.6))[0], ok=ok, nu=len(u), t=t, smooth=smooth,
+                stim=np.where(ok & (t.stim.values == code) & ~(lick < 0.6))[0], ok=ok, nu=len(u), t=t, smooth=smooth, u=u,
                 win=[(s.window(lick * 1000 - a, lick * 1000 - b)[u] / 0.3) for a, b in ((500, 200), (800, 500))]
                 + [s.window(0, 300)[u] / 0.3, s.window(-1000, 0)[u]])
 
@@ -107,6 +107,25 @@ def ramp_projection(p, v, subtract=True):
     return Y
 
 
+def faded_plane(s, p, vec, trials, tau, floor, rng, onset=0.6):
+    """Plane coordinates (trials x bins x modes) of control trials whose spikes are thinned from the onset on, each kept with
+    probability exp(-(time since the onset) / tau), but not below `floor`: activity that decays towards zero, or drops and
+    then holds, and does not rewind. A tool of this
+    notebook, not of the paper; scaled by the control SD of the real activity, as ramp_projection does."""
+    N = s.binned(-1000, 3500, 50)[p["u"]]
+    keep = np.maximum(np.exp(-np.clip(TB - BW / 2 - onset, 0, None) / tau), floor)
+    N = rng.binomial(N[:, trials].astype(int), keep[None, None]).astype(np.float32)
+    X = causal(N / BW, p["smooth"])
+    lk = np.where(np.isfinite(p["lick"]), p["lick"], np.inf)
+    out = []
+    for v in vec:
+        Y = np.einsum("u,utb->tb", v, p["X"])[p["ctrl"]]
+        Y = np.where(TB[None] <= lk[p["ctrl"]][:, None] + 1e-9, Y, np.nan)
+        Z = np.where(TB[None] <= lk[trials][:, None] + 1e-9, np.einsum("u,utb->tb", v, X), np.nan)
+        out.append(Z / np.nanstd(Y[:, TB > 0]))
+    return np.stack(out, 2)
+
+
 def decode(p, test_ctrl, test, stop=3.0):
     """Decoded time to lick (trials in `test` x bins up to `stop`)."""
     train = np.setdiff1d(p["ctrl"], test_ctrl)
@@ -131,9 +150,9 @@ def decode(p, test_ctrl, test, stop=3.0):
     return out.reshape(len(test), nb)
 
 
-def analyse(s, claim, code=2, step=0, smooth=1, trials=None, dec=True):
+def analyse(s, claim, code=2, step=0, smooth=1, trials=None, dec=True, fades=()):
     """Everything the perturbation claims need from one session: ramp activity and decoded time of
-    perturbed trials and of 100 control test trials, on the same bins."""
+    perturbed trials and of 100 control test trials, on the same bins. fades: (time constant in s, floor) pairs for faded_plane."""
     p = prepare(s, trials, smooth, code)
     if p is None or len(p["stim"]) < 5 or len(p["ctrl"]) < 200:
         return None
@@ -147,6 +166,8 @@ def analyse(s, claim, code=2, step=0, smooth=1, trials=None, dec=True):
     raw = [ramp_projection(p, v, False) for v in vec[:2]]
     out["plane_c"] = np.stack([y[rest][:, :nb] for y in raw], 2)
     out["plane_s"] = np.stack([y[p["stim"]][:, :nb] for y in raw], 2)
+    for j, f in enumerate(fades):
+        out.setdefault("plane_f", {})[f] = faded_plane(s, p, vec[:2], rest, *f, rng_of(p, claim, step + 2 + j))[:, :nb]
     if dec:
         T = decode(p, test, np.r_[test, p["stim"]])
         L = np.r_[out["lick_c"], out["lick_s"]]
@@ -263,12 +284,14 @@ def time_to_75(Y, lick):
     return out
 
 
-def coupled(pair, claim, step=0, smooth_ramp=4, smooth_dec=1, n_boot=1000, twofold=False):
+def coupled(pair, claim, step=0, smooth_ramp=4, smooth_dec=1, n_boot=1000, twofold=False, shifts=0):
     """One simultaneous session: decoded-time correlation between areas against trial shuffle, ramp-slope
     correlation, history amplitude against striatal slope, and time to 75% of the mean ramp activity.
     t75_alm, t75_str: mean trace of the trials with a lick later than the session's median, up to the median, so
     that the same trials make up the whole trace (an assumption: the legend of Extended Data Fig. 4k does not say
-    which trials are averaged). t75_all: mean trace of all trials, each up to its lick, up to the median lick."""
+    which trials are averaged). shifts: number of circular shifts by 10 trials or more (evenly spaced) of the history amplitude
+    against the slope; the same bootstrap test on them gives the share of sessions expected to pass without a trial-by-trial
+    relation, slow drifts kept. t75_all: mean trace of all trials, each up to its lick, up to the median lick."""
     a, b = pair
     pa, pb = prepare(a, smooth=smooth_dec), prepare(b, smooth=smooth_dec)
     if pa is None or pb is None:
@@ -315,6 +338,22 @@ def coupled(pair, claim, step=0, smooth_ramp=4, smooth_dec=1, n_boot=1000, twofo
     rs, bs, ns = boot_r(ta, tb)
     rh, bh, nh = boot_r(amp, tb)
     rha, bha, _ = boot_r(amp, ta)
+    null = {}
+    if shifts:
+        own = rng_of(pa, claim, step + 1)
+        ok = np.isfinite(amp) & np.isfinite(tb)
+        x, y = amp[ok], tb[ok]
+        R, P = [], []
+        for h in np.unique(np.linspace(10, len(x) - 10, shifts).astype(int)):
+            z = np.roll(y, h)
+            R.append(np.corrcoef(x, z)[0, 1])
+            ix = own.integers(0, len(x), (n_boot, len(x)))
+            X, Z = x[ix], z[ix]
+            X, Z = X - X.mean(1, keepdims=True), Z - Z.mean(1, keepdims=True)
+            P.append(np.mean((X * Z).sum(1) >= 0))
+        R, P = np.array(R), np.array(P)
+        null = dict(shift_neg=np.mean(P < .05), shift_pos=np.mean(P > .95), p_shift=(1 + np.sum(R <= rh)) / (1 + len(R)),
+                    p_shift_pos=(1 + np.sum(R >= rh)) / (1 + len(R)))
     med = np.median(lick[use])
     with np.errstate(all="ignore"):
         ma, mb = np.nanmean(Ya[use][lick[use] > med], 0), np.nanmean(Yb[use][lick[use] > med], 0)
@@ -323,12 +362,12 @@ def coupled(pair, claim, step=0, smooth_ramp=4, smooth_dec=1, n_boot=1000, twofo
     return dict(day=a.day, mouse=a.mouse, units_alm=pa["nu"], units_str=pb["nu"], dec_alm=dec[0], dec_str=dec[1], r_dec=obs,
                 shuf_lo=np.quantile(shuf, .025), shuf_hi=np.quantile(shuf, .975), p_dec=np.mean(boot - shuf <= 0),
                 r_slope=rs, p_slope=np.mean(bs <= 0), r_hist=rh, p_hist=np.mean(bh >= 0), r_hist_alm=rha, p_hist_alm=np.mean(bha >= 0),
-                n=ns, t75_alm=t75[0], t75_str=t75[1], t75_all_alm=t75all[0], t75_all_str=t75all[1], t75_trial_alm=np.nanmedian(ta), t75_trial_str=np.nanmedian(tb))
+                n=ns, t75_alm=t75[0], t75_str=t75[1], t75_all_alm=t75all[0], t75_all_str=t75all[1], t75_trial_alm=np.nanmedian(ta), t75_trial_str=np.nanmedian(tb), **null)
 
 
 # --- vector fields in the ramp-middle plane ----------------------------------------------------
 
-def vector_angles(r, onset=0.6, size=0.5, min_points=1, sham=None, backwards=False):
+def vector_angles(r, onset=0.6, size=0.5, min_points=1, sham=None, backwards=False, fade=None):
     """Extended Data Fig. 11, one session: angles (degrees) between control and inhibition vectors, and
     between the inhibition vector and the direction to zero, for each spatial bin with both vectors.
     The control field needs 30 points or more (Methods, Single-session analyses, paragraph 4: "if the spatial
@@ -337,11 +376,11 @@ def vector_angles(r, onset=0.6, size=0.5, min_points=1, sham=None, backwards=Fal
     sham: a generator; control trials without inhibition then stand in for the inhibited ones, as many as there
     are, which shows the angle that noise alone gives where nothing is changed. backwards: the steps of the
     stand-in trials are then taken in reverse order of time, a perfect rewind that the measure should put near
-    180 degrees."""
+    180 degrees. fade: the stand-in trials are the ones faded towards zero with this (time constant, floor) (faded_plane)."""
     pc, ps = r["plane_c"], r["plane_s"]
     if sham is not None:
         q = sham.permutation(np.flatnonzero(np.isfinite(pc[:, at(onset + 0.05)]).all(1)))[:len(ps)]
-        ps, pc = pc[q], np.delete(pc, q, 0)
+        ps, pc = (pc if fade is None else r["plane_f"][fade])[q], np.delete(pc, q, 0)
     def field(P, k0, k1):
         a, b = P[:, k0:k1], P[:, k0 + 1:k1 + 1]
         m = np.isfinite(a).all(2) & np.isfinite(b).all(2)

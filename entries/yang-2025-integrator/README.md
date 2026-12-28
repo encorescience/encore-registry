@@ -28,7 +28,7 @@ and the striatum of 48 mice that time their licks, with ALM silencing and D1-SPN
 | Most striatal units fall silent with the ALM | Reproduced |
 | ALM activity returns to where it was | Partially reproduced, depends on the seed |
 | Decoding of lick time is lost and comes back | Partially reproduced |
-| The striatum decays but keeps its trial order | Partially reproduced, on an assumption |
+| The striatum decays but keeps its trial order | Partially reproduced, on an assumption, depends on the seed |
 | D1-SPN inhibition delays licks by more than its duration | Reproduced, on an assumption |
 | One side has about half the effect of two | Reproduced, on an assumption |
 | How many units D1-SPN inhibition reaches | Not reproduced |
@@ -47,22 +47,25 @@ and the striatum of 48 mice that time their licks, with ALM silencing and D1-SPN
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 "On an assumption" marks a result that rests on a choice the paper leaves open. The notebook shows it under the other readings
-too. "Depends on the seed" marks a result that is not the same under all five random seeds.
+too. "Depends on the seed" marks a result that is not the same under all five random seeds, or, for the
+striatum during ALM silencing, one of whose parts is not.
 
 Checks made on the data: the counts of files, mice, units and trials; the ranges of lick times, delays, spike widths and rates;
 Rewarded against lick time and delay; that spikes and trial table share trials and the cue's time, per file (not established in 7
-of the 261 files, five of them with at most one unit); the time of the light from the drop of the ALM rate, or of the striatal
-projection neurons' rate with D1-SPN inhibition; spike trains and lick
+of the 261 files, five of them with at most one unit); the time of the light from the drop of the ALM rate, from the
+striatal projection neurons' rate with unilateral D1-SPN inhibition, and from the change of the ALM rate with bilateral D1-SPN
+inhibition; spike trains and lick
 times present in more than one file; and that the two files of a day hold the same lick times. The problems found are in the
 notebook under "What is wrong or missing in the files". Two to know before using the files: on 16 days the ALM file also holds
 the units of the striatal file, labelled as cortex; and the files hold
-more units than the paper used, without a flag. Leaving out units with violated inter-spike intervals, as the paper's methods do,
-brings the numbers near the paper's.
+more units than the paper used, without a flag. Leaving out units with violated inter-spike intervals
+brings the numbers near the paper's. That rule is assumed to be the paper's: its methods cite another work for the quality metrics,
+and the rule is that work's.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/yang-2025-integrator-02.yaml`](../../attempts/yang-2025-integrator-02.yaml).
 
-- `reproduce_yang_2025_integrator.ipynb`: the analysis. It streams all 261 files and takes about 35 minutes.
+- `reproduce_yang_2025_integrator.ipynb`: the analysis. It streams all 261 files and takes 40 to 50 minutes.
 - `timer_io.py`: loading and unit selection. `timer_behaviour.py`: lick times and the hierarchical bootstrap. `timer_cells.py`:
   single-cell measures. `timer_pop.py`: pooled population modes. `timer_single.py`: single-session decoding and modes.
   `timer_models.py`: the timer and network models.
