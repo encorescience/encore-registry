@@ -18,22 +18,22 @@ single fibers. The findings whose data are only in the paper's Zenodo deposit
 | The tone evokes increases in the tail and decreases in front (Figure 4F) | Reproduced |
 | Tone decreases are more lateral and ventral (Figure 4F) | Partially reproduced |
 | The patterns are consistent across mice (Figure S4A, C) | Partially reproduced |
-| The patterns do not depend on movement (Figure S4) | Partially reproduced |
-| No pattern under 415 nm (Figure S5E to H) | Not reproduced |
+| The patterns do not depend on movement (Figure S4) | Partially reproduced; would be reproduced with the mean before each stimulus taken off, a variant |
+| No pattern under 415 nm (Figure S5E to H) | Not reproduced; the light is close to the threshold, and the paper's own estimates would give partially reproduced |
 | Response latencies (Figure 5A, B) | Partially reproduced |
 | Latency to light is shorter in front (Figure 5G) | Reproduced |
 | Latency to the tone is shorter in the back (Figure 5H) | Reproduced |
 | The latency gradients in single mice (Figure S6C, D) | Reproduced |
 | Counts of stimulated and responding sites (Figure 6) | Partially reproduced |
 | Evoked release falls with distance (Figure 6G, H) | Reproduced |
-| Release spreads further dorsally (Figure 6G) | Partially reproduced |
+| Release spreads further dorsally (Figure 6G) | Partially reproduced; would be reproduced without three fibers that the paper's code leaves out |
 | No response in tdTomato mice (Figure 6G) | Reproduced |
 | Photoswitching only at the stimulated site (Figure S7A) | Reproduced |
 | No loss of neurons around the fibers (Figure S1) | Reproduced by the paper's test, which cannot find a reduction |
 | Targeting errors vary between mice and fibers (Figure S3) | Reproduced |
 | Signals in freely moving mice (Figure 3) | Partially reproduced, on an assumption; the calcium part has no public data |
 | Ventral, not dorsal, stimulation moves the jaw (Figure 7D) | Reproduced |
-| One ventral fiber per mouse moves the jaw (Figure 7E, F) | Partially reproduced (two of three mice; the third has p = 0.0105) |
+| One ventral fiber per mouse moves the jaw (Figure 7E, F) | Partially reproduced (two of three mice; the third has p = 0.0105 where the limit is 0.01) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -43,7 +43,7 @@ Four claims (Figures 1D, S2D, S2F and S3B) were amended by a reader in answer to
 not in the deposit and were read from the figure.
 
 After the first verification round the outcome for Figure 7E changed from reproduced to partially reproduced, because the first p of one fiber (0.0096) was off by chance.
-The difference between dorsal and ventral spread (Figure 6G) is significant only without three fibers that the paper's code leaves out.
+The second round agreed with every outcome. It led to clearer statements of what the outcomes for Figures S4, S5 and 7E depend on.
 
 Checks made on the files: counts of mice, sessions, fibers and events; the clock of imaging and behaviour, frame by frame; the ranges of
 DF/F, positions and speed; duplicated recordings; whether fluorescence follows the light at its stated times; and the fiber
@@ -53,8 +53,8 @@ paper's method.
 
 - `reproduce_vu_2024.ipynb`: the claims on the dandiset. About 10 minutes.
 - `zenodo_vu_2024.ipynb`: the dandiset against the paper's published results, and the claims on histology, targeting
-  errors and freely moving mice. About 7 minutes.
-- `jaw_vu_2024.ipynb`: the claims on jaw movements. About 25 minutes, nearly all of it reading from Zenodo.
+  errors and freely moving mice. About 5 minutes.
+- `jaw_vu_2024.ipynb`: the claims on jaw movements. About 5 minutes, most of it reading from Zenodo.
 - `microfiber.py`: loading of the dandiset, the GLM of the salient stimuli with its null, latencies, and stimulation responses.
 - `zenodo.py`: reads single files, and MATLAB tables, out of the archives of the Zenodo deposit.
 - `jaw.py`: the jaw measures of the paper's code.

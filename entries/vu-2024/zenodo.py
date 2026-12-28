@@ -5,6 +5,7 @@ The deposit is the paper's own (key resources table: doi:10.5281/zenodo.10272874
 the claims whose data the dandiset does not hold, and for the claim that links the two.
 """
 
+import http.client
 import io
 import struct
 import time
@@ -36,7 +37,7 @@ def _range(archive, first, last, tries=8):
             if r.status == 206 and len(data) == last - first + 1:
                 return data
             problem = f"status {r.status}, {len(data)} bytes"
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:      # the second when the connection drops during a read
             problem = repr(e)
         time.sleep(3 * (k + 1))
     raise IOError(f"{archive} {first}-{last}: {problem}")
