@@ -1,0 +1,1153 @@
+schema_version: 3
+id: howard-2022-01
+datasets:
+  - archive: dandi
+    id: "000292"
+    version: 0.220708.1652
+    doi: 10.48324/dandi.000292/0.220708.1652
+    relation: primary
+  - archive: dandi
+    id: "000293"
+    version: 0.220708.1652
+    doi: 10.48324/dandi.000293/0.220708.1652
+    relation: primary
+paper: doi:10.1093/gigascience/giac108
+date: 2026-12-25
+entry: howard-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51702921789
+inputs:
+  - what: The paper's per-recording metadata table (data/processed/meta/metadata.csv), its map of recordings
+      to patient numbers (notebook 01), and the settings and stimulus rule of its code (notebooks 06 to
+      09, utils.py, plots.R). For checks, the rig sheets of 2018 (gain, offset and resting potential), the
+      lists of surgeries of 2018 and 2019, and the demographics of the lab's earlier table (data/raw).
+    source: https://github.com/derekhoward/nwb_conversion at commit 4d96fd5fc31438c5110c0521b53012f1e7d6c6e6
+  - what: The list of recordings the paper's code analyses with a floor of -500 pA, and their stimulus
+      times (output_files/cell_final_raw_meta_df.csv).
+    source: https://github.com/stripathy/valiante_lab_abf_process at commit aff2e23987bb657bae78d43fbc090c49b8ea3feb
+  - what: Records of the eight reconstructions NMO_159989 to NMO_159995 and NMO_194161, read through the
+      API on 2026-12-25; the service has no versions.
+    source: https://neuromorpho.org
+outcomes:
+  - claim: metadata-table-link
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:metadata-table-link
+    notes: All 132 files match exactly one row when "_", "." and "-" are treated alike; 44 match as the
+      table writes dandi_id. Age and sex agree in 121 of 121 human files and the solution in 132 of 132.
+      The recomputed maximum baseline drift is within 1 mV of the table in 125 of 132 files and within 0.1
+      mV in 122; the other seven are all recordings of 2018. Their measured current is about as noisy as
+      in the other files of that year (median SD 0.40 against 0.38 pA), and the cause was not established.
+      The nine table rows without a file are all marked as failing quality control. The layer typed in the
+      file comments (5 or not) agrees with the table in 85 of 87 files that state one. The thresholds were
+      written after the files had been joined to the table. The drift agreement (94.7%) passes the 90% of
+      the criterion and would miss 95%.
+  - claim: human-cells-subjects
+    outcome: partially_reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:human-cells-subjects
+    notes: Without the three deposited recordings that fail the paper's quality control there are 118
+      files and 35 patient ids (17 M, 18 F), the paper's numbers. As deposited there are 121 files and 36
+      patient ids (18 M, 18 F). The typed cell numbers show four cells recorded twice, so the 118 files
+      are at most 114 distinct cells, within 10% of 118. Sixteen files have no typed number, in the
+      comment or the rig sheet, so more repeats could be hidden; it would take eight more to leave the
+      10%. The outcome counts subjects by patient id, the first part of subject_id. The other reading is
+      people. The paper's code gives 15 of the 23 files under five dated ids the patient number of another
+      id, the typed cell numbers never decrease in time across the two ids of each pair, and the lab's
+      list of surgeries has one patient on each of the five recording days, which makes 30 people (31 with
+      all files); then neither the cells nor the subjects match. The merge is an inference. Two of the
+      pairs disagree on age, one of them also on sex, and a shared day alone proves nothing, as 1808 and
+      1809 share one and were two surgeries. The full subject_id is different in every file, so the
+      archive's own ids give 121 subjects. The archive's summary says 201, which the notebook does not
+      explain.
+    measured:
+      - 114
+      - 35
+      - 17
+      - 18
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Assumption. Subjects are counted by the patient id inside subject_id, which the paper's table
+        calls subject_id and its plots.R and notebook 08 count, although five people have two. Counts
+        under the other readings are shown.
+    assumed: true
+  - claim: mouse-cells-subjects
+    outcome: partially_reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:mouse-cells-subjects
+    notes: The 11 cells, age P21, layer L5, blockers and one putative interneuron (18118024) match.
+      Every file has its own subject id, so the deposit counts 11 mice, not 5, and the paper's table
+      leaves the subject of all 11 blank. The recordings fall on 5 days, which fits 5 mice if one was
+      used a day, but neither the files nor the table say so.
+    measured:
+      - 11
+      - 11
+      - 1
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+  - claim: total-recordings
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:total-recordings
+    notes: 121 human and 11 mouse files. The three beyond the paper's 118 and 11 cells are the three deposited
+      recordings that fail its quality control. Four human cells have two recordings (second files 19128006,
+      19129058, 19129072 and 19320024).
+    measured: 132
+  - claim: table1-human-condition-counts
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:table1-human-condition-counts
+    notes: All twelve counts match for the paper's 118 cells, with subjects counted by patient id. Counted
+      by people, the subjects in aCSF are 18 and not 19, and the outcome would be partially_reproduced.
+      The solution is that of the files and the paper's table. For 11 of the 81 cells in aCSF the paper's
+      own sheet of solutions says synaptic blockers. With the sheet the counts would be 70 and 48 cells,
+      and the claim would not be reproduced. Question for the paper's authors, which solution is right for
+      these 11? With the three quality control failures left in, the totals are 82 and 39 cells.
+    measured:
+      - 81
+      - 19
+      - 27
+      - 14
+      - 40
+      - 37
+      - 16
+      - 14
+      - 5
+      - 18
+      - 1
+      - 3
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Assumption. Subjects are counted by the patient id inside subject_id, which the paper's table
+        calls subject_id and its plots.R and notebook 08 count, although five people have two. Counts
+        by people are shown.
+    assumed: true
+  - claim: fig1-region-sex-counts
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig1-region-sex-counts
+    notes: 103 temporal cells (60 from 17 female ids, 43 from 16 male ids), 8 parietal from one man and 7
+      frontal from one woman; the 15 frontal and parietal cells are all L5 in standard aCSF. Counted by
+      people, the 33 temporal subjects are 28, and the outcome would be partially_reproduced.
+    measured:
+      - 103
+      - 60
+      - 43
+      - 8
+      - 7
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Assumption. Subjects are counted by the patient id inside subject_id, which the paper's table
+        calls subject_id and its plots.R and notebook 08 count, although five people have two. Counts
+        by people are shown.
+    assumed: true
+  - claim: human-age-distribution
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:human-age-distribution
+    notes: One age per patient id, 36 ids as deposited. The paper's 35 ids give a mean of 40.51 and SD of
+      12.03; one age per person, with the five pairs of ids joined, 40.30 and 12.25; one age per cell
+      39.68 and 11.94.
+    measured:
+      - 40.22
+      - 11.98
+      - 21
+      - 59
+  - claim: morphologies-neuromorpho
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:morphologies-neuromorpho
+    notes: Reading b (notebook 01, NMO_194161 for 19320017) has all seven identifiers resolving to human
+      cortical neurons and all seven recordings in 000293. Reading a (notebook 08, NMO_159992 for
+      19122043) has six of seven recordings, as 19122043 is not deposited. By layer, solution and sex
+      the seven of reading b fall as Figure 1 places them. For 2019_11_28_0010 NeuroMorpho.org gives a
+      woman of 42 and right cortex, the deposit a man of 57 and left cortex. For 19320017 it gives the
+      left side and the deposit the right.
+    measured: 7
+    deviations:
+      - The paper does not list the seven cells, and its code gives two lists; both readings named by
+        the criterion are run.
+  - claim: qc-baseline-drift
+    outcome: partially_reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:qc-baseline-drift
+    notes: 2 of 132 recordings (1.5%) exceed 10 mV, 18o22010 (13.3 mV) and 2016_02_04_0015 (10.2 mV).
+      The paper's table marks both and also 18129009 (10.07 mV there, 3.05 here) as failures. With the
+      baseline over 0.05 s, 2 of the 112 recordings with that much time before the step exceed it
+      (2016_02_04_0015, 2016_02_04_0029). The exclusion of 18129009 from the 118 cells rests on the
+      table alone, as the drift recomputed here would not exclude it. With it kept, no outcome of
+      Figures 3 and 4 changes.
+    deviations:
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The 0.05 s variant leaves out 20 recordings whose step starts about 0.037 s into the sweep.
+  - claim: stimulus-durations
+    outcome: not_reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:stimulus-durations
+    notes: All 132 recordings have steps of both signs, but 23 have steps of 1.2 s (1.200 or 1.224), so
+      109 of 132 (82.6%) are within 540 to 1,100 ms, below the 90% of the criterion; among the paper's 129
+      cells 82.9%. The 23 are from five subjects of 2015 and 2016. The outcome depends on their stored
+      sampling rates (9,803 and 10,000 Hz). At twice the rate the steps would last 600 or 612 ms and the
+      claim would be reproduced. Mains power at 60, 180 and 300 Hz exceeds that at 30, 90 and 150 Hz,
+      where a halved rate would put it, in 23 of the 23 files, weakly in some of 2016-02-04. The lab's
+      table has the same rates and durations, but was read from the same ABF files, so it confirms the
+      conversion and not the true rate. Interference with even harmonics only could still imitate the
+      stored rate. The step has the same number of samples in all 39 files of 2015 and 2016, at four
+      sampling rates.
+  - claim: fig2-example-traces
+    outcome: not_reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig2-example-traces
+    notes: All three cells are L5 with the stated species and solution, get -300 pA without spikes and
+      spike repeatedly at 400 pA (17, 19 and 21 spikes). Only the mouse cell first spikes at 100 pA. Both
+      human cells have no spike at 100 pA and a rheobase of 150 pA, so every part holds in one of three.
+      Notebook 09 draws the current of the mouse recording only. One human cell (19o10010) also has a 450
+      pA step. The paper's sheet of solutions gives synaptic blockers for the human cell deposited as aCSF
+      (2019_11_26_0094).
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+  - claim: fig3a-blockers-raise-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig3a-blockers-raise-input-resistance
+    notes: 208 (SD 106, n 18) against 80.9 MOhm (SD 36.6, n 40), t(18.8) = 4.94, p = 9.31e-05; Wilcoxon p
+      = 4.0e-07. The current floor is fully confounded with the solution. Under F1 every blocker cell has
+      the -100 pA floor and every aCSF cell the -500 pA floor. With one floor the difference of 127 MOhm
+      falls to 78 (208 against 130, F2, p = 0.0088) or 72 (153 against 81, F3, p = 0.0082), and one mean
+      is then outside tolerance. The baseline interval of F2 and F3 changes no mean by more than 0.5 MOhm.
+      One mean per subject gives p = 0.015. Seven of the 40 aCSF cells have blockers in the paper's own
+      sheet. With the sheet's solutions the means are 172 and 81.0 MOhm, p = 0.0004, and the first is
+      outside tolerance, which would be partially_reproduced.
+    measured:
+      - 208.0
+      - 80.91
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of F2 and F3, and the paper fixes it only
+        with the code's floors (notebook 07). They keep the interval of the recording's group; both
+        intervals for all recordings are shown as variants, and no outcome changes.
+  - claim: fig3c-blockers-no-effect-ap-width
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig3c-blockers-no-effect-ap-width
+    notes: 2.25 against 1.98 ms, difference 0.27 (95% CI -0.22 to 0.77), t(28.1) = 1.14, p = 0.265.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig3e-blockers-no-effect-rate
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig3e-blockers-no-effect-rate
+    notes: 15.5 against 14.8 Hz, difference 0.70 (95% CI -4.7 to 6.1), t(40.4) = 0.259, p = 0.797.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig3b-species-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig3b-species-input-resistance
+    notes: Human 208 against mouse 345 MOhm, difference -137 (95% CI -364 to 89), t(11.3) = -1.33, p =
+      0.210; F2 is the same and F3 gives p = 0.17. The result depends on the four 2018 mouse recordings
+      whose voltage scale is twice too large (485 to 944 MOhm). Without them the direction reverses and
+      the human cells are higher, 208 against 119 MOhm, p = 0.004. With their scale corrected from the
+      offset and resting potential typed at the rig, the means are 208 and 210 MOhm, p = 0.96, so no
+      difference is found with all 11 mice.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of F2 and F3, and the paper fixes it only
+        with the code's floors (notebook 07). They keep the interval of the recording's group; both
+        intervals for all recordings are shown as variants, and no outcome changes.
+  - claim: fig3f-species-rate
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig3f-species-rate
+    notes: Human 15.5 against mouse 15.7 Hz, difference -0.20 (95% CI -6.2 to 5.7), t(25.4) = -0.071,
+      p = 0.944.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig3d-species-ap-width
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig3d-species-ap-width
+    notes: 2.25 (SD 0.89, n 18) against 1.55 ms (SD 0.78, n 11), t(23.4) = 2.23, p = 0.0355. Without the
+      four mis-scaled mouse recordings 2.25 against 1.12 ms, p = 8.3e-05. One mean per subject (7 people,
+      5 recording days) gives a difference of 0.50 ms, p = 0.33.
+    measured:
+      - 2.25
+      - 1.545
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig4a-nmdg-raises-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig4a-nmdg-raises-input-resistance
+    notes: 266 (SD 108, n 12) against 179.5 MOhm (SD 75.1, n 25), t(16.3) = 2.50, p = 0.0235; Wilcoxon p =
+      0.011. F2 is the same; F3 gives 235 against 117, p = 0.0067, with both means outside tolerance. One
+      mean per subject gives p = 0.068. The cutting solution is confounded with layer (10 of 12 NMDG cells
+      and 4 of 25 sucrose cells are L23) and with the recording period (all NMDG cells are from 2018, 23
+      of 25 sucrose cells from 2019). L23 cells alone give 240 against 144 MOhm, p = 0.069. The voltage
+      gain of the 2018 recordings was chosen by the authors' code to match the resting potential and the
+      current gain was set by eye. The human ones show no sign of the scale error of the four mouse files
+      (baselines within 10 mV of the typed resting potential, spikes of 38 to 98 mV), but the current
+      scale cannot be checked. With the solutions of the paper's sheet 11 cells join the sucrose group,
+      whose mean is then 148 MOhm, outside tolerance (p = 0.0034), which would be partially_reproduced.
+      Without the two cells whose own recordings have conflicting solutions the means are 266 and 187
+      MOhm, p = 0.037.
+    measured:
+      - 266.0
+      - 179.5
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of F2 and F3, and the paper fixes it only
+        with the code's floors (notebook 07). They keep the interval of the recording's group; both
+        intervals for all recordings are shown as variants, and no outcome changes.
+  - claim: fig4b-cutting-solution-sag
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig4b-cutting-solution-sag
+    notes: 0.096 against 0.089, difference 0.007 (95% CI -0.039 to 0.053), t(13.4) = 0.322, p = 0.752.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig4c-example-hyperpolarization
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig4c-example-hyperpolarization
+    notes: Both cells are L23 with blockers and the stated cutting solutions. First steps -219.5 and
+      -239.5 pA (9.1% apart relative to the smaller), deflections 71.3 mV (NMDG) and 41.3 mV (sucrose).
+      The NMDG cell, 18320021, is labelled a putative interneuron in the paper's table. The NMDG cell
+      settles near -152 mV, its first spike is 38 mV high, and its stored baseline is 10 mV below the
+      typed resting potential. Both recordings are from 2018, whose gains were inferred by the authors.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+  - claim: fig5a-lobe-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig5a-lobe-input-resistance
+    notes: Kruskal-Wallis chi2 = 2.78, df = 2, p = 0.249; medians 69.6 (frontal, 7 cells), 59.0 (parietal,
+      8) and 71.8 MOhm (temporal, 66). F2 p = 0.47, F3 p = 0.25. Frontal and parietal cells are from one
+      person each.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of F2 and F3, and the paper fixes it only
+        with the code's floors (notebook 07). They keep the interval of the recording's group; both
+        intervals for all recordings are shown as variants, and no outcome changes.
+  - claim: fig5c-lobe-sag
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig5c-lobe-sag
+    notes: Kruskal-Wallis chi2 = 3.50, df = 2, p = 0.174; medians 0.156, 0.118 and 0.099.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig5b-sex-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig5b-sex-input-resistance
+    notes: Male 71.9 against female 83.1 MOhm, t(69.3) = -1.33, p = 0.189 (paper 1.38, 0.172). F3 p =
+      0.21; F2 gives a difference of 27 MOhm, p = 0.044. The filter of plots.R removes no cell, as none
+      of the 81 is labelled epileptogenic. Patient X2019.01.28 is male in the files, and the same
+      patient's other id, 1902, is female. The absence of a difference therefore depends on the floor.
+      With X2019.01.28 taken as female, p = 0.41.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of F2 and F3, and the paper fixes it only
+        with the code's floors (notebook 07). They keep the interval of the recording's group; both
+        intervals for all recordings are shown as variants, and no outcome changes.
+  - claim: fig5d-sex-sag
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig5d-sex-sag
+    notes: 0.111 against 0.112, t(70.7) = -0.062, p = 0.951. The filter of plots.R removes no cell. With
+      patient X2019.01.28 taken as female, p = 0.82.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: epileptogenic-tissue-by-lobe
+    outcome: not_reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:epileptogenic-tissue-by-lobe
+    notes: In the paper's metadata is_epileptogenic is False for all 7 frontal and 8 parietal cells, so
+      the claim fails under either reading. The one labelled cell, 1908-19320022, is temporal and
+      recorded with blockers. The label is set in notebook 01 from a typed list of recordings and a
+      typed list of patients, and neither names the frontal or parietal patient of the deposit or their
+      recordings, so the label may be missing and not negative. The data cannot say where the tissue lay
+      relative to the focus. Question for the paper's authors, is is_epileptogenic missing for the
+      frontal and parietal cells?
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+  - claim: fig6-age-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig6-age-input-resistance
+    notes: 81 cells, log10 input resistance, R = -0.011, p = 0.92 (paper -0.0048, 0.97). Untransformed
+      R = 0.041, p = 0.72; L5 cells alone (40) R = 0.21, p = 0.20.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of the variants F2 and F3. They keep the
+        interval of the recording's group.
+  - claim: fig6-seizure-duration-input-resistance
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig6-seizure-duration-input-resistance
+    notes: 81 cells, log10 input resistance, R = -0.017, p = 0.88 (paper -0.019, 0.86). L5 cells alone
+      R = 0.15, p = 0.35. No cell lacks a duration.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+      - The claims file does not set the baseline interval of the variants F2 and F3. They keep the
+        interval of the recording's group.
+  - claim: fig6-age-sag
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig6-age-sag
+    notes: 81 cells, R = 0.13, p = 0.24, as printed. For the 40 L5 cells the legend names, R = 0.33, p
+      = 0.037.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+  - claim: fig6-seizure-duration-sag
+    outcome: reproduced
+    notebook: reproduce_howard_2022.ipynb
+    output: claim:fig6-seizure-duration-sag
+    notes: 81 cells, R = 0.11, p = 0.35, as printed. For the 40 L5 cells the legend names, R = 0.31, p
+      = 0.048.
+    deviations:
+      - Labels come from the paper's metadata table (metadata-table-link), as the files do not hold them.
+      - The three deposited recordings that the paper's table marks QC_pass False are left out (Methods,
+        Quality control of contributed neuron recordings, paragraph 1, "were not included in the final
+        contributed dataset").
+      - Stimulus onset and offset are recomputed from the deposited current with the rule of the paper's
+        utils.get_stim_info, as the table of times the paper's notebook 07 reads is not in its repository.
+        Onset at half the largest step is shown as a variant.
+findings:
+  - kind: metadata_error
+    statement: The subject_id of a human file is the patient's id with the recording's name added
+      (1902-19128006), so each of the 121 files is a separate subject in the archive. The patient can be
+      read only from the first part of the id. The archive's summary counts 201 subjects, which is neither
+      the files nor the patients.
+    severity: major
+    datasets: &id001
+      - "000293"
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-one-patient-two-ids
+  - kind: metadata_error
+    statement: Five patients are deposited under two patient ids each (1902 and X2019.01.28, 1903 and
+      X2019.01.29, 1908 and X2019.03.20, 1913 and X2019.11.26, 1914 and X2019.11.28). That they are one
+      person each is an inference, as no field says so. The paper's own code gives 15 of the 23 files
+      under the dated ids the patient number of the other id, the two ids were recorded on the same day,
+      the cell numbers typed at the rig never decrease in time across them, and the lab's list of
+      surgeries has one patient on each of those days. The 36 ids are then 31 people. The demographics of
+      a pair can disagree; 1902 is a woman of 29 and X2019.01.28 a man of 39, and 1914 is 57 and
+      X2019.11.28 is 55. The sex, age and years of seizures of X2019.01.28 are those of another patient in
+      the lab's list, 1906.
+    severity: critical
+    datasets: *id001
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-one-patient-two-ids
+  - kind: metadata_error
+    statement: Four cells are deposited twice, each time under two different patient ids, from recordings
+      2 to 5 minutes apart with the same typed cell number (19128003 and 19128006, 19129057 and 19129058,
+      19129069 and 19129072, 19320022 and 19320024). Three of the pairs have the same typed comment, down
+      to the resting potential. The pair 19128003 and 19128006 is the least certain, as the typed resting
+      potentials differ (-62 and -65.4 mV). No field marks the second file as the same cell; only the
+      typed comment does. Labels conflict within two pairs. 19320022 is L23 with blockers and 19320024,
+      3.4 minutes later, L3C in aCSF; 19128003 is in aCSF and 19128006, 4.8 minutes later, in blockers.
+    severity: critical
+    datasets: *id001
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-one-cell-two-subjects
+  - kind: metadata_error
+    statement: Four mouse recordings of 2018 (18118024, 18130014, 18208024, 2018-02-08-0001) have a
+      voltage scale twice too large. Their first rheobase spikes are 147 to 181 mV high and peak at +113
+      to +163 mV, against 38 to 103 mV in the other 128 files, and their input resistance is 485 to 944
+      MOhm. The offset typed at the rig has the opposite sign to that of the human recordings of the
+      year. With half the gain and that sign reversed, the baselines fall within 2.3 mV of the typed
+      resting potentials, the spikes are 73 to 90 mV and the input resistance 242 to 472 MOhm. The files
+      do not give the gain.
+    severity: major
+    datasets: &id002
+      - "000292"
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-mouse-voltage-scale
+  - kind: identifier_missing
+    statement: Every mouse file has its own subject id, the recording's name, so the 11 cells cannot be
+      assigned to the 5 mice the paper reports. The recordings fall on 5 days.
+    severity: major
+    datasets: *id002
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-mouse-ids
+  - kind: metadata_insufficient
+    statement: Cortical layer, resection location, cutting solution, seizure duration and the interneuron
+      and epileptogenic labels, which the paper's comparisons use, are not in the files as fields. Some
+      files name the layer in a typed comment. The labels are in a table in the paper's GitHub repository,
+      which neither dandiset links to, nor does either link to the paper.
+    severity: major
+    datasets:
+      - "000292"
+      - "000293"
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-labels-not-in-files
+  - kind: other
+    statement: Three human recordings that fail the paper's quality control (18129009, 18o22010,
+      2016-02-04-0015) are deposited, where the paper says such recordings were not included. Nothing in
+      the files marks them. They are why the dandiset has 121 files for the paper's 118 cells.
+    about: data
+    severity: minor
+    datasets: *id001
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-qc-failures-deposited
+  - kind: metadata_error
+    statement: In the 37 files that name Clampex 10.6 as recording software the voltage has unit volts and
+      a conversion of 1e-12, and the current, in pA, is a VoltageClampStimulusSeries in volts with a
+      conversion of 1e-3. The stored numbers are mV and pA in every file.
+    severity: minor
+    datasets:
+      - "000292"
+      - "000293"
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-units
+  - kind: other
+    statement: 94 of 132 files are sampled at 9.8 to 16.7 kHz, where the Methods state 20 kHz, and 23
+      human recordings of 2015 and 2016 have current steps of 1.2 s, where the paper gives 600 to 1,000
+      ms. The mains frequency and its harmonics support the stored rates of the 23, weakly in some. For
+      seven recordings of 2018 the mains check does not settle the rate.
+    about: data
+    severity: minor
+    datasets:
+      - "000292"
+      - "000293"
+    notebook: reproduce_howard_2022.ipynb
+    output: sanity
+  - kind: methods_unavailable
+    statement: The Methods do not give the current floor for input resistance, and the code uses -500
+      pA for the recordings of the lab's earlier table and -100 pA for the others. All 40 L5 cells in
+      aCSF had the first and all 18 with blockers the second, so Figure 3A compares groups measured differently.
+      With one floor for all, the difference is 208 against 130 or 153 against 81 MOhm. Question for the
+      authors, was this intended, and which floor should a user take?
+  - kind: methods_unavailable
+    statement: The legend of Figure 6 says L5 neurons in standard aCSF, while the printed R and p match
+      all 81 cells with layers pooled. For the 40 L5 cells alone, sag correlates with age (R = 0.33, p
+      = 0.037) and seizure duration (R = 0.31, p = 0.048). Question for the authors, which cells were
+      meant?
+  - kind: paper_inconsistency
+    statement: The Results say all frontal and parietal cells came from tissue near the epileptogenic
+      focus, and the Methods say this is annotated in the metadata, but the paper's metadata table
+      labels none of the 15 cells. Notebook 01 sets the label from two typed lists that do not name
+      these patients or recordings. The committed plots.R drops labelled cells before the test of Figure
+      5.
+  - kind: paper_inconsistency
+    statement: Figure 2 shows a rheobase of 100 pA for three neurons, and its legend says the steps were
+      applied to each. The two human cells do not spike at 100 pA and have a rheobase of 150 pA; the drawn
+      current is the mouse recording's.
+  - kind: other
+    statement: The paper's metadata table disagrees with other sources in single cells. 15o08022 has the
+      typed comment "interneuron, small size" and is not labelled a putative interneuron; 19129004 and
+      19320030 are L5 in their comments and L3C and L23 in the table; and NeuroMorpho.org gives
+      NMO_159991, paired with 2019_11_28_0010, a different age, sex and hemisphere, and NMO_194161,
+      paired with 19320017, the other hemisphere.
+    about: paper
+  - kind: metadata_insufficient
+    statement: The voltage and current scales of the 20 recordings of 2018 (16 human, 4 mouse) were
+      inferred by the authors, and nothing in the files says so. Their code chose the voltage gain so
+      that the first sample matches the resting potential typed at the rig, and set the current gain to
+      400 "after visual QC". All 13 human NMDG recordings are among them, so input resistance compared
+      between cutting solutions rests on the inferred scales. The human recordings show no sign of a
+      wrong voltage scale; the current scale cannot be checked from the files.
+    severity: major
+    datasets:
+      - "000292"
+      - "000293"
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-2018-scales-inferred
+  - kind: metadata_error
+    statement: For 11 human recordings of 2019 the solution in the files (aCSF) contradicts the paper's
+      own sheet of solutions, which says synaptic blockers (19128061, 19128068, 19320001, 19320017, 19320025,
+      19320030, 19320041, 2019_11_26_0094, 2019_11_26_0110, 2019_11_28_0079, 2019_11_28_0119). Notebook
+      01 gives aCSF to every recording of the lab's earlier table and reads the sheet only for the others.
+      On the four days concerned every file the sheet lists has blockers, while the deposit mixes the two
+      solutions. Nothing in the files settles which is right. With the sheet's labels the means of 3A
+      and 4A move out of tolerance and Table 1 changes to 70 and 48 cells; no test changes side of 0.05.
+      Question for the authors, which solution was used?
+    severity: major
+    datasets: *id001
+    notebook: reproduce_howard_2022.ipynb
+    output: finding-solution-labels-conflict
+verifications:
+  - date: '2026-12-25'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: 'Round 1. The executed notebook with the conclusion cells and the summary removed, the
+      helper module and the claims file, with the paper''s text. The verifier tested mains_peak,
+      code_window and welch on synthetic data, and checked file counts and session dates in the archive.
+      It did not open the paper''s repository or run IPFX. Its report is
+      transcripts/howard-2022/verifier-1-report.md, and the cell numbers it quotes are those of the
+      round-1 notebook. Two of its points belong to no single claim. For the fidelity to the paper''s
+      code, the notebook now prints the source lines it follows, the IPFX version, and the features,
+      sweeps and rheobase of every recording. For problem 11, code_window now stops on a last sweep
+      without a step, and no file has one.'
+    results:
+      - claim: metadata-table-link
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 8: 132/132 files match one row. Age and sex agree 121/121 and solution 132/132.
+          Drift is within 1 mV for 125/132 (94.7%, threshold 90%). (Problem 10) The thresholds of the
+          link claim were written after the author had joined the files to the table, as the file
+          discloses. The drift result passes a 90% threshold but would miss 95%.'
+        response: 'No change of outcome. The conclusion and the notes now say that the thresholds were
+          written after the join and that the drift agreement would miss 95%.'
+      - claim: human-cells-subjects
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'The deposit holds 121 files and 36 patient ids. Dropping the 3 QC failures gives 118
+          files and 35 ids (17 M, 18 F), but 114 distinct cells (cell 20), within 10% of 118. If the
+          five double-id pairs are merged there are 30 people, and neither count matches. (Problem 2)
+          The merge is an inference. Patients 1808 and 1809 also share a day (2018-03-20) with different
+          age and sex, so a shared day alone is not proof. The conclusion should state both counts and
+          the reading used.'
+        response: 'No change of outcome. The conclusion and the notes state both counts, the reading
+          adopted, and that the merge is an inference. Added the lab''s list of surgeries for each
+          shared day. It has one patient on each of the five days and two on 2018-03-20. The sex, age
+          and years of seizures of X2019.01.28 turn out to be those of patient 1906.'
+      - claim: mouse-cells-subjects
+        agrees: false
+        outcome: reproduced
+        reason: 'Cell 22: 11 files, all P21, L5 and blockers, 1 interneuron. Five mice is inferred from
+          5 recording days, which I confirmed from session dates in the archive. The deposit itself has
+          11 subject ids; counting those literally would make this partial.'
+        response: 'Kept partially_reproduced, and the disagreement stands. The criterion counts distinct
+          subjects, and five is reached only by assuming one mouse per recording day, which neither the
+          paper nor the files state. As the verifier says for the patients, a shared day alone is not
+          proof. Printed the table''s subject_id for the mouse rows, as asked, and it is blank for all
+          11, so the table gives no support for five either. The 5 recording days are stated in the
+          conclusion.'
+      - claim: total-recordings
+        agrees: true
+        outcome: reproduced
+        reason: '121 + 11 = 132 (cell 24), confirmed in the archive API.'
+        response: 'No change.'
+      - claim: table1-human-condition-counts
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 26: all 12 numbers match, counting files and patient ids. With merged people the
+          aCSF subjects are 18, not 19.'
+        response: 'No change; the notes already give the 18 people.'
+      - claim: fig1-region-sex-counts
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 28: 60/43/8/7 cells and 17/16/1/1 subjects. All frontal and parietal cells are L5
+          in aCSF.'
+        response: 'No change.'
+      - claim: human-age-distribution
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 30: 40.51 ± 12.03, range 21 to 59, n = 35. The as-deposited 36 ids (40.22 ± 11.98)
+          also pass.'
+        response: 'No change.'
+      - claim: morphologies-neuromorpho
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 32: reading b gives 7/7 human neocortex and 7/7 deposited; reading a gives 6/7
+          deposited. The layer, solution and sex of the seven files under b match Figure 1. (Problem 8)
+          Two reconstructions disagree with the deposited metadata, without comment. The six shared ids
+          are typed in, with no output showing their source.'
+        response: 'No change of outcome. The conclusion names both disagreements (NMO_159991 and
+          NMO_194161). Both lists are now read from the paper''s notebooks 01 and 08 and printed.'
+      - claim: qc-baseline-drift
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 34: 2 of 132 deposited recordings exceed 10 mV (13.29 and 10.22), under the 10%
+          limit. Both are marked as QC failures in the paper''s table. (Problem 9) The table''s drift
+          for 18129009 is 10.07 mV and the recomputed value is 3.05 mV. That recording is excluded only
+          on the table''s label, and the recomputation does not support the exclusion.'
+        response: 'No change of outcome. The text says that the exclusion of 18129009 rests on the table
+          alone. The comparisons of Figures 3 and 4 that this cell would enter are also run with it, and
+          no outcome changes.'
+      - claim: stimulus-durations
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 36: 109/132 (82.6%) are within 540 to 1,100 ms, below the 90% needed for partial.
+          This depends on the stored sampling rates (problem 1). (Problem 1) The sampling-rate check
+          cannot rule out the most relevant error, a rate stored at half its true value. If those rates
+          were halved, stimulus-durations would be reproduced. Only 3 of the 23 have a clear peak. The
+          outcome follows the files as stored, but cell 6 overstates the support for it.'
+        response: 'No change of outcome. Replaced the check by one that can see a halved rate, the power
+          at 60, 180 and 300 Hz against that at 30, 90 and 150 Hz, printed for each of the 23 files. It
+          favours the stored rate in all 23. Added the rates and durations of the lab''s table, read
+          from the original ABF files, which are the same. The conclusion says what the outcome would be
+          at twice the rate, and that the evidence is weak in some files.'
+      - claim: fig2-example-traces
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 38: rheobase is 150 pA in both human cells, with 0 spikes at 100 pA. Only the
+          mouse meets every part (1 of 3; partial needs 2).'
+        response: 'No change.'
+      - claim: fig3a-blockers-raise-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 42: 208 against 80.9 MΩ, t(18.8) = 4.94, p = 9.3e-5. The direction and
+          significance hold under F2 and F3, but one mean leaves tolerance in each. (Problem 6) The
+          current floor is fully confounded with the solution. With a common floor the difference falls
+          from 127 to 72 to 78 MΩ but stays significant. This should be stated beside the result.
+          (Problem 7) F2 and F3 change the floor but keep the baseline interval by group, and the
+          notebook does not state the choice.'
+        response: 'No change of outcome. The conclusion states the confounding and the smaller
+          differences. The choice of interval is stated in the helper and as a deviation, and F2 and F3
+          are also run with each interval for all recordings; no mean moves by more than 0.5 MOhm.'
+      - claim: fig3c-blockers-no-effect-ap-width
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 44: t(28.1) = 1.14, p = 0.265.'
+        response: 'No change. The new sampling-rate check also bears on the widths of the cells with
+          long steps, and supports their stored rates.'
+      - claim: fig3e-blockers-no-effect-rate
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 46: t(40.4) = 0.259, p = 0.797.'
+        response: 'No change.'
+      - claim: fig3b-species-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 48: p = 0.21 (F3: 0.172). This rests on four mis-scaled mice; without them p =
+          0.004, with human higher. (Problem 3) The halving variant (p = 0.96) uses a factor the author
+          assumed, stated as approximate in cell 17. The write-up must carry this caveat.'
+        response: 'No change of outcome. The caveat is in the conclusion, the summary and the notes. The
+          factor is no longer assumed. With half the gain and the sign of the typed offset reversed, the
+          baselines of all four recordings fall within 2.3 mV of the resting potential typed at the rig.
+          IPFX is run on the corrected traces, which gives p = 0.96.'
+      - claim: fig3f-species-rate
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 50: t(25.4) = -0.071, p = 0.944.'
+        response: 'No change.'
+      - claim: fig3d-species-ap-width
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 52: 2.25 against 1.545 ms, p = 0.0355. With one mean per subject p = 0.33.'
+        response: 'No change; the conclusion already gives the result with one mean per subject. The
+          corrected voltage scale leaves the widths as they are.'
+      - claim: fig4a-nmdg-raises-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 55: 266 against 179.5 MΩ, t(16.3) = 2.50, p = 0.0235. F3 puts both means outside
+          tolerance. With one mean per subject p = 0.068. (Problem 4) Human recordings from the same
+          period are not examined for a scale error. A scale error there would undermine fig4a and
+          fig4c, though both criteria are met as written. (Problem 5) Cutting solution is confounded
+          with layer and with recording period. The layer counts are printed without comment.'
+        response: 'No change of outcome. Added a table of the 2018 recordings with spike size, stored
+          baseline against the typed resting potential, and lowest voltage, and the same by year and
+          cutting solution. The human recordings show no sign of the mouse error, but their gains were
+          inferred by the authors, which is now a finding. The conclusion states both confounds and
+          gives L23 cells alone (p = 0.069).'
+      - claim: fig4b-cutting-solution-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 57: p = 0.752.'
+        response: 'No change.'
+      - claim: fig4c-example-hyperpolarization
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 40: both cells are L23 with blockers and the stated cutting solutions. Steps
+          differ by 8.3 to 9.1%. Deflection is 71.3 against 41.3 mV. (Problem 4) The NMDG example
+          18320021 settles near -152 mV, and the lowest stored voltage in any file is -235 mV. Neither
+          is discussed.'
+        response: 'No change of outcome. The conclusion discusses the level near -152 mV, the small
+          spike and the 10 mV between the stored baseline and the typed resting potential. The files
+          below -130 mV are listed; the -235 mV is in one of the four mis-scaled mouse files.'
+      - claim: fig5a-lobe-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 59: χ² = 2.782, p = 0.249. F2 and F3 agree.'
+        response: 'No change; the variants with each baseline interval are added.'
+      - claim: fig5c-lobe-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 61: χ² = 3.499, p = 0.174.'
+        response: 'No change.'
+      - claim: fig5b-sex-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 63: F1 gives t(69.3) = -1.33, p = 0.189. F2 gives p = 0.0438, so the absence
+          depends on the floor.'
+        response: 'No change of outcome. The conclusion says that the absence depends on the floor.
+          Added the test with patient X2019.01.28 taken as female (p = 0.41).'
+      - claim: fig5d-sex-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 65: p = 0.951.'
+        response: 'No change; added the test with patient X2019.01.28 taken as female (p = 0.82).'
+      - claim: epileptogenic-tissue-by-lobe
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 67: 0 of 15 frontal and parietal cells carry the label. The only labelled cell is
+          temporal. (Section C) The raw is_epileptogenic values by lobe would show whether the label is
+          absent or miscoded in the table.'
+        response: 'No change of outcome. Printed the raw values by lobe (False for all 15) and the code
+          that sets the label. It comes from typed lists that do not name the frontal and parietal
+          patients, and the conclusion says so.'
+      - claim: fig6-age-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 69: R = -0.011, p = 0.92 (printed: -0.0048, 0.97). No variant is significant.'
+        response: 'No change.'
+      - claim: fig6-seizure-duration-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 71: R = -0.017, p = 0.88.'
+        response: 'No change.'
+      - claim: fig6-age-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 73: R = 0.132, p = 0.241. L5 cells alone, the population in the legend, give p =
+          0.0365.'
+        response: 'No change; the conclusion and the finding on Figure 6 already give the result for L5
+          cells.'
+      - claim: fig6-seizure-duration-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 75: R = 0.105, p = 0.35. L5 cells alone give p = 0.0478.'
+        response: 'No change; the conclusion and the finding on Figure 6 already give the result for L5
+          cells.'
+  - date: '2026-12-25'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: 'Round 2. The executed notebook with its conclusions and summary, the helper, the claims file,
+      this record and the README. The verifier recomputed the group tests of Figures 3, 4A and 4B from the
+      per-recording table, and they match. It did not re-run the notebook or open the paper''s repository.
+      Its report is transcripts/howard-2022/verifier-2-report.md, and the cell numbers it quotes are those
+      of the round-2 notebook. It found no misreading of the paper in the claims file. Points that belong to
+      no single claim. The sentence of the summary on the authors'' values differing by a few samples had no
+      output and is removed. The README''s remark on later IPFX versions had none either and is removed,
+      also from the helper. The files name their recording software, and the notebook now prints it, which
+      supports the finding on units (Clampex 10.6).'
+    results:
+      - claim: metadata-table-link
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 11: 132/132 matched, age and sex 121/121, solution 132/132, drift 125/132. (Section 2,
+          item 5) The seven drift mismatches are said to come from "noisy measured current". The ids are all
+          from 2018, but no output shows the noise or its effect on onset.'
+        response: 'No change of outcome. Printed the noise of the measured current. It is about the same in
+          the seven and in the other files of 2018 (0.40 against 0.38 pA), so the explanation is withdrawn
+          and the cause is given as not established.'
+      - claim: human-cells-subjects
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 25: 118 files, 114 cells, 35 ids (17 M, 18 F), 30 people. The assumption, counting by
+          patient id, is stated and reasonable, since the paper counted that way. (Section 2, item 4) Only
+          90 of 121 human files have a typed cell number, so 114 is an upper bound. The outcome is unchanged
+          unless many more repeats exist. (Item 2) Cell 16 prints only repeated numbers, not a sequence.
+          (Item 3) Cell 15 lists only 15 of the 23 files under dated ids; the rest are joined through the
+          shared id.'
+        response: 'No change of outcome. The text says at most 114. The lab''s rig sheet gives numbers for
+          15 more files and shows no further repeat; 16 files have none, and eight more repeats would be
+          needed to leave the 10%. Printed the cell numbers of each pair of ids in order of time, which
+          never decrease, and corrected the wording to 15 of 23 files. The 201 subjects of the archive''s
+          summary are commented on.'
+      - claim: mouse-cells-subjects
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'I change my round-1 view and now agree. Cells 11 and 17 show the table''s subject is blank
+          for all 11 mice. Five mice therefore rests only on five recording days.'
+        response: 'No change.'
+      - claim: total-recordings
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 31.)'
+        response: 'No change.'
+      - claim: table1-human-condition-counts
+        agrees: true
+        outcome: reproduced
+        reason: 'The same assumption decides this outcome, which is not flagged. Counted by people, the aCSF
+          subjects are 18, not 19 (cell 34), so the outcome would be partial. It should carry assumed: true.
+          (Section 2, cell 16) 19320022 is L23 with blockers and 19320024, the same cell 3.4 minutes later
+          with an identical comment, is L3C in aCSF. The layers cannot both be right, and one solution label
+          is doubtful. This touches Table 1 and the group comparisons.'
+        response: 'No change of outcome. Set assumed, with the assumption as a deviation, and stated the
+          count by people. Following up the two labels showed that the paper''s own sheet of solutions
+          contradicts 11 files deposited as aCSF, now a finding. The notes give the counts under the
+          sheet''s solutions (70 and 48).'
+      - claim: fig1-region-sex-counts
+        agrees: true
+        outcome: reproduced
+        reason: 'Merging the five pairs, all temporal, reduces its 33 temporal subjects to 28, so the
+          outcome would also be partial. The notebook does not print this count. It should carry assumed:
+          true, and its notes should give the people count.'
+        response: 'No change of outcome. Set assumed, with the assumption as a deviation. The notebook
+          prints the 28 people, and the conclusion and notes give them.'
+      - claim: human-age-distribution
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 40.)'
+        response: 'No change of outcome. Added the ages with the pairs of ids joined (mean 40.30, SD 12.25),
+          also within tolerance, so this outcome does not rest on the assumption.'
+      - claim: morphologies-neuromorpho
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 43: reading b gives 7 of 7.'
+        response: 'No change.'
+      - claim: qc-baseline-drift
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 46: 2 of 132.'
+        response: 'No change.'
+      - claim: stimulus-durations
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 49: 109 of 132, 82.6%. (Section 3, point 1) Interference with only even harmonics (120
+          Hz ripple) could still imitate the stored rate, and several files have weak peaks. I consider the
+          stored rates likely correct. (Section 2, item 6) The lab''s table was read from the same ABF
+          files, so it confirms the conversion but is not independent evidence of the true rate. The round-1
+          entry leaves out that only 3 of the 23 files had a clear mains peak, and that halved rates would
+          make the claim reproduced.'
+        response: 'No change of outcome. The notebook, README and notes say that the lab''s table confirms
+          only the conversion, and name the case of even harmonics. The round-1 entry has the two sentences
+          it left out.'
+      - claim: fig2-example-traces
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 52: 1 of 3.'
+        response: 'No change of outcome. Added that the paper''s sheet gives synaptic blockers for the human
+          example deposited as aCSF.'
+      - claim: fig3a-blockers-raise-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Section 3) Point 6, Fig3a floors, is resolved (cell 59).
+          (Section 2, item 8) Cell 59 says "p = 9.3e-05, as printed"; the paper has 9.37e-05. (Item 9) The
+          README should say that 3A compares different current floors.'
+        response: 'No change of outcome. The conclusion gives both p-values, and the README states the
+          floors. Added a section that repeats the test with the solutions of the paper''s own sheet, which
+          differ for 11 cells; the test holds (p = 0.0004) and the mean with blockers (172 MOhm) leaves its
+          tolerance.'
+      - claim: fig3c-blockers-no-effect-ap-width
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 61.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.39.'
+      - claim: fig3e-blockers-no-effect-rate
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 64.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.70.'
+      - claim: fig3b-species-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Fig3b meets its criterion only while the four mis-scaled mice are kept, as stored or
+          corrected. This is stated. Round-1 point 3 is resolved in the notebook and record, not in the
+          README table. (Section 2, item 8) Cell 68 says "t(11.3) = -1.33, p = 0.21, as printed". The paper
+          prints 1.32; only p matches.'
+        response: 'No change of outcome. The README table states the dependence, and the conclusion gives
+          the paper''s 1.32. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.12.'
+      - claim: fig3f-species-rate
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 70.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.98.'
+      - claim: fig3d-species-ap-width
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 73.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.044, with both means within tolerance.'
+      - claim: fig4a-nmdg-raises-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'Fig4a rests on a current gain set by eye, and is confounded with layer and year. This is
+          stated. (Section 2, item 9) The README should say that 4A is confounded with layer and year.'
+        response: 'No change of outcome. The README states the confounds. Added a section that repeats the
+          test with the solutions of the paper''s own sheet, which differ for 11 cells; the test holds (p =
+          0.0034) and the sucrose mean (148 MOhm) leaves its tolerance.'
+      - claim: fig4b-cutting-solution-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 80.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.91.'
+      - claim: fig4c-example-hyperpolarization
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 55: steps 8.3 to 9.1% apart, 71.3 against 41.3 mV.'
+        response: 'No change.'
+      - claim: fig5a-lobe-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 83.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.26.'
+      - claim: fig5c-lobe-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 86.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.17.'
+      - claim: fig5b-sex-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 89.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.23.'
+      - claim: fig5d-sex-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 92.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.89.'
+      - claim: epileptogenic-tissue-by-lobe
+        agrees: true
+        outcome: not_reproduced
+        reason: 'Cell 95: 0 of 15 labelled.'
+        response: 'No change.'
+      - claim: fig6-age-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 98.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.96.'
+      - claim: fig6-seizure-duration-input-resistance
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 101.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.78.'
+      - claim: fig6-age-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 104.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.34.'
+      - claim: fig6-seizure-duration-sag
+        agrees: true
+        outcome: reproduced
+        reason: 'I agree with all 29 outcomes. (Basis: cell 107.)'
+        response: 'No change. Added a section that repeats the test with the solutions of the paper''s own
+          sheet, which differ for 11 cells; p = 0.46.'
+    findings:
+      - finding: 2
+        agrees: true
+        reason: 'The named output (cell 15) shows the five pairs, the shared days, one surgery on each day,
+          and 36 ids against 31 people. It also shows the conflicts, 29 F against 39 M, and 57 against 55.
+          The details of X2019.01.28 match patient 1906. The merge is an inference, as the notebook says.
+          The finding should say so too, and should correct the wording that the code gives both sets of
+          files one patient number.'
+        response: 'The finding says that the merge is an inference and that the code names 15 of the 23
+          files. It adds the order of the cell numbers, now printed. It gives no other version, as the
+          pinned one is the only published version of the dandiset.'
+      - finding: 3
+        agrees: true
+        reason: 'The named output (cell 16) shows the four pairs, gaps of 2.0 to 4.8 minutes, and three
+          identical comments. The pair 19128003 and 19128006 is the weakest, as its typed resting potentials
+          differ (-62 and -65.4 mV). "Nothing marks the second file as the same cell" is too strong, because
+          the typed cell number in the comment does. The finding should add the conflicting layer and
+          solution of 19320022 and 19320024.'
+        response: 'The finding has the corrected wording, the weakest pair, and the conflicting labels, also
+          those of 19128003 and 19128006.'

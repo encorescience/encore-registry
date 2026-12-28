@@ -1,0 +1,571 @@
+# Claims for Kroon, Dawitz, Kramvis et al. (2019), Frontiers in Cellular Neuroscience 13, 315,
+# doi:10.3389/fncel.2019.00315, tested on EBRAINS dataset H38T-5C2 (doi:10.25493/H38T-5C2).
+#
+# Provenance. Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-16, following docs/protocol.md, version pilot-20, Reader section.
+#
+# Text read. The version of record as open access JATS from Europe PMC (PMC6637283), flattened to
+# paper/10.3389-fncel.2019.00315.txt: main text, Table 1, figure legends and Methods. The paper
+# mentions no supplementary material. No PDF was available. The flattened text drops the figure
+# labels; the legends were assigned to figures by their content and the Results citations: the
+# sIPSC legend in pyramidal neurons is Figure 1, the Martinotti cell legend Figure 2, the layer 1
+# legend Figure 3, the fast-spiking legend Figure 4 and the EPSC legend Figure 5. Panel letters
+# for evoked EPSCs differ between the text and the Figure 5 legend: the Results cite Figure 5G
+# for the evoked protocol and 5H to 5J for the depression, the Methods cite Figure 5H for the
+# recordings made during DHPG and Figure 1B for the stimulation pipette, while the legend puts
+# the protocol in 5H, the wash-in in 5I and the binned depression in 5J. Sources below follow the
+# legend.
+#
+# Code. The paper links no code. Electrophysiology was analysed with custom Matlab scripts and
+# statistics run in Prism 7; normality was tested with Shapiro-Wilk tests and the test for each
+# result is named in the figure legends (Methods, Analysis and Statistics). Data are mean and SEM.
+# The Data Availability statement says the raw data are available from the authors on request.
+#
+# Data the paper used, as it reports them. Acute 350 to 450 um slices of non-pathological
+# temporal (and in two patients occipital or frontal) cortex resected from 40 patients (Table 1;
+# mostly drug-resistant epilepsy with medial temporal sclerosis, 17 to 63 years). Recordings at
+# 31 to 33 C, whole-cell, Multiclamp 700B, Digidata 1440A, pCLAMP 10; cells discarded when access
+# resistance changed by more than 25% or exceeded 20 MOhm. Group I mGluRs activated by 25 uM DHPG
+# bath applied for 5 min. Cell groups: L2/3 pyramidal neurons (sIPSCs with high-chloride
+# internal in CNQX 10 uM and D-APV 50 uM, n = 6 from the degrees of freedom; sEPSCs, n = 14;
+# evoked EPSCs every 15 s in 10 uM gabazine, 5 min baseline, DHPG 5 min, 5 min washout, then up
+# to 40 min in 10-min bins, n = 8; current clamp, n = 10), putative Martinotti cells in L2/3
+# (current clamp, n = 7, identified by ovoid soma, bitufted dendrites and a rebound action
+# potential, axon to layer 1 in post hoc reconstruction; one connected MC to pyramidal pair), L1
+# interneurons (sIPSCs, n = 12; current clamp, n = 3) and fast-spiking interneurons (current
+# clamp, n = 7; IPSPs, n = 6). Each cell carries current-step responses to negative and positive
+# steps (figure insets), used to identify the cell type. Measured: sIPSC and sEPSC frequency,
+# amplitude, rise and decay time before (Pre), during (DHPG) and after (Post) DHPG; membrane
+# potential, action potential frequency and holding current; eEPSC amplitude; the membrane time
+# constant before and after the experiment. Immunohistochemistry for somatostatin and mGluR1a was
+# done on resected tissue from 3 patients and 3 autopsy controls.
+#
+# The dataset's description on EBRAINS ("Physiological data recording of interneurons from human
+# temporal neocortex") says it holds recordings of L1 and L2/3 interneurons with current
+# injections, to classify interneurons into subtypes. Whether it holds any DHPG recordings is the
+# author's to find.
+#
+# Outside data. The GRM1 and GRM5 expression claims use the Allen Institute for Brain Science
+# human single-nucleus RNA-seq data (celltypes.brain-map.org; Hodge et al., 2018), pooled into
+# SST, PVALB, PAX6/LAMP5 and excitatory clusters by layer and plotted on a log CPM scale. The
+# paper does not give the release it used.
+#
+# Details the paper leaves open, used in several criteria. (1) The Pre, DHPG and Post windows
+# for spontaneous events and membrane potential: the Methods fix only the 5-min DHPG
+# application, so the readings are (a) the last 5 min of baseline, the 5 min of DHPG and 5 min
+# starting at the end of DHPG; (b) the same with Post taken as the last 5 min recorded. (2) How
+# spontaneous events were detected (custom Matlab scripts, threshold not given); a standard
+# template or threshold detector is used and its settings reported. (3) How rise and decay time
+# are defined (10 to 90% rise and a single exponential decay are the standard reading; 20 to
+# 80% rise and the time to 37% of peak are the others).
+schema_version: 2
+paper: doi:10.3389/fncel.2019.00315
+claims:
+- id: fig1d-pyr-sipsc-frequency
+  statement: DHPG increases sIPSC frequency in human L2/3 pyramidal neurons, and the increase
+    lasts after washout.
+  source: Results, Group I mGluR Activation Increases Inhibition Onto Human Pyramidal Neurons,
+    paragraph 1; Figure 1D
+  quote: Application of DHPG led to an increase in the frequency of sIPSCs in pyramidal neurons
+    that lasted after the agonist washout from the bath
+  statistics:
+  - about: Pre, DHPG and Post
+    test: repeated-measures ANOVA
+    statistic: F(2,10) = 16.84
+    p: 0.003
+    n: 6 pyramidal neurons, from the degrees of freedom
+  - about: Pre against DHPG
+    test: Tukey's post hoc test
+    p: 0.05
+    p_relation: "<"
+  - about: Pre against Post
+    test: Tukey's post hoc test
+    p: 0.05
+    p_relation: "<"
+  criterion: As in the Figure 1D legend, a repeated-measures ANOVA of per-cell sIPSC frequency
+    over Pre, DHPG and Post, then Tukey's post hoc test. Windows and event detection are open
+    (opening comment, details 1 and 2). Reproduced when, under one window reading, the ANOVA has
+    p < 0.05 and both DHPG and Post exceed Pre with Tukey p < 0.05; partially reproduced when the
+    ANOVA holds and only one of the two post hoc comparisons does.
+- id: fig1e-pyr-sipsc-amplitude-unchanged
+  statement: DHPG does not change sIPSC amplitude in pyramidal neurons.
+  source: Figure 1E
+  quote: sIPSC amplitude was not significantly affected by DHPG
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(2,10) = 0.07
+    p: 0.929
+    n: 6 pyramidal neurons, from the degrees of freedom
+  criterion: A claim of absence, judged on the paper's test at p < 0.05. The Figure 1E legend gives
+    F(2,10) without naming the test; it is read as the repeated-measures ANOVA named for Figure
+    1D, of per-cell mean sIPSC amplitude over Pre, DHPG and Post. Reproduced when it is not
+    significant; the change in amplitude is reported either way.
+- id: fig1f-pyr-sipsc-rise-slower
+  statement: The rise time of sIPSCs in pyramidal neurons is longer after DHPG than before.
+  source: Figure 1F; Results, Group I mGluR Activation Increases Inhibition Onto Human Pyramidal
+    Neurons, paragraph 1
+  quote: Average rise time of sIPSCs in pyramidal neurons was slower after DHPG application
+  statistics:
+  - about: Pre, DHPG and Post
+    test: repeated-measures ANOVA
+    statistic: F(2,10) = 7.22
+    p: 0.011
+    n: 6 pyramidal neurons, from the degrees of freedom
+  - about: Pre against Post
+    test: Tukey's post hoc test
+    p: 0.05
+    p_relation: "<"
+  criterion: A repeated-measures ANOVA of per-cell mean sIPSC rise time over Pre, DHPG and Post,
+    then Tukey's test (Figure 1F legend, which gives F(2,10) and Tukey's test without naming the
+    ANOVA; read as the repeated-measures ANOVA of Figure 1D). The rise time definition is open (opening comment,
+    detail 3). Reproduced when, under one reading, the ANOVA has p < 0.05 and Post exceeds Pre
+    with Tukey p < 0.05.
+- id: fig1g-pyr-sipsc-decay-slower
+  statement: The decay time of sIPSCs in pyramidal neurons is longer after DHPG than before.
+  source: Figure 1G; Results, Group I mGluR Activation Increases Inhibition Onto Human Pyramidal
+    Neurons, paragraph 1
+  quote: Decay time of sIPSCs was slower after DHPG application
+  statistics:
+  - about: Pre, DHPG and Post
+    test: repeated-measures ANOVA
+    statistic: F(2,10) = 5.82
+    p: 0.021
+    n: 6 pyramidal neurons, from the degrees of freedom
+  - about: Pre against Post
+    test: Tukey's post hoc test
+    p: 0.05
+    p_relation: "<"
+  criterion: A repeated-measures ANOVA of per-cell mean sIPSC decay time over Pre, DHPG and Post,
+    then Tukey's test (Figure 1G legend, which gives F(2,10) and Tukey's test without naming the
+    ANOVA; read as the repeated-measures ANOVA of Figure 1D). The decay time definition is open (opening comment,
+    detail 3). Reproduced when, under one reading, the ANOVA has p < 0.05 and Post exceeds Pre
+    with Tukey p < 0.05.
+- id: results-pyr-tau-unchanged
+  statement: The membrane time constant of the pyramidal neurons did not differ between before
+    and after the experiment (17.7 against 15.3 ms).
+  source: Results, Group I mGluRs Strongly Activate Martinotti Cells in Human Cortex, paragraph 1
+  quote: the membrane time constant after completion of the experiment did not differ from that
+    measured before the start of the experiment [before
+  statistics:
+  - test: paired t-test
+    statistic: t(5) = 0.931
+    p: 0.395
+    n: 6 pyramidal neurons, from the degrees of freedom
+  expected:
+  - quantity: membrane time constant before the experiment, mean
+    value: 17.7
+    tolerance: 2.2
+    unit: ms
+  - quantity: membrane time constant after the experiment, mean
+    value: 15.3
+    tolerance: 3.0
+    unit: ms
+  criterion: Tolerances are the SEMs the paper reports. A claim of absence, judged on the paper's
+    paired t-test at p < 0.05. How the time constant was measured is not stated; the readings
+    are an exponential fit to the voltage response to a small hyperpolarizing current step, or
+    to the current-clamp response recorded at the start and the end of the session if no step
+    is present. Reproduced when the test is not significant and both means are within tolerance;
+    partially reproduced when only the test holds.
+- id: fig2b-mc-depolarized
+  statement: DHPG depolarizes putative Martinotti cells in L2/3, by 7.7 mV on average before they
+    start firing.
+  source: Results, Group I mGluRs Strongly Activate Martinotti Cells in Human Cortex, paragraph 1;
+    Figure 2B
+  quote: Application of DHPG caused a depolarization of 7.7 ± 1.4 mV before the start of action
+    potential firing
+  statistics:
+  - test: Wilcoxon matched-pairs signed rank test
+    statistic: W = 28
+    p: 0.016
+    n: 7 Martinotti cells
+  expected:
+  - quantity: DHPG-induced depolarization of MCs, mean
+    value: 7.7
+    tolerance: 1.4
+    unit: mV
+  criterion: Tolerance is the SEM the paper reports. Per cell, the membrane potential in the Pre
+    window against the membrane potential under DHPG just before the first action potential
+    (for the cell that does not fire, the plateau under DHPG). The length of the averaging
+    windows is not given; the readings are 30 s and 60 s windows, ending at DHPG onset and at the
+    first action potential. Reproduced when, under one reading, the Wilcoxon test has p < 0.05
+    with all or nearly all cells depolarized and the mean is within tolerance; partially
+    reproduced when only the test holds.
+- id: fig2c-mc-fire
+  statement: DHPG makes 6 of 7 Martinotti cells fire action potentials and increases their action
+    potential frequency.
+  source: Results, Group I mGluRs Strongly Activate Martinotti Cells in Human Cortex, paragraph 1;
+    Figure 2C
+  quote: led to action potential firing in 6 out of 7 MCs
+  statistics:
+  - test: Wilcoxon matched-pairs signed rank test
+    statistic: W = 21
+    p: 0.031
+    n: 7 Martinotti cells
+  expected:
+  - quantity: MCs firing action potentials under DHPG
+    value: 6
+    tolerance: 0
+    unit: cells of 7
+  criterion: Per cell, action potential frequency in the Pre and DHPG windows (opening comment,
+    detail 1), compared by a Wilcoxon matched-pairs signed rank test. Reproduced when 6 of 7
+    cells fire under DHPG and the test has p < 0.05.
+- id: fig2f-mc-unitary-ipsp
+  statement: In a connected MC to pyramidal neuron pair, DHPG-evoked MC action potentials are
+    followed by time-locked IPSPs in the pyramidal neuron (latency 1.75 ms, jitter 396 us), which
+    are absent when averaging on random time points.
+  source: Results, Group I mGluRs Strongly Activate Martinotti Cells in Human Cortex, paragraph 1;
+    Figure 2D to 2F
+  quote: Analysis of the pyramidal neuron membrane potential following 50 MC action potentials
+    showed distinct IPSPs ... Performing the same analysis on randomly generated time points did
+    not show a similar peak ... The latency between the peak of the MC action potential and the
+    onset of IPSPs in the pyramidal neuron was 1.75 ms, with a jitter of 396 μs
+  statistics:
+  - about: spike-triggered against random-time-triggered pyramidal neuron voltage
+    test: Mann-Whitney test
+    statistic: U = 418
+    p: 0.001
+    p_relation: "<"
+    n: 50 MC action potentials in one pair
+  expected:
+  - quantity: latency from MC action potential peak to IPSP onset
+    value: 1.75
+    tolerance: 0.175
+    unit: ms
+  - quantity: latency jitter
+    value: 396
+    tolerance: 39.6
+    unit: us
+  criterion: The pyramidal neuron voltage is averaged around 50 MC action potentials under DHPG
+    and around 50 random time points in the same period (Figure 2F legend). The value compared by
+    the Mann-Whitney test is not given; the readings are, per event, (a) the minimum of the
+    baseline-subtracted voltage in a window after the event, (b) the voltage at the time of the
+    average IPSP peak. Jitter is read as the standard deviation of per-event latencies. Window
+    lengths are not given; 5 ms before as baseline and 20 ms after are used, as a standard
+    choice. Reproduced when, under one reading, the test has p < 0.05 with spike-triggered
+    voltages more negative, and latency and jitter are within tolerance; partially reproduced
+    when the test holds and a value is out of tolerance.
+- id: fig2g-mglur1a-in-sst
+  statement: Almost all somatostatin-positive neurons in human temporal cortex are mGluR1a
+    positive, in resected (22 of 22) and post mortem (22 of 23) tissue.
+  source: Results, Group I mGluRs Strongly Activate Martinotti Cells in Human Cortex, paragraph 2;
+    Figure 2G
+  quote: We observed near-total colocalization of mGluR1a and somatostatin in samples from both
+    surgically resected (22 out of 22 SST+ neurons from 3 samples) and post mortem (22 out of 23
+    SST+ neurons from 3 samples) human temporal cortex
+  expected:
+  - quantity: mGluR1a-positive SST+ neurons, resected tissue
+    value: 22
+    tolerance: 0
+    unit: of 22 neurons
+  - quantity: mGluR1a-positive SST+ neurons, post mortem tissue
+    value: 22
+    tolerance: 0
+    unit: of 23 neurons
+- id: fig2h-grm-in-sst
+  statement: Human SST+ interneurons strongly express both GRM1 and GRM5 in the Allen Institute
+    single-nucleus RNA-seq data.
+  source: Results, Group I mGluRs Strongly Activate Martinotti Cells in Human Cortex, paragraph 2;
+    Figure 2H
+  quote: single-cell RNA-sequencing data from the Allen Brain Institute showed strong expression
+    of both GRM1 and GRM5 in human SST + interneurons
+  data: elsewhere
+  where: Allen Institute for Brain Science, human cortex single-nucleus RNA-seq (Hodge et al.,
+    2018), celltypes.brain-map.org; release not given by the paper
+  criterion: Nuclei of the SST cluster (Methods, Quantification of GRM1 and GRM5 Expression) from
+    the superficial layers (Discussion, paragraph 1). The Methods say only "selected cortical
+    layers of interest"; the layer readings are layers 2 and 3, and layers 1 to 3. The paper does
+    not define strong; the readings are that the median CPM of each gene in SST nuclei is (a)
+    above zero and (b) above that of PVALB nuclei and of L1 (PAX6/LAMP5) nuclei, the comparison
+    the Discussion, paragraph 1, makes ("these interneuron types show a lower abundance"). Reproduced when both genes meet (a) and (b); partially reproduced when
+    both meet (a) only.
+- id: fig3c-l1-sipsc-frequency
+  statement: DHPG increases sIPSC frequency in human L1 interneurons during and after application.
+  source: Results, Synaptic Inhibition Onto Layer 1 Interneurons Is Increased by Group I mGluR
+    Activation, paragraph 1; Figure 3C
+  quote: Similar to pyramidal neurons, sIPSC frequency onto L1 interneurons was increased during
+    and after application of DHPG
+  statistics:
+  - about: Pre, DHPG and Post
+    test: repeated-measures ANOVA
+    statistic: F(2,22) = 12.09
+    p: 0.001
+    p_relation: "<"
+    n: 12 L1 interneurons, from the degrees of freedom
+  - about: Pre against DHPG
+    test: Tukey's post hoc test
+    p: 0.001
+    p_relation: "<"
+  - about: Pre against Post
+    test: Tukey's post hoc test
+    p: 0.05
+    p_relation: "<"
+  criterion: As in the Figure 3C legend, a repeated-measures ANOVA of per-cell sIPSC frequency over
+    Pre, DHPG and Post, then Tukey's test; windows and detection as in the opening comment
+    (details 1 and 2). Reproduced when, under one window reading, the ANOVA has p < 0.05 and both
+    DHPG and Post exceed Pre with Tukey p < 0.05; partially reproduced when only one post hoc
+    comparison holds.
+- id: fig3d-l1-sipsc-amplitude-unchanged
+  statement: DHPG does not change sIPSC amplitude in L1 interneurons.
+  source: Figure 3D
+  quote: sIPSC amplitude in L1 interneurons was not significantly affected by DHPG
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(2,20) = 1.16
+    p: 0.333
+    n: 11 L1 interneurons, from the degrees of freedom
+  criterion: A claim of absence, judged on the paper's test, a repeated-measures ANOVA of per-cell
+    mean sIPSC amplitude over Pre, DHPG and Post at p < 0.05. Reproduced when it is not
+    significant; the change is reported either way.
+- id: fig3e-l1-holding-current
+  statement: Only 2 of 12 L1 interneurons show a small DHPG-induced shift in holding current,
+    corresponding to depolarizations of 5.4 and 6.7 mV.
+  source: Results, Synaptic Inhibition Onto Layer 1 Interneurons Is Increased by Group I mGluR
+    Activation, paragraph 1; Figure 3E
+  quote: 2 out of 12 L1 interneurons showed a small increase in holding current after DHPG
+    application ... This increase in holding current corresponds to a depolarization of 5.4 and
+    6.7 mV when taking into account the input resistance of the cells
+  expected:
+  - quantity: L1 interneurons with a holding current shift
+    value: 2
+    tolerance: 0
+    unit: cells of 12
+  - quantity: equivalent depolarization, smaller
+    value: 5.4
+    tolerance: 0.54
+    unit: mV
+  - quantity: equivalent depolarization, larger
+    value: 6.7
+    tolerance: 0.67
+    unit: mV
+  criterion: The equivalent depolarization is the holding current shift times the cell's input
+    resistance (Results). The paper does not say what counts as a shift; the readings are a
+    change of the mean holding current between Pre and DHPG windows larger than (a) 3 standard
+    deviations of the Pre holding current, (b) 10 pA. Reproduced when, under one reading, 2 of
+    12 cells shift and their depolarizations are within tolerance.
+- id: fig3f-l1-no-firing
+  statement: In current clamp, L1 interneurons show a small depolarization or no response to DHPG
+    and do not fire action potentials.
+  source: Results, Synaptic Inhibition Onto Layer 1 Interneurons Is Increased by Group I mGluR
+    Activation, paragraph 1; Figure 3F
+  quote: During current-clamp recordings, L1 interneurons exhibited a small depolarization or no
+    response, but did not fire action potentials in response to DHPG
+  criterion: Reproduced when none of the 3 L1 interneurons recorded in current clamp fires an
+    action potential under DHPG that it did not fire at baseline.
+- id: fig3g-grm-in-l1
+  statement: Human L1 interneurons express GRM5 but rarely GRM1 in the Allen Institute data.
+  source: Results, Synaptic Inhibition Onto Layer 1 Interneurons Is Increased by Group I mGluR
+    Activation, paragraph 1; Figure 3G
+  quote: human L1 interneurons express GRM5 , but only rarely express GRM1 according to Allen
+    Brain Institute single-cell sequencing data
+  data: elsewhere
+  where: Allen Institute for Brain Science, human cortex single-nucleus RNA-seq (Hodge et al.,
+    2018), celltypes.brain-map.org; release not given by the paper
+  criterion: Interneuron nuclei dissected from layer 1 (the Methods pool PAX6/LAMP5 types; the
+    readings are all layer 1 inhibitory nuclei, or the PAX6/LAMP5 clusters of layer 1). Reproduced
+    when the fraction of nuclei with GRM5 CPM above zero exceeds one half and that for GRM1 is
+    below one half, under one reading.
+- id: fig4c-fs-depolarized-no-firing
+  statement: DHPG depolarizes all 7 recorded fast-spiking interneurons but does not make them
+    fire action potentials.
+  source: Results, Group I mGluRs Depolarize Fast-Spiking Interneurons, paragraph 1; Figure 4C
+  quote: Application of DHPG led to depolarization of all recorded FS interneurons ( Figure 4C , n
+    = 7), but did not elicit action potential firing
+  statistics:
+  - test: Wilcoxon matched-pairs signed rank test
+    statistic: W = -28
+    p: 0.016
+    n: 7 fast-spiking interneurons
+  criterion: Per cell, membrane potential in the Pre and DHPG windows (opening comment, detail 1;
+    30 s and 60 s averages as readings). Reproduced when, under one reading, all 7 cells are
+    depolarized, the Wilcoxon test has p < 0.05 and no cell fires an action potential under DHPG;
+    partially reproduced when the test holds and one cell fires or is not depolarized.
+- id: fig4d-grm-in-pv
+  statement: Human PV+ fast-spiking interneurons express GRM5 more than GRM1 in the Allen
+    Institute data.
+  source: Results, Group I mGluRs Depolarize Fast-Spiking Interneurons, paragraph 1; Figure 4D
+  quote: human PV + FS interneurons express GRM5 , rather than GRM1
+  data: elsewhere
+  where: Allen Institute for Brain Science, human cortex single-nucleus RNA-seq (Hodge et al.,
+    2018), celltypes.brain-map.org; release not given by the paper
+  criterion: Nuclei of the PVALB cluster from the superficial layers (the layers are not given;
+    the readings are layers 2 and 3, and all layers). Reproduced when, under one reading, the
+    median CPM and the fraction of nuclei with CPM above zero are both higher for GRM5 than for
+    GRM1.
+- id: fig4f-fs-ipsp-frequency
+  statement: DHPG increases the frequency of spontaneous inhibitory events in fast-spiking
+    interneurons.
+  source: Results, Group I mGluRs Depolarize Fast-Spiking Interneurons, paragraph 1; Figure 4F
+  quote: DHPG increased the frequency of spontaneous inhibitory events in fast-spiking
+    interneurons
+  statistics:
+  - test: Wilcoxon matched-pairs signed rank test
+    statistic: W = 21
+    p: 0.031
+    n: 6 fast-spiking interneurons
+  criterion: Per cell, IPSP frequency in current clamp in the Pre and DHPG windows (opening
+    comment, details 1 and 2), compared by a Wilcoxon matched-pairs signed rank test. Reproduced
+    when, under one window reading, p < 0.05 with frequency higher under DHPG.
+- id: fig4g-fs-ipsp-amplitude
+  statement: DHPG increases the amplitude of spontaneous IPSPs in fast-spiking interneurons.
+  source: Figure 4G; Results, Group I mGluRs Depolarize Fast-Spiking Interneurons, paragraph 1
+  quote: sIPSP amplitudes are increased by DHPG application
+  statistics:
+  - test: Wilcoxon matched-pairs signed rank test
+    statistic: W = 21
+    p: 0.031
+    n: 6 fast-spiking interneurons
+  criterion: Per cell, mean IPSP amplitude in the Pre and DHPG windows, compared by a Wilcoxon
+    matched-pairs signed rank test. Reproduced when, under one window reading, p < 0.05 with
+    amplitude higher under DHPG.
+- id: results-fs-no-correlation
+  statement: Among fast-spiking interneurons, the increase in IPSP frequency is not correlated
+    with the depolarization.
+  source: Results, Group I mGluRs Depolarize Fast-Spiking Interneurons, paragraph 1
+  quote: we found no significant correlation between the increase in IPSP frequency and the level
+    of membrane depolarization among FS interneurons (Spearman's R = −0.26, p = 0.62)
+  statistics:
+  - test: Spearman correlation
+    statistic: R = -0.26
+    p: 0.62
+    n: 6 fast-spiking interneurons, not given for the test; read from the n of Figure 4F
+  depends_on:
+  - fig4c-fs-depolarized-no-firing
+  - fig4f-fs-ipsp-frequency
+  criterion: A claim of absence, judged on the paper's test, a Spearman correlation at p < 0.05
+    between the per-cell increase in IPSP frequency and the depolarization, as measured in the
+    two claims it depends on. Whether the increase is a difference or a ratio is not given; the
+    difference is used, and the ratio shown as a variant. Reproduced when the correlation is not
+    significant; R is reported either way.
+- id: fig5b-pyr-firing
+  statement: Only 2 of 10 L2/3 pyramidal neurons fire action potentials in response to DHPG in
+    current clamp.
+  source: Results, Excitatory Inputs Onto Human Pyramidal Neurons Exhibit mGluR-Mediated
+    Depression, paragraph 1; Figure 5A and 5B
+  quote: In current-clamp, only 2 out of 10 pyramidal neurons responded to DHPG by firing action
+    potentials
+  expected:
+  - quantity: pyramidal neurons firing under DHPG
+    value: 2
+    tolerance: 0
+    unit: cells of 10
+- id: fig5c-grm-in-pyr
+  statement: Most human L2/3 pyramidal neurons express GRM1 and GRM5, and virtually all express
+    GRM5, in the Allen Institute data.
+  source: Results, Excitatory Inputs Onto Human Pyramidal Neurons Exhibit mGluR-Mediated
+    Depression, paragraphs 1 and 3; Figure 5C
+  quote: most L2/3 pyramidal neurons express GRM1 and GRM5 ... virtually all L2/3 pyramidal
+    neurons express
+  data: elsewhere
+  where: Allen Institute for Brain Science, human cortex single-nucleus RNA-seq (Hodge et al.,
+    2018), celltypes.brain-map.org; release not given by the paper
+  criterion: Excitatory nuclei dissected from layers 2 and 3 (Figure 5C legend). The paper gives
+    no number for most or virtually all; the readings, recorded as open, are a fraction of nuclei
+    with CPM above zero above one half for most, and at least 0.9 for virtually all. Reproduced
+    when GRM1 meets the first and GRM5 the second; partially reproduced when only one gene meets
+    its threshold.
+- id: results-sepsc-subset-increase
+  statement: DHPG transiently increases sEPSC frequency by 25% or more in 6 of 14 pyramidal
+    neurons.
+  source: Results, Excitatory Inputs Onto Human Pyramidal Neurons Exhibit mGluR-Mediated
+    Depression, paragraph 2
+  quote: Application of DHPG transiently increased sEPSCs by 25% or more in 6 out of 14 pyramidal
+    neurons
+  expected:
+  - quantity: pyramidal neurons with an sEPSC frequency increase of 25% or more
+    value: 6
+    tolerance: 0
+    unit: cells of 14
+  criterion: Per cell, sEPSC frequency under DHPG relative to Pre (opening comment, details 1 and
+    2). Transiently leaves the window open; the readings are (a) the 5-min DHPG window, (b) the
+    1-min bin of highest frequency during DHPG. Reproduced when, under one reading, 6 of 14 cells
+    increase by 25% or more.
+- id: fig5f-sepsc-frequency-unchanged
+  statement: Overall, DHPG does not significantly increase sEPSC frequency in pyramidal neurons.
+  source: Results, Excitatory Inputs Onto Human Pyramidal Neurons Exhibit mGluR-Mediated
+    Depression, paragraph 2; Figure 5F
+  quote: However, there was no significant increase in sESPC frequency overall
+  statistics:
+  - test: Friedman test
+    statistic: chi2(2) = 3
+    p: 0.223
+    n: 14 pyramidal neurons (Results)
+  criterion: A claim of absence, judged on the paper's test, a Friedman test of per-cell sEPSC
+    frequency over Pre, DHPG and Post at p < 0.05 (Figure 5F legend). Reproduced when it is not
+    significant; the change is reported either way.
+- id: fig5g-sepsc-unchanged-anova
+  statement: A repeated-measures ANOVA finds no significant change in sEPSC frequency upon DHPG.
+  source: Figure 5G
+  quote: sEPSC frequency did not change significantly upon DHPG application
+  statistics:
+  - test: repeated-measures ANOVA
+    statistic: F(2,24) = 2.55
+    p: 0.122
+    n: 13 pyramidal neurons, from the degrees of freedom
+  criterion: A claim of absence, judged on the paper's test as written, a repeated-measures ANOVA
+    of per-cell sEPSC frequency over Pre, DHPG and Post at p < 0.05 (Figure 5G legend). Reproduced
+    when it is not significant; the change is reported either way. The legend gives frequency for
+    both 5F and 5G, while the Discussion (paragraph 5) says mean amplitudes of spontaneous events
+    were not decreased, so 5G may show amplitude; the same test on per-cell mean sEPSC amplitude
+    is shown as a variant. The paper does not say which of the 14 cells is left out of the 13.
+- id: fig5j-eepsc-depression
+  statement: DHPG depresses evoked EPSC amplitude in pyramidal neurons, significantly in the
+    first 10 min after washout.
+  source: Results, Excitatory Inputs Onto Human Pyramidal Neurons Exhibit mGluR-Mediated
+    Depression, paragraph 3; Figure 5J
+  quote: DHPG decreased eEPSC amplitude up to 10 min after wash-out of DHPG
+  statistics:
+  - about: baseline and the 10-min bins after washout
+    test: Friedman test
+    statistic: chi2(4) = 11.8
+    p: 0.019
+    n: 8 pyramidal neurons
+  - about: 10 min against baseline
+    test: Wilcoxon matched-pairs signed rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 8 pyramidal neurons
+  criterion: From the Methods, eEPSCs every 15 s in gabazine; baseline of at least 5 min after
+    stabilization; DHPG 5 min; after a 5-min washout, responses averaged in 10-min bins up to 40
+    min. Per cell, the mean eEPSC amplitude of baseline and of each of the four bins, a Friedman
+    test over the five, then Wilcoxon matched-pairs tests, Bonferroni-corrected (Figure 5J
+    legend). The number of comparisons corrected for is not given; the readings are the four bins
+    against baseline, and all ten pairs of the five. Baseline length is open; the readings are the
+    last 5 min and the whole stable baseline. Reproduced when, under one reading, the Friedman
+    test has p < 0.05 and the first bin is below baseline with corrected p < 0.05.
+- id: discussion-mc-mediate-inhibition
+  statement: The authors conclude that Martinotti cells, activated by group I mGluRs, mediate the
+    increase in synaptic inhibition onto L2/3 pyramidal neurons, and propose that they also
+    mediate it onto other interneurons, while FS and L1 interneurons are depolarized without
+    firing.
+  source: Discussion, paragraphs 1 and 2
+  quote: We find that Martinotti cells are strongly excited by group I mGluR activation, which
+    increases the amount of inhibitory inputs to neighboring L2/3 pyramidal neurons
+  depends_on:
+  - fig1d-pyr-sipsc-frequency
+  - fig2b-mc-depolarized
+  - fig2c-mc-fire
+  - fig2f-mc-unitary-ipsp
+  - fig3c-l1-sipsc-frequency
+  - fig3f-l1-no-firing
+  - fig4c-fs-depolarized-no-firing
+  - fig4f-fs-ipsp-frequency
+  criterion: The conclusion rests on the claims it depends on. Reproduced when all of them are
+    reproduced; partially reproduced when the Martinotti cell claims (fig2b, fig2c) and at least
+    one sIPSC or IPSP frequency claim are reproduced; not reproduced otherwise.
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1e-pyr-sipsc-amplitude-unchanged. The criterion cited the Figure 1E legend for the repeated-measures ANOVA, but that legend gives only F(2,10); it now says the test is read from Figure 1D.
+  - fig1f-pyr-sipsc-rise-slower, fig1g-pyr-sipsc-decay-slower. Same correction, the legends give F(2,10) and Tukey's test without naming the ANOVA.
+  - fig2h-grm-in-sst. The criterion cited the Methods for the superficial layers, which say only "selected cortical layers of interest"; superficial now cites Discussion, paragraph 1, the layers are named as open (layers 2 and 3, or 1 to 3), and reading (b) cites the Discussion's "lower abundance" comparison.
+  - results-fs-no-correlation. The paper gives no n for the Spearman test; n now says it is read from Figure 4F.
+  - fig5c-grm-in-pyr. The 0.9 threshold for virtually all was called a standard choice, but it can change the outcome; it is now named as an open reading, with the one half reading for most.
+  - fig5g-sepsc-unchanged-anova. The criterion chose between frequency and amplitude by closeness to F(2,24) = 2.55, while a claim of absence is judged on the paper's test as written; it now tests frequency, as the legend says, with amplitude as a variant, and notes that the n of 13 against 14 cells is unexplained.
+  - fig5j-eepsc-depression. The criterion fixed the Bonferroni correction at four comparisons, which the paper does not state; the readings are now four (bins against baseline) and ten (all pairs).
+  - discussion-mc-mediate-inhibition. The statement said the authors conclude MCs mediate inhibition onto interneurons; the paper concludes this for pyramidal neurons (Results) and only proposes it more widely, noting other interneurons may be involved (Discussion, paragraph 2). Statement and source amended.
+  - Open. The Figure 5 legend letters disagree with the Results and Methods citations (5G against 5H for the evoked protocol); the file follows the legend, which cannot be checked against the figure without the PDF.
+  - Open. Many window lengths and thresholds (Pre, DHPG and Post windows, event detection, holding current shift, IPSP latency windows, tau measurement) are not given by the paper; each criterion names readings that are this file's choices.

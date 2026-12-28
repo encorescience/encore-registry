@@ -1,0 +1,800 @@
+schema_version: 3
+id: self-2013-01
+datasets:
+- archive: ebrains
+  id: 6C7V-HKW
+  version: v1
+  doi: 10.25493/6C7V-HKW
+  relation: primary
+paper: doi:10.1016/j.cub.2013.09.013
+date: 2026-12-20
+entry: self-2013
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50694787779
+outcomes:
+- claim: recording-sample
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:recording-sample
+  measured:
+  - 43
+  - 603
+  - 310
+  notes: With penetration 17 left out (it is in both blocks with CSD but no included MUA site), the
+    dataset has 29 (S) and 14 (E) penetrations with center data, 16 and 12 with edge data and 27
+    matched, the paper's counts exactly. Center sites number 603 (383 in S against the paper's
+    370, 220 in E as the paper), within 10% of 590; edge sites 310 (154 and 156), as the paper.
+    Sites are matched by count only; the dataset has no identifiers from the paper. Counting
+    penetration 17 gives 30, 17 and 28 penetrations.
+  deviations:
+  - The exclusions by SNR and RF were made by the authors before the deposit (excluded sites are
+    zero); the dataset does not hold what they need, so they could not be applied again.
+- claim: behavior-accuracy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds trial-averaged MUA and CSD only, with no trial outcomes or behaviour.
+- claim: fig2c-visual-latency-laminar
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig2c-visual-latency-laminar
+  measured: 12.09
+  notes: Reading (a), per-site fits over 0 to 300 ms with the earliest-Gaussian latency, gives a
+    mixed model F(3, 120.1) = 90.4, p < 0.001 (paper F(3, 119.7) = 116); compartment means are
+    deep 42.0, 4c 39.7, 4ab 43.7 and superficial 51.8 ms; 4c is earlier and superficial later than
+    each other compartment, all Bonferroni p < 0.05 (4c against deep p = 0.013). The superficial
+    delay is 12.1 ms after 4c (reading i, measured) and 9.7 ms after the deep layers (ii), both
+    within 9 to 16.5 ms. All eight readings (site or compartment fits, 0 to 300 or 0 to 200 ms,
+    earliest Gaussian or first maximum) give p < 0.001, superficial later than all, and delays of
+    11.4 to 14.2 ms (after 4c) and 9.2 to 10.7 ms (after deep); in two readings, both with the 0 to
+    200 ms window, 4c is not significantly earlier than every other compartment. Median adjusted
+    r2 0.92 to 0.95 (paper 0.94). By depth the earliest site means are at 0.1 to 0.2 mm (4c, 38.7
+    to 39.4 ms) and at -0.6 mm (39.7 ms). Fits that converge with no positive earliest Gaussian
+    are left out (6 of 603 site fits in the main reading). Six of the 597 measurable site
+    latencies are below 30 ms (down to 10.9 ms), before any population onset; left out, the model
+    gives F(3, 118.6) = 101.1, a superficial delay of 11.6 ms after 4c, and the same post hoc
+    pattern. The fits differ slightly between machines; an earlier run on another runner gave F
+    = 90.6 and 101.3, with compartment means within 0.1 ms of these, the same superficial delay
+    and the same post hoc pattern.
+  deviations:
+  - The paper gives no starting values or bounds for the fit; a grid of 16 starting points and
+    bounds (means within the window, widths 2 to 100 ms) were chosen here, and the best fit by
+    squared error kept. Fits use the deposited, already normalized MUA, on which a latency at a
+    fraction of the maximum does not depend on scaling.
+  - Denominator degrees of freedom by Satterthwaite's approximation (the SPSS MIXED default, an
+    inference from the paper's fractional degrees of freedom); post hoc tests Bonferroni-corrected
+    over all six pairs of compartments.
+- claim: fig2e-initial-csd-sink
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig2e-initial-csd-sink
+  notes: In the average normalized catch-trial CSD of the 43 center penetrations, the first value
+    reaching 33% of the maximum absolute CSD in 30 to 90 ms is at 50.0 ms at 0.2 mm (layer 4c),
+    positive (0.21), with negative values below the reversal at the same time (minimum -0.118 at
+    -0.3 mm). The 20% threshold gives 47.3 ms at 0.2 mm and the 50% threshold 55.2 ms at 0.1 mm.
+    Each monkey's average, with the monkey taken from the LUT's monkey column (penetrations 1 to 32
+    are S, 33 to 46 E, one code each), also starts in layer 4c (51.3 ms, 0.1 and 0.2 mm). Read with
+    positive values as sinks, this is a sink in layer 4c with a simultaneous source in layer 5,
+    followed by currents in the superficial and deep layers. That the first current is a sink
+    follows from the sign assumption, which rests on the reversal the authors aligned on; what the
+    data test independently is its place and time, and the opposite sign below it. Under the sign
+    of the printed formula (negative = sink) the first current would be a source in 4c and the
+    claim would not hold; the outcome rests on the sign assumption.
+  deviations:
+  - Assumed that the deposited CSD holds sinks as positive values. The descriptor's formula is
+    garbled in its text (printed in the notebook's finding-csd-sign cell) and the descriptor
+    states no sign convention. The paper aligned depth on "a clear reversal from
+    current sources in the deep layers to a current sink in layer 4c" (Supplemental Experimental
+    Procedures, Aligning penetrations based on CSD analysis), from a checkerboard response not in
+    the dataset, and the deposited depth 0 sits at the reversal with positive values above it. The
+    texture catch CSD tested here is a different stimulus, so the test is not wholly circular, but
+    the sign is inferred from the paper's description of the same physiology.
+  - Penetration 17 (no included MUA site) is left out, giving the paper's 43 penetrations.
+- claim: fig2f-sustained-activity-laminar
+  outcome: partially_reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig2f-sustained-activity-laminar
+  notes: Mean catch-trial MUA from 100 to 300 ms differs between compartments, F(3, 119.7) = 9.17,
+    p < 0.001 (paper F(3, 119.8) = 9.9). Compartment means are deep 0.235, 4c 0.218, 4ab 0.178 and
+    superficial 0.209. Layer 4ab is below the deep and superficial means, but layer 4c is above the
+    superficial mean, so the ordering holds for one layer 4 compartment only. Layer 5 (sites at
+    -0.1 and -0.2 mm) has a mean of 0.245 against 0.198 for superficial sites (higher in 29 of 36
+    penetrations with both), the "particularly in layer 5" part. With the stated normalization
+    applied again, F(3, 119.7) = 9.07 and the same ordering. In the 150 to 250 ms window of Figure
+    2F the deposited values put both layer 4 compartments below (4c 0.187 against superficial
+    0.191), the values normalized again do not. By monkey, 4c is below the superficial mean in E
+    (0.169 against 0.205) and above it in S (0.240 against 0.194).
+- claim: fig3-example-penetrations-fgm-laminar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The two-way ANOVA is on single trials (155 and 828 trials) and the example penetrations
+    are identified by their trial counts; the dataset holds only averages and no trial counts.
+- claim: fig4a-center-fgm-magnitude
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig4a-center-fgm-magnitude
+  measured:
+  - 0.0785
+  - 0.0628
+  notes: With the deposited MUA, the average center FGM over sites (reading a, measured) is 0.0785
+    in E and 0.0628 in S; over penetrations (b) 0.0767 and 0.0605; the mean of the estimated
+    marginal means (c) 0.0774 and 0.0606, all within tolerance. The intercept test (ii) gives F(1,
+    13.1) = 394 in E and F(1, 27.6) = 89.7 in S, both p < 0.001 (paper F(1, 13.1) = 382 and F(1,
+    27.5) = 88.8); the condition-effect reading (i) gives F(1, 92.0) = 93.3 and F(1, 187.2) = 71.4,
+    both p < 0.001. With the stated normalization applied again, FGM is 0.0664 (E) and 0.0564 (S)
+    over sites, also within tolerance, with the same tests at p < 0.001. Each ground position
+    alone gives 0.075 and 0.082 (E), 0.061 and 0.065 (S).
+  deviations:
+  - The deposited MUA is already normalized by the authors, by a rule close to the stated one
+    (catch peaks have median 1.19, not 1); it is used as deposited, and the stated rule applied
+    again is shown as a variant; both give the same outcome.
+  - The ground response is the equal-weight mean of the two ground positions; the trial counts
+    that would weight them are not in the dataset.
+- claim: center-fgm-site-fraction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The per-site two-sample t test of figure against ground trials needs single trials,
+    which the dataset does not hold.
+- claim: center-fgm-percent-increase
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:center-fgm-percent-increase
+  measured:
+  - 46.6
+  - 28.4
+  notes: Under reading (a), the ratio of mean figure to mean ground response over sites minus 1,
+    the deposited values give 46.6% (E) and 28.4% (S), both within tolerance; reading (c), on
+    compartment means per penetration, gives 48.7% and 27.2%, also within. The values normalized
+    again give 46.2% and 30.0% under (a). Reading (b), the mean of site ratios, gives 55.5% and 36.0%
+    (outside), as sites with ground responses near zero inflate it.
+- claim: fig4c-center-fgm-compartments
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig4c-center-fgm-compartments
+  notes: Per monkey, the mixed model gives F(3, 78.0) = 5.15, p = 0.0027 in S and F(3, 38.2) = 36.5,
+    p < 0.001 in E (paper 5.4 and 35.2, same degrees of freedom). On both monkeys pooled, deep and
+    superficial FGM exceed layer 4c at Bonferroni p = 0.0003 and 0.0023 and layer 4ab at 0.0018 and
+    0.011, so readings (a) and (b) hold under (i). Per monkey (ii), E shows all four contrasts (p <=
+    0.025); in S the deep layers exceed 4c and 4ab (p = 0.015 and 0.007) but the superficial layers
+    do not (estimated means 0.0565 against 0.0568 and 0.0552). The values normalized again give the
+    same outcome (S p = 0.0008, E p < 0.001, pooled contrasts p <= 0.004).
+- claim: fig4c-deep-superficial-similar
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig4c-deep-superficial-similar
+  notes: In the pooled model whose post hoc tests Figure 4C marks, deep minus superficial FGM is
+    +0.0023 (SE 0.0048), uncorrected p = 0.64, Bonferroni p = 1.0, not significant, as the paper's
+    p > 0.5. Within each monkey the two differ in opposite directions; deep exceeds superficial in
+    S by 0.0172 (Bonferroni p = 0.018), superficial exceeds deep in E by 0.0271 (p = 0.0001). The
+    values normalized again give the same.
+  deviations:
+  - The paper's test is read as the post hoc comparison in the model on both monkeys pooled
+    (Figure 4C legend); the per-monkey comparisons, which are significant, are shown.
+- claim: orientation-tuning-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The OTI needs catch responses to the 45 and 135 degree textures separately, and the
+    ANOVA needs responses split by preferred and non-preferred texture orientation; the dataset
+    has one catch condition and one figure condition per site.
+- claim: eye-position-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No eye position and no single trials are in the dataset.
+- claim: fig5a-center-csd-feedback-sinks
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig5a-center-csd-feedback-sinks
+  measured:
+  - 98.5
+  - 105.0
+  notes: With positive values read as sinks, the t maps of the normalized figure minus ground CSD
+    over the 43 penetrations (229 samples by 19 depths) hold significant sink clusters at -0.3 to
+    +0.1 mm from 90.6 ms (layer 5) and at +0.5 to +1.0 mm from 133.8 ms, covering 0.9 and 1.0 mm but
+    not 1.1 mm. The layer 5 trace (mean of -0.1 and -0.2 mm) reaches 33% of its maximum at 98.5 ms
+    under both timing rules, within 100 +/- 10 ms. For layer 1 the time a trace reached 33% of its
+    maximum is read two ways, as the 1.0 mm trace starts above its threshold (0.0135) and crosses
+    it six times. (i) The first crossing from below gives 129.9 ms at 0.9 mm, 15.9 ms at 1.0 mm and
+    68.3 ms at 1.1 mm, none within 102.3 +/- 10.2 ms. (ii) The crossing into the maximum gives
+    129.9, 105.0 (measured) and 103.7 ms; the 1.0 mm trace is within tolerance (it passes 0.0119
+    at 103.7 ms and 0.0159 at 105.0 ms). At that time the sink at 1.0 mm is not significant;
+    around 105 ms it is a separate cluster at +1.0 to +1.1 mm, 107.6 to 129.9 ms (p = 0.72), and
+    the significant cluster that covers 1.0 mm starts at 133.8 ms. The measured layer 1 value is
+    the one of the two timing rules that falls within tolerance; under (i) it would be 15.9 ms.
+    Under (ii) the latencies are within tolerance and significant sink clusters cover both
+    depths, but significance comes from a sign-flip test
+    over penetrations, not the paper's trial resampling, which the criterion treats as a partial
+    test; under (i) the layer 1 latency misses as well. The outcome is partially reproduced under
+    both. Under all five seeds the same clusters are significant (95th percentile of the maximum
+    cluster statistic 213.5 to 236.4). Under the printed formula's sign the significant sink clusters
+    lie at -0.7 to -0.4 mm, +0.2 to +0.7 mm and +0.0 to +0.2 mm (from 241.3 ms, p = 0.016), not in
+    layer 5 or at 0.9 to 1.1 mm, so the partial
+    outcome rests on the sign assumption. Before the round-1 verification the latency helper
+    returned the window start for a trace that starts above its threshold (0.2 ms at 1.0 mm); it
+    now times the first crossing from below.
+  deviations:
+  - The Figure S4 legend says only "the point at which the trace reached 33% of the maximum
+    response"; for traces that cross the threshold more than once, the first crossing from below
+    (i) and the crossing into the maximum (ii) are both shown. The outcome is the same under both.
+  - The paper's null resamples single trials within each penetration (Supplemental Experimental
+    Procedures, CSD cluster statistics); the dataset holds only averages, so the t maps are tested
+    by random sign flips of whole penetration maps (1000 draws, the method of the paper's reference
+    S17), a variant.
+  - Sign of the deposited CSD assumed as in fig2e-initial-csd-sink.
+- claim: edge-fgm-significant
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:edge-fgm-significant
+  notes: Reading (a), 100 to 300 ms, with the intercept test (ii) gives F(1, 16.3) = 43.6 in S and
+    F(1, 11.2) = 209 in E, both p < 0.001 with FGM positive (0.041 and 0.075); paper F(1, 16.3) =
+    43.6 and F(1, 11.2) = 197.3. The condition-effect reading (i) gives p = 0.010 in S and p < 0.001
+    in E. In the 50 to 100 ms window (b) the intercept test gives p = 0.0038 (S) and p < 0.001 (E).
+    The values normalized again give F(1, 15.9) = 41.9 and F(1, 11.3) = 161, both p < 0.001.
+  deviations:
+  - Each block's MUA was normalized by its own catch trials before the deposit, so the variant
+    normalizing edge responses by center-block catch trials cannot be computed.
+- claim: fig4d-edge-stronger-early-superficial
+  outcome: reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig4d-edge-stronger-early-superficial
+  notes: On the 27 matched penetrations, reading (b), the model on the edge minus center
+    difference, gives a position effect F(1, 26.6) = 6.75, p = 0.015, edge greater (paper F(1,
+    26.6) = 6.3, p = 0.02) and an interaction F(3, 66.8) = 7.94, p = 0.0001 (paper F(3, 67.2) =
+    7.2); the superficial difference (0.056 over penetrations) exceeds the deep, 4c and 4ab ones at
+    Bonferroni p = 0.0005, 0.0002 and 0.012. Reading (a), position by compartment, gives position
+    p < 0.001, interaction p = 0.0001 and post hoc p = 0.0006, 0.0002 and 0.034. With the values
+    normalized again, (b) holds (post hoc p <= 0.022) and (a) misses on superficial against 4ab (p
+    = 0.054). The layer 4ab part does not hold under the criterion's tests; the 4ab difference
+    0.017 has a Bonferroni-corrected 95% interval of -0.009 to 0.043 (i) and a one-sample t(22) =
+    1.67, p = 0.11 (ii).
+- claim: fig6c-edge-fgm-latency
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig6c-edge-fgm-latency
+  notes: The latency function fit to the FGM of each compartment of each penetration gives a
+    median adjusted r2 of 0.36 to 0.39 for edge FGM and 0.40 to 0.43 for center FGM under every
+    reading, against the paper's 0.73 for its FGM fits, while the visual-response fits match the
+    paper's 0.94. The procedure the paper used evidently differs in what it does not state, so the
+    outcome is not decided from these fits (treated as the protocol treats a chance level far from
+    the paper's). What the readings give. Edge FGM latency does not differ between compartments
+    (p = 0.70 in the criterion's reading, 0.07 to 0.97 in all; paper F(3, 55.6) = 6.4, p = 0.001);
+    the superficial mean is 71.4 ms in the criterion's reading (estimated marginal mean; paper 71
+    ms) and 60.2 to 69.5 ms in the others; 63 to 64 of 96 fits give a measurable earliest-Gaussian
+    latency. Fit to the population-average edge FGM, latencies are 62 to 72 ms by compartment.
+    A recovery test shows that the fit cannot measure these latencies at the noise of the
+    deposited traces. A known FGM time course was added to each compartment trace's own
+    pre-stimulus fluctuations. With a true edge latency of 58.0 ms, 56 of 96 fits give a
+    measurable latency and 22 fall within 10 ms of it; for the center (true 84.6 ms), 74 of 165
+    and 20, with quartiles 42.3 to 95.2 ms. These known traces fit with a median adjusted r2 of
+    0.3 to 0.4, as the real ones do. Narrower bounds do not cure this (Gaussian widths of at
+    least 10 ms, 21 and 27 within 10 ms; Gaussian means of at least 40 ms, 27 and 24). On the real
+    data, the twelve variants (three bounds, all fits or only adjusted r2 of at least 0.5, two
+    latency rules) give no edge laminar difference at p < 0.01 (smallest p = 0.040, main bounds,
+    fits of r2 >= 0.5, 20 latencies); super and 4ab are the two shortest in one variant; the
+    superficial mean is 58.2 to 71.4 ms over all readings and variants.
+  deviations:
+  - Starting values, bounds and any smoothing of the FGM traces are not given by the paper; the
+    grid of fig2c-visual-latency-laminar is used, with narrower bounds and the exclusion of fits
+    with adjusted r2 below 0.5 shown as variants.
+- claim: fig6c-center-fgm-latency-uniform
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig6c-center-fgm-latency-uniform
+  notes: Blocked for the reason given under fig6c-edge-fgm-latency (median adjusted r2 0.40 to 0.43
+    for center FGM fits against the paper's 0.73; 108 of 165 fits below 0.5; latencies from 4.6 to
+    131.1 ms). What the readings give. The mixed model across compartments gives p = 0.037 in the
+    criterion's reading (F(3, 79.7) = 2.96) and p = 0.16 to 0.53 in the other three; the mean of the
+    compartment estimates is 64.3 to 70.4 ms, against about 100 ms. Fit to the population-average
+    center FGM, latencies are 72 to 100 ms (first-maximum reading 72.2 to 99.7 ms). With a known
+    center time course (true latency 84.6 ms) added to each trace's own pre-stimulus noise, 20 of
+    165 fits recover it within 10 ms (24 to 27 under narrower bounds). In the twelve variants of
+    bounds and fit selection the model is not significant (p = 0.17 to 0.78, apart from the
+    criterion's reading itself, p = 0.037) and the mean latency is 69.8 to 82.7 ms.
+- claim: fig6c-center-later-than-edge
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig6c-center-later-than-edge
+  notes: Depends on the two blocked FGM latency claims. What the readings give. Center is not later
+    than edge at p < 0.005 in the superficial or 4ab compartment in any reading; the superficial
+    differences are +4.1 to +24.8 ms (smallest p = 0.019, first-maximum reading over 0 to 300 ms,
+    18 pairs) and the 4ab differences -6.9 to +16.2 ms (p >= 0.18). In the twelve variants of
+    bounds and fit selection, the smallest p is 0.012 (4ab, Gaussian widths of at least 10 ms,
+    first-maximum rule, 18 pairs, +23.7 ms) and the superficial p is 0.019 or more.
+- claim: fig5b-edge-csd-sink
+  outcome: partially_reproduced
+  notebook: reproduce_self_2013.ipynb
+  output: claim:fig5b-edge-csd-sink
+  measured: 59.1
+  notes: With positive values read as sinks, the edge minus ground CSD at 0.6 and 0.7 mm has an
+    early sink from about 55 to 70 ms (t up to 3.04), with a source at 0.8 to 1.1 mm at the same time
+    (the layer 2 source); the 0.6/0.7 mm trace first crosses 33% of its maximum at 59.1 ms (reading
+    i), within 58 +/- 5.8 ms and before the superficial edge MUA modulation (65.7 ms by the same
+    rule). The early sink forms a supra-threshold cluster of 7 samples at 0.6 to 0.7 mm, 59.1 to 64.4
+    ms (cluster statistic 17.9, p = 0.97 under the sign-flip null), below the 10-sample size
+    threshold and far below the significance threshold of 219.4, so it is not significant. The
+    trace's maximum is a later sink at 152 ms; the crossing into the maximum (reading ii) is at
+    139.1 ms, outside tolerance, and the only significant sink cluster in 0.3 to 0.7 mm that
+    includes 0.6 or 0.7 mm starts at 145.6 ms, under all five seeds. Under the assumed sign the band
+    holds a significant negative cluster, a source, at 0.1 to 0.6 mm from 69.6 to 143.0 ms, where
+    the paper places a sink. Under the printed formula's sign that cluster is the sink, from 69.6
+    ms, with a latency of 73.6 ms (i) or 101.1 ms (ii), outside tolerance. Each sign and each timing
+    rule gives a partial result at best, so the outcome does not rest on the sign assumption.
+  deviations:
+  - Cluster significance by the sign-flip variant of fig5a-center-csd-feedback-sinks; the paper's
+    trial resampling cannot be run.
+  - The latency is shown under both readings of the Figure S4 rule, as in
+    fig5a-center-csd-feedback-sinks.
+- claim: figs1e-rf-size-laminar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no moving-bar responses or RF measurements.
+- claim: figs1e-orientation-tuning-laminar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset holds no moving-bar responses.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds only trial-averaged MUA and CSD per contact, penetration, block and
+    condition. It has no single trials, no LFP, no trial outcomes, no eye position, no
+    receptive-field or moving-bar data and no catch responses split by texture orientation, so
+    seven of the paper's claims (behaviour, the example-penetration ANOVA, the per-site t tests, the
+    orientation and eye-position controls, RF size and orientation tuning) cannot be tested, and
+    the CSD cluster statistics cannot be run as the paper ran them.
+  notebook: reproduce_self_2013.ipynb
+  output: finding-averages-only
+  versions:
+  - v1
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The data descriptor states that LUT is 3344x4 and MUA and CSD 3344x763, with columns
+    penetration, monkey, condition and depth. The file holds 5548 rows and five LUT columns; the
+    third column (values 1 and 2), undocumented, is the block (figure center or figure edge), so
+    condition and depth are columns 4 and 5. A user following the descriptor would read the block
+    as the condition and the condition as the depth, and would not find the edge data.
+  notebook: reproduce_self_2013.ipynb
+  output: finding-lut-columns
+  versions:
+  - v1
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The CSD has no stated unit or sign convention, and the descriptor's CSD formula is
+    garbled so that its sign cannot be read (its text extracts as ")()(2)()( h hxxhxxCSD ++−−−=");
+    the descriptor also gives the voltage in microvolts where the paper gives millivolts. The deposited CSD is positive where the paper places
+    the early layer 4c sink, the opposite of the sign the paper's formula (with its minus sign)
+    gives a sink; a user applying the paper's formula would read sinks as sources.
+  notebook: reproduce_self_2013.ipynb
+  output: finding-csd-sign
+  versions:
+  - v1
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The MUA has no stated unit; it is already normalized (pre-stimulus mean near 0,
+    catch-trial peak near 1), which the descriptor does not say, and the catch peaks from 50 to 90
+    ms have a median of 1.19, not 1, so the rule used differs from the stated one in a detail not
+    given (perhaps smoothing).
+  notebook: reproduce_self_2013.ipynb
+  output: finding-mua-normalized
+  versions:
+  - v1
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: Recording sites excluded from the MUA analysis are stored as rows of zeros (474 sites,
+    in all four conditions), and CSD that could not be computed likewise (520 rows); the descriptor
+    does not say so.
+  notebook: reproduce_self_2013.ipynb
+  output: finding-zero-rows
+  versions:
+  - v1
+- kind: other
+  about: data
+  severity: minor
+  statement: Penetration 17 (monkey S) is in both blocks with CSD but no included MUA site. Counting
+    it gives 30 center, 17 edge and 28 matched penetrations against the paper's 29, 16 and 27; left
+    out, the counts match. Monkey S has 383 center sites against the paper's 370.
+  notebook: reproduce_self_2013.ipynb
+  output: finding-pen17
+  versions:
+  - v1
+- kind: methods_unavailable
+  statement: The paper does not give the starting values, bounds or any smoothing used to fit the
+    latency function to FGM time courses. Fits to the deposited per-penetration compartment FGM
+    reach a median adjusted r2 of 0.36 to 0.43, against the paper's 0.73, and give latencies that
+    do not reproduce Figure 6C. A recovery test with known time courses added to the traces' own
+    pre-stimulus noise gives the same median r2 and recovers the known latency within 10 ms in 20
+    of 165 center and 22 of 96 edge traces, so at this noise level the procedure as described
+    cannot measure the latencies. Question for the authors. How were the FGM latency fits started and
+    constrained, were the FGM traces smoothed before fitting, and were poor fits excluded?
+- kind: methods_unavailable
+  statement: The sign convention of the deposited CSD is not stated, and the paper's CSD formula
+    carries a minus sign under which a sink is negative, while the deposited values are positive
+    where the paper places the layer 4c sink. This attempt assumed positive values are sinks.
+    Question for the authors. Was the deposited CSD computed without the minus sign, or multiplied
+    by -1, so that sinks are positive, as in the figures?
+- kind: methods_unavailable
+  statement: The depth of "layer 1" for the CSD latency of Figure S4A (102.3 ms) is not given. At
+    0.9, 1.0 and 1.1 mm above the reversal the figure minus ground CSD traces first cross 33% of
+    their maximum from below at 129.9, 15.9 and 68.3 ms, and cross it into the maximum at 129.9,
+    105.0 and 103.7 ms; the 1.0 mm trace starts above the threshold and crosses it six times.
+    Question for the authors. Which depths were averaged for the layer 1 trace, over what window
+    was its maximum taken, and how was a trace that crosses the threshold more than once timed?
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1, the executed notebook with the conclusion cells and the summary removed, the helper module
+    and the claims file, with the paper''s full text. The verifier tested MixedModel against statsmodels'' REML
+    fit and on balanced data (Satterthwaite df 87.0), fit_latency on a noiseless curve, and trace_latency and
+    fit_latency on synthetic traces, and listed the files on the EBRAINS data proxy. Its report is
+    transcripts/self-2013/verifier-1-report.md. It found no misreading of the paper in the claims file, so no
+    question was added. Other points of the report, with the changes made. Problem 5 (cell 25 took the monkey
+    from a hard-coded p < 33) is fixed; the fig2e cell takes it from the LUT monkey column and prints the
+    penetrations under each code (1 to 32 S, 33 to 46 E, one code each), with the same result. Problem 6 (fig2c
+    keeps site latencies down to 10.9 ms) is answered by a variant; 6 of 597 are below 30 ms, and without them
+    F(3, 118.6) = 101.3 with the same post hoc pattern. Problems 4, 7, 8 and 9 needed no change. The CSD sign
+    (what it could not check, first point) now has the descriptor''s CSD passage printed in the finding-csd-sign
+    cell; its formula text is garbled and it names no sign convention. The depth alignment and the 13 extra
+    monkey-S sites cannot be checked with these data, as the report says.'
+  results:
+  - claim: recording-sample
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20: penetrations 29/14 centre, 16/12 edge, 27 matched, all exact. Sites are 603 centre (590 ±
+      59) and 310 edge (310 ± 31). Penetration 17, which has no MUA, is rightly left out (cells 10 to 11).'
+    response: No change.
+  - claim: behavior-accuracy
+    agrees: true
+    outcome: blocked
+    reason: The archive holds no trial outcomes; I confirmed the file list.
+    response: No change.
+  - claim: fig2c-visual-latency-laminar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23, reading (a) per site, 0 to 300 ms: F(3, 120.1) = 90.6, p < 0.001. Layer 4c is earlier and
+      superficial later than every other compartment (Bonferroni, all < 0.05). Superficial minus 4c is 12.1 ms,
+      inside 9 to 16.5. Fit quality (median adj. r2 0.92 to 0.95) matches the paper''s 0.94. Problem 6, not
+      affecting the conclusion: implausible site latencies (down to 10.9 ms) are kept; averaging absorbs them.'
+    response: A variant leaving out the 6 site latencies below 30 ms was added; it gives F(3, 118.6) = 101.3, a
+      superficial delay of 11.6 ms after 4c and the same post hoc pattern. Outcome unchanged.
+  - claim: fig2e-initial-csd-sink
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (with a caveat). Cell 25: the first current over 33% of maximum is at 50 ms, at 0.2 mm
+      (4c), with the opposite sign below the reversal; the 20% and 50% thresholds also land in 4c. That it is a
+      sink follows from the assumed sign (positive = sink), so only its location is really tested. Problem 3:
+      the sign assumption is reasonable, but it makes fig2e''s sink polarity circular. Problem 5: monkeys
+      assigned by a hard-coded p < 33.'
+    response: The notes and the conclusion now say that the polarity follows from the assumption and that the
+      data test the place and time of the first current. The descriptor's CSD passage is printed (it states no
+      sign convention). The per-monkey breakdown takes the monkey from the LUT column. Outcome unchanged.
+  - claim: fig2f-sustained-activity-laminar
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 27, deposited values, 100 to 300 ms: F(3, 119.7) = 9.17, p < 0.001. 4ab is below deep and
+      superficial, but 4c (0.218) is above superficial (0.209). The full ordering holds only in the 150 to 250
+      ms variant. Layer 5 is above superficial (0.245 vs 0.198; 29 of 36 penetrations).'
+    response: No change.
+  - claim: fig3-example-penetrations-fgm-laminar
+    agrees: true
+    outcome: blocked
+    reason: Needs single trials and trial counts; neither is in the archive. Compartment FGM could be computed
+      for every penetration, but without trial counts the two example penetrations cannot be identified.
+    response: No change.
+  - claim: fig4a-center-fgm-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: monkey E 0.077 to 0.079 and S 0.061 to 0.063, within tolerance under readings (a), (b) and
+      (c). The intercept test gives E F(1, 13.1) = 394 and S F(1, 27.6) = 89.7 (paper 382 and 88.8). The
+      renormalized variant is also within tolerance.'
+    response: No change.
+  - claim: center-fgm-site-fraction
+    agrees: true
+    outcome: blocked
+    reason: The per-site t test needs single trials.
+    response: No change.
+  - claim: center-fgm-percent-increase
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 31, reading (a): E 46.6% and S 28.4% (tolerance 41.4 to 50.6 and 25.2 to 30.8).'
+    response: No change.
+  - claim: fig4c-center-fgm-compartments
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: S F(3, 78.0) = 5.15, p = 0.0027; E F(3, 38.2) = 36.5, p < 0.001. In the pooled post hoc
+      model, deep and superficial each exceed 4c and 4ab (Bonferroni p <= 0.011). Within monkey S alone,
+      superficial does not exceed layer 4. Problem 11: fig4c passes only on the pooled post hoc.'
+    response: No change; the notes already give the per-monkey contrasts.
+  - claim: fig4c-deep-superficial-similar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: pooled model, deep minus superficial = +0.002, p = 0.64, Bonferroni p = 1.0 (paper p >
+      0.5). Per monkey the two differ significantly and in opposite directions (problem 11: S deep >
+      superficial, Bonferroni p = 0.018; E superficial > deep, p = 0.0001); the pooled non-significance hides
+      them.'
+    response: No change; the notes already give both per-monkey differences.
+  - claim: orientation-tuning-control
+    agrees: true
+    outcome: blocked
+    reason: The archive has one catch condition per site, with no split by texture orientation.
+    response: No change.
+  - claim: eye-position-control
+    agrees: true
+    outcome: blocked
+    reason: No eye position and no single trials in the archive.
+    response: No change.
+  - claim: fig5a-center-csd-feedback-sinks
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 44: a significant positive (sink) cluster covers layer 5 from 90.6 ms, and the layer 5 latency
+      is 98.5 ms (100 ± 10). For layer 1: 0.9 mm is 129.9 ms, 1.1 mm is 68.3 ms, and 1.0 mm is unresolved
+      because of a bug (problem 1). lm.trace_latency does not check whether the trace already starts above the
+      threshold and returns 0.0 ms for such a trace; at 1.0 mm the trace goes from 0.000 at 100 ms to 0.037 at
+      125 ms against a threshold of 0.0135, so the real crossing is roughly 100 to 120 ms and may fall inside
+      92.1 to 112.5, which would move the layer-1 part. The 0.9 to 1.0 mm sink cluster starts at 134 ms, and
+      the early 1.1 mm cluster is not significant. Problem 4: the sign-flip null is forced by the data and
+      stated.'
+    response: trace_latency now times the first crossing of the threshold from below, and a variant
+      (peak_latency) the crossing into the maximum; the notebook prints both, every crossing, and the 1.0 mm
+      trace sample by sample from 90 to 125 ms. The 1.0 mm trace crosses six times; the first crossing from below
+      is 15.9 ms and the crossing into the maximum 105.0 ms, within tolerance and covered by a significant sink
+      cluster. Under that reading every part of the criterion holds on the t maps, but significance rests on
+      the sign-flip variant, which the criterion treats as a partial test, so the outcome stays partially
+      reproduced under both readings; measured layer 1 latency is now 105.0 ms. Notes, conclusion and finding
+      9 updated.
+  - claim: edge-fgm-significant
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37, 100 to 300 ms, intercept test: S F(1, 16.3) = 43.6 and E F(1, 11.2) = 209, both p < 0.001
+      with FGM positive (paper 43.6 and 197.3).'
+    response: No change.
+  - claim: fig4d-edge-stronger-early-superficial
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39, model (b): position F(1, 26.6) = 6.75, p = 0.015, edge greater; interaction F(3, 66.8) =
+      7.94, p = 0.00013; superficial exceeds each other compartment (Bonferroni p <= 0.012). The "significant
+      in 4ab" part is not supported: the corrected confidence interval spans 0 and the t test gives p = 0.11.'
+    response: No change; the notes already say the layer 4ab part does not hold.
+  - claim: fig6c-edge-fgm-latency
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, methods_underspecified. As run (cell 41), there is no laminar difference under any reading
+      (p >= 0.07), while superficial is 71.4 ms (inside tolerance). The latency fitter is unreliable on noisy
+      FGM traces (problem 2), and the paper gives no starting values or bounds, so this null cannot be trusted.
+      Problem 2: one grid of starting values and bounds (sigma down to 2 ms, means anywhere in the window), so
+      narrow Gaussians can fit noise; no other choice was run; on synthetic noisy FGM the earliest-Gaussian
+      rule was measurable in 22 of 40 traces, median 75.7 ms against a true 93.5 ms. Missing outputs: a
+      recovery test, fig6c with other starts or bounds (sigma >= 10 ms, or mu >= 40 ms), fig6c without poor
+      fits (adj. r2 below 0.5), plots of individual FGM fits.'
+    response: 'All four outputs were added. Fits with Gaussian widths of at least 10 ms and with Gaussian means of
+      at least 40 ms were run, each on all fits and on fits with adjusted r2 of at least 0.5. A recovery test
+      adds a known time course to each trace''s own pre-stimulus noise. A figure of eight example fits was added.
+      The recovery test recovers a 58.0 ms edge latency within 10 ms in 22 of 96 traces (21 and 27 under the
+      narrower bounds), with the same median r2 as the real fits; no variant gives an edge laminar difference
+      at p < 0.01 (smallest 0.040). The block stands, now with this evidence.'
+  - claim: fig6c-center-fgm-latency-uniform
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, methods_underspecified. As run: F = 2.96, p = 0.037 under the main reading, and mean
+      latency is about 64 to 70 in every reading (paper about 100). On synthetic traces the same fitter puts a
+      known 93 ms onset at about 74 ms, which is exactly the quantity that fails here (problem 2). FGM median
+      adj. r2 is 0.36 to 0.43 against the paper''s 0.73; 108 of 165 centre fits have r2 below 0.5; latencies go
+      as low as 4.6 ms, although FGM is zero before 40 ms.'
+    response: The variants and the recovery test of fig6c-edge-fgm-latency were added. A known 84.6 ms center
+      latency is recovered within 10 ms in 20 of 165 traces (24 to 27 under narrower bounds); in the variants
+      the model is not significant (p = 0.17 to 0.78) and the mean latency is 69.8 to 82.7 ms. Block unchanged.
+  - claim: fig6c-center-later-than-edge
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, methods_underspecified. As run: no comparison reaches p < 0.005 (best superficial p =
+      0.019), with only 7 to 23 pairs. Same fitter problem (problem 2).'
+    response: In the added variants the smallest p is 0.012 (4ab, 18 pairs); none reaches p < 0.005. Block
+      unchanged.
+  - claim: fig5b-edge-csd-sink
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 46, assumed sign: a sink at 0.6/0.7 mm with a layer-2 source appears at 55 to 70 ms, and the
+      trace latency of 59.1 ms is within 58 ± 5.8. But it is about 7 samples (t up to 3.04), below the
+      10-sample size threshold, so it is not significant. The only significant in-band sink starts at 145.6 ms.
+      With the opposite sign there is a significant sink from 69.6 ms, but its latency is 73.6 ms, outside
+      tolerance. Either sign gives a partial result. Problem 3: under the assumed sign, the significant in-band
+      cluster (from 145.6 ms) and its sign are the reverse of the paper''s at 70 to 120 ms; only the small 55 to
+      70 ms event matches, and the per-seed summary reports the 145.6 ms cluster and never mentions the early
+      event. Missing output: the clusters under 10 samples at 0.6 to 0.7 mm, 50 to 70 ms.'
+    response: The notebook now lists every supra-threshold cluster touching 0.6 or 0.7 mm in 40 to 80 ms (the
+      early sink is 7 samples, 59.1 to 64.4 ms, statistic 17.9, p = 0.97, against a significance threshold of
+      219.4), labels the per-seed negative cluster as a source under the assumed sign, and gives the latency
+      under both timing rules (59.1 ms first crossing, 139.1 ms crossing into the maximum). The notes and the
+      conclusion say that under the assumed sign the band holds a significant source from 69.6 ms where the
+      paper places a sink. Outcome unchanged.
+  - claim: figs1e-rf-size-laminar
+    agrees: true
+    outcome: blocked
+    reason: No RF mapping in the archive.
+    response: No change.
+  - claim: figs1e-orientation-tuning-laminar
+    agrees: true
+    outcome: blocked
+    reason: No moving-bar responses in the archive.
+    response: No change.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2, the full executed notebook with its conclusions and summary, the README, the helper module,
+    the claims file and this record, with the paper's full text. Its report is transcripts/self-2013/verifier-2-report.md.
+    It found no misreading of the paper in the claims file, so no question was added. No finding in this record
+    is rated critical, so none was reviewed as one; the report says major is appropriate for findings 2 and 3. Other
+    points of the report, with the changes made. The README's running time (about fourteen minutes, against 1025
+    s in cell 66) now gives the times of two runs; the entry was re-run twice on this runner, in 1572 s and 1581
+    s. The summary's sentence that the values hold sinks as positive numbers now says this is the attempt's assumption
+    and that no file settles it. The re-run moved the fig2c per-site fits slightly (F = 90.4 against 90.6, deep
+    mean 42.0 against 42.1, the variant F = 101.1 against 101.3, 4c against deep Bonferroni p = 0.013 against 0.012);
+    the fitter has no random part, two runs on this runner give the same numbers, and the difference is between
+    machines. The conclusion and the notes give the new numbers and the earlier ones. Every other number cited in
+    the conclusions is unchanged. The report's correction of its own round-1 totals line needs no change here.
+  results:
+  - claim: recording-sample
+    agrees: true
+    outcome: reproduced
+    reason: Cell 20.
+    response: No change.
+  - claim: behavior-accuracy
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.
+  - claim: fig2c-visual-latency-laminar
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 24: F(3, 120.1) = 90.6; 4c is earlier and superficial later than every other compartment; superficial
+      minus 4c is 12.09 ms. The new variant without the 6 site latencies below 30 ms gives F = 101.3 and the same
+      pattern.'
+    response: The re-run on another runner gives F(3, 120.1) = 90.4 and, without the 6 early site latencies, F(3,
+      118.6) = 101.1, with the same superficial delay (12.09 ms, measured unchanged) and post hoc pattern. The conclusion
+      and the notes give the new numbers and say that the earlier run gave 90.6 and 101.3. Outcome unchanged.
+  - claim: fig2e-initial-csd-sink
+    agrees: true
+    outcome: reproduced
+    reason: 'The assumption is stated and reasonable. Cell 14 prints the descriptor''s CSD passage: the formula
+      is garbled, and the words "sink", "convention" and "positive" occur 0 times. The notes now say plainly that
+      only the place and time are tested, and that the claim would fail under the printed formula''s sign. Remaining:
+      the CSD sign is still an assumption that no file settles; fig2e''s sink polarity depends on it, and it is
+      flagged.'
+    response: No change.
+  - claim: fig2f-sustained-activity-laminar
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 30: 4c (0.218) is above superficial (0.209), so the ordering holds for 4ab only. That fits the
+      criterion''s partial clause.'
+    response: No change.
+  - claim: fig3-example-penetrations-fgm-laminar
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.
+  - claim: fig4a-center-fgm-magnitude
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced; cells 33, 36, 39, 42, 45 and 48.
+    response: No change.
+  - claim: center-fgm-site-fraction
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.
+  - claim: center-fgm-percent-increase
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced; cells 33, 36, 39, 42, 45 and 48.
+    response: No change.
+  - claim: fig4c-center-fgm-compartments
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced; cells 33, 36, 39, 42, 45 and 48.
+    response: No change.
+  - claim: fig4c-deep-superficial-similar
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced; cells 33, 36, 39, 42, 45 and 48.
+    response: No change.
+  - claim: orientation-tuning-control
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.
+  - claim: eye-position-control
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.
+  - claim: fig5a-center-csd-feedback-sinks
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The assumption is stated and reasonable. Cell 59: layer 5 is 98.5 ms, and significant sink clusters
+      cover layer 5 and 0.9-1.0 mm under all five seeds. Partial is correct because the paper''s trial resampling
+      cannot be run. Cell 60 (and the fig5a notes), "covering 0.9 and 1.0 mm ... the 1.0 mm trace, which a significant
+      sink cluster covers, is within tolerance": the significant cluster covering 1.0 mm starts at 133.8 ms; the
+      current at 1.0-1.1 mm around the 105 ms latency is a separate cluster, 107.6-129.9 ms, p = 0.72, not significant.
+      So the statement is literally true, but the significant layer-1 sink does not start "about 100 ms". It does
+      not change the partial outcome. The measured 105.0 is the more favourable of the two timing rules; under reading
+      (i), 1.0 mm gives 15.9 ms; the notes give both readings. The literal-sign sentence of cell 60 leaves out a
+      third significant negative cluster at +0.0 to +0.2 mm, 241-299 ms (p = 0.016); the conclusion, that they are
+      not in layer 5 or at 0.9-1.1 mm, still holds. Remaining: the in-tolerance value needs the crossing-into-maximum
+      reading, added after round 1, and at that time the 1.0 mm sink is not significant.'
+    response: The conclusion and the notes now say that at the 105.0 ms crossing the 1.0 mm sink is not significant,
+      that it is a separate cluster at 107.6 to 129.9 ms (p = 0.72), and that the significant cluster covering 1.0
+      mm starts at 133.8 ms. They list the third literal-sign sink cluster (+0.0 to +0.2 mm from 241.3 ms, p = 0.016).
+      The notes say that the measured 105.0 ms is the timing rule that falls within tolerance and that reading (i)
+      gives 15.9 ms; measured is kept, as the criterion does not order the two readings and the notes give both.
+      Outcome unchanged.
+  - claim: edge-fgm-significant
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced; cells 33, 36, 39, 42, 45 and 48.
+    response: No change.
+  - claim: fig4d-edge-stronger-early-superficial
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (cell 48). Under the criterion, the 4ab part of fig4d is only reported, and it is reported
+      correctly as not significant.
+    response: No change.
+  - claim: fig6c-edge-fgm-latency
+    agrees: true
+    outcome: blocked
+    reason: 'This is now well supported by the recovery test in cell 55: with a known latency, only 20 of 165 centre
+      fits and 22 of 96 edge fits come within 10 ms. The narrower bounds do no better (21-27), and the known traces
+      fit with the same median adjusted r2 as the real ones (0.3-0.4). The fig6c ranges also match: p 0.17-0.78,
+      means 69.8-82.7 ms, superficial 58.2-71.4 ms, smallest p 0.040 and 0.012, 21/27 and 24/27 within 10 ms.'
+    response: No change; the re-run gives the same fig6c numbers.
+  - claim: fig6c-center-fgm-latency-uniform
+    agrees: true
+    outcome: blocked
+    reason: 'This is now well supported by the recovery test in cell 55: with a known latency, only 20 of 165 centre
+      fits and 22 of 96 edge fits come within 10 ms. The narrower bounds do no better (21-27), and the known traces
+      fit with the same median adjusted r2 as the real ones (0.3-0.4). The fig6c ranges also match: p 0.17-0.78,
+      means 69.8-82.7 ms, superficial 58.2-71.4 ms, smallest p 0.040 and 0.012, 21/27 and 24/27 within 10 ms.'
+    response: No change; the re-run gives the same fig6c numbers.
+  - claim: fig6c-center-later-than-edge
+    agrees: true
+    outcome: blocked
+    reason: 'This is now well supported by the recovery test in cell 55: with a known latency, only 20 of 165 centre
+      fits and 22 of 96 edge fits come within 10 ms. The narrower bounds do no better (21-27), and the known traces
+      fit with the same median adjusted r2 as the real ones (0.3-0.4). The fig6c ranges also match: p 0.17-0.78,
+      means 69.8-82.7 ms, superficial 58.2-71.4 ms, smallest p 0.040 and 0.012, 21/27 and 24/27 within 10 ms.'
+    response: No change; the re-run gives the same fig6c numbers.
+  - claim: fig5b-edge-csd-sink
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Accepted with the round-1 caveat. Cell 62: under the assumed sign, the only matching sink is a 7-sample
+      cluster (stat 17.9, p = 0.97), below the 10-sample size rule, so "sink found" rests on a non-significant event.
+      The significant in-band current at 69.6-143 ms is a source under the assumed sign. Under the literal sign,
+      that cluster is a significant sink, but its latency (73.6 ms) is outside 52.2-63.8. Either sign gives a partial
+      result at best, so not flagging it as assumed is defensible.'
+    response: No change; the notes and the conclusion already say that the sink under the assumed sign is a 7-sample
+      cluster with p = 0.97 and that the significant in-band current is a source under that sign.
+  - claim: figs1e-rf-size-laminar
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.
+  - claim: figs1e-orientation-tuning-laminar
+    agrees: true
+    outcome: blocked
+    reason: The seven data_missing blocks. Cells 6 and 64; the file holds only CSD, LUT, MUA and px.
+    response: No change.

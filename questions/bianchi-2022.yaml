@@ -1,0 +1,41 @@
+# Questions from attempt bianchi-2022-01 (author revision after verifier round 1, 2026-12-17) about
+# the claims file claims/bianchi-2022.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the claims as written.
+dataset: ebrains:VAV5-BXU
+paper: doi:10.1016/j.bpj.2022.01.002
+questions:
+- claim: fig8-ion-concentration-change
+  asked: 2026-12-17
+  question: The expected values (a change of about 20 mM, a 10-fold rise of external K+, a 15% fall
+    of internal K+) are stated in the paper for "the two neurons that were modeled" together. Only
+    cell 203030003_R can be run, and the criterion compares its values alone with them. Should the
+    expected values be read as belonging to the larger shifts of cell 170518_4e (K+ up to about 65
+    mV), so that for cell 203030003_R (K+ about 30 to 50 mV) the criterion asks for smaller changes,
+    or should the claim be limited to what the paper says of both cells, for example "up to 10 to
+    20 mM" (Discussion)?
+  passage: Results, A DBL implies a local, transient change of internal and external ion
+    concentrations, paragraph 1, "The results for the two neurons that were modeled are reported in
+    Fig. 8 and suggest an approximately 20 mM change in (local) concentration for Na+ and K+ during a
+    strong input"; Results, Predicted shifts of channel kinetics and ion reversal potentials,
+    paragraph 1, "approximately 30-50 mV for neuron 203030003_R and 20-65 mV for neuron 170518_4e";
+    Discussion, "(up to 10-20 mM)".
+  why: The model of 203030003_R gives K+ shifts of 29 to 53 mV, which imply a K+ change of 11 to 15
+    mM, a 9 to 22% fall of internal K+ and a 5.3 to 6.7-fold rise of external K+ under every
+    reading of the initial concentrations, so the claim is not reproduced. A 65 mV shift, the top of
+    the range for 170518_4e, gives 21.8 mM, a 16.1% fall and a 9.7-fold rise from the laboratory 1
+    solutions, close to the expected values. If the values belong to 170518_4e, the test on
+    203030003_R cannot succeed by construction, and the claim would be blocked for the missing
+    model of 170518_4e or tested against values for 203030003_R.
+- claim: fig5-dynamic-model-fits-two-cells
+  asked: 2026-12-17
+  question: The opening comment says the deposited model runs a "500 ms step from 88 ms". The model
+    loads ttt.ses last, which sets the step (stim2) to 400 ms, and the seven traces of cell
+    203030003_R in the deposit last 400 ms, as the laboratory 1 Methods state. Should the comment
+    say 400 ms?
+  passage: Materials and methods, Laboratory 1, "depolarizing somatic current injections of 400-ms
+    duration"; Figure 2 legend, "in response to 400-ms (laboratory 1) or 500-ms (laboratory 2)
+    depolarizing current steps"; ModelDB 266900, ttt.ses.
+  why: Spike counts and the DBL of the model depend on the step's length. A 500 ms step compared
+    with 400 ms experimental traces would add about 100 ms of firing to the model, so fig5's count
+    criterion would fail by more than here and fig6-dbl-deviation-few-mv and fig7-predicted-shifts
+    could change. The attempt ran the model as it loads, with 400 ms.

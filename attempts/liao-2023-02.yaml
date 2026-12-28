@@ -1,0 +1,1161 @@
+schema_version: 3
+id: liao-2023-02
+datasets:
+- archive: dandi
+  id: '000540'
+  version: 0.230515.0530
+  doi: 10.48324/dandi.000540/0.230515.0530
+  relation: primary
+paper: doi:10.1016/j.cub.2023.04.008
+date: 2026-12-11
+entry: liao-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48777819743
+inputs:
+- what: The authors' analysis code for the paper, linked from the dandiset's description through the lab's software
+    page. Used for the names of the 36 columns of data_36columns, the muscle and side of each EMG column per rat
+    (README appendix), the session names (d with the torso sensor, h without; nwb2mat/nwb_filenames.csv), and the
+    processing choices of the figure scripts (the 9.5 ms sensor delay, usable booleans, rats, session types and
+    channels per figure, cycle frequency ranges, peak rules, phase windows and segment normalisation). The fits
+    of Figures 1F to 1H are now named by the claims file, which cites the same repository and commit.
+  source: https://github.com/Rhythm-n-Rodents/CURBIO_SL_DK at commit 876c6f1b0108b4490869f44f76e19ba4ea8867b8
+outcomes:
+- claim: methods-cohort
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:methods-cohort
+  measured:
+  - 33
+  - 17
+  notes: All 33 rats have breathing and head orientation; 17 have d files with the torso sensor. EMG counts from
+    the code's channel table are SM 7, CM 8, CT 11, SP 10, BC 7, VI 5, NL 3 and DN 7, with the paper's bilateral
+    and unilateral splits. 27 rats have the thermocouple at 20 kHz and 6 at 40 kHz, as the Methods say.
+  deviations:
+  - The muscle of each EMG column is not in the NWB files; it is taken from the authors' repository (inputs).
+- claim: fig1f-pitch-three-gaussians
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig1f-pitch-three-gaussians
+  measured:
+  - -17.6
+  - 44.09
+  - 0.983
+  notes: Under the criterion as amended (the cross-entropy fit of figure_1_FG.m, 29 rats of the code with its session
+    type per rat, 3 degree bins, samples pooled) the lower intersection is -17.6 degrees, the upper 44.09 degrees
+    and r2 0.983, all within tolerance. The same fit at 1 and 2 degree bins, with per-rat densities averaged at
+    1 and 2 degree bins, and with the 29 rats' files of every session type pooled (-18.0, 44.4, r2 0.982 to 0.983)
+    also meets all three; per-rat densities at 3 degree bins (-22.7, 38.4) and all 33 rats (-19.0 to -24.5, 36.4
+    to 45.0) do not. The least-squares variant puts the third component near 0 degrees, with a lower intersection
+    of -17.0 to -17.7 degrees and no upper intersection. What the answer changed. The attempt asked whether the
+    criterion should name the code's fit (questions/liao-2023.yaml); the reader amended it to the cross-entropy
+    fit at 3 degree bins of figure_1_FG.m, with least squares as a variant that does not decide. Under the earlier
+    criterion (least squares) the outcome was partially reproduced (lower -17.1 degrees, no upper intersection,
+    r2 0.996). In most fits the middle component's mean stays at its start value of 0, as Nelder-Mead and fminsearch
+    take a small first step from a zero start, and the fit lands in different local minima across the variants.
+  deviations:
+  - Samples are those of the session type figure_1_FG.m loads per rat (d files for torso-sensor rats except SLR115,
+    h files otherwise); pooling every session type of the 29 rats is shown and gives the same outcome.
+- claim: fig1g-yaw-single-gaussian
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig1g-yaw-single-gaussian
+  measured:
+  - 19.68
+  - 0.9915
+  notes: Under the criterion as amended (17 torso-sensor rats, angle centred per file over its usable samples, 3
+    degree bins from -60 to 60 degrees, the cross-entropy fit of figure_1_FG.m) the Gaussian has SD 19.68 degrees,
+    r2 0.9915 and mean 0.01 degrees. The 16 rats of the script give 19.70 and 0.9916; 1 and 2 degree bins give 19.66
+    to 19.69; least squares gives SD 18.82 to 18.87 and r2 0.994 to 0.995, all within tolerance. Centring per rat
+    over all files fails (SD 30.2 to 35.4, r2 0.50 to 0.68), because each file's unwrapped yaw has its own offset.
+    What the answer changed. The reader's answer to the question on Figure 1F amended this criterion as well, from
+    least squares with the mean fixed at zero and 1 or 2 degree bins to the code's fit at 3 degree bins. The outcome
+    is unchanged; it was reproduced under least squares (SD 18.82, r2 0.9943), which is now a variant.
+- claim: fig1h-sniff-frequency-by-state
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig1h-sniff-frequency-by-state
+  measured:
+  - 10.702
+  - 1.535
+  - 5.453
+  - 1.748
+  - 0.898
+  - 8.085
+  - 1.437
+  - 32
+  notes: Under the criterion as amended (the cross-entropy fit of figure_1_H.m on 0.25 Hz densities, 33 rats) the
+    foraging main component is at 10.70 Hz (SD 1.54, weight 0.90), the minor one at 5.45 Hz (SD 1.75) and rearing
+    at 8.09 Hz (SD 1.44); all seven values are within tolerance. The per-rat two-sample KS test gives foraging higher
+    at p < 0.001 in 32 of 33 rats (SLR092 has 3 rearing cycles, p 0.020); the t and Mann-Whitney tests give the
+    same 32. 681,861 foraging and 58,891 rearing cycles. The least-squares variant gives means within tolerance
+    (10.77 and 8.13 Hz) and SDs outside it (1.07 and 1.20 Hz). What the answer changed. The attempt asked whether
+    the criterion should name the code's fit and the KS test (questions/liao-2023.yaml); the reader amended it to
+    the cross-entropy fit of figure_1_H.m and the per-rat KS test, with least squares, the t-test and the Mann-Whitney
+    test as variants. Under the earlier criterion (least squares) the outcome was partially reproduced, as its SDs
+    missed.
+  deviations:
+  - Cycles are assigned to a state when every sample of the cycle is usable and in the state, as SM_breathingBevConstraint.m
+    does (reading a of the opening comment S); readings b and c were not run because the code settles the choice.
+  - The KS test is applied per rat, as the amended criterion says; figure_1_H.m runs kstest2 on the pooled cycles
+    (pooled p printed as 0).
+- claim: fig1i-foraging-near-food
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig1i-foraging-near-food
+  notes: The rules of figure_1_I.m (status not negative, inside the table, at most 150 s) keep 1,167 trials from
+    10 rats, the paper's numbers. Aligned to the find, foraging probability exceeds rearing in every 1 s bin of
+    the final 7 s (a quarter of the 25.2 s median trial; 0.60 to 0.85 against 0.002 to 0.03), and it rises toward
+    the find (Spearman rho -0.32, p 0.00013). On normalised time, rho -0.52 (p 0.018). All 12 annotated rats (1,319
+    trials) give the same.
+  deviations:
+  - The final quarter is taken as the last quarter of the median trial duration, a choice made here; on normalised
+    time the result is the same.
+- claim: fig1j-rearing-near-wall
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig1j-rearing-near-wall
+  notes: Per-rat, per-bin fractions (17 rats, 5 cm bins), the regression of figure_1_J.m, give a rearing slope of
+    +0.106 per m (p 4.6e-11) and a foraging slope of -0.384 per m (p 2.0e-5). With 10 cm bins or across-rat means
+    the signs hold, p 1.2e-6 to 0.013. The radial distance is below 0.5 m for 99.99% of samples. 254 of the 256
+    d files of the 17 rats have torso tracking and the arena ellipse; all 17 rats enter.
+  deviations:
+  - The arena centre and radius come from the ellipse parameters in the files, mapped to a 0.5 m circle as SM_ellipse2circle.m
+    does; tracking is resampled linearly where the code uses a spline.
+- claim: fig2abc-yaw-breathing-coherence
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2abc-yaw-breathing-coherence
+  notes: In 15 of 17 rats and pooled (4,289 segments), coherence of head-torso yaw velocity with breathing exceeds
+    the confidence level over at least half of 8 to 12 Hz and its mean there exceeds the mean over 1 to 5 Hz (pooled
+    0.077 against 0.021). SLR102 and SLR105 fail the second part. SLR087 has 582 foraging segments, the legend's
+    number. The yaw velocity spectrum peaks at 1.5 and 9.8 Hz. Reading C(b), breathing as the train of inspiration
+    onsets, meets the rule in 17 of 17 rats and pooled (0.068 against 0.013).
+  deviations:
+  - Segments are z-scored one by one before the spectra, as the figure scripts do.
+- claim: fig2d-yaw-locked-both-states
+  outcome: not_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2d-yaw-locked-both-states
+  notes: Split by the sign of the velocity at onset, as figure_2_D.m does, every CW and CCW average has a peak within
+    a quarter cycle of onset (lags -4 to -18 ms, peak-to-trough 41 to 98 deg/s, above 2 SE). That split is biased.
+    Around random times in the state it gives a peak at lag 0 of 30 to 78 deg/s under all five seeds, and on synthetic
+    noise a mean of about 0.8 SD at lag 0 against a 2 SE of 0.04 SD. With the direction from the slow (below 5 Hz)
+    component and each rat's random-time average subtracted, CW and CCW stay modulated at the sniff period in all
+    four state and frame combinations (largest value within a quarter cycle of onset 18.6 to 114 deg/s over five
+    seeds, above 2 SE, repeating one period later), but that value is a local peak only in allocentric rearing; the
+    nearest peaks lie 25.6 to 43.0 ms (0.21 to 0.43 cycle) before onset, within a quarter cycle only in allocentric
+    rearing. So after the correction a peak near onset, the criterion's sense of locking, holds only in allocentric
+    rearing. The control fails in foraging under every
+    reading. The average of both directions, over all snippets (figure_2_D.m) or with CW and CCW weighted equally,
+    has a peak near onset above 2 SE (13 to 21 deg/s) egocentric and allocentric; in rearing it has none (1.0 to
+    3.3 deg/s). Reading (b), the cross-correlation with breathing, gives |r| 0.12 to 0.32 per direction and 0.02
+    to 0.05 over all samples, beyond 2 SE in three of four cases. Rats 16/15 egocentric and 33/32 allocentric against
+    17/15 and 33/31. Changed from partially reproduced after the first verification (see verifications).
+  deviations:
+  - Snippets are assigned to CW or CCW by the sign of the velocity at onset, as figure_2_D.m does, and by the sign
+    of the slow component, the criterion's second reading. The onset averages are also tested after subtracting,
+    per rat, the average around random times in the state (claim's seed and four more), a control added here for
+    the bias of the split; the outcome is the same with and without it.
+  - Rearing epochs shorter than 0.4 s are excluded by the plus and minus 0.2 s window, which must lie in the state;
+    removing them first changes nothing.
+  - SLR115 enters with its h files, as in the code, so 16 rats give egocentric foraging data.
+  - The CW plus CCW sum is tested both as the average over all snippets (figure_2_D.m) and as the equal-weight mean
+    of the CW and CCW curves; both fail in foraging.
+- claim: fig2d-yaw-lag-difference
+  outcome: not_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2d-yaw-lag-difference
+  measured: 14.44
+  notes: 'The lag is that of the peak nearest onset, refined by a parabola. With the split of figure_2_D.m the egocentric
+    peaks lie 4.6 to 6.2 ms before onset, and foraging minus rearing is -1.6 ms (CW), +0.8 ms (CCW) and -0.4 ms
+    (mean); the random-time control (fig2d-yaw-locked-both-states) shows this split puts a peak at lag 0 by itself,
+    so these lags do not measure timing. With the direction from the slow component the differences are -2.8, -12.6
+    and -7.7 ms, but that split''s slow hump also pulls the peaks toward lag 0. Under the reading adopted (assumption:
+    slow-component split, each rat''s random-time average subtracted) foraging peaks at -28.6 and -41.1 ms and rearing
+    at -43.0 and -41.7 ms, so foraging lags rearing by +14.4 ms (CW), +0.6 ms (CCW) and +7.5 ms (mean); over the
+    five seeds +14.4 to +18.9, -12.5 to +3.7 and +2.2 to +10.4 ms. The CW and mean differences are positive under
+    every seed; none is within 11 +/- 1.1 ms under the claim''s seed (one other seed puts the mean at 10.4 ms),
+    and no peak lies within a quarter cycle of onset (23.8 and 31.0 ms). In cycles (lag over the state''s median sniff
+    period) the corrected peaks lie at -0.301 (CW) and -0.433 (CCW) cycle in foraging and -0.347 and -0.336 in rearing,
+    so foraging lags rearing by +0.046 cycle for CW and leads it by 0.096 cycle for CCW (mean -0.025); of the +14.4
+    ms CW difference, +10.1 ms comes from the longer rearing cycle alone, and the CCW difference in cycles is negative
+    under all five seeds (-0.20 to -0.07). No reading measures a foraging lag of a peak near onset that exceeds the
+    rearing one. The verifiers of rounds 1 and 2 would give not reproduced, the second revision proposed it, and
+    the verifier of round 3 agreed. Read as distance before onset (a question for a reader, questions/liao-2023.yaml),
+    the uncorrected slow-component split gives foraging further from onset by +2.8, +12.6 and +7.7 ms.'
+  deviations:
+  - Lags are those of the local peak nearest onset, interpolated between samples of the 500 Hz signals (parabola
+    through the peak and its neighbours).
+  - Assumption. The split of figure_2_D.m forces a peak at lag 0 and the slow-component split adds a hump centred
+    at lag 0, so the lags are measured on the onset averages minus each rat's random-time average with the slow-component
+    split. The paper does not address the bias; the uncorrected readings are shown and give differences of -12.6
+    to +0.8 ms.
+  assumed: true
+- claim: fig2d-cw-ccw-balance
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2d-cw-ccw-balance
+  notes: Counting yaw velocity peaks with the Methods' rule (reading a), the index is 0.0012 (SD 0.011, 16 rats)
+    egocentric and -0.0064 (SD 0.018, 33 rats) allocentric, both within tolerance. Counting onset snippets by sign
+    (reading b) gives -0.062 and -0.058, outside. The trial counts (254 and 471) could not be matched; the dataset's
+    pellet trials cover 12 rats, and no other unit called a trial gives these numbers. Peaks are counted at the
+    foraging samples of all of each rat's files (414,344 egocentric and 792,216 allocentric), so no measured value
+    is given for the two trial counts.
+  deviations:
+  - Trial counts are not reproduced; the paper does not define a trial for this count.
+- claim: fig2e-pitch-phase-shift
+  outcome: not_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2e-pitch-phase-shift
+  measured: 0.787
+  notes: The coherence phase of pitch velocity with breathing changes by 0.79 pi (4 s, reading a), and 0.73 to 0.83
+    pi in magnitude over 1 s (the code's), 4 s and 5 s segments, readings a to c of P and both breathing signals
+    of C (thermocouple; onsets as a point process). Neither pi (0.9 to 1.1) nor pi/2 (0.45 to 0.55) is met. Coherence
+    at the sniffing frequency is 0.58 foraging and 0.34 to 0.37 rearing. The onset-triggered pitch velocity peaks
+    22 ms before onset in foraging and 16 ms after it in rearing, the reverse of the order described; the pitch
+    velocity column has the sign of d(pitch)/dt, and the reversal was not explained.
+  deviations:
+  - figure_2_E.m uses 1 s segments; this reading is run with the two the criterion names.
+- claim: fig2d-roll-state-dependent
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2d-roll-state-dependent
+  notes: 'The foraging average of roll velocity has a peak-to-trough modulation of 19.5 deg/s near onset, above
+    2 SE (33 rats); in rearing it is 10.5 deg/s, within 2 SE (32 rats). The coherence variant finds roll velocity
+    coherent with breathing in both states (mean 0.099 and 0.041). The support for absence in rearing is weak: the
+    rearing average''s largest excursion (10.25 deg/s) equals foraging''s (10.15) and is judged against a 2 SE of
+    up to 16.8 deg/s, and the coherence variant is significant in rearing over 90% of the band (0.041 against 0.018).'
+- claim: figs1-neck-locked-to-head
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs1-neck-locked-to-head
+  notes: Each neck muscle's envelope is coherent with head yaw velocity above the confidence level at 11 Hz (0.057
+    to 0.25) and within 8 to 14 Hz, and with head-torso yaw velocity in the torso-sensor rats. Segments SM 1,808,
+    CM 2,043, CT 3,014, SP 2,574, BC 1,451 against 1,803, 2,039, 3,013, 2,557 and 1,435.
+  deviations:
+  - Channels per muscle are those of figure_5_B.m (one per rat); figure_S1_C_part1.m picks a different side in a
+    few rats.
+  - Significance is coherence above Chronux's confidence level; the jackknife bounds the scripts also compute are
+    not used.
+- claim: fig3e-neck-onset-modulation
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig3e-neck-onset-modulation
+  notes: In foraging all 43 rat and muscle pairs are modulated within a cycle by more than 2 SE. SM is more modulated
+    in rearing in 6 of 7 rats and pooled (0.027 against 0.014 of the foraging mean); CM, CT, SP and BC are more
+    modulated in foraging in 7 of 8, 11 of 11, 10 of 10 and 7 of 7 rats and pooled. The onset counts of figure_3_E.m
+    (4 to 14 Hz cycles holding an EMG peak, in its example rats SLR114, SLR124 and SLR123) are 2.3 to 4.5 times
+    the legend's, for example SM 10,861, 2,686 and 991 against 4,098, 1,186 and 380; the cause was not found.
+  deviations:
+  - For the pooled reading each rat's averages are scaled by its foraging mean level, a choice made here; the per-rat
+    reading needs no scaling.
+- claim: fig4d-orofacial-timing
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig4d-orofacial-timing
+  notes: The largest envelope peak after onset moves later in rearing for NL in 3 of 3 rats (median +24 ms) and
+    DN in 7 of 7 (median +30 ms); VI changes by -12 to +4 ms (median 0). The VI average's rise time over its fall
+    time is 0.5 to 1.7 in foraging and 1.1 to 2.2 in rearing (shape is not judged). The onset counts of figure_4_D.m's
+    example rats are 2.3 to 3.5 times the legend's.
+- claim: fig5a-neck-subgroups
+  outcome: not_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig5a-neck-subgroups
+  measured: -0.875
+  notes: Pooled over rats with pi/8 bins, SM and CM peak in expiration in foraging (1.06 pi; inspiration ends at
+    0.71 pi) and at onset in rearing (0.06 pi), so part 1 holds. CT stays in inspiration in rearing (0.06 pi), so
+    part 2 fails. The foraging group difference is -0.875 pi (-0.79 pi with pi/16 bins, which meets part 3), and
+    the rearing difference (-0.45 or -0.23 pi) moves by more than 0.25 pi. One of four parts holds with pi/8 bins
+    and two with pi/16. Per rat, SM and CM peak in expiration in foraging in 6 of 7 and 6 of 8 rats; CT, SP and
+    BC meet part 2 in 3 of 11, 5 of 10 and 2 of 7. Per rat, with each muscle's phase the circular mean of its rats'
+    modes, the foraging group difference is -0.76 pi with pi/8 bins (part 3 holds) and the rearing one -0.40 pi
+    (part 4 fails), two of four parts; with pi/16 bins -0.28 and -0.47 pi, one part.
+  deviations:
+  - The end of inspiration is the median phase of the thermocouple peak in the state's cycles.
+- claim: fig5b-neck-coherence-significant
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig5b-neck-coherence-significant
+  notes: 'All five muscles are coherent with breathing above the confidence level over 90 to 100% of 8 to 14 Hz
+    in foraging and of 6 to 11 Hz in rearing. Segments foraging 1,808, 2,043, 3,014, 2,574, 1,451 and rearing 67,
+    74, 158, 111, 116 (SM, CM, CT, SP, BC), against the legend''s 1,803, 2,039, 3,013, 2,557, 1,435 and 67, 74,
+    158, 110, 115. Reading C(b), breathing as the onset train, gives the same: all five muscles significant over
+    more than half of each band in both states.'
+- claim: fig5b-neck-phase-shifts
+  outcome: partially_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig5b-neck-phase-shifts
+  measured:
+  - 0.979
+  - 0.937
+  - 0.84
+  - 0.741
+  - 0.448
+  notes: Under reading a (phase at 11 and 8 Hz) the shifts are SM 0.98, CM 0.94, SP 0.84, BC 0.74 and CT 0.448 pi;
+    SM and CM are within tolerance, CT is just below its range of 0.45 to 0.55, and SP and BC miss. Readings b and
+    c give 0 and 1 shifts within tolerance. CT is in phase with SP and BC in foraging (0.57, 0.47 and 0.55 pi in
+    magnitude, same sign). Two of five shifts is below the three the partial outcome needs, though the ordering
+    (four large shifts, CT about half) holds. Under reading C(b) of the opening comment (onsets as a point process)
+    reading a gives three shifts within tolerance (SM 0.978, CM 0.967, CT 0.455), which meets the partial outcome;
+    readings b and c give one and two. The two breathing signals give different outcomes. The first revision
+    adopted C(a), the reading the claims file names as main and the one figure_5_B.m uses (it passes the thermocouple
+    column to Chronux coherencyc), and recorded not reproduced; the claim's criterion accepts a result under one
+    reading of P and C, so partially reproduced was proposed after round 2 and agreed in round 3. The conflict
+    between the criterion and the opening comment C is asked of a reader (questions/liao-2023.yaml). CT clears its
+    lower bound of 0.45 by 0.005 pi under C(b), and only one of the six combinations of P and C gives three shifts.
+  assumed: true
+  deviations:
+  - Assumption. The breathing signal of the coherence is the thermocouple (opening comment C, reading a), as figure_5_B.m
+    computes it; the onset train (reading b) gives a partial outcome, and the outcome follows the criterion's "under
+    one reading of P and C".
+- claim: fig5c-orofacial-activation-phase
+  outcome: not_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig5c-orofacial-activation-phase
+  notes: In foraging the VI mode is at 0.44 pi (pi/8 bins) or 0.41 pi (pi/16), after the first third of inspiration
+    (which ends at 0.71 pi); NL fires after VI. The DN density has one local maximum within inspiration (0.31 or
+    0.28 pi) and its mode is in expiration (0.94 or 0.91 pi), so the two inspiratory DN peaks are not found. In
+    rearing NL fires later and DN in expiration; VI is nearer onset with pi/8 bins only. Per rat (pi/8 bins) the
+    VI mode is in the first third of inspiration in 1 of 5 rats, NL after VI in 0 of 3, and DN has two inspiratory
+    maxima in 0 of 7 (pi/16, 0 of 5, 1 of 3, 1 of 7); in rearing VI is nearer onset in 4 of 5, NL later in 3 of
+    3, DN in expiration in 7 of 7.
+- claim: fig5d-orofacial-phase-shifts
+  outcome: partially_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig5d-orofacial-phase-shifts
+  measured:
+  - 0.137
+  - 0.371
+  - 0.648
+  notes: DN shifts by 0.648, 0.634 or 0.636 pi under readings a to c, within tolerance; VI (0.14 to 0.19 pi) and
+    NL (0.34 to 0.37 pi) are below 0.5 pi but outside 0.225 to 0.275. Segments VI 648/72, NL 288/55, DN 1,669/122
+    against 648/72, 288/55, 1,668/122. Reading C(b) gives DN 0.655, 0.644 and 0.667 pi, VI 0.17 to 0.21 and NL 0.33
+    to 0.37 pi, the same outcome.
+- claim: figs2ab-dn-unilateral
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs2ab-dn-unilateral
+  notes: In the 3 rats with bilateral DN the unilateral fraction is below 0.5 in both states and higher in foraging,
+    0.45 against 0.37 (reading a) and 0.34 against 0.25 (reading b); per rat 2 of 3 (a) and 3 of 3 (b). Right-left
+    coherence at the sniffing frequency is 0.62 foraging (693 segments) and 0.81 rearing (20), lower in foraging
+    as expected.
+- claim: figs2c-dn-ct-order
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs2c-dn-ct-order
+  notes: DN and CT are coherent above the confidence level over the whole sniff band in both states (842 and 87
+    segments, the legend's). A delayed copy fixes the sign (a 10 ms lag of the first signal gives +0.22 pi). DN
+    relative to CT is +0.50 pi in foraging (DN lags) and -0.51 pi in rearing (DN leads), and the same under readings
+    b and c. The cross-correlation variant gives DN leading by 32 ms in rearing and lagging by 2 ms in foraging.
+- claim: figs2d-ipsilateral-whisk-nose
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs2d-ipsilateral-whisk-nose
+  notes: The ipsilateral muscle has the larger peak for both turn directions in 4 of 4 rats with bilateral VI and
+    2 of 3 with bilateral DN; SLR100 fails for CCW turns (0.26 against 0.28).
+  deviations:
+  - Turns are peaks of allocentric head yaw velocity in all usable samples, as the claim's criterion reads them;
+    the window of plus and minus 0.1 s is the criterion's.
+- claim: fig6bc-two-yaw-clusters
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig6bc-two-yaw-clusters
+  measured:
+  - 0.982
+  - 4.123
+  notes: With pi/8 bins the density of foraging peak phases has two modes, CW 0.98 and 4.12 rad, CCW 1.37 and 4.12
+    rad, within pi/4 of 0.96 and 4.28 rad, for peaks at the 75th (Methods) and 90th percentile, with the inter-peak-interval
+    rule of figure_6_D.m and without it (figure_6_C.m, which draws the density, has none; CCW then 1.37 and 3.73
+    or 0.98 and 4.12 rad). The pi/8 density has two humps (CW 0.214 at 0.98 rad, 0.290 at 4.12 rad, 0.057 between).
+    With pi/16 bins and the 10 degree bins of figure_6_C.m the two largest local maxima both lie in the expiratory
+    hump (3.83 to 4.81 rad) under every peak rule. At those bins the density still has a local maximum in the inspiratory
+    half within pi/4 of 0.96 rad for CW and CCW under both interval rules (the largest of them at 0.88 to 1.28 rad),
+    ranked third or fourth among the local maxima. The bin readings give different outcomes, and the outcome rests
+    on adopting pi/8. 80,351 CW and 78,328 CCW peaks from 17 rats with the interval rule, 161,299 and 159,121 without.
+  deviations:
+  - Peaks are kept when the interval to the next peak is 1/14 to 1/8 s and lies in the state, as SM_signalPeakDetection.m
+    does in figure_6_D.m; without that rule (figure_6_C.m) the outcome is the same.
+  - Assumption. The density bin is open (pi/8 and pi/16 in the criterion; figure_6_C.m uses 10 degrees). pi/8 gives
+    two modes within tolerance; the finer bins split the expiratory hump into the two largest local maxima. pi/8
+    is adopted.
+  assumed: true
+- claim: fig6de-inward-on-inspiration
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig6de-inward-on-inspiration
+  measured: 16
+  notes: 16 of 17 rats have p < 0.001 for both CW and CCW under each window reading (a, b and the code's 10 to 100
+    and 200 to 290 degrees); 11 or 12 with directions pooled. Pooled medians (reading a) are +12.1 degrees at INS-CCW
+    against -5.7 at EXP-CCW and -12.8 at INS-CW against +2.9 at EXP-CW.
+- claim: figs3ab-rearing-less-evident
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs3ab-rearing-less-evident
+  measured:
+  - 283
+  - 486
+  - 418
+  - 439
+  notes: In rearing (6 to 10 Hz, the Figure S3 legend's windows) the CCW KS test gives p printed as 0 and the CW
+    test p 0.080; the KS statistics (0.17, 0.086) are below foraging's (0.39, 0.34). The CCW p is far below the
+    paper's 0.0013. Counts are within tolerance.
+- claim: figs3cdef-other-features
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs3cdef-other-features
+  measured:
+  - 5
+  - 11
+  - 16
+  notes: With the Figure S3 windows and CW and CCW pooled, as figure_S3_CDEF.m pools radial position, 5, 11 and
+    16 of 17 rats are significant, the paper's counts. The other window readings give 5, 12 and 16; counting a rat
+    when either direction is significant gives 10 to 12, 12 and 16.
+  deviations:
+  - Locomotion speed is the time derivative of the low-passed, circle-mapped torso track, resampled linearly to
+    the table.
+- claim: figs3f-expiratory-turns-faster
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs3f-expiratory-turns-faster
+  notes: The median head-turn speed at EXP peaks exceeds that at INS peaks in 17 of 17 rats under each window reading,
+    and pooled (207 against 125 deg/s).
+- claim: figs3g-bilateral-coactivation
+  outcome: not_reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:figs3g-bilateral-coactivation
+  measured: 0.24
+  notes: 'Three measures, each per rat and pooled over rats: the script''s (xcorr ''normalized'' of segments z-scored
+    over the session, Fisher z averaged, figure_S3_G.m), the Pearson coefficient with each segment''s mean removed,
+    and the raw cross-covariance. The largest peak lies within 25 ms of zero lag for SP (6 of 6 rats) and BC (3
+    of 3) under all three, but for SM in 2 of 3, CM 1 of 2 and CT 1 of 6 (script and Pearson) or 3 of 6 (covariance).
+    Pooled, the script''s and Pearson measures peak at zero lag for SM, SP and BC, at -200 ms for CM and at +500
+    ms (the window''s edge) for CT; the covariance peaks at zero lag for CM, CT, SP and BC and at +28 ms for SM.
+    The CT curves are nearly flat (largest value 0.009 to 0.09), which is why the measures disagree on CT lags (SLR096
+    206 against 2 ms, SLR102 164 against -2 ms). CM side peaks at plus and minus 0.24 s appear in SLR110, the legend''s
+    example, under the script''s and Pearson measures, not in SLR111 and not pooled. No measure meets the criterion,
+    per rat or pooled. Segments of the example rats are SM and CM 34, CT 152, SP and BC 144, the legend''s numbers.'
+  deviations:
+  - SLR107 and SLR108 are left out of CM, as a column the channel map assigns to the right CM holds only zeros.
+  - Session types follow figure_1_H.m (d files for the example rats, as figure_S3_G.m loads them; h for SLR115),
+    and SLR110's recording d7 is skipped as figure_S3_G.m skips it.
+  - Side peaks are searched between 0.15 and 0.35 s and must be interior local maxima exceeding 2 SE over the trough
+    nearer zero, a rule chosen here following the criterion.
+- claim: model-neck-three-oscillators
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:model-neck-three-oscillators
+  measured:
+  - 19.19
+  - -13.33
+  notes: Eq (30) with tau 20 ms and a shift of magnitude pi gives Gamma_B 19.19 rad/s (bound 18.85). Eq (23) with
+    beta -0.75 pi gives |Gamma_N| 13.33 rad/s, negative with the rearing omega_B and on both branches. With the
+    measured neck shifts (0.83 to 0.87 pi) Gamma_B is 20.3 to 21.0 rad/s; with the measured centre frequencies (10.70
+    and 8.09 Hz) Eq (30) has no solution for a shift of pi.
+- claim: model-nose-two-oscillators
+  outcome: reproduced
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:model-nose-two-oscillators
+  measured: 11.79
+  notes: Eq (31) with tau 10 ms and a shift of 0.65 pi gives Gamma_B 11.79 rad/s (bound 9.42). With the measured
+    DN shift (0.634 to 0.648 pi) it is 11.81 to 12.01 rad/s.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The NWB files do not say what the 36 columns of processing/data_36columns hold (its description is
+    "nan|nan|nan|nan" and its unit "NA"), which muscle and side each EMG column records, or whether a file comes
+    from a session with the torso sensor; the file identifier is "nan". Percentile keys name columns by number only.
+    The column table, the EMG channel map and the session names are only in the authors' GitHub repository (README
+    and nwb2mat/nwb_filenames.csv). Trial epochs, video frame boundaries, excluded behaviour, arena ellipse parameters
+    and percentiles are stored as delimited strings in general/stimulus, general/notes, the ImageSeries comments
+    and a string table, not as NWB tables. Without the repository the EMG and movement data cannot be interpreted.
+  notebook: reproduce_liao_2023.ipynb
+  output: finding-no-column-names
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: For SLR107 and SLR108 the channel map of the authors' repository puts the right cleidomastoid in column
+    6 and column 5, which hold only zeros in every file, while column 4, marked N/A, carries a signal. The bilateral
+    CM recordings of these two rats cannot be used as documented.
+  notebook: reproduce_liao_2023.ipynb
+  output: finding-cm-channels
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The orientation columns of the main matrix (9 to 35) are not corrected for the 9.5 ms delay of the
+    sensors that every figure script removes (SM_data_time_shift with 0.0095 s), and the files do not mention it,
+    so an analysis of timing against breathing or EMG that takes the files as they are differs by 9.5 ms from the
+    paper's. In SLR087 d1 the lag of the largest cross-correlation of head pitch velocity with breathing is 44.0
+    ms as stored and 53.5 ms with the code's shift. The delay itself is the authors' value; the data hold no reference
+    that could show it.
+  notebook: reproduce_liao_2023.ipynb
+  output: finding-sensor-delay
+- kind: paper_inconsistency
+  statement: The Results say the pitch velocity phase relative to breathing shifts by pi between foraging and rearing,
+    and the Figure 2E legend, for the same panel, says about pi/2. The data give 0.74 to 0.83 pi.
+- kind: selection_undocumented
+  about: paper
+  statement: The figure scripts choose rats, session types and EMG channels per figure, which the paper does not
+    state. Figure 1F uses 29 of 33 rats; SLR115 enters with its h files and so drops out of the head-torso analyses
+    (16 torso-sensor rats in place of 17); Figure 5B and 5D use one channel per rat, a different side in some rats
+    than Figure S1C; and the EMG figures take usable samples from the first boolean column, the movement figures
+    from the third.
+- kind: other
+  about: paper
+  statement: 'figure_2_D.m assigns each onset-triggered snippet to CW or CCW by the sign of the yaw velocity at
+    the onset sample. That selection by itself puts a peak at lag 0 in each direction''s average, whatever the timing
+    relative to breathing: around random times in the state it gives 30 to 78 deg/s, and on synthetic noise 0.8
+    SD against a 2 SE of 0.04 SD. The Figure 2D peaks close to inspiration onset, and the 11 ms lag between states
+    read from them, cannot be taken as timing relative to breathing. With the bias removed the peaks lie 0.21 to
+    0.43 cycle before onset.'
+  notebook: reproduce_liao_2023.ipynb
+  output: claim:fig2d-yaw-locked-both-states
+- kind: data_missing
+  about: data
+  severity: major
+  found: on_prompt
+  statement: Trial epochs (pellet drop to find, in general/stimulus) are present for 12 of the 33 rats (1,425 rows)
+    and DeepLabCut torso tracking (processing/torso_dlc) for 19 (302 of 495 files), while the paper counts trials
+    across all 33 rats (471 trials, Figure 2D) and over 17 rats (254). The trial table's status columns (epoch_status,
+    pellet_loc_status), which take the values 0, -1 and -2, are not described in any file.
+  notebook: earlier_findings.ipynb
+  output: finding-trials-tracking
+verifications:
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1: the first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper''s full text. The verifier tested L.triggered on synthetic data and
+    queried the archive''s asset list. It had no attempt record and took the claims from the claims file. Its report
+    is transcripts/liao-2023/verifier-1-report.md. It found no misreading of the paper in the claims file, so no
+    question was added to questions/liao-2023.yaml.'
+  results:
+  - claim: methods-cohort
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 10: 33 rats with breathing and head data, 17 with torso data. The EMG counts per muscle match
+      exactly (7/8/11/10/7/5/3/7), and LabChart rates split 27/6 as in the paper.'
+    response: No change. A new cell (code-sources) checks the EMG channel map against the README appendix of the
+      authors' repository and prints the column table.
+  - claim: fig1f-pitch-three-gaussians
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 12, criterion row: thresholds -17.60 and 44.09 degrees, r2 0.9830, all within tolerance. Problem
+      12: in most fits the middle Gaussian mean stays at its start value of 0; both Nelder-Mead and fminsearch take
+      a 0.00025 first step for zero entries, so this matches the authors'' code. The fit still moves between local
+      minima across variants.'
+    response: No change of outcome. The conclusion and notes now say that the middle mean stays at 0 and that the
+      fit lands in different local minima across variants.
+  - claim: fig1g-yaw-single-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 14: SD 19.68 degrees, r2 0.9915 for 17 rats, per-file centring, 3 degree bins, cross-entropy fit.'
+    response: No change.
+  - claim: fig1h-sniff-frequency-by-state
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: foraging 10.70 Hz (SD 1.54), rearing 8.09 Hz (SD 1.44). KS test with p < 0.001 and foraging
+      higher in 32 of 33 rats. The minor component (5.45 Hz, SD 1.75) and amplitude 0.90 also match.'
+    response: No change.
+  - claim: fig1i-foraging-near-food
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18: 1,167 trials from 10 rats, exactly as in the paper. In the final 7 s, P(forage) is 0.60 to
+      0.85 against P(rear) at most 0.03; Spearman rho -0.32, p 1.3e-4.'
+    response: No change.
+  - claim: fig1j-rearing-near-wall
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20, 5 cm bins, per-rat regression: rearing slope +0.106 (p 5e-11), foraging slope -0.384 (p 2e-5).
+      Across-rat means also give p < 0.001 for both. With 10 cm bins the foraging slope fails. Problem 13: how many
+      rats and files enter after files without tracking are skipped is not reported.'
+    response: No change of outcome. The cell now prints that 254 of the 256 d files have tracking and the arena
+      ellipse and that all 17 rats enter.
+  - claim: fig2abc-yaw-breathing-coherence
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: the rule holds in 15 of 17 rats and pooled (8 to 12 Hz all significant; mean 0.077 against
+      0.021 at 1 to 5 Hz). SLR087 has 582 windows, the paper''s count, so it is likely the paper''s example rat.
+      Problem 2: coherence reading C(b), with inspiration onsets as a point process, is never run.'
+    response: 'Reading C(b) added (onset train entered as a point process, as Chronux coherencycpb treats binned
+      counts): 17 of 17 rats and pooled (0.068 against 0.013). Outcome unchanged.'
+  - claim: fig2d-yaw-locked-both-states
+    agrees: false
+    outcome: not_reproduced
+    reason: 'CW and CCW pass the 2 SE rule everywhere. The sum control fails: it exceeds 2 SE in foraging (egocentric
+      8.8 against 4.4; allocentric -10.9 against 3.1) and in allocentric rearing. This holds under every reading
+      run, including the cross-correlation reading (b). Problem 1: CW and CCW snippets are assigned by the sign
+      of the velocity at the onset sample itself, which forces a peak at lag 0 whatever the timing relative to breathing,
+      so the main table cannot show locking; the slow-component reading avoids this bias and should be the evidence.
+      Problem 10: the sum test checks 201 lags with no correction, but the foraging excursions are about twice 2
+      SE. It could not check whether the paper''s sum is the equal-weight sum of the CW and CCW curves. Problem 8:
+      egocentric analyses use 16 rats in foraging against the legend''s 17, because CODE_RT gives SLR115 h sessions;
+      allocentric rearing uses 32 rats against the legend''s 31.'
+    response: Changed to not reproduced. The bias is now measured (random times in the state, five seeds; synthetic
+      noise), and the onset averages are also tested after subtracting each rat's random-time average. CW and CCW
+      remain locked in all four combinations, with peaks 0.21 to 0.43 cycle before onset, and the sum fails in foraging
+      under every reading, both as the average over all snippets and as the equal-weight mean of the CW and CCW
+      curves (peak near onset above 2 SE, 13 to 21 deg/s); the sum is also tested as a peak near onset against 2
+      SE, not only at any of the 201 lags. The rat counts (16/15 and 33/32 against 17/15 and 33/31) are stated in
+      the notes and in a deviation (SLR115 enters with its h files, as in the code).
+  - claim: fig2d-yaw-lag-difference
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 25: foraging minus rearing lag is -1.6 ms (CW), +0.8 (CCW), -0.4 (mean), against 11 +/- 1.1. The
+      slow-component reading in cell 23 gives 0 and -2 ms. Foraging does not lag rearing, so the partial clause
+      also fails. Problem 1: the sign-at-onset selection pins the cell 25 lags near 0.'
+    response: Kept partially reproduced, now resting on an assumption; the disagreement is recorded. The lag is
+      now that of the peak nearest onset (the criterion's wording); the 0 and -2 ms of the slow-component reading
+      were the edge of a quarter-cycle window, and the nearest peaks give -2.8 (CW) and -12.6 ms (CCW). The random-time
+      control shows that the slow-component split also adds a hump centred at lag 0. After subtracting each rat's
+      random-time average, foraging lags rearing by +14.4 ms (CW) and +7.5 ms (mean), positive under all five seeds
+      and outside 11 +/- 1.1 ms under the claim's seed, which is the criterion's partial outcome; no peak lies within
+      a quarter cycle of onset.
+  - claim: fig2d-cw-ccw-balance
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27, peak reading: egocentric index +0.0012 (target -0.004 +/- 0.018), allocentric -0.0064 (target
+      -0.017 +/- 0.028). The epoch reading misses (-0.06). Problem 7: the trial counts in expected (254 and 471)
+      are not reported; counts are taken over all foraging samples, not over trials.'
+    response: No change of outcome. The cell and the notes now say that peaks are counted at the foraging samples
+      of all files (414,344 and 792,216 peaks); the dataset has no unit that gives the paper's trial counts, so
+      no measured value is recorded for them.
+  - claim: fig2e-pitch-phase-shift
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 31: the shift is 0.74 to 0.83 pi for every reading of P and for 4 s and 5 s segments, so it matches
+      neither pi +/- 0.1 nor pi/2 +/- 0.05. The onset-triggered check runs opposite to the paper: the peak is at
+      -22 ms in foraging and +16 ms in rearing. Problem 11: the notebook does not discuss this reversal. Problem
+      2: C(b) not run.'
+    response: 'Reading C(b) added: 0.73 to 0.83 pi over every segment length and reading, outcome unchanged. The
+      conclusion now states the reversed onset-triggered order and that the pitch velocity has the sign of d(pitch)/dt;
+      the reversal is not explained.'
+  - claim: fig2d-roll-state-dependent
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: foraging modulation 19.5 deg/s, above 2 SE; rearing 10.5 deg/s, not above 2 SE. It passes
+      on the criterion, but weakly (problem 9: the rearing absence is judged against a wide 2 SE, up to 16.8 deg/s,
+      its mean excursion 10.25 is as large as in foraging, 10.15, and the coherence variant gives significant roll-breathing
+      coherence in rearing, 0.041 against confC 0.018 over 90% of the band).'
+    response: No change of outcome. The conclusion and notes now state that the support is weak, with these numbers.
+  - claim: figs1-neck-locked-to-head
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37: all five muscles are significant at 11 Hz and in 8 to 14 Hz, and also with head-torso yaw
+      velocity. Segment counts are 1808/2043/3014/2574/1451 against 1803/2039/3013/2557/1435.'
+    response: No change.
+  - claim: fig3e-neck-onset-modulation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: all five muscles are modulated in foraging. SM is larger in rearing (pooled; 6 of 7 rats).
+      CM, CT, SP and BC are larger in foraging (pooled; per rat 7/8, 11/11, 10/10, 7/7). Problem 13: the onset counts
+      against the legend''s example rats are not reported.'
+    response: No change of outcome. The counts of figure_3_E.m (cycles holding an EMG peak, in its example rats)
+      are now printed; they are 2.3 to 4.5 times the legend's, and the cause was not found.
+  - claim: fig4d-orofacial-timing
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: NL lags later in rearing by 22 to 34 ms (3 of 3 rats), DN by 24 to 54 ms (7 of 7). The VI
+      change has median 0 and absolute value at most 12 ms, smaller than both. Problem 13: the VI rise and fall
+      times are not reported.'
+    response: No change of outcome. VI rise and fall times are now printed (rise over fall 0.5 to 1.7 foraging,
+      1.1 to 2.2 rearing), with the onset counts of figure_4_D.m's example rats (2.3 to 3.5 times the legend's).
+  - claim: fig5a-neck-subgroups
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 48, pooled: 1 of 4 conditions hold with pi/8 bins and 2 of 4 with pi/16; partial needs 3. Condition
+      2 (CT/SP/BC) fails per rat too (3/11, 5/10, 2/7). Problem 5: the per-rat reading checks conditions 1 and 2
+      but not 3 and 4; recomputed from the printed per-rat modes, foraging group difference -0.76 pi (condition
+      3 holds), rearing -0.40 pi (condition 4 fails), so 2 of 4 hold and the outcome is unchanged.'
+    response: 'Per-rat conditions 3 and 4 added: -0.76 and -0.40 pi with pi/8 bins (two of four parts), -0.28 and
+      -0.47 pi with pi/16 (one part). Outcome unchanged.'
+  - claim: fig5b-neck-coherence-significant
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39: at least 0.905 of each band is significant for all five muscles in both states. Rearing segments
+      are 67/74/158/111/116 against 67/74/158/110/115. Problem 2: C(b) not run.'
+    response: 'Reading C(b) added: all five muscles significant over more than half of each band in both states.
+      Outcome unchanged.'
+  - claim: fig5b-neck-phase-shifts
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 41: SM (0.98 pi) and CM (0.94 pi) are within tolerance. SP (0.84 to 0.88), BC (0.70 to 0.76) and
+      CT (0.40 to 0.45, against 0.5 +/- 0.05) are not. Two of five is below the partial threshold of three. Problem
+      2: the near miss of CT (0.448 pi) could change under C(b).'
+    response: 'Reading C(b) added. It gives three shifts within tolerance under reading a of P (SM 0.978, CM 0.967,
+      CT 0.455), which would be partially reproduced. The two breathing signals disagree, so the outcome now rests
+      on adopting C(a), the claims file''s main reading and the one figure_5_B.m uses (assumed: true). Outcome unchanged.'
+  - claim: fig5c-orofacial-activation-phase
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 50: the VI mode is not in the first third of inspiration, and DN has a single local maximum within
+      inspiration, so the DN finding that partial requires fails. The per-rat DN foraging modes lie in expiration
+      in 6 of 7 rats. Problem 6: only the pooled reading is run.'
+    response: 'Per-rat reading added: VI in the first third in 1 of 5 rats, NL after VI in 0 of 3, DN two inspiratory
+      maxima in 0 of 7 (pi/8 bins). Outcome unchanged.'
+  - claim: fig5d-orofacial-phase-shifts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 41/52: DN shift 0.648 pi is within 0.65 +/- 0.065. VI (0.14 to 0.19) and NL (0.34 to 0.37) miss
+      pi/4 but are below 0.5 pi. Window counts match the legend (648/72, 288/55, 1669/122). Problem 2: C(b) not
+      run.'
+    response: 'Reading C(b) added: DN 0.644 to 0.667 pi, VI 0.17 to 0.21, NL 0.33 to 0.37 pi, the same outcome.'
+  - claim: figs2ab-dn-unilateral
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 56: unilateral fraction 0.449 in foraging against 0.374 in rearing under reading (a), and 0.343
+      against 0.253 under (b). Both are below 0.5 and higher in foraging. Coherence is lower in foraging (0.62 against
+      0.81), the expected direction.'
+    response: No change.
+  - claim: figs2c-dn-ct-order
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 58: both states are significant across the band. The phase is +0.50 pi in foraging (DN lags) and
+      -0.51 pi in rearing (DN leads), with the sign confirmed on a delayed copy. Segments are 842/87, exactly as
+      in the paper.'
+    response: No change. The S2C channel list is now printed from figure_S2_C.m.
+  - claim: figs2d-ipsilateral-whisk-nose
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 60: ipsilateral exceeds contralateral for both turn directions in VI 4 of 4 rats and DN 2 of 3.'
+    response: No change.
+  - claim: fig6bc-two-yaw-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 66, pi/8 bins: CW modes 0.98 and 4.12 rad, CCW 1.37 and 4.12, all within pi/4. With pi/16 bins
+      both top modes fall in expiration, so the result is fragile. Problem 4: interval_peaks also requires the interval
+      to the next yaw peak to be 8 to 14 Hz; the claims criterion does not give it and no variant drops it, and
+      this extra selection could decide it.'
+    response: 'Variant without the inter-peak-interval rule added (figure_6_C.m, which draws this density, has no
+      such rule), with the code''s 10 degree bins and the densities printed. Without the rule pi/8 still gives two
+      modes within tolerance; pi/16 and 10 degree bins fail under every rule. Since the bin readings disagree, the
+      outcome now rests on adopting pi/8 (assumed: true). Outcome unchanged.'
+  - claim: fig6de-inward-on-inspiration
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 68: 16 rats significant for both directions under every window, and the median direction holds
+      (CCW INS +12.1 against EXP -5.7 degrees; CW INS -12.8 against EXP +2.9).'
+    response: No change. The inter-peak-interval rule stays, as figure_6_D.m applies it to these peaks; the rule's
+      lines are printed in the code-sources cell.
+  - claim: figs3ab-rearing-less-evident
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 70, window (b): CCW p about 0; CW p 0.080. The KS statistic is smaller in rearing (0.17 against
+      0.39; 0.086 against 0.34). Counts 283/486/418/439 are within 10% of 269/458/400/424.'
+    response: No change.
+  - claim: figs3cdef-other-features
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 72, window (b), directions pooled: 5, 11 and 16 rats significant, matching exactly. Windows (a)
+      and (c) give 5/12/16.'
+    response: No change.
+  - claim: figs3f-expiratory-turns-faster
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 74: the EXP median speed is above INS in 17 of 17 rats; pooled 207 against 125 deg/s.'
+    response: No change.
+  - claim: figs3g-bilateral-coactivation
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 62, per rat: the zero-lag peak holds in CT for only 1 of 6 rats (Pearson) or 3 of 6 (covariance),
+      and the CM side peaks for 1 of 2. Only the per-rat reading was run. Problem 3: the pooled reading is missing;
+      the Pearson and covariance peaks disagree sharply with no explanation (CT SLR096 206 against 2 ms; SLR102
+      164 against -2 ms), which points to a flat Pearson curve or an error; the session type rule (r != SLR119)
+      differs from CODE_RT and cites no script.'
+    response: Pooled reading added, with the script's own normalisation (xcorr 'normalized' of session-z-scored
+      segments) as a third measure, the curve values at lag 0 and at the maximum printed, session types from CODE_RT
+      (the SLR119 rule changed nothing, as SLR119 has no bilateral muscle; it changed SLR115 from d to h), and SLR110's
+      d7 skipped as figure_S3_G.m does. The CT curves are nearly flat (largest value 0.009 to 0.09), which explains
+      the disagreement. No measure meets the criterion per rat or pooled; outcome unchanged.
+  - claim: model-neck-three-oscillators
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 77: Gamma_B 19.19 rad/s. Gamma_N -13.33 rad/s, taking the rearing omega_B with the sign from mutual
+      inhibition.'
+    response: No change.
+  - claim: model-nose-two-oscillators
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 79: Gamma_B 11.79 rad/s.'
+    response: No change.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 2: the full executed notebook of the first revision with its conclusions and summary, the attempt
+    record, the helper module and the claims file, with the paper''s full text. Its report is transcripts/liao-2023/verifier-2-report.md.
+    It found one conflict inside the claims file (opening comment C against the criterion of fig5b-neck-phase-shifts),
+    added to questions/liao-2023.yaml as a question for a reader. No finding was rated critical; it reviewed finding
+    3 as one that fits the definition of critical.'
+  results:
+  - claim: methods-cohort
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the record (29 of 31 claims). The README and Summary sentence "The counts of rats, implants,
+      trials and coherence segments ... match the paper almost exactly" is too broad: the fig2d trial counts (254
+      and 471) were not matched, and the onset counts are 2.3 to 4.5 times the legends''; the README does not mention
+      this.'
+    response: The sentence is corrected in the Summary and the README, which now name the counts that do not match.
+  - claim: fig1f-pitch-three-gaussians
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 12 is now disclosed in the text.
+    response: No change.
+  - claim: fig1g-yaw-single-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: fig1h-sniff-frequency-by-state
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: fig1i-foraging-near-food
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: fig1j-rearing-near-wall
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 13 (the counts the criteria ask for) is resolved.
+    response: No change.
+  - claim: fig2abc-yaw-breathing-coherence
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 2 is resolved; C(b) is run for every coherence claim with breathing.
+    response: No change.
+  - claim: fig2d-yaw-locked-both-states
+    agrees: true
+    outcome: not_reproduced
+    reason: 'In foraging the CW+CCW sum, which has no split bias, has a peak near onset above 2 SE: 13.1 to 20.6
+      deg/s uncorrected (cell 30) and 13.3 to 20.7 corrected under the claim''s seed (cell 32), with a five-seed
+      minimum of 12.9. Problems 1 and 10 are resolved. But "CW and CCW are still locked in all four state and frame
+      combinations" is not supported: after correction the nearest peak is within a quarter cycle of onset only
+      in allocentric rearing (cell 32, near column), and the "modulation 18.6 to 114 deg/s" is the largest value
+      within a quarter cycle of onset, which is not a local peak. Locking in the criterion''s sense holds only for
+      allocentric rearing. Problem 8 (rat counts 16 against 17, and 32 against 31) is not carried into any claim''s
+      reason.'
+    response: The conclusion cell and the notes now say that after the correction the CW and CCW averages are modulated
+      at the sniff period in all four combinations but have a peak near onset only in allocentric rearing. Problem
+      8 is added to the round-1 reason of this claim, in the verifier's words, and its response says where the rat
+      counts are stated. Outcome unchanged.
+  - claim: fig2d-yaw-lag-difference
+    agrees: false
+    outcome: not_reproduced
+    reason: 'The partial outcome needs a correction that is not among the criterion''s readings, subtracting each
+      rat''s random-time average. Under the criterion''s own readings the differences are -12.6 to +0.8 ms; the only
+      positive value, +0.8 ms, comes from the sign-at-onset split, which the record itself shows is biased, and
+      it is below the 2 ms sampling. After the correction the CCW difference changes sign across the five seeds
+      (-12.5 to +3.7 ms). In cycle units the corrected CW peaks are -0.30 cycle in foraging and -0.35 in rearing,
+      so much of the +14.4 ms comes from the longer rearing sniff period, not from a change of phase. No peak is
+      close to onset, so the lag being compared is not the one the claim describes. The assumption is stated, and
+      as a bias control it is reasonable, but it does not carry the claim.'
+    response: Agreed. The lags are now also printed in cycles, with the part of each difference that the longer
+      rearing cycle explains (+10.1 of the +14.4 ms CW; the CCW difference in cycles is negative under all five seeds).
+      The recorded outcome is kept, as round 2 allows no change, and not_reproduced is proposed under proposed for
+      a third round. The conclusion cell says so.
+  - claim: fig2d-cw-ccw-balance
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 7 is resolved. The fig2d trial counts (254 and 471) were not matched
+      (cell 38), which the README does not say.
+    response: The README and Summary now say that the trial counts were not matched.
+  - claim: fig2e-pitch-phase-shift
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the record. Problems 2 and 11 are resolved. Thermocouple polarity is still only made plausible,
+      not tested (inspiration takes 0.31 to 0.38 of a cycle, cell 5), and every phase claim rests on it.
+    response: Not tested. The dataset holds no second breathing signal (airflow or pressure) to test the polarity
+      against, so the check stays one that is consistent with the paper, not a proof. The onsets follow the authors'
+      code on the same column, so the phase claims use the paper's own convention; the Summary says so.
+  - claim: fig2d-roll-state-dependent
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 9 is now disclosed in the text.
+    response: No change.
+  - claim: figs1-neck-locked-to-head
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: fig3e-neck-onset-modulation
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 13 is resolved. The onset counts are 2.3 to 4.5 times the legends' (cells
+      62, 65); the Summary mentions this elsewhere, the README does not.
+    response: The README now gives the onset counts against the legends'.
+  - claim: fig4d-orofacial-timing
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 13 is resolved.
+    response: No change.
+  - claim: fig5a-neck-subgroups
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the record. Problem 5 is resolved. It rests on the thermocouple polarity, which is only made
+      plausible.
+    response: Polarity not tested, as for fig2e-pitch-phase-shift.
+  - claim: fig5b-neck-coherence-significant
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. Problem 2 is resolved.
+    response: No change.
+  - claim: fig5b-neck-phase-shifts
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The claim''s own criterion says "under one reading of P and C". Under C(b) with reading a, three shifts
+      are within tolerance (SM 0.978, CM 0.967, CT 0.455) and CT is in phase with SP and BC (cell 58), which meets
+      the partial rule. Adopting C(a) because figure_5_B.m uses it overrides that wording; opening comment C ("the
+      outcome is the one both give") does not say what to do when the two readings disagree, and the claim-specific
+      criterion does. This is an internal inconsistency in the claims file, not a misreading of the paper; the reader
+      should resolve it. The result is fragile: CT clears its bound of 0.45 by 0.005 pi.'
+    response: Agreed. The recorded outcome is kept, as round 2 allows no change, and partially_reproduced is proposed
+      under proposed for a third round. The conflict between the criterion and opening comment C is added to questions/liao-2023.yaml
+      for a reader. The conclusion cell and the notes now say this, with the narrow margin of CT.
+  - claim: fig5c-orofacial-activation-phase
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the record. Problem 6 is resolved. It rests on the thermocouple polarity, which is only made
+      plausible.
+    response: Polarity not tested, as for fig2e-pitch-phase-shift.
+  - claim: fig5d-orofacial-phase-shifts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the record. Problem 2 is resolved.
+    response: No change.
+  - claim: figs2ab-dn-unilateral
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: figs2c-dn-ct-order
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: figs2d-ipsilateral-whisk-nose
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: fig6bc-two-yaw-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'pi/8 bins adopted (cell 93): stated and reasonable. The pi/8 density has two clear humps (CW 0.214
+      and 0.290, trough 0.057; CCW 0.228 and 0.247, trough 0.112). At finer bins the "two largest local maxima"
+      rule picks up noise inside the expiratory hump. Problem 4 is resolved. It depends on bin width; checking for
+      a local maximum in the inspiratory half of the cycle at pi/16 bins would firm it up. It rests on the thermocouple
+      polarity.'
+    response: Added. At pi/16 and 10 degree bins the density has a local maximum in the inspiratory half within pi/4
+      of 0.96 rad for CW and CCW under both interval rules (the largest at 0.88 to 1.28 rad), ranked third or fourth
+      among the local maxima. Outcome unchanged. Polarity not tested, as for fig2e-pitch-phase-shift.
+  - claim: fig6de-inward-on-inspiration
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record. It rests on the thermocouple polarity, which is only made plausible.
+    response: Polarity not tested, as for fig2e-pitch-phase-shift.
+  - claim: figs3ab-rearing-less-evident
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: figs3cdef-other-features
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: figs3f-expiratory-turns-faster
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: figs3g-bilateral-coactivation
+    agrees: true
+    outcome: not_reproduced
+    reason: Agrees with the record. Problem 3 is resolved; the CT curves are shown to be flat (maxima 0.009 to 0.092),
+      which explains the lag disagreement.
+    response: No change.
+  - claim: model-neck-three-oscillators
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  - claim: model-nose-two-oscillators
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the record.
+    response: No change.
+  findings:
+  - finding: 3
+    agrees: false
+    severity: critical
+    reason: 'Finding 3, rated minor, fits the definition of critical: an uncorrected, undocumented 9.5 ms sensor
+      delay describes signals on different clocks that nothing in the files shows. But it names no notebook or output,
+      no printed output shows the offset in the data (the only clock check is a 1 s shift contrast, which cannot
+      detect 9.5 ms), and the 9.5 ms value comes from the authors'' code, which liao2023.py applies. It would rate
+      it critical once a cell shows the offset, for example a head-velocity against breathing or EMG lag with and
+      without the shift. As recorded, it is unsupported at any rating.'
+    response: A cell tagged finding-sensor-delay now prints the figure scripts' lines that shift columns 9 to 35
+      by 0.0095 s, shows that neither the table's attributes nor the notes mention a delay, and gives the lag of
+      the largest cross-correlation of head pitch velocity with breathing in one file with and without the shift
+      (44.0 and 53.5 ms). It does not show the offset from the data alone, since the dataset holds no reference with
+      known timing on both clocks; the 9.5 ms is the authors' value. Under the rule that a finding the data could
+      not settle is rated at most major, it is raised from minor to major, not to critical.
+- date: '2026-12-11'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3: the two proposed changes of outcome (fig2d-yaw-lag-difference and fig5b-neck-phase-shifts)
+    and the analysis behind them in the executed notebook of the second revision, with the attempt record, the helper
+    module and the claims file. Nothing else was reviewed. Its report is transcripts/liao-2023/verifier-3-report.md.
+    It reported one possible misreading of the paper in the claims file (the sense of "time-lag" in fig2d-yaw-lag-difference),
+    added to questions/liao-2023.yaml as a question for a reader.'
+  results:
+  - claim: fig2d-yaw-lag-difference
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The random-time correction is not one of the criterion''s readings, so the earlier partial outcome rested
+      on a reading the criterion does not include, and the proposal drops it. One uncorrected value meets the letter
+      of the partial clause, +0.81 ms (CCW, sign-at-onset split), but cell 33 shows that this split puts the peak
+      at lag 0.0 ms around random times under all five seeds, so its lags are set by the split, and +0.81 ms is under
+      half the 2 ms sample spacing. The numbers in cells 33 and 36 match the record''s reason, and no peak is within
+      a quarter cycle of onset. It reports, without correcting, that "time-lag" in the paper may mean distance before
+      onset; under that reading the uncorrected slow-component split gives +2.8 (CW), +12.6 (CCW) and +7.7 ms (mean),
+      which would meet the partial clause but not the reproduced one. A reader should settle which sense the paper
+      means.'
+    response: Applied; the outcome is not reproduced and proposed is removed. The sense of "time-lag" is added to
+      questions/liao-2023.yaml for a reader, and the claim stays as tested on the claims file. The conclusion cell,
+      the notes, the Summary and the README say so.
+  - claim: fig5b-neck-phase-shifts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The shifts in cell 59 agree with the phases printed in cell 56 to rounding (SM 0.977, CM 0.967 after
+      wrapping, CT 0.454 pi), and in foraging CT is within 0.25 pi of SP and BC. C(b) is one of the claims file''s
+      own readings and cell 56 runs it for every muscle. Reading (a) of P with C(b) gives three shifts within tolerance,
+      so the partial clause is met as written. The result is narrow: CT clears its bound of 0.45 pi by 0.005 pi and
+      misses under C(a) (0.448 pi), and only one of the six P and C combinations reaches three shifts. The conflict
+      between "under one reading" and opening comment C should still be resolved by a reader.'
+    response: Applied; the outcome is partially reproduced and proposed is removed. The narrow margin and the single
+      combination are stated in the conclusion cell and the notes; the conflict is already in questions/liao-2023.yaml.
+reconciliation:
+  earlier: liao-2023-01
+  date: '2026-12-11'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same table, processing/data_36columns, with no column names or units and nothing
+      in the files saying which come from torso-sensor sessions; the column table is only in the authors' repository.
+  - finding: 2
+    status: still_present
+    now: 7
+    note: Checked in earlier_findings.ipynb, section Finding 2. 12 of 33 rats have trial rows in general/stimulus
+      (1,425 rows) and 19 have processing/torso_dlc (302 of 495 files); the status columns take the values 0, -1
+      and -2 and no file describes them.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same columns of SLR107 and SLR108, assigned to the right cleidomastoid and holding
+      only zeros. The SLR100 part (a channel labelled LNS, two labelled RDN) is not in that finding; the authors'
+      channel map that liao2023.py uses lists SLR100 as LNS LDN RDN RDN.
+  - finding: 4
+    status: still_present
+    now: 1
+    note: Finding 1 reports that the percentile keys of signal_percentiles name columns by number only and are stored
+      as strings; the prefixes are the same keys (liao2023.py reads d_33 and d_-33) and are still not described.
+  - finding: 5
+    status: still_present
+    now: 1
+    note: Finding 1 reports the arena ellipse parameters stored as undescribed delimited text in the ImageSeries
+      comments. The 11 tracking files without an ellipse were not counted again; earlier_findings.ipynb finds the
+      same 302 files with tracking.
+  - finding: 6
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same conflict, pi in the Results and about pi/2 in the Figure 2E legend, with 0.74
+      to 0.83 pi measured against 0.67 to 0.83 pi earlier.
+  - finding: 7
+    status: still_present
+    now: 5
+    note: Finding 5 reports that the paper does not say which 29 rats enter Figure 1F, nor the session types and
+      channels per figure. The authors' code, linked from the dandiset's description and not from the paper, settles
+      the test of Figure 1H and the segments of Figure 5B (counts equal to the legend's); the EMG band-pass question
+      is not taken up.
+  outcomes:
+  - claim: fig1f-pitch-three-gaussians
+    earlier: not_reproduced
+    cause: claims_changed
+    note: The reader's answer of 2026-12-11 replaced the least-squares fit (1 or 2 degree bins, rats open) with the
+      cross-entropy fit of figure_1_FG.m at 3 degree bins over its 29 rats, under which liao-2023-02 gets -17.6 and
+      44.09 degrees and r2 0.983. The least-squares fits of the two attempts also differ (-31.19 and 18.93 against
+      -17.1 and no upper intersection), from different rats, files and start values, not separated here.
+    supports: reproduced
+    confidence: high
+  - claim: fig1h-sniff-frequency-by-state
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The criterion changed from a least-squares fit to the cross-entropy fit of figure_1_H.m. Both least-squares
+      fits miss the SDs the same way (1.13 and 1.14 Hz earlier, 1.07 and 1.20 Hz now, against 1.5 and 1.4); the
+      code's fit gives 1.54 and 1.44 Hz, within tolerance, and 32 of 33 rats are significant in both attempts.
+    supports: reproduced
+    confidence: high
+  - claim: fig2d-yaw-lag-difference
+    earlier: partially_reproduced
+    cause: reading
+    choice: How CW and CCW are separated when the criterion says by the sign of the velocity at each sample;
+      liao-2023-01 rectified every sample of the snippet (cw_sample = np.maximum(X, 0) in liao.py), liao-2023-02
+      assigned each onset snippet by the sign at onset as figure_2_D.m does and then set that split aside as biased.
+    note: With its rectified split liao-2023-01 measured foraging minus rearing of +2 ms (CW), +1 ms (CCW) and +1.5
+      ms (mean) at 1 ms resolution, which met the partial clause. liao-2023-02 measured -1.6, +0.8 and -0.4 ms with
+      the sign-at-onset split, which its random-time control shows puts a peak at lag 0 by itself; with the slow-component
+      split both attempts find foraging earlier (-8 ms against -2.8 to -12.6 ms).
+    confidence: medium
+  - claim: fig5b-neck-phase-shifts
+    earlier: not_reproduced
+    cause: data_used
+    note: liao-2023-01 pooled the first channel of each muscle in every file of a rat and cut 4 s segments on a fixed
+      grid (SM 1,136/24 with all samples in the state), while liao-2023-02 used the channel and session type per
+      rat of figure_5_B.m and the code's scanning rule (SM 1,808/67, the legend 1,803/67). The shifts move with them
+      (SM 0.698 against 0.979, CT 0.262 against 0.448 under the same reading), and the partial outcome of liao-2023-02
+      rests on CT at 0.455 pi with the onset train, 0.005 pi above its bound.
+    confidence: medium
+  - claim: fig6bc-two-yaw-clusters
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: liao-2023-01 did not advance the orientation columns by the 9.5 ms sensor delay that the authors' figure
+      scripts remove and the files do not state (finding 3). A check run for this reconciliation, liao-2023-02's peak
+      analysis without the shift, gives modes at 1.77 and 4.91 rad for CW and CCW with pi/8 bins, the values liao-2023-01
+      recorded, against 0.98 and 4.12 rad (CW) with it; the two attempts' inspiration onsets agree within 0.5 ms
+      (median, two SLR105 files).
+    confidence: high
+  - claim: figs3ab-rearing-less-evident
+    earlier: partially_reproduced
+    cause: unclear
+    note: In a check run for this reconciliation, liao-2023-02's analysis gives CCW p 4.74e-05 and CW p 0.0796 with
+      the 9.5 ms shift and the inter-peak-interval rule of figure_6_D.m, CCW p 0.261 without the shift, and CCW p
+      0.0055 (CW 0.134) without either. liao-2023-01 had neither and kept 3 to 7 times the paper's scans (1,415,
+      2,010, 1,713, 1,692 against 283, 486, 418, 439 now and 269, 458, 400, 424 in the paper), so its CCW p of 0.356
+      also comes from its other choices, which were not separated.
+    supports: reproduced
+    confidence: low
+  - claim: figs3cdef-other-features
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    note: In a check run for this reconciliation, liao-2023-02's analysis gives 5, 11 and 16 rats with the 9.5 ms
+      sensor shift and 3, 9 and 16 without it, so the unhandled delay alone moves two counts out of tolerance;
+      liao-2023-01's locomotion count (5) is lower still, as it placed tracking frames at k/20 s without the Video
+      Boundary of general/notes that liao-2023-02 aligns them by.
+    supports: reproduced
+    confidence: medium
