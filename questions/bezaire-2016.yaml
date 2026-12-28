@@ -1,0 +1,87 @@
+# Questions from attempt bezaire-2016-01 (author, 2026-12-14) about the claims file
+# claims/bezaire-2016.yaml, asked under docs/protocol.md, "Author", step 1.6. The attempt applied
+# the criteria as written.
+dataset: crcns:sim-1
+paper: doi:10.7554/elife.18566
+questions:
+- claim: fig4-pyr-theta-peak
+  asked: 2026-12-14
+  question: The header fixes local cells as those within 100 um of the reference electrode and
+    describes NearElectrode.m as measuring the XY distance against the electrode point. NearElectrode.m
+    takes the radius from the run's MaxEDist when no radius is passed (maxdist = RunArray(ind).MaxEDist),
+    and the deposited runs record MaxEDist = 500 (and, for the 4 s control, ElectrodePoint =
+    2000;500;120, where the Methods give longitudinal 200 um). Under reader step 2, where the legends
+    (100 um) and the code disagree, should the code's radius and the run's electrode point be named
+    as a variant reading in the criteria that test absolute SDF powers (fig4-pyr-theta-peak,
+    fig6a-excitation-levels, fig6b-muting-cell-types, fig6c-pyr-pyr-connections,
+    fig6d-pv-vs-som-disinhibition, fig6e-single-ephys-profile, fig6f-converge-to-pv,
+    fig6g-all-pv-excitation) and Table 5 (table5-phases, table5-modulation, fig5a-two-phase-groups)?
+  passage: Figure 5 legend, "All model results are based on the spiking of the cells within 100 um of
+    the reference electrode"; Figure 6 legend, "pyramidal cells within 100 um of the reference
+    electrode"; Materials and methods, LFP analog, "(coordinates = longitudinal, 200 um; transverse,
+    500 um; height from base of stratum oriens, 120 um)"; SimTracker outputtypes/NearElectrode.m at
+    commit 94fd139.
+  why: At 100 um the pyramidal SDF powers are about 500 times below Table 7 (theta 846 to 974 against
+    5.0e5 for the control), so every claim with an expected power is at best partially reproduced.
+    With 500 um around (2000, 500) um the 4 s control gives theta 5.05e5 and gamma 2.01e5, every
+    Table 7 row matches (frequencies and powers), and Table 5's modulation levels and Rayleigh
+    p-values match (axo-axonic 4.7e-125 against 4.58e-130). Naming that reading would make
+    fig4-pyr-theta-peak, fig6a, fig6b, fig6d, fig6e, fig6f-converge-to-pv, fig6g, table5-modulation
+    reproduced, and the doubled and halved parts of fig6c match.
+  answered: 2026-12-14
+  answer: The claims file changes. The legends fix 100 um ("pyramidal cells within 100 um of the
+    reference electrode", Figure 6 legend), but the paper's code does not. SimTracker calls
+    NearElectrode without a radius (SimTracker.m line 1074, SDFwalkthru.m), so it keeps cells
+    within the run's MaxEDist of the run's ElectrodePoint ("maxdist = RunArray(ind).MaxEDist"),
+    and MaxEDist is the model's full-contribution LFP radius (ca1 setupfiles/npole_lfp.hoc). Under
+    reader step 2, where the legends and code disagree, the legends stay the main reading and the
+    code's choice is named as a variant. The header's local-cells method now says where the code
+    takes its radius and point, and open detail 4 now has readings (i) 100 um around the Methods'
+    point (200, 500, 120 um) and (ii) the run's own MaxEDist and ElectrodePoint, as the code does,
+    an outcome under (ii) being marked as resting on the code. Detail 4 now applies to every
+    criterion that uses local cells, and the criteria of fig5a and fig6a to fig6e cite it. No
+    expected value or tolerance changed. The variant is taken from the code, not from the values
+    the attempt found; the reader saw neither the run's parameters nor its results.
+- claim: table5-modulation
+  asked: 2026-12-14
+  question: Open detail 4 gives local cells two readings, (i) 100 um around the Methods' point (200,
+    500, 120 um) and (ii) each run's own MaxEDist and ElectrodePoint. The verifier of attempt
+    bezaire-2016-01 reports a gap in it. Should open detail 4 also name the point the runs record,
+    (2000, 500, 120) um, with the legends' 100 um and with 500 um, as readings for every run (the
+    claims that use local cells, among them table5-modulation, fig4-pyr-theta-peak,
+    fig6a-excitation-levels, fig6b-muting-cell-types, fig6c-pyr-pyr-connections and
+    fig6d-pv-vs-som-disinhibition)? Two facts bear on it. Every run that records an ElectrodePoint
+    records 2000;500;120 (the 4 s control, the Figure 6C and 6D runs), apart from one later run that
+    records the code's default 200;100;120, and the runs are named "centerlfp" and "centerctrl",
+    while the arena is 4000 um long, so the Methods' longitudinal 200 um may stand for 2000 um.
+    And the 4 s control read here is the OSF run ca1_centerlfp_long_exc_065_01, not the descriptor's
+    ca1_nlfp_long_exc_065_01_02 (other name, RunTime 45107.5 s against 55377 s), so its MaxEDist of
+    100 um need not be that of the run the paper analysed.
+  passage: Materials and methods, LFP analog, "within 100 um of a reference electrode location in
+    stratum pyramidale (coordinates = longitudinal, 200 um; transverse, 500 um; height from base of
+    stratum oriens, 120 um)"; Figure 5 legend, "All model results are based on the spiking of the
+    cells within 100 um of the reference electrode"; Figure 6 legend, "pyramidal cells within 100 um
+    of the reference electrode"; data descriptor, Table 1, ca1_nlfp_long_exc_065_01_02, 55377 s.
+  why: The point decides several outcomes. Around (200, 500) um, 200 um from the arena's edge, the
+    Figure 6B pattern fails (PV+ basket muting leaves 35 to 38% of control theta power); around
+    (2000, 500) um at 100 um it holds (1.6 to 1.7%), as it does at 500 um. With 500 um around (2000,
+    500) um in every run, Table 5's modulation levels and Rayleigh p-values match (neurogliaform
+    2.0e-31 against 1.46e-32) and Figure 6C and 6D match in full, which would make table5-modulation
+    and fig6d reproduced and the tested part of fig6c match; at the 4 s control's recorded 100 um
+    they are partially or not reproduced.
+- claim: fig4a-theta-stable
+  asked: 2026-12-14
+  question: The criterion defines theta power per window as "the peak power within 5 to 10 Hz" and
+    then requires that "every window's theta peak lies within 5 to 10 Hz". Taken this way the second
+    test cannot fail, so stability is judged on power alone. The verifier of attempt bezaire-2016-01
+    reports this as a defect in the claims file. Was the peak-frequency test meant to use the
+    window's dominant low-frequency peak (for example the largest peak over 2 to 20 Hz), so that a
+    window whose dominant rhythm leaves theta fails it?
+  passage: Results, Emergence of spontaneous theta and gamma oscillations, paragraph 1, "The theta
+    oscillation was stable, maintaining a steady power level throughout the duration of the
+    oscillation ( Figure 4A )"; Materials and methods, Oscillations (spectrogram with Chronux
+    mtspecgramc). The paper gives no threshold for stable.
+  why: As written the claim is reproduced (theta power within 0.66 to 1.24 of its median). Under the
+    stricter test, the window's 2 to 20 Hz maximum lying within 5 to 10 Hz, it fails; 3 of 30
+    windows under reading (a) and 22 of 70 under reading (b) of the LFP analog peak at 10.38 or
+    10.99 Hz, within the multitaper half-bandwidth of 10 Hz.

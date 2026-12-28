@@ -1,0 +1,678 @@
+schema_version: 3
+id: domhof-2021-01
+datasets:
+- archive: ebrains
+  id: 3PMM-FPW
+  version: v1.2
+  doi: 10.25493/3PMM-FPW
+  relation: primary
+- archive: ebrains
+  id: F9DP-WCQ
+  version: v1.0
+  doi: 10.25493/F9DP-WCQ
+  relation: primary
+paper: doi:10.1162/netn_a_00202
+date: 2026-12-15
+entry: domhof-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49492271147
+inputs:
+- what: Definitions of the graph measures, the group medians, the significance bound and the PCA (the
+    paper's analysis code, read for methods; its modified_louvain is also fetched and run unchanged in a
+    check cell of the notebook; no data or values were taken from it).
+  source: https://jugit.fz-juelich.de/inm7/public/parcellation-modelling at commit
+    92db8083424c98bec852166ef8d1f56cd36c2e4e
+outcomes:
+- claim: table1-parcel-counts
+  outcome: reproduced
+  notebook: bold_check_domhof_2021.ipynb
+  output: claim:table1-parcel-counts
+  measured: [31, 56, 103, 167, 38, 56, 108, 160, 79, 156, 100, 200, 48, 96, 70, 86, 92, 150, 210]
+  notes: All 19 parcellations of Table 1 are in both datasets with the paper's parcel count, for 200
+    subjects with the same folder names (000 to 199) in both. Every subject has four BOLD sessions of
+    1200 x N and no BOLD file is deposited twice. Each of the 15200 session FCs recomputed from the BOLD
+    series as the Methods describe (linear detrend, z-score, Pearson correlation) equals the deposited FC
+    of the same folder to 5.0e-09, as does the concatenated FC, while subject 000's FC differs from
+    subject 001's by up to 0.860, so a folder name marks the same subject in both datasets. Across
+    parcellations the per-subject total streamline count correlates at 0.799 to 0.990 and the mean FC at
+    0.982 to 0.999 (shuffled null 0.015 and 0.138), consistent with the same subject in each folder
+    throughout. The criterion's match to the code's SubjectIDList.txt cannot be made, as neither dataset
+    gives HCP identifiers; the counts it rests on all match.
+  deviations:
+  - Subjects are matched across the two datasets by folder name, shown by the identical FC; they cannot
+    be matched to the paper's HCP subject list, which the criterion asks for where the datasets give HCP
+    identifiers (they do not).
+- claim: gamma-better-than-gaussian
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:gamma-better-than-gaussian
+  notes: Mean KS over the 19 parcellations, gamma against normal, is 0.0640 against 0.0702 for SC degree,
+    0.0453 against 0.0613 for PL closeness and 0.0284 against 0.0700 for FC degree. Gamma is better in 10,
+    19 and 18 of 19 parcellations. In the per-subject variant gamma is better in 54.8% of SC fits, 91.2%
+    of PL fits and 2.2% of per-session FC fits, so for FC the pooled result does not hold subject by
+    subject. With the concatenated-session FC in place of the four sessions (variant), the mean KS for FC
+    degree is 0.0379 against 0.0522, gamma better in 16 of 19, and per subject in 1.9% of fits.
+  deviations:
+  - The KS statistic is computed with the fitted distribution passed as a callable, as the installed
+    scipy no longer accepts a location and scale for the normal distribution by name; the statistic is
+    the same. SC degrees are not divided by 1000 as in DataSheetAtlas.py, which does not change a KS
+    statistic against a fitted distribution.
+- claim: fig2a-sc-degree-shape-range
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2a-sc-degree-shape-range
+  measured: [1.065, 8.07]
+  notes: Median SC degree shape 1.065 for von Economo-Koskinas (16) and 8.070 for Craddock 56 (6), the
+    lowest and highest of the 19 medians. Interquartile ranges over subjects 1.028 to 1.100 and 7.449 to
+    8.911.
+- claim: fig2-sc-pl-shape-scale-opposing
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2-sc-pl-shape-scale-opposing
+  notes: Across the 19 parcellations median shape and scale correlate at Pearson r = -0.717 (Spearman
+    -0.765) for the SC degree distribution and r = -0.913 (Spearman -0.935) for the PL closeness
+    distribution. PL closeness follows the code, which drops isolated nodes; isolated PL nodes occur in 5
+    of the 19 parcellations (atlases 4, 7, 8, 10 and 17, in 9 to 61 subjects, at most 2 per subject), and
+    NetworkX closeness gives the same correlations (cell sensitivity:closeness).
+- claim: fig2cd-sc-modularity-clustering-granularity
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2cd-sc-modularity-clustering-granularity
+  notes: Median SC modularity correlates with N at r = 0.878 and median SC clustering at r = -0.695; with
+    1/N the correlations are -0.962 and 0.934, both beyond the Bonferroni bound of Figure 7A.
+- claim: fig2gh-pl-efficiency-pathlength-opposing
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig2gh-pl-efficiency-pathlength-opposing
+  notes: Median PL efficiency and PL characteristic path length correlate at r = -0.989. None of SC degree
+    shape and scale, PL closeness shape and scale, PL efficiency and PL path length correlates with 1/N
+    beyond the bound |r| > 0.7319 (136 tests, 17 df); the largest is SC degree scale, r = 0.602.
+- claim: fig3-fc-granularity
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig3-fc-granularity
+  notes: Correlations with 1/N are -0.780 for FC degree scale, -0.839 for FC modularity and +0.908 for FC
+    clustering, all beyond |r| > 0.7319 and modularity and clustering with opposite signs; FC
+    characteristic path length gives -0.565 and does not pass. With FC modularity taken as Q* of the final
+    partition on the original FC (sensitivity), FC modularity gives -0.839 too.
+  deviations:
+  - FC modularity is Q* of the last compressed matrix of the Louvain levels, as the paper's code returns it
+    (modified_louvain, run unchanged in the notebook, gives the helper's partitions and Q to 12 decimals).
+    The Methods' expression (Equation 2) could also be read as Q* of the partition on the original FC; that
+    reading moves the group medians by at most 0.003 and changes the outcome of no claim (cell
+    sensitivity:fc-modularity). This holds for every claim on FC modularity.
+  - The FC is the deposited FC; the BOLD notebook shows it equals the FC recomputed from the BOLD
+    dataset to 5e-9, so the two readings the claims file allows give the same result. This holds for
+    every claim on empirical FC.
+- claim: fig3a-fc-shape-atlases-5-11
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig3a-fc-shape-atlases-5-11
+  notes: The two largest median FC degree shapes are Craddock 38 (5, 11.60) and Schaefer 100 (11, 10.45);
+    the third is Craddock 56 (6, 7.71). SC and FC median shapes correlate at r = 0.610 across
+    parcellations.
+- claim: fig4-granularity-inverse-better
+  outcome: not_reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig4-granularity-inverse-better
+  notes: The R2 of a line on N exceeds that on 1/N for 7 of the 14 measures (SC degree shape and scale, PL
+    closeness scale, PL efficiency, FC degree scale, FC modularity, rho SC,FC), by at most 0.095 (FC
+    degree scale, 0.704 against 0.609), and is lower for the other 7, by up to 0.389 (SC clustering, 0.483
+    against 0.872). The criterion asks that it exceed for none (and for at most 3 for partial). The part
+    that the linear form explains less for many measures holds; the part that it never explains more
+    does not. The paper's code fits only 1/N (granularity_dependence), so the paper's linear comparison
+    could not be checked against its code. The medians and the R2 of the 1/N fits follow the code.
+- claim: fig4-granularity-residuals
+  outcome: not_reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig4-granularity-residuals
+  notes: The ratio of residual to raw standard deviation across parcellations is 0.272 for SC modularity,
+    0.358 for SC clustering, 0.419 for FC clustering and 0.544 for FC modularity, which misses the
+    criterion's 0.5, so the criterion is not met. Of the other 10 measures 8 keep a ratio above 0.7 (the
+    criterion asks for 7); FC degree scale (0.625) and rho SC,FC (0.653) do not. The ratio equals the
+    square root of 1 - R2 of the 1/N fit, so it restates the R2 of fig4-granularity-inverse-better. The
+    paper's wording, residuals with a lower scale than the raw data, holds for all four segregation
+    measures (every ratio below 1), and the FC modularity ratio is lower than any of the other 10; the
+    miss rests on the 0.5 threshold, which the claims file fixed and the paper does not give. With FC
+    modularity on the original FC the ratio is 0.544 as well.
+- claim: fig5-subject-correlations-across-parcellations
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig5-subject-correlations-across-parcellations
+  notes: Median between-parcellation correlations across subjects are 0.816 to 0.972 for the high group
+    (rho SC,FC lowest, FC modularity highest) and 0.178 to 0.785 for the low group (FC degree scale
+    highest, PL closeness shape lowest). Every high-group median exceeds every low-group one; means 0.906
+    and 0.466.
+- claim: fig5ef-craddock38-lower
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig5ef-craddock38-lower
+  notes: Craddock 38 (5) has the lowest mean correlation with the other 18 parcellations for FC degree
+    scale (0.545), FC modularity (0.941) and FC clustering (0.903), 3 of 4 metrics. For FC degree shape
+    it ranks 8th (0.675) and MIST 31 is lowest (0.421).
+- claim: fig6a-gof-heterogeneity-top-atlases
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the goodness-of-fit of both models, which neither dataset holds (no simulated FC or grid
+    results in any connectome or BOLD zip; finding 1). The models take only SC and PL, so rerunning the grid
+    searches means 11,673,600 simulations per model (19 parcellations x 200 subjects x 3072 grid points),
+    each compared with the four session FCs. A numpy Euler loop of the delay-coupled phase model at N = 100
+    takes 176.3 us per step, 12.3 s per 4200 s simulation, and with the neural mass model's 255,000 steps at
+    the same cost per step the estimate is 185,845 CPU hours, 1,936 days on the runner's 4 CPUs, against a
+    5-hour run (the timing varies between runs by some tens of percent; these are the figures of the run
+    recorded here). The paper's simulations are compiled code and faster per step than this loop; at 100
+    times its speed the estimate is still 1,858 CPU hours, 465 hours on 4 CPUs. Nothing was simulated.
+- claim: fig6c-model-agreement
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig6a-gof-heterogeneity-top-atlases, blocked as too large (the model simulations,
+    estimated at about 186,000 CPU hours).
+- claim: fig4op-gof-granularity
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig6c-model-agreement and so on the model simulations, blocked as too large.
+- claim: fig6b-subject-gof-correlations
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig6a-gof-heterogeneity-top-atlases, blocked as too large (the model simulations).
+- claim: fig7a-granularity-correlations
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig7a-granularity-correlations
+  notes: All six correlations with 1/N pass |r| > 0.7319 (two-sided 0.05 Bonferroni over 136 pairs, 17
+    df) - SC modularity -0.962, SC clustering 0.934, FC modularity -0.839, FC clustering 0.908, FC
+    degree scale -0.780, rho SC,FC 0.757. No other measure passes; the largest is SC degree scale at
+    0.602.
+- claim: fig7a-metric-gof-correlations
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the median goodness-of-fit of both models (fig6a-gof-heterogeneity-top-atlases), blocked as
+    too large (the model simulations).
+- claim: fig7d-pc1-variance
+  outcome: reproduced
+  notebook: reproduce_domhof_2021.ipynb
+  output: claim:fig7d-pc1-variance
+  measured: [47.98, 35.64]
+  notes: PC1 explains 47.98% and PC2 35.64% of the variance of the 19 x 15 z-scored group medians. With FC
+    measures taken as medians of subject means over sessions, 48.20% and 35.40%; with FC modularity on the
+    original FC, 47.96% and 35.63%; with PL closeness in the NetworkX form, 47.98% and 35.64%.
+- claim: fig7c-pc1-explains-gof
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the median goodness-of-fit of both models, blocked as too large (the model simulations).
+    The PC1 scores themselves are computed in fig7d-pc1-variance.
+- claim: fig7e-two-pcs-explain-gof
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig7c-pc1-explains-gof and so on the model simulations, blocked as too large.
+- claim: figs7-granularity-removed-pc1
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig7e-two-pcs-explain-gof and so on the model simulations, blocked as too large.
+- claim: fig7b-pc2-shape-loadings
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: The criterion sets the sign of PC2 by its regression coefficient on the median goodness-of-fit,
+    which needs the model simulations (blocked as too large). Not judged - in the PCA of
+    fig7d-pc1-variance the PC2 loadings of SC degree shape (+0.357), PL closeness shape (+0.351) and FC
+    degree shape (+0.329) share one sign and PL efficiency (-0.315) has the other, so under one of the
+    two signs the pattern of the claim appears; which sign the criterion picks cannot be computed. The
+    notebook checks this part in cell blocked:fig7b-sign-free.
+- claim: figs8-subject-rho-negative
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the per-subject goodness-of-fit, blocked as too large (the model simulations).
+- claim: figs9a-subject-pc1-weak
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the per-subject goodness-of-fit, blocked as too large (the model simulations).
+- claim: fig8a-multivariate-subject-regression
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the per-subject goodness-of-fit, blocked as too large (the model simulations).
+- claim: fig8d-coefficients-inconsistent
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig8a-multivariate-subject-regression and so on the model simulations, blocked as too
+    large.
+- claim: fig9-simulated-empirical-fc-group
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Needs the simulated FC at each grid maximum, which is not deposited; blocked as too large (the
+    model simulations).
+- claim: fig10-simulated-empirical-fc-subjects
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_domhof_2021.ipynb
+  output: blocked:simulations
+  notes: Depends on fig9-simulated-empirical-fc-group and so on the model simulations, blocked as too
+    large.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  notebook: reproduce_domhof_2021.ipynb
+  output: finding-no-simulations
+  statement: Neither dataset holds the simulated FCs, the goodness-of-fit grids or the graph measures of
+    the simulated FC on which 15 of the paper's main findings rest (Figures 6 to 10 and S6 to S10). The
+    connectome zips hold only 0ImageProcessing, 1StructuralConnectivity and 2FunctionalConnectivity; the
+    paper's code repository says these derived data can be distributed by the authors on request. The
+    BOLD dataset's zips hold only the parcel BOLD series and three text files per parcellation (Link.txt,
+    Modifications.md, Modifications.sh; bold_check_domhof_2021.ipynb, cell 8). Rerunning the grid searches
+    is estimated at about 186,000 CPU hours (the cost cell of reproduce_domhof_2021.ipynb), and at 1,858
+    CPU hours even if the paper's compiled code were 100 times faster than the numpy loop timed.
+- kind: identifier_missing
+  about: data
+  severity: minor
+  datasets:
+  - ebrains-3pmm-fpw
+  - ebrains-f9dp-wcq
+  notebook: bold_check_domhof_2021.ipynb
+  output: finding-no-hcp-ids
+  statement: Subjects are named 000 to 199 in both datasets, with no HCP subject identifier. They cannot be
+    matched to the paper's subject list (SubjectIDList.txt in its code) or to HCP data such as sex and
+    age. The two datasets can be matched to each other by folder name, which the identical FC shows to be
+    the same subject.
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - ebrains-f9dp-wcq
+  notebook: bold_check_domhof_2021.ipynb
+  output: finding-listing-names
+  statement: The data proxy lists every file of EBRAINS:F9DP-WCQ v1.0 with a v1.0/ prefix (v1.0/031-MIST.zip),
+    but a file cannot be read under that name, as the proxy redirects into the bucket's v1.0 folder and
+    adds the prefix again; the same file opens without the prefix.
+- kind: paper_inconsistency
+  statement: The Results (Parcellation-Induced Heterogeneity of Modeling Results, paragraph 1) name the
+    Desikan-Killiany, von Economo-Koskinas and AAL atlases as atlas indices 16, 17 and 18, which Table 1
+    gives as 15, 16 and 17 (18 is Destrieux).
+- kind: methods_unavailable
+  statement: The Results compare a linear and an inverse dependence on the number of parcels (Figure 4),
+    but the published code fits only the inverse (granularity_dependence), so how the linear fits were
+    made is not available. With the group medians the code uses, the linear fit gives the higher R2 for 7
+    of 14 measures, by at most 0.095. Question for the authors - were the linear fits made on the same
+    medians, and which measures did the statement cover?
+verifications:
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the first run, the executed notebooks with the conclusion cells and the summary
+    removed, the helper module and the claims file, with the paper's full text. The verifier tested
+    bonferroni_r, clustering, the shortest paths, pca, r2_line and the modularity on synthetic inputs and
+    queried the archive's API. Report in transcripts/domhof-2021/verifier-1-report.md.
+  results:
+  - claim: table1-parcel-counts
+    agrees: true
+    outcome: reproduced
+    reason: In both datasets all 19 parcel counts match Table 1. There are 200 subjects with the same folder
+      names, and every BOLD file is 4 x (1200 x N). The recomputed session FC equals the deposited FC to
+      5e-9. No HCP identifiers are deposited, so matching to SubjectIDList.txt is not required by the
+      criterion.
+    response: No change to the outcome. The BOLD notebook now lists every entry of each BOLD zip (cell 8) and
+      shows that they hold only the BOLD series and three text files per parcellation, and its null FC in
+      the identity check is now z-scored like the rest (verifier problem 7; the values do not change).
+  - claim: gamma-better-than-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: Mean KS, gamma against normal, SC 0.0640 vs 0.0702, PL 0.0453 vs 0.0613, FC 0.0284 vs 0.0700.
+      This is fragile. Per subject, gamma beats the normal for only 2.2% of FC fits and 54.8% of SC fits;
+      pooled, gamma wins in just 10 of 19 parcellations for SC degree. The pooled reading follows the
+      Supplementary Data Sheet, so the outcome stands, but it is method-sensitive. A concatenated-FC reading
+      was not run.
+    response: No change to the outcome. The concatenated-FC reading is added as a variant - mean KS 0.0379
+      for gamma against 0.0522 for the normal, gamma better in 16 of 19 parcellations, per subject in 1.9% of
+      fits. The notes and the notebook say that for FC the pooled result does not hold subject by subject.
+  - claim: fig2a-sc-degree-shape-range
+    agrees: true
+    outcome: reproduced
+    reason: Atlas 16 = 1.065 (target 1.1 +/- 0.11) and is the lowest; atlas 6 = 8.070 (target 8.1 +/- 0.81)
+      and is the highest.
+    response: No change.
+  - claim: fig2-sc-pl-shape-scale-opposing
+    agrees: true
+    outcome: reproduced
+    reason: Pearson r is -0.717 (SC) and -0.913 (PL); Spearman agrees.
+    response: No change to the outcome. On the closeness of disconnected nodes (verifier problem 3), the code
+      itself (closeness_centrality_fit) takes 1 / np.nanmean over reachable nodes and drops NaN values, which
+      the helper follows; the notebook now counts isolated PL nodes per parcellation (5 of 19 have any, in 9
+      to 61 subjects, at most 2 per subject) and recomputes every affected claim with NetworkX closeness. No
+      deciding number changes beyond the third decimal.
+  - claim: fig2cd-sc-modularity-clustering-granularity
+    agrees: true
+    outcome: reproduced
+    reason: Correlation with N, SC modularity +0.878, SC clustering -0.695.
+    response: No change. SC modularity is the same under both readings of problem 1, as SC has no negative
+      weights.
+  - claim: fig2gh-pl-efficiency-pathlength-opposing
+    agrees: true
+    outcome: reproduced
+    reason: PL efficiency vs path length r = -0.989. None of the six measures reaches the bound of |r| >
+      0.732 against 1/N; the largest is 0.602.
+    response: No change; the largest |r| is 0.602 under NetworkX closeness too.
+  - claim: fig3-fc-granularity
+    agrees: true
+    outcome: reproduced
+    reason: Correlation with 1/N, FC degree scale -0.780, modularity -0.839, clustering +0.908, all past
+      the bound, with modularity and clustering in opposite directions. FC path length (-0.565) does not
+      pass.
+    response: No change to the outcome. On problem 1, the paper's code was run unchanged in the notebook (cell
+      11) - modified_louvain returns the Q that optimize_modularity computes on the last compressed matrix,
+      as the helper does, with the same partitions and Q to 12 decimals. FC modularity as Q* of the final
+      partition on the original FC is added as a sensitivity analysis (cell sensitivity:fc-modularity); it
+      moves the group medians by at most 0.003 and gives r = -0.839 as well. This is recorded as a
+      deviation.
+  - claim: fig3a-fc-shape-atlases-5-11
+    agrees: true
+    outcome: reproduced
+    reason: Atlases 5 (11.60) and 11 (10.45) have the two largest median FC degree shapes.
+    response: No change.
+  - claim: fig4-granularity-inverse-better
+    agrees: true
+    outcome: not_reproduced
+    reason: R2 against N is higher than R2 against 1/N for 7 of 14 measures. Reproduced needs 0 and partial
+      allows at most 3. Some margins are large, e.g. FC degree scale 0.704 vs 0.609.
+    response: No change; still 7 of 14 under both sensitivity readings.
+  - claim: fig4-granularity-residuals
+    agrees: false
+    outcome: not_reproduced
+    reason: The FC modularity ratio is 0.544, above the 0.5 threshold. The other three are below it (0.272,
+      0.358, 0.419), and 8 of the other 10 measures are above 0.7. The result is borderline and rests on the
+      threshold the claims file fixed. The ratio is exactly sqrt(1 - R2) on 1/N, so it duplicates the fig4
+      R2 values; the paper's text ("lower scale than the raw data") holds for all four segregation
+      measures, whose ratios are all below 1.
+    response: Outcome changed from partially_reproduced to not_reproduced. The criterion gives no partial
+      reading, and it is not met; the record and the notebook now say that the paper's wording holds and
+      that the miss rests on the claims file's threshold. FC modularity on the original FC gives the same
+      ratio, 0.544.
+  - claim: fig5-subject-correlations-across-parcellations
+    agrees: true
+    outcome: reproduced
+    reason: The lowest high-group median, 0.816 (rho SC,FC), is above the highest low-group median, 0.785
+      (FC degree scale).
+    response: No change; the same under both sensitivity readings.
+  - claim: fig5ef-craddock38-lower
+    agrees: true
+    outcome: reproduced
+    reason: Atlas 5 has the lowest mean correlation for 3 of 4 metrics, FC degree scale, modularity and
+      clustering.
+    response: No change; the same under FC modularity on the original FC.
+  - claim: fig7a-granularity-correlations
+    agrees: true
+    outcome: reproduced
+    reason: All 6 of 6 named correlations pass |r| > 0.7319 (136 tests, 17 df). The narrowest is rho SC,FC
+      at 0.757.
+    response: No change; 6 of 6 under both sensitivity readings.
+  - claim: fig7d-pc1-variance
+    agrees: true
+    outcome: reproduced
+    reason: PC1 explains 47.98% and PC2 35.64%.
+    response: No change; 47.96% and 35.63% with FC modularity on the original FC.
+  - claim: fig6a-gof-heterogeneity-top-atlases
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig6c-model-agreement
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig4op-gof-granularity
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig6b-subject-gof-correlations
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig7a-metric-gof-correlations
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig7c-pc1-explains-gof
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig7e-two-pcs-explain-gof
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: figs7-granularity-removed-pc1
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig7b-pc2-shape-loadings
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). The part that does not depend on the PC sign can be checked and holds - the PC2 loadings of SC degree shape (+0.357), PL closeness shape (+0.351) and FC degree shape (+0.329) share a sign, and PL efficiency (-0.315) has the opposite one. Only the sign convention, which needs goodness-of-fit, is untestable, and the notebook does not say so.
+    response: No change to the outcome, as the criterion's sign needs the goodness-of-fit. The notebook now checks the sign-free part in its own cell (blocked:fig7b-sign-free) and says which part cannot be computed.
+  - claim: figs8-subject-rho-negative
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: figs9a-subject-pc1-weak
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig8a-multivariate-subject-regression
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig8d-coefficients-inconsistent
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig9-simulated-empirical-fc-group
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+  - claim: fig10-simulated-empirical-fc-subjects
+    agrees: true
+    outcome: blocked
+    reason: No simulated FC or goodness-of-fit is deposited (the verifier's own query of the archive API agrees). Rerunning 19 x 200 x 3072-point grid searches per model is out of reach, even if the cost estimate is several times too high. The estimate multiplies by 4 sessions for both models, though at least the neural mass simulation does not depend on the session FC, and it times a numpy loop, not the C++ code. The too_large outcome still stands.
+    response: No change to the outcome. The estimate no longer counts the four sessions (the models take only SC and PL, for both models), now about 186,000 CPU hours (185,845 in the current run), and gives the cost at 100 times the numpy loop's speed, 1,858 CPU hours, still far beyond the run. The BOLD zips are now listed in full and hold no simulated output.
+- date: '2026-12-15'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the second run (after the round-1 revision), the executed notebooks with the conclusion
+    cells and the summary removed, the helper module, the claims file and the record, with the paper's full text.
+    No finding is rated critical, so none was up for review; the verifier judged finding 1 (major) correctly
+    rated. Report in transcripts/domhof-2021/verifier-2-report.md.
+  results:
+  - claim: table1-parcel-counts
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers printed in cell 10 of the BOLD notebook.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: gamma-better-than-gaussian
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig2a-sc-degree-shape-range
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig2-sc-pl-shape-scale-opposing
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig2cd-sc-modularity-clustering-granularity
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig2gh-pl-efficiency-pathlength-opposing
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig3-fc-granularity
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig3a-fc-shape-atlases-5-11
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig4-granularity-inverse-better
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints and still holds under the two sensitivity readings (cells 57 and 60). The statement is the paper''s own wording; the claims file does not misread it.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig4-granularity-residuals
+    agrees: true
+    outcome: not_reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints and still holds under the two sensitivity readings (cells 57 and 60). It is now not_reproduced instead of partially_reproduced, which is correct, because the criterion has no partial branch. The 0.5 cut-off is the claims file''s own choice, which the record and cell 41 say openly.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig5-subject-correlations-across-parcellations
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig5ef-craddock38-lower
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig6a-gof-heterogeneity-top-atlases
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig6c-model-agreement
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig4op-gof-granularity
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig6b-subject-gof-correlations
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig7a-granularity-correlations
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig7a-metric-gof-correlations
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig7d-pc1-variance
+    agrees: true
+    outcome: reproduced
+    reason: 'The outcome matches the deciding numbers its cell prints.'
+    response: 'No change. The entry was re-run; every deciding number is the same as in the reviewed run.'
+  - claim: fig7c-pc1-explains-gof
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig7e-two-pcs-explain-gof
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: figs7-granularity-removed-pc1
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig7b-pc2-shape-loadings
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. Cell 65 checks the part of fig7b that does not depend on sign, which is correct. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: figs8-subject-rho-negative
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: figs9a-subject-pc1-weak
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig8a-multivariate-subject-regression
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig8d-coefficients-inconsistent
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig9-simulated-empirical-fc-group
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'
+  - claim: fig10-simulated-empirical-fc-subjects
+    agrees: true
+    outcome: blocked
+    reason: 'Neither dataset deposits any simulated output (cell 7 for the connectome zips, cell 8 of the BOLD notebook for every entry of each BOLD zip), and a grid search of the paper''s size, at 186,553 CPU hours by cell 63, is plainly out of reach. The simulation-cost figures quoted in the text are stale; cell 63 prints 177.0 us per step and an estimate of 186,553 CPU hours (1,866 at 100 times the speed), while the record, the summary and the README still quote about 229,000 or over 200,000 CPU hours. None of this changes an outcome, but every figure must be brought into line with cell 63.'
+    response: 'No change to the outcome. The cost figures are brought into line with the cost cell. As the estimate comes from timing a loop, it moves between runs (177.0 us per step in the reviewed run, 176.3 us in the re-run), so the record now quotes the re-run''s figures, 185,845 CPU hours and 1,858 at 100 times the speed, and the notebook''s summary and the README state a bound that holds for any run, well over 100,000 CPU hours. Finding 1 now gives about 186,000 CPU hours instead of over 200,000.'

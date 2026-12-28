@@ -1,0 +1,989 @@
+# Claims for Vitale, Salgueiro-Pereira, Lupascu, Willem, Migliore, Migliore & Marie (2021),
+# "Analysis of Age-Dependent Alterations in Excitability Properties of CA1 Pyramidal Neurons in an
+# APPPS1 Model of Alzheimer's Disease", Front. Aging Neurosci. 13, 668948, on EBRAINS dataset
+# 10.25493/YJFW-HPY ("Excitability profile of CA1 pyramidal neurons in APPPS1 Alzheimer disease mice
+# and control littermates").
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record (open access), from Europe PMC (PMC8230571, JATS), as extracted
+# to paper/10.3389-fnagi.2021.668948.txt: main text, Methods, figure and table legends, Tables 1 to 3,
+# and the Supplementary Material (Table_1.docx, holding Supplementary Tables S1 to S4 and the
+# Supplementary Figure 1 legend). Supplementary Table S1 (ELISA statistics) is an image in the docx
+# and is empty in the text; it was read from the image (word/media/image1.tif). The figures were not
+# needed; every value used here is printed in the text or in Tables S1 to S4. Supplementary Table 3,
+# cited for the phase-plot dV/dt test, does not hold that test; only the p-values printed in the
+# Results are available for it.
+#
+# Code read. The paper links no analysis code of its own. It names three resources.
+# (1) ModelDB accession 266848 (version 19, 2021-06-09), downloaded from modeldb.science. It holds
+# the I_h model only: h.mod (the I_h mechanism, from Migliore et al. 2018), cell_new.hoc (the
+# reconstructed CA1 morphology fx_CA1_8.CNG.swc), Figure3D.hoc (the WT-10m and AD-10m parameter
+# sets, which match Table 2, with 400 ms somatic steps from 88 ms and I_h density rising
+# sigmoidally along the apical dendrite), and six typical experimental traces (WT-10m and AD-10m at
+# -50, -100 and -150 pA). No 1-month or 4-month parameter sets or traces are there.
+# (2) eFEL (github.com/BlueBrain/eFEL), the feature library the HBP feature extraction tool uses;
+# read at commit 1b6c129 (2025-02-26) for the feature definitions. The paper does not give the eFEL
+# version or the tool's settings beyond the spike threshold (-10 mV).
+# (3) The EBRAINS live paper page (hbp-bsp-live-papers, 2021/vitale_et_al_2021) is a redirect to
+# a web application that could not be read here; no code was found through it.
+# No code is given for the statistics, the time-constant fit, the phase plots or the
+# classification (done in the Matlab Classification Learner app).
+#
+# Data the paper used, as it reports them. Male APPPS1 mice (human APP KM670/671NL and PS1 L166P
+# under the Thy1 promoter, C57BL/6J background) and WT male littermates at three ages, 1 month (3-4
+# weeks, labelled 1m), 3-4 months (4m) and 9-10 months (10m). Whole-cell current-clamp recordings
+# of CA1 pyramidal neurons in 250 um horizontal slices of dorsal hippocampus at 32 C (Multiclamp
+# 700B, Digidata 1440A, pCLAMP 10.2, so ABF files). Cells with a resting potential more positive
+# than -50 mV were excluded. Neurons were held at -65 mV and given 400 ms steps from -200 to +400 pA
+# in 50 pA steps (14 injections, no 0 pA step in the tables). 1200 traces in 92 sets of recordings
+# (one per neuron): WT-1m 14, WT-4m 12, WT-10m 19, AD-1m 11, AD-4m 15, AD-10m 21 neurons, from 10 WT
+# mice (3, 3, 4) and 9 APPPS1 mice (3, 3, 3). Features (14, by eFEL through the HBP tool, spike
+# threshold -10 mV): input resistance, resting membrane potential (measured during the experiment),
+# voltage_base, steady-state voltage, membrane time constant, sag amplitude, minimum voltage between
+# spikes, time to first spike, frequency of the first ISI, first AP width, first AP amplitude,
+# spike count, mean frequency, and instantaneous frequency of the first 10 ISIs at 300 pA. A separate
+# biochemistry cohort (hippocampi of 4 AD-1m, 6 AD-4m, 5 AD-10m and 4 WT-10m mice) gave the Abeta
+# immunoblots and ELISA of Figure 1. The dataset's description on EBRAINS names only the 3-4 month
+# and 9-10 month ages and patch-clamp recordings; whether it holds the 1-month recordings, the
+# resting potentials or holding currents, or any biochemistry is the author's to find.
+#
+# Method details used by several criteria, from the paper, and the details it leaves open.
+# - Unit and groups. One value per neuron per feature and current; WT and AD compared separately
+#   at each age and each current, with no correction for multiple comparisons (Methods,
+#   Statistical Analysis). Values in Tables S2 to S4 are printed as mean plus or minus a spread the
+#   paper does not name (with these n it is most likely the SEM); the tolerances below use it, as
+#   the paper's stated spread. Open, cannot change a test outcome: whether a neuron with more than
+#   one trace at a current is averaged (the counts, 1200 traces for 92 neurons and 14 currents,
+#   suggest about one trace each); the standard choice is the mean over its traces.
+# - The paper's per-comparison test (Methods, Statistical Analysis). "a student t-test" in the great
+#   majority of cases, and a Mann-Whitney rank-sum test for samples that were not normally
+#   distributed, p <= 0.05 significant. The normality test is not named, nor which comparisons used
+#   which test (Sigmaplot v13.0 or Graphprism). Readings for a claim of difference: (a) two-sided
+#   Student's t-test (equal variances) for every comparison; (b) the t-test unless a Shapiro-Wilk
+#   test (the normality test Sigmaplot runs by default, an assumption) rejects normality at 0.05 in
+#   either group, then a two-sided Mann-Whitney test. A difference is reproduced when it holds
+#   under either reading. A claim of absence is judged on reading (b), the one written in the
+#   Methods, except where the Results name the t-test; the other is shown as a variant.
+# - Features. eFEL with Threshold -10 mV (Methods, Feature Extraction), stimulus start and end
+#   from the 400 ms step. Spike features of the "first AP" use the first spike of the step.
+#   Neurons with no spike at a current have no AP or ISI features there and are left out of that
+#   comparison (open, a standard choice); spike count counts them as 0.
+#
+# Main numbers are from Tables S2 to S4 (text) and Table 3. Claims on 1-month neurons, the ELISA and
+# immunoblots, and the I_h model fits rest on data the dataset's description does not mention.
+schema_version: 2
+paper: doi:10.3389/fnagi.2021.668948
+claims:
+- id: fig1b-abeta-load-rises
+  statement: In APPPS1 hippocampi Abeta rises with age. Abeta42 is higher at 4 months than at 1
+    month and much higher at 10 months; Abeta40 rises at 10 months only; Abeta38 does not change.
+  source: Results, paragraph 1 (before the first subsection); Figure 1B and its legend;
+    Supplementary Table S1
+  quote: As expected, the AD-1m did not exhibit any accumulation of Aβ. In AD-4m mice, Aβ load started
+    to rise, especially the Aβ42 form. In AD-10m, there was strong accumulation of Aβ, both of the
+    Aβ40 and Aβ42 forms
+  statistics:
+  - about: Abeta40, AD-10m against AD-1m and AD-4m (printed as p ≤ 0.0001)
+    test: two-way ANOVA (age by Abeta type) with Tukey's multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 4 AD-1m, 6 AD-4m and 5 AD-10m mice
+  - about: Abeta42, AD-4m against AD-1m (printed as p ≤ 0.01)
+    test: two-way ANOVA (age by Abeta type) with Tukey's multiple comparisons
+    p: 0.01
+    p_relation: "<"
+    n: 4 AD-1m and 6 AD-4m mice
+  - about: Abeta42, AD-10m against AD-1m and AD-4m (printed as p ≤ 0.0001)
+    test: two-way ANOVA (age by Abeta type) with Tukey's multiple comparisons
+    p: 0.0001
+    p_relation: "<"
+    n: 4 AD-1m, 6 AD-4m and 5 AD-10m mice
+  criterion: The paper's test (Methods, Statistical Analysis; Figure 1B legend; Table S1). An
+    ordinary two-way ANOVA of the FA-fraction ELISA values on age (1m, 4m, 10m) and Abeta type
+    (38, 40, 42), then Tukey's test comparing ages within each Abeta type (3 families of 3), alpha
+    0.05. Table S1 (image) gives the Tukey mean differences (younger minus older) as Abeta40 -36.5
+    (1m against 4m, not significant), -349.5 (1m against 10m) and -313 (4m against 10m); Abeta42
+    -212.1, -1183 and -970.5, all significant; Abeta38 none significant. Units are not printed.
+    Reproduced when the same five comparisons are significant, the four others are not, and each
+    significant difference has the printed sign; partially reproduced when the Abeta42 and Abeta40
+    rises at 10 months hold but the Abeta42 rise at 4 months does not.
+- id: fig1a-immunoblot
+  statement: No Abeta is detected by immunoblot in AD-1m or WT-10m hippocampi, while the signal is
+    clearly larger in AD-10m than in AD-4m.
+  source: Figure 1A legend
+  quote: While the increase in hippocampal Aβ is evident from the FA fractions obtained from AD-10m
+    mice compared to AD-4m mice, no signal can be detected in AD-1m mice and WT-10m mice
+  criterion: A qualitative reading of the 2D8 immunoblots of the FA fraction (three mice per
+    group). Reproduced when no Abeta band is seen in AD-1m and WT-10m lanes and the AD-10m bands are
+    stronger than the AD-4m bands. The ELISA of WT-10m was also reported as no Abeta detected (data
+    not shown).
+- id: fig2a-input-resistance-unchanged
+  statement: Input resistance does not differ between WT and AD neurons at any age.
+  source: Results, Membrane Time Constant Is Differentially Affected, paragraph 1; Figure 2A;
+    Supplementary Table S2
+  quote: In both cases, we did not observe significant differences between genotypes in each age
+    group ( p Rin = 0.133, 0.207, and 0.369
+  statistics:
+  - about: 1m
+    test: t-test
+    p: 0.133
+    n: 14 WT and 11 AD neurons
+  - about: 4m
+    test: t-test
+    p: 0.207
+    n: 12 WT and 15 AD neurons
+  - about: 10m
+    test: t-test
+    p: 0.369
+    n: 19 WT and 21 AD neurons
+  expected:
+  - quantity: input resistance WT-1m
+    value: 169
+    tolerance: 16
+    unit: MOhm
+  - quantity: input resistance AD-1m
+    value: 129
+    tolerance: 19
+    unit: MOhm
+  - quantity: input resistance WT-4m
+    value: 131
+    tolerance: 25
+    unit: MOhm
+  - quantity: input resistance AD-4m
+    value: 166
+    tolerance: 15
+    unit: MOhm
+  - quantity: input resistance WT-10m
+    value: 132
+    tolerance: 15
+    unit: MOhm
+  - quantity: input resistance AD-10m
+    value: 114
+    tolerance: 17
+    unit: MOhm
+  criterion: A claim of absence, judged on the test the Results name, a t-test (two-sided Student's)
+    of WT against AD at each age, p <= 0.05. Input resistance as in Figure 2A, method 1 of the
+    Results (Ohm's law from the native resting potential and the holding current needed to bring
+    the neuron to -65 mV, (RMP + 65 mV) divided by the holding current). The unit symbol is lost in
+    the text ("(G )"); the values read as MOhm. Method 2 (steady-state hyperpolarization during
+    small negative steps; the Results do not say which steps, so -50 pA and the slope over -200 to
+    -50 pA are both shown) is a variant; the Results say neither showed a difference. Reproduced
+    when no age shows p <= 0.05; the differences are reported either way.
+- id: fig2b-rmp-unchanged
+  statement: Resting membrane potential does not differ between WT and AD neurons at any age.
+  source: Results, Membrane Time Constant Is Differentially Affected, paragraph 1; Figure 2B;
+    Supplementary Table S2
+  quote: p RMP = 0.291, 0.516, and 0.06 after t -test, for 1, 3–4, and 9–10 months respectively
+  statistics:
+  - about: 1m
+    test: t-test
+    p: 0.291
+  - about: 4m
+    test: t-test
+    p: 0.516
+  - about: 10m
+    test: t-test
+    p: 0.06
+  expected:
+  - quantity: RMP WT-1m
+    value: -64.2
+    tolerance: 0.5
+    unit: mV
+  - quantity: RMP AD-1m
+    value: -63.3
+    tolerance: 0.6
+    unit: mV
+  - quantity: RMP WT-4m
+    value: -66.7
+    tolerance: 1.4
+    unit: mV
+  - quantity: RMP AD-4m
+    value: -65.5
+    tolerance: 1.2
+    unit: mV
+  - quantity: RMP WT-10m
+    value: -64.3
+    tolerance: 0.9
+    unit: mV
+  - quantity: RMP AD-10m
+    value: -66.2
+    tolerance: 0.8
+    unit: mV
+  criterion: A claim of absence, judged on a two-sided Student's t-test of WT against AD at each
+    age, p <= 0.05, as the Results name it. The RMP is the native resting potential measured in
+    the experiment without firing (Methods, Electrophysiology). If the dataset does not record it,
+    the claim cannot be tested from the traces (the held baseline is not the RMP). Reproduced when
+    no age shows p <= 0.05.
+- id: fig2e-tau-1m-slower
+  statement: In 1-month APPPS1 mice the membrane time constant is slower (larger) than in WT
+    littermates, at every hyperpolarizing current from -200 to -50 pA.
+  source: Results, Membrane Time Constant Is Differentially Affected, paragraph 1; Figure 2D and 2E;
+    Supplementary Table S2
+  quote: suggest that AD-1m mice exhibited a significantly slower membrane time constant compared to
+    WT-1m littermates
+  statistics:
+  - about: -200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.034
+    n: 14 WT and 11 AD neurons
+  - about: -150 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.004
+  - about: -100 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.009
+  - about: -50 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.039
+  expected:
+  - quantity: time constant WT-1m at -50 pA
+    value: 16.4
+    tolerance: 1.0
+    unit: ms
+  - quantity: time constant AD-1m at -50 pA
+    value: 20.1
+    tolerance: 1.4
+    unit: ms
+  - quantity: time constant WT-1m at -200 pA
+    value: 12.8
+    tolerance: 0.5
+    unit: ms
+  - quantity: time constant AD-1m at -200 pA
+    value: 15.8
+    tolerance: 1.0
+    unit: ms
+  criterion: Time constant per Results (paragraph 1) and Figure 2C legend, a single exponential
+    fitted to the voltage from the start of the current step to the peak of the sag (the voltage
+    minimum), for each of -200, -150, -100 and -50 pA. The fit is open in detail. Readings (a)
+    eFEL's time_constant feature (the HBP tool's feature, which starts the fit where the decay
+    begins and ends it at the flat); (b) a direct fit of V(t) = V_min + A exp(-t/tau) from step
+    onset to the voltage minimum. Tested with the paper's per-comparison test (header). Reproduced
+    when, under one reading and one test reading, AD is significantly slower at all four currents;
+    partially reproduced when it is at one to three currents and slower in mean at all four.
+- id: fig2e-tau-4m
+  statement: In 4-month APPPS1 mice the slowing of the time constant seen at 1 month is gone; the
+    time constant is instead faster than in WT at -50 pA.
+  source: Results, Membrane Time Constant Is Differentially Affected, paragraph 1; Discussion,
+    paragraph 1; Figure 2E; Supplementary Table S2
+  quote: Membrane time constant and AP width were increased in amyloidopathy-free (1 months old) APPS1
+    mice, but then decreased in mice with weak and strong amyloidopathy
+  statistics:
+  - about: -50 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.006
+    n: 12 WT and 15 AD neurons
+  - about: -200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.052
+  - about: -150 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.126
+  - about: -100 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.479
+  expected:
+  - quantity: time constant WT-4m at -50 pA
+    value: 17.4
+    tolerance: 0.8
+    unit: ms
+  - quantity: time constant AD-4m at -50 pA
+    value: 14.1
+    tolerance: 0.7
+    unit: ms
+  criterion: Fit readings as in fig2e-tau-1m-slower, test as in the header. The Results say the
+    alteration "normalized in AD-4m mice"; the Discussion and Table S2 say AD-4m is faster, at -50
+    pA only. Reproduced when no current shows AD-4m significantly slower than WT-4m and AD-4m is
+    significantly faster at -50 pA; partially reproduced when no current shows AD slower but the
+    -50 pA difference is not significant.
+- id: fig2e-tau-10m-faster
+  statement: In 10-month APPPS1 mice the membrane time constant is faster (smaller) than in WT
+    littermates, at every hyperpolarizing current from -200 to -50 pA.
+  source: Results, Membrane Time Constant Is Differentially Affected, paragraph 1; Figure 2D and 2E;
+    Supplementary Table S2
+  quote: This alteration normalized in AD-4m mice, and became significantly faster in AD-10m mice,
+    with respect to their aged-matched WT littermates
+  statistics:
+  - about: -200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.01
+    n: 19 WT and 21 AD neurons
+  - about: -150 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.004
+  - about: -100 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.048
+  - about: -50 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.041
+  expected:
+  - quantity: time constant WT-10m at -50 pA
+    value: 17.8
+    tolerance: 0.9
+    unit: ms
+  - quantity: time constant AD-10m at -50 pA
+    value: 15.3
+    tolerance: 0.6
+    unit: ms
+  - quantity: time constant WT-10m at -200 pA
+    value: 13.4
+    tolerance: 0.6
+    unit: ms
+  - quantity: time constant AD-10m at -200 pA
+    value: 11.3
+    tolerance: 0.4
+    unit: ms
+  criterion: Fit readings as in fig2e-tau-1m-slower, test as in the header. Reproduced when, under
+    one fit reading and one test reading, AD-10m is significantly faster at all four currents;
+    partially reproduced when it is at one to three currents and faster in mean at all four.
+- id: fig2e-tau-falls-with-hyperpolarization
+  statement: In every genotype and age the membrane time constant becomes about 20% faster with
+    stronger hyperpolarization, pointing to a hyperpolarization-activated shunting current.
+  source: Results, I h Current Is Affected, paragraph 1; Figure 2E; Supplementary Table S2
+  quote: for all genotypes and ages, the time constant becomes approximately 20% faster with stronger
+    hyperpolarization
+  criterion: Fit readings as in fig2e-tau-1m-slower. For each of the six groups, the mean time
+    constant at -200 pA against that at -50 pA. Table S2's means give reductions of 22% (WT-1m),
+    21% (AD-1m), 32% (WT-4m), 23% (AD-4m), 25% (WT-10m) and 26% (AD-10m); the claim holds inside
+    that range widened by 10% of each bound, 18.9% to 35.2%. Reproduced when, in all six groups,
+    the time constant falls monotonically in mean from -50 to -200 pA and the reduction is inside
+    that range; partially reproduced when it falls in all six but one to two reductions lie
+    outside. Each group's within-neuron change is also given with a paired t-test, as a variant
+    (the paper reports no test).
+- id: fig3a-sag-present
+  statement: A prominent sag is present in all hyperpolarizing current injections, in every
+    condition, and grows with the size of the hyperpolarizing step.
+  source: Results, I h Current Is Affected, paragraph 1; Figure 3A; Supplementary Table S2
+  quote: under all conditions, we also observed a prominent sag in all hyperpolarizing current
+    injections
+  criterion: Sag amplitude as the Results define it, the difference between the minimum voltage
+    during the step and the steady-state voltage at its end, taken as a positive number (eFEL
+    sag_amplitude, steady_state_voltage_stimend minus minimum_voltage). Reproduced when in every group and at
+    each of -200, -150, -100 and -50 pA the mean sag is above 0 and it increases in mean from -50
+    to -200 pA, as in Table S2 (means 1.4 to 2.3 mV at -50 pA, 4.5 to 6.5 mV at -200 pA).
+- id: fig3a-sag-1m-4m-unchanged
+  statement: Sag amplitude does not differ between WT and APPPS1 neurons at 1 or 4 months.
+  source: Results, I h Current Is Affected, paragraph 1; Figure 3A, left and middle; Supplementary
+    Table S2
+  quote: The AD-1m and AD-4m mice did not show any difference in the sag amplitude ( Figure 3A , left
+    and middle panels, p > 0.05 in all cases)
+  statistics:
+  - test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.05
+    p_relation: ">"
+    n: 14 WT-1m, 11 AD-1m, 12 WT-4m and 15 AD-4m neurons, at -200, -150, -100 and -50 pA
+  criterion: A claim of absence, on the paper's per-comparison test (header, reading b), at each of
+    the four hyperpolarizing currents and each of the two ages, p <= 0.05 significant. Reproduced
+    when none of the eight comparisons is significant; the differences are given either way
+    (Table S2's smallest p is 0.060, 1m at -200 pA).
+- id: fig3a-sag-10m-smaller
+  statement: At 10 months APPPS1 neurons have a smaller sag than WT at -200 pA (4.5 against 5.6 mV)
+    and at -50 pA (1.4 against 1.7 mV), and not at -150 or -100 pA.
+  source: Results, I h Current Is Affected, paragraph 1; Figure 3A, right; Supplementary Table S2
+  quote: AD-10m mice ( Figure 3A , right panel) exhibited a significant difference for –200 pA (5.6 ±
+    0.3 in WT-10m vs. 4.5 ± 0.3 in AD-10m, p = 0.034) and at –50 pA (1.7 ± 0.1 in WT-10m vs. 1.4 ±
+    0.1 in AD-10m, p = 0.013)
+  statistics:
+  - about: -200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.034
+    n: 19 WT and 21 AD neurons
+  - about: -50 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.013
+    n: 19 WT and 21 AD neurons
+  expected:
+  - quantity: sag WT-10m at -200 pA
+    value: 5.6
+    tolerance: 0.3
+    unit: mV
+  - quantity: sag AD-10m at -200 pA
+    value: 4.5
+    tolerance: 0.3
+    unit: mV
+  - quantity: sag WT-10m at -50 pA
+    value: 1.7
+    tolerance: 0.1
+    unit: mV
+  - quantity: sag AD-10m at -50 pA
+    value: 1.4
+    tolerance: 0.1
+    unit: mV
+  criterion: Sag as in fig3a-sag-present, test as in the header. Reproduced when AD-10m is
+    significantly smaller at -200 and -50 pA under one test reading and not significantly
+    different at -150 and -100 pA (p 0.103 and 0.111 in Table S2; the Results, paragraph 4, say
+    of these currents that "there was no difference in the average sag amplitude"); partially reproduced when
+    significantly smaller at one of -200 or -50 pA.
+- id: table2-ih-model-10m
+  statement: Fitting a CA1 model with passive properties and I_h to typical traces, the AD-10m fit
+    has about 50% more peak I_h conductance and a 50% smoother activation curve (kl) than WT-10m,
+    and a faster activation time constant for small hyperpolarizations.
+  source: Results, I h Current Is Affected, paragraphs 3 and 4; Table 2; Figure 3D
+  quote: The model (see Table 2 ) for the AD-10m traces, suggested an approximately 50% increase in
+    the peak I h channel conductance and an activation kinetics ( kl ) 50% smoother than in WT-10m
+  data: with_inputs
+  expected:
+  - quantity: peak I_h conductance WT-10m
+    value: 1.55e-5
+    tolerance: 1.55e-6
+    unit: S/cm2
+  - quantity: peak I_h conductance AD-10m
+    value: 2.35e-5
+    tolerance: 2.35e-6
+    unit: S/cm2
+  - quantity: kl WT-10m
+    value: -10.0
+    tolerance: 1.0
+    unit: mV
+  - quantity: kl AD-10m
+    value: -15.62
+    tolerance: 1.56
+    unit: mV
+  criterion: The model is in ModelDB 266848 (Figure3D.hoc, h.mod, cell_new.hoc, morphology
+    NMO_60522), with the WT-10m and AD-10m parameters of Table 2 and six typical traces. The
+    paper's fit (Results, paragraph 3) used NEURON's Run Fitter to fit Rm, e_pas, peak I_h
+    conductance, kl, Vl1/2, Vt1/2, a0t, zetat and gmt simultaneously to typical traces at -150,
+    -100 and -50 pA, at 34 C, error below 0.3 mV. Which neurons' traces were "typical" is not
+    stated; the ModelDB traces are those used for 10m. Two parts are tested. (1) The ModelDB model
+    with the Table 2 parameters reproduces the ModelDB traces with an error below 0.3 mV, and the
+    ModelDB traces are found among the dataset's recordings (data from the dataset). (2) Refitting
+    with the same free parameters and starting values from h.mod, to those traces, gives the AD-10m
+    to WT-10m ratio of peak conductance 1.35 to 1.65 (about 1.5) and kl ratio 1.35 to 1.65, with a
+    faster activation time constant in AD-10m above -80 mV. Reproduced when both parts hold;
+    partially reproduced when (1) holds and (2) gives the same directions outside those ranges.
+    The fit is not unique, so a refit landing elsewhere with an equal error is reported as such.
+- id: table2-ih-model-1m-4m
+  statement: The model fits show no I_h change for AD-1m, while AD-4m has a higher peak I_h
+    conductance and smoother activation than WT-4m despite an unchanged sag.
+  source: Results, I h Current Is Affected, paragraph 4; Table 2; Figure 3B and 3C
+  quote: Of note, the model suggested no alterations in I h parameters for AD-1m mice, correlating
+    with normal sag amplitudes at this age. However, in AD-4m mice the model suggested an increase in
+    the peak I h channel conductance and a smoother I h activation kinetics
+  data: with_inputs
+  expected:
+  - quantity: peak I_h conductance WT-1m
+    value: 1.57e-5
+    tolerance: 1.57e-6
+    unit: S/cm2
+  - quantity: peak I_h conductance AD-1m
+    value: 1.55e-5
+    tolerance: 1.55e-6
+    unit: S/cm2
+  - quantity: peak I_h conductance WT-4m
+    value: 1.39e-5
+    tolerance: 1.39e-6
+    unit: S/cm2
+  - quantity: peak I_h conductance AD-4m
+    value: 2.47e-5
+    tolerance: 2.47e-6
+    unit: S/cm2
+  - quantity: kl WT-4m
+    value: -11.28
+    tolerance: 1.13
+    unit: mV
+  - quantity: kl AD-4m
+    value: -18.92
+    tolerance: 1.89
+    unit: mV
+  criterion: Fit as in table2-ih-model-10m, with the model and morphology of ModelDB 266848, which
+    holds no 1m or 4m parameter sets or traces; the "typical" traces are not identified, so the
+    author picks, per group, the neuron whose -150, -100 and -50 pA traces are nearest the group's
+    median (a choice the paper does not make; the outcome rests on it), and shows a second choice.
+    Reproduced when the AD-1m to WT-1m peak conductance ratio is within 0.9 to 1.1 and the AD-4m to
+    WT-4m ratio is above 1.35 with AD-4m kl more negative than WT-4m by at least 35%, the fit error
+    below 0.3 mV in each group.
+- id: fig4a-apwidth-1m-wider
+  statement: The first action potential is wider in 1-month APPPS1 neurons than in WT, at every
+    depolarizing current from 50 to 400 pA.
+  source: Results, Action Potential Width Is Differently Affected, paragraph 1; Figure 4A;
+    Supplementary Table S3
+  quote: while AD-1m mice exhibited significantly wider AP width
+  statistics:
+  - about: 50 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.016
+    n: 14 WT and 11 AD neurons
+  - about: 100 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.022
+  - about: 150 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.026
+  - about: 200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.006
+  - about: 250 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.004
+  - about: 300 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.002
+  - about: 350 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.004
+  - about: 400 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.012
+  expected:
+  - quantity: first AP width WT-1m at 300 pA
+    value: 0.92
+    tolerance: 0.03
+    unit: ms
+  - quantity: first AP width AD-1m at 300 pA
+    value: 1.06
+    tolerance: 0.03
+    unit: ms
+  criterion: AP width of the first spike of each step (Results, paragraph 1; "First AP width" in
+    Table S3), by eFEL with threshold -10 mV. Which eFEL width is meant is not stated. Readings (a)
+    eFEL AP_width (width at the spike's threshold, bounded by the AHP minimum); (b) the half-width
+    (eFEL spike_half_width or AP_duration_half_width) of the first spike. Table S3's values (0.85 to
+    1.10 ms) fit with both and are not used to choose. Tested with the paper's per-comparison test
+    (header). Reproduced when, under one width reading and one test reading, AD-1m is
+    significantly wider at six or more of the eight currents and wider in mean at all eight;
+    partially reproduced when significantly wider at one to five.
+- id: fig4a-apwidth-4m-narrower
+  statement: The first action potential is narrower in 4-month APPPS1 neurons than in WT, at
+    currents from 100 to 350 pA.
+  source: Results, Action Potential Width Is Differently Affected, paragraph 1; Figure 4A;
+    Supplementary Table S3
+  quote: this phenotype was opposite in AD-4m and AD-10m mice, where AP width was significantly
+    narrower than the respective WT control littermates
+  statistics:
+  - about: 100 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.003
+    n: 12 WT and 15 AD neurons
+  - about: 150 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.017
+  - about: 200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.01
+  - about: 250 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.001
+  - about: 300 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.016
+  - about: 350 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.032
+  expected:
+  - quantity: first AP width WT-4m at 300 pA
+    value: 1.02
+    tolerance: 0.02
+    unit: ms
+  - quantity: first AP width AD-4m at 300 pA
+    value: 0.93
+    tolerance: 0.03
+    unit: ms
+  criterion: Width readings as in fig4a-apwidth-1m-wider, test as in the header. Table S3 shows 50
+    and 400 pA not significant (p 0.089 and 0.208). Reproduced when, under one width reading and
+    one test reading, AD-4m is significantly narrower at four or more of the six currents from 100
+    to 350 pA and at none is it significantly wider; partially reproduced when at one to three.
+- id: fig4a-apwidth-10m-narrower
+  statement: The first action potential is narrower in 10-month APPPS1 neurons than in WT, at the
+    higher currents (200, 250, 300 and 400 pA).
+  source: Results, Action Potential Width Is Differently Affected, paragraph 1; Figure 4A;
+    Supplementary Table S3
+  quote: this phenotype was opposite in AD-4m and AD-10m mice, where AP width was significantly
+    narrower than the respective WT control littermates
+  statistics:
+  - about: 200 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.05
+    n: 19 WT and 21 AD neurons
+  - about: 250 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.033
+  - about: 300 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.021
+  - about: 400 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.046
+  expected:
+  - quantity: first AP width WT-10m at 300 pA
+    value: 1.06
+    tolerance: 0.02
+    unit: ms
+  - quantity: first AP width AD-10m at 300 pA
+    value: 0.95
+    tolerance: 0.04
+    unit: ms
+  criterion: Width readings as in fig4a-apwidth-1m-wider, test as in the header. Table S3 shows
+    350 pA at p 0.063 and 50 to 150 pA not significant. Reproduced when, under one width reading
+    and one test reading, AD-10m is significantly narrower at three or more of the five currents
+    from 200 to 400 pA and at none is it significantly wider; partially reproduced when at one or
+    two.
+- id: discussion-apwidth-narrowing-size
+  statement: With amyloidopathy (4 and 10 months) the AP width narrows by about 10 to 15%.
+  source: Discussion, paragraph 3
+  quote: The narrowing of this width (∼10–15%) with progression of amyloidopathy
+  criterion: Width readings as in fig4a-apwidth-1m-wider. The narrowing is 1 minus the AD mean
+    over the WT mean, per age (4m, 10m) and current. The paper does not say at which currents;
+    readings (a) at 300 pA, the current of Figure 4B and 4C; (b) the mean over the currents where
+    the difference is significant in Table S3 (100 to 350 pA at 4m; 200, 250, 300, 400 pA at 10m).
+    Table S3 gives about 9% (4m, 8.8%) and 10% (10m) at 300 pA under reading (a), and about 10.6%
+    (4m) and 8.4% (10m) under reading (b), so the paper's own means sit at the lower edge of the
+    range under either reading. Open, could change the outcome. The sentence also cites other
+    models in the same breath, so the 10 to 15% may not be read from this paper's data alone.
+    The claim holds inside the range widened by 10% of each bound, 9% to 16.5%. Reproduced when,
+    under one reading, both ages fall in it; partially reproduced when one does.
+- id: fig4c-dvdt-unchanged
+  statement: Phase-plane analysis of the first AP at 300 pA shows no difference in dV/dt between
+    WT and APPPS1 at any age, suggesting sodium channel function is not altered.
+  source: Results, Action Potential Width Is Differently Affected, paragraph 2; Figure 4B and 4C
+  quote: No difference was observed in the different groups ( p = 0.548, 0.710, 0.955 after t -test
+    for 1, 3–4, and 9–10 months respectively), suggesting that sodium channel function is not
+    altered at any of these ages in this mouse model
+  statistics:
+  - about: 1m
+    test: t-test
+    p: 0.548
+  - about: 4m
+    test: t-test
+    p: 0.71
+  - about: 10m
+    test: t-test
+    p: 0.955
+  criterion: A claim of absence, judged on a two-sided Student's t-test, as the Results name it,
+    p <= 0.05. Phase plots of dV/dt against V for the first AP of the 300 pA step, "calculated from
+    all traces at 300 pA" (Figure 4C legend). The "average dV/dt values" compared are not defined,
+    and Table S3 does not hold them. Readings (a) per neuron, the maximum dV/dt of the first AP
+    (peak upstroke); (b) per neuron, the mean of dV/dt over the first AP, from the threshold
+    crossing (-10 mV) back to the onset and forward to the AHP minimum; (c) the maximum
+    repolarizing (most negative) dV/dt. Each is run; the claim is reproduced when no age shows p
+    <= 0.05 under reading (a) or under reading (b) (readings that measure the sodium-driven
+    upstroke, as the Results' inference needs); reading (c) is reported as a variant.
+- id: fig5b-spikecount-1m-lower
+  statement: At 1 month APPPS1 neurons fire fewer spikes than WT at high current steps (350 and 400
+    pA), but not at 50 to 300 pA.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 2; Discussion, paragraph 5;
+    Figure 5B; Supplementary Table S4
+  quote: We however observed that spike count was lower at high current steps in AD-1m mice,
+    suggesting lower excitability at this age
+  statistics:
+  - about: 350 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.046
+    n: 14 WT and 11 AD neurons
+  - about: 400 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.019
+  expected:
+  - quantity: spike count WT-1m at 400 pA
+    value: 28.3
+    tolerance: 1.0
+  - quantity: spike count AD-1m at 400 pA
+    value: 24.9
+    tolerance: 0.8
+  - quantity: spike count WT-1m at 350 pA
+    value: 26.9
+    tolerance: 1.0
+  - quantity: spike count AD-1m at 350 pA
+    value: 24.1
+    tolerance: 0.8
+  criterion: Spike count per 400 ms step (eFEL spike_count, threshold -10 mV; eFEL counts spikes
+    outside the step too, so the count within the step is shown as a variant). Test as in the
+    header. The Discussion (paragraph 5) places the phenotype at 350 and 400 pA only. Reproduced
+    when AD-1m is significantly lower at 350 and 400 pA and at no current from 50 to 300 pA
+    significantly different; partially reproduced when lower at one of 350 or 400 pA.
+- id: fig5b-spikecount-4m-normal
+  statement: At 4 months the high-current spike count phenotype is absent; APPPS1 and WT neurons
+    fire the same number of spikes at high current steps.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 2; Figure 5B; Supplementary Table
+    S4
+  quote: This phenotype normalized in AD-4m mice
+  statistics:
+  - about: 350 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.325
+    n: 12 WT and 15 AD neurons
+  - about: 400 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.591
+  criterion: A claim of absence about "this phenotype", the spike count at the high current steps
+    (350 and 400 pA, Discussion paragraph 5), on the paper's per-comparison test (header, reading
+    b). Reproduced when neither is significant. Table S4 also reports AD-4m firing fewer spikes at
+    50 pA (2.0 against 5.5, p < 0.001), which the text does not discuss; the 50 to 300 pA
+    comparisons are reported, and that one compared with the table.
+- id: fig5b-spikecount-10m-higher
+  statement: At 10 months APPPS1 neurons fire more spikes than WT at high current steps (350 and
+    400 pA), but not at 50 to 300 pA.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 2; Discussion, paragraph 5;
+    Figure 5B; Supplementary Table S4
+  quote: reversed AD-10m with spike count becoming higher at high current steps in these mice,
+    suggesting higher excitability
+  statistics:
+  - about: 350 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.015
+    n: 19 WT and 21 AD neurons
+  - about: 400 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.031
+  expected:
+  - quantity: spike count WT-10m at 400 pA
+    value: 22.5
+    tolerance: 0.9
+  - quantity: spike count AD-10m at 400 pA
+    value: 25.2
+    tolerance: 0.7
+  - quantity: spike count WT-10m at 350 pA
+    value: 21.5
+    tolerance: 0.9
+  - quantity: spike count AD-10m at 350 pA
+    value: 24.0
+    tolerance: 0.7
+  criterion: As fig5b-spikecount-1m-lower, with AD-10m higher. Reproduced when AD-10m is
+    significantly higher at 350 and 400 pA and at no current from 50 to 300 pA significantly
+    different; partially reproduced when higher at one of 350 or 400 pA.
+- id: fig6b-instfreq-1m-lower
+  statement: At 300 pA, the instantaneous frequency of 1-month APPPS1 neurons is lower than WT late
+    in the train (ISIs 7 to 10), and not for the first ISIs.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 2; Figure 6B; Supplementary Table
+    S4
+  quote: The instantaneous frequency was significantly lower than WT littermates in AD-1m mice from
+    pulse 7 to 10
+  statistics:
+  - about: ISI 7
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.044
+    n: 14 WT and 11 AD neurons
+  - about: ISI 9
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.027
+  - about: ISI 10
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.011
+  expected:
+  - quantity: instantaneous frequency WT-1m, ISI 10
+    value: 66.7
+    tolerance: 2.8
+    unit: Hz
+  - quantity: instantaneous frequency AD-1m, ISI 10
+    value: 57.4
+    tolerance: 2.4
+    unit: Hz
+  criterion: Instantaneous frequency is 1000 over each of the first 10 inter-spike intervals (ms)
+    of the 300 pA step (Results; Figure 6B legend), spikes by eFEL at -10 mV. Table S4 gives ISI 8 at
+    p 0.086, so "from pulse 7 to 10" holds at 7, 9 and 10 in the table. Open, could change the
+    outcome. Table S3's first-ISI frequency at 300 pA (WT-1m 127.0 Hz) differs from Table S4's ISI 1
+    (96.5 Hz), so the two are not computed alike and the paper does not say how. Readings (a)
+    per neuron, from all its spikes in the step, neurons with fewer than 11 spikes contributing the
+    ISIs they have; (b) only neurons with at least 11 spikes; (c) spikes counted from the step
+    onset with the first spike excluded as in eFEL's ISI_values (which drops the first ISI), so
+    "ISI 1" is the second interval. Test as in the header. Reproduced when, under one reading,
+    AD-1m is significantly lower at three or more of ISIs 7 to 10 and at none of ISIs 1 to 6
+    ("from pulse 7 to 10"; Table S4 gives p 0.109 to 0.833 at ISIs 1 to 6);
+    partially reproduced when at one or two of ISIs 7 to 10.
+- id: fig6b-instfreq-4m-normal
+  statement: At 4 months the instantaneous frequency at 300 pA does not differ between APPPS1 and
+    WT neurons.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 2; Figure 6B; Supplementary Table
+    S4
+  quote: normalized in AD-4m mice
+  statistics:
+  - test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.425
+    p_relation: ">"
+    n: 12 WT and 15 AD neurons, ISIs 1 to 10 (smallest p printed 0.425)
+  criterion: A claim of absence on the paper's per-comparison test (header, reading b), at each of
+    the 10 ISIs, measure as in fig6b-instfreq-1m-lower (all its readings run, since the measure is
+    open; if they differ, author step 1.6). Reproduced when no ISI shows p <= 0.05.
+- id: fig6b-instfreq-10m-lower
+  statement: At 10 months APPPS1 neurons have a lower instantaneous frequency than WT at 300 pA for
+    most of the first 10 ISIs.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 2; Figure 6B; Supplementary Table
+    S4
+  quote: then was significantly lower again in AD-10m mice, but this time for most pulses analyzed
+  statistics:
+  - about: ISI 2
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.049
+    n: 19 WT and 21 AD neurons
+  - about: ISI 3
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.027
+  - about: ISI 5
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.028
+  - about: ISI 6
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.018
+  - about: ISI 7
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.015
+  - about: ISI 8
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.023
+  - about: ISI 9
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.018
+  - about: ISI 10
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.008
+  expected:
+  - quantity: instantaneous frequency WT-10m, ISI 1
+    value: 90.2
+    tolerance: 6.7
+    unit: Hz
+  - quantity: instantaneous frequency AD-10m, ISI 1
+    value: 76.4
+    tolerance: 4.7
+    unit: Hz
+  - quantity: instantaneous frequency WT-10m, ISI 10
+    value: 51.5
+    tolerance: 2.8
+    unit: Hz
+  - quantity: instantaneous frequency AD-10m, ISI 10
+    value: 41.2
+    tolerance: 2.4
+    unit: Hz
+  criterion: Measure readings as in fig6b-instfreq-1m-lower, test as in the header. Reproduced
+    when, under one reading, AD-10m is significantly lower at six or more of the 10 ISIs (Table S4
+    has eight) and at none higher; partially reproduced when at three to five. Note that Table
+    S3's first-ISI frequency at 300 pA goes the other way at 10m (see tables3-first-isi-10m-higher).
+- id: tables3-first-isi-10m-higher
+  statement: At 10 months the frequency of the first ISI is higher in APPPS1 than in WT neurons at
+    300, 350 and 400 pA.
+  source: Supplementary Table S3, frequency of first ISI
+  inferred: Only Table S3 reports it; no sentence of the paper states it, and it runs against the
+    Results' lower instantaneous frequency at 10 months.
+  statistics:
+  - about: 300 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.043
+    n: 19 WT and 21 AD neurons
+  - about: 350 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.019
+  - about: 400 pA
+    test: t-test or Mann-Whitney rank-sum (Methods; which one not stated)
+    p: 0.001
+  expected:
+  - quantity: first-ISI frequency WT-10m at 300 pA
+    value: 118.5
+    tolerance: 9.7
+    unit: Hz
+  - quantity: first-ISI frequency AD-10m at 300 pA
+    value: 145.6
+    tolerance: 5.7
+    unit: Hz
+  - quantity: first-ISI frequency WT-10m at 400 pA
+    value: 134.8
+    tolerance: 10.2
+    unit: Hz
+  - quantity: first-ISI frequency AD-10m at 400 pA
+    value: 172.1
+    tolerance: 5.7
+    unit: Hz
+  criterion: eFEL inv_first_ISI (1000 over the first interval between spike peaks, threshold -10
+    mV), per neuron, for neurons with two or more spikes. Test as in the header. Reproduced when
+    AD-10m is significantly higher at 300, 350 and 400 pA; partially reproduced when at one or two.
+- id: supp-other-features-mostly-unchanged
+  statement: Most other extracted features (voltage base, steady-state voltage, minimum voltage
+    between spikes, time to first spike, first AP amplitude, mean frequency) are not altered in
+    APPPS1 neurons over the currents and ages tested, with a few isolated differences in the
+    supplementary tables.
+  source: Results, A Few Parameters of Firing Behavior, paragraph 1; Supplementary Tables S2 to S4
+  quote: We found that many electrophysiological features of this firing behavior, were not
+    perturbed in the AD model over the entire range of current and ages tested
+  criterion: The paper's per-comparison test (header) on each of the six features at each current
+    and age (Tables S2 to S4; 168 comparisons). The supplementary tables print p <= 0.05 at
+    voltage_base 4m -50 and 50 pA (0.050), steady-state voltage 4m -100 pA (0.017), time to first
+    spike 4m 50 pA (0.015), first AP amplitude 10m 350 pA (0.013), mean frequency 1m 350 and 400 pA
+    (0.037, 0.025) and 4m 50 pA (< 0.001), 8 of 168. Reproduced when 10% or fewer of the
+    comparisons are significant (at most 16, near the 5% expected by chance plus the table's 8);
+    partially reproduced at 11% to 20%. The matches with the table's eight are reported.
+- id: table3-classify-genotype-by-age
+  statement: Ensembles of bagged trees on 11 current-dependent features assign a trace to WT or AD
+    with about 75% accuracy at each age (75.1% at 1m, 73.3% at 4m, 75.1% at 10m).
+  source: Results, Trace Classification, paragraph 1; Table 3
+  quote: the Ensemble of Bagged Trees gave 75.1% classification accuracy for traces at 1 m, 73.3% at
+    4 m and 75.1% at 10 m
+  expected:
+  - quantity: accuracy WT or AD, 1m
+    value: 75.1
+    tolerance: 7.5
+    unit: '%'
+  - quantity: accuracy WT or AD, 4m
+    value: 73.3
+    tolerance: 7.3
+    unit: '%'
+  - quantity: accuracy WT or AD, 10m
+    value: 75.1
+    tolerance: 7.5
+    unit: '%'
+  criterion: From the Methods (Classification Analysis) and Results. Matlab Classification Learner,
+    Ensemble of Bagged Trees, 10-fold cross-validation with random folds. The 11 current-dependent
+    features are read as the 14 features less input resistance, RMP and the 300 pA instantaneous
+    frequency (the counts match; the paper does not list them). Open, could change the outcome.
+    (1) What a sample is. Readings (a) one sample per trace (one current step of one neuron), with
+    the features that trace has and the others missing (subthreshold features exist only for
+    negative steps, spike features only for positive); (b) one sample per trace with the current
+    as an extra predictor; (c) one sample per neuron, with every feature at every current as
+    predictors. (2) Folds by trace, as written, so traces of one neuron can fall in training and
+    validation; folds grouped by neuron are a variant. (3) Ensemble settings are not given; the
+    Classification Learner defaults for Bagged Trees (random forest bag, 30 learners, maximum splits
+    n - 1) are the standard choice. Reproduced when, under one sample reading, each age's
+    accuracy (mean over 10 repeats of the cross-validation with different seeds) is within
+    tolerance; partially reproduced when all three are above chance (the larger class's share)
+    but one or more is outside tolerance.
+- id: table3-classify-genotype-pooled
+  statement: With all ages pooled, the WT or AD classification accuracy is lower (69.5%) but still
+    above chance.
+  source: Results, Trace Classification, paragraph 1; Table 3
+  quote: We found that the classification accuracy was lower (69.5%), but still above chance level
+  depends_on:
+  - table3-classify-genotype-by-age
+  expected:
+    quantity: accuracy WT or AD, all ages pooled
+    value: 69.5
+    tolerance: 7.0
+    unit: '%'
+  criterion: As table3-classify-genotype-by-age, with the reading it found, on traces of all ages
+    together. "Chance" is not defined; readings (a) 50%; (b) the larger class's share of traces;
+    (c) the 95th percentile of the accuracy with shuffled labels (100 shuffles). Reproduced when
+    the accuracy is within tolerance, below each per-age accuracy, and above chance under all
+    three readings.
+- id: table3-classify-age
+  statement: The age of the animal can be predicted from a single trace, with 82.4% accuracy for WT
+    traces and 84.7% for AD traces.
+  source: Results, Trace Classification, paragraph 1; Table 3
+  quote: After training and validating on all the traces from control, using an Ensemble Boosted Tree
+    classifier, we obtained an accuracy of 82.4%, which raised to 84.7% in predicting the age using
+    all traces from the AD groups
+  depends_on:
+  - table3-classify-genotype-by-age
+  expected:
+  - quantity: accuracy 1m, 4m or 10m, WT traces
+    value: 82.4
+    tolerance: 8.2
+    unit: '%'
+  - quantity: accuracy 1m, 4m or 10m, AD traces
+    value: 84.7
+    tolerance: 8.5
+    unit: '%'
+  criterion: As table3-classify-genotype-by-age, three classes. The classifier for WT is named
+    two ways, Boosted Trees in the Results and Bagged Trees in Table 3 (Boosted Trees for AD in
+    both). Readings for WT (a) Ensemble Boosted Trees (Classification Learner defaults, AdaBoost,
+    30 learners, maximum 20 splits, learning rate 0.1); (b) Ensemble Bagged Trees. Reproduced when
+    both accuracies are within tolerance under one reading; partially reproduced when both are
+    above chance (the largest class's share) but one is outside tolerance.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3a-sag-10m-smaller, criterion now requires no significant difference at -150 and -100 pA, since the statement and the Results (paragraph 4) say there was none there; before, the criterion only reported them.
+  - fig4c-dvdt-unchanged, reproduced under reading (a) or (b) instead of both, as the protocol counts a claim reproduced when it matches under any reading the paper allows.
+  - fig6b-instfreq-1m-lower, the early ISIs that must not differ are now 1 to 6, not 1 to 4, since "from pulse 7 to 10" places the onset at ISI 7 and Table S4 shows ISIs 1 to 6 not significant.
+  - discussion-apwidth-narrowing-size, criterion now gives the Table S3 values under reading (b) (10.6% at 4m, 8.4% at 10m) and names as open that the paper's own means sit at the lower edge of the 10 to 15% range, which the sentence also ties to other models.
+  - Checked Supplementary Table S1 (image in the docx); the Tukey mean differences and significance in fig1b-abeta-load-rises match it. All p-values, means and spreads in the other claims match Tables S2 to S4, Table 2 and Table 3.
+  - Open, not settled. Supplementary Figure 1 (model time constant without I_h, flat across currents) has no claim; it is a supporting model result, not a main finding, and its legend states no result.
+  - Open, not settled. The unit of input resistance is garbled in the text ("(G )"); MOhm is the plausible reading, as the claim says.
+  - Open, not settled. The partial-reproduction thresholds (for example six of eight currents in fig4a-apwidth-1m-wider, 10% of comparisons in supp-other-features-mostly-unchanged, ratio bands in table2-ih-model-1m-4m) are the reader's judgement; the paper gives none.

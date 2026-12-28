@@ -1,0 +1,1734 @@
+schema_version: 3
+id: kim-2024-combinatorial-02
+datasets:
+- archive: dandi
+  id: "001188"
+  version: 0.240912.1925
+  doi: 10.48324/dandi.001188/0.240912.1925
+  relation: primary
+paper: doi:10.1038/s41586-024-08193-3
+date: 2026-12-12
+entry: kim-2024-combinatorial
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48995949229
+outcomes:
+- claim: methods-imaging-cohort
+  outcome: partially_reproduced
+  notebook: reproduce_kim_2024.ipynb
+  output: claim:methods-imaging-cohort
+  measured:
+  - 14
+  - 76
+  notes: The cited version holds 14 GP4.3 mice, as expected, and 76 fields of view (a subject and
+    FOV label), two fewer than the 78 expected, which is outside the exact tolerance. Every FOV has
+    2 to 7 sessions (233 sessions). The days from the first to the last imaging session per mouse
+    span 26 to 233, as in the Methods, but with a mean of 96.86 (s.d. 71.14) against 95.86 (s.d.
+    71.95), exactly one day more, so the files' spans add up to 14 days more than the paper's. The
+    range fits the 14 mice being those of the paper's neuronal analyses, but the sessions in the
+    files differ from the paper's for at least one mouse; taking the 14 days off one mouse's span
+    gives an s.d. of 69.15 to 72.30, closest to the Methods for BAYLORJH160 (71.93), and the files
+    cannot say which mouse it is. The files give no imaging depth or position, so each label was
+    checked against the Suite2p mean images. Within every one of the 76 labels the least similar
+    pair of sessions is more similar than 95% of pairs of different labels in the same mouse
+    (medians 0.750 within a label and 0.088 between labels), and every session's most similar
+    session has its own label (233 of 233), so no label covers two fields of view. Eight pairs of
+    labels overlap in part (peak similarity 0.32 to 0.53); in one, BAYLORJH035 FOV6's least similar
+    pair of sessions (0.434) is below its peak similarity to FOV4 (0.499). Counting any such pair as
+    one would lower the count further. The files do not say which FOVs are missing. The criterion has no rule for a partial
+    match; one of the two counts matches, so the outcome is partially reproduced.
+  deviations:
+  - A field of view is counted as one subject and FOV label from the file names (FOV labels are
+    reused across mice). The paper does not say how its 78 are counted. That a label is one field of
+    view is checked with the mean images (peak normalized cross-correlation over shifts of up to 60
+    pixels, plane 2 of 5), a check chosen for this attempt.
+- claim: fig1f-faster-reversals
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the home-cage training logs (trials to criterion per context) of 23 mice. The
+    dandiset holds only the imaging sessions of the 14 GP4.3 mice, one NWB file each, and no
+    behaviour logs; the archive lists no other dataset for the paper.
+- claim: ed1c-context-specific-saving
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1f-faster-reversals; the home-cage training logs are not in the dandiset.
+- claim: fig1i-alm-photoinhibition
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the home-cage photoinhibition sessions of five GAD2-IRES-Cre mice. The dandiset holds
+    only GP4.3 imaging sessions; their trials have one photostimulation type and no
+    photoinhibition.
+- claim: ed1ab-movements-consistent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the 400 fps orofacial videos or their DeepLabCut tracking; the dandiset holds
+    neither, and the trained models are not published.
+- claim: methods-matched-neurons-within-context
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the expert-early and expert-late sessions of context 1. No file records its task
+    context, and in the cited version no trial carries an outcome, so the sessions of context 1
+    cannot be told from the others. The co-registration of ROIs is not in the dandiset; rebuilding
+    it with CellReg needs the ROI footprints, whose index is stored as uint8 and wraps (in 31 of
+    233 files it cannot be rebuilt by counting the wraps).
+- claim: fig2e-selectivity-stable-within-context
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Selectivity needs each trial's type and outcome, which the cited version does not hold
+    (every outcome flag is false on every trial). It also needs the task context of each session
+    and the co-registration of ROIs (see methods-matched-neurons-within-context). Later versions
+    hold the outcome flags but still no task context.
+- claim: ed3c-cd-contributors-more-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: ed3f-cd-projection-more-stable-than-population
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: fig2i-decoding-no-decline-with-time
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: fig2j-decoding-within-across-sessions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: fig2k-cd-weights-correlated-across-sessions
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context; no trial types in the cited version, no task
+    context, no co-registration.
+- claim: ed4-sample-response-cd-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2e-selectivity-stable-within-context. CD_Sample also needs the pole position of each
+    trial, which no version holds; it can be inferred from the lick direction only when the task
+    context is known.
+- claim: fig3-performance-similar-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Performance needs the trial outcomes, which are false on every trial in the cited version,
+    and the task context of each session, which no version records.
+- claim: methods-matched-neurons-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the context 1 and context 2 sessions of each FOV (no task context in any version, no
+    trial outcomes in the cited version) and the co-registration of ROIs (not in the dandiset;
+    footprint index broken).
+- claim: fig3d-delay-selectivity-uncorrelated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: ed5-sample-response-selectivity-stable-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: ed5q-selectivity-distance-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: fig3g-cross-context-decoding-near-chance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: fig3h-cd-weights-weakly-correlated-across-contexts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts and fig2k; no trial types in the cited
+    version, no task context, no co-registration.
+- claim: ed6-individual-variability
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration. Its parameters of learning speed also need the home-cage
+    logs.
+- claim: fig4d-selectivity-reactivated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the FOVs imaged in contexts 1, 2 and 1'; no task context in any version, no trial
+    types in the cited version, no co-registration.
+- claim: ed7-sample-response-stable-1-2-1prime
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: fig4h-cd-context1-decoding-recovers
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: fig4i-cd-context2-reactivated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: ed7-sample-response-decoding-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated; CD_Sample also needs the pole position of each
+    trial.
+- claim: ed8e-uniform-shift-not-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on methods-matched-neurons-across-contexts; no trial types in the cited version, no
+    task context, no co-registration.
+- claim: fig5c-auditory-selectivity-distinct
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the sessions of the auditory task (context 3). All 233 files are labelled tactile and
+    none records its task context; no trial types in the cited version.
+- claim: fig5f-auditory-new-cd
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig5c-auditory-selectivity-distinct.
+- claim: ed9-sample-distinct-response-stable-auditory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig5f-auditory-new-cd.
+- claim: ed10b-memory-trace
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4d-selectivity-reactivated.
+- claim: ed10c-memory-trace-decoding
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig4i-cd-context2-reactivated.
+- claim: ed10d-distinct-cd-faster-relearning
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1f-faster-reversals (home-cage logs not in the dandiset) and
+    ed6-individual-variability (no trial types in the cited version, no task context).
+- claim: ed2l-error-trials-predict-lick
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs correct and error trials by instructed direction; every outcome flag is false in the
+    cited version. Later versions hold them (from 0.251010.2006 in all files), but the task context
+    of a session is still not recorded.
+- claim: ed12d-stimulus-activity-predicts-reorganization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on ed6-individual-variability.
+- claim: fig6-rnn-reuses-cd
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_kim_2024.ipynb
+  output: claim:fig6-rnn-reuses-cd
+  notes: The result of a re-implementation turns on the scale of the readout vectors, which the
+    Methods give only as "Gaussian random readout vectors" (Recurrent neural networks), while they
+    give the input s.d. (0.3). 50 re-implemented RNNs per reading learn context 1, then the
+    reversal. With readout entries of s.d. 1/sqrt(N) the mean dot product of their CD_Delay vectors
+    in contexts 1 and 2 is -0.112 (mean of absolute values 0.329, none above 0.8; final losses at
+    most 0.008, readout sign right in all 50), and under the five seeds -0.112, -0.137, -0.174,
+    -0.145 and -0.201. At that scale the current form of the dynamics gives -0.080, a sparse readout
+    from 2 units 0.307, ramp amplitudes 0.5 and 2 give -0.185 and 0.179, a learning rate of 0.003
+    gives 0.165, and 1000 iterations (10 networks) -0.267; the CD is weakly aligned with the readout
+    (mean cosine 0.245). Over readout s.d. the mean dot product is 0.805 at 0.1/sqrt(N) (34 of 50
+    networks above 0.8, cosine of the CD with the readout 0.787, final loss in context 2 up to 0.190,
+    49 of 50 with the right readout sign), 0.454 at 0.3/sqrt(N), -0.186 at 3/sqrt(N) and 0.145 at 1
+    (N(0, 1), the plain reading of "Gaussian"). Only the smallest scale, where activity follows the
+    output as the Results describe ("RNN activity mostly followed the network output"), meets the
+    criterion, and only just. No scale has a basis in the paper, so the claim is blocked; the
+    question is for the paper's authors (findings).
+  deviations:
+  - The model's display equations are missing from the text read and the model code is not
+    published. Assumed, the dynamics tau dr/dt = -r + f(W r + I) (the form tau dx/dt = -x + W f(x)
+    + I is run as a variant), Euler steps of 10 ms from r = 0, recurrent weights N(0, 1/N) before
+    scaling, the maximum eigenvalue read as the largest eigenvalue modulus, a ramp to 1 at the end
+    of the delay, mean squared error over all time steps, and Adam with learning rate 0.01, one full
+    batch per iteration. The readout s.d. is run from 0.1/sqrt(N) to 1, and the outcome differs
+    across that range.
+  - The CD vectors are normalized, so that the dot product is a cosine; the Methods say only that
+    Fig. 6d plots a dot product.
+- claim: fig6-aff-new-and-reactivated-cd
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The AFF network's governing equations, the matching of its stabilization weights and its
+    learning rules are given in the Methods only as display equations, which are missing from the
+    text read (Methods, Amplifying feedforward network), and the model code is not published. The
+    words describe the architecture (layers of 30, 200, 5 and 2 units, stabilization layers of 200
+    and 5, linear units, targets of 6 and 0) but not the input time course, the initial weights'
+    range, the learning rate or the number of training steps, so a re-implementation would rest on
+    choices with no basis in the paper. The question is for the paper's authors (findings).
+findings:
+- kind: data_missing
+  severity: major
+  statement: In the version the paper cites, every trial outcome flag (HitR, HitL, ErrR, ErrL,
+    NoLickR, NoLickL, LickEarly) is false on every trial of all 233 files (71,870 trials), and no
+    other column gives the trial type or outcome. No selectivity, coding direction, decoding or
+    performance can be computed. Version 0.251008.1146 fills the flags in all files but the 31 of
+    subject BAYLORJH035, and 0.251010.2006 in all 233.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-no-trial-outcomes
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  fixed_in: 0.251010.2006
+- kind: metadata_insufficient
+  severity: major
+  statement: No file records the task context of its session (context 1, 2, 1', 2' or the auditory
+    context 3) or the pole position (or tone) of a trial. In the cited version the stimulus field
+    says tactile for all 233 sessions, while the paper reports 8 fields of view imaged in the
+    auditory task; in 0.251008.1146 it says photostim in 202 files and tactile in 31, in
+    0.251010.2006 photostim in all, and in 0.260213.1642 tactile in all, whose experiment
+    description adds auditory to the task keywords of every file alike. Which sessions are
+    expert-early and expert-late in context 1, or belong to context 2 or 1', cannot be told from the
+    files, so every analysis across sessions or contexts is blocked, as is stimulus selectivity in
+    the sample epoch.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-no-task-context
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  - 0.251010.2006
+  - 0.260213.1642
+- kind: format_error
+  severity: major
+  statement: The PlaneSegmentation's voxel_mask_index is stored as uint8, so it wraps at 256; it is
+    not increasing and its last value is the voxel count modulo 256 (for example 246 for 192,502
+    voxels). pynwb reads the ROI footprints through it and returns an empty footprint for every ROI
+    where the stored index falls (751 of 1,639 ROIs, 98,440 of 192,502 voxels returned, in
+    BAYLORJH160 FOV1 2023-06-24). In 202 of 233 files the index
+    decreases exactly as often as the voxel count requires, so it can be rebuilt by counting the
+    wraps; in the other 31 at least one ROI has 256 voxels or more and the boundaries cannot be
+    recovered from the index. The paper's co-registration across days (CellReg) runs on these
+    footprints.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-voxel-mask-index
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  - 0.251010.2006
+  - 0.260213.1642
+- kind: format_error
+  severity: major
+  statement: Five columns of the trial table (CueTime, PoleInTime, PoleOutTime, GoodTrials and
+    PhotostimulationType) are not listed in the table's colnames attribute, so pynwb does not show
+    them. They hold the event times, and these differ between sessions; in 52 sessions from 6 mice
+    (BAYLORJH130, 134, 158, 159, 160 and 176) the pole enters 2.57 s after the trial start, one
+    second later than in the other 181 (1.57 s, the baseline the Methods give). The newest version's
+    selectivity onset confirms the later time. A pynwb user sees neither the event times nor this
+    difference.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-hidden-trial-columns
+  versions:
+  - 0.240912.1925
+  - 0.260213.1642
+- kind: metadata_error
+  severity: major
+  statement: The fluorescence and neuropil series start at 0 s at 6 Hz, but they hold only the
+    imaged trials' frames concatenated, while the trial table's times are those of the behaviour
+    system, with gaps between trials; in all 233 files the last trial ends after the end of the
+    series on its own time base (for example 3,669 s against 1,951 s). Trials can be matched to
+    frames only through the TwoPhotonSeries' undocumented frames per trial array (five identical
+    blocks, one per plane). An analysis that aligns trials by the NWB times reads the wrong frames.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-fluorescence-time-base
+- kind: metadata_error
+  severity: minor
+  statement: The imaging plane's location is V1 and its excitation wavelength 600 nm in every file,
+    where the paper and the dandiset's description give anterior lateral motor cortex and the
+    Methods 920 nm. Rated minor, as every file carries the same value, the dandiset's own
+    description names ALM, and no analysis is blocked.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-imaging-plane-metadata
+  versions:
+  - 0.240912.1925
+  - 0.251008.1146
+  - 0.251010.2006
+  fixed_in: 0.260213.1642
+- kind: other
+  about: data
+  severity: minor
+  statement: In two files (BAYLORJH122 FOV1 2022-12-18 and FOV5 2022-12-22) the trial table has 380
+    and 489 trials but the frames per trial array describes 364 and 455, and nothing says which
+    trials of the table were imaged.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-trial-count-mismatch
+- kind: data_missing
+  severity: minor
+  statement: The files hold 76 fields of view (a subject and FOV label) from 14 mice, two fewer than
+    the 78 the paper reports. The sessions' mean images show that each label is one field of view,
+    so the difference is not in how the labels are counted.
+  notebook: reproduce_kim_2024.ipynb
+  output: claim:methods-imaging-cohort
+- kind: metadata_error
+  severity: minor
+  statement: The fluorescence series is described as "Time series fluorescence signals outside each
+    ROI", the description of the neuropil series, in every file.
+  notebook: reproduce_kim_2024.ipynb
+  output: finding-fluorescence-description
+- kind: methods_unavailable
+  statement: The Methods' display equations for the RNN and the AFF network (dynamics,
+    stabilization weights, backpropagated signals and weight updates) are missing from the text
+    read, and the model code is not published. For the RNN, which form of rate dynamics was used,
+    the time step, the scale of the readout weights, the ramp amplitude, the loss and the optimizer
+    with its learning rate? The readout scale decides the result of a re-implementation. With
+    readout entries of s.d. 0.1/sqrt(N) the mean dot product of CD_Delay in contexts 1 and 2 is
+    0.805, and with s.d. 0.3/sqrt(N), 1/sqrt(N) and 1 it is 0.454, -0.112 and 0.145. For the AFF
+    network, the equations and training settings are needed to re-implement it at all.
+- kind: format_error
+  severity: critical
+  found: on_prompt
+  statement: Every fluorescence and neuropil matrix holds the right values in the wrong order. Each is
+    the frames x ROIs matrix of version 0.260213.1642 transposed and reshaped to frames x ROIs, so a
+    row holds consecutive frames of one ROI and a column mixes ROIs (exact equality in the first
+    session of each of the 14 mice, and no equality as stored). The shape and values look plausible
+    and nothing in the file shows it. In 0.260213.1642 the matrices are in frame order, as the
+    selectivity onset at the pole time in that version shows. The data can be recovered as
+    data.reshape(ROIs, frames).T.
+  notebook: earlier_findings.ipynb
+  output: finding-fluorescence-order
+  fixed_in: 0.260213.1642
+- kind: metadata_error
+  severity: major
+  found: on_prompt
+  statement: GoodTrials and StimTrials are true, and PhotostimulationType is 1 (photoinhibition of
+    left ALM, by its description), on all 71,870 trials of all 233 files. The paper describes no
+    photoinhibition during imaging, so these columns are placeholders; a user who selects good or
+    unstimulated trials by them keeps every trial or none.
+  notebook: earlier_findings.ipynb
+  output: finding-constant-trial-columns
+- kind: metadata_error
+  severity: minor
+  found: on_prompt
+  statement: session_start_time is 2024-09-04 or 2024-09-05, the date of conversion, in every file;
+    the recording date (2021-11-24 to 2023-12-08) is only in the file name and session id. The
+    subject age is one value per mouse for sessions up to 233 days apart, and differs between
+    versions for every mouse (for BAYLORJH035, P178W here and P200W in 0.260213.1642; for
+    BAYLORJH158, P83W and P52W).
+  notebook: earlier_findings.ipynb
+  output: finding-session-metadata
+  versions:
+  - 0.240912.1925
+  - 0.260213.1642
+reconciliation:
+  earlier: kim-2024-combinatorial-01
+  date: 2026-12-13
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 11
+    note: Not reported by this attempt, which read no fluorescence values of the cited version. In
+      earlier_findings.ipynb the fluorescence and neuropil matrices of the first session of all 14 mice
+      equal those of 0.260213.1642 transposed and reshaped, and none equals them as stored.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: The same seven outcome columns, false on every trial of all 233 files in the cited version,
+      filled from 0.251010.2006 in both records.
+  - finding: 3
+    status: still_present
+    now: 2
+    note: Both report that no file records the task context or the pole position and that the
+      stimulus field says tactile in all 233 files. The missing co-registration is given in this
+      attempt's blocked outcomes, not in the finding.
+  - finding: 4
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same series starting at 0 s at 6 Hz that hold only the trials' frames,
+      matched to trials only through frames per trial; finding 7 reports the same two BAYLORJH122 files
+      (364 of 380 and 455 of 489 trials).
+  - finding: 5
+    status: still_present
+    now: 12
+    note: This attempt reports these columns only as missing from colnames (its finding 4). In
+      earlier_findings.ipynb GoodTrials and StimTrials are true and PhotostimulationType is 1 on all
+      71,870 trials of the 233 files.
+  - finding: 6
+    status: still_present
+    now: 3
+    note: The same uint8 voxel_mask_index that wraps at 256. The earlier record says every ROI has
+      fewer than 256 pixels, so unwrapping always works; this attempt finds 31 of 233 files where an
+      ROI has 256 voxels or more and the index cannot be rebuilt.
+  - finding: 7
+    status: still_present
+    now: 6
+    note: Imaging plane location V1 in every file of the cited version, fixed in 0.260213.1642, in both
+      records; this attempt adds the excitation wavelength of 600 nm.
+  - finding: 8
+    status: still_present
+    now: 13
+    note: Not reported by this attempt. In earlier_findings.ipynb session_start_time is 2024-09-05 in
+      214 files and 2024-09-04 in 19, and the age is one value per mouse that differs from the newest
+      version for all 14 mice (BAYLORJH035 P178W against P200W).
+  - finding: 9
+    status: still_present
+    now: 8
+    note: Both count 76 fields of view (subject and FOV label) from 14 mice against the 78 reported.
+  - finding: 10
+    status: still_present
+    now: 4
+    note: The same 52 sessions with the pole entering at 2.57 s, a second later than the 1.57 s the
+      Methods give, reported here as part of the finding on columns hidden from pynwb.
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Both ask for the RNN and AFF model equations and training settings, missing from the text
+      read, and for the unpublished model code.
+verifications:
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules kim2024.py and rnn_model.py and the claims file, with the paper's full text. The
+    verifier re-ran the RNN module under three readout scales, checked the BPTT gradients by finite
+    differences, and checked the archive's file list and metadata for the blocked claims. It had no
+    attempt record. Its report is transcripts/kim-2024-combinatorial/verifier-1-report.md. Two
+    of its points bear on no claim. Problem 6, cell 9 uses a later version (0.260213.1642) and an
+    ad hoc dF/F (np.maximum(abs(f0), 1)); it is a timing check only and feeds no claim. Problem 7,
+    the verifier found no misreading of the paper in the claims file for the claims tested; "n = 78
+    fields of view, 14 mice" is from Statistics and reproducibility, and the RNN criterion's 0.8
+    bound is marked as chosen. Neither needed a change; the notebook's text says the clock is
+    checked on the newest version because the cited one has no trial types.
+  results:
+  - claim: methods-imaging-cohort
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 27 finds 14 mice (expected 14, exact) but 76 FOVs (expected 78, tolerance 0), so
+      the FOV count fails. The criterion has no partial rule; read strictly, this is not_reproduced.
+      The imaging span per mouse (26 to 233 days, mean 96.86) matches the paper's 26 to 233.
+      (Problem 4) A FOV is taken to be a (subject, FOV label) pair, and this is never checked; no
+      comparison of imaging depth or mean images across sessions sharing a label. A 2-FOV shortfall
+      could come from a label covering two physical FOVs, or from FOVs not deposited; the labels
+      have gaps, so they do not settle it.
+    response: Added a full listing of one file (it holds no imaging depth or position) and a
+      comparison of the Suite2p mean images of every pair of sessions of a mouse. Within every label
+      the least similar pair is more similar than 95% of pairs of different labels (medians 0.750
+      and 0.088), and every session's closest match has its own label, so no label covers two fields
+      of view; eight label pairs overlap in part, which could only lower the count. Outcome kept as
+      partially reproduced, as one of the two counts matches; the notes say the criterion has no
+      partial rule. The data_missing finding on the count now says the labels were checked.
+  - claim: fig6-rnn-reuses-cd
+    agrees: false
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The mean CD(1).CD(2) is between -0.27 and 0.31 under
+      every reading run, against the >0.8 bound, but the result depends on an unstated scale that
+      was never varied. (Problem 1) The Methods give only "Gaussian random readout vectors"; the
+      code fixes entries at N(0, 1/N). Rerunning the module with 10 networks per reading, entries
+      scaled x0.1 give mean dot 0.865, cos(CD1, readout) 0.80, final loss at most 0.075; x0.3 give
+      0.457; x sqrt(N), the plain reading of "Gaussian", 0.110. An allowed reading meets the
+      criterion, so not_reproduced is not supported. (Problem 2) The notebook prints cos(CD1,
+      readout) = 0.245, while the paper says "RNN activity mostly followed the network output", so
+      the main reading does not reproduce the model's described regime and is a weak basis for
+      judging the claim. (Problem 3) The BPTT gradients are correct to 4 significant figures in both
+      forms.
+    response: Outcome changed to blocked, methods_underspecified. Added a readout_sd parameter to
+      rnn_model.py and a sweep in the notebook on 50 networks per reading, with mean dot product,
+      cosine of the CD with the readout and final losses. It gives 0.805 at s.d. 0.1/sqrt(N) (cosine 0.787,
+      context 2 loss up to 0.190), 0.454 at 0.3/sqrt(N), -0.112 at 1/sqrt(N), -0.186 at 3/sqrt(N)
+      and 0.145 at 1. Only the smallest scale meets the criterion, and the paper gives no scale. The
+      input s.d. is given by the Methods (0.3) and was not varied. The methods_unavailable finding
+      now asks for the readout scale.
+  - claim: fig1f-faster-reversals
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). There are no home-cage training logs; the archive lists 233 NWB
+      ophys files only.
+    response: No change.
+  - claim: ed1c-context-specific-saving
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). There are no home-cage training logs; the archive lists 233 NWB
+      ophys files only.
+    response: No change.
+  - claim: fig1i-alm-photoinhibition
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). All 14 subjects are GP4.3; no GAD2 mice are in the archive. Cell
+      6 shows a single photostimulation type and StimTrials true on every trial.
+    response: No change.
+  - claim: ed1ab-movements-consistent
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). No video or tracking. The archive's variableMeasured lists only
+      ProcessingModule, TwoPhotonSeries, OpticalChannel, PlaneSegmentation and ImagingPlane.
+    response: No change; the added listing of one file shows no video or tracking group.
+  - claim: methods-matched-neurons-within-context
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2e-selectivity-stable-within-context
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed3c-cd-contributors-more-stable
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed3f-cd-projection-more-stable-than-population
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2i-decoding-no-decline-with-time
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2j-decoding-within-across-sessions
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig2k-cd-weights-correlated-across-sessions
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed4-sample-response-cd-stable
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3-performance-similar-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). In cell 12 every outcome flag is 0 across all 71,870 trials of the
+      cited version, and no session carries a task-context label (cells 14 and 15).
+    response: No change.
+  - claim: methods-matched-neurons-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3d-delay-selectivity-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed5-sample-response-selectivity-stable-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed5q-selectivity-distance-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3g-cross-context-decoding-near-chance
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig3h-cd-weights-weakly-correlated-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed6-individual-variability
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig4d-selectivity-reactivated
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed7-sample-response-stable-1-2-1prime
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig4h-cd-context1-decoding-recovers
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig4i-cd-context2-reactivated
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed7-sample-response-decoding-stable
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed8e-uniform-shift-not-decoding
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig5c-auditory-selectivity-distinct
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig5f-auditory-new-cd
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed9-sample-distinct-response-stable-auditory
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed10b-memory-trace
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed10c-memory-trace-decoding
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed10d-distinct-cd-faster-relearning
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Needs trials to criterion (missing) and also CD dot products
+      (blocked as the imaging claims).
+    response: No change.
+  - claim: ed2l-error-trials-predict-lick
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: ed12d-stimulus-activity-predicts-reorganization
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing; task context is arguably metadata_insufficient). Each needs trial
+      types and outcomes, which are absent in the cited version (cell 12), and the context of each
+      session (cell 15). The archive's asset-level variableMeasured contains no behavioural or image
+      series. The only fragment within reach is CellReg matched-neuron counts, on the 202 files
+      whose footprint index is recoverable, but without context labels they cannot be assigned to
+      the claim's FOVs. (Problem 5) The statement that co-registration would have to be rebuilt
+      "from footprints whose index is broken" overstates the problem; the index is recoverable by
+      counting wraps in 202 of 233 files. Missing trial outcomes block these claims regardless.
+    response: Outcome kept. The text of the blocked-claims cell now says the index can be rebuilt in
+      202 of 233 files and that the missing trial types and task context block these claims whatever
+      the footprints. A listing of one file's full tree was added; it holds no behaviour, lick or
+      trial-type group outside the trial table. data_missing is kept as the main reason, as the
+      trial outcomes are absent from the cited version; the missing task context is recorded as a
+      metadata_insufficient finding.
+  - claim: fig6-aff-new-and-reactivated-cd
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The AFF governing equations, stabilization weights and
+      update rules are display equations missing from the text, and no code is published. I agree.
+    response: No change.
+- date: '2026-12-12'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook, with the conclusion cells and the summary, the helper
+    modules kim2024.py and rnn_model.py, the claims file and the attempt record, with the paper's full
+    text. Its report is transcripts/kim-2024-combinatorial/verifier-2-report.md. Besides the claims, the
+    report found these sentences unsupported. README, "It takes about 55 minutes", where cell 39 prints
+    "notebook ran in 44.3 min"; corrected to about 45 minutes (the re-run took 42.0 min), as is the entry's
+    runtime. Finding 3, "ROI footprints read through it, as pynwb does, are wrong", where cell 18 shows
+    the wrapped index but never reads footprints through pynwb, so the statement is inferred, not shown;
+    cell 18 now reads the footprints of one file through pynwb, which returns an empty footprint for 751
+    of 1,639 ROIs (98,440 of 192,502 voxels), every ROI where the stored index falls, and finding 3 and
+    the text of cell 19 now say so. The report also noted that round-1 problems 6 and 7 were not recorded
+    and bear on no conclusion; they are now in the round-1 entry.
+  results:
+  - claim: methods-imaging-cohort
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. Cell 28 prints 14 mice (expected 14) and 76 FOVs (expected 78). Both counts are
+      exact and the criterion has no rule for a partial match, so read strictly the outcome is not_reproduced;
+      the record''s notes say so. Counting a FOV as a (subject, FOV label) pair is stated as a deviation,
+      is backed by the mean-image check in cell 30, and is reasonable. Cell 31''s "which fits the 14 mice
+      being those of the paper''s neuronal analyses" is supported only in part: the ranges match (26 to
+      233), but the means differ by exactly 1.00 day (96.86 against 95.86) and the s.d. by 0.8 (71.14
+      against 71.95). I can reproduce the paper''s 95.86 +/- 71.93 by shortening one mouse''s span by
+      14 days, BAYLORJH160 in my check, so the files'' sessions differ from the paper''s for at least
+      one mouse; this is consistent with the conclusion but weaker than "fits". Cell 30 also shows that
+      BAYLORJH035 FOV6''s least similar within-label pair (0.434) is below its peak similarity to FOV4
+      (0.499), which fits the record''s "overlap in part" and does not change the count. The 15th, removed
+      mouse''s identity and which 2 FOVs are missing remain unknown, and the files cannot settle either.'
+    response: Outcome kept. Cell 28 now prints the total span (1356 days in the files, 1342.04 from the
+      Methods' mean, 14 days fewer) and the s.d. if one mouse's span were 14 days shorter (69.15 to 72.30,
+      71.93 for BAYLORJH160). Cell 31 and the notes now say the mean is exactly one day more, so the sessions
+      in the files differ from the paper's for at least one mouse, which the files cannot name, and they
+      mention the BAYLORJH035 FOV6 and FOV4 overlap. The removed mouse and the missing FOVs are left as
+      unknown.
+  - claim: fig1f-faster-reversals
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed1c-context-specific-saving
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig1i-alm-photoinhibition
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed1ab-movements-consistent
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: methods-matched-neurons-within-context
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig2e-selectivity-stable-within-context
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed3c-cd-contributors-more-stable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed3f-cd-projection-more-stable-than-population
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig2i-decoding-no-decline-with-time
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig2j-decoding-within-across-sessions
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig2k-cd-weights-correlated-across-sessions
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed4-sample-response-cd-stable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig3-performance-similar-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: methods-matched-neurons-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig3d-delay-selectivity-uncorrelated
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed5-sample-response-selectivity-stable-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed5q-selectivity-distance-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig3g-cross-context-decoding-near-chance
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig3h-cd-weights-weakly-correlated-across-contexts
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed6-individual-variability
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig4d-selectivity-reactivated
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed7-sample-response-stable-1-2-1prime
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig4h-cd-context1-decoding-recovers
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig4i-cd-context2-reactivated
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed7-sample-response-decoding-stable
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed8e-uniform-shift-not-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig5c-auditory-selectivity-distinct
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig5f-auditory-new-cd
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed9-sample-distinct-response-stable-auditory
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed10b-memory-trace
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed10c-memory-trace-decoding
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed10d-distinct-cd-faster-relearning
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed2l-error-trials-predict-lick
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: ed12d-stimulus-activity-predicts-reorganization
+    agrees: true
+    outcome: blocked
+    reason: 'I agree with all 34 data_missing claims. Cell 13 shows every outcome flag is 0 across all
+      71,870 trials; cells 7 and 15 show every session''s stimulus field is tactile and no field records
+      the task context; cell 4 shows the file tree has no behaviour, lick or video group; cell 7 shows
+      one photostimulation type, with StimTrials true on every trial. The home-cage logs, GAD2 mice and
+      videos are not in the dandiset. The cell 15 comment ("in every version read") and finding 2''s versions
+      including 0.260213.1642 are not supported: for the newest version cell 15 prints the stimulus field
+      and experiment description of one file only, the two intermediate versions are not printed, and
+      only the cited version is shown for all 233 files.'
+    response: 'Outcome kept. The survey of the later versions now reads the stimulus field, the experiment
+      description and the trial table''s columns of every file, and cell 15 prints them for all 233 files
+      of each version. They show that the comment was wrong for the intermediate versions: the stimulus
+      field says photostim in 202 files of 0.251008.1146 and all of 0.251010.2006, and tactile in the
+      other 31 and in all of 0.260213.1642, whose experiment description adds auditory to the task keywords
+      of every file alike. No version records a session''s task context. The comment, the text of cell
+      16 and finding 2 (statement and versions, now all four) were corrected.'
+  - claim: fig6-rnn-reuses-cd
+    agrees: true
+    outcome: blocked
+    reason: 'I agree. The readout sweep in cell 35 shows the result depends on a scale the Methods do
+      not give; the paper says only "Gaussian random readout vectors" (paper line 363). The other modelling
+      choices are listed in the deviations, but the outcome is blocked, so it does not rest on them. I
+      found no misreading in the claims file: I checked the RNN criterion''s "Gaussian random readout
+      vectors" (line 363) and "mostly followed the network output" (line 213) against the paper text.
+      The numbers in cells 36 and 38 match cells 33 to 35. Round-1 points B1 (readout scale) and B2 (CD
+      direction against the readout) are resolved; B3 did not need resolving; the input s.d. was not varied
+      on the grounds that the Methods give it (0.3), which is reasonable.'
+    response: No change; the re-run gives the same numbers.
+  - claim: fig6-aff-new-and-reactivated-cd
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). I agree.
+    response: No change.
+  findings:
+  - finding: 5
+    agrees: true
+    reason: 'No finding in the attempt record is rated critical. Finding 5, fluorescence time base ("signals
+      on different clocks"): cell 22 shows it in all 233 files, the last trial ends after the series ends
+      on its own time base, for example 3,669 s against 1,951 s. Because the files show it, major is right.'
+    response: Kept as major.
+  - finding: 6
+    agrees: false
+    severity: minor
+    reason: 'Finding 6, location V1 and excitation 600 nm: cell 17 shows it, including the fix in 0.260213.1642.
+      It is not critical: every file carries the same value, and the dandiset description in cell 1 says
+      ALM. I would rate it minor instead of major, because the problem is evident from the values and
+      blocks no analysis.'
+    response: Changed to minor, the verifier's rating, and the statement's reason for the rating updated.

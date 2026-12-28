@@ -1,121 +1,15 @@
-I ran `tools/readme_row.py 000013 --write`, which added the 000013 row to README.md (22 reproduced, 1 partially, 8 not reproduced, 14 blocked). I then added the subsection below at the end of `docs/pilot-notes.md`. The `catalystneuro` field for 000013 is empty, so the CatalystNeuro opening sentence is left out. The run had only two verification rounds and no step failed. Nothing is committed.
+I wrote both files and changed nothing else. Nothing is committed. `readme_row.py` gives 21 reproduced, 8 partially reproduced, 3 not reproduced and 13 blocked. The `catalystneuro` field for 000013 is empty, so the dataset paragraph does not open with the CatalystNeuro sentence. The summary is five sentences and 118 words.
 
-### 000013, Hires et al. 2015
+`docs/pilot-notes/hires-2015-02.md`:
 
-Twenty-two claims reproduced, one partially, eight not reproduced and
-fourteen blocked, all on the dandiset and all blocked as
-`methods_underspecified`. It pins version 0.220126.2143, the only published
-version, as the paper predates the dandiset and cites none; the draft holds
-the same 52 blobs. The claims check added `example-cell-phase-modulation`, so
-the file has 45 claims. The author put seven questions to a reader; the
-answers changed four outcomes. They set the start of the touch response
-cutoff search at the transition where the curve levels off, keeping the
-literal search from 1 ms only as a variant, so `table1-l4-c2` moved from
-blocked to reproduced and `table1-l5` from blocked to partially reproduced;
-they made the phase decoder use the phase-tuning cycles, so
-`fig4c-phase-decoding` moved from not reproduced to blocked; and they made
-"median higher" the median of the per-cell differences, so
-`whisking-rate-l5-increase` moved from partially reproduced to reproduced.
-Round 1 gave its own outcome for each claim from the executed notebook with
-its conclusions and summary removed and agreed with 36 of 45.
-`behavior-whisking-bouts`, `behavior-touches-reaction` and
-`example-cell-touch-window` moved from partially reproduced to not
-reproduced, as their criteria need every value within tolerance and give no
-rule for a partial match. With the whisking periods corrected,
-`whisking-rate-l4-no-change` moved from partially reproduced to blocked (L4
-C2 p = 0.595 with touch epochs left out of whisking, p = 1.28e-7 with them
-in), and with phase cycles taken from the whole trial fig4c moved from
-blocked to not reproduced. The author kept `example-cell-ff-around-touch`,
-`table1-l4-outside` and `fig5-modulation-correlations` blocked because their
-readings disagree, and `fig3c-touch-spikes-outside`,
-`fig3d-touch-phase-outside` and `fig4a-touch-detection-outside` blocked
-because they depend on blocked claims; round 2 accepted these and agreed
-with all 45, so there was no third round. The paper, "Low-noise encoding of
-active touch by layer 4 in the somatosensory cortex" in eLife, describes 52
-loose-seal cell-attached recordings from L4 cells in the C2 barrel, L4 cells
-outside C2 and L5 cells near C2 in mice trimmed to the C2 whisker and
-localizing a pole in a go/no-go task, and reports that L4 C2 touch responses
-are temporally precise, that 15 L4 C2 neurons detect 95% of touches, that 200
-of them decode the time since touch with a minimum uncertainty of 0.55 ms,
-and that the Fano factor after touch lies close to the binomial limit. No
-claim is blocked for lack of data, so the recordings, behaviour, the example
-cell, Table 1, phase modulation, whisking rates, touch-coupled spikes, the
-decoders, modulation indices and Fano factors were all tested.
-`recordings-mice` is not reproduced because the files hold 23 subjects
-against 21 mice, `latency-determinable` because 7 (first touches) or 10 (all
-touches) L4 cells outside C2 have a latency against 4,
-`fig4b-touch-time-precision` because the RMS error is 1.09 to 1.40 ms against
-0.55 +/- 0.055, `text-whisking-rates` because no reading puts both rates in
-tolerance, and fig4c because C2 is far from 24 +/- 2.4 deg and worse than
-outside C2 under every reading. `fig3c-touch-spikes-l4c2`, on which the
-other Figure 3 claims depend, `fig4a-touch-detection-c2` (12 to 30 neurons,
-only one reading at 14 within 15 +/- 1.5) and `fig6d-not-refractory` are
-blocked because their readings disagree. Some
-outcomes rest on weak ground: table1-l4-c2 sits exactly at its threshold, 15
-of 18; the criterion's latency rule gives noise latencies of 0 and 1 ms that
-count as determined; fig4c's criterion ends "else methods_underspecified",
-which the record reads as its rule for readings that disagree, a reading
-round 2 called reasonable but not the literal text; and among the claims
-blocked by dependency, the fig3c and fig3d outside claims fail under every
-reading and fig4a-touch-detection-outside holds under every reading.
+# hires-2015, Hires et al. 2015, second attempt
 
-All 52 recordings are present and none is deposited twice. In 36 files the
-SpikeTrain timestamps run 10 ms before the CurrentClampSeries timestamps of
-the same samples; under the spike timestamps the median L4 C2 touch-response
-peak is 8 ms in the files without the offset and 12 ms in those with it (rank
-sum p = 0.016), and 8 and 22 ms under the voltage timestamps, so the data are
-consistent with the voltage timestamps of the 36 files being 10 ms late, and
-a residual 4 ms difference is not explained. In 38 files the
-CurrentClampSeries data, with the stated conversion of 0.001 to volts, span
-only 2 to 26 microvolts, so the conversion is off by 1000 (the other 14 span
-3 to 28 mV). In 38 files theta_filt, described as theta_at_base filtered 6 to
-60 Hz, is not the signal the stored amplitude and phase come from (up to 46
-deg apart), while in 14 it equals amplitude times cos(phase); the stored
-amplitude and phase match a 6 to 60 Hz Butterworth band-pass and Hilbert
-transform of theta_at_base. set_point is described as the amplitude of the
-Hilbert transform but follows theta minus its band-passed part (r 0.96 to
-1.00) and holds missing values in 23 files. pole_position is described in mm,
-but its values range from 0.2 to 1.6 in some files, 992 to 13888 (motor
-steps) in others, about 1e8 in others and up to 1.4e12 in one. Three subjects
-(anm211295, anm215592, anm217330; six cells) have no genotype, the paper's
-VGAT-ChR2 mice by their counts, and the files hold 23 subjects where the
-paper reports 21 mice, with the C57BL6 and Ai32 x PV-Cre counts off by one
-cell each, so the mapping of subjects to the paper's animals is not given.
-Other findings: 30 files are named with an ogen suffix, but no file holds an
-optogenetic stimulus series and stim_present is 0 in every trial;
-first_lick_time disagrees with the lick onset series by up to 3.1 s, with 47
-trials having licks and no first_lick_time and 136 a first_lick_time and no
-lick; and the paper's analysis code is not public, the repository it links
-holding only the contact detection.
+Twenty-one claims reproduced, eight partially, three not reproduced and thirteen blocked, all thirteen as `methods_underspecified`, on DANDI:000013 and CRCNS:ssc-5 side by side, which give the same outcome for every claim. No outcome rests on an assumption. The first verification round agreed with 35 of the 45 outcomes. In reply the author withdrew the two assumptions it had used to pick one reading and blocked `whisking-rate-l4-no-change`, `fig3c-touch-spikes-l4c2` and `fig4a-touch-detection-c2`, as their criteria say when the readings disagree; ran the per-group reading of the touches, which moved `example-cell-ff-around-touch` from not reproduced to blocked; and blocked seven claims that depend on these, though several fail under every one of their own readings. It kept `recordings-mice`, `behavior-whisking-bouts` and `latency-determinable` partially reproduced and `fig4c-phase-decoding` blocked, where round 1 gave not reproduced; round 2 accepted all four. As recorded, round 2 agreed with 44 of the 45 and gave `example-cell-ff-around-touch` as reproduced, since one group of Cell 11 matches under two of the four groupings (1 group in 422 tested); the author kept it blocked, as over the pooled touches no cell matches, and proposed no change, so there was no third round. It pins DANDI version 0.220126.2143 and the unversioned CRCNS:ssc-5. The paper, Hires, Gutnisky, Yu, O'Connor and Svoboda, "Low-noise encoding of active touch by layer 4 in the somatosensory cortex" (eLife 4, e06619), records 52 neurons juxtacellularly in mice localizing a pole with the C2 whisker, and reports that L4 neurons in the C2 barrel fire sparse, touch-locked spikes with a Fano factor after touch near the binomial limit, respond to touch more than L4 cells outside C2 and fire less than L5 cells, and that small populations of them detect touch and time it precisely. The claims were written from the version of record without the figure images; the linked HLab_Whiskers repository holds none of the paper's analyses. The recording counts, the example cell's rates, sample-epoch Fano factor (7.514) and phase modulation, the group comparisons of touch responses, rates and phase modulation, the Figure 5 modulation indices and correlations, the near-binomial Fano factor after touch and the five Figure 6E conditions reproduce. The example cell's touch window, the whisking and non-whisking rates of the text and the precision of the touch time decoder do not: 200 L4 C2 neurons give a smallest RMS error of 1.31 to 1.66 ms against 0.55 ms. The touch and phase windows of Figure 3, the decoders of Figure 4A and 4C, the refractory model of Figure 6D and whether L4 rates change with whisking are blocked, as the paper leaves their methods open and the readings disagree; under every reading of Figure 4C no phase difference reaches 76% correct (best 0.56 to 0.59). `phase-mod-l4-vs-l5` holds as the criterion tests it, on depths fitted to a median of 6 to 8 spikes per cell, and with the main phase mask the bias-corrected variants do not differ from L5 (p = 0.14 to 0.47). Round 1 also found that phase spikes were not indexed to their own whisk cycle, that the Figure 4C decoder tested on the cycles it was fitted to, that the Figure 4A time point was chosen on the test half, and that the fifth touch group was mostly dropped; in reply these were fixed, and three questions went to a reader in `questions/hires-2015.yaml`, two more after round 2. Round 2 found sentences the outputs did not support, which were corrected, and raised the whisker finding to major. The attempt was blind, and the reconciliation with `hires-2015-01` finds all nine earlier findings still present on the same version and traces the nine outcomes that differ to how the two attempts labelled the same numbers (six) and to the claims file rewritten under pilot-20 (three). The notebook ran in 21.5 min at first with a 4.0 GB peak, 55.5 min in the second revision and 52 min in the reconciliation, close to the 60-minute limit; two development runs crashed, on a `None` latency and a surrogate index bug, losing about 20 min.
 
-The notebook ran in 8.7 minutes (530 s) in three runs through `entry.py all`,
-all passing, 8.7 minutes after the answers, 12.1 minutes after round 1 and
-7.5 minutes in the last of two runs after round 2. During development the
-first loader took 13 minutes, until loading in separate processes cut it to
-80 s. Round 1's points led to whisking periods that leave out licking cycles
-and the 70 ms after each touch, phase tuning over every phase-analysis cycle
-of the trial and not only the sample epoch, a touch detector that reads the
-fraction detected at the time point of best percent correct with ties broken
-at the middle threshold (the earlier rule counted every sample as a touch),
-50 repetitions in place of 20, the zero-median checks counted in Table 1, and
-per-file touch-peak latencies by clock offset, per-cell touch windows and the
-rows where cell 11 matches. Round 2 could not check the dependency rule, as
-the protocol was not among its materials, and found statements the outputs
-did not support, among them l5-higher-rates medians from the earlier
-whisking mask, p = 0.971 where the output printed 0.798, fig4c medians that
-hold only over the 42 and 38 of 100 runs reaching 76% correct, a README run
-time of twelve minutes against 8.8 printed, and a synthetic detector value of
-0.15 that no output showed, which a new cell now gives as 0.329 at 0.541
-percent correct; these were corrected. Untracked dotfiles in the repository
-root that the author did not create were left alone. The author's points on
-the protocol: one literal reading can block many claims, as ten claims hinge
-on two readings of the cutoff rule, one of them degenerate; a blocked
-dependency hides a clear failure, as in fig3c-touch-spikes-outside; a
-criterion's fallback can conflict with the protocol, as fig4c's does; Table
-1's 256 combinations of readings make an agreed outcome nearly impossible;
-"any cell" criteria let chance decide, as cell 11 matches in 2 of 394 tries;
-`measured` has no slot for a value never reached; the suggested clock check
-does not fit continuous trial data; no published version is cited; the
-no-download rule left the author caching reduced arrays in `$TMPDIR` while
-developing; and the advice that h5py with remfile serialises reads across
-threads, so loading needs separate processes, belongs in `docs/archives.md`.
+In DANDI:000013 the spikes of Cell 20 lie 10 ms later than its whisker and trial data (critical): the conversion moved the ephys timestamps of every other Hires-lab session 10 ms earlier but not this one, so its touch latency is 18 ms against 8 ms in CRCNS:ssc-5 and the authors' metadata, and nothing in the file shows it; for Cell 40 the CRCNS time vectors give the same offset where DANDI gives none, which its weak touch response does not settle. In 36 of the 52 DANDI files the CurrentClampSeries timestamps run 10 ms after the SpikeTrain timestamps of the same samples (major). The paper says the mice were trimmed to the C2 whisker, but the CRCNS metadata gives the whisker of Cells 8 and 25 as C1 and of Cells 2, 5 and 13 as C1 and C2, and DANDI holds one whisker for them without saying which (major). The spike times of the two deposits differ, DANDI's 0.3 to 0.6 ms earlier (median per cell) and by up to 5 ms in some trials, while the whisker, touch, pole and lick arrays are identical. The files name 23 subjects in DANDI and 24 in CRCNS (Cell 49's session file says JFXXXX where its metadata says ANM106213) against the paper's 21 mice, the C57BL/6 line has 9 subjects and 22 neurons (paper 7 and 21) and the PV-ires-cre x Ai32 line 7 neurons (paper 8), and DANDI leaves the genotype of the three VGAT-ChR2(H134R) mice empty. In 38 DANDI files the CurrentClampSeries conversion is off by a factor of about 1000 and theta_filt is not the signal the stored amplitude and phase come from; set_point carries the description of amplitude; the pole position is labelled mm but holds values of 0 to about 1.4e12; 30 files are named ogen but hold no stimulus series; and first_lick_time and the lick series differ by more than 100 ms in 102 of 3426 trials. In both deposits pole-out times exceed the 5 s trial in 504 of 5978 trials, two pairs of distinct recordings share an internal cell id, and 11 interspike intervals are shorter than 1 ms, likely double detections. Five questions are put to the paper's authors: the range, shuffle and onset rule of the touch and phase cutoffs and the width of the phase window, whether whisking-period rates leave out the cycles during licking and after touch, the response and likelihood of the Figure 4C decoder with the data to model comparison of Figure 6D, the non-touch epochs and performance measure of the Figure 4A detector, and which touches the Figure 6B counts used.
+
+The author's points on the protocol: several criteria block a claim when its readings disagree while author step 1.6 allows adopting the best-supported reading as an assumption, and step 1.6 was followed until round 1; there is no rule for an outcome on two deposits of the same recordings, and the outcome both give was recorded; `crcns.md` assumes zip files where ssc-5 ships `tar.gz`, which was streamed with `tarfile` and its MD5 checked; it does not say whether the authors' scripts inside a dataset count as the paper's code, and `S1datasetWrapper.m` was used only for the clock convention; and seed checks were skipped for time for the fig4b decoder, the fig6cd resampling interval and the fig5c tie-break.
+
+`summaries/hires-2015-02.md`:
+
+Most of the paper's findings on layer 4 touch coding held up in this data. C2 barrel neurons respond to touch far more strongly than layer 4 neurons outside it, their spike counts after touch vary close to the binomial limit, and layer 5 neurons fire faster and are less modulated by whisking phase. The share of spikes locked to touch or whisking phase (Figure 3) and the touch detection and phase decoding of Figure 4 could not be tested, as the paper does not fully describe the windows and decoders. A decoder of time since touch did no better than 1.3 ms, against the paper's 0.55 ms. Table 1 and some behavioural measures matched only in part.

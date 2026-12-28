@@ -1,0 +1,1667 @@
+# Claims for Beinlich et al. (2024), "Oxygen imaging of hypoxic pockets in the mouse cerebral
+# cortex", Science 383, 1471, doi:10.1126/science.adn1011, tested on DANDI:000891.
+#
+# Provenance. Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol as stated in docs/protocol.md (version pilot-20), Reader steps 1 to 4. The
+# reader has not seen the dataset's data; only its archive title and description ("GeNL
+# bioluminescence imaging detects the existence of spontaneous transient hypoxic pockets in awake
+# behaving mice") and the paper's data statement were read.
+#
+# Text read. The author manuscript in PubMed Central (PMC11251491), main text and figure legends
+# of Figures 1 to 4; the Supplementary Materials PDF from the publisher (Materials and Methods,
+# Figs. S1 to S16, Tables S1 and S2); and Data S1 (science.adn1011_data_s1.xlsx), the source data
+# and the statistical output for every figure panel. The main-text PDF is not under paper/, so
+# the figures of Figures 1 to 4 were not seen; their legends and Data S1 were read instead. Many
+# p-values below come from Data S1, as the legends give only asterisks; each such entry names the
+# Data S1 sheet, and the quote checker cannot find these values in the text.
+#
+# Code read. The paper's Matlab routines, Zenodo doi:10.5281/zenodo.10629901
+# (github.com/Temp2Spec/OxygenDynamics_Public, tag Science_2024, commit a3f4bee). They hold
+# OxygenDynamics_Master.m (detection and tracking of hypoxic pockets, "oxygen sinks"),
+# OxygenDynamics_Stats.m and GetHypoxicEventsStats.m (pooling per recording and per event),
+# OxygenDynamics_VascularAnalysis*.m (distance to manually annotated arteries and veins),
+# iOSDynamics_*.m (the same detection on intrinsic optical signal data), a behaviour script and a
+# manual curation app (OxygenDynamics_Sinks_Curation.mlapp). The statistical models (R, nlme and
+# emmeans) and the microsphere, calibration, whisker and photometry analyses are not in it.
+#
+# Data the paper used, as the paper and Data S1 report them. C57BL/6JRj mice of both sexes, GeNL
+# (GFAP promoter) in cortical astrocytes, right somatosensory (barrel) cortex, furimazine under a
+# cranial window, bioluminescence (BLI) imaged at 1 Hz (1 s exposure, 512 x 512 pixels, 2x or 4x
+# objective). The microscope recordings are in DANDI:000891; "All other data are available in the
+# manuscript or supplementary materials" (Data and materials availability).
+#   - O2 calibration under ketamine/xylazine (KX): inhaled O2 20, 40, 20, 30, 20, 10, 20% in
+#     one-minute steps, BLI with a Clark-type O2 electrode; 9 trials from 6 mice (Fig. 1D to F,
+#     fig. S3). The electrode traces are in Data S1 (sheet Figure 1 D).
+#   - Whisker stimulation (air puffs 5 Hz, 50 ms, 10 s, every 60 s, 10 times) in awake stationary
+#     mice (Fig. 1G to I); with an electrode under KX (fig. S5, 8 repetitions); awake then KX in
+#     8 mice (fig. S6); 30 s puffs every 90 s, 10 times, under KX in 6 mice (fig. S15; Data S1
+#     names them FB2311 and FB2316 to FB2320, IDs also in the Fig. 2 KX group).
+#   - 20-minute recordings under KX, 9 mice (8 of 20 min, 1 of 10 min; Data S1 IDs FB2311,
+#     FB2316 to FB2320, FB237 to FB239) (Fig. 2); the same 9 are the control group of Fig. 3N to R
+#     and the KX group of Fig. 4.
+#   - Hypercapnia (10% CO2, 10 min) under KX, 6 mice (FB2359, FB2360, M441 to M444) (Fig. 3A to I).
+#   - Microspheres (4 um, i.v.) under KX with simultaneous microsphere fluorescence, 5 mice
+#     (FB2352 to FB2355, FB2364) (Fig. 3J to X).
+#   - Awake head-fixed quiet wakefulness, 11 mice (F120, F134, F136, FB2312, FB2314, FB2315,
+#     ID400 to ID403, M189), and mice running on a sphere, 10 mice (Data S1 sheet Figure 4 H:
+#     ID01_Geriatric, ID02_Geriatric, ID03_Geriatric, ID13, ID14, ID18, ID20, ID23, ID25, ID26;
+#     the paper says nothing of their age) (Fig. 4).
+#   - Isoflurane: 10 min awake then isoflurane, 7 mice (fig. S13). Hyperoxia (30% O2 for 10 min
+#     after 10 min at 20%) under KX, 5 mice (fig. S14). Vessel distance in 8 awake mice (fig. S10).
+#     mNeonGreen fluorescence recordings (fig. S9). Intrinsic optical imaging (525 nm), 3 awake
+#     mice (fig. S11). Extracellular pH (pHuji) by fiber photometry, 3 mice (figs. S4 and S12).
+#
+# Shared method: detection of hypoxic pockets (Methods, Hypoxic Pocket detection; code
+# OxygenDynamics_Master.m). Every claim on pocket counts, areas, sizes, durations or amplitudes
+# uses it. From the Methods: motion correction (EZcalcium); per-pixel detrending by a 3rd-degree
+# polynomial; active recording tissue area = pixels above the frame mean in at least 25% of frames,
+# with enclosed holes filled; per-pixel z-score over time (Eq. 1); 21 x 21 pixel mean spatial
+# filter; per frame, inverted signal above the 98th percentile within the active area; regions of
+# 100 to 6400 pixels with circularity at least 0.3 (Eq. 2 and 3, Matlab regionprops); tracking
+# across frames by spatial overlap; durations kept between 3 and 150 s; amplitude pO2(dB/B) =
+# signal change relative to the 20 s before the event (20 s after its end for events in the first
+# 20 s); counts normalized to 1 mm2. Where the code settles a detail the Methods leave open it is
+# followed: tracking joins regions whose overlap exceeds 60% of either region; a 20-pixel border is
+# clipped; a region with more than half its pixels outside the active area is dropped; pocket size
+# and diameter are the mean over the pocket's frames of regionprops Area and EquivDiameter times
+# the pixel size squared or the pixel size; area covered per frame is summed pocket area over
+# the active area.
+# Open details of the detection, with the readings the paper allows (each analysis runs all of
+# them; the Methods reading is the main one, the code's the variant):
+#   D1. Detection percentile. Methods 98th; code PercentileDetectionThres = 99.
+#   D2. Active area. Methods as above; code keeps pixels whose fraction of frames above the frame
+#       mean exceeds the 30th percentile of that fraction.
+#   D3. Input. Methods name motion-corrected recordings; the code uses Aydin-denoised stacks when
+#       present. Denoised input is a variant only where the dataset holds denoised stacks.
+#   D4. z-score. Methods Eq. 1 per pixel over time; code z-scores each frame, then each pixel over
+#       time divided by the square root of its SD, and adds a temporal Gaussian smoothing (window 5
+#       frames).
+#   D5. Steps in the code that the Methods do not name: a 20 s minimum gap between events of the
+#       same region; merging of regions whose traces correlate above 0.8; dropping regions whose
+#       traces correlate with many others (above the 90th percentile) or whose amplitude never
+#       exceeds 2.5; and a manual yes/no curation in OxygenDynamics_Sinks_Curation.mlapp, whose
+#       decisions (Included_Pocs) the paper does not publish. Readings (a) no curation and no
+#       code-only filters (Methods); (b) the code's automatic filters, no manual curation. The
+#       manual step cannot be repeated, so every outcome on pocket metrics rests on this.
+#   D6. Amplitude. The Methods' dB/B relative to 20 s before is computed on (a) the raw
+#       motion-corrected trace of the pocket pixels (the detrended trace has a mean near zero and
+#       cannot be a denominator), taking the minimum during the event, or (b) the same with the
+#       mean during the event. The code's NormOxySinkAmp (distance of the smoothed z trace from a
+#       7th-degree trend) is in other units and is a variant only.
+#   D7. Duration. (a) Number of consecutive frames in which the tracked region is detected
+#       (Methods); (b) the code's start and end, where the trace returns within 0.015 of its
+#       7th-degree trend.
+#   D8. Normalization to 1 mm2. (a) Divide by the active recording area in mm2 (Methods, active
+#       area paragraph); (b) multiply by kappa squared, kappa = 1000 / FOV edge in um (Eq. 4 gives
+#       kappa, which is a length ratio); (c) multiply by kappa as printed. Pixel size from the
+#       dataset's metadata (code default 2.5 um).
+#   D9. Pooling. Data S1 gives means over pooled frames (e.g. 10200 values for Fig. 2J) or pooled
+#       pockets (1855 for Fig. 2L to P), and the LME models use those units with mouse as random
+#       effect. Values are pooled the same way here; per-mouse means are shown as well.
+#
+# Statistics. Comparisons of pocket properties between conditions use linear mixed effects
+# models (R nlme; condition fixed, mouse random) with Tukey-corrected comparisons of estimated
+# marginal means (emmeans), as the Methods state; Data S1 gives their F, df and p. Other tests
+# (paired and unpaired t tests, RM ANOVA, regression) were run in GraphPad Prism 9.
+#
+# Tolerances. A mean printed with an SEM over mice or trials takes that SEM. A mean whose SEM is
+# over thousands of pooled frames or pockets (D9) takes 10% of the value, as that SEM (often under
+# 1% of the value) treats dependent frames as independent and does not bound a re-analysis.
+# Percent changes and differences take 10% of the reported value.
+#
+# Numbers in the text that disagree with Data S1 are noted at their claims (Fig. 2N SEM, fig.
+# S13D and G, Fig. 4I and J, fig. S14H), and the statistics in Data S1 sheets Figure 3F and
+# Figure 3O repeat those of other sheets (Figure 3I and Figure 3N), so they are not recorded.
+schema_version: 2
+paper: doi:10.1126/science.adn1011
+claims:
+- id: fig1e-bli-follows-inhaled-o2
+  statement: >-
+    Under KX anesthesia, BLI of GeNL follows inhaled O2. Relative to 20% O2, BLI rises 162% at
+    40%, rises 66% at 30% and falls 29% at 10%, and the three levels differ from each other.
+  source: Figure 1E legend; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 1
+  quote: >-
+    BLI intensity (pO 2 (ΔB/B)) changes 162 % (± 19.13 SEM) when O 2 concentration in the tidal
+    air is doubled. A 10 % increase in O 2 induces a 66 % (± 6.70) increase. Under hypoxia BLI is
+    reduced by 29 % (± 2.91).
+  statistics:
+  - about: BLI change across 10, 30 and 40% O2
+    test: one-way repeated measures ANOVA (Geisser-Greenhouse), main effect of group
+    statistic: F(1.272, 10.18) = 82.66
+    p: 0.0001
+    p_relation: "<"
+    n: 9 trials from 6 mice
+  - about: 10% against 30%
+    test: Tukey post hoc
+    p: 0.0001
+    p_relation: "<"
+  - about: 10% against 40%
+    test: Tukey post hoc
+    p: 0.0001
+    p_relation: "<"
+  - about: 30% against 40%
+    test: Tukey post hoc
+    p: 0.0006
+  expected:
+  - quantity: "BLI change at 40% O2"
+    value: 162
+    tolerance: 19.13
+    unit: "%"
+  - quantity: "BLI change at 30% O2"
+    value: 66
+    tolerance: 6.7
+    unit: "%"
+  - quantity: "BLI change at 10% O2"
+    value: -29
+    tolerance: 2.91
+    unit: "%"
+  criterion: >-
+    Method from the Methods (In vivo oxygen calibration): BLI normalized to the mean of the first
+    60 s at 20% O2; the value of each level is the mean of the last 30 s of that one-minute level;
+    change in % from the normoxic baseline. Open, the region of BLI used. Readings (a) the whole
+    field of view; (b) a region around the electrode tip (Fig. 1B outlines the electrode). The
+    main text gives "~200%" and "~50%" for 40% and 10%; the legend's values are the expected ones.
+    Reproduced when, under one reading, all three means are within tolerance and a one-way RM
+    ANOVA over the 9 trials has p < 0.05 with all three Tukey pairs at p < 0.05.
+- id: fig1e-electrode-po2
+  statement: >-
+    Tissue pO2 measured with the electrode rises 52.4 mmHg at 40% O2 and 18.6 mmHg at 30%, and
+    falls 9.7 mmHg at 10%, relative to 20% O2.
+  source: Figure 1E legend; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 1
+  quote: >-
+    Accordingly, pO 2 increases by 52.4 mmHg (± 2.4) when O 2 concentration is doubled. A 10 %
+    increase in O 2 increases pO 2 by 18.6 mmHg (±1.9), a 10 % decrease reduces pO 2 by 9.7 mmHg
+    (±1.6).
+  statistics:
+  - test: one-way repeated measures ANOVA (Geisser-Greenhouse), main effect of group
+    statistic: F(1.523, 12.18) = 219.7
+    p: 0.0001
+    p_relation: "<"
+    n: 9 trials from 6 mice
+  data: elsewhere
+  where: Science Data S1 (science.adn1011_data_s1.xlsx), sheet Figure 1 D, electrode traces
+  expected:
+  - quantity: "pO2 change at 40% O2"
+    value: 52.4
+    tolerance: 2.4
+    unit: mmHg
+  - quantity: "pO2 change at 30% O2"
+    value: 18.6
+    tolerance: 1.9
+    unit: mmHg
+  - quantity: "pO2 change at 10% O2"
+    value: -9.7
+    tolerance: 1.6
+    unit: mmHg
+  criterion: >-
+    The paper deposits the microscope recordings in DANDI; the electrode traces are in Data S1. If
+    the dataset holds the electrode recordings, they are used instead (data then counts as the
+    dataset). Same windows as fig1e-bli-follows-inhaled-o2 (last 30 s of each level, against the
+    first 60 s at 20%). Reproduced when the three means are within tolerance.
+- id: fig1f-bli-linear-in-po2
+  statement: >-
+    The change in BLI is linearly related to the change in electrode pO2 across O2 levels, with a
+    linear regression r2 of 0.82.
+  source: Figure 1F and legend; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 1
+  quote: >-
+    ΔBLI is correlated with ΔpO 2 in a linear manner ( Fig. 1F ) ... Data points are fitted with
+    a linear regression with an r 2 of 0.82.
+  statistics:
+  - about: slope different from zero (Data S1, sheet Figure 1 F)
+    test: simple linear regression
+    statistic: F(1, 25) = 111.9
+    p: 0.0001
+    p_relation: "<"
+    n: 27 points (9 trials, three O2 levels)
+  data: with_inputs
+  depends_on:
+  - fig1e-bli-follows-inhaled-o2
+  - fig1e-electrode-po2
+  expected:
+  - quantity: r squared of BLI change on pO2 change
+    value: 0.82
+    tolerance: 0.082
+  criterion: >-
+    The 27 pairs of (pO2 change, BLI change) from the two claims it depends on, one per trial and
+    level, under the BLI reading that matched there. Ordinary least squares as in Prism; Data S1
+    gives slope 2.963 % per mmHg, reported for comparison. Reproduced when r2 is within tolerance
+    and the slope's p < 0.05.
+- id: figs3b-onset-no-lag
+  statement: >-
+    BLI and electrode pO2 change with similar onset times after a change in inhaled O2, with no
+    lag between them.
+  source: fig. S3B and C; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 1
+  quote: >-
+    The reaction time and slope of BLI occurred in parallel with the electrode recordings
+    indicating similar reaction times with no time-lag between change in O 2 and change in BLI
+    ( fig. S3B – C )
+  statistics:
+  - about: onset, BLI against electrode, 20 to 40% (Data S1, sheet figure S3B)
+    test: paired t test, two-tailed
+    statistic: t(8) = 0.8944
+    p: 0.3972
+    n: 9 trials
+  - about: onset, 20 to 30%
+    test: paired t test, two-tailed
+    statistic: t(8) = 0.2485
+    p: 0.81
+    n: 9 trials
+  - about: onset, 20 to 10%
+    test: paired t test, two-tailed
+    statistic: t(8) = 0.9701
+    p: 0.3604
+    n: 9 trials
+  data: with_inputs
+  depends_on:
+  - fig1e-electrode-po2
+  criterion: >-
+    A claim of absence, judged on the paper's test, two-tailed paired t tests of BLI against
+    electrode onset times over the 9 trials, for each of the three O2 steps, at p < 0.05. Onset
+    (Methods) is the time from the O2 change until the signal leaves baseline after normalizing
+    to its maximum within the 60 s window. Open, the departure threshold. Readings (a) the first
+    second at or beyond 10% of the normalized change; (b) beyond 2 SD of the preceding 60 s
+    baseline. Reproduced when no step shows a significant difference; the mean differences are
+    reported either way.
+- id: figs3d-bli-peaks-earlier-on-increase
+  statement: >-
+    After an increase in inhaled O2 (to 40% or 30%), BLI peaks earlier than the electrode pO2;
+    after a decrease to 10% the two peak at similar times.
+  source: fig. S3D; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 1
+  quote: >-
+    BLI peaked faster than electrode recordings upon increase of O 2 concentration but declined
+    at similar rate when O 2 was lowered
+  statistics:
+  - about: peak time, 20 to 40% (Data S1, sheet figure S3D)
+    test: paired t test, two-tailed
+    statistic: t(8) = 6.464
+    p: 0.0002
+    n: 9 trials
+  - about: peak time, 20 to 30%
+    test: paired t test, two-tailed
+    statistic: t(8) = 5.397
+    p: 0.0006
+    n: 9 trials
+  - about: peak time, 20 to 10%
+    test: paired t test, two-tailed
+    statistic: t(8) = 0.7577
+    p: 0.4703
+    n: 9 trials
+  data: with_inputs
+  depends_on:
+  - fig1e-electrode-po2
+  criterion: >-
+    Peak time (Methods) is the time from the O2 change to the signal's extreme within the 60 s of
+    the step (maximum for increases, minimum for the decrease). Two-tailed paired t tests over the
+    9 trials. Reproduced when the electrode peaks later than BLI with p < 0.05 at both 40% and
+    30% and p >= 0.05 at 10%. Data S1 gives mean differences of 22.9 s and 18.8 s, reported for
+    comparison.
+- id: figs4-ph-unchanged-by-o2
+  statement: Changing inhaled O2 during the calibration protocol does not change extracellular pH (pHuji).
+  source: fig. S4A to C; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 2
+  quote: Manipulating O 2 did not alter pH during O 2 calibration ( fig. S4 A – C ).
+  statistics:
+  - test: one-way RM ANOVA, main effect of group
+    statistic: F(5, 5492) = 417.7802
+    p: 0.0001
+    p_relation: "<"
+    n: 3 mice
+  criterion: >-
+    A claim of absence, judged on the paper's test. The legend reports a significant RM ANOVA
+    main effect with "no statistically significant differences from baseline=0"; Data S1 sheet
+    figure S4C names the follow-up, one-sample t tests of each O2 level against 0 with
+    Benjamini-Hochberg correction at a false discovery rate of 5% (the Methods' lmerTest
+    procedure). Its t and p (t = 9.09 with p = 0.0119 for the first 20% period) imply 2 degrees of
+    freedom, so the unit is the per-mouse mean of each level (3 mice), not the frames. dF/F by
+    the Methods (Fiber photometry): 560 nm signal against the least-squares fitted 405 nm
+    control, zero-phase filtered, downsampled by 100. Levels as in Data S1 (20, 40, 20, 30, 20 and
+    10%). Reproduced when no level passes its Benjamini-Hochberg threshold; the mean dF/F of each
+    level is reported. The photometry data may not be in the dataset, which the paper describes as
+    holding the microscope recordings.
+- id: fig1i-whisker-raises-bli-awake
+  statement: >-
+    In awake head-fixed mice, BLI over the barrel cortex rises during each of ten 10 s trains of
+    whisker air puffs and returns between them.
+  source: Figure 1G to I; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 3
+  quote: >-
+    During whisker stimulation BLI increased in the field of view (FOV) ( Fig. 1H and Movie S2 )
+    closely following the individual series of whisker stimulation trials ( Fig. 1I ).
+  criterion: >-
+    The paper gives no test and no number of mice for this panel. Per trial, mean dB/B in the 10 s
+    of stimulation against the 10 s before it, over the whole field of view (Methods, full field
+    of view analysis); trials averaged per mouse (Methods, Whisker stimulation). Open, the
+    windows. Readings (a) stimulation 0 to 10 s against -10 to 0 s; (b) peak within 0 to 20 s
+    against -10 to 0 s. Reproduced when the stimulation value exceeds baseline in at least 8 of
+    the 10 trials of each recording and in every mouse's trial average, under one reading.
+- id: figs5-bli-matches-electrode-whisker
+  statement: >-
+    Under KX, the whisker-evoked change measured with BLI in two areas matches the change in pO2
+    measured with the electrode.
+  source: fig. S5A to E; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 3
+  quote: >-
+    Moreover, KX-anesthetized mice with simultaneous O 2 microelectrode recording showed similar
+    consistent correlation between BLI and ΔpO 2 ( fig. S5A – E ).
+  statistics:
+  - about: BLI area 1, BLI area 2 and electrode, averaged traces
+    test: overall group effect
+    statistic: F(2, 1176) = 0.0991
+    p: 0.90568
+  - about: BLI area 1 against electrode
+    test: Tukey post hoc
+    p: 0.9054
+  - about: BLI area 2 against electrode
+    test: Tukey post hoc
+    p: 0.9948
+  data: with_inputs
+  criterion: >-
+    A claim of absence, judged on the paper's test, a one-way comparison of the three traces
+    with Tukey post hocs, at p < 0.05. BLI from two rectangular regions (Methods, fig. S5B),
+    normalized as dB/B; electrode pO2 from Data S1 sheet figure S5C when the dataset lacks it.
+    Each trace is z-scored before the test (Data S1 sheet figure S5C, "no differences between
+    ROIs and electrode traces after z scoring"). Open, which samples enter the test: the residual
+    df of 1176 match neither the full traces of fig. S5C (about 500 samples each) nor the 56 s
+    averages of fig. S5E. Readings (a) all samples of the 8 repetitions of each trace (fig. S5E
+    windows); (b) the full traces of fig. S5C. Reproduced when the group effect and both post hocs
+    have p >= 0.05 under both readings; the correlation of each BLI trace with the electrode trace
+    is reported.
+- id: figs6-hyperemia-larger-awake
+  statement: >-
+    The BLI response to whisker stimulation differs between the awake and the KX state in the same
+    mice. Awake responses rise more steeply, peak about 5 s earlier and decay faster, with no
+    significant difference in maximum.
+  source: fig. S6A to G; Results, Green NanoLuc can detect oxygen in mouse cortex, paragraph 3
+  quote: >-
+    Notably, the amplitude and the timing of BLI response differed between awake and KX
+    anesthetized mice ( fig. S6A – G )
+  statistics:
+  - about: rising slope, KX against awake (Data S1, sheet figure S6C)
+    test: paired t test, two-tailed
+    statistic: t(7) = 3.948
+    p: 0.0055
+    n: 8 mice
+  - about: time to peak (sheet figure S6D)
+    test: paired t test, two-tailed
+    statistic: t(7) = 7.137
+    p: 0.0002
+    n: 8 mice
+  - about: maximum BLI change (sheet figure S6E)
+    test: paired t test, two-tailed
+    statistic: t(7) = 2.335
+    p: 0.0522
+    n: 8 mice
+  - about: decay slope (sheet figure S6F)
+    test: paired t test, two-tailed
+    statistic: t(7) = 4.803
+    p: 0.002
+    n: 8 mice
+  - about: mean BLI at 1 to 3 s (sheet figure S6G)
+    test: paired t test, two-tailed
+    statistic: t(7) = 3.656
+    p: 0.0081
+    n: 8 mice
+  - about: mean BLI at 14 to 25 s (sheet figure S6G)
+    test: paired t test, two-tailed
+    statistic: t(7) = 4.876
+    p: 0.0018
+    n: 8 mice
+  expected:
+  - quantity: time to peak, KX minus awake
+    value: 5.125
+    tolerance: 0.718
+    unit: s
+  criterion: >-
+    Per mouse, the trial-averaged BLI response (8 puff trains, 5 Hz, 50 ms, 10 s, one per minute)
+    awake and then under KX. Expected value and its tolerance (SEM of differences) from Data S1
+    sheet figure S6D. Open, the slope and peak definitions; the Methods define onset and peak
+    for the O2 steps only. Readings (a) slopes by linear fit over the rise (0 to time of peak) and
+    the fall (peak to 10 s after it); (b) the largest frame-to-frame change in each phase. Windows
+    of fig. S6G are 1 to 3, 4 to 10, 11 to 13 and 14 to 25 s after onset. Reproduced when time to
+    peak is later under KX by the expected value and the paired tests on rising slope, time to
+    peak, decay slope, 1 to 3 s and 14 to 25 s give p < 0.05 with the maximum at p >= 0.05, under
+    one reading; partially reproduced when time to peak and at least two of the other four hold.
+- id: fig2i-pockets-per-recording
+  statement: >-
+    Under KX, hypoxic pockets (local, transient decreases in BLI with sharp onset and offset)
+    occur throughout 20-minute recordings, 200 on average per recording.
+  source: Figure 2I; Results, Oxygen dynamics in the cerebral cortex, paragraphs 1 and 2
+  quote: >-
+    In KX anesthetized mice, 200 ± 22 hypoxic pockets (Mean ± SEM) were detected during this time
+    ( Fig. 2I ).
+  expected:
+  - quantity: hypoxic pockets per recording
+    value: 200
+    tolerance: 22
+    unit: pockets
+  criterion: >-
+    The 9 KX recordings, detection as in the header (D1 to D9). The legend reads "per mm2 per
+    mouse" and the text "detected during this time"; Data S1 (sheet Figure 2 I, mean 206.1 +/-
+    17.37) is headed "per mouse per recording". Readings (a) the count of pocket events per
+    recording; (b) that count per mm2 (D8). Reproduced when the mean over mice is within tolerance
+    under one reading and one detection reading.
+- id: fig2jk-density-and-coverage
+  statement: >-
+    Under KX, each 1 s frame holds 8.12 hypoxic pockets per mm2 on average, covering 2.43% of the
+    field of view.
+  source: Figure 2J and K; Results, Oxygen dynamics in the cerebral cortex, paragraph 2
+  quote: >-
+    Within a single frame recorded at 1 Hz 8.12 ± 0.04 hypoxic pockets were observed per mm 2
+    covering 2.43 ± 0.02% of the field of view ( Fig. 2J – K ).
+  expected:
+  - quantity: pockets per mm2 per frame
+    value: 8.12
+    tolerance: 0.81
+    unit: per mm2
+  - quantity: field of view covered per frame
+    value: 2.43
+    tolerance: 0.24
+    unit: "%"
+  criterion: >-
+    Per frame, the number of pockets present and their summed area over the active area, pooled
+    over all frames of the 9 KX recordings (Data S1 n = 10200 and 10800). Readings of the header
+    (D1 to D8). Reproduced when both pooled means are within tolerance under one reading.
+- id: fig2lm-size-and-duration
+  statement: Under KX, hypoxic pockets cover 1823 um2 on average and last 48.2 s.
+  source: Figure 2L and M; Results, Oxygen dynamics in the cerebral cortex, paragraph 2
+  quote: >-
+    Hypoxic pockets covered an area of 1823 ± 27 μm 2 while lasting 48.2 ± 1.0 seconds
+    ( Fig. 2L – M ).
+  expected:
+  - quantity: mean pocket size
+    value: 1823
+    tolerance: 182.3
+    unit: um2
+  - quantity: mean pocket duration
+    value: 48.2
+    tolerance: 4.82
+    unit: s
+  criterion: >-
+    Means over all pocket events of the 9 KX recordings (Data S1 n = 1855). Size per the code
+    (header), duration per D7. Reproduced when both are within tolerance under one reading.
+- id: fig2n-amplitude
+  statement: Under KX, pO2 (dB/B) falls by 27.2% from baseline during a hypoxic pocket.
+  source: Figure 2N; Results, Oxygen dynamics in the cerebral cortex, paragraph 2
+  quote: >-
+    pO 2 (ΔB/B) decreased by 27.2 ± 4.5% from baseline prior to each hypoxic pocket ( Fig. 2N ).
+  expected:
+  - quantity: mean decrease of pO2 (dB/B) in a pocket
+    value: 27.2
+    tolerance: 2.72
+    unit: "%"
+  criterion: >-
+    Mean over pocket events of the 9 KX recordings, amplitude per D6. The printed 4.5 is not the
+    SEM of Data S1 sheet Figure 2 N (27.24 +/- 0.4535, n = 1855); it matches the SEM of the
+    difference in fig. S8A (1.922 +/- 4.512). The tolerance is therefore 10%. Reproduced when the
+    mean is within tolerance under one reading.
+- id: fig2op-diameter-and-shape
+  statement: Under KX, hypoxic pockets have a mean diameter of 45.29 um and are almost circular.
+  source: Figure 2O and P; Results, Oxygen dynamics in the cerebral cortex, paragraph 2
+  quote: >-
+    Hypoxic pockets had an average diameter of 45.29 ± 0.31 μm and an almost circular shape
+    ( Fig. 2O – P ).
+  expected:
+  - quantity: mean pocket diameter
+    value: 45.29
+    tolerance: 4.53
+    unit: um
+  - quantity: mean circularity (Data S1, sheet Figure 2 P)
+    value: 0.796
+    tolerance: 0.08
+  criterion: >-
+    Diameter is the equivalent diameter (code), circularity Eq. 2 (regionprops), each averaged
+    over the frames of a pocket, then over pockets. The text gives no number for "almost
+    circular"; the mean circularity of Data S1 is used. Since the detection drops regions below
+    0.3, circularity rests on that filter. Reproduced when both means are within tolerance.
+- id: fig2qrs-recurring-regions
+  statement: >-
+    Hypoxic pockets recur at the same places. A 20-minute KX recording holds 73.2 regions (ROIs)
+    with pockets, each with 2.8 pockets, 0.15 per minute, about one every 7 minutes.
+  source: Figure 2Q to S; Results, Oxygen dynamics in the cerebral cortex, paragraph 2
+  quote: >-
+    Within a 20-minute recording on average 73.2 ± 5.1 of those regions (ROIs) were detected with
+    on average 2.8 ± 0.1 hypoxic pockets ( Fig. 2Q – R ). Each minute 0.15 ± 0.01 hypoxic pockets
+    occurred within a given ROI
+  expected:
+  - quantity: ROIs per recording
+    value: 73.2
+    tolerance: 5.1
+    unit: ROIs
+  - quantity: pockets per ROI
+    value: 2.8
+    tolerance: 0.28
+    unit: pockets
+  - quantity: pockets per ROI per minute
+    value: 0.15
+    tolerance: 0.015
+    unit: per min
+  criterion: >-
+    An ROI is a tracked region that produced at least one pocket event (Methods; code rows of
+    Overall_OxygenSinks_Pxllist after refinement). ROIs per recording averaged over the 9 mice;
+    pockets per ROI and per ROI per minute pooled over ROIs (Data S1 n = 659). Readings of the
+    header. Reproduced when the three means are within tolerance under one reading.
+- id: figs8a-pockets-as-deep-as-hypoxia
+  statement: >-
+    The decrease of pO2 (dB/B) in a hypoxic pocket is similar to that produced by breathing 10% O2
+    (29.2% against 27.3%), which brings tissue pO2 to about 11 mmHg.
+  source: fig. S8A; Results, Oxygen dynamics in the cerebral cortex, paragraph 3
+  quote: >-
+    During hypoxia, pO 2 (ΔB/B) was reduced by 29.2 ± 2.9%, similar to the decrease observed in
+    hypoxic pockets ( fig. S8A ).
+  statistics:
+  - test: two-tailed unpaired t test
+    statistic: t(16) = 0.4260
+    p: 0.67
+    n: 9 trials from 6 mice (10% O2) and 9 mice (pockets)
+  depends_on:
+  - fig1e-bli-follows-inhaled-o2
+  - fig2n-amplitude
+  expected:
+  - quantity: BLI decrease at 10% O2
+    value: 29.2
+    tolerance: 2.9
+    unit: "%"
+  criterion: >-
+    A claim of absence, judged on the paper's test, a two-tailed unpaired t test of the 9
+    calibration trials' 10% O2 change against the 9 KX mice's mean pocket amplitude (Data S1 sheet
+    figure S8A lists one value per mouse, mean -27.3). Reproduced when the 10% O2 value is within
+    tolerance and the test gives p >= 0.05; the difference is reported.
+- id: figs8b-hypoxic-threshold
+  statement: >-
+    From the BLI and electrode regression, a 20.6% decrease in dB/B corresponds to the cortical
+    hypoxic threshold of 18 mmHg.
+  source: fig. S8B; Results, Oxygen dynamics in the cerebral cortex, paragraph 3
+  quote: >-
+    Using the electrode and BLI correlation we determined that at a 20.6% ΔB/B reduction
+    corresponds to the hypoxic threshold ( fig. S8B ).
+  statistics:
+  - about: slope different from zero (Data S1, sheet figure S8B)
+    test: linear regression
+    statistic: F(1, 7) = 4.949
+    p: 0.0615
+    n: 9 trials at 10% O2
+  data: with_inputs
+  depends_on:
+  - fig1e-bli-follows-inhaled-o2
+  - fig1e-electrode-po2
+  expected:
+  - quantity: dB/B decrease at the hypoxic threshold
+    value: 20.6
+    tolerance: 2.06
+    unit: "%"
+  - quantity: r squared of the 10% O2 fit
+    value: 0.4
+    tolerance: 0.04
+  criterion: >-
+    The legend fits the 10% O2 trials only (r2 0.4), with pO2 change on the x axis as a decrease
+    from 20 mmHg, so a 2 mmHg reduction equals the 18 mmHg threshold. The BLI change predicted at
+    a 2 mmHg decrease from the ordinary least squares regression of BLI change on pO2 change over
+    the 9 trials. Data S1 sheet figure S8B settles the fit (Y = 1.156*X - 18.23, r2 0.4142, which
+    gives -20.5% at X = -2); the all-level fit of Fig. 1F gives -0.3% there and is not a reading.
+    Reproduced when the prediction and r2 are within tolerance.
+- id: figs9-no-pockets-in-mneongreen
+  statement: >-
+    The fluorescence of mNeonGreen, which is absorbed by hemoglobin like BLI but does not depend
+    on O2, shows no events like hypoxic pockets, so the pockets are not a hemoglobin absorption
+    artifact.
+  source: fig. S9A to E; Results, Oxygen dynamics in the cerebral cortex, paragraph 4
+  quote: >-
+    However, no events with similar spatio-temporal characteristics as hypoxic pockets were
+    observed in the mNeonGreen fluorescence traces ( fig. S9B – E ).
+  criterion: >-
+    The paper shows this with ROI traces (fig. S9C) and average dF/F projections, without a
+    measure. The detection pipeline of the header run on the mNeonGreen recordings (300 s, KX)
+    and on BLI recordings of the same mice where present, else the Fig. 2 KX recordings. Open,
+    the bar for "no events". Readings (a) pocket events per mm2 per s in fluorescence below 10%
+    of the BLI rate; (b) the fraction of ROI traces in fig. S9B style (manually placed squares,
+    Methods) with a decrease of at least 20.6% dB/B lasting 3 to 150 s, below 10% of BLI ROIs.
+    Reproduced when both hold, partially when one does.
+- id: figs10-closer-to-venules
+  statement: >-
+    In awake mice, hypoxic pockets lie closer to venules than to arterioles (28.1 um against 48.0
+    um on average).
+  source: fig. S10A to C; Results, Oxygen dynamics in the cerebral cortex, paragraph 5
+  quote: >-
+    Hypoxic pockets were closer to venules compared to arterioles with an average distance of
+    28.1 ± 0.7 μm and 48.0 ± 1.2 μm, respectively ( fig. S10 A – C ).
+  statistics:
+  - test: one-way repeated measures ANOVA, main effect of group
+    statistic: F(1, 3293) = 245.1
+    p: 0.0001
+    p_relation: "<"
+    n: 1651 pockets from 8 mice
+  expected:
+  - quantity: mean distance to nearest venule
+    value: 28.1
+    tolerance: 2.81
+    unit: um
+  - quantity: mean distance to nearest arteriole
+    value: 48.0
+    tolerance: 4.8
+    unit: um
+  criterion: >-
+    Distance from each pocket's centroid to the nearest annotated vessel pixel (legend fig. S10B;
+    code OxygenDynamics_VascularAnalysis_IndividualEvents.m), vessels identified from white light
+    images. The paper's vessel annotations are manual PNGs not described as deposited; if the
+    dataset holds white light images, arterioles and venules are annotated anew (an assumption),
+    else the claim is blocked. The legend says awake mice, but Data S1 sheet figure S10C names
+    FB237 to FB239 and FB2316 to FB2320, the IDs of the KX group of Fig. 2. Open, which
+    recordings. Readings (a) awake recordings of those mice, if the dataset holds them; (b) their
+    KX recordings of Fig. 2. Reproduced when both means are within tolerance and the paired
+    comparison (RM ANOVA on pockets) gives p < 0.05 with venules closer.
+- id: figs11-low-hemoglobin-events
+  statement: >-
+    Intrinsic optical imaging in awake mice shows transient local areas of low total hemoglobin
+    with onset and offset like hypoxic pockets, 0.9 events per mm2 per s, lasting 16.5 s, covering
+    7344 um2, with [HbT] falling by 1.9.
+  source: fig. S11A to K; Results, Oxygen dynamics in the cerebral cortex, paragraph 6
+  quote: >-
+    On average 0.9 ± 0.01 events of low [HbT] were detected per mm 2 per second in IOSI
+    measurements which lasted 16.5 ± 0.4 seconds covering 7344 ± 402 μm 2 ( fig. S11G – J ).
+    During these events, [HbT] decreased by 1.9 ± 0.1 mmHg ( fig. S11K ).
+  expected:
+  - quantity: low-[HbT] events per mm2 per s
+    value: 0.9
+    tolerance: 0.09
+    unit: per mm2 per s
+  - quantity: event duration
+    value: 16.5
+    tolerance: 1.65
+    unit: s
+  - quantity: event size
+    value: 7344
+    tolerance: 734
+    unit: um2
+  - quantity: decrease of [HbT]
+    value: 1.9
+    tolerance: 0.19
+  criterion: >-
+    IOS analysis (Methods; code iOSDynamics_Master.m): raw 525 nm reflectance inverted and
+    normalized (dR/R), then the pocket detection of the header. [HbT] change by the weighted
+    Beer-Lambert coefficients of Turner et al. (2020), averaged over the event pixels, during the
+    event against the 20 s before. The unit is printed as mmHg, which cannot be a hemoglobin
+    concentration; the value is compared without its unit. Open, the Beer-Lambert coefficients,
+    which the paper does not print; the author takes them from Turner et al. 2020 (eLife
+    9:e62071) as an outside input. 3 mice. Reproduced when the first three means are within
+    tolerance; the [HbT] value is reported.
+- id: fig3d-hypercapnia-raises-po2
+  statement: >-
+    Breathing 10% CO2 under KX raises tissue pO2 (BLI) reversibly, to 118.4% of the level before.
+  source: Figure 3D; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    The elevation of CO 2 in the inhaled air increased tissue pO 2 reversibly to 118.4 ± 0.3%
+  statistics:
+  - about: before, during and after (Data S1, sheet Figure 3D)
+    test: linear mixed effects model, group effect
+    statistic: F(2, 5397) = 1695.4
+    p: 0.0001
+    p_relation: "<"
+    n: 1800 s per period from 6 mice
+  - about: before against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = -52.033
+    p: 0.0001
+    p_relation: "<"
+  - about: after against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = -48.655
+    p: 0.0001
+    p_relation: "<"
+  expected:
+  - quantity: increase of BLI during hypercapnia over before
+    value: 18.4
+    tolerance: 1.84
+    unit: "%"
+  criterion: >-
+    Whole-field BLI normalized to the period before CO2 (Data S1 before mean 99.99). Windows of
+    5 min before, during and after (legend 3D right; 300 s x 6 mice = 1800 values). Open, where
+    the 5 min sit, as onset and offset times of the 10 min of CO2 come from the dataset. Readings
+    (a) the 5 min before onset, the last 5 min of CO2, the 5 min after offset; (b) the same with
+    the first 5 min of CO2. LME on per-second values with mouse as random effect, Tukey post hocs.
+    The tolerance is on the increase, since the level is relative to 100. Reproduced when the
+    increase is within tolerance and both post hocs against hypercapnia give p < 0.05, under one
+    reading.
+- id: fig3e-hypercapnia-fewer-pockets
+  statement: >-
+    Hypercapnia reversibly reduces the number of hypoxic pockets per mm2 per s from 3.9 to 2.3, a
+    41% reduction, which returns to 4.7 after CO2.
+  source: Figure 3B to E; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    a sharp decrease in the number of hypoxic pockets per mm 2 per second in a reversible manner
+    from 3.9 ± 0.1 to 2.3 ± 0.1 and back to 4.7 ± 0.1, a reduction of 41% when CO 2 was lowered
+    ( Fig. 3B – E ).
+  statistics:
+  - about: before, during and after (Data S1, sheet Figure 3E)
+    test: linear mixed effects model, atmosphere effect
+    statistic: F(2, 3598) = 214.11
+    p: 0.0001
+    p_relation: "<"
+    n: 1800 s per period from 6 mice
+  - about: before against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 14.014
+    p: 0.0001
+    p_relation: "<"
+  - about: after against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 20.193
+    p: 0.0001
+    p_relation: "<"
+  depends_on:
+  - fig3d-hypercapnia-raises-po2
+  expected:
+  - quantity: pockets per mm2 per s before
+    value: 3.9
+    tolerance: 0.39
+    unit: per mm2 per s
+  - quantity: pockets per mm2 per s during hypercapnia
+    value: 2.3
+    tolerance: 0.23
+    unit: per mm2 per s
+  - quantity: pockets per mm2 per s after
+    value: 4.7
+    tolerance: 0.47
+    unit: per mm2 per s
+  - quantity: reduction during hypercapnia
+    value: 41
+    tolerance: 4.1
+    unit: "%"
+  criterion: >-
+    Pockets present per frame per mm2 (header, D1 to D8), in the windows of the reading that
+    matched in fig3d-hypercapnia-raises-po2, pooled over the 6 mice; LME and Tukey as there.
+    Reproduced when the four values are within tolerance and both post hocs give p < 0.05, under
+    one reading; partially reproduced when the direction and both post hocs hold but a value
+    falls outside its tolerance.
+- id: fig3f-hypercapnia-less-area
+  statement: >-
+    During hypercapnia the area covered by hypoxic pockets falls from 1.01% to 0.47%, a 53%
+    reduction.
+  source: Figure 3F; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    Area covered by hypoxic pockets changed by 0.54% from 1.01 ± 0.03% to 0.47 ± 0.02%, a
+    reduction of 53% ( Fig. 3F ).
+  depends_on:
+  - fig3d-hypercapnia-raises-po2
+  expected:
+  - quantity: area covered before
+    value: 1.01
+    tolerance: 0.1
+    unit: "%"
+  - quantity: area covered during hypercapnia
+    value: 0.47
+    tolerance: 0.047
+    unit: "%"
+  - quantity: reduction
+    value: 53
+    tolerance: 5.3
+    unit: "%"
+  criterion: >-
+    Per-frame area covered (header) in the windows of fig3d-hypercapnia-raises-po2. The statistics
+    in Data S1 sheet Figure 3F are identical to those of sheet Figure 3I (F = 0.1216, p = 0.8864)
+    and are not recorded as this panel's. The LME and Tukey post hocs as in
+    fig3e-hypercapnia-fewer-pockets are run and reported. Reproduced when the three values are
+    within tolerance.
+- id: fig3g-hypercapnia-amplitude
+  statement: >-
+    The decrease of pO2 within hypoxic pockets is about 4 percentage points smaller during
+    hypercapnia and stays small after it.
+  source: Figure 3G; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    pO 2 (ΔB/B) decrease within hypoxic pockets during hypercapnia was reduced by 4% and stayed
+    low after hypercapnia during the time of recording ( Fig. 3G ).
+  statistics:
+  - about: before, during and after (Data S1, sheet Figure 3G)
+    test: linear mixed effects model, atmosphere effect
+    statistic: F(1, 14) = 5.52
+    p: 0.0171
+    n: 183, 59 and 181 pockets from 6 mice
+  - about: before against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 2.197
+    p: 0.1065
+  - about: after against before
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = -3.122
+    p: 0.0193
+  depends_on:
+  - fig3d-hypercapnia-raises-po2
+  expected:
+  - quantity: reduction of pocket amplitude during hypercapnia
+    value: 4
+    tolerance: 0.4
+    unit: percentage points
+  criterion: >-
+    Amplitude per D6, pockets grouped by the window in which they start. Data S1 gives 12.1%
+    before, 8.2% during, 8.4% after. Reproduced when the before-minus-during difference is within
+    tolerance and the after value is below the before value. The paper's own post hoc for before
+    against during is not significant (p = 0.1065); the same LME is run and reported.
+- id: fig3h-hypercapnia-shorter
+  statement: Hypoxic pockets are 17 s shorter during hypercapnia and recover their duration after it.
+  source: Figure 3H; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    Furthermore, the duration of hypoxic pockets was reduced by 17 seconds as well as their spatial
+    expansion by 65% ( Fig. 3H – I ). After hypercapnia duration and size recovered ( Fig. 3H – I ).
+  statistics:
+  - about: before, during and after (Data S1, sheet Figure 3H)
+    test: linear mixed effects model, atmosphere effect
+    statistic: F(1, 14) = 0.5244
+    p: 0.6031
+    n: 183 and 59 pockets before and during, 6 mice
+  - about: before against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 0.356
+    p: 0.933
+  depends_on:
+  - fig3d-hypercapnia-raises-po2
+  expected:
+  - quantity: shortening of pockets during hypercapnia
+    value: 17
+    tolerance: 1.7
+    unit: s
+  criterion: >-
+    Duration per D7; Data S1 means 51.83 s before and 34.80 s during. Reproduced when the
+    before-minus-during difference is within tolerance and the after mean is within 10% of the
+    before mean. The paper's LME finds no effect (p = 0.60); the same model is run and reported.
+- id: fig3i-hypercapnia-smaller
+  statement: Hypoxic pockets are 65% smaller during hypercapnia and recover their size after it.
+  source: Figure 3I; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    Furthermore, the duration of hypoxic pockets was reduced by 17 seconds as well as their spatial
+    expansion by 65% ( Fig. 3H – I ).
+  statistics:
+  - about: before, during and after (Data S1, sheet Figure 3I)
+    test: linear mixed effects model, group effect
+    statistic: F(2, 14) = 0.121578
+    p: 0.8864
+    n: 6 mice
+  - about: before against hypercapnia
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 0.493
+    p: 0.876
+  depends_on:
+  - fig3d-hypercapnia-raises-po2
+  expected:
+  - quantity: reduction of pocket size during hypercapnia
+    value: 65
+    tolerance: 6.5
+    unit: "%"
+  criterion: >-
+    Size per the code (header); Data S1 means 3771 um2 before and 1304 um2 during. Reproduced when
+    the relative reduction is within tolerance and the after mean is within 10% of the before
+    mean. The paper's LME finds no effect (p = 0.89); the same model is run and reported.
+- id: figs12-ph-falls-in-hypercapnia
+  statement: >-
+    Five minutes of 10% CO2 lowers extracellular pHuji fluorescence by 6.4%, reversibly, so the
+    rise of BLI in hypercapnia is not a pH artifact.
+  source: fig. S12A and B; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 1
+  quote: >-
+    A five-minute period of 10% CO 2 decreased pHuji intensity by 6.4% in a reversible manner
+    ( fig. S12A – B ).
+  expected:
+  - quantity: decrease of pHuji dF/F during hypercapnia
+    value: 6.4
+    tolerance: 0.64
+    unit: "%"
+  criterion: >-
+    dF/F as in figs4-ph-unchanged-by-o2, 3 mice (Data S1 sheet figure S12B, m3 to m5). The legend
+    says KX, the Methods say awake ("For pH measurements under Hypercapnia, mice were recorded
+    awake"); the dataset's records decide. Open, the windows. Readings (a) the mean of the last
+    60 s of CO2 against the 60 s before onset; (b) the minimum during CO2 against the same
+    baseline. Reproduced when the mean over mice is within tolerance and the value after CO2 is
+    within 2 percentage points of baseline, under one reading. The photometry data may not be in
+    the dataset.
+- id: figs13c-isoflurane-fewer-pockets
+  statement: >-
+    Isoflurane anesthesia reduces the number of hypoxic pockets per mm2 per s from 6.2 awake to
+    1.9, a 69% reduction.
+  source: fig. S13C; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 2
+  quote: >-
+    During isoflurane anesthesia the number of hypoxic pockets per second was effectively
+    decreased from 6.2 ± 0.01 to 1.9 ± 0.03, a reduction of 69% ( fig. S13C ).
+  statistics:
+  - about: awake against isoflurane (Data S1, sheet figure S13C)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F(1, 7200) = 1713.5683
+    p: 0.0001
+    p_relation: "<"
+    n: 4200 s per state from 7 mice
+  expected:
+  - quantity: pockets per mm2 per s awake
+    value: 6.2
+    tolerance: 0.62
+    unit: per mm2 per s
+  - quantity: pockets per mm2 per s under isoflurane
+    value: 1.9
+    tolerance: 0.19
+    unit: per mm2 per s
+  - quantity: reduction
+    value: 69
+    tolerance: 6.9
+    unit: "%"
+  criterion: >-
+    Ten minutes awake then ten under isoflurane per mouse (legend S13A), per-frame counts per mm2
+    (header). The text says "per second", the legend and Data S1 "per mm2 per second". Reproduced
+    when the three values are within tolerance and the comparison gives p < 0.05.
+- id: figs13d-isoflurane-less-area
+  statement: Isoflurane reduces the area covered by hypoxic pockets by 0.83 percentage points.
+  source: fig. S13D; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 2
+  quote: >-
+    The area covered by hypoxic pockets was reduced by 0.83%, a decrease of 13% ( fig. S13 D ).
+  statistics:
+  - about: awake against isoflurane (Data S1, sheet figure S13D)
+    test: one-way repeated measures ANOVA
+    statistic: F = 1314.11
+    p: 0.0001
+    p_relation: "<"
+    n: 7 mice
+  depends_on:
+  - figs13c-isoflurane-fewer-pockets
+  expected:
+  - quantity: reduction of area covered
+    value: 0.83
+    tolerance: 0.083
+    unit: percentage points
+  - quantity: relative reduction of area covered
+    value: 13
+    tolerance: 1.3
+    unit: "%"
+  criterion: >-
+    Per-frame area covered (header). The two printed numbers cannot both hold with Data S1's means
+    (1.134% awake, 0.299% isoflurane, a 0.835-point and 74% decrease). Reproduced when both values
+    are within tolerance; partially reproduced when one is; the relative decrease is reported.
+- id: figs13e-isoflurane-amplitude
+  statement: The pO2 decrease within hypoxic pockets is 21 percentage points smaller under isoflurane than awake.
+  source: fig. S13E; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 2
+  quote: >-
+    The pO 2 (ΔB/B) decrease within hypoxic pockets was 21% less in isoflurane compared to awake
+    mice
+  statistics:
+  - about: awake against isoflurane (Data S1, sheet figure S13E)
+    test: one-way repeated measures ANOVA
+    statistic: F(1, 12) = 4.7417
+    p: 0.049
+    n: 1189 and 648 pockets from 7 mice
+  depends_on:
+  - figs13c-isoflurane-fewer-pockets
+  expected:
+  - quantity: reduction of pocket amplitude
+    value: 21
+    tolerance: 2.1
+    unit: percentage points
+  criterion: >-
+    Amplitude per D6. Data S1 gives 33.8% awake and 12.8% under isoflurane, so "21% less" is read
+    as percentage points; a relative reading (21% of the awake value) is shown as well. Reproduced
+    when the difference is within tolerance, under one of the two readings, and an LME with mouse
+    as random effect gives p < 0.05.
+- id: figs13f-isoflurane-shorter
+  statement: Hypoxic pockets are 15 s shorter under isoflurane than awake.
+  source: fig. S13F; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 2
+  quote: and duration decreased by 15 seconds ( fig. S13E – F ).
+  statistics:
+  - about: awake against isoflurane (Data S1, sheet figure S13F)
+    test: one-way repeated measures ANOVA
+    statistic: F(1, 12) = 1.3975
+    p: 0.26
+    n: 1189 and 648 pockets from 7 mice
+  depends_on:
+  - figs13c-isoflurane-fewer-pockets
+  expected:
+  - quantity: shortening of pockets
+    value: 15
+    tolerance: 1.5
+    unit: s
+  criterion: >-
+    Duration per D7; Data S1 means 43.97 s and 28.96 s. Reproduced when the difference is within
+    tolerance. The paper's test is not significant (p = 0.26); the same test is run and reported.
+- id: figs13g-isoflurane-smaller
+  statement: Hypoxic pockets are 13% smaller under isoflurane than awake.
+  source: fig. S13G; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 2
+  quote: The size of hypoxic pockets was reduced by 13% ( fig. S13 G ).
+  statistics:
+  - about: awake against isoflurane (Data S1, sheet figure S13G)
+    test: one-way repeated measures ANOVA
+    statistic: F(1, 12) = 0.8289
+    p: 0.3805
+    n: 279 and 120 values from 7 mice
+  depends_on:
+  - figs13c-isoflurane-fewer-pockets
+  expected:
+  - quantity: reduction of pocket size
+    value: 13
+    tolerance: 1.3
+    unit: "%"
+  criterion: >-
+    Size per the code. Data S1 means are 3687 and 3689 um2 (no change), which disagrees with the
+    13% of the text. Reproduced when the relative reduction is within tolerance; the paper's test
+    (p = 0.38) is run and reported.
+- id: figs14d-hyperoxia-raises-po2
+  statement: Raising inhaled O2 from 20% to 30% under KX raises BLI by 55%, more than hypercapnia does.
+  source: fig. S14D; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 3
+  quote: >-
+    This led to a 55% increase in ΔpO2 during hyperoxia which is substantially higher than
+    measured under hypercapnia ( fig. S14D ).
+  statistics:
+  - test: one-way repeated measures ANOVA, main effect of group
+    statistic: F(1, 2999) = 9529.9
+    p: 0.0001
+    p_relation: "<"
+    n: 3000 s per condition from 5 mice
+  depends_on:
+  - fig3d-hypercapnia-raises-po2
+  expected:
+  - quantity: increase of BLI in hyperoxia
+    value: 55
+    tolerance: 5.5
+    unit: "%"
+  criterion: >-
+    Whole-field BLI normalized to the first 600 s at 20% O2 (legend), compared with the 600 s at
+    30%. Data S1 sheet figure S14D gives means of 111.3 (20%) and 166.3 (30%), so the 55% is a
+    difference in points of normalized BLI; the relative increase there is 49%. Readings (a) the
+    difference in points of normalized BLI (Data S1); (b) the relative increase over the 20%
+    level. Reproduced when the increase is within tolerance under one reading and exceeds the
+    hypercapnia increase of fig3d-hypercapnia-raises-po2.
+- id: figs14e-hyperoxia-few-fewer
+  statement: >-
+    Hyperoxia lowers the number of hypoxic pockets only by 11% (3.5 to 3.1 per mm2 per s), far
+    less than isoflurane (69%) or hypercapnia (41%), so vasodilation controls pockets more than
+    blood oxygenation.
+  source: fig. S14E; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 3
+  quote: >-
+    During hyperoxia the number of hypoxic pockets per second dropped from 3.5 ± 0.0.04 to 3.1 ±
+    0.03, a decrease of 11% ( fig. S14E ), which is far less compared to the isoflurane and
+    hypercapnia conditions
+  statistics:
+  - test: one-way repeated measures ANOVA, main effect of group
+    statistic: F(1, 2999) = 31823.44
+    p: 0.0001
+    p_relation: "<"
+    n: 3000 s per condition from 5 mice
+  depends_on:
+  - fig3e-hypercapnia-fewer-pockets
+  - figs13c-isoflurane-fewer-pockets
+  expected:
+  - quantity: pockets per mm2 per s at 20% O2
+    value: 3.5
+    tolerance: 0.35
+    unit: per mm2 per s
+  - quantity: pockets per mm2 per s at 30% O2
+    value: 3.1
+    tolerance: 0.31
+    unit: per mm2 per s
+  - quantity: reduction
+    value: 11
+    tolerance: 1.1
+    unit: "%"
+  criterion: >-
+    Per-frame counts per mm2 (header) over the 10 min at each level. Reproduced when the three
+    values are within tolerance, the comparison gives p < 0.05, and the reduction is smaller than
+    those reproduced for hypercapnia and isoflurane.
+- id: figs14f-hyperoxia-amplitude
+  statement: The pO2 decrease within hypoxic pockets is 15.9 percentage points smaller in hyperoxia.
+  source: fig. S14F; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 3
+  quote: >-
+    During hyperoxia pO 2 (ΔB/B) in hypoxic pockets decreased 15.9% less compared to normoxia
+    ( fig. S14F )
+  statistics:
+  - about: normoxia against hyperoxia (Data S1, sheet figure S14F)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F(1, 1676) = 694.438
+    p: 0.0001
+    p_relation: "<"
+    n: 970 and 714 values from 5 mice
+  depends_on:
+  - figs14e-hyperoxia-few-fewer
+  expected:
+  - quantity: reduction of pocket amplitude
+    value: 15.9
+    tolerance: 1.59
+    unit: percentage points
+  criterion: >-
+    Amplitude per D6; Data S1 means 32.77% and 16.86%. Reproduced when the difference is within
+    tolerance and the comparison gives p < 0.05.
+- id: figs14g-hyperoxia-shorter
+  statement: Hypoxic pockets are 13 s shorter in hyperoxia (41.5 s against 28.5 s).
+  source: fig. S14G; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 3
+  quote: >-
+    Furthermore, the duration of hypoxic pockets was reduced by 13 s (41.5 ± 1 vs 28.5 ± 1)
+  statistics:
+  - about: normoxia against hyperoxia (Data S1, sheet figure S14G)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F(1, 1676) = 123.288
+    p: 0.0001
+    p_relation: "<"
+    n: 232 and 161 pockets from 5 mice
+  depends_on:
+  - figs14e-hyperoxia-few-fewer
+  expected:
+  - quantity: pocket duration at 20% O2
+    value: 41.5
+    tolerance: 4.15
+    unit: s
+  - quantity: pocket duration at 30% O2
+    value: 28.5
+    tolerance: 2.85
+    unit: s
+  criterion: Duration per D7. Reproduced when both means are within tolerance and the comparison gives p < 0.05.
+- id: figs14h-hyperoxia-larger
+  statement: Hypoxic pockets are slightly larger, by 13%, in hyperoxia.
+  source: fig. S14H; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 3
+  quote: and their size increased slightly by 13% ( fig. S14G – H ).
+  statistics:
+  - about: normoxia against hyperoxia (Data S1, sheet figure S14H)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F(1, 1676) = 8.7514
+    p: 0.0031
+    n: 232 and 161 pockets from 5 mice
+  depends_on:
+  - figs14e-hyperoxia-few-fewer
+  expected:
+  - quantity: increase of pocket size
+    value: 13
+    tolerance: 1.3
+    unit: "%"
+  criterion: >-
+    Size per the code; Data S1 means 15421 and 17183 um2 (an 11.4% increase). Reproduced when the
+    increase is within tolerance and the comparison gives p < 0.05.
+- id: fig3n-microspheres-fewer-pockets
+  statement: >-
+    After intravascular injection of 4 um microspheres, mice under KX have fewer hypoxic pockets
+    per mm2 per frame than control KX mice (5.9 against 8.2).
+  source: Figure 3N; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 4
+  quote: >-
+    Following injection of microspheres, the number of hypoxic pockets decreased from 8.2 ± 0.07
+    to 5.9 ± 0.06 ( Fig. 3N ).
+  statistics:
+  - about: control against microspheres (Data S1, sheet Figure 3N)
+    test: linear mixed effects model, group effect
+    statistic: F(1, 3612) = 2043.53
+    p: 0.0001
+    p_relation: "<"
+    n: 2709 and 1505 s from 9 control and 5 microsphere mice
+  depends_on:
+  - fig2jk-density-and-coverage
+  expected:
+  - quantity: pockets per mm2 per frame, control
+    value: 8.2
+    tolerance: 0.82
+    unit: per mm2
+  - quantity: pockets per mm2 per frame, microspheres
+    value: 5.9
+    tolerance: 0.59
+    unit: per mm2
+  criterion: >-
+    Between groups: the control group is the 9 KX mice of Fig. 2, the microsphere group 5 other
+    mice injected before imaging. Per-frame counts per mm2 (header). Reproduced when both means
+    are within tolerance and the LME gives p < 0.05.
+- id: fig3o-microspheres-more-area
+  statement: >-
+    After microsphere injection the area covered by hypoxic pockets rises from 2.4% to 5.9%, an
+    increase of 146%.
+  source: Figure 3O; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 4
+  quote: >-
+    In contrast, the total area covered by hypoxic pockets per second increased from 2.4 to 5.9%,
+    an increase of 146% ( Fig. 3O ).
+  depends_on:
+  - fig3n-microspheres-fewer-pockets
+  expected:
+  - quantity: area covered, control
+    value: 2.4
+    tolerance: 0.24
+    unit: "%"
+  - quantity: area covered, microspheres
+    value: 5.9
+    tolerance: 0.59
+    unit: "%"
+  - quantity: increase
+    value: 146
+    tolerance: 14.6
+    unit: "%"
+  criterion: >-
+    Per-frame area covered (header). The group effect in Data S1 sheet Figure 3O repeats that of
+    Figure 3N (F = 2043.53), so it is not recorded; an LME is run and reported. Reproduced when
+    the three values are within tolerance.
+- id: fig3p-microspheres-amplitude-unchanged
+  statement: The pO2 decrease within hypoxic pockets changes only marginally after microsphere injection.
+  source: Figure 3P; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 4
+  quote: While pO 2 (ΔB/B) only marginally changed ( Fig. 3P )
+  statistics:
+  - about: control against microspheres (Data S1, sheet Figure 3P)
+    test: linear mixed effects model, group effect
+    statistic: F(1, 12) = 0.0093
+    p: 0.9248
+    n: 1855 and 557 pockets from 9 and 5 mice
+  depends_on:
+  - fig3n-microspheres-fewer-pockets
+  criterion: >-
+    A claim of absence, judged on the paper's test, an LME of pocket amplitude (D6) on group with
+    mouse as random effect, at p < 0.05. Reproduced when p >= 0.05; Data S1 means 27.24% and
+    27.88%, and the difference found, are reported.
+- id: fig3-microspheres-shorter
+  statement: Microsphere-induced hypoxic pockets are 11 s shorter than in controls.
+  source: >-
+    Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 4,
+    citing Fig. 3Q; the legend names 3R as duration, and Data S1 sheet Figure 3R holds durations
+  quote: the duration of microsphere-induced hypoxic pockets was 11 seconds shorter ( Fig. 3Q ).
+  statistics:
+  - about: control against microspheres (Data S1, sheet Figure 3R)
+    test: linear mixed effects model, group effect
+    statistic: F(1, 12) = 2.1369
+    p: 0.1695
+    n: 1855 and 557 pockets from 9 and 5 mice
+  depends_on:
+  - fig3n-microspheres-fewer-pockets
+  expected:
+  - quantity: shortening of pockets
+    value: 11
+    tolerance: 1.1
+    unit: s
+  criterion: >-
+    Duration per D7; Data S1 means 48.2 s and 37.24 s. Reproduced when the difference is within
+    tolerance. The paper's LME finds no effect (p = 0.17); the same model is run and reported.
+- id: fig3-microspheres-larger
+  statement: Microsphere-induced hypoxic pockets are 445% larger than in controls.
+  source: >-
+    Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 4,
+    citing Fig. 3R; the legend names 3Q as size, and Data S1 sheet Figure 3Q holds sizes
+  quote: Microsphere-induced hypoxic pockets were 445% larger than in the control group ( Fig. 3R ).
+  statistics:
+  - about: control against microspheres (Data S1, sheet Figure 3Q)
+    test: linear mixed effects model, group effect
+    statistic: F(1, 12) = 463.86
+    p: 0.0001
+    p_relation: "<"
+    n: 1855 and 557 pockets from 9 and 5 mice
+  depends_on:
+  - fig3n-microspheres-fewer-pockets
+  expected:
+  - quantity: increase of pocket size
+    value: 445
+    tolerance: 44.5
+    unit: "%"
+  criterion: >-
+    Size per the code; Data S1 means 1823 and 9942 um2. Reproduced when the relative increase is
+    within tolerance and the LME gives p < 0.05.
+- id: fig3tx-microsphere-triggers-dip
+  statement: >-
+    The arrival of a microsphere in a capillary is quickly followed by a local decrease in pO2
+    with the time course of a spontaneous hypoxic pocket; BLI and microsphere fluorescence are
+    anticorrelated at those sites.
+  source: Figure 3S to X; Results, Hypoxic pockets are manipulated by vasodilation and capillary stalling, paragraph 4
+  quote: >-
+    it was clear that influx of a microsphere quickly triggered a local decrease in pO 2 with a
+    similar temporal dynamic as the spontaneously occurring hypoxic pockets.
+  expected:
+  - quantity: BLI change during stalls (Data S1, sheet Figure 3U)
+    value: -13.58
+    tolerance: 1.36
+    unit: "%"
+  - quantity: Fisher z of BLI and microsphere correlation (Data S1, sheet Figure 3V)
+    value: -0.2785
+    tolerance: 0.028
+  - quantity: stall duration (Data S1, sheet Figure 3X)
+    value: 42.21
+    tolerance: 4.22
+    unit: s
+  criterion: >-
+    The paper does not say how stall events were found, how their ROI was drawn, or what the
+    offset (Fig. 3W, Data S1 mean 12.48 s) is measured between, and no code for it is published.
+    The 261 events of Data S1 come from the 5 microsphere mice. Pearson r between the BLI trace
+    and the microsphere fluorescence trace of each event ROI, Fisher z (Methods, Eq. 7). Open,
+    event detection. Readings (a) a microsphere event is a fluorescent spot present in at least 3
+    consecutive frames, ROI a 21 x 21 pixel square around it, window from 20 s before arrival to
+    20 s after departure; (b) the hypoxic pocket ROIs of the header that overlap a fluorescent
+    spot. BLI change against the 20 s before arrival. Reproduced when, under one reading, the
+    mean BLI change is negative and within tolerance and the mean z is negative and within
+    tolerance; partially reproduced when both are negative but outside tolerance.
+- id: fig4d-awake-fewer-than-kx
+  statement: Awake, quietly resting mice have 17% fewer hypoxic pockets per frame than KX-anesthetized mice.
+  source: Figure 4B, D and F; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    The number of hypoxic pockets in behaving mice was reduced by 17% compared to KX-anesthetized
+    mice ( Fig. 4B – D – F ).
+  statistics:
+  - about: KX, wake and mobile (Data S1, sheet Figure 4 D and F)
+    test: linear mixed effects model, group effect
+    statistic: F(2, 29400) = 2571.69
+    p: 0.0001
+    p_relation: "<"
+    n: 9 KX, 11 wake and 10 mobile mice
+  - about: KX against wake
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 26.366
+    p: 0.0001
+    p_relation: "<"
+  depends_on:
+  - fig2jk-density-and-coverage
+  expected:
+  - quantity: reduction awake against KX
+    value: 17
+    tolerance: 1.7
+    unit: "%"
+  criterion: >-
+    Between groups of different mice: the 9 KX mice of Fig. 2 against 11 awake mice in a MAG-1
+    holder, whole recordings, per-frame counts per mm2 (header), pooled (Data S1 means 8.123 and
+    6.71). Reproduced when the reduction is within tolerance and the Tukey post hoc gives
+    p < 0.05.
+- id: fig4h-awake-shorter-than-kx
+  statement: Hypoxic pockets last 8 s shorter in awake mice than under KX, with unchanged amplitude.
+  source: Figure 4H and I; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    Hypoxic pockets lasted on average 8 s shorter in awake mice, whereas the amplitude was
+    unaffected ( Fig. 4 H – I ).
+  statistics:
+  - about: duration, KX against wake (Data S1, sheet Figure 4 H)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = -2.082
+    p: 0.1125
+  - about: amplitude, KX against wake (Data S1, sheet Figure 4 I)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 0.939
+    p: 0.621
+  depends_on:
+  - fig4d-awake-fewer-than-kx
+  expected:
+  - quantity: shortening awake against KX
+    value: 8
+    tolerance: 0.8
+    unit: s
+  criterion: >-
+    Duration per D7 (Data S1 means 48.24 s KX, 40.32 s wake), amplitude per D6. The amplitude part
+    is a claim of absence judged on the paper's test, the Tukey post hoc of an LME on pocket
+    amplitude with mouse as random effect, at p < 0.05. Reproduced when the shortening is within
+    tolerance and the amplitude post hoc gives p >= 0.05. The duration post hoc (p = 0.11 in the
+    paper) is run and reported.
+- id: fig4j-awake-larger-than-kx
+  statement: Hypoxic pockets are 41% larger in awake mice than under KX.
+  source: Figure 4J; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: Yet, the pockets increased in surface area by 41% ( Fig. 4J ).
+  statistics:
+  - about: KX against wake (Data S1, sheet Figure 4 J)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 2.364
+    p: 0.0638
+  - about: KX, wake and mobile
+    test: linear mixed effects model, group effect
+    statistic: F(2, 27) = 3.25399
+    p: 0.0542
+  depends_on:
+  - fig4d-awake-fewer-than-kx
+  expected:
+  - quantity: increase of pocket size awake against KX
+    value: 41
+    tolerance: 4.1
+    unit: "%"
+  criterion: >-
+    Size per the code; Data S1 means 1802 and 2543 um2. Reproduced when the increase is within
+    tolerance. The paper's post hoc is not significant (p = 0.064); the same test is run and
+    reported.
+- id: fig4dg-running-fewer-and-less-area
+  statement: >-
+    Mice running on a sphere have 35% fewer hypoxic pockets than awake immobile mice (4.3 against
+    6.7 per mm2 per frame), and 33% less area covered at any time.
+  source: Figure 4D to G; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    Compared to immobilized wake mice, number of hypoxic pockets was reduced by 35%, from 6.7 ±
+    0.05 to 4.3 ± 0.03, and percentage of area covered by hypoxia at any given time was reduced
+    by 33% ( Fig. 4D – G ).
+  statistics:
+  - about: count, wake against mobile (Data S1, sheet Figure 4 D and F)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = -43.287
+    p: 0.0001
+    p_relation: "<"
+    n: 11 wake and 10 mobile mice
+  - about: area covered, KX, wake and mobile (Data S1, sheet Figure 4 E and G)
+    test: linear mixed effects model, group effect
+    statistic: F(2, 16200) = 1338.4308
+    p: 0.0001
+    p_relation: "<"
+  - about: area covered, mobile against wake
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 51.706
+    p: 0.0001
+    p_relation: "<"
+  depends_on:
+  - fig4d-awake-fewer-than-kx
+  expected:
+  - quantity: pockets per mm2 per frame, wake
+    value: 6.7
+    tolerance: 0.67
+    unit: per mm2
+  - quantity: pockets per mm2 per frame, mobile
+    value: 4.3
+    tolerance: 0.43
+    unit: per mm2
+  - quantity: reduction of count, mobile against wake
+    value: 35
+    tolerance: 3.5
+    unit: "%"
+  - quantity: reduction of area covered, mobile against wake
+    value: 33
+    tolerance: 3.3
+    unit: "%"
+  criterion: >-
+    Between groups: 11 immobile awake mice against the running mice (10 by the legend), whole
+    recordings, per-frame values (header). The paper does not separate running from resting
+    epochs within the mobile recordings; the whole recording is used, as in Data S1. Reproduced
+    when the four values are within tolerance and both Tukey post hocs give p < 0.05.
+- id: fig4h-running-shorter
+  statement: Hypoxic pockets are 7 s shorter in running mice than in immobile awake mice.
+  source: Figure 4H; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: On average, hypoxic pockets were 7 s shorter in mice who can freely run ( Fig. 4H ).
+  statistics:
+  - about: mobile against wake (Data S1, sheet Figure 4 H)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 0.882
+    p: 0.6559
+  - about: KX, wake and mobile
+    test: linear mixed effects model, group effect
+    statistic: F(2, 27) = 4.34858
+    p: 0.0231
+  depends_on:
+  - fig4dg-running-fewer-and-less-area
+  expected:
+  - quantity: shortening, mobile against wake
+    value: 7
+    tolerance: 0.7
+    unit: s
+  criterion: >-
+    Duration per D7; Data S1 means 40.32 s and 33.97 s. Reproduced when the difference is within
+    tolerance. The paper's post hoc is not significant (p = 0.66); it is run and reported.
+- id: fig4i-running-lower-amplitude
+  statement: The amplitude of hypoxic pockets is dampened by 10.4% in running mice compared with immobile mice.
+  source: Figure 4I; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    Further, the amplitude of hypoxic pockets was dampened by 10.4% compared to immobilized mice
+    ( Fig. 4I ).
+  statistics:
+  - about: mobile against wake (Data S1, sheet Figure 4 I)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = -1.705
+    p: 0.2218
+  - about: KX, wake and mobile
+    test: linear mixed effects model, group effect
+    statistic: F(2, 27) = 3.35566
+    p: 0.0489
+  depends_on:
+  - fig4dg-running-fewer-and-less-area
+  expected:
+  - quantity: reduction of amplitude, mobile against wake
+    value: 10.4
+    tolerance: 1.04
+  criterion: >-
+    Amplitude per D6. Data S1 means are 27.67% (wake) and 15.97% (mobile), an 11.7-point or 42%
+    reduction, neither 10.4. Readings (a) percentage points; (b) percent of the wake value.
+    Reproduced when one reading is within tolerance; both are reported with the paper's post hoc
+    (p = 0.22).
+- id: fig4j-running-smaller
+  statement: Hypoxic pockets are 26% smaller in running mice than in immobile awake mice.
+  source: Figure 4J; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    The spatial coverage of the hypoxic pockets was further reduced by 26% in running mice
+    compared with immobile ( Fig. 4J )
+  statistics:
+  - about: mobile against wake (Data S1, sheet Figure 4 J)
+    test: Tukey post hoc on estimated marginal means
+    statistic: t = 1.945
+    p: 0.1458
+  depends_on:
+  - fig4dg-running-fewer-and-less-area
+  expected:
+  - quantity: reduction of pocket size, mobile against wake
+    value: 26
+    tolerance: 2.6
+    unit: "%"
+  criterion: >-
+    Size per the code. Data S1 means are 2543 and 2233 um2, a 12% reduction, which disagrees with
+    the 26% of the text. Reproduced when the reduction is within tolerance; the paper's post hoc
+    (p = 0.15) is run and reported.
+- id: fig4k-recurrence-unchanged
+  statement: The recurrence of hypoxic pockets at the same regions does not differ between KX, immobile and running mice.
+  source: Figure 4K; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    while the number of ROIs of hypoxic pockets did not differ between KX-anesthetized, mobile,
+    and immobile mice ( Fig. 4K ).
+  statistics:
+  - about: KX, wake and mobile (Data S1, sheet Figure 4 K)
+    test: linear mixed effects model, group effect
+    statistic: F(2, 27) = 1.6476
+    p: 0.2113
+    n: 659, 794 and 783 ROIs
+  depends_on:
+  - fig2qrs-recurring-regions
+  - fig4d-awake-fewer-than-kx
+  criterion: >-
+    A claim of absence, judged on the paper's test, an LME on group with mouse as random effect
+    and Tukey post hocs, at p < 0.05. The text says "number of ROIs"; the legend says "number of
+    hypoxic pockets sharing the same region per second" and Data S1 holds pockets per ROI per
+    minute (KX mean 0.1505, as Fig. 2S). Readings (a) pockets per ROI per minute (Data S1); (b)
+    ROIs per recording (text). Reproduced when the group effect has p >= 0.05 under reading (a),
+    the one the paper's test used; reading (b) is shown with the effect size.
+- id: fig4m-burden-lower-when-running
+  statement: >-
+    The hypoxic burden (duration x amplitude x area, summed over pockets per minute) is 52% lower
+    in running mice than in quiet wakefulness.
+  source: Figure 4L and M; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    Compared to quiet wakefulness, the analysis showed that the hypoxic burden is reduced by 52%
+    in running mice ( Fig. 4M ).
+  statistics:
+  - about: wake against mobile (Data S1, sheet Figure 4 M)
+    test: unpaired t test
+    p: 0.1971
+    n: 11 wake and 10 mobile mice by the legend
+  - about: KX against mobile
+    test: unpaired t test
+    p: 0.004
+  - about: KX against wake
+    test: unpaired t test
+    p: 0.5555
+  depends_on:
+  - fig4dg-running-fewer-and-less-area
+  expected:
+  - quantity: reduction of hypoxic burden, mobile against wake
+    value: 52
+    tolerance: 5.2
+    unit: "%"
+  criterion: >-
+    Per pocket xi = duration (s) x amplitude (fraction) x area (um2) (Methods, Eq. 5); per
+    recording Xi = sum of xi times kappa over the recording length in minutes (Eq. 6), kappa =
+    1000 / FOV edge in um (Eq. 4); mean over mice per group (Data S1 means 277267 wake and 132235
+    mobile). Duration per D7, amplitude per D6. Reproduced when the relative reduction of the
+    group means is within tolerance under one reading. The paper's own t test for wake against
+    mobile is not significant (p = 0.197); it is run and reported, and the claim does not require
+    significance.
+- id: figs15-whisker-stimulation-fewer-pockets
+  statement: >-
+    Under KX, 30 s trains of whisker stimulation reduce the number of hypoxic pockets by 35%
+    relative to the 10 s before stimulation.
+  source: fig. S15A to H; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: The stimulation resulted in a decrease in the number of hypoxic pockets by 35% ( fig. S15B – H ).
+  statistics:
+  - about: relative count at 20 to 29 s against -10 to -1 s (Data S1, sheet figure S15H)
+    test: paired t test, two-tailed
+    statistic: t(5) = 3.693
+    p: 0.0141
+    n: 6 mice
+  - about: relative count at 10 to 19 s against -10 to -1 s
+    test: paired t test, two-tailed
+    statistic: t(5) = 3.386
+    p: 0.0196
+    n: 6 mice
+  - about: relative count at 0 to 9 s against -10 to -1 s
+    test: paired t test, two-tailed
+    statistic: t(5) = 1.869
+    p: 0.1205
+    n: 6 mice
+  expected:
+  - quantity: reduction of pocket count at 20 to 29 s after onset
+    value: 35
+    tolerance: 3.5
+    unit: "%"
+  criterion: >-
+    Ten 30 s trains (5 Hz, 50 ms, 20 psi) every 90 s (legend S15A). Per recording, pockets per mm2
+    per frame (header) averaged in 10 s bins from 10 s before to 59 s after each onset, averaged
+    over trains, normalized to the -10 to -1 s bin (legend S15H). The 35% matches the 20 to 29 s
+    bin of Data S1 (mean difference -34.92); the text does not name the bin. Readings (a) the 20
+    to 29 s bin; (b) the largest reduction over the bins in the 30 s of stimulation. Reproduced
+    when the reduction is within tolerance and the paired t test against the -10 to -1 s bin
+    gives p < 0.05, under one reading.
+- id: figs15-stimulation-like-running
+  statement: >-
+    Hypoxic pockets in KX mice with whisker stimulation do not differ from those of running mice
+    in number, area covered, duration, amplitude or size.
+  source: fig. S15I to M; Results, Hypoxic pockets are reduced by wakefulness and further suppressed by locomotion, paragraph 1
+  quote: >-
+    Thus, functional hyperemia suppressed the occurrence of hypoxic pockets, whether initiated by
+    sensory stimulation in anesthetized mice or by active running in awake behaving mice
+    ( fig. S15 I – M ).
+  statistics:
+  - about: pockets per mm2 per s (Data S1, sheet figure S15I)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F = 0.08171
+    p: 0.7792
+  - about: area covered (sheet figure S15J)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F = 0.00817
+    p: 0.9292
+  - about: duration (sheet figure S15K)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F = 0.9276
+    p: 0.3518
+  - about: amplitude (sheet figure S15L)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F = 0.0072
+    p: 0.9335
+  - about: size (sheet figure S15M)
+    test: one-way repeated measures ANOVA, group effect
+    statistic: F = 4.061
+    p: 0.0635
+  depends_on:
+  - figs15-whisker-stimulation-fewer-pockets
+  - fig4dg-running-fewer-and-less-area
+  criterion: >-
+    A claim of absence, judged on the paper's tests at p < 0.05. Data S1 labels them repeated
+    measures ANOVA with df 1,1, though the groups are different mice; an LME with group fixed and
+    mouse random (the Methods' model for condition comparisons) is run as the test, the
+    printed test being unclear. Stimulated KX recordings (6 mice) against the mobile group (Data
+    S1 means 4.569 against 4.314 per mm2 per s; 0.963 against 0.936% area). Data S1 lists 1200
+    values per group for count and area; the mobile mean equals that of Fig. 4D over 12000 values,
+    so these are likely per-second means over mice, and the unit of the paper's test is open.
+    Reproduced when all five comparisons give p >= 0.05; the differences are reported.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Header, Fig. 4 data. The header said Data S1 sheet Figure 4 H lists 7 running mice; it lists 10 (ID23, ID25 and ID26 were missing), as the legend says.
+  - Header, whisker stimulation. Added that Data S1 names the fig. S15 mice FB2311 and FB2316 to FB2320, IDs also in the Fig. 2 KX group, so the author can find those recordings.
+  - figs4-ph-unchanged-by-o2. The criterion called the follow-up test open and offered a Dunnett reading; Data S1 sheet figure S4C names one-sample t tests per level with Benjamini-Hochberg correction. Its t and p (t = 9.09, p = 0.0119) imply 2 df, so the unit is the per-mouse mean of 3 mice, not the frames as the criterion said. Criterion rewritten.
+  - figs5-bli-matches-electrode-whisker. The normalization was called open with a divide-by-maximum reading; Data S1 sheet figure S5C says the traces were z-scored. The criterion said the test used the 8-repetition averages, which the df (2, 1176) do not support; the samples are now named open with two readings.
+  - figs8b-hypoxic-threshold. Added the F value (4.949, Data S1 sheet figure S8B) and the legend's r2 0.4 as an expected value. The criterion left open whether 20.6% came from the 10% O2 fit or the Fig. 1F fit; the Data S1 equation (Y = 1.156*X - 18.23) gives -20.5% at a 2 mmHg decrease and the Fig. 1F fit gives -0.3%, so the second reading is dropped.
+  - figs10-closer-to-venules. Data S1 sheet figure S10C names the IDs of the Fig. 2 KX group, while the legend says awake mice; added as an open detail with two readings.
+  - figs14d-hyperoxia-raises-po2. Data S1 means (111.3 and 166.3) make the 55% a difference in points of normalized BLI (relative increase 49%); the criterion now names both readings.
+  - fig3g-hypercapnia-amplitude, fig3h-hypercapnia-shorter. Added the df (1, 14) from Data S1 to the LME statistics.
+  - figs15-stimulation-like-running. Added that Data S1 gives 1200 values per group for count and area, likely per-second means over mice, so the unit of the paper's test is open.
+  - Checked every p-value the quote checker could not find against Data S1 (41 values); all match the named sheets.
+  - Open. figs4-ph-unchanged-by-o2 records the RM ANOVA main effect (significant) from the legend; the one-sample tests that carry the finding are described in the criterion and not entered as statistics.
+  - Open. Many pocket metrics in the text disagree with Data S1 (fig. S13D and G, Fig. 4I and J, fig. S14H, Fig. 2I); the claims keep the text's numbers and name the disagreement, and the manual curation step (header D5) cannot be repeated.
+  - Open. fig. S14D's statistic in the legend (F(1, 2999) = 9529.9) differs from the one in Data S1 (time effect F(1799, 6600) = 8.459); the legend's is kept.

@@ -1,0 +1,271 @@
+schema_version: 3
+id: joshi-2023-01
+datasets:
+- archive: dandi
+  id: "000410"
+  version: 0.260915.1202
+  doi: 10.48324/dandi.000410/0.260915.1202
+  relation: primary
+paper: doi:10.1038/s41586-023-05928-6
+date: 2026-12-09
+entry: joshi-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48215463140
+inputs:
+- what: EDFigure1.mat (the human-annotated fingersplay and mirror touchdown frames of the left
+    forelimb, the plant frames of the paper's algorithm and the frame rate) and
+    validate_plant_times.m, which computes the offsets; used for ed1-plant-validation, the claim
+    the claims file marks as data elsewhere.
+  source: doi:10.5281/zenodo.7615939
+outcomes:
+- claim: methods-epochs
+  outcome: not_reproduced
+  notebook: reproduce_joshi_2023.ipynb
+  output: claim:methods-epochs
+  measured:
+  - 68
+  - 11
+  - 20
+  - 11
+  - 18
+  - 8
+  notes: The files hold 68 W-track epochs (task table name wtrack) where the paper reports 61
+    (tolerance 6.1). Per rat, numbered as in the paper's code (Jaq, Roqui, Lotus, Monty, Peanut),
+    11 against 10, 20 against 17, 11 against 14, 18 against 12 and 8 against 8; rats 1 and 5 are
+    within tolerance, rats 2, 3 and 4 are not. The sorted counts (8, 11, 11, 18, 20) do not equal
+    the paper's (8, 10, 12, 14, 17) under any assignment of subjects to rats. Lotus (rat 3) is short
+    by three epochs and its session 03 is absent from the dandiset; Roqui and Monty have more
+    epochs than the paper used. Keeping epochs of at least 15 min gives 18 for Roqui and changes
+    nothing else; all W-track epochs have a 125 frames/s video series. The count of epochs passing
+    the decode criteria (expected 24, the seventh expected value, not measured) cannot be computed,
+    as the files hold no positions to decode or to compare with; this part is blocked by data
+    missing. The criterion's partial outcome needs the W-track counts to hold, and they do not.
+  deviations:
+  - The decode-criteria count is not computed (no position data in the files); the outcome rests
+    on the W-track counts alone.
+  - The rat numbers of the subjects are those of the claims file's opening comment (the paper's
+    code); the tetrode counts in the files (30, 30, 17, 30 and 24 groups with a good channel) agree
+    with the Methods (30 in three rats, 24 in one, 16 in one).
+- claim: ed1-plant-validation
+  outcome: reproduced
+  notebook: reproduce_joshi_2023.ipynb
+  output: claim:ed1-plant-validation
+  measured:
+  - 0.008
+  - 0.008
+  - 0.016
+  - 0.008
+  - 114
+  - 66
+  notes: From EDFigure1.mat, the median offset of the nearest algorithm plant is 0.008 s (one frame
+    at 124.98 frames/s) for the 114 fingersplay annotations and for the 66 touchdown annotations;
+    the IQRs are 0.016 s and 0.008 s. One fingersplay annotation has no plant within 50 frames;
+    with it left out or kept as 0 (as MATLAB's growing array would hold it) the values are the
+    same. MATLAB's and numpy's default percentile rules give the same IQRs. Offsets range from -2
+    to 4 frames (fingersplay) and -3 to 4 frames (touchdown).
+  deviations:
+  - The plant frames are those the paper's algorithm produced, as deposited in EDFigure1.mat; the
+    plant detection of the opening comment (P) is not run, as the DeepLabCut positions of the
+    validation video are neither in the dandiset nor in the Zenodo deposit. The test checks the
+    reported offsets against the deposited annotations and plants.
+  - Offsets follow validate_plant_times.m (nearest plant within 50 frames, plant minus annotation,
+    divided by est_framerate). Its last line computes the touchdown IQR from the fingersplay
+    offsets, which gives 0.016 s; the touchdown IQR is computed here from the touchdown offsets,
+    which the paper's 0.008 s matches (finding).
+- claim: fig1c-stepping-8hz
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the DeepLabCut forelimb positions (the stepping cycle) and the linearised nose
+    position (centre arm, run periods). The files hold only video frame indices under Position, no
+    tracking and no video; the paper's Zenodo deposit holds figure source files (Figure1ACD.mat and
+    others) and analysis code, no tracking.
+- claim: fig1d-peak-frequency-out-in
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1c-stepping-8hz; needs forelimb tracking and the nose position, which are
+    not in the files or elsewhere in public.
+- claim: ed2-speed-theta-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the nose position (speed, centre arm, outbound and inbound passes). Theta could be
+    computed from the raw broadband signal, but without position there are no passes and no speed.
+- claim: ed2c-acceleration-theta-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the nose position (acceleration, centre arm, passes); not in the files.
+- claim: fig1e-steps-theta-outbound
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs forelimb tracking (stepping frequency) and the nose position (passes); not in the
+    files.
+- claim: ed2d-steps-theta-inbound-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs forelimb tracking and the nose position; not in the files.
+- claim: fig1f-steps-theta-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1e-steps-theta-outbound; needs forelimb tracking and the nose position.
+- claim: ed2g-speed-control
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig1f-steps-theta-out-gt-in; needs forelimb tracking and speed.
+- claim: discussion-steps-speed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs forelimb tracking (stepping frequency) and the nose speed; not in the files.
+- claim: ed3-trotting
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the left and right forelimb positions (stepping cycles and plant times). The Zenodo
+    deposit holds EDFigure3.mat, the paper's figure source, which is not data the claims file
+    names for this claim; the claim is not tested on it.
+- claim: fig2b-plants-near-current-position
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the clusterless decode, which is trained on the linearised nose position, and the
+    forelimb plant times; neither positions nor plants are in the files. Spikes would also have to
+    be detected from the 2.8 TB of raw broadband signal, as the files hold no spikes or marks.
+- claim: fig2d-decode-modulation-outbound
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the decode-to-animal distance (decoder trained on the nose position, distance to the
+    nose position) and the plant times; not in the files. The paper's per-epoch scores in the
+    Zenodo deposit are its results, not data to test it with.
+- claim: ed4c-mua-modulation-outbound
+  outcome: blocked
+  blocked_by: data_missing
+  notes: MUA could be computed from the raw broadband signal, but the plant times (forelimb
+    tracking) and the centre-arm passes (nose position) are not in the files.
+- claim: step-parity-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the decode, the track arms of the decoded position and left and right plant times;
+    no positions or tracking in the files.
+- claim: fig3d-decode-modulation-inbound-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As fig2d-decode-modulation-outbound; positions and plant times are not in the files.
+- claim: fig3e-decode-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2d-decode-modulation-outbound and fig3d-decode-modulation-inbound-none,
+    both blocked for missing positions and plant times.
+- claim: ed5c-mua-inbound-none
+  outcome: blocked
+  blocked_by: data_missing
+  notes: As ed4c-mua-modulation-outbound; plant times and passes need tracking that is not in the
+    files.
+- claim: ed5c-mua-out-gt-in
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on ed4c-mua-modulation-outbound and ed5c-mua-inbound-none, both blocked.
+- claim: ed6a-sequence-peaks-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the decode-to-animal distance, which needs the nose position; not in the files.
+- claim: ed6a-sequence-length-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the decode-to-animal distance and the passes; positions are not in the files.
+- claim: ed6c-phase-precession-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs sorted putative pyramidal cells and the linearised position; the files hold neither
+    units nor positions.
+- claim: ed7-centre-outbound-most-robust
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig2d-decode-modulation-outbound and ed4c-mua-modulation-outbound; needs
+    positions and plant times, not in the files.
+- claim: ed7-tjunction-inbound
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on ed7-centre-outbound-most-robust; needs positions and plant times.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The files hold no behavioural measurements. There are no positions, no DeepLabCut
+    tracking of the nose or limbs, no linearised position and no video; there is also no LFP, no
+    detected spikes or marks and no sorted units, only the raw broadband signal. The paper says
+    all data used are in this dandiset. Every analysis of the paper except the epoch counts needs
+    the rat's position or its forelimbs, so 23 of its 25 claims cannot be tested.
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-no-position
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The Position container holds, for each of the 218 epochs, a SpatialSeries with unit
+    meters and a conversion factor (0.0029, 0.000938 or 0.00165) whose single column is the video
+    frame index (consecutive integers, described as video_frame_ind), not a position.
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-no-position
+- kind: other
+  about: data
+  severity: major
+  statement: The W-track epoch counts differ from the paper's. The files hold 68 W-track epochs
+    against the paper's 61; per rat 11, 20, 11, 18 and 8 against 10, 17, 14, 12 and 8. Lotus (rat 3)
+    has three fewer epochs and its session 03 is not in the dandiset (sessions 01, 02, 04, 05 and
+    06 are); Roqui and Monty hold more epochs than the paper reports, and nothing in the files says
+    which epochs the paper used.
+  notebook: reproduce_joshi_2023.ipynb
+  output: claim:methods-epochs
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The location column of the electrode table is None for every channel of every file.
+    Only the electrode groups carry a location (CA1, hippocampus or cortex), and no group is
+    labelled by layer. In the Peanut files 3 of the 27 groups are 128-channel cortical probes.
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-electrode-location
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: In Peanut_01 the sleep epoch 03_sleep lasts 1004.9 s by the epoch table but holds
+    486.1 s of samples; 518.8 s of the broadband signal are missing inside it. The timestamps show
+    the gap.
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-peanut-gap
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Three epochs end, in the epoch table and in the broadband signal, before their video
+    does. In Roqui_06 the sleep epoch 05 lasts 6.5 s while its video runs 1190 s; the W-track
+    epochs Roqui_03 08 (11.0 min) and Roqui_04 04 (9.2 min) end 11 and 17 s before their video.
+    Either the neural recording of these epochs was cut short or the epoch table is wrong; the
+    files do not say which.
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-video-overrun
+- kind: other
+  about: data
+  severity: minor
+  statement: The headstage analog series (magnetometer, gyroscope, accelerometer) holds only zeros
+    in every window read in 14 of the 20 files that have it, and the two Peanut files have none.
+    The series does not say that the sensors were off. Its description names ten columns,
+    including timestamps, for its nine.
+  notebook: reproduce_joshi_2023.ipynb
+  output: finding-analog-zero
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In Lotus_02 the sleep epochs are tagged sleep1, sleep1, sleep2, sleep3 and sleep5,
+    so the tags do not number them; the epoch order and times do. Its first linear-track epoch has
+    only a 30 frames/s video series of 948 frames.
+- kind: code_mismatch
+  statement: The last line of validate_plant_times.m (Zenodo doi:10.5281/zenodo.7615939) sets
+    the touchdown IQR to iqr(offset_hand_splay_time), the fingersplay offsets, which gives 0.016 s.
+    The paper reports 0.008 s, which is the IQR of the touchdown offsets, so the paper's value is
+    right and the code's line is wrong.
+- kind: paper_inconsistency
+  statement: The Methods say the data are from "eight to twenty" run sessions per rat, while the
+    per-rat counts in the same sentence range from 8 to 17.

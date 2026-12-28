@@ -1,0 +1,537 @@
+# Claims for Frassineti, Catrambone, Lanata & Valenza (2024), Network Neuroscience volume 8(2), from page 541,
+# on PhysioNet siena-scalp-eeg.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-27,
+# protocol as stated in docs/protocol.md. The dataset's data and files were not looked at.
+#
+# Text read: the version of record as served by PubMed Central (PMC11168720, JATS flattened), main
+# text and Methods, and the supplement PDF (netn-8-2-541-s001, Figures S1 to S4). The main PDF was
+# not supplied; the images of Figures 1 to 3 were read from the Europe PMC package of the article.
+#
+# Data the paper used: the Siena Scalp EEG Database, 14 subjects (9 male, 5 female, 20 to 71 years),
+# simultaneous EEG and ECG at 512 Hz, 128 hours in all, 47 seizures labelled by clinicians with
+# onset and offset; focal left temporal (9 subjects), focal right temporal (4) and focal to
+# bilateral tonic-clonic (1). 29 EEG channels: Fp1, F3, C3, P3, O1, F7, T3, T5, Fc1, Fc5, Cp1, Cp5,
+# F9, Fz, Cz, Pz, Fp2, F4, C4, P4, O2, F8, T4, T6, Fc2, Fc6, Cp2, Cp6, F10. Subject PN10 lacks Fc1,
+# Fc5, Cp1, Cp5, F9, Fc2, Fc6, Cp2, Cp6 and F10 (19 channels used). PN12 was excluded for too little
+# preictal and postictal data, leaving 38 seizures from 13 subjects. The paper does not list them.
+#
+# Code: the paper links github.com/CatramboneVincenzo/Brain-Heart-Interaction-Indices, which returned
+# 404 on 2026-12-27. The same author's Brain-Heart-Interaction-Indexes describes itself as the 2019
+# model the paper cites, and was read in its place, at two commits.
+#   f538e7a (2019-09-10), the last before the paper: BHImodel.m, the model alone. It takes EEG and
+#   HRV power series as inputs and does not compute them.
+#   99069a5 (2025-05-21), after the paper: SDGM_LFHF.m (computes the power series), BHImodel_wT.m
+#   and BHI_InsideModel.m, with different scaling and constants from 2019.
+# It holds the model only: none of the paper's preprocessing, statistics or figure code.
+#
+# The method shared by all claims ("the standard test", and its open details and readings) is
+# written out once, in the criterion of fig1-htb-lf-widespread. BtH is brain-to-heart, HtB is
+# heart-to-brain. "Pair" means one of the 16 combinations of direction, EEG band and HRV band.
+schema_version: 2
+paper: doi:10.1162/netn_a_00367
+claims:
+- id: fig1-htb-lf-widespread
+  statement: Heart-to-brain interplay from HRV low-frequency (LF) power to the EEG delta, theta
+    and alpha bands is higher before seizures than after them, over most EEG channels.
+  source: Results, paragraph 2 (HtB interplay); Figure 1, third row
+  quote: the HRV-LF component exhibits several significant brain regions, particularly on δ , θ
+    , and α brain waves. It is noteworthy that they can be considered to be generalized, since
+    most of the EEG derivations are involved
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: THE STANDARD TEST, used by the other claims. Fixed by the Methods. Windows are the
+    10 min before the labelled clinical onset and the 10 min after the labelled clinical offset
+    (Signal Preprocessing). EEG is band-pass FIR filtered at 1 to 32 Hz. R peaks come from the
+    ECG, with Kubios 2.2 medium artifact correction and visual inspection; RR intervals are
+    interpolated with the cubic method at 4 Hz. EEG bands are delta 1 to 4, theta 4 to 8, alpha
+    8 to 12 and beta 12 to 30 Hz; HRV bands are LF 0.04 to 0.15 and HF 0.15 to 0.4 Hz. The SDG
+    model gives BtH and HtB values per channel and pair (Directional Brain-Heart Interplay
+    Assessment). For each channel and pair, a Wilcoxon signed-rank test compares preictal with
+    postictal values, paired by seizure, at alpha 0.01, with a spatial cluster permutation
+    correction at cluster size 2 (Statistical Analysis). It is two-sided, since Figure 1 colours
+    both directions. The ten channels PN10 lacks are tested without its seizures. OPEN DETAILS
+    THAT COULD CHANGE THE OUTCOME, with the readings to run. (1) Model version and power series.
+    Reading A is the 2019 code (BHImodel.m, f538e7a), the version online when the paper
+    appeared, fed with smoothed pseudo Wigner-Ville power of both EEG and HRV (the Introduction
+    says a Wigner-Ville-based method extracts cortical and heartbeat dynamics), at 1 Hz with its
+    default 15 s windows, the rate of its own example. Reading B is the 2025 code as shipped
+    (SDGM_LFHF.m, 99069a5), where EEG power is bandpower in 2 s windows and HRV power is
+    smoothed pseudo Wigner-Ville, time-resolved (TV = 1), at 4 Hz, the only output rate at which
+    its HRV frequency axis (built from FS_bhi, not FS_rri) is right for a 4 Hz series. Reading A
+    is the one the paper best supports. (2) The value of a seizure for a 10-min window. The
+    paper gives none for this test. Reading (i) is the median over time of the time-resolved
+    estimates, the average it states for 1-min windows; reading (ii) is the single punctual
+    estimate over the window (TV = 0), which only the 2025 code offers, so it is run with B. (3)
+    The cluster correction, for which only a citation (Friston et al., 1994) and the size are
+    given. Reading (i) keeps a channel with p < 0.01 only when a neighbouring channel also has p
+    < 0.01 with the same sign, a minimum cluster of 2; reading (ii) forms the same clusters and
+    also compares their size with the null distribution from random swaps of preictal and
+    postictal labels within seizures. The cluster level for (ii) is not stated, so 0.01, the
+    paper's alpha, is used and 0.05 is shown. Neighbours are not defined; adjacent sites of the
+    10-10 layout are used and the list is printed. (4) Which 38 seizures. The paper says only
+    that PN12 is out and that data were limited. Reading (i) takes every seizure outside PN12
+    with both full 10-min windows inside its recording; reading (ii) also drops those whose
+    windows contain another seizure, as the paper calls the windows interictal. The count is
+    reported against 38 seizures and 13 subjects. OPEN DETAILS SET TO A STANDARD CHOICE, each
+    stated as such. FIR design and order; EEG reference (none is stated, so the recorded one);
+    no EEG artifact rejection (none is stated); Wigner-Ville smoothing windows (MATLAB wvd
+    defaults, as in SDGM_LFHF.m); an equivalent of the Kubios correction, with visual edits
+    listed, as the paper lists none. When the readings of (1) to (4) disagree, the rule for open
+    details in docs/protocol.md (Reader, step 3) applies, and every result is shown. THIS CLAIM.
+    "Most of the EEG derivations" is read as more than half, at least 15 of 29. Reproduced when,
+    for each of LF to delta, LF to theta and LF to alpha, at least 15 channels are significant
+    with preictal above postictal and none the other way. Partially reproduced when that holds
+    for one or two of the three, or when all three have a significant preictal-higher cluster
+    but fewer channels. Not reproduced otherwise.
+- id: fig1-htb-lf-theta-almost-all
+  statement: The LF-to-theta heart-to-brain difference is significant at almost all of the EEG
+    channels, although the seizures are focal.
+  source: Discussion, paragraph 4; Figure 1, third row, second map
+  quote: significant differences were found in almost all the EEG derivations considered for the
+    HtB LF → θ interaction
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The paper gives no count for "almost all". In Figure 1 the white area of this map
+    covers about three right posterior electrodes, so the bar is set from the figure at no more
+    than three exceptions. Reproduced when at least 26 of 29 channels are significant with
+    preictal above postictal; partially reproduced for 15 to 25; not reproduced below that. The
+    channels that are not significant are listed.
+- id: fig1-htb-lf-beta-regions
+  statement: The LF-to-beta heart-to-brain difference lies mainly over the right central and
+    occipital regions and the left frontal area.
+  source: Results, paragraph 2 (HtB interplay); Figure 1, third row, fourth map
+  quote: LF → β differences between preictal and postictal periods are located mainly in the
+    right hemisphere (central and occipital regions), and in the left frontal area
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The paper does not list the channels of its regions. By electrode name, right
+    central and occipital is read narrowly as C4 and O2, or broadly as C4, Fc2, Fc6, Cp2, Cp6
+    and O2; left frontal is read narrowly as Fp1, F3, F7 and F9, or broadly with Fc1 and Fc5
+    added. Reproduced when both regions hold at least one significant channel with preictal
+    above postictal and the share of channels that are significant is higher inside the two
+    regions together than outside. Partially reproduced when significant channels occur in only
+    one of the two regions, or in both without that concentration. Not reproduced when neither
+    has any.
+- id: fig1-htb-lf-minimum-p
+  statement: The smallest p values of the whole comparison, down to 4.07e-5, are found for LF to
+    delta and LF to theta in the heart-to-brain direction.
+  source: Results, paragraphs 1 and 2; Figure 1 and its legend
+  quote: the HRV-LF component in HtB interplay shows the most diffuse significant differences,
+    in terms of both brain waves and derivations, especially for the case LF → δ and LF → θ
+    (where the minimum p values were detected)
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Uses the channel p values of
+    the Wilcoxon test. The paper does not say whether the p values it plots are corrected; the
+    uncorrected ones are used, since neither reading of the cluster correction gives a channel a
+    new p value. The
+    text prints the minimum as "4.07 e ; five minimum detected", a garbled 4.07e-5. Reproduced
+    when the smallest p value over all channels and all 16 pairs belongs to LF to delta or LF to
+    theta; partially reproduced when it belongs to another pair but one of these two holds the
+    second smallest pair minimum; not reproduced otherwise. The minimum is reported against
+    4.07e-5 and is not a target with a tolerance, since a p value this small moves by more than
+    10% when a single seizure differs.
+- id: fig1-htb-hf-less-spread
+  statement: In the heart-to-brain direction, preictal to postictal differences are less spread
+    for HRV high-frequency (HF) power than for LF power.
+  source: Results, paragraph 3; Figure 1, third and fourth rows
+  quote: considering the HRV-HF component of the HtB interplay, significant differences between
+    preictal and postictal periods are found to be less spread than the LF cases
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Spread is read from the maps as the number of significant channels. Reproduced
+    when the number summed over the four EEG bands is smaller for HF than for LF; not reproduced
+    otherwise. The counts for each band are reported.
+- id: fig1-htb-hf-theta-right-posterior
+  statement: The HF-to-theta heart-to-brain interplay is higher before than after seizures over
+    the right posterior scalp.
+  source: Results, paragraph 3; Figure 1, fourth row, second map
+  quote: Mainly they can be found in the HF → θ , located on the right posterior hemisphere
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The paper does not list the region's channels. By electrode name it is read
+    narrowly as P4, O2 and T6, or broadly with Cp2 and Cp6 added. Reproduced when at least two
+    of the region's channels are significant with preictal above postictal and the share of
+    significant channels is higher inside the region than outside. Partially reproduced when
+    this pair has a significant preictal-higher cluster that is not concentrated there. Not
+    reproduced when it has none.
+- id: fig1-htb-hf-alpha-frontal
+  statement: The HF-to-alpha heart-to-brain interplay differs between preictal and postictal
+    periods over frontal regions, with higher preictal values.
+  source: Results, paragraph 3; Figure 1, fourth row, third map
+  quote: Looking at the HF → α case, significant differences can be found in the frontal regions
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The paper does not list the region's channels. By electrode name it is read
+    narrowly as Fp1, Fp2, F3, Fz, F4, F7, F8, F9 and F10, or broadly with Fc1, Fc2, Fc5 and Fc6
+    added. Reproduced when at least two frontal channels are significant with preictal above
+    postictal and the share of significant channels is higher inside the region than outside.
+    Partially reproduced when the pair has a significant preictal-higher cluster that is not
+    concentrated there. Not reproduced when it has none.
+- id: fig1-htb-hf-delta-small-cluster
+  statement: The HF-to-delta heart-to-brain interplay is higher before than after seizures at a
+    small right central cluster of channels.
+  source: Figure 1, fourth row, first map
+  inferred: Read from the map in Figure 1; no sentence of the paper mentions this pair.
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. In the figure the red area covers about two neighbouring electrodes to the right
+    of the midline, read as lying among Fc2, C4, Cp2 and Fc6. Reproduced when a significant
+    preictal-higher cluster includes at least one of these channels and fewer than half of all
+    channels are significant; partially reproduced when a cluster exists elsewhere or is
+    widespread; not reproduced when there is none.
+- id: fig1-bth-hf-central
+  statement: Brain-to-heart interplay from delta and from theta activity to HRV HF power is
+    higher before than after seizures, concentrated over central regions.
+  source: Results, paragraph 3; Figure 1, second row, first and second maps
+  quote: such differences are exclusively related to the δ → HF and θ → HF cases, both
+    concentrated in the central brain regions
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The paper does not list the central channels. By electrode name they are read
+    broadly as C3, Cz, C4, Fc1, Fc2, Fc5, Fc6, Cp1, Cp2, Cp5 and Cp6, and this list decides. The
+    narrow list C3, Cz and C4 is shown as a variant only, since in the delta to HF map of
+    Figure 1 these three electrodes are white (not significant) while the Fc and Cp electrodes
+    around them are red, so it cannot be what the paper calls central.
+    Reproduced when, for both delta to HF and theta to HF, at least two central channels are
+    significant with preictal above postictal and the share of significant channels is higher
+    inside the region than outside. Partially reproduced when that holds for one of the two, or
+    when both have a significant preictal-higher cluster that is not concentrated there. Not
+    reproduced otherwise.
+- id: fig1-bth-alpha-beta-hf-none
+  statement: Brain-to-heart interplay from alpha and from beta activity to HRV HF power does not
+    differ between preictal and postictal periods.
+  source: Results, paragraph 3; Figure 1, second row, third and fourth maps
+  quote: such differences are exclusively related to the δ → HF and θ → HF cases
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: ">"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. A claim of absence. Reproduced when no channel is significant after the cluster
+    correction for alpha to HF or beta to HF; not reproduced when any is. The smallest p value
+    and the median paired difference are given either way.
+- id: fig1-bth-lf-none
+  statement: Brain-to-heart interplay targeting HRV LF power does not differ between preictal
+    and postictal periods for any EEG band or channel.
+  source: Results, paragraph 3; Figure 1, first row
+  quote: no significant difference is found between preictal and postictal periods for all the
+    brain waves and EEG derivations considered in the brain-to-LF interplay
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: ">"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. A claim of absence. Reproduced when no channel is significant after the cluster
+    correction for any of the four EEG bands to LF; not reproduced when any is. The smallest p
+    value and the median paired difference are given either way.
+- id: fig1-beta-only-htb-lf
+  statement: The EEG beta band shows few significant differences, and only in the heart-to-brain
+    LF case.
+  source: Discussion, paragraph 4; Figure 1, fourth column
+  quote: this is particularly evident for the β waves, which only showed a few significant
+    differences in the HtB LF case
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Reproduced when LF to beta (HtB) has at least one significant cluster, on fewer
+    channels than each of LF to delta, LF to theta and LF to alpha, and the other three beta
+    pairs (HF to beta, beta to LF, beta to HF) have no significant channel. Partially reproduced
+    when the other three have none but LF to beta has none either, or is not the smallest of the
+    LF pairs. Not reproduced when any of the other three has a significant channel.
+- id: fig1-htb-more-than-bth
+  statement: Preictal to postictal differences are more extensive in the heart-to-brain
+    direction than in the brain-to-heart direction.
+  source: Results, paragraph 3; Figure 1
+  quote: the BtH cases show less significant differences than the HtB ones
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Extent is read from the maps as the number of significant channels summed over the
+    eight pairs of each direction. Reproduced when the heart-to-brain number is larger; not
+    reproduced otherwise. The number of pairs with a significant cluster in each direction is
+    reported too.
+- id: fig1-postictal-lower
+  statement: Where interplay differs between the two periods, postictal values are lower than
+    preictal ones.
+  source: Discussion, paragraph 2; Conclusion; Figure 1
+  quote: postictal interactions were notably lower than preictal ones, indicating a disruption
+    in the BHI pattern following seizures
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 38 seizure events from 13 subjects
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Reproduced when there is at least one significant channel and every significant
+    channel, over all 16 pairs, has preictal above postictal, as in Figure 1, which has no blue
+    area. Partially reproduced when more than half do. Not reproduced otherwise. The sign is
+    that of the signed-rank statistic.
+- id: fig1-right-lateralization
+  statement: The preictal to postictal differences in brain-heart interplay lie primarily over
+    the right hemisphere.
+  source: Results, paragraph 5 (end of the description of Figure 3); Figures 1 and 3
+  quote: our results indicate that differences in BHI were primarily located on the right
+    hemisphere
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Hemisphere is by electrode name (even right, odd left, z left out; 13 channels
+    each side). The paper runs no test of lateralization and does not say which maps it means.
+    The readings are (a) the significant channels of all 16 pairs pooled and (b) those of HF to
+    theta alone, the pair discussed just before the sentence. Reproduced when the right count is
+    larger than the left under both, not reproduced when it is larger under neither; if they
+    differ, both are shown and (a) is the one the general wording best supports.
+- id: fig2-long-windows-comparable
+  statement: Alterations comparable to those of the 10-min analysis are found with windows of 5
+    min or more (5 and 7 min).
+  source: Results, paragraph 3; Figure 2 (5 min); Figure S1a (7 min)
+  quote: we found that comparable alterations in BHI can be observed through 5-min windows or
+    more, as reported in Figure 2
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: number of seizures for windows other than 10 min not stated
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The standard test is repeated with 5-min and 7-min windows. The paper does not say
+    where a shorter window sits; it is read as adjacent to the seizure, ending at onset or
+    starting at offset, like the 10-min one. Which seizures were used is not stated either; the
+    10-min set is used, and the seizures that newly qualify are added as a variant. "Comparable"
+    is read from Figures 1, 2 and S1a as the pairs significant in all three, which are delta to
+    HF, theta to HF, LF to delta, LF to theta and LF to alpha. Reproduced when each of the five
+    has a significant preictal-higher cluster at both lengths and no brain-to-LF pair has a
+    significant channel. Partially reproduced when, at both lengths, at least one of the two
+    brain-to-HF pairs and one of the three LF-to-brain pairs do. Not reproduced otherwise.
+- id: figs1-short-windows-weaker
+  statement: Differences in brain-heart interplay are less pronounced with windows shorter than
+    5 min (3, 2 and 1 min).
+  source: Results, paragraph 3; Figure S1b to S1d
+  quote: BHI differences were less pronounced for windows shorter than 5 min
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. The standard test is repeated with 3-, 2- and 1-min windows, placed and with
+    seizures chosen as in fig2-long-windows-comparable. "Less pronounced" is read from the maps
+    as fewer significant channels, summed over the 16 pairs. Reproduced when each of the three
+    short windows has fewer than each of the 5-, 7- and 10-min windows; partially reproduced
+    when that holds for one or two of the three; not reproduced otherwise.
+- id: figs1-direction-consistent
+  statement: The main functional direction of the brain-heart interplay differences stays the
+    same across window lengths from 10 min down to 1 min.
+  source: Results, paragraph 3; Figures 1, 2 and S1
+  quote: The main functional direction of BHI remained consistent across varying time windows,
+    supporting the robustness of our findings based on the SDG method
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. Run at 10, 7, 5, 3, 2 and 1 min, as in fig2-long-windows-comparable. The paper
+    does not say what "main functional direction" means. The readings are (a) that
+    heart-to-brain has more significant channels than brain-to-heart at every length and (b)
+    that every significant channel has preictal above postictal at every length. "Functional
+    direction" is used elsewhere in the paper for heart-to-brain against brain-to-heart, which
+    supports (a), while the maps of Figure S1b and S1d appear to fit (b) and not (a). Under a
+    reading, reproduced when it holds at all six lengths, partially reproduced at four or five,
+    not reproduced below. Both are shown. If they
+    differ, (b) is adopted as an assumption, since the paper's own 3-min and 1-min maps
+    contradict (a).
+- id: fig3-theta-hf-preictal-higher
+  statement: In the minute-by-minute course, theta-to-HF brain-to-heart interplay is higher in
+    every preictal minute than in the postictal minutes, most clearly over the central scalp.
+  source: Results, paragraph 5; Figure 3, first row; Discussion, paragraph 4
+  quote: It is notable that the preictal values are consistently higher than the postictal ones.
+    This trend is enhanced on the central region of the scalp
+  criterion: THE TIME COURSE, used by the other Figure 3 claims. From the Methods (Statistical
+    Analysis, paragraph 2), each 10-min window is cut into ten 1-min windows, the interplay
+    value of each is the median over time, the values of each seizure are z-scored, and the
+    z-scores are averaged over the 38 seizures, per channel and pair. The five minutes before
+    onset and the five after offset are shown (Results). Interplay is computed as in the
+    standard test (criterion of fig1-htb-lf-widespread, readings A and B, time-resolved). Open
+    is which ten values the z-score spans, "the ten 1-min window BHI averages related to each
+    seizure". The readings are (a) the ten displayed, five preictal and five postictal; (b) all
+    twenty; (c) the ten of each period apart. Reading (c) sets the means of the two full 10-min
+    periods equal by construction, so it cannot carry a comparison between the periods and is
+    shown as a variant only. The average over seizures is taken as the mean. The paper judges
+    the maps by eye. They are summarised here by the mean over all channels, with the mean over
+    the central channels (narrow and broad lists of fig1-bth-hf-central) as a second reading, as
+    the text says the trend is enhanced there. THIS CLAIM. Reproduced when each of the five
+    preictal minutes is above each of the five postictal minutes. Partially reproduced when the
+    preictal mean is above the postictal mean but some minutes overlap. Not reproduced
+    otherwise.
+- id: fig3-theta-hf-time-course
+  statement: Theta-to-HF interplay is highest 5 to 3 min before the seizure, then falls, is low
+    in the first postictal minute, rebounds in the second and stays low from the third.
+  source: Results, paragraph 5; Figure 3, first row
+  quote: the higher values are detected in the first 3 min (i.e., from 5 to 3 min before
+    seizure), then a decrease starts and the first postictal minute highlights lower values.
+    After a rebound 2 min after the seizure, from the third postictal minute on, θ → HF BHI
+    estimates remain low
+  criterion: Uses the time course and readings of fig3-theta-hf-preictal-higher. Three parts are
+    checked. (1) The mean of minutes -5 to -3 is above the mean of minutes -2 and -1. (2) Minute
+    +1 is below every preictal minute. (3) Minute +2 is above minute +1 and above each of
+    minutes +3 to +5. Reproduced when all three hold, partially reproduced when one or two do,
+    not reproduced when none does.
+- id: fig3-lf-delta-time-course
+  statement: LF-to-delta heart-to-brain interplay is lower in the postictal than in the preictal
+    minutes, peaks in the last two minutes before the seizure and shows no early postictal
+    rebound.
+  source: Results, paragraph 5; Figure 3, second row
+  quote: the postictal windows exhibit lower BHI values compared with the preictal ones.
+    Specifically, the highest values can be found in the preictal periods in the last two time
+    windows (from 2 min to the seizure), and no initial rebound during the first windows of the
+    postictal periods is detected
+  criterion: Uses the time course and readings of fig3-theta-hf-preictal-higher, with the mean
+    over all channels. Three parts are checked. (1) The mean of the five preictal minutes is
+    above the mean of the five postictal minutes. (2) The two highest of the ten minutes are -2
+    and -1. (3) No rebound, with a rebound defined as in fig3-theta-hf-time-course, the
+    claim the text contrasts it with. It is present when minute +2 is above minute +1 and above
+    each of minutes +3 to +5.
+    Reproduced when all three hold, partially reproduced when (1) holds with one or none of the
+    others, not reproduced when (1) fails. The text also says values "consistently decrease in
+    the postictal windows leading up to the seizure events", while the Discussion speaks of "a
+    constant increase" for this pair; the sentences conflict, so that trend is reported and not
+    judged.
+- id: fig3-hf-theta-near-seizure
+  statement: For HF-to-theta heart-to-brain interplay the preictal to postictal difference is
+    greatest close to the seizure, from the last three preictal minutes to the second postictal
+    minute.
+  source: Results, paragraph 5; Figure 3, third row
+  quote: the most evident difference between preictal and postictal phases can be found close to
+    the seizure events ... from last 3 preictal minutes to the second postictal window
+  criterion: Uses the time course and readings of fig3-theta-hf-preictal-higher, with the mean
+    over all channels, and the right posterior channels of fig1-htb-hf-theta-right-posterior as
+    a second reading, as the text places the highest values in the central-posterior right
+    hemisphere. The near difference is the mean of minutes -3 to -1 minus the mean of minutes +1
+    and +2; the far difference is the mean of minutes -5 and -4 minus the mean of minutes +3 to
+    +5. Reproduced when the near difference is positive and larger than the far one; partially
+    reproduced when it is positive but not larger; not reproduced when it is not positive.
+- id: fig3-hf-theta-recovery
+  statement: From 3 min after the seizure, postictal interplay tends to return to the preictal
+    level, especially over the left and right temporal lobes.
+  source: Results, paragraph 5, last sentence; Figure 3, third row
+  quote: during the postictal phase, BHI values tend to be at the same level of the preictal
+    ones starting 3 min after the seizure events, especially on the left and right temporal lobe
+  criterion: Uses the time course and readings of fig3-theta-hf-preictal-higher. The sentence
+    closes the account of HF to theta and does not name a pair, so it is read as (a) HF to
+    theta, which the figure supports, with (b) the three pairs of Figure 3 shown as a variant,
+    since the text says theta to HF stays low from the third minute. The temporal channels, not
+    listed in the paper, are taken by name as T3, T4, T5 and T6. No test is given. Reproduced
+    when the mean of minutes +3 to +5 is closer to the preictal mean (minutes -5 to -1) than the
+    mean of minutes +1 and +2 is, both over all channels and over the temporal channels.
+    Partially reproduced when it holds for one of the two. Not reproduced otherwise.
+- id: figs3-surrogate-none
+  statement: Two 5-min interictal windows separated by 1 min, taken 1 hour before the first
+    seizure of a recording, do not differ in brain-heart interplay for any pair.
+  source: Results, paragraph 6; Figure S3
+  quote: The 5-min windows were separated by 1 min to simulate a surrogate ictal event. Notably,
+    no statistical differences were identified in this case
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: ">"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 28 events
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. It compares two 5-min windows with 1 min between them, the first in the place of
+    the preictal window. The far period is 1 hour before the first seizure of each recording.
+    Open is whether the period ends or starts 1 hour before onset, and both are run. Also open
+    is how the events are counted, as (a) one per recording or (b) one per seizure, reusing the
+    far period of its recording; the reading whose count is nearer the paper's 28 is the better
+    supported, and both are shown. A claim of absence. Reproduced when no channel is significant
+    after the cluster correction for any of the 16 pairs; not reproduced when any is. The
+    smallest p value is given either way.
+- id: figs4a-far-vs-preictal-limited
+  statement: Interplay in a 10-min interictal window 1 hour before the first seizure differs
+    little from that in the preictal window.
+  source: Results, paragraph 6; Figure S4a
+  quote: The findings indicated limited BHI differences between preictal and interictal periods
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 25 events
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. It compares the far 10-min window with the preictal 10-min window. The far period
+    is 1 hour before the first seizure of each recording. Open is whether the period ends or
+    starts 1 hour before onset, and both are run. Also open is how the events are counted, as
+    (a) one per recording or (b) one per seizure, reusing the far period of its recording; the
+    reading whose count is nearer the paper's 25 is the better supported, and both are shown.
+    The paper does not quantify "limited". Figure S4a has one pair (HF to delta) with a small
+    cluster of about two channels and fifteen pairs with none. Reproduced when at most one pair
+    has a significant cluster and it covers fewer than half of the channels; partially
+    reproduced when more pairs do but fewer channels are significant than for the far against
+    postictal comparison; not reproduced otherwise.
+- id: figs4b-far-vs-postictal-several
+  statement: Interplay in a 10-min interictal window 1 hour before the first seizure is higher
+    than in the postictal window for several pairs.
+  source: Results, paragraph 6; Figure S4b
+  quote: several differences emerged between interictal and postictal periods
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.01
+    p_relation: "<"
+    corrected: spatial cluster permutation correction, cluster size 2
+    n: 25 events
+  criterion: Judged on the standard test (criterion of fig1-htb-lf-widespread) under each of its
+    readings. It compares the far 10-min window with the postictal 10-min window. The far period
+    is 1 hour before the first seizure of each recording. Open is whether the period ends or
+    starts 1 hour before onset, and both are run. Also open is how the events are counted, as
+    (a) one per recording or (b) one per seizure, reusing the far period of its recording; the
+    reading whose count is nearer the paper's 25 is the better supported, and both are shown. In
+    Figure S4b six pairs have red areas (delta to LF, delta to HF, theta to HF, LF to delta, LF
+    to alpha, LF to beta) and none is blue. "Several" is read as three or more. Reproduced when
+    at least three pairs have a significant cluster with far above postictal, and more channels
+    are significant than for far against preictal; partially reproduced when one or two pairs
+    do, with more channels than for far against preictal; not reproduced otherwise. Which of the
+    six pairs recur is reported.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read for this check were the full text, the supplement PDF with its figures, Figures 1 to 3 from the Europe PMC package, and the model code at f538e7a and 99069a5. The header and the shared criterion agree with them.
+  - fig1-htb-lf-minimum-p. Statistics removed, since the entry recorded the 0.01 threshold and not a result. The criterion said the colour scale of Figure 1 uses uncorrected p values; the paper does not say so, and it is now stated as an open detail.
+  - fig1-htb-hf-less-spread, fig1-htb-more-than-bth, fig1-right-lateralization, figs1-short-windows-weaker, figs1-direction-consistent. Statistics removed. These findings compare counts or patterns of significant channels, which the paper does not test; p < 0.01 only selects the channels counted (protocol, Reader, step 3).
+  - fig1-bth-hf-central. The narrow list C3, Cz and C4 no longer decides and is a variant. In the paper's own delta to HF map these three are not significant, so that reading would fail on the published result.
+  - fig3-lf-delta-time-course. Part (3) called a rebound only a value above the preictal mean, a definition under which the theta to HF rebound the paper describes would not count (Figure 3, first row, minute +2 is below the preictal minutes). It now uses the definition of fig3-theta-hf-time-course.
+  - figs1-direction-consistent. Added which reading is adopted if the two differ, (b), because Figure S1b and S1d show more brain-to-heart than heart-to-brain channels.
+  - Not settled. The minimum p value is garbled in the text ("4.07 e ; five minimum detected"), and 4.07e-5 is the likely reading. The main PDF was not supplied to confirm it.
+  - Not settled. The code link in the paper returns 404, so the model version, the value taken per window, the cluster procedure and the 38 seizures used stay open, with their readings in fig1-htb-lf-widespread.
+  - Not settled. The paper does not say how the 28 and 25 events of Figures S3 and S4 were counted, nor where the far window sits around the 1 hour mark; the readings are in those claims.
+  - Not settled. The bars for "most", "almost all", "limited" and "several", and the electrode lists of the regions, are readings of the text and maps, since the paper gives no counts or lists.

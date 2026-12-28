@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://encorescience.org/api/schemas/dataset.schema.json",
+  "title": "Encore registry API: a dataset",
+  "description": "api/datasets/<archive>/<id>.json: one dataset, with the current attempts on it in full, its papers and the claims read from them, and its badges.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "common.schema.json#/$defs/dataset_results"
+    }
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The dataset's title in its archive."
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/dataset_status"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How far the registry has got with the dataset."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The dataset's page."
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Paper of a dataset",
+        "description": "One paper associated with a dataset.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The paper's key."
+          },
+          "doi": {
+            "type": "string",
+            "description": "The paper's DOI."
+          },
+          "byline": {
+            "type": "string",
+            "description": "A short name for the paper."
+          },
+          "title": {
+            "type": "string",
+            "description": "The paper's title."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The paper's page."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The paper's JSON file."
+          }
+        },
+        "required": [
+          "key",
+          "doi",
+          "byline",
+          "title",
+          "url",
+          "api"
+        ]
+      },
+      "description": "The papers associated with the dataset: the paper its data were published with and the papers that reuse them."
+    },
+    "contributors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Contributor",
+        "description": "One person a dataset names as a contributor.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The person's name."
+          },
+          "orcid": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/orcid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's ORCID iD, or `null`."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The person's roles on the dataset, as the archive has them."
+          },
+          "cited": {
+            "type": "boolean",
+            "description": "Whether the archive includes the person in the dataset's citation."
+          }
+        },
+        "required": [
+          "name",
+          "orcid",
+          "roles"
+        ]
+      },
+      "description": "The people the dataset names as its contributors and asks to be cited with it."
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/claims_file"
+      },
+      "description": "The claims read from the dataset's papers that rest on this dataset, one entry for each claims file."
+    }
+  },
+  "required": [
+    "name",
+    "status",
+    "url",
+    "papers",
+    "contributors",
+    "claims"
+  ]
+}
