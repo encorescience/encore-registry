@@ -49,11 +49,11 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 **Networks.** None was trained here. The claims on Figures 6 and 7 are tested on the outputs of the authors' own networks, so they check what the paper concludes from the networks and not the training.
 
-**The claim not reproduced** (the sinusoid of Figure 1E) rests on a random split of each fly's trials. It fails under the seed the protocol fixes (p = 0.046) and holds under four others, and 4.2% of 1000 further splits fail, about what chance gives. The metric compares two random halves of the same mirrored trials, so its expected value is 0 whatever the fly does.
+**The claim not reproduced** (the sinusoid of Figure 1E) rests on a random split of each fly's trials. It fails under the seed the protocol fixes (p = 0.046) and holds under four others, holds under that seed when no fly is dropped (p = 0.22), and 4.2% of 1000 further splits fail, about what chance gives. The metric compares two random halves of the same mirrored trials, so its expected value is 0 whatever the fly does.
 
 **Outcomes that depend on a choice.** The drifting sawtooth (Figure S2A) breaks the symmetry with the flies the code selects (p = 0.0088) and not with all of them (p = 0.17), and one fly makes the difference. S20 (Figure 4B) and the count of stimuli in Figure 5A hold with the correction for multiple tests in the code and not with the one in the Figure 5 legend. The counts for Figures 5B and S4C rest on taking two values of a fly as separate observations.
 
 **Checks of the data.** Units, sampling rate, missing samples, flies per stimulus, epoch durations, and the clock of the epoch codes against the turning to a sinusoid. The per-fly responses were compared with the authors' own. Problems found are in the attempt record, [`attempts/wu-2025-01.yaml`](../../attempts/wu-2025-01.yaml). The main one is that every recording is in the dandiset twice.
 
-- `reproduce_wu_2025.ipynb`: the analysis. It takes about five minutes, most of it streaming the files.
+- `reproduce_wu_2025.ipynb`: the analysis. It takes about four minutes, and its last lines print the time it took.
 - `trsym.py`: loading, metrics, tests, models and motion estimators, with the source of each parameter. Other notebooks on this dandiset can import it.
