@@ -39,28 +39,29 @@ outcomes:
   - 43
   - 64
   - 73
-  assumed: true
   notes: With running time and artifact share recomputed by the published code's rule, 42 Vglut2, 22
     Calb1, 43 Anxa1, 64 DAT and 73 Aldh1a1 recordings pass, from 12, 6, 9, 13 and 14 mice; DAT is outside
-    tolerance. Judging each second fiber by its own artifact share gives 50, 28, 81, 89 and 85, none
-    within tolerance. The files' stored running time and artifact flag, with the first fiber's flag,
-    give 42, 22, 47, 74 and 75 from 12, 6, 9, 14 and 14 mice, the paper's counts exactly and the Methods'
-    mouse counts (the legend has 10 Anxa1 mice). That third selection was found by comparing readings
-    with the paper's counts, so its match supports it but is not independent. Recomputing with the Methods'
-    artifact bound in place of the code's gives 42, 22, 47, 73 and 74. Open question for the paper's
-    authors, whether second fibers were meant to be judged by the first fiber's artifact result. The
-    passages are Methods, Criteria for recording inclusion, paragraph 3 ("If more than 5% of the bins
-    in a recording met these movement artifact exclusion criteria, the entire recording was excluded"),
-    and the code, where LocomotionAnalysis.m tests Bad405All(:,1) and flipRG.m does not move Bad405All.
-    Whether the criterion should use the files' stored values is asked in questions/azcorra-2023.yaml.
+    tolerance. The Methods' rule, each recording's own 405 nm trace with the maximum noise as the bound,
+    gives 50, 28, 81, 93 and 85, none within tolerance. The code's bound on each recording's own trace
+    gives 50, 28, 81, 89 and 85. The files' stored running time and artifact flag, with the first fiber's
+    flag, give 42, 22, 47, 74 and 75 from 12, 6, 9, 14 and 14 mice, the legend counts exactly and the
+    Methods' mouse counts (the legend has 10 Anxa1 mice). Recomputing with the maximum noise and the
+    first fiber's flag gives 42, 22, 47, 73 and 74. What the answer to the question in questions/azcorra-2023.yaml
+    changed. The reader kept the claim and the rule it is judged by, so the outcome is as before. The
+    stored values stay a variant, since preferring them because they give the paper's counts would rest
+    on a result. Judging a second fiber by the first fiber's flag is now stated in the claims file,
+    so the outcome is no longer marked as resting on an assumption. The Methods' rule, which the claims
+    file now names as a variant, was added. Open for the paper's authors is whether second fibers were
+    meant to be judged by the first fiber's flag (see the findings).
   deviations:
-  - Assumed that a second fiber is judged by the first fiber's artifact share, and fails when the first
-    fiber has none because its signal-to-noise ratio is 10 or below. The claims file says the selection
-    is the code's, and the code does this (LocomotionAnalysis.m line 68 with flipRG.m). The Methods
-    describe each recording's own share, which gives 0 of 5 counts within tolerance.
-  - The artifact share uses the bound of the published code (99.5th percentile of the noise, exclusionCriteria_allFigs.m
-    line 210), including its two inverted edge conditions, as the claims file asks for the code's procedure.
-    The Methods use the maximum noise.
+  - The rule judged is that of the published code, as the claims file sets, and it departs from the
+    Methods in two places. A second fiber is judged by the first fiber's artifact flag, and fails when
+    the first fiber has none because its signal-to-noise ratio is not above 10 (LocomotionAnalysis.m
+    line 68 with flipRG.m), where the Methods judge the 405 nm traces "from each recording". The noise
+    bound is the 99.5th percentile (exclusionCriteria_allFigs.m line 210), where the Methods take "the
+    maximum absolute value of this noise trace" (Criteria for recording inclusion, paragraph 3).
+  - The artifact share includes the code's two inverted edge conditions (exclusionCriteria_allFigs.m
+    lines 237 and 240), as the claims file asks for the code's procedure.
 - claim: recording-counts-stimuli
   outcome: reproduced
   notebook: reproduce_azcorra_2023.ipynb
@@ -85,10 +86,14 @@ outcomes:
     3e-5), Anxa1 +0.0170 (n=43, 8e-5). DAT is -0.0106 and Aldh1a1 +0.0153. The 405 nm control gives
     +0.0053, +0.0062 and 0.0000 (p x3 = 2e-6, 0.012 and 1.7), of the opposite sign to the Vglut2 and
     Calb1 signals. By mouse, 12 of 12 Vglut2 and 5 of 6 Calb1 means are negative and 7 of 9 Anxa1 means
-    positive.
+    positive. The reader's answer on recording-counts-locomotion left the selection judged as it was,
+    so the numbers and the outcome are unchanged; it added the Methods' rule for the selection as a
+    variant, which gives Vglut2 -0.0333 (n=50), Calb1 -0.0364 (n=28) and Anxa1 +0.0143 (n=81), each
+    with p x3 below 1e-5, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -103,9 +108,14 @@ outcomes:
     (0.153 to 0.187). Reported as the code does, 0.02 s later, the means are 0.434 and 0.172 s, both
     within tolerance. With the seconds after stimuli kept, the Methods' artifact bound and the code's
     report they are 0.421 and 0.171 s. The effect is the paper's; the outcome turns on the lag convention.
+    The reader's answer on recording-counts-locomotion left the selection judged as it was, so the numbers
+    and the outcome are unchanged; it added the Methods' rule for the selection as a variant, which
+    gives 0.417 s (n=50) and 0.142 s (n=28), p x3 = 2e-8, with Calb1 again below tolerance, the same
+    outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -119,10 +129,14 @@ outcomes:
   notes: PC1 61.0% and PC2 20.3% over 107 recordings (81.3% together). All variants are within tolerance
     (PC1 58.3 to 65.0%, PC2 19.3 to 21.8%). With the stored selection and the 5 s after stimuli kept,
     64.2% and 20.2%, together 84.3%, the paper's total. Leaving out one mouse at a time gives 59.4 to
-    62.7% and 18.7 to 21.2%. Shuffling lags within recordings gives 5.6 and 5.1%.
+    62.7% and 18.7 to 21.2%. Shuffling lags within recordings gives 5.6 and 5.1%. The reader's answer
+    on recording-counts-locomotion left the selection judged as it was, so the numbers and the outcome
+    are unchanged; it added the Methods' rule for the selection as a variant, which gives 58.3 and 21.8%
+    (n=159), the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -136,10 +150,14 @@ outcomes:
   - 234.3
   notes: p x3 = 1e-7 (Vglut2 against Calb1), 2e-11 (Vglut2 against Anxa1) and 2e-4 (Calb1 against Anxa1).
     The stored selection gives 140.0, 208.6 and 240.0 degrees, and each recording's own artifact share
-    140.0, 208.6 and 232.5.
+    140.0, 208.6 and 232.5. The reader's answer on recording-counts-locomotion left the selection judged
+    as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives 140.0, 208.6 and 232.5 degrees, with the three tests at p x3 of 1e-5 or
+    below, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -151,11 +169,15 @@ outcomes:
   - 135.3
   - 136.9
   notes: 135.3 +/- 78.0 accelerations and 136.9 +/- 102.3 decelerations per recording (s.d. in the paper
-    77 and 101), over 244 recordings, none with fewer than 3 events. The other selections give 131.3
-    to 135.4 and 129.2 to 137.6.
+    77 and 101), over 244 recordings, none with fewer than 3 events. The other selections give 131.0
+    to 135.4 and 128.7 to 137.6. The reader's answer on recording-counts-locomotion left the selection
+    judged as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the
+    selection as a variant, which gives 131.0 accelerations and 128.7 decelerations per recording, the
+    same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
 - claim: ed7f-prob-transient-after-event
   outcome: reproduced
   notebook: reproduce_azcorra_2023.ipynb
@@ -166,10 +188,13 @@ outcomes:
   - 57.79
   notes: Above 50% by a signed-rank test in each group (p = 2e-6, 1e-4, 2e-5). After the opposite event
     the percentages are 39.2, 45.3 and 37.8%. The other selections and the Methods' artifact bound are
-    within tolerance.
+    within tolerance. The reader's answer on recording-counts-locomotion left the selection judged as
+    it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives 61.78, 63.95 and 55.70%, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
 - claim: ed6f-dec-peak-timing
   outcome: partially_reproduced
   notebook: reproduce_azcorra_2023.ipynb
@@ -182,10 +207,13 @@ outcomes:
     to 0.320 s). Medians are 0.43 and 0.24 s. With the search limited to 0.5 s the means are 0.356 and
     0.252 s, but no passage or code read here gives that limit. Peaks after 0.75 s occur in 5 Vglut2
     recordings and 1 Calb1 recording. The question of how the printed means were taken is for the paper's
-    authors (see the findings).
+    authors (see the findings). The reader's answer on recording-counts-locomotion left the selection
+    judged as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the
+    selection as a variant, which gives 0.476 and 0.320 s, p = 0.001, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
 - claim: fig5ab-transient-scaling
   outcome: reproduced
   notebook: reproduce_azcorra_2023.ipynb
@@ -194,15 +222,20 @@ outcomes:
   - 214
   - 243
   - 197
-  assumed: true
   notes: Vglut2 214% (n=42, p x3 = 0.012), Calb1 243% (n=22, 9e-4), Anxa1 197% (n=42, 0.004; one recording
     without enough events is dropped). The stored selection gives 214, 243 and 206% (p x3 = 0.012, 9e-4,
-    0.001). With each recording's own artifact share the ratios are 241, 246 and 243%, all significant,
-    and the claim would be partially reproduced. With the maximum in place of the largest excursion
-    of either sign they are 206, 212 and 156%, all with p x3 below 0.01.
+    0.001). By the Methods' rule for the selection, or with the code's bound on each recording's own
+    trace, the ratios are 241, 246 and 243%, all significant, and the claim would be partially reproduced.
+    With the maximum in place of the largest excursion of either sign they are 206, 212 and 156%, all
+    with p x3 below 0.01. The reader's answer on recording-counts-locomotion left the selection judged
+    as it was, so the outcome is unchanged. The first fiber's flag is now stated in the claims file,
+    so the outcome is no longer marked as resting on an assumption; it still depends on that choice.
+    The Methods' rule was added as a variant.
   deviations:
-  - Rests on the assumption about second fibers in recording-counts-locomotion. The alternative gives
-    a different outcome, as the notes say.
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share,
+    as the claims file sets (see recording-counts-locomotion). The files' stored values give the same
+    outcome. The Methods' rule and the code's bound on each recording's own trace give a different one,
+    as the notes say.
 - claim: fig4g-reward-response
   outcome: partially_reproduced
   notebook: reproduce_azcorra_2023.ipynb
@@ -292,10 +325,13 @@ outcomes:
     over the five seeds 90.0 to 90.0). The most frequent result gets 14 of 16 Vglut2, 10 of 11 Calb1
     and 12 of 13 Anxa1 recordings right. The stored selection has the paper's 16, 11 and 16 recordings
     and a median of 90.7%; other variants give 87.5 to 92.5%. With shuffled labels the median is 35.0%
-    (95th percentile 43.8%).
+    (95th percentile 43.8%). The reader's answer on recording-counts-locomotion left the selection judged
+    as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives a median accuracy of 92.5% over 67 recordings, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
     The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
   - scikit-learn's k-means in place of MATLAB's, which adds an online update phase after the batch phase.
@@ -337,10 +373,14 @@ outcomes:
   notes: PC1 48.1% and PC2 26.4% over 61 SNc recordings, within 10% of both readings (legend 52.4 and
     25.2, Methods 53.2 and 24.3). The stored selection gives 50.0 and 25.2% (n=68), and with the 5 s
     after stimuli kept 52.1 and 25.7%, 77.7% together. The most that any two components could explain
-    of these curves is 81.0%.
+    of these curves is 81.0%. The reader's answer on recording-counts-locomotion left the selection
+    judged as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the
+    selection as a variant, which gives 49.8 and 26.2%, 76.0% together (n=69), within 10% of both readings,
+    the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -353,10 +393,14 @@ outcomes:
   notes: Spearman rho -0.61, p = 9e-9, n=73. The mean integral is +0.0237 above 2.5 mm (n=51) and -0.0006
     below 3 mm (n=4 from 3 mice, two positive and two negative). The negative ventral part is therefore
     weak; with the one recording at 3 mm included the mean is 0.0000. Within mice with 4 or more depths,
-    rho is -0.95 to -0.14 in five and +0.10 in one.
+    rho is -0.95 to -0.14 in five and +0.10 in one. The reader's answer on recording-counts-locomotion
+    left the selection judged as it was, so the numbers and the outcome are unchanged; it added the
+    Methods' rule for the selection as a variant, which gives rho -0.57, p = 1e-8 (n=85), with the same
+    signs of the mean integral, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -367,10 +411,13 @@ outcomes:
   notes: Spearman rho -0.52, p = 0.023, n=19 from 7 mice; -0.55 with the code's windows, -0.59 (n=21)
     with the stored selection and -0.52 (n=24) with each recording's own artifact share, all with p
     < 0.05. The integral is negative in 3 of 9 recordings with responses above the median and 1 of 10
-    below it.
+    below it. The reader's answer on recording-counts-locomotion left the selection judged as it was,
+    so the numbers and the outcome are unchanged; it added the Methods' rule for the selection as a
+    variant, which gives rho -0.52, p = 0.0096 (n=24), the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -383,9 +430,13 @@ outcomes:
   notes: Calb1 -0.0269 (16 recordings, 4 mice), Anxa1 +0.0239 (9 recordings, 5 mice), p = 8e-4. The
     mouse counts match the legend; its recording counts (5 Calb1, 16 Anxa1) do not. Circles of 0.4 and
     0.6 mm and the other selections agree (p 1.6e-4 to 0.0011). Three Calb1 recordings have no coordinates.
+    The reader's answer on recording-counts-locomotion left the selection judged as it was, so the numbers
+    and the outcome are unchanged; it added the Methods' rule for the selection as a variant, which
+    gives Calb1 -0.0269 (17 recordings) and Anxa1 +0.0091 (19 recordings), p = 1.6e-4, the same outcome.
   deviations:
   - Recordings are selected with the published code's rule on recomputed running time and artifact share
-    (see recording-counts-locomotion). The other two selections give the same outcome.
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
   - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
     paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff)
     were excluded"). Keeping them is a variant.
@@ -525,9 +576,10 @@ findings:
 - kind: methods_unavailable
   statement: Question for the paper's authors. Were second fibers meant to be judged by the first fiber's
     artifact result (see the finding on Bad405All), and were the running time and artifact flags of
-    the final analysis those stored in the files? This attempt assumed the code's rule on recomputed
-    values. With each recording's own artifact share, recording-counts-locomotion would not be reproduced
-    and fig5ab-transient-scaling would be partially reproduced.
+    the final analysis those stored in the files? The claims file sets the code's rule on recomputed
+    values. By the Methods' rule, each recording's own 405 nm trace with the maximum noise as the bound,
+    recording-counts-locomotion would not be reproduced and fig5ab-transient-scaling would be partially
+    reproduced.
 - kind: methods_unavailable
   statement: Question for the paper's authors. How were the mean peak times of Extended Data Figure
     6f (0.35 and 0.23 s) taken? The maximum of the deceleration-triggered average between 0 and 1 s

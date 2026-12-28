@@ -38,11 +38,16 @@ single-nucleus RNA-seq use the paper's deposit, GEO GSE222558.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
+The locomotion selection follows the rule the claims file sets, that of the paper's code. A reader answered a
+question on it (`questions/azcorra-2023.yaml`) and left the rule as it was. The Methods' rule is run as a variant: it
+gives 50, 28, 81, 93 and 85 recordings, and of the claims that use the selection it would change the outcome of
+`recording-counts-locomotion` (not reproduced) and `fig5ab-transient-scaling` (partially reproduced).
+
 Checks made on the data: the stored acceleration, movement bouts, acceleration onsets, running time and
 405 nm cross-correlation against values recomputed from the traces; the events against licking and
 acceleration; and the processed traces against the raw fluorescence, which found 18 files whose raw and
-processed series are on different clocks. The problems found, the assumptions and the differences from
-the paper's method are in the attempt record,
+processed series are on different clocks. The problems found and the differences from the paper's method
+are in the attempt record,
 [`attempts/azcorra-2023-02.yaml`](../../attempts/azcorra-2023-02.yaml).
 
 - `reproduce_azcorra_2023.ipynb`: the analysis. It takes about five minutes, most of it streaming files.
