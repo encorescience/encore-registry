@@ -269,8 +269,8 @@ def spectrum5(claim, x, units=True):
             "outcome": (R if power else P) if shape else N}
 
 
-def band_es(x, agreement):
-    """ES (reading a) and means: arrays [length, level, column]; columns VLF, LF, HF, total, LF/HF."""
+def band_es(x, agreement, which="es"):
+    """ES (reading a; which="es_b" for reading b) and means: arrays [length, level, column]; columns VLF, LF, HF, total, LF/HF."""
     y = np.concatenate([x, (x[..., 1] / x[..., 2])[..., None]], axis=-1)
     es = np.full((5, 7, 5), np.nan)
     for k in range(5):
@@ -278,7 +278,7 @@ def band_es(x, agreement):
             for j in range(5):
                 if j == 0 and k == 4:
                     continue                                   # Table 4 has no VLF at 30 s
-                es[k, v, j] = agreement(y[:, 0, 0, j], y[:, k + 1, v, j])["es"]
+                es[k, v, j] = agreement(y[:, 0, 0, j], y[:, k + 1, v, j])[which]
     return es, np.nanmean(y, axis=0)
 
 
@@ -323,6 +323,9 @@ def shifts(claim, es, mean):
 
 # ---------------------------------------------------------------- running a claim over the readings
 MAIN = ("malik", "time", "clock", "random", "adjacent", "a")
+# The main spectrum is (a). Table 4's powers are in the hundreds and thousands, which the standard
+# normalization (c) cannot give, so (a) or (b); the notebook shows that these two agree.
+MAIN_SPECTRUM = "a"
 DETECT, RECON, WINDOW = ("malik", "kamath", "karlsson"), ("time", "time_raw"), ("clock", "first", "cumulative")
 COLUMNS = ["detection", "reconstruction", "windows", "placement", "rMSSD", "ES"]
 
@@ -341,7 +344,8 @@ def evaluate(claim, bases, fn, k=0, variants=True, rm=("adjacent", "bridge"), es
             TR = h.table(sim, 1 if r == "adjacent" else 2) | {"five": (np.nanmean(five[r]), np.nanstd(five[r], ddof=1))}
             for e in es:
                 res = fn(claim, TS, TR, "es" if e == "a" else "es_b")
-                rows.append(dict(zip(COLUMNS, (*key, r, e))) | {"reading": q != "duration" and place == "random"} | res)
+                bias = {f"{name} bias 30 s, {pc}%": T["bias"][4, v] for name, T in (("SDNN", TS), ("rMSSD", TR)) for v, pc in ((0, 0), (6, 70))}
+                rows.append(dict(zip(COLUMNS, (*key, r, e))) | {"reading": q != "duration" and place == "random"} | res | bias)
         return rows
     keys = [(m, q, w, "random") for m, q, w in product(DETECT, RECON, WINDOW)]
     if variants:
@@ -356,7 +360,21 @@ def main_row(res):
 
 
 def outcome(res):
-    """The criteria's rule: reproduced when one combination of readings gives it; otherwise the
-    outcome of the main reading."""
+    """Reproduced when one combination of readings gives it (the criteria: "the claim holds when its values
+    are within tolerance under one combination of readings"). Otherwise the outcome all readings give or,
+    when they differ, that of the main reading, adopted as an assumption (docs/protocol.md, Author, 1.6)."""
     use = res[res["reading"]]
     return R if (use["outcome"] == R).any() else main_row(res)["outcome"]
+
+
+def closest(res):
+    """The best row: by outcome first, then by the number of values or conditions that hold."""
+    rank = res["outcome"].map({R: 2, P: 1, N: 0}) * 1000 + res["ok"]
+    return res.loc[rank.sort_values(ascending=False, kind="stable").index[0]]
+
+
+def breakdown(res, columns):
+    """Outcomes counted by the level of each reading."""
+    order = [o for o in (R, P, N) if (res["outcome"] == o).any()]
+    parts = {k: pd.crosstab(res[k], res["outcome"]).reindex(columns=order, fill_value=0) for k in columns if res[k].nunique() > 1}
+    return pd.concat(parts, names=["choice", "reading"])

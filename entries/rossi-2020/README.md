@@ -7,7 +7,7 @@ powers of windows of 4 min to 30 s, with up to 70% of the beats missing, estimat
 | Claim | Outcome |
 |---|---|
 | 6130 windows of 5 min | Reproduced |
-| 2.18 ± 1.29% of beats flagged | Partially reproduced (assumption) |
+| 2.18 ± 1.29% of beats flagged | Not reproduced |
 | Mean SDNN by window (Table 1) | Partially reproduced |
 | SDNN agreement, 0% missing | Partially reproduced |
 | SDNN agreement, 70% missing | Partially reproduced (assumption) |

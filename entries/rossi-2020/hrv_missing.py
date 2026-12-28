@@ -13,6 +13,9 @@ Where the parameters come from:
   what it did with these. `time` leaves intervals still outside 300 to 2000 ms missing (an
   assumption: the paper's own bounds of plausibility are applied again); `time_raw` keeps them
   (variant); `duration` interpolates the durations (the claims file's variant).
+- Beat times in the periodogram: a flagged beat stands at its interpolated timestamp (Methods 2.2), the
+  one its interval was computed from; every other beat at its recorded time. Windows and bursts use the
+  recorded times.
 - Windows: 5 min; ultra-short windows of 240, 180, 120, 60 and 30 s inside each (Methods 2.2).
 - Missing values: Gilbert two-state chain with the parameters of the paper's reference 23 (Morelli
   et al. 2019, Sensors 19(14) 3163, doi:10.3390/s19143163, Methods 2.1, Equations 1 to 5): mean burst
@@ -120,6 +123,14 @@ def reconstruct(rr: np.ndarray, bad: np.ndarray, how: str) -> np.ndarray:
     return out
 
 
+def time_shift(rr: np.ndarray, bad: np.ndarray) -> np.ndarray:
+    """Seconds from each beat's recorded timestamp to the interpolated one; 0 for beats not flagged and
+    for flagged beats at the ends, which cannot be interpolated."""
+    idx, t, out = np.arange(len(rr)), np.cumsum(rr), np.zeros(len(rr))
+    out[bad] = interp1d(idx[~bad], t[~bad], kind="quadratic", bounds_error=False)(idx[bad]) - t[bad]
+    return np.nan_to_num(out) / 1000
+
+
 def windows(times: np.ndarray, how: str) -> np.ndarray:
     """Start of the 5 min window of every beat. clock: aligned to the clock (00:00, 00:05, ...);
     first: from the first beat, on the clock."""
@@ -130,8 +141,9 @@ def windows(times: np.ndarray, how: str) -> np.ndarray:
 def build(rr_by_user: dict, flags: dict, method: str, how: str, windowing: str) -> dict:
     """All beats of all participants, cleaned, with the first and last beat of each 5 min window.
     windowing: clock, first, or cumulative (time is the running sum of the RR intervals from the first
-    beat, holes ignored, the incomplete last window dropped)."""
-    rr, t, hole, lo, hi, start, user = [], [], [], [], [], [], []
+    beat, holes ignored, the incomplete last window dropped). `t` is the recorded time of a beat, `tp` the
+    time the periodogram uses (interpolated for flagged beats, unless `how` is duration)."""
+    rr, t, tp, hole, lo, hi, start, user = [], [], [], [], [], [], [], []
     n = 0
     for u, d in rr_by_user.items():
         raw = d["rr"].to_numpy()
@@ -149,9 +161,10 @@ def build(rr_by_user: dict, flags: dict, method: str, how: str, windowing: str) 
         ok = keep[first]
         lo.append(first[ok] + n), hi.append(last[ok] + n), start.append(s[ok])
         user.append(np.full(ok.sum(), u))
+        tp.append(times if how == "duration" else times + time_shift(raw, flags[method][u]))
         rr.append(clean), t.append(times), hole.append(holes(d) > GAP_S)
         n += len(raw)
-    return {"rr": np.concatenate(rr), "t": np.concatenate(t), "hole": np.concatenate(hole),
+    return {"rr": np.concatenate(rr), "t": np.concatenate(t), "tp": np.concatenate(tp), "hole": np.concatenate(hole),
             "lo": np.concatenate(lo), "hi": np.concatenate(hi), "start": np.concatenate(start),
             "user": np.concatenate(user)}
 
@@ -330,7 +343,7 @@ def _bands(p, f0, df, nf, strict):
 
 
 @nb.njit(nogil=True, cache=False)
-def _spectra(rng, rr, t, lo, hi, start, lengths, levels, burst, random_start):
+def _spectra(rng, rr, t, tp, lo, hi, start, lengths, levels, burst, random_start):
     """out[window, length, level, reading, band]; readings (a) psd on a 0.001 Hz grid, (b) psd on
     astropy's autopower grid with hrv-analysis's bands, (c) standard normalization on the 0.001 Hz
     grid; bands VLF, LF, HF, total. Windows with fewer than 5 remaining beats are left nan."""
@@ -358,7 +371,7 @@ def _spectra(rng, rr, t, lo, hi, start, lengths, levels, burst, random_start):
                                 dtype=np.int64)
                 if len(keep) < 5:
                     continue
-                tt, yy = t[a:b][keep], rr[a:b][keep]
+                tt, yy = tp[a:b][keep], rr[a:b][keep]
                 if tt[-1] <= tt[0] or yy.max() <= yy.min():
                     continue                       # no spread in time or value: no spectrum
                 f0 = 1.0 / L
@@ -383,7 +396,7 @@ def spectra(b: dict, rng_seed: int, random_start: bool = True, lengths=LENGTHS, 
 
     def block(q):
         s = slice(cut[q], cut[q + 1])
-        return _spectra(rngs[q], b["rr"], b["t"], b["lo"][s], b["hi"][s], b["start"][s],
+        return _spectra(rngs[q], b["rr"], b["t"], b["tp"], b["lo"][s], b["hi"][s], b["start"][s],
                         np.array(lengths, float), np.array(levels), BURST, random_start)
 
     with ThreadPoolExecutor(4) as pool:

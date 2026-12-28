@@ -21,9 +21,9 @@ provenance:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/52303352913
 inputs:
-- what: Parameters of the Gilbert burst model (mean burst length 10, Equations 1 to 5) and the meaning
-    of no interpolation, from the paper's reference 23, Morelli et al. 2019, Sensors 19(14) 3163. A method
-    description; no data.
+- what: Parameters of the Gilbert burst model (mean burst length 10, Equations 1 to 5) and the meaning of no
+    interpolation, from the paper's reference 23, Morelli et al. 2019, Sensors 19(14) 3163. A method description;
+    no data.
   source: https://doi.org/10.3390/s19143163
 outcomes:
 - claim: data-5min-windows
@@ -31,33 +31,33 @@ outcomes:
   notebook: reproduce_rossi_2020.ipynb
   output: claim:data-5min-windows
   measured: 6154
-  notes: Windows aligned to the clock number 6154, and 6142 when they start at each recording's first
-    beat, both within 613 of 6130. Windows by cumulative beat time number 4693, out of tolerance, because
-    the beats cover only about three quarters of the clock time. Only 19 clock windows have no hole over
-    3 s; 5909 have none over 20 s and 6102 none over 60 s.
+  notes: Windows aligned to the clock number 6154, and 6142 when they start at each recording's first beat,
+    both within 613 of 6130. Windows by cumulative beat time number 4693, out of tolerance, because the beats
+    cover only about three quarters of the clock time. Only 19 clock windows have no hole over 3 s; 5909 have
+    none over 20 s and 6102 none over 60 s. This is why the main reading of the other claims takes windows
+    on the clock.
   deviations:
-  - The paper does not say how windows are placed. The readings are those of the claims file; aligning
-    to the clock and starting at the first beat are both run for reading (c).
+  - The paper does not say how windows are placed. The readings are those of the claims file; aligning to the
+    clock and starting at the first beat are both run for reading (c).
 - claim: preproc-artifact-fraction
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:preproc-artifact-fraction
   measured:
-  - 2.331
-  - 4.372
-  assumed: true
-  notes: The kamath rule gives 2.33 ± 4.37% (2.25% with interpolation between the two steps), so the mean
-    matches 2.18 ± 0.22, but no rule gives the SD of 1.29. The library's default, malik, gives 2.91 ±
-    4.43%, and karlsson 4.78 ± 11.20%. One participant, user 4, has 21% flagged by malik and 21% by kamath;
-    without that participant malik gives 2.04 ± 1.78% and kamath 1.46 ± 1.54%, and the SD is still out
-    of tolerance. The acar rule flags 97.8%, because the library flags every beat after nine missing ones
-    in a row. The default rule alone would give not reproduced. Question for the paper's authors in the
-    methods_unavailable finding.
+  - 2.906
+  - 4.431
+  notes: No rule gives both the mean and the SD. The library's default, malik, gives 2.91 ± 4.43% against 2.18
+    ± 1.29%, both out of tolerance. The kamath rule gives 2.33 ± 4.37% (2.25% with interpolation between the
+    two steps), so its mean matches, but its SD is more than three times the paper's. karlsson gives 4.78 ±
+    11.20%. One participant, user 4, has 21% flagged by malik and 21% by kamath; without that participant malik
+    gives 2.04 ± 1.78% and kamath 1.46 ± 1.54%, and the SD is still out of tolerance. The acar rule flags 97.8%,
+    because the library flags every beat after nine missing ones in a row. Measured values are those of malik,
+    the first reading. Question for the paper's authors in the methods_unavailable finding.
   deviations:
-  - The paper does not give the ectopic rule, the bounds or the library's version (1.0.6 here). The mean
-    matches under kamath only; the outcome rests on that reading, as the criterion allows.
-  - The rule is run directly after the outlier rule, and also with the library's linear interpolation
-    between the two (its get_nn_intervals).
+  - The paper does not give the ectopic rule, the bounds or the library's version (1.0.6 here). Every rule
+    is run and none meets the criterion.
+  - The rule is run directly after the outlier rule, and also with the library's linear interpolation between
+    the two (its get_nn_intervals).
 - claim: table1-sdnn-descriptive
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -80,27 +80,27 @@ outcomes:
   - 73.43
   - 65.06
   - 54.11
-  notes: 'Both orders hold under every reading: mean SDNN falls from 85.0 ms at 5 min to 63.6 ms at 30
-    s, and is lower at 70% missing in every window. The values are higher than the paper''s: 85.0 ± 47.6
-    against 72.70 ± 30.23 ms at 5 min, and none of the 17 is within tolerance. The closest reading (karlsson)
-    has 2 of 17 and the closest variant, with durations interpolated, 10 of 17. Over participants'' means
-    (reading b) the 5 min value is 85.2 ± 27.7. All five seeds give 0 of 17 within tolerance under the
-    main reading.'
+  notes: 'Both orders hold under every reading: mean SDNN falls from 85.0 ms at 5 min to 63.6 ms at 30 s, and
+    is lower at 70% missing in every window. The values are higher than the paper''s: 85.0 ± 47.6 against 72.70
+    ± 30.23 ms at 5 min, and none of the 17 is within tolerance. The closest reading (karlsson) has 2 of 17
+    and the closest variant, with durations interpolated, 10 of 17. Over participants'' means (reading b) the
+    5 min value is 85.2 ± 27.7. All five seeds give 0 of 17 within tolerance under the main reading.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
 - claim: table1-sdnn-agreement-no-missing
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -126,24 +126,25 @@ outcomes:
   - 42.76
   - -20.857
   - 0.429
-  notes: As the window shortens from 4 min to 30 s, r falls (0.968 to 0.708), absolute bias rises (1.65
-    to 20.86 ms), ES rises (0.034 to 0.429) and RMSE is higher at 30 s (12.3 to 42.8 ms). In all 22 participants
-    r is lower and absolute bias higher at 30 s than at 4 min. Only 3 of 20 values are within tolerance.
-    At 4 min the agreement is much closer than the paper's (r 0.97 against 0.79, bias -1.65 against -6.92
-    ms). No reading has more than 4 of 20. With participants' means as the unit ES is 0.06 to 0.77. The
-    five seeds each give 3 of 20 under the main reading.
+  notes: As the window shortens from 4 min to 30 s, r falls (0.968 to 0.708), absolute bias rises (1.65 to
+    20.86 ms), ES rises (0.034 to 0.429) and RMSE is higher at 30 s (12.3 to 42.8 ms). In all 22 participants
+    r is lower and absolute bias higher at 30 s than at 4 min. Only 3 of 20 values are within tolerance. At
+    4 min the agreement is much closer than the paper's (r 0.97 against 0.79, bias -1.65 against -6.92 ms).
+    No reading has more than 4 of 20. With participants' means as the unit ES is 0.06 to 0.77. The five seeds
+    each give 3 of 20 under the main reading.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
 - claim: table1-sdnn-agreement-70-missing
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -170,25 +171,26 @@ outcomes:
   - -30.233
   - 0.626
   assumed: true
-  notes: 'In every window r is lower and RMSE and ES are higher at 70% missing than at 0%: r 0.909 at
-    4 min and 0.586 at 30 s, ES 0.088 and 0.626. Of the 20 values 2 are within tolerance, and at most
-    7 under any reading. 34 of 36 readings give partially reproduced and 2 not reproduced. The five seeds
-    give 1 or 2 of 20 and the same outcome.'
+  notes: 'In every window r is lower and RMSE and ES are higher at 70% missing than at 0%: r 0.909 at 4 min
+    and 0.586 at 30 s, ES 0.088 and 0.626. Of the 20 values 2 are within tolerance, and at most 7 under any
+    reading. 34 of 36 readings give partially reproduced and 2 not reproduced. The five seeds give 1 or 2 of
+    20 and the same outcome.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
 - claim: table2-rmssd-descriptive
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -212,29 +214,31 @@ outcomes:
   - 49.026
   - 45.91
   assumed: true
-  notes: The mean at 0% falls at every step from 4 min (54.9 ms) to 30 s (51.2 ms), and is lower at 70%
-    missing in every window. The values are higher and more spread than the paper's, 55.0 ± 45.0 against
-    42.49 ± 20.75 ms at 5 min, and none is within tolerance. With the karlsson rule 13 of 17 are (5 min
-    44.5 ± 22.3 ms). Leaving out user 4 gives 48.1 ± 30.0 ms. 18 of 36 readings give not reproduced, as
-    one of the orders fails. The five seeds agree under the main reading.
+  notes: The mean at 0% falls at every step from 4 min (54.9 ms) to 30 s (51.2 ms), and is lower at 70% missing
+    in every window. The values are higher and more spread than the paper's, 55.0 ± 45.0 against 42.49 ± 20.75
+    ms at 5 min, and none is within tolerance. With the karlsson rule 13 of 17 are (5 min 44.5 ± 22.3 ms).
+    Leaving out user 4 gives 48.1 ± 30.0 ms. 18 of 36 readings, all those that bridge the removed beats, give
+    not reproduced, as one of the orders fails. The five seeds agree under the main reading.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: table2-rmssd-agreement-no-missing
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -260,25 +264,27 @@ outcomes:
   - 27.698
   - -3.727
   - 0.078
-  notes: Every ES is trivial, from 0.004 at 4 min to 0.078 at 30 s, and r falls from 0.976 to 0.840, all
-    five within tolerance. RMSE is higher than the paper's (10.3 to 27.7 ms against 7.87 to 15.13), and
-    7 of 20 values are within tolerance. No reading has more than 11 of 20. All 72 readings give this
-    outcome. The five seeds give 5 to 7 of 20.
+  notes: Every ES is trivial, from 0.004 at 4 min to 0.078 at 30 s, and r falls from 0.976 to 0.840, all five
+    within tolerance. RMSE is higher than the paper's (10.3 to 27.7 ms against 7.87 to 15.13), and 7 of 20
+    values are within tolerance. No reading has more than 11 of 20. All 72 readings give this outcome. The
+    five seeds give 5 to 7 of 20.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: table2-rmssd-agreement-70-missing
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -305,29 +311,31 @@ outcomes:
   - -8.204
   - 0.17
   assumed: true
-  notes: 'In every window r is lower and RMSE and ES are higher at 70% missing than at 0%: r 0.920 at
-    4 min and 0.692 at 30 s, ES 0.030 and 0.170. ES is about half the paper''s or less in every window
-    (0.170 against 0.31 at 30 s), and 3 of 20 values are within tolerance. 23 of 72 readings give not
-    reproduced, as the comparison with 0% fails in some window. The five seeds give 2 or 3 of 20 and the
-    same outcome.'
+  notes: 'In every window r is lower and RMSE and ES are higher at 70% missing than at 0%: r 0.920 at 4 min
+    and 0.692 at 30 s, ES 0.030 and 0.170. ES is about half the paper''s or less in every window (0.170 against
+    0.31 at 30 s), and 3 of 20 values are within tolerance. 23 of 72 readings, all of them bridging the removed
+    beats, give not reproduced, as the comparison with 0% fails in some window. The five seeds give 2 or 3
+    of 20 and the same outcome.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: sdnn-2min-small-es
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -337,52 +345,54 @@ outcomes:
   - 0.781
   - 11.85
   - 34.245
-  notes: 'Every one of the 21 rows of 2 min or longer has ES at most 0.245, trivial or small. The four
-    extremes are out of tolerance: largest ES 0.245 against 0.38, smallest r 0.781 against 0.69, largest
-    absolute bias 11.85 against 10.70 ms and largest RMSE 34.2 against 26.84 ms. All 36 readings give
-    this outcome. In the other four seeds 1 of 4 extremes is within tolerance.'
+  notes: 'Every one of the 21 rows of 2 min or longer has ES at most 0.245, trivial or small. The four extremes
+    are out of tolerance: largest ES 0.245 against 0.38, smallest r 0.781 against 0.69, largest absolute bias
+    11.85 against 10.70 ms and largest RMSE 34.2 against 26.84 ms. All 36 readings give this outcome. In the
+    other four seeds 1 of 4 extremes is within tolerance.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
 - claim: sdnn-1min-larger-es
   outcome: not_reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:sdnn-1min-larger-es
   measured: 0.271
   assumed: true
-  notes: ES in the 1 min and 30 s rows starts at 0.271, below the 0.405 the criterion asks for, so the
-    1 min windows do not reach the paper's 0.45. ES at 30 s without missing values is also below 0.5 under
-    the main reading. ES is larger than at 2 min or longer, but smaller than the paper's. 34 of 36 readings
-    give not reproduced; in 2 the 30 s rows alone hold, which would be partially reproduced. The lower
-    ES follows from the larger spread of SDNN here (47.6 against 30.23 ms at 5 min) as well as from the
-    bias. The five seeds agree.
+  notes: ES in the 1 min and 30 s rows starts at 0.271, below the 0.405 the criterion asks for, so the 1 min
+    windows do not reach the paper's 0.45. ES at 30 s without missing values is also below 0.5 under the main
+    reading. ES is larger than at 2 min or longer, but smaller than the paper's. 34 of 36 readings give not
+    reproduced; in 2, both with the karlsson rule and windows from the first beat, the 30 s rows alone hold,
+    which would be partially reproduced. The lower ES follows from the larger spread of SDNN here (47.6 against
+    30.23 ms at 5 min) as well as from the bias. The five seeds agree.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
 - claim: sdnn-no-systematic-error
   outcome: reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -390,33 +400,36 @@ outcomes:
   measured: 0.182
   assumed: true
   seed_sensitive: true
-  notes: 'With the 22 participants'' means as the unit (reading a) none of the 21 rows has a significant
-    correlation; the largest absolute r is 0.422. With the windows as the unit (reading b) all 21 are
-    significant, with r from 0.050 to 0.182, against 0.03 to 0.10 in the paper. The outcome assumes reading
-    (a), the only one under which the paper''s own r values are not significant. It is fragile: two of
-    the four other seeds give one significant row, and most other readings of the cleaning give some.
-    Judged rows with p below 0.05 under (a): 0, 0, 1, 0 and 1 for the five seeds; largest pooled r 0.182,
-    0.178, 0.163, 0.161 and 0.163. Under the other combinations of cleaning and windows (a) finds 0 to
-    21 significant rows. With n = 22 the test has little power, so this does not show that the error is
-    absent. Question for the paper''s authors in the methods_unavailable finding.'
+  notes: 'With the 22 participants'' means as the unit (reading a) none of the 21 rows has a significant correlation;
+    the largest absolute r is 0.422. With the windows as the unit (reading b) all 21 are significant, with
+    r from 0.050 to 0.182, against 0.03 to 0.10 in the paper. The criterion defers to docs/protocol.md when
+    the two disagree, and step 1.6 there lets the author adopt the choice the paper best supports. The outcome
+    assumes reading (a), the only one under which the paper''s own r values are not significant. It is fragile:
+    two of the four other seeds give one significant row, and most other readings of the cleaning give some.
+    Judged rows with p below 0.05 under (a): 0, 0, 1, 0 and 1 for the five seeds; largest pooled r 0.182, 0.178,
+    0.163, 0.161 and 0.163. Under the other combinations of cleaning and windows (a) finds 0 to 21 significant
+    rows. The karlsson rule gives 11 to 21 in every combination. With n = 22 only a correlation of about 0.57
+    or more is found with 80% power, so this is weak evidence that the error is absent. Question for the paper''s
+    authors in the methods_unavailable finding.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - 'Assumed: the unit of the significance test is the participant (n = 22). The paper names no test,
-    alpha or n (Results, paragraph 2). With about 6130 windows every r of 0.03 or more in its Table 1
-    would be significant, against its text.'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - 'Assumed: the unit of the significance test is the participant (n = 22). The paper names no test, alpha
+    or n (Results, paragraph 2). With about 6130 windows every r of 0.03 or more in its Table 1 would be significant,
+    against its text.'
 - claim: rmssd-30s-trivial-es
   outcome: reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -428,31 +441,36 @@ outcomes:
   assumed: true
   seed_sensitive: true
   notes: 'All 33 rows have a trivial ES under the main reading, at most 0.135, but its bias and RMSE extremes
-    (6.49 and 34.5 ms) are out of tolerance. With the karlsson rule and windows from the first beat all
-    three extremes match: ES 0.173, bias 4.48 ms and RMSE 23.4 ms. The criterion asks for one combination
-    of readings, and 2 of 72 meet it. In one of the four other seeds none does. Under the main reading
-    the outcome is partially reproduced for all five seeds. Outcome by seed: reproduced four times (the
-    claim''s seed, +1000, +2000, +3000), partially reproduced at +4000. Measured values are those of the
-    matching combination. Under the main reading r is at least 0.759 in the judged rows, so the text''s
-    r above 0.75 holds here. Question for the paper''s authors in the methods_unavailable finding.'
+    (6.49 and 34.5 ms) are out of tolerance. With the karlsson rule and windows from the first beat all three
+    extremes match: ES 0.173, bias 4.48 ms and RMSE 23.4 ms. The criterion asks for one combination of readings,
+    and 2 of 72 meet it. In one of the four other seeds none does. Under the main reading the outcome is partially
+    reproduced for all five seeds. Outcome by seed: reproduced four times (the claim''s seed, +1000, +2000,
+    +3000), partially reproduced at +4000. Measured values are those of the matching combination. The matches
+    are marginal: ES 0.173 against a lower bound of 0.171 and RMSE 23.4 ms against an upper bound of 23.55.
+    All use karlsson with adjacent differences, and karlsson flags 4.78 ± 11.20% of the beats, which does not
+    fit the paper''s 2.18 ± 1.29%. With 72 readings tried, the match may be a product of the search. Under
+    the main reading r is at least 0.759 in the judged rows, so the text''s r above 0.75 holds here. Question
+    for the paper''s authors in the methods_unavailable finding.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
   - The outcome rests on the karlsson ectopic rule, one of the readings the claims file names for a setting
     the paper does not give.
 - claim: rmssd-no-systematic-error
@@ -463,29 +481,30 @@ outcomes:
   - 0.098
   - 0.365
   notes: 'Both units of the test find significant correlations: 12 of the 33 judged rows with the 22 participants''
-    means, and all 33 with the windows. Over windows r runs from 0.098 to 0.365, against 0.16 to 0.39
-    in the paper, so the size of the systematic error is close to the paper''s at the top and lower at
-    the bottom. With the participants as the unit the five seeds find 12, 11, 8, 7 and 13 significant
-    rows. Every combination of cleaning and windows finds at least one under (a) and 27 or more under
-    (b).'
+    means, and all 33 with the windows. Over windows r runs from 0.098 to 0.365, against 0.16 to 0.39 in the
+    paper, so the size of the systematic error is close to the paper''s at the top and lower at the bottom.
+    With the participants as the unit the five seeds find 12, 11, 8, 7 and 13 significant rows. Every combination
+    of cleaning and windows finds at least one under (a) and 27 or more under (b).'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
   - The paper names no test, alpha or n; both units are run and agree.
 - claim: rmssd-70-short-small-es
   outcome: not_reproduced
@@ -498,107 +517,114 @@ outcomes:
   - 6.252
   - 35.057
   assumed: true
-  notes: With 70% missing values ES is 0.133 at 1 min and 0.176 at 30 s, both still trivial, so the pattern
+  notes: 'With 70% missing values ES is 0.133 at 1 min and 0.176 at 30 s, both still trivial, so the pattern
     the criterion asks for is absent. None of the five values is within tolerance. ES does rise most there,
-    but neither window crosses 0.2. 13 of 72 readings give partially reproduced. The five seeds agree
-    under the main reading. Part of the difference is the larger spread of rMSSD here (45.0 against 20.75
-    ms), which lowers ES.
+    but neither window crosses 0.2. 13 of 72 readings give partially reproduced, 11 of them with ES as the
+    difference of the two group means (reading b). The main cleaning is one of them: under (b) ES is 0.147
+    at 1 min and 0.204 at 30 s, so the outcome depends on how ES is formed. All 13 use adjacent differences
+    and have a negative bias, as in the paper. The five seeds agree under the main reading. Part of the difference
+    is the larger spread of rMSSD here (45.0 against 20.75 ms), which lowers ES.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: sdnn-bias-grows-shorter-window
   outcome: reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:sdnn-bias-grows-shorter-window
-  notes: At each of the seven missing-value percentages SDNN absolute bias and ES rise at every step from
-    4 min to 30 s and SDNN ES exceeds rMSSD ES in every window; rMSSD ES without missing values is at
-    most 0.084. Without missing values SDNN ES rises at every step in 21 of 22 participants. 31 of 72
-    readings give reproduced and 41 partially reproduced (the order fails at some percentage above 0).
-    The five seeds agree.
+  notes: At each of the seven missing-value percentages SDNN absolute bias and ES rise at every step from 4
+    min to 30 s and SDNN ES exceeds rMSSD ES in every window; rMSSD ES without missing values is at most 0.084.
+    Without missing values SDNN ES rises at every step in 21 of 22 participants. 31 of 72 readings give reproduced
+    and 41 partially reproduced (the order fails at some percentage above 0). The five seeds agree.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: sdnn-window-length-over-missing
   outcome: reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:sdnn-window-length-over-missing
-  notes: SDNN ES rises by at least 0.395 from 4 min to 30 s at every percentage, and by at most 0.221
-    from 0 to 70% missing in any window. Absolute bias shows the same (19.5 to 26.8 ms against 2.6 to
-    9.9 ms), and RMSE too (31.5 to 33.1 against 7.2 to 11.7 ms). 30 of 36 readings agree. The five seeds
-    agree.
+  notes: SDNN ES rises by at least 0.395 from 4 min to 30 s at every percentage, and by at most 0.221 from
+    0 to 70% missing in any window. Absolute bias shows the same (19.5 to 26.8 ms against 2.6 to 9.9 ms), and
+    RMSE too (31.5 to 33.1 against 7.2 to 11.7 ms). 30 of 36 readings agree. The five seeds agree.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
 - claim: missing-values-small-effect
   outcome: reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:missing-values-small-effect
-  notes: 'For both measures and every window, absolute bias and RMSE are higher at 70% than at 0% missing
-    and the bias grows with the percentage. SDNN ES rises by at most 0.198, just below the bound of 0.2.
-    rMSSD ES rises by at most 0.084. The margin is thin: under the main reading two of the five seeds
-    give a rise of 0.2 or more, partially reproduced, while other readings still meet the criterion in
-    all five seeds. 12 of 72 readings meet it with the claim''s seed. A mean burst of 20 beats in place
-    of 10 gives a rise of 0.252.'
+  notes: 'For both measures and every window, absolute bias and RMSE are higher at 70% than at 0% missing and
+    the bias grows with the percentage. SDNN ES rises by at most 0.198, just below the bound of 0.2. rMSSD
+    ES rises by at most 0.084. The margin is thin: under the main reading two of the five seeds give a rise
+    of 0.2 or more, partially reproduced, while other readings still meet the criterion in all five seeds.
+    With the claim''s seed 12 of 72 readings meet it, 14 are partially reproduced and 46 not reproduced; 36
+    of those 46 bridge the removed beats. A mean burst of 20 beats in place of 10 gives a rise of 0.252.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: es-change-rmssd-vs-sdnn
   outcome: not_reproduced
   notebook: reproduce_rossi_2020.ipynb
@@ -609,28 +635,32 @@ outcomes:
   - 0.1
   - 0.058
   assumed: true
-  notes: 'The order is the reverse of the paper''s: from 0 to 70% missing, ES changes by 0.061 ± 0.027
-    for rMSSD and 0.100 ± 0.058 for SDNN. The other two readings of the change give the same order (0.021
-    against 0.041). The order of the paper holds in 24 of 72 combinations under reading (a) of the change
-    and 15 of 72 under (b) and (c). The five seeds agree.'
+  notes: 'The order is the reverse of the paper''s: from 0 to 70% missing, ES changes by 0.061 ± 0.027 for
+    rMSSD and 0.100 ± 0.058 for SDNN. The other two readings of the change give the same order (0.021 against
+    0.041). The order of the paper holds in 24 of 72 combinations under reading (a) of the change and 15 of
+    72 under (b) and (c). All of these bridge the removed beats, and their rMSSD bias at 30 s and 70% missing
+    is positive (0.2 to 6.2 ms) where the paper''s is -7.80 ms, so they reach the order through an error in
+    the wrong direction. The five seeds agree.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
   - The paper does not say how the change is computed; the claims file's three readings are run, and reading
     (a) is recorded as measured.
 - claim: rmssd-es-increase-50-70
@@ -643,238 +673,477 @@ outcomes:
   - 0.062
   - 0.035
   assumed: true
-  notes: ES rises by 0.032 ± 0.011 up to 50% missing and by 0.062 ± 0.035 at 70%, and the rise at 70%
-    is the larger in every window. The two means are below the paper's 0.05 and 0.15; the two SDs match
-    under reading (a) of "up to 50%". 23 of 72 readings give not reproduced. The five seeds agree.
+  notes: ES rises by 0.032 ± 0.011 up to 50% missing and by 0.062 ± 0.035 at 70%, and the rise at 70% is the
+    larger in every window. The two means are below the paper's 0.05 and 0.15; the two SDs match under reading
+    (a) of "up to 50%". 23 of 72 readings give not reproduced. The five seeds agree.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation
-    method maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging
-    the holes is run as a second reading.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - rMSSD across removed beats uses differences of adjacent beats only, reference 23's 'no-interpolation method
+    maintains the missing values into the RR-intervals time series' (Methods 2.2 there); bridging the holes
+    is run as a second reading. Bridging makes the bias positive at 70% missing in every window, where every
+    bias in the paper's Table 2 is negative; adjacent differences keep it negative.
 - claim: table3-spearman-5min
   outcome: not_reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:table3-spearman-5min
   measured:
   - 0.876
-  - 0.898
-  - 0.773
-  - -0.21
-  - 0.983
+  - 0.897
+  - 0.77
+  - -0.175
+  - 0.982
   - 0.417
-  - 0.659
-  - 0.93
-  - -0.654
-  - 0.677
+  - 0.658
+  - 0.929
+  - -0.626
+  - 0.672
   assumed: true
-  notes: 'SDNN correlates most with total power (0.983) and rMSSD most with HF (0.930), as the paper says,
-    but SDNN correlates slightly more with LF (0.898) than with VLF (0.876), so the stated order fails.
-    All ten correlations are out of tolerance, and most are stronger than the paper''s. The order holds
-    in 28 of 54 readings, which would be partially reproduced: with windows by beat time, with the karlsson
-    rule, or, under the main cleaning, with the standard normalization (which gives SDNN with LF -0.14).
-    At most 1 of 10 values is within tolerance under any reading. Within participants the SDNN order holds
-    in 10 of 22 and HF is highest for rMSSD in 22. No random draws.'
+  notes: 'SDNN correlates most with total power (0.982) and rMSSD most with HF (0.929), as the paper says,
+    but SDNN correlates slightly more with LF (0.897) than with VLF (0.876), so the stated order fails. It
+    fails narrowly, and under spectrum (b) too. All ten correlations are out of tolerance, and most are stronger
+    than the paper''s. The order holds in 24 of 54 readings, which would be partially reproduced: under spectra
+    (a) and (b) with windows by beat time or the karlsson rule (20 readings), and in 4 readings of spectrum
+    (c). At most 2 of 10 values are within tolerance under any of them. The outcome is that of the main reading,
+    by the rule in the deviations, and would be partially reproduced if those readings were adopted. Within
+    participants the SDNN order holds in 11 of 22 and HF is highest for rMSSD in 22. No random draws. The round-1
+    verifier would give partially reproduced; see verifications.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (reading a) as the main one; hrv-analysis's
-    own (b) is run too. Units of the result are not physical power density.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (spectrum a) as the main one, because Table
+    4's powers need a normalization with units; hrv-analysis's own (b) and the standard normalization (c) are
+    run too. Units of the result are not physical power density. Flagged beats stand at their interpolated
+    timestamps (Methods 2.2).
 - claim: table4-5min-spectrum
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:table4-5min-spectrum
   measured:
-  - 2574.467
-  - 1648.252
-  - 862.235
-  - 3.285
-  - 5122.275
-  - 50.629
-  - 32.414
-  - 16.957
+  - 0.001
+  - 0.001
+  - 0.001
+  - 3.119
+  - 0.003
+  - 46.27
+  - 34.938
+  - 18.792
   assumed: true
-  notes: The shares and LF/HF match under four combinations, all with windows by cumulative beat time
-    (malik and kamath with the standard normalization, karlsson with either psd reading), but none also
-    matches all the absolute powers. With karlsson and the main spectrum the shares are 50.6, 32.4 and
-    17.0% and LF/HF is 3.29, while the total power is 5122 against 3907.50. Under the main reading LF/HF
-    (3.05) and the LF share (33.8%) match, while the VLF share is 38.7% against 49.92% and the HF share
-    27.5% against 18.20%. Measured values are those of karlsson, windows by beat time, psd on the 0.001
-    Hz grid. The other 50 of 54 readings, the main one included, give not reproduced. No random draws.
+  notes: The criterion asks for the shares and LF/HF under one reading. They match under three of 54, all with
+    windows by cumulative beat time and the standard normalization (c). With the malik rule the shares are
+    46.3, 34.9 and 18.8% and LF/HF is 3.12. That normalization has no units, so it cannot match the absolute
+    powers, and no psd reading matches the shares. Under the main reading LF/HF (3.13) and the LF share (35.1%)
+    match, while the VLF share is 40.6% against 49.92%, the HF share 24.4% against 18.20% and the total power
+    5189 against 3907.50. The match rests on windows by beat time, which give 4693 windows where the paper
+    has 6130. Measured values are those of malik, windows by beat time and spectrum (c), whose powers have
+    no units. The other 51 of 54 readings, the main one included, give not reproduced. No random draws.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (reading a) as the main one; hrv-analysis's
-    own (b) is run too. Units of the result are not physical power density.
-  - The outcome rests on windows by cumulative beat time, a reading the claims file names; it gives 4693
-    windows, where the paper has 6130.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (spectrum a) as the main one, because Table
+    4's powers need a normalization with units; hrv-analysis's own (b) and the standard normalization (c) are
+    run too. Units of the result are not physical power density. Flagged beats stand at their interpolated
+    timestamps (Methods 2.2).
+  - The outcome rests on windows by cumulative beat time and the standard normalization, readings the claims
+    file names; those windows number 4693, where the paper has 6130.
 - claim: fig1-ultrashort-lose-vlf
   outcome: reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:fig1-ultrashort-lose-vlf
-  notes: LF and HF have ES at most 0.217 in every row, and below 0.2 in every window without missing values.
-    Mean VLF power falls at every step from 5 min (2090) to 1 min (753), in all 22 participants. 28 of
-    36 readings agree; the other 8 keep the long intervals left by interpolation and are partially reproduced.
-    At 30 s and 70%, the paper's exception, ES is 0.217 for LF and 0.022 for HF, so the exception is not
-    seen. The five seeds agree.
+  notes: LF and HF have ES at most 0.200 in every row, and at most 0.042 without missing values. Mean VLF power
+    falls at every step from 5 min (2091) to 1 min (755), in all 22 participants. 52 of 72 readings agree and
+    20 are partially reproduced. With spectrum (c), which has no units and is shown as a variant, neither part
+    holds. Of the 20, 16 keep the long intervals left by interpolation and 4 use karlsson with windows by beat
+    time. At 30 s and 70%, the paper's exception, ES is 0.200 for LF and 0.059 for HF, so the exception is
+    not seen. The five seeds agree.
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (reading a) as the main one; hrv-analysis's
-    own (b) is run too. Units of the result are not physical power density.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (spectrum a) as the main one, because Table
+    4's powers need a normalization with units; hrv-analysis's own (b) and the standard normalization (c) are
+    run too. Units of the result are not physical power density. Flagged beats stand at their interpolated
+    timestamps (Methods 2.2).
+  - Spectrum (c) is shown for the ultra-short windows as a variant and decides nothing, because it has no units
+    and the claims file uses it for shares and LF/HF only.
 - claim: table4-vlf-totalpower-es
   outcome: partially_reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:table4-vlf-totalpower-es
-  notes: 'Total power has ES at most 0.154 in windows of 2 min or longer and VLF at most 0.377 at 4 min,
-    so the paper''s classes hold. The trivial rows differ: total power is trivial in all 21 rows of 4,
-    3 and 2 min and in three rows of 1 min, where the paper has only 4 min and 3 min at 0%. All 36 readings
-    and the five seeds give this outcome.'
+  notes: 'Total power has ES at most 0.153 in windows of 2 min or longer and VLF at most 0.377 at 4 min, so
+    the paper''s classes hold. The trivial rows differ: total power is trivial in all 21 rows of 4, 3 and 2
+    min, where the paper has only 4 min and 3 min at 0%. 22 of 35 cells have the paper''s class. All 72 readings
+    give this outcome. With spectrum (c), shown as a variant, the classes do not hold. The five seeds agree,
+    with 17 to 22 of 35 cells.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (reading a) as the main one; hrv-analysis's
-    own (b) is run too. Units of the result are not physical power density.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (spectrum a) as the main one, because Table
+    4's powers need a normalization with units; hrv-analysis's own (b) and the standard normalization (c) are
+    run too. Units of the result are not physical power density. Flagged beats stand at their interpolated
+    timestamps (Methods 2.2).
+  - Spectrum (c) is shown for the ultra-short windows as a variant and decides nothing, because it has no units
+    and the claims file uses it for shares and LF/HF only.
 - claim: table4-missing-shifts-bands
   outcome: not_reproduced
   notebook: reproduce_rossi_2020.ipynb
   output: claim:table4-missing-shifts-bands
   measured:
-  - 3.1
-  - 1.39
-  - 1.14
-  notes: 'VLF and LF/HF fall with the percentage of missing values in every window (LF/HF from 3.10 to
-    1.39 at 4 min), and HF rises in all windows but 30 s. LF does not fall as stated: it is higher at
-    70% than at 0% at 4 min and 3 min, and at 2 min it rises up to 50%. LF/HF at 70% is about twice the
-    paper''s (1.39 against 0.69 at 4 min). All 36 readings and the five seeds give this outcome. LF/HF
-    at 4 min and 0% (3.10) is within tolerance of 3.31. LF/HF has ES at most 0.5 in 26 of 35 cells, where
-    the paper marks one. LF/HF falls from 0 to 70% in every window in 21 of 22 participants.'
+  - 3.162
+  - 1.413
+  - 1.141
+  notes: 'VLF and LF/HF fall with the percentage of missing values in every window (LF/HF from 3.16 to 1.41
+    at 4 min), and HF rises in every window. LF does not fall as stated: it is higher at 70% than at 0% at
+    4 min and 3 min, and at 2 min it rises up to 50%. LF/HF at 70% is about twice the paper''s (1.41 against
+    0.69 at 4 min). All 72 readings give this outcome, and LF fails in some window in each of them. Spectrum
+    (c), shown as a variant, does not change it: there LF fails in every window. The five seeds agree. LF/HF
+    at 4 min and 0% (3.16) is within tolerance of 3.31. LF/HF has ES at most 0.5 in 25 of 35 cells, where the
+    paper marks one. LF/HF falls from 0 to 70% in every window in all 22 participants.'
   deviations:
-  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any
-    HRV value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned
-    to the clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome
-    is reproduced when any reading the claims file names meets the criterion, and is otherwise that of
-    the main reading. Durations interpolated and ultra-short windows at the start of the 5 min window
-    are the claims file''s variants, shown and not used to decide; that rule was written down after a
-    first exploratory run, and no outcome depends on it.'
-  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals
-    still outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill
-    a hole of several seconds. The paper does not say what it did with them. Keeping them (time_raw) is
-    run as a second reading.'
-  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods
-    2.1, Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P =
-    f / (1 - f) * p. The chain starts from its stationary distribution (standard choice).'
-  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (reading a) as the main one; hrv-analysis's
-    own (b) is run too. Units of the result are not physical power density.
+  - 'Main reading for what the paper leaves open, fixed after counting windows and before computing any HRV
+    value: artifacts by the hrv-analysis defaults (300 to 2000 ms, then malik), 5 min windows aligned to the
+    clock, ultra-short windows at a uniformly random start, ES over paired windows. An outcome is reproduced
+    when any reading the claims file names meets the criterion, which asks for one combination of readings.
+    Otherwise it is the outcome all readings give or, when they differ, that of the main reading, adopted as
+    an assumption (docs/protocol.md, Author, step 1.6). Durations interpolated and ultra-short windows at the
+    start of the 5 min window are the claims file''s variants, shown and not used to decide; that rule was
+    written down after a first exploratory run, and no outcome depends on it.'
+  - 'Assumed: after quadratic interpolation of the flagged beats'' timestamps (Methods 2.2), intervals still
+    outside 300 to 2000 ms are left missing, because interpolation adds no beats and cannot fill a hole of
+    several seconds. The paper does not say what it did with them. Keeping them (time_raw) is run as a second
+    reading.'
+  - 'Gilbert model from the paper''s reference 23 (Morelli et al. 2019, doi:10.3390/s19143163, Methods 2.1,
+    Equations 1 to 5), which Methods 2.2 cites for it: mean burst length 10 beats, p = 1/10, P = f / (1 - f)
+    * p. The chain starts from its stationary distribution (standard choice).'
+  - Periodogram on a 0.001 Hz grid with astropy's psd normalization (spectrum a) as the main one, because Table
+    4's powers need a normalization with units; hrv-analysis's own (b) and the standard normalization (c) are
+    run too. Units of the result are not physical power density. Flagged beats stand at their interpolated
+    timestamps (Methods 2.2).
+  - Spectrum (c) is shown for the ultra-short windows as a variant and decides nothing, because it has no units
+    and the claims file uses it for shares and LF/HF only.
 findings:
 - kind: metadata_error
   statement: The RR intervals are described as 24 hours of continuous beat-to-beat data, but every recording
-    has a hole of about 7 s after each run of about 26 s of beats, one every 33 s. There are 2174 to 2657
-    holes over 3 s per participant, and the beats cover 15.7 to 19.1 h of recordings that span 23.1 to
-    25.6 h. The holes show only when ibi_s is compared with the time column. Summing ibi_s as time shortens
-    a recording by about a quarter, and differences across a hole are not successive differences. Neither
-    the dataset page nor the paper mentions them.
+    has a hole of about 7 s after each run of about 26 s of beats, one every 33 s. There are 2174 to 2657 holes
+    over 3 s per participant, and the beats cover 15.7 to 19.1 h of recordings that span 23.1 to 25.6 h. The
+    holes show only when ibi_s is compared with the time column. Summing ibi_s as time shortens a recording
+    by about a quarter, and differences across a hole are not successive differences. Neither the dataset page
+    nor the paper mentions them.
   severity: major
   notebook: reproduce_rossi_2020.ipynb
   output: finding-recording-holes
 - kind: metadata_error
-  statement: In users 8 and 9 the second day is coded -29 in RR.csv and Actigraph.csv, where the other
-    participants and Activity.csv have 2. Sorting by day, or computing time from it, puts the night before
-    the first day.
+  statement: In users 8 and 9 the second day is coded -29 in RR.csv and Actigraph.csv, where the other participants
+    and Activity.csv have 2. Sorting by day, or computing time from it, puts the night before the first day.
   severity: minor
   notebook: reproduce_rossi_2020.ipynb
   output: finding-day-code
 - kind: metadata_error
-  statement: User 18 has age 0 in user_info.csv, a missing value written as a number. The mean age of
-    all 22 is 26.05 ± 7.12; without user 18 it is 27.29 ± 4.21, the value the paper gives for 22 participants.
+  statement: User 18 has age 0 in user_info.csv, a missing value written as a number. The mean age of all 22
+    is 26.05 ± 7.12; without user 18 it is 27.29 ± 4.21, the value the paper gives for 22 participants.
   severity: minor
   notebook: reproduce_rossi_2020.ipynb
   output: finding-age-zero
 - kind: data_missing
-  statement: User 21 has no saliva.csv, although the description gives seven files for each participant.
-    No claim of this paper uses it.
+  statement: User 21 has no saliva.csv, although the description gives seven files for each participant. No
+    claim of this paper uses it.
   severity: minor
   notebook: reproduce_rossi_2020.ipynb
   output: finding-age-zero
 - kind: metadata_insufficient
-  statement: 'The RR intervals of user 4 are irregular in a way the dataset does not explain: 40.4% of
-    successive intervals differ by more than 20% (at most 9.2% in any other participant), and many are
-    about twice their neighbours, as when a beat is missed. The malik rule flags 21% of the beats. The
-    values do not say whether this is the heart or the sensor.'
+  statement: 'The RR intervals of user 4 are irregular in a way the dataset does not explain: 40.4% of successive
+    intervals differ by more than 20% (at most 9.2% in any other participant), and many are about twice their
+    neighbours, as when a beat is missed. The malik rule flags 21% of the beats. The values do not say whether
+    this is the heart or the sensor.'
   severity: minor
   notebook: reproduce_rossi_2020.ipynb
   output: finding-user-4-irregular
 - kind: methods_unavailable
   statement: Questions for the paper's authors. (1) Which hrv-analysis functions, ectopic rule and version
-    were used? kamath gives the paper's mean percentage and no rule its SD. (2) How were intervals of
-    several seconds treated, which interpolating timestamps cannot fill, and was user 4 kept? (3) Were
-    the 5 min windows placed by clock time (6154 here) and were the 7 s holes known? (4) Is rMSSD taken
-    over adjacent beats only, or across removed ones? (5) Which normalization and frequency grid has the
-    Lomb-Scargle periodogram? (6) What are the test, the unit and n behind 'not statistically significant'
-    for the systematic error? (7) How is the change in ES of 0.12 and 0.04 (Discussion, paragraph 1) computed?
+    were used? kamath gives the paper's mean percentage and no rule its SD. (2) How were intervals of several
+    seconds treated, which interpolating timestamps cannot fill, and was user 4 kept? (3) Were the 5 min windows
+    placed by clock time (6154 here) and were the 7 s holes known? (4) Is rMSSD taken over adjacent beats only,
+    or across removed ones? (5) Which normalization and frequency grid has the Lomb-Scargle periodogram? (6)
+    What are the test, the unit and n behind 'not statistically significant' for the systematic error? (7)
+    How is the change in ES of 0.12 and 0.04 (Discussion, paragraph 1) computed? (8) When a window has no value
+    once beats are removed, is it left out of both means of Cohen's d or of one?
 - kind: paper_inconsistency
-  statement: 'In Table 4 the row for 4 min without missing values is the 5 min row without its lowest
-    frequencies, not a separate window: LF, HF (within 0.01) and LF/HF are the same as at 5 min, and VLF
-    and total power are both lower by exactly 357.56. The text says ultra-short windows were randomly
-    selected inside each 5 min window.'
+  statement: 'In Table 4 the row for 4 min without missing values is the 5 min row without its lowest frequencies,
+    not a separate window: LF, HF (within 0.01) and LF/HF are the same as at 5 min, and VLF and total power
+    are both lower by exactly 357.56. The text says ultra-short windows were randomly selected inside each
+    5 min window.'
   notebook: reproduce_rossi_2020.ipynb
   output: claim:table4-5min-spectrum
 - kind: paper_inconsistency
-  statement: In Tables 1 and 2 the differences of the printed means do not equal the printed bias (SDNN
-    at 4 min, 69.32 - 72.70 = -3.38 against -6.92 ms), and the ES changes of Discussion paragraph 1 (0.12
-    for rMSSD, 0.04 for SDNN) do not follow from the tables. The systematic error is called not statistically
-    significant, although over 6130 windows every r above 0.03 would be.
+  statement: In Tables 1 and 2 the differences of the printed means do not equal the printed bias (SDNN at
+    4 min, 69.32 - 72.70 = -3.38 against -6.92 ms), and the ES changes of Discussion paragraph 1 (0.12 for
+    rMSSD, 0.04 for SDNN) do not follow from the tables. The systematic error is called not statistically significant,
+    although over 6130 windows every r above 0.03 would be.
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper modules
+    and the claims file, with the paper''s full text. The verifier did not download the data or re-run the
+    notebook. Its report is transcripts/rossi-2020/verifier-1-report.md. Problem 12, the ranking of the closest
+    reading, was fixed: it now ranks by outcome first. Problems 8 and 9 asked for no change; the header now
+    names the first as an assumption.'
+  results:
+  - claim: data-5min-windows
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 13: 6154 clock-aligned windows, or 6142 from the first beat, against 6130 ± 613. Cumulative
+      beat time gives 4693, but one reading is enough. Problem 7: Clock-aligned windows are the main reading,
+      though the claims file header says cumulative beat time. The count supports the clock (6154 against 4693),
+      and both were run. The notebook should give this reason.'
+    response: The conclusion and the header now give the count as the reason for taking windows on the clock.
+      The claims file's attribution of beat time to Methods 2.2 is asked of a reader in questions/rossi-2020.yaml.
+  - claim: preproc-artifact-fraction
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 15: malik gives 2.91 ± 4.43% and kamath 2.33 ± 4.37%, against 2.18 ± 1.29%. Kamath matches
+      the mean, but no rule matches the SD. User 4 (about 21% flagged) drives the SD.'
+    response: Outcome changed from partially_reproduced to not_reproduced. The criterion asks for the mean
+      and the SD under one reading, no reading gives both, and it defines no partial outcome. The match of
+      the kamath mean stays in the notes.
+  - claim: table1-sdnn-descriptive
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 18: both orders hold, but 0 of 17 values are within tolerance (5 min SDNN 85.0 ± 47.6 against
+      72.7 ± 30.2). The closest reading has 2 of 17.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: table1-sdnn-agreement-no-missing
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 20: the trends hold, with 3 of 20 values within tolerance. ES runs 0.03 to 0.43 against 0.20
+      to 0.67.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: table1-sdnn-agreement-70-missing
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 22: the 70% against 0% directions hold, with 2 of 20 within tolerance.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: table2-rmssd-descriptive
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 24: the orders hold under main with 0 of 17 within tolerance. A karlsson reading reaches
+      13 of 17.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: table2-rmssd-agreement-no-missing
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 26: every ES is below 0.2, with 7 of 20 within tolerance. The best reading has 11.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: table2-rmssd-agreement-70-missing
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 28: the directions hold under main, with 3 of 20 within tolerance.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: sdnn-2min-small-es
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 30: the largest ES is 0.245, so the class holds, but 0 of 4 extremes are within tolerance.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: sdnn-1min-larger-es
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 32: the smallest ES is 0.27, below 0.405. Cell 42 shows 30 s ES of 0.44 to 0.46 at 0 to 10%,
+      so the 30 s part fails too. Problem 1: the outcome rule could also change this claim (2 of 36).'
+    response: 'Outcome unchanged. The section now lists the 2 partial readings: both use karlsson and windows
+      from the first beat. The rule that the main reading decides is now quoted from docs/protocol.md in the
+      notebook''s header.'
+  - claim: sdnn-no-systematic-error
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 34: with 22 participants, 0 of 21 rows are significant. With pooled windows, 21 of 21 are.
+      I follow the n = 22 reading because the paper''s own printed r values contradict its text under pooling.
+      Resting on an assumption, low confidence. Problem 3: One row has p = 0.0505, and two of five seeds give
+      one significant row. Every karlsson reading gives 11 to 21 significant rows. A non-significant result
+      with n = 22 is weak evidence of absence. The notebook states no rule for the disagreement.'
+    response: Outcome unchanged and still marked as an assumption and seed sensitive. The section now quotes
+      docs/protocol.md, step 1.6, as the rule for the disagreement, prints that n = 22 finds only a correlation
+      of about 0.57 or more with 80% power, and calls the result weak evidence of absence. The karlsson counts
+      are in the conclusion.
+  - claim: rmssd-30s-trivial-es
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 36: karlsson / time / first / adjacent gives 0.173, 4.48 and 23.4, all within tolerance.
+      Only 2 of 72 readings do this, and main is partial. Fragile. Problem 4: One of the five seeds (+4000)
+      gives no reproduced reading. The match uses karlsson, which flags 4.8 ± 11.2% of beats and so does not
+      fit the paper''s 2.18 ± 1.29%. It meets the criterion, but it may be a product of searching many readings.
+      The conclusion should say so.'
+    response: Outcome unchanged, as the criterion asks for one combination. The section now prints the three
+      values of every matching reading under each seed, and the conclusion says that the matches are marginal,
+      that karlsson does not fit the paper's flagged percentage and that the match may be a product of the
+      search.
+  - claim: rmssd-no-systematic-error
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 38: under main, 12 of 33 rows are significant with n = 22 and 33 of 33 with pooled windows.
+      No combination gives zero.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: rmssd-70-short-small-es
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 40: ES at 70% is 0.133 (1 min) and 0.176 (30 s). Neither passes 0.2. Problem 1: the outcome
+      rule could also change this claim (13 of 72).'
+    response: Outcome unchanged. The section now lists the 13 partial readings with signed bias. None bridges
+      the removed beats. 11 use ES reading (b), the main cleaning among them (0.204 at 30 s), and the conclusion
+      now says that the outcome depends on this.
+  - claim: sdnn-bias-grows-shorter-window
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42: all 7 percentages hold under main and under all five seeds.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: sdnn-window-length-over-missing
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 44: the smallest rise with length is 0.395, and the largest rise with missing values is 0.221.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: missing-values-small-effect
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: all 10 directions hold, and the largest SDNN ES rise is 0.198 against a bound of 0.2.
+      Borderline. Problem 5: Two of five seeds put main above 0.2, and 20-beat bursts give 0.252. 46 of 72
+      readings are not reproduced. Some reading reproduces it under every seed.'
+    response: Outcome unchanged. The conclusion now gives the seeds, the 20-beat bursts and the count of readings.
+  - claim: es-change-rmssd-vs-sdnn
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 48: the order is reversed under main in all three readings, for example rMSSD 0.061 against
+      SDNN 0.100 in (a). Problem 1: the outcome rule could also change this claim (24 of 72 in reading a).
+      Problem 6: ES is an absolute value, so it hides the sign. Partial results from bridged readings may therefore
+      come from errors in the wrong direction. The notebook does not say so.'
+    response: Outcome unchanged. The section now lists every partial reading with its signed bias. All of them
+      bridge the removed beats and have a positive rMSSD bias at 30 s and 70% missing. The conclusion says
+      so, and a new cell prints the signed bias of both readings by window.
+  - claim: rmssd-es-increase-50-70
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 50: the 70% rise exceeds the 50% rise in every window, but the means are 0.032 and 0.062
+      against 0.05 and 0.15.'
+    response: No change to the analysis or the outcome. The section now also prints the outcomes counted by
+      each choice of reading where they differ.
+  - claim: table3-spearman-5min
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 56: the stated orders hold in 28 of 54 readings, including all cumulative-time readings with
+      spectra (a) and (b). At most 1 of 10 values is within tolerance. Main with (a) or (b) narrowly fails
+      (LF 0.898 above VLF 0.876). Problem 1: One matching reading is enough for "reproduced". Otherwise only
+      the main reading counts, even when other readings are partial. It decides table3-spearman-5min (28 partial
+      readings). Problem 2: MAIN names no periodogram reading, so "the outcome of the main reading" is ambiguous.'
+    response: Outcome kept, and the disagreement recorded. The main spectrum is now named, (a), because Table
+      4's powers need units, and (b) gives the same order. When readings differ, docs/protocol.md, step 1.6,
+      has the author adopt the best supported one, and the same main reading decides every claim; counting
+      partial readings here alone would treat this claim differently from sdnn-1min-larger-es, rmssd-70-short-small-es
+      and es-change-rmssd-vs-sdnn, which the verifier also gives as not reproduced. The conclusion now says
+      that the order fails narrowly and that the outcome would be partial under other readings. With the timestamps
+      corrected (problem 11) the order holds in 24 of 54 readings.
+  - claim: table4-5min-spectrum
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 58: shares and LF/HF are within tolerance in 4 of 54 readings, for example karlsson / time
+      / cumulative / (a). No absolute-power match goes with them. The criterion asks for "one reading". Main
+      fails (VLF share 38.7%). Problem 1: the rule decides table4-5min-spectrum (4 partial readings).'
+    response: Outcome unchanged. Here the criterion itself asks for the shares and LF/HF under one reading
+      and makes a mismatch of the powers partial, and the header now says so. With the timestamps corrected
+      (problem 11) 3 of 54 readings match, all with windows by beat time and spectrum (c), and the measured
+      values were replaced.
+  - claim: fig1-ultrashort-lose-vlf
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 62: VLF falls at every step, LF and HF ES are below 0.2 at 0%, and all are below 0.5. 28
+      of 36 readings agree.'
+    response: 'Outcome unchanged. Problem 11 was fixed: the periodogram now uses the interpolated timestamps
+      of flagged beats, which lowers HF (at 5 min from 1483 to 1255). Spectrum (c), ES reading (b) and the
+      variants under every detection rule are added (problem 10). 52 of 72 readings agree. Under spectrum (c),
+      shown as a variant, neither part holds.'
+  - claim: table4-vlf-totalpower-es
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 64: the classes of reading (a) hold, but total power is also trivial at 3 and 2 min for every
+      percentage. 19 of 35 cells match.'
+    response: 'Outcome unchanged. Problem 11 was fixed: the periodogram now uses the interpolated timestamps
+      of flagged beats, which lowers HF (at 5 min from 1483 to 1255). Spectrum (c), ES reading (b) and the
+      variants under every detection rule are added (problem 10). 22 of 35 cells now match, and all 72 readings
+      give this outcome. Under spectrum (c), shown as a variant, the classes do not hold.'
+  - claim: table4-missing-shifts-bands
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 66: LF rises instead of falling at 4, 3 and 2 min, and HF falls at 30 s. LF/HF at 4 min and
+      70% is 1.39 against 0.69. All 36 readings fail. Problem 10: Spectrum (c) is not run on ultra-short windows,
+      and the variants use malik only. On synthetic data LF rises with missing values under both (a) and (c),
+      so (c) is unlikely to rescue table4-missing-shifts-bands.'
+    response: 'Outcome unchanged. Problem 11 was fixed: the periodogram now uses the interpolated timestamps
+      of flagged beats, which lowers HF (at 5 min from 1483 to 1255). Spectrum (c), ES reading (b) and the
+      variants under every detection rule are added (problem 10). HF now rises at 30 s too, and LF still fails
+      at 4, 3 and 2 min. All 72 readings give this outcome, and spectrum (c) does not rescue the claim: LF
+      fails in every window there.'
