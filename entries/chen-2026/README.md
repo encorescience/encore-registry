@@ -21,7 +21,7 @@ BioImage Archive S-BIAD2070, 2071, 2072 and 2074.
 | In only 2 of 7 mice (Supp Fig 8E) | Partially reproduced: 4 of 7 |
 | Effect much larger for Anxa1 than Calb1 (Cohen's d) | Not reproduced: 2.05 and 1.40, paper 2.05 and 0.76 |
 | LRRK2 enriched in Aldh1a1+ neurons (Fig 1D) | Reproduced |
-| MLi-2 changes 289 phosphopeptides, including RAB3 T86 (Fig 2B) | Not reproduced |
+| MLi-2 changes 289 phosphopeptides, including RAB3 T86 (Fig 2B) | Partially reproduced, assuming median normalisation: 282 altered, RAB3 in the opposite direction |
 | Phosphorylated RAB3A and RAB3C raised in G2019S (Fig 2E, 2G) | Reproduced |
 | RIM1/2 prefer RAB3A, RILPL1/2 prefer p-RAB3A (Fig 3D) | Partially reproduced: 3 of 4 |
 | Fewer, larger bassoon sites in synaptosomes (Fig 4D, 4E) | Partially reproduced: in the deposited values, not in the images |
@@ -37,9 +37,10 @@ Points that matter for reuse:
   values themselves give the paper's statistics, so the Calb1 differences come from the recordings.
 - Version 0.260825.1457 had wrong power labels for mice 3742 and 4885. The version used here has them
   corrected, but the paper's figures still show those two mice at other powers than stated.
-- The published spontaneous "integrals" are integrals divided by the transient's duration.
-- The published phosphopeptide volcano plot equals the deposited abundances, median normalised, with the
-  opposite sign.
+- The published spontaneous "integrals" are integrals divided by the transient's duration, which neither the
+  Methods nor the paper's code describes.
+- The published phosphopeptide volcano plot fits the deposited abundances, median normalised, with the
+  opposite sign. The Methods state no normalisation. Without it about 1700 peptides are altered, not 289.
 
 Checks made on the data (in the notebook's data check): subjects, genotypes and fiber locations; units,
 gaps and sampling of the dF/F; its times against the camera triggers; train times and powers against the

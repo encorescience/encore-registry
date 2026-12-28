@@ -49,7 +49,9 @@ outcomes:
     4 mW. The other Anxa1 traces match, except one of 4398 that runs past the end of the file. The
     figures otherwise use the powers their legends state. The published values give the paper's
     statistics, so the differences come from the dandiset's recordings and labels, not from the tests.
-    The measure is asked of a reader (questions/chen-2026.yaml).
+    The measure was asked of a reader (questions/chen-2026.yaml), who answered that the criterion stands,
+    since neither the Methods nor the code divides by duration. The answer changed nothing in the
+    test, and the outcome stays.
 - claim: fig6e-anxa1-evoked-reduced
   outcome: reproduced
   measured: [64, 56]
@@ -84,8 +86,10 @@ outcomes:
   output: claim:fig6f-anxa1-spontaneous-reduced
   notes: 57 to 285 transients per mouse. Means 131.9 against 302.9 % dF/F s, one-tailed p = 4.8e-72, d = 0.88.
     With the integral divided by duration p = 2.75e-177, the paper's value. Over mouse means p = 0.029.
+    A reader confirmed the plain integral as the measure (questions/chen-2026.yaml), so the answer
+    changed nothing in the test, and the outcome stays.
   deviations:
-  - The measure is the plain integral, as the claims file fixes it. The published values are divided by the transient's duration (variant).
+  - The measure is the plain integral, as the claims file, the Methods ("the integral was calculated using the original (non-z-scored) ΔF/F signal and scaled to the same unit as evoked integrals") and the code (transient_by_threshold.m) have it. The published values are that integral divided by the transient's number of samples, shown as a variant.
 - claim: fig6f-anxa1-spontaneous-per-mouse
   outcome: partially_reproduced
   measured: 5
@@ -93,10 +97,11 @@ outcomes:
   output: claim:fig6f-anxa1-spontaneous-per-mouse
   notes: 5 of 8 under every reading; 3743, 4651 and 4652 are not significant. With the integral divided by
     duration, 6 of 8 under the Student readings with the paper's exceptions 3743 and 4651, and 7 under
-    the Welch readings. Whether the claims file should use that measure is asked of a reader
-    (questions/chen-2026.yaml).
+    the Welch readings. Whether the claims file should use that measure was asked of a reader
+    (questions/chen-2026.yaml), who answered that the plain integral stands. The answer changed nothing
+    in the test, and the outcome stays.
   deviations:
-  - The measure is the plain integral, as the claims file fixes it. The published values are divided by the transient's duration (variant).
+  - The measure is the plain integral, as the claims file, the Methods ("the integral was calculated using the original (non-z-scored) ΔF/F signal and scaled to the same unit as evoked integrals") and the code (transient_by_threshold.m) have it. The published values are that integral divided by the transient's number of samples, shown as a variant.
 - claim: supp8c-calb1-spontaneous-not-reduced
   outcome: reproduced
   measured: [896, 635]
@@ -105,9 +110,10 @@ outcomes:
   notes: One-tailed p = 0.051 (paper 0.98), means 322.9 against 343.9 % dF/F s, d = 0.08. Just above the
     threshold. With the integral divided by duration, p = 2.5e-9 and d = 0.31, which would find the
     effect. The published values give p = 0.99. The recordings are not those of the published figure
-    (source-data-link).
+    (source-data-link). A reader confirmed the plain integral as the measure (questions/chen-2026.yaml),
+    so the answer changed nothing in the test, and the outcome stays.
   deviations:
-  - The measure is the plain integral, as the claims file fixes it. The published values are divided by the transient's duration (variant).
+  - The measure is the plain integral, as the claims file, the Methods ("the integral was calculated using the original (non-z-scored) ΔF/F signal and scaled to the same unit as evoked integrals") and the code (transient_by_threshold.m) have it. The published values are that integral divided by the transient's number of samples, shown as a variant.
 - claim: supp8e-calb1-evoked-reduced
   outcome: reproduced
   measured: [56, 40]
@@ -148,19 +154,30 @@ outcomes:
   deviations:
   - The per-section values are the paper's own. The images were matched by mouse and counted, not segmented.
 - claim: fig2b-rab3-phosphorylation
-  outcome: not_reproduced
-  measured: 1694
+  outcome: partially_reproduced
+  assumed: true
+  measured: 282
   notebook: reproduce_chen_2026.ipynb
   output: claim:fig2b-rab3-phosphorylation
-  notes: 1694 (reading a) and 1810 (reading b) altered. RAB3 T86 is altered (p = 0.009) but 1.31 log2 units higher
-    with MLi-2, the opposite of the claim. With each sample's median subtracted, 243 and 282 are altered,
-    and RAB3 T86 is 0.69 higher with MLi-2 (p = 0.024); 282 is within tolerance, so the claim would be
-    partially reproduced. The paper's volcano table has 254 altered at the legend's thresholds. Open
-    for the paper's authors is whether the abundances were median normalised, as the volcano table
-    implies and the Methods do not say, and whether the column names in PXD065006 or the direction of
-    Figure 2B is reversed. The normalisation is also asked of a reader (questions/chen-2026.yaml).
+  notes: With each sample's median subtracted, 243 (reading a) and 282 (reading b) peptides are altered, and 282 is
+    within the tolerance of 289. RAB3 T86 is altered (p = 0.024) but 0.69 log2 units higher with MLi-2, the
+    opposite of the claim, so one of the two parts holds. With each sample's mean or total set equal the
+    counts are 239 and 276, or 260 and 300, and the outcome is the same. As deposited, without
+    normalisation, 1694 and 1810 are altered and RAB3 T86 is 1.31 higher with MLi-2 (p = 0.009), which would
+    be not reproduced. The paper's volcano table has 254 altered at the legend's thresholds. A reader
+    answered that the normalisation is a method detail for the author to take from the paper
+    (questions/chen-2026.yaml). This changed the deciding abundances from as deposited to median
+    normalised, and the outcome from not reproduced to partially reproduced. Open for the paper's
+    authors is how the abundances were normalised, and whether the column names in PXD065006 or the
+    direction of Figure 2B is reversed. The clean run of the entry after this change failed, as Zenodo
+    refused the runner's downloads (403, "unusual traffic from your network", 2026-12-28 07:46 to 11:26
+    UTC). The changed cells were run outside the entry, with the volcano table read from the
+    Zenodo copy of Supplementary Data 1 in place of the source data. The executed copy predates the change and must be made again
+    before verification.
   deviations:
-  - The deposited abundances are used without normalisation, as the criterion is written. The paper's table appears median normalised (variant).
+  - Assumption - each sample's median log2 abundance is subtracted. The Methods (MS data analysis, Synaptosomes) name no normalisation, only the "label-free quantitation node of Precursor Ions Quantifier through the Proteome Discoverer v2.3". Supplementary Data 1, described as holding "the input data used to generate the volcano plots", has differences that fit the median-normalised abundances to within 0.004 log2 units, with the sign reversed, and miss those as deposited by 0.62. Median normalisation is a usual step for label-free data, and the paper states it for its APEX2 data ("global median normalization").
+  - The normalisation was chosen after the results with and without it were known.
+  - Which peptides were tested is not stated. Both readings the criterion lists were run, and only reading b gives a count within tolerance.
 - claim: fig2eg-prab3-increased
   outcome: reproduced
   measured: [10, 7]
@@ -267,7 +284,8 @@ findings:
   output: claim:source-data-link
   statement: The published spontaneous transient integrals (Figure 6F) are the integral divided by the transient's
     number of samples, times a constant. The Methods say only that they were scaled to the unit of the
-    evoked integrals. Question for the authors - was division by the duration intended?
+    evoked integrals, and the paper's code (transient_by_threshold.m) does not divide by the length.
+    Question for the authors - was division by the duration intended?
 - kind: code_mismatch
   statement: chunking_index.m in the paper's code (commit 1b551d1), as written, starts the triggered window 1 s after
     the train's onset. The published traces start 1 s before it, so the figures were not made with
@@ -283,9 +301,11 @@ findings:
 - kind: methods_unavailable
   notebook: reproduce_chen_2026.ipynb
   output: finding-volcano-direction
-  statement: The published phosphopeptide differences equal the deposited abundances after subtracting each sample's
-    median. The Methods do not mention this normalisation, and without it about 1700 peptides are
-    altered. Question for the authors - how were the abundances normalised?
+  statement: The Methods do not say how the synaptosome phosphopeptide abundances were normalised. The published
+    differences fit the deposited abundances after centring each sample, to within 0.004 log2 units with
+    the median and 0.001 with the mean, and do not fit them as deposited. Without normalisation about
+    1700 peptides are altered. The published p-values are nearer to Welch's test than to Student's.
+    Question for the authors - how were the abundances normalised, and which t-test was used?
 - kind: paper_inconsistency
   notebook: reproduce_chen_2026.ipynb
   output: claim:fig2b-rab3-phosphorylation
