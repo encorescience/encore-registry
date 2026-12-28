@@ -69,6 +69,14 @@ def open_nwb(subject):
     return h5py.File(remfile.File(s3), "r")
 
 
+def electrodes(subject):
+    """Location and depth along the shank (y, um) of each electrode, sorted by y."""
+    with open_nwb(subject) as f:
+        el = f["general/extracellular_ephys/electrodes"]
+        d = pd.DataFrame({"location": _dec(el["location"][:]), "y": el["y"][:]})
+    return d.sort_values("y", kind="stable").reset_index(drop=True)
+
+
 def _dec(v):
     return v.astype(str) if v.dtype.kind in "OS" else v
 
@@ -200,6 +208,7 @@ TABLES_URL = "https://pmc-oa-opendata.s3.amazonaws.com/PMC11042187.1/media-{n}.c
 TABLES_SHA256 = {
     1: "34c174f21c2fb77631f2da6698ea4ea73d85eb1f0c27335b29a0a064222d931c",
     2: "99532fc8ed46247736adcaae23c69923d54cccd7da6aec80ef6fec915564c5c2",
+    3: "bb0873d2138ab1891af904771cf4c1207480c5f6144c36e02443ee54e2f733b8",
     4: "3cc7738be61eab6fc1613564546cf8bd314d85274c79d151c7124c563c3c8856",
     5: "2c22b7db0e8e04d1a2ce23f9e9c84a985b3c2b9605733e6536596247cb19f0bf",
 }
@@ -276,8 +285,9 @@ def match_units(si_dandi, table, cols):
     """Assign table units to dandiset units by their selectivity indices.
 
     Minimises the largest absolute difference over all the table's indices
-    (Hungarian assignment). Returns, per table row, the dandiset row and that
-    difference. The paper gives no unit identifier that the dandiset keeps, so
+    (Hungarian assignment). Returns, per table row, the dandiset row, that
+    difference, and the smallest difference to any other dandiset unit of the
+    session (how close the runner-up is). The paper gives no unit identifier that the dandiset keeps, so
     this uses the summary values the paper published (protocol, author 1.4).
     """
     from scipy.optimize import linear_sum_assignment
@@ -286,7 +296,9 @@ def match_units(si_dandi, table, cols):
     D = np.nan_to_num(np.abs(A[:, None, :] - B[None, :, :]).max(2), nan=9.0)
     ri, ci = linear_sum_assignment(D)
     order = np.argsort(ci)
-    return ri[order], D[ri, ci][order]
+    best = D[ri, ci][order]
+    D[ri, ci] = np.inf
+    return ri[order], best, D.min(0)[ci[order]]
 
 
 def load_linked(subject, stim_set, table):
@@ -321,12 +333,13 @@ def load_linked(subject, stim_set, table):
     by_number["si_dandi"] = [si["a"]["front_wasp"].iloc[pos[u]] if u in pos else np.nan for u in tab.unit]
     by_number["si_table"] = tab[tcols["front_wasp"]].to_numpy()
     # fingerprint link
-    row, dist = match_units(si["a"], tab, tcols)
+    row, dist, second = match_units(si["a"], tab, tcols)
     units = tab.copy()
     units["subject"] = subject
     units["dandi_row"] = row
     units["dandi_id"] = ids[row]
     units["link_dist"] = dist
+    units["second_dist"] = second
     for rd in "abc":
         for c in si[rd].columns:
             units[f"si_{rd}_{c}"] = si[rd][c].to_numpy()[row]
@@ -334,4 +347,4 @@ def load_linked(subject, stim_set, table):
     del counts_all
     return {"subject": subject, "set": stim_set, "date": date, "trials": trials,
             "counts": counts, "units": units, "by_number": by_number, "meta": meta,
-            "n_units": len(ids), "ids": ids}
+            "n_units": len(ids), "ids": ids, "si_a": si["a"], "tcols": tcols}
