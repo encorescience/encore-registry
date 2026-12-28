@@ -14,15 +14,17 @@ or setting names, so all 20 claims are blocked.
 | Penicillin volume, behaviour, electrode placement (three claims) | Blocked: data missing |
 
 The stimulation blocks can be found from their artifacts. For the animal present there are 26, on 8 of
-18 recording days, and 23 of them have the pulse interval of one of the paper's settings. Each setting
-has at least 3, provided the groups found among the 31 Hz blocks are its two 31 Hz settings.
+18 recording days, and 23 of them have the pulse rate of one of the paper's settings: 6 Full ADMES, 4 Ring
+ADMES and 13 at 31 Hz. Wide Ring and Dual Ring blocks cannot be told apart without a contact map. The
+paper's tables imply 21 to 25 blocks for this animal.
 
 Checks made: sampling rate, units and channels of every file; that files do not overlap in time; the
-period of the stimulation trains; and how the counts change with each cut.
+period of the stimulation trains, searched from 9 to 12 s and compared with an analog input that pulses with the
+stimulator; every other file with strong artifacts; and how the counts change with each cut.
 
 The attempt record, with the reasons and the findings about the dataset, is
 [`attempts/connolly-2024-01.yaml`](../../attempts/connolly-2024-01.yaml).
 
-- `reproduce_connolly_2024.ipynb`: the analysis. It takes about five minutes, most of it streaming.
+- `reproduce_connolly_2024.ipynb`: the analysis. It took about five minutes, most of it streaming; an earlier run on a slower connection took 30.
 - `stimblocks.py`: listing and streaming the files, and finding the blocks and their settings. Other
   notebooks on this dandiset can import it.
