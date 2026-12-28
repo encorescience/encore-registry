@@ -661,6 +661,31 @@ findings:
     rule the paper's procedure gives the stored ratio in 826 of the 832, and differs by at most 0.21 in
     the others. The files' ratios were therefore made with another minimum, which neither the Methods
     nor the code gives.
+- kind: metadata_insufficient
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-6-subjects-and-ages
+  statement: The age is the same range, P8W/P16W, in all 1238 files, so the age of a mouse at a recording cannot
+    be read from them. The Methods give 2 to 4 months as the age at virus injection and place the recordings four
+    weeks or more later. The recordings of one mouse span up to 28 days with the age unchanged.
+- kind: metadata_insufficient
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7-archive-metadata
+  statement: The archive's asset summary lists measurementTechnique "analytical technique" and variableMeasured
+    "ProcessingModule" only, and no approach, so nothing in it says that the dataset is fiber photometry.
+- kind: metadata_insufficient
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-8-missing-coordinates
+  statement: 1281 of 2137 fibers have no coordinates (NaN), 785 of 790 in SNc and 496 of 1347 in striatum, and the
+    column's description does not say why. They include 27 of the 260 striatal recordings that pass the paper's
+    locomotion selection on the stored values, 11 of 42 in Vglut2, 9 of 74 in DAT, 4 of 75 in Aldh1a1 and 3 of 22
+    in Calb1. The five SNc fibers with coordinates, of sub-Raldh-1849 on 2021-06-23, are placed at AP +0.50, a reference
+    slice of the striatum.
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -1121,3 +1146,124 @@ verifications:
       enters the paper''s analyses (cell 9).'
     response: Severity changed to `minor`. An eighth file, with 22 s, was found when the untested files
       were checked, and was added.
+reconciliation:
+  earlier: azcorra-2023-01
+  date: '2026-12-28'
+  blind: false
+  blind_note: The author read the start of the archive's release notes for version 0.261209.0921, which say the
+    data were re-converted with fixes for problems found by a reproduction attempt of the paper, and their first
+    item, that fiber coordinates are now (AP, ML, DV) and were (ML, AP, DV) before. That is finding 1 of azcorra-2023-01.
+    By its report it stopped there and opened neither the linked issue nor the pull request. A file listing in author-revise-2
+    also showed the name of summaries/azcorra-2023-01.md, and the transcripts show no command that opened it. No
+    outcome or measured value of the earlier attempt appears in the transcripts, which cut long command outputs.
+  findings:
+  - finding: 1
+    status: fixed
+    note: The first value is now AP. It takes only the AP positions of the paper's reference slices, -1.34 to 0.86,
+      in all 856 fibers with coordinates, and the second runs from 0.82 to 3.16, as the description (AP, ML, DV)
+      says (earlier_findings.ipynb, finding 1).
+  - finding: 2
+    status: fixed
+    note: The description now says the column holds the peak of the 405 nm control and is NaN at 100 s of running
+      or less. The 405 nm trace gives the stored value within 0.005 in 554 of 557 fibers, and all 940 missing values
+      are at 100 s or less (earlier_findings.ipynb, finding 2).
+  - finding: 3
+    status: fixed
+    note: The descriptions of the dF/F series and of normalized_fluorescence now state the normalization and how
+      to undo it, and normalized_fluorescence holds one value per table row in all 1238 files. The unit is still
+      n.a. (earlier_findings.ipynb, finding 3).
+  - finding: 4
+    status: fixed
+    note: The files now hold running_time_in_s and has_isosbestic_artifacts, and with the first fiber's flag, as
+      the paper's code applies it, the stored values give the paper's counts, 42, 22, 47, 74 and 75. No column lists
+      the recordings of each figure, and that a second fiber is judged by the first fiber's flag is known only from
+      the code, which finding 7 of azcorra-2023-02 reports (earlier_findings.ipynb, finding 4).
+  - finding: 5
+    status: fixed
+    note: The Events table now has 10784 RewardAll rows, every delivery, beside 7713 Reward rows for the consumed
+      ones. Leaving out 5 s after every reward gives back all 99951 stored acceleration and 99531 stored deceleration
+      onsets with none extra (earlier_findings.ipynb, finding 5).
+  - finding: 6
+    status: partly_fixed
+    now: 18
+    note: The left-hemisphere recordings are now under the mouse's own id, 102 subjects with no id ending in L.
+      The age is still P8W/P16W in all 1238 files (earlier_findings.ipynb, finding 6).
+  - finding: 7
+    status: partly_fixed
+    now: 19
+    note: The link to the paper is now https://doi.org/10.1038/s41593-023-01401-9. The asset summary still lists
+      "analytical technique" and "ProcessingModule" only (earlier_findings.ipynb, finding 7).
+  - finding: 8
+    status: still_present
+    now: 20
+    note: The counts are the same, 785 of 790 SNc fibers and 1281 of 2137 fibers without coordinates (earlier_findings.ipynb,
+      finding 8).
+  - finding: 9
+    status: still_present
+    now: 9
+    note: Finding 9 of azcorra-2023-02 reports the same windows and the same means, 7.90, 12.40 and 5.88 with the
+      code's windows. The DAT air puff mean that neither set of windows gives is its finding 11.
+  - finding: 10
+    status: still_present
+    now: 9
+    note: Finding 9 of azcorra-2023-02 reports the trough given 0.02 s after its lag. It does not mention the 0.01
+      s of the triggered averages or the uncorrected p-values, which the published code still prints for Figures
+      2i (LocomotionAnalysis.m, lines 576 to 578) and 7f (SNcVsStrAnalysis.m, line 91).
+  - finding: 11
+    status: still_present
+    now: 8
+    note: Finding 8 of azcorra-2023-02 reports the same two edge conditions (exclusionCriteria_allFigs.m, lines
+      237 and 240). It adds that they are inverted against the code's own comment and that the noise bound differs
+      from the Methods.
+  - finding: 12
+    status: still_present
+    now: 13
+    note: Finding 13 of azcorra-2023-02 reports the 10 against 9 Anxa1 mice. The other two parts, which it does
+      not report, are still in the paper's text, the reward P-values of Calb1 and Vglut2 exchanged between the Results
+      and the Figure 4g legend, and 52.4 and 25.2% against 53.2 and 24.3% for Extended Data Figure 9k (its finding
+      16 asks which recordings those percentages cover).
+  outcomes:
+  - claim: recording-counts-locomotion
+    earlier: not_reproduced
+    cause: reading
+    note: The earlier attempt judged each fiber by its own 405 nm artifact share (azcorra.py, recordings_table and
+      bad_405) and got 50, 28, 82, 89 and 85. This one judged a second fiber by the first fiber's share, as LocomotionAnalysis.m
+      line 68 does after flipRG.m, and got 42, 22, 43, 64 and 73; judged by each fiber's own share, its code gives
+      50, 28, 81, 89 and 85. The one Anxa1 recording between 82 and 81 (Anxa-J078, 2022-03-11) falls to 100 s of
+      running or less when the 5 s after unconsumed rewards, stored only in the newer version, are also left out.
+    choice: Is the second fiber of a dual-fiber recording excluded by its own 405 nm artifacts, as the Methods'
+      "from each recording" reads (earlier attempt), or by the artifact result of the first fiber, as the published
+      code does (this attempt, confirmed for the claims file by a reader)?
+    confidence: high
+  - claim: fig5ab-transient-scaling
+    earlier: partially_reproduced
+    cause: reading
+    note: The difference is the recordings selected in recording-counts-locomotion and not the measure. The earlier
+      attempt's 50, 28 and 82 recordings give 241.3, 246.2 and 231.9%, with Vglut2 and Anxa1 outside tolerance,
+      and its own per-recording values over this attempt's 42, 22 and 43 recordings give 213.8, 243.5 and 196.7%,
+      this attempt's 214, 243 and 197%. The files' stored flags, applied as the code does, give 214, 243 and 206%,
+      the paper's three numbers.
+    choice: Is the second fiber of a dual-fiber recording excluded by its own 405 nm artifacts (earlier attempt),
+      or by the artifact result of the first fiber, as the published code does (this attempt)?
+    supports: reproduced
+    confidence: high
+  - claim: ed1h-aldh1a1-depth
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: The criterion asks for a negative mean integral below 3 mm, and the earlier notebook (cell 76, the band
+      `depth >= 3.0`) counts a recording at exactly 3.0 mm (Raldh-2221, integral +0.0023) among its "5 recordings
+      below 3 mm", which gives +0.0001. Its other four, the same four this attempt uses, average -0.0005 in its
+      own values and -0.0006 here, so it would have met the criterion. The sign rests on four recordings, two positive
+      and two negative, so the criterion is met by a mean that cannot be told from zero.
+    supports: reproduced
+    confidence: high
+  protocol: The changes from pilot-7 to pilot-20 altered how the attempt was made and did not cause any of the three
+    changed outcomes, since the earlier record and notebook apply the same tolerances and conditions to those claims
+    as the present claims file. The checkout holds no older copy of the claims file to compare word for word. Pilot-10
+    gave claims to a reader, and its question route is how the second-fiber rule was put to a reader, who kept the
+    rule judged and corrected the claims file's comment, so two outcomes stopped being marked as assumed. Pilot-12
+    made the attempt blind, and it found the first-fiber rule that the earlier attempt had missed. Repeating random
+    results under five seeds left fig6c-kmeans at 90.0% under all five. Rating findings and giving each data finding
+    its own cell (pilot-18 to pilot-20) shaped the record and no result. The pilot notes describe versions up to
+    pilot-14, and what is said of later ones is from docs/protocol.md.

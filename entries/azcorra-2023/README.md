@@ -63,6 +63,9 @@ are in the attempt record,
 [`attempts/azcorra-2023-02.yaml`](../../attempts/azcorra-2023-02.yaml).
 
 - `reproduce_azcorra_2023.ipynb`: the analysis. It takes about five minutes, most of it streaming files.
+- `earlier_findings.ipynb`: the findings of the attempt before this one, `azcorra-2023-01`, checked on this version
+  after this attempt was finished. It tests no claim. It takes about two minutes.
+- `earlier_checks.py`: the reader for that notebook.
 - `photometry.py`: loading the files and Python ports of the paper's MATLAB procedures. Other notebooks
   on this dandiset can import it.
 - `snrna.py`: loading the count matrices from GEO.
