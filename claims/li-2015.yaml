@@ -7,8 +7,8 @@
 # Text read. The version of record, as text extracted from the PDF under paper/ (main text, Methods,
 # legends of Figures 1 to 5 and of Extended Data Figures 1 to 7). The paper has no other supplement.
 # The figures were read from the PDF, except Extended Data Fig. 4 (images of ChR2 expression). Values said to be "measured" are bar heights and curves of the PDF's
-# drawings, scaled by their axes. The extraction prints "=" as "5", "<" as ",", ">" as ".", "+/-" as
-# "6" and a minus sign as "2"; quotes keep these glyphs. The r and P values of
+# drawings, scaled by their axes. The extraction prints "=" as "5", both "<" and "~" as ",", ">" as ".",
+# "+/-" as "6" and a minus sign as "2"; quotes keep these glyphs. The r and P values of
 # ed2c-error-trials-predict-choice are printed only inside Extended Data Fig. 2c and were read from the
 # PDF, so tools/claims_check.py reports P = 0.004 as not found in the text.
 #
@@ -56,7 +56,8 @@
 # to test a claim when it holds what the claim needs; a difference between them is a finding.
 # The photoinhibition, the photoactivation, the recordings of Extended Data Fig. 7 and the anatomy are
 # named in no dataset description. The paper's data statement names one CRCNS deposit
-# (doi:10.6080/K0RF5RZT) and does not say which experiments it holds, and gives no other archive. Those
+# (doi:10.6080/K0RF5RZT) and does not say which experiments it holds, and gives no other archive. The
+# descriptions of alm-1 and alm-2 give other DOIs (10.6080/K0MS3QNT and 10.6080/K04M92GX). Those
 # claims therefore name 000010 and crcns-alm-1, not `elsewhere`; whether the data are there is for the
 # author to find.
 #
@@ -68,19 +69,25 @@
 # imaging-task-related, and those of preference in imaging-overall-contra-majority.
 #
 # Not claimed, as minor. The conduction velocities (6.5 and 2.3 m/s), the counts of suppressed neurons
-# (Extended Data Fig. 5f) and the axonal projections (Extended Data Figs 3a to c, 4).
+# (Extended Data Fig. 5f), the axonal projections (Extended Data Figs 3a to c, 4), and what is shown by
+# example cells only, mixed selectivity (Fig. 2b, bottom row) and imaged neurons active at different
+# times in the task (Fig. 4e).
 schema_version: 2
 paper: doi:10.1038/nature14178
 claims:
 - id: behaviour-performance
   statement: Mice in the object location discrimination task performed at 78.4% correct on average,
-    and fewer than 13% of responses came before the go cue.
+    and about 13% of responses came before the go cue.
   source: Results, ALM is required for movement planning, paragraph 1
   quote: (mean per cent correct, 78.4%; responses before the go cue, ,13%)
   expected:
   - quantity: mean per cent correct
     value: 78.4
     tolerance: 7.84
+    unit: '%'
+  - quantity: responses before the go cue
+    value: 13
+    tolerance: 1.3
     unit: '%'
   criterion: Performance is the fraction of correct reports, excluding lick early trials (Methods, Behavioural
     data analyses). The paper's average is over its 42 task mice, which are all its mice except the
@@ -89,9 +96,10 @@ claims:
     readings. How the mean is taken, (a) over mice of per-mouse performance, (b) over sessions, (c)
     all trials pooled. Which trials enter, (i) trials without photostimulation, (ii) all trials. Trials
     with no lick after the cue, which the Methods do not list as excluded, (x) kept as not correct,
-    (y) left out as not being reports. Reproduced when, under one combination, the per cent correct
-    is within tolerance and the lick early fraction is below 14.3% (the bound of 13% widened by 10%).
-    If a dataset does not mark lick early trials, the second part is reported as untested there.
+    (y) left out as not being reports. The PDF prints the early responses as "~13%" (the text file has
+    ",13%"). Their denominator is not given; it is read as all trials that enter, lick early ones included.
+    Reproduced when both values are within tolerance under one combination; partially reproduced when
+    one is. If a dataset does not mark lick early trials, the second part is reported as untested there.
   datasets:
   - '000010'
   - crcns-alm-1
@@ -340,6 +348,9 @@ claims:
     570, so neurons were left out by a rule the paper does not give. Readings, neurons with at least
     (a) 1, (b) 5 or (c) 10 error trials of each type. The tolerance of r is its 95% sampling interval
     at 570 neurons, since the paper gives no spread and 10% of -0.12 is below its printed precision.
+    Extended Data Fig. 2c draws values beyond 15 spikes per s at the edge of its axes, and the paper
+    does not say whether r was computed before or after that; r is computed on the values as they are,
+    and with values limited to 15 as a variant.
     Reproduced when, under one reading, r is negative with P < 0.05 in all three epochs and within tolerance,
     and more than half of the neurons have opposite signs on correct and error trials in the delay and
     response epochs; partially reproduced when the signs of r hold and another part fails.
@@ -390,9 +401,10 @@ claims:
     and which window are open. Neurons, (a) the selective neurons, for which the Results report the
     same P = 0.13 with Fig. 3, (b) all putative pyramidal neurons ("the recorded population"). Window,
     (i) the three epochs together, the count that sorts neurons by preference (Methods), (ii) the window
-    of fig3f-pt-contra-selectivity. Reproduced when the test is not significant under any reading, not
-    reproduced when it is under all. Where they differ, (i) decides, as it is the "overall spike count".
-    The mean difference is given either way.
+    of fig3f-pt-contra-selectivity. Reproduced when the test is not significant under every reading,
+    not reproduced when it is significant under every reading. Where they differ, window (i) decides,
+    as it is the "overall spike count"; if (a) and (b) differ within (i), the reader's rule for open
+    details applies. The mean difference is given either way.
   depends_on:
   - fig2-selective-fraction
   datasets:
@@ -521,7 +533,8 @@ claims:
     Data Fig. 5g treats the second as conditioned, (b) both. Spikes, (i) the first spike after the pulse
     within 10 ms, (ii) the same within 20 ms, as Extended Data Fig. 5e has latencies above 10 ms, for
     the first pulse only, (iii) only spikes in the evoked peak of the neuron's latency histogram. Pulses
-    preceded by a spontaneous spike (collisions) are left out. Jitters of 0.1 and 0.2 ms are printed
+    preceded by a spontaneous spike within the neuron's antidromic latency (collisions) are left out,
+    a choice made here, as the paper does not say how they were treated; keeping them is a variant. Jitters of 0.1 and 0.2 ms are printed
     to one digit, so their tolerance is half that digit. Reproduced when, under one combination, the
     PT and IT values are within tolerance and so are those of the failed groups; partially reproduced
     when the PT and IT latencies are within tolerance and in order but another value is outside or its
@@ -1074,7 +1087,9 @@ claims:
     and control trials of the same type, by the paper's two-tailed t-test at P < 0.05, in excess of
     the 5% expected by chance (binomial test, a choice made here), (b) the contra-selectivity of contra-preferring
     and ipsi-preferring neurons, sorted by preference, on control against photostimulation trials (Extended
-    Data Fig. 7d), by a paired t-test across neurons, a choice made here. Reproduced when (1) holds
+    Data Fig. 7d), by a paired t-test across neurons, a choice made here. The delay epoch covers only
+    the first 1.3 s after the light, so the same measures in the response epoch are reported beside
+    it, for "seconds". Reproduced when (1) holds
     and (2) holds under one reading; partially reproduced when one of them holds. No dataset description
     names these stimulation trials.
   datasets:
@@ -1098,3 +1113,24 @@ claims:
   datasets:
   - '000010'
   - crcns-alm-1
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - behaviour-performance. The statement said fewer than 13% of responses came before the go cue. The PDF prints "~13%"; the text extraction turns both "~" and "<" into a comma. The statement now says about 13%, 13% is an expected value with the default 10% tolerance, and the criterion tests it on both sides and not as an upper bound. The denominator, which the paper does not give, is named.
+  - Header. Added "~" to the glyphs the extraction garbles. The other "<" readings (0.25 mW, 4% doubly labelled, the P values) were checked against the PDF and are right.
+  - Header. Added that the DOI in the paper's data statement is not the DOI either CRCNS description gives for its data set.
+  - Header. Named two more observations as not claimed, mixed selectivity (Fig. 2b) and imaged neurons active at different times (Fig. 4e), as the paper shows them by example cells only.
+  - ed2c-error-trials-predict-choice. Extended Data Fig. 2c draws values beyond 15 spikes per s at its edge and the paper does not say whether r includes that limit. Named, with limited values as a variant.
+  - ed1-no-population-contra-bias. "Not significant under any reading" could be read two ways, and nothing decided when readings (a) and (b) differ within window (i). Both are now stated.
+  - antidromic-latencies. Leaving out pulses preceded by a spontaneous spike was stated as if it were the paper's method. The paper does not say this; it is now marked as a choice made here, with its window, and keeping them is a variant.
+  - ed7-pt-activation-persistent. The paper says the changes lasted for seconds, but the test covered only the 1.3 s delay epoch. The response epoch is now reported beside it.
+  - Checked without change. The printed r and P values of Extended Data Fig. 2c (P = 0.004 is there, so the checker's one report is not an error), the stars of Figs 1d and 5b, the bar heights of Figs 2d, 2e, 3e, 3i and the insets of 3f and 3j, the curve averages of Figs 2c, 3f and 3j, and the bootstrap, binomial and chi-squared P values quoted in criteria were read or computed again from the PDF and agree.
+  - Open. The text and Fig. 2d disagree on which group has 389 and which 304 neurons (fig2d-preparatory-perimovement); both readings stand.
+  - Open. The number of neurons behind the correlations of Extended Data Fig. 2c is not 912 by the printed P = 0.004, and the paper gives no rule for leaving neurons out.
+  - Open. The paper calls 0.12 to 0.8 mW subthreshold in the Fig. 5 legend and under 0.25 mW in the Results (fig5b claims); both readings stand.
+  - Open. The length of the response epoch, the window and denominator of the spike rate modulation, the rule for the 570 ms onset and the rule for reaction time are nowhere in the paper; the criteria name readings.
+  - Open. Several criteria use decision rules of this file where the paper gives no test (fig2c-selectivity-time-course, fig2c-population-dynamics, contra-ipsi-selectivity-forms, ed1-fast-spiking-properties, ed6d-it-activation-inconsistent, ed7-pt-activation-persistent).
+  - Open. No dataset description names the photoinhibition, photoactivation or anatomy data. Those claims name 000010 and crcns-alm-1 for the author to check.
