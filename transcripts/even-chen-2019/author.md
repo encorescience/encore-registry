@@ -1,48 +1,114 @@
-# 000121 · author · run 38959112243
+# even-chen-2019 · author · run 48793726404
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat docs/protocol.md; ls; ls entries claims attempts tools
+date -u; ls; ls docs entries attempts claims paper; wc -l docs/protocol.md README.md docs/design.md
 ```
 
 ```
-# Protocol for an attempt
+Fri Dec 11 13:49:21 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+protocol.lock
+[... 1288 more lines not kept]
+```
 
-Version: `pilot-7`. Record this version in the attempt's provenance.
+**Agent calls Read**
 
-This is what an agent, or a person, does to attempt a target and deposit the
-result. It is written from the eight pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+```json
+{
+ "file_path": "docs/protocol.md"
+}
+```
 
-There are two roles. The **author** makes the attempt. The **verifier** checks
-it and must not be the author: for agents, a separate run with a separate
-context that has not seen the author's reasoning.
+```
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 800 more lines not kept]
+```
 
-Agent runs are made with the [Agent run](../.github/workflows/attempt.yml)
-workflow, one role at a time: `author`, `verifier-1`, `author-revise-1`,
-`verifier-2`, `author-revise-2`, and, when the last of these proposes changes
-of outcome, `verifier-3` and `author-revise-3`. Each run's transcript and final report are
-kept in [`transcripts/<dandiset>/`](../transcripts).
+**Agent calls Read**
 
-## Author
+```json
+{
+ "file_path": "claims/even-chen-2019.yaml"
+}
+```
 
-[... 452 more lines not kept]
+```
+1	# Claims for Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019), PLoS Comput Biol 15(2), e1006808,
+2	# on dandiset 000121.
+3	# Written by an agent (model claude-opus-5-5, Claude Code, runner GitHub Actions), 2026-12-11,
+4	# protocol pilot-20 (docs/protocol.md, Reader).
+5	#
+6	# Text read: the version of record as served by Europe PMC (PMC6402694, open access JATS,
+7	# flattened to paper/10.1371-journal.pcbi.1006808.txt): Introduction, Materials and methods,
+8	# Results, Discussion and the legends of Figs 1 to 4. The paper has no supplement (the PMC record
+9	# says so, and the text cites none). No PDF was available; no figure had to be read, as every
+10	# claim below rests on a sentence of the text or a legend.
+11	#
+12	# Code: the paper links no analysis code. It names scikit-learn for the SVMs (Methods,
+13	# Classification with support vector machines). Its Data Availability statement points to
+14	# http://www.stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip; the dandiset is taken
+15	# to be the public deposit of the same recordings.
+16	#
+17	# Data the paper used (Materials and methods, Experimental design and Neural recording).
+18	# - Two rhesus monkeys, J and R, instructed-delay center-out-and-back reaches. Target acceptance
+19	#   window a 2 cm box, hold 500 ms, delays uniform 300 to 700 ms (J) and 400 to 900 ms (R); 10% of
+20	#   trials had no delay and were removed from the analysis; trials failed after 5 s.
+[... 581 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat README.md docs/design.md | head -400
+cat README.md | head -80; cat docs/archives/dandi.md; ls entries/fouke-2025; cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in; cat attempts/fouke-2025-01.yaml | head -150
 ```
 
 ```
-# Reproduction registry (working name)
+# Encore Science: the registry
+
+Encore Science checks datasets against the papers they came from. This repository holds its public record, the Encore registry, served at <https://encorescience.org>. The protocol the checks follow, and the `encore` command that runs the same check on your own data, are in [encore-protocol](https://github.com/encorescience/encore-protocol). It is developed by [CatalystNeuro](https://www.catalystneuro.com).
 
 Agents, and people, try to reproduce the key findings of papers from the open
-data on the [DANDI Archive](https://dandiarchive.org), and register the result
+data in public archives, starting with the [DANDI Archive](https://dandiarchive.org), and register the result
 here: the notebooks when it works, and the reason when it does not.
 
 - **For the archive:** evidence of whether each dandiset is complete and
@@ -52,122 +118,304 @@ here: the notebooks when it works, and the reason when it does not.
 Status: pilot. All eight pilot targets have been attempted and checked by an
 independent agent.
 
-**Dashboard:** <https://catalystneuro.github.io/reproduction-registry/>
+**Site:** <https://encorescience.org/>, with the registry's dashboard at <https://encorescience.org/registry/> and what Encore offers a journal at <https://encorescience.org/journals/>.
 
 ## Reading the outcomes
 
 An outcome says what one attempt could recover from the data in a dandiset,
-with the methods available to it. **A "not reproduced" or "partially
-reproduced" outcome is not a finding that the paper is wrong.** It can come
-[... 373 more lines not kept]
+[... 261 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls -la entries/001453-fouke-2025 claims/001453; cat entries/001453-fouke-2025/entry.yaml entries/001453-fouke-2025/requirements.in; cat claims/001453/*.yaml; cat attempts/001453-fouke-2025-01.yaml
+sed -n 150,400p attempts/fouke-2025-01.yaml | grep -v "^    " | head -80; ls schemas; ls tools; ls papers/datasets | grep even; cat papers/datasets/even-chen-2019.yaml; ls questions | grep even; ls papers/author-notes 2>/dev/null | grep even
 ```
 
 ```
-<persisted-output>
-Output too large (48.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/d392ad59-23a9-4edd-b0e3-4630eacb551f/tool-results/buocjmmrp.txt
-
-Preview (first 2KB):
-claims/001453:
-total 24
-drwxr-xr-x  2 runner runner  4096 Oct 16 20:00 .
-drwxr-xr-x 27 runner runner  4096 Oct 16 20:00 ..
--rw-r--r--  1 runner runner 12471 Oct 16 20:00 10.1016-j.cub.2025.04.027.yaml
-
-entries/001453-fouke-2025:
-total 124
-drwxr-xr-x  2 runner runner  4096 Oct 16 20:00 .
-drwxr-xr-x 27 runner runner  4096 Oct 16 20:00 ..
--rw-r--r--  1 runner runner  2158 Oct 16 20:00 README.md
--rw-r--r--  1 runner runner   914 Oct 16 20:00 entry.yaml
--rw-r--r--  1 runner runner 16218 Oct 16 20:00 omr.py
--rw-r--r--  1 runner runner 79403 Oct 16 20:00 reproduce_fouke_2025.ipynb
--rw-r--r--  1 runner runner    61 Oct 16 20:00 requirements.in
--rw-r--r--  1 runner runner  5989 Oct 16 20:00 requirements.lock.txt
-[... 35 more lines not kept]
+outcome: not_reproduced
+  notebook: reproduce_fouke_2025.ipynb
+  output: claim:fig1h-zf-higher-angular-acceleration
+  notes: With angular acceleration as the Methods define it, DC are higher than ZF for all nine
+  deviations:
+  - Follows the Methods' definition (degrees per second squared) on heading resampled to 30 Hz;
+  - Heading is taken from the cumulative sum of `f0_vtheta`, as the code does; in DC files it does
+- claim: figs1e-dc-respond-less-monocular
+  outcome: reproduced
+  notebook: reproduce_fouke_2025.ipynb
+  output: claim:figs1e-dc-respond-less-monocular
+  notes: Species effect F = 23.3, p = 2.5e-06. DC turn less toward the stimulus than ZF for
+  deviations:
+  - Codes 9 and 11 are assigned as the figure code has them; the stimulus software's conversion
+- claim: fig1c-continuous-vs-bouts
+  outcome: reproduced
+  notebook: reproduce_fouke_2025.ipynb
+  output: claim:fig1c-continuous-vs-bouts
+  notes: The median-to-mean ratio of instantaneous speed is 0.306 in ZF (25 fish, 0.244 to 0.580)
+  deviations:
+[... 127 more lines not kept]
 ```
+
+**Agent**
+
+Now the paper and the dataset listing.
+
+**Agent calls Bash**
+
+```bash
+wc -c paper/*.txt; curl -s https://api.dandiarchive.org/api/dandisets/000121/ | python -m json.tool | head -40; curl -s "https://api.dandiarchive.org/api/dandisets/000121/versions/" | python -m json.tool | grep -E '"version"|"status"|"modified"|"size"'
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; curl -s https://api.dandiarchive.org/api/dandisets/000121/versions/0.261209.0511/ > v.json; python -c "
+import json;d=json.load(open('v.json'));print(d['description']);print(d.get('doi'));print(d.get('relatedResource'))"; curl -s "https://api.dandiarchive.org/api/dandisets/000121/versions/0.261209.0511/assets/?page_size=100" | python -c "
+import json,sys;d=json.load(sys.stdin)
+for a in d['results']: print(a['asset_id'],a['path'],a['size']//1e6)"
+```
+
+Result: the fetched text is not kept.
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/d392ad59-23a9-4edd-b0e3-4630eacb551f/tool-results/buocjmmrp.txt"
+ "file_path": "paper/10.1371-journal.pcbi.1006808.txt"
 }
 ```
 
-```
-1	claims/001453:
-2	total 24
-3	drwxr-xr-x  2 runner runner  4096 Oct 16 20:00 .
-4	drwxr-xr-x 27 runner runner  4096 Oct 16 20:00 ..
-5	-rw-r--r--  1 runner runner 12471 Oct 16 20:00 10.1016-j.cub.2025.04.027.yaml
-6	
-7	entries/001453-fouke-2025:
-8	total 124
-9	drwxr-xr-x  2 runner runner  4096 Oct 16 20:00 .
-10	drwxr-xr-x 27 runner runner  4096 Oct 16 20:00 ..
-11	-rw-r--r--  1 runner runner  2158 Oct 16 20:00 README.md
-12	-rw-r--r--  1 runner runner   914 Oct 16 20:00 entry.yaml
-13	-rw-r--r--  1 runner runner 16218 Oct 16 20:00 omr.py
-14	-rw-r--r--  1 runner runner 79403 Oct 16 20:00 reproduce_fouke_2025.ipynb
-15	-rw-r--r--  1 runner runner    61 Oct 16 20:00 requirements.in
-16	-rw-r--r--  1 runner runner  5989 Oct 16 20:00 requirements.lock.txt
-17	schema_version: 1
-18	name: 001453-fouke-2025
-19	type: reproduction
-20	title: Optomotor swimming of zebrafish and Danionella cerebrum (Fouke et al. 2025)
-[... 849 more lines not kept]
-```
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-cat entries/001453-fouke-2025/README.md; python - <<'EOF'
-import json
-nb=json.load(open('entries/001453-fouke-2025/reproduce_fouke_2025.ipynb'))
-print(nb['metadata'])
-for c in nb['cells'][:6]:
-    print('---',c['cell_type'],c.get('metadata'))
-    print(''.join(c['source'])[:2500])
-print(len(nb['cells']))
-for c in nb['cells']:
-    print(c['cell_type'], c.get('metadata',{}).get('tags'), ''.join(c['source'])[:80].replace('\n',' | '))
+date -u; which python uv; python --version; cd $TMPDIR && uv venv -q env && . env/bin/activate && uv pip install -q pynwb remfile h5py dandi scikit-learn scipy numpy pandas matplotlib statsmodels nbformat nbclient ipykernel 2>&1 | tail -2; python -c "import pynwb;print(pynwb.__version__)"; curl -sI http://www.stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip | head -5
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+curl -sIL http://www.stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip | grep -iE "^HTTP|location|content-length|content-type"
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && cat > insp.py <<'EOF'
+import remfile,h5py,pynwb,time
+from dandi.dandiapi import DandiAPIClient
+t=time.time()
+c=DandiAPIClient(); ds=c.get_dandiset("000121","0.261209.0511")
+a=ds.get_asset_by_path("sub-Reggie/sub-Reggie_ses-20170119T123128_behavior+ecephys.nwb")
+url=a.get_content_url(follow_redirects=1,strip_query=True)
+print(url)
+f=h5py.File(remfile.File(url),'r')
+io=pynwb.NWBHDF5IO(file=f,load_namespaces=True); nwb=io.read()
+print(nwb)
+print(nwb.session_description); print(nwb.experiment_description); print(nwb.notes if hasattr(nwb,'notes') else '')
+print(nwb.subject)
+tr=nwb.trials
+for col in tr.colnames: 
+    print(col, tr[col].description)
+df=tr.to_dataframe(); print(df.shape); print(df.head(3).T)
+print(nwb.units.colnames); 
+for col in nwb.units.colnames: print(col, nwb.units[col].description)
+print(len(nwb.units))
+for k,v in nwb.processing.items():
+    print(k, v.data_interfaces.keys())
+    for kk,vv in v.data_interfaces.items(): print(kk, vv)
+print(nwb.electrodes.to_dataframe().head()); print(nwb.electrode_groups)
+print(time.time()-t)
 EOF
+python insp.py 2>&1 | head -300
 ```
 
 ```
-# Fouke, He, Loring & Naumann (2025) from dandiset 001453
-
-Tests the findings of [Fouke et al. (2025)](https://doi.org/10.1016/j.cub.2025.04.027) that can be
-tested on [DANDI:001453](https://dandiarchive.org/dandiset/001453/0.250518.1950), which holds the
-freely swimming tracking of 25 zebrafish and 12 *Danionella cerebrum* larvae (Figure 1 and Figure
-S1). The imaging and head-fixed tail tracking of Figures 2 to 4 are not in it.
-
-| Claim | Outcome |
-|---|---|
-| The stimulus codes can be linked to the paper's stimuli through its code | Reproduced |
-| DC swim faster than ZF, over all stimulus codes | Reproduced |
-| Median speed over whole-field stimuli, DC 9.8 and ZF 6.4 mm/s | Reproduced |
-| ZF are faster to forward motion than to a static grating (8.8 against 5.0 mm/s) | Reproduced |
-| DC do not modulate speed with stimulus direction | Not reproduced |
-| DC are faster than ZF for oblique stimuli | Reproduced |
-| Both species turn in the direction of motion | Partially reproduced |
-| ZF have higher angular acceleration than DC | Not reproduced |
-| DC turn less than ZF to monocular stimuli | Reproduced |
-| ZF swim in bouts, DC continuously | Reproduced |
-| Values from representative trials (Figure 1C, E, F) | Blocked: metadata insufficient |
-[... 201 more lines not kept]
+https://dandiarchive.s3.amazonaws.com/blobs/1d4/f67/1d4f67c8-fccf-4ddb-a0f3-354c1585c1f7
+root pynwb.file.NWBFile at 0x126247130029696
+Fields:
+  devices: {
+    Utah Array(M1) <class 'pynwb.device.Device'>,
+    Utah Array(PMd) <class 'pynwb.device.Device'>
+  }
+  electrode_groups: {
+    1 <class 'pynwb.ecephys.ElectrodeGroup'>,
+    2 <class 'pynwb.ecephys.ElectrodeGroup'>
+  }
+  electrodes: electrodes <class 'pynwb.ecephys.ElectrodesTable'>
+  experiment_description: Delayed center-out reaching. The monkey held a central target, was shown a peripheral target, and after a delay reached to it with the hand, which moved a cursor on a screen. The layout of the peripheral targets differed between sessions. Activity was recorded with two 96-channel Utah arrays, one in dorsal premotor cortex (PMd) and one in primary motor cortex (M1).
+  experimenter: ['Even-Chen, Nir' 'Sheffer, Blue']
+  external_resources: external_resources hdmf.common.resources.HERD at 0x126247130023984
+  5 key(s), 3 entity(ies), 4 object(s), 1 file(s)
+                         file_object_id  ...                                     entity_uri
+0  a46be9dd-648d-481e-9e6a-c49c24789046  ...  http://purl.obolibrary.org/obo/NCBITaxon_9544
+1  a46be9dd-648d-481e-9e6a-c49c24789046  ...  http://purl.obolibrary.org/obo/UBERON_0001384
+2  a46be9dd-648d-481e-9e6a-c49c24789046  ...  http://purl.obolibrary.org/obo/UBERON_0016634
+[... 151 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 1,200p entries/001453-fouke-2025/omr.py; cat entries/001453-fouke-2025/requirements.lock.txt | head -20; sed -n 1,80p tools/entry.py; ls schemas
+cd $TMPDIR && . env/bin/activate && cat > survey.py <<'EOF'
+import remfile,h5py,pynwb,time,numpy as np, pandas as pd, sys
+from dandi.dandiapi import DandiAPIClient
+c=DandiAPIClient(); ds=c.get_dandiset("000121","0.261209.0511")
+rows=[]
+for a in sorted(ds.get_assets(), key=lambda a:a.path):
+    t=time.time()
+    url=a.get_content_url(follow_redirects=1,strip_query=True)
+    f=h5py.File(remfile.File(url),'r')
+    tr=f['intervals/trials']
+    pos=np.array(tr['target_pos'][:]); 
+    succ=tr['is_successful'][:]; go=tr['go_cue_time'][:]; sh=tr['target_shown_time'][:]
+    st=tr['start_time'][:]
+    out=np.hypot(pos[:,0],pos[:,1])>0
+    delay=go-sh
+    d=np.round(np.hypot(pos[:,0],pos[:,1]))
+    ang=np.round(np.degrees(np.arctan2(pos[:,1],pos[:,0])),1)
+    ut=set(map(tuple,np.round(pos[out,:2],1)))
+    hand=f['processing/behavior/Position/Hand']
+    print(a.path, 'ntr',len(st),'out',out.sum(),'out succ',(out&(succ==1)).sum(),'out succ delayed',(out&(succ==1)&(delay>0)).sum(),
+      'out delayed',(out&(delay>0)).sum(),'nodelay frac out succ', np.mean(delay[out&(succ==1)]==0).round(3),
+      'ntargets',len(ut),'dists',sorted(set(d[out])),'delay range',np.round(np.percentile(delay[out&(delay>0)],[0,100]),3) if (out&(delay>0)).any() else None,
+      'save_tags',sorted(set(tr['save_tag'][:])),'decode_on',int(np.sum(tr['decode_on'][:])),
+      'hand',hand['data'].shape, dict(hand['data'].attrs), {k:hand['starting_time'].attrs[k] for k in hand['starting_time'].attrs} if 'starting_time' in hand else None,
+      'nunits',len(f['units/id']),'nspk',f['units/spike_times'].shape, 'eg', f['units/electrode_group'][:1], round(time.time()-t,1), flush=True)
+EOF
+python survey.py 2>&1 | tail -20
+```
+
+```
+Traceback (most recent call last):
+  File "/tmp/claude-1001/survey.py", line 13, in <module>
+    out=np.hypot(pos[:,0],pos[:,1])>0
+                 ~~~^^^^^
+IndexError: too many indices for array: array is 1-dimensional, but 2 were indexed
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && sed -i "s/pos=np.array(tr\['target_pos'\]\[:\]); /pos=np.array(tr['target_pos'][:]).reshape(-1,3); assert len(pos)==len(tr['target_pos_index']); /" survey.py && python survey.py 2>&1 | tail -20
+```
+
+```
+sub-JenkinsC/sub-JenkinsC_ses-20150924T154125_behavior+ecephys.nwb ntr 2931 out 1447 out succ 1383 out succ delayed 1243 out delayed 1245 nodelay frac out succ 0.101 ntargets 24 dists [np.float64(10.0), np.float64(20.0), np.float64(30.0), np.float64(40.0), np.float64(50.0), np.float64(60.0), np.float64(70.0), np.float64(80.0), np.float64(90.0), np.float64(100.0), np.float64(110.0), np.float64(120.0)] delay range [0.001 0.7  ] save_tags [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6)] decode_on 0 hand (4563555, 3) {'conversion': np.float64(0.001), 'offset': np.float64(0.0), 'resolution': np.float64(-1.0), 'unit': 'meters'} {'rate': np.float64(1000.0), 'unit': 'seconds'} nunits 192 nspk (13278309,) eg [<HDF5 object reference>] 2.1
+sub-JenkinsC/sub-JenkinsC_ses-20150925T151743_behavior+ecephys.nwb ntr 3246 out 1591 out succ 1506 out succ delayed 1359 out delayed 1364 nodelay frac out succ 0.098 ntargets 24 dists [np.float64(10.0), np.float64(20.0), np.float64(30.0), np.float64(40.0), np.float64(50.0), np.float64(60.0), np.float64(70.0), np.float64(80.0), np.float64(90.0), np.float64(100.0), np.float64(110.0), np.float64(120.0)] delay range [0.001 0.7  ] save_tags [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7)] decode_on 0 hand (6072336, 3) {'conversion': np.float64(0.001), 'offset': np.float64(0.0), 'resolution': np.float64(-1.0), 'unit': 'meters'} {'rate': np.float64(1000.0), 'unit': 'seconds'} nunits 192 nspk (22694021,) eg [<HDF5 object reference>] 2.6
+sub-JenkinsC/sub-JenkinsC_ses-20151001T150307_behavior+ecephys.nwb ntr 3426 out 1709 out succ 1678 out succ delayed 1513 out delayed 1517 nodelay frac out succ 0.098 ntargets 24 dists [np.float64(10.0), np.float64(20.0), np.float64(30.0), np.float64(40.0), np.float64(50.0), np.float64(60.0), np.float64(70.0), np.float64(80.0), np.float64(90.0), np.float64(100.0), np.float64(110.0), np.float64(120.0)] delay range [0.001 0.699] save_tags [np.int64
+[... 13 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && cat > insp2.py <<'EOF'
+import remfile,h5py,numpy as np, collections
+from dandi.dandiapi import DandiAPIClient
+c=DandiAPIClient(); ds=c.get_dandiset("000121","0.261209.0511")
+for a in sorted(ds.get_assets(), key=lambda a:a.path):
+    f=h5py.File(remfile.File(a.get_content_url(follow_redirects=1,strip_query=True)),'r')
+    tr=f['intervals/trials']; pos=np.array(tr['target_pos'][:]).reshape(-1,3)
+    succ=tr['is_successful'][:]; delay=tr['go_cue_time'][:]-tr['target_shown_time'][:]
+    out=np.hypot(pos[:,0],pos[:,1])>0
+    print(a.path.split('/')[1][:30])
+    if 'Reggie' in a.path and ('0115' in a.path or '0116' in a.path or '0117' in a.path or '0118' in a.path):
+        cnt=collections.Counter(map(tuple,np.round(pos[out,:2],1))); print(sorted(cnt.items()))
+    h,_=np.histogram(delay[out]*1000,bins=[-1,0.5,50,100,200,300,400,500,600,700,800,900,1001])
+    print(' delay hist out', h, ' succ by delay0:', [ (succ[out&(delay==0)]==1).sum(), (out&(delay==0)).sum()])
+    st=tr['save_tag'][:]
+    for s in sorted(set(st)):
+        m=out&(st==s); print('  tag',s,'n',m.sum(),'succ',(succ[m]==1).sum(),'nodelay',(delay[m]==0).sum(),'ntarg',len(set(map(tuple,pos[m,:2]))), 'dec',tr['decode_on'][:][m].sum())
+EOF
+python insp2.py 2>&1
+```
+
+```
+sub-JenkinsC_ses-20150924T1541
+ delay hist out [140 141   0   0   0 290 273 285 256   0   0   0]  succ by delay0: [np.int64(140), np.int64(140)]
+  tag 1 n 9 succ 8 nodelay 1 ntarg 9 dec 0
+  tag 2 n 517 succ 494 nodelay 43 ntarg 24 dec 0
+  tag 3 n 407 succ 388 nodelay 44 ntarg 24 dec 0
+  tag 4 n 7 succ 5 nodelay 0 ntarg 7 dec 0
+  tag 5 n 507 succ 488 nodelay 52 ntarg 24 dec 0
+  tag 6 n 0 succ 0 nodelay 0 ntarg 0 dec 0
+sub-JenkinsC_ses-20150925T1517
+ delay hist out [150 139   0   0   0 302 319 330 274   0   0   0]  succ by delay0: [np.int64(147), np.int64(150)]
+  tag 1 n 12 succ 11 nodelay 1 ntarg 12 dec 0
+  tag 2 n 634 succ 604 nodelay 54 ntarg 24 dec 0
+  tag 3 n 3 succ 3 nodelay 0 ntarg 3 dec 0
+  tag 4 n 438 succ 410 nodelay 45 ntarg 24 dec 0
+  tag 5 n 11 succ 9 nodelay 0 ntarg 10 dec 0
+  tag 6 n 493 succ 469 nodelay 50 ntarg 24 dec 0
+  tag 7 n 0 succ 0 nodelay 0 ntarg 0 dec 0
+sub-JenkinsC_ses-20151001T1503
+ delay hist out [165 150   0   0   1 325 338 357 346   0   0   0]  succ by delay0: [np.int64(165), np.int64(165)]
+  tag 1 n 812 succ 800 nodelay 76 ntarg 24 dec 0
+[... 93 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR && . env/bin/activate && cat > insp3.py <<'EOF'
+import remfile,h5py,numpy as np, time
+from dandi.dandiapi import DandiAPIClient
+c=DandiAPIClient(); ds=c.get_dandiset("000121","0.261209.0511")
+a=ds.get_asset_by_path("sub-JenkinsC/sub-JenkinsC_ses-20150924T154125_behavior+ecephys.nwb")
+f=h5py.File(remfile.File(a.get_content_url(follow_redirects=1,strip_query=True)),'r')
+tr=f['intervals/trials']; pos=np.array(tr['target_pos'][:]).reshape(-1,3)
+go=tr['go_cue_time'][:]; sh=tr['target_shown_time'][:]; d=go-sh
+print(np.unique(np.round(d[(d>0)&(d<0.3)]*1000,1),return_counts=True))
+print(list(f['intervals/trials'].keys()))
+ta=tr['target_acquire_times'][:]; tai=tr['target_acquire_times_index'][:]; print(ta[:10],tai[:10])
+for k in ['start_time','go_cue_time','target_shown_time','target_held_time','stop_time']: print(k, tr[k][:6])
+t=time.time(); H=f['processing/behavior/Position/Hand/data'][:]; print('hand load',time.time()-t, H.shape, np.nanmin(H,0),np.nanmax(H,0), np.isnan(H[:,0]).mean())
+print(f['processing/behavior/Position/Hand'].attrs.get('description'))
+t=time.time(); idx=f['units/spike_times_index'][:]; print(idx[95],idx[96],idx[-1]); st=f['units/spike_times'][idx[95]:idx[-1]]; print('spk load',time.time()-t, st.shape)
+eg=f['units/electrode_group'][:]; print([f[r].name for r in eg[[0,95,96,191]]])
+print(f['units/electrodes'][:][[0,95,96,191]])
+print(f['general/extracellular_ephys/electrodes/location'][:][[0,95,96,191]], f['general/extracellular_ephys/electrodes/channel_name'][:][[0,95,96,191]])
+print(f['units'].attrs.get('description'), f['units/obs_intervals'][:3])
+EOF
+python insp3.py
+```
+
+```
+Fri Dec 11 13:52:24 UTC 2026
+(array([1.]), array([141]))
+['barrier_points', 'barrier_points_index', 'decode_on', 'fail_time', 'go_cue_time', 'id', 'is_delay_task', 'is_successful', 'meanings_tables', 'post_trial_stop_time', 'reach_time', 'save_tag', 'start_time', 'stop_time', 'target_acquire_times', 'target_acquire_times_index', 'target_held_time', 'target_hold_time', 'target_pos', 'target_pos_index', 'target_shown_time', 'target_size', 'target_size_index', 'task_id', 'timeseries', 'timeseries_index', 'version_id']
+[ 0.899  4.234  4.617    nan  7.985  9.953 11.036 12.787 13.887 15.821] [ 1  3  4  5  6  7  8  9 10 11]
+start_time [ 0.     3.721  5.336  7.308  8.704 10.672]
+go_cue_time [ 0.021  3.742    nan  7.329  9.313 10.693]
+target_shown_time [ 0.021  3.742    nan  7.329  8.725 10.693]
+target_held_time [   nan  5.117    nan  8.485 10.453 11.536]
+stop_time [ 3.501  5.116  7.088  8.484 10.452 11.535]
+hand load 2.870283365249634 (4563555, 3) [-171.93 -160.9   -89.65] [137.68 169.7   37.24] 0.15201832781680072
+x,y,z position of the hand, in mm. The series holds every millisecond the rig saved, during the trials and between them. The trials table gives each trial's start_time and stop_time, and post_trial_stop_time, the time of the last sample saved after the trial and before the next one. 15.2% of the samples are NaN, for up to 313.7 s at a time: the source holds the constant value (70, 1278.5, -219) there, and the conversion writes NaN in its place. That value is 1280 mm from the screen center in x,y, and the farthest target of this session is 120 mm from the center. Outside those samples, the value changes less often than once per millisecond: 99.9% of the runs of consecutive samples with the same value are 16 or 17 samples long (16.7 ms on average), so the series has a new value about 60 times per second.
+7998789 8070836 13278309
+spk load 0.8547966480255127 (5279520,)
+['/general/extracellular_ephys/1', '/general/extracellular_ephys/1', '/general/extracellular_ephys/
+[... 7 more lines not kept]
+```
+
+**Agent**
+
+Data layout is clear. Now writing the helper module.
+
+**Agent calls Bash**
+
+```bash
+mkdir -p entries/even-chen-2019; cat entries/fouke-2025/omr.py | head -60; python -c "
+import json;nb=json.load(open('entries/fouke-2025/reproduce_fouke_2025.ipynb'));print(nb['metadata']);print([c['metadata'] for c in nb['cells']][:12])"
 ```
 
 ```
@@ -191,2180 +439,2822 @@ Where the parameters come from:
   10 pixels per mm (the code divides pixels per second by 10 to give mm/s); per fish the median
   over trials. The 3 s stationary phase and the 32 s of motion are in the Methods.
 - The names of the stimulus codes combine the protocol file sevenrep_twentyonestim.hdf of the
-[... 283 more lines not kept]
+[... 42 more lines not kept]
 ```
 
-**Agent**
-
-Starting step 1: fetching the paper and the dandiset metadata.
-
-**Agent calls Bash**
-
-```bash
-mkdir -p paper; curl -sL "https://api.dandiarchive.org/api/dandisets/000121/" | python -m json.tool | head -50; curl -sL "https://api.dandiarchive.org/api/dandisets/000121/versions/" | python -m json.tool
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-for v in 0.210815.0703 0.220124.2156; do echo "== $v"; curl -sL "https://api.dandiarchive.org/api/dandisets/000121/versions/$v/" > $TMPDIR/meta_$v.json; curl -sL "https://api.dandiarchive.org/api/dandisets/000121/versions/$v/assets/?page_size=100" | python -c "
-import json,sys
-d=json.load(sys.stdin)
-for a in d['results']: print(a['asset_id'], a['blob'] if 'blob' in a else '', a['size'], a['path'], a['modified'])
-"; done; python -c "
-import json
-a=json.load(open('$TMPDIR/meta_0.210815.0703.json'));b=json.load(open('$TMPDIR/meta_0.220124.2156.json'))
-for k in sorted(set(a)|set(b)):
-    if a.get(k)!=b.get(k): print('DIFF',k, json.dumps(a.get(k))[:300], '|||', json.dumps(b.get(k))[:300])
-print(json.dumps(b,indent=1)[:6000])
-"
-```
-
-Result: the fetched text is not kept.
-
-**Agent**
-
-Both published versions hold the same 12 files (same blobs); the draft is empty. Now the paper.
-
-**Agent calls Bash**
-
-```bash
-cd paper && curl -sL -o pcbi.1006808.xml "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1006808&type=manuscript" && ls -la && head -c 500 pcbi.1006808.xml
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-import re
-x=open('pcbi.1006808.xml').read()
-# crude text: drop mathml, tags
-x=re.sub(r'<mml:math.*?</mml:math>', lambda m: '['+re.sub(r'<[^>]+>','',m.group(0))+']', x, flags=re.S)
-x=re.sub(r'<xref[^>]*>(.*?)</xref>', r'\1', x)
-x=re.sub(r'</(p|title|caption|sec|label)>', '\n', x)
-x=re.sub(r'<[^>]+>','',x)
-x=re.sub(r'\n\s*\n+','\n\n',x)
-import html
-x=html.unescape(x)
-open('paper.txt','w').write(x)
-print(len(x))
-EOF
-wc -l paper.txt
-```
-
-```
-62497
-552 paper.txt
-```
-
-**Agent calls Read**
+**Agent calls Write**
 
 ```json
 {
- "file_path": "paper/paper.txt"
+ "file_path": "entries/even-chen-2019/evenchen.py",
+ "content": "\"\"\"Loading and measures for dandiset 000121, the delay-period recordings of Even-Chen, Sheffer,\nVyas, Ryu & Shenoy (2019), PLoS Comput Biol 15(2):e1006808, doi:10.1371/journal.pcbi.1006808.\n\nEach NWB file holds one session of one monkey (Jenkins, \"J\", or Reggie, \"R\"): a trials table\n(target position in mm, go cue, target shown time, target acquisition times, success flag,\nsave_tag block), threshold crossings of 192 electrodes as 192 units (units 0 to 95 the M1 array,\n96 to 191 the PMd array, by their electrode group), and hand position in mm at 1000 Hz (updated\nabout 60 times per second). Files are streamed from the archive at the pinned version; nothing\nis written to disk. Only the PMd units, the trials and the hand x, y are read.\n\nWhere the parameters come from:\n\n- Delay activity: threshold crossings of the 96 PMd channels counted in the 200 ms before the go\n  cue, as a rate in spikes/s (claims file, opening comment; Methods, \"Threshold crossings\n  recorded on the array's 96 electrodes ... were binned during the 200 ms prior to the go cue\").\n- Day baseline (claims file, O1): from each channel's rate its average rate for that day is\n  subtracted (Methods, Neural recording, \"we subtracted from each channel's instantaneous firing\n  rate its average rate (for that day)\"). Reading (a), `day_rate`: all spikes of the session over\n  its observed duration; reading (b): the mean of the day's analysed delay windows (computed in\n  the notebook).\n- Delayed trials: the Methods remove trials without delay. Trials whose delay is shorter than\n  the 200 ms window (`MIN_DELAY_S`) cannot hold a delay window; in this dataset those are the\n  trials with a delay of 0 or 1 ms (shown in the notebook). Choosing 200 ms is a standard choice\n  that only separates those two groups from the 300 to 1000 ms delays.\n- Hand speed (claims file, O3): reading (a) finite differences of the position sampled at the\n  tracker's 60 frames/s (Methods, \"polling at 60 frames/s\"), `speed_fd`; reading (b) a Gaussian\n  smoothing of SD 20 ms (the claims file's standard choice) of the 1 kHz series before\n  differentiating, `speed_smooth`. The maximum is searched from the go cue to the first target\n  acquisition after it (claims file, O3).\n- Movement onset (claims file, O4): (a) the last time before the peak speed at which speed is\n  below 10% of the peak; (b) the first time after the go cue at which speed exceeds 50 mm/s.\n- Target-onset aligned counts for the time course (claim plane-timecourse) are kept in 25 ms\n  bins from 100 ms before to 800 ms after the target was shown (`TC_EDGES`); the bin width is\n  the claims file's step, and the span a standard choice that covers the delays.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nfrom dandi.dandiapi import DandiAPIClient\nfrom scipy.ndimage import gaussian_filter1d\n\nDANDISET_ID = \"000121\"\nDANDISET_VERSION = \"0.261209.0511\"\n\nWINDOW_S = 0.2            # delay window before the go cue (Methods)\nMIN_DELAY_S = 0.2         # trials with a shorter delay hold no delay window (see docstring)\nHAND_FPS = 60.0           # Methods, Polaris tracker\nSMOOTH_SD_MS = 20.0       # claims file, O3 (b)\nONSET_FRACTION = 0.10     # claims file, O4 (a)\nONSET_THRESHOLD = 50.0    # mm/s, claims file, O4 (b)\nTC_EDGES = np.round(np.arange(-0.1, 0.8001, 0.025), 3)   # s from target shown\n\n# Sessions and the configuration the paper's Methods give for each date.\nMETHODS_CONFIG = {\n    (\"J\", \"2015-10-09\"): \"ring\", (\"J\", \"2015-10-15\"): \"ring\", (\"J\", \"2015-10-26\"): \"ring\",\n    (\"J\", \"2015-10-27\"): \"ring\",\n    (\"J\", \"2015-09-24\"): \"horizontal\", (\"J\", \"2015-09-25\"): \"horizontal\",\n    (\"J\", \"2015-09-29\"): \"horizontal\", (\"J\", \"2015-09-30\"): \"horizontal\",\n    (\"J\", \"2015-10-01\"): \"vertical\", (\"J\", \"2015-10-02\"): \"vertical\",\n    (\"J\", \"2015-10-07\"): \"vertical\", (\"J\", \"2015-10-08\"): \"vertical\",\n    (\"J\", \"2016-01-27\"): \"3-rings\", (\"J\", \"2016-01-28\"): \"3-rings\",\n    (\"J\", \"2016-01-29\"): \"3-rings\", (\"J\", \"2016-02-02\"): \"3-rings\",\n    (\"R\", \"2017-01-24\"): \"ring\", (\"R\", \"2017-01-25\"): \"ring\",\n    (\"R\", \"2017-01-17\"): \"horizontal\", (\"R\", \"2017-01-18\"): \"horizontal\",\n    (\"R\", \"2017-01-15\"): \"vertical\", (\"R\", \"2017-01-16\"): \"vertical\",\n    (\"R\", \"2017-01-19\"): \"3-rings\",\n}\n\n\ndef client_assets():\n    \"\"\"The dandiset's NWB assets at the pinned version, sorted by path.\"\"\"\n    ds = DandiAPIClient().get_dandiset(DANDISET_ID, DANDISET_VERSION)\n    return sorted(ds.get_assets(), key=lambda a: a.path)\n\n\ndef open_asset(asset):\n    url = asset.get_content_url(follow_redirects=1, strip_query=True)\n    return h5py.File(remfile.File(url), \"r\")\n\n\ndef session_key(path):\n    \"\"\"(monkey, date) from an asset path such as sub-Reggie/sub-Reggie_ses-20170119T123128_...\"\"\"\n    monkey = \"J\" if \"Jenkins\" in path else \"R\"\n    s = path.split(\"_ses-\")[1][:8]\n    return monkey, f\"{s[:4]}-{s[4:6]}-{s[6:8]}\"\n\n\ndef ragged(group, name):\n    data = group[name][:]\n    index = group[name + \"_index\"][:]\n    return np.split(data, index[:-1])\n\n\ndef classify_layout(xy):\n    \"\"\"Configuration read from the distinct target positions (mm) of a session.\"\"\"\n    r = np.round(np.hypot(xy[:, 0], xy[:, 1]))\n    if np.all(np.abs(xy[:, 1]) < 1e-6):\n        return \"x-axis line\"\n    if np.all(np.abs(xy[:, 0]) < 1e-6):\n        return \"y-axis line\"\n    radii = sorted(set(r))\n    if len(radii) == 1:\n        return f\"ring {len(xy)} at {radii[0]:.0f} mm\"\n    if len(radii) == 3 and all(np.sum(r == v) == 16 for v in radii):\n        return \"3 rings of 16\"\n    return \"mixed\"\n\n\ndef first_after(times, t0):\n    t = times[np.isfinite(times) & (times >= t0)] if np.isfinite(t0) else np.array([])\n    return t[0] if len(t) else np.nan\n\n\ndef hand_kinematics(hand_xy, t_go, t_acq, t_held):\n    \"\"\"Speed readings, maximum speed, its position, onset and times for one trial.\n\n    hand_xy is the session's 1 kHz hand position (mm) with sample i at time i / 1000 s.\n    Returns a dict; values are NaN when the window holds missing samples.\n    \"\"\"\n    out = {}\n    if not (np.isfinite(t_go) and np.isfinite(t_acq)) or t_acq <= t_go:\n        return out\n    i0 = int(round((t_go - 0.3) * 1000))\n    i1 = int(round((t_acq + 0.1) * 1000))\n    i0 = max(i0, 0)\n    seg = hand_xy[i0:i1]\n    if len(seg) < 50 or np.isnan(seg).any():\n        return out\n    t = (i0 + np.arange(len(seg))) / 1000.0\n    # (a) 60 frames/s finite differences, interpolated back to 1 ms\n    tf = np.arange(t[0], t[-1], 1 / HAND_FPS)\n    pf = np.column_stack([np.interp(tf, t, seg[:, k]) for k in range(2)])\n    vf = np.hypot(*np.gradient(pf, tf, axis=0).T)\n    speed_a = np.interp(t, tf, vf)\n    # (b) Gaussian smoothing, SD 20 ms, then differences at 1 kHz\n    sm = gaussian_filter1d(seg, SMOOTH_SD_MS, axis=0, mode=\"nearest\")\n    speed_b = np.hypot(*np.gradient(sm, 0.001, axis=0).T)\n    win = (t >= t_go) & (t <= t_acq)\n    for lab, sp, pos in ((\"a\", speed_a, seg), (\"b\", speed_b, sm)):\n        iw = np.flatnonzero(win)\n        k = iw[np.argmax(sp[iw])]\n        peak = sp[k]\n        out[f\"vmax_{lab}\"] = peak\n        out[f\"xmax_{lab}\"], out[f\"ymax_{lab}\"] = pos[k, 0], pos[k, 1]\n        below = np.flatnonzero((sp[:k] < ONSET_FRACTION * peak) & (t[:k] >= t_go - 0.1))\n        out[f\"onset_frac_{lab}\"] = t[below[-1]] if len(below) else np.nan\n        above = np.flatnonzero((sp > ONSET_THRESHOLD) & (t >= t_go))\n        out[f\"onset_thr_{lab}\"] = t[above[0]] if len(above) else np.nan\n    return out\n\n\ndef load_session(asset, kinematics=True):\n    \"\"\"Trials, PMd delay counts, target-aligned counts, day rates and hand measures of a session.\n\n    Returns a dict: `trials` (DataFrame of the outward trials, target in cm), `counts` (trials x 96\n    spike counts in the 200 ms before the go cue, NaN where there is no go cue), `tc` (trials x 96\n    x bins, counts in TC_EDGES bins from target shown, -1 after the go cue or where missing),\n    `day_rate` (96 rates, spikes/s over the observed time) and `n_center` (trials to the\n    center target).\n    \"\"\"\n    monkey, date = session_key(asset.path)\n    f = open_asset(asset)\n    tr = f[\"intervals/trials\"]\n    pos = np.array(tr[\"target_pos\"][:]).reshape(-1, 3)\n    out = np.hypot(pos[:, 0], pos[:, 1]) > 0\n    go = tr[\"go_cue_time\"][:]\n    shown = tr[\"target_shown_time\"][:]\n    acq_lists = ragged(tr, \"target_acquire_times\")\n    acq = np.array([first_after(a, g) for a, g in zip(acq_lists, go)])\n    df = pd.DataFrame({\n        \"monkey\": monkey, \"date\": date, \"trial\": np.arange(len(go)),\n        \"tx\": pos[:, 0] / 10.0, \"ty\": pos[:, 1] / 10.0,\n        \"succ\": tr[\"is_successful\"][:].astype(bool), \"go\": go, \"shown\": shown,\n        \"delay\": go - shown, \"acq\": acq, \"held\": tr[\"target_held_time\"][:],\n        \"start\": tr[\"start_time\"][:], \"save_tag\": tr[\"save_tag\"][:],\n        \"decode_on\": tr[\"decode_on\"][:].astype(bool),\n    })\n    n_center = int((~out).sum())\n    df = df[out].reset_index(drop=True)\n    df[\"dist\"] = np.hypot(df.tx, df.ty)\n    df[\"layout\"] = classify_layout(np.unique(pos[out, :2], axis=0))\n    df[\"methods_task\"] = METHODS_CONFIG.get((monkey, date), \"not in paper\")\n\n    # PMd units: electrode group whose location names the premotor cortex\n    groups = [f[r].name for r in f[\"units/electrode_group\"][:]]\n    locs = {g: f[g].attrs[\"location\"] for g in set(groups)}\n    pmd = np.array([\"pre-motor\" in locs[g].lower() or \"pmd\" in locs[g].lower() for g in groups])\n    units = np.flatnonzero(pmd)\n    assert len(units) == 96, len(units)\n    idx = f[\"units/spike_times_index\"][:]\n    starts = np.concatenate([[0], idx[:-1]])\n    lo, hi = starts[units[0]], idx[units[-1]]\n    assert np.all(np.diff(units) == 1)\n    st_all = f[\"units/spike_times\"][lo:hi]\n    obs = f[\"units/obs_intervals\"][:]\n    obs_idx = f[\"units/obs_intervals_index\"][:]\n    go_o = df.go.to_numpy()\n    sh_o = df.shown.to_numpy()\n    counts = np.full((len(df), 96), np.nan)\n    nb = len(TC_EDGES) - 1\n    tc = np.full((len(df), 96, nb), -1, dtype=np.int16)\n    day_rate = np.zeros(96)\n    ok = np.isfinite(go_o)\n    for j, u in enumerate(units):\n        st = st_all[starts[u] - lo: idx[u] - lo]\n        o0 = obs_idx[u - 1] if u > 0 else 0\n        dur = np.sum(obs[o0:obs_idx[u], 1] - obs[o0:obs_idx[u], 0])\n        day_rate[j] = len(st) / dur\n        counts[ok, j] = (np.searchsorted(st, go_o[ok]) - np.searchsorted(st, go_o[ok] - WINDOW_S))\n        edges = sh_o[ok, None] + TC_EDGES[None, :]\n        c = np.searchsorted(st, edges.ravel()).reshape(edges.shape)\n        cc = np.diff(c, axis=1).astype(np.int16)\n        valid = edges[:, 1:] <= go_o[ok, None] + 1e-9\n        cc[~valid] = -1\n        tc[ok, j] = cc\n    counts_rate = counts / WINDOW_S\n\n    if kinematics:\n        hand = f[\"processing/behavior/Position/Hand/data\"][:, :2]\n        rate = f[\"processing/behavior/Position/Hand/starting_time\"].attrs[\"rate\"]\n        t0 = f[\"processing/behavior/Position/Hand/starting_time\"][()]\n        assert abs(rate - 1000) < 1e-6 and abs(t0) < 1e-9\n        rows = []\n        for g, a, h in zip(df.go, df.acq, df.held):\n            rows.append(hand_kinematics(hand, g, a, h))\n        kin = pd.DataFrame(rows, index=df.index)\n        df = pd.concat([df, kin], axis=1)\n        # where the hand is at the first acquisition, to check that target_pos is in hand mm\n        ia = np.round(df.acq.to_numpy() * 1000)\n        good = np.isfinite(ia) & (ia < len(hand))\n        hx = np.full(len(df), np.nan)\n        hy = np.full(len(df), np.nan)\n        hx[good] = hand[ia[good].astype(int), 0]\n        hy[good] = hand[ia[good].astype(int), 1]\n        df[\"hand_acq_x\"], df[\"hand_acq_y\"] = hx / 10.0, hy / 10.0\n        del hand\n    f.close()\n    return {\"trials\": df, \"rate\": counts_rate, \"tc\": tc, \"day_rate\": day_rate,\n            \"n_center\": n_center}\n\n\ndef load_all(assets=None, kinematics=True, verbose=True):\n    \"\"\"load_session over every asset; returns a list of the session dicts.\"\"\"\n    import time\n    assets = assets if assets is not None else client_assets()\n    sessions = []\n    for a in assets:\n        t = time.time()\n        s = load_session(a, kinematics=kinematics)\n        s[\"path\"] = a.path\n        sessions.append(s)\n        if verbose:\n            print(f\"{a.path.split('/')[1][:32]}: {len(s['trials'])} outward trials, \"\n                  f\"{time.time() - t:.0f} s\", flush=True)\n    return sessions\n\n\n# ---------------------------------------------------------------- measures\n\ndef task_of(df):\n    \"\"\"The task as the data show it, named with the paper's terms where the layout fixes it.\"\"\"\n    lay = df.layout\n    return np.select([lay.str.startswith(\"ring\"), lay == \"x-axis line\", lay == \"y-axis line\",\n                      lay == \"3 rings of 16\"], [\"ring\", \"horizontal\", \"vertical\", \"3-rings\"],\n                     \"mixed\")\n\n\ndef condition_means(X, labels):\n    \"\"\"Mean of the rows of X for each label; returns (unique labels, means).\"\"\"\n    u, inv = np.unique(labels, return_inverse=True)\n    sums = np.zeros((len(u), X.shape[1]))\n    np.add.at(sums, inv, X)\n    n = np.bincount(inv)\n    return u, sums / n[:, None]\n\n\ndef pca(M, d=None):\n    \"\"\"PCA of the rows of M, mean-centred; returns (mean, components d x n, explained fractions).\"\"\"\n    mu = M.mean(0)\n    U, S, Vt = np.linalg.svd(M - mu, full_matrices=False)\n    ev = S ** 2 / np.sum(S ** 2)\n    return mu, (Vt if d is None else Vt[:d]), ev\n\n\ndef fit_plane(Z, xy):\n    \"\"\"Sequential regression of target x then y on scores Z (Eq 1, no intercept), y in the null\n    space of the x coefficients. Returns beta_x, beta_y (in Z coordinates).\"\"\"\n    bx = np.linalg.lstsq(Z, xy[:, 0], rcond=None)[0]\n    P = np.eye(Z.shape[1]) - np.outer(bx, bx) / (bx @ bx)\n    by = np.linalg.lstsq(Z @ P, xy[:, 1], rcond=None)[0]\n    by = P @ by\n    return bx, by\n\n\ndef orthonormal(*vecs):\n    Q, _ = np.linalg.qr(np.column_stack(vecs))\n    return Q\n\n\ndef on_off(dev, axis_dir):\n    \"\"\"Split deviations (n x 2) into on-axis and off-axis components along unit vectors (n x 2).\"\"\"\n    on = np.sum(dev * axis_dir, 1)\n    perp = np.column_stack([-axis_dir[:, 1], axis_dir[:, 0]])\n    off = np.sum(dev * perp, 1)\n    return on, off\n"
 }
 ```
 
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-The paper is open access (PLOS, full text). The dandiset holds all 7 of monkey R's sessions and 5 of monkey J's 16. Next: check the Stanford data link and open a file.
-
-**Agent calls Bash**
-
-```bash
-cd .. ; curl -sIL --max-time 30 "http://www.stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip" | head -30; pip list 2>/dev/null | grep -iE "dandi|pynwb|h5py|remfile|numpy|sklearn|scikit"
 ```
-
-Result: the fetched text is not kept.
-
-**Agent**
-
-The paper's data link returns 403. Setting up an exploration environment.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q -p 3.13 explore && uv pip install -q -p explore/bin/python dandi h5py remfile numpy pandas scipy scikit-learn pynwb 2>&1 | tail -3; explore/bin/python -c "import dandi,h5py,remfile,sklearn;print('ok')"
-```
-
-```
-ok
-Shell cwd was reset to
+File created successfully at: entries/even-chen-2019/evenchen.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/inspect.py <<'EOF'
-import h5py, remfile, sys
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets={a.path:a for a in ds.get_assets()}
-path=sys.argv[1]
-url=assets[path].get_content_url(follow_redirects=1, strip_query=True)
-f=h5py.File(remfile.File(url),'r')
-def show(name,obj):
-    if isinstance(obj,h5py.Dataset):
-        print('D',name,obj.shape,obj.dtype, dict((k,(v if not hasattr(v,'shape') or v.size<5 else v.shape)) for k,v in obj.attrs.items() if k not in('namespace','object_id')))
-    else:
-        print('G',name, dict((k,v) for k,v in obj.attrs.items() if k not in('namespace','object_id')))
-f.visititems(show)
-for k in ['session_description','identifier','session_start_time','timestamps_reference_time']:
-    print(k, f[k][()] if k in f else None)
-for k in f['general']:
-    o=f['general'][k]
-    if isinstance(o,h5py.Dataset): print('general',k,o[()])
-    else:
-        for kk in o:
-            if isinstance(o[kk],h5py.Dataset) and o[kk].size<20: print('general',k,kk,o[kk][()])
+cd $TMPDIR && . env/bin/activate && cat > t1.py <<'EOF'
+import sys,time,resource; sys.path.insert(0,'entries/even-chen-2019')
+import evenchen as ec, numpy as np, pickle
+assets=ec.client_assets()
+t=time.time(); s=ec.load_session(assets[0]); print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,'GB')
+df=s['trials']; print(df.describe().T.to_string())
+pickle.dump(s,open('s0.pkl','wb'))
 EOF
-$TMPDIR/explore/bin/python $TMPDIR/inspect.py sub-Reggie/sub-Reggie_ses-20170119T123128_behavior+ecephys.nwb 2>&1 | grep -v "^G general/extensions\|^D specifications" | head -300
+python t1.py
 ```
 
 ```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/inspect.py", line 1, in <module>
-    import h5py, remfile, sys
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/h5py/__init__.py", line 33, in <module>
-    from . import version
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/h5py/version.py", line 17, in <module>
-    import numpy
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/numpy/__init__.py", line 109, in <module>
-    from numpy.__config__ import show_config
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/numpy/__config__.py", line 4, in <module>
-    from numpy._core._multiarray_umath import (
-    ...<3 lines>...
-    )
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/numpy/_core/__init__.py", line 24, in <module>
-    from . import multiarray
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/numpy/_core/multiarray.py", line 11, in <module>
-    from . import _multiarray_umath, overrides
-  File "/tmp/claude-1001/explore/lib/python3.13/site-packages/numpy/_core/overrides.py", line 4, in <module>
-    import inspect
-  File "/tmp/claude-1001/inspect.py", line 1, in <module>
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-mkdir -p $TMPDIR/scr && mv $TMPDIR/inspect.py $TMPDIR/scr/lsnwb.py && cd $TMPDIR/scr && $TMPDIR/explore/bin/python lsnwb.py sub-Reggie/sub-Reggie_ses-20170119T123128_behavior+ecephys.nwb 2>&1 | grep -v "^G general/extensions\|^D specifications\|^G specifications" | head -300
-```
-
-```
-G acquisition {}
-G analysis {}
-D file_create_date (1,) object {}
-G general {}
-G general/devices {}
-G general/devices/Utah Array(M1) {'description': '96 channel utah array', 'manufacturer': 'BlackRock Microsystems', 'neurodata_type': 'Device'}
-G general/devices/Utah Array(PMd) {'description': '96 channel utah array', 'manufacturer': 'BlackRock Microsystems', 'neurodata_type': 'Device'}
-D general/experiment_description () object {}
-D general/experimenter (2,) object {}
-G general/extracellular_ephys {}
-G general/extracellular_ephys/1 {'description': 'array corresponding to device implanted at M1', 'location': 'M1 in Motor Cortex, left hemisphere', 'neurodata_type': 'ElectrodeGroup'}
-G general/extracellular_ephys/2 {'description': 'array corresponding to device implanted at PMd', 'location': 'Caudal, dorsal Pre-motor cortex, Left hemisphere', 'neurodata_type': 'ElectrodeGroup'}
-G general/extracellular_ephys/electrodes {'colnames': array(['x', 'y', 'z', 'imp', 'location', 'filtering', 'group',
-       'group_name', 'gain', 'offset'], dtype=object), 'description': 'metadata about extracellular electrodes', 'neurodata_type': 'DynamicTable'}
-D general/extracellular_ephys/electrodes/filtering (192,) object {'description': 'description of hardware filtering', 'neurodata_type': 'VectorData'}
-D general/extracellular_ephys/electrodes/gain (192,) float64 {'description': 'gain', 'neurodata_type': 'VectorData'}
-D general/extracellular_ephys/electrodes/group (192,) object {'description': 'a reference to the ElectrodeGroup this electrode is a part of', 'neurodata_type': 'VectorData'}
-D general/extracellular_ephys/electrodes/group_name (192,) object {'description': 'the name of the ElectrodeGroup this electrode is a part of', 'neurodata_type': 'VectorData'}
-D general/extracellular_ephys/electrodes/id (192,) int64 {'neurodata_type': 'ElementIdentifiers'}
-D general/extracellular_ephys/electrodes/imp (192,) float64 {'description': 'the impedance of the channel', 'neurodata_type': 'VectorD
-[... 100 more lines not kept]
-```
-
-**Agent**
-
-Each file has 192 units (one per electrode, so likely threshold crossings), a trials table, hand/cursor/eye positions and LFP. Now surveying the trials tables and storage layout of all 12 files.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/survey.py <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd, time
-from dandi.dandiapi import DandiAPIClient
-from concurrent.futures import ThreadPoolExecutor
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets=sorted((a.path,a.get_content_url(follow_redirects=1, strip_query=True)) for a in ds.get_assets())
-def ragged(g,name):
-    d=g[name][:]; idx=g[name+'_index'][:]
-    return np.split(d, idx[:-1].astype(int))
-def go(pu):
-    path,url=pu
-    t0=time.time()
-    f=h5py.File(remfile.File(url),'r')
-    tr=f['intervals/trials']
-    df=pd.DataFrame({k:tr[k][:] for k in ['start_time','stop_time','is_successful','task_id','version_id','reach_time','target_hold_time','fail_time','go_cue_time','target_shown_time','target_held_time']})
-    tp=ragged(tr,'target_pos'); df['ntp']=[len(x) for x in tp]
-    df['tx']=[x[0] if len(x) else np.nan for x in tp]; df['ty']=[x[1] if len(x)>1 else np.nan for x in tp]; df['tz']=[x[2] if len(x)>2 else np.nan for x in tp]
-    acq=ragged(tr,'target_acquire_time'); df['nacq']=[len(x) for x in acq]
-    sti=f['units/spike_times']; 
-    idx=f['units/spike_times_index'][:]
-    eg=f['units/electrode_group'][:]
-    hand=f['processing/behavior/Position/Hand']
-    info=dict(path=path, ntr=len(df), sp_chunks=sti.chunks, sp_comp=sti.compression, nspk=sti.shape[0],
-              hand_chunks=hand['data'].chunks, hand_comp=hand['data'].compression, hand_n=hand['data'].shape[0],
-              hand_t0=hand['timestamps'][0], hand_t1=hand['timestamps'][-1],
-              obs=f['units/obs_intervals'][:2].tolist(), elecs=f['units/electrodes'][:5].tolist(), 
-              ts_chunks=hand['timestamps'].chunks, secs=time.time()-t0)
-    f.close()
-    return info, df
-with ThreadPoolExecutor(6) as p: res=list(p.map(go, assets))
-pd.set_option('display.width',250); pd.set_option('display.max_columns',50)
-for info,df in res:
-    print('=====',info)
-    df['delay']=df.go_cue_time-df.target_shown_time
-    print(df.describe().T[['count','mean','min','50%','max']].round(3).to_string())
-    print(df.groupby(['task_id','version_id']).size().to_string())
-    print('success',df.is_successful.value_counts().to_dict(), 'ntp',df.ntp.value_counts().to_dict(),'nacq',df.nacq.value_counts().to_dict())
-    print('targets uniq', df[['tx','ty']].round(4).drop_duplicates().shape[0])
-    print(df.head(3).to_string())
-import pickle; pickle.dump(res, open('/tmp/claude-1001/scr/survey.pkl','wb'))
-EOF
-cd $TMPDIR/scr && time $TMPDIR/explore/bin/python survey.py 2>&1 | tail -400
-```
-
-```
-===== {'path': 'sub-JenkinsC/sub-JenkinsC_ses-20151001T150307_behavior+ecephys.nwb', 'ntr': 3426, 'sp_chunks': None, 'sp_comp': None, 'nspk': 13599424, 'hand_chunks': None, 'hand_comp': None, 'hand_n': 3985838, 'hand_t0': np.float64(0.0), 'hand_t1': np.float64(4735.912), 'obs': [[0.0, 4735.912], [0.0, 4735.912]], 'elecs': [0, 1, 2, 3, 4], 'ts_chunks': None, 'secs': 19.87674379348755}
-                    count      mean      min       50%       max
-start_time         3426.0  2349.992    0.000  2347.284  4732.411
-stop_time          3426.0  2351.154    2.035  2348.506  4735.912
-is_successful      3426.0     0.989    0.000     1.000     1.000
-task_id            3426.0     2.000    2.000     2.000     2.000
-version_id         3426.0    21.000   21.000    21.000    21.000
-reach_time         3426.0  2351.992    2.000  2349.284  4734.411
-target_hold_time   3426.0  2350.492    0.500  2347.784  4732.911
-fail_time          3426.0  2351.492    1.500  2348.784  4733.911
-go_cue_time        3399.0  2347.742    0.021  2344.629  4732.432
-target_shown_time  3399.0  2347.541    0.021  2344.629  4732.432
-target_held_time   3387.0  2344.289    2.036  2339.520  4726.223
-ntp                3426.0     3.000    3.000     3.000     3.000
-tx                 3426.0     0.000    0.000     0.000     0.000
-ty                 3426.0     0.201 -120.000     0.000   120.000
-tz                 3426.0   -70.000  -70.000   -70.000   -70.000
-nacq               3426.0     1.111    1.000     1.000     8.000
-delay              3399.0     0.202    0.000     0.000     0.699
-task_id  version_id
-[... 309 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/hand.py <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd, time, pickle
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets=dict(sorted((a.path,a.get_content_url(follow_redirects=1, strip_query=True)) for a in ds.get_assets()))
-res=pickle.load(open('/tmp/claude-1001/scr/survey.pkl','rb'))
-for path in ['sub-Reggie/sub-Reggie_ses-20170117T104643_behavior+ecephys.nwb','sub-JenkinsC/sub-JenkinsC_ses-20151015T151424_behavior+ecephys.nwb']:
-    f=h5py.File(remfile.File(assets[path]),'r')
-    df=[d for i,d in res if i['path']==path][0]
-    print(path)
-    print(df[['tx','ty']].round(1).value_counts().sort_index().to_string())
-    t0=time.time()
-    ht=f['processing/behavior/Position/Hand/timestamps'][:]
-    print('read ts',time.time()-t0)
-    t0=time.time()
-    hd=f['processing/behavior/Position/Hand/data'][:]
-    print('read hand',time.time()-t0, hd.shape)
-    dt=np.diff(ht); print('dt quantiles', np.quantile(dt,[0,.01,.5,.99,1]), 'n gaps>2ms',(dt>0.0015).sum())
-    print('hand range', np.nanmin(hd,0), np.nanmax(hd,0), 'nan frac', np.isnan(hd).mean(0))
-    # how often value changes
-    ch=np.any(np.diff(hd,axis=0)!=0,axis=1); print('fraction of samples where hand changes', ch.mean())
-    cur=f['processing/behavior/Position/Cursor/data'][:200000]; print('cursor range', np.nanmin(cur,0), np.nanmax(cur,0))
-    for k in ['Cursor','DecodePos','Eye','Hand']:
-        print(k, f['processing/behavior/Position/'+k+'/reference_frame'][()])
-    eg=f['units/electrode_group'][:]
-    print('unit groups', pd.Series([f[r].name for r in eg]).value_counts().to_dict())
-    el=f['general/extracellular_ephys/electrodes']
-    print('loc', pd.Series(el['location'][:]).value_counts().to_dict(), 'filtering', pd.Series(el['filtering'][:]).value_counts().to_dict())
-    print('x', el['x'][:5], 'imp', el['imp'][:5], 'gain', el['gain'][:3])
-    idx=f['units/spike_times_index'][:]
-    st=f['units/spike_times']
-    print('spikes per unit (first 5, last 5)', np.diff(np.r_[0,idx])[:5], np.diff(np.r_[0,idx])[-5:])
-    s0=st[0:idx[0]]; print('unit0 range', s0.min(), s0.max(), 'sorted', np.all(np.diff(s0)>=0), 'min isi', np.diff(s0).min())
-    # sample a trial: hand around go cue
-    tr=df[(df.is_successful==1)&(df.delay>0.3)&((df.tx!=0)|(df.ty!=0))].iloc[5]
-    m=(ht>tr.target_shown_time-0.1)&(ht<tr.target_held_time+0.1)
-    print('trial', tr[['tx','ty','go_cue_time','target_shown_time','target_held_time']].to_dict())
-    h=hd[m]; tt=ht[m]
-    print(np.c_[tt[::50]-tr.go_cue_time, h[::50]].round(3))
-    c=f['processing/behavior/Position/Cursor/data']; ct=f['processing/behavior/Position/Cursor/timestamps'][:]
-    print('cursor same ts as hand', np.array_equal(ct, ht))
-    i0,i1=np.flatnonzero(m)[[0,-1]]
-    print(np.c_[tt[::50]-tr.go_cue_time, c[i0:i1+1][::50]].round(3))
-    print('session desc', f['session_description'][()], f['general/experiment_description'][()])
-EOF
-cd $TMPDIR/scr && $TMPDIR/explore/bin/python hand.py 2>&1
-```
-
-```
-sub-Reggie/sub-Reggie_ses-20170117T104643_behavior+ecephys.nwb
-tx     ty    
--80.0   0.0        13
--56.6  -56.6       12
-        56.6       12
- 0.0   -120.0     152
-       -110.0     135
-       -100.0     132
-       -90.0      122
-       -80.0      133
-       -70.0      128
-       -60.0      122
-       -50.0      103
-       -40.0      103
-       -30.0       87
-       -20.0       89
-       -10.0       89
-        0.0      2720
-        10.0       83
-        20.0       84
-[... 218 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/spans.py <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd, pickle
-from dandi.dandiapi import DandiAPIClient
-from concurrent.futures import ThreadPoolExecutor
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets=sorted((a.path,a.get_content_url(follow_redirects=1, strip_query=True)) for a in ds.get_assets())
-def go(pu):
-    path,url=pu
-    f=h5py.File(remfile.File(url),'r')
-    idx=f['units/spike_times_index'][:].astype(np.int64)
-    st=f['units/spike_times']
-    start=np.r_[0,idx[:-1]]
-    first=[st[a] if b>a else np.nan for a,b in zip(start,idx)]
-    last=[st[b-1] if b>a else np.nan for a,b in zip(start,idx)]
-    grp=[f[r].name[-1] for r in f['units/electrode_group'][:]]
-    el=f['units/electrodes'][:]
-    end=f['processing/behavior/Position/Hand/timestamps'][-1]
-    return path, pd.DataFrame(dict(n=idx-start, first=first, last=last, grp=grp, el=el)), end
-with ThreadPoolExecutor(6) as p: res=list(p.map(go, assets))
-for path,df,end in res:
-    pm=df[df.grp=='2']
-    print(path.split('_ses-')[1][:15], 'end',round(end,1), 'PMd units',len(pm),'empty',(pm.n==0).sum(), 'last<0.9end', (pm['last']<0.9*end).sum(), 'first>0.1end',(pm['first']>0.1*end).sum(),
-          'median last', round(pm['last'].median(),1), 'PMd spikes', pm.n.sum(), 'rate med', round((pm.n/end).median(),1),'el ids PMd',pm.el.min(),pm.el.max(), 'M1 last<0.9end', (df[df.grp=='1']['last']<0.9*end).sum())
-    print('   PMd last quantiles', np.nanquantile(pm['last'],[0,.1,.5,.9,1]).round(0))
-pickle.dump(res,open('/tmp/claude-1001/scr/spans.pkl','wb'))
-EOF
-cd $TMPDIR/scr && $TMPDIR/explore/bin/python spans.py 2>&1
-```
-
-```
-20151001T150307 end 4735.9 PMd units 96 empty 0 last<0.9end 1 first>0.1end 1 median last 4735.8 PMd spikes 8205230 rate med 14.1 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [1323. 4735. 4736. 4736. 4736.]
-20151002T143706 end 6479.4 PMd units 96 empty 0 last<0.9end 1 first>0.1end 1 median last 6479.3 PMd spikes 9847355 rate med 12.2 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [1544. 6479. 6479. 6479. 6479.]
-20151015T151424 end 3663.6 PMd units 96 empty 0 last<0.9end 1 first>0.1end 1 median last 3663.5 PMd spikes 5987475 rate med 13.8 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [1423. 3663. 3664. 3664. 3664.]
-20160127T110630 end 6900.0 PMd units 96 empty 0 last<0.9end 1 first>0.1end 1 median last 6899.9 PMd spikes 10699591 rate med 11.6 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [3119. 6899. 6900. 6900. 6900.]
-20160128T160749 end 9643.6 PMd units 96 empty 0 last<0.9end 1 first>0.1end 1 median last 9643.5 PMd spikes 14102864 rate med 12.3 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [2620. 9643. 9644. 9644. 9644.]
-20170115T125333 end 8299.4 PMd units 96 empty 29 last<0.9end 0 first>0.1end 0 median last 8299.3 PMd spikes 8204896 rate med 6.0 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [8298. 8299. 8299. 8299. 8299.]
-20170116T102856 end 7157.2 PMd units 96 empty 29 last<0.9end 0 first>0.1end 0 median last 7157.2 PMd spikes 7420136 rate med 6.7 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [7156. 7157. 7157. 7157. 7157.]
-20170117T104643 end 7039.0 PMd units 96 empty 29 last<0.9end 0 first>0.1end 0 median last 7039.0 PMd spikes 6231592 rate med 4.1 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [7037. 7039. 7039. 7039. 7039.]
-20170118T094022 end 6781.0 PMd units 96 empty 29 last<0.9end 0 first>0.1end 0 median last 6780.9 PMd spikes 6412118 rate med 4.7 el ids PMd 0 95 M1 last<0.9end 0
-   PMd last quantiles [6778. 6781. 6781. 6781. 6781.]
-20170119T123128 end 6698.7 PMd units 96 empty 29 last<
+5.040712833404541 0.345368 GB
+               count         mean          std        min         25%          50%          75%          max
+trial         1447.0  1454.262612   842.517056   2.000000  725.000000  1449.000000  2186.000000  2914.000000
+tx            1447.0    -0.020733     7.434517 -12.000000   -7.000000    -1.000000     7.000000    12.000000
+ty            1447.0     0.000000     0.000000   0.000000    0.000000     0.000000     0.000000     0.000000
+go            1385.0  2072.556669  1265.664000   9.313000  966.373000  1974.916000  3258.049000  4246.914000
+shown         1385.0  2072.161562  1265.667745   8.725000  965.894000  1974.916000  3257.410000  4246.241000
+delay         1385.0     0.395106     0.224530   0.000000    0.320000     0.445000     0.563000     0.700000
+acq           1385.0  2073.079630  1265.672952   9.953000  966.888000  1975.376000  3258.721000  4247.552000
+held          1383.0  2072.719580  1266.353748  10.453000  966.145500  1973.759000  3260.747000  4248.052000
+start         1447.0  2072.102671  1264.758462   5.336000  967.165000  1963.090000  3258.852500  4249.121000
+save_tag      1447.0     3.335867     1.294944   1.000000    2.000000     3.000000     5.000000     5.000000
+dist          1447.0     6.576365     3.463234   1.000000    4.000000     7.000000    10.000000    12.000000
+vmax_a        1382.0   362.431224   188.168637   0.770322  247.460855   390.087097   490.173182   870.165760
+xmax_a        1382.0    -0.128386    34.379614 -95.650000  -30.295000     1.395000    30.120000    92.230000
+ymax_a        1382.0    -3.794291     5.913530 -28.910000   -8.030000    -3.850000     0.147500    16.440000
+onset_frac_a  1260.0  2067.857739  1263.615143   9.733000  968.371750  1962.469500  3244.697000  4247.310000
+onset_thr_a   1249.0  2057.326275  1263.757115   9.733000  956.793000  1952.615000  3235.759000  4247.324000
+vmax_b        1382.0   343.551806   178.046964   0.345650  231.569090   368.878078   464.744711   813.536933
+xmax_b  
 [... 6 more lines not kept]
 ```
 
-**Agent**
-
-R's PMd array has 29 empty channels in every session (67 live). The paper reports 80 of 96 R channels as task-correlated. Next: look for the paper's analysis code.
-
 **Agent calls Bash**
 
 ```bash
-curl -s "https://api.github.com/search/repositories?q=Even-Chen+delay+activity" | python -c "import json,sys;d=json.load(sys.stdin);print(d.get('total_count'),[r['full_name'] for r in d.get('items',[])])"; curl -s "https://api.github.com/search/repositories?q=structure+variability+delay+activity+premotor" | python -c "import json,sys;d=json.load(sys.stdin);print(d.get('total_count'),[r['full_name'] for r in d.get('items',[])])"; curl -s "https://api.github.com/users/nirec/repos" | python -c "import json,sys;d=json.load(sys.stdin);print([r['full_name'] for r in d] if isinstance(d,list) else d)"; curl -s "https://api.github.com/search/repositories?q=000121+dandi" | python -c "import json,sys;d=json.load(sys.stdin);print(d.get('total_count'),[r['full_name'] for r in d.get('items',[])])"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-for r in Nirec/SER_analysis Nirec/NatBME-EvenChen2020; do curl -s https://api.github.com/repos/$r | python -c "import json,sys;d=json.load(sys.stdin);print(d['full_name'],d['description'],d['pushed_at'])"; done; curl -s "https://api.github.com/search/code?q=Even-ChenEtAlPLoSCompBio2019" | head -5; curl -s "https://api.github.com/search/repositories?q=user:catalystneuro+shenoy" | python -c "import json,sys;d=json.load(sys.stdin);print([r['full_name'] for r in d.get('items',[])])"; curl -s "https://api.github.com/search/repositories?q=shenoy+nwb+conversion" | python -c "import json,sys;d=json.load(sys.stdin);print([(r['full_name'],r['description']) for r in d.get('items',[])])"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-curl -s "https://api.github.com/orgs/catalystneuro/repos?per_page=100&page=1" > $TMPDIR/r1.json; curl -s "https://api.github.com/orgs/catalystneuro/repos?per_page=100&page=2" > $TMPDIR/r2.json; curl -s "https://api.github.com/orgs/catalystneuro/repos?per_page=100&page=3" > $TMPDIR/r3.json; python -c "
-import json
-for p in ['r1','r2','r3']:
-    for r in json.load(open('$TMPDIR/'+p+'.json')):
-        n=r['full_name'].lower()
-        if 'shenoy' in n or 'even' in n or 'monkey' in n: print(r['full_name'], r['description'], r['default_branch'])
-"; curl -s https://api.github.com/repos/Nirec/SER_analysis/contents | python -c "import json,sys;print([x['name'] for x in json.load(sys.stdin)])"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && git clone -q https://github.com/catalystneuro/shenoy-lab-to-nwb && cd shenoy-lab-to-nwb && git log -1 --format='%H %cd' && find . -type f -not -path './.git/*' | head -50
-```
-
-```
-319acb472372c9e4359ebacf13c8df3652a822b1 Wed Jul 31 01:37:21 2024 +1000
-./maze_task/dashboard/viz_app.py
-./maze_task/conversion_script.py
-./maze_task/shenoyblackrockrecordingdatainterface.py
-./maze_task/requirements.txt
-./maze_task/churchlandnwbconverter.py
-./maze_task/shenoymatdatainterface.py
-./maze_task/__init__.py
-./maze_task/matextractor.py
-./maze_task/widgets/widget.py
-./.github/workflows/add-to-dashboard.yml
-./LICENSE
-./monkey_neuropixel/conversion_script.py
-./monkey_neuropixel/converter.py
-./monkey_neuropixel/data/metadata.yaml
-./monkey_neuropixel/data/brain_location_map.yaml
-./monkey_neuropixel/data/session_names.yaml
-./monkey_neuropixel/matdatainterface.py
-./monkey_neuropixel/requirements.txt
-./monkey_neuropixel/__init__.py
-[... 25 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/shenoy-lab-to-nwb/center_out_task && cat readme.md matextractor.py matdatainterface.py conversion_script.py | head -400; git -C .. log --format='%h %ad %s' -- center_out_task | head
-```
-
-````
-## Instructions to convert center out task files to nwb:
-
-1. Download the folder containing the relevant data files. The folder structure format is expected to
-   be [like in this folder](https://drive.google.com/drive/folders/1bYnIV7DH7leNshBGM0uHPp27YuxRKHKI)
-2. Get the location of the specific data to convert:
-
-```python
-from pathlib import Path
-from .center_out_task.conversion_script import convert
-source_folder = "location/of/file" # example: r"~Downloads\3Ring\01/19/2017"
-convert(source_folder)
-```
-
-This should create a nwb file beside the .mat files in the data folder. This nwb file can now be opened and explored
-using the jupyter notebook in
-__/jupyternotebook/nwb_usage.ipynwb__from datetime import datetime, timedelta
-from pathlib import Path
-
-import h5py
-import numpy as np
-[... 391 more lines not kept]
-````
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/arrays.py <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd, pickle
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets=dict(sorted((a.path,a.get_content_url(follow_redirects=1, strip_query=True)) for a in ds.get_assets()))
-spans=pickle.load(open('/tmp/claude-1001/scr/spans.pkl','rb'))
-for path,df,end in spans:
-    print(path.split('_ses-')[1][:9], 'unit idx of grp2', df.index[df.grp=='2'].min(), df.index[df.grp=='2'].max(),
-          'empty grp1', (df[df.grp=='1'].n==0).sum(), 'empty grp2', (df[df.grp=='2'].n==0).sum(),
-          'rate grp1 med', round((df[df.grp=='1'].n/end).median(),1), 'grp2', round((df[df.grp=='2'].n/end).median(),1))
-f=h5py.File(remfile.File(assets['sub-Reggie/sub-Reggie_ses-20170124T094957_behavior+ecephys.nwb']),'r')
-el=f['general/extracellular_ephys/electrodes']
-gn=el['group_name'][:]; print('electrode rows 0..95 group_name', set(gn[:96]), 'rows 96.. ', set(gn[96:]))
-print('unit electrodes first/last', f['units/electrodes'][:3], f['units/electrodes'][-3:])
-print('unit groups first/last', [f[r].name for r in f['units/electrode_group'][:2]], [f[r].name for r in f['units/electrode_group'][-2:]])
-print('LFP PMd electrodes', f['processing/ecephys/LFP/PMd_1/electrodes'][:3], 'M1', f['processing/ecephys/LFP/M1_1/electrodes'][:3])
-# LFP: channel std for PMd/M1 for first 20000 samples
-for k in ['PMd_1','M1_1']:
-    d=f['processing/ecephys/LFP/'+k+'/data'][:20000]
-    s=d.std(0); print(k,'lfp std quantiles',np.quantile(s,[0,.1,.5,.9,1]).round(1), 'n flat', (s<1).sum())
+cd entries/even-chen-2019 && sed -i 's/out\[f"xmax_{lab}"\], out\[f"ymax_{lab}"\] = pos\[k, 0\], pos\[k, 1\]/out[f"xmax_{lab}"], out[f"ymax_{lab}"] = pos[k, 0] \/ 10.0, pos[k, 1] \/ 10.0   # cm/' evenchen.py && grep -n "xmax_" evenchen.py && cd $TMPDIR && . env/bin/activate && cat > t2.py <<'EOF'
+import sys,time,resource; sys.path.insert(0,'entries/even-chen-2019')
+import evenchen as ec, numpy as np, pickle
+t=time.time(); S=ec.load_all(); print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,'GB')
+pickle.dump(S,open('S.pkl','wb'))
 EOF
-cd $TMPDIR/scr && $TMPDIR/explore/bin/python arrays.py
+python t2.py
 ```
 
 ```
-20151001T unit idx of grp2 0 95 empty grp1 0 empty grp2 0 rate grp1 med 10.1 grp2 14.1
-20151002T unit idx of grp2 0 95 empty grp1 0 empty grp2 0 rate grp1 med 3.4 grp2 12.2
-20151015T unit idx of grp2 0 95 empty grp1 0 empty grp2 0 rate grp1 med 8.5 grp2 13.8
-20160127T unit idx of grp2 0 95 empty grp1 0 empty grp2 0 rate grp1 med 7.3 grp2 11.6
-20160128T unit idx of grp2 0 95 empty grp1 0 empty grp2 0 rate grp1 med 9.2 grp2 12.3
-20170115T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 5.8 grp2 6.0
-20170116T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 17.6 grp2 6.7
-20170117T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 4.0 grp2 4.1
-20170118T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 30.5 grp2 4.7
-20170119T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 34.8 grp2 5.0
-20170124T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 14.2 grp2 5.8
-20170125T unit idx of grp2 0 95 empty grp1 1 empty grp2 29 rate grp1 med 37.9 grp2 7.9
-electrode rows 0..95 group_name {b'1'} rows 96..  {b'2'}
-unit electrodes first/last [0 1 2] [189 190 191]
-unit groups first/last ['/general/extracellular_ephys/2', '/general/extracellular_ephys/2'] ['/general/extracellular_ephys/1', '/general/extracellular_ephys/1']
-LFP PMd electrodes [96 97 98] M1 [0 1 2]
-PMd_1 lfp std quantiles [18.7 33.5 49.7 60.7 66.6] n flat 0
-M1_1 lfp std quantiles [ 14.2  22.2  25.1  38.3 136.4] n flat 0
+148:        out[f"xmax_{lab}"], out[f"ymax_{lab}"] = pos[k, 0] / 10.0, pos[k, 1] / 10.0   # cm
+sub-JenkinsC_ses-20150924T154125: 1447 outward trials, 5 s
+sub-JenkinsC_ses-20150925T151743: 1591 outward trials, 6 s
+sub-JenkinsC_ses-20151001T150307: 1709 outward trials, 5 s
+sub-JenkinsC_ses-20151002T143706: 2304 outward trials, 6 s
+sub-JenkinsC_ses-20151009T150007: 2128 outward trials, 7 s
+sub-JenkinsC_ses-20151015T151424: 1327 outward trials, 4 s
+sub-JenkinsC_ses-20160127T110630: 2318 outward trials, 8 s
+sub-JenkinsC_ses-20160128T160749: 3499 outward trials, 8 s
+sub-Reggie_ses-20170115T125333_b: 2567 outward trials, 6 s
+sub-Reggie_ses-20170116T102856_b: 2466 outward trials, 7 s
+sub-Reggie_ses-20170117T104643_b: 2678 outward trials, 11 s
+sub-Reggie_ses-20170118T094022_b: 2572 outward trials, 7 s
+sub-Reggie_ses-20170119T123128_b: 1703 outward trials, 7 s
+sub-Reggie_ses-20170124T094957_b: 1948 outward trials, 7 s
+sub-Reggie_ses-20170125T100800_b: 2620 outward trials, 8 s
+103.72378873825073 0.87374 GB
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/shenoy-lab-to-nwb/center_out_task && sed -n '/add units/,$p' matdatainterface.py | head -60; grep -n "PMd\|M1\|array\|group" coutblackrockiodatainterface.py coutnwbconverter.py conversion_script.py | head -40
-```
-
-```
-# add units:
-        for no, unit_sp_times in enumerate(spike_times):
-            elec_group = 1 if no > 95 else 0
-            nwbfile.add_unit(
-                spike_times=unit_sp_times,
-                electrodes=[no],
-                electrode_group=list(nwbfile.electrode_groups.values())[elec_group],
-                obs_intervals=np.array([trial_times[0][0], trial_times[-1][-1]])[
-                              np.newaxis, :
-                              ],
-            )
-coutblackrockiodatainterface.py:18:        if "M1" in self.nsx_loc.parent.name:
-coutblackrockiodatainterface.py:19:            self._region = "M1 Motor Cortex"
-coutblackrockiodatainterface.py:20:            self.recording_extractor.set_channel_groups([1]*96)
-coutblackrockiodatainterface.py:21:        elif "PMd" in self.nsx_loc.parent.name:
-coutblackrockiodatainterface.py:23:            self.recording_extractor.set_channel_groups([2]*96)
-coutblackrockiodatainterface.py:62:                    description=f"LFP signal for array {ephys_name}, segment {self.nsx_loc.stem[-1]}"
-coutblackrockiodatainterface.py:63:                                f"data for both arrays A,B in the same segment should be, but is not of the same time length"
-coutblackrockiodatainterface.py:70:                name="Utah Array(PMd)",
-coutblackrockiodatainterface.py:71:                description="96 channel utah array",
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/whicharray.py <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd, pickle, time
-from dandi.dandiapi import DandiAPIClient
-from sklearn.linear_model import LinearRegression
-from sklearn.svm import SVC
-from sklearn.model_selection import cross_val_score, StratifiedKFold
-from scipy import stats
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets=dict(sorted((a.path,a.get_content_url(follow_redirects=1, strip_query=True)) for a in ds.get_assets()))
-res=pickle.load(open('/tmp/claude-1001/scr/survey.pkl','rb'))
-for path in ['sub-Reggie/sub-Reggie_ses-20170124T094957_behavior+ecephys.nwb','sub-JenkinsC/sub-JenkinsC_ses-20151015T151424_behavior+ecephys.nwb']:
-    df=[d for i,d in res if i['path']==path][0].copy()
-    df['delay']=df.go_cue_time-df.target_shown_time
-    sel=df[(df.is_successful==1)&(df.delay>0)&((df.tx!=0)|(df.ty!=0))].copy()
-    print(path, len(sel), 'delay quantiles', sel.delay.quantile([0,.01,.5,.99,1]).round(3).tolist())
-    f=h5py.File(remfile.File(assets[path]),'r')
-    t0=time.time()
-    st=f['units/spike_times'][:]; idx=f['units/spike_times_index'][:].astype(int)
-    print('read spikes', time.time()-t0)
-    units=np.split(st, idx[:-1])
-    go=sel.go_cue_time.values; ts=sel.target_shown_time.values
-    def counts(a,b):
-        return np.array([np.searchsorted(u,b)-np.searchsorted(u,a) for u in units]).T
-    W={'pre_target':(ts-0.2,ts),'delay':(go-0.2,go),'move':(go+0.2,go+0.4)}
-    angle=np.round(np.degrees(np.arctan2(sel.ty,sel.tx))).astype(int).values
-    for arr,cols in [('units0-95',slice(0,96)),('units96-191',slice(96,192))]:
-        out=[]
-        for w,(a,b) in W.items():
-            X=counts(a,b)[:,cols].astype(float)
-            live=X.sum(0)>0
-            # per channel regression to target x,y
-            ps=[]
-            for ch in range(X.shape[1]):
-                if X[:,ch].std()==0: ps.append(1); continue
-                r=stats.linregress  # use OLS F-test
-                Z=np.c_[np.ones(len(X)),sel.tx,sel.ty]
-                beta,res_,_,_=np.linalg.lstsq(Z,X[:,ch],rcond=None)
-                rss=((X[:,ch]-Z@beta)**2).sum(); tss=((X[:,ch]-X[:,ch].mean())**2).sum()
-                F=((tss-rss)/2)/(rss/(len(X)-3)); ps.append(stats.f.sf(F,2,len(X)-3))
-            nsig=(np.array(ps)<0.05/96).sum()
-            acc=cross_val_score(SVC(), (X-X.mean(0))/(X.std(0)+1e-9), angle, cv=StratifiedKFold(5,shuffle=True,random_state=0)).mean()
-            out.append(f'{w}: sig {nsig} acc {acc:.3f}')
-        print(arr,'live',live.sum(), ' | '.join(out))
+cd $TMPDIR && . env/bin/activate && cat > conv.py <<'EOF'
+"""Convert a percent-format script into a notebook. Cells start with '# %%'; '# %% [markdown]'
+for markdown; 'tags=a,b' after '# %%' for tags. DEV mode replaces load_all with the pickle."""
+import nbformat, sys, re
+src=open(sys.argv[1]).read()
+cells=[]
+for block in re.split(r'^# %%', src, flags=re.M)[1:]:
+    head, _, body = block.partition('\n')
+    body=body.strip('\n')
+    tags=[]
+    m=re.search(r'tags=(\S+)', head)
+    if m: tags=m.group(1).split(',')
+    if '[markdown]' in head:
+        body='\n'.join(l[2:] if l.startswith('# ') else l.lstrip('#') for l in body.split('\n'))
+        c=nbformat.v4.new_markdown_cell(body)
+    else:
+        c=nbformat.v4.new_code_cell(body)
+    if tags: c.metadata['tags']=tags
+    cells.append(c)
+nb=nbformat.v4.new_notebook(cells=cells, metadata={'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'}})
+nbformat.write(nb, sys.argv[2])
 EOF
-cd $TMPDIR/scr && $TMPDIR/explore/bin/python whicharray.py
-```
-
-```
-sub-Reggie/sub-Reggie_ses-20170124T094957_behavior+ecephys.nwb 1606 delay quantiles [0.4, 0.404, 0.677, 0.988, 0.999]
-read spikes 2.040125846862793
-units0-95 live 67 pre_target: sig 0 acc 0.030 | delay: sig 1 acc 0.040 | move: sig 1 acc 0.039
-units96-191 live 95 pre_target: sig 0 acc 0.034 | delay: sig 66 acc 0.111 | move: sig 72 acc 0.168
-sub-JenkinsC/sub-JenkinsC_ses-20151015T151424_behavior+ecephys.nwb 1170 delay quantiles [0.001, 0.001, 0.469, 0.697, 0.7]
-read spikes 1.6765382289886475
-units0-95 live 96 pre_target: sig 0 acc 0.028 | delay: sig 42 acc 0.113 | move: sig 75 acc 0.291
-units96-191 live 96 pre_target: sig 0 acc 0.036 | delay: sig 57 acc 0.211 | move: sig 71 acc 0.346
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cat schemas/claims.schema.json; python -c "
-import json;d=json.load(open('schemas/attempt.schema.json'));print(json.dumps(d,indent=1)[:7000])"
-```
-
-```
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Claims proposed for one target (a dandiset and one of its papers)",
-  "description": "Draft. To be revised after the pilot.",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "schema_version",
-    "dandiset",
-    "paper",
-    "claims"
-  ],
-  "properties": {
-    "schema_version": {
-      "const": 1
-    },
-    "dandiset": {
-      "type": "string",
-      "pattern": "^[0-9]{6}$"
-    },
-[... 432 more lines not kept]
-```
-
-**Agent**
-
-Writing the claims file now, before running any claim's analysis.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "claims/000121/10.1371-journal.pcbi.1006808.yaml",
- "content": "# Claims for Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019) on dandiset 000121.\n# Source: the full text of the paper (PLOS Computational Biology, open access), read from the\n# journal's JATS XML: Methods, Results and figure legends.\n#\n# When these criteria were written, the author had seen the data check only: the file list and\n# metadata of both published versions, every group and column of the files, the trials tables of\n# all 12 sessions (counts, target positions, delays, success flags), the time span and count of\n# spikes of every unit, the hand samples of two sessions, and one check of which array is which\n# (on one session per monkey: live channels, the number of channels whose 200 ms pre-go count\n# regresses significantly on target x and y, and 5-fold SVM decoding of ring targets in windows\n# before the target, before the go cue and after it). That check found 66 significant channels\n# of 95 live ones for R (0124) and 57 for J (1015) on units 96 to 191, so it bears on\n# channels-task-correlated. No other claim's analysis had been run.\n#\n# The paper names no analysis code, and its data link (stanford.edu/~shenoy/Data/...zip) returns\n# 403. The conversion code (catalystneuro/shenoy-lab-to-nwb, commit 319acb4) was read; it settles\n# how the units and trial times were made (see the notebook header).\n#\n# The dandiset holds all 7 sessions of monkey R and 5 of the 16 of monkey J (ring 1 of 4,\n# vertical 2 of 4, 3-rings 2 of 4, horizontal 0 of 4). Results for J use those 5 sessions.\n#\n# Method choices fixed here, where the paper is silent:\n# - Trials. Successful center-out trials (target not at the center) with a delay of at least\n#   250 ms (no-delay trials removed, as in the Methods). Trials to targets outside a session's\n#   configuration are dropped.\n# - PMd. Units 96 to 191, the array whose units point to the electrode rows of group \"2\" (PMd),\n#   whose LFP is labelled PMd, and which carries the delay-period target signal; the units'\n#   electrode_group column labels them M1 (see the data check). The file's label is a variant.\n# - Delay activity. Threshold crossings per channel in the 200 ms before the go cue, in\n#   spikes/s, minus the channel's mean rate over the whole session (the \"average rate for that\n#   day\"). The mean over the session's analysed delay windows is a variant.\n# - Condition. A target within a configuration (J 96 here of 120, R 132).\n# - Kinematics. Hand x and y (1 kHz samples of a 60 Hz tracker) smoothed with a Gaussian of SD\n#   20 ms; speed from the gradient. Maximum speed between the go cue and 1000 ms after it, and\n#   the hand position at that time. Movement onset is the last time before the peak that speed\n#   is below 10% of the peak. Reaction time is onset minus go cue.\n# - Spatial plane. PCA on mean-centred condition averages (all configurations of a monkey\n#   together), keeping 6 PCs for J and 5 for R; x then y regressed (least squares, with\n#   intercept) from the PC scores of single trials to target x and y in mm, with the y fit made in\n#   the null space of the x coefficients. The plane's coordinates are in mm, with the center\n#   target at the origin.\n# - Speed axis. Least-squares regression (with intercept) of single-trial maximum speed on the\n#   full PMd delay activity after projecting out the x and y directions, fit on all trials.\n# - On- and off-axis. The unit vector from the center to the target, and its normal.\n# - SVM. sklearn SVC with an RBF kernel and default C and gamma, on z-scored features (scaler fit\n#   on the training folds), one-vs-one; 10-fold stratified cross-validation with a fixed seed;\n#   mean and SEM over folds. The paper tuned hyperparameters on 2237 held-out trials and does not\n#   report them.\nschema_version: 1\ndandiset: \"000121\"\npaper: doi:10.1371/journal.pcbi.1006808\nclaims:\n- id: session-configurations\n  statement: The sessions are those the Methods list for each target configuration; for monkey R,\n    ring on 2017-01-24 and 25, horizontal on 2017-01-17 and 18, vertical on 2017-01-15 and 16, and\n    3-rings on 2017-01-19; for J, ring, vertical and 3-rings on the dates listed.\n  source: Materials and methods, Experimental design; Figure 1b\n  criterion: Each session's configuration is inferred from its target positions (ring, all targets\n    on one circle; horizontal, all targets on the x axis; vertical, all on the y axis; 3-rings,\n    three circles of 16). Reproduced when every session of the dandiset has the configuration the\n    Methods give for its date. Partially reproduced when the only mismatches are horizontal and\n    vertical exchanged. Not reproduced otherwise.\n- id: r-trial-counts\n  statement: Monkey R performed 3577 ring trials over two sessions, 3699 horizontal over two, 4040\n    vertical over two, and 912 3-rings trials in one session.\n  source: Materials and methods, Experimental design\n  depends_on:\n  - session-configurations\n  expected:\n  - quantity: R ring trials (2017-01-24 and 25)\n    value: 3577\n    tolerance: 357.7\n  - quantity: R horizontal trials (2017-01-17 and 18)\n    value: 3699\n    tolerance: 369.9\n  - quantity: R vertical trials (2017-01-15 and 16)\n    value: 4040\n    tolerance: 404\n  - quantity: R 3-rings trials (2017-01-19)\n    value: 912\n    tolerance: 91.2\n  criterion: Sessions are grouped by the dates the Methods give. The count can be read as (a)\n    successful center-out trials with a delay; (b) all center-out trials with a delay, successful\n    or not; (c) successful center-out trials including those without a delay. Reproduced when all\n    four counts are within tolerance under one reading; partially reproduced when two or three are.\n- id: j-sessions-complete\n  statement: Monkey J contributed 6161 ring, 5017 horizontal, 6110 vertical and 7722 3-rings trials,\n    over four sessions each.\n  source: Materials and methods, Experimental design\n- id: delays-and-times\n  statement: Delays were uniform from 300 to 700 ms for J and 400 to 900 ms for R, 10% of trials\n    had no delay; average reaction time was 346 ms (J) and 311 ms (R), average reach time 582 ms\n    (J) and 482 ms (R), and reaction time was negatively correlated with delay (p < 1e-4 for both).\n  source: Materials and methods, Experimental design\n  expected:\n  - quantity: J reaction time\n    value: 346\n    tolerance: 34.6\n    unit: ms\n  - quantity: R reaction time\n    value: 311\n    tolerance: 31.1\n    unit: ms\n  - quantity: J reach time\n    value: 582\n    tolerance: 58.2\n    unit: ms\n  - quantity: R reach time\n    value: 482\n    tolerance: 48.2\n    unit: ms\n  criterion: Successful center-out trials. Delays of delayed trials must lie in the stated range\n    widened by 10% of each bound (J 270 to 770 ms, R 360 to 990 ms), and the no-delay fraction of\n    successful center-out trials must be within 9 to 11%. Reaction time as fixed above. Reach time\n    can be read as (a) first target acquisition after the go cue minus movement onset, or (b)\n    first acquisition minus the go cue. Pearson correlation of reaction time with delay over\n    delayed trials, per monkey. Reproduced when the delays, the four times (under one reading)\n    and the negative correlations at p < 1e-4 all hold; partially reproduced when some do.\n- id: channels-task-correlated\n  statement: Of the 96 PMd electrodes, 74 for J and 80 for R had activity significantly correlated\n    with the x and y location of the target (p < .05, Bonferroni over 96).\n  source: Materials and methods, Neural recording and signal preprocessing\n  expected:\n  - quantity: J significant channels\n    value: 74\n    tolerance: 7.4\n  - quantity: R significant channels\n    value: 80\n    tolerance: 8\n  criterion: For each channel, an ordinary least-squares regression of its delay activity on target\n    x and y over all analysed trials of the monkey, F-test p < 0.05/96. Reproduced when both counts\n    are within tolerance; partially reproduced when one is. Counts per session and on the array\n    the file labels PMd are shown as variants.\n- id: pca-variance\n  statement: The top six PCs of the condition-averaged delay activity explain cumulatively 58, 82,\n    88, 92, 94 and 95% of the variance for J (120 conditions) and 81, 89, 92, 94, 95 and 96% for R\n    (132 conditions).\n  source: Materials and methods, Dimensionality reduction\n  expected:\n  - {quantity: R number of conditions, value: 132, tolerance: 0}\n  - {quantity: R cumulative variance PC1, value: 81, tolerance: 8.1, unit: \"%\"}\n  - {quantity: R cumulative variance PC2, value: 89, tolerance: 8.9, unit: \"%\"}\n  - {quantity: R cumulative variance PC3, value: 92, tolerance: 9.2, unit: \"%\"}\n  - {quantity: R cumulative variance PC4, value: 94, tolerance: 9.4, unit: \"%\"}\n  - {quantity: R cumulative variance PC5, value: 95, tolerance: 9.5, unit: \"%\"}\n  - {quantity: R cumulative variance PC6, value: 96, tolerance: 9.6, unit: \"%\"}\n  - {quantity: J cumulative variance PC1, value: 58, tolerance: 5.8, unit: \"%\"}\n  - {quantity: J cumulative variance PC2, value: 82, tolerance: 8.2, unit: \"%\"}\n  - {quantity: J cumulative variance PC3, value: 88, tolerance: 8.8, unit: \"%\"}\n  - {quantity: J cumulative variance PC4, value: 92, tolerance: 9.2, unit: \"%\"}\n  - {quantity: J cumulative variance PC5, value: 94, tolerance: 9.4, unit: \"%\"}\n  - {quantity: J cumulative variance PC6, value: 95, tolerance: 9.5, unit: \"%\"}\n  criterion: Reproduced when all values are within tolerance. Partially reproduced when those of R\n    (complete data) are and those of J (5 of 16 sessions, 96 of 120 conditions) are not.\n- id: spatial-plane-variance\n  statement: The spatial plane captures a large part of the variance of the condition-averaged\n    activity for the ring, horizontal, vertical and 3-rings tasks; 66.8, 64.4, 47.7 and 68.2% for J\n    and 33.7, 30.7, 31.0 and 30.1% for R (p < 1e-4).\n  source: Results, Structure of neural activity during delay period; Figure 2a\n  depends_on:\n  - pca-variance\n  expected:\n  - {quantity: R ring, value: 33.7, tolerance: 3.37, unit: \"%\"}\n  - {quantity: R horizontal, value: 30.7, tolerance: 3.07, unit: \"%\"}\n  - {quantity: R vertical, value: 31.0, tolerance: 3.1, unit: \"%\"}\n  - {quantity: R 3-rings, value: 30.1, tolerance: 3.01, unit: \"%\"}\n  - {quantity: J ring, value: 66.8, tolerance: 6.68, unit: \"%\"}\n  - {quantity: J vertical, value: 47.7, tolerance: 4.77, unit: \"%\"}\n  - {quantity: J 3-rings, value: 68.2, tolerance: 6.82, unit: \"%\"}\n  criterion: For each task, the variance of its condition averages (centred within the task) that\n    lies in the plane (orthonormalised), as a share of (a) their total variance over all PMd\n    channels, or (b) their variance within the top PCs. R's horizontal and vertical tasks are taken\n    (a) by the dates of the Methods, or (b) by the target geometry in the files. J horizontal is not\n    in the dandiset. Reproduced when, under one pairing of readings, all R values and all J values\n    are within tolerance; partially reproduced when all R values are, or when at least four of the\n    seven are. The p-value is compared with planes fit to target positions shuffled across\n    conditions (1000 shuffles).\n- id: plane-timecourse\n  statement: After target onset the neural state in the spatial plane starts at the center,\n    diverges after 50 ms (R 75 ms) and converges to the steady delay state after 300 ms (R 400 ms).\n  source: Results, Structure of neural activity during delay period; Figure 2c\n  depends_on:\n  - spatial-plane-variance\n  expected:\n  - {quantity: J divergence time, value: 50, tolerance: 50, unit: ms}\n  - {quantity: R divergence time, value: 75, tolerance: 50, unit: ms}\n  - {quantity: J convergence time, value: 300, tolerance: 50, unit: ms}\n  - {quantity: R convergence time, value: 400, tolerance: 50, unit: ms}\n  criterion: Tolerance of 50 ms because the times are round values read from a figure and the\n    thresholds are chosen here. Delay activity in 20 ms bins aligned on target onset, smoothed with\n    a 3-bin boxcar, projected onto the plane; condition averages at each time use trials whose go\n    cue comes after the bin. d(t) is the mean over conditions of the distance of the condition's\n    state from its converged delay state (the 200 ms before the go cue). With d0 the mean of d over\n    the 100 ms before target onset and dmin its minimum after onset, D(t) = (d(t) - dmin) / (d0 -\n    dmin). Divergence is the first bin after onset with D below 0.9, convergence the first with D\n    below 0.1. Reproduced when all four times are within tolerance; partially reproduced when the\n    times of one monkey are, or both divergence times are.\n- id: onoff-predicts-kinematics\n  statement: On single trials, on-axis and off-axis deviations of the neural state in the spatial\n    plane are positively correlated with the on-axis and off-axis deviations of the hand position at\n    maximum speed (on-axis p = 1e-3 J, 4e-3 R; off-axis p = 4e-4 J, 2e-4 R).\n  source: Results, Structure of neural activity during delay period; Figure 2d\n  depends_on:\n  - spatial-plane-variance\n  criterion: Deviations are from the condition mean, of the plane coordinates and of the hand\n    position at maximum speed, each split along the target direction and its normal. Pearson\n    correlation of neural with kinematic deviation, separately on and off axis, per monkey, over\n    (a) all tasks pooled, or (b) the 3-rings task alone. Reproduced when under one reading all four\n    correlations are positive with two-sided p < 0.05; partially reproduced when two or three are.\n- id: speed-axis-within-distance\n  statement: The speed axis of delay activity varies with maximum speed for reaches to the same\n    target distance, for 11 of 12 distances in J and 11 of 12 in R (p < 0.05), so it encodes speed\n    independently of distance.\n  source: Results, Structure of neural activity during delay period; Figure 2e and 2f\n  expected:\n  - {quantity: J distances with a significant positive correlation, value: 11, tolerance: 1.1}\n  - {quantity: R distances with a significant positive correlation, value: 11, tolerance: 1.1}\n  criterion: Horizontal and vertical trials, grouped by target distance (1 to 12 cm, both sides and\n    both tasks together). Per distance, Pearson correlation of the speed-axis projection with\n    maximum speed, counted when positive with p < 0.05. The axis is fit (a) on all trials of all\n    tasks, or (b) on the horizontal and vertical trials. Reproduced when both counts are within\n    tolerance under one reading; partially reproduced when one is. Projections cross-validated in\n    10 folds are shown as a variant. J has only vertical sessions here.\n- id: distance-after-speed\n  statement: After regressing out speed from the neural activity, a positive correlation with\n    target distance remains (p < 1e-4 for J and R).\n  source: Results, Structure of neural activity during delay period\n  criterion: Each channel's delay activity is regressed on maximum speed and the residuals kept. A\n    linear regression from the residuals to target distance, over all trials of all tasks, is\n    cross-validated in 10 folds (fixed seed); the Pearson correlation of the out-of-fold predictions\n    with distance must be positive with p < 1e-4 in both monkeys for reproduced, in one for\n    partially reproduced. The in-sample fit is shown as a variant.\n- id: speed-distance-projection\n  statement: Projected onto the top PCs, the distance dimension is about half as large as the speed\n    dimension.\n  source: Results, Structure of neural activity during delay period\n  expected:\n  - {quantity: J ratio of distance to speed projection, value: 0.5, tolerance: 0.1}\n  - {quantity: R ratio of distance to speed projection, value: 0.5, tolerance: 0.1}\n  criterion: Tolerance of 20% as the paper says \"approximately half\". The speed axis as above; the\n    distance axis is the regression of target distance on the speed-residualised activity (all\n    trials). Each axis is normalised to unit length and projected onto the top PCs (6 J, 5 R); the\n    ratio is the norm of the distance projection over that of the speed projection. Reproduced when\n    both ratios are within tolerance; partially reproduced when one is.\n- id: single-trial-variance\n  statement: Across all single trials the speed dimension explains 2% (J) and 1% (R) of the\n    variance of the neural state, and the spatial plane 20% (J) and 10% (R).\n  source: Results, Structure of neural activity during delay period\n  expected:\n  - {quantity: J speed dimension, value: 2, tolerance: 0.5, unit: \"%\"}\n  - {quantity: R speed dimension, value: 1, tolerance: 0.5, unit: \"%\"}\n  - {quantity: J spatial plane, value: 20, tolerance: 2, unit: \"%\"}\n  - {quantity: R spatial plane, value: 10, tolerance: 1, unit: \"%\"}\n  criterion: The speed values are whole percentages, so the tolerance is the rounding interval\n    (0.5 point), larger than 10%. Variance of the single-trial delay activity (centred over trials,\n    all PMd channels) along the unit speed axis, and in the orthonormalised plane, as a share of\n    the total. Reproduced when all four are within tolerance; partially reproduced when the values\n    of one monkey are, or both plane values or both speed values are.\n- id: ellipse-orientation\n  statement: The distributions of single-trial neural states for each condition are elliptical, and\n    for most conditions their major axis points along the direction of the mean neural state from\n    the origin.\n  source: Results, Neural state variability during delay; Figure 3a and 3c\n  depends_on:\n  - spatial-plane-variance\n  criterion: For each condition with at least 10 trials, the first PC of its trials in the plane;\n    the axial angle (0 to 90 degrees) between it and the direction of the condition mean from the\n    origin. Reproduced when, in each monkey, more than half of the conditions have an angle below\n    45 degrees and a one-sided Wilcoxon signed-rank test of the angles against 45 degrees has p <\n    0.05; partially reproduced when that holds in one monkey.\n- id: on-greater-than-off\n  statement: The mean absolute on-axis (distance) deviation of the neural state is larger than the\n    off-axis (direction) deviation, in each task (J p = 9e-7 ring, 4e-7 horizontal, 1e-8 vertical,\n    3e-14 3-rings; R 8e-3, 4e-7, 2e-7 and 0.19).\n  source: Results, Neural state variability during delay; Figure 3\n  depends_on:\n  - spatial-plane-variance\n  criterion: Per target, the mean absolute on-axis and off-axis deviation from the condition mean\n    in the plane. The test can be read as (a) a paired t-test over targets, (b) a Welch t-test over\n    targets, or (c) a Welch t-test over trials. Six task and monkey pairs where the paper reports p\n    < 0.05 are in the dandiset (J ring, vertical, 3-rings; R ring, horizontal, vertical; R tasks by\n    the Methods' dates). Reproduced when on-axis exceeds off-axis with p < 0.05 in all six under one\n    reading; partially reproduced when in three to five. R 3-rings is reported.\n- id: relative-deviation-decreases\n  statement: Relative deviations of the neural state (deviation as a fraction of reach distance), on\n    and off axis, decrease with reach distance.\n  source: Results, Neural state variability during delay; Figure 3b and 3d\n  depends_on:\n  - spatial-plane-variance\n  criterion: All tasks pooled, per monkey. Spearman correlation between target distance and the\n    trial's absolute on-axis (and off-axis) deviation divided by target distance. Reproduced when\n    all four correlations are negative with p < 0.05; partially reproduced when two or three are.\n- id: svm-ring-and-distance\n  statement: Direction classification of the ring targets reaches 32.2% for J (24 targets) and 16%\n    for R (36 targets); distance classification over 12 targets reaches 18.9% (J) and 21.4% (R).\n  source: Results, Accuracy of endpoint prediction from delay activity; Figure 4a and 4b\n  expected:\n  - {quantity: J ring direction accuracy, value: 32.2, tolerance: 3.22, unit: \"%\"}\n  - {quantity: R ring direction accuracy, value: 16.0, tolerance: 1.6, unit: \"%\"}\n  - {quantity: J distance accuracy, value: 18.9, tolerance: 1.89, unit: \"%\"}\n  - {quantity: R distance accuracy, value: 21.4, tolerance: 2.14, unit: \"%\"}\n  criterion: The paper's SEMs (0.1 to 0.6%) are the spread over folds of one cross-validation, not\n    the uncertainty of a repeat with other trials or with the paper's unreported hyperparameters,\n    so the tolerance is 10%. SVM as fixed above. Distance is classified separately on each side\n    (12 targets) of each of the horizontal and vertical tasks, and the accuracies are averaged\n    weighted by trials. Reproduced when all four are within tolerance; partially reproduced when\n    two or three are, or when only the R values are.\n- id: svm-3rings-by-ring\n  statement: Classifying the 16 directions of each ring of the 3-rings task separately, accuracy\n    increases with ring distance; 23, 36 and 43% for J and 22, 28 and 29% for R.\n  source: Results, Accuracy of endpoint prediction from delay activity; Figure 4c\n  expected:\n  - {quantity: J 4 cm ring, value: 23, tolerance: 2.3, unit: \"%\"}\n  - {quantity: J 8 cm ring, value: 36, tolerance: 3.6, unit: \"%\"}\n  - {quantity: J 12 cm ring, value: 43, tolerance: 4.3, unit: \"%\"}\n  - {quantity: R 4 cm ring, value: 22, tolerance: 2.2, unit: \"%\"}\n  - {quantity: R 8 cm ring, value: 28, tolerance: 2.8, unit: \"%\"}\n  - {quantity: R 12 cm ring, value: 29, tolerance: 2.9, unit: \"%\"}\n  criterion: Reproduced when all six values are within tolerance; partially reproduced when the\n    accuracy increases from the 4 cm to the 12 cm ring in both monkeys but some values are outside\n    tolerance; not reproduced otherwise.\n- id: arc-error-distance-independent\n  statement: Angular errors of direction classification decrease with ring distance, but errors\n    measured as arc length are not significantly different between rings (F test, p > .05 for J and\n    R).\n  source: Results, Accuracy of endpoint prediction from delay activity; Figure 4c and 4d\n  depends_on:\n  - svm-3rings-by-ring\n  criterion: A claim of absence, judged on the paper's F test, read as a one-way ANOVA of the\n    per-trial arc-length errors (angle error in radians times ring radius, 0 for correct trials)\n    across the three rings, per monkey. Reproduced when p > 0.05 in both monkeys and the mean\n    angular error decreases from the 4 cm to the 12 cm ring in both; not reproduced when the ANOVA\n    finds a difference (p < 0.05) in either. The test restricted to errors within the range of the\n    4 cm ring is shown as a variant, with the size of the differences.\n- id: distance-error-and-plane-projection\n  statement: Mean distance-classification error is slightly but significantly lower than the\n    arc-length error of direction classification, and projecting the activity onto the spatial\n    plane before classification raises it (J 2.64 to 3.03 cm; R given as 2.78 and 3.27 cm), to\n    the level of the direction errors.\n  source: Results, Accuracy of endpoint prediction from delay activity; Figure 4d\n  expected:\n  - {quantity: J full-dimensional distance error, value: 2.64, tolerance: 0.264, unit: cm}\n  - {quantity: J plane-projected distance error, value: 3.03, tolerance: 0.303, unit: cm}\n  - {quantity: R full-dimensional distance error, value: 2.78, tolerance: 0.278, unit: cm}\n  - {quantity: R plane-projected distance error, value: 3.27, tolerance: 0.327, unit: cm}\n  criterion: The text gives R as \"2.78 cm v.s. 3.27 cm\" after J's \"3.03 cm v.s. 2.64 cm\"\n    (projected first), so R can be read as (a) full 2.78 and projected 3.27, as the claim that\n    projection raises the error implies, or (b) projected 2.78 and full 3.27. Distance errors are\n    |true - predicted| in cm from the distance SVM. Reproduced when under one reading all four\n    values are within tolerance and the projected error exceeds the full one by a Welch t-test over\n    trials at p < 0.05 in both monkeys; partially reproduced when the increase holds in both but\n    some values are outside tolerance, or when it holds in one monkey.\n"
-}
-```
-
-```
-File created successfully at: claims/000121/10.1371-journal.pcbi.1006808.yaml (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-python -c "
-import yaml
-d=yaml.safe_load(open('claims/000121/10.1371-journal.pcbi.1006808.yaml'))
-def walk(x,p=''):
-    if isinstance(x,dict):
-        for k,v in x.items(): walk(v,p+'.'+str(k))
-    elif isinstance(x,list):
-        for i,v in enumerate(x): walk(v,p+f'[{i}]')
-    elif isinstance(x,str) and ': ' in x: print('COLON',p,x[:80])
-walk(d); print(len(d['claims']),'claims')
-"
-```
-
-```
-20 claims
-```
-
-**Agent**
-
-Claims file written (20 claims). Now the helper module.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "entries/000121-even-chen-2019/premotor.py",
- "content": "\"\"\"Loading and measures for the delayed center-out reaching data of dandiset 000121.\n\nEven-Chen, Sheffer, Vyas, Ryu & Shenoy (2019), PLOS Computational Biology,\ndoi:10.1371/journal.pcbi.1006808.\n\nEach NWB file holds one session of one monkey (J, \"JenkinsC\", or R, \"Reggie\"): a trials table,\nhand, cursor and eye positions sampled at 1 kHz within trials, and 192 units, one per electrode of\ntwo 96-channel Utah arrays, holding the threshold crossings at 1 ms resolution (the conversion,\ngithub.com/catalystneuro/shenoy-lab-to-nwb at commit 319acb4, builds them from the rig's\n`spikeRaster` and `spikeRaster2`). Files are streamed from the archive at the pinned version and\nreduced as they load; nothing is written to disk.\n\nWhere the parameters come from:\n\n- From the paper's Methods: the 200 ms window before the go cue; subtraction of each channel's\n  average rate for the day; removal of trials without a delay; PCA on condition averages with 6\n  (J) and 5 (R) components kept; the regressions to target x and y, with y fit in the null space\n  of x, and to maximum speed on the full activity, fit after x and y are projected out; the\n  on-axis and off-axis split of deviations; RBF SVMs, one-vs-one, 10-fold cross-validation.\n- Common choices here, as the Methods leave them open: the PMd array is units 96 to 191 (see\n  `PMD_UNITS`); the day's average rate is the session's spike count over its recorded time; a\n  delayed trial has a delay of at least `MIN_DELAY_S`; hand positions are smoothed with a\n  Gaussian of SD `HAND_SMOOTH_MS` before the speed is taken; maximum speed is searched from the\n  go cue to `SPEED_WINDOW_S` after it; movement onset is the last time before the peak that speed\n  is below `ONSET_FRACTION` of the peak; the SVM uses sklearn's default C and gamma on z-scored\n  features (the paper tuned them on held-out trials and does not report them).\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom concurrent.futures import ThreadPoolExecutor\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nfrom dandi.dandiapi import DandiAPIClient\nfrom scipy.ndimage import gaussian_filter1d\nfrom sklearn.model_selection import StratifiedKFold\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nDANDISET_ID = \"000121\"\nDANDISET_VERSION = \"0.220124.2156\"\n\nPMD_UNITS = slice(96, 192)   # units whose `electrodes` point to the rows of group \"2\" (PMd)\nFILE_PMD_UNITS = slice(0, 96)  # units whose `electrode_group` says PMd (variant)\nDELAY_WINDOW_S = 0.2         # Methods: 200 ms before the go cue\nMIN_DELAY_S = 0.25           # delayed trials; the shortest stated delay is 300 ms\nBIN_S = 0.02                 # time course aligned on target onset\nTC_START_S, TC_STOP_S = -0.2, 0.7\nHAND_SMOOTH_MS = 20.0\nSPEED_WINDOW_S = 1.0\nONSET_FRACTION = 0.1\nHAND_LIMIT_MM = 250.0        # samples beyond this are tracking glitches (positions reach 1258)\nN_PCS = {\"J\": 6, \"R\": 5}     # Methods\n\nCONFIGS = (\"ring\", \"horizontal\", \"vertical\", \"3-rings\")\n# Methods, Experimental design: configuration of each session by date\nMETHODS_CONFIG = {\n    \"J\": {\"2015-10-09\": \"ring\", \"2015-10-15\": \"ring\", \"2015-10-26\": \"ring\", \"2015-10-27\": \"ring\",\n          \"2015-09-24\": \"horizontal\", \"2015-09-25\": \"horizontal\", \"2015-09-29\": \"horizontal\",\n          \"2015-09-30\": \"horizontal\", \"2015-10-01\": \"vertical\", \"2015-10-02\": \"vertical\",\n          \"2015-10-07\": \"vertical\", \"2015-10-08\": \"vertical\", \"2016-01-27\": \"3-rings\",\n          \"2016-01-28\": \"3-rings\", \"2016-01-29\": \"3-rings\", \"2016-02-02\": \"3-rings\"},\n    \"R\": {\"2017-01-24\": \"ring\", \"2017-01-25\": \"ring\", \"2017-01-17\": \"horizontal\",\n          \"2017-01-18\": \"horizontal\", \"2017-01-15\": \"vertical\", \"2017-01-16\": \"vertical\",\n          \"2017-01-19\": \"3-rings\"},\n}\n\n\ndef asset_urls() -> list[tuple[str, str]]:\n    \"\"\"(path, streaming URL) of every NWB file at the pinned version.\"\"\"\n    with DandiAPIClient() as client:\n        dandiset = client.get_dandiset(DANDISET_ID, DANDISET_VERSION)\n        return sorted((a.path, a.get_content_url(follow_redirects=1, strip_query=True))\n                      for a in dandiset.get_assets() if a.path.endswith(\".nwb\"))\n\n\ndef _text(value) -> str:\n    value = value[()]\n    if isinstance(value, np.ndarray):\n        value = value[0]\n    return value.decode() if isinstance(value, bytes) else str(value)\n\n\ndef _ragged(group, name) -> list[np.ndarray]:\n    data, index = group[name][:], group[f\"{name}_index\"][:].astype(np.int64)\n    return np.split(data, index[:-1])\n\n\ndef infer_config(tx: np.ndarray, ty: np.ndarray) -> tuple[str, np.ndarray]:\n    \"\"\"The session's configuration from its center-out targets, and which trials fit it.\n\n    horizontal: targets on the x axis; vertical: on the y axis; 3-rings: radii 40, 80 and 120 mm;\n    ring: one radius. The layout of the majority of trials wins; trials to other targets are\n    flagged False.\n    \"\"\"\n    tx, ty = np.round(tx, 1), np.round(ty, 1)\n    radius = np.round(np.hypot(tx, ty))\n    candidates = {\n        \"horizontal\": ty == 0,\n        \"vertical\": tx == 0,\n        \"3-rings\": np.isin(radius, [40, 80, 120]) & (len(np.unique(radius)) >= 3),\n        \"ring\": radius == pd.Series(radius).mode()[0],\n    }\n    best = max(candidates, key=lambda k: candidates[k].sum())\n    return best, candidates[best]\n\n\ndef _first_after(values: list[np.ndarray], times: np.ndarray) -> np.ndarray:\n    out = np.full(len(times), np.nan)\n    for i, (v, t) in enumerate(zip(values, times)):\n        later = v[v >= t] if np.isfinite(t) else []\n        if len(later):\n            out[i] = later.min()\n    return out\n\n\ndef _kinematics(ht: np.ndarray, hxy: np.ndarray, go: np.ndarray) -> pd.DataFrame:\n    \"\"\"Per trial: maximum hand speed after the go cue, where it happened, and movement onset.\"\"\"\n    rows = []\n    margin = int(4 * HAND_SMOOTH_MS)\n    for g in go:\n        i0 = np.searchsorted(ht, g - 0.3) - margin\n        i1 = np.searchsorted(ht, g + SPEED_WINDOW_S) + margin\n        i0 = max(i0, 0)\n        t, xy = ht[i0:i1], hxy[i0:i1]\n        row = {\"max_speed\": np.nan, \"x_at_max\": np.nan, \"y_at_max\": np.nan, \"onset\": np.nan,\n               \"glitch\": bool(np.any(np.abs(xy) > HAND_LIMIT_MM))}\n        rows.append(row)\n        if row[\"glitch\"] or len(t) < 2 * margin or np.any(np.diff(t) > 0.0015):\n            continue\n        smooth = gaussian_filter1d(xy, HAND_SMOOTH_MS, axis=0)  # samples are 1 ms apart\n        speed = np.hypot(*np.gradient(smooth, t, axis=0).T)       # mm/s\n        window = np.flatnonzero((t >= g) & (t <= g + SPEED_WINDOW_S))\n        peak = window[np.argmax(speed[window])]\n        below = np.flatnonzero(speed[:peak] < ONSET_FRACTION * speed[peak])\n        row.update(max_speed=speed[peak], x_at_max=smooth[peak, 0], y_at_max=smooth[peak, 1],\n                   onset=t[below[-1]] if len(below) else np.nan)\n    return pd.DataFrame(rows)\n\n\ndef _counts(units: list[np.ndarray], start: np.ndarray, stop: np.ndarray) -> np.ndarray:\n    \"\"\"Spike counts, trials by units, in [start, stop).\"\"\"\n    return np.stack([np.searchsorted(u, stop) - np.searchsorted(u, start) for u in units], axis=1)\n\n\ndef load_session(path: str, url: str) -> dict:\n    \"\"\"One session: its trials, unit summaries, and for analysed trials the reduced activity.\n\n    Analysed trials (`trials.analysed`) are successful center-out trials with a delay of at least\n    MIN_DELAY_S. For them: counts of every unit in the 200 ms before the go cue (`delay_counts`,\n    trials x 192), in 200 to 400 ms after it (`move_counts`), and PMd counts in 20 ms bins from 200\n    ms before to 700 ms after target onset (`tc_counts`, trials x 96 x 45, uint8). Kinematics are\n    computed for every successful center-out trial.\n    \"\"\"\n    with h5py.File(remfile.File(url), \"r\") as f:\n        subject = _text(f[\"general/subject/subject_id\"])\n        start_time = _text(f[\"session_start_time\"])\n        tr = f[\"intervals/trials\"]\n        cols = [\"start_time\", \"stop_time\", \"is_successful\", \"task_id\", \"version_id\",\n                \"go_cue_time\", \"target_shown_time\", \"target_held_time\"]\n        trials = pd.DataFrame({c: tr[c][:] for c in cols})\n        pos = _ragged(tr, \"target_pos\")\n        trials[\"tx\"] = [p[0] for p in pos]\n        trials[\"ty\"] = [p[1] for p in pos]\n        trials[\"first_acquire\"] = _first_after(_ragged(tr, \"target_acquire_time\"),\n                                               trials.go_cue_time.values)\n        hand = f[\"processing/behavior/Position/Hand\"]\n        ht = hand[\"timestamps\"][:]\n        hxy = hand[\"data\"][:, :2]\n        meta = {\n            \"hand_unit\": hand[\"data\"].attrs[\"unit\"],\n            \"hand_conversion\": float(hand[\"data\"].attrs[\"conversion\"]),\n            \"cursor_equals_hand\": bool(np.array_equal(\n                f[\"processing/behavior/Position/Cursor/data\"][:200000], hxy[:200000])),\n            \"electrode_group_names\": [f[r].name.rsplit(\"/\", 1)[1]\n                                      for r in f[\"units/electrode_group\"][:]],\n            \"unit_electrodes\": f[\"units/electrodes\"][:],\n            \"electrode_rows_group\": [g.decode() for g in\n                                     f[\"general/extracellular_ephys/electrodes/group_name\"][:]],\n            \"lfp_pmd_electrodes\": f[\"processing/ecephys/LFP/PMd_1/electrodes\"][:],\n        }\n        index = f[\"units/spike_times_index\"][:].astype(np.int64)\n        spikes = f[\"units/spike_times\"][:]\n    units = np.split(spikes, index[:-1])\n    del spikes\n\n    monkey = \"J\" if subject.startswith(\"Jenkins\") else \"R\"\n    date = start_time[:10]\n    dt = np.diff(ht)\n    recorded_s = float(len(ht) * np.median(dt))  # samples exist only within trials\n    unit_info = pd.DataFrame({\n        \"n_spikes\": [len(u) for u in units],\n        \"first\": [u[0] if len(u) else np.nan for u in units],\n        \"last\": [u[-1] if len(u) else np.nan for u in units],\n        \"sorted\": [bool(np.all(np.diff(u) >= 0)) for u in units],\n        \"group_label\": meta[\"electrode_group_names\"],\n        \"electrode\": meta[\"unit_electrodes\"],\n    })\n    unit_info[\"electrode_group\"] = [meta[\"electrode_rows_group\"][e] for e in unit_info.electrode]\n    unit_info[\"rate\"] = unit_info.n_spikes / recorded_s\n\n    trials[\"delay\"] = trials.go_cue_time - trials.target_shown_time\n    trials[\"center_out\"] = (np.round(trials.tx, 1) != 0) | (np.round(trials.ty, 1) != 0)\n    co = trials.center_out.values\n    config, fits = infer_config(trials.tx.values[co], trials.ty.values[co])\n    trials[\"in_layout\"] = False\n    trials.loc[co, \"in_layout\"] = fits\n    trials[\"successful\"] = trials.is_successful == 1\n    trials[\"analysed\"] = (trials.successful & trials.center_out & trials.in_layout\n                          & (trials.delay >= MIN_DELAY_S))\n\n    kin_rows = trials.successful & trials.center_out\n    kin = _kinematics(ht, hxy, trials.go_cue_time.values[kin_rows])\n    for c in kin:\n        trials[c] = np.nan if c != \"glitch\" else False\n        trials.loc[kin_rows, c] = kin[c].values\n    trials[\"reaction_time\"] = trials.onset - trials.go_cue_time\n    del ht, hxy\n\n    a = trials[trials.analysed]\n    go, shown = a.go_cue_time.values, a.target_shown_time.values\n    delay_counts = _counts(units, go - DELAY_WINDOW_S, go).astype(np.int16)\n    move_counts = _counts(units, go + 0.2, go + 0.4).astype(np.int16)\n    edges = shown[:, None] + np.arange(TC_START_S, TC_STOP_S + BIN_S / 2, BIN_S)[None, :]\n    pmd = units[PMD_UNITS]\n    tc = np.stack([np.diff(np.searchsorted(u, edges.ravel()).reshape(edges.shape), axis=1)\n                   for u in pmd], axis=1).astype(np.uint8)\n    return {\n        \"path\": path, \"monkey\": monkey, \"date\": date, \"config\": config,\n        \"methods_config\": METHODS_CONFIG[monkey].get(date), \"recorded_s\": recorded_s,\n        \"n_hand_samples\": len(dt) + 1, \"hand_dt_median\": float(np.median(dt)),\n        \"trials\": trials, \"units\": unit_info, \"meta\": meta,\n        \"delay_counts\": delay_counts, \"move_counts\": move_counts, \"tc_counts\": tc,\n    }\n\n\ndef load_all(workers: int = 4) -> list[dict]:\n    \"\"\"Every session, loaded in parallel, ordered by monkey and date.\"\"\"\n    urls = asset_urls()\n    with ThreadPoolExecutor(workers) as pool:\n        sessions = list(pool.map(lambda pu: load_session(*pu), urls))\n    return sorted(sessions, key=lambda s: (s[\"monkey\"], s[\"date\"]))\n\n\ndef delay_rates(session: dict, units: slice = PMD_UNITS, day_mean: str = \"session\") -> np.ndarray:\n    \"\"\"Delay activity of analysed trials (spikes/s) minus each channel's mean rate for the day.\n\n    day_mean \"session\": the channel's rate over the whole recorded session (main);\n    \"trials\": its mean over the analysed trials' delay windows (variant).\n    \"\"\"\n    rates = session[\"delay_counts\"][:, units] / DELAY_WINDOW_S\n    if day_mean == \"session\":\n        return rates - session[\"units\"].rate.values[units][None, :]\n    return rates - rates.mean(axis=0, keepdims=True)\n\n\ndef monkey_table(sessions: list[dict], monkey: str, units: slice = PMD_UNITS,\n                 day_mean: str = \"session\") -> tuple[pd.DataFrame, np.ndarray]:\n    \"\"\"All analysed trials of a monkey (one row each) and their delay activity.\"\"\"\n    rows, X = [], []\n    for s in sessions:\n        if s[\"monkey\"] != monkey:\n            continue\n        a = s[\"trials\"][s[\"trials\"].analysed].copy()\n        a[\"date\"], a[\"config\"], a[\"methods_config\"] = s[\"date\"], s[\"config\"], s[\"methods_config\"]\n        rows.append(a)\n        X.append(delay_rates(s, units, day_mean))\n    t = pd.concat(rows, ignore_index=True)\n    t[\"condition\"] = t.config + \":\" + t.tx.round(1).astype(str) + \",\" + t.ty.round(1).astype(str)\n    t[\"distance\"] = np.hypot(t.tx, t.ty)\n    return t, np.concatenate(X)\n\n\ndef fit_plane(t: pd.DataFrame, X: np.ndarray, n_pcs: int) -> dict:\n    \"\"\"PCA on mean-centred condition averages, then x and y regressed from the PC scores.\n\n    Returns the condition means, their mean `mu`, the loadings `A` (n_pcs x channels), the\n    explained variance ratios of all components, and the plane: `wx`, `wy` (directions in channel\n    space, orthogonal) with intercepts, so that x = (X - mu) @ wx + ix, in mm.\n    \"\"\"\n    cond = pd.DataFrame(X).groupby(t.condition.values).mean()\n    mu = cond.values.mean(axis=0)\n    _, sv, vt = np.linalg.svd(cond.values - mu, full_matrices=False)\n    A = vt[:n_pcs]\n    S = (X - mu) @ A.T\n    ones = np.ones((len(S), 1))\n    bx = np.linalg.lstsq(np.hstack([ones, S]), t.tx.values, rcond=None)[0]\n    null = np.eye(n_pcs) - np.outer(bx[1:], bx[1:]) / (bx[1:] @ bx[1:])\n    by = np.linalg.lstsq(np.hstack([ones, S @ null]), t.ty.values, rcond=None)[0]\n    return {\"conditions\": cond, \"mu\": mu, \"A\": A, \"explained\": sv ** 2 / (sv ** 2).sum(),\n            \"wx\": A.T @ bx[1:], \"wy\": A.T @ (null @ by[1:]), \"ix\": bx[0], \"iy\": by[0]}\n\n\ndef plane_coords(plane: dict, X: np.ndarray) -> np.ndarray:\n    \"\"\"Trials (or time points) by 2: position in the spatial plane, in mm.\"\"\"\n    Xc = X - plane[\"mu\"]\n    return np.stack([Xc @ plane[\"wx\"] + plane[\"ix\"], Xc @ plane[\"wy\"] + plane[\"iy\"]], axis=-1)\n\n\ndef plane_basis(plane: dict) -> np.ndarray:\n    \"\"\"Orthonormal basis (channels x 2) of the spatial plane.\"\"\"\n    q, _ = np.linalg.qr(np.stack([plane[\"wx\"], plane[\"wy\"]], axis=1))\n    return q\n\n\ndef on_off(dev: np.ndarray, tx: np.ndarray, ty: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"Split 2D deviations into the component along the target direction and the normal one.\"\"\"\n    r = np.hypot(tx, ty)\n    ux, uy = tx / r, ty / r\n    return dev[:, 0] * ux + dev[:, 1] * uy, -dev[:, 0] * uy + dev[:, 1] * ux\n\n\ndef deviations(values: np.ndarray, groups: np.ndarray) -> np.ndarray:\n    \"\"\"Each row minus the mean of its group.\"\"\"\n    df = pd.DataFrame(values)\n    return (df - df.groupby(groups).transform(\"mean\")).values\n\n\ndef svm_cv(X: np.ndarray, y: np.ndarray, seed: int, folds: int = 10) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"Out-of-fold predictions and per-fold accuracies of an RBF SVM (one-vs-one).\"\"\"\n    pred = np.empty_like(y)\n    acc = []\n    for train, test in StratifiedKFold(folds, shuffle=True, random_state=seed).split(X, y):\n        model = make_pipeline(StandardScaler(), SVC(kernel=\"rbf\"))\n        model.fit(X[train], y[train])\n        pred[test] = model.predict(X[test])\n        acc.append(np.mean(pred[test] == y[test]))\n    return pred, np.array(acc)\n"
-}
-```
-
-```
-File created successfully at: entries/000121-even-chen-2019/premotor.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-The kinematics window could cross into the next trial, so I'll clip it to the trial's own samples.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000121-even-chen-2019 && python - <<'EOF'
-p='premotor.py'; s=open(p).read()
-s=s.replace('''def _kinematics(ht: np.ndarray, hxy: np.ndarray, go: np.ndarray) -> pd.DataFrame:
-    """Per trial: maximum hand speed after the go cue, where it happened, and movement onset."""
-    rows = []
-    margin = int(4 * HAND_SMOOTH_MS)
-    for g in go:
-        i0 = np.searchsorted(ht, g - 0.3) - margin
-        i1 = np.searchsorted(ht, g + SPEED_WINDOW_S) + margin
-        i0 = max(i0, 0)
-        t, xy = ht[i0:i1], hxy[i0:i1]
-        row = {"max_speed": np.nan, "x_at_max": np.nan, "y_at_max": np.nan, "onset": np.nan,
-               "glitch": bool(np.any(np.abs(xy) > HAND_LIMIT_MM))}
-        rows.append(row)
-        if row["glitch"] or len(t) < 2 * margin or np.any(np.diff(t) > 0.0015):
-            continue''', '''def _kinematics(ht: np.ndarray, hxy: np.ndarray, go: np.ndarray, start: np.ndarray,
-                stop: np.ndarray) -> pd.DataFrame:
-    """Per trial: maximum hand speed after the go cue, where it happened, and movement onset.
-
-    Only the trial's own samples are used (samples exist only within trials, 1 ms apart).
-    """
-    rows = []
-    for g, a, b in zip(go, start, stop):
-        i0, i1 = np.searchsorted(ht, a), np.searchsorted(ht, b, side="right")
-        t, xy = ht[i0:i1], hxy[i0:i1]
-        row = {"max_speed": np.nan, "x_at_max": np.nan, "y_at_max": np.nan, "onset": np.nan,
-               "glitch": bool(np.any(np.abs(xy) > HAND_LIMIT_MM))}
-        rows.append(row)
-        if row["glitch"] or len(t) < 100 or not np.any(t >= g):
-            continue''')
-s=s.replace('''    kin = _kinematics(ht, hxy, trials.go_cue_time.values[kin_rows])''','''    k = trials[kin_rows]
-    kin = _kinematics(ht, hxy, k.go_cue_time.values, k.start_time.values, k.stop_time.values)''')
-open(p,'w').write(s)
-EOF
-grep -n "_kinematics" premotor.py
-```
-
-```
-121:def _kinematics(ht: np.ndarray, hxy: np.ndarray, go: np.ndarray, start: np.ndarray,
-219:    kin = _kinematics(ht, hxy, k.go_cue_time.values, k.start_time.values, k.stop_time.values)
-```
-
-**Agent**
-
-Testing the loader on all 12 sessions and caching the result in `$TMPDIR` for development.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && cat > loadtest.py <<'EOF'
-import sys, time, pickle
-sys.path.insert(0,'entries/000121-even-chen-2019')
-import premotor
-t0=time.time()
-S=premotor.load_all()
-print('loaded', len(S), time.time()-t0)
-pickle.dump(S, open('/tmp/claude-1001/scr/sessions.pkl','wb'))
-for s in S:
-    t=s['trials']
-    print(s['monkey'], s['date'], s['config'], s['methods_config'], 'analysed', t.analysed.sum(), 'kin nan', t[t.analysed].max_speed.isna().sum(), 'glitch', t.glitch.sum(),
-          'RT med', round(t[t.analysed].reaction_time.median()*1000), 'maxspeed med', round(t[t.analysed].max_speed.median()), s['tc_counts'].shape, s['tc_counts'].max())
-EOF
-/usr/bin/time -v $TMPDIR/explore/bin/python loadtest.py 2>&1 | grep -v "^\s*\(Page\|Swap\|File\|Socket\|Signal\|Vol\|Invol\|Average\|Exit\|Minor\|Major\|Percent\|System time\|User time\)"
-```
-
-```
-Traceback (most recent call last):
-    S=premotor.load_all()
-    sessions = list(pool.map(lambda pu: load_session(*pu), urls))
-    yield _result_or_cancel(fs.pop())
-          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
-    return fut.result(timeout)
-           ~~~~~~~~~~^^^^^^^^^
-    return self.__get_result()
-           ~~~~~~~~~~~~~~~~~^^
-    raise self._exception
-    result = self.fn(*self.args, **self.kwargs)
-    sessions = list(pool.map(lambda pu: load_session(*pu), urls))
-                                        ~~~~~~~~~~~~^^^^^
-    "lfp_pmd_electrodes": f["processing/ecephys/LFP/PMd_1/electrodes"][:],
-                          ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    return self._get(name)
-           ~~~~~~~~~^^^^^^
-    oid = h5o.open(self.id, self._e(name), lapl=lapl)
-KeyError: 'Unable to synchronously open object (component not found)'
-Command exited with non-zero status 1
-[... 4 more lines not kept]
-```
-
-**Agent**
-
-LFP series names differ between files. Recording them generically.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000121-even-chen-2019 && python - <<'EOF'
-p='premotor.py'; s=open(p).read()
-s=s.replace('''            "lfp_pmd_electrodes": f["processing/ecephys/LFP/PMd_1/electrodes"][:],''','''            "lfp_electrodes": {k: (int(v["electrodes"][0]), int(v["electrodes"][-1]))
-                               for k, v in f["processing/ecephys/LFP"].items()},''')
-open(p,'w').write(s)
-EOF
-cd $TMPDIR/scr && /usr/bin/time -f "%e s %M KB" $TMPDIR/explore/bin/python loadtest.py 2>&1 | tail -20
-```
-
-```
-loaded 12 198.72291684150696
-J 2015-10-01 vertical vertical analysed 1364 kin nan 0 glitch 0 RT med 350 maxspeed med 337 (1364, 96, 45) 10
-J 2015-10-02 vertical vertical analysed 1847 kin nan 0 glitch 0 RT med 343 maxspeed med 342 (1847, 96, 45) 8
-J 2015-10-15 ring ring analysed 1020 kin nan 1 glitch 1 RT med 333 maxspeed med 385 (1020, 96, 45) 9
-J 2016-01-27 3-rings 3-rings analysed 1810 kin nan 38 glitch 48 RT med 340 maxspeed med 397 (1810, 96, 45) 9
-J 2016-01-28 3-rings 3-rings analysed 2714 kin nan 15 glitch 18 RT med 304 maxspeed med 412 (2714, 96, 45) 9
-R 2017-01-15 horizontal vertical analysed 1840 kin nan 0 glitch 0 RT med 320 maxspeed med 351 (1840, 96, 45) 8
-R 2017-01-16 horizontal vertical analysed 2002 kin nan 0 glitch 0 RT med 345 maxspeed med 360 (2002, 96, 45) 9
-R 2017-01-17 vertical horizontal analysed 1906 kin nan 0 glitch 0 RT med 366 maxspeed med 461 (1906, 96, 45) 8
-R 2017-01-18 vertical horizontal analysed 2181 kin nan 0 glitch 0 RT med 371 maxspeed med 496 (2181, 96, 45) 10
-R 2017-01-19 3-rings 3-rings analysed 1340 kin nan 0 glitch 25 RT med 355 maxspeed med 541 (1340, 96, 45) 9
-R 2017-01-24 ring ring analysed 1606 kin nan 0 glitch 0 RT med 379 maxspeed med 499 (1606, 96, 45) 9
-R 2017-01-25 ring ring analysed 1978 kin nan 0 glitch 0 RT med 369 maxspeed med 506 (1978, 96, 45) 10
-200.85 s 3586004 KB
-Shell cwd was reset to
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/scr/cells_a.py",
- "content": "# Cells of the notebook, part A: setup and data check. Separated by \"# %%\" markers;\n# \"# %% [markdown]\" starts a markdown cell, \"# %% tags=sanity\" a tagged code cell.\n\n# %%\nimport json\nimport time\nimport urllib.request\nimport warnings\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import KFold\n\nimport premotor\n\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 40)\npd.set_option(\"display.max_rows\", 200)\nwarnings.filterwarnings(\"ignore\", category=RuntimeWarning)\n\nstarted = time.time()\nsessions = premotor.load_all()\nprint(f\"loaded {len(sessions)} sessions from dandiset {premotor.DANDISET_ID} version \"\n      f\"{premotor.DANDISET_VERSION} in {time.time() - started:.0f} s\")\n\n# %% [markdown]\n# ## Data check\n#\n# Each check of the metadata against the values is stated under its output.\n\n# %% tags=sanity\nAPI = \"https://api.dandiarchive.org/api/dandisets/000121\"\n\n\ndef get(url):\n    with urllib.request.urlopen(url) as r:\n        return json.load(r)\n\n\nversions = [v[\"version\"] for v in get(f\"{API}/versions/\")[\"results\"]]\nprint(\"Versions:\", versions)\nlisting = {}\nfor v in versions:\n    assets = get(f\"{API}/versions/{v}/assets/?page_size=100\")[\"results\"]\n    listing[v] = sorted((a[\"path\"], a.get(\"blob\"), a[\"size\"]) for a in assets)\n    print(f\"  {v}: {len(assets)} assets, {sum(a['size'] for a in assets) / 1e9:.1f} GB\")\npublished = [v for v in versions if v != \"draft\"]\nprint(\"Published versions hold the same files (path, blob, size):\",\n      listing[published[0]] == listing[published[1]])\nmeta = get(f\"{API}/versions/{premotor.DANDISET_VERSION}/\")\nsummary = meta[\"assetsSummary\"]\nprint(\"assetsSummary of the pinned version: numberOfFiles\", summary[\"numberOfFiles\"],\n      \"; numberOfBytes\", f\"{summary['numberOfBytes'] / 1e9:.1f} GB\",\n      \"; numberOfSubjects\", summary[\"numberOfSubjects\"])\nprint(\"Description:\", meta[\"description\"])\n\n# %% [markdown]\n# Both published versions list the same 12 files with the same blobs; they differ only in metadata\n# (schema version, contributor roles). The draft holds no assets. The archive's summary of the\n# pinned version gives 15 files and 187.5 GB, while the version holds 12 files and 39.5 GB.\n\n# %% tags=sanity\nrows = []\nfor s in sessions:\n    t = s[\"trials\"]\n    co = t[t.center_out]\n    delayed = co[co.successful & (co.delay >= premotor.MIN_DELAY_S)].delay\n    rows.append({\n        \"monkey\": s[\"monkey\"], \"date\": s[\"date\"], \"trials\": len(t), \"successful\": int(t.successful.sum()),\n        \"center_out\": len(co), \"succ_center_out\": int(co.successful.sum()),\n        \"succ_co_no_delay\": int((co.successful & (co.delay < premotor.MIN_DELAY_S)).sum()),\n        \"delay_min_ms\": round(1000 * delayed.min()), \"delay_max_ms\": round(1000 * delayed.max()),\n        \"off_layout\": int((co.successful & ~co.in_layout).sum()), \"analysed\": int(t.analysed.sum()),\n        \"task_id\": sorted(t.task_id.unique().tolist()), \"version_id\": sorted(t.version_id.unique().tolist()),\n        \"targets\": co[[\"tx\", \"ty\"]].round(1).drop_duplicates().shape[0],\n        \"hand_samples\": s[\"n_hand_samples\"], \"hand_dt_ms\": round(1000 * s[\"hand_dt_median\"], 3),\n        \"recorded_s\": round(s[\"recorded_s\"]), \"cursor_is_hand\": s[\"meta\"][\"cursor_equals_hand\"]})\noverview = pd.DataFrame(rows)\nprint(overview.to_string(index=False))\nprint(\"\\nDelays of successful center-out trials below\", premotor.MIN_DELAY_S, \"s, by value (ms):\")\nfor m in \"JR\":\n    d = pd.concat([s[\"trials\"] for s in sessions if s[\"monkey\"] == m])\n    d = d[d.successful & d.center_out & (d.delay < premotor.MIN_DELAY_S)].delay\n    print(\" \", m, (1000 * d).round().value_counts().sort_index().to_dict())\nprint(\"\\nTarget positions (stated unit none; values):\",\n      {s[\"date\"]: (round(s[\"trials\"].tx.min()), round(s[\"trials\"].tx.max()), round(s[\"trials\"].ty.min()),\n                   round(s[\"trials\"].ty.max())) for s in sessions})\n\n# %% [markdown]\n# `task_id` is 2 and `version_id` one value per monkey in every trial, so the files do not say which\n# target configuration a session used; it is inferred from the target positions (see\n# `session-configurations`). Target positions run to 120, the 12 cm of the outer ring, so they are\n# in mm. The hand and cursor positions are stated in meters with a `conversion` of NaN, but take\n# the same mm values (the target of 80 is reached at about 80, see the clock check below).\n# Cursor equals hand in every session. Hand samples are 1 ms apart and exist only within trials.\n# Delays of delayed trials run from 300 to 700 ms for J and from 400 to 999 ms for R. Trials\n# without a delay have delays of 0 or 1 ms.\n\n# %% tags=sanity\nrows = []\nfor s in sessions:\n    u = s[\"units\"]\n    pmd, lab = u.iloc[premotor.PMD_UNITS], u.iloc[premotor.FILE_PMD_UNITS]\n    rows.append({\n        \"monkey\": s[\"monkey\"], \"date\": s[\"date\"],\n        \"units_0_95_label\": \"/\".join(sorted(set(lab.group_label))),\n        \"units_0_95_electrode_rows\": f\"{lab.electrode.min()}-{lab.electrode.max()} ({'/'.join(sorted(set(lab.electrode_group)))})\",\n        \"units_96_191_label\": \"/\".join(sorted(set(pmd.group_label))),\n        \"units_96_191_electrode_rows\": f\"{pmd.electrode.min()}-{pmd.electrode.max()} ({'/'.join(sorted(set(pmd.electrode_group)))})\",\n        \"lfp\": s[\"meta\"][\"lfp_electrodes\"],\n        \"live_0_95\": int((lab.n_spikes > 0).sum()), \"live_96_191\": int((pmd.n_spikes > 0).sum()),\n        \"rate_0_95\": round(lab.rate.median(), 1), \"rate_96_191\": round(pmd.rate.median(), 1),\n        \"short_span_96_191\": int((pmd[\"last\"] - pmd[\"first\"] < 0.9 * s[\"recorded_s\"]).sum()),\n        \"all_sorted\": bool(u.sorted.all())})\nprint(pd.DataFrame(rows).to_string(index=False))\nprint(\"\\nElectrode groups: 1 =\", \"M1\", \"; 2 = PMd (from general/extracellular_ephys)\")\n\n# %% [markdown]\n# Units 0 to 95 carry `electrode_group` 2 (PMd), but their `electrodes` column points to electrode\n# rows 0 to 95, which belong to group 1 (M1); units 96 to 191 are labelled M1 and point to rows of\n# group 2 (PMd), the rows the PMd LFP uses. The conversion code assigns `electrode_group` by the\n# order of a dictionary of groups, not from the recording. The next cell asks which array carries\n# the delay-period target signal. Spike times are sorted in every unit.\n\n# %% tags=sanity\nfrom sklearn.model_selection import StratifiedKFold  # noqa: E402\n\nARRAY_SEED = 1\nrows = []\nfor s in sessions:\n    t = s[\"trials\"][s[\"trials\"].analysed]\n    y = (np.round(np.degrees(np.arctan2(t.ty, t.tx))) * 1000 + np.round(np.hypot(t.tx, t.ty))).values\n    keep = pd.Series(y).map(pd.Series(y).value_counts()) >= 5\n    for name, units in ((\"units 0-95\", premotor.FILE_PMD_UNITS), (\"units 96-191\", premotor.PMD_UNITS)):\n        row = {\"monkey\": s[\"monkey\"], \"date\": s[\"date\"], \"array\": name}\n        for window, counts in ((\"delay\", s[\"delay_counts\"]), (\"move\", s[\"move_counts\"])):\n            X = counts[:, units].astype(float)\n            Z = np.c_[np.ones(len(t)), t.tx, t.ty]\n            n_sig = 0\n            for ch in range(X.shape[1]):\n                if X[:, ch].std() == 0:\n                    continue\n                beta = np.linalg.lstsq(Z, X[:, ch], rcond=None)[0]\n                rss = ((X[:, ch] - Z @ beta) ** 2).sum()\n                tss = ((X[:, ch] - X[:, ch].mean()) ** 2).sum()\n                F = ((tss - rss) / 2) / (rss / (len(X) - 3))\n                n_sig += stats.f.sf(F, 2, len(X) - 3) < 0.05 / 96\n            _, acc = premotor.svm_cv(X[keep.values], y[keep.values], ARRAY_SEED, folds=5)\n            row[f\"{window}_sig_channels\"] = n_sig\n            row[f\"{window}_accuracy\"] = round(acc.mean(), 3)\n        row[\"chance\"] = round(1 / len(np.unique(y[keep.values])), 3)\n        rows.append(row)\narrays = pd.DataFrame(rows)\nprint(\"Channels whose count regresses on target x, y (F-test, p < 0.05/96), and 5-fold SVM accuracy \"\n      \"for the target, in the 200 ms before the go cue (delay) and 200 to 400 ms after it (move):\")\nprint(arrays.to_string(index=False))\nratio = arrays.assign(r=arrays.delay_accuracy / arrays.move_accuracy).pivot_table(\n    index=\"monkey\", columns=\"array\", values=[\"delay_sig_channels\", \"delay_accuracy\", \"r\"], aggfunc=\"median\")\nprint(\"\\nMedians over sessions (r = delay accuracy / move accuracy):\")\nprint(ratio.round(3).to_string())\n\n# %% [markdown]\n# In R, units 0 to 95 carry no target information in either window (at most a few significant\n# channels, accuracy at chance) and 29 of them never fire: this fits the M1 array the paper calls\n# too poor to use. Units 96 to 191 carry it in every session. In J both arrays carry it, and units\n# 96 to 191 have more significant channels and a higher accuracy in the delay window, and a higher\n# ratio of delay to movement accuracy, as expected of PMd against M1. The data therefore agree\n# with the `electrodes` column and the LFP, not with the units' `electrode_group`: the analysis\n# takes units 96 to 191 as PMd. This is consistent with the data, not proven by them.\n\n# %% tags=sanity\nCLOCK_SEED = 2\nrows = []\nfor s in sessions:\n    t = s[\"trials\"][s[\"trials\"].analysed]\n    y = (np.round(np.degrees(np.arctan2(t.ty, t.tx))) * 1000 + np.round(np.hypot(t.tx, t.ty))).values\n    keep = (pd.Series(y).map(pd.Series(y).value_counts()) >= 5).values\n    tc = s[\"tc_counts\"].astype(float)\n    centers = premotor.TC_START_S + premotor.BIN_S * (np.arange(tc.shape[2]) + 0.5)\n    windows = {\"-200 to 0 ms (before target)\": (centers < 0),\n               \"100 to 300 ms after target\": (centers > 0.1) & (centers < 0.3)}\n    row = {\"monkey\": s[\"monkey\"], \"date\": s[\"date\"], \"chance\": round(1 / len(np.unique(y[keep])), 3)}\n    for name, w in windows.items():\n        X = tc[:, :, w].sum(axis=2)\n        row[name] = round(premotor.svm_cv(X[keep], y[keep], CLOCK_SEED, folds=5)[1].mean(), 3)\n    X = s[\"delay_counts\"][:, premotor.PMD_UNITS].astype(float)\n    row[\"delay window\"] = round(premotor.svm_cv(X[keep], y[keep], CLOCK_SEED, folds=5)[1].mean(), 3)\n    shifted = np.roll(y, 1)\n    keep2 = (pd.Series(shifted).map(pd.Series(shifted).value_counts()) >= 5).values\n    row[\"delay window, labels of the previous trial\"] = round(\n        premotor.svm_cv(X[keep2], shifted[keep2], CLOCK_SEED, folds=5)[1].mean(), 3)\n    k = s[\"trials\"][s[\"trials\"].successful & s[\"trials\"].center_out & s[\"trials\"].max_speed.notna()]\n    row[\"onset before go cue (fraction)\"] = round(float((k.reaction_time < 0).mean()), 3)\n    row[\"median reaction time (ms)\"] = round(1000 * k.reaction_time.median())\n    row[\"hand at max speed, median along target (mm)\"] = round(float(np.median(\n        (k.x_at_max * k.tx + k.y_at_max * k.ty) / np.hypot(k.tx, k.ty))))\n    rows.append(row)\nclock = pd.DataFrame(rows)\nprint(\"5-fold SVM accuracy for the target from PMd counts, by window, and hand timing:\")\nprint(clock.to_string(index=False))\n\n# %% [markdown]\n# In every session the target cannot be decoded before target onset (accuracy at chance), can be\n# 100 to 300 ms after it, and best in the 200 ms before the go cue; with each trial given the\n# previous trial's target, accuracy falls to chance. The spike times therefore share the clock of\n# the trial table, to the resolution of these windows. Movement onset follows the go cue in nearly\n# every trial, with median reaction times of about 300 to 380 ms, so the hand shares it too, and\n# the hand at maximum speed lies along the target direction, about halfway to the target.\n\n# %% tags=sanity\nrows = []\nfor m in \"JR\":\n    ss = [s for s in sessions if s[\"monkey\"] == m]\n    rates = np.array([s[\"units\"].rate.values for s in ss])\n    counts = [len(s[\"trials\"]) for s in ss]\n    c = np.corrcoef(rates)\n    np.fill_diagonal(c, np.nan)\n    print(f\"{m}: trials per session {counts}; hand samples {[s['n_hand_samples'] for s in ss]}\")\n    print(f\"   highest correlation between sessions of the 192 channel rates: {np.nanmax(c):.3f}; \"\n          f\"identical trial counts: {len(set(counts)) < len(counts)}\")\n    first = [tuple(np.round(s[\"trials\"][[\"go_cue_time\", \"tx\", \"ty\"]].dropna().iloc[:5].values.ravel(), 3)) for s in ss]\n    print(\"   identical first five trials in two sessions:\", len(set(first)) < len(first))\n\n# %% [markdown]\n# No two sessions share trial or sample counts, their first trials, or their channel rates, so no\n# recording was deposited twice. The analysis combines sessions of a monkey and treats each\n# channel (electrode) as the same across sessions, as the paper does; this is an assumption the\n# data cannot test, since threshold crossings carry no identity. Results that rest on it are also\n# given per session where cheap.\n\n# %% tags=sanity\nfor m in \"JR\":\n    d = pd.concat([s[\"trials\"] for s in sessions if s[\"monkey\"] == m])\n    k = d[d.successful & d.center_out]\n    print(f\"{m}: successful center-out trials {len(k)}; with a hand glitch (|position| > \"\n          f\"{premotor.HAND_LIMIT_MM:.0f} mm) {int(k.glitch.sum())}; without kinematics {int(k.max_speed.isna().sum())}\")\n    print(f\"   max speed (mm/s) range {k.max_speed.min():.0f} to {k.max_speed.max():.0f}, median {k.max_speed.median():.0f}; \"\n          f\"reaction time (ms) 5th to 95th percentile {1000 * k.reaction_time.quantile(0.05):.0f} to \"\n          f\"{1000 * k.reaction_time.quantile(0.95):.0f}\")\n    a = d[d.analysed]\n    print(f\"   analysed trials {len(a)} in {a.groupby(['config', 'tx', 'ty']).ngroups} conditions; \"\n          f\"trials per condition {a.groupby(['config', 'tx', 'ty']).size().min()} to {a.groupby(['config', 'tx', 'ty']).size().max()}\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/scr/cells_a.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Now a runner that executes the cells against the cached sessions, so I can iterate without re-streaming.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/runcells.py <<'EOF'
+cat > dev.py <<'EOF'
+"""Run selected cells of the percent script with the pickled sessions."""
 import sys, re, pickle, time
-sys.path.insert(0,'entries/000121-even-chen-2019')
-import matplotlib; matplotlib.use('Agg')
-import premotor
-premotor.load_all = lambda: pickle.load(open('/tmp/claude-1001/scr/sessions.pkl','rb'))
-def cells(path):
-    src=open(path).read()
-    parts=re.split(r'^# %%(.*)$', src, flags=re.M)
-    out=[]
-    for i in range(1,len(parts),2):
-        out.append((parts[i].strip(), parts[i+1].strip('\n')))
-    return out
+src=open(sys.argv[1]).read()
+blocks=re.split(r'^# %%', src, flags=re.M)[1:]
 g={}
-state_file = '/tmp/claude-1001/scr/state.pkl'
-files=sys.argv[1:]
-for f in files:
-    for hdr, body in cells(f):
-        if hdr.startswith('[markdown]'): continue
-        t0=time.time()
-        exec(compile(body, f, 'exec'), g)
-        print(f'--- cell done in {time.time()-t0:.1f}s', flush=True)
+sys.path.insert(0,'entries/even-chen-2019')
+upto = sys.argv[2] if len(sys.argv)>2 else None
+for b in blocks:
+    head,_,body=b.partition('\n')
+    if '[markdown]' in head: continue
+    body=body.replace('ec.load_all()','pickle.load(open("/tmp/claude-1001/S.pkl","rb"))')
+    t=time.time()
+    exec(compile('import pickle\n'+body,'cell','exec'), g)
+    print(f'--- [{head.strip()}] {time.time()-t:.1f}s', flush=True)
 EOF
-cd $TMPDIR/scr && $TMPDIR/explore/bin/python runcells.py cells_a.py 2>&1 | tail -150
+echo $TMPDIR
 ```
 
 ```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/scr/runcells.py", line 3, in <module>
-    import matplotlib; matplotlib.use('Agg')
-    ^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'matplotlib'
+/tmp/claude-1001
 Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv pip install -q -p explore/bin/python matplotlib && cd scr && $TMPDIR/explore/bin/python runcells.py cells_a.py 2>&1 | tail -150
-```
-
-```
-loaded 12 sessions from dandiset 000121 version 0.220124.2156 in 0 s
---- cell done in 1.0s
-Versions: ['draft', '0.210815.0703', '0.220124.2156']
-  draft: 0 assets, 0.0 GB
-  0.210815.0703: 12 assets, 39.5 GB
-  0.220124.2156: 12 assets, 39.5 GB
-Published versions hold the same files (path, blob, size): True
-assetsSummary of the pinned version: numberOfFiles 15 ; numberOfBytes 187.5 GB ; numberOfSubjects 2
-Description: Extracellular physiology data of monkeys implanted with 96 channel Blackrock Utah arrays in the Motor cortex and Premotor cortex. Each file contains a sessions worth of data for one monkey (total 2) performing 1 of the four cursor movement task designs. The data contains hand, eye and cursor position data, LFP, sorted spikes and other task related trialized data.
---- cell done in 0.4s
-monkey       date  trials  successful  center_out  succ_center_out  succ_co_no_delay  delay_min_ms  delay_max_ms  off_layout  analysed task_id version_id  targets  hand_samples  hand_dt_ms  recorded_s  cursor_is_hand
-     J 2015-10-01    3426        3387        1709             1678               314           300           699           0      1364   [2.0]     [21.0]       24       3985838         1.0        3986           False
-     J 2015-10-02    4612        4580        2304             2275               428           300           700           0      1847   [2.0]     [21.0]       24       5469603         1.0        5470           False
-     J 2015-10-15    2654        2639        1327             1313               293           300           700           0      1020   [2.0]     [21.0]       24       3082570         1.0        3083           False
-     J 2016-01-27    4667        4571        2318             2253               443           300           700           0      1810   [2.0]     [21.0]       48       5878154         1.0        5878           False
-     J 2016-01-28    7020        6899        3499             3400               686           300         
-[... 117 more lines not kept]
-```
-
-**Agent**
-
-Two surprises: some J units have unsorted spike times (which would break `searchsorted` counting), and cursor and hand are not exactly equal. Inspecting both.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/scr/unsorted.py <<'EOF'
-import h5py, remfile, numpy as np, pandas as pd
-from dandi.dandiapi import DandiAPIClient
-with DandiAPIClient() as c:
-    ds=c.get_dandiset("000121","0.220124.2156")
-    assets=dict(sorted((a.path,a.get_content_url(follow_redirects=1, strip_query=True)) for a in ds.get_assets()))
-for path in ['sub-JenkinsC/sub-JenkinsC_ses-20151015T151424_behavior+ecephys.nwb','sub-Reggie/sub-Reggie_ses-20170124T094957_behavior+ecephys.nwb']:
-    f=h5py.File(remfile.File(assets[path]),'r')
-    idx=f['units/spike_times_index'][:].astype(int); st=f['units/spike_times'][:]
-    units=np.split(st, idx[:-1])
-    bad=[(i, int((np.diff(u)<0).sum()), float(np.diff(u).min())) for i,u in enumerate(units) if len(u) and np.any(np.diff(u)<0)]
-    print(path, 'unsorted units', len(bad), bad[:10])
-    if bad:
-        u=units[bad[0][0]]; j=np.flatnonzero(np.diff(u)<0)[:5]
-        for k in j: print('  ', u[k-2:k+3])
-    ht=f['processing/behavior/Position/Hand/timestamps'][:]
-    print('hand ts sorted', np.all(np.diff(ht)>0), 'n nonpositive', (np.diff(ht)<=0).sum(), 'min diff', np.diff(ht).min())
-    h=f['processing/behavior/Position/Hand/data'][:, :2]; c=f['processing/behavior/Position/Cursor/data'][:]
-    d=np.abs(h-c); print('cursor-hand: frac equal', (d.max(1)==0).mean(), 'median abs diff', np.median(d), 'p99', np.quantile(d,0.99))
-    tr=f['intervals/trials']; s=tr['start_time'][:]; e=tr['stop_time'][:]
-    print('trials overlapping next', (s[1:]<e[:-1]).sum(), 'min gap', (s[1:]-e[:-1]).min())
-EOF
-cd $TMPDIR/scr && $TMPDIR/explore/bin/python unsorted.py
-```
-
-```
-sub-JenkinsC/sub-JenkinsC_ses-20151015T151424_behavior+ecephys.nwb unsorted units 1 [(1, 1, -3663.515)]
-   [3.663564e+03 3.663565e+03 3.663569e+03 5.400000e-02 5.700000e-02]
-hand ts sorted True n nonpositive 0 min diff 0.0009999999997489795
-cursor-hand: frac equal 0.0365471019311808 median abs diff 5.115699530655604e-15 p99 1.7399999999999913
-trials overlapping next 0 min gap 0.21999999999934516
-sub-Reggie/sub-Reggie_ses-20170124T094957_behavior+ecephys.nwb unsorted units 0 []
-hand ts sorted True n nonpositive 0 min diff 0.0009999999992942321
-cursor-hand: frac equal 0.15245973958074746 median abs diff 3.552713678800501e-15 p99 1.3500000000000014
-trials overlapping next 0 min gap 0.039999999999054126
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000121-even-chen-2019 && python - <<'EOF'
-p='premotor.py'; s=open(p).read()
-s=s.replace('''            "cursor_equals_hand": bool(np.array_equal(
-                f["processing/behavior/Position/Cursor/data"][:200000], hxy[:200000])),''','''            "cursor_minus_hand_mm": np.quantile(np.abs(
-                f["processing/behavior/Position/Cursor/data"][:] - hxy).max(axis=1), [0.5, 0.99, 1]),''')
-s=s.replace('''    units = np.split(spikes, index[:-1])
-    del spikes
-''','''    units = np.split(spikes, index[:-1])
-    del spikes
-    decreases = [int(np.sum(np.diff(u) < 0)) for u in units]
-    units = [np.sort(u) if d else u for u, d in zip(units, decreases)]  # counting needs order
-''')
-s=s.replace('''        "sorted": [bool(np.all(np.diff(u) >= 0)) for u in units],''','''        "time_decreases": decreases,''')
-open(p,'w').write(s)
-EOF
-grep -n "decreases\|cursor_minus" premotor.py; cd $TMPDIR/scr && /usr/bin/time -f "%e s %M KB" $TMPDIR/explore/bin/python loadtest.py 2>&1 | tail -3
-```
-
-```
-178:            "cursor_minus_hand_mm": np.quantile(np.abs(
-192:    decreases = [int(np.sum(np.diff(u) < 0)) for u in units]
-193:    units = [np.sort(u) if d else u for u, d in zip(units, decreases)]  # counting needs order
-203:        "time_decreases": decreases,
-R 2017-01-24 ring ring analysed 1606 kin nan 0 glitch 0 RT med 379 maxspeed med 499 (1606, 96, 45) 9
-R 2017-01-25 ring ring analysed 1978 kin nan 0 glitch 0 RT med 369 maxspeed med 506 (1978, 96, 45) 10
-197.97 s 3402448 KB
-Shell cwd was reset to
-```
-
-**Agent**
-
-Updating the data-check cells for these changes.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_a.py'; s=open(p).read()
-s=s.replace('''        "recorded_s": round(s["recorded_s"]), "cursor_is_hand": s["meta"]["cursor_equals_hand"]})''','''        "recorded_s": round(s["recorded_s"]),
-        "cursor_minus_hand_mm_p50_p99_max": tuple(np.round(s["meta"]["cursor_minus_hand_mm"], 2))})''')
-s=s.replace('''        "all_sorted": bool(u.sorted.all())})''','''        "units_with_time_decreasing": [int(i) for i in np.flatnonzero(u.time_decreases)],
-        "unit0_span_s": (round(u["first"][0], 1), round(u["last"][0], 1)),
-        "unit1_n_spikes_vs_median": (int(u.n_spikes[1]), int(u.n_spikes.median()))})''')
-s=s.replace('''# order of a dictionary of groups, not from the recording. The next cell asks which array carries
-# the delay-period target signal. Spike times are sorted in every unit.''','''# order of a dictionary of groups, not from the recording. The next cell asks which array carries
-# the delay-period target signal.
-#
-# In every J file unit 1's spike times decrease once, from the end of the session back to its
-# start, unit 1 holds about three times the median number of spikes, and unit 0 stops long before
-# the session ends: the boundary between units 0 and 1 in `spike_times_index` is misplaced, and
-# unit 1 holds the rest of unit 0's train followed by its own. Both are on the array of units 0 to
-# 95, not the one used here as PMd. The loader sorts any unsorted train before counting.''')
-s=s.replace('''    a = d[d.analysed]
-    print(f"   analysed trials {len(a)} in {a.groupby(['config', 'tx', 'ty']).ngroups} conditions; "
-          f"trials per condition {a.groupby(['config', 'tx', 'ty']).size().min()} to {a.groupby(['config', 'tx', 'ty']).size().max()}")''','''    a, _ = premotor.monkey_table(sessions, m)
-    size = a.groupby("condition").size()
-    print(f"   analysed trials {len(a)} in {len(size)} conditions; trials per condition {size.min()} to {size.max()}")''')
-s=s.replace('''# Cursor equals hand in every session.''','''# Cursor equals hand to within 1.4 to 1.8 mm in 99% of samples.''')
-open(p,'w').write(s)
-EOF
-$TMPDIR/explore/bin/python runcells.py cells_a.py 2>&1 | grep -v "^---" | sed -n '1,4p;/monkey       date units/,/Electrode groups/p;/^J: succ/,$p'
-```
-
-```
-loaded 12 sessions from dandiset 000121 version 0.220124.2156 in 0 s
-Versions: ['draft', '0.210815.0703', '0.220124.2156']
-  draft: 0 assets, 0.0 GB
-  0.210815.0703: 12 assets, 39.5 GB
-monkey       date units_0_95_label units_0_95_electrode_rows units_96_191_label units_96_191_electrode_rows                                                                                                                                 lfp  live_0_95  live_96_191  rate_0_95  rate_96_191  short_span_96_191 units_with_time_decreasing  unit0_span_s unit1_n_spikes_vs_median
-     J 2015-10-01                2                  0-95 (1)                  1                  96-191 (2)                                      {'M1_1': (0, 95), 'M1_2': (0, 95), 'PMd_1': (96, 191), 'PMd_2': (96, 191), 'PMd_3': (96, 191)}         96           96       16.8         12.0                  0                        [1] (0.0, 1323.0)          (173016, 55736)
-     J 2015-10-02                2                  0-95 (1)                  1                  96-191 (2)                                      {'M1_1': (0, 95), 'M1_2': (0, 95), 'PMd_1': (96, 191), 'PMd_2': (96, 191), 'PMd_3': (96, 191)}         96           96       14.5          4.1                  0                        [1] (0.1, 1543.9)          (238073, 44293)
-     J 2015-10-15                2                  0-95 (1)                  1                  96-191 (2)                                                          {'M1_1': (0, 95), 'M1_2': (0, 95), 'PMd_1': (96, 191), 'PMd_2': (96, 191)}         96           96       16.4         10.1                  0                        [1] (0.1, 1422.8)          (148937, 41504)
-     J 2016-01-27                2                  0-95 (1)                  1                  96-191 (2)                                      {'M1_1': (0, 95), 'M1_2': (0, 95), 'PMd_1': (96, 191), 'PMd_2': (96, 191), 'PMd_3': (96, 191)}         96           96       13.6          8.6                  0                 
-[... 17 more lines not kept]
-```
-
-**Agent**
-
-R has exactly the paper's 132 conditions. Now the claim sections.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/scr/cells_b.py",
- "content": "# %% [markdown]\n# ## session-configurations\n#\n# > The sessions are those the Methods list for each target configuration; for monkey R, ring on\n# > 2017-01-24 and 25, horizontal on 2017-01-17 and 18, vertical on 2017-01-15 and 16, and 3-rings\n# > on 2017-01-19; for J, ring, vertical and 3-rings on the dates listed.\n\n# %% tags=claim:session-configurations\nrows = []\nfor s in sessions:\n    t = s[\"trials\"]\n    co = t[t.center_out & t.successful]\n    off = co[~co.in_layout]\n    rows.append({\"monkey\": s[\"monkey\"], \"date\": s[\"date\"], \"configuration in the file\": s[\"config\"],\n                 \"Methods\": s[\"methods_config\"], \"match\": s[\"config\"] == s[\"methods_config\"],\n                 \"radii (mm)\": sorted(np.unique(np.round(np.hypot(co.tx, co.ty))).astype(int).tolist()),\n                 \"targets\": co[[\"tx\", \"ty\"]].round(1).drop_duplicates().shape[0],\n                 \"trials off the layout\": len(off),\n                 \"their targets\": sorted(set(zip(off.tx.round(1), off.ty.round(1))))})\nconfigs = pd.DataFrame(rows)\nprint(configs.to_string(index=False))\nprint(\"\\nSessions matching the Methods:\", int(configs.match.sum()), \"of\", len(configs))\nswapped = configs[~configs.match]\nprint(\"Mismatches that are horizontal and vertical exchanged:\",\n      int((swapped[\"configuration in the file\"].isin([\"horizontal\", \"vertical\"])\n           & swapped.Methods.isin([\"horizontal\", \"vertical\"])).sum()), \"of\", len(swapped))\nfor m in \"JR\":\n    listed = sorted(premotor.METHODS_CONFIG[m])\n    present = sorted(s[\"date\"] for s in sessions if s[\"monkey\"] == m)\n    print(f\"\\n{m}: the Methods list {len(listed)} sessions, the dandiset holds {len(present)}; missing:\",\n          [d for d in listed if d not in present])\n\n# %% [markdown]\n# ## r-trial-counts\n#\n# > Monkey R performed 3577 ring trials over two sessions, 3699 horizontal over two, 4040 vertical\n# > over two, and 912 3-rings trials in one session.\n\n# %% tags=claim:r-trial-counts\nR_EXPECTED = {\"ring\": 3577, \"horizontal\": 3699, \"vertical\": 4040, \"3-rings\": 912}\nrows = []\nfor s in sessions:\n    if s[\"monkey\"] != \"R\":\n        continue\n    t = s[\"trials\"]\n    co = t[t.center_out]\n    rows.append({\"date\": s[\"date\"], \"Methods\": s[\"methods_config\"], \"file\": s[\"config\"],\n                 \"(a) successful, delayed\": int((co.successful & (co.delay >= premotor.MIN_DELAY_S)).sum()),\n                 \"(b) delayed, any outcome\": int((co.delay >= premotor.MIN_DELAY_S).sum()),\n                 \"(c) successful, with no-delay\": int(co.successful.sum()),\n                 \"(a) in the layout only\": int((co.successful & (co.delay >= premotor.MIN_DELAY_S) & co.in_layout).sum())})\ncounts = pd.DataFrame(rows)\nprint(counts.to_string(index=False))\nreadings = [\"(a) successful, delayed\", \"(b) delayed, any outcome\", \"(c) successful, with no-delay\",\n            \"(a) in the layout only\"]\nfor grouping in (\"Methods\", \"file\"):\n    g = counts.groupby(grouping)[readings].sum().reindex(list(R_EXPECTED))\n    g[\"paper\"] = pd.Series(R_EXPECTED)\n    print(f\"\\nGrouped by the configuration of the {grouping}:\")\n    print(g.to_string())\n    for r in readings:\n        ok = (g[r] - g.paper).abs() <= 0.1 * g.paper\n        print(f\"   {r}: within 10% for {int(ok.sum())} of 4 ({', '.join(g.index[ok])})\")\n\n# %% [markdown]\n# ## delays-and-times\n#\n# > Delays were uniform from 300 to 700 ms for J and 400 to 900 ms for R, 10% of trials had no\n# > delay; average reaction time was 346 ms (J) and 311 ms (R), average reach time 582 ms (J) and\n# > 482 ms (R), and reaction time was negatively correlated with delay (p < 1e-4 for both).\n\n# %% tags=claim:delays-and-times\nfor m in \"JR\":\n    d = pd.concat([s[\"trials\"].assign(date=s[\"date\"]) for s in sessions if s[\"monkey\"] == m])\n    k = d[d.successful & d.center_out]\n    delayed = k[k.delay >= premotor.MIN_DELAY_S]\n    kk = delayed[delayed.max_speed.notna()]\n    rt = 1000 * kk.reaction_time\n    reach_a = 1000 * (kk.first_acquire - kk.onset)\n    reach_b = 1000 * (kk.first_acquire - kk.go_cue_time)\n    r, p = stats.pearsonr(kk.delay, kk.reaction_time)\n    print(f\"{m}: delays of delayed trials {1000 * delayed.delay.min():.0f} to {1000 * delayed.delay.max():.0f} ms; \"\n          f\"deciles {np.round(1000 * delayed.delay.quantile(np.linspace(0, 1, 11))).astype(int).tolist()}\")\n    print(f\"   no-delay fraction of successful center-out trials {np.mean(k.delay < premotor.MIN_DELAY_S):.3f} \"\n          f\"({int((k.delay < premotor.MIN_DELAY_S).sum())} of {len(k)})\")\n    print(f\"   reaction time mean {rt.mean():.0f} ms (median {rt.median():.0f}); reach time (a) acquisition - onset \"\n          f\"mean {reach_a.mean():.0f} ms (median {reach_a.median():.0f}); (b) acquisition - go cue mean \"\n          f\"{reach_b.mean():.0f} ms (median {reach_b.median():.0f}); trials {len(kk)}, without kinematics \"\n          f\"{int(delayed.max_speed.isna().sum())}, without acquisition {int(kk.first_acquire.isna().sum())}\")\n    print(f\"   reaction time against delay: r = {r:.3f}, p = {p:.1e}\")\n    rt_trim = kk[(kk.reaction_time > 0.1) & (kk.reaction_time < 0.8)]\n    r2, p2 = stats.pearsonr(rt_trim.delay, rt_trim.reaction_time)\n    print(f\"   variant, reaction times 100 to 800 ms only ({len(rt_trim)} trials): mean {1000 * rt_trim.reaction_time.mean():.0f} ms, \"\n          f\"r = {r2:.3f}, p = {p2:.1e}\")\n    for frac in (0.05, 0.2):\n        alt = kk.onset  # recomputing onset needs the hand data; shown for the main threshold only\n    per = kk.groupby(\"date\").apply(lambda x: pd.Series({\n        \"rt_mean\": 1000 * x.reaction_time.mean(), \"reach_a\": 1000 * (x.first_acquire - x.onset).mean(),\n        \"reach_b\": 1000 * (x.first_acquire - x.go_cue_time).mean(),\n        \"r_delay\": stats.pearsonr(x.delay, x.reaction_time)[0], \"p\": stats.pearsonr(x.delay, x.reaction_time)[1]}))\n    print(per.round(3).to_string())\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/scr/cells_b.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Adding onset times at 5% and 20% of peak speed to the loader so the notebook can show how the threshold changes reaction times.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000121-even-chen-2019 && python - <<'EOF'
-p='premotor.py'; s=open(p).read()
-s=s.replace('''        row = {"max_speed": np.nan, "x_at_max": np.nan, "y_at_max": np.nan, "onset": np.nan,
-               "glitch": bool(np.any(np.abs(xy) > HAND_LIMIT_MM))}''','''        row = {"max_speed": np.nan, "x_at_max": np.nan, "y_at_max": np.nan, "onset": np.nan,
-               "onset_05": np.nan, "onset_20": np.nan, "glitch": bool(np.any(np.abs(xy) > HAND_LIMIT_MM))}''')
-s=s.replace('''        below = np.flatnonzero(speed[:peak] < ONSET_FRACTION * speed[peak])
-        row.update(max_speed=speed[peak], x_at_max=smooth[peak, 0], y_at_max=smooth[peak, 1],
-                   onset=t[below[-1]] if len(below) else np.nan)''','''        row.update(max_speed=speed[peak], x_at_max=smooth[peak, 0], y_at_max=smooth[peak, 1])
-        for key, fraction in (("onset", ONSET_FRACTION), ("onset_05", 0.05), ("onset_20", 0.2)):
-            below = np.flatnonzero(speed[:peak] < fraction * speed[peak])
-            row[key] = t[below[-1]] if len(below) else np.nan''')
-open(p,'w').write(s)
-EOF
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_b.py'; s=open(p).read()
-s=s.replace('''    for frac in (0.05, 0.2):
-        alt = kk.onset  # recomputing onset needs the hand data; shown for the main threshold only
-''','''    for key, label in (("onset_05", "5%"), ("onset_20", "20%")):
-        v = kk[kk[key].notna()]
-        rv, pv = stats.pearsonr(v.delay, v[key] - v.go_cue_time)
-        print(f"   onset at {label} of peak speed: reaction time mean {1000 * (v[key] - v.go_cue_time).mean():.0f} ms, "
-              f"reach time (a) mean {1000 * (v.first_acquire - v[key]).mean():.0f} ms; r with delay {rv:.3f}, p = {pv:.1e}")
-''')
-open(p,'w').write(s)
-EOF
-/usr/bin/time -f "%e s %M KB" $TMPDIR/explore/bin/python loadtest.py 2>&1 | tail -2 && $TMPDIR/explore/bin/python runcells.py cells_b.py 2>&1 | grep -v "^---"
-```
-
-```
-R 2017-01-25 ring ring analysed 1978 kin nan 0 glitch 0 RT med 369 maxspeed med 506 (1978, 96, 45) 10
-195.92 s 3535424 KB
-Traceback (most recent call last):
-  File "/tmp/claude-1001/scr/runcells.py", line 20, in <module>
-    exec(compile(body, f, 'exec'), g)
-    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "cells_b.py", line 2, in <module>
-    # ## session-configurations
-NameError: name 'sessions' is not defined
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-import re
-s=open('cells_a.py').read()
-parts=re.split(r'^# %%.*$', s, flags=re.M)
-open('cells_setup.py','w').write('# %%\n'+parts[1])
-EOF
-$TMPDIR/explore/bin/python runcells.py cells_setup.py cells_b.py 2>&1 | grep -v "^---"
-```
-
-```
-loaded 12 sessions from dandiset 000121 version 0.220124.2156 in 0 s
-monkey       date configuration in the file    Methods  match                                          radii (mm)  targets  trials off the layout                                                                           their targets
-     J 2015-10-01                  vertical   vertical   True [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120]       24                      0                                                                                      []
-     J 2015-10-02                  vertical   vertical   True [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120]       24                      0                                                                                      []
-     J 2015-10-15                      ring       ring   True                                                [80]       24                      0                                                                                      []
-     J 2016-01-27                   3-rings    3-rings   True                                       [40, 80, 120]       48                      0                                                                                      []
-     J 2016-01-28                   3-rings    3-rings   True                                       [40, 80, 120]       48                      0                                                                                      []
-     R 2017-01-15                horizontal   vertical  False   [5, 16, 26, 37, 47, 57, 68, 78, 89, 99, 110, 120]       24                      0                                                                                      []
-     R 2017-01-16                horizontal   vertical  False   [5, 16, 26, 37, 47, 57, 68, 78, 89, 99, 110, 120]       24                      0                                                                                      []
-     R 2017-01-17                  vertical horizontal  Fal
-[... 74 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_b.py'; s=open(p).read()
-s=s.replace('''    kk = delayed[delayed.max_speed.notna()]''','''    kk = delayed[delayed.max_speed.notna() & delayed.onset.notna()]''')
-s=s.replace('''f"{int(delayed.max_speed.isna().sum())}, without acquisition {int(kk.first_acquire.isna().sum())}")''','''f"{int(delayed.max_speed.isna().sum())}, without an onset {int((delayed.max_speed.notna() & delayed.onset.isna()).sum())}, "
-          f"without acquisition {int(kk.first_acquire.isna().sum())}")''')
-open(p,'w').write(s)
-EOF
-$TMPDIR/explore/bin/python runcells.py cells_setup.py cells_b.py 2>&1 | sed -n '/^J: delays/,$p'
-```
-
-```
-J: delays of delayed trials 300 to 700 ms; deciles [300, 338, 379, 420, 459, 500, 539, 581, 620, 660, 700]
-   no-delay fraction of successful center-out trials 0.198 (2164 of 10919)
-   reaction time mean 332 ms (median 329); reach time (a) acquisition - onset mean 255 ms (median 239); (b) acquisition - go cue mean 587 ms (median 575); trials 8700, without kinematics 54, without an onset 1, without acquisition 0
-   reaction time against delay: r = -0.013, p = 2.1e-01
-   variant, reaction times 100 to 800 ms only (8512 trials): mean 341 ms, r = -0.017, p = 1.2e-01
-   onset at 5% of peak speed: reaction time mean 303 ms, reach time (a) mean 286 ms; r with delay -0.034, p = 1.5e-03
-   onset at 20% of peak speed: reaction time mean 362 ms, reach time (a) mean 225 ms; r with delay -0.002, p = 8.5e-01
-            rt_mean  reach_a  reach_b  r_delay      p
-date                                                 
-2015-10-01  350.334  245.652  595.986    0.010  0.709
-2015-10-02  331.393  241.057  572.451   -0.031  0.182
-2015-10-15  337.130  270.941  608.071    0.003  0.932
-2016-01-27  354.318  277.111  631.428   -0.070  0.003
-2016-01-28  308.123  247.618  555.741    0.025  0.187
-R: delays of delayed trials 400 to 1000 ms; deciles [400, 454, 508, 564, 618, 677, 736, 795, 859, 924, 1000]
-   no-delay fraction of successful center-out trials 0.002 (26 of 12948)
-   reaction time mean 305 ms (median 361); reach time (a) acquisition - onset mean 181 ms (median 169); (b) acquisition - go cue mean 486 ms (median 519); trials 12906, without kinematics 0, without an onset 16, without acquisition 0
-   reaction time against delay: r = -0.264, p = 1.8e-205
-   variant, reaction times 100 to 800 ms only (11246 trials): mean 362 ms, r = -0.337, p = 1.2e-297
-   onset at 5% of peak speed: reaction time mean 272 ms, reach time (a) mean 221 ms; r with delay -0.252, p = 1.7e-184
-[... 12 more lines not kept]
-```
-
-**Agent**
-
-Now the neural claims (channels, PCA, spatial plane, time course, single-trial structure).
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/scr/cells_c.py",
- "content": "# %% [markdown]\n# ## channels-task-correlated\n#\n# > Of the 96 PMd electrodes, 74 for J and 80 for R had activity significantly correlated with the\n# > x and y location of the target (p < .05, Bonferroni over 96).\n\n# %% tags=claim:channels-task-correlated\ndef significant_channels(t, X):\n    Z = np.c_[np.ones(len(t)), t.tx, t.ty]\n    p = np.ones(X.shape[1])\n    for ch in range(X.shape[1]):\n        if X[:, ch].std() == 0:\n            continue\n        beta = np.linalg.lstsq(Z, X[:, ch], rcond=None)[0]\n        rss = ((X[:, ch] - Z @ beta) ** 2).sum()\n        tss = ((X[:, ch] - X[:, ch].mean()) ** 2).sum()\n        p[ch] = stats.f.sf(((tss - rss) / 2) / (rss / (len(X) - 3)), 2, len(X) - 3)\n    return p\n\n\ndata = {m: premotor.monkey_table(sessions, m) for m in \"JR\"}\nfor m in \"JR\":\n    t, X = data[m]\n    p = significant_channels(t, X)\n    print(f\"{m}: {int((p < 0.05 / 96).sum())} of 96 channels significant (p < 0.05/96), \"\n          f\"{int((p < 0.05).sum())} at p < 0.05 uncorrected; live channels {int((X.std(axis=0) > 0).sum())}; trials {len(t)}\")\n    tl, Xl = premotor.monkey_table(sessions, m, units=premotor.FILE_PMD_UNITS)\n    print(f\"   variant, units the file labels PMd (0-95): {int((significant_channels(tl, Xl) < 0.05 / 96).sum())} of 96\")\n    for d in sorted(t.date.unique()):\n        sel = (t.date == d).values\n        print(f\"   {d}: {int((significant_channels(t[sel], X[sel]) < 0.05 / 96).sum())} of 96\")\n\n# %% [markdown]\n# ## pca-variance\n#\n# > The top six PCs of the condition-averaged delay activity explain cumulatively 58, 82, 88, 92,\n# > 94 and 95% of the variance for J (120 conditions) and 81, 89, 92, 94, 95 and 96% for R (132\n# > conditions).\n\n# %% tags=claim:pca-variance\nPAPER_CUM = {\"J\": [58, 82, 88, 92, 94, 95], \"R\": [81, 89, 92, 94, 95, 96]}\nplanes = {}\nfor m in \"JR\":\n    t, X = data[m]\n    planes[m] = premotor.fit_plane(t, X, premotor.N_PCS[m])\n    cum = 100 * np.cumsum(planes[m][\"explained\"])[:6]\n    within = np.abs(cum - PAPER_CUM[m]) <= 0.1 * np.array(PAPER_CUM[m])\n    print(f\"{m}: {len(planes[m]['conditions'])} conditions; cumulative variance of PCs 1 to 6 (%): {np.round(cum, 1).tolist()}\")\n    print(f\"   paper: {PAPER_CUM[m]}; within 10%: {within.tolist()}\")\n    variants = {\n        \"day mean over the analysed delay windows\": premotor.monkey_table(sessions, m, day_mean=\"trials\"),\n        \"units the file labels PMd\": premotor.monkey_table(sessions, m, units=premotor.FILE_PMD_UNITS),\n        \"no day-mean subtraction\": (t, X + np.concatenate(\n            [s[\"units\"].rate.values[premotor.PMD_UNITS][None, :].repeat((s[\"trials\"].analysed).sum(), 0)\n             for s in sessions if s[\"monkey\"] == m])),\n    }\n    for name, (tv, Xv) in variants.items():\n        pv = premotor.fit_plane(tv, Xv, premotor.N_PCS[m])\n        print(f\"   variant, {name}: {np.round(100 * np.cumsum(pv['explained'])[:6], 1).tolist()}\")\n    if m == \"J\":\n        for keep in ([\"ring\", \"vertical\", \"3-rings\"],):\n            pass\n    per_config = {c: 100 * premotor.fit_plane(t[t.config == c], X[(t.config == c).values], 1)[\"explained\"][:3].cumsum()\n                  for c in sorted(t.config.unique())}\n    print(\"   PCA within each configuration alone, cumulative PCs 1 to 3:\",\n          {c: np.round(v, 1).tolist() for c, v in per_config.items()})\n\n# %% [markdown]\n# ## spatial-plane-variance\n#\n# > The spatial plane captures a large part of the variance of the condition-averaged activity for\n# > the ring, horizontal, vertical and 3-rings tasks; 66.8, 64.4, 47.7 and 68.2% for J and 33.7,\n# > 30.7, 31.0 and 30.1% for R (p < 1e-4).\n\n# %% tags=claim:spatial-plane-variance\nPAPER_PLANE = {\"J\": {\"ring\": 66.8, \"horizontal\": 64.4, \"vertical\": 47.7, \"3-rings\": 68.2},\n               \"R\": {\"ring\": 33.7, \"horizontal\": 30.7, \"vertical\": 31.0, \"3-rings\": 30.1}}\nPLANE_SEED = 3\n\n\ndef plane_shares(t, X, plane, task_column):\n    \"\"\"Per task, share of the variance of its condition means in the plane: (a) of all channels,\n    (b) of the top PCs.\"\"\"\n    Q = premotor.plane_basis(plane)\n    out = {}\n    for task in sorted(t[task_column].unique()):\n        sel = (t[task_column] == task).values\n        M = pd.DataFrame(X[sel]).groupby(t.condition.values[sel]).mean().values\n        Mc = M - M.mean(axis=0)\n        inside = ((Mc @ Q) ** 2).sum()\n        out[task] = {\"a\": 100 * inside / (Mc ** 2).sum(), \"b\": 100 * inside / ((Mc @ plane[\"A\"].T) ** 2).sum()}\n    return out\n\n\ndef refit_with_targets(t, X, plane, tx, ty):\n    \"\"\"The plane refit from the same PCs to other target positions.\"\"\"\n    S = (X - plane[\"mu\"]) @ plane[\"A\"].T\n    ones = np.ones((len(S), 1))\n    bx = np.linalg.lstsq(np.hstack([ones, S]), tx, rcond=None)[0]\n    k = S.shape[1]\n    null = np.eye(k) - np.outer(bx[1:], bx[1:]) / (bx[1:] @ bx[1:])\n    by = np.linalg.lstsq(np.hstack([ones, S @ null]), ty, rcond=None)[0]\n    return {**plane, \"wx\": plane[\"A\"].T @ bx[1:], \"wy\": plane[\"A\"].T @ (null @ by[1:])}\n\n\nplane_results = {}\nfor m in \"JR\":\n    t, X = data[m]\n    rng = np.random.default_rng(PLANE_SEED)\n    for task_column in (\"methods_config\", \"config\"):\n        shares = plane_shares(t, X, planes[m], task_column)\n        rows = []\n        cond = t.groupby(\"condition\")[[\"tx\", \"ty\"]].first()\n        null = {task: [] for task in shares}\n        for _ in range(1000):\n            perm = cond.sample(frac=1, random_state=rng.integers(1 << 31)).values\n            mapping = dict(zip(cond.index, perm))\n            txy = np.array([mapping[c] for c in t.condition])\n            shuffled = refit_with_targets(t, X, planes[m], txy[:, 0], txy[:, 1])\n            for task, v in plane_shares(t, X, shuffled, task_column).items():\n                null[task].append(v[\"a\"])\n        for task, v in shares.items():\n            nul = np.array(null[task])\n            rows.append({\"task\": task, \"(a) of all channels %\": round(v[\"a\"], 1), \"(b) of top PCs %\": round(v[\"b\"], 1),\n                         \"paper %\": PAPER_PLANE[m].get(task), \"shuffle null (a) median %\": round(np.median(nul), 1),\n                         \"shuffle null (a) 99th pct %\": round(np.quantile(nul, 0.99), 1),\n                         \"p\": (1 + np.sum(nul >= v[\"a\"])) / (1 + len(nul))})\n        res = pd.DataFrame(rows)\n        plane_results[(m, task_column)] = res\n        print(f\"{m}, tasks by the {'Methods dates' if task_column == 'methods_config' else 'file geometry'}:\")\n        print(res.to_string(index=False))\n    pv = premotor.fit_plane(*premotor.monkey_table(sessions, m, day_mean=\"trials\"), premotor.N_PCS[m])\n    tv, Xv = premotor.monkey_table(sessions, m, day_mean=\"trials\")\n    print(\"   variant, day mean over the analysed delay windows, (a):\",\n          {k: round(v[\"a\"], 1) for k, v in plane_shares(tv, Xv, pv, \"methods_config\").items()})\n\n# %% [markdown]\n# ## plane-timecourse\n#\n# > After target onset the neural state in the spatial plane starts at the center, diverges after\n# > 50 ms (R 75 ms) and converges to the steady delay state after 300 ms (R 400 ms).\n\n# %% tags=claim:plane-timecourse\ncenters = premotor.TC_START_S + premotor.BIN_S * (np.arange(45) + 0.5)\nbin_end = centers + premotor.BIN_S / 2\ntimecourse = {}\nfor m in \"JR\":\n    t, X = data[m]\n    plane = planes[m]\n    coords, valid = [], []\n    for s in sessions:\n        if s[\"monkey\"] != m:\n            continue\n        a = s[\"trials\"][s[\"trials\"].analysed]\n        rates = s[\"tc_counts\"] / premotor.BIN_S - s[\"units\"].rate.values[premotor.PMD_UNITS][None, :, None]\n        kernel = np.ones(3) / 3\n        rates = np.apply_along_axis(lambda v: np.convolve(v, kernel, mode=\"same\"), 2, rates)\n        xy = premotor.plane_coords(plane, np.transpose(rates, (0, 2, 1)))  # trials x bins x 2\n        coords.append(xy)\n        # a bin is used while the go cue comes after it, including the bin the smoothing reaches\n        valid.append(a.delay.values[:, None] >= bin_end[None, :] + premotor.BIN_S)\n    coords, valid = np.concatenate(coords), np.concatenate(valid)\n    conv = pd.DataFrame(premotor.plane_coords(plane, X)).groupby(t.condition.values).mean()\n    d = np.full(len(centers), np.nan)\n    n_cond = np.zeros(len(centers), int)\n    for b in range(len(centers)):\n        per = []\n        for c, idx in t.groupby(\"condition\").indices.items():\n            ok = idx[valid[idx, b]]\n            if len(ok) >= 5:\n                per.append(np.linalg.norm(coords[ok, b].mean(axis=0) - conv.loc[c].values))\n        if per:\n            d[b], n_cond[b] = np.mean(per), len(per)\n    d0 = np.nanmean(d[(centers > -0.1) & (centers < 0)])\n    after = centers > 0\n    dmin = np.nanmin(d[after])\n    D = (d - dmin) / (d0 - dmin)\n    diverge = centers[after][np.argmax(D[after] < 0.9)]\n    converge = centers[after][np.argmax(D[after] < 0.1)]\n    timecourse[m] = (d, D, n_cond)\n    print(f\"{m}: d0 {d0:.1f} mm, dmin {dmin:.1f} mm; divergence (D < 0.9) at {1000 * diverge:.0f} ms, \"\n          f\"convergence (D < 0.1) at {1000 * converge:.0f} ms after target onset\")\n    for lo, hi in ((0.8, 0.1), (0.95, 0.2), (0.9, 0.05)):\n        print(f\"   thresholds {lo} and {hi}: {1000 * centers[after][np.argmax(D[after] < lo)]:.0f} and \"\n              f\"{1000 * centers[after][np.argmax(D[after] < hi)]:.0f} ms\")\n    print(\"   D(t) every 40 ms from -90 ms:\", {int(round(1000 * c)): round(v, 2) for c, v in zip(centers[5::2], D[5::2])})\n    print(f\"   conditions with at least 5 trials per bin: {n_cond.min()} to {n_cond.max()}\")\n    origin = coords[:, centers < 0][valid[:, centers < 0]]\n    print(f\"   state before target onset, mean over trials (mm): x {origin[:, 0].mean():.1f}, y {origin[:, 1].mean():.1f}\")\n\nfig, ax = plt.subplots(1, 2, figsize=(9, 3))\nfor i, m in enumerate(\"JR\"):\n    ax[i].plot(1000 * centers, timecourse[m][0], color=\"tab:blue\")\n    ax[i].axvline(0, color=\"grey\", lw=0.5)\n    ax[i].set(title=f\"monkey {m}\", xlabel=\"time from target onset (ms)\", ylabel=\"distance from delay state (mm)\")\nplt.tight_layout()\nplt.show()\nprint(\"Plotted ranges (mm):\", {m: (round(np.nanmin(timecourse[m][0]), 1), round(np.nanmax(timecourse[m][0]), 1)) for m in \"JR\"})\n\n# %% [markdown]\n# ## onoff-predicts-kinematics\n#\n# > On single trials, on-axis and off-axis deviations of the neural state in the spatial plane are\n# > positively correlated with the on-axis and off-axis deviations of the hand position at maximum\n# > speed (on-axis p = 1e-3 J, 4e-3 R; off-axis p = 4e-4 J, 2e-4 R).\n\n# %% tags=claim:onoff-predicts-kinematics\ndevs = {}\nfor m in \"JR\":\n    t, X = data[m]\n    P = premotor.plane_coords(planes[m], X)\n    ok = t.max_speed.notna().values\n    tt = t[ok].reset_index(drop=True)\n    nd = premotor.deviations(P[ok], tt.condition.values)\n    kd = premotor.deviations(tt[[\"x_at_max\", \"y_at_max\"]].values, tt.condition.values)\n    n_on, n_off = premotor.on_off(nd, tt.tx.values, tt.ty.values)\n    k_on, k_off = premotor.on_off(kd, tt.tx.values, tt.ty.values)\n    devs[m] = (tt, P[ok], n_on, n_off)\n    print(f\"{m}: {len(tt)} trials ({int((~ok).sum())} without kinematics)\")\n    for name, sel in ((\"(a) all tasks\", np.ones(len(tt), bool)), (\"(b) 3-rings\", (tt.config == \"3-rings\").values)):\n        r1, p1 = stats.pearsonr(n_on[sel], k_on[sel])\n        r2, p2 = stats.pearsonr(n_off[sel], k_off[sel])\n        print(f\"   {name}: on-axis r = {r1:.3f}, p = {p1:.1e}; off-axis r = {r2:.3f}, p = {p2:.1e} (n = {sel.sum()})\")\n    for d in sorted(tt.date.unique()):\n        sel = (tt.date == d).values\n        r1, p1 = stats.pearsonr(n_on[sel], k_on[sel])\n        r2, p2 = stats.pearsonr(n_off[sel], k_off[sel])\n        print(f\"   {d}: on r = {r1:.3f} (p = {p1:.1e}), off r = {r2:.3f} (p = {p2:.1e})\")\n    rs1, ps1 = stats.spearmanr(n_on, k_on)\n    rs2, ps2 = stats.spearmanr(n_off, k_off)\n    print(f\"   variant, Spearman over all tasks: on {rs1:.3f} (p = {ps1:.1e}), off {rs2:.3f} (p = {ps2:.1e})\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/scr/cells_c.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Restructuring the shuffle null so it does not regroup the data on every shuffle.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_c.py'; s=open(p).read()
-s=s.replace('''    if m == "J":
-        for keep in (["ring", "vertical", "3-rings"],):
-            pass
-    per_config = {c: 100 * premotor.fit_plane(t[t.config == c], X[(t.config == c).values], 1)["explained"][:3].cumsum()
-                  for c in sorted(t.config.unique())}
-    print("   PCA within each configuration alone, cumulative PCs 1 to 3:",
-          {c: np.round(v, 1).tolist() for c, v in per_config.items()})
-''','')
-old_start=s.index('def plane_shares(')
-old_end=s.index('# %% [markdown]\n# ## plane-timecourse')
-new='''def task_means(t, X, task_column):
-    """Per task, the condition means centred within the task."""
-    out = {}
-    for task in sorted(t[task_column].unique()):
-        sel = (t[task_column] == task).values
-        M = pd.DataFrame(X[sel]).groupby(t.condition.values[sel]).mean().values
-        out[task] = M - M.mean(axis=0)
-    return out
-
-
-def plane_shares(means, plane):
-    """Per task, share of the variance of its condition means in the plane: (a) of all channels,
-    (b) of the top PCs."""
-    Q = premotor.plane_basis(plane)
-    return {task: {"a": 100 * ((Mc @ Q) ** 2).sum() / (Mc ** 2).sum(),
-                   "b": 100 * ((Mc @ Q) ** 2).sum() / ((Mc @ plane["A"].T) ** 2).sum()}
-            for task, Mc in means.items()}
-
-
-def refit_with_targets(X, plane, tx, ty):
-    """The plane refit from the same PCs to other target positions."""
-    S = (X - plane["mu"]) @ plane["A"].T
-    ones = np.ones((len(S), 1))
-    bx = np.linalg.lstsq(np.hstack([ones, S]), tx, rcond=None)[0]
-    null = np.eye(S.shape[1]) - np.outer(bx[1:], bx[1:]) / (bx[1:] @ bx[1:])
-    by = np.linalg.lstsq(np.hstack([ones, S @ null]), ty, rcond=None)[0]
-    return {**plane, "wx": plane["A"].T @ bx[1:], "wy": plane["A"].T @ (null @ by[1:])}
-
-
-plane_results = {}
-for m in "JR":
-    t, X = data[m]
-    codes, names = pd.factorize(t.condition)
-    targets = t.groupby("condition")[["tx", "ty"]].first().loc[names].values
-    rng = np.random.default_rng(PLANE_SEED)
-    shuffled_planes = []
-    for _ in range(1000):
-        txy = targets[rng.permutation(len(targets))][codes]
-        shuffled_planes.append(refit_with_targets(X, planes[m], txy[:, 0], txy[:, 1]))
-    for task_column in ("methods_config", "config"):
-        means = task_means(t, X, task_column)
-        shares = plane_shares(means, planes[m])
-        null = pd.DataFrame([{k: v["a"] for k, v in plane_shares(means, sp).items()} for sp in shuffled_planes])
-        rows = []
-        for task, v in shares.items():
-            nul = null[task].values
-            rows.append({"task": task, "(a) of all channels %": round(v["a"], 1), "(b) of top PCs %": round(v["b"], 1),
-                         "paper %": PAPER_PLANE[m].get(task), "shuffle null (a) median %": round(np.median(nul), 1),
-                         "shuffle null (a) 99th pct %": round(np.quantile(nul, 0.99), 1),
-                         "p": (1 + np.sum(nul >= v["a"])) / (1 + len(nul))})
-        res = pd.DataFrame(rows)
-        plane_results[(m, task_column)] = res
-        print(f"{m}, tasks by the {'Methods dates' if task_column == 'methods_config' else 'file geometry'}:")
-        print(res.to_string(index=False))
-    tv, Xv = premotor.monkey_table(sessions, m, day_mean="trials")
-    pv = premotor.fit_plane(tv, Xv, premotor.N_PCS[m])
-    print("   variant, day mean over the analysed delay windows, (a):",
-          {k: round(v["a"], 1) for k, v in plane_shares(task_means(tv, Xv, "methods_config"), pv).items()})
-
-'''
-s=s[:old_start]+new+s[old_end:]
-open(p,'w').write(s)
-EOF
-$TMPDIR/explore/bin/python runcells.py cells_setup.py cells_c.py 2>&1 | grep -v "^--- cell"
-```
-
-```
-loaded 12 sessions from dandiset 000121 version 0.220124.2156 in 0 s
-J: 72 of 96 channels significant (p < 0.05/96), 76 at p < 0.05 uncorrected; live channels 96; trials 8755
-   variant, units the file labels PMd (0-95): 74 of 96
-   2015-10-01: 41 of 96
-   2015-10-02: 39 of 96
-   2015-10-15: 60 of 96
-   2016-01-27: 64 of 96
-   2016-01-28: 70 of 96
-R: 80 of 96 channels significant (p < 0.05/96), 86 at p < 0.05 uncorrected; live channels 95; trials 12853
-   variant, units the file labels PMd (0-95): 40 of 96
-   2017-01-15: 56 of 96
-   2017-01-16: 56 of 96
-   2017-01-17: 30 of 96
-   2017-01-18: 64 of 96
-   2017-01-19: 66 of 96
-   2017-01-24: 66 of 96
-   2017-01-25: 70 of 96
-J: 96 conditions; cumulative variance of PCs 1 to 6 (%): [59.8, 77.7, 84.0, 88.3, 90.9, 93.0]
-   paper: [58, 82, 88, 92, 94, 95]; within 10%: [True, True, True, True, True, True]
-   variant, day mean over the analysed delay windows: [62.7, 81.8, 86.7, 90.8, 93.0, 94.8]
-[... 67 more lines not kept]
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/scr/cells_d.py",
- "content": "# %% [markdown]\n# ## speed-axis-within-distance\n#\n# > The speed axis of delay activity varies with maximum speed for reaches to the same target\n# > distance, for 11 of 12 distances in J and 11 of 12 in R (p < 0.05), so it encodes speed\n# > independently of distance.\n\n# %% tags=claim:speed-axis-within-distance\nSPEED_SEED = 4\n\n\ndef speed_axis(Xc, speed, Q):\n    \"\"\"Regression of maximum speed on the activity with the plane projected out (unit-free axis).\"\"\"\n    Xp = Xc - (Xc @ Q) @ Q.T\n    fit = LinearRegression().fit(Xp, speed)\n    return fit, Xp\n\n\nspeed_fits = {}\nfor m in \"JR\":\n    t, X = data[m]\n    ok = t.max_speed.notna().values\n    tt, Xo = t[ok].reset_index(drop=True), X[ok]\n    Xc = Xo - Xo.mean(axis=0)\n    Q = premotor.plane_basis(planes[m])\n    lines = (tt.config.isin([\"horizontal\", \"vertical\"])).values\n    print(f\"{m}: {len(tt)} trials with kinematics, {lines.sum()} horizontal or vertical \"\n          f\"({sorted(tt[lines].config.unique())}); distances {sorted(np.round(tt[lines].distance).astype(int).unique().tolist())}\")\n    for reading, fit_rows in ((\"(a) fit on all tasks\", np.ones(len(tt), bool)), (\"(b) fit on horizontal and vertical\", lines)):\n        fit, Xp = speed_axis(Xc[fit_rows], tt.max_speed.values[fit_rows], Q)\n        proj = (Xc - (Xc @ Q) @ Q.T) @ fit.coef_\n        if reading.startswith(\"(a)\"):\n            speed_fits[m] = (tt, Xc, fit.coef_)\n        # cross-validated projections (variant)\n        oof = np.full(len(tt), np.nan)\n        idx = np.flatnonzero(fit_rows)\n        for train, test in KFold(10, shuffle=True, random_state=SPEED_SEED).split(idx):\n            f2, _ = speed_axis(Xc[idx[train]], tt.max_speed.values[idx[train]], Q)\n            oof[idx[test]] = (Xc[idx[test]] - (Xc[idx[test]] @ Q) @ Q.T) @ f2.coef_\n        out = []\n        for dist in sorted(np.round(tt[lines].distance, 1).unique()):\n            sel = lines & (np.round(tt.distance, 1) == dist).values\n            r, p = stats.pearsonr(proj[sel], tt.max_speed[sel])\n            rc, pc = stats.pearsonr(oof[sel], tt.max_speed[sel]) if np.isfinite(oof[sel]).all() else (np.nan, np.nan)\n            out.append({\"distance_mm\": dist, \"n\": int(sel.sum()), \"r\": round(r, 3), \"p\": p,\n                        \"r_cv\": round(rc, 3), \"p_cv\": pc})\n        out = pd.DataFrame(out)\n        n_sig = int(((out.r > 0) & (out.p < 0.05)).sum())\n        n_sig_cv = int(((out.r_cv > 0) & (out.p_cv < 0.05)).sum())\n        print(f\"   {reading}: significant positive at {n_sig} of {len(out)} distances; cross-validated {n_sig_cv} of {len(out)}\")\n        print(out.to_string(index=False, formatters={\"p\": \"{:.1e}\".format, \"p_cv\": \"{:.1e}\".format}))\n    r_all, p_all = stats.pearsonr(tt.max_speed, tt.distance)\n    print(f\"   maximum speed against target distance over all trials: r = {r_all:.3f}, p = {p_all:.1e}\")\n\n# %% [markdown]\n# ## distance-after-speed\n#\n# > After regressing out speed from the neural activity, a positive correlation with target\n# > distance remains (p < 1e-4 for J and R).\n\n# %% tags=claim:distance-after-speed\nDIST_SEED = 5\ndistance_axes = {}\nfor m in \"JR\":\n    tt, Xc, ws = speed_fits[m]\n    s = tt.max_speed.values - tt.max_speed.mean()\n    Xr = Xc - np.outer(s, Xc.T @ s / (s @ s))\n    y = tt.distance.values\n    oof = np.empty(len(y))\n    for train, test in KFold(10, shuffle=True, random_state=DIST_SEED).split(Xr):\n        oof[test] = LinearRegression().fit(Xr[train], y[train]).predict(Xr[test])\n    r, p = stats.pearsonr(oof, y)\n    full = LinearRegression().fit(Xr, y)\n    ri, pi = stats.pearsonr(full.predict(Xr), y)\n    distance_axes[m] = full.coef_\n    print(f\"{m}: cross-validated prediction of target distance from speed-residualised activity: r = {r:.3f}, p = {p:.1e} \"\n          f\"(n = {len(y)}); in-sample r = {ri:.3f}, p = {pi:.1e}\")\n    print(f\"   residual correlation of every channel with speed (max |r|): \"\n          f\"{np.nanmax(np.abs([stats.pearsonr(Xr[:, c], s)[0] if Xr[:, c].std() > 0 else 0 for c in range(Xr.shape[1])])):.1e}\")\n    for c in sorted(tt.config.unique()):\n        sel = (tt.config == c).values\n        print(f\"   {c}: cross-validated r = {stats.pearsonr(oof[sel], y[sel])[0]:.3f}, p = {stats.pearsonr(oof[sel], y[sel])[1]:.1e}\")\n\n# %% [markdown]\n# ## speed-distance-projection\n#\n# > Projected onto the top PCs, the distance dimension is about half as large as the speed\n# > dimension.\n\n# %% tags=claim:speed-distance-projection\nfor m in \"JR\":\n    A = planes[m][\"A\"]\n    _, _, ws = speed_fits[m]\n    wd = distance_axes[m]\n    ps, pd_ = np.linalg.norm(A @ (ws / np.linalg.norm(ws))), np.linalg.norm(A @ (wd / np.linalg.norm(wd)))\n    print(f\"{m}: norm of the projection onto the top {A.shape[0]} PCs, speed axis {ps:.3f}, distance axis {pd_:.3f}; \"\n          f\"ratio {pd_ / ps:.2f}\")\n    Q = premotor.plane_basis(planes[m])\n    wd_perp = wd - Q @ (Q.T @ wd)\n    print(f\"   variant, distance axis with the plane projected out: projection {np.linalg.norm(A @ (wd_perp / np.linalg.norm(wd_perp))):.3f}, \"\n          f\"ratio {np.linalg.norm(A @ (wd_perp / np.linalg.norm(wd_perp))) / ps:.2f}\")\n    print(f\"   cosine between speed and distance axes: {ws @ wd / np.linalg.norm(ws) / np.linalg.norm(wd):.3f}\")\n\n# %% [markdown]\n# ## single-trial-variance\n#\n# > Across all single trials the speed dimension explains 2% (J) and 1% (R) of the variance of the\n# > neural state, and the spatial plane 20% (J) and 10% (R).\n\n# %% tags=claim:single-trial-variance\nfor m in \"JR\":\n    t, X = data[m]\n    Xc = X - X.mean(axis=0)\n    total = (Xc ** 2).sum()\n    _, _, ws = speed_fits[m]\n    u = ws / np.linalg.norm(ws)\n    Q = premotor.plane_basis(planes[m])\n    print(f\"{m}: speed axis {100 * ((Xc @ u) ** 2).sum() / total:.2f}% of the single-trial variance; spatial plane \"\n          f\"{100 * ((Xc @ Q) ** 2).sum() / total:.1f}%; top {premotor.N_PCS[m]} PCs \"\n          f\"{100 * ((Xc @ planes[m]['A'].T) ** 2).sum() / total:.1f}% (trials {len(Xc)})\")\n    tv, Xv = premotor.monkey_table(sessions, m, day_mean=\"trials\")\n    Xvc = Xv - Xv.mean(axis=0)\n    pv = premotor.fit_plane(tv, Xv, premotor.N_PCS[m])\n    Qv = premotor.plane_basis(pv)\n    print(f\"   variant, day mean over the analysed delay windows: plane {100 * ((Xvc @ Qv) ** 2).sum() / (Xvc ** 2).sum():.1f}%, \"\n          f\"speed axis (same direction) {100 * ((Xvc @ u) ** 2).sum() / (Xvc ** 2).sum():.2f}%\")\n    per = []\n    for d in sorted(t.date.unique()):\n        sel = (t.date == d).values\n        Xs = X[sel] - X[sel].mean(axis=0)\n        per.append(f\"{d} {100 * ((Xs @ Q) ** 2).sum() / (Xs ** 2).sum():.1f}%\")\n    print(\"   plane share within each session:\", \"; \".join(per))\n\n# %% [markdown]\n# ## ellipse-orientation\n#\n# > The distributions of single-trial neural states for each condition are elliptical, and for\n# > most conditions their major axis points along the direction of the mean neural state from the\n# > origin.\n\n# %% tags=claim:ellipse-orientation\nfor m in \"JR\":\n    t, X = data[m]\n    P = premotor.plane_coords(planes[m], X)\n    rows = []\n    for c, idx in t.groupby(\"condition\").indices.items():\n        if len(idx) < 10:\n            continue\n        pts = P[idx]\n        mean = pts.mean(axis=0)\n        evals, evecs = np.linalg.eigh(np.cov(pts.T))\n        major = evecs[:, -1]\n        angle = np.degrees(np.arccos(min(1.0, abs(major @ mean) / np.linalg.norm(mean))))\n        rows.append({\"condition\": c, \"config\": t.config.iloc[idx[0]], \"angle\": angle,\n                     \"axis_ratio\": np.sqrt(evals[-1] / evals[0]), \"mean_radius\": np.linalg.norm(mean)})\n    e = pd.DataFrame(rows)\n    w = stats.wilcoxon(e.angle - 45, alternative=\"less\")\n    print(f\"{m}: {len(e)} conditions; angle below 45 degrees in {int((e.angle < 45).sum())} ({np.mean(e.angle < 45):.2f}); \"\n          f\"median angle {e.angle.median():.1f} degrees; Wilcoxon against 45, p = {w.pvalue:.1e}; \"\n          f\"median ratio of major to minor axis {e.axis_ratio.median():.2f}\")\n    print(\"   by configuration:\", e.groupby(\"config\").angle.agg([\"count\", \"median\", lambda a: np.mean(a < 45)]).round(2).to_dict(\"index\"))\n    near = e.mean_radius < e.mean_radius.median()\n    print(f\"   conditions with the condition mean nearer the origin than the median: {np.mean(e.angle[near] < 45):.2f} below 45; \"\n          f\"farther: {np.mean(e.angle[~near] < 45):.2f}\")\n\nfig, ax = plt.subplots(1, 2, figsize=(9, 4.3))\nfor i, m in enumerate(\"JR\"):\n    t, X = data[m]\n    P = premotor.plane_coords(planes[m], X)\n    sel = (t.config == \"3-rings\").values\n    for c, idx in t[sel].groupby(\"condition\").indices.items():\n        g = P[np.flatnonzero(sel)[idx]]\n        mean = g.mean(axis=0)\n        evals, evecs = np.linalg.eigh(np.cov(g.T))\n        theta = np.linspace(0, 2 * np.pi, 60)\n        ell = mean + (evecs @ (np.sqrt(evals)[:, None] * np.stack([np.cos(theta), np.sin(theta)]))).T / 3\n        ax[i].plot(ell[:, 0], ell[:, 1], lw=0.8)\n    ax[i].set(title=f\"monkey {m}, 3-rings, 1/3 SD ellipses\", xlabel=\"x neural (mm)\", ylabel=\"y neural (mm)\", aspect=\"equal\")\nplt.tight_layout()\nplt.show()\n\n# %% [markdown]\n# ## on-greater-than-off\n#\n# > The mean absolute on-axis (distance) deviation of the neural state is larger than the off-axis\n# > (direction) deviation, in each task (J p = 9e-7 ring, 4e-7 horizontal, 1e-8 vertical, 3e-14\n# > 3-rings; R 8e-3, 4e-7, 2e-7 and 0.19).\n\n# %% tags=claim:on-greater-than-off\nPAPER_P = {\"J\": {\"ring\": 9e-7, \"horizontal\": 4e-7, \"vertical\": 1e-8, \"3-rings\": 3e-14},\n           \"R\": {\"ring\": 8e-3, \"horizontal\": 4e-7, \"vertical\": 2e-7, \"3-rings\": 0.19}}\nonoff_rows = []\nfor m in \"JR\":\n    t, X = data[m]\n    P = premotor.plane_coords(planes[m], X)\n    dev = premotor.deviations(P, t.condition.values)\n    on, off = premotor.on_off(dev, t.tx.values, t.ty.values)\n    t = t.assign(on=np.abs(on), off=np.abs(off))\n    for task_column in (\"methods_config\", \"config\"):\n        for task in sorted(t[task_column].unique()):\n            g = t[t[task_column] == task]\n            per = g.groupby(\"condition\")[[\"on\", \"off\"]].mean()\n            pa = stats.ttest_rel(per.on, per.off).pvalue\n            pb = stats.ttest_ind(per.on, per.off, equal_var=False).pvalue\n            pc = stats.ttest_ind(g.on, g.off, equal_var=False).pvalue\n            onoff_rows.append({\"monkey\": m, \"tasks by\": \"Methods\" if task_column == \"methods_config\" else \"file\",\n                               \"task\": task, \"targets\": len(per), \"mean |on| mm\": round(per.on.mean(), 2),\n                               \"mean |off| mm\": round(per.off.mean(), 2), \"targets on > off\": int((per.on > per.off).sum()),\n                               \"(a) paired p\": pa, \"(b) Welch targets p\": pb, \"(c) Welch trials p\": pc,\n                               \"paper p\": PAPER_P[m][task]})\nonoff = pd.DataFrame(onoff_rows)\nprint(onoff.to_string(index=False, formatters={k: \"{:.1e}\".format for k in [\"(a) paired p\", \"(b) Welch targets p\", \"(c) Welch trials p\", \"paper p\"]}))\nmain = onoff[(onoff[\"tasks by\"] == \"Methods\") & (onoff[\"paper p\"] < 0.05)]\nfor r in [\"(a) paired p\", \"(b) Welch targets p\", \"(c) Welch trials p\"]:\n    ok = (main[\"mean |on| mm\"] > main[\"mean |off| mm\"]) & (main[r] < 0.05)\n    print(f\"{r}: on > off with p < 0.05 in {int(ok.sum())} of {len(main)} task and monkey pairs the paper finds significant\")\n\n# %% [markdown]\n# ## relative-deviation-decreases\n#\n# > Relative deviations of the neural state (deviation as a fraction of reach distance), on and off\n# > axis, decrease with reach distance.\n\n# %% tags=claim:relative-deviation-decreases\nfor m in \"JR\":\n    t, X = data[m]\n    P = premotor.plane_coords(planes[m], X)\n    on, off = premotor.on_off(premotor.deviations(P, t.condition.values), t.tx.values, t.ty.values)\n    dist = t.distance.values\n    for name, v in ((\"on-axis\", on), (\"off-axis\", off)):\n        rel = np.abs(v) / dist\n        rho, p = stats.spearmanr(dist, rel)\n        rho_abs, p_abs = stats.spearmanr(dist, np.abs(v))\n        print(f\"{m} {name}: Spearman of relative deviation with distance rho = {rho:.3f}, p = {p:.1e}; \"\n              f\"absolute deviation rho = {rho_abs:.3f}, p = {p_abs:.1e}\")\n    binned = pd.DataFrame({\"distance\": np.round(dist / 10) * 10, \"on\": 100 * np.abs(on) / dist, \"off\": 100 * np.abs(off) / dist})\n    print(\"   mean relative deviation (% of distance) by distance (mm):\")\n    print(binned.groupby(\"distance\").mean().round(1).T.to_string())\n"
+ "file_path": "/tmp/claude-1001/nb.py",
+ "content": "# %% [markdown]\n# # Reproducing Even-Chen et al. (2019) from dandiset 000121\n#\n# Paper: Even-Chen N, Sheffer B, Vyas S, Ryu SI, Shenoy KV (2019). Structure and variability of\n# delay activity in premotor cortex. PLoS Comput Biol 15(2): e1006808,\n# doi:10.1371/journal.pcbi.1006808.\n#\n# Dataset: DANDI:000121, version 0.261209.0511 (doi:10.48324/dandi.000121/0.261209.0511),\n# streamed from the archive. The paper cites no version of the dandiset (its Data Availability\n# statement points to a zip file on a Stanford web page, which answers 403 Forbidden), so the most\n# recent published version is pinned. It is also the version whose files and description match the\n# claims file best: its release notes say that the earlier versions (0.210815.0703 and\n# 0.220124.2156) had the M1 and PMd labels of the units swapped, lacked the three Jenkins sessions\n# 2015-09-24, 2015-09-25 and 2015-10-09, and stored the hand position only within trials. The\n# earlier versions were not analysed here.\n#\n# Claims: `claims/even-chen-2019.yaml`, written from the version of record (Europe PMC,\n# PMC6402694), Methods, Results, Discussion and legends; the paper has no supplement and links no\n# analysis code.\n#\n# This is a blind repeat attempt: it was made from the paper, the claims file and the data only.\n#\n# | claim | tested here |\n# |---|---|\n# | session-configurations | tested |\n# | r-trial-counts | tested |\n# | j-sessions-complete | blocked, data_missing (8 of the 16 Jenkins sessions are not in the dandiset) |\n# | delays-and-times | tested |\n# | channels-task-correlated | tested |\n# | pca-variance | tested (Jenkins on 8 of 16 sessions) |\n# | spatial-plane-variance | tested |\n# | plane-timecourse | tested |\n# | direction-regression-same-structure | tested |\n# | axes-nearly-orthogonal | tested |\n# | onoff-predicts-kinematics | tested |\n# | speed-axis-within-distance | tested |\n# | distance-after-speed | tested |\n# | speed-distance-projection | tested |\n# | single-trial-variance | tested |\n# | ellipse-orientation | tested |\n# | on-greater-than-off | tested |\n# | relative-deviation-decreases | tested |\n# | svm-ring-and-distance | tested |\n# | svm-3rings-by-ring | tested |\n# | arc-error-distance-independent | tested |\n# | distance-error-below-direction | tested |\n# | distance-error-and-plane-projection | tested |\n# | projected-distance-error-matches-direction | tested |\n\n# %%\nimport os\nos.environ.setdefault(\"OMP_NUM_THREADS\", \"1\")\nos.environ.setdefault(\"OPENBLAS_NUM_THREADS\", \"1\")\nimport time, zlib, warnings\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\nimport evenchen as ec\nwarnings.filterwarnings(\"ignore\", category=RuntimeWarning)\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 40)\nKEY = \"even-chen-2019\"\ndef seed(claim, k=0):\n    return zlib.crc32(f\"{KEY}/{claim}\".encode()) + k\nSEED_OFFSETS = [0, 1000, 2000, 3000, 4000]\nt_start = time.time()\n\n# %%\n# Stream every session: trials, PMd delay counts, target-aligned counts and hand measures.\nS = ec.load_all()\n\n# %% [markdown]\n# ## Data check\n\n# %% tags=sanity\nrows = []\nfor s in S:\n    d = s[\"trials\"]\n    rows.append({\"monkey\": d.monkey[0], \"date\": d.date[0], \"layout (data)\": d.layout[0],\n                 \"Methods task\": d.methods_task[0], \"center trials\": s[\"n_center\"],\n                 \"outward\": len(d), \"outward successful\": int(d.succ.sum()),\n                 \"with go cue\": int(d.go.notna().sum()),\n                 \"delay 0 ms\": int((d.delay == 0).sum()),\n                 \"delay 1 ms\": int(np.isclose(d.delay, 0.001).sum()),\n                 \"delay min-max (s), others\": (round(d.delay[d.delay > 0.01].min(), 3),\n                                              round(d.delay[d.delay > 0.01].max(), 3)),\n                 \"decode_on\": int(d.decode_on.sum()), \"targets\": len(set(zip(d.tx, d.ty))),\n                 \"save_tags\": len(set(d.save_tag))})\noverview = pd.DataFrame(rows)\nprint(overview.to_string())\nprint(\"\\nSessions per monkey:\", overview.groupby(\"monkey\").size().to_dict())\nmissing = sorted(set(k for k in ec.METHODS_CONFIG) - set(zip(overview.monkey, overview.date)))\nprint(\"Sessions the Methods list that are not in the dandiset:\", missing)\n\n# %% tags=sanity\n# Units, rates and the hand: ranges and units of every variable used.\nallT = pd.concat([s[\"trials\"] for s in S], ignore_index=True)\nrates = np.vstack([s[\"rate\"] for s in S])\nday = np.vstack([s[\"day_rate\"] for s in S])\nprint(\"PMd delay rates (spikes/s), trials with a go cue: median\", np.nanmedian(rates),\n      \"max\", np.nanmax(rates), \"; channels per session\", rates.shape[1])\nprint(\"day rates per channel (spikes/s): min %.2f median %.2f max %.2f\" % (day.min(), np.median(day), day.max()))\nprint(\"target x, y (cm): x %.1f to %.1f, y %.1f to %.1f\" % (allT.tx.min(), allT.tx.max(), allT.ty.min(), allT.ty.max()))\nfor lab in \"ab\":\n    print(f\"max speed reading ({lab}) mm/s: median %.0f, 1-99%%: %.0f-%.0f\" % tuple(\n        np.nanpercentile(allT[f\"vmax_{lab}\"], [50, 1, 99])))\n# target_pos and the hand share units and axes: hand position at the first acquisition against\n# the target position, successful trials\nok = allT.succ & allT.hand_acq_x.notna()\nfor m in \"JR\":\n    k = ok & (allT.monkey == m)\n    print(m, \"hand at acquisition vs target: r_x = %.3f, r_y = %.3f, median |hand - target| = %.2f cm\"\n          % (np.corrcoef(allT.tx[k], allT.hand_acq_x[k])[0, 1] if allT.tx[k].std() > 0 else np.nan,\n             np.corrcoef(allT.ty[k], allT.hand_acq_y[k])[0, 1],\n             np.median(np.hypot(allT.tx[k] - allT.hand_acq_x[k], allT.ty[k] - allT.hand_acq_y[k]))))\n\n# %% tags=sanity\n# Clock check: the delay activity must carry the target only after the target is shown.\n# Decode target direction (8 sectors, nearest class mean, 2-fold) from PMd counts in 100 ms bins\n# aligned on target shown. Before the target appears accuracy should be at chance (1/8).\ndef sector(d):\n    return (np.round(np.arctan2(d.ty, d.tx) / (np.pi / 4)) % 8).astype(int).to_numpy()\nrng = np.random.default_rng(seed(\"clock-check\"))\nfor s in S[:1] + S[8:9]:\n    d = s[\"trials\"]; k = (d.succ & (d.delay >= 0.4)).to_numpy()\n    tc = s[\"tc\"][k].astype(float); y = sector(d[k])\n    if len(set(y)) < 2:\n        continue\n    accs = []\n    for b0 in range(0, 20, 4):\n        X = tc[:, :, b0:b0 + 4].sum(2)\n        perm = rng.permutation(len(y)); half = perm[: len(y) // 2]; rest = perm[len(y) // 2:]\n        classes = np.unique(y[half])\n        mu = np.array([X[half][y[half] == c].mean(0) for c in classes])\n        pred = classes[np.argmin(((X[rest][:, None] - mu[None]) ** 2).sum(2), 1)]\n        accs.append(round(np.mean(pred == y[rest]), 3))\n    print(s[\"path\"].split(\"/\")[1][:30], \"accuracy by 100 ms bin from -100 ms:\", accs,\n          \"chance\", round(1 / len(set(y)), 3))\n"
 }
 ```
 
 ```
-File created successfully at: /tmp/claude-1001/scr/cells_d.py (file state is current in your context — no need to Read it back)
+File created successfully at: /tmp/claude-1001/nb.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_d.py'; s=open(p).read()
-s=s.replace('''    lines = (tt.config.isin(["horizontal", "vertical"])).values
-''','''    lines = (tt.config.isin(["horizontal", "vertical"])).values
-    # the k-th distance of each line task (R's horizontal targets sit at 5.2 + 10.4 k mm)
-    tt["distance_rank"] = tt.groupby("config").distance.rank(method="dense").astype(int)
-''')
-s=s.replace('''f"({sorted(tt[lines].config.unique())}); distances {sorted(np.round(tt[lines].distance).astype(int).unique().tolist())}")''','''f"({sorted(tt[lines].config.unique())}); distances (mm) by task "
-          f"{ {c: sorted(np.round(g.distance, 1).unique().tolist()) for c, g in tt[lines].groupby('config')} }")''')
-s=s.replace('''        for dist in sorted(np.round(tt[lines].distance, 1).unique()):
-            sel = lines & (np.round(tt.distance, 1) == dist).values''','''        for dist in range(1, 13):
-            sel = lines & (tt.distance_rank == dist).values''')
-s=s.replace('''out.append({"distance_mm": dist,''','''out.append({"distance_rank": dist,''')
-open(p,'w').write(s)
-EOF
-$TMPDIR/explore/bin/python runcells.py cells_setup.py cells_c.py cells_d.py 2>&1 | sed -n '/speed-axis\|^J: [0-9]* trials with/,$p' | grep -v "^--- cell"
+cd $TMPDIR && . env/bin/activate && sed -i 's/for s in S\[:1\] + S\[8:9\]:/for s in S[4:5] + S[13:14]:/' nb.py && python dev.py nb.py 2>&1 | tail -50
 ```
 
 ```
-J: 8701 trials with kinematics, 3211 horizontal or vertical (['vertical']); distances (mm) by task {'vertical': [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 110.0, 120.0]}
-   (a) fit on all tasks: significant positive at 6 of 12 distances; cross-validated 4 of 12
- distance_rank   n      r       p   r_cv    p_cv
-             1 267  0.039 5.3e-01  0.027 6.7e-01
-             2 264  0.129 3.6e-02  0.111 7.1e-02
-             3 270  0.191 1.7e-03  0.177 3.6e-03
-             4 274  0.178 3.2e-03  0.172 4.4e-03
-             5 256  0.187 2.7e-03  0.170 6.4e-03
-             6 266  0.132 3.1e-02  0.116 5.9e-02
-             7 277  0.084 1.6e-01  0.064 2.9e-01
-             8 269  0.030 6.2e-01  0.019 7.6e-01
-             9 265  0.216 3.9e-04  0.207 7.1e-04
-            10 270 -0.028 6.4e-01 -0.043 4.8e-01
-            11 266  0.087 1.6e-01  0.072 2.4e-01
-            12 267  0.053 3.9e-01  0.048 4.3e-01
-   (b) fit on horizontal and vertical: significant positive at 6 of 12 distances; cross-validated 5 of 12
- distance_rank   n      r       p   r_cv    p_cv
-             1 267  0.048 4.3e-01  0.013 8.3e-01
-             2 264  0.138 2.5e-02  0.109 7.6e-02
-             3 270  0.212 4.5e-04  0.160 8.4e-03
-[... 100 more lines not kept]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/scr/cells_e.py",
- "content": "# %% [markdown]\n# ## svm-ring-and-distance\n#\n# > Direction classification of the ring targets reaches 32.2% for J (24 targets) and 16% for R\n# > (36 targets); distance classification over 12 targets reaches 18.9% (J) and 21.4% (R).\n\n# %% tags=claim:svm-ring-and-distance\nSVM_SEED = 6\nsvm_out = {}\nfor m in \"JR\":\n    t, X = data[m]\n    ring = (t.config == \"ring\").values\n    y = np.round(np.degrees(np.arctan2(t.ty[ring], t.tx[ring]))).astype(int).values\n    pred, acc = premotor.svm_cv(X[ring], y, SVM_SEED)\n    print(f\"{m} ring direction: {100 * acc.mean():.1f}% +- {100 * acc.std(ddof=1) / np.sqrt(len(acc)):.1f}% (SEM over 10 folds); \"\n          f\"chance {100 / len(np.unique(y)):.1f}%; trials {ring.sum()} in {len(np.unique(y))} targets, \"\n          f\"sessions {sorted(t[ring].date.unique())}\")\n    for d in sorted(t[ring].date.unique()):\n        sel = ring & (t.date == d).values\n        ys = np.round(np.degrees(np.arctan2(t.ty[sel], t.tx[sel]))).astype(int).values\n        print(f\"   {d} alone: {100 * premotor.svm_cv(X[sel], ys, SVM_SEED)[1].mean():.1f}% ({sel.sum()} trials)\")\n    rows, errors, errors_plane = [], [], []\n    P = premotor.plane_coords(planes[m], X)\n    for task in (\"horizontal\", \"vertical\"):\n        for side in (1, -1):\n            coord = t.tx if task == \"horizontal\" else t.ty\n            sel = ((t.config == task) & (np.sign(coord) == side)).values\n            if not sel.any():\n                continue\n            yd = np.round(t.distance[sel], 1).values\n            pred, acc = premotor.svm_cv(X[sel], (10 * yd).astype(int), SVM_SEED)\n            pred_p, acc_p = premotor.svm_cv(P[sel], (10 * yd).astype(int), SVM_SEED)\n            errors.append(np.abs(pred / 10 - yd) / 10)        # cm\n            errors_plane.append(np.abs(pred_p / 10 - yd) / 10)\n            rows.append({\"task\": task, \"side\": side, \"trials\": int(sel.sum()), \"accuracy %\": 100 * acc.mean(),\n                         \"SEM %\": 100 * acc.std(ddof=1) / np.sqrt(len(acc)), \"plane-projected accuracy %\": 100 * acc_p.mean()})\n    dist = pd.DataFrame(rows)\n    weighted = np.average(dist[\"accuracy %\"], weights=dist.trials)\n    print(f\"{m} distance (12 targets per side; chance 8.3%):\")\n    print(dist.round(1).to_string(index=False))\n    print(f\"   accuracy weighted by trials: {weighted:.1f}%\")\n    svm_out[m] = {\"distance_errors\": np.concatenate(errors), \"distance_errors_plane\": np.concatenate(errors_plane)}\n    Xl = premotor.monkey_table(sessions, m, units=premotor.FILE_PMD_UNITS)[1]\n    print(f\"   variant, units the file labels PMd: ring direction \"\n          f\"{100 * premotor.svm_cv(Xl[ring], y, SVM_SEED)[1].mean():.1f}%\")\n\n# %% [markdown]\n# ## svm-3rings-by-ring\n#\n# > Classifying the 16 directions of each ring of the 3-rings task separately, accuracy increases\n# > with ring distance; 23, 36 and 43% for J and 22, 28 and 29% for R.\n\n# %% tags=claim:svm-3rings-by-ring\nRINGS_SEED = 7\nPAPER_RINGS = {\"J\": [23, 36, 43], \"R\": [22, 28, 29]}\nfor m in \"JR\":\n    t, X = data[m]\n    accs, arc, ang = [], {}, {}\n    for radius in (40, 80, 120):\n        sel = ((t.config == \"3-rings\") & (np.round(t.distance) == radius)).values\n        y = np.round(np.degrees(np.arctan2(t.ty[sel], t.tx[sel]))).astype(int).values\n        pred, acc = premotor.svm_cv(X[sel], y, RINGS_SEED)\n        err = np.abs((pred - y + 180) % 360 - 180)  # degrees\n        ang[radius] = err\n        arc[radius] = np.radians(err) * radius / 10  # cm\n        accs.append(100 * acc.mean())\n        print(f\"{m} {radius // 10} cm ring: {100 * acc.mean():.1f}% +- {100 * acc.std(ddof=1) / np.sqrt(len(acc)):.1f}%, \"\n              f\"chance {100 / len(np.unique(y)):.2f}%, trials {sel.sum()}; mean angular error {err.mean():.1f} deg, \"\n              f\"mean arc error {arc[radius].mean():.2f} cm\")\n    print(f\"   paper {PAPER_RINGS[m]}; within 10%: {[abs(a - p) <= 0.1 * p for a, p in zip(accs, PAPER_RINGS[m])]}; \"\n          f\"increasing: {accs[0] < accs[1] < accs[2]}\")\n    svm_out[m].update(arc=arc, ang=ang)\n\n# %% [markdown]\n# ## arc-error-distance-independent\n#\n# > Angular errors of direction classification decrease with ring distance, but errors measured as\n# > arc length are not significantly different between rings (F test, p > .05 for J and R).\n\n# %% tags=claim:arc-error-distance-independent\nfor m in \"JR\":\n    arc, ang = svm_out[m][\"arc\"], svm_out[m][\"ang\"]\n    F, p = stats.f_oneway(*arc.values())\n    Fa, pa = stats.f_oneway(*ang.values())\n    print(f\"{m}: mean angular error 4/8/12 cm {[round(ang[r].mean(), 1) for r in (40, 80, 120)]} deg (ANOVA p = {pa:.1e}); \"\n          f\"mean arc error {[round(arc[r].mean(), 2) for r in (40, 80, 120)]} cm; one-way ANOVA F = {F:.2f}, p = {p:.1e}\")\n    limit = np.pi * 4\n    restricted = {r: a[a <= limit] for r, a in arc.items()}\n    Fr, pr = stats.f_oneway(*restricted.values())\n    print(f\"   variant, errors within the 4 cm ring's range (<= {limit:.2f} cm): means \"\n          f\"{[round(restricted[r].mean(), 2) for r in (40, 80, 120)]} cm, F = {Fr:.2f}, p = {pr:.1e}; trials kept \"\n          f\"{[len(restricted[r]) for r in (40, 80, 120)]} of {[len(arc[r]) for r in (40, 80, 120)]}\")\n    lev = stats.levene(*arc.values())\n    print(f\"   variant, Levene test of equal variances of arc errors: p = {lev.pvalue:.1e}; \"\n          f\"arc error 12 cm minus 4 cm ring {arc[120].mean() - arc[40].mean():.2f} cm\")\n\n# %% [markdown]\n# ## distance-error-and-plane-projection\n#\n# > Mean distance-classification error is slightly but significantly lower than the arc-length\n# > error of direction classification, and projecting the activity onto the spatial plane before\n# > classification raises it (J 2.64 to 3.03 cm; R given as 2.78 and 3.27 cm), to the level of the\n# > direction errors.\n\n# %% tags=claim:distance-error-and-plane-projection\nfor m in \"JR\":\n    full, plane_err = svm_out[m][\"distance_errors\"], svm_out[m][\"distance_errors_plane\"]\n    w = stats.ttest_ind(plane_err, full, equal_var=False)\n    print(f\"{m}: distance error full {full.mean():.2f} cm, plane-projected {plane_err.mean():.2f} cm \"\n          f\"(Welch t = {w.statistic:.2f}, p = {w.pvalue:.1e}, n = {len(full)})\")\n    for r in (40, 80, 120):\n        a = svm_out[m][\"arc\"][r]\n        print(f\"   direction arc error, {r // 10} cm ring {a.mean():.2f} cm; full distance error lower: \"\n              f\"p = {stats.ttest_ind(full, a, equal_var=False).pvalue:.1e}; plane-projected against arc: \"\n              f\"p = {stats.ttest_ind(plane_err, a, equal_var=False).pvalue:.1e}\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/scr/cells_e.py (file state is current in your context — no need to Read it back)
+--- [] 2.3s
+--- [] 0.1s
+   monkey        date     layout (data) Methods task  center trials  outward  outward successful  with go cue  delay 0 ms  delay 1 ms delay min-max (s), others  decode_on  targets  save_tags
+0       J  2015-09-24       x-axis line   horizontal           1484     1447                1383         1385         140         141              (0.301, 0.7)          0       24          5
+1       J  2015-09-25       x-axis line   horizontal           1655     1591                1506         1514         150         139                (0.3, 0.7)          0       24          6
+2       J  2015-10-01       y-axis line     vertical           1717     1709                1678         1682         165         150              (0.3, 0.699)          0       24          2
+3       J  2015-10-02       y-axis line     vertical           2308     2304                2275         2278         215         213                (0.3, 0.7)          0       24          2
+4       J  2015-10-09  ring 24 at 80 mm         ring           2135     2128                2109         2112         202         190                (0.3, 0.7)          0       24          2
+5       J  2015-10-15  ring 24 at 80 mm         ring           1327     1327                1313         1315         144         150                (0.3, 0.7)          0       24          2
+6       J  2016-01-27     3 rings of 16      3-rings           2349     2318                2253         2265         226         218                (0.3, 0.7)          0       48          2
+7       J  2016-01-28     3 rings of 16      3-rings           3521     3499                3400         3414         357         331                (0.3, 0.7)          0       48          1
+8       R  2017-01-15       x-axis line     vertical           2766     2567                1840         1845           0           0              (0.4, 0.999)          0       24          9
+9       R  2017-01-16       x-axis line     vertical           257
+[... 21 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/scr && time $TMPDIR/explore/bin/python runcells.py cells_setup.py cells_c.py cells_d.py cells_e.py 2>&1 | sed -n '/ring direction/,$p'
-```
+cd $TMPDIR && cat >> nb.py <<'EOF'
 
-```
-J ring direction: 24.7% +- 0.8% (SEM over 10 folds); chance 4.2%; trials 1020 in 24 targets, sessions ['2015-10-15']
-   2015-10-15 alone: 24.7% (1020 trials)
-J distance (12 targets per side; chance 8.3%):
-    task  side  trials  accuracy %  SEM %  plane-projected accuracy %
-vertical     1    1603        19.1    0.9                        17.9
-vertical    -1    1608        13.5    0.9                        12.7
-   accuracy weighted by trials: 16.3%
-   variant, units the file labels PMd: ring direction 12.2%
-R ring direction: 12.9% +- 0.4% (SEM over 10 folds); chance 2.8%; trials 3584 in 36 targets, sessions ['2017-01-24', '2017-01-25']
-   2017-01-24 alone: 11.1% (1606 trials)
-   2017-01-25 alone: 12.1% (1978 trials)
-R distance (12 targets per side; chance 8.3%):
-      task  side  trials  accuracy %  SEM %  plane-projected accuracy %
-horizontal     1    1921        15.6    0.7                        13.7
-horizontal    -1    1921        21.0    1.2                        16.9
-  vertical     1    2043        18.2    0.8                        16.8
-  vertical    -1    2044        13.9    1.0                        11.3
-   accuracy weighted by trials: 17.1%
-   variant, units the file labels PMd: ring direction 3.2%
---- cell done in 44.9s
-[... 30 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_e.py'; s=open(p).read()
-s=s.replace('''    print(f"{m}: distance error full {full.mean():.2f} cm, plane-projected {plane_err.mean():.2f} cm "''','''    print(f"{m}: distance error full {full.mean():.3f} cm, plane-projected {plane_err.mean():.3f} cm "''')
-s += '''
 # %% [markdown]
-# Variant for the three SVM claims above: hyperparameters chosen on the 3-rings task, as the paper
-# did (its held-out 3-rings trials are not identified, so here the same 3-rings trials are used to
-# choose them, and the chosen values are then applied to the ring and distance classifiers).
+# ### Trials and conditions used below
+#
+# Outward (center-out) trials only; the trials to the center target are the return reaches.
+# Delayed trials are those with a delay of at least 200 ms (see `evenchen.MIN_DELAY_S`): the
+# dataset's Jenkins sessions hold about 10% of trials with a delay of 0 ms and another 10% with a
+# delay of 1 ms, and neither holds a delay window. Trials in which the rig's decoder moved the
+# cursor (`decode_on`, 43 outward trials of Reggie 2017-01-19) are left out, as the paper's task is
+# a hand reach; so are the 99 outward trials of Reggie 2017-01-17 (save_tag 4) to 8 ring targets
+# at 80 mm that are not on that session's line (a short block the paper does not describe; with
+# it Reggie would have 138 conditions, not 132). A condition is a task and a target. The task of a
+# session is taken from its targets (x axis horizontal, y axis vertical); the Methods' dates give
+# the opposite for Reggie's two line tasks (claim session-configurations), and where the label
+# matters the Methods' labelling is shown too.
 
-# %% tags=claim:svm-ring-and-distance
-from sklearn.model_selection import GridSearchCV, StratifiedKFold  # noqa: E402
-from sklearn.pipeline import make_pipeline  # noqa: E402
-from sklearn.preprocessing import StandardScaler  # noqa: E402
-from sklearn.svm import SVC  # noqa: E402
+# %%
+T = pd.concat([s["trials"].assign(sess=i) for i, s in enumerate(S)], ignore_index=True)
+RATE = np.vstack([s["rate"] for s in S])
+TC = [s["tc"] for s in S]
+T["task"] = ec.task_of(T)
+mixed = T.layout == "mixed"
+T.loc[mixed & (T.tx == 0), "task"] = "vertical"
+T.loc[mixed & (T.tx != 0), "task"] = "extra"
+T["delayed"] = T.go.notna() & (T.delay >= ec.MIN_DELAY_S)
+T["usable"] = T.delayed & ~T.decode_on & (T.task != "extra")
+T["cond"] = T.task + ":" + T.tx.round(2).astype(str) + "," + T.ty.round(2).astype(str)
+T["angle"] = np.arctan2(T.ty, T.tx)
+T["ux"], T["uy"] = np.cos(T.angle), np.sin(T.angle)
+print(pd.crosstab([T.monkey, T.task], [T.succ, T.usable]))
+print("conditions per monkey (usable trials):", T[T.usable].groupby("monkey").cond.nunique().to_dict())
 
-TUNE_SEED = 8
+# %% [markdown]
+# ## session-configurations
+#
+# > Each session holds one target configuration, on the dates the Methods list; the ring has 24
+# > targets for J and 36 for R at 8 cm, the horizontal and vertical lines 24 targets 1 cm apart,
+# > and the 3-rings 16 targets on each of rings of 4, 8 and 12 cm, giving 120 conditions for J and
+# > 132 for R.
+
+# %% tags=claim:session-configurations
+cfg = []
+for i, s in enumerate(S):
+    d = T[(T.sess == i) & (T.task != "extra")]
+    xy = np.unique(d[["tx", "ty"]].to_numpy(), axis=0)
+    r = np.sort(np.unique(np.round(np.hypot(*xy.T), 2)))
+    along = np.sort(np.unique(np.round(np.abs(xy[:, 0] + xy[:, 1]), 2))) if d.task.iloc[0] in ("horizontal", "vertical") else None
+    cfg.append({"monkey": d.monkey.iloc[0], "date": d.date.iloc[0], "layout": d.layout.iloc[0],
+                "task (data)": d.task.iloc[0], "Methods task": d.methods_task.iloc[0],
+                "match": d.task.iloc[0] == d.methods_task.iloc[0], "targets": len(xy),
+                "radii (cm)": r.tolist() if len(r) <= 3 else f"{len(r)} values {r[0]:.2f} to {r[-1]:.2f}",
+                "line spacing (cm)": None if along is None else np.round(np.unique(np.round(np.diff(along), 2)), 2).tolist(),
+                "extra-target trials": int(((T.sess == i) & (T.task == "extra")).sum())})
+cfg = pd.DataFrame(cfg)
+print(cfg.to_string())
+ncond = T[T.task != "extra"].groupby("monkey").cond.nunique()
+ncond_all = T.assign(c2=T.task.where(T.task != "extra", "vertical") + ":" + T.tx.astype(str) + "," + T.ty.astype(str)).groupby("monkey").c2.nunique()
+print("\nconditions (task x target):", ncond.to_dict(), " expected J 120, R 132")
+print("conditions counting the 8-target block of R 2017-01-17 as its own targets:", ncond_all.to_dict())
+print("sessions whose layout differs from the Methods' task for the date:",
+      cfg.loc[~cfg.match, ["monkey", "date", "task (data)", "Methods task"]].values.tolist())
+
+# %% [markdown]
+# Reggie's two x-axis sessions (2017-01-15 and 01-16) have targets at 0.52 to 12 cm, 1.04 cm
+# apart, and the Methods list those dates as the vertical line; the y-axis sessions (01-17 and
+# 01-18) have targets at 1 to 12 cm, 1 cm apart, and the Methods list them as horizontal.
+
+# %% tags=finding-r-line-dates
+for i in (8, 9, 10, 11):
+    d = T[(T.sess == i) & (T.task != "extra")]
+    xs = np.unique(d.tx[d.tx > 0]); ys = np.unique(d.ty[d.ty > 0])
+    print(d.date.iloc[0], "Methods:", d.methods_task.iloc[0], "| positive x targets (cm):",
+          np.round(xs, 2).tolist(), "| positive y targets (cm):", np.round(ys, 2).tolist())
+
+# %% [markdown]
+# **Result: not reproduced.** The 23 sessions of the Methods are not all here: 8 of the 16
+# Jenkins sessions are missing (printed under the data check). The sessions present each hold one
+# configuration, and the target counts per configuration match Fig 1b (24, 24, 24 and 48 for J; 36,
+# 24, 24 and 48 for R), giving 120 conditions for J and 132 for R once the 8-target block of
+# Reggie 2017-01-17 is left out (138 with it). But for Reggie the sessions the Methods date as
+# vertical (2017-01-15, 01-16) hold targets on the x axis, at 0.52 to 12 cm with a spacing of
+# 1.04 cm, and the sessions dated as horizontal (01-17, 01-18) hold targets on the y axis, 1 cm
+# apart. Either the paper's dates or the files' axes are swapped, and the x-axis line is not "1 cm
+# apart" as the Methods say.
+
+# %% [markdown]
+# ## r-trial-counts
+#
+# > Monkey R performed 3577 ring trials over two sessions, 3699 horizontal over two, 4040
+# > vertical over two, and 912 3-rings trials in one session.
+
+# %% tags=claim:r-trial-counts
+def count_table(monkey, dates_by_task, keep_extra=False):
+    out = {}
+    d0 = T[(T.monkey == monkey)]
+    centre = {s["trials"].date[0]: s["n_center"] for s in S if s["trials"].monkey[0] == monkey}
+    for task, dates in dates_by_task.items():
+        d = d0[d0.date.isin(dates) & ~d0.decode_on & (keep_extra | (d0.task != "extra"))]
+        ncen = sum(centre.get(x, 0) for x in dates)
+        out[task] = {"(a) successful delayed": int((d.succ & d.delayed).sum()),
+                     "(b) delayed": int(d.delayed.sum()),
+                     "(c) successful": int(d.succ.sum()),
+                     "(d) (c) with return reaches": int(d.succ.sum()) + ncen,
+                     "(d) (b) with return reaches": int(d.delayed.sum()) + ncen}
+    return pd.DataFrame(out)
+R_DATES = {"ring": ["2017-01-24", "2017-01-25"], "horizontal": ["2017-01-17", "2017-01-18"],
+           "vertical": ["2017-01-15", "2017-01-16"], "3-rings": ["2017-01-19"]}
+R_EXP = pd.Series({"ring": 3577, "horizontal": 3699, "vertical": 4040, "3-rings": 912})
+def judge(tab, exp):
+    within = (tab.sub(exp, axis=1).abs() <= 0.1 * exp).all(axis=1)
+    return tab.assign(all_within_10pct=within)
+rc = count_table("R", R_DATES)
+print("Methods' dates, expected", R_EXP.to_dict()); print(judge(rc, R_EXP).to_string())
+R_DATES_SWAP = {"ring": R_DATES["ring"], "horizontal": R_DATES["vertical"],
+                "vertical": R_DATES["horizontal"], "3-rings": R_DATES["3-rings"]}
+rc2 = count_table("R", R_DATES_SWAP)
+print("\nVariant, line dates swapped (task read from the targets)"); print(judge(rc2, R_EXP).to_string())
+print("\nVariant, Methods' dates keeping the 8-target block of 2017-01-17 and the decoder trials")
+print(judge(count_table("R", R_DATES, keep_extra=True), R_EXP).to_string())
+d = T[(T.date == "2017-01-19") & T.succ & T.delayed & ~T.decode_on]
+print("\nR 3-rings successful delayed trials per save_tag block:", d.groupby("save_tag").size().to_dict(),
+      "; blocks 6, 8 and 10:", int(d.save_tag.isin([6, 8, 10]).sum()))
+
+# %% [markdown]
+# **Result: not reproduced.** With the sessions grouped by the Methods' dates, no reading puts
+# all four counts within 10%: under reading (a) the ring (3584) and vertical (3842) counts match,
+# but horizontal (4064) and 3-rings (1340) do not. With the line dates swapped, reading (a) matches
+# ring, horizontal and vertical, and the 3-rings count is still 47% too high; 912 is the number of
+# successful delayed trials in three of the session's twelve save_tag blocks (6, 8, 10), a
+# selection the paper does not describe.
+
+# %% [markdown]
+# ## j-sessions-complete (blocked)
+#
+# > Monkey J performed 6161 ring, 5017 horizontal, 6110 vertical and 7722 3-rings trials, over
+# > four sessions each.
+#
+# Blocked, `data_missing`: the dandiset holds two of the four Jenkins sessions of each
+# configuration. The counts of the sessions that are present are shown for reference only.
+
+# %% tags=finding-j-sessions-missing
+J_DATES = {t: [d for (m, d), tt in ec.METHODS_CONFIG.items() if m == "J" and tt == t]
+           for t in ["ring", "horizontal", "vertical", "3-rings"]}
+present = set(T.date[T.monkey == "J"])
+print({t: [(d, d in present) for d in ds] for t, ds in J_DATES.items()})
+print(count_table("J", J_DATES).to_string())
+print("paper: ring 6161, horizontal 5017, vertical 6110, 3-rings 7722, over four sessions each")
+
+# %% [markdown]
+# ## delays-and-times
+#
+# > Delays were uniform from 300 to 700 ms for J and 400 to 900 ms for R, with 10% of trials
+# > without delay; the average reach time of successful trials was 582 ms (J) and 482 ms (R), the
+# > average reaction time 346 ms (J) and 311 ms (R), and reaction time was negatively correlated
+# > with delay length (p < 1e-4 in both).
+
+# %% tags=claim:delays-and-times
+sc = T[T.succ & T.go.notna() & ~T.decode_on & (T.task != "extra")].copy()
+for m, (lo, hi) in {"J": (0.27, 0.77), "R": (0.36, 0.99)}.items():
+    d = sc[sc.monkey == m]
+    dl = d.delay[d.delay >= ec.MIN_DELAY_S]
+    print(f"{m}: delayed trials {len(dl)}, delay {dl.min()*1000:.0f} to {dl.max()*1000:.0f} ms; "
+          f"outside the widened range {lo*1000:.0f}-{hi*1000:.0f} ms: {int(((dl < lo) | (dl > hi)).sum())}"
+          f" ({np.mean((dl < lo) | (dl > hi))*100:.1f}%); deciles (ms) {np.round(np.percentile(dl, np.arange(0, 101, 10))*1000).astype(int).tolist()}")
+    print(f"   no-delay fraction of successful outward trials: delay 0 ms {np.mean(d.delay == 0)*100:.1f}%,"
+          f" delay 0 or 1 ms {np.mean(d.delay < 0.002)*100:.1f}%")
+    dd = T[(T.monkey == m) & T.go.notna() & ~T.decode_on]
+    print(f"   same over all outward trials that reached the go cue: 0 ms {np.mean(dd.delay == 0)*100:.1f}%,"
+          f" 0 or 1 ms {np.mean(dd.delay < 0.002)*100:.1f}%")
+rows = []
 for m in "JR":
-    t, X = data[m]
-    sel = (t.config == "3-rings").values
-    y = (np.round(np.degrees(np.arctan2(t.ty[sel], t.tx[sel]))) * 1000 + np.round(t.distance[sel])).astype(int).values
-    grid = GridSearchCV(make_pipeline(StandardScaler(), SVC(kernel="rbf")),
-                        {"svc__C": [0.3, 1, 3, 10], "svc__gamma": [0.1 / 96, 1 / 96, 3 / 96]},
-                        cv=StratifiedKFold(3, shuffle=True, random_state=TUNE_SEED)).fit(X[sel], y)
-    C, gamma = grid.best_params_["svc__C"], grid.best_params_["svc__gamma"]
-    print(f"{m}: best on 3-rings (48 targets): C = {C}, gamma = {gamma * 96:.1f}/96, accuracy {100 * grid.best_score_:.1f}% "
-          f"(default C = 1, gamma = 1/96 after scaling: "
-          f"{100 * grid.cv_results_['mean_test_score'][list(grid.cv_results_['params']).index({'svc__C': 1, 'svc__gamma': 1 / 96})]:.1f}%)")
-
-    def tuned(Xs, ys):
-        accs = []
-        for tr, te in StratifiedKFold(10, shuffle=True, random_state=SVM_SEED).split(Xs, ys):
-            model = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=C, gamma=gamma)).fit(Xs[tr], ys[tr])
-            accs.append(np.mean(model.predict(Xs[te]) == ys[te]))
-        return 100 * np.mean(accs)
-
-    ring = (t.config == "ring").values
-    yr = np.round(np.degrees(np.arctan2(t.ty[ring], t.tx[ring]))).astype(int).values
-    acc_d, n_d = [], []
-    for task in ("horizontal", "vertical"):
-        for side in (1, -1):
-            coord = t.tx if task == "horizontal" else t.ty
-            s_ = ((t.config == task) & (np.sign(coord) == side)).values
-            if s_.any():
-                acc_d.append(tuned(X[s_], (np.round(t.distance[s_], 1) * 10).astype(int).values))
-                n_d.append(s_.sum())
-    rings = [tuned(X[(t.config == "3-rings").values & (np.round(t.distance) == r).values],
-                   np.round(np.degrees(np.arctan2(t.ty, t.tx)))[(t.config == "3-rings").values & (np.round(t.distance) == r).values].astype(int).values)
-             for r in (40, 80, 120)]
-    print(f"   with these: ring direction {tuned(X[ring], yr):.1f}%, distance {np.average(acc_d, weights=n_d):.1f}%, "
-          f"3-rings by ring {[round(a, 1) for a in rings]}%")
-'''
-open(p,'w').write(s)
+    d = sc[sc.monkey == m]
+    for sp in "ab":
+        for on in ("frac", "thr"):
+            onset = d[f"onset_{on}_{sp}"]
+            rt = (onset - d.go) * 1000
+            reach = {"(a) acq - onset": (d.acq - onset) * 1000, "(b) acq - go": (d.acq - d.go) * 1000,
+                     "(c) hold end - onset": (d.held - onset) * 1000}
+            dl = d.delay >= ec.MIN_DELAY_S
+            ok = rt.notna() & dl
+            rP = stats.pearsonr(d.delay[ok], rt[ok]); rS = stats.spearmanr(d.delay[ok], rt[ok])
+            row = {"monkey": m, "speed": sp, "onset": on, "n": int(rt.notna().sum()),
+                   "RT mean": rt.mean(), "RT median": rt.median()}
+            for k, v in reach.items():
+                row["reach " + k] = v.mean()
+            row.update({"Pearson r (delayed)": rP[0], "p": rP[1], "Spearman rho": rS[0], "p_s": rS[1]})
+            rows.append(row)
+times = pd.DataFrame(rows)
+print(times.round(4).to_string())
+print("paper: reach J 582, R 482 ms; reaction J 346, R 311 ms; tolerance 10%")
+for m, rt_e, re_e in (("J", 346, 582), ("R", 311, 482)):
+    t = times[times.monkey == m]
+    ok_rt = (t["RT mean"] - rt_e).abs() <= 0.1 * rt_e
+    ok_re = {k: ((t[k] - re_e).abs() <= 0.1 * re_e) for k in t.columns if k.startswith("reach")}
+    print(m, "readings with RT within 10%:", t.loc[ok_rt, ["speed", "onset"]].values.tolist(),
+          "| with reach within 10%:", {k: t.loc[v, ["speed", "onset"]].values.tolist() for k, v in ok_re.items()})
 EOF
-time $TMPDIR/explore/bin/python runcells.py cells_setup.py cells_c.py cells_d.py cells_e.py 2>&1 | sed -n '/distance error full/,$p'
+. env/bin/activate && python dev.py nb.py 2>&1 | tail -95
 ```
 
 ```
-J: distance error full 2.505 cm, plane-projected 2.801 cm (Welch t = 5.15, p = 2.7e-07, n = 3211)
-   direction arc error, 4 cm ring 2.87 cm; full distance error lower: p = 3.1e-05; plane-projected against arc: p = 4.6e-01
-   direction arc error, 8 cm ring 3.40 cm; full distance error lower: p = 4.7e-16; plane-projected against arc: p = 7.1e-08
-   direction arc error, 12 cm ring 3.84 cm; full distance error lower: p = 3.0e-23; plane-projected against arc: p = 1.3e-14
-R: distance error full 2.503 cm, plane-projected 3.026 cm (Welch t = 13.46, p = 4.3e-41, n = 7929)
-   direction arc error, 4 cm ring 3.63 cm; full distance error lower: p = 9.2e-13; plane-projected against arc: p = 1.0e-04
-   direction arc error, 8 cm ring 5.92 cm; full distance error lower: p = 3.8e-31; plane-projected against arc: p = 1.3e-23
-   direction arc error, 12 cm ring 7.69 cm; full distance error lower: p = 9.4e-36; plane-projected against arc: p = 4.6e-30
---- cell done in 0.0s
-J: best on 3-rings (48 targets): C = 3, gamma = 0.1/96, accuracy 18.0% (default C = 1, gamma = 1/96 after scaling: 16.6%)
-   with these: ring direction 24.3%, distance 16.0%, 3-rings by ring [np.float64(23.0), np.float64(35.6), np.float64(42.0)]%
-R: best on 3-rings (48 targets): C = 10, gamma = 0.1/96, accuracy 11.0% (default C = 1, gamma = 1/96 after scaling: 8.6%)
-   with these: ring direction 13.8%, distance 18.3%, 3-rings by ring [np.float64(20.2), np.float64(22.9), np.float64(27.8)]%
---- cell done in 71.4s
-
-real	2m27.293s
-user	3m10.132s
-sys	0m0.554s
-Shell cwd was reset to
+--- [tags=sanity] 0.1s
+succ              False       True       
+usable            False True  False True 
+monkey task                              
+J      3-rings      141    23  1129  4524
+       horizontal   144     5   565  2324
+       ring          30     3   684  2738
+       vertical      54     6   742  3211
+R      3-rings      332     5    26  1340
+       extra          4     0    69     0
+       horizontal  1177    14     0  3842
+       ring         974    10     0  3584
+       vertical    1081     9     0  4087
+conditions per monkey (usable trials): {'J': 120, 'R': 132}
+--- [] 0.1s
+   monkey        date            layout task (data) Methods task  match  targets               radii (cm) line spacing (cm)  extra-target trials
+0       J  2015-09-24       x-axis line  horizontal   horizontal   True       24  12 values 1.00 to 12.00             [1.0]                    0
+1       J  2015-09-25       x-axis line  horizontal   horizontal   True       24  12 values 1.00 to 12.00             [1.0]                    0
+2       J  2015-10-01       y-axis line    vertical     vertical   True       24  12 values 1.00 to 12.00             [1.0]                    0
+3       J  2015-10-02       y-axis line    vertical     vertical   True       24  12 values 1.00 to 12.00             [1.0]                    0
+[... 76 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/scr && python - <<'EOF'
-import re
-# numpy scalars in printed lists and dicts -> plain floats
-p='cells_e.py'; s=open(p).read()
-s=s.replace("[round(ang[r].mean(), 1) for r in (40, 80, 120)]","[float(round(ang[r].mean(), 1)) for r in (40, 80, 120)]")
-s=s.replace("[round(arc[r].mean(), 2) for r in (40, 80, 120)]","[float(round(arc[r].mean(), 2)) for r in (40, 80, 120)]")
-s=s.replace("{[round(restricted[r].mean(), 2) for r in (40, 80, 120)]}","{[float(round(restricted[r].mean(), 2)) for r in (40, 80, 120)]}")
-s=s.replace("within 10%: {[abs(a - p) <= 0.1 * p for a, p in zip(accs, PAPER_RINGS[m])]}","within 10%: {[bool(abs(a - p) <= 0.1 * p) for a, p in zip(accs, PAPER_RINGS[m])]}")
-s=s.replace("f\"3-rings by ring {[round(a, 1) for a in rings]}%\")","f\"3-rings by ring {[float(round(a, 1)) for a in rings]}%\")")
-open(p,'w').write(s)
-p='cells_c.py'; s=open(p).read()
-s=s.replace("{int(round(1000 * c)): round(v, 2) for c, v in zip(centers[5::2], D[5::2])}","{int(round(1000 * c)): float(round(v, 2)) for c, v in zip(centers[5::2], D[5::2])}")
-s=s.replace('{k: round(v["a"], 1) for k, v in plane_shares(task_means(tv, Xv, "methods_config"), pv).items()}','{k: float(round(v["a"], 1)) for k, v in plane_shares(task_means(tv, Xv, "methods_config"), pv).items()}')
-s=s.replace('print("Plotted ranges (mm):", {m: (round(np.nanmin(timecourse[m][0]), 1), round(np.nanmax(timecourse[m][0]), 1)) for m in "JR"})','print("Plotted ranges (mm):", {m: (float(round(np.nanmin(timecourse[m][0]), 1)), float(round(np.nanmax(timecourse[m][0]), 1))) for m in "JR"})')
-s=s.replace('within 10%: {within.tolist()}")','within 10%: {within.tolist()}; outside by {np.round(np.maximum(np.abs(cum - PAPER_CUM[m]) - 0.1 * np.array(PAPER_CUM[m]), 0), 2).tolist()}")')
-open(p,'w').write(s)
-p='cells_d.py'; s=open(p).read()
-s=s.replace('''    print("   by configuration:", e.groupby("config").angle.agg(["count", "median", lambda a: np.mean(a < 45)]).round(2).to_dict("index"))''','''    print("   by configuration:")
-    print(e.groupby("config").angle.agg(conditions="count", median_angle="median",
-                                         below_45=lambda a: np.mean(a < 45)).round(2).to_string())''')
-s=s.replace('''    print(f"{m} distance (12 targets per side; chance 8.3%):")''','''    print(f"{m} distance (12 targets per side; chance 8.3%):")''')
-open(p,'w').write(s)
-p='cells_b.py'; s=open(p).read()
-s=s.replace('''    print(per.round(3).to_string())''','''    print(per.round(3).to_string(formatters={"p": "{:.1e}".format}))''')
-open(p,'w').write(s)
+cd $TMPDIR && python - <<'EOF'
+s=open('nb.py').read()
+s=s.replace('''T.loc[mixed & (T.tx == 0), "task"] = "vertical"
+T.loc[mixed & (T.tx != 0), "task"] = "extra"''','''# blocks of the mixed session (Reggie 2017-01-17) that hold targets off its line
+off_blocks = set(T.loc[mixed & (T.tx != 0), "save_tag"])
+T.loc[mixed, "task"] = "vertical"
+T.loc[mixed & T.save_tag.isin(off_blocks), "task"] = "extra"
+print("blocks with targets off the line in the mixed session:", sorted(off_blocks))''')
+open('nb.py','w').write(s)
 EOF
-grep -n "np.float64\|lambda a" cells_*.py | head
-```
+cat >> nb.py <<'EOF'
 
-```
-cells_d.py:166:                                         below_45=lambda a: np.mean(a < 45)).round(2).to_string())
-Shell cwd was reset to
-```
+# %% [markdown]
+# ### Delay activity, baselines and the PCA
+#
+# Delay activity is the rate of each PMd channel in the 200 ms before the go cue, minus the
+# channel's average rate for the day (claims file, opening comment). Two readings of that average
+# (O1): (a) all the session's spikes over its recorded time; (b) the mean of the session's analysed
+# delay windows. Two readings of the trials (O2): (a) successful delayed trials; (b) all delayed
+# trials (which reached the go cue). `build` makes the matrix, the condition averages, the PCA
+# (6 PCs for J, 5 for R, Methods) and the spatial plane (Eq 1) for one pairing.
 
-**Agent**
+# %%
+N_PC = {"J": 6, "R": 5}
+def build(monkey, o1="a", o2="a"):
+    sel = (T.monkey == monkey) & T.usable & (T.succ if o2 == "a" else True)
+    df = T[sel].copy()
+    X = RATE[sel.to_numpy()].copy()
+    for i in df.sess.unique():
+        k = (df.sess == i).to_numpy()
+        base = S[i]["day_rate"] if o1 == "a" else X[k].mean(0)
+        X[k] -= base
+    conds, M = ec.condition_means(X, df.cond.to_numpy())
+    ctab = df.groupby("cond")[["task", "tx", "ty", "dist", "ux", "uy"]].first().loc[conds]
+    mu, comps, ev = ec.pca(M)
+    d = N_PC[monkey]
+    A = comps[:d]
+    Z = (X - mu) @ A.T
+    bx, by = ec.fit_plane(Z, df[["tx", "ty"]].to_numpy())
+    W = A.T @ np.column_stack([bx, by])            # 96 x 2, maps activity to (x_neural, y_neural)
+    Q = ec.orthonormal(W[:, 0], W[:, 1])
+    P = (X - mu) @ W                               # single-trial plane coordinates (cm)
+    Pc = (M - mu) @ W
+    return dict(monkey=monkey, o1=o1, o2=o2, df=df.reset_index(drop=True), X=X, conds=conds,
+                M=M, ctab=ctab, mu=mu, comps=comps, ev=ev, A=A, Z=Z, bx=bx, by=by, W=W, Q=Q,
+                P=P, Pc=Pc)
+B = {(m, o1, o2): build(m, o1, o2) for m in "JR" for o1 in "ab" for o2 in "ab"}
+MAIN = {m: B[(m, "a", "a")] for m in "JR"}
+for k, b in B.items():
+    print(k, "trials", len(b["df"]), "conditions", len(b["conds"]),
+          "by task", b["df"].groupby("task").size().to_dict())
 
-Correcting the data-check text against the actual outputs.
+# %% [markdown]
+# ## channels-task-correlated
+#
+# > Of the 96 PMd electrodes, 74 for J and 80 for R had delay activity significantly correlated
+# > with the x and y location of the target (p < .05, Bonferroni over 96).
 
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_a.py'; s=open(p).read()
-s=s.replace('''# Delays of delayed trials run from 300 to 700 ms for J and from 400 to 999 ms for R. Trials
-# without a delay have delays of 0 or 1 ms.''','''# Delays of delayed trials run from 300 to 700 ms for J and from 400 to 1000 ms for R. Trials
-# without a delay have delays of 0 or 1 ms; J has them in every session, R only 26, all on
-# 2017-01-19.''')
-s=s.replace('''# In R, units 0 to 95 carry no target information in either window (at most a few significant
-# channels, accuracy at chance) and 29 of them never fire: this fits the M1 array the paper calls
-# too poor to use. Units 96 to 191 carry it in every session. In J both arrays carry it, and units
-# 96 to 191 have more significant channels and a higher accuracy in the delay window, and a higher
-# ratio of delay to movement accuracy, as expected of PMd against M1.''','''# In R, units 0 to 95 carry almost no target information (at most 6 significant channels in the
-# delay window and 16 after the go cue, accuracy at most 0.03 above chance) and 29 of them never
-# fire: this fits the M1 array the paper calls too poor to use. Units 96 to 191 carry it in every
-# session (30 to 70 significant channels in the delay window). In J both arrays carry it; units 96
-# to 191 have the higher delay-window accuracy in all five sessions, more significant channels in
-# four of five, and a higher ratio of delay to movement accuracy (median 0.67 against 0.41), as
-# expected of PMd against M1.''')
-s=s.replace('''# In every session the target cannot be decoded before target onset (accuracy at chance), can be
-# 100 to 300 ms after it, and best in the 200 ms before the go cue; with each trial given the
-# previous trial's target, accuracy falls to chance. The spike times therefore share the clock of
-# the trial table, to the resolution of these windows. Movement onset follows the go cue in nearly
-# every trial, with median reaction times of about 300 to 380 ms, so the hand shares it too, and
-# the hand at maximum speed lies along the target direction, about halfway to the target.''','''# In every session the target cannot be decoded in the 200 ms before target onset (accuracy at
-# chance), and can be 100 to 300 ms after it and in the 200 ms before the go cue; with each trial
-# given the previous trial's target, accuracy in the delay window falls to chance. The spike times
-# therefore share the clock of the trial table, to the resolution of these windows. Median
-# reaction times are 306 to 379 ms in every session, and the hand at maximum speed lies along the
-# target direction (median 31 to 42 mm along it), so the hand shares the clock too. Movement onset
-# (10% of peak speed) precedes the go cue in 7 to 11% of trials in R's four horizontal and
-# vertical sessions and in at most 5% elsewhere; these trials are kept.''')
-open(p,'w').write(s)
+# %% tags=claim:channels-task-correlated
+import statsmodels.api as sm
+rows = []
+for (m, o1, o2), b in B.items():
+    xy = b["df"][["tx", "ty"]].to_numpy()
+    Xd = sm.add_constant(xy)
+    na = nb_ = 0
+    for j in range(96):
+        y = b["X"][:, j]
+        if np.std(y) == 0:
+            continue
+        r = sm.OLS(y, Xd).fit()
+        na += r.f_pvalue < 0.05 / 96
+        px = sm.OLS(y, sm.add_constant(xy[:, 0])).fit().pvalues[1]
+        py = sm.OLS(y, sm.add_constant(xy[:, 1])).fit().pvalues[1]
+        nb_ += (px < 0.05 / 96) or (py < 0.05 / 96)
+    rows.append({"monkey": m, "O1": o1, "O2": o2, "(a) F test x,y": na, "(b) x or y": nb_})
+chan = pd.DataFrame(rows)
+chan["expected"] = chan.monkey.map({"J": 74, "R": 80})
+print(chan.to_string())
+for r in ("(a) F test x,y", "(b) x or y"):
+    for o1 in "ab":
+        for o2 in "ab":
+            c = chan[(chan.O1 == o1) & (chan.O2 == o2)]
+            ok = ((c[r] - c.expected).abs() <= 0.1 * c.expected).all()
+            print(f"reading {r}, O1 {o1}, O2 {o2}: both within 10% -> {ok}")
 EOF
-echo ok
+. env/bin/activate && python dev.py nb.py 2>&1 | tail -30
 ```
 
 ```
-ok
-Shell cwd was reset to
-```
-
-**Agent**
-
-Now the notebook builder with header, per-claim conclusions and summary.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/scr/build.py",
- "content": "\"\"\"Assemble the notebook from the cell files, inserting the header, the conclusions and the summary.\"\"\"\nimport re\nimport sys\n\nimport nbformat\n\nOUT = \"entries/000121-even-chen-2019/reproduce_even_chen_2019.ipynb\"\nFILES = [\"cells_a.py\", \"cells_b.py\", \"cells_c.py\", \"cells_d.py\", \"cells_e.py\"]\n\nHEADER = \"\"\"# Reproducing Even-Chen et al. (2019) from dandiset 000121\n\n**Paper.** Even-Chen N, Sheffer B, Vyas S, Ryu SI, Shenoy KV (2019). Structure and variability of\ndelay activity in premotor cortex. *PLOS Computational Biology* 15(2), e1006808.\n[doi:10.1371/journal.pcbi.1006808](https://doi.org/10.1371/journal.pcbi.1006808). This attempt\nused the full text, which is open access.\n\n**Dandiset.** [DANDI:000121](https://dandiarchive.org/dandiset/000121/0.220124.2156), version\n0.220124.2156. The paper cites no DANDI version (it predates the dandiset; its data statement\npoints to a Stanford zip file that now returns HTTP 403). This is the most recent published\nversion. The earlier published version, 0.210815.0703, holds the same 12 files (same blobs and\nsizes) and differs only in metadata; the draft holds no files (see the data check).\n\n**What the dandiset holds.** 12 sessions of delayed center-out reaching with two Utah arrays: all\n7 sessions of monkey R and 5 of the 16 of monkey J (ring 1 of 4, vertical 2 of 4, 3-rings 2 of 4,\nhorizontal none). Each file has a trials table, hand, cursor and eye positions, threshold\ncrossings of the 192 electrodes as units, and LFP.\n\n**Code read.** The paper names no analysis code. The conversion code,\n[catalystneuro/shenoy-lab-to-nwb](https://github.com/catalystneuro/shenoy-lab-to-nwb) at commit\n319acb472372c9e4359ebacf13c8df3652a822b1 (`center_out_task/`), was read. It builds the units from\nthe rig's 1 ms threshold-crossing rasters of the two arrays (units 0 to 95 from `spikeRaster`, 96\nto 191 from `spikeRaster2`), takes `go_cue_time` from the rig's `timeTargetOn` and\n`target_shown_time` as that minus `delayTime`, assigns the units' `electrode_group` by the order of\na dictionary of groups, and stores positions with `conversion` NaN. It settles no analysis\nchoice.\n\n**Outside inputs.** None.\n\nNo claim uses data from outside the dandiset. Random numbers come from generators seeded per\nsection (the seeds are named at the top of each section).\n\n| Claim | Status |\n|---|---|\n| session-configurations | tested |\n| r-trial-counts | tested |\n| j-sessions-complete | blocked: 11 of J's 16 sessions are not in the dandiset |\n| delays-and-times | tested |\n| channels-task-correlated | tested |\n| pca-variance | tested (J on 5 of 16 sessions) |\n| spatial-plane-variance | tested (J on 5 of 16 sessions, without horizontal) |\n| plane-timecourse | tested |\n| onoff-predicts-kinematics | tested |\n| speed-axis-within-distance | tested (J on its 2 vertical sessions) |\n| distance-after-speed | tested |\n| speed-distance-projection | tested |\n| single-trial-variance | tested |\n| ellipse-orientation | tested |\n| on-greater-than-off | tested |\n| relative-deviation-decreases | tested |\n| svm-ring-and-distance | tested (J ring on 1 of 4 sessions) |\n| svm-3rings-by-ring | tested |\n| arc-error-distance-independent | tested |\n| distance-error-and-plane-projection | tested |\n\"\"\"\n\nRESULTS = {\n    \"session-configurations\": \"\"\"**Result: partially reproduced.** 8 of 12 sessions have the configuration the Methods give for\ntheir date. The other 4 are R's: 2017-01-15 and 16 hold horizontal targets where the Methods say\nvertical, and 2017-01-17 and 18 hold vertical targets where the Methods say horizontal, so all\nfour mismatches are horizontal and vertical exchanged. 2017-01-17 also holds 69 successful trials\nto six ring targets outside its layout. The dandiset holds all 7 of R's sessions and 5 of J's 16;\nthe 11 missing include all four of J's horizontal sessions.\"\"\",\n    \"r-trial-counts\": \"\"\"**Result: partially reproduced.** Grouped by the Methods' dates, two of the four counts are\nwithin 10% under every reading: ring 3584 against 3577 and vertical 3842 against 4040 under\nreading (a). Horizontal gives 4156 against 3699 and 3-rings 1340 against 912. Grouped by the\ngeometry in the files, three of four are within 10% (horizontal 3842 against 3699, vertical 4156\nagainst 4040), which fits the exchange of R's horizontal and vertical dates found above. The\n3-rings session holds 1340 successful delayed trials where the paper used 912.\"\"\",\n    \"delays-and-times\": \"\"\"**Result: partially reproduced.** J's delays run from 300 to 700 ms, inside the stated range;\nR's run from 400 to 1000 ms, past the widened upper bound of 990 ms. Trials without a delay are\n19.8% of J's successful center-out trials and 0.2% of R's (26 trials), not 10%. Mean reaction\ntimes are 332 ms (J) and 305 ms (R), within tolerance of 346 and 311 ms, and reach times read as\nacquisition minus go cue are 587 and 486 ms, within tolerance of 582 and 482 ms (read as\nacquisition minus movement onset they are 255 and 181 ms). Reaction time falls with delay in R\n(r = -0.264, p = 1.8e-205) but not in J (r = -0.013, p = 0.21); with onset at 5% of peak speed J\ngives r = -0.034, p = 1.5e-03, still above 1e-4.\"\"\",\n    \"channels-task-correlated\": \"\"\"**Result: reproduced.** 72 of 96 channels for J and 80 of 96 for R regress significantly on\ntarget x and y, against the paper's 74 and 80. Within single sessions the counts are lower (J 39\nto 70, R 30 to 70). On the units the file labels PMd the counts are 74 (J) and 40 (R).\"\"\",\n    \"pca-variance\": \"\"\"**Result: partially reproduced.** R has 132 conditions, as in the paper. For J (96 of its 120\nconditions) all six cumulative values are within tolerance (59.8 to 93.0% against 58 to 95%).\nFor R, PCs 2 to 6 are within tolerance (85.5 to 94.7% against 89 to 96%) and PC1 is 72.8% against\n81 +- 8.1%, outside by 0.08 points. With the day's mean taken over the analysed delay windows R's\nPC1 is 80.5%. The criterion names no outcome for one R value outside and all J values inside;\ntwelve of thirteen values hold, so the result is judged partially reproduced.\"\"\",\n    \"spatial-plane-variance\": \"\"\"**Result: not reproduced.** No pairing of readings puts more than three of the seven values\nwithin tolerance. For R the shares lie between 29.5 and 36.9% (reading a) against the paper's\n30.1 to 33.7%, with ring at 29.9% against 33.7 +- 3.37%; for J (5 of 16 sessions, plane fit on 96\nconditions) they are 54.4% (ring), 40.2% (vertical) and 44.3% (3-rings) against 66.8, 47.7 and\n68.2%. Planes fit to targets shuffled across conditions capture median shares of 11.5 to 24.8%,\nand the observed shares exceed the shuffles with p from 0.005 to 0.16, so the paper's p < 1e-4\ndoes not hold against this null; the paper does not say what its null was.\"\"\",\n    \"plane-timecourse\": \"\"\"**Result: reproduced.** The distance from the delay state starts to fall (D below 0.9) 70 ms\nafter target onset for J and 90 ms for R, against 50 and 75 ms, and reaches the delay state (D\nbelow 0.1) at 270 ms for J and 350 ms for R, against 300 and 400 ms. With other thresholds the\ndivergence moves between 10 and 150 ms and the convergence between 230 and 390 ms. Before target\nonset the state sits at x -2.1, y -30.4 mm (J) and 17.6, -13.1 mm (R) of the plane's target\ncoordinates, not exactly at its center.\"\"\",\n    \"onoff-predicts-kinematics\": \"\"\"**Result: reproduced.** Over all tasks, neural and kinematic deviations correlate positively on\naxis (J r = 0.091, p = 1.7e-17; R r = 0.022, p = 1.3e-02) and off axis (J r = 0.102, p =\n1.3e-21; R r = 0.072, p = 2.2e-16). In the 3-rings task alone R's on-axis correlation is not\nsignificant (r = 0.051, p = 6.5e-02). R's on-axis correlation is weak within sessions: positive\nwith p < 0.05 only on 2017-01-15, and negative on 2017-01-16 (r = -0.044, p = 4.9e-02).\"\"\",\n    \"speed-axis-within-distance\": \"\"\"**Result: partially reproduced.** For R the speed axis correlates positively with maximum speed\nat 11 of 12 distances under both readings, as in the paper, and also with cross-validated\nprojections; the exception is the nearest distance. For J, whose horizontal sessions are not in\nthe dandiset, it does at 6 of 12 distances under both readings (4 and 5 cross-validated), on 3211\nvertical trials.\"\"\",\n    \"distance-after-speed\": \"\"\"**Result: reproduced.** With speed regressed out, cross-validated predictions of target distance\ncorrelate with distance (J r = 0.123, p = 1.2e-30; R r = 0.233, p = 7.1e-158). In the ring task,\nwhere all targets share one distance, the correlation is absent (J p = 0.38, R p = 0.30).\"\"\",\n    \"speed-distance-projection\": \"\"\"**Result: not reproduced.** Projected onto the top PCs, the distance axis is as large as the\nspeed axis for J (ratio 1.01) and larger for R (1.68), not about half. With the plane projected\nout of the distance axis the ratios are 0.73 and 1.14.\"\"\",\n    \"single-trial-variance\": \"\"\"**Result: not reproduced.** The speed axis explains 1.25% of the single-trial variance for J\nand 0.86% for R, against 2% and 1%; the plane explains 15.7% and 8.0%, against 20% and 10%. Only\nR's speed value is within tolerance. The values are lower than the paper's in all four cases and\nkeep its order (J above R).\"\"\",\n    \"ellipse-orientation\": \"\"\"**Result: reproduced.** The major axis lies within 45 degrees of the direction of the condition\nmean for 69 of 96 conditions in J (median 21.0 degrees, Wilcoxon p = 4.1e-08) and 99 of 132 in R\n(median 19.3 degrees, p = 8.0e-10). The median ratio of major to minor axis is 1.35 (J) and\n1.56 (R).\"\"\",\n    \"on-greater-than-off\": \"\"\"**Result: partially reproduced.** On-axis deviations exceed off-axis ones with p < 0.05 in 5 of\nthe 6 task and monkey pairs under readings (a) and (c), and 4 of 6 under (b). The exception is\nJ's ring task, which here is one session of four (13 of 24 targets with on > off, paired p =\n0.69). R's 3-rings task shows no significant difference (paired p = 0.38), as in the paper.\"\"\",\n    \"relative-deviation-decreases\": \"\"\"**Result: reproduced.** Relative deviations fall with reach distance on axis (J rho = -0.389, R\nrho = -0.404) and off axis (J -0.378, R -0.402), all with p below 1e-290, while the absolute\ndeviations grow slightly with distance (rho 0.073 to 0.103).\"\"\",\n    \"svm-ring-and-distance\": \"\"\"**Result: not reproduced.** All four accuracies are below the paper's: ring direction 24.7%\n(J, one session of four) and 12.9% (R) against 32.2 and 16%, and distance 16.3% (J, vertical\nonly) and 17.1% (R) against 18.9 and 21.4%. All are well above chance (4.2, 2.8 and 8.3%). With\nhyperparameters chosen on the 3-rings trials the values are 24.3, 13.8, 16.0 and 18.3%.\"\"\",\n    \"svm-3rings-by-ring\": \"\"\"**Result: partially reproduced.** Accuracy rises with ring distance in both monkeys. J's values,\n23.4, 34.2 and 42.3%, are within tolerance of 23, 36 and 43%; R's, 18.4, 21.9 and 22.0%, are\nbelow 22, 28 and 29%.\"\"\",\n    \"arc-error-distance-independent\": \"\"\"**Result: not reproduced.** Mean angular errors fall with ring distance (J 41.0, 24.3, 18.3\ndegrees; R 52.0, 42.4, 36.7), but arc-length errors grow with it (J 2.87, 3.40, 3.84 cm; R 3.63,\n5.92, 7.69 cm), and the one-way ANOVA finds the rings different (J F = 22.15, p = 2.7e-10; R F =\n52.16, p = 1.5e-22). Restricted to errors within the 4 cm ring's range, J's rings no longer\ndiffer (p = 0.23) and R's still do (p = 1.3e-03).\"\"\",\n    \"distance-error-and-plane-projection\": \"\"\"**Result: reproduced.** Under reading (a), mean distance errors are 2.505 cm (J) and 2.503 cm\n(R) with the full activity and 2.801 and 3.026 cm after projection onto the plane, all within\ntolerance; R's full value is inside its bound (2.502 cm) by 0.001 cm, so this match is fragile.\nProjection raises the error in both (J p = 2.7e-07, R p = 4.3e-41). The full-activity distance\nerror is lower than the direction arc errors of every ring in both monkeys (p at most 3.1e-05).\nAfter projection it is no different from the arc error of J's 4 cm ring (p = 0.46) and differs\nfrom the others.\"\"\",\n}\n\nSUMMARY = \"\"\"## Summary\n\nA failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning\nand the differences from the paper's method.\n\n| Claim | Outcome |\n|---|---|\n| session-configurations | partially reproduced |\n| r-trial-counts | partially reproduced |\n| j-sessions-complete | blocked (data missing) |\n| delays-and-times | partially reproduced |\n| channels-task-correlated | reproduced |\n| pca-variance | partially reproduced |\n| spatial-plane-variance | not reproduced |\n| plane-timecourse | reproduced |\n| onoff-predicts-kinematics | reproduced |\n| speed-axis-within-distance | partially reproduced |\n| distance-after-speed | reproduced |\n| speed-distance-projection | not reproduced |\n| single-trial-variance | not reproduced |\n| ellipse-orientation | reproduced |\n| on-greater-than-off | partially reproduced |\n| relative-deviation-decreases | reproduced |\n| svm-ring-and-distance | not reproduced |\n| svm-3rings-by-ring | partially reproduced |\n| arc-error-distance-independent | not reproduced |\n| distance-error-and-plane-projection | reproduced |\n\n**How the analysis differs from the paper's.**\n\n- Monkey J is represented by 5 of its 16 sessions and 96 of its 120 conditions; its PCA, plane and\n  classifiers are fit on these alone. Monkey R's data are complete.\n- The PMd array is taken as units 96 to 191, against the units' `electrode_group` labels, from the\n  data check; results on the labelled array are shown as variants where they bear on a claim.\n- The paper does not say how the day's average rate, movement onset, maximum speed, the SVM\n  hyperparameters, the folds or the null of its p-values were set; the choices here are listed in\n  the claims file and in `premotor.py`.\n- R's horizontal and vertical tasks are named by the Methods' dates; the file geometry is shown as\n  a variant. R's horizontal targets lie at 5.2 + 10.4 k mm, so its 12 distances are matched by\n  rank.\n\n**What was found about the dandiset.**\n\n- The units' `electrode_group` labels are swapped: the array labelled PMd is the one whose units\n  point to M1 electrode rows and which, in R, has 29 silent channels and no target signal.\n- In every J file the boundary between units 0 and 1 is misplaced, so unit 0 stops early and unit\n  1's spike times run past the session's end and restart.\n- Positions are stated in meters with `conversion` NaN but are in mm; `task_id` is the same in\n  every trial, so the configuration must be inferred from the targets; `is_successful` carries a\n  description of something else; electrode positions and impedances are empty.\n- The archive's summary gives 15 files and 187.5 GB for a version of 12 files and 39.5 GB.\n- 11 of J's 16 sessions, including all its horizontal sessions, are not in the dandiset.\n- The files place R's horizontal and vertical tasks on the dates the Methods give the other way\n  round; R has almost no trials without a delay and delays up to 1000 ms; its 3-rings session holds\n  1340 successful delayed trials against the 912 the paper used.\n\"\"\"\n\n\ndef cells(path):\n    src = open(path).read()\n    parts = re.split(r\"^# %%(.*)$\", src, flags=re.M)\n    for i in range(1, len(parts), 2):\n        yield parts[i].strip(), parts[i + 1].strip(\"\\n\")\n\n\ndef markdown(body):\n    return nbformat.v4.new_markdown_cell(\"\\n\".join(line[2:] if line.startswith(\"# \") else line.lstrip(\"#\")\n                                                   for line in body.splitlines()))\n\n\nnb = nbformat.v4.new_notebook()\nnb.metadata[\"kernelspec\"] = {\"display_name\": \"Python 3\", \"language\": \"python\", \"name\": \"python3\"}\nnb.cells.append(nbformat.v4.new_markdown_cell(HEADER))\ncurrent = None\nfor f in FILES:\n    for hdr, body in cells(f):\n        if hdr.startswith(\"[markdown]\"):\n            m = re.match(r\"# ## ([a-z0-9-]+)\", body)\n            if m and current in RESULTS and m.group(1) != current:\n                nb.cells.append(nbformat.v4.new_markdown_cell(RESULTS.pop(current)))\n            if m:\n                current = m.group(1)\n            nb.cells.append(markdown(body))\n        else:\n            cell = nbformat.v4.new_code_cell(body)\n            if hdr.startswith(\"tags=\"):\n                cell.metadata[\"tags\"] = [hdr[5:]]\n            nb.cells.append(cell)\nif current in RESULTS:\n    nb.cells.append(nbformat.v4.new_markdown_cell(RESULTS.pop(current)))\nassert not RESULTS, RESULTS.keys()\nnb.cells.append(nbformat.v4.new_markdown_cell(SUMMARY))\nfor c in nb.cells:\n    c.pop(\"id\", None)\nnbformat.write(nb, OUT)\nprint(\"wrote\", OUT, len(nb.cells), \"cells\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/scr/build.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Moving the tuned-hyperparameter variant into the ring-and-distance section so each conclusion follows its own outputs.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_e.py'; s=open(p).read()
-i=s.index('\n# %% [markdown]\n# Variant for the three SVM claims')
-variant=s[i:]; s=s[:i]+'\n'
-j=s.index('# %% [markdown]\n# ## svm-3rings-by-ring')
-s=s[:j]+variant.lstrip('\n')+'\n'+s[j:]
-open(p,'w').write(s)
-p='build.py'; s=open(p).read()
-s=s.replace('''for c in nb.cells:
-    c.pop("id", None)
-''','')
-open(p,'w').write(s)
-EOF
-grep -n "^# ## \|^# Variant" cells_e.py; $TMPDIR/explore/bin/python -c "import nbformat" 2>/dev/null || uv pip install -q -p $TMPDIR/explore/bin/python nbformat; $TMPDIR/explore/bin/python build.py
-```
-
-```
-2:# ## svm-ring-and-distance
-48:# Variant for the three SVM claims above: hyperparameters chosen on the 3-rings task, as the paper
-95:# ## svm-3rings-by-ring
-122:# ## arc-error-distance-independent
-145:# ## distance-error-and-plane-projection
-wrote entries/000121-even-chen-2019/reproduce_even_chen_2019.ipynb 76 cells
-Shell cwd was reset to
-```
-
-**Agent**
-
-Fixing the variant's wording, then writing `entry.yaml`, `requirements.in` and the entry README.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_e.py'; s=open(p).read()
-s=s.replace('''# Variant for the three SVM claims above: hyperparameters chosen on the 3-rings task, as the paper
-# did (its held-out 3-rings trials are not identified, so here the same 3-rings trials are used to
-# choose them, and the chosen values are then applied to the ring and distance classifiers).''','''# Variant for this claim and svm-3rings-by-ring: hyperparameters chosen on the 3-rings task, as the
-# paper did (its held-out 3-rings trials are not identified, so here the same 3-rings trials are
-# used to choose them), then applied to the ring, distance and per-ring classifiers.''')
-open(p,'w').write(s)
-EOF
-$TMPDIR/explore/bin/python build.py
-cd entries/000121-even-chen-2019
-cat > requirements.in <<'EOF'
-dandi
-h5py
-matplotlib
-numpy
-pandas
-remfile
-scikit-learn
-scipy
-EOF
-cat > entry.yaml <<'EOF'
-schema_version: 1
-name: 000121-even-chen-2019
-type: reproduction
-title: Structure and variability of delay activity in premotor cortex (Even-Chen et al. 2019)
-description: Tests the findings of Even-Chen, Sheffer, Vyas, Ryu and Shenoy (2019) on dandiset 000121,
-  which holds 12 sessions of delayed center-out reaching with Utah arrays in two monkeys (all 7 of R,
-  5 of the 16 of J). It checks the sessions and trial counts, the behaviour, the low-dimensional
-  structure of PMd delay activity (PCA, the spatial plane, its time course, the speed axis), the
-  variability of single-trial neural states on and off the reach axis, and SVM decoding of reach
-  direction and distance.
-license: Apache-2.0
-notebooks:
-- path: reproduce_even_chen_2019.ipynb
-  title: Reproducing Even-Chen et al. (2019) from dandiset 000121
-  runtime_minutes: 9
-helpers:
-- premotor.py
-related:
-- id: dandi:000121/0.220124.2156
-  relation: uses_data
-- id: doi:10.1371/journal.pcbi.1006808
-  relation: reproduces
-EOF
-cd ../.. && python tools/entry.py lock entries/000121-even-chen-2019 2>&1 | tail -5
-```
-
-```
-wrote entries/000121-even-chen-2019/reproduce_even_chen_2019.ipynb 76 cells
-wrote entries/000121-even-chen-2019/requirements.lock.txt
-```
-
-**Agent**
-
-Running `check` and the clean-environment `run`.
-
-**Agent calls Bash**
-
-```bash
-cat > entries/000121-even-chen-2019/README.md <<'EOF'
-# Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019) from dandiset 000121
-
-Tests the findings of [Even-Chen et al. (2019)](https://doi.org/10.1371/journal.pcbi.1006808) on
-[DANDI:000121](https://dandiarchive.org/dandiset/000121/0.220124.2156), which holds 12 sessions of
-delayed center-out reaching recorded with Utah arrays: all 7 sessions of monkey R and 5 of the 16
-of monkey J.
-
-| Claim | Outcome |
-|---|---|
-| Sessions have the configurations the Methods list | Partially reproduced |
-| R's trial counts per configuration | Partially reproduced |
-| J's 16 sessions | Blocked: data missing |
-| Delays, reaction and reach times | Partially reproduced |
-| 74 (J) and 80 (R) channels tuned to target position | Reproduced |
-| Variance of the top PCs of condition averages | Partially reproduced |
-| Variance in the spatial plane per task | Not reproduced |
-| Time course of the state in the spatial plane | Reproduced |
-| Single-trial neural deviations predict the hand at maximum speed | Reproduced |
-| The speed axis varies with speed within a distance | Partially reproduced |
-| Distance information remains after removing speed | Reproduced |
-| The distance axis projects half as much as speed onto the top PCs | Not reproduced |
-| Single-trial variance of the speed axis and the plane | Not reproduced |
-| Condition ellipses point along the condition mean | Reproduced |
-| On-axis deviations exceed off-axis ones | Partially reproduced |
-| Relative deviations fall with distance | Reproduced |
-| SVM accuracy for ring direction and distance | Not reproduced |
-| SVM accuracy per ring of the 3-rings task | Partially reproduced |
-| Arc-length errors do not depend on ring distance | Not reproduced |
-| Distance errors, and their rise after projection to the plane | Reproduced |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-The units' `electrode_group` labels are swapped in every file; the analysis takes as PMd the array
-the data identify (units 96 to 191). The attempt record, with the reasons and the differences from
-the paper's method, is
-[`attempts/000121-even-chen-2019-01.yaml`](../../attempts/000121-even-chen-2019-01.yaml).
-
-- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about nine minutes, a third of it
-  streaming the files.
-- `premotor.py`: loading the sessions, reduced to delay-period counts, a time course around target
-  onset and hand kinematics per trial, and the spatial plane, on/off-axis split and SVM used by the
-  notebook. Other notebooks on this dandiset can import it.
-EOF
-time python tools/entry.py all entries/000121-even-chen-2019 2>&1 | tail -30
-```
-
-```
-Installed kernelspec registry-000121-even-chen-2019 in executed/000121-even-chen-2019/.venv/share/jupyter/kernels/registry-000121-even-chen-2019
-0 error(s)
-pass  reproduce_even_chen_2019.ipynb  (464 s)
-
-real	7m51.742s
-user	7m22.788s
-sys	0m12.267s
-```
-
-**Agent**
-
-The entry passes `check` and runs in 464 s from a clean environment. Now comparing the executed outputs with the conclusions.
-
-**Agent calls Bash**
-
-```bash
-ls executed/000121-even-chen-2019/; python - <<'EOF' > $TMPDIR/scr/executed.txt
-import json
-nb=json.load(open('executed/000121-even-chen-2019/reproduce_even_chen_2019.ipynb'))
-for c in nb['cells']:
-    if c['cell_type']=='code':
-        for o in c.get('outputs',[]):
-            if 'text' in o: print(''.join(o['text']))
-            elif o.get('output_type')=='error': print('ERROR', o['ename'])
-        print('-----')
-EOF
-wc -l $TMPDIR/scr/executed.txt; diff <(cd $TMPDIR/scr && $TMPDIR/explore/bin/python runcells.py cells_setup.py cells_b.py cells_c.py cells_d.py cells_e.py 2>&1 | grep -v "^--- cell\|^loaded") <(sed -n '/^monkey       date configuration in the file/,$p' $TMPDIR/scr/executed.txt | grep -v "^-----$") | head -60
-```
-
-```
-reproduce_even_chen_2019.ipynb
-result.json
-533 /tmp/claude-1001/scr/executed.txt
-20a21
-> 
-52a54
-> 
-59a62
-> 
-66a70
-> 
-73a78
-> 
-82a88
-> 
-83a90
-> 
-89a97
-> 
-90a99
-[... 43 more lines not kept]
-```
-
-**Agent**
-
-Claim outputs are identical to the development run apart from blank lines. Checking the data-check outputs against their text.
-
-**Agent calls Bash**
-
-```bash
-sed -n '1,/^monkey       date configuration in the file/p' $TMPDIR/scr/executed.txt | cut -c1-250
-```
-
-```
-loaded 12 sessions from dandiset 000121 version 0.220124.2156 in 197 s
-
------
-Versions: ['draft', '0.210815.0703', '0.220124.2156']
-  draft: 0 assets, 0.0 GB
-  0.210815.0703: 12 assets, 39.5 GB
-  0.220124.2156: 12 assets, 39.5 GB
-Published versions hold the same files (path, blob, size): True
-
-assetsSummary of the pinned version: numberOfFiles 15 ; numberOfBytes 187.5 GB ; numberOfSubjects 2
-Description: Extracellular physiology data of monkeys implanted with 96 channel Blackrock Utah arrays in the Motor cortex and Premotor cortex. Each file contains a sessions worth of data for one monkey (total 2) performing 1 of the four cursor moveme
-
------
-monkey       date  trials  successful  center_out  succ_center_out  succ_co_no_delay  delay_min_ms  delay_max_ms  off_layout  analysed task_id version_id  targets  hand_samples  hand_dt_ms  recorded_s cursor_minus_hand_mm_p50_p99_max
-     J 2015-10-01    3426        3387        1709             1678               314           300           699           0      1364   [2.0]     [21.0]       24       3985838         1.0        3986             (0.0, 1.86, 1439.74)
-     J 2015-10-02    4612        4580        2304             2275               428           300           700           0      1847   [2.0]     [21.0]       24       5469603         1.0        5470              (0.0, 2.1, 1415.09)
-     J 2015-10-15    2654        2639        1327             1313               293           300           700           0      1020   [2.0]     [21.0]       24       3082570         1.0        3083             (0.0, 2.83, 1338.29)
-     J 2016-01-27    4667        4571        2318             2253               443           300           700           0      1810   [2.0]     [21.0]       48       5878154         1.0        5878             (0.0, 2.45, 1438.13)
-     J 2016-01-28    7020        6899        3499             3400               686           300           700           0      2714   [2.0]     [21.0]       48       8106459 
-[... 100 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/^monkey       date units_0_95_label/,/^Electrode groups/p' $TMPDIR/scr/executed.txt | cut -c250-
-```
-
-```
-5  live_96_191  rate_0_95  rate_96_191  short_span_96_191 units_with_time_decreasing  unit0_span_s unit1_n_spikes_vs_median
-6           96       16.8         12.0                  0                        [1] (0.0, 1323.0)          (173016, 55736)
-6           96       14.5          4.1                  0                        [1] (0.1, 1543.9)          (238073, 44293)
-6           96       16.4         10.1                  0                        [1] (0.1, 1422.8)          (148937, 41504)
-6           96       13.6          8.6                  0                        [1] (0.1, 3119.5)          (205715, 66638)
-6           96       14.7         11.0                  0                        [1] (0.0, 2620.1)          (192841, 97850)
-7           95        7.7          7.4                  0                         [] (0.2, 8299.4)           (34598, 48973)
-7           95        7.9         20.7                  0                         [] (0.3, 7157.2)           (30197, 97492)
-7           95        4.8          4.6                  0                         [] (0.4, 7038.5)           (29974, 28195)
-7           95        5.3         33.8                  0                         [] (0.1, 6780.3)          (32549, 125650)
-7           95        6.7         47.4                  0                         [] (0.2, 6698.7)          (28498, 136643)
-7           95        7.8         19.2                  0                         [] (0.0, 7577.1)           (31009, 79737)
-7           95        8.5         40.9                  0                         [] (0.0, 6632.1)          (37341, 152508)
-```
-
-**Agent**
-
-Unit 1 holds two to five times the median spike count, not "about three times". Checking the remaining numbers quoted in the conclusions.
-
-**Agent calls Bash**
-
-```bash
-grep -n "outside by\|PCs 1 to 6" $TMPDIR/scr/executed.txt
-```
-
-```
-232:J: 96 conditions; cumulative variance of PCs 1 to 6 (%): [59.8, 77.7, 84.0, 88.3, 90.9, 93.0]
-233:   paper: [58, 82, 88, 92, 94, 95]; within 10%: [True, True, True, True, True, True]; outside by [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-238:R: 132 conditions; cumulative variance of PCs 1 to 6 (%): [72.8, 85.5, 90.1, 92.2, 93.7, 94.7]
-239:   paper: [81, 89, 92, 94, 95, 96]; within 10%: [False, True, True, True, True, True]; outside by [0.14, 0.0, 0.0, 0.0, 0.0, 0.0]
-```
-
-**Agent**
-
-Fixing the three text errors, then rebuilding and rerunning.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='cells_a.py'; s=open(p).read()
-old='# Cursor equals hand to within 1.4 to 1.8 mm in 99% of samples.'
-assert old in s
-s=s.replace(old,'''# Cursor and hand agree to within 1.9 to 2.8 mm in 99% of samples in 11 sessions; in R's
-# 2017-01-19 they differ by more than 1 m in over 1% of samples (up to 1903 mm, beyond any
-# screen position). Only the hand is used here.''')
-old='''# start, unit 1 holds about three times the median number of spikes, and unit 0 stops long before'''
-assert old in s
-s=s.replace(old,'''# start, unit 1 holds two to five times the median number of spikes, and unit 0 stops long before''')
-old='''# given the previous trial's target, accuracy in the delay window falls to chance.'''
-assert old in s
-s=s.replace(old,'''# given the previous trial's target, accuracy in the delay window falls to near chance (at most
-# 0.023 above it, against 0.067 to 0.207 above it with the true targets).''')
-open(p,'w').write(s)
-p='build.py'; s=open(p).read()
-assert 'outside by 0.08 points' in s
-s=s.replace('outside by 0.08 points','outside by 0.14 points')
-open(p,'w').write(s)
-EOF
-$TMPDIR/explore/bin/python build.py && cd  && time python tools/entry.py all entries/000121-even-chen-2019 2>&1 | tail -3
-```
-
-```
-wrote entries/000121-even-chen-2019/reproduce_even_chen_2019.ipynb 76 cells
-Installed kernelspec registry-000121-even-chen-2019 in executed/000121-even-chen-2019/.venv/share/jupyter/kernels/registry-000121-even-chen-2019
-0 error(s)
-pass  reproduce_even_chen_2019.ipynb  (466 s)
-
-real	7m55.106s
-user	7m18.914s
-sys	0m11.808s
-```
-
-**Agent**
-
-Passed again in 466 s. Confirming the outputs are unchanged from the previous run.
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF' > $TMPDIR/scr/executed2.txt
-import json
-nb=json.load(open('executed/000121-even-chen-2019/reproduce_even_chen_2019.ipynb'))
-for c in nb['cells']:
-    if c['cell_type']=='code':
-        for o in c.get('outputs',[]):
-            if 'text' in o: print(''.join(o['text']))
-            elif o.get('output_type')=='error': print('ERROR', o['ename'])
-        print('-----')
-EOF
-diff $TMPDIR/scr/executed.txt $TMPDIR/scr/executed2.txt
-```
-
-```
-6a7
-> 
-9d9
-< 
-29a30
-> 
-182d182
-< 
-191a192
-> 
-269a271
-> 
-530a533
->
-```
-
-**Agent**
-
-Outputs are identical. Now the attempt record.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "attempts/000121-even-chen-2019-01.yaml",
- "content": "schema_version: 1\nid: 000121-even-chen-2019-01\ndandiset: \"000121\"\ndandiset_version: 0.220124.2156\npaper: doi:10.1371/journal.pcbi.1006808\ndate: 2026-10-16\nentry: 000121-even-chen-2019\nprovenance:\n  kind: agent\n  accountable:\n    name: CatalystNeuro\n  agent:\n    harness: Claude Code (GitHub Actions)\n    model: claude-opus-5-5\n    protocol: pilot-7\noutcomes:\n- claim: session-configurations\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:session-configurations\n  notes: 8 of 12 sessions have the configuration the Methods give for their date. R's 2017-01-15 and 16\n    hold horizontal targets (Methods vertical) and 2017-01-17 and 18 vertical targets (Methods\n    horizontal); all four mismatches are horizontal and vertical exchanged. 2017-01-17 also holds 69\n    successful trials to six ring targets outside its layout. The dandiset holds all 7 of R's sessions\n    and 5 of J's 16.\n  deviations:\n  - The configuration is inferred from the target positions, as the files' task_id is 2 in every trial.\n- claim: r-trial-counts\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:r-trial-counts\n  measured:\n  - 3584\n  - 4156\n  - 3842\n  - 1340\n  notes: Grouped by the Methods' dates, ring 3584 (paper 3577) and vertical 3842 (4040) are within 10%\n    under all three readings, horizontal 4156 (3699) and 3-rings 1340 (912) are not. Measured values\n    are reading (a), successful delayed center-out trials; readings (b) and (c) differ by at most 26\n    trials per configuration. Grouped by the file geometry, three of four are within 10% (horizontal\n    3842 against 3699, vertical 4156 against 4040), which fits the exchange of dates found in\n    session-configurations. The 3-rings session holds 47% more successful delayed trials than the\n    paper used, and no reading explains the difference.\n  deviations:\n  - Which trials the paper counted is not stated; three readings were tested.\n- claim: j-sessions-complete\n  outcome: blocked\n  blocked_by: data_missing\n  notes: The dandiset holds 5 of the 16 sessions the Methods list for J (2015-10-01, 10-02, 10-15,\n    2016-01-27, 01-28). The 11 missing include all four horizontal sessions, three of four ring\n    sessions and two of four in each of vertical and 3-rings. The data link in the paper\n    (stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip) returns HTTP 403, and no other\n    dandiset of this paper was found.\n- claim: delays-and-times\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:delays-and-times\n  measured:\n  - 332\n  - 305\n  - 587\n  - 486\n  notes: Reaction times (J 332, R 305 ms) and reach times read as acquisition minus go cue (J 587, R\n    486 ms) are within tolerance; read as acquisition minus movement onset they are 255 and 181 ms. J's\n    delays span 300 to 700 ms as stated; R's span 400 to 1000 ms, beyond the widened bound of 990 ms.\n    No-delay trials are 19.8% of J's and 0.2% of R's successful center-out trials (26, all on\n    2017-01-19), not 10%. Reaction time falls with delay in R (r = -0.264, p = 1.8e-205) but not in J\n    (r = -0.013, p = 0.21; with onset at 5% of peak speed r = -0.034, p = 1.5e-03). J is 5 of its 16\n    sessions.\n  deviations:\n  - Movement onset (10% of peak speed) and maximum speed are defined here; the paper does not define\n    them. Onsets at 5% and 20% are shown.\n  - Reach time is undefined in the paper; two readings were tested and (b) matches.\n- claim: channels-task-correlated\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:channels-task-correlated\n  measured:\n  - 72\n  - 80\n  notes: 72 of 96 channels (J) and 80 of 96 (R) regress on target x and y at p < 0.05/96. Per session\n    the counts are lower (J 39 to 70, R 30 to 70). On the units the file labels PMd (0 to 95) the\n    counts are 74 (J) and 40 (R); R's labelled array has 29 silent channels.\n  deviations:\n  - PMd is taken as units 96 to 191, from the data check, against the units' electrode_group labels.\n  - J is 5 of its 16 sessions.\n- claim: pca-variance\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:pca-variance\n  measured:\n  - 132\n  - 72.8\n  - 85.5\n  - 90.1\n  - 92.2\n  - 93.7\n  - 94.7\n  - 59.8\n  - 77.7\n  - 84.0\n  - 88.3\n  - 90.9\n  - 93.0\n  notes: R has the paper's 132 conditions. Twelve of thirteen values are within tolerance; R's PC1 is\n    72.8% against 81 +- 8.1%, outside by 0.14 points. With the day's mean taken over the analysed delay\n    windows R's PC1 is 80.5%, and without day-mean subtraction 80.6%. J's values are within tolerance\n    on 96 of its 120 conditions.\n  deviations:\n  - The criterion named an outcome only for R within and J outside tolerance; for one R value just\n    outside and all J values inside it was judged partially reproduced, as most values hold.\n  - The day's average rate is the session's rate over its recorded time; the paper does not say how it\n    was computed. The other choice is shown.\n  - J is 5 of its 16 sessions and 96 of its 120 conditions.\n- claim: spatial-plane-variance\n  outcome: not_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:spatial-plane-variance\n  measured:\n  - 29.9\n  - 29.5\n  - 36.9\n  - 32.4\n  - 54.4\n  - 40.2\n  - 44.3\n  notes: Measured values are reading (a) with tasks by the Methods' dates (R ring, horizontal, vertical,\n    3-rings; J ring, vertical, 3-rings). No pairing of readings puts more than three of the seven\n    values within tolerance. R's shares (29.5 to 36.9%) lie near the paper's (30.1 to 33.7%); J's are\n    lower (40.2 to 54.4% against 47.7 to 68.2%) on 5 of 16 sessions without the horizontal task. The\n    shares exceed those of planes fit to targets shuffled across conditions with p = 0.005 to 0.16\n    (shuffle medians 11.5 to 24.8%), so the stated p < 1e-4 does not hold against this null; the\n    paper's null is not stated.\n  deviations:\n  - J's plane is fit on 96 of its 120 conditions and its horizontal task is absent.\n  - Two definitions of the share and two namings of R's horizontal and vertical tasks were tested.\n- claim: plane-timecourse\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:plane-timecourse\n  measured:\n  - 70\n  - 90\n  - 270\n  - 350\n  notes: Divergence (D below 0.9) at 70 ms (J) and 90 ms (R) after target onset; convergence (D below\n    0.1) at 270 ms (J) and 350 ms (R). Other thresholds move divergence between 10 and 150 ms and\n    convergence between 230 and 390 ms. The pre-target state sits at x -2.1, y -30.4 mm (J) and 17.6,\n    -13.1 mm (R) in the plane's target coordinates, so \"starts at the center\" holds only roughly.\n  deviations:\n  - The thresholds, bins and smoothing are chosen here; the paper reads the times from a figure.\n- claim: onoff-predicts-kinematics\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:onoff-predicts-kinematics\n  notes: Over all tasks (reading a), on-axis J r = 0.091 (p = 1.7e-17), R r = 0.022 (p = 1.3e-02);\n    off-axis J r = 0.102 (p = 1.3e-21), R r = 0.072 (p = 2.2e-16). In the 3-rings task alone R's\n    on-axis correlation is not significant (p = 6.5e-02). R's on-axis correlation is positive with p <\n    0.05 in one of seven sessions and negative in one (2017-01-16, r = -0.044, p = 4.9e-02), so it rests\n    on pooling.\n  deviations:\n  - The position of maximum speed comes from hand positions smoothed here (Gaussian, SD 20 ms).\n- claim: speed-axis-within-distance\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:speed-axis-within-distance\n  measured:\n  - 6\n  - 11\n  notes: R 11 of 12 distances under both readings and with cross-validated projections; the exception\n    is the nearest distance. J 6 of 12 under both readings (4 and 5 cross-validated), on 3211 trials of\n    its two vertical sessions; its horizontal sessions are not in the dandiset.\n  deviations:\n  - J has only vertical sessions here, against horizontal and vertical in the paper.\n  - R's horizontal targets lie at 5.2 + 10.4 k mm, so distances are matched by rank (1 to 12) within\n    each task.\n- claim: distance-after-speed\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:distance-after-speed\n  notes: Cross-validated predictions of target distance from speed-residualised activity correlate with\n    distance, J r = 0.123 (p = 1.2e-30), R r = 0.233 (p = 7.1e-158); in-sample r = 0.182 and 0.257.\n  deviations:\n  - The paper does not say how the correlation was tested; a 10-fold cross-validated linear regression\n    was chosen.\n- claim: speed-distance-projection\n  outcome: not_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:speed-distance-projection\n  measured:\n  - 1.01\n  - 1.68\n  notes: The distance axis projects onto the top PCs as much as the speed axis for J (ratio 1.01) and\n    more for R (1.68). With the plane projected out of the distance axis the ratios are 0.73 and 1.14.\n  deviations:\n  - The paper does not define the distance dimension or the projection; both are defined here.\n- claim: single-trial-variance\n  outcome: not_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:single-trial-variance\n  measured:\n  - 1.25\n  - 0.86\n  - 15.7\n  - 8.0\n  notes: Only R's speed value (0.86% against 1%) is within tolerance. All four values are below the\n    paper's and keep its order, J above R. Within single sessions the plane explains 11.2 to 20.7% (J)\n    and 6.5 to 14.2% (R).\n  deviations:\n  - J is 5 of its 16 sessions.\n- claim: ellipse-orientation\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:ellipse-orientation\n  notes: Major axis within 45 degrees of the condition mean's direction for 69 of 96 conditions (J,\n    median 21.0 degrees, Wilcoxon p = 4.1e-08) and 99 of 132 (R, median 19.3 degrees, p = 8.0e-10).\n    Median ratio of major to minor axis 1.35 (J) and 1.56 (R).\n- claim: on-greater-than-off\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:on-greater-than-off\n  notes: On-axis exceeds off-axis with p < 0.05 in 5 of 6 task and monkey pairs under readings (a)\n    paired over targets and (c) Welch over trials, 4 of 6 under (b). The exception is J's ring task,\n    one session of four here (13 of 24 targets with on > off, paired p = 0.69). R's 3-rings task is not\n    significant (paired p = 0.38), as in the paper (0.19).\n  deviations:\n  - J's ring task is 1 of 4 sessions.\n  - The test is not named; three readings were tested.\n- claim: relative-deviation-decreases\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:relative-deviation-decreases\n  notes: Spearman rho of relative deviation with distance, on axis J -0.389 and R -0.404, off axis J\n    -0.378 and R -0.402, all p below 1e-290. Absolute deviations grow slightly with distance (rho 0.073\n    to 0.103), so the decrease comes mainly from dividing by distance.\n- claim: svm-ring-and-distance\n  outcome: not_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:svm-ring-and-distance\n  measured:\n  - 24.7\n  - 12.9\n  - 16.3\n  - 17.1\n  notes: All four accuracies are below the paper's (32.2, 16, 18.9, 21.4%) and well above chance (4.2,\n    2.8, 8.3%). With hyperparameters chosen on the 3-rings trials they are 24.3, 13.8, 16.0 and 18.3%.\n    J's ring value comes from 1020 trials of one session against four in the paper, and its distance\n    value from the vertical task only.\n  deviations:\n  - SVM hyperparameters are sklearn's defaults; the paper's tuned values are not reported. A tuned\n    variant is shown.\n  - The tolerance is 10%, not the paper's SEM over folds (see the claims file).\n  - J ring is 1 of 4 sessions; J distance is the vertical task only.\n- claim: svm-3rings-by-ring\n  outcome: partially_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:svm-3rings-by-ring\n  measured:\n  - 23.4\n  - 34.2\n  - 42.3\n  - 18.4\n  - 21.9\n  - 22.0\n  notes: Accuracy rises with ring distance in both monkeys. J's values are within tolerance; R's are\n    below it (paper 22, 28, 29%). With tuned hyperparameters R gives 20.2, 22.9 and 27.8%.\n  deviations:\n  - SVM hyperparameters are sklearn's defaults.\n- claim: arc-error-distance-independent\n  outcome: not_reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:arc-error-distance-independent\n  notes: Angular errors fall with ring distance (J 41.0, 24.3, 18.3 degrees; R 52.0, 42.4, 36.7), but\n    arc errors grow (J 2.87, 3.40, 3.84 cm; R 3.63, 5.92, 7.69 cm), and the one-way ANOVA finds the\n    rings different (J F = 22.15, p = 2.7e-10; R F = 52.16, p = 1.5e-22). Restricted to errors within\n    the 4 cm ring's range, J's rings do not differ (p = 0.23) and R's do (p = 1.3e-03); the paper's\n    Figure 4d inset uses that restriction for its means, so J matches there.\n  deviations:\n  - The paper's \"F test\" was read as a one-way ANOVA of per-trial arc errors; a variance test (Levene)\n    and the restricted ANOVA are shown.\n- claim: distance-error-and-plane-projection\n  outcome: reproduced\n  notebook: reproduce_even_chen_2019.ipynb\n  output: claim:distance-error-and-plane-projection\n  measured:\n  - 2.505\n  - 2.801\n  - 2.503\n  - 3.026\n  notes: Under reading (a) all four values are within tolerance and projection raises the error (J p =\n    2.7e-07, R p = 4.3e-41). R's full value is inside its bound (2.502 cm) by 0.001 cm, so the match is\n    fragile. The full-activity distance error is lower than the arc error of every ring in both monkeys\n    (p at most 3.1e-05). After projection it equals the arc error only for J's 4 cm ring (p = 0.46).\n  deviations:\n  - The paper prints R's values in an order that contradicts its text; two readings were listed and (a)\n    matches.\n  - J's distance classification uses the vertical task only.\nfindings:\n- kind: metadata_error\n  statement: In every file the units' electrode_group labels are swapped. Units 0 to 95 are labelled\n    PMd but their electrodes column points to electrode rows of group 1 (M1), and units 96 to 191 are\n    labelled M1 but point to rows of group 2 (PMd), the rows the PMd LFP uses. The data agree with the\n    electrodes column; in R the array labelled PMd has 29 silent channels and carries almost no target\n    information, as expected of the M1 array the paper calls unusable. The conversion code assigns\n    electrode_group by the order of a dictionary of groups.\n- kind: format_error\n  statement: In every J file the boundary between units 0 and 1 in units/spike_times_index is\n    misplaced. Unit 0 stops 1323 to 3120 s into sessions of 3083 to 8106 s, and unit 1 holds two to\n    five times the median number of spikes, with spike times that run to the session's end and restart\n    near 0.\n- kind: metadata_error\n  statement: Hand, cursor, eye and decoded positions are stated in meters with conversion NaN; the\n    values are in mm (targets at up to 120, hand reaching them at about the same values).\n- kind: metadata_insufficient\n  statement: task_id is 2 in every trial and version_id is one value per monkey, so the files do not say\n    which target configuration a session used; it must be inferred from target_pos, which has no unit.\n    Electrode positions are NaN and impedances -1.\n- kind: metadata_error\n  statement: The trials column is_successful is described as \"if monkey started before the mandatory\n    delay period after target shown\"; it holds the rig's trial success flag.\n- kind: metadata_error\n  statement: The dandiset description says the files hold sorted spikes; the units are threshold\n    crossings of each electrode (one unit per electrode, built from the rig's spike rasters).\n- kind: metadata_error\n  statement: The archive's assetsSummary for version 0.220124.2156 gives 15 files and 187.5 GB; the\n    version holds 12 files and 39.5 GB.\n- kind: data_missing\n  statement: The dandiset holds 5 of the 16 sessions the paper uses for monkey J. All four horizontal\n    sessions, three of four ring sessions and two of four in each other configuration are missing; the\n    paper's own data link returns HTTP 403.\n- kind: other\n  statement: The files place R's horizontal targets on 2017-01-15 and 16 and vertical targets on\n    2017-01-17 and 18; the Methods give these dates the other way round. Grouped by the files'\n    geometry, R's trial counts match the Methods' counts for horizontal and vertical better (within 4%\n    and 3%) than grouped by date (12% and 5%).\n- kind: other\n  statement: R's horizontal targets lie at 5.2 + 10.4 k mm from the center, not 1 cm apart as stated,\n    and R's 2017-01-17 session holds 69 successful trials to six ring targets outside its layout.\n- kind: other\n  statement: R's delays run from 400 to 1000 ms, against 400 to 900 ms in the Methods, and R has only 26\n    trials without a delay (all on 2017-01-19), against 10% in the Methods; J has 19.8%.\n- kind: selection_undocumented\n  statement: R's 3-rings session holds 1340 successful delayed center-out trials where the paper used\n    912; neither the paper nor the dandiset says how the trials were selected.\n- kind: other\n  statement: In R's 2017-01-19 the cursor differs from the hand by more than 1 m in over 1% of samples;\n    in the other sessions they agree to within 3 mm in 99% of samples.\n- kind: paper_inconsistency\n  statement: The Results give J's distance errors as \"3.03 cm v.s. 2.64 cm\" (projected, then full) and\n    R's as \"2.78 cm v.s. 3.27 cm\", while stating that projection raises the error in both; the R values\n    are printed in the reverse order or contradict the text.\n- kind: methods_unavailable\n  statement: The paper names no analysis code, does not report its SVM hyperparameters or the nulls of\n    its p-values, and its data link returns HTTP 403.\n"
-}
-```
-
-```
-File created successfully at: attempts/000121-even-chen-2019-01.yaml (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-One error: the spatial-plane `measured` values for R horizontal and vertical are in the wrong order. Fixing that, then validating.
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='attempts/000121-even-chen-2019-01.yaml'; s=open(p).read()
-old='''  measured:
-  - 29.9
-  - 29.5
-  - 36.9
-  - 32.4'''
-assert old in s
-s=s.replace(old,'''  measured:
-  - 29.9
-  - 36.9
-  - 29.5
-  - 32.4''')
-open(p,'w').write(s)
-import yaml
-d=yaml.safe_load(open(p))
-def walk(x,path=''):
-    if isinstance(x,dict):
-        for k,v in x.items(): walk(v,path+'.'+str(k))
-    elif isinstance(x,list):
-        for i,v in enumerate(x): walk(v,path+f'[{i}]')
-    elif isinstance(x,str) and ': ' in x: print('COLON',path,x[:100])
-walk(d)
-print(len(d['outcomes']), {o: sum(1 for x in d['outcomes'] if x['outcome']==o) for o in ['reproduced','partially_reproduced','not_reproduced','blocked']})
-EOF
-grep -n "—\|rather" attempts/000121-even-chen-2019-01.yaml claims/000121/*.yaml entries/000121-even-chen-2019/README.md entries/000121-even-chen-2019/premotor.py $TMPDIR/scr/build.py $TMPDIR/scr/cells_*.py; python tools/entry.py check entries/000121-even-chen-2019
-```
-
-```
-20 {'reproduced': 7, 'partially_reproduced': 7, 'not_reproduced': 5, 'blocked': 1}
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/scr && python - <<'EOF'
-p='build.py'; s=open(p).read()
-for a,b in [("**Paper.** ","Paper. "),("**Dandiset.** ","Dandiset. "),("**What the dandiset holds.** ","What the dandiset holds. "),
-            ("**Code read.** ","Code read. "),("**Outside inputs.** ","Outside inputs. "),
-            ("**How the analysis differs from the paper's.**","### How the analysis differs from the paper's"),
-            ("**What was found about the dandiset.**","### What was found about the dandiset")]:
-    assert a in s, a
-    s=s.replace(a,b)
-open(p,'w').write(s)
-import re
-print(sorted(set(re.findall(r'\*\*[^*]{0,20}', s))))
-EOF
-$TMPDIR/explore/bin/python build.py && cd  && python tools/entry.py all entries/000121-even-chen-2019 2>&1 | tail -2
-```
-
-```
-['** 72 of 96 channels f', '** 8 of 12 sessions ha', '** Accuracy rises with', '** All four accuracies', '** For R the speed axi', '** Grouped by the Meth', "** J's delays run from", '** Mean angular errors', '** No pairing of readi', '** On-axis deviations ', '** Over all tasks, neu', '** Projected onto the ', '** R has 132 condition', '** Relative deviations', '** The distance from t', '** The major axis lies', '** The speed axis expl', '** Under reading (a), ', '** With speed regresse', '**Result: not reproduc', '**Result: partially re', '**Result: reproduced.']
-wrote entries/000121-even-chen-2019/reproduce_even_chen_2019.ipynb 76 cells
-0 error(s)
-pass  reproduce_even_chen_2019.ipynb  (472 s)
-```
-
-**Agent**
-
-Only the Result openers are bold now. Checking the outputs again, then building the handover.
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF' > $TMPDIR/scr/executed3.txt
-import json
-nb=json.load(open('executed/000121-even-chen-2019/reproduce_even_chen_2019.ipynb'))
-for c in nb['cells']:
-    if c['cell_type']=='code':
-        for o in c.get('outputs',[]):
-            if 'text' in o: print(''.join(o['text']))
-            elif o.get('output_type')=='error': print('ERROR', o['ename'])
-        print('-----')
-EOF
-diff <(grep -v '^$' $TMPDIR/scr/executed2.txt | grep -v "^loaded") <(grep -v '^$' $TMPDIR/scr/executed3.txt | grep -v "^loaded") && echo SAME; python tools/entry.py handover entries/000121-even-chen-2019 2>&1 | tail -5; ls -R executed/000121-even-chen-2019/handover; git status --short
-```
-
-```
-SAME
-wrote executed/000121-even-chen-2019/handover
-executed/000121-even-chen-2019/handover:
-10.1371-journal.pcbi.1006808.yaml
-premotor.py
-reproduce_even_chen_2019.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? attempts/000121-even-chen-2019-01.yaml
-?? claims/000121/
-?? entries/000121-even-chen-2019/
-?? scripts
-```
-
-**Agent**
-
-Several untracked dotfiles and a `scripts` directory sit at the repository root. `scripts` was there before I started; checking the others before deciding anything.
-
-**Agent calls Bash**
-
-```bash
-ls -la .bash_profile .bashrc .gitconfig .mcp.json .profile .ripgreprc .zprofile .zshrc .idea .vscode scripts 2>&1 | head -30; ls -la entries/000121-even-chen-2019 paper
-```
-
-```
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .bash_profile
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .bashrc
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .gitconfig
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .idea
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .mcp.json
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .profile
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .ripgreprc
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .vscode
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .zprofile
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 .zshrc
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 16 20:00 scripts
-entries/000121-even-chen-2019:
-total 144
-drwxr-xr-x  4 runner runner  4096 Oct 16 20:47 .
-drwxr-xr-x 28 runner runner  4096 Oct 16 20:15 ..
-drwxr-xr-x  3 runner runner  4096 Oct 16 20:15 .claude
--rw-r--r--  1 runner runner  2611 Oct 16 20:47 README.md
-drwxr-xr-x  2 runner runner  4096 Oct 16 20:33 __pycache__
--rw-r--r--  1 runner runner   987 Oct 16 20:47 entry.yaml
--rw-r--r--  1 runner runner 16686 Oct 16 20:33 premotor.py
+J readings with RT within 10%: [['a', 'frac'], ['a', 'thr'], ['b', 'frac'], ['b', 'thr']] | with reach within 10%: {'reach (a) acq - onset': [], 'reach (b) acq - go': [['a', 'frac'], ['a', 'thr'], ['b', 'frac'], ['b', 'thr']], 'reach (c) hold end - onset': []}
+R readings with RT within 10%: [['a', 'frac'], ['b', 'frac']] | with reach within 10%: {'reach (a) acq - onset': [], 'reach (b) acq - go': [['a', 'frac'], ['a', 'thr'], ['b', 'frac'], ['b', 'thr']], 'reach (c) hold end - onset': []}
+--- [tags=claim:delays-and-times] 0.1s
+('J', 'a', 'a') trials 12797 conditions 120 by task {'3-rings': 4524, 'horizontal': 2324, 'ring': 2738, 'vertical': 3211}
+('J', 'a', 'b') trials 12834 conditions 120 by task {'3-rings': 4547, 'horizontal': 2329, 'ring': 2741, 'vertical': 3217}
+('J', 'b', 'a') trials 12797 conditions 120 by task {'3-rings': 4524, 'horizontal': 2324, 'ring': 2738, 'vertical': 3211}
+('J', 'b', 'b') trials 12834 conditions 120 by task {'3-rings': 4547, 'horizontal': 2329, 'ring': 2741, 'vertical': 3217}
+('R', 'a', 'a') trials 12830 conditions 132 by task {'3-rings': 1340, 'horizontal': 3842, 'ring': 3584, 'vertical': 4064}
+('R', 'a', 'b') trials 12868 conditions 132 by task {'3-rings': 1345, 'horizontal': 3856, 'ring': 3594, 'vertical': 4073}
+('R', 'b', 'a') trials 12830 conditions 132 by task {'3-rings': 1340, 'horizontal': 3842, 'ring': 3584, 'vertical': 4064}
+('R', 'b', 'b') trials 12868 conditions 132 by task {'3-rings': 1345, 'horizontal': 3856, 'ring': 3594, 'vertical': 4073}
+--- [] 0.3s
+  monkey O1 O2  (a) F test x,y  (b) x or y  expected
+0      J  a  a              73          73        74
+1      J  a  b              73          73        74
+2      J  b  a              73          73        74
+3      J  b  b              73          73        74
+4      R  a  a              80          81        80
+5      R  a  b              80          80        80
+6      R  b  a              80          81        80
 [... 11 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-find entries/000121-even-chen-2019/.claude paper/.claude -ls; git check-ignore -v entries/000121-even-chen-2019/__pycache__ entries/000121-even-chen-2019/.claude paper || true
+cd $TMPDIR && cat >> nb.py <<'EOF'
+
+# %% [markdown]
+# **Result: reproduced.** 73 channels for J and 80 for R under reading (a) with the day's mean
+# rate (O1 a) and successful trials (O2 a); every pairing of readings gives 73 for J and 80 or 81
+# for R, all within 10% of 74 and 80.
+
+# %% [markdown]
+# ## pca-variance
+#
+# > The top six PCs of the condition-averaged delay activity explain cumulatively 58, 82, 88, 92,
+# > 94 and 95% of the variance for J and 81, 89, 92, 94, 95 and 96% for R, so 6 PCs (J) and 5 (R)
+# > retain 95%.
+
+# %% tags=claim:pca-variance
+EXP_PCA = {"J": [58, 82, 88, 92, 94, 95], "R": [81, 89, 92, 94, 95, 96]}
+rows = []
+for (m, o1, o2), b in B.items():
+    cum = np.cumsum(b["ev"][:6]) * 100
+    ok = np.all(np.abs(cum - EXP_PCA[m]) <= 0.1 * np.array(EXP_PCA[m]))
+    rows.append({"monkey": m, "O1": o1, "O2": o2, **{f"PC{i+1}": round(v, 1) for i, v in enumerate(cum)},
+                 "PCs for 95%": int(np.searchsorted(np.cumsum(b["ev"]), 0.95) + 1), "all within 10%": ok})
+pcav = pd.DataFrame(rows)
+print(pcav.to_string())
+print("paper J", EXP_PCA["J"], "R", EXP_PCA["R"])
+for o1 in "ab":
+    for o2 in "ab":
+        c = pcav[(pcav.O1 == o1) & (pcav.O2 == o2)]
+        print(f"O1 {o1}, O2 {o2}: both monkeys within tolerance -> {c['all within 10%'].all()}")
+# per-session breakdown: the same PCA on the condition averages of each session alone (O1 a, O2 a)
+for m in "JR":
+    b = MAIN[m]
+    out = []
+    for i in sorted(b["df"].sess.unique()):
+        k = (b["df"].sess == i).to_numpy()
+        _, Mi = ec.condition_means(b["X"][k], b["df"].cond.to_numpy()[k])
+        out.append((S[i]["trials"].date[0], np.round(np.cumsum(ec.pca(Mi)[2][:6]) * 100, 0).tolist()))
+    print(m, "per session:", out)
+
+# %% [markdown]
+# ## spatial-plane-variance
+#
+# > The spatial plane (x neural, y neural) captures a large share of the variance of the
+# > condition-averaged delay activity for the ring, horizontal, vertical and 3-rings tasks, 66.8,
+# > 64.4, 47.7 and 68.2% for J and 33.7, 30.7, 31.0 and 30.1% for R (p < 1e-4 for both monkeys).
+
+# %%
+TASKS = ["ring", "horizontal", "vertical", "3-rings"]
+def plane_shares(b, Q=None, M=None, tasks_of_cond=None):
+    """Share of the condition averages' variance in the plane, per task, under readings (a) to (c)."""
+    Q = b["Q"] if Q is None else Q
+    M = b["M"] if M is None else M
+    tk = b["ctab"].task.to_numpy() if tasks_of_cond is None else tasks_of_cond
+    Ap = b["A"]
+    out = {}
+    gm = M.mean(0)
+    for t in TASKS:
+        Mt = M[tk == t]
+        Ca = Mt - Mt.mean(0)
+        Cb = Mt - gm
+        out[("a", t)] = np.sum((Ca @ Q) ** 2) / np.sum(Ca ** 2)
+        out[("b", t)] = np.sum((Cb @ Q) ** 2) / np.sum(Cb ** 2)
+        out[("c", t)] = np.sum((Ca @ Q) ** 2) / np.sum((Ca @ Ap.T) ** 2)
+    return out
+EXP_PLANE = {"J": [66.8, 64.4, 47.7, 68.2], "R": [33.7, 30.7, 31.0, 30.1]}
+
+# %% tags=claim:spatial-plane-variance
+rows = []
+for (m, o1, o2), b in B.items():
+    sh = plane_shares(b)
+    for r in "abc":
+        v = [sh[(r, t)] * 100 for t in TASKS]
+        rows.append({"monkey": m, "O1": o1, "O2": o2, "share reading": r,
+                     **{t: round(x, 1) for t, x in zip(TASKS, v)},
+                     "all within 10%": bool(np.all(np.abs(np.array(v) - EXP_PLANE[m]) <= 0.1 * np.array(EXP_PLANE[m])))})
+pl = pd.DataFrame(rows)
+print(pl.to_string())
+print("paper J", EXP_PLANE["J"], "R", EXP_PLANE["R"])
+for o1 in "ab":
+    for o2 in "ab":
+        for r in "abc":
+            c = pl[(pl.O1 == o1) & (pl.O2 == o2) & (pl["share reading"] == r)]
+            if c["all within 10%"].all():
+                print("both monkeys within tolerance under O1", o1, "O2", o2, "share", r)
+# Reggie with the Methods' labels of the line tasks (horizontal and vertical swapped)
+b = MAIN["R"]; tk = b["ctab"].task.replace({"horizontal": "vertical", "vertical": "horizontal"}).to_numpy()
+sh = plane_shares(b, tasks_of_cond=tk)
+print("R, Methods' labels, reading (a):", {t: round(sh[("a", t)] * 100, 1) for t in TASKS})
+
+# %% tags=claim:spatial-plane-variance
+# Significance. Statistic: the mean over the four tasks of the share, reading (a).
+import scipy.sparse as sp
+def stat_a(b, Q, M, tk):
+    sh = plane_shares(b, Q=Q, M=M, tasks_of_cond=tk)
+    return np.mean([sh[("a", t)] for t in TASKS])
+def perm_test(b, rng, n=10000):
+    """(a) shuffle the target labels across the monkey's trials, refit the plane on the same PCs,
+    recompute the condition averages and the statistic."""
+    df = b["df"]; X = b["X"]; Z = b["Z"]
+    codes, inv = np.unique(df.cond.to_numpy(), return_inverse=True)
+    xy = df[["tx", "ty"]].to_numpy()
+    tk = b["ctab"].task.to_numpy()
+    obs = stat_a(b, b["Q"], b["M"], tk)
+    cnt = np.bincount(inv)
+    null = np.empty(n)
+    for i in range(n):
+        p = rng.permutation(len(inv))
+        lab = inv[p]
+        G = sp.csr_matrix((np.ones(len(lab)), (lab, np.arange(len(lab)))), shape=(len(codes), len(lab)))
+        Ms = (G @ X) / cnt[:, None]
+        bx, by = ec.fit_plane(Z, xy[p])
+        W = b["A"].T @ np.column_stack([bx, by])
+        null[i] = stat_a(b, ec.orthonormal(W[:, 0], W[:, 1]), Ms, tk)
+    return obs, null
+def random_planes(b, rng, n=10000):
+    """(b) the share in the fitted plane against random 2-D planes within the top PCs."""
+    tk = b["ctab"].task.to_numpy(); d = b["A"].shape[0]
+    obs = stat_a(b, b["Q"], b["M"], tk)
+    null = np.empty(n)
+    for i in range(n):
+        R2 = np.linalg.qr(rng.standard_normal((d, 2)))[0]
+        null[i] = stat_a(b, b["A"].T @ R2, b["M"], tk)
+    return obs, null
+t0 = time.time()
+sig = []
+for m in "JR":
+    b = MAIN[m]
+    for k in SEED_OFFSETS:
+        rng = np.random.default_rng(seed("spatial-plane-variance", k))
+        nperm = 10000 if k == 0 else 2000
+        o, nl = perm_test(b, rng, nperm)
+        o2_, nl2 = random_planes(b, np.random.default_rng(seed("spatial-plane-variance", k) + 1), 10000)
+        sig.append({"monkey": m, "seed offset": k, "observed mean share": o, "perm draws": nperm,
+                    "perm null max": nl.max(), "perm p": (np.sum(nl >= o) + 1) / (nperm + 1),
+                    "perm draws >= observed": int(np.sum(nl >= o)),
+                    "random-plane null max": nl2.max(), "random-plane draws >= observed": int(np.sum(nl2 >= o2_))})
+print(pd.DataFrame(sig).round(5).to_string())
+print(f"{time.time() - t0:.0f} s")
+EOF
+. env/bin/activate && python dev.py nb.py 2>&1 | tail -60
 ```
 
-Result: not kept, because it reads the paper's text.
+```
+--- [tags=claim:channels-task-correlated] 3.8s
+  monkey O1 O2   PC1   PC2   PC3   PC4   PC5   PC6  PCs for 95%  all within 10%
+0      J  a  a  52.5  77.0  83.6  87.6  90.4  92.3            8            True
+1      J  a  b  52.6  77.0  83.6  87.6  90.4  92.4            8            True
+2      J  b  a  54.6  81.2  86.7  90.8  92.8  94.3            7            True
+3      J  b  b  54.7  81.2  86.7  90.8  92.8  94.3            7            True
+4      R  a  a  74.9  81.6  87.3  90.6  92.3  93.4            8            True
+5      R  a  b  74.9  81.6  87.3  90.6  92.3  93.4            8            True
+6      R  b  a  80.6  87.1  90.7  92.2  93.4  94.2            8            True
+7      R  b  b  80.6  87.1  90.7  92.2  93.4  94.2            8            True
+paper J [58, 82, 88, 92, 94, 95] R [81, 89, 92, 94, 95, 96]
+O1 a, O2 a: both monkeys within tolerance -> True
+O1 a, O2 b: both monkeys within tolerance -> True
+O1 b, O2 a: both monkeys within tolerance -> True
+O1 b, O2 b: both monkeys within tolerance -> True
+J per session: [('2015-09-24', [69.0, 88.0, 92.0, 94.0, 95.0, 96.0]), ('2015-09-25', [65.0, 93.0, 94.0, 95.0, 96.0, 97.0]), ('2015-10-01', [86.0, 92.0, 94.0, 95.0, 96.0, 97.0]), ('2015-10-02', [88.0, 92.0, 94.0, 95.0, 96.0, 97.0]), ('2015-10-09', [51.0, 87.0, 94.0, 97.0, 98.0, 98.0]), ('2015-10-15', [56.0, 86.0, 92.0, 96.0, 97.0, 97.0]), ('2016-01-27', [59.0, 81.0, 86.0, 90.0, 93.0, 94.0]), ('2016-01-28', [68.0, 87.0, 91.0, 95.0, 97.0, 97.0])]
+R per session: [('2017-01-15', [92.0, 96.0, 98.0, 98.0, 99.0, 99.0]), ('2017-01-16', [89.0, 96.0, 97.0, 98.0, 98.0, 98.0]), ('2017-01-17', [91.0, 94.0, 96.0, 97.0, 97.0, 98.0]), ('2017-01-18', [89.0, 95.0, 97.0, 97.0, 98.0, 98.0]), ('2017-01-19', [81.0, 86.0, 91.0, 92.0, 93.0, 94.0]), ('2017-01-24', [84.0, 92.0, 95.0, 96.0, 97.0, 97.0]), ('2017-01-25', [84.0, 92.0, 95.0, 96.0, 97.0, 97.0])]
+--- [tags=claim:pca-variance] 0.1s
+--- [] 0.0s
+   monkey O1 O2 share reading  ring  horizontal  vertical  3-rings  all within 10%
+[... 41 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/even-chen-2019 && sed -i 's/TC_EDGES = np.round(np.arange(-0.1, 0.8001, 0.025), 3)   # s from target shown/TC_EDGES = np.round(np.arange(-0.3, 0.8001, 0.025), 3)   # s from target shown/; s/bins from 100 ms before to 800 ms after/bins from 300 ms before to 800 ms after/' evenchen.py && grep -n "TC_EDGES =\|300 ms before" evenchen.py && cd $TMPDIR && . env/bin/activate && python t2.py 2>&1 | tail -1 && sed -i 's/for b0 in range(0, 20, 4):/for b0 in range(8, 28, 4):/' nb.py && python - <<'EOF'
+s=open('/tmp/claude-1001/nb.py').read()
+s=s.replace('T["task"] = ec.task_of(T)\n','T["task"] = ec.task_of(T)\nT["row"] = T.groupby("sess").cumcount()\n')
+open('/tmp/claude-1001/nb.py','w').write(s)
+EOF
+date -u
+```
+
+```
+33:  bins from 300 ms before to 800 ms after the target was shown (`TC_EDGES`); the bin width is
+55:TC_EDGES = np.round(np.arange(-0.3, 0.8001, 0.025), 3)   # s from target shown
+101.5995090007782 0.917812 GB
+Fri Dec 11 14:03:58 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb.py <<'EOF'
+
+# %% [markdown]
+# ## plane-timecourse
+#
+# > After target onset the neural states projected onto the spatial plane start at its center,
+# > start to diverge after 50 ms (R 75 ms), and converge to the steady delay states after 300 ms
+# > (R 400 ms).
+#
+# Rates around target onset come from 25 ms bins (`evenchen.TC_EDGES`), summed to 200 ms sliding
+# windows or 50 ms bins stepped by 25 ms, using only bins that end before the trial's go cue. A
+# window's time is its center (main) or its end (variant); the paper does not say which, and this
+# is shown as a further reading. The same day baseline is subtracted, and the states are projected
+# with the plane's map W. Distance to the converged state is per condition, against the
+# condition's delay state (the 200 ms before the go cue), averaged over conditions.
+
+# %% tags=claim:plane-timecourse
+def timecourse(b, width_bins, label="center"):
+    df = b["df"]; W = b["W"]; mu = b["mu"]
+    nbin = len(ec.TC_EDGES) - 1
+    ends = np.arange(width_bins, nbin + 1)                 # window = bins [e - width, e)
+    t_end = ec.TC_EDGES[ends]
+    t_lab = t_end - (width_bins * 0.025) / 2 if label == "center" else t_end
+    conds, inv = np.unique(df.cond.to_numpy(), return_inverse=True)
+    sums = np.zeros((len(conds), len(ends), 2)); ns = np.zeros((len(conds), len(ends)))
+    for i in df.sess.unique():
+        k = (df.sess == i).to_numpy()
+        tc = TC[i][df.row.to_numpy()[k]].astype(float)      # trials x 96 x bins
+        valid = (tc >= 0).all(1)                            # trials x bins
+        tc[tc < 0] = 0
+        cs = np.concatenate([np.zeros(tc.shape[:2] + (1,)), np.cumsum(tc, 2)], 2)
+        win = (cs[:, :, ends] - cs[:, :, ends - width_bins]) / (width_bins * 0.025)
+        vc = np.concatenate([np.zeros((len(tc), 1)), np.cumsum(~valid, 1)], 1)
+        wvalid = (vc[:, ends] - vc[:, ends - width_bins]) == 0
+        base = S[i]["day_rate"] if b["o1"] == "a" else b["X"][k].mean(0) * 0 + (RATE[(T.monkey == b["monkey"]) & T.usable & (T.succ if b["o2"] == "a" else True)][k]).mean(0)
+        proj = np.einsum("tnw,nk->twk", win - base[None, :, None] - mu[None, :, None], W)
+        for j, c in enumerate(inv[k]):
+            sums[c] += proj[j] * wvalid[j][:, None]
+            ns[c] += wvalid[j]
+    traj = sums / np.maximum(ns, 1)[:, :, None]
+    Pc = ec.condition_means(b["P"], df.cond.to_numpy())[1]
+    dist = np.linalg.norm(traj - Pc[:, None, :], axis=2)
+    dist[ns < 5] = np.nan
+    return t_lab, np.nanmean(dist, 0), np.nanmean(np.linalg.norm(traj, axis=2), 0), np.linalg.norm(Pc, axis=1).mean(), ns.min(0)
+rows = []
+for m in "JR":
+    b = MAIN[m]
+    for wname, wb in (("200 ms sliding", 8), ("50 ms bins", 2)):
+        for lab in ("center", "end"):
+            t, dist, rad, rad_conv, nmin = timecourse(b, wb, lab)
+            i0 = np.argmin(np.abs(t - 0))
+            d0 = dist[i0]
+            r = {"monkey": m, "window": wname, "time label": lab, "distance at onset": d0,
+                 "radius at onset": rad[i0], "converged radius": rad_conv}
+            for name, f in (("diverge 95%", 0.95), ("diverge 90%", 0.90), ("converge 5%", 0.05), ("converge 10%", 0.10)):
+                after = np.flatnonzero((t >= 0) & (dist < f * d0))
+                r[name] = round(t[after[0]] * 1000) if len(after) else None
+            r["min distance / onset (%)"] = round(np.nanmin(dist[t >= 0]) / d0 * 100, 1)
+            r["t of min (ms)"] = round(t[t >= 0][np.nanargmin(dist[t >= 0])] * 1000)
+            rows.append(r)
+            if wname == "50 ms bins" and lab == "center":
+                print(m, "distance (cm) by time (ms):", {int(round(a * 1000)): round(v, 2) for a, v in zip(t[::2], dist[::2])})
+tcr = pd.DataFrame(rows)
+print(tcr.round(2).to_string())
+print("paper: diverge J 50, R 75 ms; converge J 300, R 400 ms; tolerance 25 ms")
+
+# %% [markdown]
+# ## direction-regression-same-structure
+#
+# > Reach direction and distance are encoded together as x, y coordinates; when the activity is
+# > regressed only to a unit vector in the target direction, the neural states are structured
+# > nearly identically to those in the x, y plane.
+
+# %% tags=claim:direction-regression-same-structure
+from scipy.spatial import procrustes
+rows = []
+for (m, o1, o2), b in B.items():
+    bx, by = ec.fit_plane(b["Z"], b["df"][["ux", "uy"]].to_numpy())
+    Wd = b["A"].T @ np.column_stack([bx, by])
+    Pd = (b["M"] - b["mu"]) @ Wd
+    ct = b["ctab"]
+    rad = np.linalg.norm(Pd, axis=1)
+    k = ct.task.isin(["horizontal", "vertical", "3-rings"]).to_numpy()
+    rho, p = stats.spearmanr(ct.dist[k], rad[k])
+    # within each direction (rounded angle), rank correlation of radius with distance
+    ang = np.round(np.degrees(np.arctan2(ct.ty, ct.tx))).to_numpy()
+    within = []
+    for a in np.unique(ang[k]):
+        kk = k & (ang == a)
+        if kk.sum() >= 3:
+            within.append(stats.spearmanr(ct.dist[kk], rad[kk])[0])
+    _, _, disp = procrustes(b["Pc"], Pd)
+    rows.append({"monkey": m, "O1": o1, "O2": o2, "Spearman rho radius~distance": rho, "p": p,
+                 "directions with >=3 distances": len(within), "median within-direction rho": np.median(within),
+                 "Procrustes R2": 1 - disp})
+dr = pd.DataFrame(rows)
+print(dr.round(4).to_string())
+
+# %% [markdown]
+# ## axes-nearly-orthogonal
+#
+# > The x, y and speed projections found without orthogonalisation are nearly orthogonal, so
+# > orthogonalising them changes them little.
+
+# %%
+def speed_axis(b, sp="a", Xuse=None, df=None, null=True):
+    """Eq 2: regression of single-trial max speed on the 96-channel delay activity, after
+    projecting the activity into the null space of the x and y axes (null=True)."""
+    X = b["X"] if Xuse is None else Xuse
+    df = b["df"] if df is None else df
+    v = df[f"vmax_{sp}"].to_numpy()
+    ok = np.isfinite(v)
+    Pn = np.eye(96) - b["Q"] @ b["Q"].T if null else np.eye(96)
+    Xn = (X[ok] - X[ok].mean(0)) @ Pn
+    w = np.linalg.lstsq(Xn, v[ok] - v[ok].mean(), rcond=None)[0]
+    w = Pn @ w
+    return w, ok
+
+# %% tags=claim:axes-nearly-orthogonal
+def angle(u, v):
+    return np.degrees(np.arccos(np.clip(abs(u @ v) / np.linalg.norm(u) / np.linalg.norm(v), 0, 1)))
+rows = []
+for (m, o1, o2), b in B.items():
+    xy = b["df"][["tx", "ty"]].to_numpy()
+    bx = np.linalg.lstsq(b["Z"], xy[:, 0], rcond=None)[0]
+    by = np.linalg.lstsq(b["Z"], xy[:, 1], rcond=None)[0]
+    wx, wy = b["A"].T @ bx, b["A"].T @ by
+    for sp in "ab":
+        ws, _ = speed_axis(b, sp, null=False)
+        wso, _ = speed_axis(b, sp, null=True)
+        a = [angle(wx, wy), angle(wx, ws), angle(wy, ws)]
+        rows.append({"monkey": m, "O1": o1, "O2": o2, "speed": sp, "x-y": a[0], "x-speed": a[1], "y-speed": a[2],
+                     "max |90 - angle|": max(abs(90 - x) for x in a),
+                     "speed axis vs its orthogonalised version": angle(ws, wso),
+                     "y axis vs its orthogonalised version": angle(wy, b["W"][:, 1])})
+ao = pd.DataFrame(rows)
+print(ao.round(2).to_string())
+EOF
+. env/bin/activate && python dev.py nb.py 2>&1 | grep -v "^--- \[\]" | tail -42
+```
+
+```
+--- [tags=claim:spatial-plane-variance] 135.7s
+J distance (cm) by time (ms): {-275: np.float64(5.26), -225: np.float64(5.25), -175: np.float64(5.28), -125: np.float64(5.26), -75: np.float64(5.25), -25: np.float64(5.17), 25: np.float64(5.09), 75: np.float64(4.4), 125: np.float64(4.01), 175: np.float64(2.42), 225: np.float64(1.51), 275: np.float64(0.97), 325: np.float64(1.01), 375: np.float64(0.83), 425: np.float64(0.66), 475: np.float64(0.84), 525: np.float64(1.2), 575: np.float64(1.35), 625: np.float64(1.7), 675: np.float64(nan), 725: np.float64(nan), 775: np.float64(nan)}
+R distance (cm) by time (ms): {-275: np.float64(4.47), -225: np.float64(4.29), -175: np.float64(4.27), -125: np.float64(4.23), -75: np.float64(4.17), -25: np.float64(4.37), 25: np.float64(4.34), 75: np.float64(4.36), 125: np.float64(4.02), 175: np.float64(3.58), 225: np.float64(2.77), 275: np.float64(2.01), 325: np.float64(1.53), 375: np.float64(1.23), 425: np.float64(1.18), 475: np.float64(1.12), 525: np.float64(1.12), 575: np.float64(1.11), 625: np.float64(1.11), 675: np.float64(1.16), 725: np.float64(1.22), 775: np.float64(1.47)}
+  monkey          window time label  distance at onset  radius at onset  converged radius  diverge 95%  diverge 90% converge 5% converge 10%  min distance / onset (%)  t of min (ms)
+0      J  200 ms sliding     center               4.85             2.36              4.80           25           50        None         None                      11.8            425
+1      J  200 ms sliding        end               5.22             2.63              4.80          100          125        None         None                      11.0            525
+2      J      50 ms bins     center               5.13             2.17              4.80           50           75        None         None                      12.8            425
+3      J      50 ms bins        end               5.17             2.31              4.80           75          100        None         None             
+[... 35 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('/tmp/claude-1001/nb.py').read()
+s=s.replace('''    for i in df.sess.unique():
+        k = (df.sess == i).to_numpy()
+        base = S[i]["day_rate"] if o1 == "a" else X[k].mean(0)
+        X[k] -= base''','''    bases = {}
+    for i in df.sess.unique():
+        k = (df.sess == i).to_numpy()
+        bases[i] = S[i]["day_rate"] if o1 == "a" else X[k].mean(0)
+        X[k] -= bases[i]''')
+s=s.replace('''return dict(monkey=monkey, o1=o1, o2=o2, df=''','''return dict(monkey=monkey, o1=o1, o2=o2, bases=bases, df=''')
+s=s.replace('''        base = S[i]["day_rate"] if b["o1"] == "a" else b["X"][k].mean(0) * 0 + (RATE[(T.monkey == b["monkey"]) & T.usable & (T.succ if b["o2"] == "a" else True)][k]).mean(0)
+''','''        base = b["bases"][i]
+''')
+open('/tmp/claude-1001/nb.py','w').write(s)
+EOF
+grep -n "bases" nb.py | head
+```
+
+```
+356:    bases = {}
+359:        bases[i] = S[i]["day_rate"] if o1 == "a" else X[k].mean(0)
+360:        X[k] -= bases[i]
+372:    return dict(monkey=monkey, o1=o1, o2=o2, bases=bases, df=df.reset_index(drop=True), X=X, conds=conds,
+583:        base = b["bases"][i]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('/tmp/claude-1001/dev.py').read()
+s=s.replace("    if '[markdown]' in head: continue","    if '[markdown]' in head: continue\n    import os\n    if os.environ.get('SKIP') and any(w in body for w in os.environ['SKIP'].split(',')): print('skip'); continue")
+open('/tmp/claude-1001/dev.py','w').write(s)
+EOF
+cat >> nb.py <<'EOF'
+
+# %% [markdown]
+# ## onoff-predicts-kinematics
+#
+# > On single trials, on-axis and off-axis deviations of the neural state in the spatial plane are
+# > positively correlated with the on-axis and off-axis deviations of the hand position at maximum
+# > speed (on-axis p = 1e-3 J, 4e-3 R; off-axis p = 4e-4 J, 2e-4 R).
+
+# %%
+def deviations(b, neural_axis="a"):
+    """On- and off-axis deviations of the plane coordinates from their condition average.
+    neural_axis (O5): (a) the target direction; (b) the direction of the condition's mean neural
+    state from the plane's origin."""
+    df = b["df"]
+    conds, inv = np.unique(df.cond.to_numpy(), return_inverse=True)
+    Pc = ec.condition_means(b["P"], df.cond.to_numpy())[1]
+    dev = b["P"] - Pc[inv]
+    if neural_axis == "a":
+        u = df[["ux", "uy"]].to_numpy()
+    else:
+        u = Pc[inv] / np.linalg.norm(Pc[inv], axis=1, keepdims=True)
+    return ec.on_off(dev, u)
+
+# %% tags=claim:onoff-predicts-kinematics
+rows = []
+for (m, o1, o2), b in B.items():
+    if o2 == "b":
+        continue                      # hand positions at max speed are of successful trials
+    df = b["df"]
+    for sp in "ab":
+        hxy = df[[f"xmax_{sp}", f"ymax_{sp}"]].to_numpy()
+        okh = np.isfinite(hxy).all(1)
+        # hand deviations from the condition average of the position at max speed
+        hdev = np.full_like(hxy, np.nan)
+        for c, g in df[okh].groupby("cond").groups.items():
+            hdev[g] = hxy[g] - hxy[g].mean(0)
+        hon, hoff = ec.on_off(hdev, df[["ux", "uy"]].to_numpy())
+        for na in "ab":
+            non, noff = deviations(b, na)
+            for pool in ("(a) all tasks", "(b) 3-rings"):
+                k = okh & ((df.task == "3-rings").to_numpy() if pool.startswith("(b)") else True)
+                r = {"monkey": m, "O1": o1, "speed": sp, "neural axis": na, "trials": pool, "n": int(k.sum())}
+                for comp, x, y in (("on", non, hon), ("off", noff, hoff)):
+                    pr = stats.pearsonr(x[k], y[k]); spr = stats.spearmanr(x[k], y[k])
+                    r[f"{comp} Pearson r"] = pr[0]; r[f"{comp} p"] = pr[1]
+                    r[f"{comp} Spearman"] = spr[0]; r[f"{comp} p_s"] = spr[1]
+                rows.append(r)
+oo = pd.DataFrame(rows)
+print(oo.to_string(float_format=lambda v: f"{v:.3g}"))
+allpos = lambda r, t: (r[f"on {t}"] > 0) & (r[f"off {t}"] > 0)
+for tst, pc in (("Pearson r", "p"), ("Spearman", "p_s")):
+    ok = (oo[f"on {tst}"] > 0) & (oo[f"off {tst}"] > 0) & (oo[f"on {pc}"] < 0.05) & (oo[f"off {pc}"] < 0.05)
+    g = oo.assign(ok=ok).groupby(["O1", "speed", "neural axis", "trials"]).ok.all()
+    print(tst, "- readings where all four correlations are positive with p < 0.05:", g[g].index.tolist())
+# per session (Jenkins 3-rings sessions, O1 a, speed a, neural axis a)
+b = MAIN["J"]; df = b["df"]; non, noff = deviations(b, "a")
+hxy = df[["xmax_a", "ymax_a"]].to_numpy(); okh = np.isfinite(hxy).all(1)
+for i in sorted(df.sess.unique()):
+    k = okh & (df.sess == i).to_numpy()
+    sub = df[k]; h = hxy[k] - sub.groupby("cond")[["xmax_a", "ymax_a"]].transform("mean").to_numpy()
+    hon, hoff = ec.on_off(h, sub[["ux", "uy"]].to_numpy())
+    print("J", S[i]["trials"].date[0], "on r = %.3f, off r = %.3f, n = %d" % (stats.pearsonr(non[k], hon)[0], stats.pearsonr(noff[k], hoff)[0], k.sum()))
+
+# %% [markdown]
+# ## speed-axis-within-distance
+#
+# > The speed axis of delay activity varies with maximum speed among reaches to the same target
+# > distance, for 11 of 12 distances in J and 11 of 12 in R (p < 0.05), so it encodes speed
+# > independently of distance.
+
+# %% tags=claim:speed-axis-within-distance
+from sklearn.model_selection import KFold
+rows = []
+for (m, o1, o2), b in B.items():
+    if o2 == "b":
+        continue
+    df = b["df"]
+    for sp in "ab":
+        w, ok = speed_axis(b, sp)
+        proj = b["X"] @ w
+        # cross-validated variant: projection of each trial on an axis fit without it (10 folds)
+        projcv = np.full(len(df), np.nan)
+        idx = np.flatnonzero(ok)
+        for tr_i, te_i in KFold(10, shuffle=True, random_state=seed("speed-axis-within-distance") % 2**32).split(idx):
+            sub = np.zeros(len(df), bool); sub[idx[tr_i]] = True
+            Xs = b["X"][sub]; v = df[f"vmax_{sp}"].to_numpy()[sub]
+            Pn = np.eye(96) - b["Q"] @ b["Q"].T
+            ww = Pn @ np.linalg.lstsq((Xs - Xs.mean(0)) @ Pn, v - v.mean(), rcond=None)[0]
+            projcv[idx[te_i]] = b["X"][idx[te_i]] @ ww
+        hv = ok & df.task.isin(["horizontal", "vertical"]).to_numpy()
+        # distance rank 1 to 12 within each line (Reggie's x-axis line has 0.52 to 12 cm)
+        rank = df.groupby("task").dist.rank(method="dense").to_numpy()
+        for version, pr in (("in-sample (paper)", proj), ("cross-validated", projcv)):
+            npos = 0; slopes = []
+            for rk in range(1, 13):
+                k = hv & (rank == rk)
+                res = stats.linregress(df[f"vmax_{sp}"].to_numpy()[k], pr[k])
+                slopes.append((rk, round(res.slope * 1000, 3), float(f"{res.pvalue:.2g}")))
+                npos += (res.slope > 0) and (res.pvalue < 0.05)
+            rows.append({"monkey": m, "O1": o1, "speed": sp, "axis": version, "distances positive p<0.05": npos,
+                         "slopes (x1000) and p by distance": slopes})
+sa = pd.DataFrame(rows)
+print(sa[["monkey", "O1", "speed", "axis", "distances positive p<0.05"]].to_string())
+for _, r in sa.iterrows():
+    if r.O1 == "a" and r.speed == "a":
+        print(r.monkey, r.axis, r["slopes (x1000) and p by distance"])
+print("paper: J 11/12, R 11/12, tolerance 1.1")
+
+# %% [markdown]
+# ## distance-after-speed
+#
+# > After regressing out speed from the neural activity, a positive correlation with target
+# > distance remains (p < 1e-4 for J and R).
+
+# %% tags=claim:distance-after-speed
+def remove_speed(b, sp, reading):
+    X = b["X"]; df = b["df"]; v = df[f"vmax_{sp}"].to_numpy(); ok = np.isfinite(v)
+    if reading == "a":
+        w, _ = speed_axis(b, sp); u = w / np.linalg.norm(w)
+        Xr = X - np.outer(X @ u, u)
+    else:
+        G = np.column_stack([np.ones(ok.sum()), v[ok]])
+        coef = np.linalg.lstsq(G, X[ok], rcond=None)[0]
+        Xr = np.full_like(X, np.nan); Xr[ok] = X[ok] - G @ coef
+    return Xr, ok
+def distance_axis(Xr, dist, rng_seed):
+    """Out-of-fold (10 folds) prediction of target distance from Xr, and the axis fit on all."""
+    pred = np.full(len(dist), np.nan)
+    Xc = Xr - Xr.mean(0)
+    for tr_i, te_i in KFold(10, shuffle=True, random_state=rng_seed).split(Xr):
+        mu_ = Xr[tr_i].mean(0); dm = dist[tr_i].mean()
+        w = np.linalg.lstsq(Xr[tr_i] - mu_, dist[tr_i] - dm, rcond=None)[0]
+        pred[te_i] = (Xr[te_i] - mu_) @ w + dm
+    wall = np.linalg.lstsq(Xc, dist - dist.mean(), rcond=None)[0]
+    return pred, wall
+rows = []; DIST_AXES = {}
+for (m, o1, o2), b in B.items():
+    if o2 == "b":
+        continue
+    for sp in "ab":
+        for rd in "ab":
+            Xr, ok = remove_speed(b, sp, rd)
+            dist = b["df"].dist.to_numpy()[ok]
+            pred, wall = distance_axis(Xr[ok], dist, seed("distance-after-speed") % 2**32)
+            DIST_AXES[(m, o1, sp, rd)] = wall
+            pr = stats.pearsonr(pred, dist); spr = stats.spearmanr(pred, dist)
+            rows.append({"monkey": m, "O1": o1, "speed": sp, "reading": rd, "n": int(ok.sum()),
+                         "Pearson r": pr[0], "p": pr[1], "Spearman rho": spr[0], "p_s": spr[1]})
+das = pd.DataFrame(rows)
+print(das.to_string(float_format=lambda v: f"{v:.3g}"))
+# the same within the ring task alone, where all targets share one distance, is undefined; within
+# the line and 3-rings tasks (distance varies) the out-of-fold correlation is:
+for m in "JR":
+    b = MAIN[m]; Xr, ok = remove_speed(b, "a", "a"); dist = b["df"].dist.to_numpy()
+    pred, _ = distance_axis(Xr[ok], dist[ok], seed("distance-after-speed") % 2**32)
+    for t in ["horizontal", "vertical", "3-rings"]:
+        k = (b["df"].task.to_numpy()[ok] == t)
+        print(m, t, "Pearson r = %.3f, p = %.2g" % stats.pearsonr(pred[k], dist[ok][k]))
+
+# %% [markdown]
+# ## speed-distance-projection
+#
+# > Projected onto the top PCs, the distance dimension is about half the size of the speed
+# > dimension, so the structure in the top PCs reflects speed more strongly.
+
+# %% tags=claim:speed-distance-projection
+rows = []
+for (m, o1, o2), b in B.items():
+    if o2 == "b":
+        continue
+    for sp in "ab":
+        w, _ = speed_axis(b, sp); us = w / np.linalg.norm(w)
+        for rd in "ab":
+            wd = DIST_AXES[(m, o1, sp, rd)]; ud = wd / np.linalg.norm(wd)
+            rows.append({"monkey": m, "O1": o1, "speed": sp, "distance reading": rd,
+                         "|A u_speed|": np.linalg.norm(b["A"] @ us), "|A u_distance|": np.linalg.norm(b["A"] @ ud),
+                         "ratio distance/speed": np.linalg.norm(b["A"] @ ud) / np.linalg.norm(b["A"] @ us)})
+sdp = pd.DataFrame(rows)
+print(sdp.round(3).to_string())
+print("paper: about 0.5 (tolerance 0.1) in both monkeys")
+
+# %% [markdown]
+# ## single-trial-variance
+#
+# > Across all single trials the speed dimension explains 2% (J) and 1% (R) of the variance of the
+# > neural state, and the spatial plane 20% (J) and 10% (R).
+
+# %% tags=claim:single-trial-variance
+rows = []
+for (m, o1, o2), b in B.items():
+    Xc = b["X"] - b["X"].mean(0); tot = np.sum(Xc ** 2)
+    for sp in "ab":
+        w, _ = speed_axis(b, sp); u = w / np.linalg.norm(w)
+        rows.append({"monkey": m, "O1": o1, "O2": o2, "speed": sp,
+                     "speed axis %": np.sum((Xc @ u) ** 2) / tot * 100,
+                     "plane %": np.sum((Xc @ b["Q"]) ** 2) / tot * 100})
+stv = pd.DataFrame(rows)
+stv["within"] = [(abs(r["speed axis %"] - {"J": 2, "R": 1}[r.monkey]) <= 0.5) and
+                 (abs(r["plane %"] - {"J": 20, "R": 10}[r.monkey]) <= {"J": 2, "R": 1}[r.monkey]) for _, r in stv.iterrows()]
+print(stv.round(2).to_string())
+print("paper: speed J 2% R 1% (tolerance 0.5 point); plane J 20% R 10% (tolerance 10%)")
+EOF
+. env/bin/activate && SKIP=perm_test python dev.py nb.py 2>&1 | grep -v "^--- \[\]" | tail -95
+```
+
+```
+Spearman - readings where all four correlations are positive with p < 0.05: [('a', 'a', 'a', '(a) all tasks'), ('a', 'a', 'b', '(a) all tasks'), ('a', 'b', 'a', '(a) all tasks'), ('a', 'b', 'b', '(a) all tasks'), ('b', 'a', 'a', '(a) all tasks'), ('b', 'a', 'b', '(a) all tasks'), ('b', 'b', 'a', '(a) all tasks'), ('b', 'b', 'b', '(a) all tasks')]
+J 2015-09-24 on r = 0.043, off r = 0.030, n = 1100
+J 2015-09-25 on r = 0.033, off r = -0.058, n = 1220
+J 2015-10-01 on r = 0.054, off r = 0.051, n = 1364
+J 2015-10-02 on r = 0.067, off r = -0.005, n = 1847
+J 2015-10-09 on r = 0.058, off r = 0.125, n = 1714
+J 2015-10-15 on r = 0.097, off r = 0.144, n = 1019
+J 2016-01-27 on r = 0.054, off r = 0.137, n = 1785
+J 2016-01-28 on r = 0.098, off r = 0.124, n = 2707
+--- [tags=claim:onoff-predicts-kinematics] 0.5s
+   monkey O1 speed               axis  distances positive p<0.05
+0       J  a     a  in-sample (paper)                         10
+1       J  a     a    cross-validated                          9
+2       J  a     b  in-sample (paper)                         10
+3       J  a     b    cross-validated                         10
+4       J  b     a  in-sample (paper)                          8
+5       J  b     a    cross-validated                          7
+6       J  b     b  in-sample (paper)                          8
+7       J  b     b    cross-validated                          7
+8       R  a     a  in-sample (paper)                         11
+[... 76 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && SKIP=perm_test python dev.py nb.py 2>&1 | grep -B3 -A22 "on Pearson r" | head -40
+```
+
+```
+15      R  b  b     b  64.05    83.41    85.66             25.95                                      9.08                                 26.71
+--- [tags=claim:axes-nearly-orthogonal] 1.3s
+--- [] 0.0s
+   monkey O1 speed neural axis         trials      n  on Pearson r     on p  on Spearman   on p_s  off Pearson r    off p  off Spearman  off p_s
+0       J  a     a           a  (a) all tasks  12756        0.0654 1.45e-13       0.0628 1.22e-12          0.088 2.43e-23        0.0838 2.54e-21
+1       J  a     a           a    (b) 3-rings   4492         0.083 2.54e-08       0.0763 3.09e-07          0.127 1.37e-17         0.127 1.63e-17
+2       J  a     a           b  (a) all tasks  12756        0.0625 1.55e-12       0.0601 1.12e-11         0.0859 2.39e-22        0.0818 2.24e-20
+3       J  a     a           b    (b) 3-rings   4492        0.0855 9.41e-09       0.0794  9.9e-08          0.118 1.98e-15         0.118 1.83e-15
+4       J  a     b           a  (a) all tasks  12756        0.0673 2.82e-14       0.0672 3.03e-14         0.0883 1.69e-23        0.0848 8.76e-22
+5       J  a     b           a    (b) 3-rings   4492        0.0897 1.74e-09       0.0847 1.29e-08          0.126 3.07e-17         0.127 1.28e-17
+6       J  a     b           b  (a) all tasks  12756        0.0637 6.21e-13       0.0644 3.21e-13         0.0859 2.64e-22        0.0823 1.25e-20
+7       J  a     b           b    (b) 3-rings   4492        0.0907 1.11e-09       0.0871 5.03e-09          0.117 3.98e-15         0.119  1.5e-15
+8       J  b     a           a  (a) all tasks  12756        0.0657 1.09e-13       0.0624  1.7e-12          0.091 7.53e-25        0.0869  8.2e-23
+9       J  b     a           a    (b) 3-rings   4492        0.0835 2.05e-08       0.0771 2.28e-07          0.131 1.29e-18         0.131  9.1e-19
+10      J  b     a           b  (a) all tasks  12756        0.0644 3.33e-13       0.0607 6.71e-12         0.0876  3.7e-23         0.084 1.97e-21
+11      J  b     a           b    (b) 3-rings   4492      
+[... 11 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb.py <<'EOF'
+
+# %% [markdown]
+# ## ellipse-orientation
+#
+# > The distribution of single-trial neural states in the spatial plane for each condition is
+# > elongated, and for most conditions its major axis points in the direction of the mean neural
+# > state from the origin.
+
+# %% tags=claim:ellipse-orientation
+rows = []
+for (m, o1, o2), b in B.items():
+    df = b["df"]; conds, inv = np.unique(df.cond.to_numpy(), return_inverse=True)
+    Pc = ec.condition_means(b["P"], df.cond.to_numpy())[1]
+    ang = np.zeros(len(conds)); elong = np.zeros(len(conds))
+    for c in range(len(conds)):
+        Pt = b["P"][inv == c]
+        ev, evec = np.linalg.eigh(np.cov(Pt.T))
+        major = evec[:, 1]
+        u = Pc[c] / np.linalg.norm(Pc[c])
+        ang[c] = np.degrees(np.arccos(min(1, abs(major @ u))))
+        elong[c] = np.sqrt(ev[1] / ev[0])
+    task = b["ctab"].task.to_numpy()
+    for rd, k in (("(a) 3-rings", task == "3-rings"), ("(b) all", np.ones(len(conds), bool))):
+        n_ok = int((ang[k] < 45).sum())
+        rows.append({"monkey": m, "O1": o1, "O2": o2, "conditions": rd, "n": int(k.sum()),
+                     "angle < 45": n_ok, "fraction": n_ok / k.sum(), "median angle": np.median(ang[k]),
+                     "binomial p (vs 1/2)": stats.binomtest(n_ok, int(k.sum()), 0.5).pvalue,
+                     "median major/minor SD": np.median(elong[k])})
+eo = pd.DataFrame(rows)
+print(eo.to_string(float_format=lambda v: f"{v:.3g}"))
+
+# %% [markdown]
+# ## on-greater-than-off
+#
+# > Deviations of the neural state are larger in distance (on-axis) than in direction
+# > (off-axis); the mean absolute on-axis deviation per target exceeds the off-axis one in each
+# > task (J p = 9e-7 ring, 4e-7 horizontal, 1e-8 vertical, 3e-14 3-rings; R 8e-3, 4e-7, 2e-7, and
+# > 0.19 for 3-rings, not significant).
+
+# %% tags=claim:on-greater-than-off
+rows = []
+for (m, o1, o2), b in B.items():
+    df = b["df"]
+    for na in "ab":
+        on, off = deviations(b, na)
+        d = df.assign(aon=np.abs(on), aoff=np.abs(off))
+        for t in TASKS:
+            dt = d[d.task == t]
+            g = dt.groupby("cond")[["aon", "aoff"]].mean()
+            wa = stats.ttest_ind(g.aon, g.aoff, equal_var=False)
+            wb = stats.ttest_ind(dt.aon, dt.aoff, equal_var=False)
+            pt = stats.ttest_rel(g.aon, g.aoff)
+            rows.append({"monkey": m, "O1": o1, "O2": o2, "neural axis": na, "task": t, "targets": len(g),
+                         "mean |on|": g.aon.mean(), "mean |off|": g.aoff.mean(),
+                         "targets on > off": int((g.aon > g.aoff).sum()),
+                         "(a) Welch over targets p": wa.pvalue * np.sign(wa.statistic),
+                         "(b) Welch over trials p": wb.pvalue * np.sign(wb.statistic),
+                         "paired over targets p": pt.pvalue * np.sign(pt.statistic)})
+og = pd.DataFrame(rows)
+print("p-values are signed: negative when off-axis exceeds on-axis")
+print(og.to_string(float_format=lambda v: f"{v:.3g}"))
+PAPER_SIG = [("J", t) for t in TASKS] + [("R", t) for t in TASKS[:3]]
+for col in ("(a) Welch over targets p", "(b) Welch over trials p"):
+    for (o1, o2, na), g in og.groupby(["O1", "O2", "neural axis"]):
+        ok = all(((g.monkey == m) & (g.task == t) & (g[col] > 0) & (g[col] < 0.05)).any() for m, t in PAPER_SIG)
+        if ok:
+            print("all seven significant pairs hold under", col, "O1", o1, "O2", o2, "axis", na)
+# Reggie with the Methods' labels of the line tasks: the horizontal and vertical rows swap.
+
+# %% [markdown]
+# ## relative-deviation-decreases
+#
+# > Relative deviations of the neural state (deviation as a share of reach distance), on and off
+# > axis, decrease as reach distance increases.
+
+# %% tags=claim:relative-deviation-decreases
+rows = []
+for (m, o1, o2), b in B.items():
+    df = b["df"]
+    for na in "ab":
+        on, off = deviations(b, na)
+        dist = df.dist.to_numpy()
+        for comp, x in (("on", on), ("off", off)):
+            rel = np.abs(x) / dist * 100
+            rho, p = stats.spearmanr(dist, rel)
+            short, long_ = dist.min(), dist.max()
+            w = stats.ttest_ind(rel[np.isclose(dist, short)], rel[np.isclose(dist, long_)], equal_var=False)
+            means = pd.Series(rel).groupby(np.round(dist, 2)).mean()
+            rows.append({"monkey": m, "O1": o1, "O2": o2, "neural axis": na, "component": comp,
+                         "(a) Spearman rho": rho, "p": p,
+                         f"(b) shortest vs longest Welch t": w.statistic, "p_w": w.pvalue,
+                         "mean rel. dev. at shortest (%)": means.iloc[0], "at 8 cm": means.get(8.0, np.nan),
+                         "at longest (%)": means.iloc[-1]})
+rd = pd.DataFrame(rows)
+print(rd.to_string(float_format=lambda v: f"{v:.3g}"))
+b = MAIN["J"]; on, off = deviations(b, "a")
+print("J (O1 a, O2 a, axis a) mean relative deviation by distance, on:",
+      (pd.Series(np.abs(on) / b["df"].dist * 100).groupby(b["df"].dist.round(2)).mean()).round(1).to_dict())
+print("off:", (pd.Series(np.abs(off) / b["df"].dist * 100).groupby(b["df"].dist.round(2)).mean()).round(1).to_dict())
+EOF
+. env/bin/activate && SKIP=perm_test python dev.py nb.py 2>&1 | sed -n '/claim:single-trial-variance/,$p' | tail -150
+```
+
+```
+--- [tags=claim:single-trial-variance] 0.7s
+   monkey O1 O2   conditions    n  angle < 45  fraction  median angle  binomial p (vs 1/2)  median major/minor SD
+0       J  a  a  (a) 3-rings   48          35     0.729          20.9              0.00209                   1.34
+1       J  a  a      (b) all  120          82     0.683          27.4             7.29e-05                   1.34
+2       J  a  b  (a) 3-rings   48          35     0.729          21.5              0.00209                   1.34
+3       J  a  b      (b) all  120          82     0.683          28.2             7.29e-05                   1.34
+4       J  b  a  (a) 3-rings   48          35     0.729          26.1              0.00209                   1.31
+5       J  b  a      (b) all  120          85     0.708          25.8             5.73e-06                   1.35
+6       J  b  b  (a) 3-rings   48          35     0.729          26.8              0.00209                   1.32
+7       J  b  b      (b) all  120          86     0.717          26.2             2.28e-06                   1.35
+8       R  a  a  (a) 3-rings   48          30     0.625          29.2                0.111                   1.59
+9       R  a  a      (b) all  132          99      0.75          17.8              7.5e-09                   1.52
+10      R  a  b  (a) 3-rings   48          30     0.625          28.8                0.111                   1.59
+11      R  a  b      (b) all  132          99      0.75          17.9              7.5e-09                   1.51
+12      R  b  a  (a) 3-rings   48          33     0.688            33               0.0133                   1.69
+13      R  b  a      (b) all  132         101     0.765          24.6             7.56e-10                   1.53
+14      R  b  b  (a) 3-rings   48          33     0.688          32.6               0.0133                   1.68
+15      R  b  b      (b) all  132         101     0.765          24.5             7.56e-10                   1.53
+--- [tags=claim:el
+[... 108 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && cat > tsvm.py <<'EOF'
+import pickle,time,numpy as np
+from sklearn.svm import SVC
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+S=pickle.load(open('/tmp/claude-1001/S.pkl','rb'))
+s=S[4]; d=s['trials']; k=(d.succ&(d.delay>=0.2)).to_numpy()
+X=s['rate'][k]-s['day_rate']; y=np.round(np.degrees(np.arctan2(d.ty,d.tx))[k]).astype(int)
+t=time.time()
+p=cross_val_predict(make_pipeline(StandardScaler(),SVC()),X,y,cv=StratifiedKFold(10,shuffle=True,random_state=0))
+print(time.time()-t, len(y), np.mean(p==y))
+EOF
+python tsvm.py
+```
+
+```
+2.4063572883605957 1718 0.2561117578579744
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb.py <<'EOF'
+
+# %% [markdown]
+# ## Classification with SVMs (claims svm-ring-and-distance to projected-distance-error-matches-direction)
+#
+# scikit-learn `SVC` with an RBF kernel (one-vs-one), on the 96-channel delay activity (O1 a,
+# successful delayed trials), 10-fold stratified cross validation; accuracy is the mean over folds
+# and its error the SEM over folds (Methods). Hyperparameters (O6): (a) scikit-learn defaults
+# (C = 1, gamma = 'scale') on z-scored channels; (b) C and gamma chosen by a grid search (5-fold
+# cross validation, 48-target classification) on held-out 3-rings trials (2237 for J, as the
+# Methods give; 30% of the 1340 for R, as R has fewer than 2237), which are then left out of every
+# test. Folds are drawn with the claim's seed; the four further seeds are shown.
+
+# %%
+from sklearn.svm import SVC
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold, GridSearchCV
+def svm(params):
+    return make_pipeline(StandardScaler(), SVC(kernel="rbf", **params))
+def cv_predict(X, y, params, rs):
+    pred = np.empty_like(y); accs = []
+    for tr_i, te_i in StratifiedKFold(10, shuffle=True, random_state=rs % 2**32).split(X, y):
+        clf = svm(params).fit(X[tr_i], y[tr_i])
+        pred[te_i] = clf.predict(X[te_i]); accs.append(np.mean(pred[te_i] == y[te_i]))
+    return pred, np.array(accs)
+HELD = {}; PARAMS = {"a": {m: {} for m in "JR"}, "b": {}}
+for m in "JR":
+    b = MAIN[m]; df = b["df"]
+    idx = np.flatnonzero((df.task == "3-rings").to_numpy())
+    n_held = 2237 if m == "J" else int(round(0.3 * len(idx)))
+    held = np.random.default_rng(seed("svm-held-out")).choice(idx, n_held, replace=False)
+    HELD[m] = np.zeros(len(df), bool); HELD[m][held] = True
+    t0 = time.time()
+    gs = GridSearchCV(svm({}), {"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.001, 0.003, 0.03]},
+                      cv=StratifiedKFold(5, shuffle=True, random_state=seed("svm-held-out") % 2**32), n_jobs=2)
+    gs.fit(b["X"][held], df.cond.to_numpy()[held])
+    PARAMS["b"][m] = {k.replace("svc__", ""): v for k, v in gs.best_params_.items()}
+    res = pd.DataFrame(gs.cv_results_)[["param_svc__C", "param_svc__gamma", "mean_test_score"]]
+    print(m, "held-out trials", n_held, "grid search best", PARAMS["b"][m], f"({time.time() - t0:.0f} s)")
+    print(res.pivot(index="param_svc__C", columns="param_svc__gamma", values="mean_test_score").round(3).to_string())
+
+# %%
+def run_svms(hp, rs):
+    """All classifications for one hyperparameter reading and one seed; returns per-trial frames."""
+    out = {}
+    for m in "JR":
+        b = MAIN[m]; df = b["df"]; X = b["X"]; P2 = b["P"]
+        keep = ~HELD[m] if hp == "b" else np.ones(len(df), bool)
+        prm = PARAMS[hp][m]
+        # direction, ring task
+        k = keep & (df.task == "ring").to_numpy()
+        y = np.round(np.degrees(df.angle[k])).astype(int).to_numpy()
+        pred, accs = cv_predict(X[k], y, prm, rs)
+        err = np.abs((pred - y + 180) % 360 - 180)
+        out[(m, "ring")] = dict(acc=accs.mean() * 100, sem=accs.std(ddof=1) / np.sqrt(10) * 100, angle_err=err)
+        # distance, one side of the center at a time, line tasks
+        for feat, Xf in (("full", X), ("plane", P2)):
+            parts = []
+            for t in ("horizontal", "vertical"):
+                for sign in (1, -1):
+                    coord = df.tx if t == "horizontal" else df.ty
+                    k = keep & (df.task == t).to_numpy() & (np.sign(coord) == sign).to_numpy()
+                    dist = df.dist.to_numpy()[k]
+                    y = np.round(dist * 100).astype(int)
+                    pred, accs = cv_predict(Xf[k], y, prm, rs)
+                    parts.append(pd.DataFrame({"side": f"{t}{'+' if sign > 0 else '-'}", "true": dist,
+                                               "pred": pred / 100, "fold_acc_mean": accs.mean(),
+                                               "fold_sem": accs.std(ddof=1) / np.sqrt(10)}))
+            out[(m, "distance", feat)] = pd.concat(parts, ignore_index=True)
+        # 3-rings, one classifier per ring
+        for r in (4.0, 8.0, 12.0):
+            k = keep & (df.task == "3-rings").to_numpy() & np.isclose(df.dist, r)
+            y = np.round(np.degrees(df.angle[k]) * 10).astype(int).to_numpy()
+            pred, accs = cv_predict(X[k], y, prm, rs)
+            ang = np.abs((pred - y) / 10 + 180) % 360 - 180
+            ang = np.abs(ang)
+            out[(m, "ring3", r)] = dict(acc=accs.mean() * 100, sem=accs.std(ddof=1) / np.sqrt(10) * 100,
+                                        angle_err=ang, arc_err=np.radians(ang) * r, n=int(k.sum()))
+    return out
+t0 = time.time()
+SV = {}
+for hp in "ab":
+    for k_ in SEED_OFFSETS:
+        SV[(hp, k_)] = run_svms(hp, seed("svm-ring-and-distance", k_))
+    print("hyperparameters", hp, f"done, {time.time() - t0:.0f} s")
+MAXARC = 4 * np.pi   # largest arc error possible on the 4 cm ring (cm)
+def restricted(a):
+    return a[a <= MAXARC + 1e-9]
+
+# %% [markdown]
+# ### svm-ring-and-distance
+#
+# > Direction classification of the ring targets reaches 32.2% for J (24 targets) and 16% for R
+# > (36 targets); distance classification over 12 targets reaches 18.9% (J) and 21.4% (R).
+
+# %% tags=claim:svm-ring-and-distance
+rows = []
+for (hp, k_), o in SV.items():
+    for m in "JR":
+        dd = o[(m, "distance", "full")]
+        side_acc = dd.groupby("side").apply(lambda g: np.mean(np.isclose(g.true, g.pred)))
+        rows.append({"O6": hp, "seed offset": k_, "monkey": m, "ring direction %": o[(m, "ring")]["acc"],
+                     "ring SEM": o[(m, "ring")]["sem"],
+                     "(a) distance, pooled %": np.mean(np.isclose(dd.true, dd.pred)) * 100,
+                     "(b) distance, mean of sides %": side_acc.mean() * 100,
+                     "sides": (side_acc * 100).round(1).to_dict()})
+sr = pd.DataFrame(rows)
+print(sr.round(2).to_string())
+EXP_SVM = {"J": (32.2, 18.9), "R": (16.0, 21.4)}
+for hp in "ab":
+    for rdg in ("(a) distance, pooled %", "(b) distance, mean of sides %"):
+        c = sr[(sr.O6 == hp) & (sr["seed offset"] == 0)]
+        ok = all(abs(c[c.monkey == m]["ring direction %"].iloc[0] - EXP_SVM[m][0]) <= 0.1 * EXP_SVM[m][0] and
+                 abs(c[c.monkey == m][rdg].iloc[0] - EXP_SVM[m][1]) <= 0.1 * EXP_SVM[m][1] for m in "JR")
+        print(f"O6 {hp}, {rdg}: all four within 10% (claim seed) -> {ok}")
+
+# %% [markdown]
+# ### svm-3rings-by-ring
+#
+# > Classifying the 16 directions of each ring of the 3-rings task separately, accuracy increases
+# > with ring distance; 23, 36 and 43% for J and 22, 28 and 29% for R.
+
+# %% tags=claim:svm-3rings-by-ring
+EXP3 = {"J": [23, 36, 43], "R": [22, 28, 29]}
+rows = []
+for (hp, k_), o in SV.items():
+    for m in "JR":
+        acc = [o[(m, "ring3", r)]["acc"] for r in (4.0, 8.0, 12.0)]
+        rows.append({"O6": hp, "seed offset": k_, "monkey": m, "4 cm": acc[0], "8 cm": acc[1], "12 cm": acc[2],
+                     "n per ring": [o[(m, "ring3", r)]["n"] for r in (4.0, 8.0, 12.0)],
+                     "within 10%": [abs(a - e) <= 0.1 * e for a, e in zip(acc, EXP3[m])],
+                     "increase 4->12": acc[2] > acc[0]})
+r3 = pd.DataFrame(rows)
+print(r3.round(1).to_string())
+
+# %% [markdown]
+# ### arc-error-distance-independent
+#
+# > Mean angular error of direction classification decreases with ring distance, but the errors
+# > expressed as arc length are not significantly different between rings (F test, p > .05 for J
+# > and R).
+
+# %% tags=claim:arc-error-distance-independent
+rows = []
+for (hp, k_), o in SV.items():
+    for m in "JR":
+        ae = [o[(m, "ring3", r)]["angle_err"] for r in (4.0, 8.0, 12.0)]
+        arc = [o[(m, "ring3", r)]["arc_err"] for r in (4.0, 8.0, 12.0)]
+        arcr = [restricted(a) for a in arc]
+        F_r = stats.f_oneway(*arcr); F_u = stats.f_oneway(*arc)
+        var_p = [stats.levene(arcr[i], arcr[j]).pvalue for i, j in ((0, 1), (0, 2), (1, 2))]
+        vr = lambda a, b_: (np.var(a, ddof=1) / np.var(b_, ddof=1))
+        ftests = []
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            F = vr(arcr[i], arcr[j]); d1, d2 = len(arcr[i]) - 1, len(arcr[j]) - 1
+            ftests.append(2 * min(stats.f.cdf(F, d1, d2), stats.f.sf(F, d1, d2)))
+        rows.append({"O6": hp, "seed offset": k_, "monkey": m,
+                     "mean angle err (deg) 4/8/12": [round(np.mean(a), 1) for a in ae],
+                     "mean arc err restricted (cm)": [round(np.mean(a), 2) for a in arcr],
+                     "kept of n": [f"{len(a)}/{len(b_)}" for a, b_ in zip(arcr, arc)],
+                     "ANOVA restricted F": F_r.statistic, "p": F_r.pvalue,
+                     "ANOVA unrestricted F": F_u.statistic, "p_u": F_u.pvalue,
+                     "mean arc err unrestricted": [round(np.mean(a), 2) for a in arc],
+                     "two-sample F tests of variance p (4-8, 4-12, 8-12)": [float(f"{x:.2g}") for x in ftests]})
+ae_df = pd.DataFrame(rows)
+print(ae_df.to_string(float_format=lambda v: f"{v:.3g}"))
+
+# %% [markdown]
+# ### distance-error-below-direction
+#
+# > The mean error of distance classification, in cm, is significantly but only slightly lower
+# > than the arc-length error of direction classification.
+
+# %% tags=claim:distance-error-below-direction
+rows = []
+for (hp, k_), o in SV.items():
+    for m in "JR":
+        dd = o[(m, "distance", "full")]; derr = np.abs(dd.true - dd.pred).to_numpy()
+        arcr = [restricted(o[(m, "ring3", r)]["arc_err"]) for r in (4.0, 8.0, 12.0)]
+        r = {"O6": hp, "seed offset": k_, "monkey": m, "distance err (cm)": derr.mean()}
+        for lab, a in zip(("4", "8", "12"), arcr):
+            w = stats.ttest_ind(derr, a, equal_var=False)
+            r[f"arc {lab} cm ring (cm)"] = a.mean(); r[f"p vs {lab}"] = w.pvalue
+        pooled = np.concatenate(arcr)
+        w = stats.ttest_ind(derr, pooled, equal_var=False)
+        r["arc pooled (cm)"] = pooled.mean(); r["p vs pooled"] = w.pvalue
+        r["(a) lower than each ring, p<0.05"] = all(derr.mean() < a.mean() and stats.ttest_ind(derr, a, equal_var=False).pvalue < 0.05 for a in arcr)
+        r["(b) lower than pooled, p<0.05"] = derr.mean() < pooled.mean() and w.pvalue < 0.05
+        rows.append(r)
+deb = pd.DataFrame(rows)
+print(deb.to_string(float_format=lambda v: f"{v:.3g}"))
+
+# %% [markdown]
+# ### distance-error-and-plane-projection
+#
+# > Projecting the delay activity onto the spatial plane before classification, which removes the
+# > speed information, raises the mean distance-classification error significantly (J 2.64 to
+# > 3.03 cm; R 2.78 and 3.27 cm).
+
+# %% tags=claim:distance-error-and-plane-projection
+rows = []
+for (hp, k_), o in SV.items():
+    for m in "JR":
+        full = np.abs(o[(m, "distance", "full")].eval("true - pred")).to_numpy()
+        plane = np.abs(o[(m, "distance", "plane")].eval("true - pred")).to_numpy()
+        w = stats.ttest_ind(plane, full, equal_var=False)
+        rows.append({"O6": hp, "seed offset": k_, "monkey": m, "full (cm)": full.mean(), "plane (cm)": plane.mean(),
+                     "Welch t (plane - full)": w.statistic, "p": w.pvalue,
+                     "plane accuracy %": np.mean(plane == 0) * 100, "full accuracy %": np.mean(full == 0) * 100})
+dep = pd.DataFrame(rows)
+print(dep.to_string(float_format=lambda v: f"{v:.3g}"))
+print("paper: J full 2.64, plane 3.03; R reading (a) full 2.78, plane 3.27; reading (b) full 3.27, plane 2.78 (tolerance 10%)")
+
+# %% [markdown]
+# ### projected-distance-error-matches-direction
+#
+# > After projection onto the spatial plane, the distance-classification error is not
+# > significantly different from the arc-length errors of direction classification at any ring
+# > distance.
+
+# %% tags=claim:projected-distance-error-matches-direction
+rows = []
+for (hp, k_), o in SV.items():
+    for m in "JR":
+        plane = np.abs(o[(m, "distance", "plane")].eval("true - pred")).to_numpy()
+        r = {"O6": hp, "seed offset": k_, "monkey": m, "plane distance err (cm)": plane.mean()}
+        for rr in (4.0, 8.0, 12.0):
+            a = restricted(o[(m, "ring3", rr)]["arc_err"]); au = o[(m, "ring3", rr)]["arc_err"]
+            w = stats.ttest_ind(plane, a, equal_var=False); wu = stats.ttest_ind(plane, au, equal_var=False)
+            r[f"{rr:.0f} cm: diff (cm)"] = plane.mean() - a.mean(); r[f"{rr:.0f} cm: p"] = w.pvalue
+            r[f"{rr:.0f} cm unrestricted p"] = wu.pvalue
+        rows.append(r)
+pdm = pd.DataFrame(rows)
+print(pdm.to_string(float_format=lambda v: f"{v:.3g}"))
+print(f"total run time {(time.time() - t_start) / 60:.1f} min")
+EOF
+. env/bin/activate && SKIP=perm_test,timecourse,import\ statsmodels python dev.py nb.py 2>&1 | sed -n '/claim:relative-deviation-decreases/,$p' | tail -150
+```
+
+```
+100.0             0.147  0.151  0.125  0.151
+R held-out trials 402 grid search best {'C': 10, 'gamma': 0.001} (1 s)
+param_svc__gamma  0.001  0.003   0.03  scale
+param_svc__C                                
+0.1               0.037  0.037  0.042  0.042
+1.0               0.032  0.052  0.057  0.082
+10.0              0.095  0.085  0.082  0.080
+100.0             0.080  0.087  0.082  0.080
+--- [] 17.7s
+hyperparameters a done, 186 s
+hyperparameters b done, 346 s
+--- [] 346.5s
+   O6  seed offset monkey  ring direction %  ring SEM  (a) distance, pooled %  (b) distance, mean of sides %                                                                             sides
+0   a            0      J             28.31      0.87                   17.22                          17.51  {'horizontal+': 17.8, 'horizontal-': 20.7, 'vertical+': 18.2, 'vertical-': 13.2}
+1   a            0      R             12.53      0.54                    9.26                           9.08    {'horizontal+': 2.3, 'horizontal-': 2.9, 'vertical+': 17.7, 'vertical-': 13.4}
+2   a         1000      J             27.61      0.69                   17.71                          18.05  {'horizontal+': 18.2, 'horizontal-': 22.2, 'vertical+': 18.4, 'vertical-': 13.4}
+3   a         1000      R             13.28      0.52                    9.31                           9.13    {'horizontal+': 2.3, 'horizontal-': 2.9, 'vertical+': 18.2, 'vertical-': 13.1}
+4   a         2000      J             27.10      0.85                   17.63                          17.87  {'horizontal+': 17.5, 'horizontal-': 21.2, 'vertical+': 19.5, 'vertical-': 13.4}
+5   a         2000      R             12.30      0.53                    9.06                           8.88    {'horizontal+': 2.7, 'horizontal-': 2.5, 'vertical+': 17.7, 'vertical-': 12.7}
+6   a         3000      J             27.46      0.53                   17.51                          17.78  {'horizontal+': 17.3, 'horizontal-': 21.5, 'vertical+': 19.5, 'vertical-': 12.7}
+[... 131 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && python - <<'EOF'
+import pickle,numpy as np
+S=pickle.load(open('/tmp/claude-1001/S.pkl','rb'))
+for i in (4,6,7,12,13,9,10):
+    d=S[i]['trials']; k=(d.succ&(d.delay>=0.2)).to_numpy(); d=d[k]
+    lab=list(zip(d.tx.round(2),d.ty.round(2)))
+    same=np.mean([a==b for a,b in zip(lab[:-1],lab[1:])])
+    # run lengths
+    runs=[];c=1
+    for a,b in zip(lab[:-1],lab[1:]):
+        if a==b: c+=1
+        else: runs.append(c); c=1
+    print(d.date.iloc[0], d.layout.iloc[0], 'P(same as previous)=%.3f'%same, 'n targets', len(set(lab)), 'mean run', np.mean(runs), 'first 30 dist', d.dist.round(1).tolist()[:30])
+EOF
+```
+
+```
+2015-10-09 ring 24 at 80 mm P(same as previous)=0.002 n targets 24 mean run 1.0017502917152858 first 30 dist [8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0]
+2016-01-27 3 rings of 16 P(same as previous)=0.000 n targets 48 mean run 1.0 first 30 dist [8.0, 4.0, 12.0, 4.0, 4.0, 4.0, 4.0, 8.0, 8.0, 4.0, 4.0, 8.0, 4.0, 12.0, 12.0, 4.0, 12.0, 12.0, 8.0, 12.0, 4.0, 4.0, 4.0, 8.0, 12.0, 12.0, 8.0, 4.0, 4.0, 8.0]
+2016-01-28 3 rings of 16 P(same as previous)=0.001 n targets 48 mean run 1.0011070110701108 first 30 dist [12.0, 8.0, 4.0, 8.0, 4.0, 12.0, 8.0, 4.0, 4.0, 12.0, 8.0, 12.0, 8.0, 8.0, 12.0, 4.0, 12.0, 4.0, 4.0, 12.0, 12.0, 4.0, 12.0, 4.0, 12.0, 8.0, 8.0, 4.0, 8.0, 8.0]
+2017-01-19 3 rings of 16 P(same as previous)=0.001 n targets 48 mean run 1.000747384155456 first 30 dist [4.0, 12.0, 12.0, 12.0, 8.0, 8.0, 4.0, 4.0, 4.0, 12.0, 4.0, 12.0, 12.0, 4.0, 8.0, 12.0, 12.0, 8.0, 8.0, 4.0, 12.0, 4.0, 4.0, 12.0, 8.0, 8.0, 12.0, 8.0, 8.0, 8.0]
+2017-01-24 ring 36 at 80 mm P(same as previous)=0.000 n targets 36 mean run 1.0 first 30 dist [8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0]
+2017-01-16 x-axis line P(same as previous)=0.001 n targets 24 mean run 1.0015015015015014 first 30 dist [11.0, 9.9, 12.0, 9.9, 1.6, 4.7, 0.5, 2.6, 11.0, 8.9, 11.0, 2.6, 6.8, 7.8, 0.5, 6.8, 1.6, 12.0, 5.7, 3.7, 5.7, 3.7, 4.7, 8.9, 7.8, 9.9, 4.7, 12.0, 7.8, 6.8]
+2017-01-17 mixed P(same as previous)=0.002 n targets 30 mean run 1.0020304568527918 first 30 dist [8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && cat > chk.py <<'EOF'
+import sys,pickle,numpy as np
+sys.path.insert(0,'entries/even-chen-2019')
+import evenchen as ec, h5py
+S=pickle.load(open('/tmp/claude-1001/S.pkl','rb'))
+assets=ec.client_assets()
+for i in (4,6,7,12,13):
+    d=S[i]['trials']; k=(d.succ&(d.delay>=0.2)).to_numpy(); d=d[k]
+    f=ec.open_asset(assets[i]); H=f['processing/behavior/Position/Hand/data'][:,:2]
+    # hand displacement during delay window and from go to go+150ms
+    disp=[];disp2=[]; dmove=[]
+    for g,tx,ty in zip(d.go,d.tx,d.ty):
+        a=H[int(g*1000)-200]; b=H[int(g*1000)]; c=H[int(g*1000)+150]
+        disp.append(np.hypot(*(b-a))); 
+        u=np.array([tx,ty])/np.hypot(tx,ty); dmove.append(((b-H[int((g-0.5)*1000)]))@u)
+    rt=(d.onset_frac_b-d.go)*1000
+    print(d.date.iloc[0], d.layout.iloc[0],'median |hand move| in 200ms window (mm) %.2f'%np.nanmedian(disp),'90pct %.2f'%np.nanpercentile(disp,90),
+          'mean displacement toward target in 500ms before go (mm) %.2f'%np.nanmean(dmove), 'RT median %.0f'%rt.median(), 'frac RT<100ms %.3f'%np.mean(rt<100))
+EOF
+python chk.py
+```
+
+```
+2015-10-09 ring 24 at 80 mm median |hand move| in 200ms window (mm) 0.47 90pct 1.10 mean displacement toward target in 500ms before go (mm) 0.60 RT median 324 frac RT<100ms 0.000
+2016-01-27 3 rings of 16 median |hand move| in 200ms window (mm) 0.45 90pct 1.16 mean displacement toward target in 500ms before go (mm) 0.59 RT median 340 frac RT<100ms 0.001
+2016-01-28 3 rings of 16 median |hand move| in 200ms window (mm) 0.75 90pct 1.70 mean displacement toward target in 500ms before go (mm) 0.82 RT median 304 frac RT<100ms 0.002
+2017-01-19 3 rings of 16 median |hand move| in 200ms window (mm) 1.11 90pct 2.61 mean displacement toward target in 500ms before go (mm) 1.62 RT median 354 frac RT<100ms 0.101
+2017-01-24 ring 36 at 80 mm median |hand move| in 200ms window (mm) 1.21 90pct 2.80 mean displacement toward target in 500ms before go (mm) 1.84 RT median 379 frac RT<100ms 0.066
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && cat > chk2.py <<'EOF'
+import sys,pickle,numpy as np
+from sklearn.svm import SVC
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+S=pickle.load(open('/tmp/claude-1001/S.pkl','rb'))
+for i in (4,5,6,7,12,13,14):
+    d=S[i]['trials']; k=(d.succ&(d.delay>=0.2)).to_numpy(); d=d[k]; X=S[i]['rate'][k]
+    for r in sorted(set(d.dist.round(1))):
+        kk=(d.dist.round(1)==r).to_numpy()
+        y=np.round(np.degrees(np.arctan2(d.ty,d.tx))[kk]*10).astype(int)
+        acc=cross_val_score(make_pipeline(StandardScaler(),SVC()),X[kk],y,cv=StratifiedKFold(10,shuffle=True,random_state=0))
+        # 8-sector version for comparability
+        sec=(np.round(np.arctan2(d.ty,d.tx)[kk]/(np.pi/4))%8).astype(int)
+        acc8=cross_val_score(make_pipeline(StandardScaler(),SVC()),X[kk],sec,cv=StratifiedKFold(10,shuffle=True,random_state=0))
+        print(d.date.iloc[0], 'ring r',r,'n',kk.sum(),'classes',len(set(y)),'acc %.3f'%acc.mean(), '8-sector acc %.3f'%acc8.mean())
+EOF
+python chk2.py
+```
+
+```
+2015-10-09 ring r 8.0 n 1718 classes 24 acc 0.256 8-sector acc 0.618
+2015-10-15 ring r 8.0 n 1020 classes 24 acc 0.245 8-sector acc 0.612
+2016-01-27 ring r 4.0 n 611 classes 16 acc 0.180 8-sector acc 0.463
+2016-01-27 ring r 8.0 n 592 classes 16 acc 0.255 8-sector acc 0.564
+2016-01-27 ring r 12.0 n 607 classes 16 acc 0.331 8-sector acc 0.648
+2016-01-28 ring r 4.0 n 908 classes 16 acc 0.250 8-sector acc 0.537
+2016-01-28 ring r 8.0 n 901 classes 16 acc 0.365 8-sector acc 0.645
+2016-01-28 ring r 12.0 n 905 classes 16 acc 0.408 8-sector acc 0.707
+2017-01-19 ring r 4.0 n 450 classes 16 acc 0.160 8-sector acc 0.438
+2017-01-19 ring r 8.0 n 444 classes 16 acc 0.187 8-sector acc 0.525
+2017-01-19 ring r 12.0 n 446 classes 16 acc 0.215 8-sector acc 0.572
+2017-01-24 ring r 8.0 n 1606 classes 36 acc 0.123 8-sector acc 0.517
+2017-01-25 ring r 8.0 n 1978 classes 36 acc 0.132 8-sector acc 0.533
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . env/bin/activate && python - <<'EOF'
+import pickle,numpy as np,pandas as pd
+S=pickle.load(open('/tmp/claude-1001/S.pkl','rb'))
+d=pd.concat([S[6]['trials'],S[7]['trials']])
+d=d[d.succ&(d.delay>=0.2)]
+for r in (4.0,8.0,12.0): print(r, np.isclose(d.dist,r).sum(), (d.dist.round(3)==r).sum())
+print(sorted(set(d.dist.round(6)))[:10])
+EOF
+```
+
+```
+4.0 382 382
+8.0 381 1493
+12.0 372 1512
+[3.999396, 4.0, 4.000547, 7.999788, 8.0, 8.000206, 11.999602, 12.0, 12.000335]
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('/tmp/claude-1001/nb.py').read()
+s=s.replace('T["row"] = T.groupby("sess").cumcount()\n','T["row"] = T.groupby("sess").cumcount()\n# target positions are stored to 0.01 mm-level rounding (e.g. 39.99 mm for the 4 cm ring), so\n# distances are compared after rounding to 0.01 cm\nT["dist"] = T.dist.round(2)\n')
+open('/tmp/claude-1001/nb.py','w').write(s)
+EOF
+. env/bin/activate && SKIP=perm_test,timecourse,import\ statsmodels python dev.py nb.py > dev_out.txt 2>&1; sed -n '/claim:relative-deviation-decreases/,$p' dev_out.txt | grep -v "^ *[0-9]*  *b  " | tail -80; grep -A12 "speed-axis-within" dev_out.txt | head -3; grep "distances positive" -A9 dev_out.txt | head -10
+```
+
+```
+hyperparameters b done, 377 s
+--- [] 377.4s
+   O6  seed offset monkey  ring direction %  ring SEM  (a) distance, pooled %  (b) distance, mean of sides %                                                                             sides
+0   a            0      J             28.31      0.87                   17.22                          17.51  {'horizontal+': 17.8, 'horizontal-': 20.7, 'vertical+': 18.2, 'vertical-': 13.2}
+1   a            0      R             12.53      0.54                   17.33                          17.38  {'horizontal+': 16.6, 'horizontal-': 21.8, 'vertical+': 17.7, 'vertical-': 13.4}
+2   a         1000      J             27.61      0.69                   17.71                          18.05  {'horizontal+': 18.2, 'horizontal-': 22.2, 'vertical+': 18.4, 'vertical-': 13.4}
+3   a         1000      R             13.28      0.52                   17.05                          17.09  {'horizontal+': 16.2, 'horizontal-': 20.8, 'vertical+': 18.2, 'vertical-': 13.1}
+4   a         2000      J             27.10      0.85                   17.63                          17.87  {'horizontal+': 17.5, 'horizontal-': 21.2, 'vertical+': 19.5, 'vertical-': 13.4}
+5   a         2000      R             12.30      0.53                   16.99                          17.04  {'horizontal+': 16.2, 'horizontal-': 21.6, 'vertical+': 17.7, 'vertical-': 12.7}
+6   a         3000      J             27.46      0.53                   17.51                          17.78  {'horizontal+': 17.3, 'horizontal-': 21.5, 'vertical+': 19.5, 'vertical-': 12.7}
+7   a         3000      R             13.00      0.72                   16.94                          16.98  {'horizontal+': 14.5, 'horizontal-': 22.5, 'vertical+': 17.4, 'vertical-': 13.5}
+8   a         4000      J             26.95      0.72                   17.47                          17.76  {'horizontal+': 17.9, 'horizontal-': 21.2, 'vertical+': 18.5, 'vertical-': 13.5}
+9   a         4000      R             12.81   
+[... 81 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && grep -E "^ *1[0-9]  *b  *0 " dev_out.txt | head -20; grep -E "^1[0-1]  *b  *0" dev_out.txt
+```
+
+```
+10  b            0      J             27.94      0.53                   17.60                          17.77  {'horizontal+': 17.2, 'horizontal-': 20.4, 'vertical+': 19.7, 'vertical-': 13.8}
+11  b            0      R             14.56      0.41                   18.28                          18.33  {'horizontal+': 16.6, 'horizontal-': 24.0, 'vertical+': 18.6, 'vertical-': 14.1}
+10  b            0      J  21.2  29.1   39.2     [761, 746, 780]    [True, False, True]            True
+11  b            0      R  18.8  21.6   28.1     [319, 320, 299]   [False, False, True]            True
+10  b            0      J          [42.2, 26.7, 19.3]           [2.95, 3.15, 3.28]        [761/761, 718/746, 741/780]                2.43   0.0884                  15.6 1.81e-07        [2.95, 3.73, 4.05]                               [0.16, 0.13, 0.0039]
+11  b            0      R          [53.3, 35.8, 32.4]           [3.72, 4.21, 3.88]        [319/319, 303/320, 238/299]                1.64    0.195                    26 1.05e-11         [3.72, 5.0, 6.79]                                  [0.97, 0.5, 0.52]
+10  b            0      J               2.33                2.95 2.64e-08                3.15 5.77e-14                 3.28 2.14e-15             3.12     2.01e-30                              True                           True
+11  b            0      R               2.46                3.72 4.93e-10                4.21 1.76e-16                 3.88 3.71e-10             3.94     2.09e-32                              True                           True
+10  b            0      J       2.33        2.65                    7.61 3.02e-14              15.4             17.6
+11  b            0      R       2.46        3.26                    19.8 5.41e-86              14.3             18.3
+10  b            0      J                     2.65           -0.299  0.00669              0.00669           -0.504 3.41e-06             1.85e-12            -0.629  1.07e-07              1.27e-15
+11  b          
+[... 13 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -n '/claim:svm-3rings-by-ring\]/,/claim:arc-error-distance-independent\]/p' dev_out.txt | grep -E "^ *[0-9]+  *b" | awk '{print $1,$2,$3,$4, $(NF-12), $(NF-11), $(NF-10), $(NF-9), $(NF-8), $(NF-7)}'
+```
+
+```
+10 b 0 J [761/761, 718/746, 741/780] 2.43 0.0884 15.6
+11 b 0 R [319/319, 303/320, 238/299] 1.64 0.195 26
+12 b 1000 J [761/761, 723/746, 744/780] 3.5 0.0303 15
+13 b 1000 R [319/319, 297/320, 241/299] 0.987 0.373 20.5
+14 b 2000 J [761/761, 723/746, 739/780] 2.03 0.132 15.3
+15 b 2000 R [319/319, 299/320, 248/299] 2.05 0.129 22.7
+16 b 3000 J [761/761, 717/746, 745/780] 3.63 0.0268 15.1
+17 b 3000 R [319/319, 300/320, 243/299] 2.14 0.118 25.5
+18 b 4000 J [761/761, 723/746, 739/780] 1 0.368 13.4
+19 b 4000 R [319/319, 304/320, 236/299] 2.59 0.076 27.6
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('/tmp/claude-1001/nb.py').read()
+s=s.replace('print(times.round(4).to_string())','print(times.to_string(float_format=lambda v: f"{v:.4g}"))')
+# 5 seeds for distance-after-speed
+s=s.replace('''# the same within the ring task alone''','''# fold seeds: the claim's seed and four more (O1 a, speed a)
+for m in "JR":
+    b = MAIN[m]
+    for rd in "ab":
+        Xr, ok = remove_speed(b, "a", rd); dist = b["df"].dist.to_numpy()[ok]
+        rs = [stats.pearsonr(distance_axis(Xr[ok], dist, seed("distance-after-speed", k) % 2**32)[0], dist)[0] for k in SEED_OFFSETS]
+        print(m, "reading", rd, "Pearson r over the five fold seeds:", np.round(rs, 4).tolist())
+# the same within the ring task alone''')
+C = {}
+C['claim:delays-and-times'] = '''**Result: not reproduced.** Jenkins's delays run from 300 to 700 ms and 10.0% of successful
+outward trials have a delay of 0 ms (another 9.6% have 1 ms). Reggie's delays run from 400 to
+1000 ms, so 1.1% of delayed trials fall above the widened bound of 990 ms, and Reggie has no
+trial without a delay (0.0%), where the paper states 10%. The times match under one pairing:
+reach time as acquisition minus go cue (J 572 ms, R 485 ms) and reaction time from the onset at
+10% of peak speed (J 345 and 338 ms, R 341 and 333 ms under the two speed readings). Reaction
+time is negatively correlated with delay in Reggie (Pearson r = -0.39 to -0.42, p far below
+1e-4), but in Jenkins the correlation is weak (r = -0.02 to -0.05) and reaches p < 1e-4 only with
+the 50 mm/s onset, a pairing in which Reggie's reaction time (343 to 347 ms) is outside 10% of
+311 ms; Spearman p for Jenkins is 0.05 to 0.65. The delays and the no-delay fraction fail in
+any case.'''
+C['claim:pca-variance'] = '''**Result: reproduced.** Under every pairing of O1 and O2 all twelve cumulative values are
+within 10%: J 52.5, 77.0, 83.6, 87.6, 90.4, 92.3% (O1 a) or 54.6 to 94.3% (O1 b), R 74.9 to 93.4%
+(O1 a) or 80.6 to 94.2% (O1 b). The values run 2 to 6 points below the paper's, and 7 (J) or 8
+(R) PCs are needed for 95%, not 6 and 5; the criterion tests only the twelve values. Jenkins is
+analysed on 8 of his 16 sessions.'''
+C['claim:spatial-plane-variance'] = '''**Result: not reproduced.** No reading of the share puts all eight values within 10%. With the
+day's mean rate (O1 a) and reading (a), J has 59.8, 59.0, 42.4 and 48.8% (paper 66.8, 64.4,
+47.7, 68.2) and R 29.0, 28.2, 36.3 and 31.7% (paper 33.7, 30.7, 31.0, 30.1); Jenkins's 3-rings
+share is far below the paper's under every reading (46.0 to 52.0%). By the permutation test
+(10000 draws, reading a) no draw reaches Jenkins's mean share (p < 1e-4), while 43 draws reach
+Reggie's (p = 0.0044); against random planes within the top PCs neither monkey's plane stands
+out (482 and 5407 of 10000 random planes reach the observed share).'''
+C['claim:plane-timecourse'] = '''**Result: not reproduced.** At target onset the condition states lie nearer the plane's center
+than the converged states (mean radius J 2.2 to 2.6 against 4.8 cm, R 1.9 to 2.5 against
+4.4 cm), and the divergence times match under some readings (J 50 ms with 50 ms bins, 95%;
+R 75 ms with 200 ms windows, 95%; both with window centers). But the distance to the converged
+state never falls below 10% of its value at onset: its minimum is 11 to 13% of it for J (at 425
+to 525 ms) and 21 to 25% for R (at 600 to 725 ms), so no convergence time exists under the
+criterion's thresholds.'''
+C['claim:direction-regression-same-structure'] = '''**Result: reproduced.** In the plane fit to the unit direction vector, the radius of the condition
+averages increases with target distance (Spearman rho 0.76 to 0.80 for J and 0.59 to 0.60 for R
+over the line and 3-rings conditions, p < 1e-10; median within-direction rho 0.96 to 0.99), and
+the condition averages agree with those of the x, y plane after a Procrustes fit with R squared
+0.998 to 0.9998, above both thresholds, in both monkeys and under every pairing.'''
+C['claim:axes-nearly-orthogonal'] = '''**Result: not reproduced.** For Jenkins the unorthogonalised axes are within 10 degrees of
+orthogonal with the day's mean rate (largest deviation 8.4 to 8.5 degrees; 12.9 to 13.4 under
+O1 b). For Reggie the x and y axes, each fit on the top PCs without the null-space step, are 58
+to 64 degrees apart (26 to 32 degrees from orthogonal) under every pairing, beyond both 10 and
+20 degrees; the speed axis is within 7 degrees of orthogonal to both.'''
+C['claim:onoff-predicts-kinematics'] = '''**Result: reproduced.** Pooling all tasks (reading a), all four correlations are positive with p
+< 0.05 under Spearman for every pairing of O1, O3 and O5, and under Pearson for several. With O1
+a, speed a and the target axis: J on r = 0.065 (p = 1e-13), off r = 0.088 (p = 2e-23); R on rho
+= 0.024 (p = 0.006, Pearson r = 0.015, p = 0.08), off r = 0.071 (p = 6e-16). In the 3-rings task
+alone (reading b) Reggie's on-axis correlation is not significant (r = 0.01 to 0.02, p > 0.3).
+Reggie's on-axis effect is weaker than the paper's p = 4e-3 suggests under Pearson.'''
+C['claim:speed-axis-within-distance'] = '''**Result: reproduced.** With the day's mean rate (O1 a), the in-sample speed axis has a positive
+slope with p < 0.05 at 10 of 12 distances for J and 11 of 12 for R under both speed readings,
+within 11 +/- 1.1. With O1 b the counts are 8 (J) and 8 or 9 (R), outside; the outcome rests on
+reading O1 a, one of the readings the claims file names. With a cross-validated axis J has 9 or
+10 and R 11 (O1 a).'''
+C['claim:distance-after-speed'] = '''**Result: reproduced.** After removing speed, the out-of-fold prediction of target distance is
+positively correlated with distance in both monkeys under every reading: J r = 0.12 to 0.46, R r
+= 0.20 to 0.35, all p < 1e-30 (Pearson and Spearman), and within each task with varying distance
+(r = 0.28 to 0.55).'''
+C['claim:speed-distance-projection'] = '''**Result: not reproduced.** The ratio of the distance projection to the speed projection on the
+top PCs is 0.92 to 1.13 for J under every reading, not about 0.5. For R it is 0.67 to 1.19 with
+O1 a and 0.48 to 0.89 with O1 b (0.48 under distance reading a, within tolerance); Jenkins fails
+under all readings.'''
+C['claim:single-trial-variance'] = '''**Result: not reproduced.** The speed axis explains 1.40 to 1.53% (J) and 0.85 to 0.87% (R) of
+the single-trial variance; R is within 0.5 point of 1%, J is within 0.5 point of 2% only under
+O1 b (1.50 to 1.53%). The plane explains 16.1 to 17.1% (J) and 8.2% (R), below the tolerances
+around 20% (18 to 22) and 10% (9 to 11) under every pairing.'''
+C['claim:ellipse-orientation'] = '''**Result: reproduced.** The single-trial distributions are elongated (median ratio of major to
+minor SD 1.3 to 1.7). In the 3-rings task 35 of 48 conditions (J) and 30 to 33 of 48 (R) have
+their major axis within 45 degrees of the direction of the condition mean (binomial p = 0.002
+for J, 0.11 to 0.013 for R); over all conditions 82 to 86 of 120 (J) and 99 to 101 of 132 (R),
+binomial p < 1e-4. More than half under both readings in both monkeys.'''
+C['claim:on-greater-than-off'] = '''**Result: reproduced.** Under the trial-level Welch test (reading b) with the per-session mean of
+the delay windows as baseline (O1 b), on-axis deviations exceed off-axis ones with p < 0.05 in
+all seven task and monkey pairs the paper reports as significant, under both neural axes (J p =
+3e-9 ring, 1e-29 horizontal, 3e-3 vertical, 6e-15 3-rings; R 5e-14, 6e-107, 1e-18, target axis),
+and Reggie's 3-rings is not significant (p = 0.14), as in the paper. With the day's mean rate
+(O1 a) Jenkins's vertical task fails (p = 0.07 with the target axis; with the mean-state axis R
+vertical has off-axis larger). Over targets (reading a) the test fails in several pairs (J ring
+p = 0.09 and vertical p = 0.67, O1 a). The outcome rests on readings b and O1 b; the claim's
+"systematically greater" holds in 14 to 24 of 24 targets per task, fewest in J's vertical task.'''
+C['claim:relative-deviation-decreases'] = '''**Result: reproduced.** Relative on-axis and off-axis deviations decrease with reach distance in
+both monkeys under every reading: Spearman rho = -0.37 to -0.42, p < 1e-100; the shortest
+distance has larger relative deviations than the longest by Welch t = 18 to 22 (p < 1e-49). For J
+the mean relative on-axis deviation falls from 134% at 1 cm to 17% at 12 cm.'''
+C['claim:svm-ring-and-distance'] = '''**Result: not reproduced.** With the claim's seed, ring direction accuracy is 28.3% for J (paper
+32.2%) and 12.5% for R (paper 16%) with default hyperparameters, and 27.9% and 14.6% with the
+grid search; J is just below the 10% band (29.0 to 35.4%) under both. Distance accuracy is 17.2
+to 17.8% for J, within 10% of 18.9%, and 17.3 to 18.3% for R, below 21.4% (band 19.3 to 23.5%).
+The other four seeds give J ring 27.0 to 28.3%.'''
+C['claim:svm-3rings-by-ring'] = '''**Result: not reproduced.** With default hyperparameters J reaches 22.8, 33.5 and 40.5% on the
+4, 8 and 12 cm rings, all within 10% of 23, 36 and 43%, but R reaches 18.2, 19.4 and 21.1%,
+below 22, 28 and 29%. With the grid search J has 21.2, 29.1 and 39.2% and R 18.8, 21.6 and
+28.1%. Accuracy increases from the 4 to the 12 cm ring in both monkeys under both readings and
+all seeds.'''
+C['claim:arc-error-distance-independent'] = '''**Result: reproduced, resting on the assumption that the hyperparameters were tuned (O6 b).**
+With the grid search on held-out 3-rings trials, the one-way ANOVA of the restricted arc errors
+gives p = 0.088 for J and 0.195 for R with the claim's seed, and J's mean angular error falls
+from 42.2 to 26.7 to 19.3 degrees. Over the five seeds J's p is 0.088, 0.030, 0.132, 0.027 and
+0.368 and R's 0.195, 0.373, 0.129, 0.118 and 0.076, so two seeds find a difference for J. With
+default hyperparameters (O6 a) the ANOVA finds a difference in both monkeys (J p = 0.035, R p =
+0.0004). Unrestricted, the arc errors differ between rings in every case (p < 1e-6).'''
+C['claim:distance-error-below-direction'] = '''**Result: reproduced.** Jenkins's distance error (2.39 cm, default hyperparameters; 2.33 cm with
+the grid search) is lower than the restricted arc error of each ring (2.89, 2.94 and 3.15 cm; p
+< 1e-8) and of the rings pooled (2.99 cm, p = 2e-29), and so is Reggie's (2.52 against 4.21 cm
+pooled, p = 2e-56). The difference, 0.5 to 0.8 cm for J, is larger than "slightly" suggests;
+the criterion does not bound it.'''
+C['claim:distance-error-and-plane-projection'] = '''**Result: not reproduced.** Projecting onto the plane raises the distance error significantly in
+both monkeys (J 2.39 to 2.63 cm, p = 7e-9; R 2.52 to 3.04 cm, p = 1e-39, default
+hyperparameters), but J's projected error (2.63 cm, 2.65 with the grid search) is below the band
+around 3.03 cm (2.73 to 3.33). R matches reading (a) (full 2.52, projected 3.04 cm; with the grid
+search 2.46 and 3.26 cm, where 2.46 is just below 2.50).'''
+C['claim:projected-distance-error-matches-direction'] = '''**Result: not reproduced.** The plane-projected distance error is significantly lower than the
+restricted arc error of every ring in both monkeys (J by 0.25 to 0.52 cm, p = 0.003 to 1e-9; R
+by 0.67 to 1.50 cm, p < 1e-4; default hyperparameters), and with the grid search too (J p = 0.007
+to 1e-7, R p = 0.02 to 3e-6). The unrestricted arc errors differ further.'''
+import re
+for tag, text in C.items():
+    i = s.index('tags='+tag)
+    # find next "# %% [markdown]" after i
+    j = s.find('\n# %% [markdown]', i)
+    if tag=='claim:spatial-plane-variance':
+        i2 = s.index('tags=claim:spatial-plane-variance', i+10); j = s.find('\n# %% [markdown]', i2)
+    md = '\n# %% [markdown]\n' + '\n'.join('# '+l for l in text.split('\n')) + '\n'
+    if j == -1: s = s + md
+    else: s = s[:j] + '\n' + md + s[j:]
+open('/tmp/claude-1001/nb.py','w').write(s)
+EOF
+grep -c "Result:" nb.py; date -u
+```
+
+```
+23
+Fri Dec 11 14:27:29 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('/tmp/claude-1001/nb.py').read()
+anchor = '\n# %% [markdown]\n# ## channels-task-correlated'
+add = '''
+# %% [markdown]
+# The two problems with the delays, each in a few lines: Reggie's files hold no outward trial
+# without a delay and delays up to 1000 ms; Jenkins's files hold, beside the 0 ms trials, as many
+# trials with a delay of exactly 1 ms.
+
+# %% tags=finding-r-delays
+for s in S:
+    d = s["trials"]; d = d[d.go.notna()]
+    print(d.monkey[0], d.date[0], "outward trials with a go cue:", len(d), "| delay 0 ms:", int((d.delay == 0).sum()),
+          "| delay 1 ms:", int(np.isclose(d.delay, 0.001).sum()),
+          "| longest delay (ms): %.0f" % (d.delay.max() * 1000),
+          "| delays above 900 ms:", int((d.delay > 0.9005).sum()))
+'''
+s = s.replace(anchor, add + anchor, 1)
+s += '''
+# %% [markdown]
+# ## Summary
+#
+# A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+# reasoning and the differences from the paper's method.
+#
+# | claim | outcome |
+# |---|---|
+# | session-configurations | not reproduced (Reggie's line sessions are on the other axis from the Methods' dates; 8 Jenkins sessions missing) |
+# | r-trial-counts | not reproduced (3-rings 1340 against 912; horizontal and vertical counts match only with the dates swapped) |
+# | j-sessions-complete | blocked, data_missing |
+# | delays-and-times | not reproduced (Reggie: no trials without delay, delays to 1000 ms) |
+# | channels-task-correlated | reproduced (73 and 80) |
+# | pca-variance | reproduced |
+# | spatial-plane-variance | not reproduced (Jenkins 3-rings 49% against 68%) |
+# | plane-timecourse | not reproduced (no convergence to within 10%) |
+# | direction-regression-same-structure | reproduced |
+# | axes-nearly-orthogonal | not reproduced (Reggie's x and y axes 58 to 64 degrees apart) |
+# | onoff-predicts-kinematics | reproduced |
+# | speed-axis-within-distance | reproduced (10 and 11 of 12, O1 a) |
+# | distance-after-speed | reproduced |
+# | speed-distance-projection | not reproduced (Jenkins ratio 0.9 to 1.1) |
+# | single-trial-variance | not reproduced (plane 17% and 8%) |
+# | ellipse-orientation | reproduced |
+# | on-greater-than-off | reproduced (trial-level Welch test, O1 b) |
+# | relative-deviation-decreases | reproduced |
+# | svm-ring-and-distance | not reproduced (J 28% against 32%; R 13 to 15% against 16%; R distance 17 to 18% against 21%) |
+# | svm-3rings-by-ring | not reproduced (J matches; R below) |
+# | arc-error-distance-independent | reproduced, assumed (tuned hyperparameters), seed sensitive |
+# | distance-error-below-direction | reproduced |
+# | distance-error-and-plane-projection | not reproduced (J projected error 2.63 against 3.03 cm) |
+# | projected-distance-error-matches-direction | not reproduced (projected error lower than arc errors) |
+#
+# How the analysis differs from the paper's: Jenkins is analysed on the 8 of his 16 sessions
+# that the dandiset holds; Reggie's 3-rings session is used whole (1340 successful delayed
+# trials, not the paper's 912); the task of Reggie's line sessions is read from the targets;
+# method details the paper leaves open are run under the claims file's readings (O1 to O7), and
+# the readings behind each outcome are given in its conclusion.
+#
+# About the dataset: 8 Jenkins sessions are missing; Reggie's horizontal and vertical sessions
+# carry targets on the opposite axes from the Methods' dates, and the x-axis line is spaced 1.04
+# cm from 0.52 cm; Reggie has no trials without delay and delays up to 1000 ms against the stated
+# 400 to 900 ms; Jenkins has 1 ms delays in about 10% of trials besides the 0 ms trials; the
+# paper's 912 Reggie 3-rings trials are a subset (save_tag blocks 6, 8, 10) that the paper does not
+# describe.
+'''
+open('/tmp/claude-1001/nb.py','w').write(s)
+EOF
+. env/bin/activate && python conv.py nb.py entries/even-chen-2019/reproduce_even_chen_2019.ipynb && ls entries/even-chen-2019/; sed -n 1,80p tools/entry.py | head -80
+```
+
+```
+__pycache__
+evenchen.py
+reproduce_even_chen_2019.ipynb
+"""Lock, check and run one entry. This is the whole local workflow for a deposit.
+
+    python tools/entry.py lock  entries/<name>   # pin the environment
+    python tools/entry.py check entries/<name>   # validate metadata and conventions
+    python tools/entry.py check entries/*/       # the same for every entry, in one process
+    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
+    python tools/entry.py all   entries/<name>   # check, then run
+    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
+
+`lock` compiles the entry's requirements.in (direct dependencies only) into
+requirements.lock.txt with every version pinned.
+
+`check` validates entry.yaml, and the claims and attempt files that mention
+the entry, against the schemas, and applies the conventions that keep a result
+tied to the data:
+
+- every notebook in the directory is listed in entry.yaml, and exists;
+[... 64 more lines not kept]
+```
 
 **Agent**
 
-I've done steps 1 to 6 for dandiset 000121: the claims file, the entry, the attempt record and the handover (`python tools/entry.py handover`). Nothing is committed. The paper is open access and I used its full text (PLOS JATS XML, saved under `paper/`). I pinned version 0.220124.2156: the paper cites no DANDI version, and this is the newest published one. It holds the same 12 files (same blobs) as 0.210815.0703; the draft holds no files.
+Now the entry files.
 
-## 1. Outcome per claim
+**Agent calls Bash**
+
+```bash
+cd entries/even-chen-2019 && rm -rf __pycache__ && cat > requirements.in <<'EOF'
+dandi
+h5py
+numpy
+pandas
+remfile
+scikit-learn
+scipy
+statsmodels
+EOF
+cat > entry.yaml <<'EOF'
+schema_version: 1
+name: even-chen-2019
+type: reproduction
+title: Structure and variability of delay activity in premotor cortex (Even-Chen et al. 2019)
+description: Tests the findings of Even-Chen, Sheffer, Vyas, Ryu and Shenoy (2019) on dandiset
+  000121, which holds the PMd and M1 threshold crossings, hand position and trials of monkeys J
+  and R in an instructed-delay center-out task with four target layouts. It checks the sessions
+  and trial counts, the PCA and spatial plane of PMd delay activity, the speed dimension, the
+  on-axis and off-axis variability of single trials, and the SVM decoding of reach direction and
+  distance. The dandiset holds 8 of the 16 sessions of monkey J.
+license: Apache-2.0
+notebooks:
+- path: reproduce_even_chen_2019.ipynb
+  title: Reproducing Even-Chen et al. (2019) from dandiset 000121
+  runtime_minutes: 12
+helpers:
+- evenchen.py
+related:
+- id: dandi:000121/0.261209.0511
+  relation: uses_data
+- id: doi:10.1371/journal.pcbi.1006808
+  relation: reproduces
+EOF
+cd ../.. && python tools/entry.py lock entries/even-chen-2019 2>&1 | tail -3 && python tools/entry.py check entries/even-chen-2019 2>&1 | tail -15
+```
+
+```
+wrote even-chen-2019/requirements.lock.txt (Python 3.13, with hashes)
+0 error(s)
+```
+
+**Agent calls Bash**
+
+```bash
+date -u && time python tools/entry.py run entries/even-chen-2019 2>&1 | tail -15; date -u
+```
+
+```
+Fri Dec 11 14:28:07 UTC 2026
+[32m   3819[39m         [38;5;28misinstance[39m(casted_key, abc.Iterable)
+[32m   3820[39m         [38;5;129;01mand[39;00m [38;5;28many[39m([38;5;28misinstance[39m(x, [38;5;28mslice[39m) [38;5;28;01mfor[39;00m x [38;5;129;01min[39;00m casted_key)
+[32m   3821[39m     ):
+[32m   3822[39m         [38;5;28;01mraise[39;00m InvalidIndexError(key) [38;5;28;01mfrom[39;00m[38;5;250m [39m[34;01merr[39;00m
+[32m-> [39m[32m3823[39m     [38;5;28;01mraise[39;00m [38;5;167;01mKeyError[39;00m(key) [38;5;28;01mfrom[39;00m[38;5;250m [39m[34;01merr[39;00m
+[32m   3824[39m [38;5;28;01mexcept[39;00m [38;5;167;01mTypeError[39;00m:
+[32m   3825[39m     [38;5;66;03m# If we have a listlike key, _check_indexing_error will raise[39;00m
+[32m   3826[39m     [38;5;66;03m#  InvalidIndexError. Otherwise we fall through and re-raise[39;00m
+[32m   3827[39m     [38;5;66;03m#  the TypeError.[39;00m
+[32m   3828[39m     [38;5;28mself[39m._check_indexing_error(key)
+
+[31mKeyError[39m: 0
+
+
+FAIL  reproduce_even_chen_2019.ipynb  (111 s)
+
+real	1m53.928s
+user	0m36.062s
+sys	0m5.620s
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/    print(d.monkey\[0\], d.date\[0\], "outward trials with a go cue:"/    print(d.monkey.iloc[0], d.date.iloc[0], "outward trials with a go cue:"/' nb.py && grep -n '\.monkey\[0\]\|\.date\[0\]\|\.layout\[0\]' nb.py | head; . env/bin/activate && python conv.py nb.py entries/even-chen-2019/reproduce_even_chen_2019.ipynb && cd  && time python tools/entry.py run entries/even-chen-2019 2>&1 | tail -5; date -u
+```
+
+```
+79:    rows.append({"monkey": d.monkey[0], "date": d.date[0], "layout (data)": d.layout[0],
+241:    centre = {s["trials"].date[0]: s["n_center"] for s in S if s["trials"].monkey[0] == monkey}
+478:        out.append((S[i]["trials"].date[0], np.round(np.cumsum(ec.pca(Mi)[2][:6]) * 100, 0).tolist()))
+821:    print("J", S[i]["trials"].date[0], "on r = %.3f, off r = %.3f, n = %d" % (stats.pearsonr(non[k], hon)[0], stats.pearsonr(noff[k], hoff)[0], k.sum()))
+Installed kernelspec registry-even-chen-2019 in executed/even-chen-2019/.venv/share/jupyter/kernels/registry-even-chen-2019
+pass  reproduce_even_chen_2019.ipynb  (678 s)
+
+real	11m22.878s
+user	10m17.375s
+sys	0m8.908s
+Fri Dec 11 14:41:28 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+ls executed/even-chen-2019/ && python - <<'EOF' > $TMPDIR/exec_out.txt
+import nbformat
+nb=nbformat.read('executed/even-chen-2019/reproduce_even_chen_2019.ipynb',4)
+for c in nb.cells:
+    if c.cell_type!='code': continue
+    tags=c.metadata.get('tags',[])
+    print('=====',tags)
+    for o in c.get('outputs',[]):
+        if 'text' in o: print(o['text'])
+        elif 'data' in o and 'text/plain' in o['data']: print(o['data']['text/plain'])
+EOF
+wc -l $TMPDIR/exec_out.txt; diff <(grep -v "s)$\|^---\|skip" $TMPDIR/dev_out.txt | head -0) /dev/null; grep -n "=====" $TMPDIR/exec_out.txt | head -50
+```
+
+```
+reproduce_even_chen_2019.ipynb
+result.json
+767 /tmp/claude-1001/exec_out.txt
+1:===== []
+2:===== []
+33:===== ['sanity']
+54:===== ['sanity']
+63:===== ['sanity']
+67:===== []
+84:===== ['claim:session-configurations']
+107:===== ['finding-r-line-dates']
+113:===== ['claim:r-trial-counts']
+140:===== ['finding-j-sessions-missing']
+150:===== ['claim:delays-and-times']
+171:===== []
+181:===== ['finding-r-delays']
+198:===== ['claim:channels-task-correlated']
+217:===== ['claim:pca-variance']
+235:===== []
+236:===== ['claim:spatial-plane-variance']
+[... 22 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,32p $TMPDIR/exec_out.txt | cut -c1-200 | head -8; sed -n 150,200p $TMPDIR/exec_out.txt; sed -n 396,410p $TMPDIR/exec_out.txt; sed -n 599,624p $TMPDIR/exec_out.txt
+```
+
+```
+===== []
+===== []
+sub-JenkinsC_ses-20150924T154125: 1447 outward trials, 5 s
+
+sub-JenkinsC_ses-20150925T151743: 1591 outward trials, 6 s
+
+sub-JenkinsC_ses-20151001T150307: 1709 outward trials, 6 s
+
+===== ['claim:delays-and-times']
+J: delayed trials 12797, delay 300 to 700 ms; outside the widened range 270-770 ms: 0 (0.0%); deciles (ms) [300, 338, 379, 420, 459, 499, 538, 578, 618, 659, 700]
+   no-delay fraction of successful outward trials: delay 0 ms 10.0%, delay 0 or 1 ms 19.6%
+   same over all outward trials that reached the go cue: 0 ms 10.0%, 0 or 1 ms 19.6%
+R: delayed trials 12830, delay 400 to 1000 ms; outside the widened range 360-990 ms: 139 (1.1%); deciles (ms) [400, 454, 508, 564, 618, 677, 736, 795, 859, 924, 1000]
+   no-delay fraction of successful outward trials: delay 0 ms 0.0%, delay 0 or 1 ms 0.0%
+   same over all outward trials that reached the go cue: 0 ms 0.0%, 0 or 1 ms 0.0%
+
+  monkey speed onset      n  RT mean  RT median  reach (a) acq - onset  reach (b) acq - go  reach (c) hold end - onset  Pearson r (delayed)         p  Spearman rho     p_s
+0      J     a  frac  15291    345.2        335                  246.8                 572                       784.8             -0.02184   0.01546     -0.004067   0.652
+1      J     a   thr  15206      353        342                    239                 572                       777.1             -0.04612 3.363e-07      -0.01769 0.05049
+2      J     b  frac  15323    338.2        328                  252.7                 572                       790.6              -0.0253  0.004959     -0.004831  0.5917
+[... 80 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 265,300p $TMPDIR/exec_out.txt; sed -n 410,432p $TMPDIR/exec_out.txt
+```
+
+```
+===== ['claim:spatial-plane-variance']
+  monkey  seed offset  observed mean share  perm draws  perm null max  perm p  perm draws >= observed  random-plane null max  random-plane draws >= observed
+0      J            0              0.52512       10000        0.27861  0.0001                       0                0.76364                             482
+1      J         1000              0.52512        2000        0.25938  0.0005                       0                0.73711                             441
+2      J         2000              0.52512        2000        0.26844  0.0005                       0                0.74457                             507
+3      J         3000              0.52512        2000        0.29784  0.0005                       0                0.74535                             457
+4      J         4000              0.52512        2000        0.25388  0.0005                       0                0.77007                             469
+5      R            0              0.31267       10000        0.47470  0.0044                      43                0.86291                            5407
+6      R         1000              0.31267        2000        0.48137  0.0050                       9                0.86422                            5516
+7      R         2000              0.31267        2000        0.50772  0.0060                      11                0.86516                            5575
+8      R         3000              0.31267        2000        0.51650  0.0045                       8                0.85349                            5617
+9      R         4000              0.31267        2000        0.45975  0.0030                       5                0.85574                            5551
+137 s
+
+===== ['claim:plane-timecourse']
+J distance (cm) by time (ms): {-275: np.float64(5.26), -225: np.float64(5.25), -175: np.float64(5.28), -125: np.float64(5.26), -75: np.float64(5.25), -25: np.float64(5.17), 25: np.float64(5.09),
+[... 43 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 300,326p $TMPDIR/exec_out.txt | cut -c1-140; sed -n 372,395p $TMPDIR/exec_out.txt | cut -c1-120; sed -n 432,500p $TMPDIR/exec_out.txt | cut -c1-200
+```
+
+```
+3      J  b  b                        0.8052  0.0                              8                       0.9825         0.9984
+4      R  a  a                        0.6019  0.0                              8                       0.9906         0.9998
+5      R  a  b                        0.6015  0.0                              8                       0.9888         0.9998
+6      R  b  a                        0.5983  0.0                              8                       0.9602         0.9984
+7      R  b  b                        0.5953  0.0                              8                       0.9584         0.9984
+
+===== []
+===== ['claim:axes-nearly-orthogonal']
+   monkey O1 O2 speed    x-y  x-speed  y-speed  max |90 - angle|  speed axis vs its orthogonalised version  y axis vs its orthogonalised ver
+0       J  a  a     a  87.08    85.86    81.60              8.40                                     16.92                                  
+1       J  a  a     b  87.08    85.74    81.64              8.36                                     16.99                                  
+2       J  a  b     a  87.01    85.89    81.49              8.51                                     17.02                                  
+3       J  a  b     b  87.01    85.76    81.53              8.47                                     17.10                                  
+4       J  b  a     a  85.96    81.78    76.65             13.35                                     27.21                                  
+5       J  b  a     b  85.96    81.82    77.08             12.92                                     26.46                                  
+6       J  b  b     a  86.31    81.89    76.66             13.34                                     27.08                                  
+7       J  b  b     b  86.31    81.92    77.07             12.93                                     26.36                                  
+8       R  a  a     a  58.41    87.52    89.92           
+[... 102 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 520,600p $TMPDIR/exec_out.txt | grep -E "R  b  a  *a|J  b  a  *a|all seven|^J \(O1|^off" | cut -c1-220; sed -n 624,767p $TMPDIR/exec_out.txt | grep -E "^ *(0|1|10|11) " | cut -c1-230
+```
+
+```
+48      R  b  a           a        ring       36       1.97        1.68                25                    0.0341                 5.03e-14                0.00234
+49      R  b  a           a  horizontal       24       1.85        1.16                24                  3.89e-05                6.26e-107               9.98e-08
+50      R  b  a           a    vertical       24       1.76        1.47                22                    0.0365                 1.08e-18               7.51e-09
+51      R  b  a           a     3-rings       48       2.36        2.25                24                     0.537                    0.141                  0.463
+all seven significant pairs hold under (b) Welch over trials p O1 b O2 a axis a
+all seven significant pairs hold under (b) Welch over trials p O1 b O2 a axis b
+all seven significant pairs hold under (b) Welch over trials p O1 b O2 b axis a
+all seven significant pairs hold under (b) Welch over trials p O1 b O2 b axis b
+8       J  b  a           a        on            -0.396  0                             20.3 7.87e-66                             134     26.7            17.8
+9       J  b  a           a       off            -0.388  0                             22.3 1.76e-75                             127     23.5            16.2
+24      R  b  a           a        on            -0.426  0                             20.5 2.03e-60                             236       25            18.2
+25      R  b  a           a       off            -0.426  0                               20  3.4e-58                             177     21.5            14.5
+J (O1 a, O2 a, axis a) mean relative deviation by distance, on: {1.0: 134.3, 2.0: 78.4, 3.0: 56.6, 4.0: 49.4, 5.0: 34.9, 6.0: 29.9, 7.0: 27.3, 8.0: 25.9, 9.0: 21.4, 10.0: 20.0, 11.0: 18.8, 12.0: 17.3}
+off: {1.0: 125.6, 2.0: 64.3, 3.0: 48.6, 4.0: 41.0, 5.0: 32.0, 6.0: 27.0, 7.0: 22.7, 8.0: 23.2, 9.0: 19.5, 10.0: 17.8, 11.0: 16.9, 12.0: 15.9}
+0   a            0      J             28.31      
+[... 23 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 490,600p $TMPDIR/exec_out.txt | grep -E "^1[6-9]  |^2[0-3]  " | cut -c1-200; sed -n 562,598p $TMPDIR/exec_out.txt | awk '{print $1,$2,$7,$8,$9,$10}' | head -36
+```
+
+```
+16      J  b  a           a        ring       24        2.2        1.94                18                    0.0172                  2.9e-09                0.00679
+17      J  b  a           a  horizontal       24       2.17        1.66                24                  2.52e-08                 1.14e-29               3.02e-11
+18      J  b  a           a    vertical       24       1.62        1.52                15                      0.46                  0.00334                 0.0458
+19      J  b  a           a     3-rings       48       2.14        1.87                31                   0.00187                 6.47e-15                 0.0009
+20      J  b  a           b        ring       24       2.21        1.93                19                   0.00734                 1.28e-10                0.00138
+21      J  b  a           b  horizontal       24       2.12        1.71                19                  0.000123                 1.05e-19               0.000156
+22      J  b  a           b    vertical       24       1.65         1.5                15                     0.275                  1.3e-05                0.00788
+23      J  b  a           b     3-rings       48       2.14        1.86                35                  0.000792                 2.04e-16               0.000249
+16      R  a  a           a        on             -0.42  0                             19.2 3.75e-55                             211     24.1            16.8
+17      R  a  a           a       off            -0.411  0                             18.7  2.9e-53                             159     20.5            13.5
+18      R  a  a           b        on             -0.43  0                             19.5 1.99e-56                             221     24.2            16.5
+19      R  a  a           b       off            -0.394  0                             19.6 5.99e-57                             150     20.2            13.5
+20      R  a  b           a        on            -0.418 
+[... 39 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+p='/tmp/claude-1001/nb.py'; s=open(p).read()
+rep=[("(Spearman rho 0.76 to 0.80 for J and 0.59 to 0.60 for R","(Spearman rho 0.77 to 0.81 for J and 0.60 for R"),
+("# both monkeys under every reading: Spearman rho = -0.37 to -0.42, p < 1e-100; the shortest\n# distance has larger relative deviations than the longest by Welch t = 18 to 22 (p < 1e-49). For J",
+ "# both monkeys under every reading: Spearman rho = -0.38 to -0.43, p < 1e-100; the shortest\n# distance has larger relative deviations than the longest by Welch t = 18.7 to 22.3 (p < 1e-52). For J"),
+("(O1 a) Jenkins's vertical task fails (p = 0.07 with the target axis; with the mean-state axis R\n# vertical has off-axis larger).","(O1 a) Jenkins's vertical task fails with the target axis (p = 0.07), and with the mean-state\n# axis Reggie's vertical task shows no difference (1.57 against 1.57 cm)."),
+]
+for a,b in rep:
+    assert a in s, a[:40]
+    s=s.replace(a,b)
+open(p,'w').write(s)
+EOF
+. env/bin/activate && python conv.py nb.py entries/even-chen-2019/reproduce_even_chen_2019.ipynb; cat entries/fouke-2025/README.md | head -40; date -u
+```
+
+```
+# Fouke, He, Loring & Naumann (2025) from dandiset 001453
+
+Tests the findings of [Fouke et al. (2025)](https://doi.org/10.1016/j.cub.2025.04.027) that can be
+tested on [DANDI:001453](https://dandiarchive.org/dandiset/001453/0.250518.1950), which holds the
+freely swimming tracking of 25 zebrafish and 12 *Danionella cerebrum* larvae (Figure 1 and Figure
+S1). The imaging and head-fixed tail tracking of Figures 2 to 4 are not in it.
 
 | Claim | Outcome |
 |---|---|
-| session-configurations | partially reproduced |
-| r-trial-counts | partially reproduced |
-| j-sessions-complete | blocked (data_missing) |
-| delays-and-times | partially reproduced |
-| channels-task-correlated | reproduced (J 72, R 80 against 74 and 80) |
-| pca-variance | partially reproduced |
-| spatial-plane-variance | not reproduced |
-| plane-timecourse | reproduced |
+| The stimulus codes can be linked to the paper's stimuli through its code | Reproduced |
+| DC swim faster than ZF, over all stimulus codes | Reproduced |
+| Median speed over whole-field stimuli, DC 9.8 and ZF 6.4 mm/s | Reproduced |
+| ZF are faster to forward motion than to a static grating (8.8 against 5.0 mm/s) | Reproduced |
+| DC do not modulate speed with stimulus direction | Not reproduced |
+| DC are faster than ZF for oblique stimuli | Reproduced |
+| Both species turn in the direction of motion | Partially reproduced |
+| ZF have higher angular acceleration than DC | Not reproduced |
+| DC turn less than ZF to monocular stimuli | Reproduced |
+| ZF swim in bouts, DC continuously | Reproduced |
+| Values from representative trials (Figure 1C, E, F) | Blocked: metadata insufficient |
+[... 16 more lines not kept]
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "entries/even-chen-2019/README.md",
+ "content": "# Even-Chen, Sheffer, Vyas, Ryu & Shenoy (2019) from dandiset 000121\n\nTests the findings of [Even-Chen et al. (2019)](https://doi.org/10.1371/journal.pcbi.1006808) on\n[DANDI:000121](https://dandiarchive.org/dandiset/000121/0.261209.0511), which holds the PMd and M1\nthreshold crossings, hand position and trials of monkeys J and R in an instructed-delay\ncenter-out task with four target layouts. It holds all 7 sessions of monkey R and 8 of the 16\nsessions of monkey J.\n\n| Claim | Outcome |\n|---|---|\n| Sessions, dates and target configurations | Not reproduced |\n| Monkey R trial counts | Not reproduced |\n| Monkey J trial counts | Blocked: data missing |\n| Delays, reaction and reach times | Not reproduced |\n| 74 (J) and 80 (R) channels tuned to target position | Reproduced |\n| Cumulative variance of the top six PCs | Reproduced |\n| Share of condition-average variance in the spatial plane | Not reproduced |\n| Time course of divergence and convergence in the plane | Not reproduced |\n| A plane fit to direction alone has the same structure | Reproduced |\n| x, y and speed axes nearly orthogonal without orthogonalisation | Not reproduced |\n| Single-trial on- and off-axis deviations predict the hand at peak speed | Reproduced |\n| Speed axis tracks speed within each reach distance | Reproduced |\n| Distance remains after regressing out speed | Reproduced |\n| Distance projection on the top PCs is half the speed projection | Not reproduced |\n| Single-trial variance of the speed axis and the plane | Not reproduced |\n| Single-trial ellipses point along the condition mean | Reproduced |\n| On-axis deviations exceed off-axis deviations | Reproduced |\n| Relative deviations decrease with distance | Reproduced |\n| SVM accuracy, ring direction and distance | Not reproduced |\n| SVM accuracy per ring of the 3-rings task | Not reproduced |\n| Arc-length errors do not differ between rings | Reproduced (assumed tuned hyperparameters; seed sensitive) |\n| Distance errors below arc-length errors | Reproduced |\n| Plane projection raises distance errors (values) | Not reproduced |\n| Projected distance errors match arc-length errors | Not reproduced |\n\nA failure to reproduce here may be a failure of this attempt, not of the paper: see the\nreasoning and the differences from the paper's method.\n\nChecks made on the data: the sessions and target layouts against the Methods; the trial counts,\ndelays, reaction and reach times; target positions against the hand position at target\nacquisition (same units and axes, r above 0.98); the PMd units by their electrode group; the\nclock of the spikes against the trials, by decoding target direction in 100 ms bins after target\nonset (at chance before the target appears, above chance after); the units of the hand series\n(mm at 1000 Hz, updated at about 60 Hz).\n\nWhat was found about the dataset: 8 of the 16 Jenkins sessions are missing; Reggie's sessions\ndated as vertical by the Methods hold targets on the x axis (0.52 to 12 cm, 1.04 cm apart) and\nthose dated as horizontal hold targets on the y axis; Reggie has no trials without a delay and\ndelays up to 1000 ms (the paper says 10% without delay and 400 to 900 ms); Jenkins has trials\nwith a 1 ms delay as often as trials with none. The attempt record, with the reasons and the\ndifferences from the paper's method, is\n[`attempts/even-chen-2019-03.yaml`](../../attempts/even-chen-2019-03.yaml).\n\n- `reproduce_even_chen_2019.ipynb`: the analysis. It takes about 12 minutes; streaming the 15\n  files takes under two, the permutation test and the SVMs most of the rest.\n- `evenchen.py`: loading the trials, the PMd delay counts, the target-aligned counts and the hand\n  kinematics, and the PCA and plane measures. Other notebooks on this dandiset can import it.\n"
+}
+```
+
+```
+File created successfully at: entries/even-chen-2019/README.md (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+python -c "
+import json;s=json.load(open('schemas/attempt.schema.json'))
+print(s.get('required')); print(list(s['properties'].keys()))
+d=s.get('\$defs',s.get('definitions',{}))
+for k in d: print(k, d[k].get('required'), list(d[k].get('properties',{}).keys()))
+" 2>&1 | head -40; grep -n "even-chen" papers/keys.yaml | head -3
+```
+
+```
+['schema_version', 'id', 'datasets', 'paper', 'date', 'provenance', 'outcomes']
+['schema_version', 'id', 'datasets', 'missing_datasets', 'paper', 'date', 'entry', 'deprecated', 'provenance', 'outcomes', 'verifications', 'findings', 'reconciliation', 'inputs', 'findings_review']
+325:  10.1371/journal.pcbi.1006808: even-chen-2019
+```
+
+**Agent calls Bash**
+
+```bash
+python -c "
+import json;s=json.load(open('schemas/attempt.schema.json'))
+p=s['properties']
+import pprint
+for k in ['provenance','outcomes','findings','datasets']:
+    print(k, json.dumps(p[k])[:1500]); print()
+"
+```
+
+```
+provenance {"type": "object", "additionalProperties": false, "required": ["kind", "accountable"], "properties": {"kind": {"enum": ["agent", "person"]}, "accountable": {"description": "The person or organisation responsible for this attempt.", "type": "object", "additionalProperties": false, "required": ["name"], "properties": {"name": {"type": "string"}, "orcid": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"}, "ror": {"type": "string"}}}, "agent": {"description": "Required when kind is agent.", "type": "object", "additionalProperties": false, "required": ["harness", "model", "protocol"], "properties": {"harness": {"type": "string"}, "model": {"type": "string"}, "protocol": {"description": "Version of the reproduction protocol the agent followed.", "type": "string"}}}, "runner": {"description": "Where the attempt was run: the platform, and the run that wrote this record. Its other runs (verification rounds, revisions) are linked from their transcripts.", "type": "object", "additionalProperties": false, "required": ["platform"], "properties": {"platform": {"description": "The platform that ran it, e.g. GitHub Actions, or local for a person's machine.", "type": "string", "minLength": 1}, "url": {"description": "The run that wrote the record, e.g. https://github.com/<owner>/<repo>/actions/runs/<id>.", "type": "string", "pattern": "^https://"}}}, "author_notes": {"description": "The notes from the paper's authors that this attempt used (papers/author-notes/<pape
+
+outcomes {"description": "One per claim attempted.", "type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["claim", "outcome"], "properties": {"claim": {"description": "Claim id from the target's claims file.", "type": "string"}, "outcome": {"enum": ["reproduced", "partially_reproduced", "not_reproduced", "blocked"], "description": "Describes the result, not the method: whether the effect the claim states was found. Differences in me
+[... 4 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 84,150p $TMPDIR/exec_out.txt | grep -v "^$" | cut -c1-160 | sed -n 1,60p | grep -v "^ *[0-9]*  *J  "
+```
+
+```
+===== ['claim:session-configurations']
+   monkey        date            layout task (data) Methods task  match  targets               radii (cm) line spacing (cm)  extra-target trials
+8       R  2017-01-15       x-axis line  horizontal     vertical  False       24  12 values 0.52 to 12.00      [1.04, 1.05]                    0
+9       R  2017-01-16       x-axis line  horizontal     vertical  False       24  12 values 0.52 to 12.00      [1.04, 1.05]                    0
+10      R  2017-01-17             mixed    vertical   horizontal  False       24  12 values 1.00 to 12.00             [1.0]                   99
+11      R  2017-01-18       y-axis line    vertical   horizontal  False       24  12 values 1.00 to 12.00             [1.0]                    0
+12      R  2017-01-19     3 rings of 16     3-rings      3-rings   True       48         [4.0, 8.0, 12.0]              None                    0
+13      R  2017-01-24  ring 36 at 80 mm        ring         ring   True       36                    [8.0]              None                    0
+14      R  2017-01-25  ring 36 at 80 mm        ring         ring   True       36                    [8.0]              None                    0
+conditions (task x target): {'J': 120, 'R': 132}  expected J 120, R 132
+conditions counting the 8-target block of R 2017-01-17 as its own targets: {'J': 120, 'R': 138}
+sessions whose layout differs from the Methods' task for the date: [['R', '2017-01-15', 'horizontal', 'vertical'], ['R', '2017-01-16', 'horizontal', 'vertical']
+===== ['finding-r-line-dates']
+2017-01-15 Methods: vertical | positive x targets (cm): [0.52, 1.56, 2.61, 3.65, 4.7, 5.74, 6.78, 7.83, 8.87, 9.91, 10.96, 12.0] | positive y targets (cm): []
+2017-01-16 Methods: vertical | positive x targets (cm): [0.52, 1.56, 2.61, 3.65, 4.7, 5.74, 6.78, 7.83, 8.87, 9.91, 10.96, 12.0] | positive y targets (cm): []
+2017-01-17 Methods: horizontal | positive x targets (cm): [] | positive y targets (cm): [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0,
+[... 34 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/rec && cat > $TMPDIR/rec/make.py <<'EOF'
+import yaml
+NB = "reproduce_even_chen_2019.ipynb"
+def o(claim, outcome, notes, deviations=None, measured=None, **kw):
+    d = {"claim": claim, "outcome": outcome}
+    if outcome == "blocked":
+        d["blocked_by"] = kw.pop("blocked_by")
+    else:
+        d["notebook"] = NB; d["output"] = f"claim:{claim}"
+    if measured is not None: d["measured"] = measured
+    d.update(kw)
+    d["notes"] = " ".join(notes.split())
+    if deviations: d["deviations"] = [" ".join(x.split()) for x in deviations]
+    return d
+JDEV = "Jenkins is analysed on the 8 of his 16 sessions that the dandiset holds (two per configuration)."
+O1 = "The day's average rate (O1) is run under both readings of the claims file, (a) all the session's spikes over its recorded time and (b) the mean of the session's analysed delay windows; trials (O2) as (a) successful delayed and (b) all delayed trials."
+TRIALS = "Delayed trials are those with a delay of at least 200 ms, so that the window before the go cue lies in the delay (Methods, 'Threshold crossings ... were binned during the 200 ms prior to the go cue'); this leaves out the 0 ms and the 1 ms trials. The 43 outward trials with the rig's decoder on (Reggie 2017-01-19) and the 99 trials of an 8-target ring block in Reggie 2017-01-17 (save_tag 4) are left out; with that block Reggie would have 138 conditions where the Methods give 132."
+RTASK = "The task of Reggie's line sessions is read from the target axis (x horizontal, y vertical), the opposite of the Methods' dates (claim session-configurations); per-task values with the Methods' labels swap the horizontal and vertical rows."
+SVMDEV = ["Hyperparameters (O6) are run under both readings of the claims file, (a) scikit-learn defaults on z-scored channels and (b) a grid search (C 0.1 to 100, gamma 'scale' or 0.001 to 0.03) on held-out 3-rings trials, 2237 for J as in the Methods ('All hyperparameter searches were performed on a held-out dataset of 2237 trials from the 3-rings task configuration') and 30% of the 1340 for R, which has fewer, left out of every test under (b). Reading (b) is the one the Methods describe and is taken as the main reading.",
+          "Folds are stratified 10-fold splits drawn with the claim's seed; four further seeds are shown.",
+          JDEV]
+outcomes = [
+ o("session-configurations", "not_reproduced", """The sessions present each hold one configuration, and the distinct targets per
+   configuration match Fig 1b (J 24, 24, 24, 48; R 36, 24, 24, 48), giving 120 conditions for J and 132 for R once the
+   8-target block of Reggie 2017-01-17 is left out (138 with it). But Reggie's sessions the Methods date as vertical
+   (2017-01-15, 01-16) hold targets on the x axis, at 0.52 to 12 cm spaced 1.04 cm, and those dated as horizontal
+   (01-17, 01-18) hold targets on the y axis spaced 1 cm. 8 of the 16 Jenkins sessions the Methods list are not in the
+   dandiset, so their configuration cannot be checked.""",
+   ["The configuration of the missing Jenkins sessions could not be checked."], measured=[120, 132]),
+ o("r-trial-counts", "not_reproduced", """With the Methods' dates no reading puts all four counts within 10%. Reading (a),
+   successful delayed outward trials, gives ring 3584, horizontal 4064, vertical 3842 and 3-rings 1340; (b) 3594, 4073,
+   3856, 1345; (c) as (a); with return reaches (d) 8593 to 9409. With the line dates swapped, as the target axes suggest,
+   reading (a) matches ring, horizontal (3842) and vertical (4064), and 3-rings stays 47% above 912. 912 equals the
+   successful delayed trials of save_tag blocks 6, 8 and 10 of the 3-rings session, a selection the paper does not
+   describe.""",
+   ["Counts exclude the decoder trials and the 8-target block of 2017-01-17; with them the Methods' horizontal count under (a) is 4156."],
+   measured=[3584, 4064, 3842, 1340]),
+ o("j-sessions-complete", "blocked", """The dandiset holds two of the four Jenkins sessions of each configuration
+   (2015-10-09 and 10-15 ring; 09-24 and 09-25 horizontal; 10-01 and 10-02 vertical; 2016-01-27 and 01-28 3-rings);
+   2015-09-29, 09-30, 10-07, 10-08, 10-26, 10-27, 2016-01-29 and 02-02 are missing. The paper's Data Availability link
+   (stanford.edu/~shenoy/Data/Even-ChenEtAlPLoSCompBio2019.zip) answers 403 Forbidden, and no other public copy was found.
+   For reference, the sessions present hold 2738, 2324, 3211 and 4524 successful delayed trials.""", blocked_by="data_missing"),
+ o("delays-and-times", "not_reproduced", """Jenkins's delays run from 300 to 700 ms and 10.0% of successful outward trials
+   have a 0 ms delay (another 9.6% have 1 ms). Reggie's delays run from 400 to 1000 ms (1.1% of delayed trials above the
+   widened bound of 990 ms) and Reggie has no trial without a delay (0.0% against 10%). Under the pairing of speed (a),
+   onset at 10% of peak and reach time as acquisition minus go cue, the times are J reach 572 ms, R 485 ms, J reaction
+   345 ms, R 341 ms, all within 10%. Reggie's reaction time is negatively correlated with delay (Pearson r = -0.39 to
+   -0.42, p < 1e-300); Jenkins's correlation is weak (r = -0.022 to -0.046) and reaches p < 1e-4 only with the 50 mm/s
+   onset (p = 3e-7 and 8e-5), a pairing in which Reggie's reaction time (343 to 347 ms) is above 342 ms; Spearman p for
+   Jenkins is 0.05 to 0.65.""",
+   ["Hand speed is computed under both readings of O3 (60 frames/s finite differences; Gaussian smoothing, SD 20 ms) and movement onset under both readings of O4; all are shown.", JDEV],
+   measured=[572.0, 485.2, 345.2, 341.3, 10.0, 0.0]),
+ o("channels-task-correlated", "reproduced", """73 channels for J and 80 for R under reading (a) (F test of x and y, p <
+   0.05/96) with O1 a and O2 a; every pairing of readings gives 73 for J and 80 or 81 for R.""",
+   [O1, TRIALS, JDEV], measured=[73, 80]),
+ o("pca-variance", "reproduced", """All twelve values are within 10% under every pairing of O1 and O2. O1 a, O2 a gives J
+   52.5, 77.0, 83.6, 87.6, 90.4, 92.3% and R 74.9, 81.6, 87.3, 90.6, 92.3, 93.4%; O1 b gives J 54.6 to 94.3% and R 80.6 to
+   94.2%. The values run 2 to 6 points below the paper's, and 95% needs 7 (J, O1 b) or 8 PCs, not 6 and 5; the criterion
+   tests the twelve values only, so the statement's 95% retention does not hold here. Per session the first PC explains
+   51 to 88% (J) and 81 to 92% (R).""", [O1, TRIALS, JDEV],
+   measured=[52.5, 77.0, 83.6, 87.6, 90.4, 92.3, 74.9, 81.6, 87.3, 90.6, 92.3, 93.4]),
+ o("spatial-plane-variance", "not_reproduced", """No reading of the share puts all eight values within 10%. Reading (a)
+   with O1 a, O2 a gives J 59.8, 59.0, 42.4 and 48.8% (ring, horizontal, vertical, 3-rings) and R 29.0, 28.2, 36.3 and
+   31.7%; Jenkins's 3-rings share is 46.0 to 52.0% under every reading against 68.2%. The permutation test (shuffled target
+   labels, plane refit, 10000 draws) finds no draw reaching Jenkins's mean share (p < 1e-4) and 43 reaching Reggie's (p =
+   0.0044); under the four further seeds (2000 draws each) J has 0 and R 5 to 11 draws at or above. Against random planes
+   within the top PCs, 482 (J) and 5407 (R) of 10000 reach the observed share.""",
+   [O1, TRIALS, RTASK, JDEV, "The test statistic for the single p-value per monkey is the mean over the four tasks of the share (reading a); the claim's seed uses 10000 permutations and the four further seeds 2000 each, to keep the run under 15 minutes."],
+   measured=[59.8, 59.0, 42.4, 48.8, 29.0, 28.2, 36.3, 31.7]),
+ o("plane-timecourse", "not_reproduced", """At target onset the condition states lie nearer the plane's center than the
+   converged states (mean radius J 2.2 to 2.6 cm against 4.8 cm, R 1.9 to 2.5 against 4.4 cm). Divergence (95%) is at 25
+   (200 ms windows) or 50 ms (50 ms bins) for J and 75 or 125 ms for R with window centers, 75 to 175 ms with window
+   ends. The distance to the converged state never falls below 10% of its onset value; its minimum is 11 to 13% of it for
+   J (at 425 to 525 ms) and 21 to 25% for R (at 600 to 725 ms), so no convergence time exists under either threshold.""",
+   ["The paper does not say whether a window's time is its center or its end; both are shown.",
+    "Only bins that end before each trial's go cue are used, so late times rest on the trials with longer delays; a condition-time with fewer than 5 trials is left out.",
+    "O1 a and O2 a only.", JDEV]),
+ o("direction-regression-same-structure", "reproduced", """In the plane fit to the unit direction vector, the radius of
+   the condition averages increases with distance over the line and 3-rings conditions (Spearman rho 0.77 to 0.81 for J,
+   0.60 for R, p < 1e-10; median within-direction rho 0.96 to 0.99), and the condition averages agree with those of the
+   x, y plane after a Procrustes fit with R squared 0.998 to 0.9998, above 0.9, in both monkeys under every pairing.""",
+   [O1, TRIALS, JDEV]),
+ o("axes-nearly-orthogonal", "not_reproduced", """Jenkins's unorthogonalised axes are within 10 degrees of orthogonal under
+   O1 a (largest deviation 8.4 to 8.5 degrees; 12.9 to 13.4 under O1 b). Reggie's x and y axes, each fit on the top PCs
+   without the null-space step, are 58.4 to 64.1 degrees apart under every pairing, beyond both 10 and 20 degrees; the
+   speed axis is within 7 degrees of orthogonal to both. Orthogonalising turns Reggie's y axis by 27 to 33 degrees.""",
+   [O1, TRIALS, JDEV]),
+ o("onoff-predicts-kinematics", "reproduced", """Pooling all tasks (reading a), all four correlations are positive with p <
+   0.05 under Spearman for every pairing of O1, O3 and O5. With O1 a, speed a and the target axis, J on r = 0.065 (p =
+   1e-13), off r = 0.088 (p = 2e-23); R on Spearman rho = 0.024 (p = 0.006; Pearson r = 0.015, p = 0.08), off r = 0.071
+   (p = 6e-16). In the 3-rings task alone (reading b) Reggie's on-axis correlation is not significant (r = 0.01 to 0.02, p
+   > 0.3). In each of Jenkins's sessions the on-axis r is 0.03 to 0.10.""",
+   [O1 + " Hand positions at maximum speed exist for successful trials, so only O2 a is used.", JDEV]),
+ o("speed-axis-within-distance", "reproduced", """With O1 a the in-sample speed axis has a positive slope with p < 0.05 at
+   10 of 12 distances for J and 11 of 12 for R under both speed readings, both within 11 +/- 1.1. With O1 b the counts are
+   8 (J) and 8 or 9 (R). A cross-validated axis gives 9 or 10 (J) and 11 (R) with O1 a. The outcome rests on O1 a, one of
+   the readings the claims file names.""",
+   [O1, "Reggie's x-axis line has distances 0.52 to 12 cm; distances are grouped by their rank (1 to 12) within each line.", JDEV],
+   measured=[10, 11]),
+ o("distance-after-speed", "reproduced", """The out-of-fold prediction of distance from the activity with speed removed is
+   positively correlated with distance in both monkeys under every reading, J r = 0.12 to 0.46, R r = 0.20 to 0.35, all p
+   < 1e-30 (Pearson and Spearman); over five fold seeds r varies by less than 0.004.""",
+   [O1, JDEV]),
+ o("speed-distance-projection", "not_reproduced", """The ratio of the distance projection to the speed projection on the
+   top PCs is 0.92 to 1.13 for J under every reading. For R it is 0.67 to 1.19 under O1 a and 0.48 to 0.89 under O1 b
+   (0.48 with distance reading a, within 0.4 to 0.6). Jenkins fails under all readings.""",
+   [O1, JDEV], measured=[0.964, 0.676]),
+ o("single-trial-variance", "not_reproduced", """The speed axis explains 1.40 to 1.53% (J) and 0.85 to 0.87% (R) of the
+   single-trial variance; J is within 0.5 point of 2% only under O1 b. The plane explains 16.1 to 17.1% (J) and 8.2% (R),
+   outside 18 to 22% and 9 to 11% under every pairing.""", [O1, TRIALS, JDEV],
+   measured=[1.40, 0.86, 17.07, 8.18]),
+ o("ellipse-orientation", "reproduced", """The distributions are elongated (median major to minor SD 1.3 to 1.7). In the
+   3-rings task 35 of 48 conditions (J) and 30 to 33 of 48 (R) have their major axis within 45 degrees of the condition
+   mean's direction (binomial p = 0.002 for J; 0.11 and 0.013 for R); over all conditions 82 to 86 of 120 (J) and 99 to
+   101 of 132 (R), binomial p < 1e-4.""", [O1, TRIALS, JDEV]),
+ o("on-greater-than-off", "reproduced", """Under reading (b), the trial-level Welch test, with O1 b, on-axis deviations
+   exceed off-axis ones with p < 0.05 in all seven pairs the paper reports as significant, under both neural axes (target
+   axis, J 3e-9 ring, 1e-29 horizontal, 3e-3 vertical, 6e-15 3-rings; R 5e-14 ring, 6e-107 horizontal, 1e-18 vertical),
+   and Reggie's 3-rings is not significant (p = 0.14; paper 0.19). With O1 a Jenkins's vertical task fails (p = 0.07,
+   target axis). Over targets (reading a) several pairs fail (J ring p = 0.09 and vertical p = 0.67 with O1 a). The
+   outcome rests on reading b and O1 b, both named in the claims file. On-axis exceeds off-axis in 14 to 24 of 24 targets
+   per line or ring task.""", [O1, TRIALS, RTASK, JDEV]),
+ o("relative-deviation-decreases", "reproduced", """Relative on- and off-axis deviations decrease with distance in both
+   monkeys under every reading, Spearman rho = -0.38 to -0.43 (p < 1e-100); shortest against longest distance, Welch t =
+   18.7 to 22.3 (p < 1e-52). For J the mean relative on-axis deviation falls from 134% at 1 cm to 17% at 12 cm.""",
+   [O1, TRIALS, JDEV]),
+ o("svm-ring-and-distance", "not_reproduced", """With tuned hyperparameters (O6 b) and the claim's seed, ring direction
+   accuracy is 27.9% for J (band 29.0 to 35.4%) and 14.6% for R (band 14.4 to 17.6%), and distance accuracy 17.6% (J,
+   within 17.0 to 20.8%) and 18.3% (R, below 19.3) pooled, 17.8 and 18.3% as the mean of sides. With defaults (O6 a) J 28.3
+   and R 12.5% for direction, 17.2 and 17.3% for distance. Over the five seeds J's direction accuracy is 27.0 to 28.3%,
+   below the band under both readings.""", SVMDEV, measured=[27.94, 14.56, 17.60, 18.28]),
+ o("svm-3rings-by-ring", "not_reproduced", """With tuned hyperparameters J reaches 21.2, 29.1 and 39.2% on the 4, 8 and 12
+   cm rings and R 18.8, 21.6 and 28.1%; with defaults J reaches 22.8, 33.5 and 40.5%, all within 10%, and R 18.2, 19.4 and
+   21.1%. Reggie's 4 and 8 cm rings are below the band under both readings and all seeds. Accuracy increases from the 4 to
+   the 12 cm ring in both monkeys in every case.""", SVMDEV + ["Reggie's 3-rings session is used whole (1340 successful delayed trials), not the paper's 912."],
+   measured=[21.2, 29.1, 39.2, 18.8, 21.6, 28.1]),
+ o("arc-error-distance-independent", "reproduced", """With tuned hyperparameters (O6 b) the one-way ANOVA of the restricted
+   arc errors gives p = 0.088 for J and 0.195 for R with the claim's seed, and J's mean angular error falls from 42.2 to
+   26.7 to 19.3 degrees (R 53.3, 35.8, 32.4). Over the five seeds J's p is 0.088, 0.030, 0.132, 0.027 and 0.368 and R's
+   0.195, 0.373, 0.129, 0.118 and 0.076. With defaults (O6 a) the ANOVA finds a difference in both (J p = 0.035, R p =
+   0.0004). Unrestricted, the arc errors differ between rings in every case (p < 1e-6). The hyperparameters are a question
+   for the paper's authors (finding 6).""",
+   SVMDEV + ["Assumption: the outcome rests on reading O6 b, that the classifiers used hyperparameters tuned on held-out 3-rings trials, which the Methods describe ('All hyperparameter searches were performed on a held-out dataset'); under scikit-learn defaults the claim is not reproduced."],
+   assumed=True, seed_sensitive=True),
+ o("distance-error-below-direction", "reproduced", """Jenkins's distance error (2.33 cm tuned, 2.39 cm defaults) is lower
+   than the restricted arc error of each ring (2.95, 3.15 and 3.28 cm tuned; p < 1e-7) and of the rings pooled (3.12 cm,
+   p = 2e-30), under both readings and all seeds. Reggie's too (2.46 against 3.94 cm pooled, p = 2e-32). The difference,
+   0.5 to 0.9 cm, is larger than 'only slightly'; the criterion does not bound it.""", SVMDEV),
+ o("distance-error-and-plane-projection", "not_reproduced", """Projecting onto the plane raises the distance error with p <
+   1e-8 in both monkeys, but J's values are below the band of the projected error. Tuned, J goes from 2.33 to 2.65 cm (band
+   2.73 to 3.33 for the projected error) and R from 2.46 to 3.26 cm (R reading a; 2.46 is just below 2.50); with defaults
+   J 2.39 to 2.63 and R 2.52 to 3.04 cm. J's projected error is 2.61 to 2.65 cm over all seeds and both readings.""",
+   SVMDEV, measured=[2.33, 2.65, 2.46, 3.26]),
+ o("projected-distance-error-matches-direction", "not_reproduced", """The plane-projected distance error is significantly
+   lower than the restricted arc error of every ring in both monkeys. Tuned, J by 0.30, 0.50 and 0.63 cm (p = 0.007, 3e-6,
+   1e-7) and R by 0.46, 0.95 and 0.63 cm (p = 0.02, 3e-6, 0.005); with defaults J by 0.25 to 0.52 cm and R by 0.67 to 1.50
+   cm (p < 1e-4).""", SVMDEV),
+]
+findings = [
+ {"kind": "data_missing", "about": "data", "severity": "major",
+  "statement": "The dandiset holds 8 of the 16 sessions of monkey J that the paper analyses, two of each configuration. Sessions 2015-09-29, 2015-09-30, 2015-10-07, 2015-10-08, 2015-10-26, 2015-10-27, 2016-01-29 and 2016-02-02 are missing, about half of J's trials. The paper's Data Availability link answers 403 Forbidden.",
+  "notebook": NB, "output": "finding-j-sessions-missing"},
+ {"kind": "other", "about": "data", "severity": "major",
+  "statement": "Reggie's line sessions do not match the Methods. The sessions the Methods list as vertical (2017-01-15 and 2017-01-16) hold targets on the x axis, and those listed as horizontal (2017-01-17 and 2017-01-18) hold targets on the y axis. The x-axis targets are at 0.52 to 12 cm, 1.04 cm apart, where the Methods say the line targets are 1 cm apart. The dandiset description notes the axis difference.",
+  "notebook": NB, "output": "finding-r-line-dates"},
+ {"kind": "data_missing", "about": "data", "severity": "major",
+  "statement": "Reggie's files hold no outward trial without a delay, apart from 32 decoder trials of 2017-01-19, where the paper says 10% of trials had no delay.",
+  "notebook": NB, "output": "finding-r-delays"},
+ {"kind": "other", "about": "data", "severity": "minor",
+  "statement": "Reggie's delays run from 400 to 1000 ms (14% of trials above 900 ms), where the paper says 400 to 900 ms. Jenkins's files hold, besides the 10% of trials with a 0 ms delay that the paper describes, as many trials (9.6%) with a delay of exactly 1 ms, which the paper and the files do not describe.",
+  "notebook": NB, "output": "finding-r-delays"},
+ {"kind": "selection_undocumented", "about": "paper",
+  "statement": "The paper reports 912 trials for Reggie's 3-rings session; the session holds 1340 successful delayed outward trials, and 912 is the count in its save_tag blocks 6, 8 and 10. The paper does not describe this selection, nor which 2237 3-rings trials formed the held-out set for the SVM hyperparameters."},
+ {"kind": "methods_unavailable",
+  "statement": "Question for the authors. Which SVM hyperparameters (C and gamma of the RBF kernel) were used, and were the 2237 held-out 3-rings trials left out of the 3-rings classifications? The Methods say only that hyperparameter searches were run on a held-out set. With scikit-learn defaults the arc-length errors differ between rings (one-way ANOVA, J p = 0.035, R p = 0.0004); with a grid search on held-out trials they do not (J p = 0.088, R p = 0.195), so claim arc-error-distance-independent rests on the assumption that tuned values were used."},
+]
+rec = {
+ "schema_version": 3, "id": "even-chen-2019-03",
+ "datasets": [{"archive": "dandi", "id": "000121", "version": "0.261209.0511",
+               "doi": "10.48324/dandi.000121/0.261209.0511", "relation": "primary"}],
+ "paper": "doi:10.1371/journal.pcbi.1006808", "date": "2026-12-11", "entry": "even-chen-2019",
+ "provenance": {"kind": "agent", "accountable": {"name": "CatalystNeuro"},
+                "agent": {"harness": "Claude Code", "model": "claude-opus-5-5", "protocol": "pilot-20"},
+                "runner": {"platform": "GitHub Actions",
+                           "url": "https://github.com/encorescience/encore-registry/actions/runs/48793726404"}},
+ "outcomes": outcomes, "findings": findings,
+}
+class D(yaml.SafeDumper):
+    def increase_indent(self, flow=False, indentless=False):
+        return super().increase_indent(flow, False)
+open('attempts/even-chen-2019-03.yaml','w').write(
+    yaml.dump(rec, Dumper=D, sort_keys=False, width=100, allow_unicode=True))
+EOF
+cd $TMPDIR/rec && python make.py && grep -c "claim:" attempts/even-chen-2019-03.yaml && grep -n ": .*: " attempts/even-chen-2019-03.yaml | grep -v "'" | grep -v '"' | head
+```
+
+```
+47
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 651,673p $TMPDIR/exec_out.txt | cut -c1-110; sed -n 697,743p $TMPDIR/exec_out.txt | awk '{print $1,$2,$3,$4,$5,$6,$(NF-1),$NF}' | head -50
+```
+
+```
+===== ['claim:svm-3rings-by-ring']
+   O6  seed offset monkey  4 cm  8 cm  12 cm          n per ring             within 10%  increase 4->12
+0   a            0      J  22.8  33.5   40.5  [1519, 1493, 1512]     [True, True, True]            True
+1   a            0      R  18.2  19.4   21.1     [450, 444, 446]  [False, False, False]            True
+2   a         1000      J  22.2  35.6   41.0  [1519, 1493, 1512]     [True, True, True]            True
+3   a         1000      R  16.9  18.5   24.2     [450, 444, 446]  [False, False, False]            True
+4   a         2000      J  21.7  34.8   40.9  [1519, 1493, 1512]     [True, True, True]            True
+5   a         2000      R  15.3  18.9   22.0     [450, 444, 446]  [False, False, False]            True
+6   a         3000      J  22.4  36.6   40.9  [1519, 1493, 1512]     [True, True, True]            True
+7   a         3000      R  16.7  18.0   24.2     [450, 444, 446]  [False, False, False]            True
+8   a         4000      J  23.0  35.5   41.2  [1519, 1493, 1512]     [True, True, True]            True
+9   a         4000      R  19.3  19.6   23.3     [450, 444, 446]  [False, False, False]            True
+10  b            0      J  21.2  29.1   39.2     [761, 746, 780]    [True, False, True]            True
+11  b            0      R  18.8  21.6   28.1     [319, 320, 299]   [False, False, True]            True
+12  b         1000      J  20.2  30.0   38.2     [761, 746, 780]  [False, False, False]            True
+13  b         1000      R  18.8  23.1   29.5     [319, 320, 299]   [False, False, True]            True
+14  b         2000      J  21.4  30.2   39.4     [761, 746, 780]    [True, False, True]            True
+15  b         2000      R  17.9  22.2   26.4     [319, 320, 299]   [False, False, True]            True
+16  b         3000      J  21.3  29.5   37.7     [761, 746, 780]   [True, False, False]            True
+17  b         3000      R  19.1  21.9   28.4     [319, 320, 299]   [False, False, True]      
+[... 26 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+p='/tmp/claude-1001/rec/make.py'; s=open(p).read()
+s=s.replace("(14% of trials above 900 ms)","(13.5% of trials above 900 ms)")
+s=s.replace("The difference,\n   0.5 to 0.9 cm,","The difference,\n   0.5 to 1.0 cm,")
+s=s.replace("""On-axis exceeds off-axis in 14 to 24 of 24 targets
+   per line or ring task.""","""On-axis exceeds off-axis in 13 to 24 of the 24 targets of
+   each line task, 15 to 30 of the ring targets and 24 to 37 of the 48 3-rings targets.""")
+open(p,'w').write(s)
+p='/tmp/claude-1001/nb.py'; s=open(p).read()
+a='''# "systematically greater" holds in 14 to 24 of 24 targets per task, fewest in J's vertical task.'''
+assert a in s
+s=s.replace(a,'''# "systematically greater" holds in 13 to 24 of the 24 targets of each line task, 15 to 30 of the
+# ring targets and 24 to 37 of the 48 3-rings targets.''')
+open(p,'w').write(s)
+EOF
+cd rec && python make.py && cd .. && . env/bin/activate && python conv.py nb.py entries/even-chen-2019/reproduce_even_chen_2019.ipynb && cd  && python tools/entry.py check entries/even-chen-2019 2>&1 | tail; date -u
+```
+
+```
+0 error(s)
+Fri Dec 11 14:44:25 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+python tools/entry.py all entries/even-chen-2019 2>&1 | tail -4; date -u
+```
+
+```
+Installed kernelspec registry-even-chen-2019 in executed/even-chen-2019/.venv/share/jupyter/kernels/registry-even-chen-2019
+0 error(s)
+pass  reproduce_even_chen_2019.ipynb  (681 s)
+Fri Dec 11 14:56:03 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF' > $TMPDIR/exec_out2.txt
+import nbformat
+nb=nbformat.read('executed/even-chen-2019/reproduce_even_chen_2019.ipynb',4)
+for c in nb.cells:
+    if c.cell_type!='code': continue
+    print('=====',c.metadata.get('tags',[]))
+    for o in c.get('outputs',[]):
+        if 'text' in o: print(o['text'])
+        elif 'data' in o and 'text/plain' in o['data']: print(o['data']['text/plain'])
+EOF
+diff $TMPDIR/exec_out.txt $TMPDIR/exec_out2.txt | grep -v "outward trials, \| s$\|done, " | head -20; python tools/entry.py handover entries/even-chen-2019 2>&1 | tail -3; ls executed/even-chen-2019/handover; git status --short 2>/dev/null | head
+```
+
+```
+153a154
+> 
+157d157
+< 
+168a169
+> 
+277c278
+---
+600c601
+< J held-out trials 2237 grid search best {'C': 10, 'gamma': 0.001} (16 s)
+---
+> J held-out trials 2237 grid search best {'C': 10, 'gamma': 0.001} (17 s)
+622c623
+---
+766c767
+< total run time 11.1 min
+---
+> total run time 11.2 min
+wrote executed/even-chen-2019/handover
+even-chen-2019.yaml
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la entries/even-chen-2019; date -u
+```
+
+```
+total 332
+drwxr-xr-x   3 runner runner   4096 Dec 11 14:42 .
+drwxr-xr-x 399 runner runner  20480 Dec 11 13:53 ..
+-rw-r--r--   1 runner runner   3757 Dec 11 14:42 README.md
+drwxr-xr-x   2 runner runner   4096 Dec 11 14:28 __pycache__
+-rw-r--r--   1 runner runner   1017 Dec 11 14:27 entry.yaml
+-rw-r--r--   1 runner runner  14044 Dec 11 14:02 evenchen.py
+-rw-r--r--   1 runner runner 100001 Dec 11 14:44 reproduce_even_chen_2019.ipynb
+-rw-r--r--   1 runner runner     63 Dec 11 14:27 requirements.in
+-rw-r--r--   1 runner runner 179902 Dec 11 14:27 requirements.lock.txt
+Fri Dec 11 14:56:36 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+rm -rf entries/even-chen-2019/__pycache__ && python tools/entry.py check entries/even-chen-2019 2>&1 | tail -2
+```
+
+```
+0 error(s)
+```
+
+**Agent**
+
+I've written the entry and record for repeat attempt 03. The entry is `entries/even-chen-2019/` (notebook, helper `evenchen.py`, README, `entry.yaml`, lock file) and the record is `attempts/even-chen-2019-03.yaml`. `entry.py all` passed with 0 errors, the notebook ran in 11.3 min, and the handover package is built. Nothing is committed. I did not see any earlier attempt's results. The one thing near them was the dandiset's own release notes, which list conversion fixes such as swapped M1/PMd unit labels; they give no attempt outcomes.
+
+**(1) Outcomes** (dataset pinned at 0.261209.0511, the newest published version; the paper cites none)
+
+| claim | outcome |
+|---|---|
+| session-configurations | not reproduced |
+| r-trial-counts | not reproduced |
+| j-sessions-complete | blocked, data_missing |
+| delays-and-times | not reproduced |
+| channels-task-correlated | reproduced (73 and 80, paper 74 and 80) |
+| pca-variance | reproduced |
+| spatial-plane-variance | not reproduced (J 3-rings 49% against 68%) |
+| plane-timecourse | not reproduced (never converges to within 10%) |
+| direction-regression-same-structure | reproduced |
+| axes-nearly-orthogonal | not reproduced (R's x and y axes are 58 to 64° apart) |
 | onoff-predicts-kinematics | reproduced |
-| speed-axis-within-distance | partially reproduced (R 11 of 12, J 6 of 12) |
+| speed-axis-within-distance | reproduced (only with the whole-day average rate as baseline) |
 | distance-after-speed | reproduced |
-| speed-distance-projection | not reproduced |
+| speed-distance-projection | not reproduced (J ratio 0.92 to 1.13, paper about 0.5) |
 | single-trial-variance | not reproduced |
 | ellipse-orientation | reproduced |
-| on-greater-than-off | partially reproduced (5 of 6 tasks) |
+| on-greater-than-off | reproduced (only with the trial-level test and the per-session delay-window baseline) |
 | relative-deviation-decreases | reproduced |
-| svm-ring-and-distance | not reproduced (all four accuracies below the paper's) |
-| svm-3rings-by-ring | partially reproduced |
-| arc-error-distance-independent | not reproduced |
-| distance-error-and-plane-projection | reproduced, but R's full error is inside its bound by only 0.001 cm |
+| svm-ring-and-distance | not reproduced |
+| svm-3rings-by-ring | not reproduced (J matches, R is below) |
+| arc-error-distance-independent | reproduced, `assumed: true`, `seed_sensitive: true` |
+| distance-error-below-direction | reproduced |
+| distance-error-and-plane-projection | not reproduced (the increase is significant, but J's values are outside tolerance) |
+| projected-distance-error-matches-direction | not reproduced |
 
-Totals: 7 reproduced, 7 partially reproduced, 5 not reproduced, 1 blocked. All claims use the dandiset alone; there are no outside inputs.
+Total: 11 reproduced, 12 not reproduced, 1 blocked.
 
-## 2. What was found about the dandiset
+**(2) Dataset, assumptions and questions**
 
-- **PMd and M1 labels are swapped on the units.** Units 0 to 95 are labelled PMd but point to M1 electrode rows; in R that array has 29 silent channels and almost no target signal. The data identify units 96 to 191 as PMd, so I used those and showed the file's label as a variant.
-- **Spike times broken in every J file.** The boundary between units 0 and 1 is misplaced: unit 1's spike times run to the end of the session and restart near 0.
-- **Positions are mislabelled.** They are in mm but stated in meters, with `conversion` NaN.
-- **Configuration not recorded.** `task_id` is 2 in every trial, so the target configuration has to be inferred from target positions.
-- **Smaller metadata errors.** The `is_successful` description is wrong; the description says sorted spikes, but the units are threshold crossings; the archive summary gives 15 files and 187.5 GB for a version of 12 files and 39.5 GB.
-- **Monkey J is incomplete.** Only 5 of J's 16 sessions are deposited, and none of its horizontal sessions. The paper's data link returns HTTP 403, and no analysis code is published.
-- **Session dates and trials differ from the Methods.** R's horizontal and vertical dates are the reverse of the Methods; trial counts fit better when grouped by the files' geometry. R's delays run to 1000 ms (the paper says 900), and R has almost no no-delay trials (the paper says 10%). R's 3-rings session holds 1340 trials where the paper used 912.
-- **Cursor glitch.** In R's 2017-01-19 session the cursor differs from the hand by more than 1 m in over 1% of samples.
+What I found in the data, recorded as findings:
+- **Missing sessions:** only 8 of J's 16 sessions are in the dandiset. The paper's Data Availability zip returns 403. Rated major.
+- **Reggie's line sessions:** the targets are on the opposite axis from the Methods' dates. The x-axis line runs from 0.52 to 12 cm, 1.04 cm apart, where the Methods say 1 cm apart. Rated major.
+- **No-delay trials:** R has none, where the paper says 10% had no delay. Rated major.
+- **Delays:**
+  - R's delays run to 1000 ms against the stated 400 to 900 ms.
+  - J has 1 ms delays in about 10% of trials, besides the 0 ms trials the paper describes.
+  - Both rated minor.
+- **Undocumented selection (about the paper):** R's 912 3-rings trials equal the successful delayed trials of save_tag blocks 6, 8 and 10; the session holds 1340.
 
-## 3. Where the protocol was unclear, wrong or missing something
+Before the run I checked the hand position against the targets and the spike clock against target onset; both passed.
 
-1. **A criterion can fail to cover a result.** For pca-variance my criterion named no outcome for "one R value just outside, all J values inside". The protocol only covers ties. I judged it partially reproduced and recorded this as a deviation.
-2. **"Use the paper's uncertainty" does not fit SEM over CV folds.** That SEM does not describe a repeat with other trials or other hyperparameters, so I used 10% and gave the reason in the claims file.
-3. **No guidance when data contradict a label that every claim depends on.** I settled which array is PMd from the data during the data check, before writing criteria, and showed the file's label as a variant.
-4. **No rule for one subject's data being partial.** I tested J's claims on the 5 sessions present, recorded deviations, and blocked one claim for the missing sessions.
-5. **p-values with no stated null.** The rule on chance levels covers selections only. For the plane's p < 1e-4 I added a shuffle null and reported it in the notes, outside the criterion.
-6. **No finding kind fits "the paper's Methods disagree with the data"** (the swapped R dates). `paper_inconsistency` is defined as the paper disagreeing with itself, so I used `other`.
-7. **Step 5 assumes analysis code exists.** None is published, so I read the conversion code (catalystneuro/shenoy-lab-to-nwb at 319acb4); it explains the data but settles no analysis choice.
-8. **The suggested clock check needed adapting.** With variable delays I decoded the target before and after target onset, and with the previous trial's labels. The latter comes out slightly above chance (at most 0.023), so I report it as near chance.
-9. **Results per session are not possible everywhere.** I gave them for the channel, on/off and variance claims; PCA and SVM need pooled sessions.
-10. **An empty draft is not mentioned.** The draft holds no files; it had no effect on the attempt.
+One assumption, with a question for the paper's authors (recorded as a `methods_unavailable` finding):
+- **Assumption:** the SVMs used hyperparameters tuned on held-out 3-rings trials, as the Methods describe.
+- **Question:** which C and gamma did the SVMs use, and were the 2237 held-out trials excluded from the tests?
+- **Why it matters:** the arc-error ANOVA depends on it. With tuned values p is 0.088 (J) and 0.195 (R). With scikit-learn defaults the ANOVA finds a difference (J p = 0.035, R p = 0.0004).
 
-## 4. Runtime and failures
+I asked a reader no questions.
 
-- The notebook runs in 466 to 472 s from a clean environment; about 197 s of that is streaming. Peak memory is about 3.5 GB.
-- Two clean runs gave identical outputs, and `check` reports no errors.
-- Earlier development runs failed on differing LFP series names, unsorted J spike times, and NaN onsets; all three are fixed.
-- The repository root holds untracked dotfiles (`.bashrc`, `.mcp.json` and others) and `scripts`. These are character devices mounted by the sandbox, not files I created, so I left them.
+**(3) Where the protocol was unclear**
+1. It does not say whether "any reading matches" applies to readings named only in the claims file's opening comment (O1 to O7), as opposed to those in a criterion. I applied it, and the notes name the readings each outcome rests on.
+2. Some measured values do not exist: no convergence time exists for plane-timecourse. I left `measured` out and gave the values in the notes.
+3. It is unclear whether a session missing from a dandiset blocks a claim or only adds a deviation. I blocked the J count claim and tested the other J claims on the 8 sessions, with a deviation.
+4. The protocol does not say how many draws each of the four extra seeds needs. I used 10000 permutations for the claim's seed and 2000 for each of the others, to keep the run time down, and said so in the record.
+
+**(4) Runtime and failures**
+- The notebook takes about 11 minutes, with peak memory under 1 GB.
+- The first full run failed on an indexing error in one finding cell; I fixed it and the later runs passed.
+- During development I found and fixed a distance-rounding bug (targets stored as, for example, 39.99 mm) that had inflated the 3-rings accuracies; it was caught before any outcome was recorded.
 
 ## End of run
 
-69 turns, 75 minutes, result: success.
+64 turns, 68 minutes, $7.00 at API prices, result: success.

@@ -1,0 +1,730 @@
+schema_version: 3
+id: schneider-2019-01
+datasets:
+- archive: ebrains
+  id: wqq0-psr
+  version: v1
+  doi: 10.25493/WQQ0-PSR
+  relation: primary
+- archive: zenodo
+  id: "1489228"
+  version: "1489228"
+  doi: 10.5281/zenodo.1489228
+  relation: primary
+paper: doi:10.1073/pnas.1814504116
+date: 2026-12-17
+entry: schneider-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50106265754
+inputs:
+- what: The paper's own data deposit, the BIDS files of all five analysed subjects in one zip
+    (MD5 432d262048c1d424b23a98bb4024a5a9), read in place of EBRAINS WQQ0-PSR, whose files cannot
+    be read anonymously. The paper is not yet listed on this Zenodo record in the registry.
+  source: doi:10.5281/zenodo.1489228 (Zenodo record 1489228, version 1.0.1)
+- what: Condition order and durations of the physical motion runs (StimulusScripts/MotionQuartet/unambiguous.py)
+    and of the hMT+ localizer runs (the four condition files StimulusScripts/HukLocaliser/Conditions/MtLoc_Huk_run0k.npz
+    and the condition codes of locMt_Huk_alt.py), from the paper's stimulus code. The dataset
+    holds no event files.
+  source: https://github.com/MSchnei/motion_quartet_scripts at commit 68aa2c40b00cd66d78f1c6f73f02d5ddc1e8237a
+outcomes:
+- claim: hmt-localizer-bilateral
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_schneider_2019.ipynb
+  output: claim:hmt-localizer-bilateral
+  measured: [2.950, 2.791, 2.622, 2.841, 2.718, 10199, 13572, 35458, 14725, 10846]
+  notes: FDR thresholds of the central condition (AR(2) GLM, two-sided p, 472 dof against the
+    paper's 474) are within 10% in all five subjects under both FDR sets; over the slab 2.95,
+    2.79, 2.62, 2.84, 2.72 and over the brain 3.04, 2.85, 2.66, 2.89, 2.73 (paper 3.00, 2.80,
+    2.68, 2.81, 2.75). One-sided p and OLS without AR(2) give 2.51 to 2.92, mostly within too. In
+    every subject and both sets, significant voxels at least 30 mm from the midline form a
+    connected cluster in each hemisphere (largest per side 407 to 3106 localizer voxels, centred
+    37 to 43 mm from the midline). The measured ROI sizes (localizer FDR over the slab, 30 mm, all
+    lateral voxels) are 10199 to 35458 slab voxels against Table S1's 7361 to 10267; over the six
+    readings with every lateral voxel 6668 to 41695, and over the six with the largest cluster per
+    hemisphere 3660 to 29835. As the criterion says, they do not decide the claim. The ROI is shown
+    on the session-2 slab mean, not on the T1w image, so its position on the ITS is not checked.
+  deviations:
+  - The anatomical position at the posterior/dorsal limb of the ITS is checked only as a connected
+    cluster of at least 10 localizer voxels in each hemisphere at least 30 mm from the midline
+    (midline at the median scanner x of the brain voxels), inside the slab the authors placed on
+    hMT+ (SI, MRI Acquisition). Assumed, as the paper's ROI drawing and segmentation are not
+    deposited.
+  - Only 2 localizer runs are deposited (the SI lists 3, one in session 1); the paper's 474 dof
+    imply that it also used two.
+  - The localizer timing is taken from the stimulus code; which of its four condition files each
+    run used is identified from the data (99th percentile R2 0.26 to 0.47 for the chosen file
+    against at most 0.10 for the others; run 1 used file 1 and run 2 file 2 in every subject).
+  - Preprocessing is a translation per volume and a rigid alignment of the two runs, with linear
+    and 5-cycle Fourier drift removal (the SI, Pre-processing steps, and the code's
+    TemporalHighPassFilterGLMFourier(5)); no slice-time or distortion correction.
+  - The FDR uses two-sided p over the voxel set, BrainVoyager's practice, which the paper's single
+    threshold per subject implies; one-sided p is shown as a variant.
+- claim: physical-clusters
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_schneider_2019.ipynb
+  output: claim:physical-clusters
+  measured: [2.854, 4.454, 2.913, 2.856, 2.908]
+  notes: Measured values are from the first reading with the most thresholds within tolerance
+    (ROI from the localizer slab set, 25 mm, largest cluster per hemisphere, OLS, all runs, FDR
+    over the ROI). Under it S1, S7, S8 and S9 are within 10% and every subject has a non-empty
+    horizontal and vertical cluster (S1 176 and 831, S3 1 and 1, S7 974 and 1196, S8 595 and 712,
+    S9 309 and 283 voxels). The same four are within under the brain set, and under AR(2) with
+    either set, but with AR(2) S3 has an empty cluster, so only the OLS readings meet both
+    conditions for four subjects. No reading of the 48 on all runs (12 ROI readings, OLS or AR(2),
+    FDR over the ROI or the slab) has all five within. S3 is outside under every reading (OLS 4.05
+    to 4.45, AR(2) 4.06 to 4.66, against 3.01); FDR over the whole slab gives no threshold within
+    tolerance. In 28 of the 48 readings every subject has both clusters; in the other 20 (all 12
+    AR(2) readings with FDR over the ROI and 8 readings at 35 mm) S3 has an empty one. AR(2)
+    changes the thresholds little (S1 2.96 to 3.57 against OLS 2.85 to 3.45). With the session-2
+    runs only, which need no registration between sessions, S3's thresholds are 3.75 to 4.41 and
+    at most two subjects are within tolerance, so S3's poor session-1 registration (r = 0.60 and
+    0.59 against 0.80 to 0.92 in the other subjects) does not explain its failure. The dof are
+    1497 (S9 1797) with the criterion's design, 1496 (1796) with a flicker predictor and 1487
+    (1785) with AR(2), against the paper's 1492 (1792).
+  deviations:
+  - The ROI is the localizer voxels significant for the central condition, q(FDR) < 0.05, at
+    least 25, 30 or 35 mm from the midline, mapped to the slab grid by nearest neighbour, in
+    place of the hand-drawn, grey-matter hMT+ ROI (SI, ROI definitions), which is not deposited.
+    Without the lateral restriction the significant voxels include a large midline cluster in
+    early visual cortex, which the slab also covers. Two forms are run, every such voxel or the
+    largest connected cluster in each hemisphere, which is closer to a single hMT+ region and to
+    the Table S1 sizes. Assumed; all twelve readings are shown.
+  - The physical motion GLM is run with OLS, the claims file's first reading, and with AR(2)
+    prewhitening per voxel, its variant (claims file preamble); and on all runs, as the
+    criterion says, and on the three session-2 runs only, as a check of the registration between
+    sessions that does not decide the outcome.
+  - The physical motion timing is the stimulus code's (80 s blocks of eight alternating 10 s
+    periods, starting with horizontal), not the SI text's 40 s blocks; only the code's design
+    finds voxels with a significant preference.
+  - Preprocessing differs from the paper's (translation per volume and rigid alignment of each
+    run mean to the first session-2 run; no slice-time correction, no topup, no FNIRT); the
+    analysis grid is session 2, not session 1. The four 301-volume runs of S1 are analysed on
+    their first 300 volumes.
+  - The rigid registration maximises a correlation with Powell's method, restarted from its
+    result until it gains no more, with the correlation rounded to 1e-9 so that the result does
+    not depend on the CPU's vector kernels (a standard choice; cell sanity shows S3's second
+    session-1 run registering differently under AVX-512 and AVX2 kernels without the rounding,
+    and identically with it).
+- claim: fig2b-physical-similar-pattern
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_schneider_2019.ipynb
+  output: claim:fig2b-physical-similar-pattern
+  notes: With periods from the stimulus (reading b), and with a subject whose cluster is empty
+    counted as failing, 107 of the 192 readings on all runs (12 ROI readings, OLS or AR(2), FDR
+    set, time 0, periods) give the expected sign in all four cluster and percept combinations in
+    all five subjects, and the other 85 in four of five. Under the first listed reading (ROI
+    a_slab 30 mm, all lateral voxels, OLS, FDR over the ROI, time 0 at the switch, periods after a
+    switch) all five pass (S3 1.19, -1.13, -1.89, 0.25%). With ROI a_slab 25 mm and FDR over the
+    slab all five pass with either time 0. With AR(2) 39 of 96 readings pass in all five, with OLS
+    68 of 96; with the session-2 runs only, 87 of 192. The outcome rests on S3, and S3's result is
+    fragile. Its clusters hold 0 to 12 voxels per fold (a_slab 25 mm, FDR over the slab), against
+    43 to 793 in the other subjects, and under the first reading 3 of its 5 folds have an empty
+    cluster. In the round-2 execution, before the registration was made repeatable, S3's second
+    session-1 run registered at r = 0.574 (0.587 now); S3 then failed under the first reading (HH
+    -0.14%) and 82 of the 192 readings passed in all five subjects. Whether the pattern is
+    "similar" to the ambiguous motion one cannot be judged, as the ambiguous motion periods are
+    not in the dataset; this part of the statement is asked of a reader
+    (questions/schneider-2019.yaml).
+  deviations:
+  - Periods are taken from the stimulus axis changes (reading b); the button presses of reading
+    (a) are not in the dataset.
+  - ROI and preprocessing as in physical-clusters.
+- claim: tables2-physical-modulation
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_schneider_2019.ipynb
+  output: claim:tables2-physical-modulation
+  measured: [1.56, -3.27, -3.63, 2.71, 4.26, -4.17, -5.32, 4.38, 1.33, -2.19, -2.48, 1.92, 1.57, -2.37, -2.07, 1.73, 1.55, -2.35, -2.60, 3.13]
+  notes: Measured values are the per-period means under the first reading (ROI a_slab 30 mm, all
+    lateral voxels, OLS, all runs, FDR over the ROI, time 0 at the switch, periods after a
+    switch). All 20 signs match Table S2 under that reading and under 283 of the 384 readings on
+    all runs (17 to 20 over all of them). At most 4 of 20 values are within the paper's standard
+    errors under any reading on all runs, against the criterion's 16; with the session-2 runs
+    only, at most 7. AR(2) clusters bring no more values within tolerance. Per-period means are
+    larger than the paper's (median ratio 1.56 to 2.76 over readings on all runs); the measure on
+    the event-related average is 0.65 to 1.59 times them. Standard errors over periods and over
+    folds are both reported.
+  deviations:
+  - Periods from the stimulus axis changes, as in fig2b-physical-similar-pattern.
+  - ROI and preprocessing as in physical-clusters; the paper's grey-matter ROI would change the
+    voxels averaged and so the size of the modulations.
+- claim: fig1b-group-modulation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Perceptual periods during ambiguous motion are defined by the subjects' button presses,
+    which are not in the dataset or anywhere public (no events, behaviour or log files in the
+    deposit, on EBRAINS or in the code repository). The ambiguous motion runs themselves are
+    there (28 runs).
+- claim: fig2a-horizontal-clusters-permutation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the perceptual periods from the button presses, which are not deposited.
+- claim: fig2a-vertical-clusters-permutation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the perceptual periods from the button presses, which are not deposited.
+- claim: figs5-robust-voxel-number
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on the ambiguous motion permutation tests, which need the button presses.
+- claim: tables2-ambiguous-modulation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the perceptual periods from the button presses, which are not deposited.
+- claim: physical-larger-than-ambiguous
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on tables2-ambiguous-modulation, which needs the button presses. The physical
+    side is tested under tables2-physical-modulation.
+- claim: fig3b-preference-consistency
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The ambiguous motion GLM needs the perceptual periods from the button presses.
+- claim: figs6-consistency-voxel-number
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Depends on fig3b-preference-consistency, which needs the button presses.
+- claim: ambiguous-columnarity-weaker
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the ambiguous motion GLM (button presses, not deposited) and the grid sampling of
+    fig4d-columnarity-physical (not runnable here).
+- claim: behaviour-perceptual-periods
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The button presses are not deposited.
+- claim: behaviour-axis-bias-per-subject
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The button presses are not deposited.
+- claim: figs7a-axis-tuning-control1
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Control experiment I (S1 and S3, 3 runs of 204 volumes) is not in the deposit or on
+    EBRAINS; every functional run there has 240, 300 or 301 volumes and one of the tasks motloc,
+    ambiguous and unambiguous.
+- claim: figs7b-axis-tuning-control2
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Control experiment II (third session, runs of 222 volumes) is not deposited.
+- claim: figs7cd-retinotopically-matched-clusters
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs control experiment II and the ambiguous motion button presses, neither deposited.
+- claim: figs8-prf-no-coverage-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Control experiment III (pRF mapping, fourth session, TR 3 s) is not deposited.
+- claim: figs8-vertical-trajectory-bias
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Control experiment III is not deposited.
+- claim: fig4d-columnarity-physical
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The test samples t values on BrainVoyager grids built from a cortical thickness map of a
+    hand-polished segmentation over the hand-drawn hMT+ ROI (Materials and Methods, last
+    paragraph; SI, Structural data analysis). BrainVoyager is commercial and cannot be installed
+    in a locked environment, and no pip-installable package provides segmentation, thickness
+    and depth-grid sampling at 0.6 mm; nothing was run. The segmentation and the ROI masks are
+    also not deposited (data_missing as a second reason). The T1w and PDw images are there, so
+    an automatic segmentation with depth sampling of this attempt's physical motion t maps could
+    test the claim in part, resting on that choice; it was not attempted.
+- claim: figs10-directional-autocorrelation
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Uses the grid points of fig4d-columnarity-physical, which cannot be built here. An
+    automatic segmentation of the deposited T1w and PDw images with depth sampling of the
+    physical motion t map would test it in part, resting on that choice; it was not attempted.
+- claim: tables3-cortical-thickness
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the BrainVoyager thickness map of the hand-polished segmentation over the hMT+ ROI;
+    neither the software nor the segmentation and ROI are available. An automatic segmentation of
+    the deposited T1w and PDw images, the criterion's variant, was not attempted for lack of a
+    pip-installable tool and of time; it would also need the localizer ROI registered to the
+    session-1 T1w image, which no step of this analysis does. The T1w and PDw images are there
+    (0.6 mm, all five subjects), so a later attempt could test this variant.
+findings:
+- kind: other
+  about: data
+  severity: major
+  statement: EBRAINS WQQ0-PSR v1 is marked free access and its file list can be read
+    anonymously, but every file, the README included, returns HTTP 403 ("the underlying bucket is
+    not public"). Its data can be read only from the Zenodo deposit it names as source, which
+    holds the same files with the same names and sizes (two small JSON files of sub-01 are only
+    on EBRAINS); this attempt read them there.
+  notebook: reproduce_schneider_2019.ipynb
+  output: finding-ebrains-not-readable
+  datasets: [ebrains-wqq0-psr]
+  versions: [v1]
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The dataset holds no events, behaviour or log files. The button presses that define
+    every perceptual period of the ambiguous motion experiment are missing, so the paper's main
+    finding (amplitude modulation with the perceived axis) and its behavioural results cannot be
+    tested. The paper's code repository says users can analyse the NIfTI files "together with the
+    stimulus information in the *.tsv files", which are not deposited. Also missing are the
+    session-1 localizer run, control experiments I to III, and the hand-drawn hMT+ ROI and
+    polished segmentation the analyses rest on.
+  notebook: reproduce_schneider_2019.ipynb
+  output: finding-no-events
+  datasets: [ebrains-wqq0-psr, zenodo-1489228]
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: No file gives the timing of the conditions. The physical motion design can be
+    rebuilt from the stimulus script, and the localizer runs used one of four condition files
+    without saying which; fitting each to the data identifies them clearly (run 1 file 1, run 2
+    file 2 in every subject).
+  notebook: reproduce_schneider_2019.ipynb
+  output: sanity
+  datasets: [ebrains-wqq0-psr, zenodo-1489228]
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The four session-1 ambiguous and physical motion runs of sub-01 have 301 volumes
+    where the SI states 300 and the stimulus code runs 600 s; the design fits better to the first
+    300 in both runs tested (R2 0.075 against 0.023, 0.015 against 0.011). sub-07's session-1
+    phase1 field map has 6 volumes where 5 are stated.
+  notebook: reproduce_schneider_2019.ipynb
+  output: finding-run-lengths
+  datasets: [ebrains-wqq0-psr, zenodo-1489228]
+- kind: code_mismatch
+  about: paper
+  statement: The SI (Ambiguous and physical motion experiment) describes physical motion in 40 s
+    blocks with the axis alternating every 10 s, between 16 s flicker periods. The stimulus code
+    (unambiguous.py) builds 80 s blocks of eight alternating periods, which gives the stated 300
+    volumes and 24 repetitions per condition per run; a 40 s layout does not. On the data the
+    code's design finds horizontal and vertical clusters in every subject and the 40 s design
+    finds no voxel with a significant preference.
+- kind: methods_unavailable
+  about: paper
+  statement: Question for the authors. The hMT+ ROI was drawn by hand on the inflated surface and
+    restricted to grey matter, and the masks are not public. This attempt took the
+    localizer-significant voxels at least 25, 30 or 35 mm from the midline, all of them or the
+    largest cluster per hemisphere; FDR thresholds and cluster sizes for physical motion depend on
+    that choice (S9's threshold is within tolerance only with the largest-cluster ROI, S3's
+    under no reading). Could the ROI masks, or the segmentation, be deposited? Also,
+    the reported dof (1492 for five runs, 1792 for six) imply eight model parameters whatever the
+    number of runs; which predictors did the physical motion GLM hold?
+verifications:
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The first executed notebook with the conclusion cells and the summary removed, the helper module and
+    the claims file, with the paper''s full text. The verifier listed EBRAINS WQQ0-PSR for the blocked claims and
+    tested fdr_threshold, trough_to_peak, the HRF, the period counts, the leave-one-run-out split and ar2_glm_t on
+    synthetic inputs. Its report is transcripts/schneider-2019/verifier-1-report.md. Other points of the report:
+    the physical design follows the stimulus code''s 80 s blocks, which the data support over the SI text''s 40 s
+    (problem 5; the best design shift is -0.5 to -1 volume, which the two time-0 readings partly cover; kept, and
+    recorded in finding 5); the dof differ from the paper''s by 5 (problem 6; asked of the authors in finding 6);
+    the localizer''s 472 dof fit the two deposited session-2 runs (problem 7; no change). In reply the physical
+    motion analysis now runs the AR(2) GLM, a largest-cluster ROI, and the session-2 runs alone, prints per-subject
+    values with cluster sizes per fold, shows the ROI on the slab mean, counts an empty cluster as a failure, and
+    runs with one linear-algebra thread so that the registrations repeat.'
+  results:
+  - claim: hmt-localizer-bilateral
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: the central-aperture FDR threshold is within 10% in 5 of 5 subjects under both FDR sets (for
+      example S1 2.950/3.037 against 3.00, S7 2.622/2.659 against 2.68). Every subject has a connected cluster of at
+      least 10 voxels in each hemisphere, at least 30 mm from the midline. The "posterior/dorsal ITS" location is
+      checked only through that distance and the slab placement. As the criterion says, voxel counts are reported
+      without deciding the claim.'
+    response: 'No change of outcome. The verifier could not check whether the ROI proxy sits on hMT+ and the ITS
+      (problem 2). The notebook now shows the ROI on the session-2 slab mean per subject, and adds a second ROI form,
+      the largest connected cluster per hemisphere (3699 to 29903 voxels, against 6668 to 41670 with every lateral
+      voxel and 7361 to 10267 in Table S1). An overlay on the T1w image was not made: the T1w image is from session 1
+      and no step of the analysis registers it to the slab; the notes say the ITS position is not checked.'
+  - claim: physical-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 18: horizontal and vertical clusters are non-empty in all subjects under the 25 and 30 mm ROI
+      readings, so the claim''s main point holds. Thresholds are within tolerance in at most 3 of 5 subjects
+      (b_brain/25mm roi). They fail in S3 (about 4.05-4.25 against 3.01) and S9 (about 3.08 against 2.71). S3''s
+      vertical cluster has 1 to 2 voxels. DoF is 1497/1797 against the paper''s 1492/1792. Problems 1 to 3: S3''s
+      session-1 runs register at r = 0.601 and 0.574, and misregistration was not checked, for example by running
+      S3 on session-2 runs only; the ROI proxy gives 1.3 to 4.2 times the Table S1 counts, and taking the largest
+      connected cluster per hemisphere was a closer option not run; only OLS was run, though the claims file names
+      AR(2) as the variant, and on synthetic AR(2) noise the OLS null t has an SD of 1.62 against 1.03.'
+    response: 'Outcome kept. All three were run. Session-2 runs only: S3''s thresholds are 3.82 to 4.37 and its
+      clusters stay small, so registration does not explain its failure. Largest-cluster ROI: S9 comes within
+      tolerance (2.92 against 2.71), giving 4 of 5 subjects (S1, S7, S8, S9) at 25 mm with FDR over the ROI; S3
+      stays outside. AR(2): thresholds change little (S3 4.03 to 4.70, S1 2.95 to 3.57 against OLS 2.85 to 3.45),
+      the same four subjects are within under the best AR(2) reading, dof 1487 (1785). The measured values are now
+      from the largest-cluster reading.'
+  - claim: fig2b-physical-similar-pattern
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 20: all four signs come out as expected in 5 of 5 subjects under several readings that are not hit
+      by the NaN bug (problem 4), for example a_slab/25mm with slab FDR. Cell 22 confirms all 20 signs are finite
+      there. This holds only for periods taken from the stimulus (reading b). S3''s vertical-cluster values rest on
+      1 to 2 voxels. Problem 4: sign_ok skips NaN cells, so a subject with an empty cluster passes. Problem 8: the
+      criterion checks only physical-motion signs; the comparison with ambiguous motion is not tested, and cannot be
+      without button presses.'
+    response: 'Outcome kept. sign_ok now fails a subject with an empty cluster; 75 of 192 readings on all runs still
+      pass in all five subjects, the first reading among them. The per-subject table for a_slab/25mm with FDR over
+      the slab, with cluster sizes and thresholds per fold, is printed: S3 has 0 to 12 voxels per fold. S3''s values
+      moved between round 1 and this run (under the first reading its horizontal cluster under horizontal motion was
+      -0.14% and is now 0.73%), with its second session-1 run registered at r = 0.574 then and 0.587 now; the notebook
+      now runs with one linear-algebra thread. Problem 8 is asked of a reader in questions/schneider-2019.yaml, and
+      the claim is tested as the file has it.'
+  - claim: tables2-physical-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 22: all 20 signs match under many readings, but at most 4 of 20 values fall within the Table S2
+      standard error (16 needed). Per-period means are about 2x the paper''s values; the measure taken on the
+      event-related average is about 1x.'
+    response: 'Outcome kept. Under the new readings (AR(2), largest-cluster ROI) at most 4 of 20 values are within
+      tolerance on all runs and 6 with the session-2 runs only; all 20 signs match in 235 of 384 readings on all
+      runs.'
+  - claim: fig1b-group-modulation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: fig2a-horizontal-clusters-permutation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: fig2a-vertical-clusters-permutation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: figs5-robust-voxel-number
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: tables2-ambiguous-modulation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: physical-larger-than-ambiguous
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: fig3b-preference-consistency
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: figs6-consistency-voxel-number
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: ambiguous-columnarity-weaker
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: behaviour-perceptual-periods
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: behaviour-axis-bias-per-subject
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. Cell 7 and my own EBRAINS listing: no events/.tsv/log files exist, so there are
+      no button presses to define perceptual periods. Each of these claims needs them, either directly or through
+      the ambiguous GLM.'
+    response: No change.
+  - claim: figs7a-axis-tuning-control1
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. The EBRAINS listing has only ses-01 and ses-02, with tasks ambiguous, motloc and
+      unambiguous. Control sessions I to III are absent.'
+    response: No change.
+  - claim: figs7b-axis-tuning-control2
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. The EBRAINS listing has only ses-01 and ses-02, with tasks ambiguous, motloc and
+      unambiguous. Control sessions I to III are absent.'
+    response: No change.
+  - claim: figs7cd-retinotopically-matched-clusters
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. The EBRAINS listing has only ses-01 and ses-02, with tasks ambiguous, motloc and
+      unambiguous. Control sessions I to III are absent.'
+    response: No change.
+  - claim: figs8-prf-no-coverage-difference
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. The EBRAINS listing has only ses-01 and ses-02, with tasks ambiguous, motloc and
+      unambiguous. Control sessions I to III are absent.'
+    response: No change.
+  - claim: figs8-vertical-trajectory-bias
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, data_missing. The EBRAINS listing has only ses-01 and ses-02, with tasks ambiguous, motloc and
+      unambiguous. Control sessions I to III are absent.'
+    response: No change.
+  - claim: fig4d-columnarity-physical
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, other (testable in part). "not_runnable" is not an allowed reason. The archive holds 0.6 mm
+      T1w and PD images for all five subjects plus the physical runs. An automatic segmentation with depth sampling
+      could be run on the notebook''s own physical t-maps, with the outcome conditional on that choice.'
+    response: 'Kept as not_runnable. The protocol lists not_runnable for a method whose software cannot be installed
+      in a locked environment, and the paper''s grid sampling is BrainVoyager''s. The notes now say that an automatic
+      segmentation of the deposited T1w and PDw images could test the claim in part, and that it was not attempted:
+      this revision spent its time on the verifier''s points on the tested claims, and the variant also needs the
+      localizer ROI registered to the session-1 T1w image, which no step of this analysis does.'
+  - claim: figs10-directional-autocorrelation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, other (testable in part). "not_runnable" is not an allowed reason. The archive holds 0.6 mm
+      T1w and PD images for all five subjects plus the physical runs. An automatic segmentation with depth sampling
+      could be run on the notebook''s own physical t-maps, with the outcome conditional on that choice.'
+    response: 'Kept as not_runnable. The protocol lists not_runnable for a method whose software cannot be installed
+      in a locked environment, and the paper''s grid sampling is BrainVoyager''s. The notes now say that an automatic
+      segmentation of the deposited T1w and PDw images could test the claim in part, and that it was not attempted:
+      this revision spent its time on the verifier''s points on the tested claims, and the variant also needs the
+      localizer ROI registered to the session-1 T1w image, which no step of this analysis does.'
+  - claim: tables3-cortical-thickness
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked, other (testable in part). The criterion itself names thickness from an automatic segmentation
+      of the deposited T1w/PD images as a variant, and those images are in the archive (listing). "not_runnable" is
+      not an allowed reason.'
+    response: 'Kept as not_runnable, for the reason given for fig4d-columnarity-physical. The notes now say that the
+      T1w and PDw images are there and that a later attempt could test the criterion''s variant; it was not
+      attempted here.'
+- date: '2026-12-17'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The full executed notebook of the first revision, the attempt record, the helper module and the claims file,
+    with the paper''s full text. Its report is transcripts/schneider-2019/verifier-2-report.md. It counted 23
+    claims (its round-1 count of 24 was wrong). Its main point (A) was that the notebook''s printed outputs
+    did not match the prose, the measured values or the author''s round-1 responses, which came from another
+    execution, and that S3''s results changed between executions. It also listed the README''s and cell 0''s
+    "141 files" against cell 3''s 98 shared files (now corrected: 98 files with the same names and sizes, and
+    two small JSON files only on EBRAINS), and the Summary''s "at most 0.09" against cell 12''s 0.095 (now "at
+    most 0.10", with 0.26 to 0.47 for the chosen file). It found no finding rated critical and saw nothing in
+    the outputs that should be; finding 1 is shown by cell 6 and major fits. The round-1 responses are kept as
+    written; their numbers came from the execution whose registration of S3 differed.'
+  results:
+  - claim: hmt-localizer-bilateral
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree. Cell 16 shows the thresholds within 10% in 5 of 5 subjects under both FDR sets, and bilateral
+      clusters at 30 mm or more from the midline in all subjects. The assumption is stated and reasonable: the
+      ITS position is checked only as lateral clusters inside the slab. The ranges in cell 18 and the notes
+      (6668 to 41670, 3699 to 29903, 10198 to 35384, 2.51 to 2.90) are not those cell 16 prints. Point D: the
+      ITS position is still unchecked; this was already disclosed.'
+    response: 'Outcome kept. The prose and the measured values had come from an execution other than the executed notebook:
+      S3''s session-1 registration differed between executions. The source is found and removed. The
+      registration''s correlation cost varies in its last digits with the CPU''s vector kernels, and on S3''s
+      session-1 runs, whose correlation surface has several nearby optima, that sent Powell''s search to
+      different optima on different machines (r = 0.574 or 0.587). The cost is now rounded to 1e-9 and Powell
+      is restarted from its result until it gains no more; cell 12 registers S3''s second session-1 run under
+      AVX-512 and AVX2 kernels, which give r = 0.58741 and 0.58823 unrounded and 0.58680 under both rounded.
+      Two full executions of the revised notebook gave identical outputs. Every conclusion, note and measured
+      value was re-derived from this execution. Cell 16 now prints the same thresholds (S8 2.841 on the slab)
+      and ROI sizes of 6668 to 41695 (all lateral voxels) and 3660 to 29835 (largest cluster); cell 18, the
+      notes and the measured values give these, and one-sided p and OLS give 2.51 to 2.92. The ITS position
+      stays unchecked, as the notes say.'
+  - claim: physical-clusters
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. Cell 20 shows at most 4 of 5 thresholds within tolerance (S1, S7, S8, S9, under 25mm/largest with
+      FDR over the ROI). S3 is never within. Under OLS that reading has every cluster non-empty. The ROI
+      assumption is stated and reasonable. Point C: the best reading under AR(2) has an empty S3 cluster; only
+      the OLS reading meets "4 of 5 within, all non-empty". The measured values, cluster sizes, threshold
+      ranges and the 28 of 48 count did not match cell 20.'
+    response: 'Outcome kept. The prose and the measured values had come from an execution other than the executed notebook:
+      S3''s session-1 registration differed between executions. The source is found and removed. The
+      registration''s correlation cost varies in its last digits with the CPU''s vector kernels, and on S3''s
+      session-1 runs, whose correlation surface has several nearby optima, that sent Powell''s search to
+      different optima on different machines (r = 0.574 or 0.587). The cost is now rounded to 1e-9 and Powell
+      is restarted from its result until it gains no more; cell 12 registers S3''s second session-1 run under
+      AVX-512 and AVX2 kernels, which give r = 0.58741 and 0.58823 unrounded and 0.58680 under both rounded.
+      Two full executions of the revised notebook gave identical outputs. Every conclusion, note and measured
+      value was re-derived from this execution. Cell 21 and the notes now say that only the OLS readings have
+      every cluster non-empty with four subjects within (S3 1 and 1 voxels); with AR(2) the same four are
+      within but S3 has an empty cluster. Measured values are now 2.854, 4.454, 2.913, 2.856, 2.908; S3 is at
+      4.05 to 4.45 (OLS) and 4.06 to 4.66 (AR(2)); 28 of 48 readings have every cluster non-empty, the other
+      20 lacking one of S3''s; with the session-2 runs S3 is at 3.75 to 4.41 and at most two subjects are
+      within.'
+  - claim: fig2b-physical-similar-pattern
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree as the criterion is written ("under one reading"). Cell 23 shows 82 of 192 all-run readings pass in 5
+      of 5 subjects, for example a_slab/25mm/all with OLS and FDR over the slab, under both time-0 readings.
+      This rests on S3, whose clusters hold 0 to 14 voxels per fold. S3''s result under the first reading
+      flipped between executions; it fails in this run. The outcome is therefore fragile. Taking periods from
+      the stimulus (reading b) is a stated and reasonable assumption. Point B: the notes should say this
+      plainly and stop citing the first reading as passing.'
+    response: 'Outcome kept. The prose and the measured values had come from an execution other than the executed notebook:
+      S3''s session-1 registration differed between executions. The source is found and removed. The
+      registration''s correlation cost varies in its last digits with the CPU''s vector kernels, and on S3''s
+      session-1 runs, whose correlation surface has several nearby optima, that sent Powell''s search to
+      different optima on different machines (r = 0.574 or 0.587). The cost is now rounded to 1e-9 and Powell
+      is restarted from its result until it gains no more; cell 12 registers S3''s second session-1 run under
+      AVX-512 and AVX2 kernels, which give r = 0.58741 and 0.58823 unrounded and 0.58680 under both rounded.
+      Two full executions of the revised notebook gave identical outputs. Every conclusion, note and measured
+      value was re-derived from this execution. In this execution 107 of 192 all-run readings pass in all five
+      subjects and the other 85 in four; S3 passes under the first reading (1.19, -1.13, -1.89, 0.25%) with an
+      empty cluster in 3 of its 5 folds. Cell 24 and the notes now say plainly that the outcome rests on S3,
+      whose clusters hold 0 to 12 voxels per fold against 43 to 793 in the others, and that in the round-2
+      execution, with S3 registered at r = 0.574, S3 failed under the first reading (HH -0.14%) and 82
+      readings passed. The first reading is cited as passing because it passes in this execution, which now
+      repeats; its fragility is stated beside it.'
+  - claim: tables2-physical-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. Cell 26 shows at most 4 of 20 values within tolerance on all runs, and all 20 signs matching in 218
+      readings. The 235 readings, "at most 6" with the session-2 runs, the ratio ranges and the measured
+      values did not match cell 26.'
+    response: 'Outcome kept. The prose and the measured values had come from an execution other than the executed notebook:
+      S3''s session-1 registration differed between executions. The source is found and removed. The
+      registration''s correlation cost varies in its last digits with the CPU''s vector kernels, and on S3''s
+      session-1 runs, whose correlation surface has several nearby optima, that sent Powell''s search to
+      different optima on different machines (r = 0.574 or 0.587). The cost is now rounded to 1e-9 and Powell
+      is restarted from its result until it gains no more; cell 12 registers S3''s second session-1 run under
+      AVX-512 and AVX2 kernels, which give r = 0.58741 and 0.58823 unrounded and 0.58680 under both rounded.
+      Two full executions of the revised notebook gave identical outputs. Every conclusion, note and measured
+      value was re-derived from this execution. Cell 26 now prints at most 4 of 20 within on all runs and 7
+      with the session-2 runs only, all 20 signs in 283 of 384 readings, median ratios 1.56 to 2.76 (mean) and
+      0.65 to 1.59 (event-related average); cell 27, the notes and the measured values give these.'
+  - claim: fig1b-group-modulation
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: fig2a-horizontal-clusters-permutation
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: fig2a-vertical-clusters-permutation
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: figs5-robust-voxel-number
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: tables2-ambiguous-modulation
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: physical-larger-than-ambiguous
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: fig3b-preference-consistency
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: figs6-consistency-voxel-number
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: ambiguous-columnarity-weaker
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: behaviour-perceptual-periods
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: behaviour-axis-bias-per-subject
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 11 ambiguous-motion and behaviour claims.'
+    response: No change.
+  - claim: figs7a-axis-tuning-control1
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 5 control-experiment claims.'
+    response: No change.
+  - claim: figs7b-axis-tuning-control2
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 5 control-experiment claims.'
+    response: No change.
+  - claim: figs7cd-retinotopically-matched-clusters
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 5 control-experiment claims.'
+    response: No change.
+  - claim: figs8-prf-no-coverage-difference
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 5 control-experiment claims.'
+    response: No change.
+  - claim: figs8-vertical-trajectory-bias
+    agrees: true
+    outcome: blocked
+    reason: 'I agree (cells 7 and 4): blocked, data_missing, for the 5 control-experiment claims.'
+    response: No change.
+  - claim: fig4d-columnarity-physical
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked is the right outcome. The author says the protocol lists not_runnable for software that cannot be
+      installed, and I cannot check that because docs/protocol.md is not among my materials. The notes now say
+      a partial test was possible and was not attempted, which is honest.'
+    response: No change.
+  - claim: figs10-directional-autocorrelation
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked is the right outcome. The author says the protocol lists not_runnable for software that cannot be
+      installed, and I cannot check that because docs/protocol.md is not among my materials. The notes now say
+      a partial test was possible and was not attempted, which is honest.'
+    response: No change.
+  - claim: tables3-cortical-thickness
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked is the right outcome. The author says the protocol lists not_runnable for software that cannot be
+      installed, and I cannot check that because docs/protocol.md is not among my materials. The notes now say
+      a partial test was possible and was not attempted, which is honest.'
+    response: No change.

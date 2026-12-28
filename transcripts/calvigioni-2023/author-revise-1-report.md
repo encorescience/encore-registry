@@ -1,35 +1,31 @@
-I've revised the attempt against the round-1 report and changed one outcome: fig4e-opto-modulation-genotypes. The entry check reports 0 errors, and the clean run passed in 805 s. Its numbers match my development run line for line, and every conclusion matches them. Nothing is committed.
+I went through all ten points in the round-1 report. No outcome changed. `python tools/entry.py all entries/calvigioni-2023` passes (671 s) and `check` reports 0 errors. Nothing is committed.
 
-**Outcome change**
-- **fig4e-opto-modulation-genotypes** goes from not reproduced to partially reproduced, as the verifier proposed.
-  - Vglut2 and Esr1 are above controls, and all four groups respond to sound and air puff, under every seed, fitting period and saturation series. Only "Npy does not" fails: Npy is above controls at p = 0.044.
-  - That failure is fragile. Over ten seeds, Npy is significant in only 5. With a Bonferroni correction for three comparisons p = 0.132, and comparing mice instead of pooled units p = 0.905.
+**Outcomes**
+- **fig4e-opto-modulation-genotypes:** I kept it as reproduced, marked seed-sensitive, and recorded the verifier's disagreement (it would give partially reproduced). The protocol judges an outcome under the claim's own seed and marks it seed-sensitive when the five seeds disagree. Two new outputs back this up:
+  - With every light train in the regressor, the light part holds under all five seeds (Npy p = 1.0 each time).
+  - Across seeds the Npy negative-unit count swings from 11 to 39, which fits the verifier's explanation of why the result flips.
+- **fig4jl-pl-esr1:** still reproduced, but now marked as resting on an assumption. The verifier was right that unit counts matter:
+  - The decoding gain at a common 55 units still ranks PL first.
+  - The state-mode shift per unit, or at a common unit number, does not rank PL first. Under those readings the Esr1 part fails.
+  - The outcome rests on summing the projection over units, which is how the claims file words it. The code's own per-region outputs also rank PL first for Esr1.
+  - I added a deviation and a new `methods_unavailable` finding asking the paper's authors how they scaled this measure.
 
-All other outcomes match the verifier's and are unchanged.
+**Corrections**
+- **The indexing bug (point 1) was real.** The code's `tmu` indices are 0-based, and the code's other scripts read them the same way. With the subtraction removed:
+  - The code's unit lists overlap ours with Jaccard 0.52 to 0.95.
+  - Our tuning scores agree with the code's (median r 0.88 to 0.92 per regressor). Before the fix they looked unrelated.
+  - The code's own tuned flags give exactly the paper's Ctl and Vglut2 counts. On the same units ours give fewer positive units, so the gap in fig4g-tuned-unit-counts comes mainly from which units we call tuned, not from the data.
+  - The code-outputs-link outcome stays not reproduced, because the per-genotype counts still miss.
+  - I rewrote the `code_mismatch` finding, which had rested on the bug. It keeps its place in the list so the numbering is unchanged.
+- **Session rate (point 2):** I tried two other ways of computing the rate used to pick the GLM units: scaling ours by the code's 0.96 ratio, and using the code's own rates. Ctl, Npy and Esr1 stay outside tolerance for both the link and fig4g-glm-units. A new `fitted-sets` cell runs fig4e, the tuning claims, ed8r and fig4h on these unit sets and on the code's own lists, and none of their outcomes changes.
+- **Other additions:**
+  - fig4k now has a variant with whole-trial folds, z-scored on training data only; it still meets the rule.
+  - fig4i now has a variant testing separation at each time point; the blocks keep one order at all 102 time points.
+  - I removed the dead `or True` logic; no number changed.
+  - Notes, conclusions, summary and README are updated to the new numbers, and round 1 is recorded under `verifications` for all 33 claims.
 
-**What I added or corrected**
-- **GLM period (problem 1):** the helper docstring and the GLM section now say that fitting over blocks 1 to 4 is an assumption, chosen because the paper's code outputs match it. The whole session is shown as a variant.
-- **Seed sensitivity (problem 3):** the tuned flags are repeated for ten seeds.
-  - fig4g-tuned-unit-counts reaches the required 6 of 8 counts in 4 of 10 seeds, so it stays partially reproduced.
-  - For fig4g-opto-tuning-score, the Esr1 corrected p ranges from 0.072 to 0.11, so it stays not reproduced.
-- **Chance level (problem 8):** the false-positive rate of the tuned flags, measured on shuffled copies of each unit, is 0.23% (95% CI 0.13 to 0.36%), against the stated 0.11%. The sound and air-puff fractions (37 to 64%) are far above either.
-- **LFP saturation (problem 5):** I ran the variant through all four GLM claims. It gives the same outcomes, and the notebook now explains why the code's 'spike saturation' series is the main choice.
-- **Clustering quality control (fig4h):** the printout now flags the kept count as out of tolerance. Under the code's rule no fitted unit can be dropped: the fewest active bins of any unit is 454, against a cutoff of 200. None of the other readings I tried gets near 1,770 units.
-- **fig4jl-pl-esr1:** the notebook now shows how weak the PL evidence is. PL ranks first on the first measure in only 51.7% of resamples over units and in 7 of 10 seeds. The rule still holds through the other two measures.
-- **Blocked claims:** none of the 5,046 units outside the four regions is labelled LHA or LHb. I listed the BioStudies S-BSST1069 files: its cell-type codes 1 to 6 have no names, and their counts match the paper's only in part. I also described the eye data of the one mouse that has any (128514, Npy). All these claims stay blocked.
-- **Text fixes:**
-  - The ed8h conclusion wrongly said all narrow-spiking units have a peak-to-trough below 0.38 ms; 576 of 606 do.
-  - The notebook now states that the decoding accuracies are inflated by temporal autocorrelation (problem 10).
-  - The 5-point smoothing kernel is now described as the same kernel as the Methods' Gaussian, not a separate reading.
-- **Supplementary tables:** I re-read Tables 6 to 8. The tuned-unit counts match the claims file. Table 6 reports 10 Esr1 and 5 Npy mice, but the data and the code's outputs only have units for 7 and 4. I recorded that as a paper inconsistency.
-- **Other records:**
-  - Two more findings: a question for the authors about the 1,770 count, and that the units table has no curation label, so 'good' units cannot be checked.
-  - A new `questions/000473.yaml` asks a reader whether the ed9a criterion should also test the block-4 similarity, which does not hold on its distance measure. The claim itself is unchanged.
-  - BioStudies is listed under inputs, and the README, `entry.yaml` (runtime now 13 minutes) and the summary are updated.
-  - Round 1 is recorded under `verifications`, with the verifier's reason and my response for each of the 33 claims.
+**Questions for a reader:** I created `questions/calvigioni-2023.yaml` with the four places the verifier said the claims file may misread the paper (fig4i part ii, ed8o reading a, ed9no's bound, ed9bg's rule). For fig4i and ed8o, the paper's reading would change the outcome.
 
-**What I did not do**
-- I did not try to test fig2d-markers by guessing which code is which cell type, since the counts do not settle it.
-- I did not open the 40.7 GB PatchSeq.zip, which holds raw reads, not labels.
-
-The notebook now reads from ebi.ac.uk for the BioStudies listing. That worked here, but if the CI runner cannot reach it, that cell will fail.
+**Not done**
+- I did not revisit the fig4h clustering features (PCA scores against normalised loadings). The MATLAB clustering code was not part of this check, and the claims file's method was followed.
+- I did not re-run fig4e under its own claim seed. Its tuning test reuses the seed of fig4g-opto-tuning-score, as before, and that remains a recorded deviation.
