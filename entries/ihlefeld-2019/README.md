@@ -23,12 +23,14 @@ Matlab and R code.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-The numbers of Tables 1 and 2 that Equation 1 does not give come back with another model. It has the pure tone
+The numbers of Tables 1 and 2 that Equation 1 does not give come back closely with another model. It has the pure tone
 threshold multiplied by intensity, as in a model commented out in the deposited R script, and a fixed intercept, which
-was added here. The intercept of -0.60 is best read as an artefact of that model: simulated data with a known midline show the same.
+was added here. The intercept of -0.60 is best read as an artefact of that model: in simulated data with a known positive
+midline it often gives a strongly negative intercept.
 
 The rate model of Figure 1D shows the bias to the midline at low intensity. It misses the test of invariance at high
 intensity because its spontaneous rates are drawn anew at each level: that noise alone gives the difference found.
+The outcome depends on the standard error the test uses, which the paper does not name.
 
 Checks made on the data: every trial of the CSVs was found in the raw Matlab runs with an equal response,
 trial counts, ITDs and levels match the design, and the audiograms are within the limits the paper states.
@@ -36,7 +38,7 @@ trial counts, ITDs and levels match the design, and the audiograms are within th
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/ihlefeld-2019-01.yaml`](../../attempts/ihlefeld-2019-01.yaml).
 
-- `reproduce_ihlefeld_2019.ipynb`: the analysis. It takes about six minutes, most of it the
+- `reproduce_ihlefeld_2019.ipynb`: the analysis. It takes about ten minutes, most of it the
   labelled-line simulation under five seeds.
 - `laterality.py`: loading, an implementation of the algorithm of R's `nlme` for this model, and ports of
   the two Matlab models.
