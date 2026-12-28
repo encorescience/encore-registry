@@ -28,7 +28,8 @@ from scipy.optimize import least_squares
 
 DATASET = "actes-cycloergometer-exercise"
 VERSION = "1.0.0"
-BASE = f"https://physionet.org/files/{DATASET}/{VERSION}/"
+# PhysioNet's public bucket, to which physionet.org/files/ redirects.
+BASE = f"https://physionet-open.s3.amazonaws.com/{DATASET}/{VERSION}/"
 # SHA-256 of each file, from the version's SHA256SUMS.txt (the registry's target list).
 SHA256 = {
     "subject-info.csv": "5ac7cdd41d9112c48121998f19927318bd6dc2241ead97a6baa5e9ae8b60c203",
@@ -146,10 +147,13 @@ def fitness(d, raw, info):
     """Per participant fitness indices under each reading.
 
     `d` is the cleaned series and `raw` the series before cleaning, which gives the step durations.
-    *_code: maximum of a 100 beat rolling mean (data_management.R), maximum power recorded.
+    *_code: maximum of a 100 beat rolling mean (data_management.R), maximum power left after
+    cleaning, as that script takes it. MAP_recorded: maximum power in the file, before cleaning.
     *_methods: maximum of the 5 breath mean (Methods, Graded effort test measurement: "the maximum
     values of the HR and VO2 averaged over 5 breaths"). A breath is a run of beats with one VO2 value,
     since VO2 was measured by breath and copied to the beats (PhysioNet page, Data Description).
+    Breaths are counted in the cleaned series, an assumption: the paper does not say whether its
+    average was taken before or after cleaning. The notebook prints both.
     MAP_methods: "the maximum power achieved during the last completed step" (same section). A step
     is taken as complete when it lasted at least 55 s of its nominal 60 s; the notebook prints
     every last step's duration.
@@ -172,6 +176,7 @@ def fitness(d, raw, info):
             "ID": i, "VO2max_code": np.nanmax(vo100), "VO2max_methods": five.VO2.max(),
             "peakHR_code": np.nanmax(hr100), "peakHR_methods": five.HR.max(),
             "MAP_code": g.power.max(), "MAP_methods": done.power.iloc[-1],
+            "MAP_recorded": r.power.max(),
             "last_step_s": effort.duration.iloc[-1],
             "HRR60": hr100[rec][0] - hr100[after][0]})
     out = info.merge(pd.DataFrame(rows), on="ID")
@@ -359,6 +364,15 @@ def correlate(x, y, kind="pearson"):
         return np.nan, np.nan, int(ok.sum())
     r = (stats.pearsonr if kind == "pearson" else stats.spearmanr)(x[ok], y[ok])
     return float(r[0]), float(r[1]), int(ok.sum())
+
+
+def partial_correlation(x, y, z):
+    """Pearson r of x and y given z, and its p (t test, n - 3 degrees of freedom). Not in the paper:
+    the notebook uses it to describe the part of body weight, and it decides no outcome."""
+    xy, xz, yz = correlate(x, y)[0], correlate(x, z)[0], correlate(y, z)[0]
+    r = (xy - xz * yz) / np.sqrt((1 - xz ** 2) * (1 - yz ** 2))
+    df = len(x) - 3
+    return float(r), float(2 * stats.t.sf(abs(r) * np.sqrt(df / (1 - r ** 2)), df))
 
 
 # Sensitivity analysis (detrending_local_pol.R, sensibility.R) ------------------------------------------------

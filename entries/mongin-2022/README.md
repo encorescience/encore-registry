@@ -21,7 +21,13 @@ version 1.0.0, which holds the RR intervals, VO2 and power of 18 graded cycling 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
-The VO2max correlation holds for absolute VO2max and not for VO2max per kg.
+How far the outcomes reach:
+
+- The VO2max correlation holds for absolute VO2max and not for VO2max per kg. The decay constant follows body weight
+  as strongly, and with weight held fixed none of its correlations with fitness is significant, so body size may
+  account for them.
+- The correlations with PVT2 and HRR hold only when recovery windows are left out, as the paper's code does.
+- The result for males and females rests on an assumption about which correlations that analysis covered.
 
 Checks made on the data: files against their published SHA-256, counts of participants, sports, beats and
 durations against the archive's page, RR against the time column on every beat, the power protocol,
