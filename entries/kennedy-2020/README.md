@@ -18,7 +18,9 @@ The files hold the traces and one annotation channel ("Ch1: baseline", empty for
 but no stimulus onset times, no stimulus names, no cell identifiers and no cross-day registration,
 so no stimulus response can be located. The cell counts per day (203, 183 and 176 over the five
 mice) match the paper's 187.3 +/- 8.1 to the last digit, which supports that these are the paper's
-cells. A reader amended the claim's unit from per mouse to summed over the mice, in answer to a
+cells. All files state 11 Hz, but mouse M5 may have been recorded at 10 Hz, which would make its stated times
+too short (10/11 of the true ones): its step spacing and file
+lengths match those of M3 and M4 at 10 Hz (see "The sampling rate of M5" in the notebook). A reader amended the claim's unit from per mouse to summed over the mice, in answer to a
 question of the first run. The attempt
 record, with the reasons and the differences from the paper's method, is
 [`attempts/kennedy-2020-01.yaml`](../../attempts/kennedy-2020-01.yaml).

@@ -20,12 +20,19 @@ Parameters and where they come from:
   They are used to look for the mouse the Methods say was imaged at 20 Hz; they decide no outcome.
 - The cells-per-day measure in `cells_per_day` counts the columns of each file's trace matrix,
   which the file describes as CNMF-E output (Methods, "Microendoscopic imaging data acquisition
-  and processing": traces "extracted ... using CNMF-E" and "manually screened"). The two ways of
-  reading 187.3 (per mouse and day, as the claims file's unit has it, and summed over the five
-  mice per day) are both computed.
+  and processing": traces "extracted ... using CNMF-E" and "manually screened"). The claim's unit,
+  as amended by a reader, is cells per day summed over the five mice; the mean per mouse and day,
+  the unit before the amendment, is computed for reference only.
+- PERIOD_WINDOW = 242 frames (22 periods of 11 frames) in `periodic_noise_scores`: a standard
+  spectral estimate (Hann windows, power against neighbouring frequencies). It asks whether a file
+  was interpolated from another frame rate, and decides no outcome.
+- CODE_REPOSITORY, CODE_COMMIT: the paper's code repository, read only to list what it holds and
+  which fields its scripts read. Nothing from it enters a result.
 """
 
+import io
 import re
+import zipfile
 
 import h5py
 import numpy as np
@@ -38,6 +45,10 @@ API = "https://api.dandiarchive.org/api"
 
 STEP_Z = 15.0
 STEP_ROBUST_Z = 10.0
+PERIOD_WINDOW = 242
+
+CODE_REPOSITORY = "DJALab/VMHdm_persistence"
+CODE_COMMIT = "7e5911b28deb10c0327d6b51330534dbafa04469"
 
 
 def list_assets(version=DANDISET_VERSION):
@@ -56,6 +67,26 @@ def list_assets(version=DANDISET_VERSION):
 
 def version_metadata(version=DANDISET_VERSION):
     return requests.get(f"{API}/dandisets/{DANDISET_ID}/versions/{version}/", timeout=60).json()
+
+
+def search_dandisets(query):
+    """Dandisets (drafts and empty ones included) that DANDI's search returns: identifier and name."""
+    r = requests.get(f"{API}/dandisets/", timeout=60,
+                     params={"search": query, "page_size": 100, "draft": "true", "empty": "true"})
+    r.raise_for_status()
+    page = r.json()
+    if page["next"]:
+        raise ValueError(f"more than one page of results for {query!r}")
+    return [(d["identifier"], (d.get("draft_version") or d["most_recent_published_version"])["name"])
+            for d in page["results"]]
+
+
+def code_files():
+    """The paper's code repository at CODE_COMMIT, read in memory: file name to text."""
+    r = requests.get(f"https://codeload.github.com/{CODE_REPOSITORY}/zip/{CODE_COMMIT}", timeout=60)
+    r.raise_for_status()
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    return {n.split("/", 1)[1]: z.read(n).decode("utf8", "replace") for n in z.namelist() if not n.endswith("/")}
 
 
 def _s3_url(asset_id):
@@ -187,6 +218,23 @@ def frame_noise_structure(X, rate):
     f = np.fft.rfftfreq(len(D), 1 / rate)
     hi = np.median(P[f > rate / 4].sum(0) / P.sum(0))
     return {"diff_ac1": ac[0], "diff_ac2": ac[1], "diff_ac3": ac[2], "high_band_share": hi}
+
+
+def periodic_noise_scores(X, window=PERIOD_WINDOW):
+    """Whether the size of the frame-to-frame noise repeats with a fixed period, as interpolation from
+    another frame rate leaves it (from 10 to 11 Hz, every 11 frames). The size is the mean over cells
+    of |change| / robust SD, clipped at 4. Returns, for the frequencies k / window (cycles per
+    frame), the power relative to that of the neighbouring frequencies (about 1 without a period)."""
+    D = np.diff(X, axis=0)
+    sd = 1.4826 * np.median(np.abs(D - np.median(D, axis=0)), axis=0) + 1e-12
+    a = np.minimum(np.abs(D) / sd, 4).mean(axis=1)
+    n = len(a) // window
+    W = a[: n * window].reshape(n, window)
+    W = W - W.mean(axis=1, keepdims=True)
+    P = (np.abs(np.fft.rfft(W * np.hanning(window), axis=1)) ** 2).mean(axis=0)
+    ks = np.arange(12, len(P) - 9)
+    score = np.array([P[k] / np.r_[P[k - 8:k - 2], P[k + 3:k + 9]].mean() for k in ks])
+    return ks / window, score
 
 
 def max_cross_file_correlation(Xa, Xb, n_frames=None):
