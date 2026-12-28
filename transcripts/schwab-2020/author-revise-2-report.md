@@ -1,28 +1,36 @@
-I've worked through the round-2 report. All 21 outcomes are unchanged and nothing is proposed for a third round. The verifier agreed with every outcome, and none of the new outputs gives a reason to change one. `python tools/entry.py all` passes; the notebook ran in 18.9 min, and every number from before the revision came out the same.
+Round 2 of the review of `schwab-2020-02` is answered and recorded. The clean run passed (3 and 18 minutes), the entry check gives 0 errors, and nothing is committed.
 
-**One correction the report didn't catch:** file I-160616-4 does have 5 curated units and raw data. Only its trials table is missing. The record, cell 4 and the Summary all said it had no raw data and no curated units; I fixed all three, and the data check now prints its unit and sample counts.
+## Outcomes
+**No outcome changed.** The verifier agreed with all 47: 28 reproduced, 10 partially reproduced, 8 not reproduced, 1 blocked.
 
-**Text corrected (report section 2):**
-- **Outcomes that depend on which units are used:** the README and Summary now name four. With the paper's own unit list, hold-period-ramps, monophasic-more-in-vla and fig3a-vla-leads-gpi would be reproduced, and fig3b-gpi-decr-lag-vla-incr would be partially reproduced, because its GPi median (-36 ms) is outside tolerance. The fig3b conclusion and notes now say this too.
-- **README run time** now reads about 19 minutes.
-- **Cell 4:** removed the sentence about the post-MPTP files, which are never loaded.
-- **The two findings the verifier said had no output behind them:**
-  - The data check now prints the sorted clusters in `processing/ecephys/units` for the 21 files without curated units. 13 files hold 124 clusters, and the only columns are spike time, unit name and location. 8 files have no such table.
-  - The Fig 1 cell now prints the `acx_y` and `acx_z` column descriptions from the file ("ventral positive").
-- **Round-1 reasons:** added the verifier's problem 3 to fig4-ccf-rare and problem 1 to increases-most-common. Both rounds now note which notebook their cell numbers refer to.
+**Five changes are proposed for round 3.** The paper doesn't say what its interspike-interval (ISI) functions hold before a trial's first spike and after its last. I had assumed the whole spike train.
 
-**Outputs added (report section 3):**
-- **The paper's unit list for the three pair claims.** None of the outcomes would change:
-  - CCF: p = 0.005 over whole recordings, 0.033 at rest, 0.203 during movement.
-  - Noise correlations: KS p < 0.001 at rest and during movement.
-  - Fig 5: no fall below the control band.
-- **Pair counts:** 338 pairs from the dandiset's labels and 329 from the paper's list, against the paper's 427. I could not find how the paper counted its pairs, and the record says so.
-- **Fig 5 exclusions:** now split by reason. More than half the pairs are left out for a noisy baseline (157 of 307 for burst onsets and offsets, 143 of 253 for pause onsets). The conclusion now says this outcome says little about the paper's finding.
-- **Stricter detection (alpha 0.0001)**, run on the data and on random alignment, needed a new `alpha` argument in `gpivla.py`:
-  - Chance still finds a decrease in 30.8% of VLa unit-directions, against 42.0% in the data.
-  - fig3c still fails (p = 0.3).
-- **behavior-rt-mt:** the record now says no set of files gives the paper's 452 degrees of freedom (326, 496 and 320 here).
+I found the rule that recreates the deposit's stored ISI functions from its own spike times (median r 1.00000). It uses only spikes inside the window and fills the gaps with the mean interval. Applied to every claim on detected changes, with the 700 ms trend from the Methods kept, it moves these five:
 
-The round-2 verification is recorded in the attempt record, with the verifier's reasons in its words and my changes under `response`.
+| Claim | Now | Proposed |
+|---|---|---|
+| `increases-most-common` | partially reproduced | reproduced |
+| `figs6b-form-consistent-across-directions` | partially reproduced | reproduced |
+| `increases-nominally-more-in-vla` | not reproduced | partially reproduced |
+| `figs8df-ten-percent-latencies` | not reproduced | partially reproduced |
+| `figs9-latency-magnitude` | not reproduced | partially reproduced |
 
-**Not done:** I did not correct the decrease detector for chance. The stricter threshold barely lowers the chance level, and a correction would need a method the paper doesn't describe. The notes say chance detections may pull the VLa decrease onsets late. I downloaded nothing, so `paper/` only has what the verifier saved. Nothing is committed.
+- **How it was found:** the rule came from comparing functions, not outcomes. I did see its effect on the claims before proposing, and the record says so.
+- **`fig3c-vla-decr-lead-gpi-incr`:** 000947 gives the paper's lead of VLa decreases (-108 against -59 ms, p = 0.017) only when the deposit's longer trend is used as well. No change is proposed there.
+
+## Corrected or added
+- **Core-finding sentence:** rewritten to name the 10%-onset result, where VLa decreases follow GPi increases by 20.5 ms, and the cases where the overall lead is lost.
+- **Assumptions:** now 21 outcomes. Three were added, including `figs12-gpi-gpi-synchrony-low` as asked. `latency-no-direction-difference` was removed because neither choice changes it.
+- **`table1-ap-width`:** the deviation now says the pairing was changed after its results were seen.
+- **`fig5-vla-decrease-after-gpi-bursts`:** the unbiased surrogates now run under five seeds. Only a 6 to 20 ms crossing near 780 ms remains, so it stays partial on very weak evidence.
+- **Critical findings:**
+  - Finding 1 is lowered to `major`, as the verifier rated it.
+  - Finding 2 stays `critical`; the quality column is now printed and doesn't mark the duplicate units.
+  - Finding 3 loses the clause the deposit contradicts.
+- **Also new:** a finding asking the authors about the ISI rule, and a reader question on which pairs `ccf-sensitivity` means.
+- **Smaller points:** the other unsupported sentences in the report are corrected.
+
+## Not done
+- **Main burst analysis:** it keeps the original surrogates, with the unbiased version shown as a variant.
+- **59 extra pairs in the deposit:** still unexplained. Counting pairs once per file gives 390, not 433.
+- **35 stored decreases:** the detection code still doesn't recover them.

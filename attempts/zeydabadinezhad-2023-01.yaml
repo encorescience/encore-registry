@@ -1,0 +1,1137 @@
+schema_version: 3
+id: zeydabadinezhad-2023-01
+datasets:
+- archive: sparc
+  id: '537'
+  version: '1'
+  doi: 10.26275/le2j-j2gf
+  relation: primary
+paper: doi:10.1371/journal.pone.0295297
+date: '2026-12-26'
+entry: zeydabadinezhad-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52004847275
+inputs:
+- what: Raw gastric2 traces of two sessions missing from SPARC:537 (58-21 at 30 Hz, 59-21 at 10 Hz, first session),
+    and of one session as a check, from the paper's own deposit (data_shared_PLOSONE.zip, MD5 750aa48b5b0c02742931ba65a3c7f320)
+  source: doi:10.5281/zenodo.8421901
+outcomes:
+- claim: sample-counts
+  outcome: partially_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:sample-counts
+  measured:
+  - 61
+  - 53
+  - 58
+  - 51
+  notes: 223 windows are kept, as in the paper, and both 10 Hz counts match. The 30 Hz counts are 58 baseline and
+    51 VNS, the paper prints 51 and 58, and the authors' own notebook prints 58 and 51, so the two numbers appear
+    to be exchanged in the paper. With O3b and each window filtered alone three counts are within tolerance (59,
+    55, 49, 43), with O3b and a step of 40 s two are, and no reading has four. Windows that overlap as the Methods
+    say (O1a, O1b) have no count within tolerance under O3a, with 306 kept or more, so the outcome rests on windows
+    without overlap.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed that windows do not overlap (O1c), as in the deposited tables. The claims file calls this a variant
+    that the text of the paper does not support.
+  assumed: true
+- claim: discarded-samples
+  outcome: not_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:discarded-samples
+  measured:
+  - 26
+  - 11
+  - 14.2
+  notes: '26 windows are discarded at 10 Hz and 11 at 30 Hz (17 and 9 in VNS alone), 14.2 % of windows. The order
+    is the reverse of the claim''s under every reading with O3a. If removed values are replaced by the mean of the
+    whole signal (O3b) the order holds in all four versions run (such as 26 and 28 with each window filtered alone,
+    20.8 % of windows), and the claim would be partially reproduced. That reading is degenerate, since the extreme
+    values enter the mean (2.8e32 uV or more in the segments that have them). The paper''s 19.2 % is met exactly
+    when the 10 minutes after VNS are counted too (75 of 390 windows). Question for the paper''s authors: which
+    windows do the counts 33 and 44 and the 19.2 % cover?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O3 that a removed value is replaced by the mean of the values within the threshold. The Methods
+    (Data pre-processing) say the mean of the signal; the deposited features are recovered from the raw signal with
+    this reading.
+  assumed: true
+- claim: figs7-vns-artifact-removed
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs7-vns-artifact-removed
+  notes: Pulses are visible in 7 of 14 VNS segments and gone after the 0.01 to 0.5 Hz filter of the paper (line
+    at the stimulation rate at most 5.3 uV, against up to 741 uV before). Over all harmonics the largest amplitude
+    falls from 770 uV to at most 5.3 uV. This follows from the band, and the outcome is for the filter as the paper
+    states it. Counting pulses as visible with a factor of 1, 1.5 or 3 gives 12, 8 or 6 segments. The features the
+    paper used were computed with a limit of 40 Hz, which keeps 76 % or more of the line in six of the seven segments.
+  deviations:
+  - Pulses count as visible when the comb of harmonics at the stimulation rate during VNS is more than twice its
+    largest baseline minute, a choice of this attempt. The paper shows one example and gives no measure.
+  - Raw traces of two sessions come from the paper's Zenodo deposit.
+- claim: fig1-feature-clusters
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig1-feature-clusters
+  notes: All 12 pairs have the sign of Fig 1a at 10 Hz (0.80 to 1.00, and -0.95 to -0.82), also with the 0.5 Hz
+    band. At 30 Hz 52 pairs exceed 0.5 and 15 are below -0.5.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Average linkage, as the claims file sets it. The deposited code uses Ward linkage on 1 minus the absolute coefficient.
+    It affects only the order of the rows.
+- claim: fig1a-removed-pct-amplitude
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig1a-removed-pct-amplitude
+  notes: Spearman correlation 0.63 with variance and 0.65 with RMS over the 114 kept windows, 0.67 and 0.77 over
+    all windows, 0.61 and 0.62 with the 0.5 Hz band. Positive within six of seven animals for RMS.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+- claim: fig2-top-features-10hz
+  outcome: partially_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig2-top-features-10hz
+  notes: SmEn and RMS are both selected, but Hjorth complexity ranks first by permutation and by impurity importance
+    and under all five seeds. By permutation RMS is third and SmEn fourth. With every method cross-validated Hjorth
+    complexity is also first. With the band and windows of the Methods RMS is not selected, and the claim would
+    not be reproduced. With the paper's own ten features SmEn is first and RMS second by permutation.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - The estimators inside the selectors (Random Forest, ridge classifier, floating sequential search), the features
+    standardised first, and the subtraction of the smallest vote before normalising are taken from the deposited
+    code (feature_selection_for_EGG_data_baseline_vs_VNS10Hz_March2023.ipynb), as the paper does not give them.
+    An indexing slip in the code's backward search is corrected.
+  - ANOVA, mutual information, both linear SVCs and permutation importance are fitted once on all samples, as in
+    the deposited code. The note to Table 2 says that all methods but the variance threshold "were implemented using
+    5-fold cross validation". That version is shown for all five seeds.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed that the features of the paper are the deposited ones. With the band and windows of the Methods the
+    outcome would differ or be borderline (notes).
+  assumed: true
+- claim: fig2-selected-set-10hz
+  outcome: partially_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig2-selected-set-10hz
+  measured: 17
+  notes: '17 features are selected, nine of the paper''s ten among them (dominant power is missing). Over the five
+    seeds 14 to 18 are selected, with 8 to 10 of the ten. A random set of 17 holds more than half of the ten with
+    probability 0.62, and nine or more with 0.016. With all methods in 5-fold cross validation (Table 2) 15 to 19
+    are selected, with 9 or 10 of the ten. With the band and windows of the Methods 14 or 15 are, with 5 or 6 of
+    the ten, and on ten 80 % training sets 5 to 9 of the ten are found. A second filter in the deposited code, mutual
+    information above 0, brings this to 12. The code''s 19 methods with that filter give 13 with all ten. Question
+    for the paper''s authors: was the second filter used for Figs 2 and 4, and which methods entered the vote?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - The estimators inside the selectors (Random Forest, ridge classifier, floating sequential search), the features
+    standardised first, and the subtraction of the smallest vote before normalising are taken from the deposited
+    code (feature_selection_for_EGG_data_baseline_vs_VNS10Hz_March2023.ipynb), as the paper does not give them.
+    An indexing slip in the code's backward search is corrected.
+  - ANOVA, mutual information, both linear SVCs and permutation importance are fitted once on all samples, as in
+    the deposited code. The note to Table 2 says that all methods but the variance threshold "were implemented using
+    5-fold cross validation". That version is shown for all five seeds.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed that the features of the paper are the deposited ones. With the band and windows of the Methods the
+    outcome would differ or be borderline (notes).
+  assumed: true
+- claim: fig2-amplitude-features-10hz
+  outcome: not_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig2-amplitude-features-10hz
+  notes: 6 of 17 selected features describe amplitude (35 %) under both readings, 31 to 39 % over the five seeds.
+    With all methods cross-validated the share is 26 to 33 %, and with the band and windows of the Methods 20 to
+    27 %. All six amplitude features are selected, but so are eleven others. The code's 19 methods with its mutual
+    information filter give 54 % under reading (b) and 46 % under (a), the only variant shown above one half.
+    In the paper's own set the share is 60 % (a) or 70 % (b).
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - The estimators inside the selectors (Random Forest, ridge classifier, floating sequential search), the features
+    standardised first, and the subtraction of the smallest vote before normalising are taken from the deposited
+    code (feature_selection_for_EGG_data_baseline_vs_VNS10Hz_March2023.ipynb), as the paper does not give them.
+    An indexing slip in the code's backward search is corrected.
+  - ANOVA, mutual information, both linear SVCs and permutation importance are fitted once on all samples, as in
+    the deposited code. The note to Table 2 says that all methods but the variance threshold "were implemented using
+    5-fold cross validation". That version is shown for all five seeds.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+- claim: fig3-auc-selected-10hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig3-auc-selected-10hz
+  measured:
+  - 0.689
+  - 0.64
+  - 0.495
+  notes: 'Mean AUC 0.689, 0.640 and 0.495. KS against random features 0.57 and against shuffled labels 0.96, both
+    p < 0.001. Over the five seeds the AUC with selected features is 0.689 to 0.707, with random features 0.635
+    to 0.647, with shuffled labels 0.495 to 0.512. The outcome fails when copies of a sample may cross folds (shuffled
+    labels then give 0.87), and in O9c the test against random features has p = 0.18. The criterion is also met
+    with every method cross-validated (five seeds) and with a tuned forest. On the 80 % training set (O7a) at the
+    claim''s own seed it is not met: 0.635 with selected and 0.637 with random features, KS p = 0.59. Two of ten
+    single splits meet it, with 10 resamples each, and the ten pooled do (0.684, 0.637, 0.495). With the band and
+    windows of the Methods the AUC is 0.74 to 0.75, but random features (0.68 to 0.69) are above tolerance, which
+    would be partial. With all features recomputed the AUC is 0.685, 0.693 and 0.701 (three seeds). Without the
+    stimulation line it is 0.667, 0.671 and 0.671, still within tolerance, and with a limit of 9 Hz 0.657, 0.635
+    and 0.636. Sessions with visible pulses score 0.80 and the others 0.62. A contribution of the pulses at 10 Hz
+    cannot be excluded. Selected inside each training fold, the features give 0.613, against 0.599 for random ones.
+    With each animal in one fold the AUC is 0.61, and 0.61 with the 0.5 Hz band. The two KS statistics have the
+    order of the authors'' notebook, the reverse of the text. Question for the paper''s authors: how were the scores
+    in Figs 3 and 5 bootstrapped?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  assumed: true
+- claim: fig3-selection-improves-10hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig3-selection-improves-10hz
+  measured:
+  - 0.689
+  - 0.643
+  notes: 0.689 against 0.643, higher in 96 % of resamples. Over the five seeds the difference is 0.045 to 0.069.
+    When copies may cross folds both means leave their tolerance. On the 80 % training set (O7a) at the claim's
+    own seed the order is reversed (0.635 against 0.640), while nine of ten single splits meet the criterion. The
+    criterion is met, but the features are selected on the samples used for testing. With permuted labels the same
+    scheme gives a gain of 0.047 on average (20 of 20 permutations above 0), against 0.034 with the true labels
+    (p = 0.71), and with selection inside each training fold the selected features are no better than all (0.613
+    against 0.625). The result does not support that selection improves the classifier.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  assumed: true
+- claim: fig4-top-feature-30hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig4-top-feature-30hz
+  notes: PFD ranks first by both importances, level with PrEn (0.076 each by permutation). With the vote by ranks
+    PrEn is first. Under the four further seeds PFD is first in two by permutation and in two by impurity. With
+    every method cross-validated PFD is first by impurity and PrEn by permutation. With the 0.5 Hz band, and with
+    the band and windows of the Methods, PFD is not selected.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - The estimators inside the selectors (Random Forest, ridge classifier, floating sequential search), the features
+    standardised first, and the subtraction of the smallest vote before normalising are taken from the deposited
+    code (feature_selection_for_EGG_data_baseline_vs_VNS10Hz_March2023.ipynb), as the paper does not give them.
+    An indexing slip in the code's backward search is corrected.
+  - ANOVA, mutual information, both linear SVCs and permutation importance are fitted once on all samples, as in
+    the deposited code. The note to Table 2 says that all methods but the variance threshold "were implemented using
+    5-fold cross validation". That version is shown for all five seeds.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O10 that each method votes with its scores scaled to sum to one (Methods, Feature selection, assign
+    a weight to each feature; also the deposited code), not with its ranks (Fig 8, normalized ranking).
+  assumed: true
+  seed_sensitive: true
+- claim: fig4-selected-set-30hz
+  outcome: partially_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig4-selected-set-30hz
+  measured: 18
+  notes: 18 features are selected and all eleven of the paper's are among them. Over the five seeds 18 or 19 are
+    selected, with 9 to 11 of the eleven. A random set of 18 holds more than half of the eleven with probability
+    0.85, and all eleven with 0.0009. With all methods in 5-fold cross validation (Table 2) 17 to 19 are selected,
+    with 10 or 11 of the eleven. With the band and windows of the Methods 17 are, with 5 to 7 of the eleven. With
+    the mutual information filter of the deposited code, which the paper does not mention, 12 remain, all eleven
+    and Katz, which would meet the criterion. No selection code for 30 Hz is deposited.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - The estimators inside the selectors (Random Forest, ridge classifier, floating sequential search), the features
+    standardised first, and the subtraction of the smallest vote before normalising are taken from the deposited
+    code (feature_selection_for_EGG_data_baseline_vs_VNS10Hz_March2023.ipynb), as the paper does not give them.
+    An indexing slip in the code's backward search is corrected.
+  - ANOVA, mutual information, both linear SVCs and permutation importance are fitted once on all samples, as in
+    the deposited code. The note to Table 2 says that all methods but the variance threshold "were implemented using
+    5-fold cross validation". That version is shown for all five seeds.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed that the features of the paper are the deposited ones. With the band and windows of the Methods the
+    outcome would differ or be borderline (notes).
+  assumed: true
+- claim: fig4-entropy-frequency-features-30hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig4-entropy-frequency-features-30hz
+  notes: 'Reading (a) gives 11 of 18 at 30 Hz (61 %) and 8 of 17 at 10 Hz (47 %), and the five seeds agree. Reading
+    (b) gives 72 % and 59 %, so the contrast fails and the claim would be partially reproduced. Question for the
+    paper''s authors: which features count as entropy and frequency based?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - The estimators inside the selectors (Random Forest, ridge classifier, floating sequential search), the features
+    standardised first, and the subtraction of the smallest vote before normalising are taken from the deposited
+    code (feature_selection_for_EGG_data_baseline_vs_VNS10Hz_March2023.ipynb), as the paper does not give them.
+    An indexing slip in the code's backward search is corrected.
+  - ANOVA, mutual information, both linear SVCs and permutation importance are fitted once on all samples, as in
+    the deposited code. The note to Table 2 says that all methods but the variance threshold "were implemented using
+    5-fold cross validation". That version is shown for all five seeds.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed that LZ and PFD are not counted as entropy based, since the Methods call them measures of complexity
+    (reading (a) of the criterion).
+  assumed: true
+- claim: fig5-auc-selected-30hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig5-auc-selected-30hz
+  measured:
+  - 0.672
+  - 0.614
+  - 0.498
+  notes: 'Mean AUC 0.672, 0.614 and 0.498. KS against random features 0.55 and against shuffled labels 0.88, both
+    p < 0.001. The first mean is close to its limit of 0.666; over the five seeds it is 0.659 to 0.672 and outside
+    under three (random features 0.599 to 0.618, shuffled labels 0.490 to 0.506). With every method cross-validated,
+    as Table 2 says, it is 0.663 to 0.679 and within tolerance under four of five seeds. The criterion is met with
+    a tuned forest (0.683) and with the band and windows of the Methods (0.672 to 0.692, three seeds). It is not
+    met under the readings the claims file puts first: samples drawn with replacement (O9a, 0.642, partial) and
+    the 80 % training set (O7a) at the claim''s own seed (0.655, partial). Three of ten single splits meet it, and
+    the ten pooled do (0.672, 0.609, 0.504). It is not met in O9c, the Methods as written, where neither test holds.
+    With all features recomputed from the raw signal in the same 40 Hz band the first mean is 0.614 to 0.636 (three
+    seeds), and 0.641 to 0.663 without the stimulation line. The paper''s named features give 0.716. With the 0.5
+    Hz band the AUC is 0.563 with selected and 0.553 with random features, against 0.684 and 0.608 in the control
+    that differs in the band alone.'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  assumed: true
+  seed_sensitive: true
+- claim: fig5-selection-improves-30hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig5-selection-improves-30hz
+  measured:
+  - 0.672
+  - 0.614
+  notes: 0.672 against 0.614, higher in 97 % of resamples. The order holds under all five seeds (difference 0.045
+    to 0.058), but the first mean is outside tolerance under three. On the 80 % training set (O7a) at the claim's
+    own seed the order holds but both means are below tolerance (0.655 against 0.584), which would be partial. Five
+    of ten single splits meet the criterion, and the ten pooled do (0.672 against 0.614). With samples drawn with
+    replacement (O9a) the claim would be partial. With permuted labels the same scheme gives a gain of 0.045 on
+    average, against 0.043 with the true labels (p = 0.48), and with selection inside each training fold the selected
+    features are no better than all (0.611 against 0.615). The result does not support that selection improves the
+    classifier.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  assumed: true
+  seed_sensitive: true
+- claim: fig3-fig5-features-frequency-specific
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig3-fig5-features-frequency-specific
+  measured:
+  - 0.635
+  - 0.623
+  notes: 0.635 at 10 Hz with the 30 Hz features and 0.623 at 30 Hz with the 10 Hz features, below 0.689 and 0.672
+    for each scenario's own. Over the five seeds 0.629 to 0.656 and 0.623 to 0.646, always below. Each set was selected
+    on its own scenario's samples, which favours it there. With each set selected inside the training folds it is
+    no better than the other scenario's (0.613 against 0.626 at 10 Hz, 0.611 against 0.649 at 30 Hz), so the specificity
+    is not supported beyond the paper's scheme. On the 80 % training set (O7a) at the claim's own seed the other
+    set is higher at 10 Hz (0.659 against 0.635); over ten splits it is lower in nine at 10 Hz and in all at 30
+    Hz. With the band and windows of the Methods the other set is higher at 30 Hz under one of three seeds (0.688
+    against 0.674), level under one (0.672 both) and lower under one.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  assumed: true
+- claim: figs2-other-metrics-10hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs2-other-metrics-10hz
+  measured:
+  - 0.606
+  - 0.596
+  - 0.599
+  notes: Reading (b) gives accuracy 0.606, F1 0.596 and F2 0.599, above all other cases under all five seeds (accuracy
+    0.606 to 0.616, F1 0.596 to 0.606, F2 0.599 to 0.609). On the 80 % training set (O7a) at the claim's own seed
+    the means are within tolerance but another feature set scores higher. Reading (a) gives F1 0.529 and F2 0.504,
+    above the other cases but outside tolerance, which would be partially reproduced.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  - Assumed that F1 and F2 are averaged over both classes weighted by size, as in the deposited code (utils.py).
+    The paper does not say.
+  assumed: true
+- claim: figs4-other-metrics-30hz
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs4-other-metrics-30hz
+  measured:
+  - 0.631
+  - 0.622
+  - 0.625
+  notes: Reading (b) gives accuracy 0.631, F1 0.622 and F2 0.625, above all other cases. Over the five seeds accuracy
+    is 0.613 to 0.631, F1 0.605 to 0.623 and F2 0.608 to 0.625; under two seeds another feature set scores higher,
+    and under one of these (+3000) only one of three means is within tolerance, which would not be reproduced. Reading
+    (a) gives F1 0.565 and F2 0.541, outside tolerance.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  - Assumed that F1 and F2 are averaged over both classes weighted by size, as in the deposited code (utils.py).
+    The paper does not say.
+  assumed: true
+  seed_sensitive: true
+- claim: figs1-rms-by-condition
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs1-rms-by-condition
+  measured:
+  - 363.04
+  - 310.22
+  - 396.46
+  - 52.82
+  - -33.42
+  notes: 'All five values equal the paper''s with the baselines of both scenarios pooled, t about 120 and -69 (117.6
+    to 119.7 and -70.2 to -67.7 over the five seeds). Against the baseline of the same sessions RMS is unchanged
+    at 10 Hz (313.29 and 310.22 uV) and lower at 30 Hz (415.35 and 396.46 uV), so the claim would not hold. A t-test
+    on the windows gives p = 0.23 and 0.46. With the 0.5 Hz band and pooled baselines the three means are within
+    tolerance and the two differences are not. Question for the paper''s authors: was the pooled baseline intended,
+    given that the two VNS groups come from different sessions?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed that baseline is the windows of both scenarios pooled, since S1 Fig shows one baseline group and the
+    deposited code (Create_figureS1andS3.ipynb) pools them.
+  assumed: true
+- claim: figs3-df-by-condition
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs3-df-by-condition
+  measured:
+  - 6.52
+  - 7.11
+  - 7.57
+  - -0.58
+  - -1.05
+  notes: 'The values equal the paper''s with pooled baselines, t about -105 and -199. Against the baseline of the
+    same sessions DF is higher during VNS at both rates, but by more at 10 Hz (1.01 cpm) than at 30 Hz (0.60 cpm),
+    the reverse of the claim. A peak searched over the whole pass band gives other means (3.39, 3.56 and 4.28 cpm).
+    A t-test on the windows gives p = 0.30 and 0.06. Question for the paper''s authors: was the pooled baseline
+    intended, given that the two VNS groups come from different sessions?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed that baseline is the windows of both scenarios pooled, as in S3 Fig and the deposited code, and that
+    the peak is searched from 3 to 15 cpm, which the deposited DF matches.
+  assumed: true
+- claim: df-alone-not-informative
+  outcome: reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:df-alone-not-informative
+  notes: 'The readings disagree in both scenarios. (b) holds, with a mean AUC of 0.544 at 10 Hz and 0.614 at 30
+    Hz against 0.689 and 0.672 for the selected features (0.537 to 0.545 and 0.612 to 0.625 over the five seeds).
+    (a) fails, as the KS test tells these from shuffled labels. Placed among single label shuffles the means have
+    p = 0.31 and 0.06, and at 30 Hz p is 0.049, 0.049, 0.098 and 0.024 under the four further seeds. At 30 Hz DF
+    alone equals all 29 features (0.614), so the support is weak there. Question for the paper''s authors: what
+    was the preliminary analysis, and what was the comparison?'
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  - Assumed that not informative enough means a lower AUC than the selected features (reading (b) of the criterion),
+    because the claim is one of degree and the KS test between resamples detects any shift.
+  - 100 resamples under the claim's seed.
+  assumed: true
+- claim: figs8-figs9-random-forest-best
+  outcome: partially_reproduced
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs8-figs9-random-forest-best
+  measured:
+  - 0.689
+  - 0.674
+  - 0.616
+  - 0.671
+  - 0.634
+  - 0.519
+  notes: The forest has the highest mean AUC in both scenarios with a linear or radial SVM and under all five seeds.
+    Four of six means are within tolerance; naive Bayes gives 0.616 and 0.519. At 10 Hz the SVMs have higher accuracy,
+    F1 and F2. The values are for the radial SVM; the linear one gives 0.662 and 0.622. With the paper's named features,
+    a radial SVM and weighted F-scores the claim would be reproduced in full. Without standardised features the
+    radial SVM gives 0.577 and 0.537, and the linear one, which does not converge, 0.497 and 0.505.
+  deviations:
+  - The deposited feature tables are used, 10 one-minute windows per 10-minute segment without overlap and features
+    from a band of 0.01 to 40 Hz. The paper describes a 20-second overlap (Methods, Feature engineering) and a band
+    of 0.01 to 0.5 Hz (S5 and S6 Fig captions). The outcome is for the deposited features. Features recomputed with
+    the 0.5 Hz band are shown as a variant, and the band and windows of the Methods (whole segments filtered to
+    0.5 Hz, step 40 s) in robustness_signal_processing.ipynb.
+  - Assumed for O7 that selection and cross validation use all samples of a scenario (O7b), as the deposited code
+    does. The claims file puts the 80 % training set first (O7a), and the Methods (Model selection/training) name
+    the split and report no test score. O7a is shown for one split, and for ten in robustness_selection_and_scores.ipynb.
+  - Assumed for O9 that each plotted score is the mean of five folds after the samples are put in a new random order,
+    with no sample drawn twice. The axis labels of Figs 3 and 5 say bootstrapped and the text describes only cross
+    validation; the deposited code (EGG_data_baseline_vs_VNS10Hz_Classification_ChanceLevel_shuffled_labels.ipynb)
+    does this. The other readings are shown.
+  - 500 resamples under the claim's seed, 40 under each further seed and 30 to 100 for each variant. The deposited
+    code uses 1000, many of them duplicates. The paper gives no search space for the tuned forest (O8b); it is run
+    with an assumed one as a check.
+  - Random Forest with default parameters and folds without shuffling, as the Methods say. The deposited code uses
+    ExtraTrees with shuffled folds, shown as a variant.
+  - 100 resamples under the claim's seed. The linear SVM without standardised features does not converge within
+    1e6 iterations and is shown as it stands then.
+  assumed: true
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: The deposited features were computed from a signal filtered from 0.01 to 40 Hz, not 0.01 to 0.5 Hz
+    as README.md and the paper say. RMS recomputed from the raw signal agrees with the tables to a median of 0.001
+    % with a 40 Hz limit, in all 14 sessions to 0.05 % or better, and differs by 8 % with 0.5 Hz. No deposited code,
+    text file or spreadsheet mentions a limit of 40 Hz, and the only filter bounds in use in the code are 0.01 and
+    0.5 Hz. The stimulation rates of 10 and 30 Hz are therefore inside the band of the time-domain and entropy features.
+    The features taken from the spectrum between 3 and 15 cpm (DF, DP, PMMP, BP1 to BP3, CFP, MF and MPF) change
+    by less than 10 % in the median. A user who takes the features as slow-wave measures gets values set in part
+    by faster activity. The median line length is 17 times and the median sample entropy 11 times what the documented
+    band gives (cell check:stated-band of the same notebook).
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-band
+- kind: metadata_error
+  severity: major
+  statement: The *_raw_data.pkl files are described in README.md as pre-processed (artifacts removed, 0.01 to 0.5
+    Hz, limited to 2000 uV) but hold the raw signal, with offsets of tens of thousands of uV and values up to 3.4e38.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-raw-not-processed
+- kind: identifier_missing
+  severity: major
+  statement: raw_data_gastric2.pkl lies in the folder of sub-87-21 at 30 Hz but holds the gastric2 signal of ten
+    sessions of five animals, as a list with no names. The sessions can be told only by recomputing RMS, as done
+    here (in order 60-21, 63-21, 85-21, 86-21 and 87-21, each at 10 and then 30 Hz).
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-raw-list-misfiled
+- kind: metadata_insufficient
+  severity: major
+  statement: No file defines the 29 feature columns or their parameters, and README.md names none of them. Several
+    differ from the paper's Table 1. PMMP is a sum of bin indices divided by 121, not a percentage. BP1 and BP2
+    cover 3 to 7 and 7 to 10.9 cpm, not 3 to 8 and 8 to 11. The definitions of Mode, SpEn and HI could not be recovered,
+    and Mean is matched to within 0.07 uV in 95 % of windows but not in rank.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-feature-definitions
+- kind: data_missing
+  severity: major
+  statement: Ferret 59-21 has two sessions at 10 Hz and none at 30 Hz, so 13 sessions enter the analysis, 7 at 10
+    Hz and 6 at 30 Hz. The paper says that every animal had both rates (14 sessions). The authors' notebooks leave
+    out 59-21-10-Hz-2.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-sessions
+- kind: data_missing
+  severity: minor
+  statement: The raw signals of 58-21 at 30 Hz and of the first 10 Hz session of 59-21 are not in SPARC:537. They
+    are in the paper's Zenodo deposit (10.5281/zenodo.8421901).
+- kind: metadata_error
+  severity: minor
+  statement: Windows with no signal (58-21 at 10 Hz, minute 20, and 85-21 at 30 Hz, minutes 13 to 16) have a removed_pct
+    of 0, so the 30 % limit does not reject them. They drop out only because some features are not finite.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-flat-windows
+- kind: metadata_error
+  severity: minor
+  statement: README.md says the features come from windows with 20-second overlap. The tables hold one row per minute,
+    with no overlap.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: sanity
+- kind: paper_inconsistency
+  statement: The two 30 Hz counts in the Methods (baseline 51, VNS 58) are the reverse of those in the deposited
+    tables and in the authors' notebook (58 and 51).
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:sample-counts
+- kind: paper_inconsistency
+  statement: The counts of discarded samples (33 and 44) are not matched by the deposited tables (26 and 11), and
+    the 19.2 % holds only if the 10 minutes after VNS are included.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:discarded-samples
+- kind: paper_inconsistency
+  statement: The Results give the KS statistics at 10 Hz as 1.0 and 0.872 in the order random features, shuffled
+    labels. The authors' notebook has 1.0 for shuffled labels and 0.872 for random features. For 30 Hz the notebook
+    has 0.909 and 0.944, the paper 0.948.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-code
+- kind: code_mismatch
+  statement: The classifier called Random Forest in the paper is ExtraTreesClassifier in the deposited code, with
+    shuffled folds, where the Methods say folds without shuffling.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-code
+- kind: code_mismatch
+  statement: The bootstrapped scores of Figs 3 and 5 come from changing the order of the samples, with none drawn
+    with replacement, and the worker processes inherit one random state, so many of the 1000 orders are identical.
+    The spread of the scores and the KS p values do not measure sampling error.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: finding-code
+- kind: code_mismatch
+  statement: The deposited selection notebook runs 19 methods, where Table 2 lists nine, and then drops features
+    with zero mutual information, a step the paper does not mention. The deposited code covers no selection for
+    the 30 Hz scenario.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:fig4-selected-set-30hz
+- kind: code_mismatch
+  statement: In create_figure1_paper.ipynb the heatmap of Fig 1b is labelled with the row order of the 10 Hz dendrogram,
+    so its labels are wrong. Seen by reading the code.
+- kind: other
+  about: paper
+  statement: The differences in RMS and DF rest on a baseline pooled over all sessions. Against the baseline of
+    the same sessions, RMS is lower during VNS at 30 Hz, not higher, and the larger DF difference is at 10 Hz. The
+    t statistics grow with the number of bootstrap resamples, and t-tests on the windows are not significant.
+  notebook: reproduce_zeydabadinezhad_2023.ipynb
+  output: claim:figs1-rms-by-condition
+- kind: other
+  about: paper
+  statement: Features are selected on the same samples that then score the classifier, and windows of one session
+    fall in training and test folds. With permuted labels this scheme makes selected features beat all 29 by 0.05
+    in AUC on average, as much as with the true labels. With selection inside each training fold the selected features
+    do no better than all features, than random ones or than the set of the other scenario. With each animal in
+    one fold the AUC is 0.61 at 10 Hz and 0.63 at 30 Hz.
+  notebook: robustness_selection_and_scores.ipynb
+  output: check:nested-selection
+- kind: methods_unavailable
+  statement: Questions for the paper's authors. Which filter band was used for the features in the paper, 0.5 or
+    40 Hz? How were the scores in Figs 3, 5, S2, S4, S8 and S9 bootstrapped? Which methods entered the vote, was
+    the mutual information filter used, and how was the 30 Hz set selected? How were F1 and F2 averaged, and were
+    LZ and PFD counted as entropy based? Was the baseline pooled on purpose in S1 and S3 Figs? What was the preliminary
+    analysis of DF alone?
+- kind: code_mismatch
+  statement: The note to Table 2 says that all selection methods but the variance threshold were implemented with
+    5-fold cross validation. The deposited selection notebook fits ANOVA, mutual information, the linear SVCs and
+    permutation importance once on all samples, and scores permutation importance on the samples the forest was
+    trained on.
+  notebook: robustness_selection_and_scores.ipynb
+  output: check:authors-code
+verifications:
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and
+    the claims file, with the paper's full text. Cell 0 still held the author's outcome table, so the verifier saw
+    it before the outputs. Cell numbers are those of the hand-over copy. It tested helper functions on synthetic
+    data and ran the selection on pure noise. Its report is transcripts/zeydabadinezhad-2023/verifier-1-report.md.
+  results:
+  - claim: sample-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 18: 61/53/58/51 against 61/53/51/58, so 2 of 4 are in tolerance. The 30 Hz counts look exchanged
+      in the paper: the authors'' notebook also prints 58 baseline and 51 VNS (cell 15). The step-40 s and step-20
+      s readings give 0 of 4.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). It is marked as resting on an assumption, windows without overlap, since the readings
+      the text supports give 0 of 4. O3b is run in three more versions (problem 9); one has three counts within
+      tolerance, which is still partial.
+  - claim: discarded-samples
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 20: 26 at 10 Hz and 11 at 30 Hz, the reverse of the paper''s order, with 14.2% of windows discarded.
+      The order holds only under O3b, a degenerate reading (problem 9). 19.2% appears only if the 10 minutes after
+      VNS are added, and the counts are then 53 and 22.'
+    response: No change of outcome. The notebook now prints the mean that O3b inserts (2.8e32 uV or more) and says
+      why the reading is degenerate, and O3b is run in three more versions. The order holds in all of them.
+  - claim: figs7-vns-artifact-removed
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 22: pulses are visible in 7 of 14 raw VNS segments. After the 0.01–0.5 Hz filter the line is near
+      background. This holds for the stated filter, not for the 40 Hz band of the deposited features.'
+    response: No change of outcome. The conclusion says that it is for the stated filter. Added for problem 12 are
+      the count of segments under six factors, the line after the filter in the 12 segments of the wider rule, and
+      the largest amplitude over all harmonics before and after the filter.
+  - claim: fig1-feature-clusters
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 26: all 12 named pairs have the expected sign at 10 Hz. The 30 Hz map has 52 pairs above 0.5 and
+      15 below −0.5.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). The 12 signs also hold with the Methods as written.
+  - claim: fig1a-removed-pct-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 28: rho is 0.63 (variance) and 0.65 (RMS) on kept windows, and 0.67 and 0.77 on all finite windows.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). With the Methods as written both are 0.61.
+  - claim: fig2-top-features-10hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 34: Hjorth complexity ranks first under every seed. SmEn and RMS are both selected, but not first
+      and second.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). The ranking is repeated with every method cross-validated (problem 6), where Hjorth
+      complexity is also first, and with the Methods as written, where RMS is not selected. The outcome is marked
+      as resting on an assumption.
+  - claim: fig2-selected-set-10hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 32: 17 features against 10, including 9 of the 10 named. The count fails under every seed''s vote.
+      (Problem 7) A random 17 of 29 features contains more than half of the 10 named with probability 0.62; P is
+      about 0.016 for 9 of 10.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). Both chance figures are now printed and in the conclusion. The vote is run with every
+      method in 5-fold cross validation under all five seeds (problem 6), with 15 to 19 features and 9 or 10 of
+      the ten. The departure is listed as a deviation, and the outcome is marked as resting on an assumption.
+  - claim: fig2-amplitude-features-10hz
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 36: 6 of 17 (35%) under both readings, and at most 39% for any seed. Only the code''s 19 methods
+      plus an extra filter pass half (54%, reading b), and that is not P4.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). With every method cross-validated the share is 26 to 33 %.
+  - claim: fig3-auc-selected-10hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: 0.689 / 0.640 / 0.495, all in tolerance with both KS tests holding, for all five seeds. It
+      fails under O9c for random features (p 0.18), and the 0.5 Hz band gives only 2 of 3 means.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). New are the scores with the vote cross-validated (five seeds), O7a over ten splits,
+      O9a with 100 resamples, a tuned forest, the Methods as written, and the features without the stimulation line
+      (problems 1, 3, 4, 6, 8 and 11). The conclusion now says that the comparison with random features is not a
+      fair one (problem 2).
+  - claim: fig3-selection-improves-10hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced by the criterion only. Cell 50: 0.689 against 0.643. A gap of this size also arises from
+      pure noise (problem 2).'
+    response: No change of outcome. Selection is now run on permuted labels of the real tables and inside each training
+      fold. Both confirm the point, since the gain is no larger than with permuted labels and is gone when the selection
+      does not see the test samples. The conclusion says that the claim behind the criterion is not supported.
+  - claim: fig4-top-feature-30hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (fragile). Cell 40: PFD is first under both importances, but the permutation values tie
+      with PrEn (0.076 each, sd about 0.01). PFD is first in 3 of 5 seeds under either importance.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). It stays marked as seed sensitive. With every method cross-validated PFD is first by
+      impurity and PrEn by permutation, which the notes now say.
+  - claim: fig4-selected-set-30hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 38: 18 features against 11, including all 11 named. The count fails. (Problem 7) For 18 of 29
+      and the 11 named the probability of more than half is 0.85; P is about 0.001 for 11 of 11.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). Both chance figures are printed and in the conclusion. With every method cross-validated
+      17 to 19 features are selected, with 10 or 11 of the eleven. The outcome is marked as resting on an assumption,
+      since the Methods as written give 5 of the eleven under the claim's own seed.
+  - claim: fig4-entropy-frequency-features-30hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumption: LZ and PFD not counted). Cell 42: 61% at 30 Hz against 47% at 10 Hz, and it
+      holds for all seeds. If LZ and PFD are counted, 10 Hz is 59% and the outcome is partial.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1).
+  - claim: fig5-auc-selected-30hz
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 48: the tests hold, but the selected-feature mean is below the 0.666 limit in 3 of 5 seeds (0.659,
+      0.663, 0.664). The main run passes narrowly at 0.672. The O7a and 0.5 Hz readings fail. (Problem 5) Outcomes
+      taken from the claim''s own seed alone overstate this claim.'
+    response: Outcome kept, disagreement recorded. The protocol takes the outcome from the claim's own seed and
+      marks it seed_sensitive when the others differ, as it is. Two of the failing readings were looked at again.
+      The O7a run had used one split for the selection and another for the scores, a mistake that is corrected;
+      over ten matching splits the criterion is met (0.672, 0.609, 0.504). With the vote cross-validated as in Table
+      2 the mean is within tolerance under four of five seeds, and with the Methods as written under three of three.
+      The conclusion now calls the outcome fragile and names the readings that do not meet the criterion, among
+      them O9a with 100 resamples (0.642) and the features recomputed in the same band (0.633).
+  - claim: fig5-selection-improves-30hz
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 52: the order holds in all five seeds, but the selected mean is out of tolerance in the same 3.
+      Under O7a the order reverses (0.578 against 0.591).'
+    response: Outcome kept for the reason given for fig5-auc-selected-30hz, disagreement recorded. The reversal
+      under O7a came from the mismatched splits; over ten matching splits it is 0.672 against 0.614. For problem
+      2, the gain is no larger than with permuted labels and is gone with selection inside each training fold, so
+      the conclusion says that the claim behind the criterion is not supported.
+  - claim: fig3-fig5-features-frequency-specific
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumption). Cell 54: the other scenario''s set gives 0.635 and 0.623, in tolerance and
+      below the own set, for all seeds. The gaps are about 0.05, against 0.11 and 0.14 in the paper. (Problem 2)
+      Selection and scoring on the same samples weakens the comparison with the other scenario''s set.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). With each set selected inside the training folds it is no better than the other scenario's,
+      and the conclusion says that the specificity is not supported beyond the paper's scheme.
+  - claim: figs2-other-metrics-10hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumption: weighted F). Cell 56: 0.606 / 0.596 / 0.599, all in tolerance and highest,
+      for all seeds. With F of the VNS class only 1 of 3 is in tolerance, which is partial.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1).
+  - claim: figs4-other-metrics-30hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (fragile; assumption: weighted F). Cell 58: 0.631 / 0.622 / 0.625, in tolerance and highest.
+      This holds in 3 of 5 seeds: +2000 is not highest and +3000 fails both parts.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). It stays marked as seed sensitive.
+  - claim: figs1-rms-by-condition
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumption: baselines pooled). Cell 60: 5 of 5 values, with signs and order. With same-session
+      baselines the signs fail. Tests on the windows themselves give p 0.23 and 0.46. (Problem 1) Under the stated
+      band it loses its order.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). The summary lists that with the Methods as written the claim would not be reproduced.
+  - claim: figs3-df-by-condition
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumption: baselines pooled, 3–15 cpm). Cell 62: 5 of 5 values. With same-session baselines
+      the order reverses. Window tests give p 0.30 and 0.059. (Problem 1) Under the stated band it changes with
+      the window step.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). The summary lists that with the Methods as written the claim would be partially reproduced.
+  - claim: df-alone-not-informative
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced (assumption: reading b), weak. Cell 64: reading (b) holds in both scenarios and reading
+      (a) fails in both. At 30 Hz, DF alone scores 0.614, the same as all 29 features. `methods_underspecified`
+      would also be defensible.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). Reading (b) is kept as the assumption, for the reason in the deviation; the notes already
+      say that the support at 30 Hz is weak.
+  - claim: figs8-figs9-random-forest-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 66: the forest has the highest AUC in both scenarios. Only 4 of 6 means are in tolerance, and
+      at 10 Hz it is not highest on accuracy, F1 or F2. (Problem 11) The linear SVM on unscaled features was also
+      skipped, though the criterion asks for both scalings.'
+    response: No change of outcome. The conclusion and the deviation now say that the outcome is for the deposited
+      features (problem 1). The linear SVM on unscaled features is now run. No fit converges within 1e6 iterations
+      and the AUC is 0.50 and 0.51.
+- date: '2026-12-27'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The three executed notebooks with their conclusions, the two helper modules, the README, the claims
+    file, the attempt record and the paper. It did not rerun anything, and docs/protocol.md was not in its materials.
+    Cell numbers are those of the notebooks it read, counted from 0. Items are those of section 2 of its report,
+    transcripts/zeydabadinezhad-2023/verifier-2-report.md.
+  results:
+  - claim: sample-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The no-overlap assumption is stated and reasonable, since the total of 223 is exact. The outcome does
+      not rest on it alone: step 40 s with O3b also has 2 of 4 counts in tolerance (cell 18). (Item 9) "the readings
+      the text supports give 0 of 4" is true with O3a only.'
+    response: The notes and the conclusion now say that a step of 40 s with O3b has two counts within tolerance.
+      The round 1 response stands as written then, and is true with O3a only.
+  - claim: discarded-samples
+    agrees: true
+    outcome: not_reproduced
+    reason: The O3a assumption is reasonable. O3b is shown to be degenerate.
+    response: No change.
+  - claim: figs7-vns-artifact-removed
+    agrees: true
+    outcome: reproduced
+    reason: For the stated filter only, as the notebook says.
+    response: No change.
+  - claim: fig1-feature-clusters
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no comment.
+    response: No change.
+  - claim: fig1a-removed-pct-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, with no comment.
+    response: No change.
+  - claim: fig2-top-features-10hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption stated and reasonable.
+    response: No change.
+  - claim: fig2-selected-set-10hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: Assumption stated. The outcome fails on the one 80% split in cell 37 (5 of 10), and cell 38 says so.
+    response: No change.
+  - claim: fig2-amplitude-features-10hz
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Not marked `assumed`, although its deviations say "Assumed for O7". That is acceptable, because the
+      80% set also fails. (Item 10) Cell 44 and the note omit the one variant that would meet the criterion: the
+      code''s 19 methods with its filter, 54% under reading (b) (cell 43).'
+    response: The conclusion and the notes now give that variant.
+  - claim: fig3-auc-selected-10hz
+    agrees: true
+    outcome: reproduced
+    reason: 'Assumptions stated. The failure under O7a is not. (Item 1) Cell 57 prints that the O7a run at the claim''s
+      own seed fails: selected 0.635, KS p 0.594. The main outcomes follow the claim''s own seed, but O7a is judged
+      on the pool. The two rules should not be mixed without saying so. (Item 5) Cell 7 of the third notebook shows
+      the line was not removed in several sessions, with a 9 Hz limit the 10 Hz AUC does fall, and a contribution
+      at 10 Hz cannot be excluded.'
+    response: The conclusion, the notes, the second notebook and the README now state the O7a failure at the claim's
+      own seed, the count of single splits that meet the criterion (2 of 10), and that pooling is another rule.
+      The line is now taken out again after the second threshold and is gone in every session (at most 0.011 uV),
+      under three seeds. The AUC then falls by 0.02 to 0.03 at 10 Hz, so the statement that it does not fall is
+      withdrawn, and the text says that a contribution of the pulses cannot be excluded.
+  - claim: fig3-selection-improves-10hz
+    agrees: true
+    outcome: reproduced
+    reason: Yes, by the criterion only. The note rightly says the claim behind it is not supported. The O7a failure
+      is missing here too. (Item 4) The statement on gains holds for this attempt's gains, not the paper's.
+    response: The O7a result (0.635 against 0.640) is in the conclusion and the notes. The summary, the README and
+      the second notebook now limit the statement on gains to this attempt and give the paper's gains (0.08 and
+      0.07).
+  - claim: fig4-top-feature-30hz
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. First in 3 of 5 seeds by either importance.
+    response: No change. It stays marked as seed sensitive.
+  - claim: fig4-selected-set-30hz
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, with no comment.
+    response: No change.
+  - claim: fig4-entropy-frequency-features-30hz
+    agrees: true
+    outcome: reproduced
+    reason: Reading (a) is stated and reasonable.
+    response: No change.
+  - claim: fig5-auc-selected-30hz
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Three of five seeds of the main analysis miss the 0.666 limit (cell 60). The claims file''s first reading
+      of O9 gives 0.642. Its first reading of O7, at the claim''s own seed, gives 0.655 and 0.650. All 29 features
+      recomputed in the same band give 0.633. For reproduced: the cross-validated vote passes in 4 of 5 seeds, the
+      tuned forest passes, the ten 80% splits pass when pooled, and the 0.5 Hz, overlapping-window features pass
+      in 3 of 3 seeds. The disagreement is recorded fairly. If the protocol''s rule is as the author states it,
+      "reproduced" with `seed_sensitive` follows that rule. (Item 2) "the readings closest to the text meet the
+      criterion" is contradicted by O9a and O9c.'
+    response: The outcome is kept and the disagreement stands. The protocol (author, step 3) says that the outcome
+      is the one under the claim's own seed and that `seed_sensitive` is set when the five seeds differ. The sentence
+      on the readings closest to the text is removed, and the conclusion now lists the evidence on each side, with
+      O9a, O9c and O7a at the claim's own seed as failures.
+  - claim: fig5-selection-improves-30hz
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'As for fig5-auc-selected-30hz: three of five seeds of the main analysis miss the 0.666 limit, and the
+      first readings of O9 (0.642) and of O7 at the claim''s own seed (0.655 and 0.650) are below it. If the protocol''s
+      rule is as the author states it, "reproduced" with `seed_sensitive` follows that rule.'
+    response: The outcome is kept for the same reason and the disagreement stands. The conclusion and the notes
+      now give O7a at the claim's own seed (0.655 against 0.584, partial), O9a, and the count of single splits that
+      meet the criterion (5 of 10).
+  - claim: fig3-fig5-features-frequency-specific
+    agrees: true
+    outcome: reproduced
+    reason: Yes, by the criterion only. (Item 3) The note says the other set is not lower at 30 Hz under two of
+      three seeds. NB3 cell 4 prints "other set lower" as False for one seed only (+0). It is True for +1000 (0.672
+      against 0.672 as printed) and +2000. (Item 1) Cell 69 shows the other scenario's set higher (0.659) under
+      O7a.
+    response: The note now says higher under one seed, level under one and lower under one. The O7a result is in
+      the conclusion and the notes.
+  - claim: figs2-other-metrics-10hz
+    agrees: true
+    outcome: reproduced
+    reason: Weighted F is taken from the code, which is reasonable. (Item 1) Cell 72 shows the selected set not
+      highest under O7a.
+    response: The O7a result is in the conclusion and the notes.
+  - claim: figs4-other-metrics-30hz
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. (Item 11) Cell 76 and the note do not say that seed +3000 also has only 1 of 3 means in tolerance
+      (cell 75), which would be not reproduced.
+    response: The conclusion and the notes now say so. It stays marked as seed sensitive.
+  - claim: figs1-rms-by-condition
+    agrees: true
+    outcome: reproduced
+    reason: The pooled baseline is well supported by the exact match. (Item 8) Cell 78 prints 3 of 5 in tolerance
+      with pooled baselines in every 0.5 Hz version. The three means match and the two differences do not.
+    response: The conclusion and the notes now say that the three means match and the two differences do not.
+  - claim: figs3-df-by-condition
+    agrees: true
+    outcome: reproduced
+    reason: 'As for figs1-rms-by-condition: the pooled baseline is well supported by the exact match.'
+    response: No change.
+  - claim: df-alone-not-informative
+    agrees: true
+    outcome: reproduced
+    reason: Weak. Reading (b) is stated. The argument for it is selective. (Item 7) Cell 84 gives p = 0.049, 0.049
+      and 0.024 at 30 Hz for three of the four further seeds.
+    response: The conclusion and the notes now give these p values and say that this support is weak at 30 Hz.
+  - claim: figs8-figs9-random-forest-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agreed, with no comment.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'The central statement is supported. The values do not reveal the band, and a user who trusts the documentation
+      would not notice. Results change with the band alone: AUC goes from 0.692 to 0.614 at 10 Hz and from 0.684
+      to 0.563 at 30 Hz. One condition is not shown. The outputs do not say whether the deposited code states the
+      40 Hz limit. If it does, "nothing in the files shows it" fails and I would rate the finding `major`. The author
+      should print that check. The factors of 17 and 11 come from cell 27, no output prints the README''s sentence
+      about the band, and "inside the band of every feature" is too strong, since `egg.psd` keeps only 3 to 15 cpm.'
+    response: 'Severity kept. The cell finding-band now prints the README''s sentence and searches every deposited
+      code file, text file and spreadsheet: none mentions a limit of 40 Hz, and the only filter bounds in use are
+      0.01 and 0.5 Hz (reviewer_response.ipynb). The statement now limits the effect to the time-domain and entropy
+      features and names the cell that shows the two factors.'

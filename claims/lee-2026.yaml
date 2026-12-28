@@ -535,8 +535,8 @@ claims:
     estimates; the test is run on the second, as the Methods say, and the first is shown as a variant.
     Reproduced when the intercept is positive with p < 0.001; partially reproduced when p < 0.05 only.
 - id: fig4e-dark-active-enriched
-  statement: Ripple-predictable V1 neurons are mostly dark-active (87% against 13% dark-inactive), an
-    enrichment over the neurons that are not predictable.
+  statement: The V1 neurons predictable from CA1 in ripples are strongly enriched for dark-active neurons
+    (87% against 13% dark-inactive).
   source: Results, CA1 ripple ensembles are coordinated with path-invariant V1 neurons, paragraph 5; Figure
     4E left (significance mark in the panel)
   quote: >-
@@ -553,11 +553,18 @@ claims:
   depends_on:
   - fig4d-ca1-predicts-v1
   criterion: Dark-active means a dark movement rate above 0.5 Hz (Methods, Relationship between SWR
-    predictability and dark-activity). Dark-active status is regressed on predictability over all units of
-    fig4d-ca1-predicts-v1, with a random animal intercept and maximum likelihood, shuffling predictability
-    within animal. Reproduced when the fraction is within tolerance and the coefficient is positive with
-    p < 0.001; partially reproduced when the coefficient is positive with p < 0.05 but one of the two
-    stricter conditions fails.
+    predictability and dark-activity). Dark-active status is regressed on predictability with a random
+    animal intercept and maximum likelihood, shuffling predictability within animal. The Methods do not
+    say which units count as not predictable, in particular whether units below 0.1 spikes per ripple,
+    which were never tested, do. The code settles it with every V1 unit of the four sessions that has a
+    finite dark movement rate, a unit without a ripple-model result counting as not predictable
+    (paper_figures/_ripple_panels.py, compute_dark_activity_significance_fraction_permutation, population
+    "all_finite_dark_rate_cells_in_glm_sessions", missing_glm_policy "count_as_not_glm_positive"), which
+    decides the outcome. A comparison with only the units that entered the ripple model
+    (fig4d-ca1-predicts-v1) is a variant, reported beside it, since the ripple activity threshold may
+    itself favour dark-active units. Reproduced when the fraction is within tolerance and the coefficient
+    is positive with p < 0.001; partially reproduced when the coefficient is positive with p < 0.05 but
+    one of the two stricter conditions fails.
 - id: fig4e-dark-active-better-predicted
   statement: Among ripple-predictable V1 neurons, deviance explained is higher for dark-active than for
     dark-inactive cells.
