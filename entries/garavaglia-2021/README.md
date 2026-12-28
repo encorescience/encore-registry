@@ -26,9 +26,9 @@ which holds the 24-hour RR interval series of 147 healthy volunteers aged 1 mont
 | Above 12 years the power law of pNN50 differs slightly between males, 12 x^-1.4, and females, 1.7 x^-0.8 (as fractions) | Blocked: data missing |
 | The time-domain indices of the newly analysed series agree well with those of the earlier studies | Blocked: data missing |
 | The spectral exponent beta depends non-monotonically on age, falling from 1 month to a minimum at around one year and rising afterwards | Reproduced (on an assumption) |
-| The DFA exponent alpha1 (10 to 50 beats) depends non-monotonically on age, with a minimum at around one year | Reproduced (on an assumption) |
+| The DFA exponent alpha1 (10 to 50 beats) depends non-monotonically on age, with a minimum at around one year | Partially reproduced (on an assumption) |
 | The DFA exponent alpha2 (50 to 200 beats) depends non-monotonically on age, with a minimum at around one year | Reproduced |
-| Beta, alpha1 and alpha2 increase towards the oldest ages | Partially reproduced |
+| Beta, alpha1 and alpha2 increase towards the oldest ages | Partially reproduced (on an assumption) |
 | The values of the DFA exponent alpha0 (5 to 10 beats) are widely dispersed | Reproduced |
 | The low-frequency scale factors, beta and alpha2, do not depend on gender | Reproduced |
 | The values of beta and of the alpha exponents agree reasonably with those of reference 34 | Blocked: data missing |
@@ -41,13 +41,13 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The blocked claims pool or compare with values the paper extracted from earlier studies, which are not public as data.
-The notebook shows what the new series alone give for most of them.
+The notebook shows where they were looked for, and what the new series alone give for most of these claims.
 
 Checks made on the data: SHA-256 of every file, ages and sexes against the archive's description and the paper's Table 2,
 units and ranges, recording lengths, files against the table of people, and a search for recordings deposited twice. The
 problems found are in the attempt record, [`attempts/garavaglia-2021-01.yaml`](../../attempts/garavaglia-2021-01.yaml), with
 the reasons for each outcome.
 
-- `reproduce_garavaglia_2021.ipynb`: the analysis. It takes about two minutes, most of it reading the files.
+- `reproduce_garavaglia_2021.ipynb`: the analysis. It takes about three minutes, most of it reading the files.
 - `rrv.py`: loading the series and the two PhysioNet comparison databases, the time-domain indices, DFA, beta and the
   fits over people. Other notebooks on this dataset can import it.

@@ -9,9 +9,10 @@ Where each parameter comes from:
 - DFA: M4 (Procedure, steps 1 to 5); ranges 5 to 10, 10 to 50, 50 to 200; every integer s (O7, standard choice).
 - beta: M5 (Procedure, Eq 1 paragraph), 4096-point segments; frequency range by the three readings of O5; no
   taper, incomplete last segment dropped, every FFT bin with equal weight (O6).
-- gap rule for the comparison databases: ASSUMPTION. An interval between beats above 3 s is an artifact gap, from
-  Table 1 of the paper (criterion II, pauses < 3 s). The limits, at most 8% artifacts and none above 20 s, are the
-  archive's statement of the quality criteria (O9 a).
+- gap rule for the comparison databases: ASSUMPTION. An interval between beats above GAP_S = 3 s is an artifact gap.
+  The value is borrowed from Table 1 of the paper (nighttime pauses < 3 s), a clinical criterion for a normal record
+  and not a rule for artifacts; the notebook repeats the selection with 2 to 10 s. The limits, at most 8% artifacts
+  and none above 20 s, are the archive's statement of the quality criteria (O9 a).
 - minimum: the two readings of O8. The vertex of the two joined lines is searched on a grid of 400 points in
   log10(age) between the third lowest and the third highest distinct age, a standard choice (each side keeps at
   least two distinct ages beyond the vertex).
@@ -39,6 +40,7 @@ SUMS = {
 RANGES = {"alpha0": (5, 10), "alpha1": (10, 50), "alpha2": (50, 200)}
 SEGMENT = 4096
 CUT = 12.0
+GAP_S = 3.0
 BEATS = list("NLRBAaJSVrFejnE/fQ?")  # WFDB beat annotation codes
 
 
@@ -107,10 +109,14 @@ def _load_beats(job):
     beat = np.isin(np.array(ann.symbol), BEATS)
     rr = np.diff(np.asarray(ann.sample)[beat]) / header.fs * 1000
     rr = rr[rr > 0]
-    gap = rr > 3000
     return {"db": slug, "record": record, "comment": comment, "age": float(age.group()) if age else np.nan,
-            "sex": sex.group(1) if sex else np.nan, "hours": rr.sum() / 3.6e6, "gap_pct": 100 * rr[gap].sum() / rr.sum(),
-            "longest_s": rr.max() / 1000, "rr": rr[~gap]}
+            "sex": sex.group(1) if sex else np.nan, "hours": rr.sum() / 3.6e6, "rr_all": rr, **cut_gaps(rr)}
+
+
+def cut_gaps(rr, gap_s=GAP_S):
+    """The series without its gaps, the share of time in gaps and the longest interval."""
+    gap = rr > 1000 * gap_s
+    return {"gap_pct": 100 * rr[gap].sum() / rr.sum(), "longest_s": rr.max() / 1000, "rr": rr[~gap]}
 
 
 def load_comparison():
@@ -248,7 +254,10 @@ def ancova(age, y, sex, product=False, quadratic=False):
 
 
 def vertex_lines(age, y):
-    """O8 (a): two joined lines in log10(age) with a free vertex, by least squares over a grid of vertices."""
+    """O8 (a): two joined lines in log10(age) with a free vertex, by least squares over a grid of vertices.
+
+    p_before and p_after take the vertex as fixed, so they are somewhat too small. p_before_max and p_after_max are the
+    largest p of each slope over every vertex in the 95% range."""
     la, y = np.log10(np.asarray(age, float)), np.asarray(y, float)
     distinct = np.unique(la)
     grid = np.linspace(distinct[2], distinct[-3], 400)
@@ -256,7 +265,8 @@ def vertex_lines(age, y):
     v = grid[int(np.argmin(sse))]
     coef, p, best, df = ols([np.minimum(la - v, 0), np.maximum(la - v, 0)], y)
     ok = grid[np.array(sse) <= best * (1 + stats.f.ppf(0.95, 1, df - 1) / (df - 1))]
-    return {"vertex": 10**v, "lo": 10 ** ok.min(), "hi": 10 ** ok.max(), "before": coef[1], "p_before": p[1],
+    ps = np.array([ols([np.minimum(la - w, 0), np.maximum(la - w, 0)], y)[1][1:] for w in ok])
+    return {"p_before_max": ps[:, 0].max(), "p_after_max": ps[:, 1].max(), "vertex": 10**v, "lo": 10 ** ok.min(), "hi": 10 ** ok.max(), "before": coef[1], "p_before": p[1],
             "after": coef[2], "p_after": p[2], "SSE": best}
 
 
@@ -269,14 +279,11 @@ def quadratic(age, y):
 
 
 def minimum_grade(lines, quad):
-    """The criterion of the three minimum claims, for each reading of O8."""
-    inside = 0.5 <= lines["vertex"] <= 2
-    if lines["before"] < 0 < lines["after"]:
-        a = "reproduced" if inside and lines["p_before"] < 0.05 and lines["p_after"] < 0.05 else "partially_reproduced"
-    else:
-        a = "not_reproduced"
-    if quad["square"] > 0:
-        b = "reproduced" if quad["p_square"] < 0.05 and 0.5 <= quad["vertex"] <= 2 else "partially_reproduced"
-    else:
-        b = "not_reproduced"
-    return a, b
+    """The criterion of the three minimum claims, for each reading of O8. Partial allows one failure, not more."""
+    def grade(minimum, *conditions):
+        failed = sum(not c for c in conditions)
+        return "not_reproduced" if not minimum or failed > 1 else ("partially_reproduced" if failed else "reproduced")
+
+    return (grade(lines["before"] < 0 < lines["after"], lines["p_before"] < 0.05, lines["p_after"] < 0.05,
+                  0.5 <= lines["vertex"] <= 2),
+            grade(quad["square"] > 0, quad["p_square"] < 0.05, 0.5 <= quad["vertex"] <= 2))
