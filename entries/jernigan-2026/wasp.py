@@ -19,6 +19,8 @@ Where the parameters come from:
   as every window used is a whole number of 10 ms bins.
 """
 import functools
+import hashlib
+import io
 
 import h5py
 import numpy as np
@@ -191,7 +193,16 @@ def bh(p):
 # ---------------------------------------------------------------------------
 # Sessions and the link to the preprint per-unit tables (Data S1, media-1/-2)
 
-PAPER = "paper/10.1016-j.cell.2026.10.052"
+# The preprint's supplementary tables (doi:10.1101/2024.04.11.589095, version 1), read from PubMed
+# Central's public copy (PMC11042187), as bioRxiv refuses scripted downloads. They are not kept in
+# the repository, since the preprint's licence (CC BY-NC-ND) does not allow it; each is checked by hash.
+TABLES_URL = "https://pmc-oa-opendata.s3.amazonaws.com/PMC11042187.1/media-{n}.csv"
+TABLES_SHA256 = {
+    1: "34c174f21c2fb77631f2da6698ea4ea73d85eb1f0c27335b29a0a064222d931c",
+    2: "99532fc8ed46247736adcaae23c69923d54cccd7da6aec80ef6fec915564c5c2",
+    4: "3cc7738be61eab6fc1613564546cf8bd314d85274c79d151c7124c563c3c8856",
+    5: "2c22b7db0e8e04d1a2ce23f9e9c84a985b3c2b9605733e6536596247cb19f0bf",
+}
 
 # set 1 table columns by the category names used here
 SET1_TABLE = {
@@ -239,8 +250,23 @@ def sessions():
         return dict(ex.map(one, sorted(assets())))
 
 
+@functools.lru_cache(None)
+def _table_bytes(n):
+    r = requests.get(TABLES_URL.format(n=n), timeout=60)
+    r.raise_for_status()
+    found = hashlib.sha256(r.content).hexdigest()
+    if found != TABLES_SHA256[n]:
+        raise ValueError(f"media-{n}.csv has SHA-256 {found}, not {TABLES_SHA256[n]}")
+    return r.content
+
+
+def supplement(n):
+    """The preprint's supplementary table media-n, as deposited."""
+    return pd.read_csv(io.BytesIO(_table_bytes(n)))
+
+
 def read_table(n):
-    t = pd.read_csv(f"{PAPER}.supp-media-{n}.csv")
+    t = supplement(n)
     t["date"] = t.CellID.str.rsplit("_", n=1).str[0]
     t["unit"] = t.CellID.str.rsplit("_", n=1).str[1].astype(int)
     return t
