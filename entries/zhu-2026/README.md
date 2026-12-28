@@ -35,6 +35,10 @@ the slope on asymmetry within pen 1 would vanish.
 The paper and the criteria treat pairs of neurons as independent. The notebook repeats the pair tests with neurons as the unit:
 the pooled ownership slope and part of the shifts stay significant, and other shifts and the linear model's coefficient do not.
 
+Eight units share most of their spikes with another unit. Without them the comparisons keep their direction and significance, but
+five values leave their tolerance, and `fig3d-asymmetry-pen1`, `fig3d-pl-ncrf`, `fig5b-lc-inconsistent-sessions` and
+`glm-lc-asymmetry` would be partially reproduced.
+
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from
 the paper's method.
 
