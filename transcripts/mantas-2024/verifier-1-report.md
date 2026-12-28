@@ -1,47 +1,85 @@
-**A. Outcomes, one per claim (38 in the claims file)**
+# Verifier report, round 1: Mantas et al. 2024, DANDI:001828 v0.261203.1528
 
-The attempt record was not among my materials, so these counts come from the claims file and the notebook only.
+The claims file has 38 claims; the notebook tests 12 and blocks 26. My outcomes for the 12 tested are 5 reproduced, 6 partially reproduced and 1 not reproduced. I agree that all 26 blocked claims are blocked.
 
-| Claim | Outcome | Reason |
+## A. Outcomes
+
+### Tested claims
+
+| Claim | My outcome | Reason |
 |---|---|---|
-| fig1b-anxa1-downregulated-rnaseq | blocked (data_missing) | The claims file says the claim stays blocked without cMfn2KO data. Cell 21 reads only `GSE282753_counts_mitopark.txt.gz`. The MitoPark half holds: DESeq2 FDR 2.9e-5 and edgeR 7.5e-4, log2FC about −1 (cell 24). |
-| fig1c, fig1e, fig1h, fig1j, fig1m, figs1-6ohda-partial-th-loss, fig1p, figs1-vta-no-effect, fig2c, fig2f, fig2i, fig2n (12 claims) | blocked (data_missing) | I checked the archive's asset list. Its 1014 assets are 498 mp4 videos plus NWB files for open field, maze, reaching and evoked release only. There is no histology, imaging or qPCR. |
-| figs2-evoked-da-dcp-ccp | reproduced | Reading (a) holds under every z-score, baseline and window reading. dCP peak 1.21 vs cCP 0.61 (session z), p = 0.001 to 0.004, dCP above baseline in 10/10 sessions (cell 26). Reading (b) holds at 3 or 4 of 5 powers. |
-| fig3d-anxa1-ramp-to-touch | not_reproduced | The DAT part fails in all 8 readings (Sidak 1v2 ≥ 0.35). The Anxa1 part holds only under contact events, 1 s windows, session z (p = 0.048, Sidak 2v3 = 0.045) (cells 29–30). |
-| fig3e-dlight-dcp-ccp-reward | not_reproduced | The dLight-dCP part fails in every reading (ANOVA p ≥ 0.21). The cCP part holds in 5 of 8 readings (cell 34). |
-| fig3fg-auc-change-from-baseline | partially_reproduced | The criterion holds under baseline z-scoring: with 2 s windows under both Bonferroni families (×8 p = 0.047 and 0.040), and with 1 s windows under the ×4 family. It fails under session z in every reading (cell 36). The third window here is much stronger than the second (raw p 0.0002), the reverse of the legend. |
-| fig3i, fig3kl, fig3o | blocked (data_missing) | No nosepoke assets exist. The 20 "self-stimulation" files hold 4 dLight mice with trains at fixed 4 s intervals (cell 11), not the 25 ChRmine mice of Figure 3I. |
-| fig4b-speed-correlation-dcp | not_reproduced | Anxa1: mean r 0.066, 9/10 positive, paired t p = 0.080 / 0.071 and Wilcoxon p = 0.065 against the shuffles. dLight-dCP passes (p = 0.010 / 0.008) (cell 38). The criterion needs both groups. |
-| fig4b-speed-correlation-ccp-negative | reproduced | Mean r −0.158, 0/7 recordings positive, t-test p = 0.0005 and Wilcoxon p = 0.0156 (= 2/128, as the claims file predicts) (cell 40). |
-| fig4c-vame-motifs | blocked (data_missing) | The dandiset's `VAME_42` labelling has 42 labels (0–41) and is not the paper's 37-motif labelling. Motif 42, named by the paper, does not exist, and motif 28 (stationary, said to rise in MP-middle) has 0% of frames in the Figure 5 mice (cell 42). |
-| fig4e, fig4f, fig4h, fig5g, fig5i | blocked (data_missing) | Each depends on fig4c, and the header says only the paper's labels give an outcome. For information, on the dandiset labels: fig4f is within tolerance in 1 of 4 readings, with R = −0.5713 against a bound of −0.572; fig4h's best R is 0.683, outside 0.83 ± 0.083; fig5g holds under standardized scaling; fig5i fails (\|R\| 0.64, and PC2 p = 0.041). |
-| fig5h, fig5j-tetx-five-motifs, fig5j-shared-and-stage-motifs, fig5m | blocked (data_missing) | There are no motif categories, and the motif numbers are not the paper's (same evidence as fig4c). |
-| fig5c-tetx-locomotion | reproduced | Linear speed −28.5% (p = 0.0036) and angular speed −35.5% (p ≈ 1e-7), n = 18/14 as in the legend (cell 50). Immobility has no value in the data, so under the header it is not judged; that part is untested. |
-| fig5e-early-models-locomotion | reproduced | TeTx is closer to the early models than to MP-middle on both available measures: linear 1.0 vs 38.2 points, angular 16.1 vs 25.5 (cell 52). Immobility is unavailable. The acceleration spread (p95 11.3) is also closer to the early models (14.1–14.2) than to MP-middle (7.3). |
-| fig6c-maze-locomotion | not_reproduced | No speed reading meets the criterion. The only reading with TeTx slower and a group p < 0.05 (tail base, confidence 0.9: p = 0.035) has day-4 Sidak p = 0.19. n is 17 + 10 against the legend's 18 + 10 (cell 60). |
-| fig6d-maze-preference-learning, fig6d-maze-efficiency | blocked (data_missing) | The maze files hold pose only, plus external videos (asset metadata checked): no end-zone entries, rewards or arena geometry. Efficiency cannot be tested at all. Preference could at most be approximated from pose and video, which the criterion does not provide for. |
-| fig6j-reaching-accuracy | not_reproduced | The main run (mice recorded before the preprint) holds in 0 of 8 readings. The Arch day-4 Sidak test fails (p 0.04 to 0.34), though controls improve and TeTx is lower on day 4. The all-mice variant holds in 4 of 8, but the claims file excludes mice recorded after the preprint from the main run (cell 63). |
+| figs2-evoked-da-dcp-ccp | reproduced | Reading (a) gives dCP 1.38 z against cCP 0.71 z, p ≤ 0.0021 under every window (cell 19). Reading (b) holds at 4 of 5 powers and fails at 2 mW (p about 0.16). There are only two mice per site, but each dCP mouse exceeds each cCP mouse at every power. |
+| fig3d-anxa1-ramp-to-touch | not_reproduced | No reading of 8 meets the criterion, and none meets even the Anxa1 half (cell 23). The DAT ANOVA never reaches p < 0.05. The mean traces do peak at the touch, and the second window exceeds the third in 8 of 8 readings, so the direction agrees. |
+| fig3e-dlight-dcp-ccp-reward | partially_reproduced | The cCP half is met at 1 s with `correct` touches, under both z-scores. The dCP half fails in all 8 readings (ANOVA p 0.27 to 0.65). |
+| fig3fg-auc-change-from-baseline | partially_reproduced | One reading of 8 meets the criterion: 1 s, `correct`, pre-event z, corrected p = 0.0499 over four tests. With the session z the same test gives 0.0602. The claims header says z-score readings are judged under both. Read literally, "under a window reading" would give reproduced, by 0.0001. |
+| fig4b-speed-correlation-dcp | partially_reproduced | Anxa1 has mean r = +0.041, positive in 9 of 10 recordings, but the t-test against the shuffle gives p 0.08 to 0.37 in every draw. dLight-dCP passes with the permutation shuffle (p 0.019 to 0.029). |
+| fig4b-speed-correlation-ccp-negative | reproduced | r is negative in 7 of 7 recordings, mean −0.116. All t-tests give p ≤ 0.025, and Wilcoxon p = 0.0156 matches the paper. |
+| fig5c-tetx-locomotion | reproduced | Linear speed falls 28.5% (p = 0.0036) and angular speed 35.5% (p < 0.0001). Immobility is higher at all four thresholds. |
+| fig5e-early-models-locomotion | reproduced | Linear speed, angular speed and immobility are all closer to an early model than to MP-middle, with or without the slowest 6-OHDA mouse. The acceleration density agrees (0.054 to 0.057 against 0.174). |
+| fig6c-maze-locomotion | partially_reproduced | Tail base: the group effect holds, F(1,26) = 6.45, p = 0.0174 (paper 6.198, 0.0195). The Sidak difference falls on day 1 (p = 0.0451), not day 4 (p = 0.0817). The six-point reading shows no group effect. |
+| fig6d-maze-preference-learning | partially_reproduced | In all 6 variants controls improve, TeTx mice do not, and the groups differ on day 4. The interaction fails in all 6 (p 0.09 to 0.16; paper 0.0166). See problem 1. |
+| fig6d-maze-efficiency | reproduced (fragile) | Reading (b) with body point and 90 px meets every part, interaction p = 0.0352. Over the 12 variants the interaction p runs from 0.030 to 0.081, and 5 pass. See problems 1 and 2. |
+| fig6j-reaching-accuracy | partially_reproduced | No main reading of 8 meets all parts; the best meets 4 of 5. The TeTx deficit holds. Arch against controls on day 4 fails in 7 of 8 readings, with Arch n of 4 or 5. The variant with mice recorded after the preprint meets all parts at 0.2 cm. |
 
-That gives 4 reproduced, 1 partially_reproduced, 5 not_reproduced and 28 blocked.
+### Blocked claims
 
-**B. Problems**
+| Claims | My outcome | Reason |
+|---|---|---|
+| fig1b-anxa1-downregulated-rnaseq | blocked, data_missing | GEO GSE282753 holds only the MitoPark counts and RPKM files, and its overall design describes MitoPark only. The MitoPark half agrees with the paper: log2FC −1.02, FDR 3e-5 (DESeq2) and 1.1e-4 (edgeR). The notebook's reason "other" should be data_missing. |
+| fig1c, fig1e, fig1h, fig1j, fig1m, figs1-6ohda, fig1p, figs1-vta, fig2c, fig2f, fig2i, fig2n | blocked, data_missing | The archive lists 525 NWB files and 505 videos. There are no images, cell counts or qPCR data. |
+| fig3i, fig3kl, fig3o | blocked, data_missing | The dandiset description names five protocols, and none is ChRmine self-stimulation or FR/PR nosepoking. The 20 optogenetic files are the evoked-release experiment. |
+| fig4c, fig4e, fig4f, fig4h, fig5g, fig5h, fig5i, fig5j-tetx, fig5j-shared, fig5m | blocked, data_missing | The description says the VAME model used 42 clusters and that the merge to 37 motifs "is not part of the dataset". Labels run 0 to 41, so motif 42 is absent. The claims file does not accept other labels. No part is testable under the criteria. |
 
-1. [affects a conclusion] **Motif labels used inconsistently** (cells 41–58). The notebook says the dandiset's motif numbers are not the paper's and blocks fig5j and fig5m for that reason. It still treats fig4c, 4e, 4f, 4h, 5g and 5i as tested on the same `VAME_42` labelling. The header rules this out ("a new VAME fit is not a basis for an outcome"), and the Methods describe 100 states reduced to 37 motifs, not 42.
-2. [affects a conclusion] **Start times of kinematics and motifs never checked** (`frame_aligned`, `z_on_frames`). `kin_t0` and `motif_t0` are loaded but never used or printed. The alignment assumes kinematics and motif labels start at t = 0, yet they have 30 frames fewer than the pose (the VAME window). An offset of 0.5 to 1 s would shift every 0–1 s motif-onset AUC (fig4e, 4f, 4h) and, slightly, the fig4b correlations.
-3. [affects a conclusion] **Notebook picks its own main reading for fig3fg** (cell 35 markdown). It calls the session z-score "the main reading". The claims file names both z-scorings and does not rank them, and the claim holds only under the baseline one.
-4. [does not affect a conclusion] **Conflicting genotype for mouse 687662** (cell 19, `fp_reach_group`). It is anxa1-flp in the open field (Anxa1 group, fig4b) and Dat_cre in the water-drop session (DAT group, fig3d). This is unresolved. The DAT part of fig3d fails by a wide margin either way, and Anxa1 in fig4b would only get weaker without it.
-5. [does not affect a conclusion] **Arch day-1 laser label departs from the Methods** (cell 62). All 17 Arch `test1` files say the laser was "activated immediately after the mouse's first reach attempt", whereas the Methods say it was off on day 1. The claims file asks for this departure to be reported; it is printed but not stated as one.
-6. [does not affect a conclusion] **Maze speed is unsmoothed** (`maze_speed`, cell 60). Raw mean-of-six-points speeds are 3 to 4 times the tail-base speeds, and the day-4 mean6 values jump. The same pixel scale across days ("one camera") is assumed, not checked. All readings fail, but the not_reproduced rests on noisy measures.
-7. [does not affect a conclusion] **Sidak post hoc tests use separate t-tests** (cells 60 and 63) rather than Prism's pooled error term. The notebook states this.
-8. [does not affect a conclusion] **`edger_exact` is not edgeR's default pipeline.** It uses GLM common and tagwise dispersions with `exactTest`, not the classic or `estimateDisp` route. fig1b is blocked anyway.
-9. [does not affect a conclusion] **Preferred limb uses all sessions** (`accuracy`, `pref="mouse"`). It is taken from every phase of a mouse, including test8 and events without a distance.
-10. [does not affect a conclusion] **Recording sets cannot match the legends.** For example, Anxa1 open field has 8 mice and 10 recordings against the legend's 9 and 9; the water-drop groups have 15/8/21/15 recordings against 10/4/13/11. The notebook uses all recordings, as the criterion says, and reports the counts.
-11. [does not affect a conclusion] **The 2 s pre-train baseline in figs2** (cell 26) covers 2 to 4 s after the previous train's onset, so the decaying response may raise it.
+## B. Problems
 
-**C. What I could not check, and the output that would have let me**
+1. **[affects a conclusion]** `maze_counts`, cells 47 and 49. The rebuilt rewarded transitions are less than half of the paper's.
+   - Figure S6A, which the author read, shows control medians of roughly 8 on day 1 and 14 on day 4, with one mouse near 38 (my reading of the axis). The notebook's control means are 3.1 and 6.6.
+   - Session length does not explain it: distance over speed gives about 10 min.
+   - Cell 47 quotes S6A's F and p values but not this mismatch, so the paper's transition definition or zones differ from the rebuilt ones. A longer path or both directions counted are possibilities.
+   - The failed interaction in fig6d-preference and the borderline one in fig6d-efficiency may come from the reconstruction. They should not be put down to the data without that caveat.
 
-- The values of `kin_t0`, `motif_t0` and `z_t0` per file. A printed table of these, plus a check of motif-onset AUCs shifted by ±15 and ±30 frames, would settle problem 2.
-- Whether GEO GSE282753 really lacks cMfn2KO counts. A printed list of the GEO supplementary files would show it.
-- Whether any NWB file holds nosepoke tables, or end-zone and reward data for the maze. My check covered the asset list and asset metadata only. A printed list of the `intervals/`, `processing/` and `acquisition/` groups per file kind would show it.
-- Whether a `correct` event's time is the drop-touch frame. A printed sample of event frames against the video would show it.
-- The maze pixel scale per day. A printed pose x/y range for each day would show it.
+2. **[affects a conclusion]** Cell 49. Distance uses the `Body` point only. The claims header gives the tail base or the mean of six points, and the paper's six tracked points do not include a body point. Efficiency sits at p = 0.0508 (a) and 0.0352 (b), so this choice could change the outcome.
+
+3. **[affects a conclusion]** `touch_auc`, `norm="pre"`. The 6 to 4 s baseline is the author's own choice. It is stated, but no other baseline is run. The only reading that meets fig3fg depends on it, at p = 0.0499.
+
+4. **[affects a conclusion]** Cells 6 and 14. Clock alignment between photometry and video is checked only as a group average.
+   - Video and photometry lengths differ by up to 5% in sessions called fine, and by up to 5.7 times in others.
+   - Drift within a session is never tested. A drift of a second would flatten the 1 s windows of Figure 3 and the small r values of Figure 4B (about 0.04).
+   - The sharp dLight-cCP peak argues against a gross error in that group only.
+
+5. **[affects a conclusion]** Module docstring. It says the 0.9 confidence cut, the 3-frame smoothing and the 1500 px/s cap "do not change a result". No output supports this, and fig6c turns on Sidak p values of 0.045 and 0.082.
+
+6. **[affects a conclusion]** Cell 52. The criterion asks for each single exclusion as a variant, but it is run for one reading of 8. In that reading, leaving out Arch mouse 828027 meets all 5 parts. That mouse has 9 reaches on day 1, and it was also recorded for dLight on the three days before its first test session. The conclusion should say that the Arch half turns on one mouse.
+
+7. **[does not affect a conclusion]** Cell 45. The mean of six points gives day 4 speeds of 98 and 125 px/s, against 61 and 47 for the tail base. This looks like paw-tracking noise, but it is not examined.
+
+8. **[does not affect a conclusion]** Cell 16. All 17 `test1` Arch sessions are labelled as laser on after the first reach, while the paper has the laser off on day 1. The notebook reports this. It weakens the Arch day 1 baseline and belongs in the conclusion.
+
+9. **[does not affect a conclusion]** Cell 19. Peak minus mean baseline is positive even for noise, so "above baseline in 10 of 10" is a weak test. Responses of about 1.4 z over 144 or more trains make it safe here. Sessions from two mice per site are not independent.
+
+10. **[does not affect a conclusion]** Cell 38. The deposited labels are called "a different fit". The dandiset describes them as the 42-cluster model before a merging step. Both explain the block, but the archive's statement should be quoted.
+
+11. **[does not affect a conclusion]** Cell 54. The library-as-sample variant that the criterion mentions is not shown.
+
+12. **[does not affect a conclusion]** Claims file, reported and not corrected.
+    - It says the supplement was not in the text read, but the supplied paper text includes the legends of S1 to S6.
+    - fig5i expects no PC4 correlation, while Figure S5H prints R = 0.347, p < 0.05. The paper contradicts itself, and the criterion inherits that.
+    - The S1I legend reports significant side-by-subtype effects (p = 0.0002) that seem to concern the VTA, which bears on figs1-vta-no-effect.
+    - Figures S2L and S2O give the powers (0.2 to 2 mW) and four animals that figs2 lists as open.
+
+**Checks that passed**
+- `mixed_anova` matches independent F tests for interaction, group and day.
+- `rm_anova` matches statsmodels on F.
+- `touch_auc` and `maze_counts` return the expected values on synthetic input.
+- Speed and angular units are handled correctly, and group sizes match the legends except where the notebook says so.
+- No analysis involves training and test data or a stated chance level.
+
+## C. What I could not check
+
+1. **Why the maze counts are low.** Needed: per-mouse rewarded and error counts beside S6A, with other definitions (both directions, any arrival at the left end, zones further down the corridor).
+2. **Efficiency with the listed speed points.** Needed: cell 49 repeated with tail-base and six-point distance.
+3. **Clock drift.** Needed: per-session lag of the dLight or GCaMP response for early and late touches, and per-session speed lag in the open field.
+4. **Sensitivity of fig3fg.** Needed: the same table with two or three other pre-event baselines.
+5. **Effect of recording selection in Figures 3 and 4B.** The files hold 16, 7, 21 and 15 water recordings against 10, 4, 13 and 11 in the legends, and nothing marks which were used. Needed: outcomes over random subsets of the legend's size.
+6. **Which reaching mice the paper used.** Figure S6C plots the left-paw fraction for 8, 4 and 6 mice on both days. Needed: the same fraction per mouse, to match mice and the preferred limb. The files hold 5 pre-preprint Arch mice, not 6.
+7. **Figure 3D window edges and the main-figure panels.** They were not in my materials. The Zenodo record also still returns 404.
