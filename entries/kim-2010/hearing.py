@@ -16,7 +16,7 @@ Where the parameters come from:
 - Slope comparison: readings (a) interaction in one model and (b) two fits with their own standard
   errors, compared with the normal distribution (criterion of fig3-men-faster-high-frequencies).
   The criterion gives no reference distribution for (b); the normal one is a standard choice, and with
-  910 men it cannot be told from Student's t.
+  876 men it cannot be told from Student's t.
 - Significance: two-sided, uncorrected (opening comment of the claims file).
 - Asymmetric hearing: more than 15 dB between the ears at 0.5, 1 or 2 kHz (Subjects, paragraph 2).
 - Checks of the ANCOVA (`sex_effect_checks`): HC3 standard errors, a standard choice that allows the residual
