@@ -1,57 +1,42 @@
-The author steps for garud-2026 are done. The entry is locked, `python tools/entry.py all` passes (0 errors, notebook runs in 246 s), and the handover package is built in `executed/garud-2026/handover/`. I did not verify my own work, commit or push.
+The entry for garud-2026 is written, locked, checked (0 errors) and run from a clean environment. The notebook took 10.2 min at 0.53 GB peak memory. The handover package is in `executed/garud-2026/handover/`, and the record is `attempts/garud-2026-02.yaml`. I did not verify my own work, and I did not commit anything.
 
 **1. Outcomes**
 
-| Claim | Data | Outcome |
-|---|---|---|
-| floeder-subjects-sessions | DANDI:001552 | reproduced (18 mice, 16 to 24 sessions each) |
-| fig4a-lick-short-above-long | DANDI:001552 | reproduced (2.39 vs 1.60 Hz, t(17) = 4.15, p = 0.00067) |
-| fig4b-long-iti-dip-below-baseline | DANDI:001552 | partially reproduced: the long-ITI dip holds under all 8 readings, but the short-ITI trace is below zero before the next cue |
-| fig4d-dip-deepens-with-training | DANDI:001552 | partially reproduced: slope negative under 16/16 readings, p < 0.05 under 10; within-mouse r −0.283 at p = 0.0043; no reading gives both the paper's r and p < 0.001 |
-| fig4c-lick-rate-rises-with-training | DANDI:001552 | reproduced (r 0.648, p 1.2e-05) |
-| krausz-included-observations | Mendeley (elsewhere) | reproduced (264,042 rows exactly) |
-| fig2a, 2b, 2c, 2d, 2e | Mendeley | reproduced |
-| fig2f-coupling-grows-near-goal | Mendeley | reproduced (r = −0.494, df 18, p = 0.027) |
-| fig2gh-stationary-dip | Mendeley | reproduced, resting on an assumption (t = −4.274) |
-| fig3-recovered-value-increases | Mendeley | partially reproduced, resting on an assumption (7 of 10 rats) |
-| fig3cd-gaussian-shape-wins | Mendeley | partially reproduced (Gaussian wins in 9 rats; mean R² is not above 0.8 for all four shapes) |
-| fig5bc-gaussian-ct-td-best | Mendeley | reproduced (best summed, wins in 8 of 10) |
-| fig5d-tonic-term-and-gaussian-contribute | Mendeley | reproduced (ΔBIC 1170 and 696) |
-| figs2-no-velocity-coupling-without-goal | Brown et al. | blocked: methods_underspecified (the supplement is not available) |
+| Claim | Outcome |
+|---|---|
+| floeder-subjects-sessions | Reproduced: 18 mice; 16 to 24 sessions each (22 to 24 in the dLight-ramp2 mice once two duplicate files are counted once); both conditions in every mouse |
+| fig4a-lick-short-above-long | Reproduced: 2.39 vs 1.60 licks/s, higher in 16 of 18 mice, p = 0.00067 |
+| fig4b-long-iti-dip-below-baseline | Partially reproduced: the long-ITI dip is below zero under all 8 readings (p < 1e-8). The short-ITI last bin is also below zero, so the short-ITI part fails |
+| fig4d-dip-deepens-with-training | Not reproduced, resting on an assumption: under the adopted reading p = 0.64 (r within subject -0.28). 8 of 16 readings give p < 0.05 (which would be partial); none gives p < 0.001 |
+| fig4c-lick-rate-rises-with-training | Reproduced: p = 1.2e-5, r = 0.65 |
+| 12 claims on the Krausz et al. data (Figures 2, 3, 5) | Blocked, `not_runnable`: Mendeley lists hexLevelDf, but its download link sends scripts a Cloudflare challenge (HTTP 403). I did not try to get around it; the notebook prints the refused download |
+| figs2-no-velocity-coupling-without-goal | Blocked, `methods_underspecified`: its method is in the supplement, which was not supplied |
 
-**2. Dataset, assumptions and questions**
-
-I pinned version 0.250828.1728 because the paper cites it. Version 0.250903.1802 holds identical assets.
-
-What I found in the dandiset:
-- **Duplicates (critical):** two recordings are deposited twice, `ramp2-F2` Day3/Day4 and `ramp2-F4` Day5/Day6. I counted each once.
-- **Clocks (critical):** the photometry and the event log run on different clocks, and the files do not say so. The photometry starts 3.6 to 251 s before the event log's zero. The only link is the undescribed TTL2 channel, which steps at each cue; I aligned every session by fitting TTL2 edges to cue times.
-- **Wrong rate (minor):** 64 of the 144 JF-FP series state 120481.9 Hz; the TTL2 fit gives about 120.3 to 120.5 Hz.
-- **Photometry-only mice (major):** 9 JF-VR-FP mice (144 files) have photometry only, with no events or description.
-- **Session order (no problem with the data):** sessions are in blocks, not "alternating across days" as the paper says.
-
-Assumptions:
-- **fig2gh:** "non-approach" observations are read as all rows off the ports. This reading gives the paper's t exactly; the other row sets do not.
-- **fig3:** no minimum observation count per position. A minimum of 5 gives 6 of 10 rats.
-
-Questions for the paper's authors are recorded as three `methods_unavailable` findings:
-- the Figure 4 ΔF/F correction, ITI reference, observation rule, session numbering and how r is computed;
-- which rows make up "non-approach" in Figure 2G-H, and the details of the value recovery and its four profile shapes;
-- the supplement and the OSF code, which are not available (the OSF API returns 401).
-
-I asked no reader questions.
+**2. Dataset, assumptions, questions**
+- **Version:** I pinned 0.250828.1728, the version the paper cites. Version 0.250903.1802 has identical files.
+- **Groups:** there are 27 mice. 9 FP and 9 dLight-ramp2 mice have events; the 9 VR-FP mice have photometry only and are not usable here.
+- **Findings, critical:**
+  - Photometry and events run on different clocks. The offset is 3.6 to 251 s and the rates differ by up to 0.16%. Only the TTL channels relate them, and the files do not say what those channels are. I aligned each session by fitting the ttl2 pulses to the cue events (residual about 2 ms).
+  - Two recordings are each deposited twice: ramp2-F2 Day3 = Day4, and ramp2-F4 Day5 = Day6. After the copy, F4's day labels are off by one up to Day9.
+- **Findings, minor:**
+  - The FP photometry time base is 1000 times too fast in 64 files.
+  - ramp2-F4 Day20 and Day22 share one start time.
+  - One event code (2621440) is not in the files' code list.
+  - The VR-FP files hold no task information.
+- **Findings about the paper:**
+  - Its ITI values (8 and 55 s in the Results, 15 and 45 s in the Methods) each mix two definitions: cue to next cue, and reward to next cue.
+  - The Methods say conditions "alternate across days", but they come in blocks of 8 sessions.
+  - The paper's code at osf.io/g3e2d is not public (the OSF API returns 401).
+- **Assumption (fig4d):** a trial's ITI runs from reward to the next cue, and an "observation" in the rule that drops bins with fewer than 20 is a trial. The reason is that the paper's trace is locked to reward, and the task software's own ITI starts after the trial ends, not at the cue. This is recorded as a question for the paper's authors (`methods_unavailable`).
+- **Questions to a reader:** none.
 
 **3. Protocol points**
-1. Many claims here are `data: elsewhere`, on outside data that are not deposited by this paper's authors and need no link to the dandiset. The protocol's link-claim rules do not cover this case. I tested them on the pinned Mendeley DOI and listed it under `inputs`, with no link claim.
-2. Some criteria leave the readings for a partial outcome unclear (fig4d: "under one reading" is stated for reproduced but not for partial). I applied "any reading".
-3. The protocol is silent on whether a duplicate deposit should be dropped before session numbering. I dropped the later copy and numbered sessions without it.
-4. The "Develop on a subset" timing rule fit poorly here because the whole run takes 4 minutes. I timed 3 sessions (about 1 s each) and then ran everything.
-5. When a finding mixes the reusing paper's description with the data ("alternating" sessions), the protocol's `about: data` rule felt forced. I recorded it as about the data with severity none.
+1. Outside data that are public but refuse scripted downloads have no matching block reason. I used `not_runnable` and showed the refused download in the notebook.
+2. Two rules conflict: criteria that say "under one reading" and step 1.6's "adopt the best-supported reading". For fig4d, the readings carried over from fig4b are method details, so I adopted the best-supported one. I applied "under one reading" only to the session-numbering and r readings.
+3. A finding about the paper (condition blocks) needed a cell tag of its own. The `sanity` tag is used on several cells, so I added the tag `condition-blocks`.
 
 **4. Runtime and failures**
-
-The work ran from 09:30 to 10:41 UTC. The notebook takes about 4 minutes and peaks around 0.4 GB of memory. Nothing failed in the final run. During development:
-- Mendeley and the DANDI S3 redirect rejected `urllib` requests (403), so I switched to `requests`.
-- One notebook build had a string-escape bug, which I fixed.
-
-`git status` also shows untracked dotfiles in the repository root (`.bashrc`, `.profile`, `.idea`, `.mcp.json`, `scripts`, and others). They look like they come from the environment, not from my work. I did not touch them, but the workflow's commit should leave them out.
+- The session ran from 10:55 to about 12:04 UTC.
+- Nothing failed in the final run. During development the alignment failed in 6 sessions (the clock drift) and the mixed-model fits had convergence warnings; both were fixed before the final run.
+- An empty `.claude/` directory, probably created by the harness, remains in `entries/garud-2026/`. I left it.
+- I came across no earlier attempt's results.

@@ -1,24 +1,28 @@
-I've finished the round-2 revision. No recorded outcome changed, as round 2 requires. I proposed blocked for two claims; a third verification round will decide those. `python tools/entry.py all entries/gable-2026` passes with 0 errors, the notebook ran in about 4.6 minutes, and every conclusion now matches the new run.
+I've worked through every point of the round-2 report. No outcome changed and nothing is proposed for a third round. The verifier agreed with all 34 outcomes and with both critical findings. The final re-run passed (`0 error(s)`, notebook 246 s), and the record's check passes too. Nothing is committed.
 
-**Outcomes**
-- **figs4-high-couplers-correlated:** stays partially reproduced, which is the outcome the round-1 revision gave. The verifier disagreed and would give not reproduced. I replaced the reading it found unreasonable (keeping both stored rows of a duplicated unit) with one that counts each such unit once. Under that reading 7 of 8 readings give not reproduced; the other reading, `bab`, gives partially reproduced. `baa` and `bab` differ only in which trials enter, which the paper leaves open. The claims file takes the outcome all readings give, and that rule already blocks the middle claim, so I proposed blocked (`methods_underspecified`).
-- **figs4-lowest-couplers-correlated:** stays partially reproduced, now resting on 15 of 16 readings as the verifier asked. Counting units once leaves one reading, `bba`, reproduced at 0.0548, just inside the 0.054 tolerance edge. It differs from the adopted reading only in the firing-rate measure, which the paper leaves open. By the same rule I proposed blocked, although the verifier agreed with partially reproduced. The effect is positive and significant under all 16 readings; only its size is in question.
-- **figs4-session-selection** (not reproduced) and **figs4-middle-couplers-not-correlated** (blocked) keep their outcomes. The selection's measured values are now under the adopted reading: 9 mice, 16 sessions, 501 and 5,060 pairs.
+**Outcomes.** All unchanged: session selection not reproduced; lowest couplers reproduced; high couplers not reproduced; middle couplers reproduced; the 30 imaging claims blocked as `data_missing`. The three pair claims still rest on the adopted reading (Da O1b O2b O3a Ga Pa), marked as an assumption. The new checks gave no reason to propose a change.
 
-**Added or corrected**
-- **Adopted reading:** now `baa`, with units stored twice counted once and only units above 0.5 Hz. I updated the notebook text, README, outcome notes and the question to the authors to match.
-- **New outputs:**
-  - NaN event counts by event type, which needed a small change to `alm_coupling.py`.
-  - A list of the sessions where photostimulation onsets and laser power disagree.
-  - The three KJ18 sessions with optogenetics metadata but no laser trace.
-  - The outcome under each of the four readings with units counted once.
-  - How far `baa` and `baa-r` are from the values the paper's code printed.
-- **Sentences the verifier quoted:** all fixed (cells 6, 13 and 36, and findings 1, 8 and 11). Finding 1 no longer claims that the duplicate pairs change bin 5. Its new text says keeping every row changes the high-coupler outcome under most readings, which cell 29 shows.
-- **Notes:** the high-coupler notes now say what the verifier pointed out. With every row kept, bins 5 and 7 sit nearer the code's printed values, so the paper may also have kept the duplicates; the code does not show it.
-- **An error the new output exposed:** finding 5 said 558 timestamps were NaN. Only 140 photostimulation onsets are NaN. The other 418 events (126 sample, 121 delay, 130 GO, 41 photostimulation) have timestamps that fall outside every trial. Finding 5 now says this.
-- **Record of round 1:** Problem 5 now includes the roughly 5% rejection rate with session offsets and the bias toward large sessions (0.046 against 0.039). Problem 2 is now described as raised to test the duplicated rows, not as advice to adopt them.
-- **Record of round 2:** added under `verifications` with all 34 claim results and the review of finding 1. The verifier agreed it is critical, and it stays critical with the unshown bin-5 clause removed.
+**Outputs added** (a new section, "Checks asked for in round 2"):
+- **Without session 210862_20130626**, the one session where spikes and trial events could not be shown to share a clock: every outcome stays the same. Bin 1 gives 0.0577 (Holm p 0.0007); bins 5 to 7 give 0.0019 (p 1.0), 0.0239 and 0.0499; the middle bins have p 0.36 or more.
+- **The duplicate units, with the sessions held fixed:**
+  - In the adopted reading's 14 sessions, putting the duplicates back raises the top-bin difference from 0.0483 to 0.1209.
+  - In the 17 sessions selected with the duplicates, counting each unit once lowers it from 0.1297 to 0.0685.
+  - So of the round-1 gap (0.0483 against 0.1297), 0.0612 comes from the duplicates and 0.0202 from the change of sessions.
+  - Those 17 sessions with each unit once give partially reproduced for the high couplers. It is recorded as a check, not a reading, because it selects sessions with the duplicates but counts each unit once.
+- **Printed directly:** session 218453_20131014 has 18 units above 0.5 Hz as deposited and 16 with each unit once. Bin 1's Holm p over the 32 P a readings is 0.0007, except Da O1a O2b O3b Ga Pa at 0.0020.
 
-**Not done**
-- The verifier reported no place where the claims file misreads the paper, so I added no question to `questions/gable-2026.yaml`.
-- Nothing is committed or pushed; the workflow does that.
+To support the fixed-session runs, `reading_result` in `alm_coupling.py` now accepts a given selection of sessions and units.
+
+**Corrections:**
+- The lowest-coupler conclusion and its notes no longer say Holm p is 0.0007 in every P a reading.
+- The summary sentence on keeping the duplicates now says "in the adopted reading" and gives the counts over all 32 such readings. It also says the clock was not shown to be shared in 210862_20130626.
+- Finding 1's statement, the README and the high-coupler conclusion now use the fixed-session numbers in place of the confounded 0.130 against 0.048.
+- The README's runtime is now about 4 minutes, and `entry.yaml` has `runtime_minutes: 5`.
+
+**Record.** Round 2 is under `verifications`, with all 34 claims and both critical findings (1 and 9, both agreed and kept at `critical`). The findings keep their order.
+
+**Not done, and why:**
+- **The verifier's point that the readings disagree.** It says the claims file's rule is not met and it could not check author step 1.6. Step 1.6 allows adopting the best-supported reading as an assumption, shown under every reading, which the record does. The response says so.
+- **The P a assumption** (treating sessions with no photostimulation record as having none). Nothing in the dataset can identify such trials, so no check is possible here. The question already goes to the paper's authors.
+- **`versions` or `fixed_in` on the critical findings.** 0.220126.1905 is the only published version of DANDI:000010.
+- **New reader questions.** The verifier reported no new misreading of the claims file, so none were added.

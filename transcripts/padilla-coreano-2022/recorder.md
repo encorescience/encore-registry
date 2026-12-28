@@ -1,227 +1,64 @@
-# 001749 · recorder · run 41731501950
+# padilla-coreano-2022 · recorder · run 48803046748
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls claims/001749 transcripts/001749; python tools/readme_row.py 001749; cat attempts/001749-padilla-coreano-2022-01.yaml
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/padilla-coreano-2022/; python tools/readme_row.py padilla-coreano-2022; ls docs/pilot-notes | grep padilla; ls summaries | head
 ```
 
 ```
-<persisted-output>
-Output too large (95.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/fc0ac214-090c-41b8-a8ca-71f3e9c2e49d/tool-results/bsnpu1dft.txt
-
-Preview (first 2KB):
-docs/pilot-notes/001785-fujimoto-2026-01.md
-docs/pilot-notes/001752-liu-2026-01.md
-docs/pilot-notes/001751-liu-2026-01.md
-docs/pilot-notes/001750-liu-2026-01.md
-docs/pilot-notes/001773-fujimoto-2026-01.md
-claims/001749:
-10.1038-s41586-022-04507-5.yaml
-
-transcripts/001749:
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+attempt-01
 author-report.md
 author-revise-1-report.md
 author-revise-1.md
-[... 51 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/001749-padilla-coreano-2022-01.yaml"
-}
-```
-
-```
-1	schema_version: 2
-2	id: 001749-padilla-coreano-2022-01
-3	dataset:
-4	  archive: dandi
-5	  id: 001749
-6	  version: 0.260311.1727
-7	  doi: 10.48324/dandi.001749/0.260311.1727
-8	paper: doi:10.1038/s41586-022-04507-5
-9	date: '2026-11-03'
-10	entry: 001749-padilla-coreano-2022
-11	provenance:
-12	  kind: agent
-13	  accountable:
-14	    name: CatalystNeuro
-15	  agent:
-16	    harness: Claude Code
-17	    model: claude-opus-5-5
-18	    protocol: pilot-13
-19	  runner:
-20	    platform: GitHub Actions
-[... 809 more lines not kept]
+author-revise-2-report.md
+author-revise-2.md
+author.md
+reconcile-report.md
+reconcile.md
+verifier-1-report.md
+verifier-1.md
+verifier-2-report.md
+verifier-2.md
+| [001749](https://dandiarchive.org/dandiset/001749) | [Padilla coreano et al. 2022](https://doi.org/10.1038/s41586-022-04507-5) | 3 | 1 | 1 | 41 | [`padilla-coreano-2022`](entries/padilla-coreano-2022) |
+padilla-coreano-2022-01.md
+[... 10 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for f in 001785-fujimoto-2026-01 001752-liu-2026-01 001751-liu-2026-01 001750-liu-2026-01 001773-fujimoto-2026-01 001754-knierim-2000-02; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-it=d if isinstance(d,list) else d.get('dandisets',d)
-for x in (it if isinstance(it,list) else it.values()):
-  if '001749' in json.dumps(x)[:200]: print(json.dumps(x,indent=1))
-"
+for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01 knierim-2000-02 padilla-coreano-2022-01; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; grep -n "^| Dandiset\|^|---\|^| ---" README.md | head; grep -n -B2 -A1 "| ---" README.md | head; cat summaries/amjad-2025-02.md
 ```
 
 ```
 <persisted-output>
-Output too large (53.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/fc0ac214-090c-41b8-a8ca-71f3e9c2e49d/tool-results/btme4mb61.txt
+Output too large (46.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/bns5fq415.txt
 
 Preview (first 2KB):
-=== 001785-fujimoto-2026-01
-# 001785, Fujimoto et al. 2026
+=== adams-2017-01
+# adams-2017, Adams et al. 2017
 
-Seven claims reproduced, none partially, one not reproduced and two blocked,
-one as methods underspecified and one as other; the claims that also use
-outside inputs are counted apart, 14 reproduced and six blocked for missing
-data. No outcome rests on an assumption. Of the 35 claims, three are link
-checks added by the author, `link-fc-voxels` and `link-fa-voxels` reproduced
-and `link-if-counts` partially reproduced, and two have their data elsewhere,
-the behaviour bins in DANDI:001773, and are counted apart:
-`ed1-behavior-increase` reproduced and `ed1-sham-no-behavior-change` not
-reproduced. The first verification round agreed with 34 of the 35 outcomes as
-they stood, not with `fig6c-sham-cc1-no-change`, and the second with all 35,
-and nothing was proposed after the second, so there was no third round. It
-pins version 0.260615.1835, the latest published version, with the same files
-as 0.260522.2215 and 13 more EM images than the April versions; the paper cites
-[... 14 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/fc0ac214-090c-41b8-a8ca-71f3e9c2e49d/tool-results/btme4mb61.txt"
-}
-```
-
-```
-1	=== 001785-fujimoto-2026-01
-2	# 001785, Fujimoto et al. 2026
-3	
-4	Seven claims reproduced, none partially, one not reproduced and two blocked,
-5	one as methods underspecified and one as other; the claims that also use
-6	outside inputs are counted apart, 14 reproduced and six blocked for missing
-7	data. No outcome rests on an assumption. Of the 35 claims, three are link
-8	checks added by the author, `link-fc-voxels` and `link-fa-voxels` reproduced
-9	and `link-if-counts` partially reproduced, and two have their data elsewhere,
-10	the behaviour bins in DANDI:001773, and are counted apart:
-11	`ed1-behavior-increase` reproduced and `ed1-sham-no-behavior-change` not
-12	reproduced. The first verification round agreed with 34 of the 35 outcomes as
-13	they stood, not with `fig6c-sham-cc1-no-change`, and the second with all 35,
-14	and nothing was proposed after the second, so there was no third round. It
-15	pins version 0.260615.1835, the latest published version, with the same files
-16	as 0.260522.2215 and 13 more EM images than the April versions; the paper cites
-17	no version of this dandiset, and its Data availability statement names only
-18	DANDI:001773. The paper, Fujimoto, Fujimoto, Elorette et al., "Deep brain
-19	stimulation induces white matter remodeling and functional changes to
-20	brain-wide networks" in Nature Neuroscience, is the paper of DANDI:001773,
-[... 734 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/001749-padilla-coreano-2022-01.yaml",
- "offset": 829,
- "limit": 610
-}
-```
-
-```
-829	    agrees: true
-830	    outcome: blocked
-831	    reason: 'Blocked: metadata_insufficient (accept). The files hold 5,879 clusters, all labelled "unsorted",
-832	      against the paper''s 998 curated cells. No rate rule comes near 998. Spike times are wrongly scaled
-833	      (x1.5) and offset from behaviour by an unknown amount in each session. The verifier asked for the
-834	      full column list of the units table.'
-835	    response: Block kept. The data check now prints the units table columns (cluster_id, quality, spike_times)
-836	      and the quality labels of all 53 files (only "unsorted"). The header table now counts 22 single-unit
-837	      claims.
-838	  - claim: ed6ef-port-entry-trajectories
-839	    agrees: true
-840	    outcome: blocked
-841	    reason: 'Blocked: metadata_insufficient (accept). The files hold 5,879 clusters, all labelled "unsorted",
-842	      against the paper''s 998 curated cells. No rate rule comes near 998. Spike times are wrongly scaled
-843	      (x1.5) and offset from behaviour by an unknown amount in each session. The verifier asked for the
-844	      full column list of the units table.'
-845	    response: Block kept. The data check now prints the units table columns (cluster_id, quality, spike_times)
-846	      and the quality labels of all 53 files (only "unsorted"). The header table now counts 22 single-unit
-847	      claims.
-848	  - claim: ed7b-distance-by-trial-type-not-rank
-[... 589 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -B2 -A12 '"001749"' targets/dandisets.json | head -40; wc -l transcripts/001749/*-report.md claims/001749/*.yaml; head -60 claims/001749/*.yaml
-```
-
-```
-7169-  },
-7170-  {
-7171:   "dandiset": "001749",
-7172-   "name": "Data supporting \"Cortical ensembles orchestrate social competition through hypothalamic outputs\" (Padilla-Correano, et al., Nature 2022)",
-7173-   "published_version": "0.260311.1727",
-7174-   "asset_count": 105,
-7175-   "size_gb": 226.22,
-7176-   "data_standards": [
-7177-    "Neurodata Without Borders (NWB)"
-7178-   ],
-7179-   "species": [
-7180-    "Mus musculus - House mouse"
-7181-   ],
-7182-   "approaches": [
-7183-    "electrophysiological approach",
-     6 transcripts/001749/answer-report.md
-    20 transcripts/001749/author-answers-report.md
-    56 transcripts/001749/author-report.md
-    33 transcripts/001749/author-revise-1-report.md
-    31 transcripts/001749/author-revise-2-report.md
-[... 68 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 7183,7200p targets/dandisets.json; cd transcripts/001749; for f in claims-report claims-check-report author-report answer-report author-answers-report verifier-1-report author-revise-1-report verifier-2-report author-revise-2-report verifier-3-report author-revise-3-report; do echo "=== $f"; cat $f.md; done
-```
-
-```
-<persisted-output>
-Output too large (44.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/fc0ac214-090c-41b8-a8ca-71f3e9c2e49d/tool-results/b67nctka4.txt
-
-Preview (first 2KB):
-    "electrophysiological approach",
-    "behavioral approach"
-   ],
-   "papers": [
-    {
-     "doi": "10.1038/s41586-022-04507-5",
-     "title": "Padilla-Coreano, N., Batra, K., Patarino, M. et al. (2022). Cortical ensembles orchestrate social competition through hypothalamic outputs. Nature 603, 667-671.",
-     "relation": "IsDescribedBy",
-     "resource_type": "JournalArticle",
-     "preprint": false
-    }
-   ],
-   "catalystneuro": []
-  },
-  {
-   "dandiset": "001750",
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
 [... 15 more lines not kept]
 ```
 
@@ -229,68 +66,408 @@ Preview (first 2KB):
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/fc0ac214-090c-41b8-a8ca-71f3e9c2e49d/tool-results/b67nctka4.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/bns5fq415.txt"
 }
 ```
 
 ```
-1	    "electrophysiological approach",
-2	    "behavioral approach"
-3	   ],
-4	   "papers": [
-5	    {
-6	     "doi": "10.1038/s41586-022-04507-5",
-7	     "title": "Padilla-Coreano, N., Batra, K., Patarino, M. et al. (2022). Cortical ensembles orchestrate social competition through hypothalamic outputs. Nature 603, 667-671.",
-8	     "relation": "IsDescribedBy",
-9	     "resource_type": "JournalArticle",
-10	     "preprint": false
-11	    }
-12	   ],
-13	   "catalystneuro": []
-14	  },
-15	  {
-16	   "dandiset": "001750",
-17	   "name": "Electrophysiological Dataset of Somatic Sodium Channel Current Using Outside-out Recording in the Primate Anterior Insular Cortex",
-18	   "published_version": "0.260825.0222",
-19	=== claims-report
-20	I wrote `claims/001749/10.1038-s41586-022-04507-5.yaml`. The checker reports 46 claims, 46 quotes, 123 statistical values and 0 problems. The earlier claims run stopped because the Methods were missing; they are now present, so this run could write claims.
-[... 385 more lines not kept]
+1	=== adams-2017-01
+2	# adams-2017, Adams et al. 2017
+3	
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 639 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "^  data:\|^    data:\|elsewhere\|link" claims/001749/*.yaml | head; grep -c "^- id:" claims/001749/*.yaml; ls questions/ | grep 1749
+grep -n -m3 -A2 "^| Dandiset\|^| DANDI" README.md; grep -n -B3 -A12 '"001749"' targets/dandisets.json | head -40; cat attempts/padilla-coreano-2022-02.yaml; ls transcripts/padilla-coreano-2022/attempt-01; wc -l claims/padilla-coreano-2022.yaml transcripts/padilla-coreano-2022/*report.md
 ```
 
 ```
-22:# (github.com/ZexinChen/AlphaTracker, head 43e1264294c8732a83ee21a05014f38ff6cf16b4, linked from
-24:# no analysis of rank, trials or neurons. No code is linked for the PCA trajectories, SVM decoding,
-829:    The linkage is not given; readings (a) MATLAB linkage default (single), (b) Ward. Strong
-832:    percent enrichment per cluster (Figure 3a right); that part is shown, under each linkage, and
-46
+<persisted-output>
+Output too large (207KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/bakl1lgpa.txt
+
+Preview (first 2KB):
+8804-   "catalystneuro": []
+8805-  },
+8806-  {
+8807:   "dandiset": "001749",
+8808-   "name": "Data supporting \"Cortical ensembles orchestrate social competition through hypothalamic outputs\" (Padilla-Correano, et al., Nature 2022)",
+8809-   "published_version": "0.260311.1727",
+8810-   "asset_count": 105,
+8811-   "size_gb": 226.22,
+8812-   "data_standards": [
+8813-    "Neurodata Without Borders (NWB)"
+8814-   ],
+8815-   "species": [
+8816-    "Mus musculus - House mouse"
+8817-   ],
+8818-   "approaches": [
+8819-    "electrophysiological approach",
+[... 40 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 1,12p README.md | cut -c1-300; grep -n "^| Dandiset\|^| \*\*\|Reproduced" README.md | head -5; sed -n 8804,8840p targets/dandisets.json; wc -c attempts/padilla-coreano-2022-02.yaml claims/padilla-coreano-2022.yaml transcripts/padilla-coreano-2022/*report.md
+```
+
+```
+# Encore Science: the registry
+
+Encore Science checks datasets against the papers they came from. This repository holds its public record, the Encore registry, served at <https://encorescience.org>. The protocol the checks follow, and the `encore` command that runs the same check on your own data, are in [encore-protocol](https://
+
+Agents, and people, try to reproduce the key findings of papers from the open
+data in public archives, starting with the [DANDI Archive](https://dandiarchive.org), and register the result
+here: the notebooks when it works, and the reason when it does not.
+
+- **For the archive:** evidence of whether each dandiset is complete and
+  accurate enough to support the findings of its paper.
+- **For analysts:** working notebooks to build new analyses on.
+
+   "catalystneuro": []
+  },
+  {
+   "dandiset": "001749",
+   "name": "Data supporting \"Cortical ensembles orchestrate social competition through hypothalamic outputs\" (Padilla-Correano, et al., Nature 2022)",
+   "published_version": "0.260311.1727",
+   "asset_count": 105,
+   "size_gb": 226.22,
+[... 38 more lines not kept]
+```
+
+**Agent**
+
+Reading the reports now; the dataset has no CatalystNeuro conversion listed.
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -m2 "^| .*|$" README.md | cut -c1-300; cat transcripts/padilla-coreano-2022/author-report.md transcripts/padilla-coreano-2022/verifier-1-report.md transcripts/padilla-coreano-2022/author-revise-1-report.md transcripts/padilla-coreano-2022/verifier-2-report.md transcripts/padilla-coreano-2022/author-revise-2-report.md transcripts/padilla-coreano-2022/reconcile-report.md
+```
+
+```
+<persisted-output>
+Output too large (32.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/bc14h54qy.txt
+
+Preview (first 2KB):
+I finished steps 1 to 6 for `padilla-coreano-2022` on DANDI:001749 version 0.260311.1727. Of the 46 claims, 5 were tested and 41 are blocked. Three of the tested claims reproduced, one partly reproduced and one did not. Every neural claim is blocked because the neural data and the task events are on different clocks, and the files don't give the mapping between them. The entry passes `python tools/entry.py all` (0 errors, notebook runs in about 2.6 min, peak about 1.1 GB). The verifier's package is built under `executed/padilla-coreano-2022/handover/`.
+
+**1. Outcomes**
+
+| Claim | Outcome |
+|---|---|
+| ed5b-rank1-wins-most | partially reproduced: rank 1 won the most competitions (83% / 91% under the two tie readings), but the competition counts per rank are 12, 9, 11, 8 against the paper's 12, 12, 15, 14 |
+| ed5d-subordinates-slower-latency | not reproduced: subordinates are slower (median 1.41 s vs 0.99 s), but the rank-sum p is 0.062 (KS p = 0.006) |
+| ed5e, ed5f, ed5g | reproduced (port occupancy p = 0.63; pushing success p = 0.003 for both windows; time displaced p = 0.36) |
+| ed5c | blocked, `data_missing`: no body weights. The rewards part holds (p = 0.88) |
+| fig1i, ed5j, ed5k (HMM-GLM) | blocked, `metadata_insufficient`: the raw voltage is on the neural clock. The input itself matches the paper exactly: 965 labelled trials, 487 dom / 478 sub |
+| 19 trajectory, SVM, responsive-cell and cluster claims, plus ed7b–ed7f | blocked, `metadata_insufficient` (neural clock; for the distance claims, also no port location and pose tracks not tied to the subject) |
+| unimplanted cohort, AlphaTracker evaluation frames, alone sessions, phototagging, ex vivo, optogenetics (16 claims) | blocked, `data_missing` |
+
+**2. What I found about the datas
+[... 4 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/bc14h54qy.txt"
+}
+```
+
+```
+1	I finished steps 1 to 6 for `padilla-coreano-2022` on DANDI:001749 version 0.260311.1727. Of the 46 claims, 5 were tested and 41 are blocked. Three of the tested claims reproduced, one partly reproduced and one did not. Every neural claim is blocked because the neural data and the task events are on different clocks, and the files don't give the mapping between them. The entry passes `python tools/entry.py all` (0 errors, notebook runs in about 2.6 min, peak about 1.1 GB). The verifier's package is built under `executed/padilla-coreano-2022/handover/`.
+2	
+3	**1. Outcomes**
+4	
+5	| Claim | Outcome |
+6	|---|---|
+7	| ed5b-rank1-wins-most | partially reproduced: rank 1 won the most competitions (83% / 91% under the two tie readings), but the competition counts per rank are 12, 9, 11, 8 against the paper's 12, 12, 15, 14 |
+8	| ed5d-subordinates-slower-latency | not reproduced: subordinates are slower (median 1.41 s vs 0.99 s), but the rank-sum p is 0.062 (KS p = 0.006) |
+9	| ed5e, ed5f, ed5g | reproduced (port occupancy p = 0.63; pushing success p = 0.003 for both windows; time displaced p = 0.36) |
+10	| ed5c | blocked, `data_missing`: no body weights. The rewards part holds (p = 0.88) |
+11	| fig1i, ed5j, ed5k (HMM-GLM) | blocked, `metadata_insufficient`: the raw voltage is on the neural clock. The input itself matches the paper exactly: 965 labelled trials, 487 dom / 478 sub |
+12	| 19 trajectory, SVM, responsive-cell and cluster claims, plus ed7b–ed7f | blocked, `metadata_insufficient` (neural clock; for the distance claims, also no port location and pose tracks not tied to the subject) |
+13	| unimplanted cohort, AlphaTracker evaluation frames, alone sessions, phototagging, ex vivo, optogenetics (16 claims) | blocked, `data_missing` |
+14	
+15	**2. What I found about the dataset**
+16	
+17	There are 12 findings in the record:
+18	- **Clock (rated critical).** At the stored tone times the neural data show no tone response. They do respond at a file-specific offset: in BLA1-3
+[... 244 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import yaml
+a=yaml.safe_load(open('attempts/padilla-coreano-2022-02.yaml'))
+print(a.keys())
+for k,v in a.items():
+    if k not in ('outcomes','findings','verifications'): print(k, yaml.dump(v)[:3000])
+for o in a['outcomes']:
+    print('---',o['claim'],o['outcome'],o.get('blocked_by'),o.get('assumed'))
+    if o['outcome']!='blocked' or o['claim'] in('ed5c-rewards-not-different','fig1i-hmmglm-decodes-behaviour'):
+        print({k:v for k,v in o.items() if k not in('claim','outcome')})
+E
+```
+
+```
+dict_keys(['schema_version', 'id', 'datasets', 'paper', 'date', 'entry', 'provenance', 'outcomes', 'findings', 'verifications', 'reconciliation'])
+schema_version 3
+...
+
+id padilla-coreano-2022-02
+...
+
+datasets - archive: dandi
+  doi: 10.48324/dandi.001749/0.260311.1727
+  id: 001749
+  relation: primary
+  version: 0.260311.1727
+
+paper doi:10.1038/s41586-022-04507-5
+...
+
+date '2026-12-11'
+
+entry padilla-coreano-2022
+...
+[... 135 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import yaml
+a=yaml.safe_load(open('attempts/padilla-coreano-2022-02.yaml'))
+for f in a['findings']:
+    print('===',yaml.dump(f, width=200))
+r=a['reconciliation']
+print(yaml.dump({k:v for k,v in r.items() if k!='findings'}, width=200))
+print(yaml.dump(r['findings'][11:], width=200))
+v=a['verifications']; print(type(v), len(v))
+for x in v: print({k:(val if k!='claims' else len(val)) for k,val in x.items()} if isinstance(x,dict) else x)
+E
+```
+
+```
+<persisted-output>
+Output too large (128.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/bhqps3nya.txt
+
+Preview (first 2KB):
+=== kind: metadata_error
+notebook: reproduce_padilla_coreano_2022.ipynb
+output: finding-raw-voltage-clock
+severity: critical
+statement: 'The neural data and the behavioural events are on different clocks, and nothing in the files gives the mapping. At the stored tone times, tone-locked firing of the units is at the background
+  level in 52 of 53 files, with the spike times as stored or multiplied by 1.5 (mean fraction of units 0.003 and 0.005); the exception is BLA1-4-1v4, where with the spike times x1.5 a fraction 0.067 of
+  units responds at the stored times and the scan peaks at -0.2 s (0.135). Shifting the tones finds such activity in some files, at a file-specific offset: in BLA1-3-1v3 the raw voltage responds on 19 of
+  32 channels 27.6 s before the stored tone times and on 0 at them, and in BLA1-3-2v3 on 14 channels 1.8 s before and on 0 at them, at the offsets where the spikes (x1.5) also peak (a third file read, chrimson2-2-2v3,
+  is unclear, 5 channels at the stored times and 4 at its offset). The tones, deliveries, port entries and hand-scored labels agree with one another (self-in-port labels match the port entries in 92% of
+  50 ms bins, 76% with the labels moved by one trial), so it is the neural data that are offset. Any analysis of neural activity around the task events, which is what the dataset is for, comes out wrong
+  when the files are taken as given. The dandiset description says the offset between the neural recording and the videos is stored (''video_gap'', held as the video''s starting_time) and that the LED in
+  the videos marks every tone; in three files the LED comes on 0.08 to 0.87 s before the stored tones on the session clock, while the raw voltage of two of them responds 27.6 and 1.8 s before them and th
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import yaml
+a=yaml.safe_load(open('attempts/padilla-coreano-2022-02.yaml'))
+for i,f in enumerate(a['findings'],1):
+    print('===',i,f.get('severity'),f.get('kind'),f.get('found'),'\n',f['statement'])
+r=a['reconciliation']
+print(yaml.dump({k:v for k,v in r.items() if k!='findings'}, width=200)[:6000])
+v=a['verifications']; print(type(v))
+if isinstance(v,list):
+  for x in v: print({k:val for k,val in x.items() if k not in('claims','findings')})
+E
+```
+
+```
+<persisted-output>
+Output too large (123.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/083baa22-c91c-40a6-bdf3-d216800f8c67/tool-results/b1gzskdsp.txt
+
+Preview (first 2KB):
+=== 1 critical metadata_error None 
+ The neural data and the behavioural events are on different clocks, and nothing in the files gives the mapping. At the stored tone times, tone-locked firing of the units is at the background level in 52 of 53 files, with the spike times as stored or multiplied by 1.5 (mean fraction of units 0.003 and 0.005); the exception is BLA1-4-1v4, where with the spike times x1.5 a fraction 0.067 of units responds at the stored times and the scan peaks at -0.2 s (0.135). Shifting the tones finds such activity in some files, at a file-specific offset: in BLA1-3-1v3 the raw voltage responds on 19 of 32 channels 27.6 s before the stored tone times and on 0 at them, and in BLA1-3-2v3 on 14 channels 1.8 s before and on 0 at them, at the offsets where the spikes (x1.5) also peak (a third file read, chrimson2-2-2v3, is unclear, 5 channels at the stored times and 4 at its offset). The tones, deliveries, port entries and hand-scored labels agree with one another (self-in-port labels match the port entries in 92% of 50 ms bins, 76% with the labels moved by one trial), so it is the neural data that are offset. Any analysis of neural activity around the task events, which is what the dataset is for, comes out wrong when the files are taken as given. The dandiset description says the offset between the neural recording and the videos is stored ('video_gap', held as the video's starting_time) and that the LED in the videos marks every tone; in three files the LED comes on 0.08 to 0.87 s before the stored tones on the session clock, while the raw voltage of two of them responds 27.6 and 1.8 s before them and the third is unclear (finding-video-led), so the documented alignment does not hold for the neural data. The offsets ca
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E' > $TMPDIR/f.txt; wc -c $TMPDIR/f.txt
+import yaml
+a=yaml.safe_load(open('attempts/padilla-coreano-2022-02.yaml'))
+for i,f in enumerate(a['findings'],1):
+    print('===',i,f.get('severity'),f.get('kind'),f.get('found'),'\n',f['statement'])
+r=a['reconciliation']
+print(yaml.dump({k:v for k,v in r.items() if k!='findings'}, width=200)[:6000])
+v=a['verifications']; print(type(v), v.keys() if isinstance(v,dict) else len(v))
+E
+```
+
+```
+13075 /tmp/claude-1001/f.txt
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/f.txt"
+}
+```
+
+```
+1	=== 1 critical metadata_error None 
+2	 The neural data and the behavioural events are on different clocks, and nothing in the files gives the mapping. At the stored tone times, tone-locked firing of the units is at the background level in 52 of 53 files, with the spike times as stored or multiplied by 1.5 (mean fraction of units 0.003 and 0.005); the exception is BLA1-4-1v4, where with the spike times x1.5 a fraction 0.067 of units responds at the stored times and the scan peaks at -0.2 s (0.135). Shifting the tones finds such activity in some files, at a file-specific offset: in BLA1-3-1v3 the raw voltage responds on 19 of 32 channels 27.6 s before the stored tone times and on 0 at them, and in BLA1-3-2v3 on 14 channels 1.8 s before and on 0 at them, at the offsets where the spikes (x1.5) also peak (a third file read, chrimson2-2-2v3, is unclear, 5 channels at the stored times and 4 at its offset). The tones, deliveries, port entries and hand-scored labels agree with one another (self-in-port labels match the port entries in 92% of 50 ms bins, 76% with the labels moved by one trial), so it is the neural data that are offset. Any analysis of neural activity around the task events, which is what the dataset is for, comes out wrong when the files are taken as given. The dandiset description says the offset between the neural recording and the videos is stored ('video_gap', held as the video's starting_time) and that the LED in the videos marks every tone; in three files the LED comes on 0.08 to 0.87 s before the stored tones on the session clock, while the raw voltage of two of them responds 27.6 and 1.8 s before them and the third is unclear (finding-video-led), so the documented alignment does not hold for the neural data. The offsets cannot be read reliably from the spike times either, as the scan of tone-locked firing peaks far from 0 in many files and its peaks move when the window is widened (offset-scan-wide).
+3	=== 2 major metadata_error None 
+4	 The spike t
+[... 84 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 1,40p claims/padilla-coreano-2022.yaml; grep -n "^  - id:\|^- id:\|    statement:\|  statement:" claims/padilla-coreano-2022.yaml | cut -c1-220; cat questions/padilla-coreano-2022.yaml 2>/dev/null | head -30
+```
+
+```
+# Claims for Padilla-Coreano, Batra, Patarino et al. (2022), Nature 603, 667-671, on dandiset 001749.
+# Written by an agent (model "claude-opus-5-5", Claude Code in GitHub Actions), 2026-10-21,
+# protocol pilot-10 as stated in docs/protocol.md.
+#
+# Text read: paper/10.1038-s41586-022-04507-5.txt. It holds the PMC author manuscript (PMC9576144,
+# NIHMS1838406): main text, legends of Figures 1 to 4 and Extended Data Figures 1 to 10. It also
+# holds the Nature supplementary information (41586_2022_4507_MOESM1_ESM.pdf, extracted with
+# PyMuPDF), which contains the Methods (sections 1 to 17). The main-text PDF is not
+# present; all numbers used here are printed in the legends. The equations in the supplement are
+# garbled by the extraction; only the alignment index (Methods 14) is needed, and it is read as
+# Tr(P1' Cov(D2) P1) / Tr(P2' Cov(D2) P2), after Miri et al. (2017), which the Methods cite.
+#
+# Code read: github.com/Tyelab/HMMGLM at commit 3fc3567815b9c891402635664a844320136d2fac
+# (run_model.m, model_HMMGLM.m; it also holds dataset_forHMMGLM_proc.mat, the paper's processed
+# HMM-GLM input of 1.5 MB, which was not opened here). The code fixes, for the HMM-GLM, 6 hidden
+# states; 100 epochs of gradient ascent on the Baum-Welch auxiliary function; learning rate
+# 1e-6/(1 + epoch/128); Gaussian initialisation with mean 0 and SD 0.001 and a matching Gaussian
+# penalty (1/0.001); a uniform initial state prior; 10 folds formed as contiguous blocks of trials
+# in the order of the input file; one-step prediction; and per-behaviour, per-fold AUCs
+# (MATLAB perfcurve, one against all, on every time point of the held-out trials), computed both
+[... 136 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import yaml, collections
+a=yaml.safe_load(open('attempts/padilla-coreano-2022-02.yaml'))
+for v in a['verifications']:
+    print({k:val for k,val in v.items() if not isinstance(val,list)})
+    for k,val in v.items():
+        if isinstance(val,list):
+            print(k,len(val)); 
+            if val and isinstance(val[0],dict):
+                print(collections.Counter(str(x.get('agree', x.get('verdict'))) for x in val), list(val[0].keys()))
+                for x in val:
+                    if x.get('agree') is False or x.get('verdict') not in (None,'agree'): print(x)
+E
+```
+
+```
+{'date': '2026-12-11', 'kind': 'agent', 'by': 'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)', 'reviewed': "Round 1. The executed notebook with the conclusion cells and the summary removed, the helper module padilla.py and the claims file, with the paper's full text. The verifier checked the archive's asset list and API metadata and tested offset_scan and trial_outcome on synthetic inputs. It had no attempt record. Its report is transcripts/padilla-coreano-2022/verifier-1-report.md."}
+results 46
+Counter({'None': 46}) ['claim', 'agrees', 'outcome', 'reason', 'response']
+{'date': '2026-12-11', 'kind': 'agent', 'by': 'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)', 'reviewed': "Round 2. The full executed notebook with the conclusion cells and the summary, the README, the helper module padilla.py, the claims file and the attempt record after the round-1 revision, with the paper's full text. Its report is transcripts/padilla-coreano-2022/verifier-2-report.md. In reply the README's runtime line was corrected to the printed run time and memory, as the report asked."}
+results 46
+Counter({'None': 46}) ['claim', 'agrees', 'outcome', 'reason', 'response']
+findings 1
+Counter({'None': 1}) ['finding', 'agrees', 'reason', 'response']
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+import yaml
+a=yaml.safe_load(open('attempts/padilla-coreano-2022-02.yaml'))
+for i,v in enumerate(a['verifications'],1):
+    r=v['results']; print(i, sum(1 for x in r if x['agrees']), [ (x['claim'],x['outcome']) for x in r if not x['agrees']])
+E
+```
+
+```
+1 45 [('ed5c-rewards-not-different', 'partially_reproduced')]
+2 45 [('ed5c-rewards-not-different', 'partially_reproduced')]
+```
+
+**Agent**
+
+Both verification rounds agreed with 45 of 46 outcomes, and the only disagreement was over ed5c. I'm writing the two files now.
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "docs/pilot-notes/padilla-coreano-2022-02.md",
+ "content": "# padilla-coreano-2022 again, Padilla-Coreano et al. 2022\n\nThree claims reproduced, one partially, one not reproduced and 41 blocked, 25\nas metadata insufficient and 16 for missing data; no outcome rests on an\nassumption. This is the second attempt on the paper, run blind and then\nreconciled with `padilla-coreano-2022-01`, and like the first it pins version\n0.260311.1727, the published version. Both verification rounds agreed with 45\nof the 46 outcomes and gave `ed5c-rewards-not-different` as partially\nreproduced where the record has blocked; the author kept blocked, as the body\nweight correlation, one of the criterion's two parts, cannot be tested at all,\nand recorded the verifier's view. Nothing was proposed after round 2, so there\nwas no third round. The paper, Padilla-Coreano, Batra, Patarino et al.,\n\"Cortical ensembles orchestrate social competition through hypothalamic\noutputs\" (Nature 603, 667-671), records mPFC neurons with a wireless logger\nwhile two cagemates of known tube-test rank compete for a reward, and reports\nthat an HMM-GLM decodes behaviour from mPFC multi-unit activity, that neural\ntrajectories and SVM decoders separate relative rank and winning from losing,\nthat single units respond to tones and port entries differently by rank, and\nthat mPFC-LH neurons fire more at reward and their stimulation makes\nsubordinates win more. Only the behavioural claims of Extended Data Fig. 5\ncould be tested, on the hand-scored labels. Port occupancy (p = 0.631),\npushing success (p = 0.0028 over the labelled window, 0.0031 during the tone,\nn = 13) and time displaced (p = 0.359) reproduce. `ed5b-rank1-wins-most` is\npartial: rank 1 won the most (83.3%, 90.9% with ties left out), but the\ncompetitions per rank are 12, 9, 11 and 8 against the paper's 12, 12, 15 and\n14, as the dataset holds 20 labelled competitions. `ed5d-subordinates-slower-latency`\nis not reproduced: subordinates are slower (median 1.41 s against 0.99 s), but\nthe rank-sum p is 0.062 (KS p = 0.006), and 1 of the 16 readings run reaches\np < 0.05, measured from the files' delivery time, which the criterion does not\nname (p = 0.010). The claims file says latency from tone onset and from\ndelivery differ by a constant, which does not hold when a mouse already at the\nport has latency 0, and this was put to a reader in\n`questions/padilla-coreano-2022.yaml`. Every neural claim, the three HMM-GLM\nclaims among them, is blocked as metadata insufficient because the neural data\nand the events are on different clocks, and the unimplanted cohort, the\nAlphaTracker evaluation frames, the alone sessions, phototagging, ex vivo and\noptogenetic claims for missing data. Round 1 found that the clock block did\nnot try the alignment the dandiset description gives (the video start and the\nLED marking every tone), that the 5,879 unsorted units were not given as a\nblock reason, that the ed5b counts were not compared with the tolerance and\nthat the from-delivery reading of ed5d was not run; in reply the LED was read\nin three videos, where it comes on 0.08 to 0.87 s before the stored tones while\nthe raw voltage of two of the same files responds 27.6 and 1.8 s before them,\nso the blocks stayed metadata insufficient and not too large, the unsorted\nunits became a further block reason, the missing checks were run, and finding\n13 was added. Round 2 found sentences the outputs did not support, among them\na 26.4 s offset for a file the raw voltage leaves unclear, \"all 53 files\" where\none file is an exception, and the README's runtime, which were corrected, and in\nreply to a round-1 point left open a scan over ±600 s was added (17 files peak\nat 0.09 or more, 7 of them more than 120 s from zero). The reconciliation found\nthe attempt blind and five outcomes that differ from the first attempt's:\n`fig1i-hmmglm-decodes-behaviour`, `ed5j-six-states` and\n`ed5k-hmmglm-generalizes-across-rank`, earlier reproduced, not reproduced and\nreproduced, are now blocked, as the earlier attempt estimated each file's\noffset from the units' responses to port entries on 17 of the 34 labelled\nfiles and this one tested only tone-locked firing (cause reading, medium\nconfidence); `ed5b-rank1-wins-most`, earlier reproduced, counted all 53 files\nwhere this attempt counted the 20 labelled competitions; and\n`ed5c-rewards-not-different` differs only in its label. The author's run took\nabout 55 minutes (10:35 to 11:30 UTC), and the notebook ran in about 2.6 min at\nfirst and 6.1 min at the end (peak 1.18 GB); two quick attempts to match the\nspike times to the raw voltage directly were inconclusive and not used. In the\nreconciliation the main notebook ran in 531 s and the new\n`earlier_findings.ipynb` in 232 s. The earlier attempt's transcripts are in\n`transcripts/padilla-coreano-2022/attempt-01/`.\n\nThe neural data and the behavioural events are on different clocks, and\nnothing in the files gives the mapping (critical): at the stored tone times\ntone-locked firing of the units is at the background level in 52 of 53 files\n(mean fraction of units 0.003 and 0.005, with the spike times as stored or\nmultiplied by 1.5), while in BLA1-3-1v3 the raw voltage responds on 19 of 32\nchannels 27.6 s before the stored tones and in BLA1-3-2v3 on 14 channels 1.8 s\nbefore them, and the tones, deliveries, port entries and labels agree with one\nanother (92% of 50 ms bins), so it is the neural data that are offset. The\nspike times are on a scale two thirds of the raw recording's (median ratio\n1.500, 53 files), and in 7 of the 10 ephys files 28 tones fall after the end of\nthe raw recording itself. In 18 of the 21 chrimson files and in\n20190201-ephys3-4-2v4 the spikes, multiplied by 1.5, line up with the raw\nvoltage only at an offset (-28.361 to -5.948 s in the chrimson files, 4.897 s\nin the ephys file), and in three chrimson files at no lag within 60 s; the raw\nvoltage of sub-20191025-chrimson2-3-1v3 is the recording of\nsub-20191029-chrimson2-3-1v3 (both critical, re-added from the first attempt\non prompt). All 5,879 units are labelled unsorted, where the paper reports 998\ncurated cells. The 10 ephys files hold no labels, port entries or pose, though\ntheir description says they do, and the pose of all 22 BLA files is NaN in\nevery frame. In 18 of the 34 labelled files there are fewer label columns than\ntones, and nothing says which tones were scored. The pose tracks are not tied\nto the subject, no file gives the port location, and the pose timestamps are\nvideo time and need the stated video start of 0 to 6.01 s added. The alone\nsessions, phototagging pulses, body weights, unimplanted cohort, ex vivo\nrecordings, optogenetic experiments and AlphaTracker evaluation frames are not\nin the dataset. Rewards are stored 0.49 s after tone onset where the paper\nsays 2 s, every subject description says 'pair_in_dataset: not included'\nthough 20 competitions have both files, one file has the next day's session\nstart, one description swaps the mouse numbers, and the electrode locations\nare 'unknown'. The paper's processed HMM-GLM input holds 14 animals where\nMethods 17 says 13 mice, and 487 dom trials where the Extended Data Fig. 5k\nlegend gives 482. Of the first attempt's 18 findings, 16 are still present and\ntwo, checks that passed, were not checked; only the electrode metadata finding\nis new. Two questions are put to the paper's authors: in which direction the\n4 SD threshold was applied and whether the HMM-GLM input is counts or\nnormalised rates, and how the reward latencies of Extended Data Fig. 5d were\nmeasured and matched to trials.\n\nThe author's points on the protocol: when the neural clock cannot be\nestablished in any session it says only to name the session, not whether to\ntest on the stored clock or block, and the claims were blocked as metadata\ninsufficient with the evidence shown; its severity rules conflict, listing\ndifferent clocks as critical but capping a clock that could not be established\nat major, and the offset was rated critical and the ×1.5 scale major; it has\nno outcome for a claim with one testable part and one whose data are missing,\nand ed5c and ed8fgh were blocked with the tested part in the notes; it is not\nclear whether expected counts that miss only because the dataset holds fewer\nsessions make a claim partial, and ed5b was recorded as partial; and it is not\nclear whether a blocked claim may point at a claim-tagged or finding cell,\nwhich was done for the HMM-GLM counts and the clock evidence.\n"
+}
+```
+
+```
+File created successfully at: docs/pilot-notes/padilla-coreano-2022-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/001749-padilla-coreano-2022-01.md",
- "content": "# 001749, Padilla-Coreano et al. 2022\n\nSix claims reproduced (two on an assumption), one partially, two not\nreproduced (one on an assumption) and 37 blocked, 23 as metadata insufficient\nand 14 for missing data. All 46 claims are on the dandiset. The first\nverification round agreed with 42 of the 46 outcomes as they stood and the\nsecond with all 46; one change of outcome was proposed after the second, and a\nthird round agreed with it. It pins version 0.260311.1727, the published\nversion. The paper, Padilla-Coreano, Batra, Patarino et al., \"Cortical\nensembles orchestrate social competition through hypothalamic outputs\" in\nNature, records mPFC neurons with a wireless logger while two cagemates of\nknown tube-test rank compete for a reward; the dandiset holds 53 NWB files of\nimplanted mice in three cohorts, mPFC (\"ephys\"), mPFC-BLA and mPFC-LH\n(\"chrimson\"), with ranks, tones, port entries, AlphaTracker poses and nine\nhand-scored behaviour labels, and 52 videos. The claims were written from the\nPMC author manuscript (PMC9576144) and the Nature supplementary information,\nwhich holds Methods sections 1 to 17, without a main-text PDF, and from the\npaper's HMM-GLM code (Tyelab/HMMGLM at commit 3fc3567), after an earlier claims\nrun had stopped because the Methods were missing; the check changed eight\nclaims, removing a test and a threshold the paper does not give, and left four\npoints open. The behavioural claims of Extended Data Fig. 5 were tested on the\nhand-scored labels: `ed5b-rank1-wins-most` (rank 1 won 10 of 11, 90.9%, with\n12, 11, 15 and 15 competitions per rank against 12, 12, 15 and 14),\n`ed5e-port-occupancy-not-different` (p = 0.284 over 20 sessions),\n`ed5f-dominants-displace-more` (91.7% against 60.2% of pushes, p = 0.0051, over\n13 sessions) and `ed5g-time-displaced-not-different` (p = 0.359) are\nreproduced, and `ed5c-rewards-not-different` is partial, as rewards did not\ndiffer (p = 0.498) but no file holds a body weight. `ed5d-subordinates-slower-latency`\nis not reproduced, on an assumption: subordinates are slower in every reading,\nand the rank-sum p is 0.0196 when label trial j is set against tone j, but with\neach file's best tone shift and without the files whose labels and port entries\nagree at r below 0.3 it is 0.375, and the label latencies give 0.206. The three\nHMM-GLM claims rest on the paper's MATLAB code ported line by line to Python and\non multi-unit counts computed from the raw recordings of the 17 labelled files\nwhose clock offset can be placed (512 of 965 trials, 10 of 14 mice).\n`fig1i-hmmglm-decodes-behaviour` is reproduced on the assumption of counts and\ncontiguous folds (AUCs 0.60 to 0.83, median 0.774, sign test p = 0.0039), and\n`ed5k-hmmglm-generalizes-across-rank` on the assumption of threshold crossings\nin either direction, where every combination gives 9 of 9 AUCs above 0.5 and\nnegative crossings give 7 of 9 (p = 0.18) from subordinates to dominants.\n`ed5j-six-states` is not reproduced: held-out likelihood selects 2 states on the\ndandiset's input (3 with crossings in either direction) and 6 on the paper's own\nprocessed input, so the difference comes from the input. The 22 single-unit\nclaims are blocked because no cluster carries a curation label, and\n`ed7b-distance-by-trial-type-not-rank` because no file holds the port location;\nthe unimplanted cohort, the AlphaTracker evaluation frames, the alone sessions,\nthe ex vivo recordings, the phototagging pulses and the optogenetic experiments\nare not deposited. The author's first run tested six claims, all reproduced,\nand blocked the other 40, the HMM-GLM claims as metadata insufficient without\nporting the model, with no outcome on an assumption. The author asked no\nquestions of a reader, so the answer and author-answers runs changed nothing.\nRound 1 disagreed on `ed5c-rewards-not-different`, which it gave partially\nreproduced, and on the three HMM-GLM claims, which it found testable in part\nfrom the raw signal, called `ed5d-subordinates-slower-latency` fragile, and\nfound that the weights, the file contents and the alone sessions were asserted\nwithout output, that one reading double-counted sessions and that two variants\ntested nothing new; in reply ed5c became partial, ed5d not reproduced on an\nassumption after the robustness checks it asked for, the HMM-GLM was ported and\nrun, sessions became the main reading and cells printing every file's groups\nand subject fields were added. Round 2 agreed with all 46, asked that ed5k be\nmarked assumed or run under the other readings, asked for the paper's input at\n1 to 10 states, z-scored runs at another learning rate, a run without\n20191029-chrimson2-2-2v3 and a second cut-off for ed5d, and found five sentences\nthe outputs did not support; in reply these were run and corrected, and the\nchange of ed5k to reproduced was proposed, which round 3 accepted provided it\nstays marked as an assumption. The -498.757 that round 2 read for one state on\nthe paper's input could not be reproduced, as both later runs print -529.600\nwith the same seed. The author's run took 12:00 to 13:52 UTC, with a\ncolumn-name clash and a misreading of the tone schedule and delivery times in\nthe data check fixed before the final run; the notebook ran in 550 s at first\nand 527 s after the author-answers run, and with the HMM-GLM in about 50\nminutes at the end. The changes in `tools/build_site.py` and\n`tools/site_assets/app.css` and the untracked files in the repository root were\nleft alone.\n\nEvery one of the 5,879 Klusta clusters is labelled unsorted, where the paper\nanalyses 998 manually curated cells, and no rule on firing rate comes near 998\n(5,232 clusters at or above 0.05 Hz, 2,075 above 1 Hz), so none of the\nsingle-unit findings can be tested. The spike_times of every units table are\ntwo thirds of the time of the same spikes in the ElectricalSeries, as if divided\nby 30 kHz where the logger samples at 20 kHz; multiplied by 1.5 they line up\nwith threshold crossings in 50 of 53 files. In 18 of the 21 mPFC-LH files and\none ephys file the rescaled spikes match the recording only after an offset of 5\nto 28 s, and in 3 mPFC-LH files at no offset within 60 s. The offset between the\nneural recording and the behaviour clock is in no file, though the dandiset\ndescription says a video_gap variable holds it; estimated from the units'\nresponses to port entries it is 4 to 45 s, differing by session (294 s in one\nfile), and it cannot be estimated for the 10 ephys files or for 12 of the 38\nfiles with port entries. The paper's processed HMM-GLM input matches the\nlabelled trials and gives one offset per file, which agrees within 1 s with the\nport-entry offset in 20 of the 23 files where both are clear. The\nElectricalSeries of sub-20191025-chrimson2-3-1v3 is the same signal as that of\nsub-20191029-chrimson2-3-1v3, while their units differ. The 10 ephys files hold\nno port entries, labels or poses, every pose value is missing in all 22\nmPFC-BLA files, 17 of the 53 competitions have no labels of either mouse, and\nthe poses are given for Mouse1 and Mouse2 with nothing saying which is the\nsubject and without the nose the Methods say was tracked. Reward deliveries are\n0.49 s after tone onset in every file, where the Methods give 2 s; the tone\ntimes are the program's schedule, the same in all files of a cohort, and in 7 of\nthe 10 ephys files the last tones fall after the end of the recording.\npair_in_dataset is 'not included' in all 53 files, though for 20 sessions the\ncompetitor's file is in the dandiset; sub-20200121-BLA2-1-1v2 has a session\nstart of 2020-01-22 13:30 while its labels mirror those of the 2020-01-21 13:15\nsession, and the subject description of sub-20200123-BLA1-3-2v3 swaps the\nmouse numbers of its file name. Where both mice of a session are labelled, one\nfile's labels mirror the other's, in every bin for most sessions but in only 76%\nand 68% of position bins in 20200121-BLA2-3v4 and 20200122-BLA1-3v4. In 18 of\nthe 34 labelled files the labels hold fewer trials than tones and nothing says\nwhich tones were scored. The 34 labelled files hold 965 trials from 14 mice, the\nsize of the paper's HMM-GLM dataset (965 trials, 32 sessions, 13 mice), and the\npaper's processed input holds 14 animals too, where Methods 17 says 13 mice,\nwith 487 dominant trials where the Extended Data Fig. 5k legend gives 482.\nQuestions are put to the paper's authors: in which direction the 4 SD\nmulti-unit threshold was applied and whether the HMM-GLM input is counts or\nnormalised rates, and how the reward latencies of Extended Data Fig. 5d were\nmatched to trials and which tones the hand-scored labels cover.\n\nThe author's points on the protocol: it does not say what counts as a session,\nand the paper's counts fit one file per mouse better than unique competitions,\nso both readings were run where the measure allows; it has no rule for a claim\nthat is half untestable, such as Extended Data Fig. 5c with its weight part;\nit gives no way to choose the main block reason when two apply, as for the\nHMM-GLM claims, where the missing clock offset was chosen over the MATLAB-only\ncode; and it does not say whether a clock offset estimated from neural\nresponses may be used, so it was used at first only to show that the offset\nexists.\n"
+ "file_path": "summaries/padilla-coreano-2022-02.md",
+ "content": "None of the paper's main findings could be tested in this data: the HMM-GLM decoding of behaviour from mPFC activity, the rank and outcome differences in neural trajectories and decoders, the rank-dependent single-unit responses, and the mPFC-LH results. The neural recordings and the behavioural events sit on different clocks, offset by a different amount in each file, and nothing in the files aligns them; the 5,879 units are also unsorted, against the paper's 998 curated cells, and the phototagging and optogenetic data are absent. Of the minor behavioural claims, three held, dominants displacing subordinates more among them, rank 1 winning most held only in part, and subordinates' slower reward latency did not reach significance. A first attempt, which estimated the offsets from responses to port entries, had found the HMM-GLM decoding reproduced.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/001749-padilla-coreano-2022-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: summaries/padilla-coreano-2022-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -i "rather\|—\|\*\*" docs/pilot-notes/001749-padilla-coreano-2022-01.md; git status --short
+cd  wc -w summaries/padilla-coreano-2022-02.md docs/pilot-notes/padilla-coreano-2022-02.md; git status --short
 ```
 
 ```
+132 summaries/padilla-coreano-2022-02.md
+1409 docs/pilot-notes/padilla-coreano-2022-02.md
+1541 total
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -301,22 +478,54 @@ cd  grep -n -i "rather\|—\|\*\*" docs/pilot-notes/001749-padilla-coreano-2022-
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/001749-padilla-coreano-2022-01.md
+?? docs/pilot-notes/padilla-coreano-2022-02.md
 ?? scripts
+?? summaries/padilla-coreano-2022-02.md
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "summaries/padilla-coreano-2022-02.md",
+ "content": "None of the paper's main findings could be tested in this data: the HMM-GLM decoding of behaviour from mPFC activity, the rank and outcome differences in neural trajectories and decoders, the rank-dependent single-unit responses, and the mPFC-LH results. The neural recordings and the behavioural events are on different clocks, offset differently in each file, and nothing in the files aligns them. The units are also unsorted (5,879 against the paper's 998 curated cells), and the phototagging and optogenetic data are absent. Of the minor behavioural claims, three held, rank 1 winning most held in part, and subordinates' slower reward latency was not significant. A first attempt, estimating the offsets from port-entry responses, had reproduced the HMM-GLM decoding.\n"
+}
+```
+
+```
+The file summaries/padilla-coreano-2022-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+cd  wc -w summaries/padilla-coreano-2022-02.md; grep -c "—\|rather\|\*\*" summaries/padilla-coreano-2022-02.md docs/pilot-notes/padilla-coreano-2022-02.md
+```
+
+```
+117 summaries/padilla-coreano-2022-02.md
+summaries/padilla-coreano-2022-02.md:0
+docs/pilot-notes/padilla-coreano-2022-02.md:0
 ```
 
 **Agent**
 
-I wrote `docs/pilot-notes/001749-padilla-coreano-2022-01.md` and changed no other file. The `catalystneuro` field for this dataset is empty, so the second paragraph does not open with the CatalystNeuro sentence. Nothing is committed. The subsection:
+I've written both files and changed nothing else; nothing is committed. The summary is 117 words. One thing you may notice: the five most recent notes are much longer than `knierim-2000-02.md`, and I followed their length. The repository root also has untracked dotfiles and a `scripts` directory that I didn't create, so the commit step shouldn't pick them up.
 
-# 001749, Padilla-Coreano et al. 2022
+**`docs/pilot-notes/padilla-coreano-2022-02.md`**
 
-Six claims reproduced (two on an assumption), one partially, two not reproduced (one on an assumption) and 37 blocked, 23 as metadata insufficient and 14 for missing data. All 46 claims are on the dandiset. The first verification round agreed with 42 of the 46 outcomes as they stood and the second with all 46; one change of outcome was proposed after the second, and a third round agreed with it. It pins version 0.260311.1727, the published version. The paper, Padilla-Coreano, Batra, Patarino et al., "Cortical ensembles orchestrate social competition through hypothalamic outputs" in Nature, records mPFC neurons with a wireless logger while two cagemates of known tube-test rank compete for a reward; the dandiset holds 53 NWB files of implanted mice in three cohorts, mPFC ("ephys"), mPFC-BLA and mPFC-LH ("chrimson"), with ranks, tones, port entries, AlphaTracker poses and nine hand-scored behaviour labels, and 52 videos. The claims were written from the PMC author manuscript (PMC9576144) and the Nature supplementary information, which holds Methods sections 1 to 17, without a main-text PDF, and from the paper's HMM-GLM code (Tyelab/HMMGLM at commit 3fc3567), after an earlier claims run had stopped because the Methods were missing; the check changed eight claims, removing a test and a threshold the paper does not give, and left four points open. The behavioural claims of Extended Data Fig. 5 were tested on the hand-scored labels: `ed5b-rank1-wins-most` (rank 1 won 10 of 11, 90.9%, with 12, 11, 15 and 15 competitions per rank against 12, 12, 15 and 14), `ed5e-port-occupancy-not-different` (p = 0.284 over 20 sessions), `ed5f-dominants-displace-more` (91.7% against 60.2% of pushes, p = 0.0051, over 13 sessions) and `ed5g-time-displaced-not-different` (p = 0.359) are reproduced, and `ed5c-rewards-not-different` is partial, as rewards did not differ (p = 0.498) but no file holds a body weight. `ed5d-subordinates-slower-latency` is not reproduced, on an assumption: subordinates are slower in every reading, and the rank-sum p is 0.0196 when label trial j is set against tone j, but with each file's best tone shift and without the files whose labels and port entries agree at r below 0.3 it is 0.375, and the label latencies give 0.206. The three HMM-GLM claims rest on the paper's MATLAB code ported line by line to Python and on multi-unit counts computed from the raw recordings of the 17 labelled files whose clock offset can be placed (512 of 965 trials, 10 of 14 mice). `fig1i-hmmglm-decodes-behaviour` is reproduced on the assumption of counts and contiguous folds (AUCs 0.60 to 0.83, median 0.774, sign test p = 0.0039), and `ed5k-hmmglm-generalizes-across-rank` on the assumption of threshold crossings in either direction, where every combination gives 9 of 9 AUCs above 0.5 and negative crossings give 7 of 9 (p = 0.18) from subordinates to dominants. `ed5j-six-states` is not reproduced: held-out likelihood selects 2 states on the dandiset's input (3 with crossings in either direction) and 6 on the paper's own processed input, so the difference comes from the input. The 22 single-unit claims are blocked because no cluster carries a curation label, and `ed7b-distance-by-trial-type-not-rank` because no file holds the port location; the unimplanted cohort, the AlphaTracker evaluation frames, the alone sessions, the ex vivo recordings, the phototagging pulses and the optogenetic experiments are not deposited. The author's first run tested six claims, all reproduced, and blocked the other 40, the HMM-GLM claims as metadata insufficient without porting the model, with no outcome on an assumption. The author asked no questions of a reader, so the answer and author-answers runs changed nothing. Round 1 disagreed on `ed5c-rewards-not-different`, which it gave partially reproduced, and on the three HMM-GLM claims, which it found testable in part from the raw signal, called `ed5d-subordinates-slower-latency` fragile, and found that the weights, the file contents and the alone sessions were asserted without output, that one reading double-counted sessions and that two variants tested nothing new; in reply ed5c became partial, ed5d not reproduced on an assumption after the robustness checks it asked for, the HMM-GLM was ported and run, sessions became the main reading and cells printing every file's groups and subject fields were added. Round 2 agreed with all 46, asked that ed5k be marked assumed or run under the other readings, asked for the paper's input at 1 to 10 states, z-scored runs at another learning rate, a run without 20191029-chrimson2-2-2v3 and a second cut-off for ed5d, and found five sentences the outputs did not support; in reply these were run and corrected, and the change of ed5k to reproduced was proposed, which round 3 accepted provided it stays marked as an assumption. The -498.757 that round 2 read for one state on the paper's input could not be reproduced, as both later runs print -529.600 with the same seed. The author's run took 12:00 to 13:52 UTC, with a column-name clash and a misreading of the tone schedule and delivery times in the data check fixed before the final run; the notebook ran in 550 s at first and 527 s after the author-answers run, and with the HMM-GLM in about 50 minutes at the end. The changes in `tools/build_site.py` and `tools/site_assets/app.css` and the untracked files in the repository root were left alone.
+# padilla-coreano-2022 again, Padilla-Coreano et al. 2022
 
-Every one of the 5,879 Klusta clusters is labelled unsorted, where the paper analyses 998 manually curated cells, and no rule on firing rate comes near 998 (5,232 clusters at or above 0.05 Hz, 2,075 above 1 Hz), so none of the single-unit findings can be tested. The spike_times of every units table are two thirds of the time of the same spikes in the ElectricalSeries, as if divided by 30 kHz where the logger samples at 20 kHz; multiplied by 1.5 they line up with threshold crossings in 50 of 53 files. In 18 of the 21 mPFC-LH files and one ephys file the rescaled spikes match the recording only after an offset of 5 to 28 s, and in 3 mPFC-LH files at no offset within 60 s. The offset between the neural recording and the behaviour clock is in no file, though the dandiset description says a video_gap variable holds it; estimated from the units' responses to port entries it is 4 to 45 s, differing by session (294 s in one file), and it cannot be estimated for the 10 ephys files or for 12 of the 38 files with port entries. The paper's processed HMM-GLM input matches the labelled trials and gives one offset per file, which agrees within 1 s with the port-entry offset in 20 of the 23 files where both are clear. The ElectricalSeries of sub-20191025-chrimson2-3-1v3 is the same signal as that of sub-20191029-chrimson2-3-1v3, while their units differ. The 10 ephys files hold no port entries, labels or poses, every pose value is missing in all 22 mPFC-BLA files, 17 of the 53 competitions have no labels of either mouse, and the poses are given for Mouse1 and Mouse2 with nothing saying which is the subject and without the nose the Methods say was tracked. Reward deliveries are 0.49 s after tone onset in every file, where the Methods give 2 s; the tone times are the program's schedule, the same in all files of a cohort, and in 7 of the 10 ephys files the last tones fall after the end of the recording. pair_in_dataset is 'not included' in all 53 files, though for 20 sessions the competitor's file is in the dandiset; sub-20200121-BLA2-1-1v2 has a session start of 2020-01-22 13:30 while its labels mirror those of the 2020-01-21 13:15 session, and the subject description of sub-20200123-BLA1-3-2v3 swaps the mouse numbers of its file name. Where both mice of a session are labelled, one file's labels mirror the other's, in every bin for most sessions but in only 76% and 68% of position bins in 20200121-BLA2-3v4 and 20200122-BLA1-3v4. In 18 of the 34 labelled files the labels hold fewer trials than tones and nothing says which tones were scored. The 34 labelled files hold 965 trials from 14 mice, the size of the paper's HMM-GLM dataset (965 trials, 32 sessions, 13 mice), and the paper's processed input holds 14 animals too, where Methods 17 says 13 mice, with 487 dominant trials where the Extended Data Fig. 5k legend gives 482. Questions are put to the paper's authors: in which direction the 4 SD multi-unit threshold was applied and whether the HMM-GLM input is counts or normalised rates, and how the reward latencies of Extended Data Fig. 5d were matched to trials and which tones the hand-scored labels cover.
+Three claims reproduced, one partially, one not reproduced and 41 blocked, 25 as metadata insufficient and 16 for missing data; no outcome rests on an assumption. This is the second attempt on the paper, run blind and then reconciled with `padilla-coreano-2022-01`, and like the first it pins version 0.260311.1727, the published version. Both verification rounds agreed with 45 of the 46 outcomes and gave `ed5c-rewards-not-different` as partially reproduced where the record has blocked; the author kept blocked, as the body weight correlation, one of the criterion's two parts, cannot be tested at all, and recorded the verifier's view. Nothing was proposed after round 2, so there was no third round. The paper, Padilla-Coreano, Batra, Patarino et al., "Cortical ensembles orchestrate social competition through hypothalamic outputs" (Nature 603, 667-671), records mPFC neurons with a wireless logger while two cagemates of known tube-test rank compete for a reward, and reports that an HMM-GLM decodes behaviour from mPFC multi-unit activity, that neural trajectories and SVM decoders separate relative rank and winning from losing, that single units respond to tones and port entries differently by rank, and that mPFC-LH neurons fire more at reward and their stimulation makes subordinates win more. Only the behavioural claims of Extended Data Fig. 5 could be tested, on the hand-scored labels. Port occupancy (p = 0.631), pushing success (p = 0.0028 over the labelled window, 0.0031 during the tone, n = 13) and time displaced (p = 0.359) reproduce. `ed5b-rank1-wins-most` is partial: rank 1 won the most (83.3%, 90.9% with ties left out), but the competitions per rank are 12, 9, 11 and 8 against the paper's 12, 12, 15 and 14, as the dataset holds 20 labelled competitions. `ed5d-subordinates-slower-latency` is not reproduced: subordinates are slower (median 1.41 s against 0.99 s), but the rank-sum p is 0.062 (KS p = 0.006), and 1 of the 16 readings run reaches p < 0.05, measured from the files' delivery time, which the criterion does not name (p = 0.010). The claims file says latency from tone onset and from delivery differ by a constant, which does not hold when a mouse already at the port has latency 0, and this was put to a reader in `questions/padilla-coreano-2022.yaml`. Every neural claim, the three HMM-GLM claims among them, is blocked as metadata insufficient because the neural data and the events are on different clocks, and the unimplanted cohort, the AlphaTracker evaluation frames, the alone sessions, phototagging, ex vivo and optogenetic claims for missing data. Round 1 found that the clock block did not try the alignment the dandiset description gives (the video start and the LED marking every tone), that the 5,879 unsorted units were not given as a block reason, that the ed5b counts were not compared with the tolerance and that the from-delivery reading of ed5d was not run; in reply the LED was read in three videos, where it comes on 0.08 to 0.87 s before the stored tones while the raw voltage of two of the same files responds 27.6 and 1.8 s before them, so the blocks stayed metadata insufficient and not too large, the unsorted units became a further block reason, the missing checks were run, and finding 13 was added. Round 2 found sentences the outputs did not support, among them a 26.4 s offset for a file the raw voltage leaves unclear, "all 53 files" where one file is an exception, and the README's runtime, which were corrected, and in reply to a round-1 point left open a scan over ±600 s was added (17 files peak at 0.09 or more, 7 of them more than 120 s from zero). The reconciliation found the attempt blind and five outcomes that differ from the first attempt's: `fig1i-hmmglm-decodes-behaviour`, `ed5j-six-states` and `ed5k-hmmglm-generalizes-across-rank`, earlier reproduced, not reproduced and reproduced, are now blocked, as the earlier attempt estimated each file's offset from the units' responses to port entries on 17 of the 34 labelled files and this one tested only tone-locked firing (cause reading, medium confidence); `ed5b-rank1-wins-most`, earlier reproduced, counted all 53 files where this attempt counted the 20 labelled competitions; and `ed5c-rewards-not-different` differs only in its label. The author's run took about 55 minutes (10:35 to 11:30 UTC), and the notebook ran in about 2.6 min at first and 6.1 min at the end (peak 1.18 GB); two quick attempts to match the spike times to the raw voltage directly were inconclusive and not used. In the reconciliation the main notebook ran in 531 s and the new `earlier_findings.ipynb` in 232 s. The earlier attempt's transcripts are in `transcripts/padilla-coreano-2022/attempt-01/`.
 
-The author's points on the protocol: it does not say what counts as a session, and the paper's counts fit one file per mouse better than unique competitions, so both readings were run where the measure allows; it has no rule for a claim that is half untestable, such as Extended Data Fig. 5c with its weight part; it gives no way to choose the main block reason when two apply, as for the HMM-GLM claims, where the missing clock offset was chosen over the MATLAB-only code; and it does not say whether a clock offset estimated from neural responses may be used, so it was used at first only to show that the offset exists.
+The neural data and the behavioural events are on different clocks, and nothing in the files gives the mapping (critical): at the stored tone times tone-locked firing of the units is at the background level in 52 of 53 files (mean fraction of units 0.003 and 0.005, with the spike times as stored or multiplied by 1.5), while in BLA1-3-1v3 the raw voltage responds on 19 of 32 channels 27.6 s before the stored tones and in BLA1-3-2v3 on 14 channels 1.8 s before them, and the tones, deliveries, port entries and labels agree with one another (92% of 50 ms bins), so it is the neural data that are offset. The spike times are on a scale two thirds of the raw recording's (median ratio 1.500, 53 files), and in 7 of the 10 ephys files 28 tones fall after the end of the raw recording itself. In 18 of the 21 chrimson files and in 20190201-ephys3-4-2v4 the spikes, multiplied by 1.5, line up with the raw voltage only at an offset (-28.361 to -5.948 s in the chrimson files, 4.897 s in the ephys file), and in three chrimson files at no lag within 60 s; the raw voltage of sub-20191025-chrimson2-3-1v3 is the recording of sub-20191029-chrimson2-3-1v3 (both critical, re-added from the first attempt on prompt). All 5,879 units are labelled unsorted, where the paper reports 998 curated cells. The 10 ephys files hold no labels, port entries or pose, though their description says they do, and the pose of all 22 BLA files is NaN in every frame. In 18 of the 34 labelled files there are fewer label columns than tones, and nothing says which tones were scored. The pose tracks are not tied to the subject, no file gives the port location, and the pose timestamps are video time and need the stated video start of 0 to 6.01 s added. The alone sessions, phototagging pulses, body weights, unimplanted cohort, ex vivo recordings, optogenetic experiments and AlphaTracker evaluation frames are not in the dataset. Rewards are stored 0.49 s after tone onset where the paper says 2 s, every subject description says 'pair_in_dataset: not included' though 20 competitions have both files, one file has the next day's session start, one description swaps the mouse numbers, and the electrode locations are 'unknown'. The paper's processed HMM-GLM input holds 14 animals where Methods 17 says 13 mice, and 487 dom trials where the Extended Data Fig. 5k legend gives 482. Of the first attempt's 18 findings, 16 are still present and two, checks that passed, were not checked; only the electrode metadata finding is new. Two questions are put to the paper's authors: in which direction the 4 SD threshold was applied and whether the HMM-GLM input is counts or normalised rates, and how the reward latencies of Extended Data Fig. 5d were measured and matched to trials.
+
+The author's points on the protocol: when the neural clock cannot be established in any session it says only to name the session, not whether to test on the stored clock or block, and the claims were blocked as metadata insufficient with the evidence shown; its severity rules conflict, listing different clocks as critical but capping a clock that could not be established at major, and the offset was rated critical and the ×1.5 scale major; it has no outcome for a claim with one testable part and one whose data are missing, and ed5c and ed8fgh were blocked with the tested part in the notes; it is not clear whether expected counts that miss only because the dataset holds fewer sessions make a claim partial, and ed5b was recorded as partial; and it is not clear whether a blocked claim may point at a claim-tagged or finding cell, which was done for the HMM-GLM counts and the clock evidence.
+
+**`summaries/padilla-coreano-2022-02.md`**
+
+None of the paper's main findings could be tested in this data: the HMM-GLM decoding of behaviour from mPFC activity, the rank and outcome differences in neural trajectories and decoders, the rank-dependent single-unit responses, and the mPFC-LH results. The neural recordings and the behavioural events are on different clocks, offset differently in each file, and nothing in the files aligns them. The units are also unsorted (5,879 against the paper's 998 curated cells), and the phototagging and optogenetic data are absent. Of the minor behavioural claims, three held, rank 1 winning most held in part, and subordinates' slower reward latency was not significant. A first attempt, estimating the offsets from port-entry responses, had reproduced the HMM-GLM decoding.
 
 ## End of run
 
-12 turns, 2 minutes, $1.17 at API prices, result: success.
+21 turns, 2 minutes, $1.12 at API prices, result: success.
